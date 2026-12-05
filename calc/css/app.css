@@ -3254,6 +3254,66 @@
     border-radius:10px;padding:8px 16px;font-size:12.5px;font-weight:900;cursor:pointer}
   .rpr-send[disabled]{opacity:.55}
 
+  /* ── v134 — 최근 단가 변동 내역 (02 헤더 [📋 변동 내역] · 모달) ─────────
+     · 시안(downloads/시안-최근-단가변동내역-모달.png) 그대로: 흰 카드 · 분류 칩 · 목록.
+     · 값은 data/price-changes.json 에서만 오고, 화면에는 실제 기록만 그립니다. */
+  .rp-head-r{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}
+  .rp-head-r .side.rp-basis-side{margin-left:0}
+  .rp-chg-btn{border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);
+    border-radius:999px;padding:4px 10px;font-size:10.5px;font-weight:800;line-height:1.5;white-space:nowrap;
+    cursor:pointer;font-family:inherit}
+  .rp-chg-btn:active{transform:scale(.97)}
+  .rp-chg-btn[disabled]{opacity:.4;cursor:default}
+  .rpc{position:fixed;inset:0;z-index:82;display:flex;align-items:center;justify-content:center;padding:16px;
+    background:rgba(16,28,50,.46)}
+  .rpc[hidden]{display:none!important}
+  .rpc-box{width:100%;max-width:540px;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;gap:11px;
+    background:#fff;border-radius:20px;padding:18px 18px 14px;
+    box-shadow:0 28px 60px -24px rgba(14,34,78,.68)}
+  .rpc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .rpc-ttl{min-width:0}
+  .rpc-ttl h3{margin:0;font-size:18px;font-weight:900;letter-spacing:-.02em;color:var(--ink)}
+  .rpc-sub{margin:5px 0 0;font-size:11px;font-weight:700;line-height:1.4;color:#7E8CA3;word-break:keep-all}
+  .rpc-x{flex:none;border:1px solid #E2EAF6;background:#F6F9FE;color:#56667F;border-radius:10px;
+    padding:6px 12px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit}
+  .rpc-x:active{transform:scale(.98)}
+  .rpc-chips{display:flex;gap:6px;flex-wrap:wrap}
+  .rpc-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid #DFE8F5;background:#fff;color:#4A5A73;
+    border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit}
+  .rpc-chip b{font-weight:900;font-variant-numeric:tabular-nums}
+  .rpc-chip.on{background:#1E56C4;border-color:#1E56C4;color:#fff;box-shadow:0 6px 14px -8px rgba(30,86,196,.9)}
+  .rpc-chip.zero{opacity:.45}
+  .rpc-list{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+  .rpc-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-family:inherit;
+    border:1px solid #E7EFFA;background:#F8FBFF;border-radius:14px;padding:11px 12px;cursor:pointer}
+  .rpc-item:hover{border-color:#CFE0F7;background:#F3F8FF}
+  .rpc-item:active{transform:scale(.995)}
+  .rpc-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .rpc-it{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .rpc-nm{font-size:13px;font-weight:850;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rpc-pt{font-size:11px;font-weight:700;color:#7183A0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rpc-pg{font-size:11.5px;font-weight:750;color:#5C6B84;font-variant-numeric:tabular-nums;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rpc-bd{flex:none;border-radius:9px;padding:5px 9px;font-size:11.5px;font-weight:900;
+    font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .rpc-bd.up{background:#FCEDEA;color:#C0392B}
+  .rpc-bd.down{background:#EAF1FE;color:#1E56C4}
+  .rpc-bd.new{background:#E7F6EE;color:#1F7A4D}
+  .rpc-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 14px;text-align:center;
+    border:1px dashed #DCE7F6;border-radius:14px;background:#F8FBFF}
+  .rpc-empty .ic{font-size:22px;line-height:1}
+  .rpc-empty b{font-size:12.5px;font-weight:900;color:var(--ink)}
+  .rpc-empty p{margin:0;font-size:11px;line-height:1.55;font-weight:650;color:#61728C;
+    word-break:keep-all;overflow-wrap:anywhere}
+  .rpc-foot{margin:0;font-size:10.5px;font-weight:650;line-height:1.45;color:#8A98AD;text-align:center}
+  @media (max-width:430px){
+    .rpc-box{padding:16px 14px 12px;border-radius:18px}
+    .rpc-ttl h3{font-size:16.5px}
+    .rpc-nm{font-size:12.5px}
+    .rpc-bd{font-size:11px;padding:4px 7px}
+    .rp-chg-btn{font-size:10px;padding:3px 8px}
+  }
+
   @media (min-width:700px){
     #page-repair{max-width:860px;margin:0 auto;width:100%}
     .rp-parts{grid-template-columns:repeat(3,1fr)}

@@ -7,7 +7,7 @@
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v133';
+  var VER = 'v134';
   var EMB = window.__SB_DATA__ || {};
   var cache = {};
   function get(name){
