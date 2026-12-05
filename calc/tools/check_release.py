@@ -87,7 +87,17 @@ def main():
     if fails:
         return 1
 
-    index = read(INDEX)
+    # v133 — 화면 코드는 역할별 모듈로 나뉘었습니다.
+    #   html  : index.html 껍데기(마크업)          — 화면 구조·순서 검사
+    #   index : html + css/app.css + js/*.js(문서 순서) — 코드 문장 검사
+    html = read(INDEX)
+    css_path = os.path.join(CALC, "css", "app.css")
+    modules = re.findall(r'<script src="\./js/([^"?.]+)\.js\?v=[^"]+"></script>', html)
+    if not os.path.exists(css_path) or not modules:
+        fail("모듈 구조(css/app.css · js/*.js)를 찾지 못했습니다")
+        return 1
+    index = html + "\n" + read(css_path) + "\n" + "".join(
+        read(os.path.join(CALC, "js", n + ".js")) for n in modules)
     sw = read(SW)
     dl = read(DL)
     ps1 = read(PS1)
@@ -233,25 +243,25 @@ def main():
         name = os.path.basename(path)
         for mark, what in secret_marks:
             check(mark not in text, "%s 에 %s 없음('%s')" % (name, what, mark))
-    check("<script id=\"secure-data\">" in index and "parking: res.parking || null" in index,
+    check('js/secure-data.js' in html and "window.SecureData" in index and "parking: res.parking || null" in index,
           "index.html: 사내 자료(규정·주차 설정)는 secureData 로만 받음")
     check("data/glossary.json" not in index, "index.html: 용어집 암호문 파일 참조 없음")
 
     # ── ⑨ v126 — 00 홈(오늘) 탭 ─────────────────────────────────
     check('data-tab="home"' in index and 'id="page-home"' in index,
           "index.html: 00 홈(오늘) 탭·화면 있음")
-    check(index.index('data-tab="home"') < index.index('data-tab="memo"'),
+    check(html.index('data-tab="home"') < html.index('data-tab="memo"'),
           "index.html: 홈 탭이 맨 앞")
     check("home: document.getElementById('page-home')" in index,
           "index.html: 화면 전환에 홈 등록")
     check('id="page-home"' in std and 'data-tab="home"' in std,
           "단일 파일 배포본에도 00 홈(오늘)")
-    check(index.count('class="hcard"') == 4, "index.html: 홈 카드 4개")
+    check(html.count('class="hcard"') == 4, "index.html: 홈 카드 4개")
 
     # ── ⑩ v127 — 전역 통합검색 (Ctrl+K) ─────────────────────────
     check('id="gsBtn"' in index and 'aria-controls="gsModal"' in index,
           "index.html: 상단 [검색] 버튼(gsBtn)")
-    check(index.index('id="gsBtn"') < index.index('<div class="util">'),
+    check(html.index('id="gsBtn"') < html.index('<div class="util">'),
           "index.html: 검색 버튼이 .util 묶음 밖 — 단일 파일 배포본에도 남음")
     check('id="gsModal"' in index and 'id="gsQ"' in index and 'id="gsRes"' in index,
           "index.html: 통합검색 카드(gsModal · gsQ · gsRes)")
@@ -269,7 +279,7 @@ def main():
           "index.html: 추천 빠른 검색어 칩 7개")
     check('id="gsBtn"' in std and 'id="gsModal"' in std,
           "단일 파일 배포본에도 통합검색")
-    check('상록센터' not in index[index.index('class="utilbar"'):index.index('<nav class="tabs"')],
+    check('상록센터' not in html[html.index('class="utilbar"'):html.index('<nav class="tabs"')],
           "index.html: 상단 머리에 '상록센터' 배지 없음")
 
     # ── ⑪ v128 — 런처 v95 : 주차 콘솔 주소·경로는 미니 .ps1·.bat 에도 0건 ──
@@ -328,7 +338,7 @@ def main():
           "v129: 비서실 이름 메모 [내보내기]/[가져오기]")
     check("action=visitStats" in oi_txt and 'id="visitWeek"' in oi_txt,
           "v129: 비서실이 서버 visitStats 로 실사용 접속을 그림")
-    check('<script id="visit-ping">' in index and '<script id="visit-ping">' in std,
+    check('js/visit-ping.js' in html and "var PING_VER = '%s';" % web_ver in index and ('var PING_VER = \'%s\';' % web_ver) in std,
           "v129: 똑똑수첩에 접속 핑(하루 1회·무음)")
     check("var KEY = 'sangteol.visitPing.v1';" in index and "if(ls(KEY) === day) return;" in index,
           "v129: 접속 핑은 기기당 하루 1회")
@@ -352,7 +362,7 @@ def main():
           "v130: 02 예상수리비 [단가 오류 제보] 버튼·모달·전송")
     check('id="rpRepPart"' in index and 'id="rpRepAmount"' in index and 'id="rpRepMemo"' in index,
           "v130: 제보 모달 항목(부품·금액·메모)")
-    check('<script id="tab-keys">' in index and "if(e.altKey && !e.ctrlKey && !e.metaKey){" in index,
+    check('js/keys.js' in html and "if(e.altKey && !e.ctrlKey && !e.metaKey){" in index,
           "v130: 키보드 단축키 스크립트(Alt 조합)")
     check("goNum('0' + d, false);" in index and "if(d === '0'){ if(!goNum('00', true)) goHome(); return; }" in index,
           "v130: Alt+1~9 · Alt+0 동작")
@@ -423,8 +433,8 @@ def main():
     check(bool(_memo_re) and _memo_re.group(1) == r"^(SR-?\d{3,5}|[A-Z0-9]{4}-?[A-Z0-9]{4})$",
           "v132: 비서실 코드 행 판별이 SR-XXXX와 8자리를 모두 인식")
     if gs:
-        check("var SERVER_VER = 8;" in gs and "var CODE_LEN = 8;" in gs,
-              "v132 서버: 배포 버전 8 · 새 코드 길이 8")
+        check("var SERVER_VER = 9;" in gs and "var CODE_LEN = 8;" in gs,
+              "v133 서버: 배포 버전 9 · 새 코드 길이 8")
         check("var CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';" in gs,
               "v132 서버: 31글자(0·O·1·I·L 제외)")
         check("var cand = randCode_();" in gs and "'SR' + ('0000' + Math.floor(Math.random() * 10000)).slice(-4)" not in gs,
@@ -435,6 +445,84 @@ def main():
               "v132 서버: 코드 정규화(하이픈·공백 제거·대문자)")
     else:
         ok("v132 서버: Code.gs 가 워크스페이스에 없음 — 건너뜀")
+
+    # ── ⑰ v133 — 09 본문·Wi-Fi QR 서버 이동 + 화면 코드 모듈 분리 ──
+    check(os.path.exists(css_path), "v133: css/app.css 있음")
+    for name in modules:
+        check(os.path.exists(os.path.join(CALC, "js", name + ".js")), "v133: js/" + name + ".js 있음")
+    listed = re.findall(r"'\./((?:css|js)/[^']+)'", sw)
+    missing = [p for p in (["css/app.css"] + ["js/%s.js" % n for n in modules]) if p not in listed]
+    check(not missing, "v133: sw.js CORE 에 CSS 1 · JS %d 전부 등록 (빠진 것: %s)"
+          % (len(modules), missing or "없음"))
+    check("const CACHE = 'sangrok-calc-%s'" % web_ver in sw, "v133: sw.js 캐시 = %s" % web_ver)
+    check("/\/js\/[^/]+\.js$/.test(url.pathname)" in sw and "codeFirst(req)" in sw,
+          "v133: sw.js — 모듈은 네트워크 우선(배포 직후 바로 반영) + 오프라인 사본")
+    check('<link rel="stylesheet" href="./css/app.css?v=' in html, "v133: index.html 이 css/app.css 를 부름")
+    check('js/protected.js' in html and 'js/edu.js' in html and 'js/wifi.js' in html,
+          "v133: 보호 자료·교육자료·Wi-Fi 모듈 연결")
+
+    # 공개 소스 어디에도 09 본문·Wi-Fi 원문이 없어야 합니다
+    public = {"index.html": html, "css/app.css": read(css_path), "sw.js": sw,
+              "상록센터_만능계산기.html": std}
+    for name in modules:
+        public["js/" + name + ".js"] = read(os.path.join(CALC, "js", name + ".js"))
+    secret_marks = ["svc15883366", "svciptime", "svctest5", "WIFI:S:",
+                    '<article class="rs-card"', '<article class="lg-card"', '<article class="db-card"',
+                    '<article class="chg-card', '<section class="edu-sec"',
+                    "LTE 기반기술", "massive MIMO", "Component 사용이력", "ASOC 85%"]
+    leaked = []
+    for fname, text in public.items():
+        for mark in secret_marks:
+            if mark in text:
+                leaked.append("%s:%s" % (fname, mark))
+    check(not leaked, "v133: 공개 소스(HTML·CSS·JS·단일 파일·sw)에 09 본문·Wi-Fi 원문 0건 (문제: %s)"
+          % (leaked[:4] or "없음"))
+
+    # 잠금 안내 · 보호 자료 로더
+    check('id="eduLock"' in html and 'id="eduLockRetry"' in html, "v133: 09 인증 전 잠금 안내 자리")
+    check("action: 'protectedData'" in index and "var KEY = 'sangteolProtected.v1';" in index,
+          "v133: 보호 자료는 action=protectedData + 이 기기 사본(sangteolProtected.v1)")
+    check("document.dispatchEvent(new CustomEvent('sangteol:protected'" in index,
+          "v133: 자료가 오면 화면에 알림(sangteol:protected)")
+    check("if(res.reason === 'invalid' || res.reason === 'already_used'){ clear();" in index,
+          "v133: 회수·무효면 보호 자료 사본도 삭제")
+    check("window.Protected.refresh()" in index and "window.Protected.clear()" in index,
+          "v133: 초대 통과 시 받기 · 잠기면 지우기")
+    check("if(window.__gsEduReset) window.__gsEduReset();" in index,
+          "v133: 통합검색 교육자료 색인도 다시(본문이 붙은 뒤)")
+    check("WIFI:S:" not in index and "svc15883366" not in index, "v133: Wi-Fi QR 원문은 코드에 없음")
+
+    # 서버 — protectedData/setProtected(관리자) · gzip+base64 조각 저장
+    if gs:
+        check("else if (a === 'protecteddata') out = protectedData_(q.code, q.deviceId);" in gs,
+              "v133 서버: action=protectedData 라우팅(초대코드+기기)")
+        check("else if (a === 'setprotected') out = setProtected_(q.key || body.key, body);" in gs,
+              "v133 서버: setProtected 는 POST·관리자 키")
+        check("var PROP_PROTECTED_META = 'PROTECTED_META';" in gs and
+              "var PROP_PROTECTED_CHUNK = 'PROTECTED_C';" in gs, "v133 서버: 보호 자료 저장소")
+        check("Utilities.gzip(" in gs and "Utilities.ungzip(" in gs,
+              "v133 서버: gzip+base64 조각으로만 저장(평문 없음)")
+        check("var v = verify_(code, deviceId);" in gs and "function protectedData_(code, deviceId)" in gs,
+              "v133 서버: 초대코드를 통과한 기기에만 내려줌")
+        check("function protectedStatus_(key)" in gs and "meta.ok = true;" in gs,
+              "v133 서버: 관리자 요약(내용 없이 조각 수·시각만)")
+        check("protectedSavedAt" in gs, "v133 서버: ping 에 보호 자료 저장 시각")
+    # 사설 원본(워크스페이스)이 있으면 조각 구성까지 확인합니다
+    _priv = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(office))), "work",
+                         "protected-content", "payload-v9.json")
+    if os.path.exists(_priv):
+        try:
+            _p = json.loads(read(_priv))
+        except Exception:
+            _p = {}
+        edu = _p.get("edu") or {}
+        check(sorted(edu.keys()) == ["basic", "charge", "debug", "log", "reset"],
+              "v133 사설 원본: 교육자료 5조각")
+        check(all(len(edu.get(k) or "") > 5000 for k in edu), "v133 사설 원본: 조각마다 본문 있음")
+        check(len((_p.get("wifi") or {}).get("nets") or []) == 2, "v133 사설 원본: Wi-Fi 2개")
+        check(_p.get("version") == web_ver, "v133 사설 원본: 버전 = " + web_ver)
+    else:
+        ok("v133 사설 원본(work/protected-content) 없음 — 구조 검사만")
 
     print()
     if fails:

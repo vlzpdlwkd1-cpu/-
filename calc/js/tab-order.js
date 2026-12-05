@@ -1,0 +1,472 @@
+
+/* ══════════════════ 탭 순서 · 시작 탭 설정 (v104 → v105 드래그 → v106 대충 놓기·번호 재매김) ══════════════════
+   · 사용자마다 자주 쓰는 탭이 달라서, 10개 탭의 순서·숨김과 '앱을 켤 때 열 탭'을
+     이 브라우저(localStorage.sangrokTabOrder.v1)에 저장합니다. 서버로 보내지 않습니다.
+   · 저장 모양: { order:['memo','calc',...], hidden:['edu'], start:'last'|'first'|'tab:calc' }
+   · 화면의 탭 버튼을 그대로 옮기고(appendChild) 숨기므로, 탭 전환 코드는 손대지 않습니다.
+   · v106 — 앞 번호(tnum)는 보이는 탭 순서대로 00부터 다시 매깁니다(순서를 옮겨도 안 뒤죽박죽). */
+(function(){
+  'use strict';
+  var KEY = 'sangrokTabOrder.v1';
+  var DEFS = [
+    ['home', '00', '홈(오늘)'],
+    ['memo', '00', '메모장'],
+    ['calc', '01', '계산기·타이머'],
+    ['repair', '02', '예상수리비'],
+    ['snps', '03', 'SNPS 목표'],
+    ['sch', '04', '발송 스케줄'],
+    ['info', '05', '유용한 정보'],
+    ['qr', '06', 'QR 안내'],
+    ['park', '07', '주차할인'],
+    ['mbo', '08', '개인 MBO'],
+    ['edu', '09', '업무교육자료']
+  ];
+  var META = {};
+  var DEFAULT_ORDER = [];
+  DEFS.forEach(function(d){ META[d[0]] = { no: d[1], label: d[2], el: null }; DEFAULT_ORDER.push(d[0]); });
+  var nav = document.querySelector('.tabs');
+  if(!nav) return;
+  Array.prototype.forEach.call(nav.querySelectorAll('.tab'), function(b){
+    var id = b.getAttribute('data-tab');
+    if(META[id]) META[id].el = b;
+  });
+
+  var prefs = null;
+
+  function defaultPrefs(){
+    return { order: DEFAULT_ORDER.slice(), hidden: [], start: 'last' };
+  }
+  function load(){
+    var p = null;
+    try{ p = JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){ p = null; }
+    var order = [];
+    if(p && Object.prototype.toString.call(p.order) === '[object Array]'){
+      p.order.forEach(function(id){
+        if(META[id] && order.indexOf(id) < 0) order.push(id);
+      });
+    }
+    /* v126 — 저장된 순서에 없던 새 탭(홈)은 기본 자리(맨 앞)에 끼워 넣습니다.
+       기존에 쓰던 순서·숨김·시작 탭은 그대로 둡니다. */
+    DEFAULT_ORDER.forEach(function(id, di){
+      if(order.indexOf(id) >= 0) return;
+      var at = order.length, k, j;
+      for(k = di + 1; k < DEFAULT_ORDER.length; k++){
+        j = order.indexOf(DEFAULT_ORDER[k]);
+        if(j >= 0){ at = j; break; }
+      }
+      order.splice(at, 0, id);
+    });
+    var hidden = [];
+    if(p && Object.prototype.toString.call(p.hidden) === '[object Array]'){
+      p.hidden.forEach(function(id){
+        if(META[id] && hidden.indexOf(id) < 0) hidden.push(id);
+      });
+    }
+    var start = 'last';
+    if(p && typeof p.start === 'string'){
+      if(p.start === 'first' || p.start === 'last') start = p.start;
+      else if(p.start.indexOf('tab:') === 0 && META[p.start.slice(4)]) start = p.start;
+    }
+    prefs = { order: order, hidden: hidden, start: start };
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(prefs)); }catch(e){}
+  }
+  /* 탭 버튼을 저장된 순서대로 다시 늘어놓고, 숨김은 hidden 속성으로 */
+  function apply(){
+    prefs.order.forEach(function(id){
+      var m = META[id];
+      if(!m || !m.el) return;
+      m.el.hidden = prefs.hidden.indexOf(id) >= 0;
+      nav.appendChild(m.el);
+    });
+    renumber();
+    ensureActiveVisible();
+  }
+  function ensureActiveVisible(){
+    var act = nav.querySelector('.tab.on');
+    if(act && act.hidden){
+      var first = nav.querySelector('.tab:not([hidden])');
+      if(first) first.click();
+    }
+  }
+  function firstVisible(){
+    var first = nav.querySelector('.tab:not([hidden])');
+    return first ? first.getAttribute('data-tab') : 'calc';
+  }
+  function isHidden(id){ return prefs.hidden.indexOf(id) >= 0; }
+  /* v106 — 앞 번호는 순서를 바꿀 때마다 다시 매깁니다. 보이는 탭만 00, 01, 02 …,
+     숨긴 탭은 번호를 비웁니다(목록에서는 '–'). */
+  function numbers(){
+    var n = {}, i = 0;
+    prefs.order.forEach(function(id){
+      if(!META[id]) return;
+      /* v126 — 홈은 늘 00(맨 앞 대시보드). 기존 탭 번호(00 메모장·01 계산기 …)는 그대로 둡니다. */
+      if(id === 'home'){ n[id] = '00'; return; }
+      if(isHidden(id)){ n[id] = ''; return; }
+      n[id] = (i < 10 ? '0' : '') + i;
+      i++;
+    });
+    return n;
+  }
+  function renumber(){
+    var n = numbers();
+    DEFS.forEach(function(d){
+      var m = META[d[0]];
+      if(!m || !m.el) return;
+      var s = m.el.querySelector('.tnum');
+      if(s && s.textContent !== (n[d[0]] || '')) s.textContent = n[d[0]] || '';
+      var name = (n[d[0]] ? n[d[0]] + ' ' : '') + m.label;
+      if(m.el.getAttribute('aria-label') !== name) m.el.setAttribute('aria-label', name);
+    });
+    return n;
+  }
+  /* 시작 탭: 'last' 는 빈 문자열(부르는 쪽이 마지막 보던 탭을 씁니다) */
+  function startTabId(){
+    if(prefs.start === 'first') return firstVisible();
+    if(prefs.start.indexOf('tab:') === 0){
+      var id = prefs.start.slice(4);
+      return META[id] ? id : firstVisible();
+    }
+    return '';
+  }
+
+  /* ── 설정 카드 ── */
+  var modal = document.getElementById('tabModal');
+  var listEl = document.getElementById('tmList');
+  var startEl = document.getElementById('tmStart');
+  var btn = document.getElementById('tabEditBtn');
+  var closeBtn = document.getElementById('tmClose');
+  var resetBtn = document.getElementById('tmReset');
+  var doneBtn = document.getElementById('tmDone');
+
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if(cls) n.className = cls;
+    if(text != null) n.textContent = text;
+    return n;
+  }
+  function fillStart(){
+    if(!startEl) return;
+    var n = numbers();
+    startEl.innerHTML = '';
+    var opts = [
+      ['last', '마지막에 보던 탭 (기본)'],
+      ['first', '맨 앞 탭']
+    ];
+    DEFS.forEach(function(d){
+      if(!META[d[0]].el) return;
+      opts.push(['tab:' + d[0], '고정 · ' + (n[d[0]] || '–') + ' ' + d[2]]);
+    });
+    opts.forEach(function(o){
+      var op = el('option', '', o[1]);
+      op.value = o[0];
+      startEl.appendChild(op);
+    });
+    startEl.value = prefs.start;
+  }
+  function render(){
+    if(!listEl) return;
+    listEl.innerHTML = '';
+    var num = numbers();
+    prefs.order.forEach(function(id, i){
+      var m = META[id];
+      if(!m || !m.el) return;
+      var off = isHidden(id);
+      var row = el('div', 'tm-row' + (off ? ' off' : ''));
+      row.setAttribute('role', 'listitem');
+      row.setAttribute('data-id', id);
+      row.setAttribute('tabindex', '0');           /* 마우스가 없으면 포커스 후 ↑ ↓ 키로 */
+      row.setAttribute('aria-label', m.label + ' · ' + (i + 1) + '번째');
+      row.addEventListener('keydown', function(e){
+        if(e.key === 'ArrowUp' || e.key === 'ArrowDown'){
+          e.preventDefault();
+          moveRow(id, e.key === 'ArrowUp' ? -1 : 1);
+        }
+      });
+      var grip = el('button', 'tm-handle', '⋮⋮');
+      grip.type = 'button';
+      grip.setAttribute('aria-label', m.label + ' 끌어서 옮기기');
+      grip.setAttribute('title', '잡아서 위아래로 끌면 순서가 바뀝니다');
+      row.appendChild(grip);
+      row.appendChild(el('span', 'tm-no', num[id] || '–'));
+      row.appendChild(el('span', 'tm-name', m.label));
+
+      var up = el('button', 'tm-mv', '↑');
+      up.type = 'button';
+      up.disabled = (i === 0);
+      up.setAttribute('aria-label', m.label + ' 위로');
+      up.addEventListener('click', function(){ move(i, -1); });
+      row.appendChild(up);
+
+      var dn = el('button', 'tm-mv', '↓');
+      dn.type = 'button';
+      dn.disabled = (i === prefs.order.length - 1);
+      dn.setAttribute('aria-label', m.label + ' 아래로');
+      dn.addEventListener('click', function(){ move(i, 1); });
+      row.appendChild(dn);
+
+      var eye = el('button', 'tm-eye', off ? '표시' : '숨기기');
+      eye.type = 'button';
+      eye.setAttribute('aria-label', m.label + (off ? ' 다시 표시' : ' 숨기기'));
+      eye.addEventListener('click', function(){
+        var at = prefs.hidden.indexOf(id);
+        if(at >= 0) prefs.hidden.splice(at, 1);
+        else prefs.hidden.push(id);
+        save(); apply(); render();
+      });
+      row.appendChild(eye);
+      listEl.appendChild(row);
+    });
+    fillStart();
+  }
+  function move(i, dir){
+    var j = i + dir;
+    if(j < 0 || j >= prefs.order.length) return;
+    var t = prefs.order[i];
+    prefs.order[i] = prefs.order[j];
+    prefs.order[j] = t;
+    save(); apply(); render();
+  }
+  function moveRow(id, dir){
+    var i = prefs.order.indexOf(id);
+    if(i < 0) return;
+    move(i, dir);
+    var again = listEl ? listEl.querySelector('.tm-row[data-id="' + id + '"]') : null;
+    try{ if(again) again.focus(); }catch(e){}
+  }
+
+  /* ── v105 → v106 · 마우스로 잡아 끌어 순서 바꾸기 (상단 탭 바 · 설정 카드) ──
+     · Pointer Events 로 6px 넘게 움직여야 드래그로 봅니다(그 전까지는 평범한 클릭).
+     · v106 — '대충 옆에 놓아도 바뀌게': 포인터가 지나온 칸 수를 세어 끼워 넣으므로
+       탭 사이 빈틈이나 탭 바 바깥 여백(위아래좌우 40px)에 놓아도 가장 가까운 자리로 들어갑니다.
+     · 마우스·펜만 반응합니다. 손가락 터치는 지금처럼 탭을 눌러 전환하고,
+       설정 카드에서는 ↑/↓ 버튼을 씁니다(목록 스크롤과 엉키지 않게). */
+  var DRAG_MIN = 6;
+  var DROP_SLACK = 40;            /* 탭 바·목록 바깥으로 이만큼까지는 같은 줄로 봅니다 */
+  var drag = null;
+  var suppressClickUntil = 0;
+
+  function toast(msg){
+    var t = document.getElementById('toast');
+    if(!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._t);
+    t._t = setTimeout(function(){ t.classList.remove('show'); }, 1600);
+  }
+  function mouseLike(e){
+    return !e.pointerType || e.pointerType === 'mouse' || e.pointerType === 'pen';
+  }
+  function visibleIds(){
+    return prefs.order.filter(function(id){ return !isHidden(id); });
+  }
+  function tabEls(){
+    return Array.prototype.filter.call(nav.querySelectorAll('.tab'), function(b){ return !b.hidden; });
+  }
+  function rowEls(){
+    return listEl ? Array.prototype.slice.call(listEl.querySelectorAll('.tm-row')) : [];
+  }
+  /* 포인터에서 가장 가까운 '다른 칸'을 찾아 그 칸 자리로 바로 끼워 넣습니다 (v107).
+     · 반절(before/after)로 나누지 않습니다 — 옆 칸에 살짝만 걸쳐도 그 자리로 쏙 들어갑니다.
+       (3번 탭을 2번 탭 위로 끌면 2번 칸 어디에 놓아도 바로 2번 자리로 → 한 칸 더 갈 필요 없음)
+     · 앞뒤는 원래 자리로 정합니다: 뒤에서 앞으로 왔으면 그 칸 앞, 앞에서 뒤로 왔으면 그 칸 뒤.
+     · 먼저 포인터가 있는 줄(행)을 고릅니다 — 탭 바가 두 줄로 접혀도 엉뚱한 줄로 새지 않게.
+     · vertical=true 면 순서 카드처럼 위아래로 놓는 목록에 씁니다. */
+  function dropSlot(els, px, py, vertical, dragId){
+    var items = [], i, el0, id, r, fromIdx = -1;
+    for(i = 0; i < els.length; i++){
+      el0 = els[i];
+      id = el0.getAttribute('data-tab') || el0.getAttribute('data-id');
+      if(id === dragId){ fromIdx = i; continue; }
+      r = el0.getBoundingClientRect();
+      if(!r.width && !r.height) continue;
+      items.push({ el: el0, idx: i, cx: r.left + r.width / 2, cy: r.top + r.height / 2 });
+    }
+    if(!items.length || fromIdx < 0) return null;
+    var perp = vertical ? px : py;             /* 줄을 고르는 축 */
+    var near = Infinity;
+    for(i = 0; i < items.length; i++){
+      var d = Math.abs(perp - (vertical ? items[i].cx : items[i].cy));
+      if(d < near) near = d;
+    }
+    var line = items.filter(function(it){
+      return Math.abs(perp - (vertical ? it.cx : it.cy)) <= near + 1;
+    });
+    var pos = vertical ? py : px;              /* 그 줄에서 커서에 가장 가까운 칸 */
+    var best = line[0], bestD = Infinity;
+    for(i = 0; i < line.length; i++){
+      var dd = Math.abs(pos - (vertical ? line[i].cy : line[i].cx));
+      if(dd < bestD){ bestD = dd; best = line[i]; }
+    }
+    /* 뒤에서 앞으로 왔으면 타깃 앞, 앞에서 뒤로 왔으면 타깃 뒤 */
+    var at = items.indexOf(best) + (fromIdx < best.idx ? 1 : 0);
+    var ordered = items.map(function(it){ return it.el; });
+    return { els: ordered, at: at, hi: best.el };
+  }
+  /* 탭 바(또는 순서 목록) 근처인지 — 상하좌우 DROP_SLACK 만큼 여유를 둡니다 */
+  function nearBar(box, px, py){
+    return !!box && px >= box.left - DROP_SLACK && px <= box.right + DROP_SLACK &&
+                    py >= box.top - DROP_SLACK && py <= box.bottom + DROP_SLACK;
+  }
+  function dragBox(kind){
+    if(kind === 'tabs') return nav.getBoundingClientRect();
+    return listEl ? listEl.getBoundingClientRect() : null;
+  }
+  function slotAt(kind, id, px, py){
+    var els = kind === 'tabs' ? tabEls() : rowEls();
+    if(!nearBar(dragBox(kind), px, py)) return null;
+    return dropSlot(els, px, py, kind === 'rows', id);
+  }
+  function clearMarks(){
+    var t = tabEls();
+    for(var i = 0; i < t.length; i++) t[i].classList.remove('drop-on');
+    var r = rowEls();
+    for(var j = 0; j < r.length; j++) r[j].classList.remove('drop-on');
+  }
+  /* 놓일 자리 표시 — 들어갈 타깃 칸 전체를 진한 파란 박스로 (v107) */
+  function markSlot(slot){
+    if(!slot) return;
+    var el0 = slot.hi || slot.els[slot.at] || slot.els[slot.els.length - 1];
+    if(el0) el0.classList.add('drop-on');
+  }
+  /* 숨긴 탭은 제자리에 두고, 보이는 탭 칸에만 새 순서를 채웁니다 (바뀌면 true) */
+  function applyVisibleOrder(visIds){
+    var order = prefs.order.slice(), k = 0;
+    for(var i = 0; i < order.length; i++){
+      if(isHidden(order[i])) continue;
+      order[i] = visIds[k++];
+    }
+    var same = order.join('|') === prefs.order.join('|');
+    prefs.order = order;
+    return !same;
+  }
+  function startDrag(e){
+    if(drag) return;
+    if(e.button !== undefined && e.button !== 0) return;
+    if(!mouseLike(e)) return;
+    var tgt = e.target;
+    var tab = tgt && tgt.closest ? tgt.closest('.tab') : null;
+    if(tab && nav.contains(tab) && !tab.hidden){
+      drag = { kind: 'tabs', host: tab, id: tab.getAttribute('data-tab'),
+               x: e.clientX, y: e.clientY, active: false, slot: null };
+      return;
+    }
+    var row = tgt && tgt.closest ? tgt.closest('.tm-row') : null;
+    if(row && listEl && listEl.contains(row)){
+      var btn = tgt.closest('button');
+      if(btn && !btn.classList.contains('tm-handle')) return;   /* ↑ ↓ 숨기기 버튼은 그대로 누르게 */
+      drag = { kind: 'rows', host: row, id: row.getAttribute('data-id'),
+               x: e.clientX, y: e.clientY, active: false, slot: null };
+    }
+  }
+  function onMove(e){
+    if(!drag) return;
+    if(!drag.active){
+      if(Math.abs(e.clientX - drag.x) < DRAG_MIN && Math.abs(e.clientY - drag.y) < DRAG_MIN) return;
+      drag.active = true;
+      drag.host.classList.add('dragging');
+      if(drag.kind === 'tabs') nav.classList.add('dragging');
+      else if(listEl) listEl.classList.add('dragging');
+    }
+    var slot = slotAt(drag.kind, drag.id, e.clientX, e.clientY);
+    clearMarks();
+    drag.slot = slot;
+    if(slot) markSlot(slot);
+    if(e.cancelable) e.preventDefault();
+  }
+  function endDrag(applyIt, ev){
+    if(!drag) return;
+    var d = drag;
+    drag = null;
+    d.host.classList.remove('dragging');
+    nav.classList.remove('dragging');
+    if(listEl) listEl.classList.remove('dragging');
+    clearMarks();
+    if(!d.active) return;               /* 움직임이 없었으면 그냥 클릭 */
+    /* 놓는 순간의 좌표로 한 번 더 판정 — 마지막 move 가 등록되지 않았어도 대충 놓은 자리로 */
+    if(applyIt && ev && typeof ev.clientX === 'number'){
+      var at2 = slotAt(d.kind, d.id, ev.clientX, ev.clientY);
+      if(at2) d.slot = at2;
+    }
+    if(!applyIt || !d.slot){ suppressClickUntil = Date.now() + 320; return; }
+    var ids = d.slot.els.map(function(el0){
+      return el0.getAttribute('data-tab') || el0.getAttribute('data-id');
+    });
+    var arr = ids.slice();
+    arr.splice(d.slot.at, 0, d.id);
+    var changed = false;
+    if(d.kind === 'tabs'){
+      changed = applyVisibleOrder(arr);
+    } else if(arr.join('|') !== prefs.order.join('|')){
+      prefs.order = arr;
+      changed = true;
+    }
+    /* apply() 가 숨긴 활성 탭을 대신 누를 수 있으므로, 그 클릭이 끝난 뒤에 막습니다 */
+    suppressClickUntil = Date.now() + 320;   /* 드래그 뒤 따라오는 클릭으로 탭이 바뀌지 않게 */
+    if(!changed) return;
+    save();
+    apply();
+    if(d.kind === 'rows') render();
+    toast('탭 순서를 저장했습니다');
+  }
+
+  nav.addEventListener('pointerdown', startDrag);
+  if(listEl) listEl.addEventListener('pointerdown', startDrag);
+  document.addEventListener('pointermove', onMove, { passive: false });
+  document.addEventListener('pointerup', function(e){ endDrag(true, e); });
+  document.addEventListener('pointercancel', function(){ endDrag(false); });
+  /* 드래그가 끝난 직후의 클릭 한 번은 삼킵니다(탭 전환·버튼 오작동 방지) */
+  nav.addEventListener('click', function(e){
+    if(Date.now() < suppressClickUntil){
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }, true);
+
+  function open(){
+    if(!modal) return;
+    render();
+    modal.hidden = false;
+    if(closeBtn) closeBtn.focus();
+  }
+  function close(){
+    if(modal) modal.hidden = true;
+    if(btn) btn.focus();
+  }
+
+  if(btn) btn.addEventListener('click', open);
+  if(closeBtn) closeBtn.addEventListener('click', close);
+  if(doneBtn) doneBtn.addEventListener('click', close);
+  if(resetBtn) resetBtn.addEventListener('click', function(){
+    prefs = defaultPrefs();
+    save(); apply(); render();
+  });
+  if(startEl) startEl.addEventListener('change', function(){
+    prefs.start = startEl.value;
+    save();
+  });
+  if(modal) modal.addEventListener('click', function(e){ if(e.target === modal) close(); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && modal && !modal.hidden) close();
+  });
+
+  load();
+  apply();
+  window.__tabPrefs = {
+    startTabId: startTabId,
+    firstVisible: firstVisible,
+    isHidden: isHidden,
+    open: open,
+    close: close,
+    /* 확인용(읽기 전용) — 이 좌표에 놓으면 어느 탭 앞/뒤로 들어가는지 알려 줍니다 */
+    probeDrop: function(px, py){
+      var slot = slotAt('tabs', '', px, py);
+      if(!slot) return null;
+      var ids = slot.els.map(function(el0){ return el0.getAttribute('data-tab'); });
+      return { at: slot.at, ids: ids,
+               before: slot.at < ids.length ? ids[slot.at] : null,
+               after: slot.at >= ids.length ? ids[ids.length - 1] : null };
+    }
+  };
+})();

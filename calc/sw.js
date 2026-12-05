@@ -1,5 +1,40 @@
 /* 똑똑수첩 — 오프라인 캐시 */
-const CACHE = 'sangrok-calc-v132';
+const CACHE = 'sangrok-calc-v133';
+/* v133 — 화면 코드를 역할별 모듈로 나눴습니다. 아래 CORE 가 하나라도 빠지면
+   오프라인에서 그 화면만 비어 보입니다. index.html 의 <link>/<script> 순서와 같습니다. */
+const CORE = [
+  './css/app.css',
+  './js/invite-head.js',
+  './js/bridge.js',
+  './js/data.js',
+  './js/about.js',
+  './js/vendor-qrcode.js',
+  './js/ui-mock.js',
+  './js/tab-order.js',
+  './js/core.js',
+  './js/mbo.js',
+  './js/info.js',
+  './js/calc.js',
+  './js/snps.js',
+  './js/schedule.js',
+  './js/info-data.js',
+  './js/qr.js',
+  './js/wifi.js',
+  './js/util.js',
+  './js/secure-data.js',
+  './js/protected.js',
+  './js/glossary.js',
+  './js/invite-gate.js',
+  './js/visit-ping.js',
+  './js/repair.js',
+  './js/plain-copy.js',
+  './js/parking.js',
+  './js/edu.js',
+  './js/memo.js',
+  './js/home.js',
+  './js/search.js',
+  './js/keys.js'
+];
 /* 화면(index.html)과 따로 두는 정적 데이터 — v80 */
 const DATA = [
   './data/repair-prices.json',
@@ -21,6 +56,7 @@ const ASSETS = [
   './download.html',
   './guide/secunlock.html',
   './상록센터_만능계산기.html',
+  ...CORE,
   ...DATA
 ];
 
@@ -73,6 +109,27 @@ function dataFirst(req) {
     ));
 }
 
+/* v133 — 화면 모듈(CSS·JS)은 네트워크 우선.
+   · 새 버전을 올리면 index.html(네트워크 우선)이 새 모듈을 부르고, 그 요청이 캐시에 갇히지 않게 합니다.
+   · 끊겨 있으면 마지막으로 받아 둔 사본을 씁니다(오프라인에서도 앱이 열립니다). */
+function codeFirst(req) {
+  return fetch(req, { cache: 'no-store' })
+    .then(res => {
+      if (res && res.status === 200 && res.type === 'basic') {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+      }
+      return res;
+    })
+    .catch(() => caches.match(req, { ignoreSearch: true }).then(hit =>
+      hit || new Response('', {
+        status: 503,
+        headers: { 'Content-Type': /\.css$/.test(new URL(req.url).pathname)
+          ? 'text/css; charset=utf-8' : 'text/javascript; charset=utf-8' }
+      })
+    ));
+}
+
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -82,6 +139,12 @@ self.addEventListener('fetch', event => {
   /* v74 — data/*.json : 네트워크 우선 + 오프라인 캐시 폴백 */
   if (/\/data\/[^/]+\.json$/.test(url.pathname)) {
     event.respondWith(dataFirst(req));
+    return;
+  }
+
+  /* v133 — 화면 모듈(css/js) : 네트워크 우선(배포 직후 바로 반영) + 오프라인 캐시 폴백 */
+  if (/\/js\/[^/]+\.js$/.test(url.pathname) || /\/css\/[^/]+\.css$/.test(url.pathname)) {
+    event.respondWith(codeFirst(req));
     return;
   }
 

@@ -1,0 +1,560 @@
+
+/* ══════════════════ 2페이지 · 예상수리비 조회 ══════════════════ */
+(function(){
+  var root = document.getElementById('page-repair');
+  if(!root) return;
+
+  var loadEl = document.getElementById('rpLoad');
+  var errEl  = document.getElementById('rpError');
+  var retryEl = document.getElementById('rpRetry');
+  var REPAIR_PRICES = [];      /* data/repair-prices.json (v74) */
+
+  function boot(list){
+    REPAIR_PRICES = list;
+
+  var SERIES = [['S','S 시리즈'],['FOLD','Z 폴드'],['FLIP','Z 플립'],['A','A 시리즈'],['TAB','갤럭시Tab']];
+  var selSeries = 'S', model = null, capKey = null, doReturn = true;
+  var cpRate = 0;   /* v100 — 삼케플 자기부담 비율(0 = 없음) */
+  var picked = { main:false, sub:false, octa:false, refurb:false, back:false, bat:false, mb:false };
+  /* 마지막으로 고른 계열·모델·용량 기억 */
+  var SEL_KEY = 'sangrokRepairSel';
+  function saveSel(){
+    try{ localStorage.setItem(SEL_KEY, JSON.stringify({ s:selSeries, m:(model && model.model) || '', c:capKey || '' })); }catch(e){}
+  }
+  function readSel(){
+    try{ return JSON.parse(localStorage.getItem(SEL_KEY) || 'null'); }catch(e){ return null; }
+  }
+
+  var elSer = document.getElementById('rpSeries');
+  var elSel = document.getElementById('rpModel');
+  var elCaps = document.getElementById('rpCaps');
+  var elParts = document.getElementById('rpParts');
+  var elSum = document.getElementById('rpSum');
+  var elAmt = document.getElementById('rpAmt');
+  var elAmtTag = document.getElementById('rpAmtTag');
+  var elCpBtns = document.getElementById('rpCpBtns');
+  var elDuo = document.getElementById('rpDuo');
+  var elOwn = document.getElementById('rpOwn');
+  var elNet = document.getElementById('rpNet');
+  var elTotal = document.getElementById('rpTotal');
+  var elCombo = document.getElementById('rpCombo');
+  var elToast = document.getElementById('rpToast');
+
+  function won(n){ return (n||0).toLocaleString('ko-KR'); }
+  function mbKeys(m){ return Object.keys(m.mb || {}); }
+  function capsOf(m){ return mbKeys(m).sort(function(a,b){ return capGB(a)-capGB(b); }); }
+  function capGB(s){
+    var m = String(s).match(/([0-9]+)\s*(TB|GB)?/i);
+    if(!m) return 0;
+    var n = parseInt(m[1],10) || 0;
+    return /TB/i.test(m[2]||'') ? n*1024 : n;
+  }
+  /* 반납가·미반납가가 서로 다른 금액으로 있는지 */
+  function hasPair(p){ return !!(p && p[0] && p[1] && p[0]!==p[1]); }
+
+  /* 계열 칩 */
+  elSer.innerHTML = SERIES.map(function(s){
+    return '<button class="rp-ser" type="button" role="tab" data-ser="'+s[0]+'">'+s[1]+'</button>';
+  }).join('');
+
+  /* 계열별 정렬 — A·갤럭시Tab 은 수집 원본 순서가 뒤섞여 있어 직접 지정 (v75 → v111 → v114 재정렬)
+     · A: 모델 코드 접두사 묶음(SM-A → SM-M → SM-G) 안에서 숫자 내림차순
+       SM-A826S(퀀텀2) → SM-A716S(A 퀀텀) → 퀀텀6 → 퀀텀5 → 퀀텀4 → A53 5G → … → A10e →
+       SM-M(퀀텀3 · 점프4 · 점프2 · 와이드8) → SM-G(A9 Pro · A8 Star · 엑스커버5)
+     · TAB: 탭 S 최신 내림차순(S11 Ultra → S4, 같은 세대는 5G → Wi-Fi) 다음 탭 A(A8 → A6 With S Pen) → data/repair-prices.json 과 같은 순서 */
+  var ORDER = {
+    A: ['SM-A826S','SM-A716S','SM-A566S','SM-A556S','SM-A546S','SM-A536N','SM-A528N','SM-A516N','SM-A426N','SM-A366N','SM-A356N','SM-A346N','SM-A336N','SM-A325N','SM-A315N','SM-A256N','SM-A245N','SM-A235N','SM-A217N','SM-A175N','SM-A166L','SM-A165N','SM-A155N','SM-A125N','SM-A102N','SM-M536S','SM-M366K','SM-M336K','SM-M166S','SM-G887N','SM-G885S','SM-G525N'],
+    TAB: ['SM-X936N','SM-X930','SM-X736N','SM-X730','SM-X926N','SM-X920N','SM-X826N','SM-X820N','SM-X626N','SM-X620N','SM-X526N','SM-X520N','SM-X406N','SM-X400','SM-X910N','SM-X810N','SM-X710N','SM-X900N','SM-X800N','SM-X700N','SM-T976N','SM-T970N','SM-T870N','SM-T733N','SM-T865N','SM-T860N','SM-P615N','SM-P610','SM-T725N','SM-T720N','SM-T835N','SM-X200N','SM-T595N','SM-T515N','SM-T385','SM-P580N']
+  };
+  function seriesList(ser){
+    var list = REPAIR_PRICES.filter(function(m){ return m.series===ser; });
+    var rank = ORDER[ser];
+    if(rank){
+      var at = function(m){ var i = rank.indexOf(m.model); return i<0 ? 99 : i; };
+      list.sort(function(a,b){ return at(a)-at(b); });
+    }
+    return list;
+  }
+
+  /* 모델 드롭다운 — 네이티브 select: 마우스 휠·스크롤바 드래그·클릭으로 바로 선택 */
+  function fillSel(ser){
+    var list = seriesList(ser);
+    var sig = list.map(function(m){ return m.model; }).join(',');
+    if(elSel.dataset.sig !== sig){
+      elSel.innerHTML = list.map(function(m){
+        return '<option value="'+m.model+'">'+m.model+' · '+m.name+'</option>';
+      }).join('');
+      elSel.dataset.sig = sig;
+    }
+    elSel.disabled = !list.length;
+    return list;
+  }
+
+  function pickModel(m){
+    model = m; capKey = capsOf(m)[0] || null;
+    /* v82 — 기본 체크는 전면(메인) 액정만. 서브(커버) 액정·옥타 단품은 사용자가 눌러 추가 */
+    picked = { main:true, sub:false, octa:false, refurb:false, back:false, bat:false, mb:false };
+    doReturn = true;
+    if(m.series !== selSeries) selSeries = m.series;
+    fillSel(selSeries);
+    elSel.value = m.model;
+    render();
+    saveSel();
+  }
+
+  function render(){
+    /* 계열 */
+    [].forEach.call(elSer.children, function(b){ b.classList.toggle('on', b.dataset.ser===selSeries); });
+
+    /* 용량 칩 */
+    var caps = model ? capsOf(model) : [];
+    if(model && caps.length>1){
+      elCaps.hidden = false;
+      elCaps.innerHTML = caps.map(function(c){
+        return '<button class="rp-cap'+(c===capKey?' on':'')+'" type="button" data-cap="'+c+'">'+c+'</button>';
+      }).join('');
+    } else { elCaps.hidden = true; elCaps.innerHTML = ''; }
+
+    /* 부품 */
+    if(!model){ elParts.innerHTML=''; updateTotal(); return; }
+    var m = model, html = '';
+    /* 메인 액정 (반납가 / 미반납가 함께 표기) */
+    if(m.d && (m.d[0] || m.d[1])){
+      html += part('main','전면(메인) 액정', doReturn ? (m.d[0]||m.d[1]) : (m.d[1]||m.d[0]), retLines(m.d));
+    }
+    /* 액정 반납 체크 항목 — 메인·서브 액정 금액을 함께 반납가/미반납가로 전환 */
+    if(hasPair(m.d) || hasPair(m.sub)) html += retCard();
+    /* 서브 액정 */
+    if(m.sub && (m.sub[0] || m.sub[1])) html += part('sub','서브(커버) 액정', doReturn ? (m.sub[0]||m.sub[1]) : (m.sub[1]||m.sub[0]), retLines(m.sub));
+    else if(m.subSingle) html += part('sub','서브(커버) 액정', m.subSingle, '');
+    if(m.octa) html += part('octa','옥타 단품수리', m.octa, '');
+    if(m.refurbD) html += part('refurb','리퍼 단품', m.refurbD, '');
+    if(m.refurbDMain) html += part('refurb','리퍼 액정(MAIN)', m.refurbDMain, '');
+    if(m.back) html += part('back','후면커버', m.back, '');
+    if(m.bat) html += part('bat','배터리', m.bat, '');
+    if(m.mb && capKey && m.mb[capKey]!=null) html += part('mb','메인보드 '+(caps.length>1?capKey:''), m.mb[capKey], '');
+    /* 모델 전용 추가 부품 (extras) — 해당 모델 항목에만 정의된 것만 나옵니다 (v77) */
+    (m.extras||[]).forEach(function(ex){
+      html += part('x:'+ex.key, ex.label, ex.price, extraNote(ex));
+    });
+    elParts.innerHTML = html;
+
+    updateTotal();
+  }
+
+  /* 추가 부품의 공임·부품 내역 (서브텍스트) */
+  function extraNote(ex){
+    if(!ex || (!ex.labor && !ex.part)) return '';
+    return '<u class="wrap">공임 '+won(ex.labor||0)+' + 부품 '+won(ex.part)+'</u>';
+  }
+  function extraOf(key){
+    if(!model || key.indexOf('x:')!==0) return null;
+    var list = model.extras || [];
+    for(var i=0;i<list.length;i++){ if('x:'+list[i].key===key) return list[i]; }
+    return null;
+  }
+
+  function part(key,label,price,note){
+    return '<button class="rp-part'+(picked[key]?' on':'')+'" type="button" data-part="'+key+'">'+
+      '<em></em><b>'+label+'</b><i>'+won(price)+'원</i>'+(note||'')+'</button>';
+  }
+
+  /* 전면/서브 액정 카드 아래 반납가 · 미반납가 두 줄 (현재 적용되는 쪽을 진하게) */
+  function retLines(p){
+    if(!hasPair(p)) return '';
+    return '<u class="'+(doReturn?'hl':'')+'">반납 '+won(p[0])+'</u>'+
+           '<u class="'+(doReturn?'':'hl')+'">미반납 '+won(p[1])+'</u>';
+  }
+
+  function retCard(){
+    return '<button class="rp-part rp-ret'+(doReturn?' on':'')+'" type="button" data-ret="1">'+
+      '<em></em><b>액정 반납</b><i>'+(doReturn?'반납가 적용':'미반납가 적용')+'</i>'+
+      '<u>'+(doReturn?'해제하면 미반납가':'누르면 반납가')+'</u></button>';
+  }
+
+  function priceOf(key){
+    var m = model; if(!m) return 0;
+    if(key==='main') return m.d ? (doReturn ? (m.d[0]||m.d[1]) : (m.d[1]||m.d[0])) : 0;
+    /* v82 — sub 가 [null,null] 이고 단일가(subSingle)만 있는 모델(폴드 스페셜에디션)은 subSingle 을 쓴다 */
+    if(key==='sub'){
+      if(m.sub && (m.sub[0] || m.sub[1])) return doReturn ? (m.sub[0]||m.sub[1]) : (m.sub[1]||m.sub[0]);
+      return m.subSingle || 0;
+    }
+    if(key==='octa') return m.octa||0;
+    if(key==='refurb') return m.refurbD || m.refurbDMain || 0;
+    if(key==='back') return m.back||0;
+    if(key==='bat') return m.bat||0;
+    if(key==='mb') return (m.mb && capKey) ? (m.mb[capKey]||0) : 0;
+    if(key.indexOf('x:')===0){ var ex = extraOf(key); return ex ? (ex.price||0) : 0; }
+    return 0;
+  }
+  function retTag(p){ return hasPair(p) ? (doReturn?'(반납가)':'(미반납가)') : ''; }
+  function labelOf(key){
+    var m = model||{};
+    if(key==='main') return '전면(메인) 액정'+retTag(m.d);
+    if(key==='sub') return '서브(커버) 액정'+retTag(m.sub);
+    if(key==='octa') return '옥타 단품수리';
+    if(key==='refurb') return m.refurbDMain ? '리퍼 액정(MAIN)' : '리퍼 단품';
+    if(key==='back') return '후면커버';
+    if(key==='bat') return '배터리';
+    if(key==='mb') return '메인보드 '+(capKey||'');
+    if(key.indexOf('x:')===0){ var ex = extraOf(key); return ex ? ex.label : key; }
+    return key;
+  }
+
+  /* ── 기본 부품 2개 이상 동시 교체: 공임 통합 차감 (v79) ──
+     공개 단가는 (부품비 + 단품 공임비)가 이미 합산된 금액이라, 기본 부품을 함께
+     교체하면 공임이 한 번만 들어갑니다. 단품 공임 합계와 통합 공임의 차액을 빼 줍니다.
+     · 기본 부품: 전면(메인) 액정 · 메인보드 · 배터리 · 후면커버
+     · 전면 액정 + 메인보드를 함께 하면 통합 공임(S·A 48,000 / Tab 51,000),
+       그 외 조합은 선택된 부품 중 가장 큰 단품 공임 하나만 적용
+     · Z 폴드·Z 플립은 차감 없음 / SUB+FPCB 등 추가 부품은 계산에서 제외 */
+  var LABOR = {
+    S:   { main:40000, mb:44000, bat:20000, back:14500 },
+    A:   { main:40000, mb:44000, bat:20000, back:14500 },
+    TAB: { main:41000, mb:48000, bat:20000, back:14500 }
+  };
+  var LABOR_MAIN_MB = { S:48000, A:48000, TAB:51000 };   /* 전면 액정 + 메인보드 통합 공임 */
+  var BASE_PARTS = ['main','mb','bat','back'];
+  function comboCut(m){
+    if(!m) return 0;
+    var t = LABOR[m.series];
+    if(!t) return 0;
+    var sel = BASE_PARTS.filter(function(k){ return picked[k] && priceOf(k) > 0; });
+    if(sel.length < 2) return 0;
+    var laborSum = 0, maxLabor = 0;
+    sel.forEach(function(k){
+      var l = t[k] || 0;
+      laborSum += l;
+      if(l > maxLabor) maxLabor = l;
+    });
+    var appliedLabor = (picked.main && picked.mb && priceOf('main') && priceOf('mb'))
+      ? (LABOR_MAIN_MB[m.series] || maxLabor)
+      : maxLabor;
+    var cut = laborSum - appliedLabor;
+    return cut > 0 ? cut : 0;
+  }
+
+  function updateTotal(){
+    var total = 0, names = [];
+    Object.keys(picked).forEach(function(k){
+      if(!picked[k]) return;
+      var p = priceOf(k); if(!p){ return; }
+      total += p; names.push(labelOf(k));
+    });
+    /* 동시 교체 공임 통합 차감 */
+    var cut = comboCut(model);
+    var base = Math.max(0, total - cut);
+    /* v100 — 삼케플: 자기부담금 = 합계 x 비율, 할인 적용가 = 합계 - 자기부담금 */
+    var own = cpRate > 0 ? Math.round(base * cpRate / 100) : 0;
+    var net = base - own;
+    elAmt.textContent = won(base);
+    if(elAmtTag) elAmtTag.hidden = !(cpRate > 0 && base > 0);
+    if(elTotal) elTotal.classList.toggle('cp', cpRate > 0 && base > 0);
+    if(elDuo) elDuo.hidden = !(cpRate > 0 && base > 0);
+    if(elOwn) elOwn.textContent = won(own);
+    if(elNet) elNet.textContent = won(net);
+    if(elCombo){
+      if(cut > 0){
+        elCombo.hidden = false;
+        elCombo.innerHTML = '동시 교체 공임 통합 <b>-'+won(cut)+'원</b>';
+      } else {
+        elCombo.hidden = true;
+        elCombo.innerHTML = '';
+      }
+    }
+    elSum.textContent = model ? (names.length ? model.name+' · '+names.join(' + ') : '부품을 체크하면 합계가 바로 나옵니다') : '계열을 고르고 모델을 선택하세요';
+  }
+
+  /* 이벤트 */
+  elSer.addEventListener('click', function(e){
+    var b = e.target.closest('.rp-ser'); if(!b) return;
+    selSeries = b.dataset.ser;
+    var list = seriesList(selSeries);
+    if(list.length) pickModel(list[0]);
+    else { model = null; fillSel(selSeries); render(); }
+  });
+
+  elSel.addEventListener('change', function(){
+    var m = REPAIR_PRICES.filter(function(x){ return x.model===elSel.value; })[0];
+    if(m) pickModel(m);
+  });
+
+  elParts.addEventListener('click', function(e){
+    var r = e.target.closest('[data-ret]');
+    if(r){ doReturn = !doReturn; render(); return; }
+    var p = e.target.closest('.rp-part'); if(!p) return;
+    var k = p.dataset.part;
+    picked[k] = !picked[k];
+    p.classList.toggle('on', picked[k]);
+    updateTotal();
+  });
+
+  elCaps.addEventListener('click', function(e){
+    var b = e.target.closest('[data-cap]'); if(!b) return;
+    capKey = b.dataset.cap;
+    [].forEach.call(elCaps.children, function(x){ x.classList.toggle('on', x.dataset.cap===capKey); });
+    render();
+    saveSel();
+  });
+
+  if(elCpBtns) elCpBtns.addEventListener('click', function(e){
+    var b = e.target.closest('[data-cp]'); if(!b) return;
+    cpRate = parseInt(b.dataset.cp, 10) || 0;
+    [].forEach.call(elCpBtns.children, function(x){
+      var on = x === b;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    updateTotal();
+  });
+
+  /* 복사 — 모델명 + 선택 부품 + 예상 합계 (삼케플 선택 시 자기부담금·할인 적용가) */
+  document.getElementById('rpCopy').addEventListener('click', function(){
+    if(!model) return;
+    var lines = ['[똑똑수첩 예상수리비]', model.name+' ('+model.model+')'];
+    var total = 0;
+    Object.keys(picked).forEach(function(k){
+      if(!picked[k]) return;
+      var p = priceOf(k); if(!p) return;
+      total += p;
+      var ex = extraOf(k);
+      lines.push('· '+labelOf(k)+' '+won(p)+'원'+
+        (ex && (ex.labor||ex.part) ? ' (공임비 '+won(ex.labor||0)+'원 + 부품 '+won(ex.part)+'원)' : ''));
+    });
+    var cut = comboCut(model);
+    var base = Math.max(0, total - cut);
+    if(cut > 0) lines.push('· 동시 교체 공임 할인: -'+won(cut)+'원');
+    if(!total){ lines.push('· 선택된 부품 없음'); }
+    else if(cpRate > 0){
+      var ownAmt = Math.round(base * cpRate / 100);
+      lines.push('삼케플 '+cpRate+'% · 자기부담금 '+won(ownAmt)+'원 / 할인 적용가 '+won(base-ownAmt)+'원');
+      lines.push('합계(원가) '+won(base)+'원');
+    }
+    else lines.push('합계 '+won(base)+'원');
+    lines.push('※ 삼성전자서비스 AI CS Bot 공개 단가 · 실제 수리 시 변동 가능');
+    var text = lines.join('\n');
+    function done(){ elToast.hidden = false; setTimeout(function(){ elToast.hidden = true; }, 1400); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); }catch(e){}
+      document.body.removeChild(ta); done();
+    }
+  });
+
+  /* ── v130 — 단가 오류 제보(C3) ──────────────────────────────────────
+     · 지금 고른 모델·부품과 화면 단가를 모달에 그대로 채워 서버(action=reportPrice)로 보냅니다.
+     · 초대코드를 통과한 기기만 보낼 수 있습니다(서버가 코드·기기ID를 다시 확인합니다).
+     · 보내는 것: 모델 코드·부품 이름·지금 단가·제보 금액·메모·앱 버전뿐입니다.
+     · 보낸 제보는 서버 Script Properties(SR_PRICE_REPORTS)에 최근 100건까지만 남습니다. */
+  var repBtnEl = document.getElementById('rpReport');
+  var repModal = document.getElementById('rpRepModal');
+  var repModelEl = document.getElementById('rpRepModel');
+  var repPartEl = document.getElementById('rpRepPart');
+  var repShownEl = document.getElementById('rpRepShown');
+  var repAmountEl = document.getElementById('rpRepAmount');
+  var repMemoEl = document.getElementById('rpRepMemo');
+  var repMsgEl = document.getElementById('rpRepMsg');
+  var repSendEl = document.getElementById('rpRepSend');
+
+  function repVer(){
+    var a = document.getElementById('amVer');
+    return a ? String(a.textContent || '').trim() : '';
+  }
+  function repSetMsg(text, bad){
+    if(!repMsgEl) return;
+    repMsgEl.textContent = text || '';
+    repMsgEl.classList.toggle('err', !!bad);
+  }
+  function repCurrent(){
+    if(!repPartEl) return null;
+    var k = repPartEl.value;
+    if(!k) return null;
+    return { key: k, label: labelOf(k), price: priceOf(k) || 0 };
+  }
+  function repSyncShown(){
+    var c = repCurrent();
+    if(repShownEl) repShownEl.textContent = (c && c.price) ? won(c.price) + '원' : '–';
+  }
+  function repOpen(){
+    if(!model || !repModal) return;
+    repModelEl.textContent = model.name + ' (' + model.model + ')';
+    var keys = [], k;
+    for(k in picked){ if(picked[k] && priceOf(k)) keys.push(k); }
+    if(!keys.length){ for(k in picked){ if(priceOf(k)) keys.push(k); } }
+    repPartEl.innerHTML = keys.map(function(k2){
+      return '<option value="' + k2 + '">' + labelOf(k2) + ' · ' + won(priceOf(k2)) + '원</option>';
+    }).join('');
+    repAmountEl.value = '';
+    repMemoEl.value = '';
+    repSetMsg('');
+    repSyncShown();
+    repModal.hidden = false;
+    try{ repAmountEl.focus(); }catch(e){}
+  }
+  function repClose(){ if(repModal) repModal.hidden = true; }
+  function repSend(){
+    if(!model) return;
+    var c = repCurrent();
+    var amount = String(repAmountEl.value || '').replace(/[^0-9]/g, '');
+    var memo = String(repMemoEl.value || '').trim().slice(0, 200);
+    if(!c){ repSetMsg('제보할 부품을 먼저 골라 주세요', true); return; }
+    if(!amount && !memo){ repSetMsg('올바른 금액이나 메모 중 하나는 적어 주세요', true); return; }
+    var api = window.INVITE_API || '';
+    var code = '', dev = '';
+    try{
+      code = localStorage.getItem(window.INVITE_CODE_KEY || 'sangrokInviteCode') || '';
+      dev = localStorage.getItem(window.INVITE_DEVICE_KEY || 'sangrokDeviceId') || '';
+    }catch(e){}
+    if(!api || !code || !dev){ repSetMsg('초대코드 인증 후 보낼 수 있습니다', true); return; }
+    var url = api + '?action=reportPrice'
+      + '&code=' + encodeURIComponent(code)
+      + '&deviceId=' + encodeURIComponent(dev)
+      + '&model=' + encodeURIComponent(model.model)
+      + '&part=' + encodeURIComponent(c.label)
+      + '&shown=' + encodeURIComponent(c.price || 0)
+      + '&amount=' + encodeURIComponent(amount || 0)
+      + '&memo=' + encodeURIComponent(memo)
+      + '&ver=' + encodeURIComponent(repVer())
+      + '&_=' + Date.now();
+    function done(ok, msg){
+      if(repSendEl) repSendEl.disabled = false;
+      if(ok){ repSetMsg(msg || '보냈습니다 · 반영해 주셔서 고맙습니다'); setTimeout(repClose, 1200); }
+      else repSetMsg(msg || '보내지 못했습니다 · 잠시 뒤 다시 시도해 주세요', true);
+    }
+    if(repSendEl) repSendEl.disabled = true;
+    repSetMsg('보내는 중…');
+    if(!(window.fetch && window.Promise)){ done(false, '이 브라우저에서는 제보를 보낼 수 없습니다'); return; }
+    var ctrl = null, opts = { method: 'GET', cache: 'no-store', redirect: 'follow' };
+    try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
+    var timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} done(false, '서버 응답이 없습니다 · 잠시 뒤 다시 시도해 주세요'); }, 12000);
+    fetch(url, opts)
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        clearTimeout(timer);
+        var body = String(txt).replace(/^\s*\)\]\}'[^\n]*\n/, '');
+        var obj = null;
+        try{ obj = JSON.parse(body); }catch(e){}
+        if(obj && obj.ok){ done(true); return; }
+        if(obj && obj.reason === 'locked'){ done(false, obj.message || '잠시 뒤 다시 시도해 주세요'); return; }
+        if(obj && (obj.reason === 'invalid' || obj.reason === 'already_used')){
+          done(false, '초대코드 인증이 풀렸습니다 · 앱을 새로고침한 뒤 다시 시도해 주세요'); return;
+        }
+        done(false);
+      })
+      .catch(function(){ clearTimeout(timer); done(false); });
+  }
+  if(repBtnEl && repPartEl && !repBtnEl.dataset.bound){
+    repBtnEl.dataset.bound = '1';
+    repBtnEl.addEventListener('click', repOpen);
+    document.getElementById('rpRepClose').addEventListener('click', repClose);
+    document.getElementById('rpRepCancel').addEventListener('click', repClose);
+    repSendEl.addEventListener('click', repSend);
+    repPartEl.addEventListener('change', repSyncShown);
+    repModal.addEventListener('click', function(e){ if(e.target === repModal) repClose(); });
+    document.addEventListener('keydown', function(e){
+      if(!repModal.hidden && (e.key === 'Escape' || e.key === 'Esc')){ e.preventDefault(); repClose(); }
+    });
+  }
+  window.__priceReport = { open: repOpen, close: repClose, send: repSend, state: function(){ return { model: model && model.model, part: repCurrent() }; } };
+
+  /* 첫 진입: 마지막에 보던 계열·모델·용량이 있으면 그걸로, 없으면 S 시리즈 최신 모델 */
+  var savedSel = readSel();
+  var savedModel = (savedSel && savedSel.m) ? REPAIR_PRICES.filter(function(x){ return x.model === savedSel.m; })[0] : null;
+  if(savedModel){
+    if(savedSel.s) selSeries = savedSel.s;
+    pickModel(savedModel);
+    if(savedSel.c && capsOf(savedModel).indexOf(savedSel.c) >= 0){ capKey = savedSel.c; render(); }
+    saveSel();   /* pickModel 이 첫 용량으로 되돌려 저장한 값에 다시 복원된 용량을 덮어씁니다 */
+  } else {
+    var first = seriesList('S')[0];
+    if(first) pickModel(first); else { fillSel(selSeries); render(); }
+  }
+
+  /* ── v127 — 전역 통합검색(Ctrl+K) 연결 ──────────────────────────────
+     단가표는 이 안(REPAIR_PRICES)에만 있으므로, 검색은 읽기용 목록과
+     '이 모델·부품을 열어 달라'는 함수 두 개만 바깥에 내어 줍니다.
+     검색이 단가표를 따로 저장하거나 서버로 보내는 일은 없습니다. */
+  window.__repairIndex = function(){
+    return REPAIR_PRICES.map(function(m){
+      return { model: m.model, name: m.name, series: m.series, d: m.d, bat: m.bat, back: m.back,
+               mb: m.mb, sub: m.sub, subSingle: m.subSingle, octa: m.octa, caps: capsOf(m) };
+    });
+  };
+  window.__repairJump = function(code, parts){
+    var m = REPAIR_PRICES.filter(function(x){ return x.model === code; })[0];
+    if(!m) return false;
+    pickModel(m);
+    if(parts && parts.length){
+      /* 검색에서 '배터리'를 골랐으면 배터리만 — 기본으로 켜지는 전면 액정은 꺼서
+         합계가 '그 부품' 금액으로 나오게 합니다. */
+      Object.keys(picked).forEach(function(k){ picked[k] = false; });
+      parts.forEach(function(k){ if(k in picked) picked[k] = true; });
+      render(); updateTotal();
+    }
+    return true;
+  };
+  window.__repairSelected = function(){ return (model && model.model) || ''; };
+  }
+
+  /* ── v131 — 단가 기준일 · 최근 대조일 (data/price-meta.json) ──
+     값은 데이터 파일에만 두고, 주간·월간 대조 액션이 이 파일의 checked/basis 를 고칩니다. */
+  function tx(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+  function mdDate(s){
+    var p = String(s || '').split('-');
+    return p.length === 3 ? (Number(p[1]) + '.' + p[2]) : String(s || '');
+  }
+  function paintBasis(meta){
+    if(!meta || typeof meta !== 'object') return;
+    var basis = String(meta.basis || ''), checked = String(meta.checked || '') || basis;
+    var side = document.getElementById('rpBasis');
+    if(side){
+      side.textContent = basis ? ('단가 ' + mdDate(basis) + ' · 대조 ' + mdDate(checked)) : '공식 단가';
+      side.title = '단가 기준일 ' + (basis || '-') + ' · 최근 대조일 ' + (checked || '-') +
+        (meta.source ? '\n' + meta.source : '');
+    }
+    var full = document.getElementById('rpBasisFull');
+    if(full){
+      var n = Number(meta.models) || REPAIR_PRICES.length;
+      full.innerHTML = '<span class="rb-when">단가 기준일 <b>' + tx(basis || '-') + '</b></span>' +
+        '<span class="rb-dot">·</span><span class="rb-when">최근 대조일 <b>' + tx(checked || '-') + '</b></span>' +
+        '<span class="rb-dot">·</span><b>' + n + '</b>종' +
+        (meta.schedule ? '<span class="rb-dot">·</span>' + tx(meta.schedule) : '');
+    }
+  }
+
+  /* ── 단가표 불러오기 (v74) ── */
+  function start(){
+    if(errEl) errEl.hidden = true;
+    if(loadEl) loadEl.hidden = false;
+    var t = document.getElementById('rpLoadTxt');
+    if(t) t.textContent = '단가표를 불러오는 중…';
+    if(!(window.SB && SB.get)){ if(loadEl) loadEl.hidden = true; if(errEl) errEl.hidden = false; return; }
+    SB.get('repair-prices').then(function(d){
+      var list = Array.isArray(d) ? d : (d && d.models);
+      if(!list || !list.length) throw new Error('empty');
+      if(loadEl) loadEl.hidden = true;
+      boot(list);
+    }).catch(function(){
+      if(loadEl) loadEl.hidden = true;
+      if(errEl) errEl.hidden = false;
+      var sum = document.getElementById('rpSum');
+      if(sum) sum.textContent = '단가표를 불러오지 못했습니다';
+    });
+  }
+  if(retryEl) retryEl.addEventListener('click', function(){ if(window.SB) SB.clear('repair-prices'); start(); });
+  start();
+  /* v131 — 기준일·대조일은 따로 받아 옵니다(느려도 단가표 화면을 막지 않음) */
+  if(window.SB && SB.get){
+    SB.get('price-meta').then(paintBasis).catch(function(){ /* 없으면 '공식 단가' 그대로 */ });
+  }
+})();
