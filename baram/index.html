@@ -1434,8 +1434,9 @@
     function go(quiet) {
       if (finished) return;
       finished = true;
-      if (!quiet) toast('새 버전으로 새로고침했어요.');
-      setTimeout(function () { location.reload(); }, quiet ? 0 : 350);
+      // 새로고침한 뒤 화면에서 한 번만 알려 준다
+      try { sessionStorage.setItem(quiet ? 'baram.updated' : 'baram.refreshed', '1'); } catch (e) { /* noop */ }
+      setTimeout(function () { location.reload(); }, quiet ? 0 : 120);
     }
     // 4초 안에 끝나지 않으면 그대로 새로고침 (멈춘 것처럼 보이지 않게)
     var timer = setTimeout(function () { finishQuiet(); }, 4000);
@@ -1458,6 +1459,24 @@
     }).catch(function () {
       clearTimeout(timer);
       go();
+    });
+  }
+
+  /* ───────── 새로고침 안내 (새 페이지에서 한 번) ───────── */
+  function showRefreshNotice() {
+    var auto = false, manual = false;
+    try {
+      auto = sessionStorage.getItem('baram.updated') === '1';
+      manual = sessionStorage.getItem('baram.refreshed') === '1';
+      if (auto) sessionStorage.removeItem('baram.updated');
+      if (manual) sessionStorage.removeItem('baram.refreshed');
+    } catch (e) { return; }
+    if (!auto && !manual) return;
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        toast(auto ? '새 버전(' + APP_VER + ')으로 자동 업데이트했어요.'
+                   : '최신 버전(' + APP_VER + ')으로 새로고침했어요.');
+      }, 450);
     });
   }
 
@@ -1626,21 +1645,13 @@
           setTimeout(function () { try { reg.update(); } catch (e) { /* noop */ } }, 1500);
         }).catch(function () { /* file:// 등 미지원 환경 */ });
       });
-      // 자동 업데이트로 새로고침된 직후에는 한 번만 알려 준다
-      try {
-        if (sessionStorage.getItem('baram.updated')) {
-          sessionStorage.removeItem('baram.updated');
-          window.addEventListener('load', function () {
-            setTimeout(function () { toast('새 버전(v' + APP_VER.replace(/^v/, '') + ')으로 자동 업데이트했어요.'); }, 500);
-          });
-        }
-      } catch (e) { /* noop */ }
     }
   }
 
   /* ───────── 시작 ───────── */
   state = load();
   if ($('appVer')) $('appVer').textContent = APP_VER;
+  showRefreshNotice();
   bind();
   initInstall();
   renderAll();
