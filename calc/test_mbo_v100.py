@@ -19,7 +19,9 @@ import sys
 import quickjs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-INDEX = os.path.join(HERE, "index.html")
+# v133 에서 화면 코드를 js/ 모듈로 나눴습니다 — MBO 계산식은 js/mbo.js 로 옮겨졌습니다.
+# (index.html 에 아직 남아 있으면 그쪽을 먼저 봅니다)
+CANDIDATES = [os.path.join(HERE, "index.html"), os.path.join(HERE, "js", "mbo.js")]
 
 fails = []
 oks = []
@@ -39,10 +41,16 @@ def check(cond, msg):
     ok(msg) if cond else fail(msg)
 
 
-src = open(INDEX, encoding="utf-8").read()
+src, where = "", "index.html"
+for _p in CANDIDATES:
+    if os.path.exists(_p):
+        src = open(_p, encoding="utf-8").read()
+        where = os.path.relpath(_p, HERE)
+        if "/* MBO-CALC:START */" in src:
+            break
 start = src.find("/* MBO-CALC:START */")
 end = src.find("/* MBO-CALC:END */")
-check(start > 0 and end > start, "index.html 에서 MBO-CALC 블록을 찾음")
+check(start > 0 and end > start, where + " 에서 MBO-CALC 블록을 찾음")
 if start < 0 or end <= start:
     print()
     print("RESULT: FAIL (블록 없음)")
