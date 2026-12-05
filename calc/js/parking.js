@@ -1,0 +1,757 @@
+
+/* ══════════════════ 07 주차할인 — 센터 주차 콘솔 ══════════════════
+   · 주차 콘솔 API 는 다른 출처(github.io)의 브라우저 요청을 CORS 로 막습니다.
+     그래서 이 PC 에서 켜 둔 똑똑수첩 위젯(런처)의 127.0.0.1:47391 /parcs 가 대신 호출합니다.
+   · v125 — 콘솔 주소와 호출 경로는 이 파일에 없습니다. 초대코드를 통과한 기기가 서버(secureData)에서
+     받아 온 parking 설정의 경로를 그대로 넘기고, 실제 주소는 런처가 자기 안에서 붙입니다.
+   · 로그인 아이디·비밀번호는 이 기기(브라우저)에만 저장되고 서버로 가지 않습니다(로그아웃하면 삭제).
+   · 실제 운영 계정의 할인권을 쓰는 '할인 적용'은 누르기 전에 한 번 더 확인합니다. */
+(function(){
+  'use strict';
+  var BRIDGE = 'http://127.0.0.1:47391/parcs';
+  var SK = 'sangrokParcs';
+  var page = document.getElementById('page-park');
+  if(!page) return;
+
+  /* ── v125 — 주차 콘솔 호출 경로(서버 인증 기기만 받음) ──────────────
+     window.SecureData.data.parking = { base:'…', paths:{ auth:'…', … } }
+     설정이 아직 없으면 빈 값 → api() 가 안내 문구와 함께 멈춥니다(공개 HTML 에는 주소·경로가 없습니다). */
+  function parkCfg(){
+    var d = window.SecureData && window.SecureData.data;
+    return (d && d.parking) ? d.parking : null;
+  }
+  function P(k){
+    var c = parkCfg();
+    return (c && c.paths && c.paths[k]) ? String(c.paths[k]) : '';
+  }
+  /* v128 — 콘솔 주소(base)도 서버 설정에서만 받습니다. 런처 v95 는 이 값을 받아 형식을 검사한 뒤
+     대신 호출하고, 런처 v94 는 이 값을 무시하고 자기 주소를 씁니다(그래서 두 런처 모두에서 동작). */
+  function PB(){
+    var c = parkCfg();
+    return (c && c.base) ? String(c.base) : '';
+  }
+  function cfgErr(){
+    var e = new Error('parking-config');
+    e.parkingConfig = true;
+    return e;
+  }
+
+  var S = {
+    id:'', pw:'', save:true, at:'', rt:'', exp:0,
+    siteId:'', storeId:'', storeName:'', account:'',
+    discounts:[], vehicles:[], history:{}, raw:'', raws:null, discountErr:'', bridge:null, booted:false, busy:false
+  };
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function store(){
+    try{
+      var o = JSON.parse(localStorage.getItem(SK) || 'null');
+      if(o && o.id){ S.id = o.id; S.pw = o.pw || ''; S.save = o.save !== false; S.at = o.at || ''; S.rt = o.rt || ''; S.exp = o.exp || 0; }
+    }catch(e){}
+  }
+  function persist(){
+    try{
+      if(!S.save || !S.id){ localStorage.removeItem(SK); return; }
+      localStorage.setItem(SK, JSON.stringify({ id:S.id, pw:S.pw, save:true, at:S.at, rt:S.rt, exp:S.exp }));
+    }catch(e){}
+  }
+  function say(text, kind, second){
+    var el = second ? $('pkMsg2') : $('pkMsg');
+    if(!el) return;
+    el.textContent = text || '';
+    el.className = 'pk-msg' + (kind ? ' ' + kind : '');
+  }
+  /* v99 — 단계별 원문을 한 번에 모아 둡니다(뒤에 부른 것이 앞의 원문을 지우지 않게). */
+  function showRaw(o){
+    try{
+      if(!S.raws || typeof S.raws !== 'object') S.raws = {};
+      var k = (o && o.step) ? String(o.step) : ('step' + (Object.keys(S.raws).length + 1));
+      S.raws[k] = o;
+      S.raw = JSON.stringify(S.raws, null, 1).slice(0, 20000);
+      $('pkRaw').textContent = S.raw;
+    }catch(e){}
+  }
+  /* v96 — 매장 정보(store.account)를 못 받으면 'API 원문 보기'를 저절로 펼쳐,
+     스크롤·클릭 없이 담당자에게 보낼 JSON 원문이 바로 보이게 합니다. */
+  function openDebug(){
+    var el = $('pkDebug');
+    if(!el) return;
+    try{ el.open = true; }catch(e){ return; }
+    try{
+      setTimeout(function(){
+        if(!el.open || !el.getClientRects().length) return;
+        var page = document.getElementById('page-park');
+        if(!page) return;
+        var r = el.getBoundingClientRect(), p = page.getBoundingClientRect();
+        if(r.bottom > p.bottom - 8) el.scrollIntoView({ block:'nearest' });
+      }, 80);
+    }catch(e){}
+  }
+  /* ── v99 — 응답 한 겹 더 감싸기 풀기 ─────────────────────────────
+     주차 콘솔 게이트웨이는 응답 본문을 { status:200, meta:{...}, data:... } 로 한 겹 더 감싸 보냅니다
+     (v95 매장 정보 · v97 차량 조회에서 확인). 할인 상품·크레딧·적용 내역·적용 결과는
+     그 풀기가 빠져 있어 비어 보였습니다. 아래 세 함수가 어떤 모양이든 값을 찾아냅니다. */
+  function levels(d){
+    /* 응답 본문을 바깥 → 안쪽 순서의 배열로 폅니다. 문자열로 이중 인코딩된 본문도 풉니다. */
+    var out = [], o = d, n = 0;
+    while(n < 6){
+      if(typeof o === 'string'){
+        var t = o.trim();
+        if(!t || (t.charAt(0) !== '{' && t.charAt(0) !== '[')) break;
+        try{ o = JSON.parse(t); }catch(e){ break; }
+        n++; continue;
+      }
+      out.push(o);
+      if(o && typeof o === 'object' && !Array.isArray(o) && o.data !== undefined && o.data !== null){
+        var nx = o.data;
+        if(typeof nx === 'object'){ o = nx; n++; continue; }
+        if(typeof nx === 'string'){
+          var s = nx.trim();
+          if(s && (s.charAt(0) === '{' || s.charAt(0) === '[')){
+            try{ o = JSON.parse(s); n++; continue; }catch(e){}
+          }
+        }
+      }
+      break;
+    }
+    return out;
+  }
+  var LIST_KEYS = ['content','items','itemList','list','rows','records','results','resultList','result','data','discountItems','discountItemList','discountItemSecondaryList'];
+  function pickList(d){
+    var L = levels(d), i, k, v;
+    for(i = 0; i < L.length; i++){ if(Array.isArray(L[i])) return L[i]; }
+    for(i = L.length - 1; i >= 0; i--){
+      var o = L[i];
+      if(!o || typeof o !== 'object' || Array.isArray(o)) continue;
+      for(k = 0; k < LIST_KEYS.length; k++){
+        v = o[LIST_KEYS[k]];
+        if(Array.isArray(v)) return v;
+        if(v && typeof v === 'object'){
+          var sub = pickList(v);
+          if(sub && sub.length) return sub;
+        }
+      }
+    }
+    return [];
+  }
+  var NUM_KEYS = ['credit','storeCredit','creditAmount','remainCredit','remainAmount','balance','amount','value'];
+  function pickNumber(d){
+    var L = levels(d), i, k, v;
+    function num(x){
+      if(typeof x === 'number' && isFinite(x)) return x;
+      if(typeof x === 'string' && x.trim() !== '' && isFinite(Number(x))) return Number(x);
+      return null;
+    }
+    for(i = L.length - 1; i >= 0; i--){
+      var o = L[i], n;
+      n = num(o); if(n !== null) return n;
+      if(!o || typeof o !== 'object' || Array.isArray(o)) continue;
+      n = num(o.data); if(n !== null) return n;      /* { data: 12000 } */
+      for(k = 0; k < NUM_KEYS.length; k++){ n = num(o[NUM_KEYS[k]]); if(n !== null) return n; }
+    }
+    return null;
+  }
+  function pickField(d, keys){
+    var L = levels(d), i, k, v;
+    for(i = 0; i < L.length; i++){
+      var o = L[i];
+      if(!o || typeof o !== 'object' || Array.isArray(o)) continue;
+      for(k = 0; k < keys.length; k++){
+        v = o[keys[k]];
+        if(v !== undefined && v !== null && v !== '') return v;
+      }
+    }
+    return '';
+  }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  var WD = ['일','월','화','수','목','금','토'];
+  function fmtTime(ms){
+    var d = new Date(Number(ms));
+    if(isNaN(d.getTime())) return '-';
+    return d.getFullYear() + '.' + pad(d.getMonth()+1) + '.' + pad(d.getDate()) + ' (' + WD[d.getDay()] + ') ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function durText(ms){
+    var m = Math.max(0, Math.floor((Date.now() - Number(ms)) / 60000));
+    var h = Math.floor(m / 60);
+    m = m % 60;
+    return (h > 0 ? h + '시간 ' : '') + m + '분';
+  }
+  function jwtExp(tk){
+    try{
+      var p = String(tk).split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      var o = JSON.parse(decodeURIComponent(escape(atob(p))));
+      return Number(o.exp || 0) * 1000;
+    }catch(e){ return 0; }
+  }
+
+  /* ── 런처 브릿지(/parcs) 호출 ────────────────────────────────── */
+  /* v94 — 실패를 화면에 그대로 남겨 원인을 가릅니다.
+     · 요청 자체가 안 나갔으면(fetch 예외 = Failed to fetch · CORS/PNA · 포트 닫힘) /ping 을 1.5초만 확인해
+       '위젯은 살아 있는데 /parcs 만 막혔는지' '둘 다 막혔는지'를 구분합니다.
+     · 화면 오류 끝에는 [상세: e.name: e.message · /ping 결과] 를 붙입니다. */
+  var PING = 'http://127.0.0.1:47391/ping';
+  function errDetail(e){
+    if(!e) return 'unknown';
+    var n = e.name ? String(e.name) : 'Error';
+    var m = (e.message == null || e.message === '') ? '(메시지 없음)' : String(e.message);
+    return n + ': ' + m;
+  }
+  function pingBridge(ms){
+    return new Promise(function(resolve){
+      var settled = false;
+      function finish(o){ if(settled) return; settled = true; resolve(o); }
+      if(!window.fetch){ finish({ ok:false, why:'no-fetch', detail:'fetch 없음' }); return; }
+      var ctrl = null;
+      try{ if(window.AbortController) ctrl = new AbortController(); }catch(e){}
+      var timer = setTimeout(function(){
+        try{ if(ctrl) ctrl.abort(); }catch(e){}
+        finish({ ok:false, why:'timeout', detail:'Error: timeout (1500ms)' });
+      }, ms || 1500);
+      var opt = { method:'GET', cache:'no-store' };
+      if(ctrl) opt.signal = ctrl.signal;
+      fetch(PING, opt).then(function(r){
+        return r.text().then(function(t){ return { status:r.status, text:t }; });
+      }).then(function(o){
+        clearTimeout(timer);
+        var j = null;
+        try{ j = JSON.parse(o.text); }catch(e){ j = null; }
+        finish({ ok:true, status:o.status, json:j, text:String(o.text || '').slice(0, 400) });
+      }).catch(function(e){
+        clearTimeout(timer);
+        finish({ ok:false, why:'fetch', detail:errDetail(e) });
+      });
+    });
+  }
+  function pingLine(p){
+    if(!p) return '위젯 점검(/ping) 안 함';
+    if(p.ok){
+      var j = p.json || {};
+      return '위젯 점검(/ping) 정상 — HTTP ' + p.status + ' · ver ' + (j.ver == null ? '?' : j.ver) + ' · parcs ' + (j.parcs == null ? '?' : j.parcs);
+    }
+    if(p.why === 'timeout') return '위젯 점검(/ping) 응답 없음 (1.5초 초과)';
+    return '위젯 점검(/ping)도 실패 — ' + (p.detail || 'unknown');
+  }
+  function bridgeCall(payload, ms){
+    return new Promise(function(resolve, reject){
+      var settled = false;
+      function done(ok, v){ if(settled) return; settled = true; if(ok) resolve(v); else reject(v); }
+      if(!window.fetch || !window.JSON){ var ne = new Error('no-fetch'); ne.bridgePoint = 'fetch'; ne.bridgeOrig = 'Error: no-fetch'; done(false, ne); return; }
+      var ctrl = null;
+      try{ if(window.AbortController) ctrl = new AbortController(); }catch(e){}
+      var timer = setTimeout(function(){
+        try{ if(ctrl) ctrl.abort(); }catch(e){}
+        var te = new Error('timeout'); te.bridgePoint = 'timeout'; done(false, te);
+      }, ms || 15000);
+      var opt = { method:'POST', headers: window.bridgeHeaders({ 'Content-Type':'application/json' }), body: JSON.stringify(payload) };
+      if(ctrl) opt.signal = ctrl.signal;
+      fetch(BRIDGE, opt).then(function(r){
+        clearTimeout(timer);
+        if(!r.ok){ var he = new Error('bridge-' + r.status); he.bridgePoint = 'http'; he.httpStatus = r.status; throw he; }
+        return r.json().catch(function(err){
+          var je = new Error('bridge-json'); je.bridgePoint = 'json'; je.bridgeOrig = errDetail(err); throw je;
+        });
+      }).then(function(j){ clearTimeout(timer); done(true, j); }).catch(function(e){
+        clearTimeout(timer);
+        if(settled) return;                      /* timeout 으로 이미 끝난 요청 */
+        if(e && (e.bridgePoint === 'http' || e.bridgePoint === 'json')){ done(false, e); return; }
+        pingBridge(1500).then(function(p){
+          var ne = new Error('fetch-fail');
+          ne.bridgePoint = 'fetch';
+          ne.bridgePing = p;
+          ne.bridgeOrig = errDetail(e);
+          done(false, ne);
+        });
+      });
+    });
+  }
+  /* api(method, path, {token, json, form, timeout}) → {status, data} */
+  function api(method, path, opt){
+    opt = opt || {};
+    if(!path){ return Promise.reject(cfgErr()); }   /* v125 — 서버 설정(경로) 없음 */
+
+    var payload = { method: method, path: path };
+    if(PB()) payload.base = PB();          /* v128 — 런처 v95 는 이 주소로 호출합니다(형식 검사는 런처가) */
+    if(opt.token) payload.token = opt.token;
+    if(opt.json) payload.json = opt.json;
+    if(opt.form) payload.form = opt.form;
+    return bridgeCall(payload, opt.timeout || 15000).then(function(j){
+      if(!j || j.ok === false){
+        var err = new Error((j && j.error) || 'bridge');
+        /* v128 — 런처 v95 가 주소(base)를 못 받았거나 형식이 틀렸을 때 → 서버 설정을 다시 받습니다 */
+        if(j && j.error === 'base') err.parkingConfig = true;
+        err.bridgeDown = true;
+        throw err;
+      }
+      S.bridge = true;
+      var data = null;
+      try{ data = j.body ? JSON.parse(j.body) : null; }catch(e){ data = { __text: j.body }; }
+      return { status: Number(j.status || 0), data: data };
+    }).catch(function(e){
+      if(e && e.bridgeDown) S.bridge = false;
+      throw e;
+    });
+  }
+  function errText(r){
+    var d = r && r.data;
+    if(!d) return '요청이 실패했습니다 (HTTP ' + (r ? r.status : '?') + ')';
+    var msg = pickField(d, ['error_description','resultMessage','error','message','errorMessage']);
+    return msg || ('HTTP ' + r.status);
+  }
+  function bridgeHint(e){
+    var det = e && e.bridgeOrig ? e.bridgeOrig : errDetail(e);
+    /* v125 — 서버에서 주차 설정(호출 경로)을 아직 못 받은 경우 */
+    if(e && e.parkingConfig){
+      try{ if(window.SecureData) window.SecureData.refresh(); }catch(x){}
+      return '주차 설정을 서버에서 받아오는 중입니다.\n초대코드 인증이 끝나면 바로 쓸 수 있습니다 — 잠시 뒤 다시 시도해 주세요.';
+    }
+    /* 브라우저가 요청을 못 보냈을 때 — /ping 결과까지 붙여 원인을 가릅니다 (v94) */
+    if(e && e.bridgePoint === 'fetch'){
+      var p = e.bridgePing;
+      var t = '[상세: ' + det + ' · ' + pingLine(p) + ']';
+      if(p && p.ok) t += '\n→ 위젯은 살아 있습니다. /parcs 요청만 브라우저에서 막혔습니다.';
+      else if(p) t += '\n→ 위젯 브릿지(127.0.0.1:47391)에 닿지 않습니다. 위젯을 껐다 켜 주세요.';
+      showRaw({ step:'bridge-diagnosis', url:BRIDGE, error:det, ping:(p || null) });
+      return 'PC에서 똑똑수첩 위젯(런처)이 켜져 있어야 주차할인을 쓸 수 있습니다.\n위젯을 켠 뒤 다시 시도해 주세요.\n' + t;
+    }
+    if(e && (e.message === 'timeout')) return '응답이 없습니다. 위젯이 켜져 있는지 확인해 주세요.\n[상세: ' + det + ']';
+    /* 위젯은 켜져 있는데(j.ok=false) 위젯 → 주차 서버 통신이 실패한 경우 — 실제 원인을 그대로 보여 줍니다 */
+    if(e && e.bridgeDown && e.message && e.message !== 'bridge') return '주차 서버 연결 오류: ' + e.message + '\n[상세: ' + det + ']';
+    return 'PC에서 똑똑수첩 위젯(런처)이 켜져 있어야 주차할인을 쓸 수 있습니다.\n위젯을 켠 뒤 다시 시도해 주세요.\n[상세: ' + det + ']';
+  }
+
+  /* ── 로그인 / 토큰 ──────────────────────────────────────────── */
+  function login(id, pw){
+    return api('POST', P('auth'), {
+      form: { username: id, password: pw, grant_type: 'password' },
+      timeout: 20000
+    }).then(function(r){
+      var d = r.data || {};
+      if(r.status !== 200 || !d.access_token) throw new Error(errText(r));
+      S.at = d.access_token; S.rt = d.refresh_token || ''; S.exp = jwtExp(S.at);
+      persist();
+      return true;
+    });
+  }
+  function refresh(){
+    if(!S.rt) return Promise.reject(new Error('no-refresh'));
+    return api('POST', P('auth'), { form: { refresh_token: S.rt, grant_type: 'refresh_token' }, timeout: 20000 })
+      .then(function(r){
+        var d = r.data || {};
+        if(r.status !== 200 || !d.access_token) throw new Error(errText(r));
+        S.at = d.access_token; S.rt = d.refresh_token || S.rt; S.exp = jwtExp(S.at);
+        persist();
+        return true;
+      });
+  }
+  function ensureToken(){
+    if(S.at && S.exp && S.exp - Date.now() > 60000) return Promise.resolve(true);
+    if(S.rt){ return refresh().catch(function(){ return login(S.id, S.pw); }); }
+    return login(S.id, S.pw);
+  }
+  /* 인증이 필요한 호출 — 401 이면 토큰을 새로 받아 한 번만 다시 시도 */
+  function call(method, path, body, opt){
+    opt = opt || {};
+    return ensureToken().then(function(){
+      return api(method, path, { token: S.at, json: body, timeout: opt.timeout });
+    }).then(function(r){
+      if(r.status === 401){
+        return refresh().catch(function(){ return login(S.id, S.pw); }).then(function(){
+          return api(method, path, { token: S.at, json: body, timeout: opt.timeout });
+        });
+      }
+      return r;
+    });
+  }
+
+  /* ── 매장 정보 · 할인 상품 · 크레딧 ─────────────────────────── */
+  function loadStore(){
+    return call('GET', P('store')).then(function(r){
+      var d = r.data || {};
+      showRaw({ step:'store', status:r.status, data:d });
+      if(r.status !== 200){ openDebug(); throw new Error(errText(r)); }
+      /* v95 — 서버가 { data:{...} } · [{...}] · { result:{...} } 로 한 겹 더 감싸 보내는 경우를 풉니다.
+         (주차 콘솔도 매장 정보 응답을 s.data 로 한 번 더 꺼내 씁니다) */
+      var u = (d && d.data && typeof d.data === 'object') ? (Array.isArray(d.data) ? d.data[0] : d.data)
+            : (Array.isArray(d) ? d[0] : (d && d.result && typeof d.result === 'object' ? d.result : d)) || {};
+      function pick(obj, keys){
+        if(!obj || typeof obj !== 'object') return '';
+        for(var i = 0; i < keys.length; i++){
+          var v = obj[keys[i]];
+          if(v !== undefined && v !== null && v !== '') return v;
+        }
+        return '';
+      }
+      var K_SITE = ['siteId','site_id','site'], K_STORE = ['storeId','store_id','store'], K_NAME = ['name','storeName','store_name'];
+      S.siteId  = pick(u, K_SITE)  || pick(d, K_SITE)
+                || (u.site  && (u.site.siteId  || u.site.id))  || (d.site  && (d.site.siteId  || d.site.id))  || '';
+      S.storeId = pick(u, K_STORE) || pick(d, K_STORE)
+                || (u.store && (u.store.storeId || u.store.id)) || (d.store && (d.store.storeId || d.store.id)) || '';
+      /* site/store 가 문자열 id 로만 온 경우 */
+      if(typeof S.siteId === 'object')  S.siteId  = S.siteId.siteId  || S.siteId.id  || '';
+      if(typeof S.storeId === 'object') S.storeId = S.storeId.storeId || S.storeId.id || '';
+      S.storeName = pick(u, K_NAME) || pick(d, K_NAME)
+                || (u.store && u.store.name) || (d.store && d.store.name) || '내 매장';
+      S.account = pick(u, ['account','userId','userName']) || pick(d, ['account','userId','userName']) || S.id;
+      if(!S.siteId || !S.storeId){
+        /* v96 — '이 계정에서 매장 정보…' 가 났을 때 API 원문을 자동으로 펼칩니다 */
+        openDebug();
+        throw new Error('이 계정에서 매장 정보(siteId·storeId)를 찾지 못했습니다. 응답: ' + JSON.stringify(d).slice(0, 240));
+      }
+      return true;
+    });
+  }
+  function loadDiscounts(){
+    return call('GET', P('discounts') + encodeURIComponent(S.siteId) + '/' + encodeURIComponent(S.storeId))
+      .then(function(r){
+        var raw = r && r.data;
+        var ok = !!r && (r.status === 200 || r.status === 201);
+        var list = ok ? pickList(raw) : [];
+        S.discounts = list;
+        S.discountErr = '';
+        showRaw({ step:'discounts', status:r ? r.status : 0, siteId:S.siteId, storeId:S.storeId, count:list.length, data:list, raw: list.length ? undefined : raw });
+        if(!ok){
+          S.discountErr = '할인 상품을 불러오지 못했습니다 (' + errText(r) + ') · 아래 「API 원문 보기」를 펼쳐 담당자에게 보내 주세요.';
+          openDebug();
+        } else if(!list.length){
+          S.discountErr = '할인 상품 목록이 비어 있습니다. 아래 「API 원문 보기」를 펼쳐 담당자에게 보내 주세요.';
+          openDebug();
+        }
+        /* 이미 조회해 둔 차량이 있으면 할인 칸을 바로 다시 그립니다 */
+        if(S.vehicles && S.vehicles.length){
+          renderList();
+          Object.keys(S.history || {}).forEach(function(k){ renderHistory(k); });
+        }
+        return list;
+      });
+  }
+  function loadCredit(){
+    return call('GET', P('credit') + encodeURIComponent(S.siteId) + '/' + encodeURIComponent(S.storeId))
+      .then(function(r){
+        var v = pickNumber(r && r.data);
+        $('pkCredit').innerHTML = '스토어 크레딧 ' + (v == null ? '-' : ('<b>' + Number(v).toLocaleString('ko-KR') + '원</b>'));
+        showRaw({ step:'credit', status:r ? r.status : 0, value:v, raw: v == null ? (r && r.data) : undefined });
+      }).catch(function(){ $('pkCredit').textContent = ''; });
+  }
+  function discountLabel(it){
+    var name = it.discountItemName || it.name || '할인';
+    var base = (it.discountBases && it.discountBases[0]) || {};
+    var unit = '';
+    if(base.ratioType === 'T') unit = base.ratioValue + '분';
+    else if(base.ratioType === 'D') unit = base.ratioValue + '일';
+    else if(base.ratioType === 'M') unit = base.ratioValue + '개월';
+    else if(base.ratioType === 'P') unit = base.ratioValue + '%';
+    return { name: name, unit: unit, price: it.storeSellPrice };
+  }
+  function remainText(it){
+    var lp = it.limitPolicy || {};
+    if(lp.limitTermsType === 'MONTH') return '이번 달 말까지 ' + (lp.remainingCount != null ? lp.remainingCount : 0) + '개';
+    if(lp.limitTermsType === 'DAY') return '오늘까지 ' + (lp.remainingCount != null ? lp.remainingCount : 0) + '개';
+    return '제한없음';
+  }
+
+  /* ── 화면 ─────────────────────────────────────────────────── */
+  function renderShell(){
+    $('pkStore').textContent = S.storeName || '내 매장';
+    $('pkWho').textContent = (S.account ? S.account + ' · ' : '') + '자동 로그인 중';
+  }
+  function renderList(){
+    var box = $('pkList');
+    if(!S.vehicles.length){
+      box.innerHTML = '<div class="pk-empty">' + (S.lastQuery ? '입차 중인 차량이 없습니다. 번호를 다시 확인해 주세요.' : '4자리 차량번호를 입력하면 입차 중인 차량이 나옵니다.') + '</div>';
+      return;
+    }
+    var html = '';
+    S.vehicles.forEach(function(v, idx){
+      var id = v._id || v.id || ('v' + idx);
+      var plate = v.plateNumber || v.plate || v.vehicleNumber || '-';
+      var img = v.inImageUri || v.imageUri || v.inImageUrl || '';
+      var tag = (v.inCarType && v.inCarType !== 'GENERAL') ? '<span class="pk-tag">' + esc(v.inCarType === 'SEASON' ? '정기권' : v.inCarType) + '</span>' : '<span class="pk-tag gray">입차중</span>';
+      var oneOpen = (S.vehicles.length === 1);
+      html += '<div class="pk-v' + (oneOpen ? ' open' : '') + '" data-id="' + esc(id) + '">' +
+        '<div class="pk-vh"><span class="pk-plate">' + esc(plate) + '</span>' + tag +
+          '<button class="pk-mini pk-vact" type="button" data-act="toggle">' + (oneOpen ? '할인 닫기' : '할인 열기') + '</button></div>' +
+        '<div class="pk-vbody">' +
+          (img ? '<img class="pk-img" src="' + esc(img) + '" alt="입차 사진" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
+          '<div class="pk-vmeta">' +
+            '<div>입차 <b>' + fmtTime(v.inTime) + '</b></div>' +
+            '<div>주차 <b>' + durText(v.inTime) + '</b></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="pk-dl" data-dl="' + esc(id) + '">' + discountBoxHtml(id) + '</div>' +
+      '</div>';
+    });
+    box.innerHTML = html;
+
+    box.querySelectorAll('[data-act="toggle"]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var card = btn.closest('.pk-v');
+        card.classList.toggle('open');
+        btn.textContent = card.classList.contains('open') ? '할인 닫기' : '할인 열기';
+      });
+    });
+    box.querySelectorAll('.pk-again').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(btn.disabled) return;
+        btn.disabled = true;
+        btn.textContent = '불러오는 중…';
+        loadDiscounts().catch(function(){}).then(function(){
+          S.discounts = S.discounts || [];
+          renderList();
+          Object.keys(S.history || {}).forEach(function(k){ renderHistory(k); });
+        });
+      });
+    });
+    box.querySelectorAll('.pk-apply-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){ onApply(btn); });
+    });
+    box.querySelectorAll('.pk-qty button').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var inp = btn.parentNode.querySelector('input');
+        var n = parseInt(inp.value, 10) || 1;
+        n = btn.getAttribute('data-d') === '-' ? Math.max(1, n - 1) : Math.min(20, n + 1);
+        inp.value = String(n);
+      });
+    });
+  }
+  function discountBoxHtml(vid){
+    if(!S.discounts || !S.discounts.length){
+      return '<div class="pk-empty" style="padding:10px">' +
+        esc(S.discountErr || '할인 상품을 불러오지 못했습니다. 아래 「API 원문 보기」를 펼쳐 담당자에게 보내 주세요.') +
+        '<br><button class="pk-mini pk-again" type="button" style="margin-top:8px">다시 불러오기</button></div>';
+    }
+    var h = '';
+    S.discounts.forEach(function(it, i){
+      var L = discountLabel(it);
+      h += '<label class="pk-opt"><input type="radio" name="pkopt_' + esc(vid) + '" value="' + esc(it.discountItemId) + '"' + (i === 0 ? ' checked' : '') + '>' +
+        '<span class="nm">' + esc(L.name) + '</span>' +
+        '<span class="rt">' + (L.price != null ? Number(L.price).toLocaleString('ko-KR') + '원' : '') + (L.unit ? '<br>' + esc(L.unit) : '') + '<br>' + esc(remainText(it)) + '</span></label>';
+    });
+    h += '<div class="pk-apply">' +
+      '<div class="pk-qty"><button type="button" data-d="-" aria-label="줄이기">−</button><input class="pk-count" type="text" inputmode="numeric" value="1" aria-label="매수"><button type="button" data-d="+" aria-label="늘리기">+</button></div>' +
+      '<input class="pk-memo" type="text" maxlength="40" placeholder="메모(선택)" aria-label="메모">' +
+      '<button class="pk-btn sm pk-apply-btn" type="button" data-vid="' + esc(vid) + '">할인 적용</button>' +
+      '</div>' +
+      '<div class="pk-hist" data-hist="' + esc(vid) + '"></div>';
+    return h;
+  }
+  function renderHistory(vid){
+    var box = page.querySelector('[data-hist="' + vid + '"]');
+    if(!box) return;
+    var rows = S.history[vid] || [];
+    if(!rows.length){ box.innerHTML = ''; return; }
+    var ST = { WAIT:'미사용', FINISH:'사용완료', CANCEL:'적용 취소' };
+    var h = '';
+    rows.forEach(function(r){
+      var st = r.discountUseState || '';
+      h += '<div class="pk-hrow"><span class="st ' + esc(st) + '">' + esc(ST[st] || st) + '</span>' +
+        '<span>' + esc(r.discountItemName || '할인') + ' ×' + esc(r.applyCount || 1) + '</span>' +
+        '<span style="margin-left:auto">' + fmtTime(r.applyTime) + '</span></div>';
+    });
+    box.innerHTML = h;
+  }
+  function loadHistory(v){
+    var vid = v._id || v.id;
+    var q = '?inId=' + encodeURIComponent(vid) + '&inOrderId=' + encodeURIComponent(v.lastOrderId || '');
+    return call('GET', P('useList') + encodeURIComponent(S.siteId) + '/' + encodeURIComponent(S.storeId) + q)
+      .then(function(r){
+        var list = (r && (r.status === 200 || r.status === 201)) ? pickList(r.data) : [];
+        S.history[vid] = list;
+        if(r && r.status !== 200 && r.status !== 201){
+          showRaw({ step:'useList', status:r.status, inId:vid, raw:r.data });
+        }
+        renderHistory(vid);
+      }).catch(function(){});
+  }
+
+  /* ── 조회 ─────────────────────────────────────────────────── */
+  function search(){
+    if(S.busy) return;
+    var plate = ($('pkPlate').value || '').replace(/\D/g, '').slice(0, 4);
+    $('pkPlate').value = plate;
+    if(plate.length !== 4){ say('4자리 차량번호를 입력해 주세요.', 'err', true); $('pkPlate').focus(); return; }
+    S.busy = true;
+    $('pkSearchBtn').disabled = true;
+    say('조회 중입니다…', '', true);
+    S.lastQuery = true;
+    var from = new Date(); from.setHours(0,0,0,0);
+    var q = '?sortBy=inTime-1&searchType=NOT_OUT&plateNumber=' + encodeURIComponent(plate) +
+            '&inTimeGTE=' + from.getTime() + '&inTimeLTE=' + (from.getTime() + 86400000 - 1) + '&rows=20';
+    call('GET', P('traffic') + encodeURIComponent(S.siteId) + q, null, { timeout: 20000 })
+      .then(function(r){
+        var d = r.data || {};
+        /* v97 — 실제 응답은 { meta:{count}, data:{ content:[...] } } 로 한 겹 더 감싸 옵니다.
+           안쪽 data 를 먼저 풀어야 meta.count 가 있어도 목록이 비지 않습니다. */
+        var inner = (d && d.data && typeof d.data === 'object') ? d.data : d;
+        var list = inner.content || inner.items || d.content || d.items ||
+                   (Array.isArray(inner) ? inner : (Array.isArray(d) ? d : []));
+        S.vehicles = list.map(function(v){ return v; });
+        showRaw({ step:'traffic', status:r.status, meta:d.meta || null, content:list, raw: list.length ? undefined : d });
+        if(r.status !== 200) throw new Error(errText(r));
+        renderList();
+        if(!list.length) say('입차 중인 차량이 없습니다.', 'err', true);
+        else {
+          say(list.length + '대를 찾았습니다.', 'ok', true);
+          list.forEach(function(v){ loadHistory(v); });
+        }
+      }).catch(function(e){
+        say(e && e.message && e.message.indexOf('HTTP') === 0 ? e.message : bridgeHint(e), 'err', true);
+      }).then(function(){ S.busy = false; $('pkSearchBtn').disabled = false; });
+  }
+
+  /* ── 할인 적용 (운영 계정의 할인권을 씁니다 — 한 번 더 확인) ── */
+  function onApply(btn){
+    var vid = btn.getAttribute('data-vid');
+    var card = btn.closest('.pk-v');
+    var v = null;
+    S.vehicles.forEach(function(x){ if(String(x._id || x.id) === String(vid)) v = x; });
+    if(!v){ say('적용할 차량을 다시 선택해 주세요.', 'err', true); return; }
+    var radio = card.querySelector('input[type="radio"]:checked');
+    if(!radio){ say('할인 상품을 선택해 주세요.', 'err', true); return; }
+    var itemId = radio.value;
+    var it = null;
+    S.discounts.forEach(function(x){ if(String(x.discountItemId) === String(itemId)) it = x; });
+    var count = parseInt(card.querySelector('.pk-count').value, 10) || 1;
+    var memo = (card.querySelector('.pk-memo').value || '').slice(0, 40);
+    var L = it ? discountLabel(it) : { name:'할인' };
+    var plate = v.plateNumber || v.plate || '';
+    var q = plate + ' 차량에 ' + L.name + (L.unit ? '(' + L.unit + ')' : '') + ' ' + count + '매를 적용할까요?\n\n' +
+            '· 실제 매장 할인권이 차감됩니다.\n· 취소는 아래 적용 내역에서 할 수 있습니다.';
+    if(!window.confirm(q)) return;
+    if(S.busy) return;
+    S.busy = true;
+    btn.disabled = true;
+    btn.textContent = '적용 중…';
+    call('PUT', P('use') + encodeURIComponent(S.siteId) + '/' + encodeURIComponent(itemId),
+         { inId: v._id || v.id, inOrderId: v.lastOrderId || '', applyCount: count, memo: memo })
+      .then(function(r){
+        var raw = r && r.data;
+        showRaw({ step:'use', status:r ? r.status : 0, result:pickField(raw, ['resultCd','resultCode','resultMessage','message']), data:raw });
+        var cd = String(pickField(raw, ['resultCd','resultCode']) || '');
+        var ok = !!r && (r.status === 200 || r.status === 201) && (!cd || cd.toUpperCase() === 'SUCCESS');
+        if(!ok) throw new Error(errText(r));
+        say(L.name + ' ' + count + '매를 적용했습니다.', 'ok', true);
+        loadHistory(v);
+        loadCredit();
+      }).catch(function(e){
+        say(e && e.message && e.message.indexOf('HTTP') === 0 ? e.message : bridgeHint(e), 'err', true);
+      }).then(function(){
+        S.busy = false; btn.disabled = false; btn.textContent = '할인 적용';
+      });
+  }
+
+  /* ── 로그인/로그아웃 ──────────────────────────────────────── */
+  function showLogin(){
+    $('pkLoginCard').hidden = false;
+    $('pkMain').hidden = true;
+    if(S.id){ $('pkId').value = S.id; $('pkId').readOnly = false; }
+    if(S.pw){ $('pkPw').value = S.pw; }
+  }
+  function showMain(){
+    $('pkLoginCard').hidden = true;
+    $('pkMain').hidden = false;
+    renderShell();
+  }
+  function doLogin(id, pw, save){
+    /* 저장은 로그인이 실제로 성공한 뒤에만 합니다(login() 안의 persist) */
+    S.id = id; S.pw = pw; S.save = !!save;
+    S.raws = {}; S.discountErr = '';
+    say('로그인 중입니다…');
+    return login(id, pw)
+      .then(loadStore)
+      .then(function(){ showMain(); return Promise.all([loadDiscounts(), loadCredit()]); })
+      .then(function(){
+        say('', '');
+        setTimeout(function(){ try{ $('pkPlate').focus(); }catch(e){} }, 120);
+      });
+  }
+  function logout(){
+    var tk = S.at;
+    var done = function(){
+      S.at = ''; S.rt = ''; S.exp = 0;
+      S.siteId = ''; S.storeId = ''; S.storeName = ''; S.discounts = []; S.vehicles = []; S.history = {};
+      persist();
+      if(!S.save) { /* 저장하지 않기로 했으면 지금 지웁니다 */ }
+      try{ localStorage.removeItem(SK); }catch(e){}
+      S.id = ''; S.pw = '';
+      $('pkPw').value = ''; $('pkPlate').value = '';
+      $('pkList').innerHTML = '<div class="pk-empty">4자리 차량번호를 입력하면 입차 중인 차량이 나옵니다.</div>';
+      showLogin();
+      say('로그아웃했습니다.', 'ok');
+    };
+    if(!tk){ done(); return; }
+    api('POST', P('logout'), { token: tk }).then(done).catch(done);
+  }
+
+  /* ── 시작 ─────────────────────────────────────────────────── */
+  function boot(){
+    if(S.booted) return;
+    /* v125 — 주차 콘솔 호출 경로는 초대코드 인증 기기만 서버에서 받습니다.
+       아직 없으면(받는 중) 화면을 채우지 않고, 받아 오면 그때 이어서 시작합니다. */
+    if(!parkCfg()){
+      say('주차 설정을 서버에서 받아오는 중입니다…', '');
+      try{ if(window.SecureData) window.SecureData.refresh(); }catch(e){}
+      if(window.SecureData && window.SecureData.onData && !S.cfgWait){
+        S.cfgWait = true;
+        window.SecureData.onData(function(){ if(parkCfg()){ S.booted = false; boot(); } });
+      }
+      return;
+    }
+    S.booted = true;
+    store();
+    if(S.id && S.pw){
+      say('자동 로그인 중입니다…');
+      doLogin(S.id, S.pw, true).then(function(){
+        say('', '');
+      }).catch(function(e){
+        showLogin();
+        say(e && e.message && e.message.indexOf('HTTP') === 0 ? e.message : bridgeHint(e), 'err');
+      });
+    } else {
+      showLogin();
+    }
+  }
+
+  $('pkGo').addEventListener('click', function(){
+    var id = ($('pkId').value || '').trim();
+    var pw = $('pkPw').value || '';
+    if(!id){ say('아이디를 입력해 주세요.', 'err'); $('pkId').focus(); return; }
+    if(!pw){ say('비밀번호를 입력해 주세요.', 'err'); $('pkPw').focus(); return; }
+    $('pkGo').disabled = true;
+    doLogin(id, pw, $('pkSave').checked).catch(function(e){
+      var m = (e && e.message) ? e.message : '';
+      if(/invalid_grant|Bad credentials|사용자|비밀번호/i.test(m)) say('아이디 또는 비밀번호가 맞지 않습니다.', 'err');
+      else if(m.indexOf('HTTP') === 0) say(m, 'err');
+      else say(bridgeHint(e), 'err');
+    }).then(function(){ $('pkGo').disabled = false; });
+  });
+  $('pkPw').addEventListener('keydown', function(e){ if(e.key === 'Enter') $('pkGo').click(); });
+  /* 위젯 연결 점검 (v94) — 로그인 없이 이 PC 의 런처 브릿지가 살아 있는지 /ping 만으로 확인 */
+  if($('pkPing')) $('pkPing').addEventListener('click', function(){
+    var out = $('pkPingOut');
+    if(out) out.textContent = '확인 중…';
+    pingBridge(1500).then(function(p){
+      if(out) out.textContent = p.ok
+        ? ('정상 · 위젯 v' + ((p.json && p.json.ver) || '?') + ' · /parcs ' + ((p.json && p.json.parcs) || '?'))
+        : (p.why === 'timeout' ? '응답 없음(1.5초)' : '실패 — ' + (p.detail || 'unknown'));
+      showRaw({ step:'ping', ok:p.ok, status:p.status || 0, why:p.why || '', detail:p.detail || '', body:p.text || '' });
+    });
+  });
+  $('pkOut').addEventListener('click', function(){
+    if(window.confirm('로그아웃할까요?\n저장된 아이디·비밀번호도 이 기기에서 지워집니다.')) logout();
+  });
+  $('pkForm').addEventListener('submit', function(e){ e.preventDefault(); search(); });
+  $('pkPlate').addEventListener('input', function(){
+    var v = ($('pkPlate').value || '').replace(/\D/g, '').slice(0, 4);
+    if(v !== $('pkPlate').value) $('pkPlate').value = v;
+    if(v.length === 4) search();
+  });
+  window.__pkBoot = boot;   /* 탭 전환기(show)가 이 화면으로 바꿀 때 부릅니다 */
+  var tabBtn = document.querySelector('.tab[data-tab="park"]');
+  if(tabBtn) tabBtn.addEventListener('click', function(){ setTimeout(boot, 30); });
+  if(page.classList.contains('on')) setTimeout(boot, 60);   /* 해시로 바로 열린 경우 */
+})();

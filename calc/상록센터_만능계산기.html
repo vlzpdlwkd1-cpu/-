@@ -8,6 +8,7 @@
 <!-- 상록센터_만능계산기.html — 단일 파일 배포본 (index.html 과 같은 내용) -->
 <meta name="description" content="똑똑수첩 — 일반 계산기, SNPS 목표 계산, SNPS 발송 스케줄과 2027년 공휴일">
 <style>
+/* 똑똑수첩 — 화면 스타일 (index.html 의 <style> 을 그대로 옮겼습니다 · v133) */
   :root{
     --bg:#EAF2FC;
     --bg2:#D8E7F9;
@@ -1292,6 +1293,15 @@
     .itab{font-size:11.5px;padding:7px 3px}
   }
 
+  /* ── v133 · 사내 교육자료 잠금 안내 (본문은 인증 기기만 서버에서 받습니다) ── */
+  .edu-lock{display:flex;flex-direction:column;align-items:center;gap:7px;padding:26px 16px;margin:6px 0 2px;
+    text-align:center;border:1px dashed var(--line);border-radius:14px;background:rgba(255,255,255,.62);
+    color:var(--ink-dim);font-size:11.5px;font-weight:700;line-height:1.55}
+  .edu-lock[hidden]{display:none!important}
+  .edu-lock b{font-size:13px;font-weight:800;color:var(--ink)}
+  .edu-lock-b{margin-top:2px;border:1px solid var(--accent-line);background:#fff;color:var(--accent);
+    font:inherit;font-weight:800;padding:7px 14px;border-radius:10px;cursor:pointer}
+
   /* ══════════ 9페이지 · 업무교육자료 (v102) ══════════ */
   #page-edu.on{display:flex;flex-direction:column;min-height:0}
   .edu-wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px;padding:0 12px calc(10px + env(safe-area-inset-bottom))}
@@ -2061,6 +2071,8 @@
   .wm-grid.big .wm-card.on .wm-q{width:min(100%,340px);margin:0 auto;padding:8px}
   .wm-note{margin:0;font-size:10px;font-weight:700;line-height:1.5;color:var(--ink-dim);text-align:center}
   .wm-note b{font-weight:800;color:var(--accent);word-break:break-all}
+  /* v133 — 인증 전·불러오는 중 안내 */
+  .wm-lock{padding:18px 10px;text-align:center;font-size:11px;font-weight:700;line-height:1.55;color:var(--ink-dim);word-break:keep-all}
   @media (max-width:440px){
     .ub .lbl-wifi{display:none}
     .wm-card{padding:6px 6px 6px}
@@ -3576,6 +3588,7 @@
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
 <script>
+
 /* ══════════════ 초대코드 잠금 · 서버 판정 ══════════════
    · 이 파일에는 코드도 해시 목록도 없습니다. 서버가 "1회용 + 기기 1대 고정"으로 판정합니다.
    · 서버: Google Apps Script 웹 앱 「상록센터 만능계산기 초대코드 서버」
@@ -3596,6 +3609,7 @@ window.INVITE_DEVICE_KEY = 'sangrokDeviceId';
 <!-- INVITE-GATE:HEAD:END -->
 <!-- BRIDGE-TOKEN:HEAD:START — v122 · 런처가 넘긴 이번 설치의 로컬 브릿지(127.0.0.1:47391) 토큰 -->
 <script>
+
 /* ══════════════════ 로컬 브릿지 토큰 (v122) ══════════════════
    · PC 위젯(똑똑수첩 런처 v93+)이 앱 창을 열 때 주소에 ?bt=<32자 hex> 를 붙입니다.
    · 여기서 곧바로 읽어 메모리(window.BRIDGE_TOKEN)·sessionStorage 에 보관하고, 주소에서는
@@ -5985,7 +5999,8 @@ window.__SB_DATA__ = {"repair-prices":[
   "note": "basis=단가 기준일(값을 모은 날) · checked=최근 대조일(공식 공개 단가와 다시 맞춰 본 날)"
 }};
 </script>
-<script id="sb-data">
+<script>
+
 /* ══════════════════ 데이터 로더 (v74 · v82) ══════════════════
    큰 정적 데이터(예상수리비 · 방수 포인트)는 data/*.json 에서 불러옵니다. (용어집은 v123부터 서버 인증 내려받기)
    글자·가격 하나를 고쳐도 앱 전체(index.html)를 다시 받지 않아도 됩니다.
@@ -5994,7 +6009,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v132';
+  var VER = 'v133';
   var EMB = window.__SB_DATA__ || {};
   var cache = {};
   function get(name){
@@ -8542,486 +8557,15 @@ window.__SB_DATA__ = {"repair-prices":[
       </div>
 
       <div class="edu-scroll" id="eduScroll">
+        <!-- v133 — 본문은 초대코드를 통과한 기기만 서버(action=protectedData)에서 받습니다 -->
+        <div class="edu-lock" id="eduLock" role="status" aria-live="polite">
+          <b>사내 교육자료는 초대코드 인증 기기에서만 표시됩니다</b>
+          <span id="eduLockMsg">자료를 불러오는 중입니다…</span>
+          <button class="edu-lock-b" type="button" id="eduLockRetry">다시 불러오기</button>
+        </div>
         <div id="eduBasic" role="tabpanel" aria-label="휴대폰 기초">
 <!-- EDU-PHONE-BASIC:START -->
-      <!-- ══════════════════ 09 업무교육자료 > 휴대폰기초 (v102) ══════════════════
-           · 사내 교육자료(엑셀) 내용을 빠짐없이 옮기고, 오타만 바로잡았습니다.
-           · 사진 대신 화면과 어울리는 벡터(SVG) 도해로 그렸습니다 — 누르면 확대.
-           · data-row 가 붙은 줄은 위 검색창에서 걸러집니다. -->
 
-      <section class="edu-sec" data-k="LTE 통신기술 기반기술 반송파 변조 다중 캐리어 CA 3CA MPTCP MIMO OFDM CDMA TDMA FDMA GSM WCDMA 2세대 4세대 5세대">
-        <h3 class="edu-h"><span class="edu-no">01</span>LTE 기반기술 · 통신기술</h3>
-
-        <div class="edu-sub" data-row><b>LTE 기반기술</b></div>
-        <div class="edu-row" data-row><b>다중 반송파 변조 방식</b><span>여러 주파수(반송파)를 묶어 데이터를 나눠 보내는 방식</span></div>
-        <div class="edu-row" data-row><b>Multi Carrier</b><span>다중 반송파 · 여러 반송파를 동시에 사용</span></div>
-        <div class="edu-row" data-row><b>Carrier Aggregation</b><span>반송파 집성 — 서로 다른 대역을 하나로 묶음</span></div>
-
-        <div class="edu-sub" data-row><b>통신기술</b> · <em>반송파 변조 방식</em></div>
-        <div class="edu-row" data-row><b>2세대</b><span>CDMA, TDMA, FDMA</span></div>
-        <div class="edu-row" data-row><b>4세대</b><span>OFDM</span></div>
-        <div class="edu-row" data-row><b>동기식</b><span>CDMA — IS-95계열과 호환 가능</span></div>
-        <div class="edu-row" data-row><b>비동기식</b><span>GSM</span></div>
-        <div class="edu-row" data-row><b>GSM 특징</b><span>부가서비스 다양성 상대적 우세</span></div>
-        <div class="edu-row" data-row><b>GSM 특징</b><span>기지국 설치용이, 용량 개선, 지능망 서비스 상대적 우세</span></div>
-        <div class="edu-row" data-row><b>CA</b><span>서로 다른 대역의 주파수를 하나로 묶어서 사용</span></div>
-        <div class="edu-row" data-row><b>3CA</b><span>주파수 대역 3개를 하나로 합쳐 대역폭을 늘리는 기술 (4G)</span></div>
-        <div class="edu-row" data-row><b>MPTCP</b><span>서로 다른 네트워크를 병행 접속하여 데이터 속도 향상 (4G)</span></div>
-        <div class="edu-row" data-row><b>MIMO</b><span>2개의 안테나가 동시에 동작 — 고속의 데이터 교환 가능</span></div>
-        <div class="edu-row" data-row><b>광대역 LTE</b><span>같은 대역의 주파수를 확장하여 사용</span></div>
-        <div class="edu-row" data-row><b>SK 세대 흐름</b><span>CDMA(2G) → WCDMA(3G) → LTE(4G)</span></div>
-      </section>
-
-      <section class="edu-sec" data-k="5G 기반 기술 massive MIMO 대용량 안테나">
-        <h3 class="edu-h"><span class="edu-no">02</span>5G 기반 기술</h3>
-        <div class="edu-row" data-row><b>massive MIMO</b><span>수십 개의 안테나를 동시에 운용해 5G의 대용량·고속 전송을 만드는 핵심 기술</span></div>
-      </section>
-
-      <section class="edu-sec" data-k="셀룰러 시스템 주파수 재활용 셀 분할 로밍 핸드오프 핸드오버 BTS 기지국 MME 인터넷 교환국">
-        <h3 class="edu-h"><span class="edu-no">03</span>셀룰러 시스템</h3>
-        <div class="edu-row" data-row><b>주파수 재활용</b><span>같은 주파수를 다른 셀에서 사용 하는 것</span></div>
-        <div class="edu-row" data-row><b>셀 분할기법</b><span>가입자 용량을 극대화, 영구분할, 동적 분할</span></div>
-        <div class="edu-row" data-row><b>로밍</b><span>홈교환국을 벗어나 타 교환국에 있어도 서비스 가능</span></div>
-        <div class="edu-row" data-row><b>핸드오프</b><span>현재의 기지국에서 새로운 기지국으로 단절 없이 이동</span></div>
-        <div class="edu-row" data-row><b>BTS</b><span>기지국</span></div>
-        <div class="edu-row" data-row><b>MME</b><span>핸드오프가 가능하게 도움을 주는 역할 (두뇌 역할)</span></div>
-        <div class="edu-row" data-row><b>인터넷</b><span>컴포넌트 간의 통신수단 메시지에 대한 상세 정보</span></div>
-      </section>
-
-      <section class="edu-sec" data-k="Task 안드로이드 구조 Root Activity TOP Activity ART JVM RAM Applications Application Framework Activity Manager Window Manager content Manager Notification Manager Force Close Broadcast Receiver Libraries Kernel ANR">
-        <h3 class="edu-h"><span class="edu-no">04</span>Task · 안드로이드 구조</h3>
-        <div class="edu-row" data-row><b>Root Activity</b><span>처음에 추가</span></div>
-        <div class="edu-row" data-row><b>TOP Activity</b><span>마지막 추가</span></div>
-        <div class="edu-row" data-row><b>ART</b><span>ANDROID 에서 JVM의 역할을 담당, RAM 점유가 낮음</span></div>
-        <div class="edu-row" data-row><b>Applications</b><span>User 와의 Interface 관리 (최상위 계층)</span></div>
-        <div class="edu-row" data-row><b>Application Framework</b><span>어플리케이션 프로그램을 백그라운드 프로세스 형태로 존재하게 해주는 역할</span></div>
-        <div class="edu-row edu-ind" data-row><b>Activity Manager</b><span>App 생명 주기 관리</span></div>
-        <div class="edu-row edu-ind" data-row><b>Window Manager</b><span>window 모양, size 등을 관리 (화면)</span></div>
-        <div class="edu-row edu-ind" data-row><b>content Manager</b><span>App간 Data, 메시지 공유</span></div>
-        <div class="edu-row edu-ind" data-row><b>Notification Manager</b><span>화면 상단의 상태 표시줄 아이콘이나 알림 등을 보여줌</span></div>
-        <div class="edu-row" data-row><b>Force Close</b><span>예외 상황 발생 시 해당 앱 프로세스 종료, app 강제종료</span></div>
-        <div class="edu-row" data-row><b>Broadcast Receiver</b><span>시스템 메시지 (부팅, 전화 수신, 문자, 배터리 등)</span></div>
-        <div class="edu-row" data-row><b>Libraries</b><span>특정기능을 사용하기 위한 세부기능들을 모아 놓은 모듈 (데이터 베이스, 웹브라우저, 3d 그래픽 담당 Layer)</span></div>
-        <div class="edu-row" data-row><b>Android Kernel</b><span>메모리 관리 기법(LMK), 전원옵션 관리 등</span></div>
-        <div class="edu-row" data-row><b>Linux Kernel</b><span>메모리 관리, 프로세스 관리, 드라이버 관리, HW를 추상화 하는 드라이버 관리</span></div>
-        <div class="edu-row" data-row><b>ANR</b><span>Applications 영역 오류</span></div>
-
-        <figure class="edu-fig" data-row data-zoom="안드로이드 구조 계층 — Applications · Application Framework · Libraries · Android(Linux) Kernel">
-          <svg viewBox="0 0 340 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="안드로이드 구조 4계층 도해">
-            <defs>
-              <linearGradient id="edStack" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#EEF4FD"/><stop offset="1" stop-color="#DCE8F8"/>
-              </linearGradient>
-            </defs>
-            <rect width="340" height="190" fill="#F8FBFF"/>
-            <g font-family="'Noto Sans KR',system-ui,sans-serif">
-              <!-- 4 layers, top widest -->
-              <rect x="26" y="18" width="288" height="30" rx="8" fill="#DCE9FB" stroke="#B9CFEC"/>
-              <text x="170" y="38" text-anchor="middle" font-size="11.5" font-weight="800" fill="#16325E">Applications · User Interface (최상위)</text>
-
-              <rect x="42" y="56" width="256" height="46" rx="8" fill="url(#edStack)" stroke="#B9CFEC"/>
-              <text x="170" y="72" text-anchor="middle" font-size="11" font-weight="800" fill="#1E56C4">Application Framework</text>
-              <text x="170" y="90" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4A5A73">Activity · Window · content · Notification Manager</text>
-
-              <rect x="58" y="110" width="224" height="26" rx="8" fill="#EAF1FB" stroke="#C6D8EF"/>
-              <text x="170" y="128" text-anchor="middle" font-size="10.5" font-weight="800" fill="#2A4A7C">Libraries (DB · Web · 3D)</text>
-
-              <rect x="58" y="144" width="224" height="26" rx="8" fill="#E3ECF9" stroke="#C6D8EF"/>
-              <text x="170" y="162" text-anchor="middle" font-size="10.5" font-weight="800" fill="#2A4A7C">Android · Linux Kernel (LMK · 드라이버)</text>
-
-              <!-- 계층 표시 -->
-              <text x="26" y="12" font-size="8.5" font-weight="800" fill="#7A8AA3">TOP Activity</text>
-              <text x="326" y="12" text-anchor="end" font-size="8.5" font-weight="800" fill="#7A8AA3">ROOT ↓</text>
-            </g>
-          </svg>
-          <figcaption>안드로이드 구조 — 위에서 아래로 Applications → Framework → Libraries → Kernel</figcaption>
-        </figure>
-      </section>
-
-      <section class="edu-sec" data-k="Activity 생명주기 라이프사이클 onCreate onRestart onStart onStop onDestroy onPause State 상태 Active Pause Stopped Error Lock up Exception Panic Process Hang Blocked">
-        <h3 class="edu-h"><span class="edu-no">05</span>Activity 생명주기 · State · Error</h3>
-
-        <div class="edu-sub" data-row><b>Activity 생명주기</b> <em>시작 · 실행 · 활성 · 비활성화 · 정지 · 종료 되는 상태순환</em></div>
-        <div class="edu-row" data-row><b>onCreate</b><span>Activity 가 생성될 때 호출</span></div>
-        <div class="edu-row" data-row><b>onRestart</b><span>Background 로부터 Foreground로 재개되기 전에 호출</span></div>
-        <div class="edu-row" data-row><b>onStart</b><span>Activity가 사용자에게 보이기 직전에 호출 (표시 전)</span></div>
-        <div class="edu-row" data-row><b>onStop</b><span>Activity 가 사용자에게 보이지 않게 될 때 호출</span></div>
-        <div class="edu-row" data-row><b>onDestroy</b><span>Activity가 종료될 때 호출</span></div>
-        <div class="edu-row" data-row><b>onCreate</b><span>Activity가 생성될 때 호출</span></div>
-        <div class="edu-row" data-row><b>onPause</b><span>Activity가 다른 Activity로 바뀌거나 하면 호출</span></div>
-
-        <figure class="edu-fig" data-row data-zoom="Activity 생명주기 — onCreate → onStart → onResume → onPause → onStop → onDestroy">
-          <svg viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Activity 생명주기 6단계 흐름 도해">
-            <rect width="340" height="200" fill="#F8FBFF"/>
-            <g font-family="'Noto Sans KR',system-ui,sans-serif" font-size="9.6" font-weight="800">
-              <!-- 중앙 세로 흐름 -->
-              <rect x="128" y="10" width="84" height="22" rx="7" fill="#1E56C4"/>
-              <text x="170" y="25" text-anchor="middle" fill="#fff">onCreate</text>
-              <rect x="128" y="44" width="84" height="22" rx="7" fill="#3B76E8"/>
-              <text x="170" y="59" text-anchor="middle" fill="#fff">onStart</text>
-              <rect x="128" y="78" width="84" height="22" rx="7" fill="#22A552"/>
-              <text x="170" y="93" text-anchor="middle" fill="#fff">onResume</text>
-              <rect x="128" y="112" width="84" height="22" rx="7" fill="#E8A317"/>
-              <text x="170" y="127" text-anchor="middle" fill="#fff">onPause</text>
-              <rect x="128" y="146" width="84" height="22" rx="7" fill="#C2703A"/>
-              <text x="170" y="161" text-anchor="middle" fill="#fff">onStop</text>
-              <rect x="128" y="176" width="84" height="20" rx="7" fill="#8A94A6"/>
-              <text x="170" y="190" text-anchor="middle" fill="#fff">onDestroy</text>
-              <!-- 화살표 -->
-              <g stroke="#8FA6C6" stroke-width="1.6" fill="none" marker-end="url(#edArrow)">
-                <path d="M170 32v10"/><path d="M170 66v10"/><path d="M170 100v10"/><path d="M170 134v10"/><path d="M170 168v6"/>
-              </g>
-              <!-- onRestart (왼쪽) -->
-              <path d="M126 157c-40 0-52-30-52-52s14-44 52-44" stroke="#8FA6C6" stroke-width="1.6" fill="none" stroke-dasharray="4 3"/>
-              <rect x="26" y="50" width="72" height="20" rx="7" fill="#E7EFFD" stroke="#B9CFEC"/>
-              <text x="62" y="64" text-anchor="middle" fill="#1E56C4" font-size="9">onRestart</text>
-              <path d="M98 44l10 8-10 8" stroke="#8FA6C6" stroke-width="1.6" fill="none"/>
-              <!-- 상태 표시 -->
-              <text x="252" y="90" font-size="9" fill="#4A5A73">실행 · 활성</text>
-              <text x="252" y="124" font-size="9" fill="#4A5A73">비활성화</text>
-              <text x="252" y="158" font-size="9" fill="#4A5A73">정지</text>
-            </g>
-            <defs>
-              <marker id="edArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M0 0l10 5-10 5z" fill="#8FA6C6"/>
-              </marker>
-            </defs>
-          </svg>
-          <figcaption>Activity 생명주기 — 생성 → 표시 → 활성 → 비활성 → 정지 → 종료 (배경에서 돌아오면 onRestart)</figcaption>
-        </figure>
-
-        <div class="edu-sub" data-row><b>State (상태)</b></div>
-        <div class="edu-row" data-row><b>Active (실행)</b><span>사용자가 직접 사용하는 상태</span></div>
-        <div class="edu-row" data-row><b>Pause (일시정지)</b><span>포커스는 잃었지만 사용자에게 보이는 상태</span></div>
-        <div class="edu-row" data-row><b>Stopped (정지)</b><span>다른 액티비티에 의해 완전히 가려진 상태</span></div>
-
-        <div class="edu-sub" data-row><b>Error</b></div>
-        <div class="edu-row" data-row><b>Lock up</b><span>Device가 멈춰서 동작하지 않는 상황, 터치 및 하드웨어 키를 눌러도 반응 없음</span></div>
-        <div class="edu-row" data-row><b>Exception</b><span>프로그램 코드의 예외 상황이 발생한 경우</span></div>
-        <div class="edu-row" data-row><b>Panic</b><span>Linux 커널이 중요한 결함을 발견하면 이를 통지하고 설정에 따라 멈추거나 Reboot을 수행</span></div>
-        <div class="edu-row" data-row><b>Process Hang / Blocked</b><span>Process가 처리 되지 못하고 정체 중인 상황</span></div>
-      </section>
-
-      <section class="edu-sec" data-k="센서류 근접센서 자이로센서 가속도센서 지자기센서 제스쳐센서 Hall 센서 HRM 센서 심박수 나침반 네비게이션">
-        <h3 class="edu-h"><span class="edu-no">06</span>센서류</h3>
-        <div class="edu-row" data-row><b>근접센서</b><span>물체의 근접 거리 측정 (통화시 화면자동 꺼짐)</span></div>
-        <div class="edu-row" data-row><b>자이로센서</b><span>물체의 관성력을 전기로 검출 회전각을 감지 (제스쳐, 휴선)</span></div>
-        <div class="edu-row" data-row><b>가속도 센서</b><span>물체의 가속도 중력 등을 감지</span></div>
-        <div class="edu-row" data-row><b>지자기센서</b><span>자기장 흐름을 파악 방위각 탐지 (나침반, 네비)</span></div>
-        <div class="edu-row" data-row><b>제스쳐센서</b><span>손바닥에 반사되는 적외선을 감지 손동작 인식</span></div>
-        <div class="edu-row" data-row><b>Hall 센서</b><span>케이스의 탈부착, 폴딩동작 등 인식</span></div>
-        <div class="edu-row" data-row><b>HRM 센서</b><span>심박수 체크 등</span></div>
-      </section>
-
-      <section class="edu-sec" data-k="카메라 광각 망원 플리커 플레어 블루밍 모아레 비네팅 울트라 후면 카메라 배치도 레이저 AF 초광각 카메라 순서 줌">
-        <h3 class="edu-h"><span class="edu-no">07</span>카메라</h3>
-
-        <div class="edu-row" data-row><b>광각렌즈</b><span>조합된 렌즈들의 위치에 따라 넓은 화각을 제공</span></div>
-        <div class="edu-row" data-row><b>망원렌즈</b><span>떨어져 있는 물체를 확대</span></div>
-
-        <div class="edu-sub" data-row><b>5대 카메라 현상</b> <em>그림을 누르면 크게 볼 수 있어요</em></div>
-
-        <div class="edu-row" data-row><b>플리커 현상</b><span>카메라 촬영 시 검은 줄 형태의 밴드가 보여지는 현상</span></div>
-        <figure class="edu-fig" data-row data-zoom="플리커 현상 — 가로 밴드 / 세로 밴드">
-          <svg viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="플리커 현상 도해 — 사진으로 찍은 화면에 가로 밴드와 세로 밴드가 겹쳐 보이는 모습">
-            <defs>
-              <linearGradient id="edFlWall" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#E9EFF7"/><stop offset="1" stop-color="#C7D2E1"/>
-              </linearGradient>
-              <linearGradient id="edFlSky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#9CC6EE"/><stop offset="1" stop-color="#DDEBF7"/>
-              </linearGradient>
-              <clipPath id="edFlL"><rect x="16" y="20" width="144" height="128" rx="9"/></clipPath>
-              <clipPath id="edFlRL"><rect x="34" y="36" width="108" height="96" rx="6"/></clipPath>
-              <clipPath id="edFlR"><rect x="180" y="20" width="144" height="128" rx="9"/></clipPath>
-              <clipPath id="edFlRR"><rect x="198" y="36" width="108" height="96" rx="6"/></clipPath>
-            </defs>
-            <rect width="340" height="200" fill="#F8FBFF"/>
-            <!-- 왼쪽: 화면을 찍은 사진 + 가로 밴드 -->
-            <g clip-path="url(#edFlL)">
-              <rect x="16" y="20" width="144" height="128" fill="url(#edFlWall)"/>
-              <rect x="34" y="36" width="108" height="96" rx="6" fill="url(#edFlSky)"/>
-              <g clip-path="url(#edFlRL)">
-                <circle cx="112" cy="58" r="12" fill="#FFF4C9"/>
-                <path d="M34 108q26-22 52-4t56 4v30H34z" fill="#8FB79A"/>
-                <path d="M34 120q34-14 62 2t46-2v20H34z" fill="#6E9C7D"/>
-              </g>
-              <g fill="#141C2A" opacity=".5">
-                <rect x="16" y="30" width="144" height="6"/><rect x="16" y="50" width="144" height="6"/>
-                <rect x="16" y="70" width="144" height="6"/><rect x="16" y="90" width="144" height="6"/>
-                <rect x="16" y="110" width="144" height="6"/><rect x="16" y="130" width="144" height="6"/>
-              </g>
-            </g>
-            <rect x="16" y="20" width="144" height="128" rx="9" fill="none" stroke="#C6D3E4"/>
-            <!-- 오른쪽: 같은 장면 + 세로 밴드 -->
-            <g clip-path="url(#edFlR)">
-              <rect x="180" y="20" width="144" height="128" fill="url(#edFlWall)"/>
-              <rect x="198" y="36" width="108" height="96" rx="6" fill="url(#edFlSky)"/>
-              <g clip-path="url(#edFlRR)">
-                <circle cx="276" cy="58" r="12" fill="#FFF4C9"/>
-                <path d="M198 108q26-22 52-4t56 4v30H198z" fill="#8FB79A"/>
-                <path d="M198 120q34-14 62 2t46-2v20H198z" fill="#6E9C7D"/>
-              </g>
-              <g fill="#141C2A" opacity=".45">
-                <rect x="190" y="20" width="7" height="128"/><rect x="212" y="20" width="7" height="128"/>
-                <rect x="234" y="20" width="7" height="128"/><rect x="256" y="20" width="7" height="128"/>
-                <rect x="278" y="20" width="7" height="128"/><rect x="300" y="20" width="7" height="128"/>
-              </g>
-            </g>
-            <rect x="180" y="20" width="144" height="128" rx="9" fill="none" stroke="#C6D3E4"/>
-            <g font-family="'Noto Sans KR',system-ui,sans-serif" text-anchor="middle">
-              <text x="88" y="168" font-size="10.5" font-weight="800" fill="#33445C">가로 밴드</text>
-              <text x="88" y="182" font-size="9" font-weight="700" fill="#7A8AA3">형광등·조명 60Hz</text>
-              <text x="252" y="168" font-size="10.5" font-weight="800" fill="#33445C">세로 밴드</text>
-              <text x="252" y="182" font-size="9" font-weight="700" fill="#7A8AA3">LED·PWM 조광</text>
-            </g>
-          </svg>
-          <figcaption>플리커 — 조명의 깜빡임과 셔터 타이밍이 어긋나 검은 줄(밴드)이 생깁니다</figcaption>
-        </figure>
-
-        <div class="edu-row" data-row><b>플레어 현상</b><span>렌즈에 입사하는 광선이 표면 혹은 EDGE 부분에서 반사되는 경우 렌즈에 입사되는 경통에서의 반사로 인하여 상질을 저하시키는 현상</span></div>
-        <figure class="edu-fig" data-row data-zoom="플레어 현상 — 광원 옆 고스트·반사">
-          <svg viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="플레어 현상 도해 — 가로등 불빛 옆으로 초록 고스트와 보라 반사가 번지는 모습">
-            <defs>
-              <linearGradient id="edFlSky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#0A1220"/><stop offset="1" stop-color="#1C2C46"/>
-              </linearGradient>
-              <radialGradient id="edFlGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/>
-                <stop offset="42%" stop-color="#FFE9B8" stop-opacity=".5"/>
-                <stop offset="100%" stop-color="#FFD88A" stop-opacity="0"/>
-              </radialGradient>
-            </defs>
-            <rect width="340" height="200" fill="url(#edFlSky)"/>
-            <g fill="#0C1626">
-              <rect x="0" y="128" width="70" height="72"/><rect x="76" y="112" width="46" height="88"/>
-              <rect x="250" y="120" width="90" height="80"/><rect x="214" y="140" width="34" height="60"/>
-            </g>
-            <g fill="#E8D48A" opacity=".7">
-              <rect x="14" y="140" width="7" height="7"/><rect x="32" y="140" width="7" height="7"/>
-              <rect x="50" y="156" width="7" height="7"/><rect x="86" y="126" width="7" height="7"/>
-              <rect x="104" y="126" width="7" height="7"/><rect x="264" y="136" width="7" height="7"/>
-              <rect x="284" y="152" width="7" height="7"/><rect x="304" y="136" width="7" height="7"/>
-            </g>
-            <!-- 가로등 -->
-            <path d="M150 200V92c0-16 12-26 26-26" stroke="#54627A" stroke-width="3" fill="none"/>
-            <ellipse cx="180" cy="66" rx="64" ry="40" fill="url(#edFlGlow)"/>
-            <ellipse cx="180" cy="62" rx="15" ry="9" fill="#FFFDF4"/>
-            <!-- 고스트 -->
-            <circle cx="236" cy="108" r="17" fill="#7BE39A" opacity=".38"/>
-            <circle cx="236" cy="108" r="8" fill="#B8FFD0" opacity=".55"/>
-            <circle cx="258" cy="52" r="6" fill="#C08BFF" opacity=".7"/>
-            <circle cx="210" cy="150" r="4" fill="#7BE39A" opacity=".5"/>
-            <!-- 렌즈 결로 표시 -->
-            <circle cx="236" cy="108" r="26" fill="none" stroke="#8BE0A8" stroke-width="1" opacity=".35" stroke-dasharray="3 4"/>
-            <g font-family="'Noto Sans KR',system-ui,sans-serif">
-              <text x="14" y="24" font-size="10" font-weight="800" fill="#9FB2CE">광원</text>
-              <text x="240" y="140" font-size="10" font-weight="800" fill="#8BE0A8">고스트</text>
-              <text x="266" y="44" font-size="10" font-weight="800" fill="#C9A4FF">반사</text>
-            </g>
-          </svg>
-          <figcaption>플레어 — 렌즈 표면·경통에서 반사된 빛이 고스트(초록 원)와 색 번짐으로 나타납니다</figcaption>
-        </figure>
-
-        <div class="edu-row" data-row><b>블루밍 현상</b><span>밝은 광원을 촬영하다 보면 발생 되는 현상으로 밝은 광원을 중심으로 원형으로 퍼지는 현상</span></div>
-        <figure class="edu-fig" data-row data-zoom="블루밍 현상 — 밝은 광원 중심으로 원형 번짐">
-          <svg viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="블루밍 현상 도해 — 밝은 광원을 중심으로 빛이 부드럽게 원형으로 퍼지는 모습">
-            <defs>
-              <radialGradient id="edBlBg" cx="50%" cy="44%" r="62%">
-                <stop offset="0" stop-color="#1A2740"/><stop offset="1" stop-color="#070C15"/>
-              </radialGradient>
-              <radialGradient id="edBlHalo" cx="50%" cy="50%" r="50%">
-                <stop offset="0" stop-color="#FFFFFF" stop-opacity=".92"/>
-                <stop offset="0.22" stop-color="#FFF5D2" stop-opacity=".62"/>
-                <stop offset="0.48" stop-color="#FFD98A" stop-opacity=".26"/>
-                <stop offset="0.74" stop-color="#FFC44D" stop-opacity=".09"/>
-                <stop offset="1" stop-color="#FFC44D" stop-opacity="0"/>
-              </radialGradient>
-              <radialGradient id="edBlCore" cx="50%" cy="50%" r="50%">
-                <stop offset="0" stop-color="#FFFFFF"/>
-                <stop offset="0.55" stop-color="#FFFDF2"/>
-                <stop offset="1" stop-color="#FFF2C9" stop-opacity="0"/>
-              </radialGradient>
-            </defs>
-            <rect width="340" height="200" fill="url(#edBlBg)"/>
-            <!-- 밤 풍경(건물 실루엣 · 켜진 창) -->
-            <g fill="#0B1320">
-              <rect x="0" y="152" width="340" height="48"/>
-              <rect x="16" y="128" width="42" height="24"/><rect x="70" y="140" width="34" height="12"/>
-              <rect x="236" y="134" width="52" height="18"/><rect x="298" y="146" width="42" height="6"/>
-            </g>
-            <g fill="#F7DA9A" opacity=".85">
-              <rect x="26" y="136" width="6" height="8"/><rect x="40" y="136" width="6" height="8"/>
-              <rect x="250" y="142" width="6" height="8"/>
-            </g>
-            <!-- 가로등 광원 · 번짐(블루밍) -->
-            <circle cx="170" cy="96" r="78" fill="url(#edBlHalo)"/>
-            <circle cx="170" cy="96" r="30" fill="url(#edBlCore)"/>
-            <circle cx="170" cy="96" r="10" fill="#FFFFFF"/>
-            <g font-family="'Noto Sans KR',system-ui,sans-serif">
-              <text x="14" y="24" font-size="10" font-weight="800" fill="#C9D6E8">어두운 배경</text>
-              <text x="326" y="184" text-anchor="end" font-size="10" font-weight="800" fill="#FFE9B0">밝은 광원 중심으로 원형 번짐</text>
-            </g>
-          </svg>
-          <figcaption>블루밍 — 센서가 밝은 빛을 넘겨받아 광원 둘레가 원형으로 하얗게 번집니다</figcaption>
-        </figure>
-
-        <div class="edu-row" data-row><b>모아레 현상</b><span>TV나 모니터 화면을 촬영하면 물결 모양이 촬영되는 현상</span></div>
-        <figure class="edu-fig" data-row data-zoom="모아레 현상 — 화면 물결무늬 / 규칙적인 무늬 간섭">
-          <svg viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="모아레 현상 도해 — 모니터 화면에 물결무늬가 생기고 규칙적인 점 무늬가 간섭하는 모습">
-            <defs>
-              <pattern id="edMoireDots" width="7" height="7" patternUnits="userSpaceOnUse">
-                <circle cx="3.5" cy="3.5" r="1.5" fill="#2B3A52"/>
-              </pattern>
-              <pattern id="edMoireDots2" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(12)">
-                <circle cx="4" cy="4" r="1.7" fill="#48607F"/>
-              </pattern>
-              <clipPath id="edMoireL"><rect x="16" y="24" width="144" height="118" rx="9"/></clipPath>
-              <clipPath id="edMoireR"><rect x="180" y="24" width="144" height="118" rx="9"/></clipPath>
-            </defs>
-            <rect width="340" height="200" fill="#F8FBFF"/>
-            <!-- 왼쪽: 모니터 물결 -->
-            <g clip-path="url(#edMoireL)">
-              <rect x="16" y="24" width="144" height="118" fill="#EDF2F9"/>
-              <g fill="none" stroke="#63799A" stroke-width="1.1" opacity=".8">
-                <path d="M10 34q40 12 80 0t80 0"/><path d="M10 44q40 12 80 0t80 0"/>
-                <path d="M10 54q40 12 80 0t80 0"/><path d="M10 64q40 12 80 0t80 0"/>
-                <path d="M10 74q40 12 80 0t80 0"/><path d="M10 84q40 12 80 0t80 0"/>
-                <path d="M10 94q40 12 80 0t80 0"/><path d="M10 104q40 12 80 0t80 0"/>
-                <path d="M10 114q40 12 80 0t80 0"/><path d="M10 124q40 12 80 0t80 0"/>
-                <path d="M10 134q40 12 80 0t80 0"/>
-              </g>
-            </g>
-            <rect x="16" y="24" width="144" height="118" rx="9" fill="none" stroke="#C6D3E4"/>
-            <!-- 오른쪽: 점 무늬 간섭 -->
-            <g clip-path="url(#edMoireR)">
-              <rect x="180" y="24" width="144" height="118" fill="#F3F7FD"/>
-              <rect x="180" y="24" width="144" height="118" fill="url(#edMoireDots)"/>
-              <rect x="180" y="24" width="144" height="118" fill="url(#edMoireDots2)" opacity=".65"/>
-            </g>
-            <rect x="180" y="24" width="144" height="118" rx="9" fill="none" stroke="#C6D3E4"/>
-            <g font-family="'Noto Sans KR',system-ui,sans-serif" text-anchor="middle">
-              <text x="88" y="162" font-size="10.5" font-weight="800" fill="#33445C">화면 물결무늬</text>
-              <text x="88" y="176" font-size="9" font-weight="700" fill="#7A8AA3">픽셀 격자 ↔ 촬영 격자</text>
-              <text x="252" y="162" font-size="10.5" font-weight="800" fill="#33445C">무늬 간섭</text>
-              <text x="252" y="176" font-size="9" font-weight="700" fill="#7A8AA3">규칙적인 무늬가 겹칠 때</text>
-            </g>
-          </svg>
-          <figcaption>모아레 — 화면의 픽셀 격자와 센서 격자가 겹치며 물결 모양이 생깁니다</figcaption>
-        </figure>
-
-        <div class="edu-row" data-row><b>비네팅 현상</b><span>촬영된 이미지 혹은 프리뷰 이미지에서 하나 이상의 엣지 부분이 밝기가 급격히 떨어지는 현상</span></div>
-        <figure class="edu-fig" data-row data-zoom="비네팅 현상 — 모서리 밝기 저하">
-          <svg viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="비네팅 현상 도해 — 사진 네 모서리가 어두워지는 모습">
-            <defs>
-              <linearGradient id="edVigSky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#CFE2F7"/><stop offset="1" stop-color="#EAF2FB"/>
-              </linearGradient>
-              <radialGradient id="edVignette" cx="50%" cy="50%" r="66%">
-                <stop offset="0" stop-color="#0A1524" stop-opacity="0"/>
-                <stop offset="62%" stop-color="#0A1524" stop-opacity="0"/>
-                <stop offset="86%" stop-color="#0A1524" stop-opacity=".35"/>
-                <stop offset="100%" stop-color="#0A1524" stop-opacity=".72"/>
-              </radialGradient>
-              <clipPath id="edVigClip"><rect x="22" y="18" width="296" height="156" rx="10"/></clipPath>
-            </defs>
-            <rect width="340" height="200" fill="#F8FBFF"/>
-            <g clip-path="url(#edVigClip)">
-              <rect x="22" y="18" width="296" height="156" fill="url(#edVigSky)"/>
-              <!-- 건물 -->
-              <path d="M96 174V64l74-30 74 30v110z" fill="#9FADBE"/>
-              <path d="M96 174V64l74-30 74 30" fill="none" stroke="#8A99AC" stroke-width="2"/>
-              <rect x="158" y="96" width="16" height="78" fill="#7FB2DA"/>
-              <path d="M166 96v78M158 112h16M158 128h16M158 144h16M158 160h16" stroke="#EAF2FB" stroke-width="1.6"/>
-              <rect x="22" y="18" width="296" height="156" fill="url(#edVignette)"/>
-            </g>
-            <rect x="22" y="18" width="296" height="156" rx="10" fill="none" stroke="#C6D3E4"/>
-            <g font-family="'Noto Sans KR',system-ui,sans-serif">
-              <text x="330" y="190" text-anchor="end" font-size="10" font-weight="800" fill="#7A8AA3">모서리로 갈수록 어두워짐</text>
-            </g>
-          </svg>
-          <figcaption>비네팅 — 렌즈 가장자리로 갈수록 빛이 적게 들어와 네 모서리가 어두워집니다</figcaption>
-        </figure>
-
-        <div class="edu-sub" data-row><b>울트라 후면 카메라 배치도</b></div>
-        <figure class="edu-fig" data-row data-zoom="갤럭시 울트라 후면 카메라 배치 — 초광각 · 광각(기본) · 망원 · 레이저 AF · 망원">
-          <svg viewBox="0 0 340 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="갤럭시 울트라 후면 카메라 배치도 — 왼쪽 세로 3개 큰 렌즈와 오른쪽 2개 작은 렌즈">
-            <rect width="340" height="230" fill="#F8FBFF"/>
-            <defs>
-              <linearGradient id="edIsland" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#D7DDD6"/><stop offset="1" stop-color="#BDC6BE"/>
-              </linearGradient>
-            </defs>
-            <!-- 카메라 아일랜드 -->
-            <rect x="16" y="14" width="132" height="202" rx="26" fill="url(#edIsland)" stroke="#A9B4AC"/>
-            <!-- 큰 렌즈 3개 -->
-            <g>
-              <circle cx="56" cy="56" r="24" fill="#0E1521" stroke="#39465A" stroke-width="3"/>
-              <circle cx="56" cy="56" r="12" fill="#1B2A3E"/>
-              <circle cx="52" cy="52" r="4" fill="#7FA8D8" opacity=".75"/>
-              <text x="30" y="34" font-size="9" font-weight="900" fill="#1E56C4" font-family="'Noto Sans KR',system-ui,sans-serif">①</text>
-
-              <circle cx="56" cy="116" r="24" fill="#0E1521" stroke="#39465A" stroke-width="3"/>
-              <circle cx="56" cy="116" r="12" fill="#1B2A3E"/>
-              <circle cx="52" cy="112" r="4" fill="#7FA8D8" opacity=".75"/>
-              <text x="30" y="94" font-size="9" font-weight="900" fill="#1E56C4" font-family="'Noto Sans KR',system-ui,sans-serif">②</text>
-
-              <circle cx="56" cy="176" r="24" fill="#0E1521" stroke="#39465A" stroke-width="3"/>
-              <circle cx="56" cy="176" r="12" fill="#1B2A3E"/>
-              <circle cx="52" cy="172" r="4" fill="#7FA8D8" opacity=".75"/>
-              <text x="30" y="154" font-size="9" font-weight="900" fill="#1E56C4" font-family="'Noto Sans KR',system-ui,sans-serif">③</text>
-            </g>
-            <!-- 작은 렌즈 2개 -->
-            <g>
-              <circle cx="120" cy="56" r="13" fill="#0E1521" stroke="#39465A" stroke-width="2.5"/>
-              <circle cx="120" cy="56" r="5" fill="#243449"/>
-              <text x="122" y="34" font-size="9" font-weight="900" fill="#1E56C4" font-family="'Noto Sans KR',system-ui,sans-serif">④</text>
-
-              <circle cx="120" cy="176" r="13" fill="#0E1521" stroke="#39465A" stroke-width="2.5"/>
-              <circle cx="120" cy="176" r="5" fill="#243449"/>
-              <text x="122" y="154" font-size="9" font-weight="900" fill="#1E56C4" font-family="'Noto Sans KR',system-ui,sans-serif">⑤</text>
-            </g>
-            <!-- 범례 -->
-            <g font-family="'Noto Sans KR',system-ui,sans-serif">
-              <g>
-                <circle cx="164" cy="26" r="7" fill="#E7EFFD" stroke="#B9CFEC"/><text x="164" y="30" text-anchor="middle" font-size="8.5" font-weight="900" fill="#1E56C4">①</text>
-                <text x="178" y="22" font-size="10.5" font-weight="800" fill="#182338">초광각</text>
-                <text x="178" y="34" font-size="9" font-weight="700" fill="#7A8AA3">Ultra Wide 0.6x</text>
-              </g>
-              <g>
-                <circle cx="164" cy="58" r="7" fill="#E7EFFD" stroke="#B9CFEC"/><text x="164" y="62" text-anchor="middle" font-size="8.5" font-weight="900" fill="#1E56C4">②</text>
-                <text x="178" y="54" font-size="10.5" font-weight="800" fill="#182338">광각 (기본 사용)</text>
-                <text x="178" y="66" font-size="9" font-weight="700" fill="#7A8AA3">Wide 1x ~ 5x</text>
-              </g>
-              <g>
-                <circle cx="164" cy="90" r="7" fill="#E7EFFD" stroke="#B9CFEC"/><text x="164" y="94" text-anchor="middle" font-size="8.5" font-weight="900" fill="#1E56C4">③</text>
-                <text x="178" y="86" font-size="10.5" font-weight="800" fill="#182338">망원</text>
-                <text x="178" y="98" font-size="9" font-weight="700" fill="#7A8AA3">Tele 5x ~</text>
-              </g>
-              <g>
-                <circle cx="164" cy="122" r="7" fill="#E7EFFD" stroke="#B9CFEC"/><text x="164" y="126" text-anchor="middle" font-size="8.5" font-weight="900" fill="#1E56C4">④</text>
-                <text x="178" y="118" font-size="10.5" font-weight="800" fill="#182338">레이저 AF</text>
-                <text x="178" y="130" font-size="9" font-weight="700" fill="#7A8AA3">거리 측정 · 초점 보조</text>
-              </g>
-              <g>
-                <circle cx="164" cy="154" r="7" fill="#E7EFFD" stroke="#B9CFEC"/><text x="164" y="158" text-anchor="middle" font-size="8.5" font-weight="900" fill="#1E56C4">⑤</text>
-                <text x="178" y="150" font-size="10.5" font-weight="800" fill="#182338">망원 (보조)</text>
-                <text x="178" y="162" font-size="9" font-weight="700" fill="#7A8AA3">5X · 3X 중 높은 쪽이 메인</text>
-              </g>
-            </g>
-            <text x="16" y="228" font-size="9" font-weight="700" fill="#9AA8BC" font-family="'Noto Sans KR',system-ui,sans-serif">갤럭시 울트라 후면 (렌즈 위치는 모델에 따라 조금 다를 수 있습니다)</text>
-          </svg>
-          <figcaption>울트라 후면 카메라 배치도 — ①초광각 ②광각(기본사용) ③망원 ④레이저 AF ⑤망원</figcaption>
-        </figure>
-
-        <div class="edu-sub" data-row><b>카메라 순서</b></div>
-        <div class="edu-row" data-row><b>초광각 (UW 0.6x)</b><span>가장 넓게 담는 렌즈</span></div>
-        <div class="edu-row" data-row><b>1배줌에서도 근접 촬영시 전환 됨</b><span>1x 상태에서 가까이 대면 초광각으로 자동 전환</span></div>
-        <div class="edu-row" data-row><b>1배줌 에서도 사용 됨</b><span>1x 촬영에도 함께 사용</span></div>
-        <div class="edu-row" data-row><b>광각 (WIDE 1x ~ 5x)</b><span>카메라 실행 시 켜지는 카메라</span></div>
-        <div class="edu-row" data-row><b>망원 (TELE 5x ~)</b><span>5배 이상 확대를 담당</span></div>
-        <div class="edu-row" data-row><b>울트라 5X · 3X</b><span>두개 중 높은게 메인</span></div>
-      </section>
         <!-- EDU-PHONE-BASIC:END -->
           <p class="edu-empty" id="eduEmpty" hidden><b>검색 결과가 없습니다</b><span>다른 키워드로 찾아보세요 — 예: 플리커, onStart, MIMO</span></p>
         </div>
@@ -9032,136 +8576,6 @@ window.__SB_DATA__ = {"repair-prices":[
         <div id="eduReset" role="tabpanel" aria-label="진단툴 (리셋 코드)" hidden>
           <div class="rs-list" id="rsList">
 
-            <article class="rs-card" data-cat="good" data-k="np 정상 종료 시작 power off power on 전원 버튼 정상부팅 리셋 기록">
-              <div class="rs-top"><span class="rs-code">NP</span><span class="rs-tag">비고장</span></div>
-              <p class="rs-desc">정상적으로 전원 버튼을 눌러 Power Off에서 Power On 함</p>
-              <p class="rs-tip"><b>TIP</b><span>NP 개수가 많더라도 정상적으로 전원이 종료되고 시작된 것으로 사용설명 진행, 또는 락업으로 인한 경우도 있을 수 있으니 문진 후 확인해야 함.</span></p>
-              <div class="rs-say">
-                <div class="rs-say-h"><span>고객 안내 멘트</span><button class="rs-copy" type="button">멘트 복사</button></div>
-                <p>“위 리셋은 정상으로 전원이 종료되고 시작된 기록입니다”</p>
-              </div>
-            </article>
-
-            <article class="rs-card" data-cat="good" data-k="mp 강제 리셋 7초 전원키 전원 키 길게 케이스 파지법 오동작 재부팅">
-              <div class="rs-top"><span class="rs-code">MP</span><span class="rs-tag">비고장</span></div>
-              <p class="rs-desc">전원 키를 7초 이상 길게 눌러 강제 리셋</p>
-              <p class="rs-tip"><b>TIP</b><span>MP 개수가 많이 발생한다면 고객의 케이스 및 파지법, 마지막으로 전원키 점검 필요. 제품에 맞지 않는 케이스를 사용할 경우 전원키 오동작으로 재부팅 유발 가능. 또한 전원버튼이 고장 나서 오동작할 경우 전원키 교체를 해야 함.</span></p>
-              <div class="rs-say">
-                <div class="rs-say-h"><span>고객 안내 멘트</span><button class="rs-copy" type="button">멘트 복사</button></div>
-                <p>“혹시, 케이스를 사용하고 계실까요? 제품에 맞지 않는 케이스를 사용할 경우 버튼의 오동작으로 재부팅이 발생합니다”</p>
-                <p>“전원 버튼을 점검해봐야 할 것 같습니다. 정확한 점검 후 말씀드리겠습니다.”</p>
-              </div>
-            </article>
-
-            <article class="rs-card" data-cat="good" data-k="rp 재시작 종료 메뉴 사용자 유심 usim sim 유심카드 인식 불량">
-              <div class="rs-top"><span class="rs-code">RP</span><span class="rs-tag">비고장</span></div>
-              <p class="rs-desc">디바이스 종료 메뉴에서 사용자가 재시작 선택함</p>
-              <p class="rs-tip"><b>TIP</b><span>RP 로그는 사용자가 직접 재시작을 눌렀을 때 발생하기 때문에 고장성 문제는 아님. 하지만 USIM카드 인식 불량으로도 로그가 남을 수 있기 때문에 유심카드 또한 점검 필요.</span></p>
-              <div class="rs-say">
-                <div class="rs-say-h"><span>고객 안내 멘트</span><button class="rs-copy" type="button">멘트 복사</button></div>
-                <p>“정상으로 전원이 종료되고 시작된 기록입니다. 혹시 유심카드의 문제가 있을 수 있으니 추가 점검해드리겠습니다.”</p>
-              </div>
-            </article>
-
-            <article class="rs-card" data-cat="good" data-k="bp 업그레이드 fota 재부팅 sw 업데이트 초기화">
-              <div class="rs-top"><span class="rs-code">BP</span><span class="rs-tag">비고장</span></div>
-              <p class="rs-desc">업그레이드(FOTA 포함)가 완료되어 재부팅함</p>
-              <p class="rs-tip"><b>TIP</b><span>BP 로그는 업그레이드 후 자동 발생하기 때문에 고장성 문제는 아님. 다만, 다량으로 발생할 경우 SW 문제를 의심해 봐야 하며 SW 업데이트 또는 초기화를 진행해야 함.</span></p>
-            </article>
-
-            <article class="rs-card" data-cat="good" data-k="pf_sr pf sr 사용자 설정 자동 재부팅 예약 sim sim카드 배터리 체결 해제">
-              <div class="rs-top"><span class="rs-code">PF_SR</span><span class="rs-tag">비고장</span></div>
-              <p class="rs-desc">사용자 설정에 의한 재부팅</p>
-              <p class="rs-tip"><b>TIP</b><span>자동재부팅 설정에 의해 리셋된 이력. 설정된 시간에 배터리 체결 여부 / SIM카드 해제 등과 같은 조건에 의해 발생.</span></p>
-            </article>
-
-            <article class="rs-card" data-cat="hw" data-k="wp ap 칩 오동작 pba hw main pcb 메인보드 점검 하드웨어">
-              <div class="rs-top"><span class="rs-code">WP</span><span class="rs-tag">H/W 불량성 · PBA</span></div>
-              <p class="rs-desc">AP 칩 오동작에 의한 리셋. H/W 불량 가능성이 있으므로 빈번하게 발생할 경우 H/W 점검 필요</p>
-              <p class="rs-tip"><b>TIP</b><span>1~2회의 경우 고객 시점과 일치하지 않을 때는 HW 문제가 아닐 수 있으나, WP·PP 로그가 다량 발생한 경우 HW 문제로 인식해야 함. Main PCB 점검 필요.</span></p>
-              <div class="rs-say">
-                <div class="rs-say-h"><span>고객 안내 멘트</span><button class="rs-copy" type="button">멘트 복사</button></div>
-                <p>“고객님, 현재 기록을 보니 HW적으로 문제가 있어 보입니다. 많이 불편하셨을 텐데, 이번에 제품을 완벽하게 수리해서 다른 문제가 발생하지 않도록 수리해드리겠습니다.”</p>
-              </div>
-            </article>
-
-            <article class="rs-card" data-cat="hw" data-k="pp 전원 칩 오동작 오류 리셋 pba hw main pcb 메인보드 점검">
-              <div class="rs-top"><span class="rs-code">PP</span><span class="rs-tag">H/W 불량성 · PBA</span></div>
-              <p class="rs-desc">전원 관련 칩 오동작 등으로 인한 오류성 리셋. H/W 불량 가능성이 있으므로 빈번하게 발생할 경우 H/W 점검 필요</p>
-              <p class="rs-tip"><b>TIP</b><span>WP와 함께 다량 발생 시 Main PCB 점검 필요.</span></p>
-              <div class="rs-say">
-                <div class="rs-say-h"><span>고객 안내 멘트</span><button class="rs-copy" type="button">멘트 복사</button></div>
-                <p>“이번에 제품을 완벽하게 수리해서 다른 문제가 발생하지 않도록 수리해드리겠습니다.”</p>
-              </div>
-            </article>
-
-            <article class="rs-card" data-cat="hw" data-k="tp 온도 발열 과열 자동 리셋 게임 고사양 시스템 과부하">
-              <div class="rs-top"><span class="rs-code">TP</span><span class="rs-tag">H/W 불량성 · PBA</span></div>
-              <p class="rs-desc">단말의 온도가 많이 상승하여 자동으로 리셋시킴</p>
-              <p class="rs-tip"><b>TIP</b><span>정상적인 상황에서는 발생하지 않음. TP 개수가 많다면 고용량/고사양 게임을 실행할 경우 시스템 동작이 느려지거나 멈추는 결과가 나타날 수 있음을 안내 필요.</span></p>
-              <div class="rs-say">
-                <div class="rs-say-h"><span>고객 안내 멘트</span><button class="rs-copy" type="button">멘트 복사</button></div>
-                <p>“고객님, 휴대폰의 온도가 높아서 시스템의 과부하로 인한 재부팅 기록이 많이 보입니다. 현재 기록을 보니 HW적으로 문제가 있어 보입니다. 많이 불편하셨을 텐데, 이번에 제품을 완벽하게 수리해서 다른 문제가 발생하지 않도록 수리해드리겠습니다.”</p>
-              </div>
-            </article>
-
-            <article class="rs-card" data-cat="hw" data-k="sp 배터리 접점 이물 충격 떨어뜨림 header 헤더 커넥터 in cell 탈부착 전원 불안정">
-              <div class="rs-top"><span class="rs-code">SP</span><span class="rs-tag">H/W 불량성 · 배터리</span></div>
-              <p class="rs-desc">배터리 연결 단자에 이물이 유입된 상태에서 외부 충격(떨어뜨림 등)에 의해 배터리 연결단자가 탈부착되는 등 순간적으로 전원 공급이 불안정할 때 발생함</p>
-              <p class="rs-tip"><b>TIP</b><span>SP 개수가 많이 발생한다면 배터리와 배터리 Header 점검 필요. In Cell 배터리형 모델에서 발생한다면 반드시 분해해 배터리 커넥터 점검 필요.</span></p>
-              <div class="rs-say">
-                <div class="rs-say-h"><span>고객 안내 멘트</span><button class="rs-copy" type="button">멘트 복사</button></div>
-                <p>“진단툴 기록을 보니 현재 작은 흔들림 및 충격에도 전원이 꺼질 수 있는 상태입니다. 배터리와 배터리 Header쪽을 점검해 봐야 할 것 같습니다. 점검 후 원인을 정확히 파악하고 정확한 수리가 되도록 점검해드리겠습니다.”</p>
-              </div>
-            </article>
-
-            <article class="rs-card" data-cat="sw" data-k="dp 락업 멈춤 과부하 시스템 sw 점검 초기화 업데이트 5회">
-              <div class="rs-top"><span class="rs-code">DP</span><span class="rs-tag">S/W 불량성</span></div>
-              <p class="rs-desc">시스템 락업(시스템이 동작하지 않고 멈춰 있거나 과부하 등으로 비정상적인 동작) 상황에 대해 리셋으로 증상 복구함</p>
-              <p class="rs-tip"><b>TIP</b><span>고객이 설치한 SW 오동작에 의해 리셋이 발생하는 경우가 종종 있음. 하루 5회 이상의 경우 점검 필요.</span></p>
-              <div class="rs-say">
-                <div class="rs-say-h"><span>고객 안내 멘트</span><button class="rs-copy" type="button">멘트 복사</button></div>
-                <p>“고객님, 현재 시스템의 동작이 멈추고 과부하가 많이 발생하고 있어 SW 점검을 해봐야 합니다. 최신 버전으로 업그레이드 또는 초기화가 필요해 보입니다.”</p>
-              </div>
-            </article>
-
-            <article class="rs-card" data-cat="sw" data-k="kp 커널 메모리 모뎀 modem 리셋 아이콘 재배치 5회">
-              <div class="rs-top"><span class="rs-code">KP</span><span class="rs-tag">S/W 불량성</span></div>
-              <p class="rs-desc">커널 디바이스 및 메모리 불량 등의 여러 커널 오동작으로 인해 생긴 오류성 리셋</p>
-              <p class="rs-tip"><b>TIP</b><span>실제로 전원이 꺼진 것은 아니나 모뎀이 Reset되면서 화면 아이콘이 없어졌다가 재배치되는 현상이 발생할 수 있음. 동일한 현상이 하루 5회 이상 반복된다면 점검 필요.</span></p>
-              <div class="rs-say">
-                <div class="rs-say-h"><span>고객 안내 멘트</span><button class="rs-copy" type="button">멘트 복사</button></div>
-                <p>“고객님, 모뎀 S/W 오동작으로 인한 재부팅 기록이 많이 보입니다. 지속적으로 발생할 경우 최신 버전으로 업그레이드 또는 초기화가 필요할 수 있습니다.”</p>
-              </div>
-            </article>
-
-            <article class="rs-card" data-cat="sw" data-k="pa 전화 통화 콜 프로그램 종료 sw 5건">
-              <div class="rs-top"><span class="rs-code">PA</span><span class="rs-tag">S/W 불량성</span></div>
-              <p class="rs-desc">전화 통화 관련 처리를 위한 프로그램이 비정상적으로 종료된 상태</p>
-              <p class="rs-tip"><b>TIP</b><span>PA 개수가 0~5건까지는 정상으로 볼 수 있으나, 5건 이상의 경우 SW적인 조치 필요.</span></p>
-              <div class="rs-say">
-                <div class="rs-say-h"><span>고객 안내 멘트</span><button class="rs-copy" type="button">멘트 복사</button></div>
-                <p>“고객님, 전화 통화 관련 SW 오류가 발생하여 멈춤 및 재부팅이 발생하고 있습니다. 이러한 경우 SW적인 점검을 해봐야 합니다. 최신 버전으로 업그레이드 또는 초기화가 필요해 보입니다.”</p>
-              </div>
-            </article>
-
-            <article class="rs-card" data-cat="sw" data-k="pf 안드로이드 시스템 종료 오류 sw 점검 업데이트">
-              <div class="rs-top"><span class="rs-code">PF</span><span class="rs-tag">S/W 불량성</span></div>
-              <p class="rs-desc">안드로이드 시스템에서 문제가 발생한 경우 비정상적으로 종료된 상태</p>
-              <p class="rs-tip"><b>TIP</b><span>안드로이드 시스템 오류에 의한 비정상 종료. 반복 발생 시 SW 점검·업데이트 또는 초기화 안내.</span></p>
-            </article>
-
-            <article class="rs-card" data-cat="sw" data-k="r* r 신규 무한 재부팅 rescue party 레스큐 구조대 안전모드 systemui crash 플랫폼 리셋 설정값">
-              <div class="rs-top"><span class="rs-code">R*</span><span class="rs-tag">S/W 불량성</span><span class="rs-new">신규</span></div>
-              <p class="rs-desc">무한 재부팅 문제 발생 시 가능성 있는 원인을(시스템/앱 설정값) 변경하여 정상 부팅 유도하는 기능</p>
-              <p class="rs-cond">진입 조건 · 5분 안에 플랫폼 리셋 3회 발생 또는 30초 안에 systemUI crash 5회 발생 시</p>
-              <p class="rs-tip"><b>TIP</b><span>부팅 불량 발생 시 Rescue party 기능을 통해 안전모드 진입 후 Data back up 기회 제공.</span></p>
-              <div class="rs-say">
-                <div class="rs-say-h"><span>고객 안내 멘트</span><button class="rs-copy" type="button">멘트 복사</button></div>
-                <p>“고객님, S/W 오동작을 복구하기 위한 재부팅 기록이 확인됩니다. 지속적으로 발생할 경우 초기화가 필요해 보입니다.”</p>
-              </div>
-            </article>
-
           </div>
           <p class="edu-empty" id="rsEmpty" hidden><b>해당 코드가 없습니다</b><span>다른 코드명·키워드로 찾아보세요 — 예: 유심, 배터리, 모뎀, 케이스</span></p>
         </div>
@@ -9171,466 +8585,7 @@ window.__SB_DATA__ = {"repair-prices":[
              · 증상명·명령어(data-k)로 검색, 분류 칩(공통·통화/네트워크·전원/발열/터치·센서/위치/메시지·웨어러블/기타)으로 거릅니다. -->
         <div id="eduLog" role="tabpanel" aria-label="상황별 로그분석" hidden>
           <div class="lg-list" id="lgList">
-      <!-- ══════════════════ 09 업무교육자료 > 상황별 로그분석 (v107) ══════════════════
-           · 사내 교육자료(로그 추출 표) 7장을 한 장으로 합쳐 옮겼습니다 — 겹쳐 찍힌 부분은 한 번만.
-           · 사진에 있던 동료 이름·메신저 창 같은 화면은 넣지 않았습니다.
-           · 카드마다 증상명·명령어(data-k)로 검색되고, 분류 칩으로 걸러집니다. -->
 
-        <article class="lg-card" data-cat="common" data-k="공통 필수 확인사항 로그 추출 최종 버전 버전명 기재 재현 직후 발생 시간 APP 리스트 캡처 재현 동영상 터치 오동작 이메일 계정 개인정보 분석불가">
-          <div class="lg-top">
-            <span class="lg-no">공통</span>
-            <b class="lg-title">로그 추출 시 필수 확인사항</b>
-            <span class="lg-flag red">4가지</span>
-          </div>
-          <ol class="lg-steps">
-            <li><b>반드시 최종 버전</b>에서 LOG 추출 — 로그 전달 시 <b>버전명 기재 필수</b></li>
-            <li><b>증상 재현 직후</b> LOG 추출 + <b>증상 발생 시간</b> 기록</li>
-            <li>가능하면 <b>설치된 APP 리스트 캡처</b>와 <b>재현 동영상</b>도 함께 첨부
-              <ul><li>동영상이 반드시 필요한 증상 : <b>터치 오동작</b></li></ul></li>
-            <li>이메일 APP 오동작은 <b>개인정보 영역</b>이라 LOG로는 분석 불가 — 고객의 <b>이메일 계정정보</b>를 같이 전달해야 분석 가능</li>
-          </ol>
-        </article>
-
-        <article class="lg-card" data-cat="common" data-k="AP로그 추출방법 *#9900# 9900 run dumpstate copy to sdcard 내파일 log 폴더 전화앱 없는 단말 계산기 커맨드 +32286798378+ +30012012732+ 허니컴 아이스크림샌드위치 디버그 레벨 debug level low mid 급방전">
-          <div class="lg-top">
-            <span class="lg-no">공통</span>
-            <b class="lg-title">AP로그 추출방법</b>
-            <span class="lg-flag blue">*#9900#</span>
-          </div>
-          <div class="lg-box info">
-            <b>전화 앱이 있는 단말</b>
-            <p>전화 → <span class="lg-cmd">*#9900#</span> → <b>Run dumpstate</b> → <b>Copy to sdcard</b> → 내 파일 ▸ <b>log</b> 폴더 복사</p>
-          </div>
-          <div class="lg-box info">
-            <b>전화 앱이 없는 단말 — 계산기에 아래 커맨드를 입력한 뒤 <span class="lg-cmd">*#9900#</span> 진입</b>
-            <p>· 허니컴 OS 적용 모델 : <span class="lg-cmd">+32286798378+</span></p>
-            <p>· 아이스크림샌드위치 OS 이후 모델 : <span class="lg-cmd">+30012012732+</span></p>
-          </div>
-          <div class="lg-box warn">
-            <b>Debug Level — 미변경 시 급방전</b>
-            <p>기본 <b>Low</b> → <b>Mid</b>로 설정하면 디버그 정보가 더 추출됩니다. 다만 로그 추출 후 <b class="lg-red">반드시 Low로 변경</b> — 그대로 두면 급방전.</p>
-          </div>
-        </article>
-
-        <article class="lg-card" data-cat="call" data-k="송수신 송수화 통화 끊김 먹음 먹통 지지직 잡음 노이즈 데이터통신 CP로그 cp log *#638732# 638732 silent log 디버그 레벨 OTP A800S 오디오 echo cancelling 2명 *#0283# 0283 셈테스트 원거리 테스트">
-          <div class="lg-top">
-            <span class="lg-no">01</span>
-            <b class="lg-title">송수신·송수화 오동작</b>
-            <span class="lg-flag red">CP로그</span>
-            <span class="lg-flag amber">OTP</span>
-          </div>
-          <p class="lg-lead"><b>Modem crash</b>가 발생하면 <b>Soft Reset 후</b> CP 로그, crash 없이 송수신·데이터 통신 오동작이 재현되면 CP 로그를 추출합니다.</p>
-          <ol class="lg-steps">
-            <li>Debug Level <b>Mid</b> 설정</li>
-            <li><span class="lg-cmd">*#638732#</span> 진입 → <b>Silent Log ON</b> 설정 (<b>A800S</b>는 OTP 인증 필요)
-              <ul>
-                <li>데이터통신안됨·전화걸어짐 등 → <b>Default</b> 체크</li>
-                <li>송·수화 음질 관련 → <b>Audio</b> 체크</li>
-              </ul></li>
-            <li>아래 테스트 방법대로 증상 재현</li>
-            <li>증상 재현 후 <span class="lg-cmd">*#9900#</span> → <b>Run dumpstate</b> → <b>Copy to sdcard</b> → 내 파일 ▸ log 폴더 복사</li>
-            <li>Silent Log <b>"off"</b>로 변경</li>
-          </ol>
-          <div class="lg-box note">
-            <b>CP로그 뜨기 전 테스트 방법</b>
-            <ol>
-              <li>고객이 겪는 증상을 <b>텍스트를 읽거나 일상 대화 수준</b>으로 말하며, 현재 이슈되는 단말과 상황을 <b>MIC에 언급</b>하고 로그 추출. 예) “S6 엣지 수신단 먹음 발생”, “S6 발신단말 노이즈 잡음 발생” — “여보세요~ 여보세요~”, “아~~~~” 같은 <b>반복 문구·동일 톤은 지양</b></li>
-              <li><b>수·발신 단말 원거리</b> 테스트 — 거리가 가까우면 단말 자체 <b>Echo Cancelling</b>이 동작해 오동작 확인이 어려움. 수·발신 단말을 한 사람이 들고 통화하지 말고 <b>2명이 진행</b></li>
-              <li>송화 음질 이슈라면 아래를 추가 확인해 함께 기재
-                <ul>
-                  <li>이어폰 연결 상태에서 셈 TEST 이상 유/무</li>
-                  <li>핸즈프리에서 셈 TEST 이상 유/무</li>
-                  <li><span class="lg-cmd">*#0283#</span> 진입 후 MIC에 소리를 내어 리시버·스피커·이어폰 TEST 확인</li>
-                </ul></li>
-            </ol>
-          </div>
-        </article>
-
-        <article class="lg-card" data-cat="call" data-k="HD보이스 보이스 영상통화 volte sip settings ims log level preference 255 저장 재부팅 ap덤프 silent log bearer settings lte ims pdn 스크린캡처 로그3개 OTP 인증 GenOTP given key generate your password 노트5">
-          <div class="lg-top">
-            <span class="lg-no">02</span>
-            <b class="lg-title">HD보이스·영상통화 오동작</b>
-            <span class="lg-flag blue">S4 LTE-A 이후 단말</span>
-          </div>
-          <ol class="lg-steps">
-            <li>일반 송수화와 동일하게 <b>CP LOG</b> 확보 [로그1]</li>
-            <li>히든메뉴 진입 → <b>VoLTE Settings ▸ IMS VoLTE Settings ▸ SIP Settings</b> → <b>Log Level Preference</b> 값을 <span class="lg-cmd">255</span>로 저장 → 뒤로(Back) 키로 한 단계씩 빠져 나오면 하단에 <b>DB에 저장되었다는 팝업</b> → <b>단말 재부팅</b></li>
-            <li>재부팅 후 <b>AP 덤프 1회</b> 진행해 LOG 확보 [로그2]</li>
-            <li><b>Silent Log ON</b> 후 증상 재현시키고 <b>CP LOG</b> 재확보 [로그3]</li>
-            <li>아래 경로로 들어가 해당 항목 내용을 <b>전체 스크롤해 스크린캡처</b>
-              <ul>
-                <li>히든메뉴 진입 → VoLTE Settings ▸ IMS VoLTE Settings ▸ <b>SIP Settings</b></li>
-                <li>히든메뉴 진입 → VoLTE Settings ▸ IMS VoLTE Settings ▸ <b>Bearer Settings</b> → <b>LTE IMS PDN</b></li>
-              </ul></li>
-            <li>추출한 <b>로그 3개와 스크린샷</b>을 압축해 송부</li>
-          </ol>
-          <div class="lg-box note">
-            <b>OTP 인증 방법 — A800S·노트5 이후 과제는 Silent Log enable, TCP DUMP Start에 OTP 인증 필요</b>
-            <ol>
-              <li>실행 로그인 상태의 PC에서 <b>OTP PC용</b>(<span class="lg-cmd">GenOTP20110725.exe</span>) 실행 — PC 시간과 단말 시간이 <b>분 단위까지 일치</b>해야 함</li>
-              <li>단말에서 <b>Silent Log ON</b> 설정하면 인증값을 요구하는 팝업 발생</li>
-              <li>팝업에 뜬 key값을 OTP PC의 <b>Given Key</b>란에 입력 후 <b>Generate</b> 키 입력</li>
-              <li>OTP PC의 <b>Your Password</b>란에 생성된 인증값을 단말 OTP 인증 팝업에 입력 후 <b>OK</b></li>
-            </ol>
-          </div>
-        </article>
-
-        <article class="lg-card" data-cat="power" data-k="급방전 방전 발열 과열 뜨거움 배터리 소모 리셋 금지 ap로그 인터뷰 질문 화면 밝기 자동 꺼짐 wifi bt 항상 검색 허용 s-voice 음성 호출 구글 위치 정보 백그라운드 악성앱 백신">
-          <div class="lg-top">
-            <span class="lg-no">03</span>
-            <b class="lg-title">급방전 및 발열</b>
-            <span class="lg-flag red">리셋 금지</span>
-            <span class="lg-flag amber">고객 인터뷰</span>
-          </div>
-          <p class="lg-lead">고객 인터뷰 내용과 <b>급방전·발열이 발생하는 시점</b>에 AP 로그를 추출합니다.</p>
-          <div class="lg-box warn">
-            <b>배터리·리셋 주의</b>
-            <p><b class="lg-red">반드시 리셋하지 않고</b> 로그 추출 — 배터리 잔량이 적거나 리셋 후 추출한 로그는 <b>분석 불가</b>입니다.</p>
-          </div>
-          <div class="lg-box info">
-            <b>선 확인사항</b>
-            <ul>
-              <li>화면 밝기 설정 확인 — 자동 설정, 화면 자동 꺼짐 시간</li>
-              <li>Wi-Fi · BT 설정 — <b>“항상 검색 허용” 기능 OFF</b>, 쓰지 않아도 Wi-Fi · BT를 켜 두는지</li>
-              <li>S-VOICE 설정 내 <b>음성 호출</b> 설정 해제 안내</li>
-              <li>구글 위치 정보 설정 해제 (환경설정 ▸ 위치 ▸ <b>구글 위치 정보 전송 OFF</b>)</li>
-              <li>고객이 저장한 3RD APP 중 <b>항상 백그라운드에서 동작</b>하는 게 있는지</li>
-              <li>악성 앱 확인 (백신으로 점검)</li>
-            </ul>
-          </div>
-          <div class="lg-box ask">
-            <b>고객 인터뷰 시 질문사항</b>
-            <ol>
-              <li>정확한 세부 증상이 무엇인지? — 급방전인지? 발열인지? 급방전 + 발열인지?</li>
-              <li>불량이 대략 언제부터 발생했는지? — 언제 구입하셨나요? 최초 현상은 언제 발생했나요? 발생 빈도는 얼마나 되나요?</li>
-              <li>주로 어떤 기능을 사용하다가 발열을 느끼나요? — 특정 지역, 게임, 특정 어플, 동영상, 통화 중, 인터넷, 충전 중(무선/유선) 등 / 어느 정도 사용하다 느끼나요? / 발열을 느꼈을 때 주위 환경 조건(실내/외, 고온/저온 등)</li>
-              <li>발열 불량 발생 당시 다른 복합적 증상은 없었는지? — 터치 안 됨 등</li>
-            </ol>
-          </div>
-        </article>
-
-        <article class="lg-card" data-cat="call" data-k="블루투스 bt 오동작 끊김 안됨 차량 헤드셋 hci 스눕 snoop 로그 개발자옵션 *#9900# sysdump debug level mid 부팅 이슈 재현 카킷 센터패시아">
-          <div class="lg-top">
-            <span class="lg-no">04</span>
-            <b class="lg-title">BT(블루투스) 오동작</b>
-            <span class="lg-flag red">HCI 스눕 로그</span>
-            <span class="lg-flag amber">외부 기기</span>
-          </div>
-          <div class="lg-box info">
-            <b>외부 기기 연결이라 BT 기기 정보 확인이 필요</b>
-            <ul>
-              <li><b>차량</b> — 차량명, 연식, 카킷명 및 버전, 차량 센터패시아 사진</li>
-              <li><b>헤드셋</b> — 제조사, 헤드셋 이름</li>
-            </ul>
-          </div>
-          <ol class="lg-steps">
-            <li>개발자 옵션 → <b>“블루투스 HCI 스눕 기록” ON</b> → 증상 재현 후 AP 로그 추출 (<b>KK OS 이상</b> 탑재)</li>
-            <li>해당 단말 동작 확인 후 <b>반드시 타 단말도 동일한지</b> 확인해 비교 로그 추출</li>
-            <li>BT 기기 정보와 추출한 로그 전달</li>
-          </ol>
-          <div class="lg-box note">
-            <b>블루투스 snoop 로그 가이드</b>
-            <ol>
-              <li>폰의 Settings 진입</li>
-              <li>개발자 옵션(Developer options) 진입
-                <ul>
-                  <li>메뉴가 없을 경우 → 휴대전화 정보(About device) ▸ 소프트웨어 버전</li>
-                  <li><b>빌드번호(Build number)</b>를 여러 번 눌러 개발자 옵션 활성화</li>
-                </ul></li>
-              <li>Settings에서 다시 개발자 옵션 ▸ <b>블루투스 HCI 스눕 기록</b>(Bluetooth HCI snoop log) 활성화</li>
-              <li>전화(Phone) 앱에서 <span class="lg-cmd">*#9900#</span> 입력하면 <b>SysDump</b> 진입</li>
-              <li>SysDump에서 아래로 내려 <b>Debug level</b>을 <b>MID</b>로 변경하면 부팅됨</li>
-              <li>이슈 재현</li>
-            </ol>
-          </div>
-        </article>
-
-        <article class="lg-card" data-cat="call" data-k="wifi 와이파이 오동작 끊김 느림 상세로깅 wi-fi 상세로깅 개발자옵션 ap 펌웨어 스마트 네트워크 전환 mac 인증 동시접속 제한">
-          <div class="lg-top">
-            <span class="lg-no">05</span>
-            <b class="lg-title">WIFI 오동작</b>
-            <span class="lg-flag red">Wi-Fi 상세로깅</span>
-          </div>
-          <div class="lg-box info">
-            <b>먼저 확인해 볼 사항</b>
-            <ul>
-              <li>특정 AP에서만 오동작 → 특정 AP라면 <b>AP 펌웨어 업데이트</b> 확인</li>
-              <li>Wi-Fi 동작 중 데이터 양으로 자동 전환 → <b>스마트 네트워크 전환 ‘ON’</b>인지 확인</li>
-              <li>보안 설정된 AP라면 <b>보안을 해제</b>한 다음 접속되는지 확인</li>
-              <li>AP 설정 내 <b>MAC 인증·동시접속자 제한</b> 여부 확인</li>
-            </ul>
-          </div>
-          <ol class="lg-steps">
-            <li>개발자 옵션 → <b>“Wi-Fi 상세로깅” ON</b> → 증상 재현 후 AP 로그 추출 (<b>L OS 이상</b> 탑재)</li>
-          </ol>
-        </article>
-
-        <article class="lg-card" data-cat="sensor" data-k="gps 위치 오동작 튐 안잡힘 케이스 악세서리 비정품 펌웨어 galaxy app 갤럭시 스토어 화면 캡쳐 로그">
-          <div class="lg-top">
-            <span class="lg-no">06</span>
-            <b class="lg-title">GPS 오동작</b>
-            <span class="lg-flag amber">Galaxy app</span>
-          </div>
-          <div class="lg-box info">
-            <b>먼저 확인해 볼 사항</b>
-            <ul>
-              <li><b>비정품 악세서리(케이스)</b> 사용 여부</li>
-              <li>GPS 설정 상태 및 <b>최종 펌웨어</b> 적용 확인</li>
-            </ul>
-          </div>
-          <ol class="lg-steps">
-            <li><b>Galaxy app</b> 설치 → 실행 → Galaxy app 화면 캡처 → 증상 재현 → 로그</li>
-          </ol>
-        </article>
-
-        <article class="lg-card" data-cat="power" data-k="터치 오동작 안됨 먹통 씹힘 재현 영상 동영상 필수 OTG 케이블 마우스 *#9900# *#2663# 2663 tsp fw update general 배터리 분리 금지 7초 리셋 sleep wake-up 이물 커버">
-          <div class="lg-top">
-            <span class="lg-no">07</span>
-            <b class="lg-title">터치 오동작</b>
-            <span class="lg-flag red">재현 영상 필수</span>
-            <span class="lg-flag blue">*#2663#</span>
-          </div>
-          <div class="lg-box warn">
-            <b>로그 추출 시 주의사항</b>
-            <p><b class="lg-red">반드시 재현 영상 촬영</b> — 시간이 확인되도록 촬영하고, 영상과 로그 시간이 다르면 <b>분석 불가</b>. ① 동영상 + ② 로그를 함께 전달.</p>
-          </div>
-          <ol class="lg-steps">
-            <li>증상 발생 시 <b>단말 재부팅하지 말고</b> 전원키로 <b>Sleep / Wake-up</b> 후 로그 추출</li>
-            <li>터치패널에 <b>이물</b>이 있으면 제거 후 전원키로 Sleep / Wake-up 후 상태 확인</li>
-            <li>커버 사용 시 <b>정품인지</b> 확인 — 커버를 제거한 뒤에도 동일 증상인지 기재</li>
-          </ol>
-          <div class="lg-box info">
-            <b>손으로 하는 터치가 전혀 안 된다면 — OTG Cable을 이용한 로그 추출</b>
-            <ol>
-              <li>단말 ↔ OTG Cable ↔ 마우스 연결</li>
-              <li>마우스로 연결해 다이얼 화면 진입</li>
-              <li>전화 버튼 → <span class="lg-cmd">*#9900#</span> → <b>Run dumpstate</b> → <b>Copy to sdcard</b> → 내 파일 ▸ log 폴더 복사</li>
-              <li><span class="lg-cmd">*#2663#</span> → <b>TSP FW update(General)</b> 선택·업데이트 후 증상이 발생하는지 확인</li>
-            </ol>
-          </div>
-          <div class="lg-box warn">
-            <b>OTG 케이블 미사용 단말</b>
-            <p>터치가 <b>풀린 직후</b> LOG 추출. 시간이 지나도 풀리지 않으면 <b>7초 리셋 직후</b> LOG 추출 (<b class="lg-red">배터리 분리 금지</b>).</p>
-          </div>
-        </article>
-
-        <article class="lg-card" data-cat="power" data-k="전원 꺼짐 재부팅 무한 재부팅 리셋 락업 lock up debug level low mid ram dump rdx 배터리 탈거 자동 reset 파워키">
-          <div class="lg-top">
-            <span class="lg-no">08</span>
-            <b class="lg-title">전원꺼짐 및 재부팅</b>
-            <span class="lg-flag red">debug level</span>
-            <span class="lg-flag amber">RDX dump</span>
-          </div>
-          <p class="lg-lead">재부팅된 <b>직후</b> 추출한 로그는 분석 가능 — <b class="lg-red">배터리 탈거 후 부팅해 추출한 로그는 분석 불가</b>입니다.</p>
-          <div class="lg-box info">
-            <b>Debug level Low (일반적인 고객 설정 조건)</b>
-            <ul>
-              <li><b>자동 reset</b>이면 reset 직후 로그 추출</li>
-              <li><b>lock up</b>이면 파워키 1초 눌러 나오는 팝업에서 <b>‘다시 시작’</b> 선택 → reset 직후 로그 추출 (단말 재부팅이 아니거나 배터리 탈거 후 부팅해 추출한 로그는 분석 불가)</li>
-              <li>재현성이 높다면 <b>debug level을 Mid로 변경</b> 후 재현 시 <b>RDX로 dump</b> 추출</li>
-            </ul>
-          </div>
-          <div class="lg-box note">
-            <b>Debug level Mid (보다 많은 로그 확보 가능)</b>
-            <ul>
-              <li>Mid인 경우 재부팅이나 락업 발생 시 단말은 <b>lock up 상태</b>에 머물러 있음</li>
-              <li><b>볼륨 하키를 누른 상태에서 power key를 동시에</b> 눌렀다 떼면 <b>ram dump mode</b> 진입</li>
-              <li><b>RDX로 dump</b> 추출</li>
-            </ul>
-          </div>
-        </article>
-
-        <article class="lg-card" data-cat="call" data-k="nfc 결제 삼성페이 티머니 캐시비 교통카드 인식 안됨 1cm 띄워 케이스 금속 usim 카드리더기">
-          <div class="lg-top">
-            <span class="lg-no">09</span>
-            <b class="lg-title">NFC 오동작</b>
-            <span class="lg-flag red">1cm 띄워 결제</span>
-            <span class="lg-flag amber">로그로 분석 불가</span>
-          </div>
-          <p class="lg-lead">NFC 인식 오류는 <b>고객 카드리더기 ↔ USIM</b> 간 <b>RF 통신</b>으로 이뤄져 단말 로그만으로는 분석이 불가능합니다.</p>
-          <div class="lg-box info">
-            <b>안내 — 결제기에 완전히 밀착하면 실패 가능성이 높음</b>
-            <p>RF 통신상 <b>1cm 띄워서 결제</b>하도록 안내.</p>
-            <p>휴대폰 뒷면(일반적인 NFC 안테나 위치)의 <b>케이스·악세서리</b> 여부 확인 — <b>금속 물질</b>이 있으면 NFC 통신 오류가 발생합니다.</p>
-          </div>
-          <div class="lg-box ask">
-            <b>증상 재현 시 로그와 함께 확인할 정보 7가지</b>
-            <ol>
-              <li>발생번호</li>
-              <li>발생장소 → 버스, 지하철 등</li>
-              <li>결제기 모양</li>
-              <li>USIM 정보(사진)</li>
-              <li>특정 시점 이후 문제 발생 여부 — 휴대폰 SW 업그레이드 또는 티머니/Cashbee 앱 업데이트 이후</li>
-              <li>NFC 설정 여부에 따른 차이 — NFC 읽기/쓰기·P2P 또는 NFC 카드모드</li>
-              <li>LCD On/Off 여부에 따른 차이</li>
-            </ol>
-          </div>
-        </article>
-
-        <article class="lg-card" data-cat="power" data-k="시간 틀어짐 시간 오차 시계 날짜 안맞음 disable seclog *#9900# 캡처 비행기 모드 음성통화 전원 on off 재부팅">
-          <div class="lg-top">
-            <span class="lg-no">10</span>
-            <b class="lg-title">시간 틀어짐</b>
-            <span class="lg-flag red">Disable SecLog</span>
-          </div>
-          <p class="lg-lead">보통 현상이 이미 발생한 뒤 방문하므로, 단말에 남은 <b>전체 로그·발생 사진</b>등 분석에 도움이 되는 정보를 확인해 전달합니다.</p>
-          <ol class="lg-steps">
-            <li>문제 발생 시 <b>어떤 시간이 틀어졌는지</b> 알 수 있도록 <b>스크린 캡처</b></li>
-            <li>캡처 이후 <span class="lg-cmd">*#9900#</span> → <b>Disable SecLog (currently enabled)</b>로 변경 후 로그 추출 (캡처 시간과 동일 시점)
-              <ul>
-                <li>상단바의 시간인지, 특정 위치(날씨 위치·듀얼 클락·상단 클락 등) 시간인지 <b>정확히 확인해 기재</b></li>
-              </ul></li>
-            <li>AP 로그 추출 후 시간이 틀어진 것이 <b>회복되는지</b> 확인
-              <ul>
-                <li>비행기 모드 ON / OFF 후 정상으로 돌아오는지?</li>
-                <li>음성통화 이후에 정상으로 돌아오는지?</li>
-                <li>전원 ON / OFF 후 정상으로 돌아오거나, 얼마나 있으면 증상이 재현되는지?</li>
-              </ul></li>
-          </ol>
-        </article>
-
-        <article class="lg-card" data-cat="sensor" data-k="문자 메시지 mms 문자 안옴 발신 안됨 수신 스팸 등록 유심기변 유심 스미싱 apk 링크 *#66723646# 66723646 mms db backup 백업">
-          <div class="lg-top">
-            <span class="lg-no">11</span>
-            <b class="lg-title">메시지 오류 증상</b>
-            <span class="lg-flag red">스미싱 확인</span>
-            <span class="lg-flag blue">*66723646#</span>
-          </div>
-          <div class="lg-box info">
-            <b>먼저 확인해 볼 사항</b>
-            <ul>
-              <li>단말기 및 통신 사업자에 <b>스팸 등록</b>이 되어 있는지</li>
-              <li><b>타 단말로 유심기변</b> 시 문자가 잘 되는지</li>
-              <li>문자·카카오톡으로 <b>링크를 받아 APK를 설치</b>한 게 있는지 (<b>스미싱</b>)</li>
-            </ul>
-          </div>
-          <div class="lg-box ask">
-            <b>선 확인에 이상이 없으면 이 정보와 로그를 전달</b>
-            <ol>
-              <li>발신번호</li>
-              <li>수신번호</li>
-              <li>발신 시각</li>
-              <li>수신한 단말 가입자 정보</li>
-              <li>증상 재현 시 로그 추출 (AP로그 · CP로그)</li>
-              <li><b>MMS DB_Backup</b> 데이터 추출 — 전화 → <span class="lg-cmd">*66723646#</span> → <b>MMS DB Backup</b> 선택 → 내 파일 ▸ <b>MMS_Backup</b> 폴더 압축해 전달</li>
-              <li>재현 시 동영상 녹화 자료 (녹화 가능 시)</li>
-            </ol>
-          </div>
-        </article>
-
-        <article class="lg-card" data-cat="sensor" data-k="가속도 센서 오동작 화면 회전 안됨 자동회전 *#0*# sensor accelerometer raw data image test 스크린샷">
-          <div class="lg-top">
-            <span class="lg-no">12</span>
-            <b class="lg-title">가속도센서 오동작</b>
-            <span class="lg-flag blue">*#0*#</span>
-          </div>
-          <ol class="lg-steps">
-            <li><span class="lg-cmd">*#0*#</span> → <b>sensor</b> → 스크린샷 송부</li>
-            <li><span class="lg-cmd">*#0*#</span> → <b>sensor</b> → <b>Accelerometer Sensor</b>의 <b>raw data</b> 값이 변화하고 있는지 확인
-              <ul>
-                <li>값이 변한다면 → <b>IMAGE TEST</b>에서 화면 회전 시 화면이 회전되는지 확인</li>
-                <li>둘 다 정상 동작하는데 문제가 발생한다면 → 문제 발생 시점에 시료를 가로 ▸ 세로로 회전 후 <b>시간 체크</b> → <span class="lg-cmd">*#9900#</span>에서 로그 확보</li>
-                <li>둘 다 동작하지 않는다면 → <b>센서 불량</b>으로 보임</li>
-              </ul></li>
-          </ol>
-        </article>
-
-        <article class="lg-card" data-cat="sensor" data-k="자이로 gyro 센서 오동작 selftest graph *#0*# gyroscope raw data 주먹 그래프 A800 J500 G150 미탑재 dump">
-          <div class="lg-top">
-            <span class="lg-no">13</span>
-            <b class="lg-title">자이로센서 오동작</b>
-            <span class="lg-flag blue">*#0*#</span>
-            <span class="lg-flag amber">미탑재 모델 있음</span>
-          </div>
-          <ol class="lg-steps">
-            <li><span class="lg-cmd">*#0*#</span> → <b>Gyroscope Sensor</b> <b>raw data</b> 값이 변화하고 있는지 확인</li>
-            <li>단말에 전혀 충격이 없는 상태(주변 진동이 없어야 함)에서 <b>Gyro Selftest</b> 버튼 클릭 → <b>패스</b>가 뜨는지 확인 (Fail이면 주변 진동 때문일 수 있으니 <b>재차 확인</b> 필요)</li>
-            <li>raw data가 출력되는 화면에서 <b>Graph</b>로 진입하고 단말 주변을 주먹으로 <b>쿵쿵 두들겼을 때</b> 그래프가 움직이는지 확인</li>
-            <li>1·2·3번 중 하나라도 동작하지 않는다면 <b>센서 불량</b>으로 보임 — <span class="lg-cmd">*#9900#</span>으로 <b>Dump 확보</b> 필요</li>
-          </ol>
-          <div class="lg-box note">
-            <b>미탑재 모델</b>
-            <p><b>A800 · J500 · G150</b> 모델은 <b>자이로센서 미탑재</b>.</p>
-          </div>
-        </article>
-
-        <article class="lg-card" data-cat="sensor" data-k="위젯 현재위치 날씨 위치 표시 오류 gps only 위치 인식 방법 롱프레스 lte wifi ip address ap ip cp 데이터베이스">
-          <div class="lg-top">
-            <span class="lg-no">14</span>
-            <b class="lg-title">위젯 현재위치 표시 오류</b>
-            <span class="lg-flag amber">GPS only 테스트</span>
-          </div>
-          <ol class="lg-steps">
-            <li><b>GPS only</b>로 설정 후 <b>건물 밖</b>에서 해당 위치 업데이트
-              <ul>
-                <li>GPS only 설정 방법 : 알림창에서 <b>위치 아이콘 롱프레스</b> ▸ 위치 인식 방법 ▸ <b>“GPS만”</b> 선택</li>
-                <li>GPS로 측정했을 때 그 지역이 제대로 잡히지 않는다면 → 정보를 제공하는 <b>CP 데이터베이스의 문제</b>로 추정</li>
-              </ul></li>
-            <li>문제가 되는 환경에서 <b>Wi-Fi를 끄고 LTE망</b>으로 했을 때도 위치가 다르게 나오는지 확인
-              <ul>
-                <li>LTE망에서 정상이면 → <b>Wi-Fi IP address</b>가 타 지역으로 등록됐을 가능성 (<b>AP IP 문제</b>)</li>
-              </ul></li>
-          </ol>
-        </article>
-
-        <article class="lg-card" data-cat="etc" data-k="RDX 덤프 dump 추출 업로드 모드 볼륨다운 파워키 9회 볼륨업 5회 3회 JTR JTE knox 메일 full small ram dump mode apply jte">
-          <div class="lg-top">
-            <span class="lg-no">특수</span>
-            <b class="lg-title">RDX 덤프 추출방법</b>
-            <span class="lg-flag blue">RDX 7.0.3</span>
-          </div>
-          <div class="lg-box info">
-            <b>1. 업로드 모드 진입</b>
-            <ol>
-              <li>볼륨다운 키를 누른 상태로 전원키를 누름</li>
-              <li><b>파워키 9회 → 볼륨업키 5회 → 파워키 3회</b></li>
-              <li>Upload mode 진입 (로고가 뜰 때까지 <b>볼륨다운 키는 계속 누른 상태 유지</b>)</li>
-            </ol>
-          </div>
-          <div class="lg-box note">
-            <b>2. RDX 로그 추출 (첨부 RDX 7.0.3 활용) — CASE 1 : 업로드 모드 상태의 단말을 연결했는데 Select Ram Dump Mode 팝업이 뜰 경우</b>
-            <ol>
-              <li><b>Full/Small 덤프 선택</b> 팝업이 나오면 <b>‘Make JTR’</b> 항목 클릭</li>
-              <li><b>JTR JTE 로그인 정보</b>를 <b>Knox 메일 주소</b>(작업자)로 기입 후 <b>Save JTR</b> 클릭</li>
-              <li>JTR 파일을 <b>저장할 경로</b> 선택 → 생성된 파일은 지정된 경로에 저장</li>
-              <li>해당 JTR 파일을 이용해 <b>JTR JTE 로그 생성</b> 후 앞서 지정된 메일로 <b>자동 회신</b></li>
-              <li><b>Select Ram Dump Mode</b> 팝업에서 <b>Apply JTE</b> 버튼 선택 후 <b>FULL DUMP</b> 클릭</li>
-              <li>회신받은 <b>JTE 로그 파일</b>이 저장된 경로에서 로그 파일 선택</li>
-            </ol>
-          </div>
-        </article>
-
-        <article class="lg-card" data-cat="etc" data-k="Watch4 워치4 워치 갤럭시 웨어러블 galaxy wearable get dump run watch dump run phone dump bundled_ zip gearlog k-zone kzone 글번호 제목 공유">
-          <div class="lg-top">
-            <span class="lg-no">특수</span>
-            <b class="lg-title">Watch4 로그 확보 방법</b>
-            <span class="lg-flag blue">Galaxy Wearable</span>
-          </div>
-          <ol class="lg-steps">
-            <li>모델과 연결된 상태에서 <b>Galaxy Wearable</b> APP 실행</li>
-            <li>좌측 상단의 <b>옵션(三)</b> 버튼 누름</li>
-            <li><b>Galaxy Wearable 정보</b> 누름</li>
-            <li>상단 <b>Galaxy Wearable 버전</b> 문구를 <b>5번</b> 누름</li>
-            <li><b>Get Dump</b> → <b>!!! Run Watch dump / Run Phone dump !!!</b> 로그 생성 (<b>Watch + Phone 로그 둘 다 필요</b>)</li>
-            <li>모바일에서 로그 추출 — 모델 내장 메모리에서 확인 시 <b>Log</b> 폴더
-              <ul><li>Gear Downloads ▸ log ▸ GearLog ▸ <b>bundled_~.zip</b></li></ul></li>
-            <li><b>K-zone</b>에 등록</li>
-            <li>등록 후 <b>글번호 및 제목</b> 공유</li>
-          </ol>
-        </article>
-
-        <article class="lg-card" data-cat="etc" data-k="YouTube 유튜브 로그 전문 통계 사용 설정 디버그 정보 복사 동영상 통계 계정 아이콘 설정 일반">
-          <div class="lg-top">
-            <span class="lg-no">특수</span>
-            <b class="lg-title">YouTube 로그 추출</b>
-            <span class="lg-flag blue">디버그 정보 복사</span>
-          </div>
-          <ol class="lg-steps">
-            <li>YouTube ▸ 계정 아이콘 ▸ 설정 ▸ 일반 ▸ <b>전문 통계 사용 설정 “On”</b></li>
-            <li>문제가 발생하는 <b>영상 선택</b> ▸ 오른쪽 위 설정 아이콘 ▸ <b>동영상 통계</b> 선택 ▸ <b>디버그 정보 복사</b></li>
-            <li><b>텍스트 파일에 붙여넣어</b> 전달</li>
-          </ol>
-        </article>
           </div>
           <p class="edu-empty" id="lgEmpty" hidden><b>해당 증상이 없습니다</b><span>다른 증상·명령어로 찾아보세요 — 예: *#9900#, 터치, 발열, RDX</span></p>
         </div>
@@ -9641,575 +8596,6 @@ window.__SB_DATA__ = {"repair-prices":[
         <div id="eduDebug" role="tabpanel" aria-label="디버그(송수신)" hidden>
           <div class="db-list" id="dbList">
 
-            <article class="db-card" data-cat="dbg" data-k="5G 주요 용어 NR New Radio SA Standalone NSA Non-Stand Alone EN-DC Eutra NR Dual Connectivity Split-Bearer MCG SCG mmWave 밀리미터웨이브 28GHz Sub6 eMBB mMTC URLLC IWK Inter-working">
-              <div class="db-top">
-                <span class="db-no">01</span>
-                <b class="db-title">5G 주요 용어</b>
-                <span class="db-flag blue">12개</span>
-              </div>
-              <div class="db-tblwrap">
-                <table class="db-tbl">
-                  <thead><tr><th class="c">#</th><th>용어</th><th>뜻</th></tr></thead>
-                  <tbody>
-                    <tr><td class="c num">1</td><td><b>NR</b> (New Radio)</td><td>5G를 다른 말로 New Radio라고 칭함</td></tr>
-                    <tr><td class="c num">2</td><td><b>SA</b> (Standalone)</td><td>5G only mode</td></tr>
-                    <tr><td class="c num">3</td><td><b>NSA</b> (Non-Stand Alone)</td><td>5G와 4G를 동시에 사용. 초창기 5G 서비스 모델로 향후 SA로 전환 예정 — 다른 말로 <b>Inter-working mode(IWK)</b></td></tr>
-                    <tr><td class="c num">4</td><td><b>EN-DC</b> (Eutra-NR Dual Connectivity)</td><td>4G/5G 동시 접속</td></tr>
-                    <tr><td class="c num">5</td><td><b>Split-Bearer</b></td><td>4G와 5G로 데이터를 나누어 흐름</td></tr>
-                    <tr><td class="c num">6</td><td><b>MCG</b> (Master Cell Group)</td><td>모든 Signaling을 처리 (4G)</td></tr>
-                    <tr><td class="c num">7</td><td><b>SCG</b> (Secondary Cell Group)</td><td>MCG 동작 후 추가됨 (5G)</td></tr>
-                    <tr><td class="c num">8</td><td><b>mmWave</b> (Milimeter Wave)</td><td>28GHz 주파수 대역</td></tr>
-                    <tr><td class="c num">9</td><td><b>Sub6</b></td><td>주파수 영역에서 6GHz 이하</td></tr>
-                    <tr><td class="c num">10</td><td><b>eMBB</b> (enhanced Mobile Broadband)</td><td>초고속 광대역 통신</td></tr>
-                    <tr><td class="c num">11</td><td><b>mMTC</b> (massive Machine Type Communications)</td><td>대규모 사물 통신</td></tr>
-                    <tr><td class="c num">12</td><td><b>URLLC</b> (Ultra Reliability &amp; Low Latency Communications)</td><td>초고신뢰 · 저지연 통신</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </article>
-
-            <article class="db-card" data-cat="dbg" data-k="디버그 스크린 5G *123456# 123456 System Debug Screen Band BW EARFCN eNB Cell PCI RSRP RSRQ RSSI SINR PLMN TAC ANT Bar diff CQI RI TxPwr TxPUSCH TxPUCCH TxSRS RB MCS MOD QAM BLER DRx NR Information NR-ARFCN SSB-SINR BWP SCS UpLayerInd RestrictDCNR NR MO ENDC Status SCG Failure Cause NR-MSTC">
-              <div class="db-top">
-                <span class="db-no">02</span>
-                <b class="db-title">디버그 스크린 (5G)</b>
-                <span class="db-flag blue">*123456#</span>
-              </div>
-              <p class="db-lead">다이얼에 <span class="lg-cmd">*123456#</span> 입력 → <b>System/Debug Screen</b>. LTE 값과 NR Information(5G) 값이 한 화면에 같이 나옵니다.</p>
-
-              <div class="db-sub">공통(LTE) 표시</div>
-              <div class="db-tblwrap">
-                <table class="db-tbl">
-                  <thead><tr><th>항목</th><th>예시 값</th><th>의미</th></tr></thead>
-                  <tbody>
-                    <tr><td><b>Band/BW</b></td><td class="num">3/20MHz</td><td>LTE Band / Bandwidth</td></tr>
-                    <tr><td><b>EARFCN</b></td><td class="num">1550/19550</td><td>DL/UL 주파수 채널 번호 (E-UTRA Absolute Radio Frequency Channel Number)</td></tr>
-                    <tr><td><b>eNB-Cell(PCI)</b></td><td class="num">10-1-0-0-54-1-2(31)</td><td>eNodeB Cell 정보 (Physical Cell ID)</td></tr>
-                    <tr><td><b>RSRP</b></td><td class="num">-79</td><td>참조 신호 수신 전력 (-140 ~ -44dBm)</td></tr>
-                    <tr><td><b>RSRQ</b></td><td class="num">-6</td><td>참조 신호 수신 품질 (-20 ~ -3dB)</td></tr>
-                    <tr><td><b>RSSI / SINR</b></td><td class="num">-62/17</td><td>수신 신호 세기 / 신호 대 잡음 비</td></tr>
-                    <tr><td><b>PLMN / TAC</b></td><td class="num">45008/2572</td><td>사업자 식별번호(Public Land Mobile Network) / 기지국 코드(Tracking Area Code)</td></tr>
-                    <tr><td><b>AvgRSRP / AvgRSRQ</b></td><td class="num">-77/-6</td><td>1초 동안 평균 값</td></tr>
-                    <tr><td><b>ANT Bar/diff</b></td><td class="num">4/1(Avg:-5)</td><td>안테나 개수 / main·sub 안테나 RSRP 차</td></tr>
-                    <tr><td><b>CQI/RI</b></td><td class="num">14/1</td><td>채널 환경을 기지국에 알려주는 지표 / MIMO 안테나 동작 조건(Rank Indicator)</td></tr>
-                    <tr><td><b>TxPwr · Tx(PUSCH) · Tx(PUCCH) · Tx(SRS)</b></td><td class="num">10 · 10 · -13 · 0</td><td>기지국으로 출력하는 세기</td></tr>
-                    <tr><td><b>RB</b></td><td class="num">--/36</td><td>Radio Bearer 개수</td></tr>
-                    <tr><td><b>MCS</b></td><td class="num">--/0</td><td>Modulation Coding Scheme</td></tr>
-                    <tr><td><b>MOD(QAM)</b></td><td class="num">4/1</td><td>Modulation type</td></tr>
-                    <tr><td><b>BLER</b></td><td class="num">0%/0%</td><td>Block Error Rate</td></tr>
-                    <tr><td><b>DRx</b></td><td class="num">1280ms</td><td>Sleep Mode 시간</td></tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <div class="db-sub">NR Information (5G)</div>
-              <div class="db-tblwrap">
-                <table class="db-tbl">
-                  <thead><tr><th>항목</th><th>예시 값</th><th>의미</th></tr></thead>
-                  <tbody>
-                    <tr><td><b>Band/BW</b></td><td class="num">n78/100M</td><td>NR Band / 채널 Bandwidth(NR-CHBW)</td></tr>
-                    <tr><td><b>SCG</b></td><td class="num">Add</td><td><b>Add</b> = 5G 동작 / <b>Failure</b> = 5G 획득 실패 / <b>Release</b> = 해제</td></tr>
-                    <tr><td><b>NR-ARFCN</b></td><td class="num">636666</td><td>NR 주파수 채널 번호</td></tr>
-                    <tr><td><b>gNB-Cell(PCI)</b></td><td class="num">657</td><td>5G 기지국 Physical Cell ID</td></tr>
-                    <tr><td><b>RSRP / RSRQ / SSB-SINR</b></td><td class="num">-90 / 2 / 3</td><td>LTE 표시 방식과 동일하게 NR 값을 표시. SSB-SINR은 동기신호 블록(Synchronization Signal Block)의 SINR</td></tr>
-                    <tr><td><b>CQI/RI</b></td><td class="num">13/2</td><td>Channel Quality Indicator / Rank Indicator</td></tr>
-                    <tr><td><b>RB / MCS / MOD(QAM) / BLER</b></td><td class="num">0 / 0/26 / 64/64 / 33%</td><td>Radio Bearer · Modulation Coding Scheme · Modulation type · Block Error Rate</td></tr>
-                    <tr><td><b>BWP / SCS</b></td><td class="num">0 / 30</td><td>Bandwidth Part index / Subcarrier Spacing of DATA</td></tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <div class="db-sub">ENDC · 5G 상태</div>
-              <div class="db-tblwrap">
-                <table class="db-tbl">
-                  <thead><tr><th>항목</th><th>예시 값</th><th>의미</th></tr></thead>
-                  <tbody>
-                    <tr><td><b>UpLayerInd</b></td><td class="num">1</td><td>SIB2의 upperlayerindication bit (5G 표시 관련)</td></tr>
-                    <tr><td><b>RestrictDCNR</b></td><td class="num">0</td><td>ATT/TAU Accept의 RestrictDCNR (5G 제한 여부)</td></tr>
-                    <tr><td><b>NR MO</b></td><td class="num">NULL</td><td>NR Measurement Object — 5G 기지국 측정 대상 유무 표시</td></tr>
-                    <tr><td><b>ENDC Status</b></td><td class="num">Active</td><td><b>Not Support</b>: 단말 미지원 / <b>Active</b>: NR Cell add 되어 ENDC 동작 상태 / <b>Inactive</b>: NR Cell add 되지 않고 LTE 동작 상태</td></tr>
-                    <tr><td><b>SCG Failure Cause</b></td><td class="num">--</td><td>발생한 마지막 cause, 정상 add 시 삭제 — t310 expiry · randomAccessProblem · rlc-MaxNumRetx · scg-ChangeFailure · scg-reconfigFailure · srb3-IntegrityFailure</td></tr>
-                    <tr><td><b>NR-MSTC</b></td><td class="num">OFF</td><td>5G 측정 관련 표시 값</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <div class="lg-box info">
-                <b>NR 값 읽는 법</b>
-                <p>NR RSRP·RSRQ·RSSI·AvgRSRP·AvgRSRQ·SINR·RI·CQI는 <b>LTE 표시 방식과 동일</b>합니다. <b>NR Act ANT</b>는 현재 켜진 안테나(0~3번 bit map), <b>NR ANT RSRP Diff</b>는 안테나 간 Max RSRP − Min RSRP입니다.</p>
-              </div>
-            </article>
-
-            <article class="db-card is-wide" data-cat="dbg" data-k="디버그 스크린 4G *123456# 123456 EARFCN Band BW Vld Band PLMN TAC Cell PCI PS REJECT CS REJECT ESM CAUSE DRX RSRP RSRQ RSSI STATUS SUB RRC CONNECTED SVC SINR Tx Pwr L2W RI TMSI Nbr AvgRSRP AvgRSRQ Diff CA WB_CQI">
-              <div class="db-top">
-                <span class="db-no">03</span>
-                <b class="db-title">디버그 스크린 (4G)</b>
-                <span class="db-flag blue">*123456#</span>
-              </div>
-              <p class="db-lead">1번부터 17번까지 항목이 위에서 아래로 이어집니다.</p>
-              <div class="db-tblwrap">
-                <table class="db-tbl wide">
-                  <thead><tr><th class="c">#</th><th>항목 (예시)</th><th>의미</th></tr></thead>
-                  <tbody>
-                    <tr><td class="c num">1</td><td><b>EARFCN(DL/UL)</b> <span class="db-v">1350/19350</span></td><td>채널 정보 · E-UTRA Absolute Radio Frequency Channel Number</td></tr>
-                    <tr><td class="c num">2</td><td><b>Band:3 BW:20MHz</b></td><td>Band 정보 / 대역폭</td></tr>
-                    <tr><td class="c num">3</td><td><b>Vld Band 3, EARFCN</b> <span class="db-v">1350/19350</span></td><td>Carrier Aggregation을 위한 보조 주파수</td></tr>
-                    <tr><td class="c num">4</td><td><b>PLMN:45005 TAC:14085</b></td><td>PLMN = 통신사 구분(Public Land Mobile Network) / TAC = Tracking Area Code</td></tr>
-                    <tr><td class="c num">5</td><td><b>Cell(PCI): 132102-3(295)</b></td><td>기지국 정보 · Physical Cell Identifier</td></tr>
-                    <tr><td class="c num">6</td><td><b>PS REJECT : 0 / CS REJECT : 0</b></td><td>PS(Packet Switching) · CS(Circuit Switching) REJECT Cause — 정상은 0</td></tr>
-                    <tr><td class="c num">7</td><td><b>ESM CAUSE: - / DRX:1280ms</b></td><td>고객기(단말)에서 내려 주는 REJECT Cause / Sleep Mode 시간</td></tr>
-                    <tr><td class="c num">8</td><td><b>RSRP:-92 RSRQ:-8 RSSI:-70</b></td><td>RSRP 참조 신호 수신 전력 / RSRQ 참조 신호 수신 품질 / RSSI 수신 신호 세기</td></tr>
-                    <tr><td class="c num">9</td><td><b>STATUS / SUB STATUS</b> <span class="db-v">SRV/REGISTRED · NORMAL</span></td><td>SUB STATUS = 통신망을 사용할 수 있는지 없는지 판단해 주는 지표</td></tr>
-                    <tr><td class="c num">10</td><td><b>RRC: CONNECTED / CQI:11</b></td><td>RRC IDLE = 대기 상태, CONNECTED = 단말 ↔ 기지국 통신 상태 / CQI = 채널 환경을 기지국에 알려 주는 지표</td></tr>
-                    <tr><td class="c num">11</td><td><b>SVC: CS_PS / SINR: 9</b></td><td>SVC = Circuit Switched(3G) · Packet Switched(4G) 서비스 중 / SINR = 신호 대 잡음 비</td></tr>
-                    <tr><td class="c num">12</td><td><b>Tx Pwr:8 / L2W:-- / RI:2</b></td><td>기지국으로 출력하는 값 / 3G 천이 기준 / MIMO 안테나 동작 조건(Rank Indication)</td></tr>
-                    <tr><td class="c num">13</td><td><b>TMSI: 0x04d0d53f43</b></td><td>단말기 식별 코드 · Temporary Mobile Subscriber Identity</td></tr>
-                    <tr><td class="c num">14</td><td><b>Nbr1:380 RSRP:-101 RSRQ:-13</b></td><td>Hand Over를 위한 주변 Cell</td></tr>
-                    <tr><td class="c num">15</td><td><b>AvgRSRP -93 / AvgRSRQ -7 / ANT 4</b></td><td>1초 동안 평균 값</td></tr>
-                    <tr><td class="c num">16</td><td><b>Ant RSRP Diff: -8(Avg:-11)</b></td><td>상/하단 안테나 성능 차이 값 · Difference</td></tr>
-                    <tr><td class="c num">17</td><td><b>CA: 1, WB_CQI:-, RI:--</b></td><td>서로 다른 주파수를 묶어 데이터 속도 개선 · Carrier Aggregation</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <div class="lg-box note">
-                <b>같은 화면의 4G 예시 하나 더</b>
-                <p>Band/BW <b>1/15MHz</b> · EARFCN 275 · eNB-Cell(PCI) 27928-22(37) · RSRP <b>-92</b> / RSRQ -13 / RSSI·SINR -59/-3 · RPLMN·TAC 45005/13571 · AvgRSRP -91 / AvgRSRQ -15 · <b>ANT/Diff 4/10</b> · CQI/RI -/- · DRX 640ms</p>
-              </div>
-            </article>
-
-            <article class="db-card" data-cat="dbg" data-k="디버그 스크린 5G NR 정보 ENDC 활성 예시 ② NR RSRP -132 RSRP -121 AvgRSRP NR Act ANT DRB_TYPE PDSCH_SINR NR TxPwr NRTxPwr 전계">
-              <div class="db-top">
-                <span class="db-no">04</span>
-                <b class="db-title">5G 디버그 스크린 — 약전계 예시</b>
-                <span class="db-flag amber">예시 ②</span>
-              </div>
-              <p class="db-lead">NR 값이 좋지 않을 때의 표시 예 — 같은 화면에서 <b>ENDC Status · SCG</b>와 NR 전계를 함께 봅니다.</p>
-              <div class="db-tblwrap">
-                <table class="db-tbl">
-                  <thead><tr><th>항목</th><th>예시 값</th><th>의미</th></tr></thead>
-                  <tbody>
-                    <tr><td><b>Band/BW · SCG · NR-ARFCN · gNB-Cell</b></td><td class="num">n78/100M · Add · 636666 · 278</td><td>5G 채널·기지국 정보</td></tr>
-                    <tr><td><b>RSRP / RSRQ / SSB-SINR</b></td><td class="num r">-132 / -33 / 0</td><td>5G 전계가 약전계(RF표 RSRP -101 이하)</td></tr>
-                    <tr><td><b>NR RSRP / RSRQ / RSSI</b></td><td class="num r">-132 / -33 / -113</td><td>LTE 표시 방식과 동일하게 NR 값 표시</td></tr>
-                    <tr><td><b>NR AvgRSRP / AvgRSRQ</b></td><td class="num r">-121 / -6</td><td>1초 평균 값</td></tr>
-                    <tr><td><b>NR ANT RSRP Diff</b></td><td class="num">797</td><td>안테나 간 Max RSRP − Min RSRP — 벌어지면 안테나 점검</td></tr>
-                    <tr><td><b>NR Act ANT</b></td><td class="num">0x3</td><td>현재 켜진 안테나 0~3번 bit map</td></tr>
-                    <tr><td><b>NR TxPwr / EN-DC Total Tx Pwr</b></td><td class="num">0 / 0</td><td>NR·EN-DC 출력 세기</td></tr>
-                    <tr><td><b>UpLayerInd / RestrictDCNR</b></td><td class="num">0 / 0</td><td>SIB2 upperlayerindication bit / ATT·TAU Accept의 RestrictDCNR</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </article>
-
-            <article class="db-card" data-cat="dbg" data-k="RF 전계 기준표 강전계 중전계 약전계 RSRP RSRQ RSSI SINR TxPwr Diff dBm dB -80 -100 -101 -140 -44">
-              <div class="db-top">
-                <span class="db-no">05</span>
-                <b class="db-title">RF 강전계 · 중전계 · 약전계 기준표</b>
-                <span class="db-flag amber">dBm · dB</span>
-              </div>
-              <div class="db-tblwrap">
-                <table class="db-tbl">
-                  <thead><tr><th>RF</th><th>단위</th><th>강전계</th><th>중전계</th><th>약전계</th></tr></thead>
-                  <tbody>
-                    <tr><td><b>RSRP</b></td><td class="num">dBm</td><td class="num g">-44 ~ -80</td><td class="num y">-81 ~ -100</td><td class="num r">-101 ~ -140</td></tr>
-                    <tr><td><b>RSRQ</b></td><td class="num">dBm</td><td class="num g">-3 ~ -10</td><td class="num y">-11 ~ -15</td><td class="num r">-16 ~ -20</td></tr>
-                    <tr><td><b>RSSI</b></td><td class="num">dBm</td><td class="num g">-50 ~ -74</td><td class="num y">-75 ~ -85</td><td class="num r">-86 ~ -110</td></tr>
-                    <tr><td><b>SINR</b></td><td class="num">dB</td><td class="num g">36 ~ 10</td><td class="num y">9 ~ 1</td><td class="num r">0 ~ -30</td></tr>
-                    <tr><td><b>TxPwr</b></td><td class="num">dBm</td><td class="num g">-30 ~ 0</td><td class="num y">1 ~ 18</td><td class="num r">19 ~ 23</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <div class="lg-box warn">
-                <b>TxPwr 약전계(19~23dBm)</b>
-                <p>출력이 최대로 올라간 상태 — <b>송화 묵음, 늘어짐, 끊김</b> 등이 발생할 수 있습니다.</p>
-              </div>
-              <div class="db-sub">Diff (상/하단 안테나 성능 차이)</div>
-              <div class="db-tblwrap">
-                <table class="db-tbl">
-                  <thead><tr><th>부호</th><th>불량 위치</th><th>증상</th><th>점검</th></tr></thead>
-                  <tbody>
-                    <tr><td><b>음수(-)</b></td><td>하단 안테나 불량 (통화 + 데이터)</td><td>송수화 묵음, 끊김 등</td><td>FRC 케이블, SUB PBA 점검 (섬삼, 부식 등)</td></tr>
-                    <tr><td><b>양수(+)</b></td><td>상단 안테나 불량 (데이터)</td><td>송수화 묵음, 끊김 등</td><td>FRC 케이블, Main B/D 점검</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <div class="lg-box note">
-                <b>기준</b>
-                <p>· Diff <b>20 이상</b>이면 RFC 안테나 및 메인보드 커넥터 확인 (증상표 08과 같은 기준)</p>
-                <p>· RSRP는 <b>본인 자리 통신사·밴드별 평균 값</b>을 알고 있어야 비교가 됩니다</p>
-                <p>· ANT/Diff <b>4/10</b> 예시처럼 양수(+)로 벌어지면 상단 안테나·Main B/D를 먼저 봅니다</p>
-              </div>
-            </article>
-
-            <article class="db-card is-wide" data-cat="guide" data-k="디버그 스크린 활용 회사 내 특정공간 통화 중 끊김 송수화음 이상 망불량 BAND3 BAND5 BAND7 H/O 핸드오버 1350 2500 2850 RSRP -120 약전계 사례">
-              <div class="db-top">
-                <span class="db-no">06</span>
-                <b class="db-title">디버그 스크린 활용 — BAND3 → BAND5 이동</b>
-                <span class="db-flag red">망불량</span>
-              </div>
-              <p class="db-lead">회사 내 특정 공간에서 통화할 때 <b>통화 중 끊김·송수화음 이상</b>이 생기는 경우, 두 자리의 디버그 스크린을 비교합니다.</p>
-              <div class="db-tblwrap">
-                <table class="db-tbl wide">
-                  <thead><tr><th>구분</th><th>Band/BW</th><th>EARFCN</th><th>eNB-Cell(PCI)</th><th>RSRP / RSRQ</th><th>RSSI/SINR</th><th>Avg</th><th>ANT/Diff</th></tr></thead>
-                  <tbody>
-                    <tr><td><b>①</b> 정상 자리</td><td class="num">3/20MHz</td><td class="num">1350</td><td class="num">136780-14(143)</td><td class="num g">-96 / -8</td><td class="num">-68/16.00</td><td class="num">-100/-9</td><td class="num">4/0</td></tr>
-                    <tr><td><b>②</b> 문제 자리</td><td class="num">5/10MHz</td><td class="num">2500</td><td class="num">136780-2(21)</td><td class="num r">-120 / -10</td><td class="num">-91/3.40</td><td class="num">-102/-10</td><td class="num">4/0</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <ol class="lg-steps">
-                <li>①은 <b>BAND3</b>로 연결되어 통화에 특이사항이 없음</li>
-                <li>② 공간으로 이동하면 <b>BAND5로 H/O</b>되며 <b>RSRP -120dBm</b> — 신호 상태가 저조해 통화 끊김·송수화음 이상 발생</li>
-                <li>위 사례를 참고해 <b>특정 DLCH · PCI</b>를 진단툴로 확인</li>
-              </ol>
-            </article>
-
-            <article class="db-card is-wide" data-cat="reject" data-k="네트워크 등록 실패 Reject Cause AUTHENTICATION REJECT IMSS unknown in HSS ILLEGAL UE ILLEGAL ME EPS services USIM 인증 거절 미개통 로밍 roaming ESM CAUSE PS CS REJECT 0">
-              <div class="db-top">
-                <span class="db-no">07</span>
-                <b class="db-title">네트워크 등록 실패 Reject Cause</b>
-                <span class="db-flag red">등록 실패</span>
-              </div>
-              <div class="lg-box ask">
-                <b>확인법 — 디버그 스크린(*123456#)</b>
-                <p><b>ESM CAUSE : 0</b> / <b>PS / CS REJECT : 0 / 0</b> 확인. 정상 상태는 <b>0</b>으로 표기되고, 문제가 있으면 해당되는 Cause가 표시됩니다.</p>
-              </div>
-              <div class="db-tblwrap">
-                <table class="db-tbl wide">
-                  <thead><tr><th>Reject cause</th><th>세부정보</th></tr></thead>
-                  <tbody>
-                    <tr><td><b>1. AUTHENTICATION REJECT</b></td><td>통신사 망에서 USIM 인증이 거절되었습니다. USIM 교체 혹은 통신사와 USIM 체크가 필요합니다.</td></tr>
-                    <tr><td><b>2. IMSS unknown in HSS</b></td><td>USIM 정보가 통신사 망에 등록되어 있지 않습니다. 통신사를 통해서 가입 여부 확인이 필요합니다.</td></tr>
-                    <tr><td><b>3. ILLEGAL UE</b></td><td>USIM 정보가 통신사 망에 등록되어 있지 않습니다. 통신사를 통해서 가입 여부 확인이 필요합니다.</td></tr>
-                    <tr><td><b>6. ILLEGAL ME</b></td><td>해당 단말이 통신사 망에 등록되어 있지 않습니다. 단말 분실신고, 타유심제한 설정, 개통 관련 문제, IMEI 중복 등 통신사를 통해 단말의 등록 여부 확인이 필요합니다.</td></tr>
-                    <tr><td><b>EPS services and non-EPS services not allowed</b></td><td>USIM 정보가 통신사 망에 등록되어 있지 않습니다. 통신사를 통해서 가입 여부 확인이 필요합니다.</td></tr>
-                    <tr><td><b>기타 (USIM ↔ 네트워크 사업자 상이)</b></td><td>Roaming 협약이 되지 않은 네트워크에서의 등록 시도로 발생한 경우로, Roaming 상황에서 발생 가능한 망 이슈입니다.</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <div class="lg-box warn">
-                <b>유형 확인</b>
-                <p><b>#1</b>(인증거절) · <b>#6</b>(미개통 단말) · <b>#2·3·8</b>(사용불가 USIM) 등 REJECT이 발생되면 유형을 확인하여 안내합니다.</p>
-              </div>
-            </article>
-
-            <article class="db-card is-wide" data-cat="reject" data-k="송화 수화 데이터 증상별 체크 수리방법 묵음 끊김 잡음 에코 기계음 마이크 리시버 에어벤트 이어폰 이어잭 폴립 FPCB 유격 재조립 데이터 느림 소진 통신사">
-              <div class="db-top">
-                <span class="db-no">08</span>
-                <b class="db-title">송화 · 수화 · 데이터 증상별 체크 및 수리방법</b>
-                <span class="db-flag blue">증상표</span>
-              </div>
-              <div class="db-tblwrap">
-                <table class="db-tbl wide2">
-                  <thead><tr><th>증상</th><th>세부증상</th><th>체크</th><th>수리방법</th></tr></thead>
-                  <tbody>
-                    <tr><td rowspan="5"><b>송화</b></td><td rowspan="5"><b>송화 묵음</b></td><td>어떤 마이크가 안 되는지 확인</td><td>해당 마이크 교체</td></tr>
-                    <tr><td>마이크 홀 막혔는지 확인</td><td>마이크 홀 이물 제거</td></tr>
-                    <tr><td>가동시간 확인</td><td>재부팅 후 테스트</td></tr>
-                    <tr><td>이어폰 송화 정상동작 여부 확인</td><td>이어폰 송화도 안 될 시 메인 문제</td></tr>
-                    <tr><td>송화·수화 동시 증상 발생 시 통화 연결 확인</td><td>이어잭, IF 단 이물 유입에 의한 오동작으로 해당 부품 세척·교체</td></tr>
-                    <tr><td rowspan="3"><b>송화</b></td><td rowspan="3"><b>송화 끊김</b></td><td>진단툴 상 끊김 이력 확인</td><td>특정 시간대에 집중되어 있으면 위치 확인 필요 — 집·회사 등 특정 지역이면 <b>FA 요청</b>하여 정확한 확인 진행</td></tr>
-                    <tr><td>진단툴 상 마이크 막힘 이력 확인</td><td>통화 시 제품 파지 방법, 마이크 홀 이물 유입, 케이스 등 확인 후 진행</td></tr>
-                    <tr><td>디버그 스크린(<span class="lg-cmd">*123456#</span>) 확인 시 Diff 값</td><td><b>20 이상</b> 발생 시 RFC 안테나 및 메인보드 커넥터 확인</td></tr>
-                    <tr><td rowspan="2"><b>송화</b></td><td><b>송화 잡음</b></td><td>특정 모델(폴립)</td><td>FPCB 문제로 송화 문제가 발생할 수 있음</td></tr>
-                    <tr><td><b>기계음(에코)</b></td><td>마이크와 마이크 홀 사이 유격 확인</td><td>유격이 있을 경우 재조립</td></tr>
-                    <tr><td rowspan="3"><b>수화</b></td><td rowspan="3"><b>수화 묵음</b></td><td>리시버 정상동작 여부 테스트</td><td>동작 안 될 시 리시버 교체</td></tr>
-                    <tr><td>리시버 홀 이물 등으로 막혔는지 확인</td><td>리시버 홀 이물 제거 후 테스트</td></tr>
-                    <tr><td>가동시간 확인</td><td>재부팅 후 테스트</td></tr>
-                    <tr><td rowspan="2"><b>수화</b></td><td><b>수화 끊김</b></td><td>진단툴 상 끊김 이력 확인</td><td>특정 시간대에 집중되어 있으면 위치 확인 필요</td></tr>
-                    <tr><td><b>수화 끊김·잡음</b></td><td>에어벤트 홀 막힘 확인</td><td>이물 제거 혹은 보호필름 등 제거</td></tr>
-                    <tr><td rowspan="3"><b>데이터</b></td><td rowspan="2"><b>느림·끊김</b></td><td>진단툴 송수신 항목에서 송신·수신·신호 세기 확인</td><td>송·수신 중 <b>하나라도 낮게</b> 나오는 경우, 신호 세기가 <b>0~1·-</b>로 뜨는 경우 인터넷 느림·끊김이 생길 수 있음 — 특정 지역은 <b>FA 이관</b>하여 체크</td></tr>
-                    <tr><td>통신 대역이 동일 대역인지 확인</td><td>—</td></tr>
-                    <tr><td><b>느림</b></td><td>데이터 소진으로 느려짐</td><td>통신사 고객센터 문의 필요 (이력 없이 지우는 경우가 많아 확인 필요)</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </article>
-
-            <article class="db-card is-wide" data-cat="reject" data-k="최근 통화 세부정보 3rd 앱 TMAP 티맵 BT 블루투스 종료 부재중 발신 수신 통화 종료자 상대 단말 내 단말 2022">
-              <div class="db-top">
-                <span class="db-no">09</span>
-                <b class="db-title">최근 통화 세부정보 — 3rd 앱 · BT 종료</b>
-                <span class="db-flag amber">3rd 앱 / BT</span>
-              </div>
-              <p class="db-lead">최근 통화 세부정보의 <b>3rd 앱 이름</b>과 <b>통화 종료자 내역</b>을 봅니다.</p>
-              <div class="db-sub">① 3rd 앱 이름이 TMAP으로 찍힌 경우</div>
-              <div class="db-tblwrap">
-                <table class="db-tbl wide2">
-                  <thead><tr><th>시간</th><th>통화시간</th><th>분류</th><th>유형</th><th>통신사유</th><th>종료자</th><th>3rd 앱</th></tr></thead>
-                  <tbody>
-                    <tr><td class="num">2022/11/24 11:43:35</td><td class="num">0초</td><td>음성통화(LTE)</td><td>부재중 통화</td><td>부재중 통화</td><td>없음</td><td class="hot">TMAP</td></tr>
-                    <tr><td class="num">2022/11/24 11:26:56</td><td class="num">42초</td><td>음성통화(LTE)</td><td>발신</td><td>상대 단말에서 종료</td><td>없음</td><td class="hot">TMAP</td></tr>
-                    <tr><td class="num">2022/11/24 11:21:59</td><td class="num">0초</td><td>음성통화(LTE)</td><td>부재중 통화</td><td>부재중 통화</td><td>없음</td><td class="hot">TMAP</td></tr>
-                    <tr><td class="num">2022/11/24 11:16:26</td><td class="num">34초</td><td>음성통화(LTE)</td><td>수신</td><td>상대 단말에서 종료</td><td>없음</td><td class="hot">TMAP</td></tr>
-                    <tr><td class="num">2022/11/24 11:13:56</td><td class="num">32초</td><td>음성통화(LTE)</td><td>발신</td><td>내 단말에서 종료</td><td>없음</td><td class="hot">TMAP</td></tr>
-                    <tr><td class="num">2022/11/24 10:32:20</td><td class="num">14초</td><td>음성통화(LTE)</td><td>수신</td><td>상대 단말에서 종료</td><td>없음</td><td class="hot">TMAP</td></tr>
-                    <tr><td class="num">2022/11/24 09:03:27</td><td class="num">23초</td><td>음성통화(LTE)</td><td>발신</td><td>내 단말에서 종료</td><td>없음</td><td class="hot">TMAP</td></tr>
-                    <tr><td class="num">2022/11/24 08:59:04</td><td class="num">19초</td><td>음성통화(LTE)</td><td>수신</td><td>내 단말에서 종료</td><td>없음</td><td class="hot">TMAP</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <div class="db-sub">② 종료 사유가 BT에 의한 종료인 경우</div>
-              <div class="db-tblwrap">
-                <table class="db-tbl wide2">
-                  <thead><tr><th>시간</th><th>통화시간</th><th>분류</th><th>유형</th><th>통신사유</th><th>종료자</th></tr></thead>
-                  <tbody>
-                    <tr><td class="num">2022/11/26 13:04:10</td><td class="num">11초</td><td>음성통화(LTE)</td><td>발신</td><td class="hot">내 단말에서 종료(BT에 의한 종료)</td><td>없음</td></tr>
-                    <tr><td class="num">2022/11/26 13:02:49</td><td class="num">51초</td><td>음성통화(LTE)</td><td>발신</td><td class="hot">내 단말에서 종료(BT에 의한 종료)</td><td>없음</td></tr>
-                    <tr><td class="num">2022/11/26 12:46:46</td><td class="num">42초</td><td>음성통화(LTE)</td><td>수신</td><td>상대 단말에서 종료</td><td>없음</td></tr>
-                    <tr><td class="num">2022/11/26 12:04:20</td><td class="num">27초</td><td>음성통화(LTE)</td><td>수신</td><td>상대 단말에서 종료</td><td>없음</td></tr>
-                    <tr><td class="num">2022/11/26 02:02:45</td><td class="num">5초</td><td>음성통화(LTE)</td><td>수신</td><td>기타</td><td>없음</td></tr>
-                    <tr><td class="num">2022/11/26 02:02:45</td><td class="num">45초</td><td>음성통화(LTE)</td><td>수신</td><td>상대 단말에서 종료</td><td>없음</td></tr>
-                    <tr><td class="num">2022/11/26 02:02:45</td><td class="num">50초</td><td>음성통화(LTE)</td><td>수신</td><td>상대 단말에서 종료</td><td>없음</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <div class="lg-box note">
-                <b>읽는 법</b>
-                <p>· 통화 중 끊김은 <b>3rd 앱에서 종료</b>시키는 경우도 있어 진단툴에서 확인할 수 있습니다.</p>
-                <p>· 통화 종료 사유에서 <b>BT에 의한 오동작</b>으로 연결이 끊기는 경우 연결 설정을 확인해야 합니다 (차량에서 재연결 시 정상).</p>
-              </div>
-            </article>
-
-            <article class="db-card is-wide" data-cat="guide" data-k="진단툴 송수신 통화 중 끊김 세부 정보 망불량 특정지역 공간 동일 PCI DLCH 1350 2500 2850 RTP packet 1401 단말 통신 1001 VoLTE PSCP RSRP Eclo SINR">
-              <div class="db-top">
-                <span class="db-no">10</span>
-                <b class="db-title">통화 중 끊김 — 망불량 ① (동일 PCI 다수)</b>
-                <span class="db-flag red">망불량</span>
-              </div>
-              <p class="db-lead">진단툴 ▸ 송수신 ▸ <b>통화 중 끊김 세부 정보</b> — 특정 지역(공간)에서 문제가 생길 때, 다른 DLCH 기록이 섞여 있어도 <b>동일 PCI 기록이 다수</b>인 경우.</p>
-              <div class="db-tblwrap">
-                <table class="db-tbl wide2">
-                  <thead><tr><th>시간</th><th>분류</th><th>PCI</th><th>SINR</th><th>원인</th><th>PSCP(RSRP)</th><th>DLCH</th></tr></thead>
-                  <tbody>
-                    <tr><td class="num">2022-07-25 12:44:43</td><td>VoLTE</td><td class="num">149</td><td class="num">-4</td><td>환경(네트워크 ↔ 단말)</td><td class="num r">-118</td><td class="num b">1350</td></tr>
-                    <tr><td class="num">2022-07-25 12:52:51</td><td>VoLTE</td><td class="num">149</td><td class="num">6</td><td>환경(네트워크 ↔ 단말)</td><td class="num r">-112</td><td class="num b">1350</td></tr>
-                    <tr><td class="num">2022-07-25 13:36:13</td><td>VoLTE</td><td class="num">149</td><td class="num">3</td><td>네트워크</td><td class="num r">-109</td><td class="num b">1350</td></tr>
-                    <tr><td class="num">2022-07-27 19:24:11</td><td>VoLTE</td><td class="num">23</td><td class="num">12</td><td>네트워크</td><td class="num r">-106</td><td class="num b">2500</td></tr>
-                    <tr><td class="num">2022-07-27 21:05:32</td><td>VoLTE</td><td class="num">149</td><td class="num">-6</td><td>네트워크</td><td class="num r">-119</td><td class="num b">1350</td></tr>
-                    <tr><td class="num">2022-07-27 21:05:32</td><td>VoLTE</td><td class="num">391</td><td class="num">20</td><td>단말(통신)</td><td class="num">-88</td><td class="num b">2500</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <div class="lg-box info">
-                <b>세부 내용</b>
-                <p>· <b>1401</b> : 네트워크에서 RTP packet을 수신받지 못해 종료되었습니다. (RTP = 실시간 전송 프로토콜, IP 네트워크에서 오디오·비디오를 전달하는 통신 프로토콜)</p>
-                <p>· <b>네트워크</b> : 단말기가 네트워크에 접근하였으나 네트워크에서 응답하지 못함</p>
-                <p>· <b>단말(통신) 1001</b> : 단말에서 프로토콜 이상으로 비정상적인 통화종료 처리함</p>
-              </div>
-              <div class="lg-box warn">
-                <b>판정</b>
-                <p>DLCH <b>1350(SK BAND3)</b>, PCI <b>149</b>에서 주로 발생 → 망/제품 불량 확인을 위해 <b>Band Selection</b>으로 DLCH 1350 비교단말과 H/W 상태 점검. 비교단말과 성능 차이가 없으면 PCI 149 자리의 RSRP·RSRQ가 약전계인지 보고 해당 장소 확인(성능에 문제가 있으면 해당 BAND H/W 점검).</p>
-              </div>
-            </article>
-
-            <article class="db-card is-wide" data-cat="guide" data-k="통화 중 끊김 망불량 2 시간대 비슷 DLCH PCI 관계없이 100 2500 2850 비교단말 Band Selection">
-              <div class="db-top">
-                <span class="db-no">11</span>
-                <b class="db-title">통화 중 끊김 — 망불량 ② (시간대 유사)</b>
-                <span class="db-flag red">망불량</span>
-              </div>
-              <p class="db-lead">다른 DLCH·PCI 기록이 섞여 있지만 <b>시간대가 비슷한</b> 경우.</p>
-              <div class="db-tblwrap">
-                <table class="db-tbl wide2">
-                  <thead><tr><th>시간</th><th>분류</th><th>PCI</th><th>SINR</th><th>원인</th><th>PSCP(RSRP)</th><th>DLCH</th></tr></thead>
-                  <tbody>
-                    <tr><td class="num">2022-07-25 13:27:43</td><td>VoLTE</td><td class="num">149</td><td class="num">-4</td><td>환경(네트워크 ↔ 단말)</td><td class="num r">-118</td><td class="num b">1350</td></tr>
-                    <tr><td class="num">2022-07-25 13:29:51</td><td>VoLTE</td><td class="num">160</td><td class="num">6</td><td>환경(네트워크 ↔ 단말)</td><td class="num r">-112</td><td class="num b">100</td></tr>
-                    <tr><td class="num">2022-07-25 13:31:13</td><td>VoLTE</td><td class="num">140</td><td class="num">3</td><td>네트워크</td><td class="num r">-109</td><td class="num b">2850</td></tr>
-                    <tr><td class="num">2022-07-25 13:32:45</td><td>VoLTE</td><td class="num">170</td><td class="num">12</td><td>네트워크</td><td class="num r">-106</td><td class="num b">2500</td></tr>
-                    <tr><td class="num">2022-07-25 13:33:53</td><td>VoLTE</td><td class="num">149</td><td class="num">-6</td><td>네트워크</td><td class="num r">-113</td><td class="num b">1350</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <div class="lg-box warn">
-                <b>판정</b>
-                <p>DLCH·PCI에 <b>관계없이 다 발생</b> → Band Selection으로 비교단말과 BAND별 H/W 상태 점검. 성능 차이가 없으면 이벤트가 발생한 <b>시간대</b>를 보고, 시간대가 크게 겹치면 동일 장소로 예측 — RSRP·RSRQ가 약전계인지 확인(성능에 문제가 있으면 해당 BAND H/W 점검).</p>
-              </div>
-            </article>
-
-            <article class="db-card is-wide" data-cat="guide" data-k="통화 중 끊김 제품불량 DLCH 1350 SK BAND3 PCS 관계없이 특정 DLCH H/W 비교단말 성능 차이 -10 -20dBm">
-              <div class="db-top">
-                <span class="db-no">12</span>
-                <b class="db-title">통화 중 끊김 — 제품불량 (DLCH 1350)</b>
-                <span class="db-flag amber">제품불량</span>
-              </div>
-              <p class="db-lead">장소에 관계없이 송수신 문제가 생기는 경우 — <b>특정 DLCH에서만</b> 발생하는지 봅니다.</p>
-              <div class="db-tblwrap">
-                <table class="db-tbl wide2">
-                  <thead><tr><th>시간</th><th>분류</th><th>PCI</th><th>SINR</th><th>원인</th><th>PSCP(RSRP)</th><th>DLCH</th></tr></thead>
-                  <tbody>
-                    <tr><td class="num">2022-07-25 12:44:43</td><td>VoLTE</td><td class="num">149</td><td class="num">-4</td><td>환경(네트워크 ↔ 단말)</td><td class="num r">-118</td><td class="num b">1350</td></tr>
-                    <tr><td class="num">2022-07-25 12:52:51</td><td>VoLTE</td><td class="num">149</td><td class="num">6</td><td>환경(네트워크 ↔ 단말)</td><td class="num r">-112</td><td class="num b">1350</td></tr>
-                    <tr><td class="num">2022-07-25 19:22:13</td><td>VoLTE</td><td class="num">23</td><td class="num">7</td><td>환경(네트워크 ↔ 단말)</td><td class="num r">-108</td><td class="num b">1350</td></tr>
-                    <tr><td class="num">2022-07-27 19:24:11</td><td>VoLTE</td><td class="num">391</td><td class="num">11</td><td>환경(네트워크 ↔ 단말)</td><td class="num r">-106</td><td class="num b">1350</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <ol class="lg-steps">
-                <li>DLCH <b>1350(SK BAND3)</b>에서만 PCI와 관계없이 발생 → <b>H/W 문제 가능성</b> 확인 필요, Band Selection으로 비교단말과 H/W 상태 점검</li>
-                <li>비교단말과 <b>성능 차이가 있으면</b>, 원인이 “환경”으로 표기되어 있어도 망관련 언급 <b>X</b></li>
-                <li>사용장소·통신사·BAND가 동일해도 성능에 문제가 있어 정상단말 대비 RSRP가 <b>-10 ~ -20dBm</b> 차이 나면 특정 단말만 문제가 생길 수 있음</li>
-              </ol>
-            </article>
-
-            <article class="db-card is-wide" data-cat="guide" data-k="송수화 묵음 진단 망불량 동일 PCI 475 2850 BAND7 약전계 BLER Eclo HD보이스 HD보이스 플러스 코덱">
-              <div class="db-top">
-                <span class="db-no">13</span>
-                <b class="db-title">송수화 묵음 — 망불량 ① (동일 PCI 다수)</b>
-                <span class="db-flag red">망불량</span>
-              </div>
-              <p class="db-lead">특정 지역(공간)에서 송수화 문제가 생길 때, <b>동일 PCI 기록이 다수</b>인 경우.</p>
-              <div class="db-tblwrap">
-                <table class="db-tbl wide3">
-                  <thead><tr><th>시간</th><th>콜타입</th><th>코덱</th><th>RSRP</th><th>Eclo</th><th>SINR</th><th>BLER</th><th>PCI</th><th>DLCH</th></tr></thead>
-                  <tbody>
-                    <tr><td class="num">2022-07-25 12:44:43</td><td>수신</td><td>HD보이스</td><td class="num r">-106</td><td class="num">0</td><td class="num">17</td><td class="num">0</td><td class="num b">475</td><td class="num b">2850</td></tr>
-                    <tr><td class="num">2022-07-26 17:45:51</td><td>발신</td><td>HD보이스 플러스</td><td class="num r">-113</td><td class="num">0</td><td class="num">9</td><td class="num">49</td><td class="num b">111</td><td class="num b">1350</td></tr>
-                    <tr><td class="num">2022-07-27 22:11:01</td><td>발신</td><td>HD보이스</td><td class="num r">-101</td><td class="num">0</td><td class="num">-3</td><td class="num">43</td><td class="num b">475</td><td class="num b">2850</td></tr>
-                    <tr><td class="num">2022-07-27 22:13:25</td><td>발신</td><td>HD보이스</td><td class="num r">-110</td><td class="num">0</td><td class="num">-7</td><td class="num">30</td><td class="num b">475</td><td class="num b">2850</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <div class="lg-box info">
-                <b>세부 내용 (전부 정상 통화종료)</b>
-                <p>· <b>수화음 묵음</b> : 일시적인 오류로 음성신호를 받지 못해 수화음 묵음(음끊김)·음질저하(음질) 발생</p>
-                <p>· <b>송화음 묵음</b> : 약전계 상황 또는 일시적 오류로 통화 중 송화음 묵음·음질저하 발생 — 특정지역(집·회사 등)에서 반복되면 현장 점검 필요</p>
-                <p>· <b>간헐적 묵음</b> : 순간적으로 기지국 접속자가 급증하거나 일시적 오류로 간헐적 송화음 묵음·음질저하 발생</p>
-              </div>
-              <div class="lg-box warn">
-                <b>판정</b>
-                <p>DLCH <b>2850(SK BAND7)</b>, PCI <b>475</b>에서 주로 발생 → Band Selection으로 DLCH 2850 비교단말과 H/W 상태 점검. 성능 차이가 없으면 PCI 475 자리의 <b>RSRP·SINR·BLER</b>가 약전계·신호 중첩 지역인지 확인(성능에 문제가 있으면 해당 BAND H/W 점검).</p>
-              </div>
-            </article>
-
-            <article class="db-card is-wide" data-cat="guide" data-k="송수화 묵음 망불량 2 시간대 비슷 DLCH PCI 관계없이 100 1350 2500 2850">
-              <div class="db-top">
-                <span class="db-no">14</span>
-                <b class="db-title">송수화 묵음 — 망불량 ② (시간대 유사)</b>
-                <span class="db-flag red">망불량</span>
-              </div>
-              <p class="db-lead">다른 DLCH·PCI 기록이 섞여 있지만 <b>시간대가 비슷한</b> 경우.</p>
-              <div class="db-tblwrap">
-                <table class="db-tbl wide3">
-                  <thead><tr><th>시간</th><th>콜타입</th><th>코덱</th><th>RSRP</th><th>Eclo</th><th>SINR</th><th>BLER</th><th>PCI</th><th>DLCH</th></tr></thead>
-                  <tbody>
-                    <tr><td class="num">2022-07-25 12:44:43</td><td>수신</td><td>HD보이스</td><td class="num r">-106</td><td class="num">0</td><td class="num">17</td><td class="num">0</td><td class="num b">475</td><td class="num b">2850</td></tr>
-                    <tr><td class="num">2022-07-25 12:45:51</td><td>발신</td><td>HD보이스 플러스</td><td class="num r">-113</td><td class="num">0</td><td class="num">9</td><td class="num">49</td><td class="num b">111</td><td class="num b">1350</td></tr>
-                    <tr><td class="num">2022-07-25 12:47:01</td><td>발신</td><td>HD보이스</td><td class="num r">-101</td><td class="num">0</td><td class="num">-3</td><td class="num">43</td><td class="num b">241</td><td class="num b">2500</td></tr>
-                    <tr><td class="num">2022-07-25 12:48:41</td><td>발신</td><td>HD보이스</td><td class="num r">-110</td><td class="num">0</td><td class="num">-7</td><td class="num">30</td><td class="num b">297</td><td class="num b">100</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <div class="lg-box warn">
-                <b>판정</b>
-                <p>DLCH·PCI에 <b>관계없이 다 발생</b> → Band Selection으로 비교단말과 BAND별 H/W 상태 점검. 성능 차이가 없으면 이벤트 발생 <b>시간대</b>가 비슷한지 보고, RSRP·SINR·BLER가 약전계·신호 중첩 지역인지 확인(성능에 문제가 있으면 해당 BAND H/W 점검).</p>
-              </div>
-            </article>
-
-            <article class="db-card is-wide" data-cat="guide" data-k="송수화 묵음 제품불량 DLCH 2500 자택 가족 동일 통신사 특정 고객만 BAND5 301 302">
-              <div class="db-top">
-                <span class="db-no">15</span>
-                <b class="db-title">송수화 묵음 — 제품불량 (DLCH 2500)</b>
-                <span class="db-flag amber">제품불량</span>
-              </div>
-              <p class="db-lead">자택에서 통화할 때 <b>고객 단말만</b> 송수화 묵음이 생기는 경우 (자택에서 같은 통신사를 쓰는 가족은 정상).</p>
-              <div class="db-tblwrap">
-                <table class="db-tbl wide3">
-                  <thead><tr><th>시간</th><th>콜타입</th><th>코덱</th><th>RSRP</th><th>Eclo</th><th>SINR</th><th>BLER</th><th>PCI</th><th>DLCH</th></tr></thead>
-                  <tbody>
-                    <tr><td class="num">2022-07-25 12:44:43</td><td>수신</td><td>HD보이스</td><td class="num r">-110</td><td class="num">0</td><td class="num r">-1</td><td class="num">16</td><td class="num b">301</td><td class="num b">2500</td></tr>
-                    <tr><td class="num">2022-07-25 12:45:51</td><td>발신</td><td>HD보이스</td><td class="num r">-113</td><td class="num">0</td><td class="num r">-5</td><td class="num">74</td><td class="num b">302</td><td class="num b">2500</td></tr>
-                    <tr><td class="num">2022-07-25 12:47:01</td><td>발신</td><td>HD보이스</td><td class="num r">-101</td><td class="num">0</td><td class="num">0</td><td class="num">11</td><td class="num b">301</td><td class="num b">2500</td></tr>
-                    <tr><td class="num">2022-07-25 12:48:41</td><td>발신</td><td>HD보이스</td><td class="num r">-110</td><td class="num">0</td><td class="num r">-3</td><td class="num">51</td><td class="num b">301</td><td class="num b">2500</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <ol class="lg-steps">
-                <li>DLCH <b>2500</b>에서 발생하고, 같은 장소에서 <b>특정 고객만</b> 불편을 느끼고 있음</li>
-                <li>특정 DLCH·특정 고객만 발생하므로 <b>H/W 문제 가능성</b> 확인 필요, Band Selection으로 비교단말과 H/W 상태 점검</li>
-                <li>비교단말의 DLCH 2500 확인 후 <b>성능 차이가 있으면 H/W 점검</b></li>
-              </ol>
-              <div class="lg-box note">
-                <b>사례 메모</b>
-                <p>자택에서 동일 통신사를 쓰는 가족 중 <b>특정 고객만</b> 송수화 문제가 발생했다는 문진 + 진단툴 기록이 <b>DLCH 2500</b>에서 주로 발생 → H/W 문제 가능성 ↑</p>
-              </div>
-            </article>
-
-            <article class="db-card is-wide" data-cat="band" data-k="Band Selection 가이드 319712358 996412 774632 0821 Password SKT KT LG U+ LGU+ Hidden Menu Network Setting Network mode 삼성전화 SELECTION BAND 체크">
-              <div class="db-top">
-                <span class="db-no">16</span>
-                <b class="db-title">Band Selection 가이드</b>
-                <span class="db-flag blue">1~8단계</span>
-              </div>
-              <div class="db-pass">
-                <div class="db-pass-h"><span>통신사별 Password — 눌러서 1초 복사</span></div>
-                <div class="db-pass-row">
-                  <button class="db-copy" type="button" data-copy="996412"><b>SKT</b><span>996412</span></button>
-                  <button class="db-copy" type="button" data-copy="774632"><b>KT</b><span>774632</span></button>
-                  <button class="db-copy" type="button" data-copy="0821"><b>LG U+</b><span>0821</span></button>
-                </div>
-              </div>
-              <ol class="lg-steps db-steps">
-                <li>삼성전화에서 <span class="lg-cmd">319712358</span> 누르고 다음 진입</li>
-                <li><b>통신사별 Password</b>를 누르고 다음 진입 — SKT <span class="lg-cmd">996412</span> / KT <span class="lg-cmd">774632</span> / LG <span class="lg-cmd">0821</span></li>
-                <li><b>Hidden Menu</b> 항목에서 <b>Network Setting</b> 누르고 다음 진입</li>
-                <li><b>Network mode</b>를 누르고 다음 진입</li>
-                <li><b>왼쪽 상단 ≡</b> 누르고 다음 진입</li>
-                <li><b>Band Selection</b> 누르고 다음 진입</li>
-                <li>변경을 하고자 하는 <b>BAND를 체크</b></li>
-                <li>BAND를 체크했다면, <b>오른쪽 상단 SELECTION</b> 실행 후 <b>Success</b>가 정상적으로 되었는지 확인</li>
-              </ol>
-              <div class="lg-box info">
-                <b>보이는 화면</b>
-                <p>Network mode ▸ Network Setting ▸ Band Selection ▸ BAND 목록 체크(GSM·WCDMA·LTE B1~B6 등) ▸ LTE B5가 선택된 드롭다운 ▸ SELECTION</p>
-              </div>
-            </article>
-
-            <article class="db-card is-wide" data-cat="band" data-k="주파수 채널표 SKT KT LGU+ LG WCDMA LTE 5G NR DL UL RX TX 비고 B3 B1 B5 B7 B8 n78 n257 ARFCN 1350 1550 1700 2500 275 2850 3200 450 100 2600 3050 643334 636667 630666 2087499 2074166 2060833 3600 3500 3420 28GHz">
-              <div class="db-top">
-                <span class="db-no">17</span>
-                <b class="db-title">주파수 · 채널표 (SKT / KT / LG U+)</b>
-                <span class="db-flag blue">전체</span>
-              </div>
-              <div class="db-tblwrap">
-                <table class="db-tbl wide2 db-ch">
-                  <thead><tr><th>시스템</th><th>DL</th><th>UL</th><th>RX</th><th>TX</th><th>비고</th></tr></thead>
-                  <tbody>
-                    <tr class="db-grp"><td colspan="6">SKT</td></tr>
-                    <tr><td>WCDMA 2FA</td><td class="num">10737</td><td class="num">9787</td><td class="num">2147.4</td><td class="num">1957.4</td><td>—</td></tr>
-                    <tr><td>LTE B5_P</td><td class="num">2500</td><td class="num">20500</td><td class="num">874~884</td><td class="num">829~839</td><td>10M Band</td></tr>
-                    <tr><td>LTE B3</td><td class="num">1350</td><td class="num">10350</td><td class="num">1810~1830</td><td class="num">1715~1735</td><td>20M Band</td></tr>
-                    <tr><td>LTE B1</td><td class="num">275</td><td class="num">18275</td><td class="num">2130~2145</td><td class="num">1940~1955</td><td>15M Band</td></tr>
-                    <tr><td>LTE B7</td><td class="num">2850</td><td class="num">20850</td><td class="num">2620~2640</td><td class="num">2500~2520</td><td>20M Band</td></tr>
-                    <tr><td>LTE B7</td><td class="num">3200</td><td class="num">21200</td><td class="num">2660~2670</td><td class="num">2540~2550</td><td>10M Band</td></tr>
-                    <tr><td>5G NR n78</td><td class="num">ARFCN 643334</td><td class="num">—</td><td class="num">3600~3700</td><td class="num">—</td><td>100M Band</td></tr>
-                    <tr><td>5G NR n257</td><td class="num">ARFCN 2087499</td><td class="num">—</td><td class="num">28100~28900</td><td class="num">—</td><td>800M Band</td></tr>
-
-                    <tr class="db-grp"><td colspan="6">KT</td></tr>
-                    <tr><td>WCDMA 1FA</td><td class="num">10812</td><td class="num">9862</td><td class="num">2162.4</td><td class="num">1972.4</td><td>—</td></tr>
-                    <tr><td>WCDMA 2FA</td><td class="num">10836</td><td class="num">9886</td><td class="num">2167.2</td><td class="num">1977.2</td><td>—</td></tr>
-                    <tr><td>LTE B1</td><td class="num">450</td><td class="num">18450</td><td class="num">2150~2160</td><td class="num">1960~1970</td><td>10M Band</td></tr>
-                    <tr><td>LTE B3_P</td><td class="num">1550</td><td class="num">19550</td><td class="num">1830~1850</td><td class="num">1735~1755</td><td>20M Band</td></tr>
-                    <tr><td>LTE B3</td><td class="num">1700</td><td class="num">19700</td><td class="num">1850~1860</td><td class="num">1755~1765</td><td>10M Band</td></tr>
-                    <tr><td>LTE B8</td><td class="num">3743</td><td class="num">21750</td><td class="num">950~960</td><td class="num">905~915</td><td>10M Band</td></tr>
-                    <tr><td>5G NR n78</td><td class="num">ARFCN 636667</td><td class="num">—</td><td class="num">3500~3600</td><td class="num">—</td><td>100M Band</td></tr>
-                    <tr><td>5G NR n257</td><td class="num">ARFCN 2074166</td><td class="num">—</td><td class="num">27300~28100</td><td class="num">—</td><td>800M Band</td></tr>
-
-                    <tr class="db-grp"><td colspan="6">LG U+</td></tr>
-                    <tr><td>LTE B1</td><td class="num">100</td><td class="num">18100</td><td class="num">2110~2130</td><td class="num">1920~1940</td><td>20M Band</td></tr>
-                    <tr><td>LTE B5_P</td><td class="num">2600</td><td class="num">20600</td><td class="num">884~894</td><td class="num">839~849</td><td>10M Band</td></tr>
-                    <tr><td>LTE B7</td><td class="num">3050</td><td class="num">21050</td><td class="num">2640~2660</td><td class="num">2520~2540</td><td>20M Band</td></tr>
-                    <tr><td>5G NR n78</td><td class="num">ARFCN 630666</td><td class="num">—</td><td class="num">3420~3500</td><td class="num">—</td><td>80M Band</td></tr>
-                    <tr><td>5G NR n257</td><td class="num">ARFCN 2060833</td><td class="num">—</td><td class="num">26500~27300</td><td class="num">—</td><td>800M Band</td></tr>
-                  </tbody>
-                </table>
-              </div>
-              <div class="lg-box note">
-                <b>참고</b>
-                <p>5G NR은 DL(ARFCN)과 RX 대역만 표기되어 있습니다. 진단툴의 <b>DLCH</b> 값(1350·2500·2850·3200 등)과 이 표의 <b>DL 채널</b>을 맞춰 보면 어떤 BAND인지 바로 알 수 있습니다.</p>
-              </div>
-            </article>
-
-
           </div>
           <p class="edu-empty" id="dbEmpty" hidden><b>해당 항목이 없습니다</b><span>다른 지표·코드·증상으로 찾아보세요 — 예: RSRP, ESM CAUSE, 1350, 송화 묵음</span></p>
         </div>
@@ -10217,418 +8603,7 @@ window.__SB_DATA__ = {"repair-prices":[
         <!-- ══════════════════ 09 업무교육자료 > ⚡ 충전·급방전 (v118) ══════════════════ -->
         <div id="eduCharge" role="tabpanel" aria-label="충전·급방전" hidden>
           <div class="chg-list" id="chgList">
-      <!-- ══════════════════ 09 업무교육자료 > ⚡ 충전·급방전 (v118) ══════════════════
-           · 사내 교육자료 사진 10장을 겹치는 부분 없이 한 장으로 정리했습니다.
-           · C타입 핀맵·물기 감지·수명·소모 그래프는 사진 대신 인라인 SVG 도해로 그렸습니다(누르면 확대).
-           · 카드마다 data-cat(분류) · data-k(검색어)로 걸러집니다. -->
-            <article class="chg-card wide" data-cat="ctype" data-k="C타입 C Type USB 핀맵 핀 역할 A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 A12 B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 B11 B12 GND VBUS CC1 CC2 SBU1 SBU2 D+ D- TX1 TX2 RX1 RX2 충전 전원 지그 접지 데이터 USB 3.1 2.0 Audio 이어폰 디스플레이">
-              <div class="chg-top">
-                <span class="chg-no">01</span>
-                <b class="chg-title">C Type 단자 역할 (핀맵)</b>
-                <span class="chg-flag">A1~A12 · B1~B12</span>
-              </div>
-              <p class="chg-lead">C 타입 커넥터는 위아래 12핀씩 24핀입니다. 같은 기능이 위·아래 한 쌍으로 있어 <b>케이블을 뒤집어 꽂아도</b> 그대로 동작합니다.</p>
-              <figure class="edu-fig">
-            <svg viewBox="0 0 660 206" role="img" aria-label="C Type 충전 단자 핀맵 — 위 A1~A12, 아래 B1~B12">
-            <text x="14" y="18" font-size="10.5" font-weight="800" fill="#182338">C Type 단자 — 위 A1~A12 · 아래 B1~B12</text>
-            <text x="41" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A1</text>
-            <rect x="18" y="46" width="46" height="46" rx="7" fill="#4C7A36"/>
-            <text x="41" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">GND</text>
-            <text x="93" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A2</text>
-            <rect x="70" y="46" width="46" height="46" rx="7" fill="#B8860B"/>
-            <text x="93" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">TX1+</text>
-            <text x="145" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A3</text>
-            <rect x="122" y="46" width="46" height="46" rx="7" fill="#B8860B"/>
-            <text x="145" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">TX1-</text>
-            <text x="197" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A4</text>
-            <rect x="174" y="46" width="46" height="46" rx="7" fill="#C0392B"/>
-            <text x="197" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">VBUS</text>
-            <text x="249" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A5</text>
-            <rect x="226" y="46" width="46" height="46" rx="7" fill="#1E56A0"/>
-            <text x="249" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">CC1</text>
-            <text x="301" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A6</text>
-            <rect x="278" y="46" width="46" height="46" rx="7" fill="#1B7F8E"/>
-            <text x="301" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">D+</text>
-            <text x="353" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A7</text>
-            <rect x="330" y="46" width="46" height="46" rx="7" fill="#1B7F8E"/>
-            <text x="353" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">D-</text>
-            <text x="405" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A8</text>
-            <rect x="382" y="46" width="46" height="46" rx="7" fill="#7B4FA8"/>
-            <text x="405" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">SBU1</text>
-            <text x="457" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A9</text>
-            <rect x="434" y="46" width="46" height="46" rx="7" fill="#C0392B"/>
-            <text x="457" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">VBUS</text>
-            <text x="509" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A10</text>
-            <rect x="486" y="46" width="46" height="46" rx="7" fill="#B8860B"/>
-            <text x="509" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">RX2-</text>
-            <text x="561" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A11</text>
-            <rect x="538" y="46" width="46" height="46" rx="7" fill="#B8860B"/>
-            <text x="561" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">RX2+</text>
-            <text x="613" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A12</text>
-            <rect x="590" y="46" width="46" height="46" rx="7" fill="#4C7A36"/>
-            <text x="613" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">GND</text>
-            <rect x="18" y="100" width="46" height="46" rx="7" fill="#4C7A36"/>
-            <text x="41" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">GND</text>
-            <text x="41" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B12</text>
-            <rect x="70" y="100" width="46" height="46" rx="7" fill="#B8860B"/>
-            <text x="93" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">RX1+</text>
-            <text x="93" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B11</text>
-            <rect x="122" y="100" width="46" height="46" rx="7" fill="#B8860B"/>
-            <text x="145" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">RX1-</text>
-            <text x="145" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B10</text>
-            <rect x="174" y="100" width="46" height="46" rx="7" fill="#C0392B"/>
-            <text x="197" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">VBUS</text>
-            <text x="197" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B9</text>
-            <rect x="226" y="100" width="46" height="46" rx="7" fill="#7B4FA8"/>
-            <text x="249" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">SBU2</text>
-            <text x="249" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B8</text>
-            <rect x="278" y="100" width="46" height="46" rx="7" fill="#1B7F8E"/>
-            <text x="301" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">D-</text>
-            <text x="301" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B7</text>
-            <rect x="330" y="100" width="46" height="46" rx="7" fill="#1B7F8E"/>
-            <text x="353" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">D+</text>
-            <text x="353" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B6</text>
-            <rect x="382" y="100" width="46" height="46" rx="7" fill="#1E56A0"/>
-            <text x="405" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">CC2</text>
-            <text x="405" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B5</text>
-            <rect x="434" y="100" width="46" height="46" rx="7" fill="#C0392B"/>
-            <text x="457" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">VBUS</text>
-            <text x="457" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B4</text>
-            <rect x="486" y="100" width="46" height="46" rx="7" fill="#B8860B"/>
-            <text x="509" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">TX2-</text>
-            <text x="509" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B3</text>
-            <rect x="538" y="100" width="46" height="46" rx="7" fill="#B8860B"/>
-            <text x="561" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">TX2+</text>
-            <text x="561" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B2</text>
-            <rect x="590" y="100" width="46" height="46" rx="7" fill="#4C7A36"/>
-            <text x="613" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">GND</text>
-            <text x="613" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B1</text>
-            <text x="14" y="184" font-size="8.6" font-weight="700" fill="#4A5A73">같은 기능이 위·아래 한 쌍 — 케이블을 뒤집어 꽂아도 그대로 동작합니다.</text>
-            <text x="14" y="198" font-size="8.6" font-weight="700" fill="#4A5A73">VBUS 충전 · CC 케이블 인식/설정 · SBU 물기 감지·Audio · D± USB 2.0 · TX/RX USB 3.1 고속</text>
-            </svg>
-                <figcaption>누르면 크게 볼 수 있어요 — A1~A12 · B1~B12 핀 역할</figcaption>
-              </figure>
-              <ul class="chg-rows">
-                <li><b><i class="chg-dot" style="background:#C0392B"></i>VBUS</b><span>A4 · A9 · B4 · B9 — 충전 전원 또는 지그 전원 공급</span></li>
-                <li><b><i class="chg-dot" style="background:#B8860B"></i>TX · RX</b><span>A2·A3·A10·A11 / B11·B10·B3·B2 — 빠른 데이터 속도(USB 3.1). USB TX 또는 Display mode</span></li>
-                <li><b><i class="chg-dot" style="background:#1B7F8E"></i>D+ · D−</b><span>A6·A7 / B6·B7 — USB 2.0 데이터 Line, 일부 TA 통신에도 사용</span></li>
-                <li><b><i class="chg-dot" style="background:#1E56A0"></i>CC1 · CC2</b><span>A5 / B5 — 케이블(액세서리) 인식 및 CC 통신(Configuration)</span></li>
-                <li><b><i class="chg-dot" style="background:#7B4FA8"></i>SBU1 · SBU2</b><span>A8 / B8 — 물기 감지, Audio(이어폰 또는 디스플레이 오디오)</span></li>
-                <li><b><i class="chg-dot" style="background:#4C7A36"></i>GND</b><span>A1·A12·B1·B12 — 접지</span></li>
-              </ul>
-            </article>
 
-            <article class="chg-card" data-cat="ctype" data-k="물기 감지 수분 저항 DET CC SBU 부식 전압 전류 차단 건조 외부 기기 오인식 핀 2개 이상 감지 저항 범위">
-              <div class="chg-top">
-                <span class="chg-no">02</span>
-                <b class="chg-title">물기 감지 알고리즘 원리</b>
-                <span class="chg-flag">감지 · 차단 · 건조</span>
-              </div>
-              <p class="chg-lead">IF 커넥터에 물기가 들어오면 <b>2개 이상의 Pin</b>을 함께 써서 저항 변화로 감지합니다. IC 제조사마다 감지 저항 범위가 달라 건조 판정 알고리즘도 다릅니다.</p>
-              <figure class="edu-fig">
-            <svg viewBox="0 0 660 180" role="img" aria-label="IF 커넥터 물기 감지 원리 — DET·CC·SBU 수분 저항">
-            <text x="14" y="18" font-size="10.5" font-weight="800" fill="#182338">IF 커넥터 물기 감지 — 2개 이상 Pin 사이의 저항 변화로 감지</text>
-            <rect x="30" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#2E9A63" stroke-width="2.6"/>
-            <text x="49" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">DET</text>
-            <rect x="74" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#D8C08A" stroke-width="1"/>
-            <text x="93" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">GND</text>
-            <rect x="118" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#D8C08A" stroke-width="1"/>
-            <text x="137" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">TX+</text>
-            <rect x="162" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#D8C08A" stroke-width="1"/>
-            <text x="181" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">TX-</text>
-            <rect x="206" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#D8C08A" stroke-width="1"/>
-            <text x="225" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">VBUS</text>
-            <rect x="250" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#1E56A0" stroke-width="2.6"/>
-            <text x="269" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">CC</text>
-            <rect x="294" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#D8C08A" stroke-width="1"/>
-            <text x="313" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">DP</text>
-            <rect x="338" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#D8C08A" stroke-width="1"/>
-            <text x="357" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">DN</text>
-            <rect x="382" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#C0392B" stroke-width="2.6"/>
-            <text x="401" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">SBU</text>
-            <rect x="426" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#D8C08A" stroke-width="1"/>
-            <text x="445" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">VBUS</text>
-            <rect x="470" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#D8C08A" stroke-width="1"/>
-            <text x="489" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">RX-</text>
-            <rect x="514" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#D8C08A" stroke-width="1"/>
-            <text x="533" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">RX+</text>
-            <rect x="558" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#D8C08A" stroke-width="1"/>
-            <text x="577" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">GND</text>
-            <rect x="602" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#2E9A63" stroke-width="2.6"/>
-            <text x="621" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">DET</text>
-            <path d="M49 88 V108 H57 L60 100 L66 116 L72 100 L75 108 H93 V88" fill="none" stroke="#2E9A63" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M33 96 c5 7 8 10.5 8 14 a8 8 0 0 1 -16 0 c0 -3.5 3 -7 8 -14z" fill="#4FA3D8" opacity=".92"/>
-            <text x="71" y="136" text-anchor="middle" font-size="9" font-weight="800" fill="#2E9A63">DET 수분 저항</text>
-            <path d="M269 88 V108 H277 L280 100 L286 116 L292 100 L295 108 H313 V88" fill="none" stroke="#1E56A0" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M253 96 c5 7 8 10.5 8 14 a8 8 0 0 1 -16 0 c0 -3.5 3 -7 8 -14z" fill="#4FA3D8" opacity=".92"/>
-            <text x="291" y="136" text-anchor="middle" font-size="9" font-weight="800" fill="#1E56A0">CC 수분 저항</text>
-            <path d="M401 88 V108 H409 L412 100 L418 116 L424 100 L427 108 H445 V88" fill="none" stroke="#C0392B" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M385 96 c5 7 8 10.5 8 14 a8 8 0 0 1 -16 0 c0 -3.5 3 -7 8 -14z" fill="#4FA3D8" opacity=".92"/>
-            <text x="423" y="136" text-anchor="middle" font-size="9" font-weight="800" fill="#C0392B">SBU 수분 저항</text>
-            <text x="14" y="158" font-size="8.6" font-weight="700" fill="#4A5A73">2개 이상의 Pin을 동시에 사용해 물기를 감지 — IC 제조사별로 감지 저항 범위가 달라 건조 판정도 다릅니다.</text>
-            <text x="14" y="172" font-size="8.6" font-weight="700" fill="#4A5A73">물기가 닿은 지점(DET·CC·SBU)마다 따로 저항을 봅니다.</text>
-            </svg>
-                <figcaption>DET · CC · SBU — 지점마다 따로 보는 수분 저항</figcaption>
-              </figure>
-              <div class="chg-box warn">
-                <b>감지되면 이렇게 동작합니다</b>
-                <p>물기 감지 시 IF 커넥터 <b>모든 Pin의 전압·전류를 차단</b>하고, 건조 감지를 위한 <b>최소한의 전류만</b> 사용해 부식을 막습니다.</p>
-                <p><b>외부 기기와 수분을 구분</b>해, 외부 기기 오인식으로 인한 전압 출력도 차단합니다.</p>
-              </div>
-              <div class="chg-box info">
-                <b>고객 안내 포인트</b>
-                <p>물기 감지 알림이 뜨면 충전기를 빼고 <b>완전히 건조</b>한 뒤 다시 꽂도록 안내합니다. 억지로 충전하면 단자 부식·발열로 이어질 수 있습니다.</p>
-              </div>
-            </article>
-
-            <article class="chg-card" data-cat="diag" data-k="충전 전류 테스트 Charging Current Test 일반형 고속형 초고속형 무선형 WPS 무선배터리공유 전류 측정 시작 Current AVG Pass Ready Total Result 아답터 충전기">
-              <div class="chg-top">
-                <span class="chg-no">03</span>
-                <b class="chg-title">Charging Current Test (충전 전류)</b>
-                <span class="chg-flag">5종 · Total PASS</span>
-              </div>
-              <p class="chg-lead">진단툴의 <b>충전 / 급방전</b> 항목에서 <b>[전류 측정 시작]</b>을 누르고 충전기를 연결하면, 아답터 종류별 충전 전류를 차례로 체크합니다.</p>
-              <table class="chg-tbl">
-                <thead><tr><th>Type</th><th>Connect</th><th>Current AVG</th><th>연결 기기</th></tr></thead>
-                <tbody>
-                  <tr><td>일반형</td><td class="pass">Pass</td><td class="num">1,592 mA</td><td>일반 충전기</td></tr>
-                  <tr><td>고속형</td><td class="pass">Pass</td><td class="num">3,171 mA</td><td>고속 충전기</td></tr>
-                  <tr><td>초고속형</td><td class="pass">Pass</td><td class="num">5,189 mA</td><td>초고속 충전기(PD·PPS)</td></tr>
-                  <tr><td>무선형</td><td class="pass">Pass</td><td class="num">1,406 mA</td><td>무선 충전 패드</td></tr>
-                  <tr><td>WPS</td><td class="ready">Ready</td><td class="num">—</td><td>무선배터리공유 대기</td></tr>
-                  <tr><td>Total Result</td><td class="pass" colspan="3">PASS</td></tr>
-                </tbody>
-              </table>
-              <div class="chg-box info">
-                <b>읽는 법</b>
-                <p>해당 항목의 <b>충전기를 연결해야</b> 체크가 진행됩니다(연결 전에는 Ready). <b>Total Result PASS</b>면 충전기·케이블·IF 커넥터·배터리 충전 계통이 정상입니다.</p>
-                <p>위 전류값은 화면 예시입니다 — 모델·충전기마다 다르므로 <b>Pass/Ready 여부</b>로 판단합니다.</p>
-              </div>
-            </article>
-
-            <article class="chg-card" data-cat="diag" data-k="배터리 소모 그래프 발열 빨간색 그래프 주간 최고 최저 온도 40도 스웰링 오동작 기능 다운 이물 직사광선 노출 디버그 분석">
-              <div class="chg-top">
-                <span class="chg-no">04</span>
-                <b class="chg-title">배터리 소모 그래프 — 발열(빨강)</b>
-                <span class="chg-flag">최고 · 최저 온도</span>
-              </div>
-              <p class="chg-lead">그래프 위 <b>빨간 선 = 발열</b>입니다. 왼쪽 위에 <b>주간 최고 40.00°C / 최저 14.00°C</b>처럼 그 주의 최고·최저 온도가 표시됩니다.</p>
-              <figure class="edu-fig">
-            <svg viewBox="0 0 660 250" role="img" aria-label="배터리 소모 그래프 — 구간을 클릭해 오른쪽으로 드래그하면 확대, 왼쪽 드래그로 원복">
-            <text x="16" y="16" font-size="10.5" font-weight="800" fill="#182338">배터리 소모 그래프 — 발열(빨강) · 급방전(초록) · 드래그 확대</text>
-            <rect x="16" y="30" width="292" height="170" fill="#FFFBF0" stroke="#EEDDA6" stroke-width="1" rx="6"/>
-            <line x1="40" y1="46" x2="40" y2="186" stroke="#B9C6D8" stroke-width="1"/>
-            <line x1="40" y1="186" x2="296" y2="186" stroke="#B9C6D8" stroke-width="1"/>
-            <line x1="40" y1="60" x2="296" y2="60" stroke="#E7DEC2" stroke-width=".8" stroke-dasharray="3 3"/>
-            <text x="36" y="62" text-anchor="end" font-size="7.6" font-weight="700" fill="#8A7B52">100</text>
-            <line x1="40" y1="123" x2="296" y2="123" stroke="#E7DEC2" stroke-width=".8" stroke-dasharray="3 3"/>
-            <text x="36" y="125" text-anchor="end" font-size="7.6" font-weight="700" fill="#8A7B52">50</text>
-            <line x1="40" y1="184" x2="296" y2="184" stroke="#E7DEC2" stroke-width=".8" stroke-dasharray="3 3"/>
-            <text x="36" y="186" text-anchor="end" font-size="7.6" font-weight="700" fill="#8A7B52">0</text>
-            <text x="40" y="42" font-size="7.6" font-weight="800" fill="#8A7B52">잔량(%) · 5일</text>
-            <path d="M40 180 L40 60 L86 176 L88 58 L134 174 L136 56 L182 172 L184 54 L230 170 L232 54 L278 168 L296 60" fill="none" stroke="#C0A03A" stroke-width="1.5"/>
-            <rect x="136" y="46" width="96" height="140" fill="rgba(30,86,196,.07)" stroke="#1E56C4" stroke-width="1.3" stroke-dasharray="5 4"/>
-            <text x="184" y="212" text-anchor="middle" font-size="8.2" font-weight="800" fill="#1E56C4">구간 클릭 → 오른쪽 드래그</text>
-            <path d="M318 116 h22" stroke="#1E56C4" stroke-width="1.8"/>
-            <path d="M336 111 l6 5 -6 5" fill="none" stroke="#1E56C4" stroke-width="1.8" stroke-linecap="round"/>
-            <rect x="352" y="30" width="292" height="170" fill="#F7FBF8" stroke="#BFE3CC" stroke-width="1" rx="6"/>
-            <line x1="376" y1="46" x2="376" y2="186" stroke="#B9C6D8" stroke-width="1"/>
-            <line x1="376" y1="186" x2="632" y2="186" stroke="#B9C6D8" stroke-width="1"/>
-            <text x="376" y="42" font-size="7.6" font-weight="800" fill="#1E7A45">확대 — 그 구간만</text>
-            <text x="632" y="42" text-anchor="end" font-size="7.6" font-weight="800" fill="#B32A46">빨강 = 발열온도(°C)</text>
-            <path d="M380 62 C 470 54 540 50 628 58" fill="none" stroke="#C0392B" stroke-width="2"/>
-            <circle cx="470" cy="55" r="3.4" fill="#fff" stroke="#C0392B" stroke-width="2"/>
-            <circle cx="560" cy="53" r="3.4" fill="#fff" stroke="#C0392B" stroke-width="2"/>
-            <path d="M380 74 L628 178" fill="none" stroke="#1E9A63" stroke-width="3.4" stroke-linecap="round"/>
-            <text x="500" y="122" font-size="8.6" font-weight="800" fill="#1E7A45">급방전 구간</text>
-            <path d="M380 206 h248" stroke="#1E56C4" stroke-width="1.2" stroke-dasharray="4 3"/>
-            <path d="M380 206 l7 -3 v6 z" fill="#1E56C4"/>
-            <text x="504" y="220" text-anchor="middle" font-size="8.2" font-weight="800" fill="#1E56C4">← 왼쪽 드래그 = 처음 화면</text>
-            <text x="16" y="242" font-size="8.4" font-weight="700" fill="#4A5A73">새벽처럼 쓰지 않은 시간대를 골라 확대하면, 그때 배터리를 먹은 앱(-32.00 mA 등)까지 확인됩니다.</text>
-            </svg>
-                <figcaption>빨강 = 발열 · 초록 = 급방전 · 진한 초록 구간을 눌러 확인</figcaption>
-              </figure>
-              <ul class="chg-rows">
-                <li><b>온도 상승 부위</b><span>그래프의 온도가 올라간 구간을 <b>클릭</b>하면 그때의 발열 이력을 봅니다.</span></li>
-                <li><b>기능 다운</b><span>발열이 발생하면 제품 <b>스웰링·오동작 방지</b>를 위해 일부 기능을 자동으로 다운시킵니다.</span></li>
-                <li><b>원인 확인</b><span>발열 상황을 확인할 수 있고, <b>디버그 분석 요청</b> 시 이물·직사광선 노출 등도 확인됩니다.</span></li>
-              </ul>
-            </article>
-
-            <article class="chg-card" data-cat="diag" data-k="배터리 소모 그래프 급방전 녹색 그래프 드래그 확대 원복 왼쪽 오른쪽 새벽 시간 미사용 동기화 계정 및 백업 계정관리 데이터 자동 동기화">
-              <div class="chg-top">
-                <span class="chg-no">05</span>
-                <b class="chg-title">배터리 소모 그래프 — 급방전(녹색)</b>
-                <span class="chg-flag">드래그 확대 · 동기화</span>
-              </div>
-              <p class="chg-lead"><b>녹색 그래프 = 급방전</b>입니다. 급격하게 소진되는 구간을 선택해 그 부분만 확대해 볼 수 있습니다.</p>
-              <ul class="chg-rows">
-                <li><b>확대</b><span>그래프 위 <b>급방전·발열 구간을 클릭한 뒤 오른쪽으로 드래그</b> → 그 부분만 확대됩니다.</span></li>
-                <li><b>원복</b><span>다시 <b>왼쪽으로 드래그</b>하면 처음 화면으로 돌아갑니다.</span></li>
-                <li><b>새벽 시간대</b><span><b>미사용 중(새벽 시간대)</b>을 선택하면 어느 부분에서 소진됐는지 확인할 수 있습니다.</span></li>
-              </ul>
-              <div class="chg-box note">
-                <b>동기화 설정 경로</b>
-                <p>설정 → 계정 및 백업 → 계정 관리 → 하단 <b>데이터 자동 동기화</b> — 배터리를 상당히 먹습니다.</p>
-              </div>
-            </article>
-
-            <article class="chg-card wide" data-cat="life" data-k="새벽 백그라운드 앱 카카오페이지 -32.00mA 0.00mA 최근 1주간 배터리 사용현황 네이버 웹툰 대기 상태 급방전 유발 앱 틱톡 증권앱 가요 미사용 과소모">
-              <div class="chg-top">
-                <span class="chg-no">06</span>
-                <b class="chg-title">새벽 백그라운드 앱 · 최근 1주 사용현황</b>
-                <span class="chg-flag">급방전 유발 앱</span>
-              </div>
-              <p class="chg-lead">새벽시간(미사용) 중 배터리 소모 그래프에서 <b>백그라운드로 동작한 앱</b>을 찾을 수 있습니다. 앱을 종료하지 않은 채 대기모드에 들어가면 배터리가 소진됩니다.</p>
-              <div class="chg-box warn">
-                <b>새벽 구간 표시 예</b>
-                <p>충전 중 구간은 <b>0.00 mA</b>, 대기 중 소모 구간은 <b>-32.00 mA · 카카오페이지</b>처럼 어떤 앱이 먹고 있는지 이름이 뜹니다.</p>
-              </div>
-              <div class="chg-sub">최근 1주간 배터리 사용현황 <em>화면·안드로이드 기본 등 제외</em></div>
-              <table class="chg-tbl">
-                <thead><tr><th>앱</th><th>사용량</th><th>사용률</th></tr></thead>
-                <tbody>
-                  <tr><td>카카오페이지</td><td>■</td><td class="num">21.49%</td></tr>
-                  <tr><td>네이버 웹툰</td><td>■</td><td class="num">14.87%</td></tr>
-                  <tr><td>대기 상태</td><td>■</td><td class="num">10.69%</td></tr>
-                  <tr><td>Android 시스템</td><td>■</td><td class="num">8.8%</td></tr>
-                  <tr><td>카카오톡</td><td>■</td><td class="num">5.72%</td></tr>
-                  <tr><td>삼성 인터넷</td><td>■</td><td class="num">4.87%</td></tr>
-                  <tr><td>One UI 홈</td><td>■</td><td class="num">3.73%</td></tr>
-                  <tr><td>Knox Messenger</td><td>■</td><td class="num">3.47%</td></tr>
-                  <tr><td>Google Play 서비스</td><td>■</td><td class="num">2.01%</td></tr>
-                  <tr><td>시스템 UI</td><td>■</td><td class="num">1.68%</td></tr>
-                  <tr><td>갤러리</td><td>■</td><td class="num">1.23%</td></tr>
-                  <tr><td>카메라</td><td>■</td><td class="num">0.91%</td></tr>
-                </tbody>
-              </table>
-              <ul class="chg-rows">
-                <li><b>정상 과소모</b><span>게임·인터넷·유튜브·틱톡·증권앱은 화면·데이터·사운드를 많이 써서 과소모가 정상입니다.</span></li>
-                <li><b>확인할 것</b><span><b>특정 미사용 앱</b>에서 배터리 과소모가 있는지 봐야 합니다.</span></li>
-                <li><b>급방전 유발 앱</b><span>틱톡 · 증권앱 · 가요(집 문 열어주는 앱) — 특히 심합니다.</span></li>
-              </ul>
-            </article>
-
-            <article class="chg-card wide" data-cat="life" data-k="배터리 수명 ASOC 충방전 횟수 85% 500회 교체 안내 4000mAh 3600mAh 90% 잔량 정상 품질 열화 PASS 진단툴 발열 급방전">
-              <div class="chg-top">
-                <span class="chg-no">07</span>
-                <b class="chg-title">배터리 수명 — ASOC · 충방전 횟수</b>
-                <span class="chg-flag">교체 기준 85% · 500회</span>
-              </div>
-              <p class="chg-lead">진단툴에서 발열·급방전을 체크하면 <b>배터리 수명</b>도 함께 확인됩니다. 점수 시 IF 진단툴 진단 항목에서 <b>발열·급방전</b>을 선택해도 됩니다.</p>
-              <figure class="edu-fig">
-            <svg viewBox="0 0 660 240" role="img" aria-label="배터리 수명 — ASOC와 충방전 횟수, 정상·품질·열화 구간">
-            <text x="14" y="16" font-size="10.5" font-weight="800" fill="#182338">배터리 수명 — ASOC(%) × 충방전 횟수</text>
-            <rect x="64" y="34" width="352" height="84" fill="#E3EEFB"/>
-            <rect x="64" y="118" width="352" height="78" fill="#FBE3DF"/>
-            <rect x="416" y="34" width="212" height="162" fill="#E9EBEF"/>
-            <text x="230" y="72" text-anchor="middle" font-size="11" font-weight="800" fill="#1E56C4">정상</text>
-            <text x="230" y="164" text-anchor="middle" font-size="11" font-weight="800" fill="#B32A46">품질</text>
-            <text x="522" y="176" text-anchor="middle" font-size="11" font-weight="800" fill="#6E7E96">열화</text>
-            <line x1="64" y1="196" x2="628" y2="196" stroke="#8FA3BF" stroke-width="1.2"/>
-            <line x1="64" y1="34" x2="64" y2="196" stroke="#8FA3BF" stroke-width="1.2"/>
-            <line x1="64" y1="40" x2="628" y2="40" stroke="#C7D3E3" stroke-width=".8" stroke-dasharray="3 3"/>
-            <text x="58" y="43" text-anchor="end" font-size="8.2" font-weight="700" fill="#6E7E96">100</text>
-            <line x1="64" y1="92" x2="628" y2="92" stroke="#C7D3E3" stroke-width=".8" stroke-dasharray="3 3"/>
-            <text x="58" y="95" text-anchor="end" font-size="8.2" font-weight="700" fill="#6E7E96">90</text>
-            <line x1="64" y1="118" x2="628" y2="118" stroke="#C7D3E3" stroke-width=".8" stroke-dasharray="3 3"/>
-            <text x="58" y="121" text-anchor="end" font-size="8.2" font-weight="700" fill="#6E7E96">85</text>
-            <line x1="64" y1="144" x2="628" y2="144" stroke="#C7D3E3" stroke-width=".8" stroke-dasharray="3 3"/>
-            <text x="58" y="147" text-anchor="end" font-size="8.2" font-weight="700" fill="#6E7E96">80</text>
-            <line x1="64" y1="196" x2="628" y2="196" stroke="#C7D3E3" stroke-width=".8" stroke-dasharray="3 3"/>
-            <text x="58" y="199" text-anchor="end" font-size="8.2" font-weight="700" fill="#6E7E96">70</text>
-            <text x="64" y="210" text-anchor="middle" font-size="8.2" font-weight="700" fill="#6E7E96">0</text>
-            <text x="134" y="210" text-anchor="middle" font-size="8.2" font-weight="700" fill="#6E7E96">100</text>
-            <text x="205" y="210" text-anchor="middle" font-size="8.2" font-weight="700" fill="#6E7E96">200</text>
-            <text x="275" y="210" text-anchor="middle" font-size="8.2" font-weight="700" fill="#6E7E96">300</text>
-            <text x="346" y="210" text-anchor="middle" font-size="8.2" font-weight="700" fill="#6E7E96">400</text>
-            <text x="416" y="210" text-anchor="middle" font-size="8.2" font-weight="700" fill="#6E7E96">500</text>
-            <text x="487" y="210" text-anchor="middle" font-size="8.2" font-weight="700" fill="#6E7E96">600</text>
-            <text x="557" y="210" text-anchor="middle" font-size="8.2" font-weight="700" fill="#6E7E96">700</text>
-            <text x="628" y="210" text-anchor="middle" font-size="8.2" font-weight="700" fill="#6E7E96">800</text>
-            <text x="20" y="30" font-size="8.4" font-weight="800" fill="#4A5A73">ASOC(%)</text>
-            <text x="596" y="224" text-anchor="middle" font-size="8.4" font-weight="800" fill="#4A5A73">충방전 횟수(회)</text>
-            <line x1="64" y1="118" x2="628" y2="118" stroke="#C0392B" stroke-width="1.4" stroke-dasharray="6 4"/>
-            <path d="M64 40 C 180 52 320 92 416 118 S 560 146 628 154" fill="none" stroke="#1E56C4" stroke-width="2.6"/>
-            <line x1="416" y1="34" x2="416" y2="196" stroke="#B32A46" stroke-width="1" stroke-dasharray="2 3"/>
-            <circle cx="416" cy="118" r="5.5" fill="#fff" stroke="#C0392B" stroke-width="2.6"/>
-            <text x="424" y="96" font-size="8.6" font-weight="900" fill="#B32A46">교체 안내</text>
-            <text x="424" y="107" font-size="8" font-weight="800" fill="#B32A46">ASOC 85% 이하 또는 500회 이상</text>
-            <circle cx="103" cy="40" r="4" fill="#1E56C4"/>
-            <text x="112" y="36" font-size="8.4" font-weight="800" fill="#1E56C4">예: ASOC 100% · 충방전 56회 = PASS</text>
-            </svg>
-                <figcaption>정상 · 품질 · 열화 구간과 교체 안내 기준(ASOC 85% · 500회)</figcaption>
-              </figure>
-              <ul class="chg-rows">
-                <li><b>ASOC</b><span>배터리 <b>잔량</b>이라고 생각하면 됩니다. 최초 출하 100%에서 점점 줄어들고, 4,000mAh에서 90%면 <b>3,600mAh</b> 정도로 떨어졌다고 보면 됩니다.</span></li>
-                <li><b>충방전 횟수</b><span>0% → 100% 충전이 <b>1회</b>, 50% → 100% 충전은 <b>0.5회</b>로 카운트합니다.</span></li>
-                <li><b>교체 안내</b><span><b>ASOC 85% 이하 또는 충방전 횟수 500회 이상</b>이면 배터리 교체를 안내합니다. (충방전 횟수에 따라 ASOC %가 달라집니다)</span></li>
-              </ul>
-            </article>
-
-            <article class="chg-card" data-cat="diag" data-k="AICL 충전기 출력 케이블 노후 충전전류 줄임 별 삼각형 이벤트 사유 IF CON 확인 단자 이물 접촉 충전 전압 그래프">
-              <div class="chg-top">
-                <span class="chg-no">08</span>
-                <b class="chg-title">충전기 출력·케이블 노후 (AICL)</b>
-                <span class="chg-flag">★ ▲ 이벤트 · IF CON</span>
-              </div>
-              <p class="chg-lead">충전 전압 그래프의 <b>★ · ▲</b> 표시는 충전 중 <b>이벤트가 발생한 항목</b>입니다. 선택하면 어떤 사유로 발생했는지 확인할 수 있습니다.</p>
-              <div class="chg-box warn">
-                <b>화면 안내 문구</b>
-                <p>“충전기 출력에 문제가 있거나 케이블이 좋지 않은 경우 충전전류를 줄입니다. <b>(AICL)</b>”</p>
-              </div>
-              <ul class="chg-rows">
-                <li><b>무엇을 보나</b><span><b>충전기 출력</b>과 <b>케이블 노후</b>를 확인할 수 있습니다.</span></li>
-                <li><b>IF CON</b><span>충전기·케이블이 정상으로 체크돼도 <b>IF CON 확인은 꼭 필요</b>합니다.</span></li>
-                <li><b>단자 이물</b><span>단자 이물 등으로 접촉 문제가 생겨도 <b>같은 안내</b>가 발생합니다.</span></li>
-              </ul>
-            </article>
-
-            <article class="chg-card wide" data-cat="table" data-k="Component 사용이력 14항목 화면켜기 5G WakeLock 카메라 GPS 높은스피커 볼륨 오디오 전화 무선배터리공유 동기화 WIFI-AP WIFI OTG 플래시 과소모 구간 우클릭 기준점">
-              <div class="chg-top">
-                <span class="chg-no">09</span>
-                <b class="chg-title">급방전 · Component 14항목</b>
-                <span class="chg-flag">표 · 14항목</span>
-              </div>
-              <p class="chg-lead"><b>배터리 사용 구간별 Component 사용이력 진단</b> — 배터리가 과소모된 구간에서 단말이 무엇을 쓰고 있었는지 봅니다. 그래프 범위를 지정하고 <b>마우스 우클릭</b>으로 기준점을 표시하면 고객 안내에 바로 쓸 수 있습니다.</p>
-              <table class="chg-tbl w2">
-                <thead><tr><th>Component</th><th>내용 설명</th></tr></thead>
-                <tbody>
-                  <tr><td>화면켜기</td><td>화면이 켜져 배터리가 추가 소모된 구간</td></tr>
-                  <tr><td>5G</td><td>5G 기능이 켜져 배터리가 추가 소모된 구간</td></tr>
-                  <tr><td>WakeLock</td><td>Wakelock이 동작되어 Sleep에 빠지지 못한 구간</td></tr>
-                  <tr><td>카메라</td><td>카메라가 켜져 배터리가 추가 소모된 구간</td></tr>
-                  <tr><td>GPS</td><td>GPS 모듈이 켜져 배터리가 추가 소모된 구간</td></tr>
-                  <tr><td>높은스피커 볼륨</td><td>볼륨 15단계 중 12단계 이상</td></tr>
-                  <tr><td>오디오</td><td>오디오 ON 설정</td></tr>
-                  <tr><td>전화</td><td>전화 사용으로 인해 배터리가 소모된 구간</td></tr>
-                  <tr><td>무선배터리공유</td><td>무선 배터리 공유 기능을 이용해 배터리가 추가 소모된 구간</td></tr>
-                  <tr><td>동기화</td><td>Cloud 서버와 데이터 싱크되어 배터리가 추가 소모된 구간</td></tr>
-                  <tr><td>WIFI-AP</td><td>WiFi Hot Spot이 동작되어 배터리가 추가 소모된 구간</td></tr>
-                  <tr><td>WIFI</td><td>WiFi 동작이 켜져 배터리가 추가 소모된 구간</td></tr>
-                  <tr><td>OTG</td><td>OTG 장치가 연결되어 배터리가 추가 소모된 구간</td></tr>
-                  <tr><td>플래시</td><td>플래시가 켜져 배터리가 추가 소모된 구간</td></tr>
-                </tbody>
-              </table>
-            </article>
-
-            <article class="chg-card wide" data-cat="table" data-k="발열 4항목 멀티윈도우 BG환경 백그라운드 환경이슈 이불 베개 주머니 직사광선 차량 대시보드 50도 네비게이션 sync 동기화">
-              <div class="chg-top">
-                <span class="chg-no">10</span>
-                <b class="chg-title">발열 · 4항목 표</b>
-                <span class="chg-flag">표 · 4항목</span>
-              </div>
-              <p class="chg-lead">발열은 <b>같은 제품이라도 쓰는 방식·환경</b>에 따라 크게 달라집니다. 고객 문의 때 이 네 가지를 먼저 확인합니다.</p>
-              <table class="chg-tbl w2">
-                <thead><tr><th>구분</th><th>내용 설명</th></tr></thead>
-                <tbody>
-                  <tr><td>멀티윈도우</td><td>“멀티 윈도우” — 여러 앱을 동시에 사용한 경우. “분할 화면으로 보기” 혹은 “팝업 화면으로 보기”로 두 가지 이상의 앱을 실행하여 웹 서핑을 하거나 메신저를 할 수 있는데, 이때 시스템 자원을 많이 사용해 한 가지 앱만 쓸 때보다 단말 온도가 더 상승합니다.</td></tr>
-                  <tr><td>BG환경</td><td>화면에 표시되고 사용 중인 앱 외에 백그라운드에서 동작 중인 앱으로 인한 온도 상승. 메신저 자동 업데이트나 구글 포토·클라우드 등 대용량 sync 작업이 지속되는 경우 사용자가 실행한 것에 비해 뜨겁거나 느릴 수 있습니다.</td></tr>
-                  <tr><td>환경이슈</td><td>외부로 열을 방출시키지 못하면 온도가 상승할 수 있습니다. 베개·이불 사이에 놓이거나 아침에 일어났을 때 뜨거울 수 있고, 주머니에 넣은 채로 단말이 동작되어도 미열을 느낄 수 있습니다.</td></tr>
-                  <tr><td>직사광선</td><td>단말 외부적인 요인(직사광선·온도)으로 발열 현상이 발생합니다. 차량 대시보드에 거치한 상태로 네비게이션을 장시간 지속하면 표면 온도가 <b>50도 이상</b>에 쉽게 도달하고, 직사광선 상태에서는 엔진을 켜는 것과 상관없이 뜨거워질 수 있습니다. 이렇게 직사광선을 받게 되면 설사 핸드폰을 꺼내 들어도 뜨겁고 느릴 수 있습니다.</td></tr>
-                </tbody>
-              </table>
-            </article>
           </div>
           <p class="edu-empty" id="chgEmpty" hidden><b>해당 항목이 없습니다</b><span>다른 키워드로 찾아보세요 — 예: VBUS, 물기, ASOC, AICL, 급방전</span></p>
         </div>
@@ -10808,7 +8783,7 @@ window.__SB_DATA__ = {"repair-prices":[
       <button class="wm-x" type="button" id="wfClose" aria-label="닫기">닫기</button>
     </div>
     <div class="wm-grid" id="wfGrid"></div>
-    <p class="wm-note">두 Wi-Fi 모두 비밀번호 <b>svc15883366#</b> · 안 잡히면 Wi-Fi 목록에서 같은 이름을 눌러 주세요.</p>
+    <p class="wm-note" id="wfNote"></p>
   </div>
 </div>
 
@@ -10830,17 +8805,18 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v132</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v133</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <button class="am-ok" type="button" id="amOk">확인</button>
   </div>
 </div>
 
-<script id="about-card">
+<script>
+
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v132';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v133';   /* sw.js 캐시 버전과 함께 올립니다 */
   var brand = document.getElementById('brandBtn');
   var modal = document.getElementById('aboutModal');
   var verEl = document.getElementById('amVer');
@@ -10870,6 +8846,7 @@ window.__SB_DATA__ = {"repair-prices":[
 <div class="tm-toast" id="tmrToast" role="status" aria-live="assertive"><span class="tm-toast-tx" id="tmrToastTx"></span></div>
 
 <script>
+
 /* ────────────────────────────────────────────────────────────────
    QR 코드 인코더: qrcode-generator 1.4.4
    Copyright (c) 2009 Kazuhiko Arase · MIT License
@@ -13176,7 +11153,8 @@ var qrcode = function() {
 </script>
 
 <!-- UI-MOCK:START -->
-<script id="ui-mock">
+<script>
+
 /*!
  * 똑똑수첩 · One UI 미니 목업 (v98)
  * ─ 모니터 촬영 사진 대신, 화면과 같은 결의 벡터 목업을 그립니다.
@@ -14470,6 +12448,7 @@ var qrcode = function() {
 <!-- UI-MOCK:END -->
 
 <script>
+
 /* ══════════════════ 탭 순서 · 시작 탭 설정 (v104 → v105 드래그 → v106 대충 놓기·번호 재매김) ══════════════════
    · 사용자마다 자주 쓰는 탭이 달라서, 10개 탭의 순서·숨김과 '앱을 켤 때 열 탭'을
      이 브라우저(localStorage.sangrokTabOrder.v1)에 저장합니다. 서버로 보내지 않습니다.
@@ -15007,7 +12986,8 @@ var qrcode = function() {
     show(pages[target] ? target : 'calc');
   }
 })();
-
+</script>
+<script>
 /* ══════════════ 8페이지 · 개인 MBO (v100 — MBO 관리 시트.xlsx 수식) ══════════════
    · SNPS       : 점수 = (9~10점 - 0~6점) / 총건 x 100, 총점 = 엔지니어25 + 서비스25 + 재구매50
    · 재서비스   : 목표 이하(재서비스 0건 추가 가정) — 필요 건수는 총건에 더할 건수
@@ -15267,7 +13247,8 @@ var qrcode = function() {
   fillInputs();
   render();
 })();
-
+</script>
+<script>
 /* ══════════════════ 4페이지 · 유용한 정보 서브 탭 (방수 포인트·달성률·IMEI·기술자격·할인 승인 기준·용어집) ══════════════════ */
 (function(){
   const tabs = document.querySelectorAll('#page-info .itab');
@@ -15818,8 +13799,8 @@ var qrcode = function() {
   bindSecure(0);
   update();
 })();
-
-
+</script>
+<script>
 /* ══════════════════ 1페이지 · 일반 계산기 ══════════════════ */
 (function(){
   'use strict';
@@ -16693,7 +14674,8 @@ var qrcode = function() {
 
   window.__timer = { list: list, fmt: fmt, beep: beep, playBells: playBells, stopBeep: stopBeep, isBeeping: isBeeping };
 })();
-
+</script>
+<script>
 /* ══════════════════ 2페이지 · SNPS 계산기 ══════════════════ */
 (function(){
   'use strict';
@@ -16909,7 +14891,8 @@ var qrcode = function() {
 
   render();
 })();
-
+</script>
+<script>
 /* ══════════════════ 3페이지 · SNPS 발송 스케줄 ══════════════════ */
 (function(){
   'use strict';
@@ -18071,7 +16054,8 @@ var qrcode = function() {
   renderHolidays();
   render();
 })();
-
+</script>
+<script>
 /* ══════════════════ 4페이지 · 유용한 정보 (갤럭시 방수 포인트) ══════════════════ */
 (function(){
   const listEl = document.getElementById('infList');
@@ -18318,7 +16302,8 @@ var qrcode = function() {
   clearEl.addEventListener('click', () => { qEl.value = ''; qEl.focus(); draw(); });
   draw();
 })();
-
+</script>
+<script>
 /* ══════════════════ 5페이지 · 유용한정보(QR) ══════════════════ */
 (function(){
   const gridEl = document.getElementById('qrGrid');
@@ -18492,9 +16477,11 @@ var qrcode = function() {
 
   render();
 })();
-
-/* ══════════════════ v103 · 상단 📶 Wi-Fi — 센터 Wi-Fi QR ══════════════════
-   · 2026-12-04 센터 Wi-Fi 스티커 사진(svctest5 · svciptime)을 디코딩한 원문을 그대로 넣었습니다.
+</script>
+<script>
+/* ══════════════════ v103 · 상단 📶 Wi-Fi — 센터 Wi-Fi QR (v133: 자료는 서버에서) ══════════════════
+   · Wi-Fi 이름(SSID)·비밀번호·QR 원문은 공개 소스에 없습니다.
+     초대코드를 통과한 기기만 서버(action=protectedData)에서 받아 그 자리에서 QR(SVG)로 그립니다.
    · 앱을 켜자마자 어느 탭에서든 상단 '📶 Wi-Fi' 한 번 → QR 두 장이 큼지막하게 뜨고, 누르면 더 크게 보입니다.
    · QR은 내장 인코더(qrcode-generator)로 그 자리에서 SVG로 그립니다 — 외부 요청·이미지 파일 없음. */
 (function(){
@@ -18502,15 +16489,13 @@ var qrcode = function() {
   const modal = document.getElementById('wifiModal');
   if(!btn || !modal) return;
   const grid = document.getElementById('wfGrid');
+  const noteEl = document.getElementById('wfNote');
   const closeBtn = document.getElementById('wfClose');
   const hasLib = (typeof qrcode === 'function');
   try { if(hasLib) qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8']; } catch(e){}
 
-  /* 스티커 QR 원문 그대로 — 문자열 순서를 바꾸면 스티커와 다른 코드가 됩니다 */
-  const NET = [
-    { ssid:'svciptime', k:'WPA', u:'WIFI:S:svciptime;T:WPA;P:svc15883366#;H:false;;' },
-    { ssid:'svctest5',  k:'WPA', u:'WIFI:S:svctest5;T:WPA;P:svc15883366#;H:false;;' }
-  ];
+  /* 서버에서 받은 자료 — { note, nets:[{ssid,k,u}] } */
+  let NET = [], NOTE = '';
   const QZ = 4; /* quiet zone(모듈 수) */
   const ESC = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -18540,16 +16525,47 @@ var qrcode = function() {
       '<button class="wm-card" type="button" data-i="' + i + '" aria-label="' + ESC(it.ssid) + ' QR 크게 보기">' +
         '<span class="wm-s">' + ESC(it.ssid) + '</span>' +
         '<span class="wm-q">' + qrSvg(it.u) + '</span>' +
-        '<span class="wm-k">' + ESC(it.k) + ' · 탭하면 크게</span>' +
+        '<span class="wm-k">' + ESC(it.k || 'WPA') + ' · 탭하면 크게</span>' +
       '</button>').join('');
+  }
+  function notice(text){
+    grid.innerHTML = '<div class="wm-lock">' + ESC(text) + '</div>';
+  }
+  /* 서버 자료를 화면에 — 이미 열려 있으면 바로 다시 그립니다 */
+  function apply(d){
+    if(d && d.nets && d.nets.length){
+      NET = d.nets;
+      NOTE = d.note || '';
+      if(noteEl) noteEl.innerHTML = NOTE;
+      if(!modal.hidden) render();
+      return true;
+    }
+    NET = []; NOTE = '';
+    if(noteEl) noteEl.textContent = '';
+    if(!modal.hidden) notice(protectedHint());
+    return false;
+  }
+  function protectedHint(){
+    const st = (window.Protected && window.Protected.state) || 'idle';
+    const err = (window.Protected && window.Protected.error) || '';
+    if(st === 'loading') return '사내 자료를 불러오는 중입니다… 잠시만 기다려 주세요';
+    if(st === 'locked') return '센터 Wi-Fi는 초대코드를 통과한 기기에서만 볼 수 있습니다';
+    if(st === 'error') return err === 'nodata' ? '서버에 아직 Wi-Fi 자료가 올라가지 않았습니다'
+      : '지금은 Wi-Fi 자료를 불러오지 못했습니다 · 잠시 뒤 [📶 Wi-Fi]를 다시 눌러 주세요';
+    return '초대코드 인증 후 표시됩니다';
   }
   function unbig(){
     grid.classList.remove('big');
     Array.prototype.forEach.call(grid.querySelectorAll('.wm-card'), c => c.classList.remove('on'));
   }
   function open(){
-    if(!grid.innerHTML) render();
     unbig();
+    if(NET.length) render();
+    else if(window.Protected && window.Protected.data && apply(window.Protected.data.wifi)){}
+    else {
+      notice(protectedHint());
+      try { if(window.Protected && !window.Protected.data) window.Protected.refresh(); } catch(e){}
+    }
     modal.hidden = false;
     try { if(navigator.vibrate) navigator.vibrate(6); } catch(e){}
   }
@@ -18570,8 +16586,12 @@ var qrcode = function() {
     if(grid.classList.contains('big')){ unbig(); return; }
     close();
   });
+  /* 인증 기기에 자료가 오면 (열려 있으면) 바로 그립니다 */
+  document.addEventListener('sangteol:protected', e => { apply(e.detail && e.detail.wifi); });
+  if(window.Protected && window.Protected.data) apply(window.Protected.data.wifi);
 })();
-
+</script>
+<script>
 /* mini:start ══════════ 미니창 — 360×560 ⇄ 마지막 큰 창 (v104 · 모드별 위치·크기 기억) ══════════ */
 (function(){
   const MINI_W = 360, MINI_H = 560;      // 미니 크기
@@ -18758,12 +16778,14 @@ var qrcode = function() {
   syncLabel();
 })();
 /* mini:end */
-
+</script>
+<script>
 </script>
 
 
 
-<script id="secure-data">
+<script>
+
 /* ══════════════════ [v123·v125] 사내 자료 · 초대코드 인증 기기만 내려받기 ══════════════════
    · 서비스 용어집(357개)·사내 인트라넷 링크·임직원 할인 규정·주차장 접속 설정은
      저장소(index.html·data/*.json)에 없습니다.
@@ -18939,12 +16961,134 @@ window.SecureData = (function(){
     onData: function(cb){ if(typeof cb === 'function'){ listeners.push(cb); } return cb; },
     refresh: refresh,
     clear: clear,
-    fillLinks: fillLinks
+    fillLinks: fillLinks,
+    /* v133 — 보호 자료(Protected)가 같은 서버 호출 규칙(fetch → JSONP)을 쓰도록 열어 둡니다 */
+    request: call
+  };
+})();
+</script>
+<script>
+/* ══════════════════ [v133] 보호 자료 · 09 업무교육자료 + 상단 📶 Wi-Fi ══════════════════
+   · 09 본문(휴대폰 기초 · 진단툴 · 로그분석 · 디버그 · 충전·급방전)과
+     상단 📶 Wi-Fi(SSID · 비밀번호 · QR 원문)는 공개 소스(index.html · js · css)에 없습니다.
+     초대코드를 통과한 기기(sangrokInviteCode + sangrokDeviceId)만 서버 action=protectedData 에서 받습니다.
+   · 한 번 받은 자료는 이 기기 localStorage(sangteolProtected.v1)에 두어 다음부터 바로 열립니다(끊겨도 표시).
+   · 코드가 회수되거나 다른 기기에서 쓰이면 초대 잠금과 함께 이 사본도 지웁니다(Protected.clear).
+   · 자료가 오거나 잠기면 document 에 'sangteol:protected'(detail: 자료 또는 null) 를 보내 화면이 그립니다. */
+window.Protected = (function(){
+  'use strict';
+  var KEY = 'sangteolProtected.v1';
+  var DATA = null, waiters = [], listeners = [], busy = null;
+  var STATE = 'idle', ERR = '';
+
+  function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
+  function myCode(){ return ls(window.INVITE_CODE_KEY || 'sangrokInviteCode'); }
+  function myDevice(){ return ls(window.INVITE_DEVICE_KEY || 'sangrokDeviceId'); }
+  function parse(s){
+    try{
+      var d = JSON.parse(s);
+      if(d && (d.edu || d.wifi)) return d;
+    }catch(e){}
+    return null;
+  }
+
+  function emit(){
+    var list = waiters; waiters = [];
+    for(var i = 0; i < list.length; i++){ try{ list[i](DATA); }catch(e){} }
+    for(var j = 0; j < listeners.length; j++){ try{ listeners[j](DATA); }catch(e){} }
+    try{
+      document.dispatchEvent(new CustomEvent('sangteol:protected', { detail: DATA }));
+    }catch(e){}
+  }
+
+  function setData(d, source){
+    DATA = { edu: d.edu || null, wifi: d.wifi || null, version: d.version || '', savedAt: new Date().toISOString() };
+    try{
+      localStorage.setItem(KEY, JSON.stringify({
+        v: 1, source: source || '', savedAt: DATA.savedAt, version: DATA.version,
+        edu: DATA.edu, wifi: DATA.wifi
+      }));
+    }catch(e){}
+    STATE = 'ok'; ERR = '';
+    emit();
+  }
+
+  function clear(){
+    DATA = null; STATE = 'locked'; ERR = '';
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    emit();
+  }
+
+  /* 받아 둔 사본 — 시작할 때 먼저 읽습니다 */
+  (function boot(){
+    var c = parse(ls(KEY));
+    if(c){
+      DATA = { edu: c.edu || null, wifi: c.wifi || null, version: c.version || '', savedAt: c.savedAt || '' };
+      STATE = 'ok';
+    }
+  })();
+
+  function refresh(done){
+    function back(err, d){ if(typeof done === 'function'){ try{ done(err, d); }catch(e){} } }
+    if(!myCode() || !myDevice()){ STATE = 'locked'; emit(); back(new Error('no_code')); return; }
+    if(busy){
+      busy.then(function(v){ back(null, v); }, function(e){ back(e); });
+      return;
+    }
+    STATE = 'loading'; emit();
+    busy = new Promise(function(resolve, reject){
+      if(!window.SecureData || typeof window.SecureData.request !== 'function'){
+        STATE = DATA ? 'ok' : 'error'; ERR = 'no_client'; emit();
+        reject(new Error('no_client')); return;
+      }
+      window.SecureData.request({ action: 'protectedData', code: myCode(), deviceId: myDevice() },
+        function(err, res){
+          if(err || !res){
+            STATE = DATA ? 'ok' : 'error'; ERR = 'net'; emit();
+            reject(err || new Error('no_res')); return;
+          }
+          if(!res.ok){
+            if(res.reason === 'invalid' || res.reason === 'already_used'){ clear(); reject(new Error(res.reason)); return; }
+            STATE = DATA ? 'ok' : 'error'; ERR = res.reason || 'error'; emit();
+            reject(new Error(res.reason || 'error')); return;
+          }
+          if(!res.edu && !res.wifi){
+            STATE = DATA ? 'ok' : 'error'; ERR = 'nodata'; emit();
+            reject(new Error('nodata')); return;
+          }
+          setData(res, res.version || '');
+          resolve(DATA);
+        });
+    });
+    busy.then(function(){ busy = null; }, function(){ busy = null; });
+    busy.then(function(v){ back(null, v); }, function(e){ back(e); });
+  }
+
+  function whenReady(cb){
+    if(DATA){ cb(DATA); return; }
+    waiters.push(cb);
+  }
+
+  /* 화면 스크립트가 모두 붙은 뒤 — 사본을 알리고, 인증된 기기면 조용히 새로 받습니다 */
+  document.addEventListener('DOMContentLoaded', function(){
+    emit();
+    if(!DATA && myCode() && myDevice()) refresh();
+  });
+
+  return {
+    get data(){ return DATA; },
+    get state(){ return STATE; },
+    get error(){ return ERR; },
+    whenReady: whenReady,
+    onData: function(cb){ if(typeof cb === 'function'){ listeners.push(cb); } return cb; },
+    refresh: refresh,
+    clear: clear
   };
 })();
 </script>
 
-<script id="gl-secure">
+<script>
+
 /* ══════════════════ [용어집 v123] 검색 · 초성 필터 · 복사 ══════════════════
    · 용어 원본은 이 파일에 없습니다. 초대코드를 통과한 기기만 서버(SecureData)에서 받습니다.
    · 4자리 암호는 없앴습니다 — 초대코드 인증이 그 자리를 대신합니다(기기 1대 고정). */
@@ -19189,7 +17333,8 @@ window.SecureData = (function(){
 </script>
 
 <!-- INVITE-GATE:START — 초대코드 확인 · 잠금 해제 (서버 판정 · 파일로 열어도 동작) -->
-<script id="invite-gate">
+<script>
+
 (function(){
   'use strict';
   var root  = document.documentElement;
@@ -19296,6 +17441,8 @@ window.SecureData = (function(){
     lsSet(DKEY, DEV);
     /* v123 — 인증된 기기만 서버에서 사내 자료(용어집·인트라넷 링크)를 받아 옵니다 */
     try{ if(window.SecureData) window.SecureData.refresh(); }catch(e){}
+    /* v133 — 09 업무교육자료·Wi-Fi QR 보호 자료도 함께 받습니다 */
+    try{ if(window.Protected) window.Protected.refresh(); }catch(e){}
     /* v129 — 이 기기가 오늘 처음 들어왔으면 서버에 '실사용' 1회만 알립니다(조용히) */
     try{ if(window.VisitPing) window.VisitPing.ping(); }catch(e){}
     say('확인되었습니다 · 계산기를 엽니다', true);
@@ -19309,6 +17456,8 @@ window.SecureData = (function(){
     lsSet(CKEY, '');
     /* v123 — 코드가 회수·무효가 되면 이 기기에 받아 둔 사내 자료도 함께 지웁니다 */
     try{ if(window.SecureData) window.SecureData.clear(); }catch(e){}
+    /* v133 — 보호 자료(09 본문·Wi-Fi) 사본도 함께 지웁니다 */
+    try{ if(window.Protected) window.Protected.clear(); }catch(e){}
     root.className = root.className.replace(/(^|\s)iv-ok(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
     gate.classList.remove('iv-out');
     setBlockKeys(true);
@@ -19423,7 +17572,11 @@ window.SecureData = (function(){
     setBlockKeys(false);
     api({ action: 'verify', code: saved, deviceId: DEV }, function(err, res){
       if(err || !res) return;              // 서버에 못 닿음 — 이 기기 인증은 그대로 유지(오프라인)
-      if(res.ok){ try{ if(window.SecureData) window.SecureData.refresh(); }catch(e){} return; }
+      if(res.ok){
+        try{ if(window.SecureData) window.SecureData.refresh(); }catch(e){}
+        try{ if(window.Protected) window.Protected.refresh(); }catch(e){}
+        return;
+      }
       input.value = saved;                 // 회수됐거나 다른 기기에서 쓰였으면 즉시 잠급니다
       lock(reasonText(res.reason));
       if(res.reason === 'locked'){
@@ -19450,7 +17603,8 @@ window.SecureData = (function(){
 </script>
 <!-- INVITE-GATE:END -->
 
-<script id="visit-ping">
+<script>
+
 /* ══════════════ [v129] 실사용 접속 카운터 ══════════════
    · 초대코드를 통과한 기기가 앱을 열면, 하루에 한 번만 서버(action=visit)에 '왔습니다'를 알립니다.
      서버는 숫자만 셉니다 — 오늘 접속 기기 수 · 최근 7일 활성 기기 수(비서실 대시보드에 표시).
@@ -19461,7 +17615,7 @@ window.SecureData = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v132';
+  var PING_VER = 'v133';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -19505,7 +17659,8 @@ window.VisitPing = (function(){
 (function(){ try{ window.VisitPing.ping(); }catch(e){} })();
 </script>
 
-<script id="repair-ui">
+<script>
+
 /* ══════════════════ 2페이지 · 예상수리비 조회 ══════════════════ */
 (function(){
   var root = document.getElementById('page-repair');
@@ -20067,7 +18222,8 @@ window.VisitPing = (function(){
 })();
 </script>
 
-<script id="plain-copy">
+<script>
+
 /* ═══════════ 복사는 서식 없이 순수 텍스트만 (v82) ═══════════
    · 화면 글자를 마우스로 긁어 Ctrl+C 해도 글자색·배경·폰트 같은 HTML 서식이
      따라가지않고 툴자만 복사됩니다(사내 메신저에 붙였을 때 색이 묻어나지 않음).
@@ -20103,7 +18259,8 @@ window.VisitPing = (function(){
 </script>
 
 
-<script id="park-page">
+<script>
+
 /* ══════════════════ 07 주차할인 — 센터 주차 콘솔 ══════════════════
    · 주차 콘솔 API 는 다른 출처(github.io)의 브라우저 요청을 CORS 로 막습니다.
      그래서 이 PC 에서 켜 둔 똑똑수첩 위젯(런처)의 127.0.0.1:47391 /parcs 가 대신 호출합니다.
@@ -20863,7 +19020,8 @@ window.VisitPing = (function(){
 </script>
 
 
-<script id="edu-memo">
+<script>
+
 /* ══════════════════ 9페이지 · 업무교육자료 (v102 · v106 진단툴) ══════════════════ */
 (function(){
   'use strict';
@@ -20907,10 +19065,10 @@ window.VisitPing = (function(){
       sec.hidden = !any;
       if(any) shown++;
     });
-    emptyEl.hidden = shown !== 0;
+    emptyEl.hidden = !TOTAL || shown !== 0;   /* v133 — 본문을 받기 전에는 빈 결과 안내를 숨깁니다 */
     clearEl.classList.toggle('on', !!qEl.value);
     if(tab === 'basic'){
-      countEl.textContent = key ? (shown + '개 묶음 · ' + TOTAL + '개 항목 중') : ('전체 ' + TOTAL + '개 항목');
+      countEl.textContent = !TOTAL ? '' : (key ? (shown + '개 묶음 · ' + TOTAL + '개 항목 중') : ('전체 ' + TOTAL + '개 항목'));
     }
   }
   qEl.addEventListener('input', draw);
@@ -20936,7 +19094,7 @@ window.VisitPing = (function(){
       c.hidden = !hit;
       if(hit) shown++;
     });
-    if(rsEmpty) rsEmpty.hidden = shown !== 0;
+    if(rsEmpty) rsEmpty.hidden = !cards.length || shown !== 0;
     if(rsClear) rsClear.classList.toggle('on', !!(rsQ && rsQ.value));
     chips.forEach(function(ch){
       var on = (ch.getAttribute('data-cat') || '') === cat;
@@ -20944,9 +19102,9 @@ window.VisitPing = (function(){
       ch.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     if(tab === 'reset'){
-      countEl.textContent = (key || cat)
+      countEl.textContent = !cards.length ? '' : ((key || cat)
         ? (shown + '개 코드 · ' + cards.length + '개 중')
-        : ('전체 ' + cards.length + '개 코드');
+        : ('전체 ' + cards.length + '개 코드'));
     }
   }
   if(rsQ){
@@ -20979,7 +19137,7 @@ window.VisitPing = (function(){
       c.hidden = !hit;
       if(hit) shown++;
     });
-    if(lgEmpty) lgEmpty.hidden = shown !== 0;
+    if(lgEmpty) lgEmpty.hidden = !lgCards.length || shown !== 0;
     if(lgClear) lgClear.classList.toggle('on', !!(lgQ && lgQ.value));
     lgChips.forEach(function(ch){
       var on = (ch.getAttribute('data-cat') || '') === lgCat;
@@ -20987,9 +19145,9 @@ window.VisitPing = (function(){
       ch.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     if(tab === 'log'){
-      countEl.textContent = (key || lgCat)
+      countEl.textContent = !lgCards.length ? '' : ((key || lgCat)
         ? (shown + '개 카드 · ' + lgCards.length + '개 중')
-        : ('전체 ' + lgCards.length + '개 카드');
+        : ('전체 ' + lgCards.length + '개 카드'));
     }
   }
   if(lgQ){
@@ -21023,7 +19181,7 @@ window.VisitPing = (function(){
       c.hidden = !hit;
       if(hit) shown++;
     });
-    if(dbEmpty) dbEmpty.hidden = shown !== 0;
+    if(dbEmpty) dbEmpty.hidden = !dbCards.length || shown !== 0;
     if(dbClear) dbClear.classList.toggle('on', !!(dbQ && dbQ.value));
     dbChips.forEach(function(ch){
       var on = (ch.getAttribute('data-cat') || '') === dbCat;
@@ -21031,9 +19189,9 @@ window.VisitPing = (function(){
       ch.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     if(tab === 'debug'){
-      countEl.textContent = (key || dbCat)
+      countEl.textContent = !dbCards.length ? '' : ((key || dbCat)
         ? (shown + '개 카드 · ' + dbCards.length + '개 중')
-        : ('전체 ' + dbCards.length + '개 카드');
+        : ('전체 ' + dbCards.length + '개 카드'));
     }
   }
   if(dbQ){
@@ -21067,7 +19225,7 @@ window.VisitPing = (function(){
       c.hidden = !hit;
       if(hit) shown++;
     });
-    if(chgEmpty) chgEmpty.hidden = shown !== 0;
+    if(chgEmpty) chgEmpty.hidden = !chgCards.length || shown !== 0;
     if(chgClear) chgClear.classList.toggle('on', !!(chgQ && chgQ.value));
     chgChips.forEach(function(ch){
       var on = (ch.getAttribute('data-cat') || '') === chgCat;
@@ -21075,9 +19233,9 @@ window.VisitPing = (function(){
       ch.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     if(tab === 'charge'){
-      countEl.textContent = (key || chgCat)
+      countEl.textContent = !chgCards.length ? '' : ((key || chgCat)
         ? (shown + '개 카드 · ' + chgCards.length + '개 중')
-        : ('전체 ' + chgCards.length + '개 카드');
+        : ('전체 ' + chgCards.length + '개 카드'));
     }
   }
   if(chgQ){
@@ -21230,6 +19388,83 @@ window.VisitPing = (function(){
     }, 60);
   };
 
+  /* ── v133 — 09 본문은 초대코드를 통과한 기기만 서버(action=protectedData)에서 받아 붙입니다 ──
+     · 붙이기 전에는 #eduLock 안내가 보이고, 붙인 뒤에는 목록을 다시 훑어(rescan) 검색·분류·개수를 맞춥니다.
+     · 자료가 바뀌어 다시 붙을 때도 한 번만 넣습니다(data-v133 표시). */
+  var lockEl = document.getElementById('eduLock');
+  var lockMsgEl = document.getElementById('eduLockMsg');
+  var lockRetryEl = document.getElementById('eduLockRetry');
+  var rsListEl = document.getElementById('rsList');
+  var lgListEl = document.getElementById('lgList');
+  var dbListEl = document.getElementById('dbList');
+  var chgListEl = document.getElementById('chgList');
+  var eduReady = false;
+
+  function lockShow(msg, retry){
+    if(lockEl) lockEl.hidden = false;
+    if(lockMsgEl) lockMsgEl.textContent = msg;
+    if(lockRetryEl) lockRetryEl.hidden = !retry;
+  }
+  function lockHide(){ if(lockEl) lockEl.hidden = true; }
+  function lockHint(){
+    var st = (window.Protected && window.Protected.state) || 'idle';
+    var err = (window.Protected && window.Protected.error) || '';
+    if(st === 'loading') return ['자료를 불러오는 중입니다…', false];
+    if(st === 'locked') return ['사내 교육자료는 초대코드를 통과한 기기에서만 표시됩니다 · 담당자에게 초대코드를 받아 주세요', false];
+    if(st === 'error') return [err === 'nodata' ? '서버에 아직 사내 교육자료가 올라가지 않았습니다'
+      : '지금은 사내 교육자료를 불러오지 못했습니다 · 잠시 뒤 다시 시도해 주세요', true];
+    return ['초대코드 인증 후 표시됩니다', false];
+  }
+  function rescan(){
+    secs = Array.prototype.slice.call(page.querySelectorAll('.edu-sec'));
+    TOTAL = page.querySelectorAll('[data-row]').length;
+    cards = Array.prototype.slice.call(page.querySelectorAll('.rs-card'));
+    lgCards = Array.prototype.slice.call(page.querySelectorAll('.lg-card'));
+    dbCards = Array.prototype.slice.call(page.querySelectorAll('.db-card'));
+    chgCards = Array.prototype.slice.call(page.querySelectorAll('.chg-card'));
+  }
+  function fill(el, html){
+    if(!el || !html || el.getAttribute('data-v133') === '1') return false;
+    el.innerHTML = html;
+    el.setAttribute('data-v133', '1');
+    return true;
+  }
+  function mount(payload){
+    if(!payload) return false;
+    /* 이벤트·캐시 모두 { edu:{...}, wifi:{...} } 모양입니다 — edu 만 꺼내 씁니다 */
+    var d = payload.edu || payload;
+    if(!d || (!d.basic && !d.reset && !d.log && !d.debug && !d.charge)) return false;
+    if(!eduReady){
+      if(basicPanel && d.basic && basicPanel.getAttribute('data-v133') !== '1'){
+        /* #eduBasic 안에는 빈 결과 안내(#eduEmpty)가 함께 있어, 본문은 맨 앞에 넣습니다 */
+        basicPanel.insertAdjacentHTML('afterbegin', d.basic);
+        basicPanel.setAttribute('data-v133', '1');
+      }
+      fill(rsListEl, d.reset);
+      fill(lgListEl, d.log);
+      fill(dbListEl, d.debug);
+      fill(chgListEl, d.charge);
+      eduReady = true;
+      rescan();
+      try{ if(window.__gsEduReset) window.__gsEduReset(); }catch(e){}
+      setTab(tab);
+    }
+    lockHide();
+    return true;
+  }
+  document.addEventListener('sangteol:protected', function(e){
+    if(mount(e.detail)) return;
+    var h = lockHint();
+    lockShow(h[0], h[1]);
+  });
+  if(lockRetryEl) lockRetryEl.addEventListener('click', function(){
+    if(window.Protected){ try{ window.Protected.refresh(); }catch(e){} }
+  });
+  if(!mount(window.Protected && window.Protected.data)){
+    var h0 = lockHint();
+    lockShow(h0[0], h0[1]);
+  }
+
   /* 그림 크게 보기 — 벡터(도해)를 그대로 복제해 확대합니다 */
   var lb = document.getElementById('eduLb');
   var stage = document.getElementById('eduLbStage');
@@ -21251,7 +19486,8 @@ window.VisitPing = (function(){
   lb.addEventListener('click', function(e){ if(e.target === lb) closeLb(); });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !lb.hidden) closeLb(); });
 })();
-
+</script>
+<script>
 /* ══════════════════ 10페이지 · 메모장 (v102 · v110 검색 하이라이트·순서 · v112 목록 가시성 · v113 다중 폴더 · v115 자유 폴더 · v119 이미지자료 · v120 폴더 탭 드래그 · v124 백업 저장·복원) ══════════════════
    · v124 — 메모 유실 방지(백업·복원). 툴바에 [백업 저장] [백업 복원] 버튼.
             [백업 저장]은 본문·표·그림·폴더·순서를 .json 한 파일로 내려받고,
@@ -23614,6 +21850,7 @@ window.VisitPing = (function(){
 })();
 </script>
 <script>
+
 /* ══════════════════ v126 · 00 홈(오늘) ══════════════════
    · 00 메모장(sangteol.memo.v1)에 적어 둔 날짜만 읽어 오늘·내일·7일 안쪽 일정을 모읍니다.
      알아보는 날짜: 2026-12-09 · 2026.12.09 · 12/09 · 12월 9일 (연도가 없으면 다가오는 날로 봅니다)
@@ -23854,6 +22091,7 @@ window.VisitPing = (function(){
 </script>
 
 <script>
+
 /* ══════════════════ v127 · 전역 통합검색 (Ctrl+K) ══════════════════
    · 어느 탭에서든 [🔍 검색] 버튼이나 Ctrl+K(Mac 은 Cmd+K)로 이 카드를 엽니다.
    · 찾는 곳
@@ -24510,11 +22748,16 @@ window.VisitPing = (function(){
     chipHtml += '<button class="gs-chip" type="button" data-q="' + esc(CHIPS[ci]) + '">' + esc(CHIPS[ci]) + '</button>';
   }
   chipsEl.innerHTML = chipHtml;
+
+  /* v133 — 09 업무교육자료는 인증 기기만 서버에서 받습니다.
+     본문이 붙은 뒤 색인을 다시 만들도록 초기화 고리를 내놓습니다(붙기 전 색인은 비어 있습니다). */
+  window.__gsEduReset = function(){ eduCache = null; };
 })();
 </script>
 
 
-<script id="tab-keys">
+<script>
+
 /* ══════════════ [v130] 키보드 단축키 (D6) ══════════════
    · Alt+1 ~ Alt+9 — 화면에 보이는 탭 번호(01~09)로 바로 이동 (탭 순서·숨김을 바꿔도 그 번호 그대로)
    · Alt+0 — 00 메모장 · Alt+H — 00 홈(오늘)

@@ -7,6 +7,8 @@
 - v74: data/*.json(예상수리비·용어집·방수 포인트)은 파일로 열면 fetch 가 막히므로
   window.__SB_DATA__ 에 그대로 넣어 준다. index.html 은 내장본을 먼저 쓰고, 없을 때만
   서버에서 data/*.json 을 받아 온다.
+- v133: 화면 코드를 역할별 모듈(css/app.css · js/*.js)로 나눴으므로, 단일 파일에는
+  그 파일들을 <style> · <script> 로 그대로 펼쳐 넣는다(실행 순서 그대로).
 나머지 스타일·계산 로직은 index.html과 완전히 같다.
 """
 import json
@@ -35,15 +37,46 @@ def data_script():
             '</script>\n')
 
 
+def inline_modules(html):
+    """v133 — css/app.css 와 js/*.js 를 단일 파일 안으로 펼쳐 넣는다(순서 그대로)."""
+    def css_sub(m):
+        rel = m.group(1)
+        path = os.path.join(HERE, rel.replace("/", os.sep))
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        assert "</style" not in text.lower(), rel + " 에 </style 이 있습니다"
+        return "<style>\n" + text.rstrip("\n") + "\n</style>"
+
+    def js_sub(m):
+        rel = m.group(1)
+        path = os.path.join(HERE, rel.replace("/", os.sep))
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        # 스크립트 안에 </script 가 있으면 브라우저가 먼저 닫아 버립니다 — 안전하게 나눕니다
+        text = re.sub(r"</(script)", r"<\\/\1", text, flags=re.I)
+        return "<script>\n" + text.rstrip("\n") + "\n</script>"
+
+    html, n_css = re.subn(r'<link rel="stylesheet" href="\./([^"?]+)\?v=[^"]+">', css_sub, html)
+    html, n_js = re.subn(r'<script src="\./(js/[^"?]+\.js)\?v=[^"]+"></script>', js_sub, html)
+    assert n_js > 0, "index.html 에서 모듈 <script src> 를 찾지 못했습니다"
+    print("내장한 모듈:", n_css, "css ·", n_js, "js")
+    return html
+
+
 def build():
     with open(SRC, encoding="utf-8") as f:
         html = f.read()
 
     # 0) v74 — data/*.json 을 단일 파일에 내장 (파일로 열어도 동작)
-    anchor = '<script id="sb-data">'
-    if anchor not in html:
-        raise SystemExit('데이터 로더(sb-data) 없음 — index.html 구조를 확인하세요')
-    html = html.replace(anchor, data_script() + anchor, 1)
+    #    · 모듈을 펼치기 전에 찾아야 합니다(js/data.js 태그가 사라지므로).
+    anchor = '<script src="./js/data.js?v='
+    i = html.find(anchor)
+    if i < 0:
+        raise SystemExit('데이터 로더(js/data.js) 없음 — index.html 구조를 확인하세요')
+    html = html[:i] + data_script() + html[i:]
+
+    # 0-1) v133 — 역할별 모듈(css · js)을 단일 파일에 펼쳐 넣기
+    html = inline_modules(html)
 
     # 1) 서버가 있어야 동작하는 버튼 묶음만 뺀다 (미니창 버튼은 남긴다)
     html = re.sub(r'\n[ \t]*<div class="util">.*?</div>\n', "\n", html, flags=re.S)

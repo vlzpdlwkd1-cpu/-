@@ -7,7 +7,8 @@ r"""똑똑수첩 접속 상태 점검 (v130 · A3)
     python3 tools/check_health.py --json   # 기계가 읽을 요약(야간 점검·알림용)
 
 무엇을 보는가
-  ① 라이브 화면  https://vlzpdlwkd1-cpu.github.io/-/calc/  → HTTP 200 · `var VER` 가 지금 배포본과 같은지
+  ① 라이브 화면  https://vlzpdlwkd1-cpu.github.io/-/calc/  → HTTP 200 · 화면 버전(amVer · v133 부터는 js/data.js 의 VER)
+                 이 지금 배포본과 같은지
   ② 라이브 단가표 data/repair-prices.json                   → HTTP 200 · JSON 으로 읽히는지
   ③ 서비스워커   sw.js                                     → HTTP 200 · `sangrok-calc-vNNN` 일치
   ④ 내려받기 화면 download.html                            → HTTP 200
@@ -71,6 +72,22 @@ def jsonp_strip(text):
     return re.sub(r"^\s*\)\]\}'[^\n]*\n", "", str(text or ""))
 
 
+def page_ver(html):
+    """v133 — 화면 코드가 모듈로 나뉘어 index.html 에는 `var VER` 이 없습니다.
+       먼저 앱 정보 카드의 amVer 를, 없으면 js/data.js 의 VER 를 봅니다."""
+    m = re.search(r'id="amVer">(v\d+)<', str(html or ""))
+    if m:
+        return m.group(1)
+    try:
+        code, body, _t = fetch(LIVE + "js/data.js")
+        if code == 200:
+            m2 = re.search(r"var VER = '(v\d+)'", body)
+            return m2.group(1) if m2 else ""
+    except Exception:
+        pass
+    return ""
+
+
 def local_ver():
     try:
         with open(SW, encoding="utf-8") as f:
@@ -89,8 +106,7 @@ def main():
     code, body, took = fetch(LIVE)
     got_ver = ""
     if code == 200:
-        m = re.findall(r"var VER = '(v\d+)'", body)
-        got_ver = m[0] if m else ""
+        got_ver = page_ver(body)
     rec("라이브 화면", code == 200, "HTTP %s · %s초%s" % (
         code, took, (" · 화면 %s" % got_ver) if got_ver else ("" if code == 200 else " · " + str(body)[:80])))
     if code == 200:
@@ -125,8 +141,7 @@ def main():
 
     # ⑤ 예비 주소(CDN) — 늦은 버전은 실패가 아닙니다
     code, body, took = fetch(MIRROR, timeout=40)
-    m = re.findall(r"var VER = '(v\d+)'", body) if code == 200 else []
-    mirror_ver = m[0] if m else ""
+    mirror_ver = page_ver(body) if code == 200 else ""
     ctype_ok = code == 200 and "<!DOCTYPE HTML" in str(body)[:600].upper()
     rec("예비 주소(CDN)", ctype_ok, "HTTP %s · %s%s" % (
         code, ("화면 %s" % mirror_ver) if mirror_ver else "-", " · HTML 아님" if code == 200 and not ctype_ok else ""),

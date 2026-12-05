@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 95
-WEB_VER = "v132"
+WEB_VER = "v133"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -83,7 +83,21 @@ def check(cond, msg):
 
 ps1 = open(PS1, encoding="utf-8").read()
 bat = open(BAT, "rb").read()
-index = open(INDEX, encoding="utf-8").read()
+# v133 — 화면 코드는 역할별 모듈(css/app.css · js/*.js)로 나뉘었습니다.
+#   HTML  : index.html 껍데기(마크업)만 — 화면 구조·순서 검사
+#   index : HTML + CSS + JS 모듈 전체(문서 순서) — 코드 문장 검사
+HTML = open(INDEX, encoding="utf-8").read()
+CSSF = open(os.path.join(HERE, "css", "app.css"), encoding="utf-8").read()
+MODULES = re.findall(r'<script src="\./js/([^"?.]+)\.js\?v=[^"]+"></script>', HTML)
+JSF = "".join(open(os.path.join(HERE, "js", n + ".js"), encoding="utf-8").read() for n in MODULES)
+
+
+def TAG(name):
+    """모듈 <script> 태그 (예: TAG('core') → <script src="./js/core.js?v=v133"></script>)"""
+    return '<script src="./js/%s.js?v=%s"></script>' % (name, WEB_VER)
+
+
+index = HTML + "\n" + CSSF + "\n" + JSF
 sw = open(SW, encoding="utf-8").read()
 dl = open(DL, encoding="utf-8").read()
 ver = json.load(open(VERJSON, encoding="utf-8"))
@@ -482,7 +496,7 @@ check(not os.path.isdir(DEVOPT), "data/devopt 사진 폴더 삭제됨")
 check("devopt" not in sw, "sw.js 에서 사진 목록 정리")
 check(index.count('class="dgo-fig"') == 19, "개발자 옵션 그림 묶음 19개 — 실제 %d" % index.count('class="dgo-fig"'))
 check(index.count('class="sec-fig"') == 15, "보안솔루션해제 그림 묶음 15개 — 실제 %d" % index.count('class="sec-fig"'))
-check('<script id="ui-mock">' in index, "웹: 목업 그리는 스크립트(#ui-mock) 내장")
+check(TAG('ui-mock') in index, "웹: 목업 그리는 스크립트(#ui-mock) 내장")
 check("root.UI_MOCK = { render: mount" in index or "UI_MOCK" in index, "웹: 목업 사전 노출")
 check("function phone(o)" in index and "function drawRows(" in index, "웹: 폰 화면·행 그리기 함수")
 check("function dialogCard(" in index and "function badge(" in index and "function hlbox(" in index,
@@ -503,7 +517,7 @@ check(".dgo-lb-stage svg{" in index, "웹: 확대 화면 SVG CSS")
 std_html = open(STANDALONE, encoding="utf-8").read() if os.path.exists(STANDALONE) else ""
 check("data:image/jpeg;base64," not in std_html, "단일 파일: base64 사진 없음")
 check('src="data/devopt/' not in std_html, "단일 파일: 외부 사진 경로가 남지 않음")
-check('id="dgoLb"' in std_html and '<script id="ui-mock">' in std_html, "단일 파일: 목업·확대 모달도 들어감")
+check('id="dgoLb"' in std_html and 'function mount(scope)' in std_html, "단일 파일: 목업·확대 모달도 들어감")
 check('data-mock="dgo-basic"' in std_html and 'data-mock="sec-retail-a+sec-retail-b"' in std_html,
       "단일 파일: 목업 그림 자리 유지")
 
@@ -645,52 +659,27 @@ check('body.wide .tabs{align-self:center;width:min(100%,860px)}' in index, "웹:
 check('grid-template-columns:repeat(5,minmax(0,1fr));gap:4px' in index, "웹: 10개 탭 5×2 그리드")
 check('.tab[hidden]{display:none}' in index, "웹: 숨긴 탭은 탭 바에서 감춤")
 
-# 09 업무교육자료 — 사진 6장 전사
-EDU = index.split('<!-- EDU-PHONE-BASIC:START -->')[1].split('<!-- EDU-PHONE-BASIC:END -->')[0]
-check(EDU.count('<section class="edu-sec"') == 7, "교육자료 7묶음 — 실제 %d" % EDU.count('<section class="edu-sec"'))
-for need in ["LTE 기반기술", "다중 반송파 변조 방식", "Multi Carrier", "Carrier Aggregation",
-             "통신기술", "2세대", "CDMA, TDMA, FDMA", "4세대", "OFDM",
-             "IS-95계열과 호환 가능", "비동기식", "GSM", "부가서비스 다양성 상대적 우세",
-             "기지국 설치용이, 용량 개선, 지능망 서비스 상대적 우세",
-             "서로 다른 대역의 주파수를 하나로 묶어서 사용", "3CA", "주파수 대역 3개를 하나로 합쳐",
-             "MPTCP", "서로 다른 네트워크를 병행 접속", "MIMO", "2개의 안테나가 동시에 동작",
-             "광대역 LTE", "CDMA(2G) → WCDMA(3G) → LTE(4G)",
-             "5G 기반 기술", "massive MIMO",
-             "셀룰러 시스템", "같은 주파수를 다른 셀에서 사용", "셀 분할기법", "영구분할", "동적 분할",
-             "홈교환국을 벗어나", "단절 없이 이동", "BTS", "기지국", "MME", "두뇌 역할",
-             "컴포넌트 간의 통신수단",
-             "Task · 안드로이드 구조", "Root Activity", "처음에 추가", "TOP Activity", "마지막 추가",
-             "ART", "JVM의 역할", "RAM 점유가 낮음", "Applications", "최상위 계층",
-             "Application Framework", "백그라운드 프로세스 형태로 존재하게 해주는 역할",
-             "Activity Manager", "Window Manager", "content Manager", "Notification Manager",
-             "Force Close", "Broadcast Receiver", "Libraries", "3d 그래픽 담당",
-             "Android Kernel", "LMK", "Linux Kernel", "HW를 추상화", "ANR",
-             "Activity 생명주기", "시작 · 실행 · 활성 · 비활성화 · 정지 · 종료",
-             "onCreate", "onRestart", "onStart", "onStop", "onDestroy", "onPause",
-             "Background 로부터 Foreground", "사용자에게 보이기 직전", "다른 Activity로 바뀌거나",
-             "State (상태)", "Active (실행)", "Pause (일시정지)", "Stopped (정지)", "완전히 가려진 상태",
-             "Lock up", "Exception", "Panic", "Reboot", "Process Hang / Blocked",
-             "센서류", "근접센서", "화면자동 꺼짐", "자이로센서", "가속도 센서", "지자기센서",
-             "나침반, 네비", "제스쳐센서", "적외선", "Hall 센서", "폴딩동작", "HRM 센서",
-             "카메라", "광각렌즈", "넓은 화각", "망원렌즈", "떨어져 있는 물체를 확대",
-             "플리커 현상", "검은 줄 형태의 밴드", "플레어 현상", "EDGE 부분", "경통에서의 반사",
-             "블루밍 현상", "원형으로 퍼지는", "모아레 현상", "물결 모양",
-             "비네팅 현상", "엣지 부분이 밝기가 급격히 떨어지는",
-             "울트라 후면 카메라 배치도", "초광각", "광각 (기본 사용)", "레이저 AF",
-             "카메라 순서", "UW 0.6x", "근접 촬영시 전환", "WIDE 1x ~ 5x", "카메라 실행 시 켜지는 카메라",
-             "TELE 5x ~", "두개 중 높은게 메인"]:
-    check(need in EDU, "교육자료 전사: %s" % need)
-for bad in ["Milti", "단절없이 이", "존대 하게", "엑티ㅂ티"]:
-    check(bad not in EDU, "교육자료 오타 보정 — '%s' 없음" % bad)
-check(EDU.count('<svg') == 8, "교육자료 벡터 도해 8개(5대 현상 · 배치도 · 구조 · 생명주기) — 실제 %d" % EDU.count('<svg'))
-check('data:image' not in EDU and 'devopt' not in EDU, "교육자료에 모니터 사진 크롭 없음(전부 벡터)")
-check('<figure class="edu-fig"' in EDU and 'cursor:zoom-in' in index, "교육자료 그림 클릭 확대")
-check('id="eduLb"' in index and 'id="eduLbStage"' in index and 'id="eduLbX"' in index, "웹: 교육자료 확대 모달")
-check("stage.appendChild(svg.cloneNode(true));" in index, "웹: SVG 를 복제해 확대")
+# 09 업무교육자료 — v133 부터 본문은 초대코드를 통과한 기기만 서버(action=protectedData)에서 받습니다
+check('id="page-edu"' in index and 'id="eduScroll"' in index, "교육자료: 화면 틀 유지")
+check('id="eduBasic"' in index and 'id="eduReset"' in index and 'id="eduLog"' in index and
+      'id="eduDebug"' in index and 'id="eduCharge"' in index, "교육자료: 다섯 패널 틀(빈 껍데기)")
+check('<section class="edu-sec"' not in HTML and '<article class="rs-card"' not in HTML and
+      '<article class="lg-card"' not in HTML and '<article class="db-card"' not in HTML and
+      '<article class="chg-card' not in HTML, "교육자료: 공개 HTML 에 본문 0건")
+check('id="eduLock"' in index and 'id="eduLockMsg"' in index and 'id="eduLockRetry"' in index,
+      "교육자료: 인증 전 잠금 안내 자리")
+check("document.addEventListener('sangteol:protected'" in index and 'function mount(payload)' in index,
+      "교육자료: 보호 자료가 오면 본문을 붙임(mount)")
+check('function rescan()' in index and "TOTAL = page.querySelectorAll('[data-row]').length;" in index,
+      "교육자료: 본문이 붙은 뒤 목록·개수를 다시 훑음(rescan)")
+check('if(window.__gsEduReset) window.__gsEduReset();' in index, "교육자료: 통합검색 색인도 다시 만듦")
 check('id="eduQ"' in index and 'id="eduClear"' in index and 'id="eduEmpty"' in index, "웹: 교육자료 검색창·지우기·빈 결과")
 check('placeholder="키워드 실시간 검색 예: 플리커, onStart, MIMO, 비네팅"' in index, "웹: 검색 예시 문구")
 check("r.hidden = !hit;" in index and "sec.hidden = !any;" in index, "웹: 줄 단위 실시간 필터")
 check('data-edu="basic"' in index and 'class="etab on"' in index, "웹: 서브 탭(휴대폰기초) 구조")
+check("window.__gsEduReset = function(){ eduCache = null; };" in index, "웹: 통합검색 교육자료 색인 초기화 고리")
+check('<article class="rs-card"' not in std_html and 'id="eduLock"' in std_html,
+      "단일 파일: 본문 대신 잠금 안내(서버에서 받음)")
 
 # 10 메모장
 for _id in ['memoQ', 'memoNew', 'memoDel', 'memoTitle', 'memoBody', 'memoDir',
@@ -750,9 +739,10 @@ check('id="wifiBtn"' in index and index.index('id="miniBtn"') < index.index('id=
       "웹: Wi-Fi 버튼이 미니창 오른쪽")
 check('id="wifiModal"' in index and 'id="wfGrid"' in index, "웹: Wi-Fi 팝업(모달)과 QR 두 칸")
 check('aria-controls="wifiModal"' in index, "웹: 버튼이 팝업과 연결(aria-controls)")
-check(index.count('WIFI:S:svciptime;T:WPA;P:svc15883366#;H:false;;') == 1 and
-      index.count('WIFI:S:svctest5;T:WPA;P:svc15883366#;H:false;;') == 1,
-      "웹: 스티커에서 디코딩한 WIFI 문자열 두 개(원문 순서 그대로)")
+check('WIFI:S:' not in HTML and 'WIFI:S:' not in JSF and 'svc15883366' not in index,
+      "웹: Wi-Fi 이름·비밀번호·QR 원문은 공개 소스 0건(서버 protectedData 만)")
+check('id="wfNote"' in index and "document.addEventListener('sangteol:protected'" in index,
+      "웹: Wi-Fi QR 은 인증 기기 자료가 오면 그림")
 check('<span class="lbl-wifi">Wi-Fi</span>' in index and '<span class="wf-em"' in index,
       "웹: 버튼 표시 = 📶 Wi-Fi")
 check(".ub .lbl-wifi{display:none}" in index, "웹: 좁은 화면은 📶 아이콘만")
@@ -760,10 +750,9 @@ check('.wm-grid{display:grid;grid-template-columns:1fr 1fr' in index, "웹: QR �
 check('.wm-grid.big .wm-card.on' in index, "웹: QR을 누르면 그 QR만 크게")
 check("function qrSvg(text)" in index and "shape-rendering=\"crispEdges\"" in index,
       "웹: QR을 흑백 벡터(SVG)로 그림")
-check("if(!grid.innerHTML) render();" in index, "웹: 팝업을 열 때 QR 생성(첫 화면 가벼움)")
-check('id="wifiBtn"' in std_html and 'id="wifiModal"' in std_html and
-      'WIFI:S:svctest5;T:WPA;P:svc15883366#;H:false;;' in std_html,
-      "단일 파일: Wi-Fi 버튼·팝업·QR 문자열 포함")
+check("if(NET.length) render();" in index, "웹: 팝업을 열 때 QR 생성(첫 화면 가벼움)")
+check('id="wifiBtn"' in std_html and 'id="wifiModal"' in std_html and 'svc15883366' not in std_html,
+      "단일 파일: Wi-Fi 버튼·팝업은 있고 QR 원문은 없음(서버에서)")
 check("'./index.html'" in sw and "'./'" in sw, "sw.js: index.html 오프라인 캐시 유지")
 
 
@@ -857,35 +846,22 @@ check("row.setAttribute('tabindex', '0');" in index and "function moveRow(id, di
       "웹: 설정 카드 행 포커스 + ↑↓ 키 이동")
 
 
-# ㉔ v106 — 09 업무교육자료 > 진단툴(리셋 코드) 14개 · 대충 놓아도 바뀌는 드래그 · 앞 번호 재매김
-EDU_RESET = index.split('id="eduReset"')[1].split('</section>')[0] if 'id="eduReset"' in index else ''
+# ㉔ v106 · v133 — 진단툴: 껍데기·검색·칩은 공개, 카드(14개)는 인증 기기만 서버에서
 check('id="eduReset"' in index and 'data-edu="reset"' in index, "진단툴: 09 하위 메뉴 패널 + 전환 버튼")
 check('📱 휴대폰 기초' in index and '🛠️ 진단툴 (리셋 코드)' in index, "진단툴: 하위 메뉴 이름 두 개")
-check(EDU_RESET.count('<article class="rs-card"') == 14,
-      "진단툴: 카드 14개 (실제 %d)" % EDU_RESET.count('<article class="rs-card"'))
-check(EDU_RESET.count('data-cat="good"') == 5, "진단툴: 비고장 5개")
-check(EDU_RESET.count('data-cat="hw"') == 4, "진단툴: H/W 불량성 4개")
-check(EDU_RESET.count('data-cat="sw"') == 5, "진단툴: S/W 불량성 5개")
-codes = ['NP', 'MP', 'RP', 'BP', 'PF_SR', 'WP', 'PP', 'TP', 'SP', 'DP', 'KP', 'PA', 'PF', 'R*']
-missing = [c for c in codes if ('<span class="rs-code">%s</span>' % c) not in EDU_RESET]
-check(not missing, "진단툴: 14개 코드 카드 모두 있음 (빠진 것: %s)" % (missing or '없음'))
 check('전체 <b>14</b>' in index and '비고장 <b>5</b>' in index and 'H/W 불량성 <b>4</b>' in index and 'S/W 불량성 <b>5</b>' in index,
       "진단툴: 대분류 칩 개수 표시")
 check('rschip good' in index and 'rschip hw' in index and 'rschip sw' in index and '.rschip.good{background:#EFF9F3' in index,
       "진단툴: 칩 색 구분(초록·분홍·노랑)")
 check('id="rsQ"' in index and 'id="rsClear"' in index and 'id="rsEmpty"' in index, "진단툴: 검색창·지우기·빈 결과")
 check('id="eduSearchReset"' in index and 'id="eduSearchBasic"' in index, "진단툴: 검색 자리 전환(기초 ↔ 진단툴)")
-check(EDU_RESET.count('class="rs-copy"') == 11, "진단툴: 멘트 복사 버튼 11개 (실제 %d)" % EDU_RESET.count('class="rs-copy"'))
-check('“위 리셋은 정상으로 전원이 종료되고 시작된 기록입니다”' in EDU_RESET, "진단툴: NP 고객 멘트 그대로")
-check('진입 조건 · 5분 안에 플랫폼 리셋 3회 발생 또는 30초 안에 systemUI crash 5회 발생 시' in EDU_RESET,
-      "진단툴: R* 진입 조건")
-check('<span class="rs-new">신규</span>' in EDU_RESET, "진단툴: R* 신규 표시")
+check('<article class="rs-card"' not in HTML and 'class="rs-code"' not in HTML and 'data-k="sp 배터리' not in HTML,
+      "진단툴: 카드·코드·검색 키는 공개 소스에 없음")
 check(all(n not in index for n in GUARD_NAMES) and '(@.@a)' not in index, "진단툴: 동료 이름·메신저 UI 없음")
-check('data-k="sp 배터리' in EDU_RESET and 'data-k="mp ' in EDU_RESET, "진단툴: 키워드(배터리·케이스) 검색 키")
 check("function drawReset" in index and "c.getAttribute('data-cat') === cat" in index and
       "norm(c.getAttribute('data-k') + ' ' + c.textContent)" in index,
       "진단툴: 필터 + 검색 자바스크립트")
-check("var hit = okCat && okKey;" in EDU_RESET or "var hit = okCat && okKey;" in index, "진단툴: 칩·검색 동시 적용")
+check("var hit = okCat && okKey;" in index, "진단툴: 칩·검색 동시 적용")
 check("btn.textContent = ok ? '복사됨' : '복사 실패';" in index, "진단툴: 멘트 복사 1초 피드백")
 check("if(basicPanel) basicPanel.hidden = tab !== 'basic';" in index and "if(resetTools) resetTools.hidden = tab !== 'reset';" in index,
       "진단툴: 하위 메뉴 전환이 목록·검색창을 함께 바꿈")
@@ -901,12 +877,11 @@ check("n[id] = (i < 10 ? '0' : '') + i;" in index, "번호: 00부터 2자리 0-�
 check("renumber();" in index and "var s = m.el.querySelector('.tnum');" in index, "번호: 탭 앞 번호에 적용")
 check("num[id] || '–'" in index, "번호: 순서 카드 목록도 같은 번호(숨김은 –)")
 check("'고정 · ' + (n[d[0]] || '–') + ' ' + d[2]" in index, "번호: 시작 탭 선택지도 같은 번호")
-check('id="eduReset"' in std_html and '<article class="rs-card"' in std_html and 'function renumber()' in std_html,
-      "단일 파일: 진단툴·번호 재매김 포함")
+check('<article class="rs-card"' not in std_html and 'id="eduReset"' in std_html and 'function renumber()' in std_html,
+      "단일 파일: 진단툴 껍데기·번호 재매김 포함(본문은 서버에서)")
 
 
-# ⑥ v107 — 09 업무교육자료 > 📋 상황별 로그분석 (카드 19개 · 검색 · 분류 필터)
-EDU_LOG = index.split('id="eduLog"')[1].split('</section>')[0] if 'id="eduLog"' in index else ''
+# ⑥ v107 · v133 — 로그분석: 껍데기·칩·검색은 공개, 카드(19개)는 인증 기기만 서버에서
 check('id="eduLog"' in index and 'data-edu="log"' in index, "로그분석: 09 하위 메뉴 패널 + 전환 버튼")
 check('📋 상황별 로그분석' in index, "로그분석: 하위 메뉴 이름(사용자 지정)")
 check('📱 휴대폰 기초' in index and '🛠️ 진단툴 (리셋 코드)' in index and '📋 상황별 로그분석' in index,
@@ -915,32 +890,8 @@ check(index.count('class="etab') == 5 and index.count('data-edu="basic"') == 1 a
       index.count('data-edu="reset"') == 1 and index.count('data-edu="log"') == 1 and
       index.count('data-edu="debug"') == 1 and index.count('data-edu="charge"') == 1,
       "로그분석: 하위 메뉴 버튼 5개 (v118 충전·급방전 추가)")
-check(EDU_LOG.count('<article class="lg-card"') == 19,
-      "로그분석: 카드 19개 (실제 %d)" % EDU_LOG.count('<article class="lg-card"'))
-check(EDU_LOG.count('data-cat="common"') == 2, "로그분석: 공통 2개")
-check(EDU_LOG.count('data-cat="call"') == 5, "로그분석: 통화/네트워크 5개")
-check(EDU_LOG.count('data-cat="power"') == 4, "로그분석: 전원/발열/터치 4개")
-check(EDU_LOG.count('data-cat="sensor"') == 5, "로그분석: 센서/위치/메시지 5개")
-check(EDU_LOG.count('data-cat="etc"') == 3, "로그분석: 웨어러블/기타 3개")
-titles = ['로그 추출 시 필수 확인사항', 'AP로그 추출방법', '송수신·송수화 오동작', 'HD보이스·영상통화 오동작',
-          '급방전 및 발열', 'BT(블루투스) 오동작', 'WIFI 오동작', 'GPS 오동작', '터치 오동작', '전원꺼짐 및 재부팅',
-          'NFC 오동작', '시간 틀어짐', '메시지 오류 증상', '가속도센서 오동작', '자이로센서 오동작',
-          '위젯 현재위치 표시 오류', 'RDX 덤프 추출방법', 'Watch4 로그 확보 방법', 'YouTube 로그 추출']
-missing = [t for t in titles if ('<b class="lg-title">%s</b>' % t) not in EDU_LOG]
-check(not missing, "로그분석: 19개 카드 제목 모두 있음 (빠진 것: %s)" % (missing or '없음'))
-cmds = ['*#9900#', '*#638732#', '*#0*#', '*#2663#', '*#0283#', '*66723646#']
-missing = [c for c in cmds if ('<span class="lg-cmd">%s</span>' % c) not in EDU_LOG]
-check(not missing, "로그분석: 핵심 커맨드 6종 (빠진 것: %s)" % (missing or '없음'))
-for kw in ['+32286798378+', '+30012012732+', 'GenOTP20110725.exe', 'bundled_~.zip', 'K-zone']:
-    check(kw in EDU_LOG, "로그분석: %s 안내" % kw)
-for kw in ['Watch4', 'RDX', 'OTP', 'NFC', '블루투스', 'YouTube']:
-    check(kw in EDU_LOG, "로그분석: '%s' 검색어 들어 있음" % kw)
-check('반드시 리셋하지 않고' in EDU_LOG, "로그분석: 급방전·발열 리셋 금지 강조")
-check('1cm 띄워서 결제' in EDU_LOG, "로그분석: NFC 1cm 안내")
-check('배터리 분리 금지' in EDU_LOG, "로그분석: 터치 7초 리셋 · 배터리 분리 금지")
-check('재현 영상' in EDU_LOG and '분석 불가' in EDU_LOG, "로그분석: 터치 재현 영상 필수")
-check('고객 인터뷰 시 질문사항' in EDU_LOG and '발열' in EDU_LOG, "로그분석: 발열 고객 질문 4가지")
-check('증상 재현 시 로그와 함께 확인할 정보 7가지' in EDU_LOG, "로그분석: NFC 확인 정보 7가지")
+check('<article class="lg-card' not in HTML and 'class="lg-title"' not in HTML and 'class="lg-cmd"' not in HTML,
+      "로그분석: 카드·제목·명령어는 공개 소스에 없음")
 check(all(n not in index for n in GUARD_NAMES) and '(@.@a)' not in index, "로그분석: 동료 이름·메신저 UI 없음")
 check('id="eduSearchLog"' in index and 'id="lgQ"' in index and 'id="lgClear"' in index and 'id="lgEmpty"' in index,
       "로그분석: 검색창·지우기·빈 결과")
@@ -959,8 +910,9 @@ check("else if(tab === 'log') drawLog();" in index and "if(logTools) logTools.hi
       "로그분석: 하위 메뉴 전환이 목록·검색창을 함께 바꿈")
 check('업무교육자료 · 상황별 로그분석' in index, "로그분석: 제목줄 '업무교육자료 · 상황별 로그분석'")
 check('19개 카드 · 5분류' in index, "로그분석: 하위 메뉴 옆 안내 문구")
-check('id="eduLog"' in std_html and '<article class="lg-card"' in std_html and 'function drawLog()' in std_html,
-      "단일 파일: 상황별 로그분석 포함")
+check('<article class="lg-card"' not in std_html and 'id="eduLog"' in std_html and 'function drawLog()' in std_html,
+      "단일 파일: 로그분석 껍데기 포함(본문은 서버에서)")
+
 
 # ⑦ v107 — 드래그: 반절 대신 '가장 가까운 칸' 자리로 · 들어갈 칸 진한 파란 박스
 check("if(id === dragId){ fromIdx = i; continue; }" in index and "items.push({ el: el0, idx: i," in index,
@@ -979,40 +931,13 @@ check("for(var i = 0; i < t.length; i++) t[i].classList.remove('drop-on');" in i
       "for(var j = 0; j < r.length; j++) r[j].classList.remove('drop-on');" in index,
       "드래그: 표시 지우기도 drop-on 으로 통일")
 
-# ⑧ v108 — 09 업무교육자료 > 📡 디버그(송수신) (카드 17개 · 검색 · 5분류 칩 · 통신사 Password 복사)
-EDU_DBG = index.split('id="eduDebug"')[1].split('</section>')[0] if 'id="eduDebug"' in index else ''
+# ⑧ v108 · v133 — 디버그: 껍데기·칩·검색·복사는 공개, 카드(17개)는 인증 기기만 서버에서
 check('id="eduDebug"' in index and 'data-edu="debug"' in index, "디버그: 09 하위 메뉴 패널 + 전환 버튼")
 check('📡 디버그(송수신)' in index, "디버그: 하위 메뉴 이름(사용자 지정)")
 check(index.count('class="etab') == 5 and index.count('data-edu="debug"') == 1,
       "디버그: 하위 메뉴 버튼 5개 (v118 충전·급방전 추가)")
-check(EDU_DBG.count('<article class="db-card') == 17,
-      "디버그: 카드 17개 (실제 %d)" % EDU_DBG.count('<article class="db-card'))
-check(EDU_DBG.count('data-cat="dbg"') == 5, "디버그: 5G/4G 디버그·전계표 5개")
-check(EDU_DBG.count('data-cat="reject"') == 3, "디버그: Reject·증상체크 3개")
-check(EDU_DBG.count('data-cat="guide"') == 7, "디버그: 진단 가이드(사례) 7개")
-check(EDU_DBG.count('data-cat="band"') == 2, "디버그: Band Selection·채널표 2개")
-titles = ['5G 주요 용어', '디버그 스크린 (5G)', '디버그 스크린 (4G)', '5G 디버그 스크린 — 약전계 예시',
-          'RF 강전계 · 중전계 · 약전계 기준표', '디버그 스크린 활용 — BAND3 → BAND5 이동',
-          '네트워크 등록 실패 Reject Cause', '송화 · 수화 · 데이터 증상별 체크 및 수리방법',
-          '최근 통화 세부정보 — 3rd 앱 · BT 종료', '통화 중 끊김 — 망불량 ① (동일 PCI 다수)',
-          '통화 중 끊김 — 망불량 ② (시간대 유사)', '통화 중 끊김 — 제품불량 (DLCH 1350)',
-          '송수화 묵음 — 망불량 ① (동일 PCI 다수)', '송수화 묵음 — 망불량 ② (시간대 유사)',
-          '송수화 묵음 — 제품불량 (DLCH 2500)', 'Band Selection 가이드', '주파수 · 채널표 (SKT / KT / LG U+)']
-missing = [t for t in titles if ('<b class="db-title">%s</b>' % t) not in EDU_DBG]
-check(not missing, "디버그: 17개 카드 제목 모두 있음 (빠진 것: %s)" % (missing or '없음'))
-for kw in ['*123456#', '319712358', '996412', '774632', '0821', 'ESM CAUSE', 'AUTHENTICATION REJECT',
-           'ILLEGAL ME', 'Sub6', 'URLLC', 'SSB-SINR', 'ENDC Status', 'Band Selection', 'SELECTION']:
-    check(kw in EDU_DBG, "디버그: '%s' 들어 있음" % kw)
-for kw in ['-44 ~ -80', '-101 ~ -140', '19 ~ 23', 'FRC 케이블', 'SUB PBA', 'Main B/D']:
-    check(kw in EDU_DBG, "디버그: 전계표·Diff '%s'" % kw)
-for kw in ['2850', '2500', '1350', '3200', 'ARFCN 643334', 'ARFCN 636667', 'ARFCN 630666', 'n78', 'n257']:
-    check(kw in EDU_DBG, "디버그: 채널표 '%s'" % kw)
-for kw in ['AUTHENTICATION REJECT', 'EPS services and non-EPS services not allowed', 'Roaming']:
-    check(kw in EDU_DBG, "디버그: Reject '%s'" % kw)
-for kw in ['송화 묵음', '수화 묵음', '에코', '데이터 소진', '에어벤트']:
-    check(kw in EDU_DBG, "디버그: 증상표 '%s'" % kw)
-check('BT에 의한 종료' in EDU_DBG and 'TMAP' in EDU_DBG, "디버그: 통화 세부정보 3rd 앱·BT")
-check('RTF packet' not in EDU_DBG and 'RTP packet' in EDU_DBG, "디버그: RTP 표기")
+check('<article class="db-card' not in HTML and 'class="db-title"' not in HTML and 'data-copy="996412"' not in HTML,
+      "디버그: 카드·제목·Password 원문은 공개 소스에 없음")
 check(all(n not in index for n in GUARD_NAMES) and '(@.@a)' not in index, "디버그: 동료 이름·메신저 UI 없음")
 check('id="eduSearchDebug"' in index and 'id="dbQ"' in index and 'id="dbClear"' in index and 'id="dbEmpty"' in index,
       "디버그: 검색창·지우기·빈 결과")
@@ -1032,18 +957,16 @@ check("else if(tab === 'debug') drawDebug();" in index and "if(dbTools) dbTools.
       "디버그: 하위 메뉴 전환이 목록·검색창을 함께 바꿈")
 check('업무교육자료 · 디버그(송수신)' in index, "디버그: 제목줄 '업무교육자료 · 디버그(송수신)'")
 check('17개 카드 · 5분류' in index, "디버그: 하위 메뉴 옆 안내 문구")
-check('class="db-copy" type="button" data-copy="996412"' in index and
-      'data-copy="774632"' in index and 'data-copy="0821"' in index,
-      "디버그: 통신사 Password 1초 복사 버튼 3개")
 check("var btn = e.target && e.target.closest ? e.target.closest('.db-copy') : null;" in index and
       "copyText(val).then(function(ok){" in index, "디버그: Password 복사 동작")
 check('.db-tbl.wide3{min-width:580px}' in index and '.db-tblwrap{max-width:100%;overflow-x:auto' in index,
       "디버그: 넓은 표 가로 스크롤")
 check('edu-tabs{flex:none;display:flex;align-items:center;gap:6px;overflow-x:auto' in index,
       "디버그: 하위 메뉴 4개 가로 스크롤")
-check('id="eduDebug"' in std_html and '<article class="db-card"' in std_html and 'function drawDebug()' in std_html,
-      "단일 파일: 디버그(송수신) 포함")
+check('<article class="db-card"' not in std_html and 'id="eduDebug"' in std_html and 'function drawDebug()' in std_html,
+      "단일 파일: 디버그 껍데기 포함(본문은 서버에서)")
 check(('sangrok-calc-' + WEB_VER) in sw, "sw.js 캐시 = " + WEB_VER)
+
 
 # ⑨ v109 — 05 유용한 정보 > ⌚ 워치 번호공유 (통신사별 동작 비교)
 check('data-isub="watch"' in index and 'id="isub-watch"' in index, "워치: 05 하위 메뉴 + 패널")
@@ -1481,12 +1404,12 @@ check('.tmr{flex:0 0 auto;width:100%;max-width:560px;align-self:center;margin-to
       "웹 v118: 659px 이하(미니창)는 지금처럼 계산기 아래로")
 check('data-edu="charge">⚡ 충전·급방전</button>' in index, "웹 v118: 09 다섯 번째 하위 메뉴 ⚡ 충전·급방전")
 check(index.count('data-edu="') == 5, "웹 v118: 09 하위 메뉴 5개 — 실제 %d" % index.count('data-edu="'))
-check(index.count('<article class="chg-card') == 10, "웹 v118: 충전·급방전 카드 10개 — 실제 %d" % index.count('<article class="chg-card'))
+check('<article class="chg-card' not in HTML and 'article class="chg-card' not in index,
+      "웹 v118·v133: 충전·급방전 카드 10개는 인증 기기만 서버에서(공개 소스 0건)")
 check('id="eduCharge"' in index and 'id="chgQ"' in index and 'id="chgEmpty"' in index,
       "웹 v118: 충전·급방전 패널·검색창·빈 결과 안내")
-for cat, cnt in [("ctype", 2), ("diag", 4), ("life", 2), ("table", 2)]:
-    check(len(re.findall(r'<article class="chg-card[^"]*" data-cat="%s"' % cat, index)) == cnt,
-          "웹 v118: 분류 %s — 카드 %d" % (cat, cnt))
+check('>전체 <b>10</b></button>' in index and '>C타입·물기감지 <b>2</b></button>' in index,
+      "웹 v118: 충전·급방전 분류 칩(전체 10 · C타입 2)")
 check('>전체 <b>10</b></button>' in index and '>C타입·물기감지 <b>2</b></button>' in index and
       '>그래프·충전진단 <b>4</b></button>' in index and '>수명(ASOC)·유발앱 <b>2</b></button>' in index and
       '>Component·발열표 <b>2</b></button>' in index,
@@ -1496,18 +1419,10 @@ check('function drawCharge(){' in index and 'drawCharge();' in index and "name =
 check("'10개 카드 · 4분류'" in index and '업무교육자료 · 충전·급방전' in index,
       "웹 v118: 충전·급방전 제목·개수 표시")
 # 도해 4종(핀맵 · 물기 감지 · 소모 그래프 · 수명)
-check(index.count('<svg viewBox="0 0 660 206"') == 1 and index.count('<svg viewBox="0 0 660 180"') == 1 and
-      index.count('<svg viewBox="0 0 660 250"') == 1 and index.count('<svg viewBox="0 0 660 240"') == 1,
-      "웹 v118: 인라인 SVG 도해 4종(핀맵·물기·소모 그래프·수명)")
-for kw in ['A1', 'A12', 'B12', 'VBUS', 'SBU1', 'CC1', 'DET 수분 저항', 'CC 수분 저항', 'SBU 수분 저항',
-           'Charging Current Test', '전류 측정 시작', '1,592 mA', '5,189 mA', 'Total Result',
-           '주간 최고', 'ASOC', '4,000mAh', '3,600mAh', '충방전 횟수', 'ASOC 85% 이하 또는 충방전 횟수 500회 이상',
-           '카카오페이지', '-32.00 mA', '21.49%', '틱톡', '증권앱', 'AICL', 'IF CON 확인은 꼭 필요',
-           '데이터 자동 동기화', '오른쪽으로 드래그', '왼쪽으로 드래그', 'WakeLock', 'WIFI-AP', '플래시',
-           '멀티윈도우', 'BG환경', '환경이슈', '직사광선']:
-    check(kw in index, "웹 v118: 교육자료 내용 — %s" % kw)
-check('id="eduCharge"' in std_html and '<article class="chg-card' in std_html and 'function drawCharge()' in std_html,
-      "단일 파일: 충전·급방전 포함")
+check('<svg viewBox="0 0 660 206"' not in HTML and '<svg viewBox="0 0 660 206"' not in index,
+      "웹 v118·v133: 충전 도해는 서버 자료에만(공개 소스 0건)")
+check('id="eduCharge"' in std_html and '<article class="chg-card' not in std_html and 'function drawCharge()' in std_html,
+      "단일 파일: 충전·급방전 껍데기 포함(본문은 서버에서)")
 check(('sangrok-calc-' + WEB_VER) in sw and ("var VER = '" + WEB_VER + "'") in std_html, "단일 파일·sw 도 " + WEB_VER)
 
 # (18) v119 — 00 메모장 「🖼️ 이미지자료」 고정 탭 (표·그림 붙여넣기) + 런처 v91 곁파일
@@ -1800,7 +1715,7 @@ check("bridge-401" in index and "표 복사는 똑똑수첩 위젯 창에서 됩
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # Ⓦ v123 — 용어집·사내 링크는 초대코드 인증 기기만 서버에서 내려받기
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-check('<script id="secure-data">' in index and "window.SecureData" in index, "웹 v123: 사내 자료 로더(SecureData)")
+check(TAG('secure-data') in index and "window.SecureData" in index, "웹 v123: 사내 자료 로더(SecureData)")
 check("var KEY = 'sangteolSecure.v1';" in index, "웹 v123: 받은 자료는 이 기기에만(sangteolSecure.v1)")
 check("call({ action: 'secureData', code: c, deviceId: d }" in index, "웹 v123: action=secureData 호출(코드+기기)")
 check("if(a.classList) a.classList.remove('pc-locked')" in index, "웹 v123: 받은 자료로 링크 자동 채움")
@@ -1911,8 +1826,8 @@ check("window.SecureData.onData(readFromSecure)" in index, "웹 v125: 자료가 
 # 화면 스크립트가 SecureData 보다 먼저 실행돼도 규정이 채워지도록 준비될 때까지 기다렸다 붙임
 check("function bindSecure(tries)" in index and "bindSecure(0);" in index,
       "웹 v125: 사내 자료 로더가 준비된 뒤 규정 화면을 붙임(실행 순서 무관)")
-check(index.index("function bindSecure(tries)") < index.index('<script id="secure-data">'),
-      "웹 v125: 할인·승인 스크립트가 사내 자료 로더보다 앞에 있음(그래서 대기 방식 필요)")
+check("function bindSecure(tries)" in JSF and MODULES.index('info') < MODULES.index('secure-data'),
+      "웹 v125: 할인·승인 스크립트(info.js)가 사내 자료 로더(secure-data.js)보다 앞에 있음(그래서 대기 방식 필요)")
 # ③ 서버 자료에 rules·parking 실어 보내기
 check("rules: data.rules || null" in GS and "parking: data.parking || null" in GS,
       "서버 v125: secureData 가 rules·parking 을 함께 반환")
@@ -2149,7 +2064,7 @@ check("const CACHE = 'sangteol-v12'" in open(os.path.join(OFFICE, "sw.js"), enco
       "v132: 비서실 서비스워커 캐시 sangteol-v12")
 
 # ④ 똑똑수첩 — 초대코드 인증 기기만, 하루 1회, 조용히 visit
-check('<script id="visit-ping">' in index and '<script id="visit-ping">' in std,
+check(TAG('visit-ping') in index and "var PING_VER = '%s';" % WEB_VER in std,
       "v129: 웹·단일 파일에 접속 핑 스크립트")
 check("var KEY = 'sangteol.visitPing.v1';" in index, "v129: 하루 1회 표식(sangteol.visitPing.v1)")
 check(("var PING_VER = '%s';" % WEB_VER) in index, "v129: 핑에 앱 버전을 실음")
@@ -2161,7 +2076,7 @@ check("+ '?action=visit'" in index and "'&code=' + encodeURIComponent(code)" in 
 check("if(obj && obj.ok){ lsSet(KEY, day); }" in index, "v129: 서버가 받은 날만 표식(실패하면 다음에 재시도)")
 check("try{ if(window.VisitPing) window.VisitPing.ping(); }catch(e){}" in index,
       "v129: 인증 직후 조용히 1회 핑(실패 무시)")
-_ping_blk = index[index.index('<script id="visit-ping">'):index.index('</script>', index.index('<script id="visit-ping">'))]
+_ping_blk = open(os.path.join(HERE, 'js', 'visit-ping.js'), encoding='utf-8').read()
 check('&memo=' not in _ping_blk and '&q=' not in _ping_blk and '&search=' not in _ping_blk,
       "v129: 핑 주소에 메모·검색어 파라미터 없음")
 check('sangteol.memo.v1' not in _ping_blk and 'sangteol.searchRecent' not in _ping_blk,
@@ -2210,7 +2125,7 @@ check("if(obj && obj.reason === 'locked')" in index and "obj.reason === 'already
       "v130: 잠금·회수 응답을 그대로 안내")
 check('id="rpReport"' in std and 'id="rpRepModal"' in std and "'?action=reportPrice'" in std,
       "v130: 단일 파일 배포본에도 제보 버튼·모달")
-_ping_rep = index[index.index('<script id="repair-ui">'):]
+_ping_rep = open(os.path.join(HERE, 'js', 'repair.js'), encoding='utf-8').read()
 check('&memo=' in _ping_rep and 'sangteol.memo' not in _ping_rep.split('window.__priceReport')[0],
       "v130: 제보에 메모장 내용을 섞지 않음")
 
@@ -2230,11 +2145,11 @@ check("deviceId" not in _check_gs.split("var rec = {")[1].split("};\n  if (!rec.
 check("if (!isAdmin_(key)) return { ok: false, reason: 'unauthorized' };" in _check_gs.split("function priceReports_")[1].split("function reportPrice_")[0],
       "v130 서버: priceReports 는 관리자 키 없으면 거절")
 check("writePriceReports_([]);" in _check_gs, "v130 서버: clear=1 이면 제보 목록 비우기")
-check("var SERVER_VER = 8;" in _check_gs, "v132 서버: 서버 버전 8 표시")
+check("var SERVER_VER = 9;" in _check_gs, "v133 서버: 서버 버전 9 표시")
 check("return { ok: true, server: SERVER_VER, dataSavedAt:" in _check_gs, "v130 서버: ping 응답")
 
 # ③ D6 — 키보드 단축키
-check('<script id="tab-keys">' in index, "v130: 단축키 스크립트(#tab-keys)")
+check(TAG('keys') in HTML and "window.__tabKeys" in JSF, "v130: 단축키 스크립트(js/keys.js)")
 check("if(e.altKey && !e.ctrlKey && !e.metaKey){" in index, "v130: Alt 조합을 먼저 처리")
 check("if(d === '0'){ if(!goNum('00', true)) goHome(); return; }" in index,
       "v130: Alt+0 = 00 메모장(없으면 홈)")
@@ -2249,7 +2164,7 @@ check("window.__tabKeys = { go: goDigit, home: goHome, decorate: decorate };" in
 check('class="tm-keys"' in index and 'Alt+1~9' in index and 'Alt+H' in index,
       "v130: [순서] 창에 단축키 안내")
 check('Ctrl+K' in index and "k === 'K'" in index, "v130: 기존 Ctrl+K 통합검색 유지")
-check('<script id="tab-keys">' in std and "function digitOf(e){" in std, "v130: 단일 파일 배포본에도 단축키")
+check("function digitOf(e){" in std and "window.__tabKeys" in std, "v130: 단일 파일 배포본에도 단축키")
 
 # ④ A1 — 예비 접속 주소(CDN 미러)
 check('raw.githack.com/vlzpdlwkd1-cpu/-/main/calc/' in dl, "v130: download.html 에 예비 주소")
@@ -2340,7 +2255,7 @@ GS_V132 = open(CODE, encoding="utf-8").read() if os.path.exists(CODE) else ""
 
 # ① 서버 — 새 발급은 8자리 영숫자(0·O·1·I·L 제외 31글자), 기존 SR-XXXX는 그대로 살림
 if GS_V132:
-    check("var SERVER_VER = 8;" in GS_V132, "v132 서버: 배포 버전 8")
+    check("var SERVER_VER = 9;" in GS_V132, "v133 서버: 배포 버전 9")
     check("var CODE_LEN = 8;" in GS_V132, "v132 서버: 새 코드 길이 8")
     check("var CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';" in GS_V132,
           "v132 서버: 31글자(0·O·1·I·L 제외)")
