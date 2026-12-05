@@ -260,8 +260,8 @@ html = open(INDEX, encoding="utf-8").read()
 for token in ('id="lifeTotal"', 'id="lifeChe"', 'id="lifeMa"',
               "E.totalExp(", "여태 누적"):
     check(token in html, "index.html 에 " + token + " 있음")
-check('id="appVer"' in html and ">v4<" in html, "index.html 헤더에 버전 표기 v4 있음")
-check("var APP_VER = 'v4';" in html, "index.html APP_VER = v4")
+check('id="appVer"' in html and ">v5<" in html, "index.html 헤더에 버전 표기 v5 있음")
+check("var APP_VER = 'v5';" in html, "index.html APP_VER = v5")
 check("'무한정'" in html, "index.html 체마표에 무한정 구간 표기")
 check("isFinite(row[1])" in html, "index.html 체마표 마지막 구간(무한정) 안전 처리")
 check('id="btnRefresh"' in html, "index.html 헤더에 🔄 새로고침 버튼 있음")
@@ -273,8 +273,8 @@ check("'SKIP_WAITING'" in html, "새로고침 → 새 워커에 SKIP_WAITING 전
 
 # ── ⑧ 서비스워커 자동 업데이트 ─────────────────────────────────
 sw = open(SW, encoding="utf-8").read()
-check("baram-v4" in sw, "sw.js 캐시 버전 baram-v4")
-check("baram-v3" not in sw, "sw.js 옛 캐시 버전(baram-v3) 없음")
+check("baram-v5" in sw, "sw.js 캐시 버전 baram-v5")
+check("baram-v4" not in sw, "sw.js 옛 캐시 버전(baram-v4) 없음")
 check("self.skipWaiting()" in sw, "sw.js install → skipWaiting()")
 check("self.clients.claim()" in sw, "sw.js activate → clients.claim()")
 check("indexOf('baram-') === 0" in sw, "sw.js 이전 baram- 캐시만 삭제")
@@ -367,7 +367,63 @@ keq("JSON.parse(__bak).state.profiles[0].calendar['2026-12-05']", "15000", "백�
 eq(num("BaramEngine.monthSum(JSON.parse(__bak).state.profiles[0].calendar,2026,11)"), 17000,
    "백업에서 되돌린 달력 합계 1조 7,000억")
 
-# ── ⑩ 화면(index.html) 달력 연결 ───────────────────────────
+# ── ⑪ 스탯 입력 자동 인식 (v5): 게임 원단위 ↔ 만 단위 ─────────────
+# 브리프 예시: 1309306 → 1400000, 1660785 → 1700000
+for raw, want, label in [
+        ("1309306", 130.9306, "원단위 1309306"),
+        ("1400000", 140, "원단위 1400000"),
+        ("1660785", 166.0785, "원단위 1660785"),
+        ("1700000", 170, "원단위 1700000"),
+        ("2600000", 260, "원단위 2600000"),
+        ("600000", 60, "원단위 600000"),
+        ("50000", 5, "원단위 50000"),
+        ("1,309,306", 130.9306, "쉼표 원단위 1,309,306"),
+        ("1309306 원", 130.9306, "원단위에 '원' 붙음"),
+        (" 1309306 ", 130.9306, "앞뒤 공백 원단위"),
+        ("10000", 1, "경계 10000 = 1만"),
+        ("9999", 9999, "경계 바로 아래 9999 = 9,999만"),
+        ("140", 140, "만 단위 140"),
+        ("260", 260, "만 단위 260"),
+        ("1500", 1500, "만 단위 1500"),
+        ("130.9306", 130.9306, "만 단위 소수 130.9306"),
+        ("65", 65, "만 단위 65"),
+        ("2.5", 2.5, "만 단위 2.5"),
+        ("140만", 140, "'만' 붙은 140만"),
+        ("1500만", 1500, "'만' 붙은 1500만(원단위로 안 나눔)"),
+        ("2000만", 2000, "'만' 붙은 2000만(원단위로 안 나눔)"),
+        ("2,500만", 2500, "'만' 붙은 2,500만"),
+        ("130만 9306", 130.9306, "혼합 130만 9306")]:
+    eq(num("BaramEngine.parseStat('%s')" % raw.replace("'", "\\'")), want,
+       "parseStat('%s') → %s만" % (raw, want))
+
+# 인식 방식 표시(scaled/mixed): 화면 힌트에 쓰임
+eq(s("String(BaramEngine.parseStatInfo('1309306').scaled)"), "true",
+   "parseStatInfo('1309306').scaled = true(원단위로 나눔)")
+eq(s("String(BaramEngine.parseStatInfo('140').scaled)"), "false",
+   "parseStatInfo('140').scaled = false(만 단위 그대로)")
+eq(s("String(BaramEngine.parseStatInfo('130만9306').mixed)"), "true",
+   "parseStatInfo('130만9306').mixed = true(만 뒤 소수부)")
+check(js("BaramEngine.parseStatInfo('abc') === null"), "parseStatInfo('abc') → null")
+check(js("BaramEngine.parseStatInfo('') === null"), "parseStatInfo('') → null")
+
+# 화면 표기가 다시 입력으로 돌아오는지(blur 후 값 재사용)
+for v in (130.9306, 140, 2.5, 1500):
+    eq(num("BaramEngine.parseStat(BaramEngine.formatStat(%s))" % v), v,
+       "formatStat(%s) → 다시 parseStat 하면 그대로" % v)
+
+# 입력이 그대로 계산까지 이어지는지: 1,309,306 → 1,400,000 (격수 마력 4조/만)
+need = num("BaramEngine.needExp('rogue',0,BaramEngine.parseStat('1660785'),0,BaramEngine.parseStat('1700000')).ma")
+eq(need, round(py_exp("gyeoksu", "ma", 170) - py_exp("gyeoksu", "ma", 166.0785), 1),
+   "1660785 → 1700000 마력 필요 경험치 = 파이썬 검산(약 15조 6,860억)")
+eq(num("BaramEngine.needExp('rogue',0,0,0,0).ma"), 0, "0 → 0 필요 경험치 0")
+check(js("BaramEngine.parseStat('1309306') < BaramEngine.parseStat('1400000')"),
+      "1309306 → 130.9306만 이 1400000 → 140만 보다 작음")
+
+# 화면: 힌트 문구와 입력 처리 연결
+for token in ('id="statHint"', "E.parseStatInfo", "setStatHint(", "게임 화면 숫자 그대로"):
+    check(token in html, "index.html 에 " + token + " 있음")
+
+# ── ⑫ 화면(index.html) 달력 연결 ───────────────────────────
 for token in ('id="calTitle"', 'id="calSum"', 'id="calPrev"', 'id="calNext"', 'id="calToday"',
               'id="calGrid"', 'id="dayDlg"', 'id="dayExp"', 'id="daySave"', 'id="dayDel"',
               'id="dayHint"', 'id="calendar"',
@@ -378,8 +434,8 @@ for token in ('id="calTitle"', 'id="calSum"', 'id="calPrev"', 'id="calNext"', 'i
 check("위 <b>사냥 기록</b>과 따로 저장돼요" in html, "index.html 달력에 '사냥 기록과 따로 저장' 안내 있음")
 check('data-tab="log"' in html and ".card-log" in html and ".cal{" in html,
       "index.html 사냥 기록 카드 안에 달력 배치")
-check("var APP_VER = 'v4';" in html and 'id="appVer"' in html,
-      "index.html 버전 v4 표기")
+check("var APP_VER = 'v5';" in html and 'id="appVer"' in html,
+      "index.html 버전 v5 표기")
 
 # 달력은 위 사냥 기록 차감(compute)과 섞이지 않는 독립 데이터
 compute_src = html[html.index("function compute(p)"):html.index("/* ───────── 렌더")]

@@ -249,6 +249,9 @@
   .field input:focus{border-color:#7a3b2a;box-shadow:inset 0 0 0 1px #c9a24a}
   .field .unit{position:absolute;right:7px;font-size:10px;color:#8a6a3f;pointer-events:none}
   .field.tgt input{background:linear-gradient(#fff6dd,#f6e8c2);border-color:#b08b4f}
+  .stat-hint{margin:6px 2px 0;font-size:10.5px;line-height:1.45;color:#8a6a3f}
+  .stat-hint b{color:#7a3b2a}
+  .stat-hint.on{color:#7a3b2a;font-weight:700}
 
   /* 여태 누적 경험치 (체마표 처음 → 현재) */
   .lifeline{
@@ -606,7 +609,7 @@
     <div class="brand">
       <div class="crest">⚔️</div>
       <h1>체마 계산기 · 경험치 수첩<small>바람의나라 옛날 감성 계산기</small></h1>
-      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v4</span>
+      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v5</span>
       <button id="btnRefresh" class="btn sm refresh" title="새 버전을 확인해서 바로 적용"><i class="ico">🔄</i> <span class="lbl">새로고침</span></button>
     </div>
     <div class="spacer"></div>
@@ -714,6 +717,7 @@
           <div class="field tgt"><input id="tgtMa" inputmode="decimal" aria-label="목표 마력"><span class="unit">만</span></div>
         </div>
       </div>
+      <p class="stat-hint" id="statHint" aria-live="polite">게임 화면 숫자 그대로(<b>1309306</b>)든 만 단위(<b>130.9</b>·<b>140만</b>)든 넣으면 자동으로 맞춰 계산해요.</p>
 
       <div class="lifeline" aria-live="polite" title="구간표 처음(0만)부터 지금 체력·마력까지 쌓아 온 경험치">
         <div class="lb">여태 누적 <b>체마표 기준</b></div>
@@ -870,7 +874,7 @@
 (function () {
   'use strict';
   var E = window.BaramEngine;
-  var APP_VER = 'v4';
+  var APP_VER = 'v5';
 
   var LSKEY = 'baram.chema.v1';
   var $ = function (id) { return document.getElementById(id); };
@@ -1364,14 +1368,31 @@
       });
     });
 
-    // 스탯 입력
+    // 스탯 입력 — 만 단위(140)와 게임 원단위(1400000) 둘 다 자동 인식
+    var STAT_HINT_DEFAULT = '게임 화면 숫자 그대로(1309306)든 만 단위(130.9·140만)든 넣으면 자동으로 맞춰 계산해요.';
+    function setStatHint(raw, value, scaled) {
+      var el = $('statHint');
+      if (!el) return;
+      if (raw == null) {
+        el.textContent = STAT_HINT_DEFAULT;
+        el.classList.remove('on');
+        return;
+      }
+      var pretty = String(raw).trim().replace(/\s/g, '');
+      if (/^\d{4,}$/.test(pretty)) pretty = pretty.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      el.textContent = (scaled ? '게임 원단위 ' : '입력 ') + pretty + ' → ' +
+        E.formatStat(value) + '(으)로 계산했어요.';
+      el.classList.add('on');
+    }
     [['curChe', 'che'], ['curMa', 'ma'], ['tgtChe', 'tche'], ['tgtMa', 'tma']].forEach(function (pair) {
       var el = $(pair[0]);
       el.addEventListener('input', function () {
-        var v = E.parseStat(el.value);
-        if (v == null) return;
-        P().calc[pair[1]] = v;
+        var info = E.parseStatInfo ? E.parseStatInfo(el.value) : null;
+        if (!info) { setStatHint(null); return; }
+        P().calc[pair[1]] = info.value;
         save(); renderAll();
+        if (info.scaled || info.mixed) setStatHint(el.value, info.value, info.scaled);
+        else setStatHint(null);
       });
       el.addEventListener('blur', function () {
         el.value = String(P().calc[pair[1]]);
