@@ -529,7 +529,7 @@
     <div class="brand">
       <div class="crest">⚔️</div>
       <h1>체마 계산기 · 경험치 수첩<small>바람의나라 옛날 감성 계산기</small></h1>
-      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v2</span>
+      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v3</span>
       <button id="btnRefresh" class="btn sm refresh" title="새 버전을 확인해서 바로 적용"><i class="ico">🔄</i> <span class="lbl">새로고침</span></button>
     </div>
     <div class="spacer"></div>
@@ -754,7 +754,7 @@
 (function () {
   'use strict';
   var E = window.BaramEngine;
-  var APP_VER = 'v2';
+  var APP_VER = 'v3';
 
   var LSKEY = 'baram.chema.v1';
   var $ = function (id) { return document.getElementById(id); };
@@ -1355,11 +1355,12 @@
         html += '<div class="tblh">' + pair[1] + ' 구간</div>';
         html += '<table class="ptable"><thead><tr><th>구간</th><th>1만당 필요 경험치</th><th>50당</th></tr></thead><tbody>';
         t[pair[0]].forEach(function (row) {
-          var to = row[1] >= 1000 ? '1,000만' : E.formatStat(row[1]);
+          var to = isFinite(row[1]) ? E.formatStat(row[1]) : '무한정';
           html += '<tr><td class="l">' + E.formatStat(row[0]) + ' ~ ' + to + '</td><td>' + E.formatExp(row[2]) + '</td><td>' + E.formatExp(row[2] / 200) + '</td></tr>';
         });
         html += '</tbody></table>';
       });
+      html += '<div class="memo">마지막 구간은 상한 없이 계속 이어져요 — 격수 체력 260만·마력 60만, 비격수 체력 140만·마력 165만부터 끝없이 같은 값으로 올라갑니다.</div>';
     }
     body.innerHTML = html;
   }
