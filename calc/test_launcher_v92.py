@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 95
-WEB_VER = "v131"
+WEB_VER = "v132"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -2121,8 +2121,8 @@ try:
     check(len(_rows) >= 20, "v129: 비서실 초대코드 행이 그대로 있음 (%d행)" % len(_rows))
     check(all(("memo" not in _r) or not str(_r.get("memo") or "").strip() for _r in _rows),
           "v129: 초대코드 행에 이름(memo) 값 0건")
-    check(all(re.fullmatch(r"SR-\d{4}", str(_r.get("main") or "")) for _r in _rows),
-          "v129: 초대코드 행은 SR-XXXX 형식")
+    check(all(re.fullmatch(r"SR-\d{4}|[A-Z0-9]{4}-?[A-Z0-9]{4}", str(_r.get("main") or "")) for _r in _rows),
+          "v129: 초대코드 행은 SR-XXXX 또는 8자리(ABCD-2345) 형식")
     check(all(str(_r.get("value") or "") in ("사용중", "미사용") for _r in _rows),
           "v129: 초대코드 상태는 사용중/미사용만")
 except Exception as _e:
@@ -2145,8 +2145,8 @@ check('action=visitStats' in office_index_txt and 'function loadVisitStats()' in
 check('id="visitToday"' in office_index_txt and 'id="visitWeek"' in office_index_txt,
       "v129: 비서실 '오늘 실사용 · 7일' 숫자 자리")
 check('오늘 실사용' in office_index_txt and '7일' in office_index_txt, "v129: 비서실 접속 카운터 문구")
-check("const CACHE = 'sangteol-v11'" in open(os.path.join(OFFICE, "sw.js"), encoding="utf-8").read(),
-      "v131: 비서실 서비스워커 캐시 sangteol-v11")
+check("const CACHE = 'sangteol-v12'" in open(os.path.join(OFFICE, "sw.js"), encoding="utf-8").read(),
+      "v132: 비서실 서비스워커 캐시 sangteol-v12")
 
 # ④ 똑똑수첩 — 초대코드 인증 기기만, 하루 1회, 조용히 visit
 check('<script id="visit-ping">' in index and '<script id="visit-ping">' in std,
@@ -2230,7 +2230,7 @@ check("deviceId" not in _check_gs.split("var rec = {")[1].split("};\n  if (!rec.
 check("if (!isAdmin_(key)) return { ok: false, reason: 'unauthorized' };" in _check_gs.split("function priceReports_")[1].split("function reportPrice_")[0],
       "v130 서버: priceReports 는 관리자 키 없으면 거절")
 check("writePriceReports_([]);" in _check_gs, "v130 서버: clear=1 이면 제보 목록 비우기")
-check("var SERVER_VER = 7;" in _check_gs, "v131 서버: 서버 버전 7 표시")
+check("var SERVER_VER = 8;" in _check_gs, "v132 서버: 서버 버전 8 표시")
 check("return { ok: true, server: SERVER_VER, dataSavedAt:" in _check_gs, "v130 서버: ping 응답")
 
 # ③ D6 — 키보드 단축키
@@ -2332,6 +2332,52 @@ _sw = open(SW, encoding="utf-8").read()
 check("'./data/price-meta.json'" in _sw, "v131: sw.js DATA 에 price-meta.json")
 check("price-meta" in open(os.path.join(HERE, "build_standalone.py"), encoding="utf-8").read(),
       "v131: 단일 파일 빌드에 price-meta 포함")
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# v132 — 신규 초대코드 8자리 영숫자 강화 · 기존 SR-XXXX 호환
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+GS_V132 = open(CODE, encoding="utf-8").read() if os.path.exists(CODE) else ""
+
+# ① 서버 — 새 발급은 8자리 영숫자(0·O·1·I·L 제외 31글자), 기존 SR-XXXX는 그대로 살림
+if GS_V132:
+    check("var SERVER_VER = 8;" in GS_V132, "v132 서버: 배포 버전 8")
+    check("var CODE_LEN = 8;" in GS_V132, "v132 서버: 새 코드 길이 8")
+    check("var CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';" in GS_V132,
+          "v132 서버: 31글자(0·O·1·I·L 제외)")
+    check("function randCode_()" in GS_V132 and "out += CODE_ALPHABET.charAt(Math.floor(Math.random() * CODE_ALPHABET.length));" in GS_V132,
+          "v132 서버: randCode_ 가 31글자에서 한 자리씩")
+    check("var cand = randCode_();" in GS_V132 and "'SR' + ('0000' + Math.floor(Math.random() * 10000)).slice(-4)" not in GS_V132,
+          "v132 서버: 자동 발급이 더 이상 SR+4자리가 아님")
+    check("function norm_(code)" in GS_V132 and "String(code == null ? '' : code).replace(/[\\s\\-_]/g, '').toUpperCase()" in GS_V132,
+          "v132 서버: 하이픈·공백을 지우고 대문자로 비교(기존 SR-4928 = SR4928)")
+    check("if (!rec || rec.revoked) return failReturn_(fails, dev, code, 'invalid');" in GS_V132,
+          "v132 서버: verify 가 코드 형식을 가리지 않고 목록으로만 판정")
+else:
+    ok("v132 서버: Code.gs 없음 — 건너뜀")
+
+# ② 똑똑수첩 화면 — 새 8자리도 받고 예전 SR-XXXX도 받음
+check('placeholder="ABCD-2345"' in index, "v132: 입력란 예시가 8자리(ABCD-2345)")
+check('maxlength="20"' in index and 'autocapitalize="characters"' in index,
+      "v132: 최대 20자·자동 대문자(기존 7자리도 넣을 수 있음)")
+check("function norm(s){ return String(s || '').replace(/[\\s\\-_]/g, '').toUpperCase(); }" in index,
+      "v132: 화면도 하이픈·공백·소문자를 지우고 서버로 보냄")
+check("8자리(예: ABCD-2345)" in index and "SR-0000 코드도 그대로" in index,
+      "v132: 게이트 안내에 새 코드·기존 코드 안내")
+check('placeholder="ABCD-2345"' in std and "function norm(s){ return String(s || '').replace(/[\\s\\-_]/g, '').toUpperCase(); }" in std,
+      "v132: 단일 파일 배포본에도 같은 입력·정규화")
+
+# ③ 비서실 — 코드 행 판별이 8자리도 인식(이름 메모 칸이 새 코드에도 붙음)
+_memo_re = re.search(r"var MEMO_CODE_RE = /(.+?)/i;", office_index_txt)
+check(bool(_memo_re) and _memo_re.group(1) == r"^(SR-?\d{3,5}|[A-Z0-9]{4}-?[A-Z0-9]{4})$",
+      "v132: 비서실 코드 행 판별이 SR-XXXX와 8자리를 모두 인식")
+
+# ④ 자동 갱신 규칙 — 21시 갱신 뒤에도 행이 8자리로 그려지도록 안내
+_act = os.path.join(os.path.dirname(os.path.dirname(OFFICE)), "scheduled-actions", "\U0001F4CA-비서실-대시보드-자동-업데이트", "action.md")
+if os.path.exists(_act):
+    _act_txt = open(_act, encoding="utf-8").read()
+    check("8자리" in _act_txt and "ABCD-2345" in _act_txt, "v132: 비서실 자동 갱신 규칙에 8자리 코드 형식")
+else:
+    ok("v132: 비서실 자동 갱신 action.md 없음 — 건너뜀")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))

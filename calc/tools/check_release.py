@@ -412,6 +412,30 @@ def main():
           "v131: 단일 파일 배포본에도 기준일")
     check("'./data/price-meta.json'" in sw, "v131: sw.js DATA 에 price-meta.json")
 
+    # ── ⑯ v132 — 신규 초대코드 8자리 영숫자 · 기존 SR-XXXX 호환 ──
+    check('placeholder="ABCD-2345"' in index and 'placeholder="ABCD-2345"' in std,
+          "v132: 초대코드 입력란 예시가 8자리(ABCD-2345)")
+    check("function norm(s){ return String(s || '').replace(/[\\s\\-_]/g, '').toUpperCase(); }" in index,
+          "v132: 화면이 하이픈·공백·소문자를 지우고 비교(기존 코드도 통과)")
+    check("8자리(예: ABCD-2345)" in index and "SR-0000 코드도 그대로" in index,
+          "v132: 게이트 안내에 새 코드·기존 코드 안내")
+    _memo_re = re.search(r"var MEMO_CODE_RE = /(.+?)/i;", oi_txt)
+    check(bool(_memo_re) and _memo_re.group(1) == r"^(SR-?\d{3,5}|[A-Z0-9]{4}-?[A-Z0-9]{4})$",
+          "v132: 비서실 코드 행 판별이 SR-XXXX와 8자리를 모두 인식")
+    if gs:
+        check("var SERVER_VER = 8;" in gs and "var CODE_LEN = 8;" in gs,
+              "v132 서버: 배포 버전 8 · 새 코드 길이 8")
+        check("var CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';" in gs,
+              "v132 서버: 31글자(0·O·1·I·L 제외)")
+        check("var cand = randCode_();" in gs and "'SR' + ('0000' + Math.floor(Math.random() * 10000)).slice(-4)" not in gs,
+              "v132 서버: 자동 발급이 SR+4자리가 아니라 randCode_")
+        check("function randCode_()" in gs and "out += CODE_ALPHABET.charAt(Math.floor(Math.random() * CODE_ALPHABET.length));" in gs,
+              "v132 서버: 8자리 생성 함수")
+        check("function norm_(code)" in gs and "replace(/[\\s\\-_]/g, '').toUpperCase()" in gs,
+              "v132 서버: 코드 정규화(하이픈·공백 제거·대문자)")
+    else:
+        ok("v132 서버: Code.gs 가 워크스페이스에 없음 — 건너뜀")
+
     print()
     if fails:
         print("RESULT: FAIL %d / %d" % (len(fails), len(oks) + len(fails)))

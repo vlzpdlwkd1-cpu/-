@@ -1648,9 +1648,10 @@
   var INVITE_API = "https://script.google.com/macros/s/AKfycbwlEkvEMwY0K5gWj87fLT0t6MkHsnMqkP_lPkaAijLkOo_DQ-8GnpH7kkiSyUZcc_dPyw/exec";
   var data = FALLBACK;
 
-  /* 초대코드 메모 — 코드 행(SR-8320 / SR8320 모두 같은 키)별 '누구에게 줬는지' 한 줄.
-     공개 저장소에 동료 이름이 올라가지 않도록 이 브라우저 localStorage에만 둔다. */
-  var MEMO_CODE_RE = /^SR-?\d{3,5}$/i;
+  /* 초대코드 메모 — 코드 행(SR-8320 / SR8320 / ABCD-2345 / ABCD2345 모두 같은 키)별 '누구에게 줬는지' 한 줄.
+     공개 저장소에 동료 이름이 올라가지 않도록 이 브라우저 localStorage에만 둔다.
+     v132 — 새 코드는 8자리 영숫자이므로 기존 SR-XXXX(4자리)와 8자리(하이픈은 있어도 없어도)를 모두 코드 행으로 봅니다. */
+  var MEMO_CODE_RE = /^(SR-?\d{3,5}|[A-Z0-9]{4}-?[A-Z0-9]{4})$/i;
   function inviteMemoKey(code) {
     return String(code == null ? "" : code).toUpperCase().replace(/[^A-Z0-9]/g, "");
   }
