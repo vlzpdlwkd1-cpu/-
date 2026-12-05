@@ -424,10 +424,12 @@
     padding:8px 9px;border-radius:4px;font-size:11.5px;line-height:1.6;
     background:#fff8e7aa;border:1px solid #c4ab7b;color:#5b4327;
   }
-  .instbox .ico{font-size:15px;line-height:1.35;text-align:center}
-  .instbox b{color:#7a3b2a;font-weight:400;display:block;font-size:12px}
-  .instbox ol{margin:2px 0 0;padding-left:16px}
-  .instbox li{margin:1px 0}
+  .instbox .ico{font-size:15px;line-height:1.45;text-align:center}
+  .instbox b{color:#7a3b2a;font-weight:400}
+  .instbox b.ttl{display:block;font-size:12px;margin-bottom:1px;letter-spacing:-.1px}
+  .instbox ol{margin:1px 0 0;padding-left:17px}
+  .instbox li{margin:2px 0}
+  .instbox li::marker{color:#a8834a;font-size:10px}
   .instbox kbd{
     font-family:inherit;font-size:10.5px;background:#efe0bd;border:1px solid #b79a6b;border-radius:3px;
     padding:0 4px;color:#5b3a22;
@@ -1330,12 +1332,12 @@
 
   /* ───────── 토스트 ───────── */
   var toastTimer = null;
-  function toast(msg, action, bad) {
+  function toast(msg, action, bad, actionLabel) {
     var t = $('toast');
     t.innerHTML = '';
     var s = document.createElement('span'); s.textContent = msg; t.appendChild(s);
     if (action) {
-      var b = document.createElement('button'); b.textContent = '되돌리기';
+      var b = document.createElement('button'); b.textContent = actionLabel || '되돌리기';
       b.addEventListener('click', function () { t.classList.remove('on'); action(); });
       t.appendChild(b);
     }
@@ -1432,7 +1434,7 @@
     var lis = env.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('');
     return '<div class="instbox' + (isNow ? ' now' : '') + '">' +
       '<span class="ico" aria-hidden="true">' + env.ico + '</span>' +
-      '<div><b>' + env.name + (isNow ? '<span class="nowtag">지금 여기</span>' : '') + '</b>' +
+      '<div><b class="ttl">' + env.name + (isNow ? '<span class="nowtag">지금 여기</span>' : '') + '</b>' +
       '<ol>' + lis + '</ol></div></div>';
   }
 
@@ -1485,20 +1487,24 @@
     // 서비스워커: /baram/ 범위로만 등록 (똑똑수첩 calc/sw.js 와 분리)
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
+        // 이미 앱이 깔려 돌고 있던 페이지에서만 '새 버전' 안내를 띄운다 (첫 방문 제외)
+        var hadController = !!navigator.serviceWorker.controller;
+        var updateNoticed = false;
+        function noticeUpdate() {
+          if (!hadController || updateNoticed) return;
+          updateNoticed = true;
+          toast('새 버전이 준비됐어요.', function () { location.reload(); }, false, '새로고침');
+        }
         navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function (reg) {
-          function notifyUpdate(worker) {
+          function watch(worker) {
             if (!worker) return;
             worker.addEventListener('statechange', function () {
-              if (worker.state === 'installed' && navigator.serviceWorker.controller) {
-                toast('새 버전이 준비됐어요.', function () { location.reload(); });
-              }
+              if (worker.state === 'installed') noticeUpdate();
             });
           }
-          if (reg.waiting && navigator.serviceWorker.controller) {
-            toast('새 버전이 준비됐어요.', function () { location.reload(); });
-          }
-          notifyUpdate(reg.installing);
-          reg.addEventListener('updatefound', function () { notifyUpdate(reg.installing); });
+          if (reg.waiting) noticeUpdate();
+          watch(reg.installing);
+          reg.addEventListener('updatefound', function () { watch(reg.installing); });
         }).catch(function () { /* file:// 등 미지원 환경 */ });
       });
     }
