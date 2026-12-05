@@ -217,6 +217,34 @@
     return Math.round(total * 10000) / 10000;
   }
 
+  /* 수식 입력 — 덧셈·뺄셈: "3,395억 + 1,220억", "3395+1220", "1.5조 - 500억" → 억
+     단위를 안 붙인 숫자는 억으로 봅니다(parseExp와 같은 기준).
+     반환: { value: 억, terms: [{ op: '+'|'-', value }] } 또는 null */
+  function evalExpInfo(text) {
+    if (text == null) return null;
+    var s = String(text).trim()
+      .replace(/[,\s]/g, '')
+      .replace(/＋/g, '+')
+      .replace(/[－−–—]/g, '-')
+      .replace(/원|EXP|exp/g, '');
+    if (!s) return null;
+    var re = /([+-]?)((?:\d+(?:\.\d+)?(?:조|억|만|천)?)+)/g;
+    var m, value = 0, terms = [];
+    while ((m = re.exec(s))) {
+      var part = parseExp(m[2]);
+      if (part == null) continue;
+      var op = m[1] === '-' ? '-' : '+';
+      value += op === '-' ? -part : part;
+      terms.push({ op: op, value: part });
+    }
+    if (!terms.length) return null;
+    return { value: round4(value), terms: terms };
+  }
+  function evalExp(text) {
+    var info = evalExpInfo(text);
+    return info ? info.value : null;
+  }
+
   /* 입력 문자열 → { value: 만, scaled: 원단위를 만으로 나눴는지, mixed: '만' 뒤 소수부가 있었는지 }
      - '만'이 붙으면(예: 130만, 2000만, 130만 9306) 그대로 만 단위
      - '만' 없이 10000 이상(예: 1309306, 1,309,306)은 게임 화면 원단위로 보고 /10000
@@ -347,6 +375,8 @@
     stageIndex: stageIndex,
     formatExp: formatExp,
     parseExp: parseExp,
+    evalExp: evalExp,
+    evalExpInfo: evalExpInfo,
     parseStat: parseStat,
     parseStatInfo: parseStatInfo,
     formatStat: formatStat,

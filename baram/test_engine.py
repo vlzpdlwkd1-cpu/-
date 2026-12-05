@@ -260,8 +260,8 @@ html = open(INDEX, encoding="utf-8").read()
 for token in ('id="lifeTotal"', 'id="lifeChe"', 'id="lifeMa"',
               "E.totalExp(", "여태 누적"):
     check(token in html, "index.html 에 " + token + " 있음")
-check('id="appVer"' in html and ">v7<" in html, "index.html 헤더에 버전 표기 v7 있음")
-check("var APP_VER = 'v7';" in html, "index.html APP_VER = v7")
+check('id="appVer"' in html and ">v8<" in html, "index.html 헤더에 버전 표기 v8 있음")
+check("var APP_VER = 'v8';" in html, "index.html APP_VER = v8")
 check("'무한정'" in html, "index.html 체마표에 무한정 구간 표기")
 check("isFinite(row[1])" in html, "index.html 체마표 마지막 구간(무한정) 안전 처리")
 check('id="btnRefresh"' in html, "index.html 헤더에 🔄 새로고침 버튼 있음")
@@ -273,8 +273,8 @@ check("'SKIP_WAITING'" in html, "새로고침 → 새 워커에 SKIP_WAITING 전
 
 # ── ⑧ 서비스워커 자동 업데이트 ─────────────────────────────────
 sw = open(SW, encoding="utf-8").read()
-check("baram-v7" in sw, "sw.js 캐시 버전 baram-v7")
-check("baram-v6" not in sw and "baram-v5" not in sw, "sw.js 옛 캐시 버전(baram-v6·v5) 없음")
+check("baram-v8" in sw, "sw.js 캐시 버전 baram-v8")
+check("baram-v7" not in sw and "baram-v6" not in sw and "baram-v5" not in sw, "sw.js 옛 캐시 버전(baram-v7·v6·v5) 없음")
 check("self.skipWaiting()" in sw, "sw.js install → skipWaiting()")
 check("self.clients.claim()" in sw, "sw.js activate → clients.claim()")
 check("indexOf('baram-') === 0" in sw, "sw.js 이전 baram- 캐시만 삭제")
@@ -434,8 +434,8 @@ for token in ('id="calTitle"', 'id="calSum"', 'id="calPrev"', 'id="calNext"', 'i
 check("위 <b>사냥 기록</b>과 따로 저장돼요" in html, "index.html 달력에 '사냥 기록과 따로 저장' 안내 있음")
 check('data-tab="log"' in html and ".card-log" in html and ".cal{" in html,
       "index.html 사냥 기록 카드 안에 달력 배치")
-check("var APP_VER = 'v7';" in html and 'id="appVer"' in html,
-      "index.html 버전 v7 표기")
+check("var APP_VER = 'v8';" in html and 'id="appVer"' in html,
+      "index.html 버전 v8 표기")
 
 # 달력은 위 사냥 기록 차감(compute)과 섞이지 않는 독립 데이터
 compute_src = html[html.index("function compute(p)"):html.index("/* ───────── 렌더")]
@@ -559,6 +559,64 @@ Math.max.apply(null, calls.concat([0]));
             check(_good, "종료음 최대 음량 " + _label + " → %.3f (실제 %.3f)" % (_want, _peak))
         except Exception as _e:  # noqa: BLE001
             fail("종료음 음량 검사(" + _label + ") 실행 실패: " + str(_e))
+
+
+# ── ⑮ 달력 수식 입력 + 자정 넘긴 사냥 기록 어제로 (v8) ─────────
+import json as _json3
+
+
+def ev(expr):
+    v = js("BaramEngine.evalExp(" + _json3.dumps(expr) + ")")
+    if v is None:
+        return None
+    f = float(v)
+    return int(f) if f == int(f) else round(f, 4)
+
+
+for _inp, _want in (
+    ("3395+1220", 4615),
+    ("3,395억 + 1,220억", 4615),
+    ("3,395억＋1,220억", 4615),          # 전각 +
+    ("3395 - 1220", 2175),
+    ("1.5조 + 500억", 15500),
+    ("3395+1220-500", 4115),
+    ("1.5조-5000억", 10000),
+    ("2,000억", 2000),
+    ("1조 5000억", 15000),
+    ("5000만 + 5000만", 1),
+    ("1,220억 − 3,395억", -2175),
+):
+    check(ev(_inp) == _want, "수식 %s → %s억 (실제 %s)" % (_inp, _want, ev(_inp)))
+for _inp in ("", "   ", "abc", "억", None):
+    check(ev(_inp) is None, "수식 " + repr(_inp) + " → 없음(None)")
+check(int(js("BaramEngine.evalExpInfo('3395+1220').terms.length")) == 2, "evalExpInfo 항 2개")
+check(int(js("BaramEngine.evalExpInfo('2,000억').terms.length")) == 1, "단일 값은 항 1개")
+# 기존 parseExp 동작은 그대로(달력·사냥 기록 입력 호환)
+check(ev("2,000억") == num("BaramEngine.parseExp('2,000억')"), "parseExp 호환(2,000억)")
+check(num("BaramEngine.parseExp('19조 5,000억')") == 195000, "parseExp 호환(19조 5,000억)")
+
+# 화면 연결: 수식 미리보기 · 어제로 넘기기 · 모달 합치기
+for token in ('id="dayMerge"', 'id="btnMoveYesterday"', 'class="daymerge"', "mv.className = 'mv'",
+              "function moveTodayLogs(", "function moveOneLog(", "function setupDayMerge(",
+              "function todayLogSum(", "function todayLogsOf(", "E.evalExpInfo", "E.evalExp("):
+    check(token in html, "index.html 에 " + token + " 있음")
+check("var v = E.evalExp ? E.evalExp(raw) : E.parseExp(raw);" in html,
+      "날짜 모달 저장이 수식 계산(evalExp)을 씀")
+check("3,395+1,220" in html, "날짜 모달·달력에 수식 예시(3,395+1,220) 안내 있음")
+
+# 넘기기는 날짜(ts)만 바꾼다 → 총 누적·남은 경험치 그대로
+today_src = html[html.index("function todayLogsOf(p)"):]
+move_src = today_src[:today_src.index("/* 날짜 모달: 오늘 기록이 있으면")]
+check("l.eok =" not in move_src.split("function moveOneLog")[1] and "l.eok=" not in move_src.split("function moveOneLog")[1],
+      "moveOneLog 는 기록 금액(eok)을 건드리지 않음")
+check("l.ts = new Date(" in move_src, "moveTodayLogs 는 기록 날짜(ts)만 하루 앞으로 옮김")
+check("p.calendar[dateStr] = Math.round((calBefore + total) * 10000) / 10000;" in html,
+      "모달 합치기는 그 날짜 달력 칸에 오늘 합계를 더함")
+check("date < todayKey() ? todayLogSum(P()) : 0" in html, "합치기 버튼은 지난 날짜일 때만(오늘 기록이 있으면) 표시")
+check("if (calHad) q.calendar[dateStr] = calBefore;" in html and "else delete q.calendar[dateStr];" in html,
+      "되돌리기는 달력 칸도 원래대로(없던 칸은 삭제)")
+check("backup.forEach(function (b)" in html and "if (l) l.ts = b.ts;" in html,
+      "되돌리기는 기록 날짜를 원래대로 복원")
 
 
 # 스크립트 블록 모두 문법 검사(실행하지 않고 컴파일만)
