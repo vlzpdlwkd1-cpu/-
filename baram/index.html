@@ -3,10 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#3f2a1a">
+<meta name="theme-color" content="#3b2818">
 <meta name="description" content="바람의나라 격수·비격수 체마 구간표로 남은 필요 경험치를 계산하고, 오늘 사냥한 경험치를 누적 차감하는 수첩.">
 <title>⚔️ 바람의나라 체마 계산기 · 경험치 수첩</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%233f2a1a'/%3E%3Ctext x='32' y='46' font-size='38' text-anchor='middle'%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E">
+
+<!-- PWA: 홈 화면·바탕화면에 진짜 앱처럼 설치 -->
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="체마수첩">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="체마수첩">
+<meta name="msapplication-TileColor" content="#3b2818">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/quiple/galmuri/dist/Galmuri11.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/quiple/galmuri/dist/Galmuri9.css">
 <style>
@@ -346,6 +356,7 @@
     .top .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
     .top .tools .lbl{display:inline}
     .top .tools .btn{font-size:11px;padding:6px 2px;text-align:center}
+    .top .tools #btnInstall{grid-column:1/-1;font-size:12px;padding:8px 4px}
     .profile-wrap{grid-column:1/-1;width:100%}
     select.profile{max-width:none;flex:1}
     body[data-tab="log"] .card-log{min-height:calc(100dvh - 210px)}
@@ -399,6 +410,33 @@
     .stagebtn span{display:none}
   }
 
+  /* ───────── 앱 설치 ───────── */
+  .btn.install{
+    background:linear-gradient(#f3d98e,#c9a24a);border-color:#7a5a33;color:#3a2512;
+    box-shadow:inset 1px 1px 0 #fff3cf, inset -1px -1px 0 #9c7628, 0 1px 0 #0004;
+  }
+  .btn.install:hover{background:linear-gradient(#ffe8a8,#d8b35c)}
+  .btn.install.installed{background:linear-gradient(#dcebcf,#b9cfa8);border-color:#6b8a58;color:#33502a;cursor:default}
+  .btn.install.installed:hover{background:linear-gradient(#e6f2da,#c3d8b2)}
+  .instgrid{display:grid;gap:7px}
+  .instbox{
+    display:grid;grid-template-columns:22px 1fr;gap:1px 8px;align-items:start;
+    padding:8px 9px;border-radius:4px;font-size:11.5px;line-height:1.6;
+    background:#fff8e7aa;border:1px solid #c4ab7b;color:#5b4327;
+  }
+  .instbox .ico{font-size:15px;line-height:1.35;text-align:center}
+  .instbox b{color:#7a3b2a;font-weight:400;display:block;font-size:12px}
+  .instbox ol{margin:2px 0 0;padding-left:16px}
+  .instbox li{margin:1px 0}
+  .instbox kbd{
+    font-family:inherit;font-size:10.5px;background:#efe0bd;border:1px solid #b79a6b;border-radius:3px;
+    padding:0 4px;color:#5b3a22;
+  }
+  .instbox.now{background:#fff3d0;border-color:#c9a24a;box-shadow:inset 0 0 0 1px #e6c979}
+  .nowtag{font-size:9px;background:#7a3b2a;color:#ffe9b0;border-radius:8px;padding:1px 6px;margin-left:5px;vertical-align:1px;white-space:nowrap}
+  .insthead{font-size:11px;color:#7a5a33;display:flex;align-items:center;gap:6px;margin-top:2px}
+  .insthead::before{content:"◆";font-size:8px;color:var(--gold)}
+
   /* ───────── 모달 ───────── */
   dialog{
     border:0;padding:0;background:transparent;max-width:100vw;max-height:100dvh;color:var(--ink);
@@ -450,6 +488,7 @@
     </div>
     <div class="spacer"></div>
     <div class="tools">
+      <button id="btnInstall" class="btn sm install" title="이 앱을 폰 홈 화면·PC 바탕화면에 설치">📲 <span class="lbl">앱 설치</span></button>
       <div class="profile-wrap">
         <span aria-hidden="true">👤</span>
         <select id="profileSelect" class="profile" aria-label="캐릭터 프로필 선택"></select>
@@ -634,6 +673,20 @@
       <button class="chip" data-tt="bigyeoksu">비격수 체마표</button>
     </div>
     <div class="body" id="tableBody"></div>
+    <div class="foot"><button class="btn dark" data-close>닫기</button></div>
+  </div>
+</dialog>
+
+<!-- ══════ 앱 설치 안내 ══════ -->
+<dialog id="installDlg">
+  <div class="sheet">
+    <h3>📲 앱처럼 설치하기 <button class="x" data-close>✕</button></h3>
+    <div class="body">
+      <div id="installNow" class="instgrid"></div>
+      <div class="insthead" id="installOthersHead">다른 기기에서는 이렇게 해요</div>
+      <div id="installOthers" class="instgrid"></div>
+      <p class="memo">설치해도 캐릭터·사냥 기록은 지금처럼 이 브라우저에 그대로 저장돼요. 주소창 없이 앱 창으로 열리고, 한 번 열어 두면 인터넷이 끊겨도 열려요.</p>
+    </div>
     <div class="foot"><button class="btn dark" data-close>닫기</button></div>
   </div>
 </dialog>
@@ -1292,9 +1345,169 @@
     toastTimer = setTimeout(function () { t.classList.remove('on'); }, action ? 5200 : 2600);
   }
 
+  /* ───────── 앱 설치(PWA) ───────── */
+  var deferredPrompt = null;
+
+  function isStandalone() {
+    try {
+      var mq = window.matchMedia;
+      if (mq && (mq('(display-mode: standalone)').matches ||
+                 mq('(display-mode: fullscreen)').matches ||
+                 mq('(display-mode: minimal-ui)').matches)) return true;
+    } catch (e) { /* 구형 브라우저 */ }
+    return !!(window.navigator && window.navigator.standalone);
+  }
+
+  function paintInstallButton() {
+    var b = $('btnInstall');
+    if (!b) return;
+    if (isStandalone()) {
+      b.classList.add('installed');
+      b.innerHTML = '✓ <span class="lbl">설치됨</span>';
+      b.title = '이미 앱처럼 설치되어 열려 있어요';
+    } else {
+      b.classList.remove('installed');
+      b.innerHTML = '📲 <span class="lbl">앱 설치</span>';
+      b.title = '이 앱을 폰 홈 화면·PC 바탕화면에 설치';
+    }
+  }
+
+  var INSTALL_ENVS = {
+    inapp: {
+      name: '카카오톡·인앱 브라우저', ico: '💬',
+      steps: [
+        '지금은 앱 안의 간이 브라우저라서 설치가 안 돼요.',
+        '오른쪽 위 <kbd>⋯</kbd> → <b>다른 브라우저로 열기</b>(크롬·사파리)를 눌러 주세요.',
+        '브라우저로 열린 뒤 다시 <b>📲 앱 설치</b>를 누르면 돼요.'
+      ]
+    },
+    ios: {
+      name: '아이폰·아이패드 (사파리)', ico: '🍎',
+      steps: [
+        '사파리 하단의 <b>공유</b> 버튼(<kbd>□↑</kbd>)을 눌러요.',
+        '목록을 내려 <b>홈 화면에 추가</b>를 눌러요.',
+        '오른쪽 위 <b>추가</b>를 누르면 홈 화면에 <b>체마수첩</b> 아이콘이 생겨요.'
+      ]
+    },
+    samsung: {
+      name: '삼성 인터넷', ico: '🌐',
+      steps: [
+        '오른쪽 아래 <kbd>≡</kbd> 메뉴를 눌러요.',
+        '<b>홈 화면에 추가</b>를 눌러요.',
+        '이름은 <b>체마수첩</b>으로 저장돼요.'
+      ]
+    },
+    android: {
+      name: '안드로이드 크롬', ico: '🤖',
+      steps: [
+        '주소창 오른쪽 <kbd>⋮</kbd> 메뉴를 눌러요.',
+        '<b>앱 설치</b>(또는 <b>홈 화면에 추가</b>)를 눌러요.',
+        '확인을 누르면 홈 화면에 아이콘이 생기고, 주소창 없는 앱으로 열려요.'
+      ]
+    },
+    pc: {
+      name: 'PC 크롬·엣지', ico: '💻',
+      steps: [
+        '주소창 오른쪽의 <b>설치 아이콘</b>(모니터에 ↓ 표시)을 눌러요.',
+        '안 보이면 <kbd>⋮</kbd> 메뉴 → <b>앱 설치</b>(또는 <b>이 사이트 설치</b>)를 눌러요.',
+        '바탕화면·작업표시줄에 아이콘이 생기고, 주소창 없이 열려요.'
+      ]
+    }
+  };
+
+  function detectInstallEnv() {
+    var ua = navigator.userAgent || '';
+    var iOS = /iPad|iPhone|iPod/.test(ua) ||
+              (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps/i.test(ua)) return 'inapp';
+    if (iOS) return 'ios';                          // iOS는 사파리 안내
+    if (/SamsungBrowser/i.test(ua)) return 'samsung';
+    if (/Android/i.test(ua)) return 'android';
+    return 'pc';
+  }
+
+  function envCard(key, isNow) {
+    var env = INSTALL_ENVS[key];
+    if (!env) return '';
+    var lis = env.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('');
+    return '<div class="instbox' + (isNow ? ' now' : '') + '">' +
+      '<span class="ico" aria-hidden="true">' + env.ico + '</span>' +
+      '<div><b>' + env.name + (isNow ? '<span class="nowtag">지금 여기</span>' : '') + '</b>' +
+      '<ol>' + lis + '</ol></div></div>';
+  }
+
+  function openInstallGuide() {
+    var now = detectInstallEnv();
+    $('installNow').innerHTML = envCard(now, true);
+    var others = Object.keys(INSTALL_ENVS).filter(function (k) { return k !== now; });
+    $('installOthers').innerHTML = others.map(function (k) { return envCard(k, false); }).join('');
+    $('installDlg').showModal();
+  }
+
+  function initInstall() {
+    paintInstallButton();
+
+    $('btnInstall').addEventListener('click', function () {
+      if (isStandalone()) { toast('이미 앱처럼 설치되어 열려 있어요.'); return; }
+      if (deferredPrompt) {
+        var p = deferredPrompt;
+        deferredPrompt = null;
+        try { p.prompt(); } catch (e) { openInstallGuide(); return; }
+        p.userChoice.then(function (choice) {
+          if (choice && choice.outcome === 'accepted') {
+            toast('앱을 설치했어요! 홈 화면·바탕화면에서 여세요.');
+            paintInstallButton();
+          } else {
+            openInstallGuide();
+          }
+        }).catch(function () { openInstallGuide(); });
+        return;
+      }
+      openInstallGuide();
+    });
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    window.addEventListener('appinstalled', function () {
+      deferredPrompt = null;
+      paintInstallButton();
+      toast('앱을 설치했어요! 홈 화면·바탕화면에서 여세요.');
+    });
+
+    try {
+      var mq = window.matchMedia('(display-mode: standalone)');
+      if (mq && mq.addEventListener) mq.addEventListener('change', paintInstallButton);
+    } catch (e) { /* noop */ }
+
+    // 서비스워커: /baram/ 범위로만 등록 (똑똑수첩 calc/sw.js 와 분리)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function (reg) {
+          function notifyUpdate(worker) {
+            if (!worker) return;
+            worker.addEventListener('statechange', function () {
+              if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+                toast('새 버전이 준비됐어요.', function () { location.reload(); });
+              }
+            });
+          }
+          if (reg.waiting && navigator.serviceWorker.controller) {
+            toast('새 버전이 준비됐어요.', function () { location.reload(); });
+          }
+          notifyUpdate(reg.installing);
+          reg.addEventListener('updatefound', function () { notifyUpdate(reg.installing); });
+        }).catch(function () { /* file:// 등 미지원 환경 */ });
+      });
+    }
+  }
+
   /* ───────── 시작 ───────── */
   state = load();
   bind();
+  initInstall();
   renderAll();
   $('nickInput').value = P().nick;
   // 자정 지나면 '오늘' 표시 갱신

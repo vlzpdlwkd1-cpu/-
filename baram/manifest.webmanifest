@@ -1,0 +1,30 @@
+{
+  "id": "./",
+  "name": "바람의나라 체마 계산기",
+  "short_name": "체마수첩",
+  "description": "바람의나라 격수·비격수 체마 구간표로 남은 경험치를 계산하고, 오늘 사냥한 경험치를 누적 차감하는 옛바 감성 수첩.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#241810",
+  "theme_color": "#3b2818",
+  "categories": ["games", "utilities", "productivity"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
