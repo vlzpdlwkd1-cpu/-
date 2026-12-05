@@ -122,7 +122,8 @@
   .card::before{
     content:"";position:absolute;inset:4px;border:1px dashed #b79a6b80;border-radius:3px;pointer-events:none;
   }
-  .card-calc{overflow-y:auto;overflow-x:hidden}
+  .card-calc{overflow-y:auto;overflow-x:hidden;gap:6px}
+  .card-calc > *{flex:0 0 auto}
   .card > *{position:relative}
   .card h2{
     margin:0;font-size:12px;font-weight:700;letter-spacing:.4px;color:#6b4a2e;
@@ -265,8 +266,8 @@
     letter-spacing:-.4px;font-variant-numeric:tabular-nums;text-shadow:0 1px 0 #fff8ea;
   }
   .lifeline .split{
-    flex:0 0 100%;display:flex;gap:10px;font-size:10px;color:#8a6a3f;
-    border-top:1px dotted #d5bd8e;margin-top:2px;padding-top:3px;
+    flex:0 0 auto;display:flex;gap:8px;font-size:10px;color:#8a6a3f;
+    border-left:1px dotted #d5bd8e;margin-left:2px;padding-left:8px;
   }
   .lifeline .split b{color:#6b3a24;font-weight:400}
 
@@ -425,7 +426,8 @@
     .tipbox{display:none}
     .lifeline{padding:5px 7px;gap:1px 6px}
     .lifeline .sum{font-size:16px}
-    .lifeline .split{font-size:9px;gap:8px}
+    .lifeline .split{font-size:9px;gap:8px;border-left:0;padding-left:0;margin-left:0}
+    .card-calc > *{flex:0 0 auto}
     .hero{padding:6px 8px 7px}
     .hero .big{font-size:24px;margin:0 0 3px}
     .needbox b{font-size:8px}
