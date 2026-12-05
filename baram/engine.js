@@ -263,13 +263,14 @@
     return Number(y) + '-' + pad2(Number(m) + 1) + '-' + pad2(Number(d));
   }
 
-  /* 달력 한 장: 일요일 시작 7열 × 6주(42칸). 그 달이 아닌 칸은 null. */
+  /* 달력 한 장: 일요일 시작 7열, 그 달이 걸친 주 수만큼(4~6주, 28/35/42칸). 그 달이 아닌 칸은 null. */
   function monthMatrix(year, month) {
     var y = Number(year), m = Number(month);
     var start = new Date(y, m, 1).getDay();          // 0 = 일요일
     var days = new Date(y, m + 1, 0).getDate();      // 그 달 마지막 날
+    var rows = Math.ceil((start + days) / 7);
     var out = [];
-    for (var i = 0; i < 42; i++) {
+    for (var i = 0; i < rows * 7; i++) {
       var d = i - start + 1;
       out.push(d >= 1 && d <= days
         ? { year: y, month: m, day: d, dow: i % 7, date: dayKey(y, m, d) }

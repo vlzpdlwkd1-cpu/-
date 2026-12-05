@@ -293,27 +293,35 @@ keq("BaramEngine.dayKey(2026,11,5)", "2026-12-05", "dayKey(2026, 11, 5)")
 keq("BaramEngine.dayKey(2026,0,1)", "2026-01-01", "dayKey(2026, 0, 1) 두 자리 채움")
 keq("BaramEngine.dayKey(new Date(2026,11,5))", "2026-12-05", "dayKey(Date) → 2026-12-05")
 
-# 한 장은 항상 일~토 7열 × 6주 = 42칸
+# 한 장은 일~토 7열, 그 달이 걸친 주 수만큼 (4~6주 → 28/35/42칸)
 for y, m in ((2026, 11), (2026, 10), (2026, 4), (2028, 1), (2027, 0)):
-    check(num("BaramEngine.monthMatrix(%d,%d).length" % (y, m)) == 42,
-          "monthMatrix(%d,%d) 42칸(6주)" % (y, m))
+    import calendar as _cal
+    import datetime as _dt
+    start = (_dt.date(y, m + 1, 1).weekday() + 1) % 7
+    days = _cal.monthrange(y, m + 1)[1]
+    want = ((start + days + 6) // 7) * 7
+    check(num("BaramEngine.monthMatrix(%d,%d).length" % (y, m)) == want,
+          "monthMatrix(%d,%d) %d칸(%d주)" % (y, m, want, want // 7))
+    check(want in (28, 35, 42), "monthMatrix(%d,%d) 주 수가 4~6주 안" % (y, m))
 
-# 2026년 12월: 1일이 화요일 → 앞 2칸 비고, 31일 다음은 빈 칸
+# 2026년 12월: 1일이 화요일 → 앞 2칸 비고, 31일 다음은 빈 칸 없음(5주 35칸)
 check(js("BaramEngine.monthMatrix(2026,11)[0] === null") and js("BaramEngine.monthMatrix(2026,11)[1] === null"),
       "2026년 12월 1일 앞 두 칸(일·월)은 빈 칸")
+eq(num("BaramEngine.monthMatrix(2026,11).length"), 35, "2026년 12월은 5주(35칸)로 끝남")
 keq("BaramEngine.monthMatrix(2026,11)[2].date", "2026-12-01", "2026년 12월 첫 칸 = 12-01")
 eq(num("BaramEngine.monthMatrix(2026,11)[2].dow"), 2, "2026-12-01 은 화요일(dow 2)")
 keq("BaramEngine.monthMatrix(2026,11)[32].date", "2026-12-31", "2026년 12월 마지막 칸 = 12-31")
-check(js("BaramEngine.monthMatrix(2026,11)[33] === null"), "2026년 12월 31일 뒤는 빈 칸")
+check(js("BaramEngine.monthMatrix(2026,11)[33] == null"), "2026년 12월 31일 뒤 빈 칸 없음(35칸)")
 
 # 2026년 11월: 1일이 일요일 → 첫 칸부터 11-01, 30일까지 30칸
-eq(num("BaramEngine.monthMatrix(2026,10).filter(Boolean).length"), 30, "2026년 11월 날짜 30칸")
 keq("BaramEngine.monthMatrix(2026,10)[0].date", "2026-11-01", "2026년 11월 1일이 일요일 칸")
+keq("BaramEngine.monthMatrix(2026,10)[29].date", "2026-11-30", "2026년 11월 마지막 칸 = 11-30 (5주)")
 eq(num("BaramEngine.monthMatrix(2026,10)[0].dow"), 0, "2026-11-01 은 일요일(dow 0)")
 
-# 윤년 2028년 2월 = 29칸, 2026년 2월 = 28칸
-eq(num("BaramEngine.monthMatrix(2028,1).filter(Boolean).length"), 29, "2028년 2월(윤년) 29칸")
-eq(num("BaramEngine.monthMatrix(2026,1).filter(Boolean).length"), 28, "2026년 2월 28칸")
+# 윤년 2028년 2월 = 29칸, 2026년 2월(1일 일요일) = 28칸
+eq(num("BaramEngine.monthMatrix(2028,1).filter(Boolean).length"), 29, "2028년 2월(윤년) 29일")
+eq(num("BaramEngine.monthMatrix(2026,1).filter(Boolean).length"), 28, "2026년 2월 28일")
+eq(num("BaramEngine.monthMatrix(2026,1).length"), 28, "2026년 2월은 4주(28칸)로 끝남")
 
 # 모든 칸의 날짜가 하루씩 이어지고 형식이 맞는지 (2026~2028 전 달)
 seq_ok = True
