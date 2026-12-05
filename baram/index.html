@@ -462,7 +462,7 @@
   .card-log ul.loglist{flex:1;min-height:0}
   ul.loglist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
   ul.loglist li{
-    display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:6px;
+    display:grid;grid-template-columns:56px 1fr auto auto;align-items:center;gap:6px;
     font-size:11px;padding:5px 6px;border-radius:3px;background:#fff8e7aa;border:1px solid #d5bd8e;
   }
   ul.loglist li .t{color:#8a6a3f;font-size:10px}
@@ -470,11 +470,15 @@
   ul.loglist li .d{font-size:10px;color:#a5834f}
   ul.loglist li .x{border:0;background:transparent;color:#a5834f;cursor:pointer;font-size:12px;line-height:1;padding:2px 3px}
   ul.loglist li .x:hover{color:#a83232}
+  ul.loglist li .mv{border:0;background:transparent;color:#a5834f;cursor:pointer;font-size:12px;line-height:1;padding:2px 3px}
+  ul.loglist li .mv:hover{color:#7a3b2a}
   ul.loglist li.new{animation:pop .35s ease}
   @keyframes pop{from{transform:scale(.96);background:#e6c97955}to{transform:none}}
   .logempty{font-size:11px;color:#8a6a3f;text-align:center;padding:18px 4px;border:1px dashed #c4ab7b;border-radius:4px;background:#00000006}
-  .logfoot{display:flex;gap:5px;margin-top:auto}
+  .logfoot{display:flex;gap:5px;margin-top:auto;flex-wrap:wrap}
   .logfoot .btn{flex:1}
+  .logfoot .btn.move{flex:1 1 100%;color:#6b3416;background:linear-gradient(#f6e4bd,#e5cb9c)}
+  .logfoot .btn.move:hover{background:linear-gradient(#fff2d4,#eed7ad)}
 
   /* ───────── 월간 경험치 달력 (사냥 기록 아래 · 삼성 캘린더 스타일) ───────── */
   .cal{
@@ -689,6 +693,15 @@
   .dayquick button:hover{background:linear-gradient(#fffaee,#ecdcbb)}
   .dayhint{font-size:10px;line-height:1.5;color:#8a6a3f;min-height:15px}
   .dayhint b{color:#7a3b2a;font-weight:400}
+  .dayhint.op{color:#7a3b2a}
+  .daymerge{
+    font-family:inherit;font-size:11.5px;line-height:1.35;padding:7px 8px;cursor:pointer;text-align:center;
+    color:#4a2c12;background:linear-gradient(#f7dfa4,#e3c076);border:1px solid #8a6a34;border-radius:3px;
+    box-shadow:inset 1px 1px 0 #fff6dd;
+  }
+  .daymerge:hover{background:linear-gradient(#ffedc0,#eccd88)}
+  .daymerge b{font-weight:400;color:#6b3416}
+  .daymerge small{display:block;font-size:9.5px;color:#7a5a33;margin-top:1px}
   #dayDel{margin-right:auto;color:#8a3b2a}
 
   table.ptable{width:100%;border-collapse:collapse;font-size:11px;background:#fff8e7aa}
@@ -720,7 +733,7 @@
     <div class="brand">
       <div class="crest">⚔️</div>
       <h1>체마 계산기 · 경험치 수첩<small>바람의나라 옛날 감성 계산기</small></h1>
-      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v7</span>
+      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v8</span>
       <button id="btnRefresh" class="btn sm refresh" title="새 버전을 확인해서 바로 적용"><i class="ico">🔄</i> <span class="lbl">새로고침</span></button>
     </div>
     <div class="spacer"></div>
@@ -941,6 +954,7 @@
       <ul class="loglist scroll" id="logList"></ul>
       <div class="logempty" id="logEmpty">아직 사냥 기록이 없어요.<br>오늘 사냥한 경험치를 더해 보세요.</div>
       <div class="logfoot">
+        <button class="btn sm move" id="btnMoveYesterday" hidden>↤ 어제로 넘기기</button>
         <button class="btn sm" id="btnUndo">↶ 되돌리기</button>
         <button class="btn sm" id="btnClearLog">전체 삭제</button>
       </div>
@@ -955,7 +969,7 @@
         </div>
         <div class="caldow" aria-hidden="true"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
         <div class="calgrid" id="calGrid" role="grid" aria-label="날짜별 경험치"></div>
-        <p class="calnote">날짜 칸을 눌러 그날 경험치를 적어 두세요 · 위 <b>사냥 기록</b>과 따로 저장돼요</p>
+        <p class="calnote">날짜 칸을 눌러 그날 경험치를 적어 두세요 · <b>3,395+1,220</b> 처럼 더하기·빼기도 돼요 · 위 <b>사냥 기록</b>과 따로 저장돼요</p>
       </div>
     </section>
 
@@ -999,7 +1013,7 @@
     <div class="body">
       <div class="daybox">
         <div class="dayrow">
-          <input id="dayExp" placeholder="예) 2,000억 / 1.5조" aria-label="그날 사냥한 경험치">
+          <input id="dayExp" placeholder="예) 2,000억 · 3,395+1,220" aria-label="그날 사냥한 경험치">
         </div>
         <div class="dayquick">
           <button type="button" data-day="500">500억</button>
@@ -1008,6 +1022,7 @@
           <button type="button" data-day="5000">5,000억</button>
         </div>
         <div class="dayhint" id="dayHint"></div>
+        <button type="button" class="daymerge" id="dayMerge" hidden></button>
       </div>
     </div>
     <div class="foot">
@@ -1023,7 +1038,7 @@
 (function () {
   'use strict';
   var E = window.BaramEngine;
-  var APP_VER = 'v7';
+  var APP_VER = 'v8';
 
   var LSKEY = 'baram.chema.v1';
   var $ = function (id) { return document.getElementById(id); };
@@ -1293,6 +1308,15 @@
       var when = todayStr(d) === todayStr() ? hm : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm;
       li.innerHTML = '<span class="t">' + when + '</span>' +
         '<span class="e">＋' + E.formatExp(l.eok) + '</span>';
+      if (todayStr(d) === todayStr()) {
+        var prev = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+        var mv = document.createElement('button');
+        mv.className = 'mv'; mv.type = 'button'; mv.textContent = '↤';
+        mv.title = '이 기록을 어제(' + (prev.getMonth() + 1) + '/' + prev.getDate() + ')로 옮기기 · 총 누적은 그대로';
+        mv.setAttribute('aria-label', when + ' ' + E.formatExp(l.eok) + ' 기록을 어제로 옮기기');
+        mv.addEventListener('click', function () { moveOneLog(l.id); });
+        li.appendChild(mv);
+      }
       var x = document.createElement('button');
       x.className = 'x'; x.type = 'button'; x.textContent = '×'; x.title = '이 기록 삭제';
       x.addEventListener('click', function () { removeLog(l.id); });
@@ -1304,6 +1328,15 @@
     $('logSum').textContent = E.formatExp(c.cum);
     $('logCnt').textContent = p.logs.length;
     $('logHead').textContent = '오늘 ' + E.formatExp(c.today);
+    var tSum = todayLogSum(p);
+    var mvBtn = $('btnMoveYesterday');
+    mvBtn.hidden = !(tSum > 0);
+    if (tSum > 0) {
+      var y = new Date();
+      y = new Date(y.getFullYear(), y.getMonth(), y.getDate() - 1);
+      mvBtn.textContent = '↤ 오늘 ' + E.formatExp(tSum) + ' 어제' + (y.getMonth() + 1) + '/' + y.getDate() + '로';
+      mvBtn.title = '오늘 사냥 기록을 어제로 옮겨요 · 총 누적·남은 경험치는 그대로, 오늘 0억';
+    }
     $('logCount').textContent = p.logs.length;
     $('btnUndo').disabled = !p.logs.length;
     $('btnClearLog').disabled = !p.logs.length;
@@ -1381,6 +1414,7 @@
     $('dayTitle').childNodes[0].nodeValue = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + dow + ') 경험치 ';
     $('dayExp').value = v > 0 ? E.formatExp(v) : '';
     $('dayDel').hidden = !(v > 0);
+    setupDayMerge(date);
     dayPreview();
     $('dayDlg').showModal();
     setTimeout(function () { $('dayExp').focus(); $('dayExp').select(); }, 40);
@@ -1388,22 +1422,30 @@
   function dayPreview() {
     var el = $('dayExp');
     var raw = (el.value || '').trim();
-    var v = E.parseExp(raw);
+    var info = E.evalExpInfo ? E.evalExpInfo(raw) : null;
+    var hint = $('dayHint');
+    hint.classList.remove('op');
     if (!raw) {
-      $('dayHint').textContent = '비우고 저장하면 그날 경험치를 지워요.';
-    } else if (v == null || v <= 0) {
-      $('dayHint').textContent = '경험치를 숫자로 넣어 주세요. 예) 2,000억 · 1.5조 · 1조 5000억';
+      hint.textContent = '비우고 저장하면 그날 경험치를 지워요. 덧셈·뺄셈도 돼요 — 3,395+1,220';
+    } else if (!info || info.value <= 0) {
+      hint.textContent = '경험치를 숫자로 넣어 주세요. 예) 2,000억 · 1.5조 · 3,395+1,220';
+    } else if (info.terms.length > 1) {
+      var parts = info.terms.map(function (t, i) {
+        return (i === 0 ? (t.op === '-' ? '−' : '') : ' ' + (t.op === '-' ? '−' : '+') + ' ') + E.formatExp(t.value);
+      });
+      hint.textContent = parts.join('') + ' = ' + E.formatExp(info.value) + ' 로 저장';
+      hint.classList.add('op');
     } else {
-      $('dayHint').textContent = '= ' + E.formatExp(v) + ' 로 저장';
+      hint.textContent = '= ' + E.formatExp(info.value) + ' 로 저장';
     }
   }
   function saveDay() {
     if (!dayEdit) return;
     var raw = ($('dayExp').value || '').trim();
     if (!raw) { delDay(dayEdit); return; }
-    var v = E.parseExp(raw);
+    var v = E.evalExp ? E.evalExp(raw) : E.parseExp(raw);
     if (v == null || v <= 0) {
-      toast('경험치를 숫자로 넣어 주세요. 예) 2,000억, 1.5조', null, true);
+      toast('경험치를 숫자로 넣어 주세요. 예) 2,000억, 1.5조, 3,395+1,220', null, true);
       $('dayExp').focus();
       return;
     }
@@ -1465,6 +1507,98 @@
     if (!silent) toast('기록 1건을 지웠어요 (−' + E.formatExp(back.eok) + ')', function () {
       p.logs.push(back); p.logs.sort(function (a, b) { return a.ts - b.ts; }); save(); renderAll();
     });
+  }
+
+  /* ───────── 자정 넘긴 사냥 기록 → 어제(전날)로 옮기기 ─────────
+     기록의 날짜(ts)만 하루 앞으로 당기므로, 사냥 기록 총 누적과 남은 경험치는 그대로입니다.
+     위쪽 '오늘' 합계는 0억이 되고, 달력 칸으로 합칠 때는 그 날짜 칸 값에 오늘 합계를 더합니다. */
+  function dayStartOf(key) {
+    var a = String(key).split('-');
+    return new Date(Number(a[0]), Number(a[1]) - 1, Number(a[2]));
+  }
+  function calKey(d) { return E.dayKey(d); }
+  function todayKey() { return calKey(new Date()); }
+  function todayLogsOf(p) {
+    var t = todayStr();
+    return p.logs.filter(function (l) { return todayStr(new Date(l.ts)) === t; });
+  }
+  function todayLogSum(p) {
+    return todayLogsOf(p).reduce(function (s, l) { return s + num(l.eok); }, 0);
+  }
+  function sortLogs(p) { p.logs.sort(function (a, b) { return a.ts - b.ts; }); }
+
+  /* 오늘 기록을 dateStr(YYYY-MM-DD)로 옮김 · alsoCal 이면 그 날 달력 칸에 오늘 합계를 더함 */
+  function moveTodayLogs(dateStr, alsoCal) {
+    var p = P();
+    var moved = todayLogsOf(p);
+    if (!moved.length) return 0;
+    var total = moved.reduce(function (s, l) { return s + num(l.eok); }, 0);
+    total = Math.round(total * 10000) / 10000;
+    var base = dayStartOf(dateStr);
+    var backup = moved.map(function (l) { return { id: l.id, ts: l.ts }; });
+    p.calendar = p.calendar || {};
+    var calHad = Object.prototype.hasOwnProperty.call(p.calendar, dateStr);
+    var calBefore = num(p.calendar[dateStr]);
+    moved.forEach(function (l) {
+      var d = new Date(l.ts);
+      l.ts = new Date(base.getFullYear(), base.getMonth(), base.getDate(),
+        d.getHours(), d.getMinutes(), d.getSeconds(), d.getMilliseconds()).getTime();
+    });
+    sortLogs(p);
+    if (alsoCal) {
+      p.calendar[dateStr] = Math.round((calBefore + total) * 10000) / 10000;
+    }
+    trimCalendar(p);
+    save(); renderAll();
+    var label = (base.getMonth() + 1) + '월 ' + base.getDate() + '일';
+    var msg = label + '로 ' + E.formatExp(total) + ' 옮겼어요 · 오늘 ' + E.formatExp(todayLogSum(p));
+    if (alsoCal) msg += ' · 달력 ' + E.formatExp(calBefore) + ' → ' + E.formatExp(p.calendar[dateStr]);
+    toast(msg, function () {
+      var q = P();
+      backup.forEach(function (b) {
+        var l = q.logs.find(function (x) { return x.id === b.id; });
+        if (l) l.ts = b.ts;
+      });
+      sortLogs(q);
+      if (alsoCal) {
+        if (calHad) q.calendar[dateStr] = calBefore;
+        else delete q.calendar[dateStr];
+      }
+      trimCalendar(q);
+      save(); renderAll();
+    });
+    return total;
+  }
+
+  /* 사냥 기록 한 건만 어제로 */
+  function moveOneLog(id) {
+    var p = P();
+    var l = p.logs.find(function (x) { return x.id === id; });
+    if (!l) return;
+    var d = new Date(l.ts);
+    var back = l.ts;
+    l.ts = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1,
+      d.getHours(), d.getMinutes(), d.getSeconds(), d.getMilliseconds()).getTime();
+    sortLogs(p);
+    save(); renderAll();
+    var y = new Date(l.ts);
+    toast(E.formatExp(l.eok) + ' 기록을 ' + (y.getMonth() + 1) + '월 ' + y.getDate() + '일로 옮겼어요 · 오늘 ' + E.formatExp(todayLogSum(p)), function () {
+      var q = P();
+      var x = q.logs.find(function (z) { return z.id === id; });
+      if (!x) return;
+      x.ts = back; sortLogs(q); save(); renderAll();
+    });
+  }
+
+  /* 날짜 모달: 오늘 기록이 있으면 '오늘 기록 N억 여기에 합치기' 표시 (지난 날짜만) */
+  function setupDayMerge(date) {
+    var btn = $('dayMerge');
+    var total = date < todayKey() ? todayLogSum(P()) : 0;
+    if (!(total > 0)) { btn.hidden = true; btn.innerHTML = ''; return; }
+    var d = dayStartOf(date);
+    btn.hidden = false;
+    btn.innerHTML = '오늘 기록 <b>' + E.formatExp(total) + '</b> 여기에 합치기' +
+      '<small>사냥 기록을 ' + (d.getMonth() + 1) + '/' + d.getDate() + '로 옮기고 이 칸에 더해요 · 오늘 0억</small>';
   }
 
   /* ───────── 이벤트 ───────── */
@@ -1580,6 +1714,11 @@
     $('perRound').addEventListener('blur', function () { $('perRound').value = P().calc.perRound ? String(P().calc.perRound) : ''; });
 
     // 기록
+    $('btnMoveYesterday').addEventListener('click', function () {
+      if (!todayLogSum(P())) return;
+      var n = new Date();
+      moveTodayLogs(calKey(new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1)), false);
+    });
     $('btnUndo').addEventListener('click', function () {
       var p = P();
       if (!p.logs.length) return;
@@ -1602,6 +1741,12 @@
     });
     $('daySave').addEventListener('click', saveDay);
     $('dayDel').addEventListener('click', function () { if (dayEdit) delDay(dayEdit); });
+    $('dayMerge').addEventListener('click', function () {
+      if (!dayEdit || !todayLogSum(P())) return;
+      var date = dayEdit;
+      $('dayDlg').close();
+      moveTodayLogs(date, true);
+    });
     $('dayExp').addEventListener('input', dayPreview);
     $('dayExp').addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); saveDay(); }
