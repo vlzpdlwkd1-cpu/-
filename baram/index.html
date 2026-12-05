@@ -429,6 +429,30 @@
   .tm-link{font-family:inherit;font-size:9px;color:#e6c979;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted}
   .tm-link:hover{color:#ffe9b0}
   .tm-link.blocked{color:#ffb3a3;animation:tm-glow .9s infinite alternate}
+  .tm-vol{display:flex;align-items:center;gap:5px;line-height:1;margin-top:1px}
+  .tm-vol-ico{font-size:10px;line-height:1;opacity:.9;flex:0 0 auto}
+  .tm-vol input[type=range]{
+    -webkit-appearance:none;appearance:none;flex:1 1 auto;min-width:0;width:100%;height:12px;margin:0;
+    background:transparent;cursor:pointer;
+  }
+  .tm-vol input[type=range]::-webkit-slider-runnable-track{
+    height:4px;border-radius:2px;border:1px solid #8a6a35;
+    background:linear-gradient(#16100a,#2e1e11);box-shadow:inset 0 1px 0 #000;
+  }
+  .tm-vol input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:10px;height:12px;margin-top:-5px;border-radius:2px;
+    background:linear-gradient(#ffe9b0,#d8b35c);border:1px solid #5f401d;box-shadow:0 1px 0 #0006;
+  }
+  .tm-vol input[type=range]::-moz-range-track{
+    height:4px;border-radius:2px;border:1px solid #8a6a35;
+    background:#1c120a;box-shadow:inset 0 1px 0 #000;
+  }
+  .tm-vol input[type=range]::-moz-range-thumb{
+    width:10px;height:12px;border-radius:2px;
+    background:linear-gradient(#ffe9b0,#d8b35c);border:1px solid #5f401d;box-shadow:0 1px 0 #0006;
+  }
+  .tm-vol input[type=range]:focus-visible{outline:1px dotted #e6c979;outline-offset:2px}
+  .tm-vol-pct{flex:0 0 27px;text-align:right;font-size:9px;color:#e6c979;font-variant-numeric:tabular-nums;text-shadow:0 1px 0 #000}
   .tm-yt{position:absolute;right:0;bottom:0;width:120px;height:68px;overflow:hidden;opacity:.02;pointer-events:none;border-radius:2px}
   .tm-yt iframe{display:block;width:120px!important;height:68px!important;border:0}
 
@@ -696,7 +720,7 @@
     <div class="brand">
       <div class="crest">⚔️</div>
       <h1>체마 계산기 · 경험치 수첩<small>바람의나라 옛날 감성 계산기</small></h1>
-      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v6</span>
+      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v7</span>
       <button id="btnRefresh" class="btn sm refresh" title="새 버전을 확인해서 바로 적용"><i class="ico">🔄</i> <span class="lbl">새로고침</span></button>
     </div>
     <div class="spacer"></div>
@@ -792,6 +816,11 @@
           <button type="button" class="tm-link" id="tmPreview">▶ 미리듣기</button>
           <span aria-hidden="true">·</span>
           <a class="tm-link" id="tmYtLink" href="https://youtu.be/9QmC_ue4-Po" target="_blank" rel="noopener">유튜브 열기</a>
+        </div>
+        <div class="tm-vol">
+          <span class="tm-vol-ico" aria-hidden="true">🔊</span>
+          <input type="range" id="tmVol" min="0" max="100" step="5" value="35" aria-label="BGM 소리 크기" title="BGM 소리 크기">
+          <b class="tm-vol-pct" id="tmVolPct">35%</b>
         </div>
         <div class="tm-yt" id="tmYt" aria-hidden="true"><div id="tmYtFrame"></div></div>
         <p class="sr" id="tmStatus" aria-live="polite"></p>
@@ -994,7 +1023,7 @@
 (function () {
   'use strict';
   var E = window.BaramEngine;
-  var APP_VER = 'v6';
+  var APP_VER = 'v7';
 
   var LSKEY = 'baram.chema.v1';
   var $ = function (id) { return document.getElementById(id); };
@@ -2109,6 +2138,7 @@
   var VIDEO_ID = '9QmC_ue4-Po';
   var VIDEO_URL = 'https://youtu.be/9QmC_ue4-Po';
   var MAX_SEC = 6 * 3600;
+  var DEFAULT_VOL = 35;   /* 처음 열었을 때 너무 크지 않게 */
 
   /* 20x20 도트 4종 — 다람쥐 / 토끼 / 산돼지 / 사슴 */
   var SPRITE = {
@@ -2214,7 +2244,7 @@
     }
   };
 
-  var S = { remain: 0, endAt: 0, running: false, bgm: true, fired: false, done: false };
+  var S = { remain: 0, endAt: 0, running: false, bgm: true, fired: false, done: false, vol: DEFAULT_VOL };
   var tickId = 0;
   var actx = null;
   var yt = { player: null, ready: false, failed: false, want: false, loading: false, prevTimer: 0, blockNoticed: false };
@@ -2222,7 +2252,8 @@
 
   var el = {
     clock: $('tmClock'), start: $('tmStart'), reset: $('tmReset'), bgm: $('tmBgm'),
-    badge: $('tmBadge'), status: $('tmStatus'), preview: $('tmPreview'), ytLink: $('tmYtLink')
+    badge: $('tmBadge'), status: $('tmStatus'), preview: $('tmPreview'), ytLink: $('tmYtLink'),
+    vol: $('tmVol'), volPct: $('tmVolPct')
   };
 
   /* ── 안내 토스트(이 계산기의 것과 같은 모양) ── */
@@ -2280,6 +2311,11 @@
   }
 
   /* ── 저장/불러오기 ── */
+  function clampVol(v) {
+    v = Math.round(Number(v));
+    if (!isFinite(v)) return DEFAULT_VOL;
+    return Math.max(0, Math.min(100, v));
+  }
   function save() {
     try {
       localStorage.setItem(KEY, JSON.stringify({
@@ -2287,7 +2323,8 @@
         endAt: S.running ? S.endAt : 0,
         running: S.running,
         bgm: S.bgm,
-        fired: S.fired
+        fired: S.fired,
+        vol: S.vol
       }));
     } catch (e) { /* 저장 공간 없음 */ }
   }
@@ -2296,6 +2333,7 @@
       var d = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (!d || typeof d !== 'object') return;
       S.bgm = d.bgm !== false;
+      if (d.vol !== undefined && d.vol !== null) S.vol = clampVol(d.vol);
       var endAt = Number(d.endAt) || 0;
       if (d.running && endAt > Date.now()) {
         S.running = true;
@@ -2340,6 +2378,18 @@
 
     el.preview.classList.toggle('blocked', yt.failed);
     el.preview.textContent = yt.failed ? 'BGM 연결 실패 · 유튜브로' : '▶ 미리듣기';
+
+    if (el.vol && String(el.vol.value) !== String(S.vol)) el.vol.value = String(S.vol);
+    if (el.volPct) {
+      var pct = S.vol + '%';
+      if (el.volPct.textContent !== pct) el.volPct.textContent = pct;
+    }
+    if (el.vol) el.vol.setAttribute('aria-valuetext', 'BGM 소리 ' + S.vol + '%');
+  }
+
+  /* 슬라이더 음량을 BGM 플레이어에 바로 적용 (음소거 예열 중에도 적용됨) */
+  function applyVolume() {
+    try { if (yt.ready && yt.player && yt.player.setVolume) yt.player.setVolume(S.vol); } catch (e) {}
   }
 
   /* ── 타이머 동작 ── */
@@ -2436,6 +2486,8 @@
   }
   function chime() {
     if (!actx) return;
+    if (S.vol <= 0) return;                 /* 음량 0이면 종료음도 무음 */
+    var peak = 0.14 * (S.vol / 100);
     try {
       var t0 = actx.currentTime + 0.03;
       var notes = [[1047, 0], [1319, 0.13], [1568, 0.26], [2093, 0.39], [2637, 0.56]];
@@ -2444,7 +2496,7 @@
         o.type = 'square';
         o.frequency.value = n[0];
         g.gain.setValueAtTime(0.0001, t0 + n[1]);
-        g.gain.exponentialRampToValueAtTime(0.14, t0 + n[1] + 0.01);
+        g.gain.exponentialRampToValueAtTime(peak, t0 + n[1] + 0.01);
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + 0.26);
         o.connect(g); g.connect(actx.destination);
         o.start(t0 + n[1]); o.stop(t0 + n[1] + 0.3);
@@ -2466,7 +2518,7 @@
         events: {
           onReady: function () {
             yt.ready = true;
-            try { yt.player.setVolume(45); } catch (e) {}
+            try { yt.player.setVolume(S.vol); } catch (e) {}
             flushYT();
           },
           onError: function () { ytFail(); },
@@ -2534,7 +2586,7 @@
         setTimeout(function () {
           try {
             yt.player.unMute();
-            yt.player.setVolume(48);
+            yt.player.setVolume(S.vol);
             yt.player.playVideo();
           } catch (e) {}
           checkBGM(fromUser, 0);
@@ -2550,7 +2602,7 @@
     if (st === 1 || st === 3 || st === 5) { render(); return; }   /* 재생 중·버퍼링·준비됨 */
     if (attempt < 3) {
       setTimeout(function () {
-        try { yt.player.unMute(); yt.player.playVideo(); } catch (e) {}
+        try { yt.player.unMute(); yt.player.setVolume(S.vol); yt.player.playVideo(); } catch (e) {}
         checkBGM(fromUser, attempt + 1);
       }, 900);
       return;
@@ -2571,10 +2623,11 @@
   }
   function fadeStopBGM() {
     if (!yt.ready) { yt.want = false; return; }
-    var v = 48;
+    var v = S.vol;
+    var step = Math.max(2, Math.ceil(S.vol / 6));
     clearInterval(yt.prevTimer);
     yt.prevTimer = setInterval(function () {
-      v -= 8;
+      v -= step;
       try {
         if (v <= 0) {
           clearInterval(yt.prevTimer);
@@ -2597,6 +2650,18 @@
       announce('1분 전 BGM을 ' + (S.bgm ? '켰어요.' : '껐어요.'));
       render(); save();
     });
+    if (el.vol) {
+      var onVol = function () {
+        S.vol = clampVol(el.vol.value);
+        applyVolume();
+        render(); save();
+      };
+      el.vol.addEventListener('input', onVol);
+      el.vol.addEventListener('change', function () {
+        onVol();
+        announce('BGM 소리 크기를 ' + S.vol + '%로 맞췄어요.');
+      });
+    }
     Array.prototype.forEach.call(box.querySelectorAll('[data-tmadd]'), function (b) {
       b.addEventListener('click', function () { addMin(Number(b.getAttribute('data-tmadd')) || 1); });
     });

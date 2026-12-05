@@ -260,8 +260,8 @@ html = open(INDEX, encoding="utf-8").read()
 for token in ('id="lifeTotal"', 'id="lifeChe"', 'id="lifeMa"',
               "E.totalExp(", "여태 누적"):
     check(token in html, "index.html 에 " + token + " 있음")
-check('id="appVer"' in html and ">v6<" in html, "index.html 헤더에 버전 표기 v6 있음")
-check("var APP_VER = 'v6';" in html, "index.html APP_VER = v6")
+check('id="appVer"' in html and ">v7<" in html, "index.html 헤더에 버전 표기 v7 있음")
+check("var APP_VER = 'v7';" in html, "index.html APP_VER = v7")
 check("'무한정'" in html, "index.html 체마표에 무한정 구간 표기")
 check("isFinite(row[1])" in html, "index.html 체마표 마지막 구간(무한정) 안전 처리")
 check('id="btnRefresh"' in html, "index.html 헤더에 🔄 새로고침 버튼 있음")
@@ -273,8 +273,8 @@ check("'SKIP_WAITING'" in html, "새로고침 → 새 워커에 SKIP_WAITING 전
 
 # ── ⑧ 서비스워커 자동 업데이트 ─────────────────────────────────
 sw = open(SW, encoding="utf-8").read()
-check("baram-v6" in sw, "sw.js 캐시 버전 baram-v6")
-check("baram-v5" not in sw, "sw.js 옛 캐시 버전(baram-v5) 없음")
+check("baram-v7" in sw, "sw.js 캐시 버전 baram-v7")
+check("baram-v6" not in sw and "baram-v5" not in sw, "sw.js 옛 캐시 버전(baram-v6·v5) 없음")
 check("self.skipWaiting()" in sw, "sw.js install → skipWaiting()")
 check("self.clients.claim()" in sw, "sw.js activate → clients.claim()")
 check("indexOf('baram-') === 0" in sw, "sw.js 이전 baram- 캐시만 삭제")
@@ -434,8 +434,8 @@ for token in ('id="calTitle"', 'id="calSum"', 'id="calPrev"', 'id="calNext"', 'i
 check("위 <b>사냥 기록</b>과 따로 저장돼요" in html, "index.html 달력에 '사냥 기록과 따로 저장' 안내 있음")
 check('data-tab="log"' in html and ".card-log" in html and ".cal{" in html,
       "index.html 사냥 기록 카드 안에 달력 배치")
-check("var APP_VER = 'v6';" in html and 'id="appVer"' in html,
-      "index.html 버전 v6 표기")
+check("var APP_VER = 'v7';" in html and 'id="appVer"' in html,
+      "index.html 버전 v7 표기")
 
 # 달력은 위 사냥 기록 차감(compute)과 섞이지 않는 독립 데이터
 compute_src = html[html.index("function compute(p)"):html.index("/* ───────── 렌더")]
@@ -484,6 +484,82 @@ check("브라우저가 소리를 막았어요" in timer_src, "자동재생 차�
 check("function addMin(" in timer_src and "S.endAt = Math.min(" in timer_src,
       "실행 중에도 +시간이 남은 시간에 누적")
 check("function reset(" in timer_src and "function finish(" in timer_src, "초기화·종료 처리 있음")
+
+# ── ⑭ 타이머 소리 조절 슬라이더 (v7) ─────────────────────────────
+check('id="tmVol"' in html, "index.html 에 음량 슬라이더(tmVol) 있음")
+check('id="tmVolPct"' in html, "index.html 에 음량 퍼센트 표시(tmVolPct) 있음")
+check('type="range"' in html and 'id="tmVol"' in html and 'min="0"' in html
+      and 'max="100"' in html and 'step="5"' in html and 'value="35"' in html,
+      "음량 슬라이더는 range 0~100·5단위·기본 35")
+check('🔊' in html, "음량 줄에 🔊 아이콘 있음")
+check('id="tmVolPct">35%<' in html, "음량 표시 기본값 35%")
+check('aria-label="BGM 소리 크기"' in html, "음량 슬라이더 접근성 이름 있음")
+check("var DEFAULT_VOL = 35;" in timer_src, "기본 음량 상수 DEFAULT_VOL = 35")
+check("vol: DEFAULT_VOL" in timer_src, "타이머 상태 초기 음량 35")
+check("vol: S.vol" in timer_src, "localStorage(baram.timer.v1)에 volume(vol) 저장")
+check("S.vol = clampVol(d.vol)" in timer_src, "새로고침 후 저장된 음량 복원")
+check("function clampVol(" in timer_src and "Math.max(0, Math.min(100" in timer_src,
+      "음량은 0~100으로 제한(clampVol)")
+check("function applyVolume(" in timer_src and "setVolume(S.vol)" in timer_src,
+      "슬라이더 음량 즉시 적용(applyVolume → setVolume)")
+check(timer_src.count("setVolume(S.vol)") >= 3, "setVolume(S.vol) 적용 지점 3곳 이상(onReady·재생·슬라이더)")
+check("setVolume(45)" not in timer_src and "setVolume(48)" not in timer_src,
+      "옛 고정 음량(45·48) 제거")
+check("yt.player.unMute()" in timer_src and "yt.player.setVolume(S.vol)" in timer_src,
+      "0.7초 뒤 unMute 때도 저장 음량 적용")
+check("var v = S.vol;" in timer_src, "종료 페이드는 현재 음량에서 시작")
+check("el.vol.addEventListener('input'" in timer_src and "el.vol.addEventListener('change'" in timer_src,
+      "슬라이더 input/change 이벤트 연결")
+check("0.14 * (S.vol / 100)" in timer_src, "8비트 종료음 크기도 음량에 비례")
+check("if (S.vol <= 0) return;" in timer_src, "음량 0이면 종료음 무음")
+
+# 음량 clamp 동작 검사(소스에서 함수만 떼어 실행)
+_clamp_m = _re.search(r"function clampVol\(v\) \{.*?\n  \}", timer_src, _re.S)
+check(bool(_clamp_m), "clampVol 함수 본문 추출")
+if _clamp_m:
+    _c2 = quickjs.Context()
+    _c2.eval("var DEFAULT_VOL = 35;")
+    _c2.eval(_clamp_m.group(0))
+    for _inp, _want in ((0, 0), (35, 35), (100, 100), (150, 100), (-10, 0), (50, 50), (7, 7)):
+        _got = int(_c2.eval("clampVol(%d)" % _inp))
+        check(_got == _want, "clampVol(%d) → %d%% (실제 %d)" % (_inp, _want, _got))
+    for _expr, _want in (("clampVol(undefined)", 35), ("clampVol('abc')", 35), ("clampVol(null)", 0)):
+        _got = int(_c2.eval(_expr))
+        check(_got == _want, _expr + " → %d%% (실제 %d)" % (_want, _got))
+
+# 종료음(chime)이 슬라이더 음량에 비례하는지 실제 실행으로 확인
+_chime_m = _re.search(r"function chime\(\) \{.*?\n  \}", timer_src, _re.S)
+check(bool(_chime_m), "chime 함수 본문 추출")
+if _chime_m:
+    _harness = """
+var calls = [];
+var S = { vol: __VOL__ };
+var actx = {
+  currentTime: 0,
+  destination: {},
+  createOscillator: function () {
+    return { type: '', frequency: { value: 0 }, connect: function () {}, start: function () {}, stop: function () {} };
+  },
+  createGain: function () {
+    return { gain: {
+      setValueAtTime: function () {},
+      exponentialRampToValueAtTime: function (v) { calls.push(v); }
+    }, connect: function () {} };
+  }
+};
+__FUNC__
+chime();
+Math.max.apply(null, calls.concat([0]));
+"""
+    for _vol, _want, _label in ((100, 0.14, "100%"), (35, 0.049, "35%"), (0, 0.0, "0%")):
+        _src = _harness.replace("__VOL__", str(_vol)).replace("__FUNC__", _chime_m.group(0))
+        try:
+            _peak = float(quickjs.Context().eval(_src))
+            _good = abs(_peak - _want) < 1e-9 if _want else _peak <= 0.0001
+            check(_good, "종료음 최대 음량 " + _label + " → %.3f (실제 %.3f)" % (_want, _peak))
+        except Exception as _e:  # noqa: BLE001
+            fail("종료음 음량 검사(" + _label + ") 실행 실패: " + str(_e))
+
 
 # 스크립트 블록 모두 문법 검사(실행하지 않고 컴파일만)
 import json as _json2
