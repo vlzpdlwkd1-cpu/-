@@ -260,8 +260,8 @@ html = open(INDEX, encoding="utf-8").read()
 for token in ('id="lifeTotal"', 'id="lifeChe"', 'id="lifeMa"',
               "E.totalExp(", "여태 누적"):
     check(token in html, "index.html 에 " + token + " 있음")
-check('id="appVer"' in html and ">v3<" in html, "index.html 헤더에 버전 표기 v3 있음")
-check("var APP_VER = 'v3';" in html, "index.html APP_VER = v3")
+check('id="appVer"' in html and ">v4<" in html, "index.html 헤더에 버전 표기 v4 있음")
+check("var APP_VER = 'v4';" in html, "index.html APP_VER = v4")
 check("'무한정'" in html, "index.html 체마표에 무한정 구간 표기")
 check("isFinite(row[1])" in html, "index.html 체마표 마지막 구간(무한정) 안전 처리")
 check('id="btnRefresh"' in html, "index.html 헤더에 🔄 새로고침 버튼 있음")
@@ -273,8 +273,8 @@ check("'SKIP_WAITING'" in html, "새로고침 → 새 워커에 SKIP_WAITING 전
 
 # ── ⑧ 서비스워커 자동 업데이트 ─────────────────────────────────
 sw = open(SW, encoding="utf-8").read()
-check("baram-v3" in sw, "sw.js 캐시 버전 baram-v3")
-check("baram-v2" not in sw, "sw.js 옛 캐시 버전(baram-v2) 없음")
+check("baram-v4" in sw, "sw.js 캐시 버전 baram-v4")
+check("baram-v3" not in sw, "sw.js 옛 캐시 버전(baram-v3) 없음")
 check("self.skipWaiting()" in sw, "sw.js install → skipWaiting()")
 check("self.clients.claim()" in sw, "sw.js activate → clients.claim()")
 check("indexOf('baram-') === 0" in sw, "sw.js 이전 baram- 캐시만 삭제")
@@ -285,6 +285,109 @@ check("location.reload()" in html, "index.html 자동 location.reload()")
 check("hadController" in html, "index.html 최초 설치(hadController=false)는 새로고침 안 함")
 check("새 버전이 준비됐어요" not in html, "index.html 수동 '새로고침' 토스트 제거")
 check("engine.js" in sw and "network" in sw.lower(), "sw.js network-first 처리 있음")
+
+# ── ⑨ 월간 경험치 달력 (v4) ─────────────────────────────
+#'YYYY-MM-DD' 저장 키
+keq = lambda expr, want, label: check(s(expr) == want, label + " → " + want + " (실제 " + str(s(expr)) + ")")
+keq("BaramEngine.dayKey(2026,11,5)", "2026-12-05", "dayKey(2026, 11, 5)")
+keq("BaramEngine.dayKey(2026,0,1)", "2026-01-01", "dayKey(2026, 0, 1) 두 자리 채움")
+keq("BaramEngine.dayKey(new Date(2026,11,5))", "2026-12-05", "dayKey(Date) → 2026-12-05")
+
+# 한 장은 항상 일~토 7열 × 6주 = 42칸
+for y, m in ((2026, 11), (2026, 10), (2026, 4), (2028, 1), (2027, 0)):
+    check(num("BaramEngine.monthMatrix(%d,%d).length" % (y, m)) == 42,
+          "monthMatrix(%d,%d) 42칸(6주)" % (y, m))
+
+# 2026년 12월: 1일이 화요일 → 앞 2칸 비고, 31일 다음은 빈 칸
+check(js("BaramEngine.monthMatrix(2026,11)[0] === null") and js("BaramEngine.monthMatrix(2026,11)[1] === null"),
+      "2026년 12월 1일 앞 두 칸(일·월)은 빈 칸")
+keq("BaramEngine.monthMatrix(2026,11)[2].date", "2026-12-01", "2026년 12월 첫 칸 = 12-01")
+eq(num("BaramEngine.monthMatrix(2026,11)[2].dow"), 2, "2026-12-01 은 화요일(dow 2)")
+keq("BaramEngine.monthMatrix(2026,11)[32].date", "2026-12-31", "2026년 12월 마지막 칸 = 12-31")
+check(js("BaramEngine.monthMatrix(2026,11)[33] === null"), "2026년 12월 31일 뒤는 빈 칸")
+
+# 2026년 11월: 1일이 일요일 → 첫 칸부터 11-01, 30일까지 30칸
+eq(num("BaramEngine.monthMatrix(2026,10).filter(Boolean).length"), 30, "2026년 11월 날짜 30칸")
+keq("BaramEngine.monthMatrix(2026,10)[0].date", "2026-11-01", "2026년 11월 1일이 일요일 칸")
+eq(num("BaramEngine.monthMatrix(2026,10)[0].dow"), 0, "2026-11-01 은 일요일(dow 0)")
+
+# 윤년 2028년 2월 = 29칸, 2026년 2월 = 28칸
+eq(num("BaramEngine.monthMatrix(2028,1).filter(Boolean).length"), 29, "2028년 2월(윤년) 29칸")
+eq(num("BaramEngine.monthMatrix(2026,1).filter(Boolean).length"), 28, "2026년 2월 28칸")
+
+# 모든 칸의 날짜가 하루씩 이어지고 형식이 맞는지 (2026~2028 전 달)
+seq_ok = True
+import datetime
+import json as _j
+for y in (2026, 2027, 2028):
+    for m in range(12):
+        arr = [c for c in _j.loads(js("JSON.stringify(BaramEngine.monthMatrix(%d,%d))" % (y, m))) if c]
+        for i, c in enumerate(arr):
+            d = datetime.date(y, m + 1, i + 1)
+            if c["date"] != d.isoformat() or c["dow"] != (d.weekday() + 1) % 7:
+                seq_ok = False
+check(seq_ok, "2026~2028년 모든 달: 날짜 키·요일이 실제 달력과 일치")
+
+# 월 합계
+eq(num("BaramEngine.monthSum({'2026-12-01':2000,'2026-12-05':15000,'2026-11-30':100},2026,11)"),
+   17000, "12월 합계 = 2,000억 + 1.5조 (다른 달 값 제외)")
+eq(num("BaramEngine.monthSum({'2026-12-01':2000},2027,11)"), 0, "기록 없는 달 합계 = 0")
+eq(num("BaramEngine.monthSum({},2026,11)"), 0, "빈 달력 합계 = 0")
+eq(num("BaramEngine.monthSum(null,2026,11)"), 0, "달력 없음(null) 합계 = 0")
+eq(num("BaramEngine.monthSum({'2026-12-31':'5000'},2026,11)"), 5000, "문자로 저장된 값도 합계에 포함")
+eq(s("BaramEngine.formatExp(BaramEngine.monthSum({'2026-12-01':2000,'2026-12-05':15000},2026,11))"),
+   "1조 7,000억", "12월 합계 화면 표기")
+
+# 칸 표기: 좁아서 짧게 (2,000억 / 1.5조 / 20.2조 / 5,000만)
+keq("BaramEngine.formatCellExp(2000)", "2,000억", "칸 표기 2,000억")
+keq("BaramEngine.formatCellExp(15000)", "1.5조", "칸 표기 1.5조")
+keq("BaramEngine.formatCellExp(202400)", "20.2조", "칸 표기 20.2조(도적 태성 여태 누적)")
+keq("BaramEngine.formatCellExp(50000)", "5조", "칸 표기 5조")
+keq("BaramEngine.formatCellExp(0.5)", "5,000만", "칸 표기 5,000만")
+keq("BaramEngine.formatCellExp(0)", "", "값 없음은 빈 칸")
+
+# 입력은 기존 parseExp 그대로 호환
+eq(num("BaramEngine.parseExp('2000')"), 2000, "달력 입력 '2000' → 2,000억")
+eq(num("BaramEngine.parseExp('2000억')"), 2000, "달력 입력 '2000억' → 2,000억")
+eq(num("BaramEngine.parseExp('1.5조')"), 15000, "달력 입력 '1.5조' → 15,000억")
+eq(num("BaramEngine.parseExp('1조 5000억')"), 15000, "달력 입력 '1조 5000억' → 15,000억")
+eq(num("BaramEngine.parseExp('1조 5,000억')"), 15000, "달력 입력 '1조 5,000억' → 15,000억")
+
+# 날짜 키 ↔ 값이 JSON 백업에 그대로 담겼다 돌아오는지
+js("var __cal = {'2026-12-01':2000,'2026-12-05':15000}; var __bak = JSON.stringify({state:{profiles:[{calendar:__cal}]}});")
+keq("JSON.parse(__bak).state.profiles[0].calendar['2026-12-05']", "15000", "백업 JSON 에 달력 값 포함")
+eq(num("BaramEngine.monthSum(JSON.parse(__bak).state.profiles[0].calendar,2026,11)"), 17000,
+   "백업에서 되돌린 달력 합계 1조 7,000억")
+
+# ── ⑩ 화면(index.html) 달력 연결 ───────────────────────────
+for token in ('id="calTitle"', 'id="calSum"', 'id="calPrev"', 'id="calNext"', 'id="calToday"',
+              'id="calGrid"', 'id="dayDlg"', 'id="dayExp"', 'id="daySave"', 'id="dayDel"',
+              'id="dayHint"', 'id="calendar"',
+              "E.monthMatrix(", "E.monthSum(", "E.formatCellExp(", "E.dayKey(",
+              "function renderCalendar(", "function openDay(", "function saveDay(", "function delDay(",
+              "calendar: normCalendar("):
+    check(token in html, "index.html 에 " + token + " 있음")
+check("위 <b>사냥 기록</b>과 따로 저장돼요" in html, "index.html 달력에 '사냥 기록과 따로 저장' 안내 있음")
+check('data-tab="log"' in html and ".card-log" in html and ".cal{" in html,
+      "index.html 사냥 기록 카드 안에 달력 배치")
+check("var APP_VER = 'v4';" in html and 'id="appVer"' in html,
+      "index.html 버전 v4 표기")
+
+# 달력은 위 사냥 기록 차감(compute)과 섞이지 않는 독립 데이터
+compute_src = html[html.index("function compute(p)"):html.index("/* ───────── 렌더")]
+check("calendar" not in compute_src, "compute() 안에는 달력 데이터가 섞이지 않음")
+check("function seedProfile()" in html and "calendar: {}" in html, "새 프로필에도 빈 달력(calendar) 생성")
+
+# 화면 스크립트 문법 검사(실행하지 않고 컴파일만)
+import json as _json
+script_start = html.rindex("<script>") + len("<script>")
+script_end = html.rindex("</script>")
+inline = html[script_start:script_end]
+try:
+    ctx.eval("new Function(" + _json.dumps(inline) + ")")
+    ok("index.html 화면 스크립트 문법 이상 없음")
+except Exception as e:  # noqa: BLE001
+    fail("index.html 화면 스크립트 문법 오류: " + str(e))
 
 print()
 if fails:

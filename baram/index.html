@@ -365,6 +365,58 @@
   .logfoot{display:flex;gap:5px;margin-top:auto}
   .logfoot .btn{flex:1}
 
+  /* ───────── 월간 경험치 달력 (사냥 기록 아래 · 삼성 캘린더 스타일) ───────── */
+  .cal{
+    flex:0 0 auto;display:flex;flex-direction:column;gap:4px;
+    margin-top:2px;padding:7px 7px 8px;border-radius:4px;
+    background:linear-gradient(180deg,#fffdf5,#f4e8cd);
+    border:1px solid #c4ab7b;box-shadow:inset 0 0 0 1px #fffdf4,0 1px 0 #00000012;
+  }
+  .calhead{display:flex;align-items:center;gap:4px}
+  .calhead .ttl{display:flex;flex-direction:column;gap:1px;min-width:0;margin-right:auto}
+  .calhead .ttl b{font-size:12px;line-height:1.1;color:#5b3a22;letter-spacing:-.2px;white-space:nowrap}
+  .calhead .ttl span{font-size:9px;line-height:1;color:#8a6a3f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .calnav{
+    flex:0 0 auto;width:22px;height:22px;display:grid;place-items:center;padding:0;
+    font-family:inherit;font-size:14px;line-height:1;cursor:pointer;color:#5b3a22;
+    background:linear-gradient(#f8ecd2,#e0cba0);border:1px solid #a5834f;border-radius:3px;
+    box-shadow:inset 1px 1px 0 #fffaee;
+  }
+  .calnav:hover{background:linear-gradient(#fffaee,#ecdcbb)}
+  .calnav:active{transform:translateY(1px)}
+  .caltoday{
+    flex:0 0 auto;font-family:inherit;font-size:9.5px;line-height:1;padding:5px 6px;cursor:pointer;
+    color:#7a3b2a;background:#fff8e7;border:1px solid #a5834f;border-radius:3px;
+  }
+  .caltoday:hover{background:#fff3d0}
+  .caldow{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:1px 1px 0;text-align:center;font-size:9px;line-height:1.2;color:#8a6a3f}
+  .caldow .sun{color:#a83232}
+  .caldow .sat{color:#2f5fa8}
+  .calgrid{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:minmax(29px,1fr);gap:2px}
+  .calcell{
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;
+    min-width:0;padding:2px 1px 3px;border-radius:3px;cursor:pointer;overflow:hidden;
+    font-family:inherit;color:#5b4327;background:#00000006;border:1px solid #e6d5b0;
+    box-shadow:inset 0 1px 0 #ffffffaa;
+  }
+  .calcell .dn{font-size:10px;line-height:1;color:#6b5236;font-variant-numeric:tabular-nums}
+  .calcell .ex{
+    display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-size:8px;line-height:1.3;letter-spacing:-.35px;color:#7a3b2a;
+    background:linear-gradient(#f7e6ac,#ecd188);border:1px solid #c9a24a;border-radius:7px;padding:0 2px;
+    box-shadow:0 1px 0 #00000010;
+  }
+  .calcell.sun .dn{color:#a83232}
+  .calcell.sat .dn{color:#2f5fa8}
+  .calcell.blank{background:transparent;border-color:transparent;box-shadow:none;cursor:default}
+  .calcell:not(.blank):hover{background:#fff8e7;border-color:#c9a24a}
+  .calcell:not(.blank):active{transform:translateY(1px)}
+  .calcell.today{background:#fff3d0;border-color:#c9a24a;box-shadow:inset 0 0 0 1px #f3dfa4}
+  .calcell.today .dn{color:#7a3b2a;font-weight:700}
+  .calcell.today .dn::after{content:"·";margin-left:1px;color:#c9a24a;font-weight:400}
+  .calnote{margin:0;font-size:9px;line-height:1.35;color:#8a6a3f;text-align:center}
+  .calnote b{color:#7a3b2a;font-weight:400}
+
   /* ───────── 모바일 탭 ───────── */
   @media (max-width: 980px){
     .frame{height:auto;min-height:100dvh;padding:6px 8px 10px}
@@ -398,6 +450,11 @@
     .profile-wrap{grid-column:1/-1;width:100%}
     select.profile{max-width:none;flex:1}
     body[data-tab="log"] .card-log{min-height:calc(100dvh - 210px)}
+    .card-log ul.loglist{max-height:38dvh}
+    .cal{padding:6px 5px 7px}
+    .calgrid{grid-auto-rows:minmax(32px,1fr)}
+    .calhead .ttl b{font-size:12px}
+    .calcell .dn{font-size:10px}
     .card{padding:7px 8px 8px;gap:5px}
     .card-char{
       display:grid;gap:4px 8px;
@@ -500,6 +557,26 @@
 
   .memo{font-size:10px;color:#8a6a3f;line-height:1.5}
 
+  /* ───────── 날짜별 경험치 입력 (작은 모달) ───────── */
+  .sheet.tiny{width:min(340px,92vw);gap:8px}
+  .daybox{display:flex;flex-direction:column;gap:6px}
+  .dayrow input{
+    width:100%;font-family:inherit;font-size:16px;text-align:right;color:var(--ink);
+    padding:9px 10px;border-radius:3px;border:1px solid #9b7a4c;
+    background:linear-gradient(#fffaf0,#f2e6c9);box-shadow:inset 1px 1px 2px #0002;outline:none;
+  }
+  .dayrow input:focus{border-color:#7a3b2a;box-shadow:inset 0 0 0 1px #c9a24a}
+  .dayquick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  .dayquick button{
+    font-family:inherit;font-size:11px;line-height:1;padding:6px 0;cursor:pointer;
+    color:#5b4730;background:linear-gradient(#f6ecd4,#e2cfa6);border:1px solid #a5834f;border-radius:3px;
+    box-shadow:inset 1px 1px 0 #fffaee;
+  }
+  .dayquick button:hover{background:linear-gradient(#fffaee,#ecdcbb)}
+  .dayhint{font-size:10px;line-height:1.5;color:#8a6a3f;min-height:15px}
+  .dayhint b{color:#7a3b2a;font-weight:400}
+  #dayDel{margin-right:auto;color:#8a3b2a}
+
   table.ptable{width:100%;border-collapse:collapse;font-size:11px;background:#fff8e7aa}
   table.ptable th,table.ptable td{border:1px solid #c4ab7b;padding:4px 5px;text-align:center}
   table.ptable th{background:#e6d5b0;color:#5b3a22;font-weight:400;font-size:10px}
@@ -529,7 +606,7 @@
     <div class="brand">
       <div class="crest">⚔️</div>
       <h1>체마 계산기 · 경험치 수첩<small>바람의나라 옛날 감성 계산기</small></h1>
-      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v3</span>
+      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v4</span>
       <button id="btnRefresh" class="btn sm refresh" title="새 버전을 확인해서 바로 적용"><i class="ico">🔄</i> <span class="lbl">새로고침</span></button>
     </div>
     <div class="spacer"></div>
@@ -714,6 +791,19 @@
         <button class="btn sm" id="btnUndo">↶ 되돌리기</button>
         <button class="btn sm" id="btnClearLog">전체 삭제</button>
       </div>
+
+      <!-- 월간 경험치 달력: 날짜별로 직접 적는 표 (위 사냥 기록과 별도 저장) -->
+      <div class="cal" id="calendar" aria-label="월간 경험치 달력">
+        <div class="calhead">
+          <div class="ttl"><b id="calTitle">2026년 12월</b><span id="calSum">이번 달 합계 0억</span></div>
+          <button type="button" class="calnav" id="calPrev" aria-label="이전 달">‹</button>
+          <button type="button" class="caltoday" id="calToday">오늘</button>
+          <button type="button" class="calnav" id="calNext" aria-label="다음 달">›</button>
+        </div>
+        <div class="caldow" aria-hidden="true"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
+        <div class="calgrid" id="calGrid" role="grid" aria-label="날짜별 경험치"></div>
+        <p class="calnote">날짜 칸을 눌러 그날 경험치를 적어 두세요 · 위 <b>사냥 기록</b>과 따로 저장돼요</p>
+      </div>
     </section>
 
   </main>
@@ -749,16 +839,42 @@
 
 <div class="toast" id="toast"></div>
 
+<!-- ══════ 날짜별 경험치 입력 ══════ -->
+<dialog id="dayDlg">
+  <div class="sheet tiny">
+    <h3 id="dayTitle">경험치 적기 <button class="x" data-close aria-label="닫기">✕</button></h3>
+    <div class="body">
+      <div class="daybox">
+        <div class="dayrow">
+          <input id="dayExp" placeholder="예) 2,000억 / 1.5조" aria-label="그날 사냥한 경험치">
+        </div>
+        <div class="dayquick">
+          <button type="button" data-day="500">500억</button>
+          <button type="button" data-day="1000">1,000억</button>
+          <button type="button" data-day="2000">2,000억</button>
+          <button type="button" data-day="5000">5,000억</button>
+        </div>
+        <div class="dayhint" id="dayHint"></div>
+      </div>
+    </div>
+    <div class="foot">
+      <button class="btn sm" id="dayDel" hidden>삭제</button>
+      <button class="btn sm dark" data-close>취소</button>
+      <button class="btn sm primary" id="daySave">저장</button>
+    </div>
+  </div>
+</dialog>
+
 <script src="engine.js"></script>
 <script>
 (function () {
   'use strict';
   var E = window.BaramEngine;
-  var APP_VER = 'v3';
+  var APP_VER = 'v4';
 
   var LSKEY = 'baram.chema.v1';
   var $ = function (id) { return document.getElementById(id); };
-  var state, ui = { tab: 'calc', promo: 'chal', tableTab: 'promo' };
+  var state, ui = { tab: 'calc', promo: 'chal', tableTab: 'promo', calY: 0, calM: 0 };
 
   /* ───────── 저장/불러오기 ───────── */
   function uid() { return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -771,7 +887,8 @@
       job: 'rogue',
       photo: null,
       calc: { che: 260, ma: 65, tche: 270, tma: 65, perHour: 0, perRound: 0 },
-      logs: []
+      logs: [],
+      calendar: {}
     };
   }
   function seedState() {
@@ -796,11 +913,36 @@
       },
       logs: Array.isArray(p.logs) ? p.logs.filter(function (l) { return l && isFinite(num(l.eok)) && num(l.eok) > 0; }).map(function (l) {
         return { id: l.id || uid(), ts: num(l.ts) || Date.now(), eok: num(l.eok) };
-      }).slice(-500) : []
+      }).slice(-500) : [],
+      calendar: normCalendar(p.calendar)
     };
     return out;
   }
   function clamp(v, def) { return (isFinite(v) && v >= 0) ? Math.min(E.STAT_MAX, v) : def; }
+
+  /* 날짜별 경험치 달력 — 'YYYY-MM-DD' → 억. 위 사냥 기록(logs)과 별도 저장 */
+  function normCalendar(src) {
+    var out = {};
+    if (!src || typeof src !== 'object') return out;
+    Object.keys(src).forEach(function (k) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+      var v = num(src[k]);
+      if (isFinite(v) && v > 0) out[k] = Math.round(v * 10000) / 10000;
+    });
+    var keys = Object.keys(out).sort();
+    if (keys.length > 4000) {
+      var keep = {};
+      keys.slice(-4000).forEach(function (k) { keep[k] = out[k]; });
+      return keep;
+    }
+    return out;
+  }
+  function trimCalendar(p) {
+    if (!p.calendar) { p.calendar = {}; return; }
+    var keys = Object.keys(p.calendar).sort();
+    if (keys.length <= 4000) return;
+    keys.slice(0, keys.length - 4000).forEach(function (k) { delete p.calendar[k]; });
+  }
 
   function load() {
     try {
@@ -1014,6 +1156,126 @@
     $('btnClearLog').disabled = !p.logs.length;
   }
 
+  /* ───────── 월간 경험치 달력 (날짜별 직접 기록) ───────── */
+  function calData() {
+    var p = P();
+    if (!p.calendar) p.calendar = {};
+    return p.calendar;
+  }
+  function renderCalendar() {
+    var p = P(), cal = calData();
+    var y = ui.calY, m = ui.calM;
+    var now = new Date();
+    var isNow = (y === now.getFullYear() && m === now.getMonth());
+    $('calTitle').textContent = y + '년 ' + (m + 1) + '월';
+    $('calSum').textContent = (isNow ? '이번 달' : (m + 1) + '월') + ' 합계 ' + E.formatExp(E.monthSum(cal, y, m));
+
+    var grid = $('calGrid');
+    grid.innerHTML = '';
+    var today = E.dayKey(now);
+    E.monthMatrix(y, m).forEach(function (d) {
+      if (!d) {
+        var blank = document.createElement('span');
+        blank.className = 'calcell blank';
+        blank.setAttribute('aria-hidden', 'true');
+        grid.appendChild(blank);
+        return;
+      }
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('data-date', d.date);
+      btn.setAttribute('role', 'gridcell');
+      btn.className = 'calcell' + (d.dow === 0 ? ' sun' : d.dow === 6 ? ' sat' : '') + (d.date === today ? ' today' : '');
+      var dn = document.createElement('span');
+      dn.className = 'dn';
+      dn.textContent = String(d.day);
+      btn.appendChild(dn);
+      var v = num(cal[d.date]);
+      var label = (m + 1) + '월 ' + d.day + '일';
+      if (v > 0) {
+        btn.classList.add('has');
+        var ex = document.createElement('span');
+        ex.className = 'ex';
+        ex.textContent = E.formatCellExp(v);
+        btn.appendChild(ex);
+        label += ' · ' + E.formatExp(v);
+      }
+      btn.setAttribute('aria-label', label + ' 경험치 ' + (v > 0 ? '수정' : '적기'));
+      btn.title = label + (v > 0 ? ' · ' + E.formatExp(v) + ' (눌러서 수정)' : ' · 눌러서 경험치 적기');
+      grid.appendChild(btn);
+    });
+  }
+
+  function moveMonth(delta) {
+    var d = new Date(ui.calY, ui.calM + delta, 1);
+    ui.calY = d.getFullYear();
+    ui.calM = d.getMonth();
+    renderCalendar();
+  }
+  function goToday() {
+    var n = new Date();
+    ui.calY = n.getFullYear();
+    ui.calM = n.getMonth();
+    renderCalendar();
+  }
+
+  var dayEdit = null;
+  function openDay(date) {
+    var v = num(calData()[date]);
+    dayEdit = date;
+    var d = new Date(date + 'T00:00:00');
+    var dow = '일월화수목금토'.charAt(d.getDay());
+    $('dayTitle').childNodes[0].nodeValue = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + dow + ') 경험치 ';
+    $('dayExp').value = v > 0 ? E.formatExp(v) : '';
+    $('dayDel').hidden = !(v > 0);
+    dayPreview();
+    $('dayDlg').showModal();
+    setTimeout(function () { $('dayExp').focus(); $('dayExp').select(); }, 40);
+  }
+  function dayPreview() {
+    var el = $('dayExp');
+    var raw = (el.value || '').trim();
+    var v = E.parseExp(raw);
+    if (!raw) {
+      $('dayHint').textContent = '비우고 저장하면 그날 경험치를 지워요.';
+    } else if (v == null || v <= 0) {
+      $('dayHint').textContent = '경험치를 숫자로 넣어 주세요. 예) 2,000억 · 1.5조 · 1조 5000억';
+    } else {
+      $('dayHint').textContent = '= ' + E.formatExp(v) + ' 로 저장';
+    }
+  }
+  function saveDay() {
+    if (!dayEdit) return;
+    var raw = ($('dayExp').value || '').trim();
+    if (!raw) { delDay(dayEdit); return; }
+    var v = E.parseExp(raw);
+    if (v == null || v <= 0) {
+      toast('경험치를 숫자로 넣어 주세요. 예) 2,000억, 1.5조', null, true);
+      $('dayExp').focus();
+      return;
+    }
+    var p = P(), date = dayEdit;
+    p.calendar = p.calendar || {};
+    p.calendar[date] = Math.round(v * 10000) / 10000;
+    trimCalendar(p);
+    save(); renderCalendar();
+    $('dayDlg').close();
+    var d = new Date(date + 'T00:00:00');
+    toast((d.getMonth() + 1) + '월 ' + d.getDate() + '일 · ' + E.formatExp(v) + ' 저장했어요.');
+  }
+  function delDay(date) {
+    var p = P(), cal = calData();
+    var back = num(cal[date]);
+    $('dayDlg').close();
+    if (!(back > 0)) return;
+    delete cal[date];
+    save(); renderCalendar();
+    var d = new Date(date + 'T00:00:00');
+    toast((d.getMonth() + 1) + '월 ' + d.getDate() + '일 기록을 지웠어요', function () {
+      p.calendar[date] = back; save(); renderCalendar();
+    });
+  }
+
   function renderAll() {
     var p = P(), c = compute(p);
     if (document.activeElement !== $('nickInput')) $('nickInput').value = p.nick;
@@ -1022,6 +1284,7 @@
     renderPromo(c);
     renderCalc(c);
     renderLogs(c);
+    renderCalendar();
   }
 
   /* ───────── 경험치 기록 ───────── */
@@ -1157,6 +1420,28 @@
       if (!p.logs.length) return;
       if (!confirm('사냥 기록 ' + p.logs.length + '건을 모두 지울까요? (되돌릴 수 없어요)')) return;
       p.logs = []; save(); renderAll(); toast('기록을 모두 지웠어요.');
+    });
+
+    // 월간 달력 — 월 이동 · 오늘 · 날짜 칸 누르면 입력 모달
+    $('calPrev').addEventListener('click', function () { moveMonth(-1); });
+    $('calNext').addEventListener('click', function () { moveMonth(1); });
+    $('calToday').addEventListener('click', goToday);
+    $('calGrid').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-date]') : null;
+      if (b) openDay(b.getAttribute('data-date'));
+    });
+    $('daySave').addEventListener('click', saveDay);
+    $('dayDel').addEventListener('click', function () { if (dayEdit) delDay(dayEdit); });
+    $('dayExp').addEventListener('input', dayPreview);
+    $('dayExp').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); saveDay(); }
+    });
+    document.querySelectorAll('.dayquick button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $('dayExp').value = b.getAttribute('data-day');
+        dayPreview();
+        $('dayExp').focus();
+      });
     });
 
     // 스샷 — 파일 선택 / 클립보드 붙여넣기(Ctrl+V) / 드래그 앤 드롭
@@ -1654,13 +1939,21 @@
   /* ───────── 시작 ───────── */
   state = load();
   if ($('appVer')) $('appVer').textContent = APP_VER;
+  var startNow = new Date();
+  ui.calY = startNow.getFullYear();
+  ui.calM = startNow.getMonth();
   showRefreshNotice();
   bind();
   initInstall();
   renderAll();
   $('nickInput').value = P().nick;
-  // 자정 지나면 '오늘' 표시 갱신
-  setInterval(function () { renderCalc(compute(P())); }, 60000);
+  // 자정 지나면 '오늘' 표시·달력 날짜 갱신
+  var lastToday = E.dayKey(startNow);
+  setInterval(function () {
+    renderCalc(compute(P()));
+    var t = E.dayKey(new Date());
+    if (t !== lastToday) { lastToday = t; renderCalendar(); }
+  }, 60000);
 })();
 </script>
 </body>

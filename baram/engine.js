@@ -253,6 +253,60 @@
     return group3(whole) + '만 ' + group3(frac);
   }
 
+  /* ───────────────────── 달력(월간 경험치 표) ───────────────────── */
+
+  function pad2(n) { n = Number(n); return (n < 10 ? '0' : '') + n; }
+
+  /* Date 또는 연/월/일 → 'YYYY-MM-DD' (달력 칸의 저장 키, 월은 0부터) */
+  function dayKey(y, m, d) {
+    if (y instanceof Date) return y.getFullYear() + '-' + pad2(y.getMonth() + 1) + '-' + pad2(y.getDate());
+    return Number(y) + '-' + pad2(Number(m) + 1) + '-' + pad2(Number(d));
+  }
+
+  /* 달력 한 장: 일요일 시작 7열 × 6주(42칸). 그 달이 아닌 칸은 null. */
+  function monthMatrix(year, month) {
+    var y = Number(year), m = Number(month);
+    var start = new Date(y, m, 1).getDay();          // 0 = 일요일
+    var days = new Date(y, m + 1, 0).getDate();      // 그 달 마지막 날
+    var out = [];
+    for (var i = 0; i < 42; i++) {
+      var d = i - start + 1;
+      out.push(d >= 1 && d <= days
+        ? { year: y, month: m, day: d, dow: i % 7, date: dayKey(y, m, d) }
+        : null);
+    }
+    return out;
+  }
+
+  /* 그 달에 적어 둔 경험치 합계(억) */
+  function monthSum(map, year, month) {
+    if (!map) return 0;
+    var pre = Number(year) + '-' + pad2(Number(month) + 1) + '-';
+    var sum = 0;
+    for (var k in map) {
+      if (Object.prototype.hasOwnProperty.call(map, k) && k.indexOf(pre) === 0) {
+        var v = Number(map[k]);
+        if (isFinite(v) && v > 0) sum += v;
+      }
+    }
+    return Math.round(sum * 10000) / 10000;
+  }
+
+  /* 달력 칸에 들어가는 짧은 표기: 2,000억 / 1.5조 / 20.2조 / 5,000만 */
+  function formatCellExp(eok) {
+    var v = Number(eok) || 0;
+    if (v <= 0) return '';
+    if (v < 1) return group3(Math.round(v * 10000)) + '만';
+    if (v < 10000) {
+      var e = Math.round(v * 10) / 10;
+      var ew = Math.floor(e), ef = Math.round((e - ew) * 10);
+      return group3(ew) + (ef ? '.' + ef : '') + '억';
+    }
+    var j = Math.round(v / 1000) / 10;               // 조 단위, 소수 한 자리
+    var jw = Math.floor(j), jf = Math.round((j - jw) * 10);
+    return group3(jw) + (jf ? '.' + jf : '') + '조';
+  }
+
   function formatHours(hours) {
     if (!isFinite(hours) || hours <= 0) return '—';
     var totalMin = Math.round(hours * 60);
@@ -282,6 +336,10 @@
     parseStat: parseStat,
     formatStat: formatStat,
     formatHours: formatHours,
+    dayKey: dayKey,
+    monthMatrix: monthMatrix,
+    monthSum: monthSum,
+    formatCellExp: formatCellExp,
     clampStat: clampStat
   };
 });
