@@ -520,9 +520,33 @@ def main():
               "v133 사설 원본: 교육자료 5조각")
         check(all(len(edu.get(k) or "") > 5000 for k in edu), "v133 사설 원본: 조각마다 본문 있음")
         check(len((_p.get("wifi") or {}).get("nets") or []) == 2, "v133 사설 원본: Wi-Fi 2개")
-        check(_p.get("version") == web_ver, "v133 사설 원본: 버전 = " + web_ver)
+        # 보호 자료는 09·Wi-Fi 본문을 다시 올릴 때만 버전이 올라가므로 앱 버전과 다를 수 있습니다.
+        # (v134부터 앱 캐시만 올리는 배포는 보호 자료를 건드리지 않습니다 — 앞선 미래 버전만 막습니다.)
+        _pv = str(_p.get("version") or "")
+        check(re.fullmatch(r"v\d+", _pv) is not None and int(_pv[1:]) <= int(web_ver[1:]),
+              "v133 사설 원본: 버전 %s (앱 %s 이하)" % (_pv or "-", web_ver))
     else:
         ok("v133 사설 원본(work/protected-content) 없음 — 구조 검사만")
+
+    # ── ⑱ v134 — 02 예상수리비 [📋 변동 내역] 모달 ───────────────────
+    pc = os.path.join(CALC, "data", "price-changes.json")
+    check(os.path.exists(pc), "v134: data/price-changes.json 있음")
+    if os.path.exists(pc):
+        try:
+            pcd = json.loads(read(pc))
+        except Exception:
+            pcd = {}
+        check(isinstance(pcd.get("changes"), list), "v134: 변동 내역은 changes 배열")
+        check("basis" in pcd and "checked" in pcd, "v134: 기준일·대조일 값")
+    check("'./data/price-changes.json'" in sw, "v134: sw.js DATA 에 price-changes.json")
+    check('id="rpChanges"' in html and "📋 변동 내역" in html, "v134: 02 헤더에 [📋 변동 내역] 버튼")
+    check('id="rpChgModal"' in html and 'id="rpChgList"' in html and 'id="rpChgChips"' in html,
+          "v134: 변동 내역 모달(분류 칩·목록)")
+    check(".rpc-item" in read(css_path) and ".rpc-chip" in read(css_path), "v134: 변동 내역 목록·칩 스타일")
+    check("SB.get('price-changes')" in index, "v134: 화면이 data/price-changes.json 을 읽음")
+    check("function chgPick" in index and "pickModel(m)" in index,
+          "v134: 항목을 누르면 그 기종을 02 에서 엽니다")
+    check("price-changes" in std, "v134: 단일 파일 배포본에도 변동 내역")
 
     print()
     if fails:

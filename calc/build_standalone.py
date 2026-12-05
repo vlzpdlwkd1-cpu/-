@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "index.html")
 DST = os.path.join(HERE, "상록센터_만능계산기.html")
 DATA_DIR = os.path.join(HERE, "data")
-DATA_NAMES = ["repair-prices", "waterproof", "price-meta"]
+DATA_NAMES = ["repair-prices", "waterproof", "price-meta", "price-changes"]
 
 
 def data_script():

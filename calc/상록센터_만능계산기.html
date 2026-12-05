@@ -3264,6 +3264,66 @@
     border-radius:10px;padding:8px 16px;font-size:12.5px;font-weight:900;cursor:pointer}
   .rpr-send[disabled]{opacity:.55}
 
+  /* ── v134 — 최근 단가 변동 내역 (02 헤더 [📋 변동 내역] · 모달) ─────────
+     · 시안(downloads/시안-최근-단가변동내역-모달.png) 그대로: 흰 카드 · 분류 칩 · 목록.
+     · 값은 data/price-changes.json 에서만 오고, 화면에는 실제 기록만 그립니다. */
+  .rp-head-r{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}
+  .rp-head-r .side.rp-basis-side{margin-left:0}
+  .rp-chg-btn{border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);
+    border-radius:999px;padding:4px 10px;font-size:10.5px;font-weight:800;line-height:1.5;white-space:nowrap;
+    cursor:pointer;font-family:inherit}
+  .rp-chg-btn:active{transform:scale(.97)}
+  .rp-chg-btn[disabled]{opacity:.4;cursor:default}
+  .rpc{position:fixed;inset:0;z-index:82;display:flex;align-items:center;justify-content:center;padding:16px;
+    background:rgba(16,28,50,.46)}
+  .rpc[hidden]{display:none!important}
+  .rpc-box{width:100%;max-width:540px;max-height:calc(100dvh - 32px);display:flex;flex-direction:column;gap:11px;
+    background:#fff;border-radius:20px;padding:18px 18px 14px;
+    box-shadow:0 28px 60px -24px rgba(14,34,78,.68)}
+  .rpc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .rpc-ttl{min-width:0}
+  .rpc-ttl h3{margin:0;font-size:18px;font-weight:900;letter-spacing:-.02em;color:var(--ink)}
+  .rpc-sub{margin:5px 0 0;font-size:11px;font-weight:700;line-height:1.4;color:#7E8CA3;word-break:keep-all}
+  .rpc-x{flex:none;border:1px solid #E2EAF6;background:#F6F9FE;color:#56667F;border-radius:10px;
+    padding:6px 12px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit}
+  .rpc-x:active{transform:scale(.98)}
+  .rpc-chips{display:flex;gap:6px;flex-wrap:wrap}
+  .rpc-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid #DFE8F5;background:#fff;color:#4A5A73;
+    border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit}
+  .rpc-chip b{font-weight:900;font-variant-numeric:tabular-nums}
+  .rpc-chip.on{background:#1E56C4;border-color:#1E56C4;color:#fff;box-shadow:0 6px 14px -8px rgba(30,86,196,.9)}
+  .rpc-chip.zero{opacity:.45}
+  .rpc-list{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+  .rpc-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-family:inherit;
+    border:1px solid #E7EFFA;background:#F8FBFF;border-radius:14px;padding:11px 12px;cursor:pointer}
+  .rpc-item:hover{border-color:#CFE0F7;background:#F3F8FF}
+  .rpc-item:active{transform:scale(.995)}
+  .rpc-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .rpc-it{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .rpc-nm{font-size:13px;font-weight:850;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rpc-pt{font-size:11px;font-weight:700;color:#7183A0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rpc-pg{font-size:11.5px;font-weight:750;color:#5C6B84;font-variant-numeric:tabular-nums;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rpc-bd{flex:none;border-radius:9px;padding:5px 9px;font-size:11.5px;font-weight:900;
+    font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .rpc-bd.up{background:#FCEDEA;color:#C0392B}
+  .rpc-bd.down{background:#EAF1FE;color:#1E56C4}
+  .rpc-bd.new{background:#E7F6EE;color:#1F7A4D}
+  .rpc-empty{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 14px;text-align:center;
+    border:1px dashed #DCE7F6;border-radius:14px;background:#F8FBFF}
+  .rpc-empty .ic{font-size:22px;line-height:1}
+  .rpc-empty b{font-size:12.5px;font-weight:900;color:var(--ink)}
+  .rpc-empty p{margin:0;font-size:11px;line-height:1.55;font-weight:650;color:#61728C;
+    word-break:keep-all;overflow-wrap:anywhere}
+  .rpc-foot{margin:0;font-size:10.5px;font-weight:650;line-height:1.45;color:#8A98AD;text-align:center}
+  @media (max-width:430px){
+    .rpc-box{padding:16px 14px 12px;border-radius:18px}
+    .rpc-ttl h3{font-size:16.5px}
+    .rpc-nm{font-size:12.5px}
+    .rpc-bd{font-size:11px;padding:4px 7px}
+    .rp-chg-btn{font-size:10px;padding:3px 8px}
+  }
+
   @media (min-width:700px){
     #page-repair{max-width:860px;margin:0 auto;width:100%}
     .rp-parts{grid-template-columns:repeat(3,1fr)}
@@ -5997,6 +6057,11 @@ window.__SB_DATA__ = {"repair-prices":[
   "source": "삼성전자서비스 AI CS Bot 공개 단가 (chat?channel_id=PCB)",
   "schedule": "매주 월요일 자동 대조",
   "note": "basis=단가 기준일(값을 모은 날) · checked=최근 대조일(공식 공개 단가와 다시 맞춰 본 날)"
+},"price-changes":{
+  "basis": "2026-12-03",
+  "checked": "2026-12-03",
+  "summary": "2026.12.07(월) AI CS Bot 전수 대조 후 변경된 단가가 여기에 자동으로 기록됩니다.",
+  "changes": []
 }};
 </script>
 <script>
@@ -6009,7 +6074,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v133';
+  var VER = 'v134';
   var EMB = window.__SB_DATA__ || {};
   var cache = {};
   function get(name){
@@ -6432,7 +6497,12 @@ window.__SB_DATA__ = {"repair-prices":[
   <section class="page repair" id="page-repair" role="tabpanel">
     <header class="snps-head">
       <div class="t"><span class="dot"></span>예상수리비 조회 · 삼성전자서비스 공개 기준</div>
-      <span class="side rp-basis-side" id="rpBasis">공식 단가</span>
+      <div class="rp-head-r">
+        <span class="side rp-basis-side" id="rpBasis">공식 단가</span>
+        <!-- v134 — 최근 단가 변동 내역 (data/price-changes.json) -->
+        <button class="rp-chg-btn" type="button" id="rpChanges" aria-haspopup="dialog" aria-controls="rpChgModal"
+          disabled title="단가표를 불러오는 중입니다">📋 변동 내역</button>
+      </div>
     </header>
 
     <div class="rp-series" id="rpSeries" role="tablist" aria-label="계열 선택"></div>
@@ -6505,6 +6575,22 @@ window.__SB_DATA__ = {"repair-prices":[
           <button class="rpr-cancel" type="button" id="rpRepCancel">취소</button>
           <button class="rpr-send" type="button" id="rpRepSend">보내기</button>
         </div>
+      </div>
+    </div>
+
+    <!-- v134 — 최근 단가 변동 내역 모달 (data/price-changes.json 을 그대로 그립니다) -->
+    <div class="rpc" id="rpChgModal" hidden role="dialog" aria-modal="true" aria-labelledby="rpChgTitle">
+      <div class="rpc-box">
+        <div class="rpc-head">
+          <div class="rpc-ttl">
+            <h3 id="rpChgTitle">최근 단가 변동 내역</h3>
+            <p class="rpc-sub" id="rpChgSub"></p>
+          </div>
+          <button class="rpc-x" type="button" id="rpChgClose" aria-label="변동 내역 창 닫기">닫기</button>
+        </div>
+        <div class="rpc-chips" id="rpChgChips" role="group" aria-label="변동 종류 필터"></div>
+        <div class="rpc-list" id="rpChgList"></div>
+        <p class="rpc-foot" id="rpChgNote"></p>
       </div>
     </div>
   </section>
@@ -8805,7 +8891,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v133</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v134</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <button class="am-ok" type="button" id="amOk">확인</button>
@@ -8816,7 +8902,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v133';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v134';   /* sw.js 캐시 버전과 함께 올립니다 */
   var brand = document.getElementById('brandBtn');
   var modal = document.getElementById('aboutModal');
   var verEl = document.getElementById('amVer');
@@ -17615,7 +17701,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v133';
+  var PING_VER = 'v134';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -18124,6 +18210,175 @@ window.VisitPing = (function(){
     });
   }
   window.__priceReport = { open: repOpen, close: repClose, send: repSend, state: function(){ return { model: model && model.model, part: repCurrent() }; } };
+
+  /* ── v134 — 최근 단가 변동 내역 (data/price-changes.json) ──────────────────
+     · 주간(월)·월간 단가 대조 액션이 달라진 항목을 이 파일에 덧붙입니다.
+     · 파일이 비어 있으면 빈 상태 안내만 보여 줍니다 — 예시 값을 코드에 넣지 않습니다.
+     · 목록 항목을 누르면 그 기종을 02 화면에서 바로 골라 보여 줍니다. */
+  var chgBtn = document.getElementById('rpChanges');
+  var chgModal = document.getElementById('rpChgModal');
+  var chgSubEl = document.getElementById('rpChgSub');
+  var chgChipsEl = document.getElementById('rpChgChips');
+  var chgListEl = document.getElementById('rpChgList');
+  var chgNoteEl = document.getElementById('rpChgNote');
+  var chgMeta = {}, chgAll = [], chgFilter = 'all', chgState = 'idle', chgToastTimer = 0;
+  var CHG_NAME = { all:'전체', up:'인상', down:'인하', 'new':'신규' };
+
+  function chgEsc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+  function chgDate(s){
+    var p = String(s || '').split('-');
+    return p.length === 3 ? (p[0] + '.' + p[1] + '.' + p[2]) : String(s || '');
+  }
+  function chgKind(c){
+    var t = String((c && c.type) || '').toLowerCase();
+    return (t === 'down' || t === 'new') ? t : 'up';
+  }
+  function chgGap(c){
+    var d = (c && c.diff != null) ? Number(c.diff) : NaN;
+    if(!isFinite(d)) d = (Number(c && c.after) || 0) - (Number(c && c.before) || 0);
+    return d || 0;
+  }
+  function chgCounts(){
+    var n = { all: chgAll.length, up: 0, down: 0, 'new': 0 };
+    chgAll.forEach(function(c){ n[chgKind(c)] += 1; });
+    return n;
+  }
+  function chgSubText(){
+    var checked = String(chgMeta.checked || chgMeta.basis || '');
+    var head = checked
+      ? chgDate(checked) + ' AI CS Bot ' + (chgAll.length ? '대조 기준' : '기준')
+      : 'AI CS Bot 공개 단가 기준';
+    if(!chgAll.length) return head + ' · 기록된 변동 없음';
+    var c = chgCounts();
+    return head + ' · 변동 ' + c.all + '건' + (c['new'] ? ' · 신규 ' + c['new'] + '종' : '');
+  }
+  function chgBadge(c){
+    if(chgKind(c) === 'new') return '<span class="rpc-bd new">NEW</span>';
+    var d = chgGap(c);
+    return '<span class="rpc-bd ' + (d >= 0 ? 'up' : 'down') + '">' +
+      (d >= 0 ? '+' : '-') + won(Math.abs(d)) + '원</span>';
+  }
+  function chgRow(c){
+    var kind = chgKind(c);
+    var nm = String(c.name || c.model || '') + (c.name && c.model ? ' (' + c.model + ')' : '');
+    var line;
+    if(kind === 'new'){
+      line = c.note || '공식 단가 전체 반영';
+    } else {
+      var b = Number(c.before), a = Number(c.after);
+      line = (isFinite(b) && b ? won(b) + '원' : '—') + ' → ' + (isFinite(a) && a ? won(a) + '원' : '—');
+    }
+    return '<button class="rpc-item" type="button" data-model="' + chgEsc(c.model || '') + '">' +
+      '<span class="rpc-it">' +
+        '<span class="rpc-nm">' + chgEsc(nm) + '</span>' +
+        (c.part ? '<span class="rpc-pt">' + chgEsc(c.part) + '</span>' : '') +
+        '<span class="rpc-pg">' + chgEsc(line) + '</span>' +
+      '</span>' + chgBadge(c) + '</button>';
+  }
+  function chgRender(){
+    var counts = chgCounts();
+    if(chgChipsEl){
+      chgChipsEl.innerHTML = ['all','up','down','new'].map(function(k){
+        return '<button class="rpc-chip' + (chgFilter === k ? ' on' : '') + (counts[k] ? '' : ' zero') +
+          '" type="button" data-f="' + k + '" aria-pressed="' + (chgFilter === k ? 'true' : 'false') + '">' +
+          CHG_NAME[k] + ' <b>' + counts[k] + '</b></button>';
+      }).join('');
+      chgChipsEl.hidden = !chgAll.length;
+    }
+    if(chgSubEl){
+      chgSubEl.textContent = chgState === 'ok' ? chgSubText()
+        : (chgState === 'error' ? '변동 내역을 불러오지 못했습니다' : '불러오는 중…');
+    }
+    if(chgListEl){
+      if(chgState === 'ok' && !chgAll.length){
+        chgListEl.innerHTML = '<div class="rpc-empty"><span class="ic">📋</span>' +
+          '<b>아직 기록된 변동이 없습니다</b><p>' +
+          chgEsc(chgMeta.summary || '다음 단가 대조에서 달라진 항목이 생기면 여기에 자동으로 기록됩니다.') +
+          '</p></div>';
+      } else if(chgState === 'error'){
+        chgListEl.innerHTML = '<div class="rpc-empty"><b>변동 내역을 불러오지 못했습니다</b>' +
+          '<p>네트워크를 확인하고 [📋 변동 내역]을 다시 눌러 주세요.</p></div>';
+      } else if(chgState !== 'ok'){
+        chgListEl.innerHTML = '<div class="rpc-empty"><b>변동 내역을 불러오는 중…</b></div>';
+      } else {
+        var list = chgAll.filter(function(c){ return chgFilter === 'all' || chgKind(c) === chgFilter; }).reverse();
+        chgListEl.innerHTML = list.length
+          ? list.map(chgRow).join('')
+          : '<div class="rpc-empty"><b>' + CHG_NAME[chgFilter] + ' 항목이 없습니다</b>' +
+            '<p>다른 분류를 눌러 보세요.</p></div>';
+      }
+    }
+    if(chgNoteEl){
+      chgNoteEl.textContent = (chgState === 'ok' && chgAll.length)
+        ? '항목을 누르면 02 예상수리비에서 해당 기종이 바로 열립니다.'
+        : '단가 대조는 매주 월요일 08:30에 돌아갑니다.';
+    }
+  }
+  function chgLoad(){
+    if(!(window.SB && SB.get)){ chgState = 'error'; chgRender(); return; }
+    chgState = 'loading'; chgRender();
+    SB.get('price-changes').then(function(d){
+      chgMeta = (d && typeof d === 'object') ? d : {};
+      var raw = Array.isArray(chgMeta.changes) ? chgMeta.changes : [];
+      chgAll = raw.filter(function(c){ return c && (c.model || c.name); });
+      chgState = 'ok';
+      chgRender();
+    }).catch(function(){ chgState = 'error'; chgRender(); });
+  }
+  function rpToastMsg(msg){
+    if(!elToast) return;
+    elToast.textContent = msg;
+    elToast.hidden = false;
+    clearTimeout(chgToastTimer);
+    chgToastTimer = setTimeout(function(){ elToast.hidden = true; elToast.textContent = '복사됨'; }, 1700);
+  }
+  function chgOpen(){
+    if(!chgModal) return;
+    chgFilter = 'all';
+    chgModal.hidden = false;
+    chgRender();
+    var x = document.getElementById('rpChgClose');
+    if(x){ try{ x.focus(); }catch(e){} }
+    if(chgState !== 'ok' && chgState !== 'loading') chgLoad();
+  }
+  function chgClose(focusBack){
+    if(!chgModal) return;
+    chgModal.hidden = true;
+    if(focusBack !== false && chgBtn){ try{ chgBtn.focus(); }catch(e){} }
+  }
+  function chgPick(btn){
+    var code = btn.getAttribute('data-model') || '';
+    var m = REPAIR_PRICES.filter(function(x){ return x.model === code; })[0];
+    chgClose(false);
+    if(!m){ rpToastMsg('이 기종은 지금 단가표에 없습니다'); return; }
+    pickModel(m);
+    rpToastMsg(m.name + ' 열었습니다');
+  }
+  if(chgBtn && chgModal && !chgBtn.dataset.bound){
+    chgBtn.dataset.bound = '1';
+    chgBtn.disabled = false;
+    chgBtn.title = '최근 단가 변동 내역';
+    chgBtn.addEventListener('click', chgOpen);
+    document.getElementById('rpChgClose').addEventListener('click', function(){ chgClose(); });
+    chgModal.addEventListener('click', function(e){ if(e.target === chgModal) chgClose(); });
+    chgChipsEl.addEventListener('click', function(e){
+      var b = e.target.closest('[data-f]');
+      if(!b) return;
+      chgFilter = b.getAttribute('data-f') || 'all';
+      chgRender();
+    });
+    chgListEl.addEventListener('click', function(e){
+      var b = e.target.closest('.rpc-item');
+      if(b) chgPick(b);
+    });
+    document.addEventListener('keydown', function(e){
+      if(!chgModal.hidden && (e.key === 'Escape' || e.key === 'Esc')){ e.preventDefault(); chgClose(); }
+    });
+  }
 
   /* 첫 진입: 마지막에 보던 계열·모델·용량이 있으면 그걸로, 없으면 S 시리즈 최신 모델 */
   var savedSel = readSel();
