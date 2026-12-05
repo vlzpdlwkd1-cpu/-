@@ -351,7 +351,7 @@
   /* ───────── 미니 사냥 타이머 (바람의나라 감성) ───────── */
   .tm{
     position:relative;display:flex;flex-direction:column;gap:4px;flex:0 0 auto;
-    padding:7px 8px 6px;border-radius:4px;
+    padding:7px 8px 8px;border-radius:4px;
     background:
       radial-gradient(circle at 50% -20%, #6b4a2e 0%, #43291a 55%, #2b1b10 100%);
     border:1px solid #8a6a35;
@@ -425,7 +425,7 @@
   .tm-btn.bgm{color:#ffd9cf;background:linear-gradient(#5a3d26,#3a2718);border-color:#241508;box-shadow:inset 1px 1px 0 #8a6a42}
   .tm-btn.bgm.on{color:#2a1c11;background:linear-gradient(#ffe08a,#d8b35c);border-color:#7a5a33}
   .tm-btn.bgm.off{color:#9c8b74;background:linear-gradient(#efe4cd,#cdb995)}
-  .tm-foot{display:flex;align-items:center;justify-content:center;gap:6px;font-size:9px;color:#a89272;margin-top:-1px}
+  .tm-foot{display:flex;align-items:center;justify-content:center;gap:6px;font-size:9px;color:#a89272;margin-top:0;line-height:1.35}
   .tm-link{font-family:inherit;font-size:9px;color:#e6c979;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted}
   .tm-link:hover{color:#ffe9b0}
   .tm-link.blocked{color:#ffb3a3;animation:tm-glow .9s infinite alternate}
@@ -2454,6 +2454,7 @@
 
   /* ── YouTube IFrame Player ── */
   window.onYouTubeIframeAPIReady = function () {
+    if (yt.player) return;
     try {
       yt.player = new window.YT.Player('tmYtFrame', {
         width: 120, height: 68, videoId: VIDEO_ID,
@@ -2525,26 +2526,42 @@
     unlockAudio();
     ensureYT(function () {
       try {
-        yt.player.unMute();
-        yt.player.setVolume(48);
+        /* 무음 재생으로 먼저 시작해 두고(자동재생 허용), 재생이 시작되면 소리를 올린다 */
+        yt.player.mute();
+        yt.player.setVolume(0);
         yt.player.seekTo(0, true);
         yt.player.playVideo();
         setTimeout(function () {
-          var st = -1;
-          try { st = yt.player.getPlayerState(); } catch (e) {}
-          if (st !== 1 && st !== 3 && !yt.failed) {
-            yt.want = false;
-            render();
-            if (!fromUser) {
-              say('브라우저가 소리를 막았어요. [BGM 켜기]를 한 번 눌러 주세요.', function () { playBGM(true); });
-            } else {
-              say('BGM을 틀지 못했어요. 유튜브에서 직접 열어 주세요.');
-            }
-          } else { render(); }
-        }, 1400);
+          try {
+            yt.player.unMute();
+            yt.player.setVolume(48);
+            yt.player.playVideo();
+          } catch (e) {}
+          checkBGM(fromUser, 0);
+        }, 700);
       } catch (e) { ytFail(); }
     });
     render();
+  }
+  function checkBGM(fromUser, attempt) {
+    if (!yt.want) return;
+    var st = -1;
+    try { st = yt.player.getPlayerState(); } catch (e) {}
+    if (st === 1 || st === 3 || st === 5) { render(); return; }   /* 재생 중·버퍼링·준비됨 */
+    if (attempt < 3) {
+      setTimeout(function () {
+        try { yt.player.unMute(); yt.player.playVideo(); } catch (e) {}
+        checkBGM(fromUser, attempt + 1);
+      }, 900);
+      return;
+    }
+    yt.want = false;
+    render();
+    if (!fromUser) {
+      say('브라우저가 소리를 막았어요. [BGM 켜기]를 한 번 눌러 주세요.', function () { playBGM(true); });
+    } else {
+      say('BGM을 틀지 못했어요. [유튜브 열기]로 직접 틀어 주세요.');
+    }
   }
   function stopBGM() {
     yt.want = false;
