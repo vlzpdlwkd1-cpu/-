@@ -260,8 +260,8 @@ html = open(INDEX, encoding="utf-8").read()
 for token in ('id="lifeTotal"', 'id="lifeChe"', 'id="lifeMa"',
               "E.totalExp(", "여태 누적"):
     check(token in html, "index.html 에 " + token + " 있음")
-check('id="appVer"' in html and ">v5<" in html, "index.html 헤더에 버전 표기 v5 있음")
-check("var APP_VER = 'v5';" in html, "index.html APP_VER = v5")
+check('id="appVer"' in html and ">v6<" in html, "index.html 헤더에 버전 표기 v6 있음")
+check("var APP_VER = 'v6';" in html, "index.html APP_VER = v6")
 check("'무한정'" in html, "index.html 체마표에 무한정 구간 표기")
 check("isFinite(row[1])" in html, "index.html 체마표 마지막 구간(무한정) 안전 처리")
 check('id="btnRefresh"' in html, "index.html 헤더에 🔄 새로고침 버튼 있음")
@@ -273,8 +273,8 @@ check("'SKIP_WAITING'" in html, "새로고침 → 새 워커에 SKIP_WAITING 전
 
 # ── ⑧ 서비스워커 자동 업데이트 ─────────────────────────────────
 sw = open(SW, encoding="utf-8").read()
-check("baram-v5" in sw, "sw.js 캐시 버전 baram-v5")
-check("baram-v4" not in sw, "sw.js 옛 캐시 버전(baram-v4) 없음")
+check("baram-v6" in sw, "sw.js 캐시 버전 baram-v6")
+check("baram-v5" not in sw, "sw.js 옛 캐시 버전(baram-v5) 없음")
 check("self.skipWaiting()" in sw, "sw.js install → skipWaiting()")
 check("self.clients.claim()" in sw, "sw.js activate → clients.claim()")
 check("indexOf('baram-') === 0" in sw, "sw.js 이전 baram- 캐시만 삭제")
@@ -434,8 +434,8 @@ for token in ('id="calTitle"', 'id="calSum"', 'id="calPrev"', 'id="calNext"', 'i
 check("위 <b>사냥 기록</b>과 따로 저장돼요" in html, "index.html 달력에 '사냥 기록과 따로 저장' 안내 있음")
 check('data-tab="log"' in html and ".card-log" in html and ".cal{" in html,
       "index.html 사냥 기록 카드 안에 달력 배치")
-check("var APP_VER = 'v5';" in html and 'id="appVer"' in html,
-      "index.html 버전 v5 표기")
+check("var APP_VER = 'v6';" in html and 'id="appVer"' in html,
+      "index.html 버전 v6 표기")
 
 # 달력은 위 사냥 기록 차감(compute)과 섞이지 않는 독립 데이터
 compute_src = html[html.index("function compute(p)"):html.index("/* ───────── 렌더")]
@@ -452,6 +452,52 @@ try:
     ok("index.html 화면 스크립트 문법 이상 없음")
 except Exception as e:  # noqa: BLE001
     fail("index.html 화면 스크립트 문법 오류: " + str(e))
+
+
+# ── ⑬ 미니 사냥 타이머 · 1분 전 BGM (v6) ────────────────────────
+import re as _re
+timer_src = html[html.index("var KEY = 'baram.timer.v1'"):]
+for token in ('id="tmBox"', 'id="tmClock"', 'id="tmStart"', 'id="tmReset"', 'id="tmBgm"',
+              'id="tmBadge"', 'id="tmPreview"', 'id="tmYtFrame"', 'id="tmStatus"'):
+    check(token in html, "index.html 에 " + token + " 있음")
+for m in (1, 5, 10, 30):
+    check('data-tmadd="%d"' % m in html, "타이머 +%d분 버튼 있음" % m)
+check(html.count('data-tmadd="') == 4, "타이머 시간 추가 버튼은 4종(+1·+5·+10·+30분)")
+check('9QmC_ue4-Po' in html, "타이머 BGM 유튜브 영상 ID(9QmC_ue4-Po) 연결")
+
+# 도트 4종
+for name, label in (("squirrel", "다람쥐"), ("rabbit", "토끼"), ("pig", "돼지"), ("deer", "사슴")):
+    check('data-pet="%s"' % name in html, "타이머에 %s 도트 캔버스 있음" % label)
+    check(("    %s: {" % name) in timer_src, "타이머 스프라이트 데이터에 %s 있음" % name)
+check(timer_src.count("rows: [") == 4, "타이머 스프라이트 rows 4종")
+
+# 1분 전 BGM 트리거 · 저장 · 알림
+check("60000" in timer_src, "타이머 1분(60000ms) 기준 있음")
+check("'baram.timer.v1'" in timer_src, "타이머 상태 localStorage 키(baram.timer.v1)")
+check("endAt" in timer_src and "Date.now()" in timer_src, "타이머 남은 시간은 endAt 기준으로 계산")
+check("iframe_api" in timer_src, "YouTube IFrame API 로드")
+check("onYouTubeIframeAPIReady" in timer_src, "YouTube IFrame API 준비 콜백")
+check("warmYT" in timer_src and "mute()" in timer_src, "시작 클릭 때 BGM 자동재생 잠금 해제(무음 예열)")
+check("function chime(" in timer_src and "AudioContext" in timer_src, "종료 8비트 알림음(Web Audio)")
+check("fadeStopBGM" in timer_src, "종료 시 BGM 페이드 정지")
+check("브라우저가 소리를 막았어요" in timer_src, "자동재생 차단 시 안내·폴백")
+check("function addMin(" in timer_src and "S.endAt = Math.min(" in timer_src,
+      "실행 중에도 +시간이 남은 시간에 누적")
+check("function reset(" in timer_src and "function finish(" in timer_src, "초기화·종료 처리 있음")
+
+# 스크립트 블록 모두 문법 검사(실행하지 않고 컴파일만)
+import json as _json2
+blocks = _re.findall(r"<script>(.*?)</script>", html, _re.S)
+check(len(blocks) >= 1, "index.html 인라인 스크립트 블록 %d개" % len(blocks))
+all_ok = True
+for i, blk in enumerate(blocks):
+    try:
+        ctx.eval("new Function(" + _json2.dumps(blk) + ")")
+    except Exception as e:  # noqa: BLE001
+        all_ok = False
+        fail("index.html 스크립트 블록 %d 문법 오류: %s" % (i + 1, e))
+check(all_ok, "index.html 모든 인라인 스크립트 문법 정상")
+
 
 print()
 if fails:
