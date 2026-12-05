@@ -67,6 +67,15 @@
     align-self:flex-start;font-size:9px;line-height:1;color:#e6c979;white-space:nowrap;
     border:1px solid #8f6f42;border-radius:7px;padding:2px 5px;background:#00000038;
   }
+  .brand .refresh{
+    flex:0 0 auto;font-size:11px;padding:5px 8px;white-space:nowrap;
+    background:linear-gradient(#f3d98e,#d8b35c);border-color:#7a5a33;color:#3a2512;
+    box-shadow:inset 1px 1px 0 #fff3cf, inset -1px -1px 0 #9c7628, 0 1px 0 #0004;
+  }
+  .brand .refresh:hover{background:linear-gradient(#ffe8a8,#e2bd67)}
+  .brand .refresh.busy{opacity:.75;cursor:progress}
+  .brand .refresh.busy .ico{display:inline-block;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
   .top .spacer{flex:1}
   .top .tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .profile-wrap{display:flex;align-items:center;gap:4px;background:#26180f;border:1px solid #8f6f42;border-radius:4px;padding:2px 4px}
@@ -378,6 +387,9 @@
     .top .spacer{display:none}
     .brand h1{font-size:13px}
     .brand h1 small{display:none}
+    .brand{flex-wrap:wrap;row-gap:5px}
+    .brand .refresh{font-size:10px;padding:5px 6px}
+    .brand .ver{font-size:8px;padding:2px 4px}
     .top .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
     .top .tools .lbl{display:inline}
     .top .tools .btn{font-size:11px;padding:6px 2px;text-align:center}
@@ -516,6 +528,7 @@
       <div class="crest">⚔️</div>
       <h1>체마 계산기 · 경험치 수첩<small>바람의나라 옛날 감성 계산기</small></h1>
       <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v2</span>
+      <button id="btnRefresh" class="btn sm refresh" title="새 버전을 확인해서 바로 적용"><i class="ico">🔄</i> <span class="lbl">새로고침</span></button>
     </div>
     <div class="spacer"></div>
     <div class="tools">
@@ -1210,13 +1223,17 @@
     });
 
     // 모달 열기/닫기
-    $('btnOpenTable').addEventListener('click', openTable);
-    document.querySelectorAll('[data-close]').forEach(function (b) {
+    $('btnOpenTable').addEventListener('click', openTable);    document.querySelectorAll('[data-close]').forEach(function (b) {
       b.addEventListener('click', function () { b.closest('dialog').close(); });
     });
     document.querySelectorAll('dialog').forEach(function (d) {
       d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
     });
+
+    // 새로고침(강제 업데이트): 새 버전 확인 → 캐시 비우기 → 바로 최신 화면
+    if ($('btnRefresh')) {
+      $('btnRefresh').addEventListener('click', function () { hardRefresh($('btnRefresh')); });
+    }
 
     // 백업
     $('btnExport').addEventListener('click', exportJson);
@@ -1394,6 +1411,54 @@
     t.classList.add('on');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.classList.remove('on'); }, action ? 5200 : 2600);
+  }
+
+  /* ───────── 새로고침(강제 업데이트) ───────── */
+  // baram- 캐시만 지웁니다 (같은 주소의 다른 앱 캐시는 건드리지 않음)
+  function clearBaramCaches() {
+    if (typeof caches === 'undefined' || !caches.keys) return Promise.resolve();
+    return caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) { return k.indexOf('baram-') === 0; })
+        .map(function (k) { return caches.delete(k); }));
+    }).catch(function () { /* noop */ });
+  }
+
+  // 헤더 [🔄 새로고침]: 서비스워커 업데이트 확인 → 새 워커 넘기기 → 캐시 비우기 → 새로고침
+  var refreshing = false;
+  function hardRefresh(btn) {
+    if (refreshing) return;
+    refreshing = true;
+    var orig = btn ? btn.innerHTML : '';
+    if (btn) { btn.classList.add('busy'); btn.innerHTML = '<i class="ico">🔄</i> 확인 중'; }
+    var finished = false;
+    function go(quiet) {
+      if (finished) return;
+      finished = true;
+      if (!quiet) toast('새 버전으로 새로고침했어요.');
+      setTimeout(function () { location.reload(); }, quiet ? 0 : 350);
+    }
+    // 4초 안에 끝나지 않으면 그대로 새로고침 (멈춘 것처럼 보이지 않게)
+    var timer = setTimeout(function () { finishQuiet(); }, 4000);
+    function finishQuiet() {
+      if (btn && !finished) { btn.classList.remove('busy'); btn.innerHTML = orig; }
+      refreshing = false;
+      go(true);
+    }
+    if (!('serviceWorker' in navigator)) { clearTimeout(timer); go(); return; }
+    navigator.serviceWorker.getRegistration().then(function (reg) {
+      var checking = reg ? reg.update().catch(function () { /* 오프라인 등 */ }) : Promise.resolve();
+      return checking.then(function () {
+        var w = reg && (reg.waiting || reg.installing);
+        if (w) { try { w.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { /* noop */ } }
+        return clearBaramCaches();
+      });
+    }).then(function () {
+      clearTimeout(timer);
+      go();
+    }).catch(function () {
+      clearTimeout(timer);
+      go();
+    });
   }
 
   /* ───────── 앱 설치(PWA) ───────── */

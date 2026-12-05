@@ -191,6 +191,12 @@ for token in ('id="lifeTotal"', 'id="lifeChe"', 'id="lifeMa"',
               "E.totalExp(", "여태 누적"):
     check(token in html, "index.html 에 " + token + " 있음")
 check('id="appVer"' in html and ">v2<" in html, "index.html 헤더에 버전 표기 v2 있음")
+check('id="btnRefresh"' in html, "index.html 헤더에 🔄 새로고침 버튼 있음")
+check("function hardRefresh(" in html, "새로고침 버튼 처리(hardRefresh) 있음")
+check("reg.update()" in html, "새로고침 → 서비스워커 업데이트 확인(reg.update)")
+check("clearBaramCaches" in html and "caches.delete" in html,
+      "새로고침 → baram- 캐시 비우기(caches.delete)")
+check("'SKIP_WAITING'" in html, "새로고침 → 새 워커에 SKIP_WAITING 전달")
 
 # ── ⑥ 서비스워커 자동 업데이트 ─────────────────────────────────
 sw = open(SW, encoding="utf-8").read()
