@@ -217,15 +217,19 @@
     return Math.round(total * 10000) / 10000;
   }
 
-  /* "260" / "260만" / "2만 5,000" / "2.5만" → 만 */
-  function parseStat(text) {
+  /* 입력 문자열 → { value: 만, scaled: 원단위를 만으로 나눴는지, mixed: '만' 뒤 소수부가 있었는지 }
+     - '만'이 붙으면(예: 130만, 2000만, 130만 9306) 그대로 만 단위
+     - '만' 없이 10000 이상(예: 1309306, 1,309,306)은 게임 화면 원단위로 보고 /10000
+     - 10000 미만(예: 140, 130.9306, 2.5)은 만 단위 그대로
+     저장값은 언제나 만 단위 숫자입니다. */
+  function parseStatInfo(text) {
     if (text == null) return null;
-    var s = String(text).trim().replace(/,/g, '').replace(/\s+/g, ' ');
+    var s = String(text).trim().replace(/[,\s]/g, '');
     if (!s) return null;
     var manIdx = s.indexOf('만');
     if (manIdx >= 0) {
-      var head = s.slice(0, manIdx).trim();
-      var tail = s.slice(manIdx + 1).trim();
+      var head = s.slice(0, manIdx);
+      var tail = s.slice(manIdx + 1);
       var base = parseFloat(head);
       if (!isFinite(base)) return null;
       var extra = 0;
@@ -234,11 +238,20 @@
         if (!isFinite(t)) return null;
         extra = t / 10000;
       }
-      return round4(clampStat(base + extra));
+      return { value: round4(clampStat(base + extra)), scaled: false, mixed: !!tail };
     }
     var n = parseFloat(s);
     if (!isFinite(n)) return null;
-    return round4(clampStat(n));
+    if (Math.abs(n) >= 10000) {
+      return { value: round4(clampStat(n / 10000)), scaled: true, mixed: false };
+    }
+    return { value: round4(clampStat(n)), scaled: false, mixed: false };
+  }
+
+  /* "260" / "260만" / "2만 5,000" / "2.5만" / "1309306"(원단위) → 만 */
+  function parseStat(text) {
+    var info = parseStatInfo(text);
+    return info ? info.value : null;
   }
 
   function round4(v) { return Math.round(v * 10000) / 10000; }
@@ -335,6 +348,7 @@
     formatExp: formatExp,
     parseExp: parseExp,
     parseStat: parseStat,
+    parseStatInfo: parseStatInfo,
     formatStat: formatStat,
     formatHours: formatHours,
     dayKey: dayKey,
