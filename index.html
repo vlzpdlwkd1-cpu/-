@@ -675,6 +675,38 @@
   .memo-notice{ margin-top: 6px; font-size: 10.5px; font-weight: 800; color: #6B4E9E; }
   .schip-visit{ cursor: default; }
   .schip-visit b{ color: #2E6B3E; }
+
+  /* ---------- v131 · 실사용 추이 · 리텐션 ---------- */
+  .visit-panel{
+    margin-top: 9px; padding-bottom: 8px;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 15px;
+    box-shadow: var(--shadow); overflow: hidden;
+  }
+  .vp-head{ display: flex; align-items: center; gap: 5px; padding: 9px 11px 0; flex-wrap: wrap; }
+  .vp-title{ font-size: 11px; font-weight: 850; color: var(--muted); letter-spacing: -0.01em; white-space: nowrap; }
+  .vp-title i{ font-style: normal; margin-right: 3px; }
+  .vp-title em{ font-style: normal; font-weight: 800; color: #B7A48A; font-size: 10px; margin-left: 2px; }
+  .vp-legend{ margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .vp-pill{
+    font-size: 10px; font-weight: 800; color: #2E6B3E;
+    background: rgba(79, 148, 100, .13); border-radius: 999px; padding: 2px 7px; white-space: nowrap;
+  }
+  .vp-pill b{ font-weight: 850; font-variant-numeric: tabular-nums; }
+  .vp-pill.flat{ color: #8A7A66; background: #F6F0E5; }
+  .vp-pill.warn{ color: #A2603A; background: #FBEEDF; }
+  .vp-bars{ display: flex; align-items: flex-end; gap: 3px; height: 50px; padding: 7px 11px 0; }
+  .vp-col{ flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
+  .vp-n{ font-size: 9px; font-weight: 850; line-height: 1; color: #7E6C55; font-variant-numeric: tabular-nums; }
+  .vp-bar{ width: 100%; max-width: 13px; border-radius: 4px 4px 2px 2px; background: linear-gradient(180deg, #C6B0EE, #A388DE); }
+  .vp-col.today .vp-bar{ background: linear-gradient(180deg, #6FBE87, #3E8B58); }
+  .vp-col.zero .vp-bar{ background: #EDE2D0; }
+  .vp-col.today .vp-n{ color: #2E6B3E; }
+  .vp-d{ font-size: 8.5px; font-weight: 800; line-height: 1; color: #BCAB90; font-variant-numeric: tabular-nums; }
+  .vp-col.today .vp-d{ color: #3E8B58; }
+  .vp-col.gap{ opacity: .72; }
+  .vp-foot{ padding: 5px 11px 0; font-size: 10px; font-weight: 750; line-height: 1.4; color: var(--faint); }
+  .vp-foot b{ color: #5E4E3A; font-variant-numeric: tabular-nums; }
+  .vp-foot .vp-dot{ color: #D6C6B0; margin: 0 4px; }
   .stat{
     background: linear-gradient(160deg, #FDF4E4, #FBF7EE);
     border: 1px solid var(--line);
@@ -788,6 +820,16 @@
           </div>
 
           <div class="chips-row" id="statusChips"></div>
+
+          <!-- v131 — 14일 실사용 추이 · 재방문(리텐션). 값은 서버 visitStats(익명 해시 집계) 숫자만 -->
+          <div class="visit-panel" id="visitPanel" hidden>
+            <div class="vp-head">
+              <span class="vp-title"><i>📈</i>실사용 추이<em>최근 14일</em></span>
+              <span class="vp-legend" id="vpLegend"></span>
+            </div>
+            <div class="vp-bars" id="vpBars" role="img" aria-label="최근 14일 일별 실사용 기기 수"></div>
+            <div class="vp-foot" id="vpFoot"></div>
+          </div>
 
           <div class="kpis" id="kpiGrid"></div>
 
@@ -1707,13 +1749,62 @@
     $("statusChips").innerHTML = out.join("");
   }
 
-  /* v129 — 서버(Apps Script)의 visitStats: 숫자만 받아 옵니다. 실패하면 '–' 그대로 둡니다. */
-  var VISIT = { today: null, active7: null };
+  /* v129 — 서버(Apps Script)의 visitStats: 숫자만 받아 옵니다. 실패하면 '–' 그대로 둡니다.
+     v131 — days(14일 추이) · active14 · retention(재방문·연속·오늘 처음)까지 그립니다. */
+  var VISIT = { today: null, active7: null, active14: null, days: [], retention: null };
+  var VISIT_WD = ["일", "월", "화", "수", "목", "금", "토"];
   function applyVisitDom() {
     var t = document.getElementById("visitToday");
     var w = document.getElementById("visitWeek");
     if (t && VISIT.today != null) t.textContent = String(VISIT.today);
     if (w && VISIT.active7 != null) w.textContent = String(VISIT.active7);
+  }
+  function renderVisitTrend() {
+    var panel = document.getElementById("visitPanel");
+    var bars = document.getElementById("vpBars");
+    var lg = document.getElementById("vpLegend");
+    var ft = document.getElementById("vpFoot");
+    var days = VISIT.days || [];
+    if (!panel || !bars || !days.length) return;
+    var max = 0;
+    days.forEach(function (x) { if (Number(x.n) > max) max = Number(x.n); });
+    var last = days.length - 1;
+    bars.innerHTML = days.map(function (x, i) {
+      var n = Number(x.n) || 0;
+      var d = new Date(String(x.d) + "T00:00:00");
+      var wd = VISIT_WD[d.getDay()] || "";
+      var h = max ? Math.max(3, Math.round(n / max * 30)) : 3;
+      var today = i === last;
+      var label = today ? "오늘" : String(Number(String(x.d).slice(8, 10)));
+      return '<div class="vp-col' + (today ? ' today' : '') + (n ? '' : ' zero') + (today ? '' : ' gap') + '"' +
+        ' title="' + esc(String(x.d)) + ' (' + wd + ') · ' + n + '명">' +
+        '<span class="vp-n">' + (n || "") + '</span>' +
+        '<span class="vp-bar" style="height:' + h + 'px"></span>' +
+        '<span class="vp-d">' + label + '</span></div>';
+    }).join("");
+    var r = VISIT.retention;
+    if (lg) {
+      var pills = [];
+      if (r) {
+        var rate = Number(r.repeatRate7) || 0;
+        pills.push('<span class="vp-pill' + (rate ? '' : ' flat') + '" title="최근 7일 중 2일 이상 앱을 연 기기의 비율">재방문 <b>' + rate + '%</b></span>');
+        pills.push('<span class="vp-pill' + (Number(r.streak) ? '' : ' flat') + '" title="오늘과 어제 모두 앱을 연 기기 수">연속 <b>' + (Number(r.streak) || 0) + '</b></span>');
+      } else if (VISIT.active14 != null) {
+        pills.push('<span class="vp-pill flat">14일 <b>' + VISIT.active14 + '명</b></span>');
+      }
+      lg.innerHTML = pills.join("");
+    }
+    if (ft) {
+      var parts = [];
+      if (VISIT.active14 != null) parts.push('14일 활성 <b>' + VISIT.active14 + '명</b>');
+      if (r) {
+        parts.push('오늘 처음 <b>' + (Number(r.newToday) || 0) + '명</b>');
+        parts.push('하루 평균 <b>' + (Number(r.avg7) || 0) + '명</b>');
+      }
+      parts.push('익명 해시 집계');
+      ft.innerHTML = parts.join('<span class="vp-dot">·</span>');
+    }
+    panel.hidden = false;
   }
   function loadVisitStats() {
     try {
@@ -1732,7 +1823,12 @@
           if (!obj || !obj.ok) return;
           if (obj.today != null) VISIT.today = Number(obj.today);
           if (obj.active7 != null) VISIT.active7 = Number(obj.active7);
+          if (obj.active14 != null) VISIT.active14 = Number(obj.active14);
+          if (obj.retention && typeof obj.retention === "object") VISIT.retention = obj.retention;
+          if (Array.isArray(obj.days) && obj.days.length) VISIT.days = obj.days;
+          else if (Array.isArray(obj.week) && obj.week.length) VISIT.days = obj.week;   /* 서버가 v129(7일)일 때 */
           applyVisitDom();
+          renderVisitTrend();
         })
         .catch(function () { clearTimeout(timer); });
     } catch (e) {}
