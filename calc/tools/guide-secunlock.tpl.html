@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#EAF2FC">
+<title>보안솔루션해제 · 수리모드 가이드</title>
+<meta name="description" content="수리 전 확인해야 하는 보안솔루션(진열 모드·자녀 보호 앱) 해제 방법 7가지 — 단계별 화면 그림과 함께.">
+<style>
+  :root{
+    --bg:#EAF2FC;--bg2:#D8E7F9;--ink:#182338;--ink-2:#33445C;--ink-dim:#4A5A73;--ink-faint:#6E7E96;
+    --accent:#1E56C4;--accent-2:#2563EB;--accent-soft:#E7EFFD;--accent-line:rgba(30,86,196,.22);
+    --card:rgba(255,255,255,.94);--line:rgba(30,86,196,.16);--shadow:0 10px 24px -18px rgba(20,45,95,.55);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{
+    min-height:100dvh;
+    padding:18px 14px calc(28px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(120% 70% at 50% -10%, #F5F9FE 0%, rgba(245,249,254,0) 55%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+    background-attachment:fixed;
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    word-break:keep-all;
+  }
+  .wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+  header.top{
+    display:flex;flex-direction:column;gap:5px;
+    padding:14px 16px 13px;border-radius:18px;
+    background:linear-gradient(180deg,#FFFFFF,#F4F9FE);
+    border:1px solid rgba(255,255,255,.9);box-shadow:var(--shadow);
+  }
+  .top h1{margin:0;font-size:18px;font-weight:900;letter-spacing:-.035em;line-height:1.3;display:flex;align-items:center;gap:7px}
+  .top h1 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(30,86,196,.55);flex:none}
+  .top p{margin:0;font-size:12px;font-weight:700;line-height:1.5;color:var(--ink-dim)}
+  .top p b{color:var(--accent);font-weight:900}
+  .search{position:relative;display:flex;align-items:center}
+  .search svg{position:absolute;left:12px;width:16px;height:16px;stroke:var(--ink-faint);fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+  #q{
+    width:100%;height:44px;border-radius:13px;padding:0 36px 0 35px;
+    border:1px solid var(--accent-line);background:rgba(255,255,255,.96);color:var(--ink);
+    font:inherit;font-size:13.5px;font-weight:700;letter-spacing:-.01em;
+    -webkit-appearance:none;appearance:none;box-shadow:inset 0 1px 2px rgba(24,52,110,.05);
+  }
+  #q::placeholder{color:var(--ink-faint);font-weight:600;font-size:12.5px}
+  #q:focus{outline:none;border-color:rgba(30,86,196,.6);background:#fff;box-shadow:0 0 0 3px rgba(30,86,196,.12)}
+  #qc{position:absolute;right:8px;width:26px;height:26px;border-radius:50%;border:0;display:none;align-items:center;justify-content:center;
+    background:rgba(30,86,196,.1);color:var(--ink-dim);font:inherit;font-size:12px;font-weight:800;line-height:1;padding:0}
+  #qc.on{display:flex}
+  .note-lead{
+    margin:0;padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.7);
+    border:1px dashed var(--accent-line);font-size:12px;line-height:1.6;font-weight:700;color:var(--ink-2);
+  }
+  .note-lead b{color:#1A4AAE;font-weight:900}
+  section.sec{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 13px 14px;
+    box-shadow:var(--shadow);display:flex;flex-direction:column;gap:9px;
+  }
+  section.sec[hidden]{display:none}
+  .sec-h{display:flex;align-items:center;gap:8px;padding-bottom:8px;border-bottom:1px dashed rgba(30,86,196,.18)}
+  .sec-no{
+    width:22px;height:22px;flex:none;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;
+    background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);
+    font-size:11.5px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;
+  }
+  .sec-h h2{margin:0;font-size:14.5px;font-weight:900;letter-spacing:-.035em;line-height:1.32}
+  .sec-tag{margin-left:auto;font-size:10.5px;font-weight:800;color:var(--ink-faint);white-space:nowrap}
+  .note{margin:0;font-size:12.5px;line-height:1.6;font-weight:600;color:var(--ink-2)}
+  .note b{color:#1A4AAE;font-weight:900}
+  .warn{
+    margin:0;padding:9px 11px;border-radius:10px;background:#FFF6E8;border:1px solid #FFDCAE;
+    font-size:12px;line-height:1.6;font-weight:700;color:#8A5A12;
+  }
+  .warn b{color:#7A4A05;font-weight:900}
+  ol.steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+  ol.steps li{position:relative;padding-left:26px;font-size:13px;line-height:1.55;font-weight:600;color:var(--ink-2)}
+  ol.steps li i{
+    position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;background:#EEF3FC;
+    border:1px solid var(--accent-line);color:var(--accent);font-style:normal;
+    font-size:10px;font-weight:900;line-height:16px;text-align:center;
+  }
+  ol.steps li b{color:#1A4AAE;font-weight:900}
+  .lock{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:7px;
+    background:#F3F6FB;border:1px solid #DDE6F4;color:#54627A;font-size:11.5px;font-weight:800}
+  figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+  figcaption{font-size:11.5px;font-weight:700;line-height:1.5;color:var(--ink-faint);text-align:center}
+  .um{display:flex;justify-content:center;width:100%}
+  .um svg{display:block;width:auto;max-width:100%;height:auto;max-height:300px;cursor:zoom-in;border-radius:10px}
+  .um svg *{pointer-events:none}
+  .empty{margin:0;padding:22px 12px;text-align:center;font-size:13px;font-weight:800;color:var(--ink-faint)}
+  .empty[hidden]{display:none}
+  footer.foot{
+    padding:2px 4px 0;text-align:center;font-size:11px;font-weight:700;line-height:1.6;color:var(--ink-faint);
+  }
+  /* 확대(라이트박스) */
+  .lb{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    padding:16px;background:rgba(10,24,48,.86);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  .lb[hidden]{display:none}
+  .lb-stage{width:100%;max-width:720px;display:flex;align-items:center;justify-content:center;overflow:auto}
+  .lb-stage svg{display:block;max-width:100%;max-height:78dvh;width:auto;height:auto;background:#fff;border-radius:12px}
+  .lb-x{height:40px;padding:0 20px;border-radius:12px;border:1px solid rgba(255,255,255,.35);
+    background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:13.5px;font-weight:800}
+  .lb-x:active{background:rgba(255,255,255,.26)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1><span class="dot"></span>보안솔루션해제 · 수리모드</h1>
+    <p>수리 접수 전에 꺼 두어야 하는 <b>진열 모드 · 자녀 보호 앱</b> 해제 방법 <b>7가지</b>입니다. 단계 번호 순서대로 따라 하면 됩니다. 화면 그림을 누르면 크게 볼 수 있어요.</p>
+  </header>
+
+  <div class="search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+    <input id="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="기기·앱 검색 예: 리테일, 패밀리링크, 모바일펜스, ZEM" aria-label="가이드 검색">
+    <button id="qc" type="button" aria-label="검색어 지우기">✕</button>
+  </div>
+
+  <p class="note-lead">이 화면은 <b>휴대폰으로 QR을 찍으면 바로</b> 열립니다. 앱 설치나 로그인은 필요 없어요.</p>
+
+  <!-- ══ 1 진열 폰 Samsung Retail Mode ══ -->
+  <section class="sec" data-k="리테일 retail mode 삼성 진열폰 스토어 세팅 비밀번호 패스워드 oqc tsp 개발자 옵션">
+    <header class="sec-h"><span class="sec-no">1</span><h2>진열 폰 · Samsung Retail Mode</h2><span class="sec-tag">8단계</span></header>
+    <ol class="steps">
+      <li><i>1</i>Samsung Retail Mode 앱 실행 → <b>Store Setting</b></li>
+      <li><i>2</i>패스워드 입력 <span class="lock">🔒 센터 엔지니어 확인</span></li>
+      <li><i>3</i><b>Restore Settings</b> — Account, Application, etc.</li>
+      <li><i>4</i>우측 상단 <b>⋮ (More)</b> → <b>Device Info</b></li>
+      <li><i>5</i><b>RETAIL MODE CLIENT APP</b> 항목을 <b>5회</b> 연속 터치</li>
+      <li><i>6</i>목록에 생긴 <b>Developer options</b> 선택</li>
+      <li><i>7</i><b>Allow Developer Mode</b> 켜기 (파란 토글)</li>
+      <li><i>8</i>OQC 진행 중 <b>TSP Self Test</b> 화면에 스크린세이버가 뜨면 <span class="lock">🔒 센터 엔지니어 확인</span></li>
+    </ol>
+    <figure>
+      <div class="um" data-mock="sec-retail-a+sec-retail-b" role="img" aria-label="Samsung Retail Mode 실행 후 Store Setting(1) 과 패스워드 입력 화면(2)"></div>
+      <figcaption>① Store Setting → ② 패스워드 입력</figcaption>
+    </figure>
+    <figure>
+      <div class="um" data-mock="sec-retail-c+sec-retail-d" role="img" aria-label="Restore Settings(3) 선택 화면과 우측 상단 More 메뉴(4)의 Device Info 위치"></div>
+      <figcaption>③ Restore Settings → ④ ⋮ More → Device Info</figcaption>
+    </figure>
+    <figure>
+      <div class="um" data-mock="sec-retail-e+sec-retail-f" role="img" aria-label="Device Info 의 RETAIL MODE CLIENT APP 항목(5)을 5회 터치하면 Developer options 항목(6)(7)이 나타나는 화면"></div>
+      <figcaption>⑤ RETAIL MODE CLIENT APP 5회 터치 → ⑥⑦ Developer options</figcaption>
+    </figure>
+    <figure>
+      <div class="um" data-mock="sec-retail-g" role="img" aria-label="Developer options 화면에서 Allow Developer Mode 토글을 켠 모습(8)"></div>
+      <figcaption>⑧ Allow Developer Mode 켜기</figcaption>
+    </figure>
+  </section>
+
+  <!-- ══ 2 삼성생명 앱 스토어 ══ -->
+  <section class="sec" data-k="삼성생명 생명 앱 스토어 기기 관리자 usb 디버깅 디버깅 안됨 삭제">
+    <header class="sec-h"><span class="sec-no">2</span><h2>삼성생명 앱 스토어 (USB 디버깅 불가)</h2><span class="sec-tag">4단계</span></header>
+    <p class="warn">삼성생명 앱 스토어가 설치되어 있으면 개발자 옵션의 <b>USB 디버깅이 켜지지 않습니다.</b></p>
+    <ol class="steps">
+      <li><i>1</i>설정 → 보안 및 개인정보 보호 → <b>기기 관리자 앱</b></li>
+      <li><i>2</i>목록에서 <b>삼성생명 앱 스토어</b>가 켜져 있는지 확인</li>
+      <li><i>3</i>앱 서랍에서 <b>삼성생명 앱스토어</b> 실행</li>
+      <li><i>4</i>앱 스토어 안에서 설치된 앱 <b>삭제</b> → USB 디버깅 정상 활성화</li>
+    </ol>
+    <figure>
+      <div class="um" data-mock="sec-life-a+sec-life-b" role="img" aria-label="기기 관리자 앱 목록의 삼성생명 앱 스토어 토글과 앱 서랍의 삼성생명 앱스토어 실행 아이콘"></div>
+      <figcaption>기기 관리자 앱 → 삼성생명 앱 스토어 → 실행</figcaption>
+    </figure>
+  </section>
+
+  <!-- ══ 3 자녀 스마트폰 Family Link 삭제 ══ -->
+  <section class="sec" data-k="패밀리링크 family link 자녀 보호 기능 감독 중지 계정 삭제 구글 부모님 비밀번호">
+    <header class="sec-h"><span class="sec-no">3</span><h2>자녀 스마트폰 · Family Link 삭제</h2><span class="sec-tag">6단계</span></header>
+    <p class="warn"><b>Family Link</b> 가 연결되어 있으면 수리 완료 후 <b>부품 보정 작업이 되지 않습니다.</b> (화면 오동작 · 배터리 급방전 · 지문 불량)</p>
+    <ol class="steps">
+      <li><i>1</i>자녀 기기에서 <b>자녀 보호 기능</b> 앱 실행</li>
+      <li><i>2</i>우측 상단 <b>⋮</b> 누르기</li>
+      <li><i>3</i><b>감독 중지</b> 선택</li>
+      <li><i>4</i>안내 창에서 <b>감독 중지</b> 확인</li>
+      <li><i>5</i><b>계정을 삭제하시겠습니까?</b> → <b>계정 삭제</b></li>
+      <li><i>6</i><b>부모님 구글 계정 비밀번호</b> 입력 → 다음</li>
+    </ol>
+    <figure>
+      <div class="um" data-mock="sec-fl-a+sec-fl-b+sec-fl-c" role="img" aria-label="자녀 보호 기능 앱 실행(1), 우측 상단 메뉴(2), 감독 중지 선택(3)"></div>
+      <figcaption>① 앱 실행 → ② ⋮ → ③ 감독 중지</figcaption>
+    </figure>
+    <figure>
+      <div class="um" data-mock="sec-fl-d+sec-fl-e+sec-fl-f" role="img" aria-label="감독 중지 확인(4), 계정 삭제(5), 부모님 구글 계정 비밀번호 입력(6)"></div>
+      <figcaption>④ 감독 중지 → ⑤ 계정 삭제 → ⑥ 부모님 비밀번호</figcaption>
+    </figure>
+  </section>
+
+  <!-- ══ 4 Family Link 개발자 옵션 (부모님 단말기) ══ -->
+  <section class="sec" data-k="패밀리링크 family link 부모님 단말기 개발자 옵션 알 수 없는 출처의 앱 허용 보정">
+    <header class="sec-h"><span class="sec-no">4</span><h2>Family Link · 개발자 옵션 (부모님 단말기)</h2><span class="sec-tag">4단계</span></header>
+    <p class="warn">Family Link 가 연결되어 있으면 부품 보정 작업이 되지 않으므로, <b>부모님 단말기</b>에서 <b>알 수 없는 출처의 앱</b>과 <b>개발자 옵션</b>을 허용해야 합니다.</p>
+    <ol class="steps">
+      <li><i>1</i>부모님 단말기에서 <b>패밀리링크</b> 실행</li>
+      <li><i>2</i><b>제어 단말기</b> 선택 (두 대 이상일 때)</li>
+      <li><i>3</i>화면을 <b>아래로 이동</b></li>
+      <li><i>4</i><b>알 수 없는 출처의 앱</b> ON · <b>개발자 옵션</b> ON</li>
+    </ol>
+    <figure>
+      <div class="um" data-mock="sec-flp-a+sec-flp-b" role="img" aria-label="패밀리링크 실행(1)과 제어 단말기 선택 화면(2)"></div>
+      <figcaption>① 패밀리링크 실행 → ② 제어 단말기 선택</figcaption>
+    </figure>
+    <figure>
+      <div class="um" data-mock="sec-flp-c+sec-flp-d" role="img" aria-label="아래로 이동해 알 수 없는 출처의 앱(3)과 개발자 옵션(4)을 켠 모습"></div>
+      <figcaption>③ 아래로 이동 → ④ 알 수 없는 출처의 앱 · 개발자 옵션 ON</figcaption>
+    </figure>
+  </section>
+
+  <!-- ══ 5 자녀 단말기 모바일펜스 삭제 ══ -->
+  <section class="sec" data-k="모바일펜스 mobile fence 자녀 부모 모드 로그인 장치 설정 앱 제거 삭제 보안앱">
+    <header class="sec-h"><span class="sec-no">5</span><h2>자녀 단말기 · 모바일펜스 삭제</h2><span class="sec-tag">6단계</span></header>
+    <p class="warn"><b>모바일펜스</b> 보안 앱이 설치되어 있으면 수리 완료 후 <b>부품 보정 작업이 되지 않습니다.</b> (화면 오동작 · 배터리 급방전 · 지문 불량)</p>
+    <ol class="steps">
+      <li><i>1</i>자녀 모드 화면 아래 <b>부모 모드</b> 누르기</li>
+      <li><i>2</i><b>부모 계정</b>으로 로그인</li>
+      <li><i>3</i>고객명 · 삭제할 <b>기기 선택</b></li>
+      <li><i>4</i><b>장치 설정</b> → 맨 아래 <b>앱 제거</b></li>
+      <li><i>5</i>안내 창 <b>앱 제거</b></li>
+      <li><i>6</i><b>확인</b> — 모바일펜스 삭제 완료</li>
+    </ol>
+    <figure>
+      <div class="um" data-mock="sec-mf-a+sec-mf-b+sec-mf-c" role="img" aria-label="자녀 모드에서 부모 모드(1), 부모 계정 로그인(2), 기기 선택(3)"></div>
+      <figcaption>① 부모 모드 → ② 부모 계정 로그인 → ③ 기기 선택</figcaption>
+    </figure>
+    <figure>
+      <div class="um" data-mock="sec-mf-d+sec-mf-e+sec-mf-f" role="img" aria-label="장치 설정의 앱 제거(4), 앱 제거 확인(5), 최종 확인(6)"></div>
+      <figcaption>④ 장치 설정 → 앱 제거 → ⑤⑥ 확인</figcaption>
+    </figure>
+  </section>
+
+  <!-- ══ 6 부모님 단말기 모바일펜스 삭제 ══ -->
+  <section class="sec" data-k="모바일펜스 mobile fence 부모님 단말기 부모 계정 로그인 단말기 선택 장치 설정 앱 제거">
+    <header class="sec-h"><span class="sec-no">6</span><h2>부모님 단말기 · 모바일펜스 삭제</h2><span class="sec-tag">5단계</span></header>
+    <p class="note">부모님 단말기에서 자녀 기기에 설치된 모바일펜스를 원격으로 제거합니다.</p>
+    <ol class="steps">
+      <li><i>1</i><b>부모 계정</b> 로그인</li>
+      <li><i>2</i>삭제할 <b>단말기 선택</b></li>
+      <li><i>3</i><b>장치 설정</b></li>
+      <li><i>4</i><b>앱 제거</b> → <b>앱 제거</b></li>
+      <li><i>5</i><b>확인</b> — 삭제 완료</li>
+    </ol>
+    <figure>
+      <div class="um" data-mock="sec-mfp-a+sec-mfp-b" role="img" aria-label="부모 계정 로그인(1)과 삭제할 단말기 선택(2)"></div>
+      <figcaption>① 부모 계정 로그인 → ② 단말기 선택</figcaption>
+    </figure>
+    <figure>
+      <div class="um" data-mock="sec-mfp-c+sec-mfp-d+sec-mfp-e" role="img" aria-label="장치 설정(3)의 앱 제거, 앱 제거 확인(4), 최종 확인(5)"></div>
+      <figcaption>③ 장치 설정 → ④ 앱 제거 → ⑤ 확인</figcaption>
+    </figure>
+  </section>
+
+  <!-- ══ 7 자녀 스마트폰 ZEM 삭제 ══ -->
+  <section class="sec" data-k="젬 zem 기기 관리자 앱 해제 삭제 기타 보안 설정 자녀 스마트폰">
+    <header class="sec-h"><span class="sec-no">7</span><h2>자녀 스마트폰 · ZEM 삭제</h2><span class="sec-tag">5단계</span></header>
+    <p class="note">ZEM 은 기기 관리자 권한으로 동작하므로 <b>기기 관리 해제 → 앱 삭제</b> 순서로 지웁니다.</p>
+    <ol class="steps">
+      <li><i>1</i>설정 → 보안 및 개인정보 보호 → <b>기타 보안 설정</b> → <b>기기 관리자 앱</b></li>
+      <li><i>2</i>목록에서 <b>ZEM</b> 선택</li>
+      <li><i>3</i><b>ZEM 기기 관리 해제</b> → <b>해제</b></li>
+      <li><i>4</i><b>확인</b></li>
+      <li><i>5</i>ZEM 앱을 <b>길게 눌러</b> 설치 삭제</li>
+    </ol>
+    <figure>
+      <div class="um" data-mock="sec-zem-a+sec-zem-b+sec-zem-c" role="img" aria-label="기타 보안 설정의 기기 관리자 앱(1), ZEM 목록(2), 기기 관리 해제(3)"></div>
+      <figcaption>① 기기 관리자 앱 → ② ZEM → ③ 기기 관리 해제</figcaption>
+    </figure>
+    <figure>
+      <div class="um" data-mock="sec-zem-d+sec-zem-e" role="img" aria-label="기기 관리자 해제 확인(4)과 ZEM 앱을 길게 눌러 삭제(5)"></div>
+      <figcaption>④ 확인 → ⑤ ZEM 앱 길게 눌러 삭제</figcaption>
+    </figure>
+  </section>
+
+  <p class="empty" id="empty" hidden><b>검색 결과가 없습니다</b><br>다른 키워드로 찾아보세요 — 예: 리테일, 패밀리링크, 모바일펜스, ZEM</p>
+
+  <footer class="foot">보안솔루션을 먼저 해제하지 않으면 수리 후 <b>부품 보정</b>이 되지 않을 수 있습니다.<br>화면 그림을 누르면 크게 볼 수 있어요.</footer>
+</div>
+
+<div class="lb" id="lb" hidden>
+  <div class="lb-stage" id="lbStage"></div>
+  <button class="lb-x" type="button" id="lbX">닫기</button>
+</div>
+
+<script>
+<!--UI-MOCK-->
+</script>
+<script>
+(function(){
+  'use strict';
+  var q = document.getElementById('q');
+  var qc = document.getElementById('qc');
+  var empty = document.getElementById('empty');
+  var secs = Array.prototype.slice.call(document.querySelectorAll('section.sec'));
+  /* 키워드 실시간 검색 — 제목·단계·설명·data-k 모두에서 찾습니다 */
+  function norm(s){ return String(s || '').toLowerCase().replace(/\s+/g, ''); }
+  var index = secs.map(function(s){
+    return norm(s.getAttribute('data-k') + ' ' + s.textContent);
+  });
+  function draw(){
+    var key = norm(q.value);
+    var shown = 0;
+    secs.forEach(function(s, i){
+      var hit = !key || index[i].indexOf(key) >= 0;
+      s.hidden = !hit;
+      if(hit) shown++;
+    });
+    empty.hidden = shown !== 0;
+    qc.classList.toggle('on', !!q.value);
+  }
+  q.addEventListener('input', draw);
+  q.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ q.value = ''; draw(); } });
+  qc.addEventListener('click', function(){ q.value = ''; q.focus(); draw(); });
+  draw();
+
+  /* 화면 그림 크게 보기 — 벡터(SVG)를 그대로 복제해 확대합니다 */
+  var lb = document.getElementById('lb');
+  var stage = document.getElementById('lbStage');
+  function close(){ lb.hidden = true; stage.innerHTML = ''; }
+  document.addEventListener('click', function(e){
+    var un = e.target.closest && e.target.closest('.um[data-mock]');
+    if(un){
+      var svg = un.querySelector('svg');
+      if(!svg) return;
+      stage.innerHTML = '';
+      stage.appendChild(svg.cloneNode(true));
+      lb.hidden = false;
+      try { if(navigator.vibrate) navigator.vibrate(6); } catch(err){}
+      return;
+    }
+  });
+  document.getElementById('lbX').addEventListener('click', close);
+  lb.addEventListener('click', function(e){ if(e.target === lb) close(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !lb.hidden) close(); });
+})();
+</script>
+</body>
+</html>

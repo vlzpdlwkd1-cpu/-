@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3f2a1a">
+<meta name="description" content="바람의나라 격수·비격수 체마 구간표로 남은 필요 경험치를 계산하고, 오늘 사냥한 경험치를 누적 차감하는 수첩.">
+<title>⚔️ 바람의나라 체마 계산기 · 경험치 수첩</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%233f2a1a'/%3E%3Ctext x='32' y='46' font-size='38' text-anchor='middle'%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/quiple/galmuri/dist/Galmuri11.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/quiple/galmuri/dist/Galmuri9.css">
+<style>
+  :root{
+    --paper:#f1e6cb; --paper2:#e6d5b0; --paper3:#dcc79c;
+    --ink:#3a2a1b; --ink2:#6b5236; --line:#8f6f42; --line2:#b79a6b;
+    --wood:#4a3222; --wood2:#63452c; --gold:#c9a24a; --gold2:#e6c979;
+    --red:#a83232; --blue:#2f5fa8; --green:#3f7a4a;
+    --shadow:0 2px 0 rgba(0,0,0,.18);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Galmuri11','Galmuri9','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR','Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #6d5236 0%, #4a3724 45%, #2f2318 100%);
+    -webkit-text-size-adjust:100%;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;
+    background-image:radial-gradient(#000 1px, transparent 1px);background-size:3px 3px;
+  }
+  .frame{
+    max-width:1360px;margin:0 auto;
+    height:100vh;height:100dvh;display:flex;flex-direction:column;
+    padding:8px 10px 10px;gap:8px;
+  }
+  /* ───────── 헤더 ───────── */
+  header.top{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    padding:7px 12px;border-radius:5px;
+    background:linear-gradient(180deg,#6b4a2e,#43291a);
+    border:1px solid #2a1a10;
+    box-shadow:inset 0 1px 0 #a07b4d, 0 2px 6px #0006;
+    color:#f2e2bf;
+  }
+  .brand{display:flex;align-items:center;gap:8px;min-width:0}
+  .brand .crest{
+    width:26px;height:26px;display:grid;place-items:center;font-size:17px;
+    background:radial-gradient(circle at 35% 30%,#a8823a,#3a2a12);
+    border:1px solid var(--gold);border-radius:50%;box-shadow:inset 0 0 4px #0008;
+  }
+  .brand h1{font-size:15px;margin:0;letter-spacing:-.2px;white-space:nowrap;line-height:1.15}
+  .brand h1 small{display:block;font-size:10px;color:#c9b58c;font-weight:400;letter-spacing:0}
+  .top .spacer{flex:1}
+  .top .tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .profile-wrap{display:flex;align-items:center;gap:4px;background:#26180f;border:1px solid #8f6f42;border-radius:4px;padding:2px 4px}
+  select.profile{
+    font-family:inherit;font-size:12px;color:#f2e2bf;background:transparent;border:0;outline:0;
+    max-width:150px;padding:2px 2px;
+  }
+  select.profile option{background:#3a2a1b;color:#f2e2bf}
+  .btn{
+    font-family:inherit;font-size:12px;line-height:1;color:var(--ink);
+    padding:7px 9px;border-radius:3px;cursor:pointer;
+    background:linear-gradient(#f8ecd2,#dcc49a);
+    border:1px solid #7a5a33;
+    box-shadow:inset 1px 1px 0 #fff8ea, inset -1px -1px 0 #b09266, 0 1px 0 #0004;
+    white-space:nowrap;
+  }
+  .btn:hover{background:linear-gradient(#fff6e0,#e6d0a8)}
+  .btn:active{transform:translateY(1px);box-shadow:inset 1px 1px 0 #b09266}
+  .btn.dark{background:linear-gradient(#6b4a2e,#43291a);color:#f2e2bf;border-color:#241609;box-shadow:inset 1px 1px 0 #a07b4d,0 1px 0 #0006}
+  .btn.dark:hover{background:linear-gradient(#7b5736,#4d3120)}
+  .btn.primary{background:linear-gradient(#8a3f2a,#5f2a1c);color:#ffefd0;border-color:#3a1a11;box-shadow:inset 1px 1px 0 #c07a55,0 1px 0 #0005}
+  .btn.primary:hover{background:linear-gradient(#9c4a32,#6c3222)}
+  .btn.ghost{background:transparent;color:#e8d7b4;border-color:#8f6f42;box-shadow:none}
+  .btn.sm{font-size:11px;padding:5px 7px}
+  .btn.icon{padding:6px 8px;font-size:13px}
+
+  /* ───────── 본문 ───────── */
+  .mtabs{display:none}
+  main.board{
+    flex:1;min-height:0;display:grid;gap:8px;
+    grid-template-columns:312px minmax(0,1fr) 330px;
+    align-items:stretch;
+  }
+  .card{
+    position:relative;min-height:0;display:flex;flex-direction:column;gap:8px;
+    padding:10px 11px 11px;border-radius:5px;
+    background:
+      linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 30%),
+      linear-gradient(180deg,var(--paper),var(--paper2));
+    border:1px solid #7a5a33;
+    box-shadow:inset 0 0 0 1px #fff8e6, inset 0 0 30px #c9ab7440, 0 3px 10px #0005;
+    overflow:hidden;
+  }
+  .card::before{
+    content:"";position:absolute;inset:4px;border:1px dashed #b79a6b80;border-radius:3px;pointer-events:none;
+  }
+  .card-calc{overflow-y:auto;overflow-x:hidden}
+  .card > *{position:relative}
+  .card h2{
+    margin:0;font-size:12px;font-weight:700;letter-spacing:.4px;color:#6b4a2e;
+    display:flex;align-items:center;gap:6px;
+  }
+  .card h2 .orn{color:var(--gold);font-size:10px}
+  .card h2 .right{margin-left:auto;font-weight:400;color:#8a6a3f;font-size:10px}
+  .scroll{overflow:auto;min-height:0;scrollbar-width:thin}
+  .scroll::-webkit-scrollbar{width:7px;height:7px}
+  .scroll::-webkit-scrollbar-thumb{background:#b79a6b;border-radius:4px}
+  .scroll::-webkit-scrollbar-track{background:#00000010}
+
+  /* ───────── 캐릭터 카드 ───────── */
+  .scene{
+    position:relative;border-radius:4px;overflow:hidden;
+    border:2px solid #6b4a2e;
+    background:#1d2740;
+    box-shadow:inset 0 0 0 1px #e6c97955, 0 2px 6px #0004;
+    aspect-ratio:5/6;max-height:352px;margin:0 auto;width:100%;
+  }
+  .scene img{
+    position:absolute;inset:0;display:block;width:100%;height:100%;
+    object-fit:contain;object-position:center;background:#140f0a;
+  }
+  .scene.is-empty{
+    cursor:pointer;
+    background:repeating-linear-gradient(45deg,#1b140e,#1b140e 7px,#211913 7px,#211913 14px);
+  }
+  .scene.is-empty:hover{border-color:#c9a24a}
+  .scene.dragover{border-color:#e6c979;box-shadow:inset 0 0 0 2px #e6c97999, 0 0 14px #e6c97966;background:#2b1e11}
+  .shot-empty{
+    position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:6px;padding:14px 12px;text-align:center;
+  }
+  .shot-empty .ico{font-size:24px;line-height:1;opacity:.9;filter:drop-shadow(0 1px 0 #000)}
+  .shot-empty .ttl{font-size:12px;color:#f0e2c0;letter-spacing:.4px}
+  .shot-empty .hint{font-size:10px;line-height:1.7;color:#b9a888;word-break:keep-all}
+  .shot-empty .hint .mini{display:none}
+  .shot-empty .btn{margin-top:3px}
+  .shot-actions{
+    position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;gap:4px;justify-content:center;padding:5px 4px 6px;
+    background:linear-gradient(transparent,#140f0ac0 40%,#140f0af0);
+  }
+  .shot-actions button{
+    font-family:inherit;font-size:9px;line-height:1;padding:4px 7px;border-radius:2px;cursor:pointer;
+    color:#ffe9b0;background:#241708d9;border:1px solid #6b5a2e;box-shadow:0 1px 0 #0006;
+  }
+  .shot-actions button:hover{background:#31200eee;border-color:#c9a24a}
+  .shot-actions button.del{color:#ffd9cf;border-color:#8a4a3e}
+  .scene .overlay{
+    position:absolute;left:0;right:0;top:4%;z-index:2;display:flex;flex-direction:column;align-items:center;gap:3px;
+    pointer-events:none;
+  }
+  .nickplate{
+    max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    padding:2px 9px;font-size:11px;color:#fff;letter-spacing:.3px;
+    background:linear-gradient(#242438f2,#141422f2);
+    border:1px solid #d9c089;border-radius:2px;
+    box-shadow:0 1px 0 #000, inset 0 0 4px #ffffff30;
+    text-shadow:0 1px 0 #000;
+  }
+  .nickplate.empty{color:#b9b3a0;border-color:#8f8b7a}
+  .gauges{display:flex;flex-direction:column;gap:2px;width:96px}
+  .gauge{position:relative;height:9px;background:#0f0f18;border:1px solid #000;border-radius:1px;box-shadow:0 0 0 1px #ffffff22 inset}
+  .gauge i{display:block;height:100%;width:0;transition:width .35s ease}
+  .gauge.che i{background:linear-gradient(#e05a4a,#a83232)}
+  .gauge.ma i{background:linear-gradient(#5b93e6,#2f5fa8)}
+  .gauge span{position:absolute;inset:0;font-size:8px;line-height:9px;text-align:center;color:#fff;text-shadow:0 1px 0 #000,0 0 2px #000}
+  .nickrow{display:flex;align-items:center;gap:6px}
+  .nickrow input{
+    flex:1;min-width:0;font-family:inherit;font-size:13px;color:var(--ink);
+    padding:7px 9px;border-radius:3px;border:1px solid #9b7a4c;
+    background:linear-gradient(#fffaf0,#f0e3c6);box-shadow:inset 1px 1px 2px #0002;outline:none;
+  }
+  .nickrow input:focus{border-color:#7a3b2a;box-shadow:inset 0 0 0 1px #c9a24a}
+  .chips{display:flex;gap:4px;flex-wrap:wrap}
+  .chip{
+    font-family:inherit;font-size:11px;padding:5px 8px;border-radius:3px;cursor:pointer;
+    color:#5b4730;background:linear-gradient(#f6ecd4,#e2cfa6);border:1px solid #a5834f;
+    box-shadow:inset 1px 1px 0 #fffaee;
+  }
+  .chip:hover{background:linear-gradient(#fffaee,#ecdcbb)}
+  .chip.on{color:#fff6df;background:linear-gradient(#7a3b2a,#57271b);border-color:#3a1a11;box-shadow:inset 1px 1px 0 #b56b4c}
+  .stage-line{
+    display:flex;align-items:center;gap:6px;font-size:11px;color:#6b4a2e;
+    padding:5px 7px;border-radius:3px;background:#00000008;border:1px dashed #b79a6b;
+  }
+  .stage-line b{color:#7a3b2a;font-size:12px}
+  .stage-line .hint{margin-left:auto;font-size:10px;color:#8a6a3f}
+  .prof-line{font-size:10px;color:#8a6a3f;text-align:center}
+  .prof-line{font-size:10px;color:#8a6a3f;text-align:center}
+
+  /* ───────── 계산 카드 ───────── */
+  .promo-strip{display:flex;flex-direction:column;gap:5px;padding:6px 7px;border-radius:4px;background:#00000008;border:1px solid #c4ab7b}
+  .promo-top{display:flex;align-items:center;gap:6px;font-size:10px;color:#7a5a33}
+  .seg{display:inline-flex;border:1px solid #8f6f42;border-radius:3px;overflow:hidden;margin-left:auto}
+  .seg button{font-family:inherit;font-size:11px;padding:4px 9px;border:0;background:#f0e2c4;color:#7a5a33;cursor:pointer}
+  .seg button.on{background:linear-gradient(#7a3b2a,#57271b);color:#ffefd0}
+  .stagebtns{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  .stagebtn{
+    font-family:inherit;font-size:11px;padding:6px 2px;line-height:1.15;cursor:pointer;border-radius:3px;
+    background:linear-gradient(#f8ecd2,#e0cba0);border:1px solid #a5834f;color:#5b4730;
+    box-shadow:inset 1px 1px 0 #fffaee;
+  }
+  .stagebtn b{display:block;font-size:12px;color:#6b3a24}
+  .stagebtn span{display:block;font-size:9px;color:#8a6a3f}
+  .stagebtn:hover{background:linear-gradient(#fffaee,#ecdcbb)}
+  .stagebtn:active{transform:translateY(1px)}
+  .stagebtn.on{background:linear-gradient(#f7ecd2,#efe0bd);border-color:#7a3b2a;box-shadow:0 0 0 1px #c9a24a inset, inset 1px 1px 0 #fffaee}
+  .stagebtn.on b{color:#7a3b2a}
+
+  .statrows{display:flex;flex-direction:column;gap:5px}
+  .statrow{display:grid;grid-template-columns:30px 1fr 16px 1fr;align-items:center;gap:5px}
+  .statrow .lb{font-size:11px;color:#7a5a33}
+  .statrow .lb b{display:block;font-size:12px;color:#5b3a22}
+  .statrow .arw{text-align:center;color:#a5834f;font-size:11px}
+  .field{position:relative;display:flex;align-items:center}
+  .field input{
+    width:100%;font-family:inherit;font-size:14px;text-align:right;color:var(--ink);
+    padding:6px 22px 6px 8px;border-radius:3px;border:1px solid #9b7a4c;
+    background:linear-gradient(#fffaf0,#f2e6c9);box-shadow:inset 1px 1px 2px #0002;outline:none;
+  }
+  .field input:focus{border-color:#7a3b2a;box-shadow:inset 0 0 0 1px #c9a24a}
+  .field .unit{position:absolute;right:7px;font-size:10px;color:#8a6a3f;pointer-events:none}
+  .field.tgt input{background:linear-gradient(#fff6dd,#f6e8c2);border-color:#b08b4f}
+
+  .needrow{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:5px}
+  .needbox{background:#fff8e7cc;border:1px solid #c4ab7b;border-radius:3px;padding:4px 6px;text-align:center}
+  .needbox b{display:block;font-size:9px;color:#8a6a3f;font-weight:400}
+  .needbox span{font-size:12px;color:#5b3a22}
+  .needbox.total{background:#f7ecd2;border-color:#a5834f}
+  .needbox.total span{font-size:13px;color:#7a3b2a;font-weight:700}
+
+  .hero{
+    position:relative;border-radius:4px;padding:8px 10px 9px;
+    background:linear-gradient(180deg,#2f2318,#47341f 60%,#2f2318);
+    border:1px solid #1d130b;box-shadow:inset 0 0 0 1px #b08b4f55, inset 0 0 18px #0008;
+    color:#f6e7c8;overflow:hidden;
+  }
+  .hero::after{content:"";position:absolute;right:-30px;top:-40px;width:120px;height:120px;border-radius:50%;background:radial-gradient(#e6c97922,transparent 70%)}
+  .hero .lab{font-size:10px;color:#c9b58c;display:flex;align-items:center;gap:5px}
+  .hero .lab .tag{margin-left:auto;font-size:9px;padding:1px 5px;border:1px solid #8f6f42;border-radius:2px;color:#e6c979}
+  .hero .big{
+    font-size:clamp(26px,3.4vw,38px);line-height:1.1;margin:2px 0 4px;letter-spacing:-.5px;
+    color:#ffe9b0;text-shadow:0 2px 0 #000,0 0 14px #e6c97955;
+    font-variant-numeric:tabular-nums;
+  }
+  .hero .big.done{color:#9ce8a0;text-shadow:0 2px 0 #000,0 0 16px #6f6}
+  .bar{position:relative;height:13px;border-radius:2px;background:#17110b;border:1px solid #000;box-shadow:inset 0 1px 3px #000}
+  .bar i{
+    display:block;height:100%;width:0;border-radius:1px;
+    background:linear-gradient(180deg,#ffe08a,#c9a24a 45%,#8a6a1f);
+    box-shadow:0 0 8px #e6c97988;transition:width .4s ease;
+  }
+  .bar span{position:absolute;inset:0;text-align:center;font-size:9px;line-height:12px;color:#fff;text-shadow:0 1px 0 #000}
+  .hero .sub{display:flex;gap:8px;margin-top:5px;font-size:10px;color:#c9b58c;flex-wrap:wrap}
+  .hero .sub b{color:#ffe9b0;font-weight:400}
+
+  .addpanel{display:flex;flex-direction:column;gap:5px}
+  .addrow{display:flex;gap:5px}
+  .addrow input{
+    flex:1;min-width:0;font-family:inherit;font-size:13px;color:var(--ink);
+    padding:8px 9px;border-radius:3px;border:1px solid #9b7a4c;background:linear-gradient(#fffaf0,#f2e6c9);
+    box-shadow:inset 1px 1px 2px #0002;outline:none;
+  }
+  .addrow input:focus{border-color:#7a3b2a;box-shadow:inset 0 0 0 1px #c9a24a}
+  .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+  .quick .btn{font-size:11px;padding:6px 0}
+  details.diff{font-size:10px;color:#7a5a33}
+  details.diff summary{cursor:pointer;padding:2px 0;color:#8a6a3f}
+  .diffrow{display:flex;align-items:center;gap:4px;margin-top:4px}
+  .diffrow input{
+    width:100%;min-width:0;font-family:inherit;font-size:11px;padding:5px 6px;border-radius:3px;
+    border:1px solid #b79a6b;background:#fffaf0;outline:none;text-align:right;
+  }
+  .diffrow .arw{color:#a5834f}
+  .diffrow .btn{font-size:10px;padding:5px 6px}
+
+  .timegrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;padding-top:2px}
+  .timegrid .tf{display:flex;align-items:center;gap:4px;font-size:10px;color:#7a5a33;white-space:nowrap;background:#fff8e7aa;border:1px solid #c4ab7b;border-radius:3px;padding:3px 6px}
+  .timegrid .tf i{font-style:normal;font-size:10px;color:#8a6a3f}
+  .timegrid input{
+    width:100%;min-width:0;flex:1;font-family:inherit;font-size:12px;text-align:right;padding:4px 3px;border-radius:2px;
+    border:0;border-bottom:1px solid #d5bd8e;background:transparent;outline:none;
+  }
+  .timegrid input:focus{border-bottom-color:#7a3b2a}
+  .eta{grid-column:1/-1;display:flex;gap:8px;font-size:11px;color:#5b3a22;background:#00000008;border:1px dashed #b79a6b;border-radius:3px;padding:5px 7px}
+  .eta b{color:#7a3b2a}
+  .eta .sp{margin-left:auto;color:#8a6a3f;font-size:10px}
+  .tipbox{
+    margin-top:auto;font-size:10px;line-height:1.55;color:#8a6a3f;background:#00000006;
+    border:1px dashed #c4ab7b;border-radius:3px;padding:6px 8px;
+  }
+  .tipbox b{color:#6b4a2e;font-weight:400}
+  .minisum{display:flex;flex-direction:column;gap:4px;margin-top:auto}
+  .minisum div{display:flex;align-items:center;gap:6px;font-size:10px;color:#8a6a3f;border-bottom:1px dotted #c4ab7b;padding-bottom:3px}
+  .minisum div:last-child{border-bottom:0}
+  .minisum span{flex:0 0 58px}
+  .minisum b{margin-left:auto;font-size:11px;color:#6b3a24;font-weight:400}
+
+  /* ───────── 기록 카드 ───────── */
+  .logsum{display:flex;gap:6px;font-size:10px;color:#6b4a2e;flex-wrap:wrap}
+  .logsum b{color:#7a3b2a}
+  .card-log ul.loglist{flex:1;min-height:0}
+  ul.loglist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+  ul.loglist li{
+    display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:6px;
+    font-size:11px;padding:5px 6px;border-radius:3px;background:#fff8e7aa;border:1px solid #d5bd8e;
+  }
+  ul.loglist li .t{color:#8a6a3f;font-size:10px}
+  ul.loglist li .e{color:#7a3b2a}
+  ul.loglist li .d{font-size:10px;color:#a5834f}
+  ul.loglist li .x{border:0;background:transparent;color:#a5834f;cursor:pointer;font-size:12px;line-height:1;padding:2px 3px}
+  ul.loglist li .x:hover{color:#a83232}
+  ul.loglist li.new{animation:pop .35s ease}
+  @keyframes pop{from{transform:scale(.96);background:#e6c97955}to{transform:none}}
+  .logempty{font-size:11px;color:#8a6a3f;text-align:center;padding:18px 4px;border:1px dashed #c4ab7b;border-radius:4px;background:#00000006}
+  .logfoot{display:flex;gap:5px;margin-top:auto}
+  .logfoot .btn{flex:1}
+
+  /* ───────── 모바일 탭 ───────── */
+  @media (max-width: 980px){
+    .frame{height:auto;min-height:100dvh;padding:6px 8px 10px}
+    main.board{grid-template-columns:1fr;flex:none}
+    .card{overflow:visible}
+    .scene{max-height:none}
+    .card-log{display:none}
+    body[data-tab="log"] .card-log{display:flex}
+    body[data-tab="log"] .card-char,body[data-tab="log"] .card-calc{display:none}
+    .mtabs{
+      display:grid;grid-template-columns:1fr 1fr;gap:6px;
+    }
+    .mtabs button{
+      font-family:inherit;font-size:13px;padding:9px 6px;border-radius:4px;cursor:pointer;
+      color:#e8d7b4;background:linear-gradient(#5a3d26,#3a2718);border:1px solid #241508;
+      box-shadow:inset 0 1px 0 #8a6a42;
+    }
+    .mtabs button.on{color:#ffe9b0;background:linear-gradient(#7a3b2a,#4d2117);border-color:#c9a24a}
+    .mtabs button b{font-size:10px;background:#00000055;padding:1px 5px;border-radius:8px;margin-left:4px}
+    header.top{display:grid;grid-template-columns:1fr;gap:6px;padding:6px 8px}
+    .top .spacer{display:none}
+    .brand h1{font-size:13px}
+    .brand h1 small{display:none}
+    .top .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+    .top .tools .lbl{display:inline}
+    .top .tools .btn{font-size:11px;padding:6px 2px;text-align:center}
+    .profile-wrap{grid-column:1/-1;width:100%}
+    select.profile{max-width:none;flex:1}
+    body[data-tab="log"] .card-log{min-height:calc(100dvh - 210px)}
+    .card{padding:7px 8px 8px;gap:5px}
+    .card-char{
+      display:grid;gap:4px 8px;
+      grid-template-columns:112px minmax(0,1fr);
+      grid-template-areas:"head head" "scene nick" "scene jobs" "scene stage" "prof prof";
+      align-items:center;
+    }
+    .card-char h2{grid-area:head}
+    .card-char .scene{grid-area:scene;aspect-ratio:1/1;max-height:none}
+    .card-char .nickrow{grid-area:nick}
+    .card-char #jobRow{grid-area:jobs}
+    .card-char .stage-line{grid-area:stage;font-size:10px;padding:4px 6px}
+    .card-char .prof-line{grid-area:prof;display:none}
+    .shot-empty{gap:4px;padding:8px 6px}
+    .shot-empty .ico{font-size:18px}
+    .shot-empty .ttl{display:none}
+    .shot-empty .hint{font-size:9px;line-height:1.5}
+    .shot-empty .hint .full{display:none}
+    .shot-empty .hint .mini{display:inline}
+    .shot-empty .btn{font-size:9px;padding:4px 5px}
+    .shot-actions{padding:3px 2px 4px;gap:3px}
+    .shot-actions button{font-size:9px;padding:4px 5px}
+    .card-char .minisum{display:none}
+    .card-char .nickrow input{font-size:12px;padding:6px 8px}
+    .card-char .stage-line{font-size:9px}
+    .tipbox{display:none}
+    .hero{padding:6px 8px 7px}
+    .hero .big{font-size:24px;margin:0 0 3px}
+    .needbox b{font-size:8px}
+    .needbox span{font-size:11px}
+    .needbox.total span{font-size:12px}
+    .promo-top > span:first-child{display:none}
+    .promo-strip{padding:5px 6px}
+    .hero .sub{font-size:9px;margin-top:3px}
+    .addrow input{padding:7px 8px;font-size:12px}
+    .addrow .btn{padding:6px 8px;font-size:11px}
+    .scene .overlay{top:3%}
+    .nickplate{font-size:9px;padding:1px 6px}
+    .gauges{width:82px}
+    .gauge span{font-size:7px}
+    .card-calc{overflow:visible}
+  }
+  @media (max-width: 420px){
+    body{font-size:13px}
+    .quick{grid-template-columns:repeat(4,1fr)}
+    .quick .btn{font-size:10px}
+    .hero .big{font-size:24px}
+    .stagebtn span{display:none}
+  }
+
+  /* ───────── 모달 ───────── */
+  dialog{
+    border:0;padding:0;background:transparent;max-width:100vw;max-height:100dvh;color:var(--ink);
+  }
+  dialog::backdrop{background:#0d0904cc;backdrop-filter:blur(2px)}
+  .sheet{
+    width:min(560px,94vw);max-height:88dvh;display:flex;flex-direction:column;gap:9px;
+    padding:12px 13px;border-radius:6px;
+    background:linear-gradient(180deg,var(--paper),var(--paper2));
+    border:2px solid #7a5a33;box-shadow:inset 0 0 0 1px #fff8e6, 0 10px 30px #000a;
+  }
+  .sheet.wide{width:min(720px,96vw)}
+  .sheet h3{margin:0;font-size:14px;color:#6b4a2e;display:flex;align-items:center;gap:6px}
+  .sheet h3 .x{margin-left:auto;border:0;background:transparent;font-family:inherit;font-size:16px;color:#8a6a3f;cursor:pointer;padding:0 3px}
+  .sheet .body{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:9px}
+  .sheet .foot{display:flex;gap:6px;justify-content:flex-end}
+
+  .memo{font-size:10px;color:#8a6a3f;line-height:1.5}
+
+  table.ptable{width:100%;border-collapse:collapse;font-size:11px;background:#fff8e7aa}
+  table.ptable th,table.ptable td{border:1px solid #c4ab7b;padding:4px 5px;text-align:center}
+  table.ptable th{background:#e6d5b0;color:#5b3a22;font-weight:400;font-size:10px}
+  table.ptable td.l{text-align:left;color:#7a5a33}
+  table.ptable tr:nth-child(even) td{background:#ffffff55}
+  .tblh{font-size:11px;color:#7a3b2a;margin:4px 0 0;display:flex;align-items:center;gap:5px}
+  .tblh::before{content:"◆";font-size:8px;color:var(--gold)}
+  .tabrow{display:flex;gap:4px}
+
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:4px;font-size:12px;
+    background:#241708f2;color:#ffe9b0;border:1px solid #c9a24a;box-shadow:0 6px 18px #0008;
+    transition:opacity .2s, transform .2s;z-index:99;max-width:92vw;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .toast button{font-family:inherit;font-size:11px;padding:3px 7px;border-radius:3px;border:1px solid #c9a24a;background:#00000040;color:#ffe9b0;cursor:pointer}
+  .toast.bad{border-color:#c05a4a;color:#ffd9cf}
+
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body data-tab="calc">
+<div class="frame">
+
+  <header class="top">
+    <div class="brand">
+      <div class="crest">⚔️</div>
+      <h1>체마 계산기 · 경험치 수첩<small>바람의나라 옛날 감성 계산기</small></h1>
+    </div>
+    <div class="spacer"></div>
+    <div class="tools">
+      <div class="profile-wrap">
+        <span aria-hidden="true">👤</span>
+        <select id="profileSelect" class="profile" aria-label="캐릭터 프로필 선택"></select>
+        <button id="btnNewProfile" class="btn ghost sm" title="새 캐릭터 프로필">＋</button>
+        <button id="btnDelProfile" class="btn ghost sm" title="현재 캐릭터 삭제">🗑</button>
+      </div>
+      <button id="btnOpenTable" class="btn sm">📜 <span class="lbl">체마표</span></button>
+      <button id="btnExport" class="btn sm" title="JSON 백업 내려받기">⬇ <span class="lbl">백업</span></button>
+      <button id="btnImport" class="btn sm" title="JSON 복원">⬆ <span class="lbl">복원</span></button>
+      <input type="file" id="fileImport" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <nav class="mtabs" aria-label="화면 전환">
+    <button data-tab="calc" class="on">🧮 계산</button>
+    <button data-tab="log">📖 사냥 기록 <b id="logCount">0</b></button>
+  </nav>
+
+  <main class="board">
+
+    <!-- ══════ 캐릭터 ══════ -->
+    <section class="card card-char" aria-label="내 캐릭터">
+      <h2><span class="orn">❖</span> 내 캐릭터 <span class="right" id="charHint">자동 저장</span></h2>
+
+      <div class="scene is-empty" id="scene" role="button" tabindex="0" aria-label="내 캐릭터 스샷 넣기">
+        <img id="avatarPhoto" alt="내 캐릭터 스샷" hidden>
+        <div class="shot-empty" id="shotEmpty">
+          <div class="ico" aria-hidden="true">🖼️</div>
+          <div class="ttl">캐릭터 스샷</div>
+          <div class="hint"><span class="full">여기를 누르거나<br>스크린샷을 붙여넣기(Ctrl+V) / 드래그하세요</span><span class="mini">여기를 탭해서<br>스샷 넣기</span></div>
+          <button class="btn sm jsPick" type="button">📷 스샷 넣기</button>
+        </div>
+        <div class="overlay" id="sceneOverlay" hidden>
+          <div class="nickplate empty" id="nickPlate">닉네임</div>
+          <div class="gauges">
+            <div class="gauge che" title="체력"><i id="gaugeChe"></i><span id="gaugeCheTxt">체력</span></div>
+            <div class="gauge ma" title="마력"><i id="gaugeMa"></i><span id="gaugeMaTxt">마력</span></div>
+          </div>
+        </div>
+        <div class="shot-actions" id="shotActions" hidden>
+          <button type="button" id="btnShotChange">스샷 바꾸기</button>
+          <button type="button" id="btnShotClear" class="del">지우기</button>
+        </div>
+      </div>
+
+      <div class="nickrow">
+        <input id="nickInput" maxlength="12" placeholder="닉네임 입력 (각자)" aria-label="닉네임">
+      </div>
+
+      <div class="chips" id="jobRow" role="group" aria-label="직업">
+        <button class="chip" data-job="warrior">전사</button>
+        <button class="chip" data-job="rogue">도적</button>
+        <button class="chip" data-job="shaman">주술사</button>
+        <button class="chip" data-job="taoist">도사</button>
+      </div>
+
+      <div class="stage-line">
+        <b id="stageName">도적 · 태성</b>
+        <span id="stageKind">격수</span>
+        <span class="hint" id="stageHint"></span>
+      </div>
+
+      <div class="minisum">
+        <div><span>예상 현재</span><b id="miniStat">체 260만 · 마 65만</b></div>
+        <div><span>오늘 사냥</span><b id="miniToday">0억</b></div>
+        <div><span>남은 경험치</span><b id="miniRemain">20조</b></div>
+      </div>
+
+      <input type="file" id="filePhoto" accept="image/*" hidden>
+      <div class="prof-line" id="profLine">프로필 1개 · 이 브라우저에 저장</div>
+    </section>
+
+    <!-- ══════ 계산 ══════ -->
+    <section class="card card-calc" aria-label="체마 계산">
+      <h2><span class="orn">❖</span> 체마 계산 <span class="right" id="jobTypeHint"></span></h2>
+
+      <div class="promo-strip">
+        <div class="promo-top">
+          <span>승급 기준으로 목표 채우기</span>
+          <span class="seg" id="promoSeg">
+            <button data-mode="chal" class="on">칼승</button>
+            <button data-mode="full">풀승</button>
+          </span>
+        </div>
+        <div class="stagebtns" id="stageBtns"></div>
+      </div>
+
+      <div class="statrows">
+        <div class="statrow">
+          <div class="lb"><b>체력</b>현재</div>
+          <div class="field"><input id="curChe" inputmode="decimal" aria-label="현재 체력"><span class="unit">만</span></div>
+          <div class="arw">→</div>
+          <div class="field tgt"><input id="tgtChe" inputmode="decimal" aria-label="목표 체력"><span class="unit">만</span></div>
+        </div>
+        <div class="statrow">
+          <div class="lb"><b>마력</b>현재</div>
+          <div class="field"><input id="curMa" inputmode="decimal" aria-label="현재 마력"><span class="unit">만</span></div>
+          <div class="arw">→</div>
+          <div class="field tgt"><input id="tgtMa" inputmode="decimal" aria-label="목표 마력"><span class="unit">만</span></div>
+        </div>
+      </div>
+
+      <div class="needrow">
+        <div class="needbox"><b>필요 체력 경험치</b><span id="needChe">—</span></div>
+        <div class="needbox"><b>필요 마력 경험치</b><span id="needMa">—</span></div>
+        <div class="needbox total"><b>총 필요 경험치</b><span id="needTotal">—</span></div>
+      </div>
+
+      <div class="hero">
+        <div class="lab">남은 필요 경험치 <span class="tag" id="remainTag">진행 중</span></div>
+        <div class="big" id="remainBig">20조</div>
+        <div class="bar"><i id="barFill"></i><span id="barPct">0%</span></div>
+        <div class="sub">
+          <span>누적 <b id="cumBig">0억</b></span>
+          <span>오늘 <b id="todayBig">0억</b></span>
+          <span class="sp" style="margin-left:auto">체력 먼저 반영</span>
+        </div>
+      </div>
+
+      <div class="addpanel">
+        <div class="addrow">
+          <input id="expInput" placeholder="오늘 사냥 경험치 — 2000억 / 1.5조" aria-label="오늘 사냥한 경험치">
+          <button id="btnAdd" class="btn primary">＋ 사냥 기록</button>
+        </div>
+        <div class="quick">
+          <button class="btn" data-add="500">＋500억</button>
+          <button class="btn" data-add="1000">＋1,000억</button>
+          <button class="btn" data-add="2000">＋2,000억</button>
+          <button class="btn" data-add="5000">＋5,000억</button>
+        </div>
+        <details class="diff">
+          <summary>사냥 전 / 후 경험치로 차이 계산</summary>
+          <div class="diffrow">
+            <input id="beforeExp" placeholder="사냥 전 (예: 19조)" aria-label="사냥 전 경험치">
+            <span class="arw">→</span>
+            <input id="afterExp" placeholder="사냥 후" aria-label="사냥 후 경험치">
+            <button class="btn" id="btnDiff">차이</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="timegrid">
+        <label class="tf">시간당<input id="perHour" inputmode="decimal" placeholder="0"><i>억</i></label>
+        <label class="tf">바퀴당<input id="perRound" inputmode="decimal" placeholder="0"><i>억</i></label>
+        <div class="eta">
+          <span>예상 시간 <b id="etaTime">—</b></span>
+          <span>예상 바퀴 <b id="etaRound">—</b></span>
+          <span class="sp" id="etaWhen"></span>
+        </div>
+      </div>
+
+      <div class="tipbox">
+        <b>2000억</b> · <b>1.5조</b> · <b>1조 5000억</b> 처럼 적으면 돼요. 사냥 전/후를 넣으면 차이만 계산하고, 입력한 내용은 이 브라우저에 자동 저장됩니다.
+      </div>
+    </section>
+
+    <!-- ══════ 기록 ══════ -->
+    <section class="card card-log" aria-label="사냥 기록">
+      <h2><span class="orn">❖</span> 사냥 기록 <span class="right" id="logHead">오늘 0억</span></h2>
+      <div class="logsum">
+        <span>총 누적 <b id="logSum">0억</b></span>
+        <span>기록 <b id="logCnt">0</b>건</span>
+      </div>
+      <ul class="loglist scroll" id="logList"></ul>
+      <div class="logempty" id="logEmpty">아직 사냥 기록이 없어요.<br>오늘 사냥한 경험치를 더해 보세요.</div>
+      <div class="logfoot">
+        <button class="btn sm" id="btnUndo">↶ 되돌리기</button>
+        <button class="btn sm" id="btnClearLog">전체 삭제</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ══════ 체마표 ══════ -->
+<dialog id="tableDlg">
+  <div class="sheet wide">
+    <h3>📜 체마표 · 승급 기준 <button class="x" data-close>✕</button></h3>
+    <div class="tabrow" id="tableTabs">
+      <button class="chip on" data-tt="promo">승급 기준</button>
+      <button class="chip" data-tt="gyeoksu">격수 체마표</button>
+      <button class="chip" data-tt="bigyeoksu">비격수 체마표</button>
+    </div>
+    <div class="body" id="tableBody"></div>
+    <div class="foot"><button class="btn dark" data-close>닫기</button></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var E = window.BaramEngine;
+
+  var LSKEY = 'baram.chema.v1';
+  var $ = function (id) { return document.getElementById(id); };
+  var state, ui = { tab: 'calc', promo: 'chal', tableTab: 'promo' };
+
+  /* ───────── 저장/불러오기 ───────── */
+  function uid() { return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+
+  function seedProfile() {
+    return {
+      id: uid(),
+      nick: '',
+      job: 'rogue',
+      photo: null,
+      calc: { che: 260, ma: 65, tche: 270, tma: 65, perHour: 0, perRound: 0 },
+      logs: []
+    };
+  }
+  function seedState() {
+    var p = seedProfile();
+    return { v: 1, activeId: p.id, profiles: [p] };
+  }
+  function normalizeProfile(p) {
+    var d = seedProfile();
+    p = p || {};
+    var out = {
+      id: p.id || uid(),
+      nick: typeof p.nick === 'string' ? p.nick.slice(0, 20) : '',
+      job: E.JOBS[p.job] ? p.job : 'rogue',
+      photo: (typeof p.photo === 'string' && /^data:image\//.test(p.photo)) ? p.photo : null,
+      calc: {
+        che: clamp(num(p.calc && p.calc.che), d.calc.che),
+        ma: clamp(num(p.calc && p.calc.ma), d.calc.ma),
+        tche: clamp(num(p.calc && p.calc.tche), d.calc.tche),
+        tma: clamp(num(p.calc && p.calc.tma), d.calc.tma),
+        perHour: Math.max(0, num(p.calc && p.calc.perHour)),
+        perRound: Math.max(0, num(p.calc && p.calc.perRound))
+      },
+      logs: Array.isArray(p.logs) ? p.logs.filter(function (l) { return l && isFinite(num(l.eok)) && num(l.eok) > 0; }).map(function (l) {
+        return { id: l.id || uid(), ts: num(l.ts) || Date.now(), eok: num(l.eok) };
+      }).slice(-500) : []
+    };
+    return out;
+  }
+  function clamp(v, def) { return (isFinite(v) && v >= 0) ? Math.min(E.STAT_MAX, v) : def; }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(LSKEY);
+      if (!raw) return seedState();
+      var data = JSON.parse(raw);
+      if (!data || !Array.isArray(data.profiles) || !data.profiles.length) return seedState();
+      var profiles = data.profiles.map(normalizeProfile);
+      var activeId = profiles.some(function (p) { return p.id === data.activeId; }) ? data.activeId : profiles[0].id;
+      return { v: 1, activeId: activeId, profiles: profiles };
+    } catch (e) { return seedState(); }
+  }
+  function save() {
+    try { localStorage.setItem(LSKEY, JSON.stringify(state)); }
+    catch (e) { toast('저장 공간이 부족해요. 스샷 용량을 줄이거나 백업 후 정리해 주세요.', null, true); }
+  }
+  function P() {
+    return state.profiles.find(function (p) { return p.id === state.activeId; }) || state.profiles[0];
+  }
+
+  /* ───────── 계산 ───────── */
+  function needs(p) { return E.needExp(p.job, p.calc.che, p.calc.ma, p.calc.tche, p.calc.tma); }
+  function todayStr(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+  function compute(p) {
+    var job = E.JOBS[p.job];
+    var need = needs(p);
+    var cum = p.logs.reduce(function (s, l) { return s + num(l.eok); }, 0);
+    var remain = Math.max(0, +(need.total - cum).toFixed(4));
+    var pct = need.total > 0 ? Math.min(100, cum / need.total * 100) : (cum > 0 ? 100 : 0);
+    var gChe = Math.min(cum, need.che);
+    var gMa = Math.max(0, Math.min(cum - need.che, need.ma));
+    var effChe = E.addExp(job.type, 'che', p.calc.che, gChe).value;
+    var effMa = E.addExp(job.type, 'ma', p.calc.ma, gMa).value;
+    var t = todayStr();
+    var today = p.logs.reduce(function (s, l) { return s + (todayStr(new Date(l.ts)) === t ? num(l.eok) : 0); }, 0);
+    var stage = E.stageIndex(p.job, effChe, effMa);
+    return {
+      job: job, need: need, cum: cum, remain: remain, pct: pct,
+      effChe: effChe, effMa: effMa, today: today, stage: stage, done: remain <= 0 && need.total > 0
+    };
+  }
+
+  /* ───────── 렌더 ───────── */
+  function setVal(el, v) {
+    if (document.activeElement === el) return;
+    el.value = v;
+  }
+  function renderProfileSelect() {
+    var sel = $('profileSelect');
+    sel.innerHTML = '';
+    state.profiles.forEach(function (p, i) {
+      var o = document.createElement('option');
+      o.value = p.id;
+      o.textContent = (p.nick && p.nick.trim() ? p.nick.trim() : '캐릭터 ' + (i + 1)) + ' · ' + E.JOBS[p.job].name;
+      if (p.id === state.activeId) o.selected = true;
+      sel.appendChild(o);
+    });
+    $('profLine').textContent = '프로필 ' + state.profiles.length + '개 · 이 브라우저에 저장';
+  }
+
+  function renderChar(c) {
+    var p = P();
+    $('nickPlate').textContent = (p.nick && p.nick.trim()) ? p.nick.trim() : '닉네임';
+    $('nickPlate').classList.toggle('empty', !(p.nick && p.nick.trim()));
+
+    var hasShot = !!p.photo;
+    var img = $('avatarPhoto');
+    if (hasShot) {
+      if (img.getAttribute('src') !== p.photo) img.src = p.photo;
+    } else if (img.hasAttribute('src')) {
+      img.removeAttribute('src');
+    }
+    img.hidden = !hasShot;
+    $('shotEmpty').hidden = hasShot;
+    $('sceneOverlay').hidden = !hasShot;
+    $('shotActions').hidden = !hasShot;
+    $('scene').classList.toggle('is-empty', !hasShot);
+    $('scene').classList.toggle('has-shot', hasShot);
+    $('scene').setAttribute('aria-label', hasShot ? '내 캐릭터 스샷 (바꾸기·지우기 버튼 사용)' : '내 캐릭터 스샷 넣기');
+
+    // 게이지: 현재 → 목표
+    var chePct = p.calc.tche > p.calc.che ? (c.effChe - p.calc.che) / (p.calc.tche - p.calc.che) * 100 : (c.effChe >= p.calc.tche ? 100 : 0);
+    var maPct = p.calc.tma > p.calc.ma ? (c.effMa - p.calc.ma) / (p.calc.tma - p.calc.ma) * 100 : (c.effMa >= p.calc.tma ? 100 : 0);
+    $('gaugeChe').style.width = Math.max(0, Math.min(100, chePct)) + '%';
+    $('gaugeMa').style.width = Math.max(0, Math.min(100, maPct)) + '%';
+    $('gaugeCheTxt').textContent = E.formatStat(Math.round(c.effChe * 100) / 100);
+    $('gaugeMaTxt').textContent = E.formatStat(Math.round(c.effMa * 100) / 100);
+    $('miniStat').textContent = '체 ' + E.formatStat(c.effChe) + ' · 마 ' + E.formatStat(c.effMa);
+    $('miniToday').textContent = E.formatExp(c.today);
+    $('miniRemain').textContent = c.done ? '목표 달성 🎉' : E.formatExp(c.remain);
+
+    // 직업 / 단계
+    Array.prototype.forEach.call($('jobRow').children, function (b) {
+      b.classList.toggle('on', b.getAttribute('data-job') === p.job);
+    });
+    var stageName = c.stage >= 0 ? c.job.stages[c.stage] : c.job.stages[0];
+    $('stageName').textContent = c.job.name + ' · ' + stageName;
+    $('stageKind').textContent = c.job.type === 'gyeoksu' ? '격수' : '비격수';
+    var next = c.job.promo[c.stage + 1];
+    $('stageHint').textContent = c.stage < 0
+      ? (c.job.promo[0].stage + ' 칼승 전')
+      : (next ? '다음 ' + next.stage + '까지' : '최고 단계');
+    $('jobTypeHint').textContent = c.job.type === 'gyeoksu' ? '전사·도적 = 격수' : '주술사·도사 = 비격수';
+  }
+
+  function renderPromo(c) {
+    var p = P(), job = c.job;
+    var box = $('stageBtns');
+    box.innerHTML = '';
+    job.promo.forEach(function (row, i) {
+      var b = document.createElement('button');
+      b.className = 'stagebtn';
+      b.type = 'button';
+      b.setAttribute('data-stage', i);
+      var req = ui.promo === 'full' ? row.full : row.chal;
+      var txt = req.che != null ? E.formatStat(req.che) : '';
+      if (req.ma != null) txt += ' / ' + E.formatStat(req.ma);
+      b.innerHTML = '<b>' + row.stage + '</b><span>' + txt + '</span>';
+      b.title = row.stage + ' ' + (ui.promo === 'full' ? '풀승' : '칼승') + ' 목표로 설정';
+      if (i === c.stage) b.classList.add('on');
+      b.addEventListener('click', function () { applyPromo(i); });
+      box.appendChild(b);
+    });
+    Array.prototype.forEach.call($('promoSeg').children, function (b) {
+      b.classList.toggle('on', b.getAttribute('data-mode') === ui.promo);
+    });
+  }
+  function applyPromo(i) {
+    var p = P(), row = E.JOBS[p.job].promo[i];
+    var req = ui.promo === 'full' ? row.full : row.chal;
+    p.calc.tche = req.che != null ? req.che : p.calc.tche;
+    p.calc.tma = req.ma != null ? req.ma : p.calc.tma;
+    save(); renderAll();
+    toast(row.stage + ' ' + (ui.promo === 'full' ? '풀승' : '칼승') + ' 목표 · 체력 ' +
+      (req.che != null ? E.formatStat(req.che) : '그대로') +
+      (req.ma != null ? ' / 마력 ' + E.formatStat(req.ma) : ''));
+  }
+
+  function renderCalc(c) {
+    var p = P();
+    setVal($('curChe'), String(p.calc.che));
+    setVal($('curMa'), String(p.calc.ma));
+    setVal($('tgtChe'), String(p.calc.tche));
+    setVal($('tgtMa'), String(p.calc.tma));
+    setVal($('perHour'), p.calc.perHour ? String(p.calc.perHour) : '');
+    setVal($('perRound'), p.calc.perRound ? String(p.calc.perRound) : '');
+
+    $('needChe').textContent = E.formatExp(c.need.che);
+    $('needMa').textContent = E.formatExp(c.need.ma);
+    $('needTotal').textContent = E.formatExp(c.need.total);
+
+    var noTarget = c.need.total <= 0;
+    $('remainBig').textContent = noTarget ? '—' : (c.done ? '목표 달성!' : E.formatExp(c.remain));
+    $('remainBig').classList.toggle('done', c.done && !noTarget);
+    $('remainTag').textContent = noTarget ? '목표 없음' : (c.done ? '완료' : '진행 중');
+    $('barFill').style.width = (noTarget ? 0 : c.pct).toFixed(2) + '%';
+    $('barPct').textContent = noTarget ? '목표 체마를 현재보다 높게' : c.pct.toFixed(c.pct > 0 && c.pct < 10 ? 1 : 0) + '%';
+    $('cumBig').textContent = E.formatExp(c.cum);
+    $('todayBig').textContent = E.formatExp(c.today);
+
+    // 시간/바퀴
+    var h = p.calc.perHour > 0 ? c.remain / p.calc.perHour : 0;
+    $('etaTime').textContent = h > 0 ? E.formatHours(h) : (c.done ? '완료' : '—');
+    $('etaRound').textContent = p.calc.perRound > 0 ? Math.ceil(c.remain / p.calc.perRound).toLocaleString() + '바퀴' : '—';
+    if (h > 0) {
+      var d = new Date(Date.now() + h * 3600 * 1000);
+      var t = todayStr(d) === todayStr() ? '오늘 ' : (todayStr(new Date(Date.now() + 86400000)) === todayStr(d) ? '내일 ' : (d.getMonth() + 1) + '/' + d.getDate() + ' ');
+      $('etaWhen').textContent = t + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ' 완료';
+    } else {
+      $('etaWhen').textContent = '';
+    }
+  }
+
+  function renderLogs(c) {
+    var p = P(), ul = $('logList');
+    ul.innerHTML = '';
+    var list = p.logs.slice().reverse();
+    list.forEach(function (l, idx) {
+      var li = document.createElement('li');
+      if (idx === 0 && ui.lastAdded === l.id) li.className = 'new';
+      var d = new Date(l.ts);
+      var hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+      var when = todayStr(d) === todayStr() ? hm : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm;
+      li.innerHTML = '<span class="t">' + when + '</span>' +
+        '<span class="e">＋' + E.formatExp(l.eok) + '</span>';
+      var x = document.createElement('button');
+      x.className = 'x'; x.type = 'button'; x.textContent = '×'; x.title = '이 기록 삭제';
+      x.addEventListener('click', function () { removeLog(l.id); });
+      li.appendChild(x);
+      ul.appendChild(li);
+    });
+    $('logEmpty').style.display = p.logs.length ? 'none' : 'block';
+    ul.style.display = p.logs.length ? 'flex' : 'none';
+    $('logSum').textContent = E.formatExp(c.cum);
+    $('logCnt').textContent = p.logs.length;
+    $('logHead').textContent = '오늘 ' + E.formatExp(c.today);
+    $('logCount').textContent = p.logs.length;
+    $('btnUndo').disabled = !p.logs.length;
+    $('btnClearLog').disabled = !p.logs.length;
+  }
+
+  function renderAll() {
+    var p = P(), c = compute(p);
+    if (document.activeElement !== $('nickInput')) $('nickInput').value = p.nick;
+    renderProfileSelect();
+    renderChar(c);
+    renderPromo(c);
+    renderCalc(c);
+    renderLogs(c);
+  }
+
+  /* ───────── 경험치 기록 ───────── */
+  function addLog(eok, label) {
+    if (!(eok > 0)) return false;
+    var p = P();
+    var l = { id: uid(), ts: Date.now(), eok: Math.round(eok * 10000) / 10000 };
+    p.logs.push(l);
+    if (p.logs.length > 500) p.logs = p.logs.slice(-500);
+    ui.lastAdded = l.id;
+    save(); renderAll();
+    var c = compute(p);
+    toast('＋' + E.formatExp(l.eok) + ' 기록 · 남은 ' + (c.done ? '목표 달성!' : E.formatExp(c.remain)), function () {
+      removeLog(l.id, true);
+    });
+    return true;
+  }
+  function removeLog(id, silent) {
+    var p = P();
+    var i = p.logs.findIndex(function (l) { return l.id === id; });
+    if (i < 0) return;
+    var back = p.logs[i];
+    p.logs.splice(i, 1);
+    save(); renderAll();
+    if (!silent) toast('기록 1건을 지웠어요 (−' + E.formatExp(back.eok) + ')', function () {
+      p.logs.push(back); p.logs.sort(function (a, b) { return a.ts - b.ts; }); save(); renderAll();
+    });
+  }
+
+  /* ───────── 이벤트 ───────── */
+  function bind() {
+    // 프로필
+    $('profileSelect').addEventListener('change', function (e) {
+      state.activeId = e.target.value; save(); clearEntry(); renderAll();
+    });
+    $('btnNewProfile').addEventListener('click', function () {
+      var p = seedProfile();
+      state.profiles.push(p); state.activeId = p.id; save(); renderAll();
+      $('nickInput').focus();
+      toast('새 캐릭터를 만들었어요. 닉네임을 입력해 주세요.');
+    });
+    $('btnDelProfile').addEventListener('click', function () {
+      if (state.profiles.length <= 1) { toast('캐릭터는 최소 1개는 있어야 해요.', null, true); return; }
+      var p = P();
+      if (!confirm('“' + (p.nick || '캐릭터') + '” 프로필과 사냥 기록을 지울까요?')) return;
+      state.profiles = state.profiles.filter(function (x) { return x.id !== p.id; });
+      state.activeId = state.profiles[0].id;
+      save(); renderAll(); toast('프로필을 삭제했어요.');
+    });
+
+    // 닉네임
+    $('nickInput').addEventListener('input', function (e) {
+      P().nick = e.target.value.slice(0, 12);
+      save();
+      $('nickPlate').textContent = P().nick.trim() || '닉네임';
+      $('nickPlate').classList.toggle('empty', !P().nick.trim());
+      renderProfileSelect();
+    });
+
+    // 직업
+    Array.prototype.forEach.call($('jobRow').children, function (b) {
+      b.addEventListener('click', function () {
+        var job = b.getAttribute('data-job');
+        if (!E.JOBS[job]) return;
+        P().job = job;
+        // 비격수 ↔ 격수 전환 시 승급 단계에 맞는 안내
+        save(); renderAll();
+        toast(E.JOBS[job].name + ' · ' + (E.JOBS[job].type === 'gyeoksu' ? '격수' : '비격수') + '로 바꿨어요.');
+      });
+    });
+
+    // 칼승/풀승
+    Array.prototype.forEach.call($('promoSeg').children, function (b) {
+      b.addEventListener('click', function () {
+        ui.promo = b.getAttribute('data-mode');
+        renderPromo(compute(P()));
+      });
+    });
+
+    // 스탯 입력
+    [['curChe', 'che'], ['curMa', 'ma'], ['tgtChe', 'tche'], ['tgtMa', 'tma']].forEach(function (pair) {
+      var el = $(pair[0]);
+      el.addEventListener('input', function () {
+        var v = E.parseStat(el.value);
+        if (v == null) return;
+        P().calc[pair[1]] = v;
+        save(); renderAll();
+      });
+      el.addEventListener('blur', function () {
+        el.value = String(P().calc[pair[1]]);
+      });
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter') el.blur(); });
+    });
+
+    // 경험치 추가
+    $('btnAdd').addEventListener('click', function () { addFromInput(); });
+    $('expInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') addFromInput(); });
+    Array.prototype.forEach.call(document.querySelectorAll('.quick .btn'), function (b) {
+      b.addEventListener('click', function () {
+        var v = Number(b.getAttribute('data-add'));
+        $('expInput').value = '';
+        addLog(v);
+      });
+    });
+    $('btnDiff').addEventListener('click', function () {
+      var a = E.parseExp($('beforeExp').value), z = E.parseExp($('afterExp').value);
+      if (a == null || z == null) { toast('사냥 전·후 경험치를 숫자로 넣어 주세요. 예) 19조 5,000억', null, true); return; }
+      if (z <= a) { toast('사냥 후가 더 커야 해요. (전 ' + E.formatExp(a) + ' → 후 ' + E.formatExp(z) + ')', null, true); return; }
+      $('expInput').value = E.formatExp(z - a);
+      toast('차이 ' + E.formatExp(z - a) + ' — [＋ 사냥 기록]을 누르면 더해져요.');
+    });
+
+    // 시간/바퀴
+    $('perHour').addEventListener('input', function (e) {
+      P().calc.perHour = Math.max(0, num(e.target.value.replace(/[^\d.]/g, '')));
+      save(); renderCalc(compute(P()));
+    });
+    $('perHour').addEventListener('blur', function () { $('perHour').value = P().calc.perHour ? String(P().calc.perHour) : ''; });
+    $('perRound').addEventListener('input', function (e) {
+      P().calc.perRound = Math.max(0, num(e.target.value.replace(/[^\d.]/g, '')));
+      save(); renderCalc(compute(P()));
+    });
+    $('perRound').addEventListener('blur', function () { $('perRound').value = P().calc.perRound ? String(P().calc.perRound) : ''; });
+
+    // 기록
+    $('btnUndo').addEventListener('click', function () {
+      var p = P();
+      if (!p.logs.length) return;
+      removeLog(p.logs[p.logs.length - 1].id);
+    });
+    $('btnClearLog').addEventListener('click', function () {
+      var p = P();
+      if (!p.logs.length) return;
+      if (!confirm('사냥 기록 ' + p.logs.length + '건을 모두 지울까요? (되돌릴 수 없어요)')) return;
+      p.logs = []; save(); renderAll(); toast('기록을 모두 지웠어요.');
+    });
+
+    // 스샷 — 파일 선택 / 클립보드 붙여넣기(Ctrl+V) / 드래그 앤 드롭
+    Array.prototype.forEach.call(document.querySelectorAll('.jsPick'), function (b) {
+      b.addEventListener('click', function (e) { e.stopPropagation(); $('filePhoto').click(); });
+    });
+    $('filePhoto').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      handleImageFile(f);
+    });
+    $('btnShotChange').addEventListener('click', function (e) { e.stopPropagation(); $('filePhoto').click(); });
+    $('btnShotClear').addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (!P().photo) { toast('넣은 스샷이 없어요.'); return; }
+      P().photo = null; save(); renderAll(); toast('스샷을 지웠어요. 칸을 누르면 다시 넣을 수 있어요.');
+    });
+
+    var scene = $('scene');
+    scene.addEventListener('click', function () { if (!P().photo) $('filePhoto').click(); });
+    scene.addEventListener('keydown', function (e) {
+      if (!P().photo && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $('filePhoto').click(); }
+    });
+    ['dragenter', 'dragover'].forEach(function (t) {
+      scene.addEventListener(t, function (e) {
+        if (!hasFileDrag(e)) return;
+        e.preventDefault(); scene.classList.add('dragover');
+      });
+    });
+    scene.addEventListener('dragleave', function (e) {
+      if (!scene.contains(e.relatedTarget)) scene.classList.remove('dragover');
+    });
+    scene.addEventListener('drop', function (e) {
+      if (!hasFileDrag(e)) return;
+      e.preventDefault(); e.stopPropagation();
+      scene.classList.remove('dragover');
+      var f = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!f) { toast('이미지 파일을 끌어다 놓아 주세요.', null, true); return; }
+      handleImageFile(f);
+    });
+    // 파일을 잘못 놓아 화면이 파일로 넘어가는 것만 막기
+    window.addEventListener('dragover', function (e) { if (hasFileDrag(e)) e.preventDefault(); });
+    window.addEventListener('drop', function (e) {
+      if (!hasFileDrag(e)) return;
+      e.preventDefault();
+      if (!(e.target && e.target.closest && e.target.closest('.card-char'))) {
+        toast('캐릭터 칸(왼쪽 스샷 자리)에 놓으면 들어가요.', null, true);
+      }
+    });
+    // Win+Shift+S 로 캡처한 스샷을 Ctrl+V 로 바로 붙여넣기
+    document.addEventListener('paste', function (e) {
+      var dt = e.clipboardData;
+      if (!dt) return;
+      var f = null;
+      var items = dt.items || [];
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].kind === 'file' && items[i].type && items[i].type.indexOf('image/') === 0) {
+          f = items[i].getAsFile();
+          if (f) break;
+        }
+      }
+      if (!f && dt.files && dt.files.length && /^image\//.test(dt.files[0].type)) f = dt.files[0];
+      if (!f) return;
+      e.preventDefault();
+      handleImageFile(f);
+    });
+
+    // 모달 열기/닫기
+    $('btnOpenTable').addEventListener('click', openTable);
+    document.querySelectorAll('[data-close]').forEach(function (b) {
+      b.addEventListener('click', function () { b.closest('dialog').close(); });
+    });
+    document.querySelectorAll('dialog').forEach(function (d) {
+      d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    });
+
+    // 백업
+    $('btnExport').addEventListener('click', exportJson);
+    $('btnImport').addEventListener('click', function () { $('fileImport').click(); });
+    $('fileImport').addEventListener('change', importJson);
+
+    // 모바일 탭
+    document.querySelectorAll('.mtabs button').forEach(function (b) {
+      b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 980) document.body.setAttribute('data-tab', 'calc');
+    });
+  }
+
+  function setTab(t) {
+    ui.tab = t;
+    document.body.setAttribute('data-tab', t);
+    document.querySelectorAll('.mtabs button').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tab') === t);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function clearEntry() {
+    $('expInput').value = '';
+    $('beforeExp').value = '';
+    $('afterExp').value = '';
+  }
+
+  function addFromInput() {
+    var el = $('expInput');
+    var v = E.parseExp(el.value);
+    if (v == null || v <= 0) {
+      el.focus();
+      el.animate ? el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 220 }) : null;
+      toast('경험치를 숫자로 넣어 주세요. 예) 2000억, 1.5조', null, true);
+      return;
+    }
+    el.value = '';
+    addLog(v);
+  }
+
+  function hasFileDrag(e) {
+    var t = e.dataTransfer && e.dataTransfer.types;
+    if (!t) return false;
+    return Array.prototype.indexOf.call(t, 'Files') >= 0;
+  }
+
+  function handleImageFile(file) {
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { toast('이미지 파일만 넣을 수 있어요.', null, true); return; }
+    shrinkImage(file, function (dataUrl) {
+      if (!dataUrl) { toast('이미지를 읽지 못했어요. 다른 스샷으로 해보세요.', null, true); return; }
+      P().photo = dataUrl;
+      save(); renderAll();
+      toast('스샷을 캐릭터 칸에 넣었어요.');
+    });
+  }
+
+  function shrinkImage(file, cb) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 640;
+        var w = img.width, h = img.height;
+        var sc = Math.min(1, max / Math.max(w, h));
+        var cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(w * sc));
+        cv.height = Math.max(1, Math.round(h * sc));
+        var ctx = cv.getContext('2d');
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        var out;
+        try { out = cv.toDataURL('image/jpeg', 0.82); } catch (err) { out = null; }
+        cb(out);
+      };
+      img.onerror = function () { cb(null); };
+      img.src = fr.result;
+    };
+    fr.onerror = function () { cb(null); };
+    fr.readAsDataURL(file);
+  }
+
+  /* ───────── 체마표 모달 ───────── */
+  function openTable() { ui.tableTab = ui.tableTab || 'promo'; renderTable(); $('tableDlg').showModal(); }
+  function renderTable() {
+    var body = $('tableBody');
+    Array.prototype.forEach.call($('tableTabs').children, function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tt') === ui.tableTab);
+    });
+    if (!body.dataset.bound) {
+      body.dataset.bound = '1';
+      Array.prototype.forEach.call($('tableTabs').children, function (b) {
+        b.addEventListener('click', function () { ui.tableTab = b.getAttribute('data-tt'); renderTable(); });
+      });
+    }
+    var html = '';
+    if (ui.tableTab === 'promo') {
+      Object.keys(E.JOBS).forEach(function (k) {
+        var j = E.JOBS[k];
+        html += '<div class="tblh">' + j.name + ' 승급 기준 <span style="font-weight:400;color:#8a6a3f;font-size:10px">(' + (j.type === 'gyeoksu' ? '격수' : '비격수') + ')</span></div>';
+        html += '<table class="ptable"><thead><tr><th>승급</th><th>칼승 체력</th><th>칼승 마력</th><th>풀승 체력</th><th>풀승 마력</th></tr></thead><tbody>';
+        j.promo.forEach(function (r) {
+          html += '<tr><td class="l">' + r.stage + '</td><td>' + (r.chal.che != null ? E.formatStat(r.chal.che) : '—') + '</td><td>' +
+            (r.chal.ma != null ? E.formatStat(r.chal.ma) : '—') + '</td><td>' + (r.full.che != null ? E.formatStat(r.full.che) : '—') + '</td><td>' +
+            (r.full.ma != null ? E.formatStat(r.full.ma) : '—') + '</td></tr>';
+        });
+        html += '</tbody></table>';
+      });
+    } else {
+      var type = ui.tableTab, t = E.TABLES[type];
+      html += '<div class="memo">' + t.label + ' 구간별 필요 경험치 · 1만(10,000) 오를 때마다 드는 경험치예요.</div>';
+      [['che', '체력'], ['ma', '마력']].forEach(function (pair) {
+        html += '<div class="tblh">' + pair[1] + ' 구간</div>';
+        html += '<table class="ptable"><thead><tr><th>구간</th><th>1만당 필요 경험치</th><th>50당</th></tr></thead><tbody>';
+        t[pair[0]].forEach(function (row) {
+          var to = row[1] >= 1000 ? '1,000만' : E.formatStat(row[1]);
+          html += '<tr><td class="l">' + E.formatStat(row[0]) + ' ~ ' + to + '</td><td>' + E.formatExp(row[2]) + '</td><td>' + E.formatExp(row[2] / 200) + '</td></tr>';
+        });
+        html += '</tbody></table>';
+      });
+    }
+    body.innerHTML = html;
+  }
+
+  /* ───────── 백업 ───────── */
+  function exportJson() {
+    var data = JSON.stringify({ app: 'baram-chema', v: 1, exportedAt: new Date().toISOString(), state: state }, null, 2);
+    var blob = new Blob([data], { type: 'application/json' });
+    var a = document.createElement('a');
+    var d = new Date();
+    a.href = URL.createObjectURL(blob);
+    a.download = '바람의나라-체마-백업-' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    toast('백업 파일을 내려받았어요.');
+  }
+  function importJson(e) {
+    var f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var data = JSON.parse(fr.result);
+        var src = data && data.state ? data.state : data;
+        if (!src || !Array.isArray(src.profiles) || !src.profiles.length) throw new Error('bad');
+        if (!confirm('지금 캐릭터 ' + state.profiles.length + '개를 백업 파일의 캐릭터 ' + src.profiles.length + '개로 바꿀까요?\n(지금 내용은 사라져요)')) return;
+        var profiles = src.profiles.map(normalizeProfile);
+        var activeId = profiles.some(function (p) { return p.id === src.activeId; }) ? src.activeId : profiles[0].id;
+        state = { v: 1, activeId: activeId, profiles: profiles };
+        save(); clearEntry(); renderAll(); toast('백업을 복원했어요.');
+      } catch (err) {
+        toast('백업 파일을 읽지 못했어요. (JSON 확인)', null, true);
+      }
+    };
+    fr.readAsText(f);
+  }
+
+  /* ───────── 토스트 ───────── */
+  var toastTimer = null;
+  function toast(msg, action, bad) {
+    var t = $('toast');
+    t.innerHTML = '';
+    var s = document.createElement('span'); s.textContent = msg; t.appendChild(s);
+    if (action) {
+      var b = document.createElement('button'); b.textContent = '되돌리기';
+      b.addEventListener('click', function () { t.classList.remove('on'); action(); });
+      t.appendChild(b);
+    }
+    t.classList.toggle('bad', !!bad);
+    t.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('on'); }, action ? 5200 : 2600);
+  }
+
+  /* ───────── 시작 ───────── */
+  state = load();
+  bind();
+  renderAll();
+  $('nickInput').value = P().nick;
+  // 자정 지나면 '오늘' 표시 갱신
+  setInterval(function () { renderCalc(compute(P())); }, 60000);
+})();
+</script>
+</body>
+</html>

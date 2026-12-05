@@ -1,0 +1,412 @@
+      <!-- ══════════════════ 09 업무교육자료 > ⚡ 충전·급방전 (v118) ══════════════════
+           · 사내 교육자료 사진 10장을 겹치는 부분 없이 한 장으로 정리했습니다.
+           · C타입 핀맵·물기 감지·수명·소모 그래프는 사진 대신 인라인 SVG 도해로 그렸습니다(누르면 확대).
+           · 카드마다 data-cat(분류) · data-k(검색어)로 걸러집니다. -->
+            <article class="chg-card wide" data-cat="ctype" data-k="C타입 C Type USB 핀맵 핀 역할 A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 A12 B1 B2 B3 B4 B5 B6 B7 B8 B9 B10 B11 B12 GND VBUS CC1 CC2 SBU1 SBU2 D+ D- TX1 TX2 RX1 RX2 충전 전원 지그 접지 데이터 USB 3.1 2.0 Audio 이어폰 디스플레이">
+              <div class="chg-top">
+                <span class="chg-no">01</span>
+                <b class="chg-title">C Type 단자 역할 (핀맵)</b>
+                <span class="chg-flag">A1~A12 · B1~B12</span>
+              </div>
+              <p class="chg-lead">C 타입 커넥터는 위아래 12핀씩 24핀입니다. 같은 기능이 위·아래 한 쌍으로 있어 <b>케이블을 뒤집어 꽂아도</b> 그대로 동작합니다.</p>
+              <figure class="edu-fig">
+            <svg viewBox="0 0 660 206" role="img" aria-label="C Type 충전 단자 핀맵 — 위 A1~A12, 아래 B1~B12">
+            <text x="14" y="18" font-size="10.5" font-weight="800" fill="#182338">C Type 단자 — 위 A1~A12 · 아래 B1~B12</text>
+            <text x="41" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A1</text>
+            <rect x="18" y="46" width="46" height="46" rx="7" fill="#4C7A36"/>
+            <text x="41" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">GND</text>
+            <text x="93" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A2</text>
+            <rect x="70" y="46" width="46" height="46" rx="7" fill="#B8860B"/>
+            <text x="93" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">TX1+</text>
+            <text x="145" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A3</text>
+            <rect x="122" y="46" width="46" height="46" rx="7" fill="#B8860B"/>
+            <text x="145" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">TX1-</text>
+            <text x="197" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A4</text>
+            <rect x="174" y="46" width="46" height="46" rx="7" fill="#C0392B"/>
+            <text x="197" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">VBUS</text>
+            <text x="249" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A5</text>
+            <rect x="226" y="46" width="46" height="46" rx="7" fill="#1E56A0"/>
+            <text x="249" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">CC1</text>
+            <text x="301" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A6</text>
+            <rect x="278" y="46" width="46" height="46" rx="7" fill="#1B7F8E"/>
+            <text x="301" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">D+</text>
+            <text x="353" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A7</text>
+            <rect x="330" y="46" width="46" height="46" rx="7" fill="#1B7F8E"/>
+            <text x="353" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">D-</text>
+            <text x="405" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A8</text>
+            <rect x="382" y="46" width="46" height="46" rx="7" fill="#7B4FA8"/>
+            <text x="405" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">SBU1</text>
+            <text x="457" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A9</text>
+            <rect x="434" y="46" width="46" height="46" rx="7" fill="#C0392B"/>
+            <text x="457" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">VBUS</text>
+            <text x="509" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A10</text>
+            <rect x="486" y="46" width="46" height="46" rx="7" fill="#B8860B"/>
+            <text x="509" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">RX2-</text>
+            <text x="561" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A11</text>
+            <rect x="538" y="46" width="46" height="46" rx="7" fill="#B8860B"/>
+            <text x="561" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">RX2+</text>
+            <text x="613" y="40" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">A12</text>
+            <rect x="590" y="46" width="46" height="46" rx="7" fill="#4C7A36"/>
+            <text x="613" y="74" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">GND</text>
+            <rect x="18" y="100" width="46" height="46" rx="7" fill="#4C7A36"/>
+            <text x="41" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">GND</text>
+            <text x="41" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B12</text>
+            <rect x="70" y="100" width="46" height="46" rx="7" fill="#B8860B"/>
+            <text x="93" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">RX1+</text>
+            <text x="93" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B11</text>
+            <rect x="122" y="100" width="46" height="46" rx="7" fill="#B8860B"/>
+            <text x="145" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">RX1-</text>
+            <text x="145" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B10</text>
+            <rect x="174" y="100" width="46" height="46" rx="7" fill="#C0392B"/>
+            <text x="197" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">VBUS</text>
+            <text x="197" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B9</text>
+            <rect x="226" y="100" width="46" height="46" rx="7" fill="#7B4FA8"/>
+            <text x="249" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">SBU2</text>
+            <text x="249" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B8</text>
+            <rect x="278" y="100" width="46" height="46" rx="7" fill="#1B7F8E"/>
+            <text x="301" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">D-</text>
+            <text x="301" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B7</text>
+            <rect x="330" y="100" width="46" height="46" rx="7" fill="#1B7F8E"/>
+            <text x="353" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">D+</text>
+            <text x="353" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B6</text>
+            <rect x="382" y="100" width="46" height="46" rx="7" fill="#1E56A0"/>
+            <text x="405" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">CC2</text>
+            <text x="405" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B5</text>
+            <rect x="434" y="100" width="46" height="46" rx="7" fill="#C0392B"/>
+            <text x="457" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">VBUS</text>
+            <text x="457" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B4</text>
+            <rect x="486" y="100" width="46" height="46" rx="7" fill="#B8860B"/>
+            <text x="509" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">TX2-</text>
+            <text x="509" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B3</text>
+            <rect x="538" y="100" width="46" height="46" rx="7" fill="#B8860B"/>
+            <text x="561" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">TX2+</text>
+            <text x="561" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B2</text>
+            <rect x="590" y="100" width="46" height="46" rx="7" fill="#4C7A36"/>
+            <text x="613" y="128" text-anchor="middle" font-size="8.6" font-weight="800" fill="#fff">GND</text>
+            <text x="613" y="162" text-anchor="middle" font-size="8.4" font-weight="800" fill="#6E7E96">B1</text>
+            <text x="14" y="184" font-size="8.6" font-weight="700" fill="#4A5A73">같은 기능이 위·아래 한 쌍 — 케이블을 뒤집어 꽂아도 그대로 동작합니다.</text>
+            <text x="14" y="198" font-size="8.6" font-weight="700" fill="#4A5A73">VBUS 충전 · CC 케이블 인식/설정 · SBU 물기 감지·Audio · D± USB 2.0 · TX/RX USB 3.1 고속</text>
+            </svg>
+                <figcaption>누르면 크게 볼 수 있어요 — A1~A12 · B1~B12 핀 역할</figcaption>
+              </figure>
+              <ul class="chg-rows">
+                <li><b><i class="chg-dot" style="background:#C0392B"></i>VBUS</b><span>A4 · A9 · B4 · B9 — 충전 전원 또는 지그 전원 공급</span></li>
+                <li><b><i class="chg-dot" style="background:#B8860B"></i>TX · RX</b><span>A2·A3·A10·A11 / B11·B10·B3·B2 — 빠른 데이터 속도(USB 3.1). USB TX 또는 Display mode</span></li>
+                <li><b><i class="chg-dot" style="background:#1B7F8E"></i>D+ · D−</b><span>A6·A7 / B6·B7 — USB 2.0 데이터 Line, 일부 TA 통신에도 사용</span></li>
+                <li><b><i class="chg-dot" style="background:#1E56A0"></i>CC1 · CC2</b><span>A5 / B5 — 케이블(액세서리) 인식 및 CC 통신(Configuration)</span></li>
+                <li><b><i class="chg-dot" style="background:#7B4FA8"></i>SBU1 · SBU2</b><span>A8 / B8 — 물기 감지, Audio(이어폰 또는 디스플레이 오디오)</span></li>
+                <li><b><i class="chg-dot" style="background:#4C7A36"></i>GND</b><span>A1·A12·B1·B12 — 접지</span></li>
+              </ul>
+            </article>
+
+            <article class="chg-card" data-cat="ctype" data-k="물기 감지 수분 저항 DET CC SBU 부식 전압 전류 차단 건조 외부 기기 오인식 핀 2개 이상 감지 저항 범위">
+              <div class="chg-top">
+                <span class="chg-no">02</span>
+                <b class="chg-title">물기 감지 알고리즘 원리</b>
+                <span class="chg-flag">감지 · 차단 · 건조</span>
+              </div>
+              <p class="chg-lead">IF 커넥터에 물기가 들어오면 <b>2개 이상의 Pin</b>을 함께 써서 저항 변화로 감지합니다. IC 제조사마다 감지 저항 범위가 달라 건조 판정 알고리즘도 다릅니다.</p>
+              <figure class="edu-fig">
+            <svg viewBox="0 0 660 180" role="img" aria-label="IF 커넥터 물기 감지 원리 — DET·CC·SBU 수분 저항">
+            <text x="14" y="18" font-size="10.5" font-weight="800" fill="#182338">IF 커넥터 물기 감지 — 2개 이상 Pin 사이의 저항 변화로 감지</text>
+            <rect x="30" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#2E9A63" stroke-width="2.6"/>
+            <text x="49" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">DET</text>
+            <rect x="74" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#D8C08A" stroke-width="1"/>
+            <text x="93" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">GND</text>
+            <rect x="118" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#D8C08A" stroke-width="1"/>
+            <text x="137" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">TX+</text>
+            <rect x="162" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#D8C08A" stroke-width="1"/>
+            <text x="181" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">TX-</text>
+            <rect x="206" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#D8C08A" stroke-width="1"/>
+            <text x="225" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">VBUS</text>
+            <rect x="250" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#1E56A0" stroke-width="2.6"/>
+            <text x="269" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">CC</text>
+            <rect x="294" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#D8C08A" stroke-width="1"/>
+            <text x="313" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">DP</text>
+            <rect x="338" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#D8C08A" stroke-width="1"/>
+            <text x="357" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">DN</text>
+            <rect x="382" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#C0392B" stroke-width="2.6"/>
+            <text x="401" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">SBU</text>
+            <rect x="426" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#D8C08A" stroke-width="1"/>
+            <text x="445" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">VBUS</text>
+            <rect x="470" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#D8C08A" stroke-width="1"/>
+            <text x="489" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">RX-</text>
+            <rect x="514" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#D8C08A" stroke-width="1"/>
+            <text x="533" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">RX+</text>
+            <rect x="558" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#D8C08A" stroke-width="1"/>
+            <text x="577" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">GND</text>
+            <rect x="602" y="40" width="38" height="48" rx="6" fill="#F6E0B4" stroke="#2E9A63" stroke-width="2.6"/>
+            <text x="621" y="34" text-anchor="middle" font-size="7.4" font-weight="800" fill="#4A5A73">DET</text>
+            <path d="M49 88 V108 H57 L60 100 L66 116 L72 100 L75 108 H93 V88" fill="none" stroke="#2E9A63" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M33 96 c5 7 8 10.5 8 14 a8 8 0 0 1 -16 0 c0 -3.5 3 -7 8 -14z" fill="#4FA3D8" opacity=".92"/>
+            <text x="71" y="136" text-anchor="middle" font-size="9" font-weight="800" fill="#2E9A63">DET 수분 저항</text>
+            <path d="M269 88 V108 H277 L280 100 L286 116 L292 100 L295 108 H313 V88" fill="none" stroke="#1E56A0" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M253 96 c5 7 8 10.5 8 14 a8 8 0 0 1 -16 0 c0 -3.5 3 -7 8 -14z" fill="#4FA3D8" opacity=".92"/>
+            <text x="291" y="136" text-anchor="middle" font-size="9" font-weight="800" fill="#1E56A0">CC 수분 저항</text>
+            <path d="M401 88 V108 H409 L412 100 L418 116 L424 100 L427 108 H445 V88" fill="none" stroke="#C0392B" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M385 96 c5 7 8 10.5 8 14 a8 8 0 0 1 -16 0 c0 -3.5 3 -7 8 -14z" fill="#4FA3D8" opacity=".92"/>
+            <text x="423" y="136" text-anchor="middle" font-size="9" font-weight="800" fill="#C0392B">SBU 수분 저항</text>
+            <text x="14" y="158" font-size="8.6" font-weight="700" fill="#4A5A73">2개 이상의 Pin을 동시에 사용해 물기를 감지 — IC 제조사별로 감지 저항 범위가 달라 건조 판정도 다릅니다.</text>
+            <text x="14" y="172" font-size="8.6" font-weight="700" fill="#4A5A73">물기가 닿은 지점(DET·CC·SBU)마다 따로 저항을 봅니다.</text>
+            </svg>
+                <figcaption>DET · CC · SBU — 지점마다 따로 보는 수분 저항</figcaption>
+              </figure>
+              <div class="chg-box warn">
+                <b>감지되면 이렇게 동작합니다</b>
+                <p>물기 감지 시 IF 커넥터 <b>모든 Pin의 전압·전류를 차단</b>하고, 건조 감지를 위한 <b>최소한의 전류만</b> 사용해 부식을 막습니다.</p>
+                <p><b>외부 기기와 수분을 구분</b>해, 외부 기기 오인식으로 인한 전압 출력도 차단합니다.</p>
+              </div>
+              <div class="chg-box info">
+                <b>고객 안내 포인트</b>
+                <p>물기 감지 알림이 뜨면 충전기를 빼고 <b>완전히 건조</b>한 뒤 다시 꽂도록 안내합니다. 억지로 충전하면 단자 부식·발열로 이어질 수 있습니다.</p>
+              </div>
+            </article>
+
+            <article class="chg-card" data-cat="diag" data-k="충전 전류 테스트 Charging Current Test 일반형 고속형 초고속형 무선형 WPS 무선배터리공유 전류 측정 시작 Current AVG Pass Ready Total Result 아답터 충전기">
+              <div class="chg-top">
+                <span class="chg-no">03</span>
+                <b class="chg-title">Charging Current Test (충전 전류)</b>
+                <span class="chg-flag">5종 · Total PASS</span>
+              </div>
+              <p class="chg-lead">진단툴의 <b>충전 / 급방전</b> 항목에서 <b>[전류 측정 시작]</b>을 누르고 충전기를 연결하면, 아답터 종류별 충전 전류를 차례로 체크합니다.</p>
+              <table class="chg-tbl">
+                <thead><tr><th>Type</th><th>Connect</th><th>Current AVG</th><th>연결 기기</th></tr></thead>
+                <tbody>
+                  <tr><td>일반형</td><td class="pass">Pass</td><td class="num">1,592 mA</td><td>일반 충전기</td></tr>
+                  <tr><td>고속형</td><td class="pass">Pass</td><td class="num">3,171 mA</td><td>고속 충전기</td></tr>
+                  <tr><td>초고속형</td><td class="pass">Pass</td><td class="num">5,189 mA</td><td>초고속 충전기(PD·PPS)</td></tr>
+                  <tr><td>무선형</td><td class="pass">Pass</td><td class="num">1,406 mA</td><td>무선 충전 패드</td></tr>
+                  <tr><td>WPS</td><td class="ready">Ready</td><td class="num">—</td><td>무선배터리공유 대기</td></tr>
+                  <tr><td>Total Result</td><td class="pass" colspan="3">PASS</td></tr>
+                </tbody>
+              </table>
+              <div class="chg-box info">
+                <b>읽는 법</b>
+                <p>해당 항목의 <b>충전기를 연결해야</b> 체크가 진행됩니다(연결 전에는 Ready). <b>Total Result PASS</b>면 충전기·케이블·IF 커넥터·배터리 충전 계통이 정상입니다.</p>
+                <p>위 전류값은 화면 예시입니다 — 모델·충전기마다 다르므로 <b>Pass/Ready 여부</b>로 판단합니다.</p>
+              </div>
+            </article>
+
+            <article class="chg-card" data-cat="diag" data-k="배터리 소모 그래프 발열 빨간색 그래프 주간 최고 최저 온도 40도 스웰링 오동작 기능 다운 이물 직사광선 노출 디버그 분석">
+              <div class="chg-top">
+                <span class="chg-no">04</span>
+                <b class="chg-title">배터리 소모 그래프 — 발열(빨강)</b>
+                <span class="chg-flag">최고 · 최저 온도</span>
+              </div>
+              <p class="chg-lead">그래프 위 <b>빨간 선 = 발열</b>입니다. 왼쪽 위에 <b>주간 최고 40.00°C / 최저 14.00°C</b>처럼 그 주의 최고·최저 온도가 표시됩니다.</p>
+              <figure class="edu-fig">
+            <svg viewBox="0 0 660 250" role="img" aria-label="배터리 소모 그래프 — 구간을 클릭해 오른쪽으로 드래그하면 확대, 왼쪽 드래그로 원복">
+            <text x="16" y="16" font-size="10.5" font-weight="800" fill="#182338">배터리 소모 그래프 — 발열(빨강) · 급방전(초록) · 드래그 확대</text>
+            <rect x="16" y="30" width="292" height="170" fill="#FFFBF0" stroke="#EEDDA6" stroke-width="1" rx="6"/>
+            <line x1="40" y1="46" x2="40" y2="186" stroke="#B9C6D8" stroke-width="1"/>
+            <line x1="40" y1="186" x2="296" y2="186" stroke="#B9C6D8" stroke-width="1"/>
+            <line x1="40" y1="60" x2="296" y2="60" stroke="#E7DEC2" stroke-width=".8" stroke-dasharray="3 3"/>
+            <text x="36" y="62" text-anchor="end" font-size="7.6" font-weight="700" fill="#8A7B52">100</text>
+            <line x1="40" y1="123" x2="296" y2="123" stroke="#E7DEC2" stroke-width=".8" stroke-dasharray="3 3"/>
+            <text x="36" y="125" text-anchor="end" font-size="7.6" font-weight="700" fill="#8A7B52">50</text>
+            <line x1="40" y1="184" x2="296" y2="184" stroke="#E7DEC2" stroke-width=".8" stroke-dasharray="3 3"/>
+            <text x="36" y="186" text-anchor="end" font-size="7.6" font-weight="700" fill="#8A7B52">0</text>
+            <text x="40" y="42" font-size="7.6" font-weight="800" fill="#8A7B52">잔량(%) · 5일</text>
+            <path d="M40 180 L40 60 L86 176 L88 58 L134 174 L136 56 L182 172 L184 54 L230 170 L232 54 L278 168 L296 60" fill="none" stroke="#C0A03A" stroke-width="1.5"/>
+            <rect x="136" y="46" width="96" height="140" fill="rgba(30,86,196,.07)" stroke="#1E56C4" stroke-width="1.3" stroke-dasharray="5 4"/>
+            <text x="184" y="212" text-anchor="middle" font-size="8.2" font-weight="800" fill="#1E56C4">구간 클릭 → 오른쪽 드래그</text>
+            <path d="M318 116 h22" stroke="#1E56C4" stroke-width="1.8"/>
+            <path d="M336 111 l6 5 -6 5" fill="none" stroke="#1E56C4" stroke-width="1.8" stroke-linecap="round"/>
+            <rect x="352" y="30" width="292" height="170" fill="#F7FBF8" stroke="#BFE3CC" stroke-width="1" rx="6"/>
+            <line x1="376" y1="46" x2="376" y2="186" stroke="#B9C6D8" stroke-width="1"/>
+            <line x1="376" y1="186" x2="632" y2="186" stroke="#B9C6D8" stroke-width="1"/>
+            <text x="376" y="42" font-size="7.6" font-weight="800" fill="#1E7A45">확대 — 그 구간만</text>
+            <text x="632" y="42" text-anchor="end" font-size="7.6" font-weight="800" fill="#B32A46">빨강 = 발열온도(°C)</text>
+            <path d="M380 62 C 470 54 540 50 628 58" fill="none" stroke="#C0392B" stroke-width="2"/>
+            <circle cx="470" cy="55" r="3.4" fill="#fff" stroke="#C0392B" stroke-width="2"/>
+            <circle cx="560" cy="53" r="3.4" fill="#fff" stroke="#C0392B" stroke-width="2"/>
+            <path d="M380 74 L628 178" fill="none" stroke="#1E9A63" stroke-width="3.4" stroke-linecap="round"/>
+            <text x="500" y="122" font-size="8.6" font-weight="800" fill="#1E7A45">급방전 구간</text>
+            <path d="M380 206 h248" stroke="#1E56C4" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <path d="M380 206 l7 -3 v6 z" fill="#1E56C4"/>
+            <text x="504" y="220" text-anchor="middle" font-size="8.2" font-weight="800" fill="#1E56C4">← 왼쪽 드래그 = 처음 화면</text>
+            <text x="16" y="242" font-size="8.4" font-weight="700" fill="#4A5A73">새벽처럼 쓰지 않은 시간대를 골라 확대하면, 그때 배터리를 먹은 앱(-32.00 mA 등)까지 확인됩니다.</text>
+            </svg>
+                <figcaption>빨강 = 발열 · 초록 = 급방전 · 진한 초록 구간을 눌러 확인</figcaption>
+              </figure>
+              <ul class="chg-rows">
+                <li><b>온도 상승 부위</b><span>그래프의 온도가 올라간 구간을 <b>클릭</b>하면 그때의 발열 이력을 봅니다.</span></li>
+                <li><b>기능 다운</b><span>발열이 발생하면 제품 <b>스웰링·오동작 방지</b>를 위해 일부 기능을 자동으로 다운시킵니다.</span></li>
+                <li><b>원인 확인</b><span>발열 상황을 확인할 수 있고, <b>디버그 분석 요청</b> 시 이물·직사광선 노출 등도 확인됩니다.</span></li>
+              </ul>
+            </article>
+
+            <article class="chg-card" data-cat="diag" data-k="배터리 소모 그래프 급방전 녹색 그래프 드래그 확대 원복 왼쪽 오른쪽 새벽 시간 미사용 동기화 계정 및 백업 계정관리 데이터 자동 동기화">
+              <div class="chg-top">
+                <span class="chg-no">05</span>
+                <b class="chg-title">배터리 소모 그래프 — 급방전(녹색)</b>
+                <span class="chg-flag">드래그 확대 · 동기화</span>
+              </div>
+              <p class="chg-lead"><b>녹색 그래프 = 급방전</b>입니다. 급격하게 소진되는 구간을 선택해 그 부분만 확대해 볼 수 있습니다.</p>
+              <ul class="chg-rows">
+                <li><b>확대</b><span>그래프 위 <b>급방전·발열 구간을 클릭한 뒤 오른쪽으로 드래그</b> → 그 부분만 확대됩니다.</span></li>
+                <li><b>원복</b><span>다시 <b>왼쪽으로 드래그</b>하면 처음 화면으로 돌아갑니다.</span></li>
+                <li><b>새벽 시간대</b><span><b>미사용 중(새벽 시간대)</b>을 선택하면 어느 부분에서 소진됐는지 확인할 수 있습니다.</span></li>
+              </ul>
+              <div class="chg-box note">
+                <b>동기화 설정 경로</b>
+                <p>설정 → 계정 및 백업 → 계정 관리 → 하단 <b>데이터 자동 동기화</b> — 배터리를 상당히 먹습니다.</p>
+              </div>
+            </article>
+
+            <article class="chg-card wide" data-cat="life" data-k="새벽 백그라운드 앱 카카오페이지 -32.00mA 0.00mA 최근 1주간 배터리 사용현황 네이버 웹툰 대기 상태 급방전 유발 앱 틱톡 증권앱 가요 미사용 과소모">
+              <div class="chg-top">
+                <span class="chg-no">06</span>
+                <b class="chg-title">새벽 백그라운드 앱 · 최근 1주 사용현황</b>
+                <span class="chg-flag">급방전 유발 앱</span>
+              </div>
+              <p class="chg-lead">새벽시간(미사용) 중 배터리 소모 그래프에서 <b>백그라운드로 동작한 앱</b>을 찾을 수 있습니다. 앱을 종료하지 않은 채 대기모드에 들어가면 배터리가 소진됩니다.</p>
+              <div class="chg-box warn">
+                <b>새벽 구간 표시 예</b>
+                <p>충전 중 구간은 <b>0.00 mA</b>, 대기 중 소모 구간은 <b>-32.00 mA · 카카오페이지</b>처럼 어떤 앱이 먹고 있는지 이름이 뜹니다.</p>
+              </div>
+              <div class="chg-sub">최근 1주간 배터리 사용현황 <em>화면·안드로이드 기본 등 제외</em></div>
+              <table class="chg-tbl">
+                <thead><tr><th>앱</th><th>사용량</th><th>사용률</th></tr></thead>
+                <tbody>
+                  <tr><td>카카오페이지</td><td>■</td><td class="num">21.49%</td></tr>
+                  <tr><td>네이버 웹툰</td><td>■</td><td class="num">14.87%</td></tr>
+                  <tr><td>대기 상태</td><td>■</td><td class="num">10.69%</td></tr>
+                  <tr><td>Android 시스템</td><td>■</td><td class="num">8.8%</td></tr>
+                  <tr><td>카카오톡</td><td>■</td><td class="num">5.72%</td></tr>
+                  <tr><td>삼성 인터넷</td><td>■</td><td class="num">4.87%</td></tr>
+                  <tr><td>One UI 홈</td><td>■</td><td class="num">3.73%</td></tr>
+                  <tr><td>Knox Messenger</td><td>■</td><td class="num">3.47%</td></tr>
+                  <tr><td>Google Play 서비스</td><td>■</td><td class="num">2.01%</td></tr>
+                  <tr><td>시스템 UI</td><td>■</td><td class="num">1.68%</td></tr>
+                  <tr><td>갤러리</td><td>■</td><td class="num">1.23%</td></tr>
+                  <tr><td>카메라</td><td>■</td><td class="num">0.91%</td></tr>
+                </tbody>
+              </table>
+              <ul class="chg-rows">
+                <li><b>정상 과소모</b><span>게임·인터넷·유튜브·틱톡·증권앱은 화면·데이터·사운드를 많이 써서 과소모가 정상입니다.</span></li>
+                <li><b>확인할 것</b><span><b>특정 미사용 앱</b>에서 배터리 과소모가 있는지 봐야 합니다.</span></li>
+                <li><b>급방전 유발 앱</b><span>틱톡 · 증권앱 · 가요(집 문 열어주는 앱) — 특히 심합니다.</span></li>
+              </ul>
+            </article>
+
+            <article class="chg-card wide" data-cat="life" data-k="배터리 수명 ASOC 충방전 횟수 85% 500회 교체 안내 4000mAh 3600mAh 90% 잔량 정상 품질 열화 PASS 진단툴 발열 급방전">
+              <div class="chg-top">
+                <span class="chg-no">07</span>
+                <b class="chg-title">배터리 수명 — ASOC · 충방전 횟수</b>
+                <span class="chg-flag">교체 기준 85% · 500회</span>
+              </div>
+              <p class="chg-lead">진단툴에서 발열·급방전을 체크하면 <b>배터리 수명</b>도 함께 확인됩니다. 점수 시 IF 진단툴 진단 항목에서 <b>발열·급방전</b>을 선택해도 됩니다.</p>
+              <figure class="edu-fig">
+            <svg viewBox="0 0 660 240" role="img" aria-label="배터리 수명 — ASOC와 충방전 횟수, 정상·품질·열화 구간">
+            <text x="14" y="16" font-size="10.5" font-weight="800" fill="#182338">배터리 수명 — ASOC(%) × 충방전 횟수</text>
+            <rect x="64" y="34" width="352" height="84" fill="#E3EEFB"/>
+            <rect x="64" y="118" width="352" height="78" fill="#FBE3DF"/>
+            <rect x="416" y="34" width="212" height="162" fill="#E9EBEF"/>
+            <text x="230" y="72" text-anchor="middle" font-size="11" font-weight="800" fill="#1E56C4">정상</text>
+            <text x="230" y="164" text-anchor="middle" font-size="11" font-weight="800" fill="#B32A46">품질</text>
+            <text x="522" y="176" text-anchor="middle" font-size="11" font-weight="800" fill="#6E7E96">열화</text>
+            <line x1="64" y1="196" x2="628" y2="196" stroke="#8FA3BF" stroke-width="1.2"/>
+            <line x1="64" y1="34" x2="64" y2="196" stroke="#8FA3BF" stroke-width="1.2"/>
+            <line x1="64" y1="40" x2="628" y2="40" stroke="#C7D3E3" stroke-width=".8" stroke-dasharray="3 3"/>
+            <text x="58" y="43" text-anchor="end" font-size="8.2" font-weight="700" fill="#6E7E96">100</text>
+            <line x1="64" y1="92" x2="628" y2="92" stroke="#C7D3E3" stroke-width=".8" stroke-dasharray="3 3"/>
+            <text x="58" y="95" text-anchor="end" font-size="8.2" font-weight="700" fill="#6E7E96">90</text>
+            <line x1="64" y1="118" x2="628" y2="118" stroke="#C7D3E3" stroke-width=".8" stroke-dasharray="3 3"/>
+            <text x="58" y="121" text-anchor="end" font-size="8.2" font-weight="700" fill="#6E7E96">85</text>
+            <line x1="64" y1="144" x2="628" y2="144" stroke="#C7D3E3" stroke-width=".8" stroke-dasharray="3 3"/>
+            <text x="58" y="147" text-anchor="end" font-size="8.2" font-weight="700" fill="#6E7E96">80</text>
+            <line x1="64" y1="196" x2="628" y2="196" stroke="#C7D3E3" stroke-width=".8" stroke-dasharray="3 3"/>
+            <text x="58" y="199" text-anchor="end" font-size="8.2" font-weight="700" fill="#6E7E96">70</text>
+            <text x="64" y="210" text-anchor="middle" font-size="8.2" font-weight="700" fill="#6E7E96">0</text>
+            <text x="134" y="210" text-anchor="middle" font-size="8.2" font-weight="700" fill="#6E7E96">100</text>
+            <text x="205" y="210" text-anchor="middle" font-size="8.2" font-weight="700" fill="#6E7E96">200</text>
+            <text x="275" y="210" text-anchor="middle" font-size="8.2" font-weight="700" fill="#6E7E96">300</text>
+            <text x="346" y="210" text-anchor="middle" font-size="8.2" font-weight="700" fill="#6E7E96">400</text>
+            <text x="416" y="210" text-anchor="middle" font-size="8.2" font-weight="700" fill="#6E7E96">500</text>
+            <text x="487" y="210" text-anchor="middle" font-size="8.2" font-weight="700" fill="#6E7E96">600</text>
+            <text x="557" y="210" text-anchor="middle" font-size="8.2" font-weight="700" fill="#6E7E96">700</text>
+            <text x="628" y="210" text-anchor="middle" font-size="8.2" font-weight="700" fill="#6E7E96">800</text>
+            <text x="20" y="30" font-size="8.4" font-weight="800" fill="#4A5A73">ASOC(%)</text>
+            <text x="596" y="224" text-anchor="middle" font-size="8.4" font-weight="800" fill="#4A5A73">충방전 횟수(회)</text>
+            <line x1="64" y1="118" x2="628" y2="118" stroke="#C0392B" stroke-width="1.4" stroke-dasharray="6 4"/>
+            <path d="M64 40 C 180 52 320 92 416 118 S 560 146 628 154" fill="none" stroke="#1E56C4" stroke-width="2.6"/>
+            <line x1="416" y1="34" x2="416" y2="196" stroke="#B32A46" stroke-width="1" stroke-dasharray="2 3"/>
+            <circle cx="416" cy="118" r="5.5" fill="#fff" stroke="#C0392B" stroke-width="2.6"/>
+            <text x="424" y="96" font-size="8.6" font-weight="900" fill="#B32A46">교체 안내</text>
+            <text x="424" y="107" font-size="8" font-weight="800" fill="#B32A46">ASOC 85% 이하 또는 500회 이상</text>
+            <circle cx="103" cy="40" r="4" fill="#1E56C4"/>
+            <text x="112" y="36" font-size="8.4" font-weight="800" fill="#1E56C4">예: ASOC 100% · 충방전 56회 = PASS</text>
+            </svg>
+                <figcaption>정상 · 품질 · 열화 구간과 교체 안내 기준(ASOC 85% · 500회)</figcaption>
+              </figure>
+              <ul class="chg-rows">
+                <li><b>ASOC</b><span>배터리 <b>잔량</b>이라고 생각하면 됩니다. 최초 출하 100%에서 점점 줄어들고, 4,000mAh에서 90%면 <b>3,600mAh</b> 정도로 떨어졌다고 보면 됩니다.</span></li>
+                <li><b>충방전 횟수</b><span>0% → 100% 충전이 <b>1회</b>, 50% → 100% 충전은 <b>0.5회</b>로 카운트합니다.</span></li>
+                <li><b>교체 안내</b><span><b>ASOC 85% 이하 또는 충방전 횟수 500회 이상</b>이면 배터리 교체를 안내합니다. (충방전 횟수에 따라 ASOC %가 달라집니다)</span></li>
+              </ul>
+            </article>
+
+            <article class="chg-card" data-cat="diag" data-k="AICL 충전기 출력 케이블 노후 충전전류 줄임 별 삼각형 이벤트 사유 IF CON 확인 단자 이물 접촉 충전 전압 그래프">
+              <div class="chg-top">
+                <span class="chg-no">08</span>
+                <b class="chg-title">충전기 출력·케이블 노후 (AICL)</b>
+                <span class="chg-flag">★ ▲ 이벤트 · IF CON</span>
+              </div>
+              <p class="chg-lead">충전 전압 그래프의 <b>★ · ▲</b> 표시는 충전 중 <b>이벤트가 발생한 항목</b>입니다. 선택하면 어떤 사유로 발생했는지 확인할 수 있습니다.</p>
+              <div class="chg-box warn">
+                <b>화면 안내 문구</b>
+                <p>“충전기 출력에 문제가 있거나 케이블이 좋지 않은 경우 충전전류를 줄입니다. <b>(AICL)</b>”</p>
+              </div>
+              <ul class="chg-rows">
+                <li><b>무엇을 보나</b><span><b>충전기 출력</b>과 <b>케이블 노후</b>를 확인할 수 있습니다.</span></li>
+                <li><b>IF CON</b><span>충전기·케이블이 정상으로 체크돼도 <b>IF CON 확인은 꼭 필요</b>합니다.</span></li>
+                <li><b>단자 이물</b><span>단자 이물 등으로 접촉 문제가 생겨도 <b>같은 안내</b>가 발생합니다.</span></li>
+              </ul>
+            </article>
+
+            <article class="chg-card wide" data-cat="table" data-k="Component 사용이력 14항목 화면켜기 5G WakeLock 카메라 GPS 높은스피커 볼륨 오디오 전화 무선배터리공유 동기화 WIFI-AP WIFI OTG 플래시 과소모 구간 우클릭 기준점">
+              <div class="chg-top">
+                <span class="chg-no">09</span>
+                <b class="chg-title">급방전 · Component 14항목</b>
+                <span class="chg-flag">표 · 14항목</span>
+              </div>
+              <p class="chg-lead"><b>배터리 사용 구간별 Component 사용이력 진단</b> — 배터리가 과소모된 구간에서 단말이 무엇을 쓰고 있었는지 봅니다. 그래프 범위를 지정하고 <b>마우스 우클릭</b>으로 기준점을 표시하면 고객 안내에 바로 쓸 수 있습니다.</p>
+              <table class="chg-tbl w2">
+                <thead><tr><th>Component</th><th>내용 설명</th></tr></thead>
+                <tbody>
+                  <tr><td>화면켜기</td><td>화면이 켜져 배터리가 추가 소모된 구간</td></tr>
+                  <tr><td>5G</td><td>5G 기능이 켜져 배터리가 추가 소모된 구간</td></tr>
+                  <tr><td>WakeLock</td><td>Wakelock이 동작되어 Sleep에 빠지지 못한 구간</td></tr>
+                  <tr><td>카메라</td><td>카메라가 켜져 배터리가 추가 소모된 구간</td></tr>
+                  <tr><td>GPS</td><td>GPS 모듈이 켜져 배터리가 추가 소모된 구간</td></tr>
+                  <tr><td>높은스피커 볼륨</td><td>볼륨 15단계 중 12단계 이상</td></tr>
+                  <tr><td>오디오</td><td>오디오 ON 설정</td></tr>
+                  <tr><td>전화</td><td>전화 사용으로 인해 배터리가 소모된 구간</td></tr>
+                  <tr><td>무선배터리공유</td><td>무선 배터리 공유 기능을 이용해 배터리가 추가 소모된 구간</td></tr>
+                  <tr><td>동기화</td><td>Cloud 서버와 데이터 싱크되어 배터리가 추가 소모된 구간</td></tr>
+                  <tr><td>WIFI-AP</td><td>WiFi Hot Spot이 동작되어 배터리가 추가 소모된 구간</td></tr>
+                  <tr><td>WIFI</td><td>WiFi 동작이 켜져 배터리가 추가 소모된 구간</td></tr>
+                  <tr><td>OTG</td><td>OTG 장치가 연결되어 배터리가 추가 소모된 구간</td></tr>
+                  <tr><td>플래시</td><td>플래시가 켜져 배터리가 추가 소모된 구간</td></tr>
+                </tbody>
+              </table>
+            </article>
+
+            <article class="chg-card wide" data-cat="table" data-k="발열 4항목 멀티윈도우 BG환경 백그라운드 환경이슈 이불 베개 주머니 직사광선 차량 대시보드 50도 네비게이션 sync 동기화">
+              <div class="chg-top">
+                <span class="chg-no">10</span>
+                <b class="chg-title">발열 · 4항목 표</b>
+                <span class="chg-flag">표 · 4항목</span>
+              </div>
+              <p class="chg-lead">발열은 <b>같은 제품이라도 쓰는 방식·환경</b>에 따라 크게 달라집니다. 고객 문의 때 이 네 가지를 먼저 확인합니다.</p>
+              <table class="chg-tbl w2">
+                <thead><tr><th>구분</th><th>내용 설명</th></tr></thead>
+                <tbody>
+                  <tr><td>멀티윈도우</td><td>“멀티 윈도우” — 여러 앱을 동시에 사용한 경우. “분할 화면으로 보기” 혹은 “팝업 화면으로 보기”로 두 가지 이상의 앱을 실행하여 웹 서핑을 하거나 메신저를 할 수 있는데, 이때 시스템 자원을 많이 사용해 한 가지 앱만 쓸 때보다 단말 온도가 더 상승합니다.</td></tr>
+                  <tr><td>BG환경</td><td>화면에 표시되고 사용 중인 앱 외에 백그라운드에서 동작 중인 앱으로 인한 온도 상승. 메신저 자동 업데이트나 구글 포토·클라우드 등 대용량 sync 작업이 지속되는 경우 사용자가 실행한 것에 비해 뜨겁거나 느릴 수 있습니다.</td></tr>
+                  <tr><td>환경이슈</td><td>외부로 열을 방출시키지 못하면 온도가 상승할 수 있습니다. 베개·이불 사이에 놓이거나 아침에 일어났을 때 뜨거울 수 있고, 주머니에 넣은 채로 단말이 동작되어도 미열을 느낄 수 있습니다.</td></tr>
+                  <tr><td>직사광선</td><td>단말 외부적인 요인(직사광선·온도)으로 발열 현상이 발생합니다. 차량 대시보드에 거치한 상태로 네비게이션을 장시간 지속하면 표면 온도가 <b>50도 이상</b>에 쉽게 도달하고, 직사광선 상태에서는 엔진을 켜는 것과 상관없이 뜨거워질 수 있습니다. 이렇게 직사광선을 받게 되면 설사 핸드폰을 꺼내 들어도 뜨겁고 느릴 수 있습니다.</td></tr>
+                </tbody>
+              </table>
+            </article>

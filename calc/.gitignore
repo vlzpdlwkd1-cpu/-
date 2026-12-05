@@ -1,0 +1,3 @@
+.vercel
+.nfs*
+__pycache__/

@@ -1,0 +1,388 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+r"""똑똑수첩 릴리스 무결성 검사 — 커밋·배포 전에 한 번에 돌립니다.
+
+    python3 tools/check_release.py          # 검사만 (커밋 전 확인)
+    python3 tools/check_release.py --fix    # 단일 파일 배포본을 index.html 로 다시 만든 뒤 검사
+    python3 tools/check_release.py -q       # 실패만 보기
+
+무엇을 보는가 (2026-12-05 · A2)
+  ① 화면 버전 — index.html 의 `var VER`(여러 곳) · `amVer` 표기 == sw.js 의 CACHE 접미사
+     (sangrok-calc-vNNN) == 단일 파일 배포본(상록센터_만능계산기.html)
+  ② 런처 버전 — launcher-version.json version == mini.ps1 `$script:LauncherVer` ==
+     download.html 의 `?v=` == `.bat` 안의 `$script:LauncherVer`
+  ③ .bat 무결성 — launcher-version.json 의 sha256 == 실제 .bat 해시,
+     네 개 .bat(똑똑수첩·미니창·엔지봇·만능계산기)이 같은 파일인지
+  ④ 오프라인 캐시 — sw.js 의 ASSETS·DATA 목록 파일이 디스크에 모두 있는지
+  ⑤ 단일 파일 배포본 — index.html 을 그대로 빌드한 결과와 같은지(어긋나면 --fix 로 재생성)
+  ⑥ 문법 — index.html · 상록센터_만능계산기.html 안의 <script> 를 esprima 로 파싱
+
+동작 메모: 이 검사는 파일을 읽기만 합니다(--fix 는 ⑤의 배포본만 다시 씁니다).
+Windows 실기(PowerShell·Edge) 동작은 여기서 확인할 수 없습니다 — test_launcher_v92.py 가
+구조 검사를, 승규 님 PC 가 실제 동작을 확인합니다.
+"""
+import base64
+import gzip
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CALC = os.path.dirname(HERE)
+INDEX = os.path.join(CALC, "index.html")
+SW = os.path.join(CALC, "sw.js")
+DL = os.path.join(CALC, "download.html")
+VERJSON = os.path.join(CALC, "launcher-version.json")
+PS1 = os.path.join(CALC, "launcher", "mini.ps1")
+STANDALONE = os.path.join(CALC, "상록센터_만능계산기.html")
+BATS = ["똑똑수첩.bat", "똑똑수첩_미니창.bat", "엔지봇_미니창.bat", "만능계산기_미니창.bat"]
+
+fails = []
+oks = []
+quiet = "-q" in sys.argv
+
+
+def ok(msg):
+    oks.append(msg)
+    if not quiet:
+        print("OK   " + msg)
+
+
+def fail(msg):
+    fails.append(msg)
+    print("FAIL " + msg)
+
+
+def check(cond, msg):
+    ok(msg) if cond else fail(msg)
+    return bool(cond)
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def payload_text(text):
+    """`.bat`/`mini.ps1` 글자에서 `#B64#` 아래 압축 본문을 풀어 돌려줍니다(런처와 같은 규칙)."""
+    mark = "#" + "B64" + "#"
+    i = text.rfind("\n" + mark)
+    if i < 0:
+        return None
+    b64 = "".join(text[i + 1 + len(mark):].split())
+    try:
+        return gzip.decompress(base64.b64decode(b64)).decode("utf-8")
+    except Exception:
+        return None
+
+
+def main():
+    # ── 0) 파일이 있는지 ─────────────────────────────────────────────
+    for p in (INDEX, SW, DL, VERJSON, PS1, STANDALONE):
+        if not os.path.exists(p):
+            fail("파일 없음: " + os.path.relpath(p, CALC))
+    if fails:
+        return 1
+
+    index = read(INDEX)
+    sw = read(SW)
+    dl = read(DL)
+    ps1 = read(PS1)
+    try:
+        ver = json.loads(read(VERJSON))
+    except Exception as e:
+        fail("launcher-version.json 을 읽지 못했습니다: %s" % e)
+        return 1
+
+    # ── ① 화면 버전 ────────────────────────────────────────────────
+    m = re.search(r"const CACHE = 'sangrok-calc-(v\d+)'", sw)
+    if not m:
+        fail("sw.js 에서 CACHE 버전을 찾지 못했습니다")
+        return 1
+    web_ver = m.group(1)
+
+    vers = re.findall(r"var VER = '(v\d+)'", index)
+    check(len(vers) >= 2, "index.html 에 var VER 표기 %d곳" % len(vers))
+    check(all(v == web_ver for v in vers),
+          "index.html var VER 모두 = %s (실제 %s)" % (web_ver, sorted(set(vers))))
+
+    am = re.search(r'id="amVer">([^<]+)<', index)
+    check(bool(am) and am.group(1) == web_ver,
+          "index.html amVer(앱 정보 카드) = %s (실제 %s)" % (web_ver, am.group(1) if am else "-"))
+
+    std = read(STANDALONE)
+    std_vers = re.findall(r"var VER = '(v\d+)'", std)
+    check(bool(std_vers) and all(v == web_ver for v in std_vers),
+          "단일 파일 배포본 var VER = %s (실제 %s)" % (web_ver, sorted(set(std_vers)) or "-"))
+
+    # ── ② 런처 버전 ────────────────────────────────────────────────
+    mp = re.search(r"\$script:LauncherVer\s*=\s*(\d+)", ps1)
+    ps1_ver = int(mp.group(1)) if mp else -1
+    man_ver = int(ver.get("version", -1) or -1)
+    check(ps1_ver > 0, "mini.ps1 $script:LauncherVer = %d" % ps1_ver)
+    check(man_ver == ps1_ver,
+          "launcher-version.json version = %d == mini.ps1 %d" % (man_ver, ps1_ver))
+
+    dls = sorted(set(re.findall(r"\?v=(\d+)", dl)))
+    check(dls == [str(ps1_ver)],
+          "download.html ?v= 값 = %d (실제 %s)" % (ps1_ver, dls or "-"))
+
+    check(("?v=%d" % ps1_ver) in str(ver.get("url", "")),
+          "launcher-version.json url 에 ?v=%d" % ps1_ver)
+
+    # ── ③ .bat 무결성 ─────────────────────────────────────────────
+    bat_path = os.path.join(CALC, BATS[0])
+    bat_bytes = open(bat_path, "rb").read()
+    got = hashlib.sha256(bat_bytes).hexdigest()
+    want = str(ver.get("sha256", "")).strip().lower()
+    check(re.fullmatch(r"[0-9a-f]{64}", want) is not None,
+          "launcher-version.json 에 sha256 64자 hex")
+    check(got == want, "launcher-version.json sha256 = 실제 .bat 해시 (%s)" % got[:16] + "...")
+
+    for name in BATS[1:]:
+        p = os.path.join(CALC, name)
+        check(os.path.exists(p) and open(p, "rb").read() == bat_bytes,
+              "호환 .bat 이 같은 파일: " + name)
+
+    body = payload_text(bat_bytes.decode("utf-8", "ignore"))
+    check(body is not None, ".bat 압축 본문을 풀 수 있음")
+    if body:
+        bm = re.search(r"\$script:LauncherVer\s*=\s*(\d+)", body)
+        bat_ver = int(bm.group(1)) if bm else -1
+        check(bat_ver == man_ver == ps1_ver,
+              ".bat 안 LauncherVer = %d (매니페스트 %d · mini.ps1 %d)" % (bat_ver, man_ver, ps1_ver))
+        check(body.replace("\r\n", "\n").strip() == ps1.replace("\r\n", "\n").strip(),
+              ".bat 압축 본문 = mini.ps1 (내용 100% 같음)")
+
+    if "sha256" not in ver:
+        fail("launcher-version.json 에 sha256 필드가 없습니다 — build_launcher.py 를 다시 실행하세요")
+
+    # ── ④ sw.js ASSETS 가 디스크에 있는지 ─────────────────────────
+    names = re.findall(r"'\./([^']+)'", sw)
+    assets = [n for n in names if n and not n.startswith("http")]
+    if not assets:
+        fail("sw.js 에서 ASSETS 목록을 찾지 못했습니다")
+    for rel in assets:
+        if rel == "":
+            continue
+        p = os.path.join(CALC, rel.replace("/", os.sep))
+        check(os.path.exists(p), "sw.js ASSETS 있음: " + rel)
+
+    # DATA 배열은 '... ./data/x.json' 형태 — 위 정규식이 함께 잡습니다(없다면 따로 확인)
+    data_names = re.findall(r"'\./data/([A-Za-z0-9._-]+\.json)'", sw)
+    for n in data_names:
+        check(os.path.exists(os.path.join(CALC, "data", n)), "sw.js DATA 있음: data/" + n)
+
+    # ── ⑤ 단일 파일 배포본 동기화 ────────────────────────────────
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("build_standalone", os.path.join(CALC, "build_standalone.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    prev = read(STANDALONE)
+    if "--fix" in sys.argv:
+        dst, _ = mod.build()
+        print("재생성:", os.path.relpath(dst, CALC))
+        prev = read(STANDALONE)
+    # 빌드를 그대로 한 번 더 돌려 나온 글자와 비교합니다(파일은 그대로 덮어씀).
+    dst, _ = mod.build()
+    built = read(STANDALONE)
+    if "--fix" not in sys.argv and built != prev:
+        # build() 가 DST 를 덮어썼으므로, 원래 내용을 되돌려 놓습니다.
+        with open(STANDALONE, "w", encoding="utf-8") as f:
+            f.write(prev)
+        fail("단일 파일 배포본이 index.html 과 다릅니다 — `python3 tools/check_release.py --fix` 로 다시 만드세요")
+    else:
+        ok("단일 파일 배포본 = index.html 빌드 결과 (%s)" % os.path.basename(STANDALONE))
+
+    # ── ⑥ 인라인 JS 문법 ─────────────────────────────────────────
+    rc = 0
+    for path in (INDEX, STANDALONE):
+        r = subprocess.run([sys.executable, os.path.join(CALC, "check_js.py"), path],
+                           capture_output=True, text=True)
+        out = (r.stdout or "").strip()
+        if r.returncode == 0:
+            ok("문법 OK — %s (%s)" % (os.path.basename(path), out.splitlines()[-1] if out else "esprima"))
+        else:
+            rc = 1
+            fail("문법 오류 — %s\n%s" % (os.path.basename(path), out or (r.stderr or "").strip()))
+
+    # ── ⑦ 곁다리 위생 ─────────────────────────────────────────────
+    check(not os.path.exists(os.path.join(CALC, ".vercel")),
+          "calc/.vercel(만료 토큰 잔재) 없음")
+
+    # ── ⑧ v125 — 사내 규정·주차 주소는 공개 파일에 0건 (초대코드 인증 기기만 서버에서 받음) ──
+    secret_marks = [
+        ("제5조", "임직원 할인 확인 절차 조항"),
+        ("2조 3항", "임직원 할인 가족 조항"),
+        ("humax", "주차 콘솔 주소"),
+        ("console.humax", "주차 콘솔 주소(console)"),
+        ("/discountItems", "주차 API 경로"),
+        ("stores.store", "주차 API 경로(store)"),
+        ("o.traffic", "주차 API 경로(traffic)"),
+    ]
+    for path in (INDEX, STANDALONE, SW):
+        if path == SW:
+            text = sw
+        elif path == INDEX:
+            text = index
+        else:
+            text = std
+        name = os.path.basename(path)
+        for mark, what in secret_marks:
+            check(mark not in text, "%s 에 %s 없음('%s')" % (name, what, mark))
+    check("<script id=\"secure-data\">" in index and "parking: res.parking || null" in index,
+          "index.html: 사내 자료(규정·주차 설정)는 secureData 로만 받음")
+    check("data/glossary.json" not in index, "index.html: 용어집 암호문 파일 참조 없음")
+
+    # ── ⑨ v126 — 00 홈(오늘) 탭 ─────────────────────────────────
+    check('data-tab="home"' in index and 'id="page-home"' in index,
+          "index.html: 00 홈(오늘) 탭·화면 있음")
+    check(index.index('data-tab="home"') < index.index('data-tab="memo"'),
+          "index.html: 홈 탭이 맨 앞")
+    check("home: document.getElementById('page-home')" in index,
+          "index.html: 화면 전환에 홈 등록")
+    check('id="page-home"' in std and 'data-tab="home"' in std,
+          "단일 파일 배포본에도 00 홈(오늘)")
+    check(index.count('class="hcard"') == 4, "index.html: 홈 카드 4개")
+
+    # ── ⑩ v127 — 전역 통합검색 (Ctrl+K) ─────────────────────────
+    check('id="gsBtn"' in index and 'aria-controls="gsModal"' in index,
+          "index.html: 상단 [검색] 버튼(gsBtn)")
+    check(index.index('id="gsBtn"') < index.index('<div class="util">'),
+          "index.html: 검색 버튼이 .util 묶음 밖 — 단일 파일 배포본에도 남음")
+    check('id="gsModal"' in index and 'id="gsQ"' in index and 'id="gsRes"' in index,
+          "index.html: 통합검색 카드(gsModal · gsQ · gsRes)")
+    check("(e.ctrlKey || e.metaKey)" in index and "k === 'K'" in index,
+          "index.html: Ctrl+K / Cmd+K 단축키")
+    check("'ArrowDown'" in index and "'ArrowUp'" in index and "k === 'Enter'" in index and "k === 'Escape'" in index,
+          "index.html: ↑↓ 이동 · Enter 열기 · Esc 닫기")
+    for hook in ("window.__repairIndex", "window.__repairJump", "window.__eduJump",
+                 "window.__infoJump", "window.__memoJump"):
+        check(hook in index, "index.html: 검색 연결 고리 %s" % hook)
+    check("sangteol.searchRecent.v1" in index, "index.html: 최근 본 항목은 이 기기에만 저장")
+    check("if(it.sub === 'glossary' && !secureTerms()) continue;" in index,
+          "index.html: 용어집은 인증(서버 자료) 전에는 검색에서 제외")
+    check("'배터리'" in index and "'충전·급방전'" in index and "'해피콜'" in index and "'수리모드'" in index,
+          "index.html: 추천 빠른 검색어 칩 7개")
+    check('id="gsBtn"' in std and 'id="gsModal"' in std,
+          "단일 파일 배포본에도 통합검색")
+    check('상록센터' not in index[index.index('class="utilbar"'):index.index('<nav class="tabs"')],
+          "index.html: 상단 머리에 '상록센터' 배지 없음")
+
+    # ── ⑪ v128 — 런처 v95 : 주차 콘솔 주소·경로는 미니 .ps1·.bat 에도 0건 ──
+    bat_txt = open(bat_path, encoding="utf-8", errors="ignore").read()
+    bat_body = payload_text(bat_txt) or ""
+    check(bool(bat_body), "v128: .bat 압축 본문을 풀어 확인")
+    for mark, what in (("humax", "주차 콘솔 주소"), ("console.humax", "주차 콘솔 주소(console)"),
+                       ("humax-parcs", "주차 콘솔 도메인"), ("stores.store", "주차 API 경로(store)"),
+                       ("discountItems", "주차 API 경로"), ("o.traffic", "주차 API 경로(traffic)")):
+        check(mark not in ps1, "v128: mini.ps1 에 %s 없음('%s')" % (what, mark))
+        check(mark not in bat_body, "v128: .bat 압축 본문에 %s 없음('%s')" % (what, mark))
+    check("$script:ParcsBase" not in ps1 and "$script:ParcsAllow" not in ps1,
+          "v128: mini.ps1 에 콘솔 주소·허용 경로 상수 없음")
+    check("function Test-ParcsBase" in ps1 and "function Test-ParcsPath" in ps1 and
+          "$base = Test-ParcsBase $base" in ps1 and "$path = Test-ParcsPath $path" in ps1,
+          "v128: 미니 런처는 웹이 넘긴 base·path 를 형식 검사한 뒤에만 호출")
+    check('"parcs":2' in ps1, "v128: /ping parcs=2(주소를 받아 쓰는 런처)")
+
+    # ── ⑫ v128 — 00 메모장 📌 고정 ──
+    check('id="memoPin"' in index and "function togglePin(id){" in index,
+          "v128: 메모장 [📌 고정] 버튼(편집창)")
+    check("'<button class=\"memo-pin'" in index and "data-pin=\"1\"" in index,
+          "v128: 메모 목록 각 항목에도 📌 고정 버튼")
+    check("function pinFirst(list){" in index and "var list = displayNotes();" in index,
+          "v128: 고정 메모를 목록 맨 위에")
+    check("📌 고정 <b>" in index, "v128: 00 홈 메모 카드에 고정 개수 안내")
+    check("pin: !!n.pin };   /* v128 — 예전 JSON(고정 없음)도 그대로 읽힙니다 */" in index,
+          "v128: 예전 메모 JSON(고정 없음)과 호환")
+    check("slot: rawSlot(n), pin: !!n.pin };" in index and "pin: !!b.pin };" in std,
+          "v128: 백업 저장·복원에 pin 보존")
+    check('id="memoPin"' in std and "function pinFirst(list){" in std,
+          "v128: 단일 파일 배포본에도 📌 고정")
+
+    # ── ⑬ v129 — 비서실 동료 이름 0건 + 실사용 접속 카운터(C5) ──
+    office = os.path.dirname(CALC)
+    office_data = os.path.join(office, "data.json")
+    office_index = os.path.join(office, "index.html")
+    od_txt = read(office_data) if os.path.exists(office_data) else ""
+    oi_txt = read(office_index) if os.path.exists(office_index) else ""
+    check(bool(od_txt) and bool(oi_txt), "v129: 비서실 data.json · index.html 있음")
+    check('"memo"' not in od_txt, "v129: 비서실 data.json 에 이름(memo) 필드 0건")
+    check('"memo"' not in oi_txt, "v129: 비서실 index.html(FALLBACK) 에 이름(memo) 필드 0건")
+    # 이름 목록은 저장소가 아니라 워크스페이스의 비공개 파일에서 읽습니다(없으면 구조 검사만).
+    guard = os.path.join(os.path.dirname(office), "notes", "public-name-guard.json")
+    if os.path.exists(guard):
+        try:
+            names = json.loads(read(guard)).get("names") or []
+        except Exception:
+            names = []
+        check(bool(names), "v129: 비공개 이름 목록 %d명" % len(names))
+        leaked = [n for n in names if n in od_txt or n in oi_txt]
+        check(not leaked, "v129: 공개 비서실 파일에 실명 0건 (문제 %s)" % (leaked or "없음"))
+    else:
+        ok("v129: 비공개 이름 목록 없음 — 구조 검사(memo 0건)만 수행")
+    check("function exportInviteMemos()" in oi_txt and "function importInviteMemos(text)" in oi_txt,
+          "v129: 비서실 이름 메모 [내보내기]/[가져오기]")
+    check("action=visitStats" in oi_txt and 'id="visitWeek"' in oi_txt,
+          "v129: 비서실이 서버 visitStats 로 실사용 접속을 그림")
+    check('<script id="visit-ping">' in index and '<script id="visit-ping">' in std,
+          "v129: 똑똑수첩에 접속 핑(하루 1회·무음)")
+    check("var KEY = 'sangteol.visitPing.v1';" in index and "if(ls(KEY) === day) return;" in index,
+          "v129: 접속 핑은 기기당 하루 1회")
+    check("+ '?action=visit'" in index and "'&ver=' + encodeURIComponent(PING_VER)" in index,
+          "v129: 접속 핑은 코드·기기ID·버전만 보냄")
+    gs_path = os.path.join(os.path.dirname(office), "work", "invite-server", "Code.gs")
+    gs = read(gs_path) if os.path.exists(gs_path) else ""
+    if gs:
+        check("else if (a === 'visit') out = visit_(q.code, q.deviceId, q.ver);" in gs
+              and "else if (a === 'visitstats') out = visitStats_();" in gs,
+              "v129 서버: visit · visitStats 라우팅")
+        check("var PROP_VISITS = 'SR_VISITS';" in gs and "function visitHash_(dev)" in gs,
+              "v129 서버: 익명 해시로만 기기 구분")
+        check("map.days[day].h[h] = 1;" in gs and "active7" in gs,
+              "v129 서버: 같은 날 1대 · 오늘/7일 집계")
+    else:
+        ok("v129 서버: Code.gs 가 워크스페이스에 없음 — 건너뜀")
+
+    # ── ⑭ v130 — C3 단가 오류 제보 · D6 단축키 · A1 예비 주소 · A3 상태 점검 ──
+    check('id="rpReport"' in index and 'id="rpRepModal"' in index and "'?action=reportPrice'" in index,
+          "v130: 02 예상수리비 [단가 오류 제보] 버튼·모달·전송")
+    check('id="rpRepPart"' in index and 'id="rpRepAmount"' in index and 'id="rpRepMemo"' in index,
+          "v130: 제보 모달 항목(부품·금액·메모)")
+    check('<script id="tab-keys">' in index and "if(e.altKey && !e.ctrlKey && !e.metaKey){" in index,
+          "v130: 키보드 단축키 스크립트(Alt 조합)")
+    check("goNum('0' + d, false);" in index and "if(d === '0'){ if(!goNum('00', true)) goHome(); return; }" in index,
+          "v130: Alt+1~9 · Alt+0 동작")
+    check('class="tm-keys"' in index and 'Alt+H' in index, "v130: [순서] 창에 단축키 안내")
+    check("k === 'K'" in index, "v130: 기존 Ctrl+K 유지")
+    check('raw.githack.com/vlzpdlwkd1-cpu/-/main/calc/' in dl, "v130: download.html 에 예비 주소")
+    check('raw.githack.com/vlzpdlwkd1-cpu/-/main/calc/' in read(office_index),
+          "v130: 비서실에 예비 주소")
+    hc = os.path.join(HERE, "check_health.py")
+    check(os.path.exists(hc), "v130: tools/check_health.py 있음")
+    if os.path.exists(hc):
+        hct = read(hc)
+        check("action=ping" in hct and "action=visitStats" in hct and "raw.githack.com" in hct,
+              "v130: 상태 점검은 라이브·예비 주소·서버 ping·visitStats 를 봄")
+    if gs:
+        check("else if (a === 'reportprice') out = reportPrice_(" in gs and
+              "else if (a === 'pricereports') out = priceReports_(q.key, q.clear);" in gs and
+              "else if (a === 'ping') out = ping_();" in gs,
+              "v130 서버: reportPrice · priceReports · ping 라우팅")
+        check("var PROP_PRICE_REPORTS = 'SR_PRICE_REPORTS';" in gs and
+              "while (list.length > PRICE_REPORT_MAX) list.shift();" in gs,
+              "v130 서버: SR_PRICE_REPORTS 최근 100건")
+
+    print()
+    if fails:
+        print("RESULT: FAIL %d / %d" % (len(fails), len(oks) + len(fails)))
+        return 1
+    print("RESULT: ALL PASS (%d)" % len(oks))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

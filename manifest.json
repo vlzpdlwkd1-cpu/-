@@ -1,0 +1,28 @@
+{
+  "name": "상털이 비서실",
+  "short_name": "상털이",
+  "description": "상털이 비서실 · 하루를 굴러가게 하는 자동화 현황 대시보드",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBF3E6",
+  "theme_color": "#FBF3E6",
+  "categories": ["productivity", "lifestyle"],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+/*!
+ * 바람의나라 체마 계산 엔진
+ * - 격수(전사·도적) / 비격수(주술사·도사) 구간표 100% 반영
+ * - 단위: 스탯은 '만', 경험치는 '억'
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.BaramEngine = factory();
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  /* ───────────────────────────── 구간표 ─────────────────────────────
+     각 행: [최소(만), 최대(만), 1만당 필요 경험치(억)]
+     최대는 미포함(다음 구간 시작). 마지막 구간은 1000만까지. */
+  var TABLES = {
+    gyeoksu: {
+      label: '격수',
+      che: [
+        [0, 80, 20], [80, 100, 40], [100, 120, 100], [120, 150, 200],
+        [150, 170, 400], [170, 200, 600], [200, 220, 800], [220, 230, 1200],
+        [230, 240, 1800], [240, 250, 4000], [250, 260, 8000], [260, 1000, 20000]
+      ],
+      ma: [
+        [0, 10, 40], [10, 15, 80], [15, 20, 200], [20, 25, 400],
+        [25, 30, 800], [30, 40, 1200], [40, 45, 1600], [45, 50, 2400],
+        [50, 55, 4000], [55, 60, 8000], [60, 65, 16000], [65, 1000, 40000]
+      ]
+    },
+    bigyeoksu: {
+      label: '비격수',
+      che: [
+        [0, 40, 20], [40, 50, 40], [50, 60, 100], [60, 70, 200],
+        [70, 80, 400], [80, 90, 600], [90, 100, 800], [100, 110, 1200],
+        [110, 120, 1800], [120, 125, 2400], [125, 130, 4000], [130, 140, 8000],
+        [140, 150, 20000], [150, 160, 40000], [160, 165, 100000], [165, 170, 200000],
+        [170, 1000, 400000]
+      ],
+      ma: [
+        [0, 60, 40], [60, 70, 80], [70, 80, 200], [80, 90, 400],
+        [90, 100, 800], [100, 110, 1200], [110, 120, 1600], [120, 140, 2400],
+        [140, 155, 3600], [155, 160, 8000], [160, 165, 16000], [165, 1000, 40000]
+      ]
+    }
+  };
+
+  /* 승급 기준 (원본 체마 계산기 표)
+     chal = 칼승(승급 최소), full = 풀승(승급 전 최대)
+     격수는 체력만, 비격수는 체력·마력 모두 (없으면 null) */
+  var JOBS = {
+    warrior: {
+      name: '전사', type: 'gyeoksu', stages: ['검격', '검제', '검황', '검성'],
+      promo: [
+        { stage: '검격', chal: { che: 7, ma: null }, full: { che: 14, ma: null } },
+        { stage: '검제', chal: { che: 20, ma: null }, full: { che: 30, ma: null } },
+        { stage: '검황', chal: { che: 60, ma: null }, full: { che: 120, ma: null } },
+        { stage: '검성', chal: { che: 140, ma: null }, full: { che: 198, ma: null } }
+      ]
+    },
+    rogue: {
+      name: '도적', type: 'gyeoksu', stages: ['자객', '진검', '귀검', '태성'],
+      promo: [
+        { stage: '자객', chal: { che: 6.5, ma: null }, full: { che: 14, ma: null } },
+        { stage: '진검', chal: { che: 22, ma: null }, full: { che: 30, ma: null } },
+        { stage: '귀검', chal: { che: 60, ma: null }, full: { che: 120, ma: null } },
+        { stage: '태성', chal: { che: 140, ma: null }, full: { che: 198, ma: null } }
+      ]
+    },
+    shaman: {
+      name: '주술사', type: 'bigyeoksu', stages: ['술사', '현사', '현인', '현자'],
+      promo: [
+        { stage: '술사', chal: { che: 3, ma: 2 }, full: { che: 6, ma: 4 } },
+        { stage: '현사', chal: { che: 15, ma: 10 }, full: { che: 20, ma: 15 } },
+        { stage: '현인', chal: { che: 30, ma: 50 }, full: { che: 60, ma: 70 } },
+        { stage: '현자', chal: { che: 65, ma: 90 }, full: { che: 86, ma: 110 } }
+      ]
+    },
+    taoist: {
+      name: '도사', type: 'bigyeoksu', stages: ['도인', '명인', '진인', '진선'],
+      promo: [
+        { stage: '도인', chal: { che: 2.5, ma: 2.5 }, full: { che: 6, ma: 4 } },
+        { stage: '명인', chal: { che: 8, ma: 7 }, full: { che: 20, ma: 15 } },
+        { stage: '진인', chal: { che: 25, ma: 25 }, full: { che: 60, ma: 70 } },
+        { stage: '진선', chal: { che: 60, ma: 82.5 }, full: { che: 85, ma: 110 } }
+      ]
+    }
+  };
+
+  var STAT_MAX = 1000; // 만
+
+  function clampStat(v) {
+    v = Number(v);
+    if (!isFinite(v) || v < 0) return 0;
+    return Math.min(STAT_MAX, v);
+  }
+
+  /* 구간표로부터 from(만) → to(만) 필요 경험치(억) */
+  function expBetween(typeKey, statKey, from, to) {
+    var table = TABLES[typeKey] && TABLES[typeKey][statKey];
+    if (!table) return 0;
+    var a = clampStat(from), b = clampStat(to);
+    if (b <= a) return 0;
+    var sum = 0;
+    for (var i = 0; i < table.length; i++) {
+      var lo = table[i][0], hi = table[i][1], rate = table[i][2];
+      var s = Math.max(a, lo), e = Math.min(b, hi);
+      if (e > s) sum += (e - s) * rate;
+    }
+    return round1(sum);
+  }
+
+  function round1(v) { return Math.round(v * 10) / 10; }
+
+  /* 직업 + 현재/목표 체마 → 필요 경험치 3종 */
+  function needExp(jobKey, curChe, curMa, tgtChe, tgtMa) {
+    var job = JOBS[jobKey] || JOBS.rogue;
+    var che = expBetween(job.type, 'che', curChe, tgtChe);
+    var ma = expBetween(job.type, 'ma', curMa, tgtMa);
+    return { che: che, ma: ma, total: round1(che + ma) };
+  }
+
+  /* 경험치(억)를 현재 스탯에서 위로 소모 → 도달 스탯(만) */
+  function addExp(typeKey, statKey, from, amountEok) {
+    var table = TABLES[typeKey] && TABLES[typeKey][statKey];
+    if (!table) return { value: clampStat(from), leftover: amountEok || 0 };
+    var v = clampStat(from);
+    var left = Number(amountEok) || 0;
+    if (left <= 0) return { value: v, leftover: 0 };
+    for (var i = 0; i < table.length; i++) {
+      var lo = table[i][0], hi = table[i][1], rate = table[i][2];
+      if (v >= hi) continue;
+      var s = Math.max(v, lo);
+      if (s >= hi) continue;
+      var cost = (hi - s) * rate;
+      if (left >= cost - 1e-6) { left = round1(left - cost); v = hi; }
+      else { v = round1(s + left / rate); left = 0; break; }
+    }
+    return { value: Math.min(STAT_MAX, v), leftover: left };
+  }
+
+  /* 현재 스탯 → 승급 단계 인덱스 (칼승 기준 충족 최고 단계). -1 = 칼승 전 */
+  function stageIndex(jobKey, che, ma) {
+    var job = JOBS[jobKey];
+    if (!job) return -1;
+    var idx = -1;
+    for (var i = 0; i < job.promo.length; i++) {
+      var c = job.promo[i].chal;
+      var okChe = (c.che == null) || che >= c.che;
+      var okMa = (c.ma == null) || ma >= c.ma;
+      if (okChe && okMa) idx = i; else break;
+    }
+    return idx;
+  }
+
+  /* ───────────────────────── 표기 / 입력 ───────────────────────── */
+
+  function group3(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  /* 억 단위 숫자 → "19조 8,000억" */
+  function formatExp(eok) {
+    var v = Number(eok) || 0;
+    var sign = v < 0 ? '-' : '';
+    v = Math.abs(v);
+    if (v < 1e-6) return '0억';
+    if (v < 1) {
+      var man = Math.round(v * 10000);
+      return sign + group3(man) + '만';
+    }
+    if (v < 10000) {
+      var e = Math.round(v * 10) / 10;
+      return sign + group3(Math.floor(e)) + (e % 1 ? '.' + String(Math.round((e % 1) * 10)) : '') + '억';
+    }
+    var jo = Math.floor(v / 10000);
+    var rest = Math.round(v - jo * 10000);
+    if (rest === 10000) { jo += 1; rest = 0; }
+    var s = group3(jo) + '조';
+    if (rest > 0) s += ' ' + group3(rest) + '억';
+    return sign + s;
+  }
+
+  /* "1.5조", "1조 5,000억", "2000억", "2000", "5000만" → 억 */
+  function parseExp(text) {
+    if (text == null) return null;
+    var s = String(text).trim().replace(/[,\s]/g, '').replace(/원|EXP|exp/g, '');
+    if (!s) return null;
+    var re = /(\d+(?:\.\d+)?)(조|억|만|천)?/g;
+    var m, total = 0, found = false;
+    while ((m = re.exec(s))) {
+      var n = parseFloat(m[1]);
+      if (!isFinite(n)) continue;
+      var u = m[2];
+      if (u === '조') total += n * 10000;
+      else if (u === '억' || !u) total += n;
+      else if (u === '만') total += n / 10000;
+      else if (u === '천') total += n / 10;
+      found = true;
+    }
+    if (!found) return null;
+    return Math.round(total * 10000) / 10000;
+  }
+
+  /* "260" / "260만" / "2만 5,000" / "2.5만" → 만 */
+  function parseStat(text) {
+    if (text == null) return null;
+    var s = String(text).trim().replace(/,/g, '').replace(/\s+/g, ' ');
+    if (!s) return null;
+    var manIdx = s.indexOf('만');
+    if (manIdx >= 0) {
+      var head = s.slice(0, manIdx).trim();
+      var tail = s.slice(manIdx + 1).trim();
+      var base = parseFloat(head);
+      if (!isFinite(base)) return null;
+      var extra = 0;
+      if (tail) {
+        var t = parseFloat(tail);
+        if (!isFinite(t)) return null;
+        extra = t / 10000;
+      }
+      return round4(clampStat(base + extra));
+    }
+    var n = parseFloat(s);
+    if (!isFinite(n)) return null;
+    return round4(clampStat(n));
+  }
+
+  function round4(v) { return Math.round(v * 10000) / 10000; }
+
+  /* 260 → "260만", 2.5 → "2만 5,000" */
+  function formatStat(v) {
+    var n = round4(Number(v) || 0);
+    var whole = Math.floor(n);
+    var frac = Math.round((n - whole) * 10000);
+    if (frac >= 10000) { whole += 1; frac = 0; }
+    if (frac === 0) return group3(whole) + '만';
+    return group3(whole) + '만 ' + group3(frac);
+  }
+
+  function formatHours(hours) {
+    if (!isFinite(hours) || hours <= 0) return '—';
+    var totalMin = Math.round(hours * 60);
+    if (totalMin < 1) return '1분 미만';
+    var d = Math.floor(totalMin / 1440);
+    var h = Math.floor((totalMin % 1440) / 60);
+    var m = totalMin % 60;
+    var out = '';
+    if (d) out += d + '일 ';
+    if (h) out += h + '시간 ';
+    if (m || (!d && !h)) out += m + '분';
+    return out.trim();
+  }
+
+  return {
+    TABLES: TABLES,
+    JOBS: JOBS,
+    STAT_MAX: STAT_MAX,
+    expBetween: expBetween,
+    needExp: needExp,
+    addExp: addExp,
+    stageIndex: stageIndex,
+    formatExp: formatExp,
+    parseExp: parseExp,
+    parseStat: parseStat,
+    formatStat: formatStat,
+    formatHours: formatHours,
+    clampStat: clampStat
+  };
+});

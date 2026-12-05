@@ -1,0 +1,6050 @@
+# ══════════════════════════════════════════════════════════════════════
+#  똑똑수첩 · Windows 미니 아이콘 위젯
+#
+#  · 만든 사람: 상록센터 백승규
+#  · 회사 PC에서 이 파일 하나(.bat)만 더블클릭하면 실행됩니다.
+#  · v74 — 바로가기는 cmd.exe/.bat 을 거치지 않고 powershell.exe 가 이 파일
+#    (%LOCALAPPDATA%\SangrokCalcMini\mini.ps1)을 직접 실행합니다(-WindowStyle Hidden).
+#    → 부팅 때 cmd 창이 뜬 채 멈추던 문제(v73의 VBS 숨김 트릭 + 시작프로그램)를 없앴습니다.
+#    · .bat 을 직접 더블클릭하면 예전처럼 콘솔이 아주 잠깐 떴다 사라집니다(동작은 같습니다).
+#  · 실행하면 바탕화면에 '똑똑수첩' 바로가기(.lnk)가 진짜 설치된 앱처럼 생깁니다.
+#    (기본 .bat 은 윈도우가 톱니바퀴 아이콘으로 보여 주므로, 캐릭터 아이콘(toktok.ico)을
+#     단 바로가기를 만들어 둡니다. .bat 복사본도 %LOCALAPPDATA%\SangrokCalcMini 에 두어
+#     다운로드 폴더의 .bat 을 지워도 바탕화면 아이콘이 계속 살아 있습니다)
+#    바로가기 대상은 powershell.exe(.exe)이고 이 파일을 -File 로 넘깁니다(v74) —
+#    .exe 대상이라 바탕화면 아이콘을 작업표시줄에 고정할 수 있습니다(.bat 대상은 윈도우가 막음).
+#  · 화면에는 테두리 없는 64×64 '똑똑수첩' 캐릭터 아이콘 1개만 떠 있습니다.
+#    (승규 님이 보내준 똑똑수첩 캐릭터 그림을 둥근 모서리만 투명하게 다듬어 Base64 로
+#     이 파일 안에 넣었습니다. 외부 이미지 파일을 쓰지 않으므로 파일 하나만 있으면 됩니다.
+#     그림은 HighQualityBicubic 으로 그려 100/125/150/200% 화면 배율에서도 선명합니다)
+#  · 아이콘을 더블클릭 → 계산기 창(Edge --app 기본 860×760, 화면 배율 반영) 열기 / 숨기기
+#    앱 안의 '미니창' 버튼(360×560)의 두 배 정도 크기입니다(v89).
+#    (작업영역의 90%를 넘으면 비율을 지켜 함께 줄여 화면 밖으로 잘리지 않습니다)
+#    처음 열 때는 화면 작업영역 가운데에 놓고, 그 뒤로는 사용자가 옮긴 자리를 그대로 씁니다.
+#    Edge 가 프로필에 저장해 둔 '최대화(풀모드)' 상태는 실행 전에 지우고, 창이 뜬 뒤에도
+#    SW_RESTORE + MoveWindow 로 한 번 더 '적당한 크기'로 맞춥니다(v89).
+#  · 아무 곳이나 눌러 4px 넘게 끌면 화면 어디로든 옮길 수 있습니다.
+#    아이콘과 계산기 창은 서로 독립된 위치입니다 — 아이콘을 움직여도 계산기 창은
+#    제자리에 있고, 사용자가 옮겨 둔 계산기 창 위치는 숨겼다 다시 열어도 그대로입니다.
+#    (계산기 창 위치는 아이콘을 처음 열 때 한 번만 아이콘 옆에 잡습니다)
+#  · 계산기 창의 마지막 자리·크기를 모드별로 따로 저장합니다(v88).
+#    일반창은 winpos-full.txt, 미니창은 winpos-mini.txt 에 각각 남기고 마지막 모드는
+#    winpos-last.txt 에 적어 둡니다. 숨기기 전 · 종료 전 · 창을 옮기거나 크기를 바꾼 뒤(약 1.6초 안에)
+#    저장하며, 다음 실행 때 마지막 모드의 그 자리·크기로 엽니다.
+#    웹앱의 '미니창' 버튼은 POST /win/mode 로 이 위젯에 전환을 요청하고(v88),
+#    위젯이 상대 모드의 마지막 자리로 MoveWindow 합니다 — 두 모드의 자리가 섞이지 않습니다.
+#    저장된 자리가 모니터 작업영역을 벗어나 있으면 안쪽으로 당겨서 엽니다.
+#    옮긴 아이콘 자리는 다음 실행에도 기억합니다.
+#  · 계산기 창(Edge --app)의 타이틀바·작업표시줄 아이콘도 똑똑수첩 캐릭터입니다.
+#    (Win32 SendMessage 로 창 아이콘을 바꾸지 않습니다 — 사내 보안(EDR)이 그 조합을 막습니다.
+#     대신 Edge 를 띄우기 전에 전용 프로필의 옛 파비콘 캐시 2개만 1회 지우고, 웹 파비콘(?v=58)을 새로 받습니다)
+#  · 사내 보안이 Add-Type 의 .dll 컴파일을 막아도 위젯은 죽지 않습니다 —
+#    그때는 순수 .NET(System.Windows.Forms·System.Drawing·Process)만으로 아이콘과 앱 창이 동작합니다.
+#  · 오른쪽 클릭 → [열기/숨기기] · [앱 창 항상 위] · [아이콘 항상 위] · [바탕화면 바로가기] · [시작 시 자동 실행] · [종료] 메뉴
+#    '항상 위' 두 가지는 체크 표시로 유저가 직접 켜고 끕니다 — 고른 상태는 다음 실행에도 그대로 유지됩니다.
+#    (앱 창 항상 위 기본값 꺼짐 · 아이콘 항상 위 기본값 켜짐)
+#    아이콘은 이 메뉴의 '종료' 또는 계산기 창의 X 로 닫힙니다(v73).
+#    계산기 창의 오른쪽 위 X 를 누르면 프로그램 전체가 한 번에 꺼집니다 —
+#    아이콘 · 계산기 창 · 전용 프로필 Edge 프로세스 · 남아 있던 위젯 powershell 까지 정리합니다.
+#    (아이콘을 더블클릭해 '숨기기' 한 것은 창을 닫은 게 아니므로 아이콘만 남고 그대로 유지됩니다)
+#  · 항상 공개 라이브 주소(최신 웹)를 엽니다 — 같은 폴더에 예전 .html 파일이 남아 있어도
+#    그 파일을 열지 않습니다. (라이브 웹앱이라 고칠 때마다 자동으로 최신 내용이 열립니다)
+#  · 이 위젯 전용 Edge 프로필(SangrokCalcMini\EdgeProfile)의 앱 창만 다룹니다.
+#    승규 님이 일반 Edge에 열어 둔 창·탭은 절대 가져오거나 끌어오지 않습니다.
+#  · 실행하면 아이콘과 함께 계산기 창이 한 번 열립니다(예전 런처와 같은 동작).
+#  · '--icon-only' 로 실행하면 계산기 창은 열지 않고, 저장된 마지막 위치에 아이콘만 띄웁니다(v61).
+#    컴퓨터를 켤 때 쓰는 모드입니다 — Windows 시작프로그램(Startup\똑똑수첩.lnk)이 이 인자를 넘깁니다.
+#    그 뒤 아이콘을 더블클릭하거나 우클릭 → [열기]를 누르면 그때 계산기 창이 열립니다.
+#    (바탕화면·시작 메뉴·작업표시줄 아이콘은 인자 없이 실행되어 지금처럼 아이콘 + 계산기 창이 함께 뜹니다)
+#  · '시작 시 자동 실행'은 기본 켜짐입니다(v61) — 첫 실행에서 Startup 바로가기를 만들어 두고,
+#    오른쪽 클릭 메뉴에서 체크를 풀면 그 파일을 지워 부팅 때 뜨지 않게 합니다(다시 체크하면 곧바로 되살아납니다).
+#    선택은 icon-pos.txt 의 autoStart=1/0 에 저장되어 다음 실행에도 그대로 유지됩니다.
+#  · '바탕화면 바로가기'는 유저가 고릅니다(v63) — 설정이 없는 첫 실행에서는
+#    "바탕화면에 '똑똑수첩' 바로가기 아이콘을 만들까요?" 를 예/아니오로 묻고,
+#    고른 답을 icon-pos.txt 의 desktopShortcut=1/0 에 저장합니다.
+#    (부팅 실행(--icon-only)이거나 이미 바로가기가 있는 기존 사용자는 팝업 없이 켜짐으로 봅니다)
+#    나중에도 우클릭 메뉴의 '바탕화면 바로가기' 체크로 언제든 만들거나 지울 수 있습니다.
+#  · 부팅 때 아이콘만 떠 있는 상태에서 바탕화면 '똑똑수첩' 아이콘을 누르면,
+#    새 위젯을 또 띄우지 않고 그 아이콘에게 '열기' 신호를 보내 계산기 창만 열리게 합니다(v61).
+#  · 위젯은 한 번에 하나만 뜹니다(중복 실행 방지 · v60).
+#    이미 실행 중인데 아이콘을 또 실행하면 새 위젯을 띄우지 않고, 떠 있는 계산기 창을 한 번 앞으로
+#    꺼내 준 뒤 "똑똑수첩이 이미 실행 중입니다" 안내를 띄우고 깔끔히 종료합니다.
+#    (이름 있는 Mutex 'Local\SangrokCalcMiniWidget' — 지금 로그인한 Windows 사용자 세션 안에서만 하나)
+#    · 자동 업데이트로 새 버전이 다시 뜰 때(--updated / 환경변수 SANGROK_CALC_UPDATED)만
+#      구버전이 Mutex 를 놓고 종료할 때까지 최대 3초 기다립니다. 일반 실행은 즉시 판정합니다.
+#  · 켜 둔 채로 새 버전이 나오면 스스로 갈아탑니다(자동 업데이트).
+#    위젯이 다 뜬 뒤 백그라운드에서 launcher-version.json 을 한 번 조회해(4초 제한),
+#    원격 version 이 이 파일의 $script:LauncherVer 보다 크면 새 .bat 을 받아 검증한 뒤
+#    %LOCALAPPDATA%\SangrokCalcMini\똑똑수첩.bat(과 실행된 .bat)을 교체하고 새 버전을 다시 띄웁니다.
+#    · 화면은 절대 멈추지 않습니다(조회·다운로드는 별도 스레드).
+#    · 방금 업데이트로 다시 뜬 경우(환경변수 SANGROK_CALC_UPDATED / 인자 --updated)엔 한 번 건너뜁니다.
+#    · 네트워크 차단·프록시·쓰기 실패 등 무슨 일이 있어도 팝업 없이 %TEMP%\sangrok-calc-mini.log 에만 남기고
+#      지금 버전 그대로 씁니다.
+#
+#  · v86 — 웹앱 '전체 복사'를 '진짜 그림(PNG)'으로도 클립보드에 넣습니다.
+#    같은 127.0.0.1:47391 포트의 POST /copy-image 로 { pngBase64 } 를 받아
+#    System.Drawing 으로 풀고 Clipboard.SetImage 계열(CF_BITMAP · CF_DIB)로 넣습니다 —
+#    사내 메신저는 글자색 서식(RTF)을 무시하지만, 캡처도구로 찍은 그림은 그대로 붙이므로
+#    Ctrl+V 하면 색감까지 살아 있는 카드 그림이 붙습니다.
+#    (D-1 배지 · 02 재서비스 '전체 복사' 클릭 → 웹앱이 PNG 를 만들어 이 브릿지로 넘깁니다)
+#
+#  · v87 — 실제 Excel 이 셀을 복사할 때와 똑같이 '표'로 넣습니다.
+#    사내 메신저(삼성 Knox 메신저)는 그림·이미지 붙여넣기를 아예 막고, 엑셀에서 복사한
+#    표(서식)만 받습니다. 그래서 Excel 이 클립보드에 넣는 세 가지를 한 DataObject 에 담습니다:
+#      ① HTML Format (CF_HTML) — UTF-8 바이트 오프셋 헤더 + <table>
+#      ② Rich Text Format (RTF) — 글자색
+#      ③ UnicodeText — 평문
+#    /copy-rtf · /copy-excel 모두 이 3종 세트로 복사합니다(기존 웹앱 주소를 그대로 씁니다).
+#    그림 브릿지(/copy-image)는 그대로 남겨 둡니다(메신저 외 그림 받는 앱용).
+#
+#  · v88 — v87 의 '표'를 실제 엑셀 복사본과 같게 다듬었습니다(메신저가 아직 검정 글자로 받던 문제).
+#      ① HTML Format(CF_HTML) — 엑셀 네임스페이스(o/x)+ProgId(Excel.Sheet)+Generator,
+#         <table border=1> 의 '2열 표'(항목 칸 · 값 칸), <style>td{border:.5pt solid …}</style>,
+#         그리고 UTF-8 바이트 끝에 널(0x00) 종료 — C++ 네이티브 앱(Knox 메신저)이 요구합니다.
+#      ② RTF — 문단(\par)이 아니라 표준 RTF 표(\trowd \intbl … \cell \row)로 2열(2800/7600twip),
+#         셀마다 얇은 테두리(\clbrdrt…)와 배경(\clcbpatN), 값은 굵게+행 색(\b\cfN).
+#      ③ XML Spreadsheet — 엑셀이 함께 넣는 경량 Workbook XML 을 'XML Spreadsheet' 포맷으로 추가.
+#      ④ UnicodeText — '항목<TAB>값' (엑셀과 같은 탭 구분).
+#    표 구조가 실제 엑셀과 달라서(1열·border=0) 붙지 않던 것이므로, 표 모양 자체를 바꿉니다.
+#
+#  · v89 — 세 가지를 함께 고쳤습니다.
+#    ① 창 크기: 껐다 켜면 Edge 가 프로필에 저장된 '최대화'로 열리던 문제 — 프로필의
+#       window_placement(최대화·크기)를 실행 전에 지우고, HWND 를 잡은 뒤 SW_RESTORE +
+#       MoveWindow 로 기본 860×760(작업영역 90% 상한 · 비율 유지)에 맞춥니다.
+#    ② 복사 브릿지: 자동 업데이트 직후 구버전이 127.0.0.1:47391 을 아직 쥐고 있으면
+#       새 위젯의 TcpListener.Start() 가 실패해 브릿지가 영영 뜨지 않았습니다('서식 복사됨' 폴백).
+#       → 포트를 잡을 때 3회 재시도 + 4초마다 다시 시도(최대 4분)로 반드시 뜨게 합니다.
+#    ③ 두 개 실행: 업데이트 직후 남아 있던 위젯 powershell 을 새 인스턴스가 먼저 정리하고,
+#       전용 프로필의 계산기 창이 이미 떠 있으면 새 창을 또 열지 않고 그 창만 이어받습니다.
+#
+#  · 런처 v92 — 배포 파일(.bat)을 메모장으로 열어도 개발 메모·내부 코드가 보이지 않게 감쌌습니다.
+#    · .bat 에는 실행에 필요한 몇 줄만 남기고, 이 PowerShell 본문은 gzip+Base64 로 압축해 넣습니다.
+#    · 실행하면 풀어서 %TEMP%\sangrok-calc-mini.ps1 로 한 번 써서 띄웁니다(동작은 v91 과 같습니다).
+#    · 자동 업데이트도 새 형식을 그대로 받아 스스로 풀고, 옛 형식(.bat 안 평문)도 계속 받습니다.
+#
+#  · v91 — 메모장 「🖼️ 이미지자료」 고정 탭(웹 v119)을 받아 줍니다.
+#    · 슬롯 ID 에 imgdata 가 더해졌습니다(default · imgdata · personal · shared · f_...).
+#    · 표·그림이 있는 메모는 같은 이름의 곁파일 「제목.rich.json」(표 HTML + 그림 Data URL)으로
+#      함께 저장합니다 — /memo/save 가 rich 를 받으면 쓰고, 빈 값이면 지웁니다.
+#      /memo/list 는 .txt 마다 곁파일이 있으면 rich 로 함께 돌려주고(4MB 까지),
+#      /memo/delete 는 .txt 와 곁파일을 함께 지웁니다. rich 를 보내지 않는 옛 웹은 곁파일을 건드리지 않습니다.
+#    · 그리고 사내 PC 의 DRM/보안이 Excel.Application COM 생성을 막아, v90 의 '진짜 엑셀 복사'가
+#    누를 때마다 수 초 멈춘 뒤 실패했습니다(사용자 보고: "반응만 느려짐 · 엑셀로 복사됨 안 뜸").
+#    → COM 시도를 아예 없앴습니다. 복사는 v89 처럼 CF_HTML + RTF + XML Spreadsheet + UnicodeText
+#      네 포맷을 한 DataObject 에 담아 즉시(0.1초대) 넣습니다(응답 mode 'excel').
+#    v90 코드는 기록으로만 남깁니다(아래 주석) — 다시 켜지 않습니다.
+#
+#  · v90 — 실제 PC 에 설치된 Microsoft Excel(Excel.Application COM)을 백그라운드에서 빌려
+#    '진짜 엑셀 복사'를 합니다. 사내 메신저(삼성 Knox)는 CF_HTML·RTF·XML Spreadsheet 만으로는
+#    일반 글자로만 받고, 실제 EXCEL.EXE 가 클립보드에 넣는 Biff8/Biff12 네이티브 개체일 때만
+#    말풍선 안에 2열 표 카드로 그립니다.
+#      · POST /copy-rtf(=/copy-excel) 를 받으면 1순위로 숨은 Excel 인스턴스를 하나 띄워
+#        1번 시트에 제목(A1:B1 병합·남색 #1E3A8A·흰 굵은 글씨)과 각 행(A=항목, B=값+꼬리말,
+#        행 색 글자/배경, 얇은 테두리, Columns.AutoFit)을 채운 뒤 그 범위를 .Copy() 합니다.
+#        → 응답은 "mode":"excel-com".
+#      · Excel 은 켤 때마다 1~2초가 걸리고, Quit 하는 순간 클립보드가 비워질 수 있어(Excel 은
+#        붙여넣을 때 데이터를 넘기는 '미뤄 두기' 방식) 숨긴 인스턴스 1개를 $script:ExcelApp 에
+#        캐시해 재사용합니다 — 두 번째 복사부터는 0.1초대이고 클립보드도 그대로 남습니다.
+#        정리는 위젯을 끝낼 때(Close-All·정상 종료) Close-ExcelApp 이 Quit+ReleaseComObject 로 합니다.
+#      · Excel 미설치·사내 보안으로 COM 차단(80040154·80080005·80070005 등)이면 즉시 catch 해
+#        기존 CF_HTML+RTF+XML 방식(mode 'excel')으로 폴백하고, 그 PC 에서는 이후에도 COM 을
+#        다시 시도하지 않습니다(위젯을 다시 켜면 한 번 더 시도).
+#      · Excel 셀 색은 RGB 가 아니라 BGR 정수(R + G*256 + B*65536)라, '#RRGGBB' 를 그 식으로 바꿔 넣습니다.
+#
+#  · v92 — 웹앱에 '07 주차할인'(센터 주차 콘솔) 탭을 붙이면서, 이 런처에 POST /parcs 를 추가했습니다.
+#    주차 콘솔 API 는 다른 출처(github.io)의 브라우저 요청을 CORS 로 막습니다(2026-12-03 preflight 실패 확인).
+#    그래서 로그인·차량조회·할인적용 호출을 이 PC 의 런처가 대신 보내고 응답 본문을 그대로 돌려줍니다.
+#  · v95 — 그 콘솔 주소(base)와 호출 경로 목록을 이 공개 스크립트에서 없앴습니다.
+#    초대코드를 통과한 웹이 서버(secureData)에서 받은 base·path 를 요청에 실어 보내고,
+#    런처는 형식을 검사해 통과한 것만 대신 호출합니다(아래 Test-ParcsBase · Test-ParcsPath).
+#    → 아무 주소나 여는 프록시가 되지 않게 https·정상 도메인·내부망 아님·한 조각 경로만 받습니다.
+#
+#  · v83 — 주차할인이 '위젯이 켜져 있어야 합니다'로만 막히던 문제를 고칩니다.
+#    (위젯은 켜져 있고 /ping 도 parcs 로 정상인데 로그인에서 실패 — 사내망·프록시 환경)
+#    ① 웹앱이 j.ok=false(위젯은 살아 있으나 위젯→주차 콘솔 통신 실패)를 '위젯 꺼짐'으로 표시하던 것을
+#       '주차 서버 연결 오류: <실제 원인>'으로 그대로 보여 줍니다.
+#    ② 이 런처의 주차 콘솔 호출: 시스템 프록시에 기본 자격증명(DefaultNetworkCredentials)을 붙이고,
+#       프록시 경유가 실패하면(인증 요구 407 등) 1회 직접 연결로 다시 시도합니다.
+#    ③ 응답 스트림 WriteTimeout 900ms → 5000ms, 실패 JSON 에는 내부 예외까지 담습니다.
+#    ④ 브릿지 응답 헤더에 Access-Control-Allow-Private-Network: true 유지(HTTPS→127.0.0.1 PNA 차단 방지).
+#
+#  · v84 — '위젯은 켜져 있는데 주차할인이 계속 위젯 꺼짐으로 보이던' 문제의 브릿지 쪽 보완.
+#    ① 프리플라이트 응답의 Access-Control-Allow-Methods 에 GET 을 넣었습니다(POST, OPTIONS 만 있었음).
+#    ② Access-Control-Allow-Headers 에 Access-Control-Request-Private-Network 를 넣고,
+#       브라우저가 프리플라이트에서 요청한 헤더(Access-Control-Request-Headers)를 그대로 되돌려 줍니다.
+#       PNA 프리플라이트는 이 헤더까지 허용 목록에 있어야 통과합니다 — 없으면 POST /parcs 가
+#       브라우저 단계에서 'Failed to fetch' 로 막히고, 웹앱은 '위젯이 꺼졌다'로만 보였습니다.
+#    ③ OPTIONS 204 응답은 본문 없이 Content-Length: 0 만 보냅니다(명시).
+#
+#  · v85 — 표가 메신저 말풍선 안에서 '한 글자씩 세로로' 찌그러지던 문제를 고칩니다.
+#    (2026-12-03 사진: 금\n일 · 20\n26\n-1\n2-\n03\n입\n니\n다 처럼 칸 폭이 최소값까지 줄어듦)
+#    칸 폭을 아예 지정하지 않아 메신저가 '가장 좁은 폭'으로 그린 것이 원인이므로, 세 포맷 모두 폭을 못박습니다.
+#      ① CF_HTML — <table width=440 style='table-layout:fixed;width:440px'> · 1열 140px · 2열 300px ·
+#         td{white-space:nowrap} — 줄바꿈 자체를 막아 '금일' · 날짜가 한 줄로 붙습니다.
+#      ② RTF — \cellx2600(1열) / \cellx8200(2열) 로 넉넉히.
+#      ③ XML Spreadsheet — <Column ss:Width="120"/> · <Column ss:Width="260"/>. ④ UnicodeText 는 그대로.
+#
+#  · v86 — 웹앱이 만든 '카드' HTML 을 그대로 CF_HTML 로 붙입니다(v101 발송 예정일 카드).
+#    /copy-rtf 요청에 선택 필드 `html`(카드 <table> 조각)이 있으면 New-CfHtmlFromRows 가
+#    rows 로 표를 조립하지 않고 그 조각을 CF_HTML 본문으로 쓸니다(ProgId·Excel 네임스페이스·
+#    UTF-8 바이트 오프셋 계산은 그대로 → 메신저는 지금처럼 표/카드로 받습니다).
+#    `html`이 없으면(02 재서비스 90일 등) 예전과 똑같이 440px 2열 표를 만듭니다.
+#    응답에는 "card":1 이 붙어, 웹앱이 '카드로 복사됨'으로 안내합니다(옛 런처는 card 없음).
+#
+#  · 런처 v87 — 10 메모장: 로컬 폴더(.txt) 전용 API 를 브릿지에 더합니다.
+#    웹(github.io·file://)은 PC 폴더를 직접 읽고 쓸 수 없어, 이 위젯이 대신 합니다.
+#      GET  /memo/dir       → 지금 저장 폴더 (기본 %USERPROFILE%\Documents\똑똑수첩_메모)
+#      GET  /memo/list      → 폴더의 *.txt (제목·본문·크기·수정시각, 최근 400개)
+#      POST /memo/save      → {title, body, prev} 제목.txt 로 저장 (prev 는 제목을 바꿨을 때 옛 파일 정리)
+#      POST /memo/delete    → {title} 제목.txt 삭제
+#      POST /memo/dir       → {dir} 저장 폴더 바꾸기(절대 경로·존재하는 폴더만, 설정에 기억)
+#      POST /memo/pick-dir  → 폴더 선택 창(FolderBrowserDialog) → 고른 폴더로 바꿈
+#      POST /memo/open-dir  → 탐색기로 폴더 열기
+#    v94 — POST /memo/auto-backup → {json} 문서\똑똑수첩_백업\memo-backup-YYYY-MM-DD.json (주간 자동 백업)
+#    파일 이름은 제목에서 \ / : * ? " < > | 와 .. 를 지워 만들고, 최종 경로가 저장 폴더
+#    밖으로 나가면(경로 이탈) 거절합니다. 읽고 쓰는 것은 .txt 메모뿐입니다.
+#
+#  · 런처 v89 — 위 메모 API 를 슬롯 3개로 넓힙니다(웹 v113 다중 폴더 메모장).
+#    default(똑똑수첩 초록) · personal(개인자료 분홍) · shared(공유자료 연두).
+#      · 슬롯 경로는 %LOCALAPPDATA%\SangrokCalcMini\memo-dirs.json 에 기억하고,
+#        default 는 옛 memo-dir.txt 와도 호환됩니다(두 파일 모두 씁니다).
+#      · /memo/list 는 지정된 모든 슬롯의 .txt 를 항목마다 slot 을 붙여 한 번에 돌려줍니다.
+#      · /memo/save·/memo/delete·/memo/dir·/memo/pick-dir·/memo/open-dir 는 {slot} 을 받습니다.
+#        personal·shared 는 지정 전까지 빈 상태이며, 폴더 선택 창에서 고른 폴더를 기억합니다.
+#      · 경로 검사는 그대로입니다 — 드라이브(C:\...)·UNC(\\server\share)만 받고
+#        '..' 가 들어간 경로와 없는 폴더는 거절합니다. 파일 이름도 제목에서 경로 문자를 지웁니다.
+#
+#
+#  · 런처 v93 (웹 v122) — 보안·안정화 3건
+#    ① 로컬 브릿지(127.0.0.1:47391) 잠금 — 시작할 때 32자 hex 임의 토큰을 만들어 앱 창 주소에
+#       ?bt=<토큰> 으로 넘기고, 브릿지는 ㉠ 요청 출처가 우리 앱(github.io)·파일로 연 화면일 때만,
+#       ㉡ /ping 을 뺀 모든 경로(/memo/* · /parcs · /win/* · /copy-*)는 헤더 X-Bridge-Token(또는
+#       쿼리 ?bt= · 본문 토큰)이 그 토큰과 같을 때만 응답합니다.
+#       → 다른 웹사이트·광고 스크립트가 메모를 읽거나 파일을 지우는 길이 막힙니다.
+#       · 토큰은 %LOCALAPPDATA%\SangrokCalcMini\bridge-token.txt 에 남겨, 자동 업데이트로
+#         바통터치할 때 '살아 있는 앱 창'(이전 실행의 토큰을 들고 있음)도 그대로 이어집니다.
+#       · Access-Control-Allow-Origin: * 를 없애고, 허용된 출처만 그 값을 되돌려 줍니다.
+#       · 토큰이 없는 요청(옛 런처 v92 + 새 웹)은 401 로 거절되고, 웹은 브라우저 복사·
+#         '이 기기에만 저장'으로 조용히 물러섭니다 — 위젯을 다시 켜면 곧바로 정상입니다.
+#    ② 자동 업데이트 무결성 — launcher-version.json 의 sha256 과 내려받은 .bat 의 SHA-256 이
+#       같을 때만 교체합니다(크기·구조 검사는 그대로). 매니페스트에 sha256 이 없으면 옛 방식대로.
+#    ③ 메모 API 슬롯 규칙·경로 이탈 검사·복사 포맷은 v92 그대로입니다.
+#
+#  · 런처 v90 — 슬롯을 자유 목록으로 일반화합니다(웹 v115 메모장 폴더 추가·삭제).
+#    웹이 만든 폴더(f_xxxx)까지 몇 개든 쓸 수 있어, 위 세 칸에 묶여 있지 않습니다.
+#      · 슬롯 ID 는 default · personal · shared · f_[A-Za-z0-9_-]{1,40} 만 받습니다.
+#        그 밖의 값은 'bad-slot' 으로 거절합니다(모르는 값을 default 로 바꾸지 않습니다 —
+#        그렇게 하면 새 폴더를 지정할 때 기본 폴더 경로를 덮어쓸 수 있습니다).
+#      · memo-dirs.json 은 { version:2, dirs:{ 슬롯: 경로 } } 로 씁니다(v1 파일도 그대로 읽음).
+#      · POST /memo/dir 에 빈 dir 을 주면 그 슬롯의 '연결'만 해제합니다(폴더 안 .txt 는 그대로).
+#      · GET /memo/list 는 ?slots=default,f_abc 처럼 슬롯을 골라 받을 수도 있습니다.
+#
+#  · 런처 v94 (웹 v124) — 메모 유실 방지 : 주간 자동 백업
+#      · POST /memo/auto-backup  → { json }  웹이 만든 백업 JSON 을
+#        문서\똑똑수첩_백업\memo-backup-YYYY-MM-DD.json 으로 저장합니다(최근 5개만 유지).
+#        본문은 웹이 만든 JSON 글자를 그대로 쓰고(복원 파일과 같은 형식), 저장 폴더는 고정입니다.
+#        토큰·출처 검사는 기존 /memo/* 와 같습니다(v93 브릿지 잠금).
+#      · 웹(v124)은 위젯에 연결될 때 마지막 자동 백업이 7일 전이면 위 주소로 조용히 한 번 보냅니다.
+#      · /ping 의 memo 값이 4가 됩니다(이 런처는 자동 백업까지 할 수 있음).
+#
+#  · 런처 v95 (웹 v128) — 보안 100% 마무리 : 주차 콘솔 주소·경로를 런처에서 제거
+#      · POST /parcs 본문에 `base`(https 주소, 서버 secureData 의 parking.base)를 함께 받습니다.
+#        런처는 ① https + 정상 도메인(IP·로컬·사내망 아님) + 포트 1~65535 ② 경로는 '/' 로 시작하는
+#        한 조각('..' · '://' · 역슬래시 · 공백 없음, 300자 이하) 인지 검사하고, 통과한 것만 호출합니다.
+#        이 런처에는 콘솔 주소도, 허용 경로 목록도 남아 있지 않습니다(공개 저장소 위생).
+#      · 브릿지 토큰·출처 검사(v93)는 그대로이고, base 가 없거나 형식이 틀리면 error:'base' 로 거절합니다.
+#      · v94 런처는 base 를 무시하고 예전처럼 자기 주소를 쓰므로, 웹 v128 은 두 런처 모두에서 동작합니다.
+#      · /ping 의 parcs 값이 2가 됩니다(이 런처는 base 를 받아 쓸 수 있음).
+#
+#  이 파일이 똑똑수첩.bat(= 똑똑수첩_미니창.bat · 엔지봇_미니창.bat · 만능계산기_미니창.bat)
+#  안에 그대로 들어 있는 원본입니다.
+#  (수정 → build_launcher.py 실행 → .bat 다시 생성)
+# ══════════════════════════════════════════════════════════════════════
+
+$ErrorActionPreference = 'Stop'
+$script:LogPath = Join-Path $env:TEMP 'sangrok-calc-mini.log'
+
+# ── 자동 업데이트 설정 ────────────────────────────────────────────────
+#  · 런처(이 .bat) 버전입니다. .bat 을 새로 배포할 때마다 1씩 올리고,
+#    calc/launcher-version.json 의 version 과 같은 값으로 맞춥니다.
+$script:LauncherVer = 95
+$script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
+#  · v93 — 로컬 브릿지(127.0.0.1:47391) 잠금용 토큰과, 브릿지를 부를 수 있는 출처 목록
+#    (아래 Get-BridgeToken · Test-BridgeOrigin 에서 채우고 씁니다)
+$script:BridgeToken = ''
+$script:BridgeTokenFile = ''
+$script:BridgeTokenFresh = $false     # v93 — 이번 실행에서 토큰을 새로 만들었는지(첫 v93 실행)
+$script:BridgeAllowedOrigins = @('https://vlzpdlwkd1-cpu.github.io')
+#  · 받아 둘 임시 파일 · 방금 업데이트로 다시 떴는지 알려 주는 환경변수 이름
+$script:UpdateTempBat = Join-Path $env:TEMP '똑똑수첩_update.bat'
+$script:UpdateSkipEnv = 'SANGROK_CALC_UPDATED'
+#  · 지금 실행된 .bat 경로(아래에서 채웁니다) · 실행 인자 사본
+$script:LauncherBatPath = ''
+$script:LauncherArgs = @($args)
+$script:updating = $false
+# 완전 종료(올킬)가 시작됐는지 — 감시 타이머가 같은 종료를 두 번 부르지 않게 하는 표시(v73)
+$script:closing = $false
+
+function Write-Log([string]$msg) {
+  try {
+    Add-Content -LiteralPath $script:LogPath -Value ('[{0}] {1}' -f (Get-Date -Format 'HH:mm:ss'), $msg) -Encoding UTF8
+  } catch { }
+}
+
+# ── '--icon-only' 모드 (부팅 시 아이콘만 · v61) ────────────────────────
+#  · Windows 시작프로그램 바로가기가 인자로 넘깁니다 → 계산기 창(Edge)을 열지 않고 아이콘만 띄웁니다.
+#  · 부트스트랩(.bat)이 '%*' 로 넘긴 인자까지 모두 확인합니다.
+$script:IconOnly = $false
+try {
+  foreach ($a in @($script:LauncherArgs)) {
+    if ([string]::IsNullOrEmpty([string]$a)) { continue }
+    $t = ([string]$a).Trim().Trim('"')
+    if ($t -ieq '--icon-only' -or $t -ieq '/icon-only') { $script:IconOnly = $true; break }
+  }
+} catch { }
+
+try {
+  # WinForms·GDI+ 는 어셈블리를 '로드'만 합니다(.dll 컴파일 없음) — 사내 보안이 막는 것은 아래 C# 컴파일입니다
+  try { Add-Type -AssemblyName System.Windows.Forms } catch { Write-Log ('WinForms 로드 실패: ' + $_.Exception.Message) }
+  try { Add-Type -AssemblyName System.Drawing } catch { Write-Log ('GDI+ 로드 실패: ' + $_.Exception.Message) }
+  try { [System.Windows.Forms.Application]::EnableVisualStyles() } catch { }
+
+  # ── Win32 P/Invoke (창 이동·표시에만 쓰는 최소 API) ───────────────
+  #  · 사내 PC 보안(EDR/백신)이 Add-Type 의 %TEMP% .dll 컴파일을 막으면 여기서 실패합니다.
+  #    그래도 위젯이 에러 팝업으로 죽지 않도록 $script:hasW32 에 성공 여부만 남기고,
+  #    아래 창 제어(MoveWindow·ShowWindow·SetWindowPos·GetWindowRect)는 전부 이 값을 확인한 뒤에만 부릅니다.
+  #  · SendMessage / SendMessageTimeout / DestroyIcon(WM_SETICON 아이콘 지정)은 보안에 걸리는 조합이라 아예 넣지 않았습니다.
+  #    계산기 창 아이콘은 웹 파비콘(?v=58) + 옛 파비콘 캐시 1회 삭제로 맞춥니다.
+  $script:hasW32 = $false
+  try {
+    if (-not ('W32' -as [type])) {
+      Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public class W32 {
+  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
+  [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int cx, int cy, bool repaint);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
+  [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool PostMessageA(IntPtr h, uint msg, IntPtr w, IntPtr l);
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
+}
+'@
+    }
+    $script:hasW32 = $true
+    Write-Log 'Win32 준비 완료(창 이동·앞으로 가져오기 가능)'
+  } catch {
+    $script:hasW32 = $false
+    Write-Log ('Win32 준비 실패 — 순수 .NET 모드로 계속합니다: ' + $_.Exception.Message)
+  }
+  if ($script:hasW32) {
+    try { [void][W32]::SetProcessDPIAware() } catch { }
+  }
+
+  # ── 설정 ─────────────────────────────────────────────────────────
+  $PublicUrl    = 'https://vlzpdlwkd1-cpu.github.io/-/calc/'
+  $script:Url   = $PublicUrl
+  # 이 위젯만 쓰는 전용 Edge 프로필 — 일반 Edge와 창·탭을 섞지 않습니다
+  $script:ProfDir = Join-Path $env:LOCALAPPDATA 'SangrokCalcMini\EdgeProfile'
+  $AppTitle     = '똑똑수첩'
+  $script:DesignSize   = 64   # 아이콘 한 변 (96 DPI 기준 px) — 그림 좌표계의 기준값
+  $script:DesignRadius = 16   # 둥근 모서리 반경 (96 DPI 기준 px)
+  $script:DragLimit  = 4    # 이만큼 넘게 움직여야 '끌기'로 봅니다 (클릭 흔들림 무시)
+  $script:ClickGapMs = 300  # 더블클릭 보조 판정 간격
+  # 계산기 창(Edge --app) 기본 크기 — 96 DPI 기준 '논리' px (아래에서 화면 배율을 곱해 실제 px 로 확정)
+  #  · v89 — '미니창'(360×560)의 두 배 정도. 껐다 켜도 풀모드(최대화)로 열리지 않게 이 크기를 지킵니다.
+  $script:WinWBase = 860
+  $script:WinHBase = 760
+  #  · v88 — 일반창·미니창의 위치·크기를 따로 기억합니다. 미니창 기본 360×560(웹앱 버튼과 같은 크기)
+  $script:MiniWBase = 360
+  $script:MiniHBase = 560
+
+  $HWND_TOPMOST   = [IntPtr]::new(-1)
+  $HWND_NOTOPMOST = [IntPtr]::new(-2)
+  $SWP_NOSIZE     = 0x0001
+  $SWP_NOMOVE     = 0x0002
+  $SWP_NOACTIVATE = 0x0010
+  $SW_HIDE        = 0
+  $SW_SHOW        = 5
+  $SW_RESTORE     = 9
+
+  $script:hWnd     = [IntPtr]::Zero
+  $script:proc     = $null
+  $script:shown    = $false
+  $script:starting = $false
+  # v89 — 창을 연 뒤 이만큼(0.8초 × N)은 '최대화로 되돌아갔는지'를 지켜보며 적당한 크기로 되돌립니다
+  $script:sizeGuardLeft = 0
+  $script:bridgeRetryLeft = 0
+  $script:bridgeSpin = 0
+  $script:lastBridgeErr = ''
+
+  # ── 중복 실행 방지 (v60): 위젯은 한 번에 하나만 ────────────────────
+  #  · 이름 있는 Mutex 로 한 개만 통과시킵니다. 'Local\' 이라 지금 로그인한 사용자 세션 안에서만 겹칩니다.
+  #  · 아이콘을 한 번 더 실행했을 때 위젯이 두 개 뜨던 문제를 막는 장치입니다.
+  #  · 판정은 위젯을 그리기 전에 합니다 — 두 번째 실행은 상태 파일·바로가기·Edge 창을 건드리지 않습니다.
+  $script:MutexName = 'Local\SangrokCalcMiniWidget'
+  $script:Mutex     = $null
+  $script:MutexHeld = $false
+
+  # ── 이미 떠 있는 위젯에 '계산기 창 열기' 신호 (v61) ─────────────────
+  #  · 부팅 때는 --icon-only 로 아이콘만 떠 있습니다. 그 상태에서 바탕화면·시작 메뉴의
+  #    '똑똑수첩' 아이콘을 누르면 새 위젯을 띄우는 대신 이 신호로 떠 있는 위젯이 계산기 창을 엽니다.
+  #  · 이름 있는 이벤트(.NET 기본 기능 · .dll 컴파일 없음)라 사내 보안에 걸리지 않습니다.
+  #    신호가 실패하면 예전처럼 '이미 실행 중' 안내로 넘어갑니다.
+  $script:OpenEventName = 'Local\SangrokCalcMiniOpen'
+  $script:openEvent = $null
+  $script:openPoll = $null
+
+  # 방금 자동 업데이트로 다시 뜬 실행인지 (그때만 Mutex 를 잠깐 기다립니다)
+  function Test-RestartRun {
+    try {
+      $flag = [string]([Environment]::GetEnvironmentVariable($script:UpdateSkipEnv))
+      if (-not [string]::IsNullOrEmpty($flag)) { return $true }
+    } catch { }
+    try {
+      foreach ($a in @($script:LauncherArgs)) {
+        if ([string]::IsNullOrEmpty([string]$a)) { continue }
+        if (([string]$a).Trim() -ieq '--updated') { return $true }
+      }
+    } catch { }
+    return $false
+  }
+
+  # Mutex 를 잡아 봅니다. 잡으면 $true, 다른 인스턴스가 쥐고 있으면 $false.
+  #  · $TimeoutMs = 0  → 즉시 판정(일반 실행)
+  #  · $TimeoutMs > 0  → 그만큼 기다립니다(자동 업데이트 재실행 — 구버전이 놓을 시간을 줌)
+  #  · Mutex 자체를 못 만드는 환경(권한·보안)에서는 중복 방지만 포기하고 위젯은 정상으로 띄웁니다.
+  function Get-SingleInstanceMutex {
+    param([int]$TimeoutMs = 0)
+    try {
+      $m = New-Object System.Threading.Mutex($false, $script:MutexName)
+      $script:Mutex = $m
+      $got = $false
+      try { $got = $m.WaitOne($TimeoutMs) }
+      catch [System.Threading.AbandonedMutexException] { $got = $true }   # 앞선 인스턴스가 비정상 종료 — 이어받습니다
+      catch { $got = $false }
+      if ($got) {
+        $script:MutexHeld = $true
+        return $true
+      }
+      $script:MutexHeld = $false
+      try { $m.Dispose() } catch { }
+      $script:Mutex = $null
+      return $false
+    } catch {
+      Write-Log ('Mutex 준비 실패 — 중복 방지 없이 계속합니다: ' + $_.Exception.Message)
+      $script:MutexHeld = $false
+      $script:Mutex = $null
+      return $true
+    }
+  }
+
+  # 정상 종료·자동 업데이트 바통터치 때 Mutex 를 깔끔히 놓습니다 (여러 번 불러도 안전)
+  function Release-SingleInstance {
+    if ($script:MutexHeld -and $null -ne $script:Mutex) {
+      try { [void]$script:Mutex.ReleaseMutex(); Write-Log '단일 인스턴스 Mutex 해제' } catch { }
+    }
+    $script:MutexHeld = $false
+    try { if ($null -ne $script:Mutex) { $script:Mutex.Dispose() } } catch { }
+    $script:Mutex = $null
+  }
+
+  # 이미 떠 있는 위젯의 계산기 창(이 위젯 전용 Edge 프로필)을 한 번 앞으로 꺼내 줍니다 — 안 되면 조용히 넘어갑니다
+  function Show-ExistingCalcWindow {
+    try {
+      $needle = [string]$script:ProfDir
+      if ([string]::IsNullOrEmpty($needle)) { return }
+      $existingPid = 0
+      try {
+        foreach ($p in @(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" -ErrorAction SilentlyContinue)) {
+          try {
+            $cmd = [string]$p.CommandLine
+            if ($cmd.Length -eq 0) { continue }
+            if ($cmd.IndexOf($needle, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) { continue }
+            $q = Get-Process -Id $p.ProcessId -ErrorAction SilentlyContinue
+            if ($null -eq $q -or $q.MainWindowHandle -eq [IntPtr]::Zero) { continue }
+            if ($script:hasW32) {
+              try {
+                [void][W32]::ShowWindow($q.MainWindowHandle, $SW_RESTORE)   # 숨김·최소화·뒤에 있음 모두 앞으로
+                [void][W32]::ShowWindow($q.MainWindowHandle, $SW_SHOW)
+                [void][W32]::SetForegroundWindow($q.MainWindowHandle)
+              } catch { }
+            }
+            $existingPid = [int]$p.ProcessId
+            break
+          } catch { }
+        }
+      } catch { }
+      if ($existingPid -gt 0) {
+        if (-not $script:hasW32) {
+          try {
+            Add-Type -AssemblyName Microsoft.VisualBasic
+            $null = [Microsoft.VisualBasic.Interaction]::AppActivate($existingPid)
+          } catch { }
+        }
+        Write-Log ('이미 실행 중 — 기존 계산기 창을 앞으로 가져왔습니다 (pid ' + $existingPid + ')')
+      } else {
+        Write-Log '이미 실행 중 — 앞으로 꺼낼 계산기 창을 찾지 못했습니다(아이콘만 떠 있을 수 있음)'
+      }
+    } catch {
+      Write-Log ('기존 계산기 창 앞으로 가져오기 실패(무시): ' + $_.Exception.Message)
+    }
+  }
+
+  # 이미 떠 있는 위젯에 '열기' 신호를 보냅니다 — 받을 위젯이 없으면 $false
+  function Send-OpenSignal {
+    try {
+      $ev = [System.Threading.EventWaitHandle]::OpenExisting($script:OpenEventName)
+      try { return [bool]$ev.Set() } finally { try { $ev.Dispose() } catch { } }
+    } catch {
+      Write-Log ('열기 신호 전달 실패(안내로 대체): ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # ── 남아 있던 '다른 위젯' powershell 정리 (v89) ────────────────────────
+  #  · 자동 업데이트로 새 버전이 뜰 때 구버전이 아직 살아 있으면, 그 구버전이
+  #    ① 127.0.0.1:47391 포트를 쥐고 있어 새 위젯 브릿지가 뜨지 못하고
+  #    ② 전용 프로필의 계산기 창을 쥐고 있어 새 창이 또 열리는('두 개') 원인이 됩니다.
+  #  · 그래서 Mutex 를 잡은(= 내가 유일한 위젯인) 직후에, 커맨드라인에 이 위젯 스크립트가
+  #    들어 있는 powershell 중 '나 자신이 아닌' 것을 조용히 정리합니다.
+  #  · 커맨드라인에 위젯 스크립트 이름(sangrok-calc-mini.ps1 · SangrokCalcMini\mini.ps1)이
+  #    없는 다른 파워쉘은 절대 건드리지 않습니다. 이미 끝난 프로세스는 Stop-Process 가 조용히 넘어갑니다.
+  function Stop-OtherWidgetProcess {
+    $killed = @()
+    try {
+      foreach ($p in @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue)) {
+        try {
+          if ([int]$p.ProcessId -eq [int]$PID) { continue }
+          $cmd = [string]$p.CommandLine
+          if ($cmd.Length -eq 0) { continue }
+          $hit = $false
+          if ($cmd.IndexOf('sangrok-calc-mini.ps1', [System.StringComparison]::OrdinalIgnoreCase) -ge 0) { $hit = $true }
+          if (-not $hit) { if ($cmd.IndexOf('SangrokCalcMini\mini.ps1', [System.StringComparison]::OrdinalIgnoreCase) -ge 0) { $hit = $true } }
+          if (-not $hit) { if ($cmd.IndexOf('SangrokCalcMini/mini.ps1', [System.StringComparison]::OrdinalIgnoreCase) -ge 0) { $hit = $true } }
+          if (-not $hit) { continue }
+          Stop-Process -Id ([int]$p.ProcessId) -Force -ErrorAction SilentlyContinue
+          $killed += [int]$p.ProcessId
+        } catch { }
+      }
+    } catch {
+      Write-Log ('남아 있던 위젯 프로세스 검색 실패(무시): ' + $_.Exception.Message)
+    }
+    if ($killed.Count -gt 0) { Write-Log ('남아 있던 위젯 프로세스 정리: ' + ($killed -join ', ')) }
+    return $killed.Count
+  }
+
+  # ── 중복 실행 판정 — 위젯을 그리기 전에 한 번 ─────────────────────
+  $script:duplicateRun = $false
+  try {
+    $script:restartRun = Test-RestartRun
+    $waitMs = 0
+    if ($script:restartRun) { $waitMs = 6000 }   # 자동 업데이트 재실행 — 구버전이 Mutex 를 놓을 때까지 최대 6초
+    if (-not (Get-SingleInstanceMutex -TimeoutMs $waitMs)) {
+      # v89 — 업데이트 재실행인데도 구버전이 Mutex 를 놓지 않으면, 남아 있던 위젯을 정리한 뒤 한 번 더 시도합니다.
+      if ($script:restartRun) {
+        [void](Stop-OtherWidgetProcess)
+        Start-Sleep -Milliseconds 400
+        if (Get-SingleInstanceMutex -TimeoutMs 2000) { $script:restartRun = $true }
+      }
+    }
+    if (-not $script:MutexHeld) {
+      Write-Log '이미 실행 중입니다 — 새 위젯 대신 떠 있는 위젯에 열기 신호를 보냅니다 (v' + $script:LauncherVer + ')'
+      if (-not (Send-OpenSignal)) {
+        # 신호를 받을 위젯이 없었을 때만 예전처럼 창을 찾아 앞으로 꺼내고 안내합니다
+        Show-ExistingCalcWindow
+        try {
+          [void][System.Windows.Forms.MessageBox]::Show(
+            "똑똑수첩이 이미 실행 중입니다.`n화면의 아이콘을 더블클릭하거나 오른쪽 클릭해 주세요.",
+            '똑똑수첩', 'OK', 'Information')
+        } catch { }
+      }
+      $script:duplicateRun = $true
+    } else {
+      Write-Log ('단일 인스턴스 Mutex 확보 (v' + $script:LauncherVer + ' · ' + $(if ($script:restartRun) { '자동 업데이트 재실행' } else { '일반 실행' }) + ')')
+      # v89 — 내가 유일한 위젯입니다. 이전 버전이 남아 있으면 지금 정리해 포트·창을 하나만 남깁니다.
+      #  · 업데이트 재실행일 때는 구버전이 '롤백 감시자 시작 · 아이콘 정리'를 끝낼 틈을 잠깐 줍니다.
+      if ($script:restartRun) { Start-Sleep -Milliseconds 1200 }
+      $stale = 0
+      try { $stale = [int](Stop-OtherWidgetProcess) } catch { $stale = 0 }
+      if ($stale -gt 0) { Start-Sleep -Milliseconds 400 }
+    }
+  } catch {
+    Write-Log ('중복 실행 판정 오류(위젯은 그대로 계속): ' + $_.Exception.Message)
+  }
+  # 이미 실행 중이었으면 여기서 깔끔히 끝냅니다 (위젯·바로가기·Edge 창은 건드리지 않음)
+  if ($script:duplicateRun) { exit 0 }
+
+  # 떠 있는 위젯이 '열기' 신호를 받을 준비 — 실패해도 위젯은 그대로 뜨게 합니다
+  try {
+    $script:openEvent = New-Object System.Threading.EventWaitHandle($false, [System.Threading.EventResetMode]::AutoReset, $script:OpenEventName)
+    Write-Log '열기 신호 수신기 준비 완료'
+  } catch {
+    $script:openEvent = $null
+    Write-Log ('열기 신호 수신기 준비 실패(중복 실행은 안내로 처리): ' + $_.Exception.Message)
+  }
+
+  # ── 열 주소: 언제나 최신 라이브 웹 ───────────────────────────────
+  #   예전에 받아 둔 상록센터_만능계산기·똑똑수첩*.html 이 같은 폴더에 남아 있어도 그것을 열지 않습니다.
+  #   (옛 파일을 열면 고친 내용이 반영되지 않으므로, 항상 라이브 주소만 씁니다)
+  $script:Url = $PublicUrl
+
+  # ── 화면 배율(DPI): 96 DPI에서 정확히 64×64, 배율이 높으면 같은 크기로 보이게 함께 확대 ──
+  $script:ui = 1.0
+  try {
+    $g0 = [System.Drawing.Graphics]::FromHwnd([IntPtr]::Zero)
+    try { if ($g0.DpiX -gt 0) { $script:ui = [double]$g0.DpiX / 96.0 } } finally { $g0.Dispose() }
+  } catch { $script:ui = 1.0 }
+  if ($script:ui -lt 1.0) { $script:ui = 1.0 }
+  $IconSize = [int][Math]::Round($script:DesignSize * $script:ui)
+  if ($IconSize -lt 16) { $IconSize = 16 }
+  # 둥근 모서리 반경은 이 크기에서 계산한 값을 기본으로 쓰고,
+  # 창의 실제 크기가 다르면 Set-IconShape 이 실제 크기로 다시 계산합니다.
+  # (Region 과 그림의 곡률이 항상 같은 값이 되어, 어떤 배율에서도 모서리가 어긋나지 않습니다)
+  $IconRadius = [Math]::Round($script:DesignRadius * $IconSize / $script:DesignSize)
+  $script:wa  = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+
+  # ── 계산기 창 기본 크기: 논리 860×760 × 화면 배율 (v89) ─────────────
+  #  · 회사 PC가 125~150% 배율이면 같은 '논리' 크기라도 실제 픽셀이 함께 커져야 시원하게 보입니다.
+  #    → 논리 크기에 화면 배율($script:ui)을 곱한 '물리 픽셀'을 목표로 잡습니다.
+  #  · 지금 모니터 작업영역의 90%를 넘으면, 한쪽만 잘라내지 않고 **가로·세로를 같은 비율로**
+  #    줄입니다(찌그러지지 않게). → 작은 모니터에서도 '풀모드'처럼 보이지 않습니다.
+  #  · Edge 의 --window-size/--window-position 은 화면 배율이 반영된 논리(DIP) 좌표라,
+  #    Edge 에 넘길 때는 배율로 나눠 보내고, 창이 뜬 뒤 MoveWindow 로 물리 픽셀 기준 한 번 더 맞춥니다.
+  $script:WantPhysW = [int][Math]::Round($script:WinWBase * $script:ui)
+  $script:WantPhysH = [int][Math]::Round($script:WinHBase * $script:ui)
+  try {
+    $capW = [int][Math]::Floor($script:wa.Width * 0.9)
+    $capH = [int][Math]::Floor($script:wa.Height * 0.9)
+    if ($capW -gt 320 -and $capH -gt 320) {
+      $ratio = 1.0
+      if ($script:WantPhysW -gt $capW) { $ratio = [Math]::Min($ratio, [double]$capW / [double]$script:WantPhysW) }
+      if ($script:WantPhysH -gt $capH) { $ratio = [Math]::Min($ratio, [double]$capH / [double]$script:WantPhysH) }
+      if ($ratio -lt 1.0) {
+        $script:WantPhysW = [int][Math]::Round($script:WantPhysW * $ratio)
+        $script:WantPhysH = [int][Math]::Round($script:WantPhysH * $ratio)
+      }
+    }
+  } catch { }
+  if ($script:WantPhysW -lt 320) { $script:WantPhysW = 320 }
+  if ($script:WantPhysH -lt 320) { $script:WantPhysH = 320 }
+  # v88 — 미니창 목표 크기(물리 px). 웹앱의 360×560(CSS px)과 같아집니다.
+  $script:MiniPhysW = [int][Math]::Round($script:MiniWBase * $script:ui)
+  $script:MiniPhysH = [int][Math]::Round($script:MiniHBase * $script:ui)
+  if ($script:MiniPhysW -lt 320) { $script:MiniPhysW = 320 }
+  if ($script:MiniPhysH -lt 320) { $script:MiniPhysH = 320 }
+  # Edge 에 넘길 논리(DIP) 크기 (물리 목표 ÷ 화면 배율)
+  $script:WantW = [int][Math]::Round($script:WantPhysW / $script:ui)
+  $script:WantH = [int][Math]::Round($script:WantPhysH / $script:ui)
+  $script:calcW = $script:WantPhysW
+  $script:calcH = $script:WantPhysH
+
+  # ── 옮긴 자리·항상 위 설정 저장 (%LOCALAPPDATA%\SangrokCalcMini\icon-pos.txt) ──
+  #  · 첫 줄: 아이콘 위치 'x,y'
+  #  · 그 아래: topMostWindow(앱 창 항상 위) · topMostIcon(아이콘 항상 위) · autoStart(시작 시 자동 실행) ·
+  #           desktopShortcut(바탕화면 '똑똑수첩' 바로가기 · v63) 값을 1/0 으로
+  $script:StateDir = Join-Path $env:LOCALAPPDATA 'SangrokCalcMini'
+  $script:PosFile  = Join-Path $script:StateDir 'icon-pos.txt'
+  # ── 계산기 창 마지막 자리·크기 (v72 → v88) ──
+  #  · v88 — 일반창과 미니창의 자리·크기를 '각각' 기억합니다.
+  #     winpos-full.txt · winpos-mini.txt 에 따로 쓰고, 마지막에 쓰던 모드는 winpos-last.txt 에 남깁니다.
+  #     (옛 판의 window-pos.txt 는 처음 한 번만 읽어 새 파일로 옮깁니다)
+  #  · 숨기기/종료 전, 그리고 창을 옮기거나 크기를 바꾼 뒤(감시 타이머) 저장합니다.
+  $script:WinPosFile     = Join-Path $script:StateDir 'window-pos.txt'      # 옛 판(읽기 전용 호환)
+  $script:WinPosFullFile = Join-Path $script:StateDir 'winpos-full.txt'
+  $script:WinPosMiniFile = Join-Path $script:StateDir 'winpos-mini.txt'
+  $script:WinPosLastFile = Join-Path $script:StateDir 'winpos-last.txt'
+  $script:winPos     = $null   # @{ X=..; Y=..; W=..; H=..; Mode='full'|'mini' } — 시작할 때 읽습니다
+  $script:winPosSig  = ''      # 방금 저장한 사각형 — 같은 값을 0.8초마다 다시 쓰지 않게
+  $script:topMostWindow = $false   # '앱 창 항상 위' 기본값 — 켜면 Edge 앱 창을 HWND_TOPMOST 로 고정
+  $script:topMostIcon   = $true    # '아이콘 항상 위' 기본값 — 켜면 아이콘이 늘 맨 앞
+  $script:autoStart     = $true    # '시작 시 자동 실행' 기본값(v61) — 첫 실행이면 Startup 바로가기를 만듭니다
+  $script:desktopShortcut     = $true   # '바탕화면 바로가기' 기본값 — 저장된 선택이 없을 때만 묻습니다
+  $script:desktopShortcutSet  = $false  # icon-pos.txt 에 desktopShortcut 줄이 있었는지(있으면 다시 묻지 않음)
+
+  # ── 설치된 앱처럼 보이게 (바탕화면 '똑똑수첩' 바로가기) ───────────
+  #  · .bat 은 윈도우가 톱니바퀴로 보여 주므로, 캐릭터 아이콘을 단 .lnk 를 만들어 둡니다.
+  #  · 실제로 실행되는 것은 이 .bat 을 복사해 둔 %LOCALAPPDATA%\SangrokCalcMini\똑똑수첩.bat 입니다.
+  #    → 다운로드 폴더의 .bat 을 지워도 바탕화면 아이콘은 계속 작동합니다.
+  #    → 새 .bat 으로 다시 실행하면 복사본도 최신 내용으로 덮어씁니다.
+  #  · 바로가기의 TargetPath 는 .bat 이 아니라 cmd.exe 로 둡니다(v58).
+  #    윈도우는 TargetPath 가 .exe 인 바로가기만 작업표시줄 고정을 허용하기 때문에,
+  #    .bat 을 직접 가리키면 '작업 표시줄에 고정'이 막히거나 고정해도 실행이 안 됩니다.
+  #    cmd.exe + Arguments '/c start "" /min "...\똑똑수첩.bat"' 로 두면
+  #    바탕화면 아이콘을 작업표시줄로 끌거나 우클릭 → '작업 표시줄에 고정'이 정상 동작합니다.
+  #    (아이콘은 IconLocation 으로 캐릭터 그대로 — 창은 WindowStyle 7 로 최소화 실행)
+  #  · 사내 보안이 WScript.Shell(COM) 을 막아도 위젯은 그대로 실행됩니다(모두 try/catch).
+  $script:BatCopy = Join-Path $script:StateDir '똑똑수첩.bat'
+  # v74 — 바로가기가 직접 실행하는 이 파일의 사본과, 업데이트 롤백용 백업
+  $script:Ps1Copy   = Join-Path $script:StateDir 'mini.ps1'
+  $script:BatBackup = $script:BatCopy + '.bak'
+  $script:RunOkFile = Join-Path $script:StateDir 'run-ok.txt'
+  $script:PendFile  = Join-Path $script:StateDir 'update-pending.txt'
+  $script:IcoFile = Join-Path $script:StateDir 'toktok.ico'
+  $script:LnkName = '똑똑수첩.lnk'
+  # 시작프로그램 바로가기의 설명 — 이 값이 다르면 '설정이 바뀐 것'으로 보고 다시 씁니다
+  $script:StartupLnkDesc = '똑똑수첩 (시작 시 아이콘만)'
+  # 작업표시줄에 고정할 수 있는 대상(.exe) — v74부터 powershell.exe
+  $script:LnkTarget = ''
+  try {
+    $sysDir = [string]$env:SystemRoot
+    if ([string]::IsNullOrEmpty($sysDir)) { $sysDir = [string]$env:windir }
+    if (-not [string]::IsNullOrEmpty($sysDir)) {
+      $psExe = Join-Path $sysDir 'System32\WindowsPowerShell\v1.0\powershell.exe'
+      if (Test-Path -LiteralPath $psExe -PathType Leaf) { $script:LnkTarget = $psExe }
+    }
+    if ([string]::IsNullOrEmpty($script:LnkTarget)) {
+      $script:LnkTarget = [string](Get-Process -Id $PID).Path
+    }
+  } catch { $script:LnkTarget = '' }
+
+  # 지금 실행된 .bat 경로 — .bat 부트스트랩이 "%~f0" 을 첫 인자로 넘겨 줍니다.
+  # (예전 .bat 이 폴더 경로만 넘기는 경우에는 그 폴더에서 .bat 을 찾아 씁니다)
+  $script:BatSource = ''
+  try {
+    foreach ($a in @($args)) {
+      if ([string]::IsNullOrEmpty([string]$a)) { continue }
+      $t = ([string]$a).Trim('"')
+      if ($t -match '\.bat$' -and (Test-Path -LiteralPath $t -PathType Leaf)) {
+        $script:BatSource = [IO.Path]::GetFullPath($t)
+        break
+      }
+    }
+    if ([string]::IsNullOrEmpty($script:BatSource)) {
+      foreach ($a in @($args)) {
+        if ([string]::IsNullOrEmpty([string]$a)) { continue }
+        $t = ([string]$a).Trim('"')
+        if (Test-Path -LiteralPath $t -PathType Container) {
+          foreach ($n in @('똑똑수첩.bat', '똑똑수첩_미니창.bat', '엔지봇_미니창.bat', '만능계산기_미니창.bat')) {
+            $c = Join-Path $t $n
+            if (Test-Path -LiteralPath $c -PathType Leaf) { $script:BatSource = [IO.Path]::GetFullPath($c); break }
+          }
+        }
+        if (-not [string]::IsNullOrEmpty($script:BatSource)) { break }
+      }
+    }
+  } catch { Write-Log ('실행 파일 경로 확인 실패: ' + $_.Exception.Message) }
+  # 이 스크립트 파일의 실제 경로 — .bat 이 %TEMP%에 풀어 실행하면 그 파일,
+  # v74 바로가기처럼 직접 실행하면 %LOCALAPPDATA%\SangrokCalcMini\mini.ps1 입니다.
+  $script:SelfPs1 = ''
+  try {
+    try { $script:SelfPs1 = [string]$PSCommandPath } catch { $script:SelfPs1 = '' }
+    if ([string]::IsNullOrEmpty($script:SelfPs1)) {
+      try { $script:SelfPs1 = [string]$MyInvocation.MyCommand.Path } catch { $script:SelfPs1 = '' }
+    }
+    if ([string]::IsNullOrEmpty($script:SelfPs1)) { $script:SelfPs1 = Join-Path $env:TEMP 'sangrok-calc-mini.ps1' }
+    $script:SelfPs1 = [IO.Path]::GetFullPath($script:SelfPs1)
+  } catch { $script:SelfPs1 = $script:Ps1Copy }
+  Write-Log ('이 스크립트 경로: ' + $script:SelfPs1)
+
+  # 자동 업데이트가 '실제 실행된 .bat' 자리도 함께 교체할 수 있게 경로를 기억합니다
+  $script:LauncherBatPath = $script:BatSource
+  if ([string]::IsNullOrEmpty($script:LauncherBatPath)) {
+    # v74 — 바로가기가 이 파일(mini.ps1)을 직접 실행한 경우: .bat 사본을 기본 런처 경로로 씁니다.
+    #  → .bat 인자가 없어도 자동 업데이트가 .bat 사본을 최신으로 바꿔 두고 정상 동작합니다.
+    $script:LauncherBatPath = $script:BatCopy
+  }
+  Write-Log ('이번에 실행된 .bat: ' + $script:BatSource + ' / 런처 기준: ' + $script:LauncherBatPath)
+
+  function Ensure-StateDir {
+    if (-not (Test-Path -LiteralPath $script:StateDir)) {
+      New-Item -ItemType Directory -Path $script:StateDir -Force | Out-Null
+    }
+  }
+
+  # v74 — 이 스크립트를 %LOCALAPPDATA%\SangrokCalcMini\mini.ps1 로 복사해 둡니다.
+  #  바로가기(.lnk)가 그 사본을 직접 실행하므로, .bat 을 지워도/옮겨도 아이콘이 살아 있습니다.
+  function Ensure-SelfCopy {
+    try {
+      Ensure-StateDir
+      $src = $script:SelfPs1
+      $dst = $script:Ps1Copy
+      if ([string]::IsNullOrEmpty($src) -or -not (Test-Path -LiteralPath $src -PathType Leaf)) { return $false }
+      $srcFull = [IO.Path]::GetFullPath($src)
+      $dstFull = [IO.Path]::GetFullPath($dst)
+      if ([string]::Equals($srcFull, $dstFull, [StringComparison]::OrdinalIgnoreCase)) { return $true }
+      $sLen = (Get-Item -LiteralPath $srcFull).Length
+      $dLen = -1
+      try { $dLen = (Get-Item -LiteralPath $dstFull).Length } catch { $dLen = -1 }
+      if ($dLen -eq $sLen -and $sLen -gt 0) { return $true }
+      $tmp = $dstFull + '.new'
+      for ($i = 0; $i -lt 3; $i++) {
+        try {
+          [IO.File]::Copy($srcFull, $tmp, $true)
+          Move-Item -LiteralPath $tmp -Destination $dstFull -Force -ErrorAction Stop
+          Write-Log ('바로가기용 mini.ps1 복사 완료: ' + $sLen + ' bytes')
+          return $true
+        } catch {
+          try { if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue } } catch { }
+          Start-Sleep -Milliseconds 300
+        }
+      }
+      Write-Log '바로가기용 mini.ps1 복사 실패 — 기존 사본으로 계속합니다'
+      return (Test-Path -LiteralPath $dstFull -PathType Leaf)
+    } catch {
+      Write-Log ('바로가기용 mini.ps1 복사 오류: ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # v74 — '정상 진입' 표시. 자동 업데이트 후 새 버전이 뜨면 여기서 기록하고,
+  #  업데이트를 걸어 둔 쪽(감시 프로세스)이 이 기록을 보고 성공/롤백을 판단합니다.
+  function Write-RunOk {
+    try {
+      Ensure-StateDir
+      $txt = 'version=' + $script:LauncherVer + "`r`n" + 'time=' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + "`r`n"
+      [IO.File]::WriteAllText($script:RunOkFile, $txt, (New-Object System.Text.UTF8Encoding($false)))
+      try {
+        if (Test-Path -LiteralPath $script:PendFile) { Remove-Item -LiteralPath $script:PendFile -Force -ErrorAction SilentlyContinue }
+      } catch { }
+      Write-Log ('run-ok 기록: v' + $script:LauncherVer)
+    } catch { Write-Log ('run-ok 기록 실패: ' + $_.Exception.Message) }
+  }
+
+  # 다운로드 폴더의 .bat 을 %LOCALAPPDATA%\SangrokCalcMini\똑똑수첩.bat 으로 복사(최신으로 덮어쓰기)
+  function Update-BatCopy {
+    try {
+      if ([string]::IsNullOrEmpty($script:BatSource)) { return $false }
+      if (-not (Test-Path -LiteralPath $script:BatSource -PathType Leaf)) { return $false }
+      Ensure-StateDir
+      $srcFull = [IO.Path]::GetFullPath($script:BatSource)
+      $dstFull = [IO.Path]::GetFullPath($script:BatCopy)
+      if ([string]::Equals($srcFull, $dstFull, [StringComparison]::OrdinalIgnoreCase)) {
+        return $true       # 복사본에서 실행 중 — 자기 자신을 덮어쓰지 않습니다
+      }
+      $srcLen = (Get-Item -LiteralPath $srcFull).Length
+      $dstLen = -1
+      try { $dstLen = (Get-Item -LiteralPath $dstFull).Length } catch { $dstLen = -1 }
+      if ($dstLen -eq $srcLen -and $srcLen -gt 0) { return $true }   # 이미 같은 버전
+
+      # cmd 가 .bat 을 읽고 있는 중일 수 있어 몇 번 다시 시도합니다.
+      # (임시 파일에 쓴 뒤 바꿔치기 — 중간에 실패해도 반쯤 쓰인 파일이 남지 않습니다)
+      $tmp = $dstFull + '.new'
+      for ($i = 0; $i -lt 3; $i++) {
+        try {
+          $bytes = [IO.File]::ReadAllBytes($srcFull)
+          [IO.File]::WriteAllBytes($tmp, $bytes)
+          Move-Item -LiteralPath $tmp -Destination $dstFull -Force
+          Write-Log ('바로가기용 .bat 복사 완료: ' + $bytes.Length + ' bytes')
+          return $true
+        } catch {
+          try { if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue } } catch { }
+          Start-Sleep -Milliseconds 350
+        }
+      }
+      Write-Log '바로가기용 .bat 복사 실패 — 기존 복사본으로 계속합니다'
+      return (Test-Path -LiteralPath $dstFull -PathType Leaf)
+    } catch {
+      Write-Log ('바로가기용 .bat 복사 오류: ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # 멀티사이즈 favicon.ico(16·32·48·64) 를 %LOCALAPPDATA%\SangrokCalcMini\toktok.ico 로 저장
+  function Ensure-AppIcon {
+    try {
+      $b64 = ($script:IcoBase64 -replace '\s', '')
+      if ([string]::IsNullOrEmpty($b64) -or $b64.Length -lt 100) {
+        return (Test-Path -LiteralPath $script:IcoFile -PathType Leaf)
+      }
+      Ensure-StateDir
+      $bytes = [Convert]::FromBase64String($b64)
+      $dstLen = -1
+      try { $dstLen = (Get-Item -LiteralPath $script:IcoFile).Length } catch { $dstLen = -1 }
+      if ($dstLen -eq $bytes.Length -and $dstLen -gt 0) { return $true }
+      [IO.File]::WriteAllBytes($script:IcoFile, $bytes)
+      Write-Log ('앱 아이콘(.ico) 저장: ' + $script:IcoFile + ' (' + $bytes.Length + ' bytes)')
+      return $true
+    } catch {
+      Write-Log ('앱 아이콘(.ico) 저장 실패: ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # 바탕화면 경로 — OneDrive 등으로 옮겨 둔 바탕화면도 따라갑니다
+  function Get-DesktopPath {
+    $d = ''
+    try { $d = [Environment]::GetFolderPath('Desktop') } catch { $d = '' }
+    if ([string]::IsNullOrEmpty($d) -or -not (Test-Path -LiteralPath $d -PathType Container)) {
+      try {
+        $reg = Get-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders' -Name 'Desktop' -ErrorAction Stop
+        $d = [Environment]::ExpandEnvironmentVariables([string]$reg.Desktop)
+      } catch { }
+    }
+    if ([string]::IsNullOrEmpty($d) -or -not (Test-Path -LiteralPath $d -PathType Container)) {
+      try { $d = [Environment]::GetFolderPath('DesktopDirectory') } catch { }
+    }
+    return $d
+  }
+
+  # '똑똑수첩.lnk' 하나 — 없거나 설정이 다를 때만 새로 씁니다
+  function Write-AppShortcut {
+    param([string]$lnk, [string]$where)
+    try {
+      if ([string]::IsNullOrEmpty($lnk)) { return $false }
+      if (-not (Test-Path -LiteralPath $script:Ps1Copy -PathType Leaf)) {
+        Write-Log ('바로가기 대상 mini.ps1 사본이 없습니다 — ' + $where + ' 바로가기를 건너뜁니다')
+        return $false
+      }
+      $iconLoc = $script:IcoFile + ',0'
+      # v74 — 작업표시줄 고정이 되도록 TargetPath 는 powershell.exe(.exe), 이 파일은 -File 인자로 넘깁니다
+      if (-not (Test-Path -LiteralPath $script:LnkTarget -PathType Leaf)) {
+        Write-Log ('powershell.exe 를 찾지 못했습니다 — 바로가기를 건너뜁니다: ' + $script:LnkTarget)
+        return $false
+      }
+      $argLine = Get-AppArgLine
+      $need = $true
+      if (Test-Path -LiteralPath $lnk -PathType Leaf) {
+        try {
+          $chk = New-Object -ComObject WScript.Shell
+          try {
+            $ex = $chk.CreateShortcut($lnk)
+            if (([string]$ex.TargetPath -ieq $script:LnkTarget) -and
+                ([string]$ex.Arguments -ieq $argLine) -and
+                ([string]$ex.IconLocation -ieq $iconLoc) -and
+                ([int]$ex.WindowStyle -eq 7) -and
+                ([string]$ex.Description -eq '똑똑수첩')) {
+              $need = $false
+            } else {
+              # 옛 버전은 TargetPath 가 .bat 이었습니다 — cmd.exe 로 덮어씁니다
+              Write-Log ('기존 바로가기 설정이 달라 새로 씁니다(' + $where + '): ' + [string]$ex.TargetPath)
+            }
+          } finally { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($chk) }
+        } catch {
+          Write-Log ('기존 바로가기 확인 실패 — 새로 만듭니다: ' + $_.Exception.Message)
+          $need = $true
+        }
+      }
+      if (-not $need) { return $true }
+
+      $shell = New-Object -ComObject WScript.Shell
+      try {
+        $sc = $shell.CreateShortcut($lnk)
+        $sc.TargetPath = $script:LnkTarget        # powershell.exe — .exe 라 작업표시줄 고정 가능
+        $sc.Arguments = $argLine                 # -NoProfile ... -File "...\SangrokCalcMini\mini.ps1"
+        $sc.WorkingDirectory = $script:StateDir
+        $sc.IconLocation = $iconLoc
+        $sc.WindowStyle = 7        # 최소화 — 뜰 때 창이 깜빡이지 않게
+        $sc.Description = '똑똑수첩'
+        $sc.Save()
+      } finally { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($shell) }
+      if (Test-Path -LiteralPath $lnk -PathType Leaf) {
+        Write-Log ($where + ' 바로가기 준비: ' + $lnk)
+        return $true
+      }
+      Write-Log ($where + ' 바로가기 파일이 만들어지지 않았습니다: ' + $lnk)
+      return $false
+    } catch {
+      Write-Log ($where + ' 바로가기 만들기 실패(위젯은 그대로 계속): ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # ── Windows 시작프로그램 (부팅 시 아이콘만 · v61) ──────────────────
+  #  · Startup\똑똑수첩.lnk 를 만들어 두면 컴퓨터를 켜는 순간 --icon-only 로 떠서
+  #    저장된 마지막 위치에 아이콘만 보입니다(계산기 창은 그 뒤에 아이콘을 눌렀을 때).
+  #  · 바로가기 모양은 바탕화면과 같고(cmd.exe 경유 · toktok.ico · 최소화), 인자에만 --icon-only 가 불습니다.
+  #  · 사내 보안이 WScript.Shell(COM) 을 막아도 위젯은 그대로 실행됩니다(모두 try/catch).
+  function Get-StartupPath {
+    $d = ''
+    try { $d = [Environment]::GetFolderPath('Startup') } catch { $d = '' }
+    if ([string]::IsNullOrEmpty($d) -or -not (Test-Path -LiteralPath $d -PathType Container)) {
+      try {
+        $reg = Get-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders' -Name 'Startup' -ErrorAction Stop
+        $d = [Environment]::ExpandEnvironmentVariables([string]$reg.Startup)
+      } catch { }
+    }
+    if ([string]::IsNullOrEmpty($d) -or -not (Test-Path -LiteralPath $d -PathType Container)) { return '' }
+    return $d
+  }
+
+  # 바로가기 인자 — v74부터 cmd 가 아니라 powershell.exe 가 mini.ps1 사본을 직접 실행합니다
+  function Get-AppArgLine {
+    return ('-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File "' + $script:Ps1Copy + '"')
+  }
+
+  # 시작프로그램 바로가기의 인자 — 부팅 때는 아이콘만 뜨도록 --icon-only 를 붙입니다
+  function Get-StartupArgLine {
+    return ((Get-AppArgLine) + ' --icon-only')
+  }
+
+  # Startup\똑똑수첩.lnk 만들기/갱신 — 없거나 설정이 다를 때만 새로 씁니다
+  function Write-StartupShortcut {
+    try {
+      $dir = Get-StartupPath
+      if ([string]::IsNullOrEmpty($dir)) { Write-Log '시작프로그램 폴더를 찾지 못해 자동 실행을 걸지 못했습니다'; return $false }
+      if (-not (Test-Path -LiteralPath $script:Ps1Copy -PathType Leaf)) {
+        Write-Log '시작프로그램 바로가기 대상 mini.ps1 사본이 없습니다 — 자동 실행을 건너뜁니다'
+        return $false
+      }
+      if (-not (Test-Path -LiteralPath $script:LnkTarget -PathType Leaf)) {
+        Write-Log ('powershell.exe 를 찾지 못해 자동 실행을 건너뜁니다: ' + $script:LnkTarget)
+        return $false
+      }
+      $lnk = Join-Path $dir $script:LnkName
+      $iconLoc = $script:IcoFile + ',0'
+      $argLine = Get-StartupArgLine
+      $need = $true
+      if (Test-Path -LiteralPath $lnk -PathType Leaf) {
+        try {
+          $chk = New-Object -ComObject WScript.Shell
+          try {
+            $ex = $chk.CreateShortcut($lnk)
+            if (([string]$ex.TargetPath -ieq $script:LnkTarget) -and
+                ([string]$ex.Arguments -ieq $argLine) -and
+                ([string]$ex.IconLocation -ieq $iconLoc) -and
+                ([int]$ex.WindowStyle -eq 7) -and
+                ([string]$ex.Description -eq $script:StartupLnkDesc)) {
+              $need = $false
+            } else {
+              Write-Log ('기존 시작프로그램 바로가기 설정이 달라 새로 씁니다: ' + [string]$ex.TargetPath + ' / ' + [string]$ex.Arguments)
+            }
+          } finally { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($chk) }
+        } catch {
+          Write-Log ('기존 시작프로그램 바로가기 확인 실패 — 새로 만듭니다: ' + $_.Exception.Message)
+          $need = $true
+        }
+      }
+      if (-not $need) { return $true }
+
+      $shell = New-Object -ComObject WScript.Shell
+      try {
+        $sc = $shell.CreateShortcut($lnk)
+        $sc.TargetPath = $script:LnkTarget        # powershell.exe — 바탕화면 바로가기와 같은 방식
+        $sc.Arguments = $argLine                 # -NoProfile ... -File "...\mini.ps1" --icon-only
+        $sc.WorkingDirectory = $script:StateDir
+        $sc.IconLocation = $iconLoc
+        $sc.WindowStyle = 7        # 최소화 — 부팅 때 창이 보이지 않게
+        $sc.Description = $script:StartupLnkDesc
+        $sc.Save()
+      } finally { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($shell) }
+      if (Test-Path -LiteralPath $lnk -PathType Leaf) {
+        Write-Log ('시작프로그램 바로가기 준비(부팅 시 아이콘만): ' + $lnk)
+        return $true
+      }
+      Write-Log ('시작프로그램 바로가기 파일이 만들어지지 않았습니다: ' + $lnk)
+      return $false
+    } catch {
+      Write-Log ('시작프로그램 바로가기 만들기 실패(위젯은 그대로 계속): ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # Startup\똑똑수첩.lnk 삭제 — '시작 시 자동 실행' 체크를 끄면 바로 지웁니다
+  function Remove-StartupShortcut {
+    try {
+      $dir = Get-StartupPath
+      if ([string]::IsNullOrEmpty($dir)) { return $false }
+      $lnk = Join-Path $dir $script:LnkName
+      if (Test-Path -LiteralPath $lnk -PathType Leaf) {
+        Remove-Item -LiteralPath $lnk -Force -ErrorAction Stop
+        Write-Log ('시작프로그램 바로가기 삭제: ' + $lnk)
+      }
+      return $true
+    } catch {
+      Write-Log ('시작프로그램 바로가기 삭제 실패: ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # 바탕화면 + 시작 메뉴(Windows 검색에서 '똑똑수첩'으로도 검색되도록) 에 바로가기를 둡니다
+  function Update-DesktopShortcut {
+    $ok = $false
+    try {
+      $desktop = Get-DesktopPath
+      if ([string]::IsNullOrEmpty($desktop) -or -not (Test-Path -LiteralPath $desktop -PathType Container)) {
+        Write-Log '바탕화면 경로를 찾지 못했습니다 — 바로가기 만들기를 건너뜁니다'
+      } else {
+        $ok = [bool](Write-AppShortcut -lnk (Join-Path $desktop $script:LnkName) -where '바탕화면')
+      }
+    } catch { Write-Log ('바탕화면 바로가기 만들기 실패(위젯은 그대로 계속): ' + $_.Exception.Message) }
+
+    try {
+      $progs = ''
+      try { $progs = [Environment]::GetFolderPath('Programs') } catch { $progs = '' }
+      if (-not [string]::IsNullOrEmpty($progs) -and (Test-Path -LiteralPath $progs -PathType Container)) {
+        [void](Write-AppShortcut -lnk (Join-Path $progs $script:LnkName) -where '시작 메뉴')
+      }
+    } catch { Write-Log ('시작 메뉴 바로가기 실패: ' + $_.Exception.Message) }
+
+    return $ok
+  }
+
+  # ── 바탕화면 바로가기 · 유저 선택 (v63) ──────────────────────────────
+  #  · 첫 실행에서는 "바탕화면에 '똑똑수첩' 바로가기 아이콘을 만들까요?" 를 예/아니오로 묻고,
+  #    고른 답을 icon-pos.txt 의 desktopShortcut=1/0 에 저장합니다.
+  #  · 이미 desktopShortcut 값이 있으면 다시 묻지 않고, 부팅 실행(--icon-only)이나
+  #    이미 바로가기가 있는 기존 사용자도 팝업 없이 켜짐으로 봅니다(지금까지와 같은 동작).
+  #  · 나중에는 우클릭 메뉴의 '바탕화면 바로가기' 체크로 언제든 켜고 끌 수 있습니다.
+  function Get-DesktopLnkPath {
+    try {
+      $desktop = Get-DesktopPath
+      if ([string]::IsNullOrEmpty($desktop) -or -not (Test-Path -LiteralPath $desktop -PathType Container)) { return '' }
+      return (Join-Path $desktop $script:LnkName)
+    } catch { return '' }
+  }
+
+  function Initialize-DesktopShortcutChoice {
+    try {
+      if ($script:desktopShortcutSet) { return }
+      $lnk = Get-DesktopLnkPath
+      $exists = $false
+      try { if (-not [string]::IsNullOrEmpty($lnk) -and (Test-Path -LiteralPath $lnk -PathType Leaf)) { $exists = $true } } catch { $exists = $false }
+
+      if ($script:IconOnly -or $exists) {
+        # 부팅 실행이거나 이미 바로가기가 있는 기존 사용자 — 묻지 않고 켜짐
+        $script:desktopShortcut = $true
+        Write-Log ('바탕화면 바로가기 — 저장된 선택 없음 · 팝업 없이 켜짐 (icon-only: ' + $script:IconOnly + ' · 이미 있음: ' + $exists + ')')
+      } else {
+        $ans = [System.Windows.Forms.DialogResult]::Yes
+        try {
+          Add-Type -AssemblyName System.Windows.Forms
+          $ans = [System.Windows.Forms.MessageBox]::Show(
+            "바탕화면에 '똑똑수첩' 바로가기 아이콘을 만들까요?`n(나중에 화면의 아이콘 오른쪽 클릭 메뉴에서도 켜고 끌 수 있습니다.)",
+            '똑똑수첩', 'YesNo', 'Question')
+        } catch {
+          Write-Log ('바탕화면 바로가기 질문을 띄우지 못했습니다(켜짐으로 진행): ' + $_.Exception.Message)
+          $ans = [System.Windows.Forms.DialogResult]::Yes
+        }
+        $script:desktopShortcut = ($ans -eq [System.Windows.Forms.DialogResult]::Yes)
+        Write-Log ('바탕화면 바로가기 선택: ' + $script:desktopShortcut)
+      }
+      $script:desktopShortcutSet = $true
+      Save-Pos
+    } catch { Write-Log ('바탕화면 바로가기 선택 처리 오류: ' + $_.Exception.Message) }
+  }
+
+  # 바탕화면 '똑똑수첩.lnk' 하나만 지웁니다 (시작 메뉴 바로가기는 그대로 둡니다)
+  function Remove-DesktopShortcut {
+    try {
+      $lnk = Get-DesktopLnkPath
+      if ([string]::IsNullOrEmpty($lnk)) { Write-Log '바탕화면 경로를 찾지 못해 바로가기를 지우지 못했습니다'; return $false }
+      if (Test-Path -LiteralPath $lnk -PathType Leaf) {
+        Remove-Item -LiteralPath $lnk -Force -ErrorAction Stop
+        Write-Log ('바탕화면 바로가기 삭제: ' + $lnk)
+      }
+      return $true
+    } catch {
+      Write-Log ('바탕화면 바로가기 삭제 실패: ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # ══════════════════════════════════════════════════════════════════
+  #  자동 업데이트
+  #  · 조회·다운로드·검증은 새 runspace(별도 스레드)에서 합니다 → 화면이 멈추지 않습니다.
+  #  · 교체·재실행만 화면 스레드에서 합니다(파일 바꾸고 창 닫기).
+  #  · 어느 단계든 실패하면 조용히 로그만 남기고 지금 버전 그대로 씁니다.
+  # ══════════════════════════════════════════════════════════════════
+  $script:UpdateCheckScript = @'
+param([int]$CurrentVer, [string]$ManifestUrl, [string]$TempBat)
+
+$ErrorActionPreference = 'Stop'
+
+function U-Log([string]$m) {
+  try {
+    Add-Content -LiteralPath (Join-Path $env:TEMP 'sangrok-calc-mini.log') -Value ('[{0}] [업데이트] {1}' -f (Get-Date -Format 'HH:mm:ss'), $m) -Encoding UTF8
+  } catch { }
+}
+
+function U-Proxy([Net.HttpWebRequest]$r) {
+  try {
+    $p = [Net.WebRequest]::GetSystemWebProxy()
+    if ($null -ne $p) {
+      try { $p.Credentials = [Net.CredentialCache]::DefaultCredentials } catch { }
+      $r.Proxy = $p
+    }
+  } catch { }
+}
+
+try {
+  # TLS 1.2 — GitHub Pages 는 TLS 1.2 이상만 받습니다
+  try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch { }
+
+  # ── 1) 매니페스트(launcher-version.json) 조회 — 4초 안에 응답이 없으면 그냥 접습니다 ──
+  $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+  $url = $ManifestUrl + '?t=' + $ts
+  $req = [Net.HttpWebRequest]::Create($url)
+  $req.Method = 'GET'
+  $req.Timeout = 4000
+  $req.ReadWriteTimeout = 4000
+  $req.UserAgent = 'ToktokSucheopLauncher'
+  try { [void]$req.Headers.Add('Cache-Control', 'no-cache') } catch { }
+  U-Proxy $req
+
+  $resp = $req.GetResponse()
+  $json = ''
+  try {
+    $sr = New-Object IO.StreamReader($resp.GetResponseStream(), [Text.Encoding]::UTF8)
+    try { $json = $sr.ReadToEnd() } finally { $sr.Close() }
+  } finally { $resp.Close() }
+
+  $obj = $null
+  try { $obj = $json | ConvertFrom-Json } catch { }
+  if ($null -eq $obj) { return 'NONE|manifest-parse' }
+
+  $remote = 0
+  if (-not [int]::TryParse([string]$obj.version, [ref]$remote)) { return 'NONE|manifest-version' }
+  if ($remote -le $CurrentVer) { return ('NONE|already-current v' + $CurrentVer + ' vs ' + $remote) }
+
+  $dl = [string]$obj.url
+  if ([string]::IsNullOrEmpty($dl)) { return 'NONE|manifest-url' }
+  if ($dl -notmatch '^https://') { return 'NONE|manifest-url-scheme' }
+  U-Log ('새 버전 발견: 현재 v' + $CurrentVer + ' → 원격 v' + $remote)
+
+  # ── 2) 새 .bat 내려받기 (최대 8MB · 읽기 제한 20초) ──
+  $req2 = [Net.HttpWebRequest]::Create($dl)
+  $req2.Method = 'GET'
+  $req2.Timeout = 15000
+  $req2.ReadWriteTimeout = 20000
+  $req2.UserAgent = 'ToktokSucheopLauncher'
+  try { [void]$req2.Headers.Add('Cache-Control', 'no-cache') } catch { }
+  U-Proxy $req2
+
+  $resp2 = $req2.GetResponse()
+  $total = 0
+  $clen = -1
+  try { $clen = [long]$resp2.ContentLength } catch { $clen = -1 }
+  try {
+    $fs = [IO.File]::Create($TempBat)
+    try {
+      $ns = $resp2.GetResponseStream()
+      $buf = New-Object byte[] 81920
+      while ($true) {
+        $n = $ns.Read($buf, 0, $buf.Length)
+        if ($n -le 0) { break }
+        $fs.Write($buf, 0, $n)
+        $total += $n
+        if ($total -gt (8 * 1024 * 1024)) { throw 'too-big' }
+      }
+    } finally { $fs.Close() }
+  } finally { $resp2.Close() }
+
+  # ── 3) 검증 — 크기·시작 줄·런처 시그니처·(알면) Content-Length ──
+  if ($total -lt 51200) { throw ('too-small ' + $total) }
+  if ($clen -gt 0 -and $total -ne $clen) { throw ('length-mismatch ' + $total + '/' + $clen) }
+
+  $bytes = [IO.File]::ReadAllBytes($TempBat)
+  # ── v93 — SHA-256 무결성 검사 ──────────────────────────────
+  #  · launcher-version.json 의 sha256 과 내려받은 .bat 의 해시가 같을 때만 교체합니다.
+  #    (HTTPS 가 중간자 공격을 막지만, 저장소·계정이 뚫리면 23대가 그대로 실행합니다 — 해시로 막습니다)
+  #  · sha256 필드가 없는 옛 매니페스트·해시 계산이 막힌 환경은 크기·구조 검사만 하고 진행합니다.
+  $wantSha = ''
+  try { if ($null -ne $obj.sha256) { $wantSha = ([string]$obj.sha256).Trim().ToLower() } } catch { $wantSha = '' }
+  if (-not [string]::IsNullOrEmpty($wantSha)) {
+    if ($wantSha -notmatch '^[0-9a-f]{64}$') { throw ('sha256-bad-format ' + $wantSha) }
+    $gotSha = ''
+    try {
+      $sha = [System.Security.Cryptography.SHA256]::Create()
+      try { $gotSha = ([BitConverter]::ToString($sha.ComputeHash($bytes)) -replace '-', '').ToLower() } finally { try { $sha.Dispose() } catch { } }
+    } catch { throw ('sha256-compute ' + $_.Exception.Message) }
+    if ($gotSha -ne $wantSha) { throw ('sha256-mismatch got=' + $gotSha + ' want=' + $wantSha) }
+    U-Log ('SHA-256 일치 확인: ' + $gotSha)
+  } else {
+    U-Log '매니페스트에 sha256 이 없습니다 — 크기·구조 검사만 하고 진행합니다(다음 배포부터 해시 확인)'
+  }
+  $headLen = [Math]::Min(512, $bytes.Length)
+  $head = [Text.Encoding]::ASCII.GetString($bytes, 0, $headLen)
+  if ($head.IndexOf('@echo off') -lt 0) { throw 'no-echo-off' }
+
+  # 표식은 '#' 와 'PS1#' 을 나눠 붙여 만듭니다 — 이 파일 안에 표식 연속 문자열이 남아 있으면
+  # .bat 부트스트랩이 본문 시작 위치를 그 줄로 잘못 잡아 앞부분이 잘린 채 실행됩니다(v56 사고).
+  $mk = '#' + 'PS1#'
+  $text = [Text.Encoding]::UTF8.GetString($bytes)
+  if ($text.IndexOf($mk) -lt 0) { throw 'no-launcher-signature' }
+  if (-not [regex]::IsMatch($text, ('(?m)^' + $mk + '[ \t\r]*$'))) { throw 'no-launcher-marker-line' }
+  if ($text.IndexOf('$PSVersionTable') -lt 0 -and $text.IndexOf('Add-Type') -lt 0) { throw 'no-powershell-body' }
+
+  # v92 — 본문은 gzip+Base64 로 압축되어 있습니다. 풀어서 안의 버전을 확인합니다.
+  #  · 옛 형식(.bat 안에 PowerShell 본문이 그대로)도 그대로 받습니다.
+  $m2 = [string][char]35 + 'B64' + [string][char]35
+  $ix2 = $text.LastIndexOf([string][char]10 + $m2)
+  if ($ix2 -ge 0) {
+    $b64 = ($text.Substring($ix2 + 1 + $m2.Length) -replace '\s', '')
+    if ($b64.Length -lt 1024) { throw 'payload-short' }
+    try {
+      try { [void][Reflection.Assembly]::LoadWithPartialName('System.IO.Compression') } catch { }
+      $gzBytes = [Convert]::FromBase64String($b64)
+      $pms = New-Object IO.MemoryStream
+      $pms.Write($gzBytes, 0, $gzBytes.Length)
+      $pms.Position = 0
+      $pzr = New-Object IO.Compression.GzipStream($pms, [IO.Compression.CompressionMode]::Decompress)
+      $psr = New-Object IO.StreamReader($pzr, [Text.Encoding]::UTF8)
+      $bodyText = $psr.ReadToEnd()
+      $psr.Close()
+    } catch { throw ('payload-decode ' + $_.Exception.Message) }
+  } else {
+    $bodyText = $text.Substring($text.IndexOf($mk) + $mk.Length) -replace '^\r?\n', ''
+  }
+  if ($bodyText.IndexOf('$PSVersionTable') -lt 0 -and $bodyText.IndexOf('Add-Type') -lt 0) { throw 'no-powershell-body' }
+
+  # 받은 파일이 매니페스트가 말한 버전인지 확인 ($script:LauncherVer = N)
+  #  · 받은 파일이 옛 버전이면 다시 깔아도 또 업데이트가 걸려 재실행이 반복됩니다 — 그래서 거절합니다.
+  $mv = [regex]::Match($bodyText, '\$script:LauncherVer\s*=\s*(\d+)')
+  if ($mv.Success) {
+    $found = 0
+    [void][int]::TryParse($mv.Groups[1].Value, [ref]$found)
+    if ($found -ne $remote) { throw ('version-mismatch file-v' + $found + ' manifest-v' + $remote) }
+  }
+
+  U-Log ('새 .bat 검증 통과: ' + $total + ' bytes → ' + $TempBat)
+  return ('READY|' + $remote + '|' + $TempBat + '|' + $total)
+}
+catch {
+  try { if (Test-Path -LiteralPath $TempBat) { Remove-Item -LiteralPath $TempBat -Force -ErrorAction SilentlyContinue } } catch { }
+  U-Log ('확인/다운로드 실패 — 지금 버전 그대로 씁니다: ' + $_.Exception.Message)
+  return ('NONE|' + $_.Exception.Message)
+}
+'@
+
+  # v92 — .bat 안의 본문을 꺼냅니다.
+  #  · 새 형식: B64 표식 줄 아래가 gzip+Base64 로 압축된 PowerShell 본문입니다.
+  #  · 옛 형식: PS1 표식 줄 아래가 본문 평문 그대로입니다(그대로 돌려줍니다).
+  #  · 어느 쪽도 아니면 빈 문자열 — 부르는 쪽이 '실패'로 다룹니다.
+  function Get-PayloadText([string]$text) {
+    if ([string]::IsNullOrEmpty($text)) { return '' }
+    $m2 = [string][char]35 + 'B64' + [string][char]35
+    $ix = $text.LastIndexOf([string][char]10 + $m2)
+    if ($ix -ge 0) {
+      $b64 = ($text.Substring($ix + 1 + $m2.Length) -replace '\s', '')
+      if ($b64.Length -lt 1024) { return '' }
+      try { [void][Reflection.Assembly]::LoadWithPartialName('System.IO.Compression') } catch { }
+      $gz = [Convert]::FromBase64String($b64)
+      $ms = New-Object IO.MemoryStream
+      $ms.Write($gz, 0, $gz.Length)
+      $ms.Position = 0
+      $zr = New-Object IO.Compression.GzipStream($ms, [IO.Compression.CompressionMode]::Decompress)
+      $sr = New-Object IO.StreamReader($zr, [Text.Encoding]::UTF8)
+      try { return $sr.ReadToEnd() } finally { $sr.Close() }
+    }
+    $m1 = '#' + 'PS1#'
+    $ix1 = $text.IndexOf($m1)
+    if ($ix1 -lt 0) { return '' }
+    return ($text.Substring($ix1 + $m1.Length) -replace '^\r?\n', '')
+  }
+
+  # 방금 업데이트로 다시 뜬 것이면 이번 한 번은 확인을 건너뜁니다 (무한 재실행 방지)
+  function Test-UpdateSkipped {
+    try {
+      $flag = [string]([Environment]::GetEnvironmentVariable($script:UpdateSkipEnv))
+      if (-not [string]::IsNullOrEmpty($flag)) {
+        Write-Log ('방금 업데이트로 다시 시작했습니다(표시: ' + $flag + ') — 이번에는 확인을 건너뜁니다')
+        try { [Environment]::SetEnvironmentVariable($script:UpdateSkipEnv, '') } catch { }
+        return $true
+      }
+    } catch { }
+    try {
+      foreach ($a in @($script:LauncherArgs)) {
+        if ([string]::IsNullOrEmpty([string]$a)) { continue }
+        if (([string]$a).Trim() -ieq '--updated') { Write-Log '--updated 로 시작 — 확인을 건너뜁니다'; return $true }
+      }
+    } catch { }
+    return $false
+  }
+
+  # 백그라운드 확인 시작 (별도 runspace → 화면 멈춤 없음)
+  function Start-LauncherUpdate {
+    try {
+      if ($script:updBusy) { return }
+      if ($null -eq $script:LauncherVer -or $script:LauncherVer -le 0) { return }
+      if ([string]::IsNullOrEmpty($script:UpdateCheckScript)) { return }
+
+      $ps = [PowerShell]::Create()
+      $ps = $ps.AddScript([string]$script:UpdateCheckScript)
+      $ps = $ps.AddParameter('CurrentVer', [int]$script:LauncherVer)
+      $ps = $ps.AddParameter('ManifestUrl', [string]$script:LauncherVerUrl)
+      $ps = $ps.AddParameter('TempBat', [string]$script:UpdateTempBat)
+      $script:updHandle = $ps.BeginInvoke()
+      $script:updPs = $ps
+      $script:updBusy = $true
+      Write-Log ('자동 업데이트 확인 시작 (현재 런처 v' + $script:LauncherVer + ')')
+
+      if ($null -ne $script:updPoll) { $script:updPoll.Start() }
+    } catch {
+      Write-Log ('자동 업데이트를 시작하지 못했습니다(위젯은 그대로 동작): ' + $_.Exception.Message)
+      $script:updBusy = $false
+      try { if ($null -ne $script:updPs) { $script:updPs.Dispose() } } catch { }
+      $script:updPs = $null
+      $script:updHandle = $null
+    }
+  }
+
+  # v74 — 자동 업데이트 롤백 감시
+  #  · 새 버전을 띄운 직후, 별도 powershell(숨김)로 감시를 겁니다.
+  #  · 새 버전이 30초 안에 run-ok(정상 진입)를 남기지 못하면 .bak 으로 되돌리고 이전 버전을 다시 띄웁니다.
+  #  · 같은 버전을 다시 시도하다 또 실패하는 일이 없도록 update-failed.txt 에 기록합니다.
+  #  · Add-Type(P/Invoke)은 쓰지 않습니다 — 사내 EDR 차단 대상입니다.
+  function Start-UpdateWatcher {
+    param([int]$NewVer, [int]$TimeoutSec = 30, [int]$ChildPid = 0)
+    try {
+      if ([string]::IsNullOrEmpty($script:LnkTarget)) { Write-Log '롤백 감시를 걸지 못했습니다(powershell.exe 경로 없음)'; return $false }
+      $tpl = @'
+$ErrorActionPreference = 'SilentlyContinue'
+function W-Log([string]$m) {
+  try {
+    Add-Content -LiteralPath '__LOG__' -Value ('[{0}] [롤백감시] {1}' -f (Get-Date -Format 'HH:mm:ss'), $m) -Encoding UTF8
+  } catch { }
+}
+$deadline = (Get-Date).AddSeconds(__TIMEOUT__)
+$ok = $false
+while ((Get-Date) -lt $deadline) {
+  if (Test-Path -LiteralPath '__RUNOK__') {
+    $t = ''
+    try { $t = [IO.File]::ReadAllText('__RUNOK__') } catch { }
+    $m = [regex]::Match($t, 'version=(\d+)')
+    if ($m.Success) {
+      $v = 0
+      [void][int]::TryParse($m.Groups[1].Value, [ref]$v)
+      if ($v -ge __NEWVER__) { $ok = $true; break }
+    }
+  }
+  if (-not (Test-Path -LiteralPath '__PEND__')) { $ok = $true; break }
+  Start-Sleep -Milliseconds 500
+}
+if (-not $ok) {
+  W-Log ('v__NEWVER__ 이(가) __TIMEOUT__초 안에 정상 진입하지 못했습니다 — 이전 버전으로 롤백합니다')
+  try {
+    try { Add-Content -LiteralPath '__FAILED__' -Value ('version=__NEWVER__ failed=' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')) -Encoding UTF8 } catch { }
+    # 제한 시간 안에 정상 진입하지 못한 새 인스턴스가 남아 있으면 정리합니다(Mutex도 함께 풀립니다)
+    if (__CHILDPID__ -gt 0) {
+      try {
+        $cp = Get-Process -Id __CHILDPID__ -ErrorAction SilentlyContinue
+        if ($null -ne $cp) { Stop-Process -Id __CHILDPID__ -Force -ErrorAction SilentlyContinue; W-Log ('멈춘 새 인스턴스 종료: PID ' + __CHILDPID__); Start-Sleep -Milliseconds 800 }
+      } catch { }
+    }
+    if (Test-Path -LiteralPath '__BAK__') {
+      Copy-Item -LiteralPath '__BAK__' -Destination '__BAT__' -Force
+      W-Log '이전 .bat 복원 완료'
+      try {
+        $b = [IO.File]::ReadAllBytes('__BAT__')
+        $tx = [Text.Encoding]::UTF8.GetString($b)
+        $mk = '#' + 'PS1#'
+        $ix = $tx.IndexOf($mk)
+        if ($ix -ge 0) {
+          $body = $tx.Substring($ix + $mk.Length) -replace '^\r?\n', ''
+          [IO.File]::WriteAllText('__PS1__', $body, (New-Object System.Text.UTF8Encoding($true)))
+          W-Log '이전 mini.ps1 복원 완료'
+        }
+      } catch { W-Log ('이전 mini.ps1 복원 실패: ' + $_.Exception.Message) }
+      Remove-Item -LiteralPath '__PEND__' -Force -ErrorAction SilentlyContinue
+      Start-Process -FilePath '__PSEXE__' -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File "' + '__PS1__' + '" --updated__CARRY__') -WindowStyle Hidden
+      W-Log '이전 버전으로 다시 띄웠습니다'
+    } else {
+      W-Log '백업(.bak)이 없어 롤백하지 못했습니다'
+    }
+  } catch { W-Log ('롤백 오류: ' + $_.Exception.Message) }
+}
+'@
+      $carry = ''
+      if ($script:IconOnly) { $carry = ' --icon-only' }
+      $failedFile = Join-Path $script:StateDir 'update-failed.txt'
+      $code = $tpl.Replace('__LOG__', [string]$script:LogPath)
+      $code = $code.Replace('__RUNOK__', [string]$script:RunOkFile)
+      $code = $code.Replace('__PEND__', [string]$script:PendFile)
+      $code = $code.Replace('__BAK__', [string]$script:BatBackup)
+      $code = $code.Replace('__BAT__', [string]$script:BatCopy)
+      $code = $code.Replace('__PS1__', [string]$script:Ps1Copy)
+      $code = $code.Replace('__PSEXE__', [string]$script:LnkTarget)
+      $code = $code.Replace('__FAILED__', [string]$failedFile)
+      $code = $code.Replace('__CARRY__', [string]$carry)
+      $code = $code.Replace('__NEWVER__', [string]$NewVer)
+      $code = $code.Replace('__TIMEOUT__', [string]$TimeoutSec)
+      $code = $code.Replace('__CHILDPID__', [string]$ChildPid)
+      $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($code))
+      $psi = New-Object System.Diagnostics.ProcessStartInfo
+      $psi.FileName = $script:LnkTarget
+      $psi.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand ' + $enc
+      $psi.UseShellExecute = $false
+      $psi.CreateNoWindow = $true
+      [void][System.Diagnostics.Process]::Start($psi)
+      Write-Log ('롤백 감시 시작: v' + $NewVer + ' · ' + $TimeoutSec + '초')
+      return $true
+    } catch {
+      Write-Log ('롤백 감시 시작 실패: ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # 받아온 .bat 으로 지금 런처를 교체하고 새 버전을 띄운 뒤, 이 구버전 위젯은 조용히 닫습니다
+  function Install-LauncherUpdate {
+    param([string]$newBat, [int]$remoteVer)
+    try {
+      if ([string]::IsNullOrEmpty($newBat) -or -not (Test-Path -LiteralPath $newBat -PathType Leaf)) {
+        Write-Log '새 .bat 이 없어 교체하지 않습니다'; return $false
+      }
+
+      # v74 — 이 PC에서 이미 실패해 롤백된 버전은 다시 시도하지 않습니다(업데이트 무한 반복 방지)
+      $failedFile = Join-Path $script:StateDir 'update-failed.txt'
+      try {
+        if (Test-Path -LiteralPath $failedFile) {
+          $ft = [IO.File]::ReadAllText($failedFile)
+          if ($ft -match ('(^|\s)version=' + $remoteVer + '(\s|$)')) {
+            Write-Log ('v' + $remoteVer + ' 은(는) 이 PC에서 실패한 기록이 있어 건너뜁니다')
+            try { Remove-Item -LiteralPath $newBat -Force -ErrorAction SilentlyContinue } catch { }
+            return $false
+          }
+        }
+      } catch { }
+
+      # v74 — 덮어쓰기 전에 지금 잘 동작하는 .bat 을 .bak 으로 남깁니다(새 버전이 실패하면 롤백)
+      try {
+        Ensure-StateDir
+        if (Test-Path -LiteralPath $script:BatCopy -PathType Leaf) {
+          [IO.File]::Copy($script:BatCopy, $script:BatBackup, $true)
+          Write-Log ('업데이트 전 백업: ' + $script:BatBackup)
+        }
+      } catch { Write-Log ('업데이트 전 백업 실패(롤백 없이 진행): ' + $_.Exception.Message) }
+
+      $launchTarget = ''
+      $targets = @()
+      try { Ensure-StateDir } catch { }
+      $targets += $script:BatCopy                                  # 바탕화면·시작 메뉴 바로가기의 대상
+      if (-not [string]::IsNullOrEmpty($script:LauncherBatPath)) { $targets += $script:LauncherBatPath }  # 실제 실행된 .bat
+
+      foreach ($t in $targets) {
+        try {
+          if ([string]::IsNullOrEmpty($t)) { continue }
+          $tf = [IO.Path]::GetFullPath($t)
+          $parent = [IO.Path]::GetDirectoryName($tf)
+          if (-not [string]::IsNullOrEmpty($parent) -and -not (Test-Path -LiteralPath $parent)) { continue }
+          $tmp = $tf + '.upd'
+          [IO.File]::Copy($newBat, $tmp, $true)
+          $ok = $false
+          for ($i = 0; $i -lt 3; $i++) {
+            try {
+              Move-Item -LiteralPath $tmp -Destination $tf -Force -ErrorAction Stop
+              $ok = $true
+              break
+            } catch { Start-Sleep -Milliseconds 300 }
+          }
+          if (-not $ok) {
+            try { [IO.File]::Copy($newBat, $tf, $true); $ok = $true } catch { $ok = $false }
+          }
+          try { if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue } } catch { }
+          if ($ok) {
+            Write-Log ('런처 교체 완료: ' + $tf)
+            if ([string]::IsNullOrEmpty($launchTarget)) { $launchTarget = $tf }
+          } else {
+            Write-Log ('런처 교체 실패(그 자리는 그대로 둡니다): ' + $tf)
+          }
+        } catch {
+          Write-Log ('런처 교체 오류(' + $t + '): ' + $_.Exception.Message)
+        }
+      }
+
+      if ([string]::IsNullOrEmpty($launchTarget)) {
+        Write-Log '교체된 런처가 없어 새 버전을 띄우지 않습니다(지금 위젯으로 계속)'
+        return $false
+      }
+
+      # v74 — 새 .bat 안의 PowerShell 본문을 꺼내 mini.ps1 사본도 새 버전으로 바꿉니다.
+      #  (바로가기가 이 사본을 직접 실행하므로, .bat 을 거치지 않고 새 버전으로 뜰 수 있습니다)
+      $ps1Ok = $false
+      try {
+        $nb = [IO.File]::ReadAllBytes($newBat)
+        $nt = [Text.Encoding]::UTF8.GetString($nb)
+        # v92 — 새 .bat 의 본문을 풀어 mini.ps1 사본으로 씁니다(옛 평문 형식도 그대로).
+        $body = ''
+        try { $body = Get-PayloadText $nt } catch { Write-Log ('새 본문 풀기 실패: ' + $_.Exception.Message) }
+        if (-not [string]::IsNullOrEmpty($body)) {
+          $tmpPs = $script:Ps1Copy + '.upd'
+          [IO.File]::WriteAllText($tmpPs, $body, (New-Object System.Text.UTF8Encoding($true)))
+          for ($i = 0; $i -lt 3; $i++) {
+            try {
+              Move-Item -LiteralPath $tmpPs -Destination $script:Ps1Copy -Force -ErrorAction Stop
+              $ps1Ok = $true
+              break
+            } catch { Start-Sleep -Milliseconds 300 }
+          }
+          if (-not $ps1Ok) { try { Remove-Item -LiteralPath $tmpPs -Force -ErrorAction SilentlyContinue } catch { } }
+        }
+        Write-Log ('새 mini.ps1 반영: ' + $ps1Ok)
+      } catch { Write-Log ('새 mini.ps1 반영 실패: ' + $_.Exception.Message) }
+
+      try { Remove-Item -LiteralPath $newBat -Force -ErrorAction SilentlyContinue } catch { }
+
+      # 새 위젯이 '방금 업데이트'임을 알고 한 번은 확인을 건너뛰도록 표시를 남깁니다
+      try { [Environment]::SetEnvironmentVariable($script:UpdateSkipEnv, [string]$remoteVer) } catch { }
+
+      # v74 — 롤백 감시가 볼 '업데이트 진행 중' 표시(새 버전이 정상 진입하면 스스로 지웁니다)
+      try {
+        Ensure-StateDir
+        $pt = 'from=' + $script:LauncherVer + "`r`n" + 'to=' + $remoteVer + "`r`n" + 'at=' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + "`r`n" + 'bat=' + $launchTarget + "`r`n"
+        [IO.File]::WriteAllText($script:PendFile, $pt, (New-Object System.Text.UTF8Encoding($false)))
+      } catch { }
+
+      # 새 버전이 Mutex 를 이어받을 수 있게, 새 버전을 실행하기 직전에 먼저 놓아 줍니다
+      #  (새 버전은 표시를 보고 최대 6초까지 기다리지만, 보통은 곧바로 잡습니다)
+      # v89 — 복사 브릿지 포트도 미리 닫아 두어야 새 위젯이 47391 을 바로 잡을 수 있습니다
+      try { Stop-RtfBridge } catch { }
+      Release-SingleInstance
+
+      $carry = ''
+      if ($script:IconOnly) { $carry = ' --icon-only' }
+      $script:newChildPid = 0
+
+      try {
+        $psi = New-Object System.Diagnostics.ProcessStartInfo
+        if ($ps1Ok) {
+          # v74 — 새 mini.ps1 사본을 powershell 로 직접 실행합니다(cmd 창 없음)
+          $psi.FileName = $script:LnkTarget
+          $psi.Arguments = '-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File "' + $script:Ps1Copy + '" --updated' + $carry
+        } else {
+          # 본문 추출이 안 됐으면 예전처럼 새 .bat 을 띄웁니다
+          $psi.FileName = $env:ComSpec
+          $psi.Arguments = '/c start "" /min "' + $launchTarget + '"' + $carry
+        }
+        $psi.UseShellExecute = $false
+        $psi.CreateNoWindow = $true
+        try { $psi.WorkingDirectory = $script:StateDir } catch { }
+        $newProc = [System.Diagnostics.Process]::Start($psi)
+        try { if ($null -ne $newProc) { $script:newChildPid = [int]$newProc.Id } } catch { $script:newChildPid = 0 }
+        Write-Log ('새 버전(v' + $remoteVer + ')으로 다시 엽니다: ' + $psi.FileName + ' (PID ' + $script:newChildPid + ')')
+      } catch {
+        Write-Log ('새 버전 실행 실패 — 지금 위젯을 그대로 둡니다: ' + $_.Exception.Message)
+        # 새 버전이 뜨지 못했으니 Mutex 를 다시 잡습니다(지금 위젯이 계속 실행되므로 중복 방지 유지)
+        try {
+          if (-not (Get-SingleInstanceMutex -TimeoutMs 0)) { Write-Log 'Mutex 재확보 실패 — 다음 실행 판정에 맡깁니다' }
+        } catch { }
+        return $false
+      }
+
+      # v74 — 새 버전이 제한 시간(30초) 안에 정상 진입(run-ok)하지 못하면 .bak 으로 자동 롤백
+      $watchPid = 0
+      if ($ps1Ok) { $watchPid = [int]$script:newChildPid }
+      [void](Start-UpdateWatcher -NewVer $remoteVer -TimeoutSec 30 -ChildPid $watchPid)
+
+      # 이 구버전 위젯은 조용히 종료 (아이콘·계산기 창만 정리, 팝업 없음)
+      try {
+        $script:updating = $true
+        if ($null -ne $script:updPoll) { $script:updPoll.Stop() }
+        if ($null -ne $script:updTimer) { $script:updTimer.Stop() }
+        if ($null -ne $script:watch) { $script:watch.Stop() }
+        if ($null -ne $script:bootTimer) { $script:bootTimer.Stop() }
+        if ($null -ne $script:note) { $script:note.Close() }
+      } catch { Write-Log ('구버전 위젯 종료 오류: ' + $_.Exception.Message) }
+      return $true
+    } catch {
+      Write-Log ('업데이트 적용 오류(지금 위젯으로 계속): ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # 백그라운드 확인이 끝났는지 400ms 마다 살펴봅니다 (끝났으면 결과만 반영)
+  function Receive-LauncherUpdate {
+    try {
+      if (-not $script:updBusy -or $null -eq $script:updPs -or $null -eq $script:updHandle) { return $false }
+      if (-not $script:updHandle.IsCompleted) { return $false }
+
+      $out = ''
+      try {
+        $res = $script:updPs.EndInvoke($script:updHandle)
+        foreach ($r in @($res)) { if ($null -ne $r) { $out = [string]$r } }
+      } catch {
+        Write-Log ('자동 업데이트 확인 오류(무시하고 계속): ' + $_.Exception.Message)
+      } finally {
+        try { $script:updPs.Dispose() } catch { }
+        $script:updPs = $null
+        $script:updHandle = $null
+        $script:updBusy = $false
+      }
+
+      $out = ([string]$out).Trim()
+      if ([string]::IsNullOrEmpty($out)) { $out = 'NONE|no-result' }
+      Write-Log ('자동 업데이트 결과: ' + $out)
+
+      if ($out.StartsWith('READY|')) {
+        $parts = $out -split '\|'
+        $ver = 0
+        if ($parts.Length -ge 3) { [void][int]::TryParse($parts[1], [ref]$ver) }
+        if ($parts.Length -ge 3) { [void](Install-LauncherUpdate -newBat $parts[2] -remoteVer $ver) }
+      }
+      return $true
+    } catch {
+      Write-Log ('자동 업데이트 결과 처리 오류(위젯은 그대로): ' + $_.Exception.Message)
+      $script:updBusy = $false
+      return $true
+    }
+  }
+
+  # 저장 파일 한 번 읽기 (없으면 빈 문자열)
+  function Read-StateText {
+    try {
+      if (Test-Path -LiteralPath $script:PosFile) { return [IO.File]::ReadAllText($script:PosFile) }
+    } catch { }
+    return ''
+  }
+
+  # 저장해 둔 '항상 위' 선택을 읽어 옵니다 — 파일이 없거나 값이 깨져 있으면 기본값(앱 창 꺼짐 · 아이콘 켜짐)을 씁니다
+  function Load-State {
+    $txt = Read-StateText
+    if ([string]::IsNullOrEmpty($txt)) { return }
+    foreach ($line in ($txt -split "`r?`n")) {
+      $t = $line.Trim()
+      if ($t.Length -eq 0) { continue }
+      $eq = $t.IndexOf('=')
+      if ($eq -lt 1) { continue }
+      $k = $t.Substring(0, $eq).Trim()
+      $v = $t.Substring($eq + 1).Trim()
+      $on = ($v -eq '1' -or $v -ieq 'true')
+      if ($k -ieq 'topMostWindow') { $script:topMostWindow = $on }
+      elseif ($k -ieq 'topMostIcon') { $script:topMostIcon = $on }
+      elseif ($k -ieq 'autoStart') { $script:autoStart = $on }
+      elseif ($k -ieq 'desktopShortcut') { $script:desktopShortcut = $on; $script:desktopShortcutSet = $true }
+    }
+    Write-Log ('저장된 설정 복원 — 앱 창 항상 위: ' + $script:topMostWindow + ' · 아이콘 항상 위: ' + $script:topMostIcon + ' · 시작 시 자동 실행: ' + $script:autoStart + ' · 바탕화면 바로가기: ' + $script:desktopShortcut + ' (저장됨: ' + $script:desktopShortcutSet + ')')
+  }
+
+  function Save-Pos {
+    try {
+      if (-not (Test-Path -LiteralPath $script:StateDir)) {
+        New-Item -ItemType Directory -Path $script:StateDir -Force | Out-Null
+      }
+      # 아이콘 창이 아직 없을 때(첫 실행에서 '바탕화면 바로가기'를 묻는 순간)에도 설정은 저장합니다.
+      #  · 그때는 저장해 둔 'x,y' 첫 줄이 있으면 그대로 두고, 없으면 기본 시작 자리를 적습니다.
+      $px = $null
+      $py = $null
+      try { if ($null -ne $script:note) { $px = $script:note.Location.X; $py = $script:note.Location.Y } } catch { $px = $null }
+      if ($null -eq $px -or $null -eq $py) {
+        $old = (Read-StateText).Trim()
+        if (-not [string]::IsNullOrEmpty($old)) {
+          $first = ($old -split "`r?`n")[0]
+          $parts = $first -split ','
+          $ox = 0
+          $oy = 0
+          if ($parts.Count -ge 2 -and [int]::TryParse($parts[0].Trim(), [ref]$ox) -and [int]::TryParse($parts[1].Trim(), [ref]$oy)) {
+            $px = $ox
+            $py = $oy
+          }
+        }
+        if ($null -eq $px -or $null -eq $py) {
+          $px = [Math]::Max($script:wa.Left + 8, $script:wa.Right - $IconSize - 28)
+          $py = $script:wa.Top + 28
+        }
+      }
+      $topW = '0'; if ($script:topMostWindow) { $topW = '1' }
+      $topI = '0'; if ($script:topMostIcon) { $topI = '1' }
+      $auto = '0'; if ($script:autoStart) { $auto = '1' }
+      $desk = '0'; if ($script:desktopShortcut) { $desk = '1' }
+      $txt = ('{0},{1}' -f $px, $py) + "`r`n" +
+             ('topMostWindow={0}' -f $topW) + "`r`n" +
+             ('topMostIcon={0}' -f $topI) + "`r`n" +
+             ('autoStart={0}' -f $auto) + "`r`n" +
+             ('desktopShortcut={0}' -f $desk) + "`r`n"
+      [IO.File]::WriteAllText($script:PosFile, $txt)
+      $script:desktopShortcutSet = $true
+    } catch { }
+  }
+
+  function Get-StartPos {
+    $defX = [Math]::Max($script:wa.Left + 8, $script:wa.Right - $IconSize - 28)
+    $defY = $script:wa.Top + 28
+    try {
+      $txt = (Read-StateText).Trim()
+      if (-not [string]::IsNullOrEmpty($txt)) {
+        # 첫 줄이 'x,y' 입니다 — 두 번째 줄부터는 항상 위 설정이라 위치 계산에 넣지 않습니다
+        $first = ($txt -split "`r?`n")[0]
+        $parts = $first -split ','
+        if ($parts.Count -ge 2) {
+          $x = 0
+          $y = 0
+          if ([int]::TryParse($parts[0].Trim(), [ref]$x) -and [int]::TryParse($parts[1].Trim(), [ref]$y)) {
+            foreach ($sc in [System.Windows.Forms.Screen]::AllScreens) {
+              $b = $sc.Bounds
+              if ($x -ge $b.Left -and $x -lt $b.Right -and $y -ge $b.Top -and $y -lt $b.Bottom) {
+                return (New-Object System.Drawing.Point($x, $y))
+              }
+            }
+          }
+        }
+      }
+    } catch { }
+    return (New-Object System.Drawing.Point($defX, $defY))
+  }
+
+  # ── 계산기 창 마지막 자리·크기 (window-pos.txt · v72) ──────────────
+  #  · Get-ClampedRect: 창이 모니터 작업영역 안에 다 들어오도록 안전하게 당겨 줍니다.
+  #  · Read-WinPos: 저장해 둔 자리·크기(이미 클램프됨)를 읽습니다. 없거나 깨졌으면 $null.
+  #  · Save-WinPos: 지금 창의 실제 사각형을 작업영역 안으로 클램프해 저장합니다.
+  #  · Win32 를 못 쓰는 PC(사내 보안으로 Add-Type 차단)에서는 읽기만 하고 아무것도 하지 않습니다.
+  function Get-ClampedRect {
+    param([int]$X, [int]$Y, [int]$W, [int]$H)
+    if ($W -lt 320) { $W = [int]$script:WantPhysW }
+    if ($H -lt 320) { $H = [int]$script:WantPhysH }
+    if ($W -lt 320) { $W = 320 }
+    if ($H -lt 320) { $H = 320 }
+    # 창 가운데가 속한 모니터의 작업영역을 기준으로 삼습니다(화면 밖이면 주 모니터)
+    $scr = $null
+    try {
+      $pt = New-Object System.Drawing.Point(($X + [int]($W / 2)), ($Y + [int]($H / 2)))
+      $sc = [System.Windows.Forms.Screen]::FromPoint($pt)
+      if ($null -ne $sc) { $scr = $sc.WorkingArea }
+    } catch { }
+    if ($null -eq $scr) { $scr = $script:wa }
+    if ($W -gt $scr.Width) { $W = [int]$scr.Width }
+    if ($H -gt $scr.Height) { $H = [int]$scr.Height }
+    if ($X -lt $scr.Left) { $X = [int]$scr.Left }
+    if ($Y -lt $scr.Top) { $Y = [int]$scr.Top }
+    if ($X -gt ($scr.Right - $W)) { $X = [int]($scr.Right - $W) }
+    if ($Y -gt ($scr.Bottom - $H)) { $Y = [int]($scr.Bottom - $H) }
+    return @{ X = [int]$X; Y = [int]$Y; W = [int]$W; H = [int]$H }
+  }
+
+  # ── 창 크기·자리 기본값 · 최대화 흔적 걸러내기 (v89) ────────────────
+  #  · '껐다 켜면 풀모드(최대화)'의 두 원인을 함께 다룹니다:
+  #    ① Edge 프로필에 저장된 최대화 상태 → 시작 전에 지움(Reset-EdgeWindowState)
+  #    ② 이 위젯이 저장해 둔 window-pos.txt 가 최대화 상태의 화면 전체 크기였던 것
+  #       → 화면 작업영역의 92%를 넘는 저장값은 최대화 흔적으로 보고 버립니다
+  function Get-WorkAreaForPoint {
+    param([int]$X, [int]$Y)
+    try {
+      $sc = [System.Windows.Forms.Screen]::FromPoint((New-Object System.Drawing.Point($X, $Y)))
+      if ($null -ne $sc) { return $sc.WorkingArea }
+    } catch { }
+    return $script:wa
+  }
+
+  # 지금 열 기본 창 사각형 — 화면 작업영역 가운데, 기본 크기(물리 px)
+  function Get-DefaultWindowRect {
+    $scr = $script:wa
+    try {
+      if ($null -ne $script:note) {
+        $cx = [int]$script:note.Left + [int]($script:note.Width / 2)
+        $cy = [int]$script:note.Top + [int]($script:note.Height / 2)
+        $scr = Get-WorkAreaForPoint -X $cx -Y $cy
+      }
+    } catch { }
+    $w = [int]$script:WantPhysW
+    $h = [int]$script:WantPhysH
+    if ($w -gt ($scr.Width - 16)) { $w = [int]($scr.Width - 16) }
+    if ($h -gt ($scr.Height - 16)) { $h = [int]($scr.Height - 16) }
+    if ($w -lt 320) { $w = 320 }
+    if ($h -lt 320) { $h = 320 }
+    $x = [int]$scr.Left + [int][Math]::Floor(($scr.Width - $w) / 2)
+    $y = [int]$scr.Top + [int][Math]::Floor(($scr.Height - $h) / 2)
+    return @{ X = [int]$x; Y = [int]$y; W = [int]$w; H = [int]$h }
+  }
+
+  # 저장된 크기가 '최대화(풀모드)' 흔적인지 — 그렇다면 저장값을 버리고 기본 크기로 엽니다
+  function Test-WinPosOversized {
+    param($rect)
+    if ($null -eq $rect) { return $true }
+    $w = 0
+    $h = 0
+    try { $w = [int]$rect.W; $h = [int]$rect.H } catch { return $true }
+    if ($w -le 0 -or $h -le 0) { return $true }
+    # v88 — 미니창 판정은 화면 배율을 반영합니다(125% 에서 360 CSS px = 450 물리 px)
+    if ($w -le [int](420 * $script:ui) -and $h -le [int](740 * $script:ui)) { return $false }   # 앱 안 '미니창'(360×560)은 그대로 존중
+    $scr = $script:wa
+    try { $scr = Get-WorkAreaForPoint -X ([int]$rect.X + [int]($w / 2)) -Y ([int]$rect.Y + [int]($h / 2)) } catch { }
+    $capW = [int][Math]::Floor($scr.Width * 0.92)
+    $capH = [int][Math]::Floor($scr.Height * 0.92)
+    if ($w -gt $capW -or $h -gt $capH) { return $true }
+    return $false
+  }
+
+  # 창이 최대화(풀모드)면 먼저 되돌립니다 — MoveWindow 는 최대화 상태에서는 크기를 바꾸지 못합니다
+  function Restore-CalcFromMaximized {
+    if (-not $script:hasW32) { return $false }
+    if ($script:hWnd -eq [IntPtr]::Zero) { return $false }
+    try {
+      if (-not [W32]::IsWindow($script:hWnd)) { return $false }
+      if ([W32]::IsZoomed($script:hWnd)) {
+        [void][W32]::ShowWindow($script:hWnd, $SW_RESTORE)
+        Start-Sleep -Milliseconds 140
+        Write-Log '계산기 창이 최대화(풀모드)라 보통 창으로 되돌렸습니다'
+        return $true
+      }
+    } catch { }
+    return $false
+  }
+
+  # ── 창 자리 파일 (v88) ──────────────────────────────────────────
+  #  · 일반창과 미니창의 자리·크기를 따로 기억합니다. 마지막에 쓰던 모드는 winpos-last.txt 에 남깁니다.
+  function Get-WinPosPath {
+    param([string]$mode)
+    if ($mode -eq 'mini') { return $script:WinPosMiniFile }
+    return $script:WinPosFullFile
+  }
+
+  function Write-WinPosLastMode {
+    param([string]$mode)
+    if ($mode -ne 'mini') { $mode = 'full' }
+    try {
+      Ensure-StateDir
+      [IO.File]::WriteAllText($script:WinPosLastFile, ('mode={0}' -f $mode) + "`r`n")
+    } catch { }
+  }
+
+  function Read-WinPosLastMode {
+    foreach ($p in @($script:WinPosLastFile, $script:WinPosFile)) {
+      try {
+        if (-not (Test-Path -LiteralPath $p)) { continue }
+        $m = [regex]::Match([IO.File]::ReadAllText($p), '(?im)^\s*mode\s*=\s*(\w+)')
+        if ($m.Success) {
+          $v = $m.Groups[1].Value.ToLower()
+          if ($v -eq 'mini') { return 'mini' }
+          if ($v -eq 'base' -or $v -eq 'full') { return 'full' }
+        }
+      } catch { }
+    }
+    return 'full'
+  }
+
+  function Read-WinPosFile {
+    param([string]$path, [string]$mode)
+    try {
+      if (-not (Test-Path -LiteralPath $path)) { return $null }
+      $vals = @{}
+      foreach ($line in ([IO.File]::ReadAllText($path) -split "`r?`n")) {
+        $t = $line.Trim()
+        if ($t.Length -eq 0) { continue }
+        $eq = $t.IndexOf('=')
+        if ($eq -lt 1) { continue }
+        $vals[$t.Substring(0, $eq).Trim().ToLower()] = $t.Substring($eq + 1).Trim()
+      }
+      $x = 0; $y = 0; $w = 0; $h = 0
+      if (-not [int]::TryParse([string]$vals['x'], [ref]$x)) { return $null }
+      if (-not [int]::TryParse([string]$vals['y'], [ref]$y)) { return $null }
+      if (-not [int]::TryParse([string]$vals['w'], [ref]$w)) { return $null }
+      if (-not [int]::TryParse([string]$vals['h'], [ref]$h)) { return $null }
+      if ($w -lt 200 -or $h -lt 200) { return $null }
+      # v89 — 창 크기 기준(540×820 → 860×760)이 바뀌기 전에 저장한 '일반창' 값은
+      #        한 번만 새 기본 크기로 맞춥니다. 자리(x,y)와 미니창 크기는 그대로 존중합니다.
+      $sv = 0
+      [void][int]::TryParse([string]$vals['sizever'], [ref]$sv)
+      if ($sv -lt 89 -and $mode -ne 'mini') {
+        $rr = Get-ClampedRect -X $x -Y $y -W $script:WantPhysW -H $script:WantPhysH
+        $rr.Mode = 'full'
+        Write-Log ('창 크기 기준이 v89 로 바뀌어 저장된 일반창 크기를 새 기본값으로 한 번 맞춥니다: ' + $w + 'x' + $h + ' → ' + $rr.W + 'x' + $rr.H)
+        return $rr
+      }
+      $r = Get-ClampedRect -X $x -Y $y -W $w -H $h
+      $r.Mode = $mode
+      # v89 — 최대화(풀모드) 상태로 저장된 값은 쓰지 않습니다 (껐다 켜면 풀모드로 열리던 원인)
+      if (Test-WinPosOversized $r) {
+        Write-Log ('창 자리 저장값이 최대화(풀모드) 흔적이라 버립니다: ' + $w + 'x' + $h + ' (' + $mode + ')')
+        return $null
+      }
+      Write-Log ('저장된 계산기 창 자리(' + $mode + '): ' + $r.X + ',' + $r.Y + ' ' + $r.W + 'x' + $r.H)
+      return $r
+    } catch { return $null }
+  }
+
+  # 시작할 때 — 마지막에 쓰던 모드의 자리로 엽니다 (옛 window-pos.txt 는 처음 한 번만 옮겨 읽습니다)
+  function Read-WinPos {
+    $mode = Read-WinPosLastMode
+    $r = Read-WinPosFile -path (Get-WinPosPath $mode) -mode $mode
+    if ($null -ne $r) { return $r }
+    try {
+      if (Test-Path -LiteralPath $script:WinPosFile) {
+        $lm = 'full'
+        $mm = [regex]::Match([IO.File]::ReadAllText($script:WinPosFile), '(?im)^\s*mode\s*=\s*(\w+)')
+        if ($mm.Success -and $mm.Groups[1].Value.ToLower() -eq 'mini') { $lm = 'mini' }
+        $old = Read-WinPosFile -path $script:WinPosFile -mode $lm
+        if ($null -ne $old) {
+          Write-Log ('옛 window-pos.txt 의 창 자리를 새 파일로 옮겨 읽었습니다 (' + $lm + ')')
+          return $old
+        }
+      }
+    } catch { }
+    return $null
+  }
+
+  function Save-WinPos {
+    if (-not $script:hasW32) { return }
+    if ($script:hWnd -eq [IntPtr]::Zero) { return }
+    try {
+      if (-not [W32]::IsWindow($script:hWnd)) { return }
+      # v89 — 최대화(풀모드) 상태의 화면 전체 사각형을 저장하면 다음 실행이 그 크기로 열립니다.
+      #        그때는 저장하지 않고 이전에 저장해 둔 '보통 크기' 값을 그대로 둡니다.
+      try { if ([W32]::IsZoomed($script:hWnd)) { return } } catch { }
+      $r = New-Object 'W32+RECT'
+      if (-not [W32]::GetWindowRect($script:hWnd, [ref]$r)) { return }
+      $w = $r.Right - $r.Left
+      $h = $r.Bottom - $r.Top
+      if ($w -lt 200 -or $h -lt 200) { return }
+      $c = Get-ClampedRect -X $r.Left -Y $r.Top -W $w -H $h
+      # v88 — 지금 창 폭으로 모드를 정하고, 그 모드의 파일에만 씁니다(다른 모드 값은 그대로 보존)
+      $mode = 'full'
+      if ($c.W -le [int](420 * $script:ui)) { $mode = 'mini' }
+      $sig = ('{0},{1},{2},{3}' -f $c.X, $c.Y, $c.W, $c.H)
+      if ($sig -eq $script:winPosSig) { return }
+      Ensure-StateDir
+      $txt = ('x={0}' -f $c.X) + "`r`n" + ('y={0}' -f $c.Y) + "`r`n" +
+             ('w={0}' -f $c.W) + "`r`n" + ('h={0}' -f $c.H) + "`r`n" + ('mode={0}' -f $mode) + "`r`n" +
+             ('sizeVer={0}' -f 89) + "`r`n"
+      [IO.File]::WriteAllText((Get-WinPosPath $mode), $txt)
+      Write-WinPosLastMode $mode
+      $script:winPosSig = $sig
+      $script:winPos = @{ X = $c.X; Y = $c.Y; W = $c.W; H = $c.H; Mode = $mode }
+    } catch { Write-Log ('창 자리 저장 실패(무시): ' + $_.Exception.Message) }
+  }
+
+  # ── v88 — 미니창 ⇄ 큰 창 전환: 상대 모드의 마지막 자리·크기로 정확히 옮깁니다 ──
+  #  · 웹앱의 '미니창' 버튼이 POST /win/mode {mode:'mini'|'full'} 로 부릅니다.
+  #  · 전환 전에 지금 자리를 '지금 모드' 파일에 남기고, 목표 모드 파일(없으면 기본값)로 MoveWindow.
+  #  · 화면 밖 이탈 방어(Get-ClampedRect) · 최대화 해제 · 옮긴 뒤 실제 사각형 확인까지 합니다.
+  function Get-DefaultModeRect {
+    param([string]$mode)
+    if ($mode -eq 'mini') {
+      $scr = $script:wa
+      try {
+        if ($null -ne $script:note) {
+          $scr = Get-WorkAreaForPoint -X ([int]$script:note.Left + [int]($script:note.Width / 2)) -Y ([int]$script:note.Top + [int]($script:note.Height / 2))
+        }
+      } catch { }
+      $w = [int]$script:MiniPhysW
+      $h = [int]$script:MiniPhysH
+      if ($w -gt ($scr.Width - 16)) { $w = [int]($scr.Width - 16) }
+      if ($h -gt ($scr.Height - 16)) { $h = [int]($scr.Height - 16) }
+      $x = [int]$scr.Left + [int][Math]::Floor(($scr.Width - $w) / 2)
+      $y = [int]$scr.Top + [int][Math]::Floor(($scr.Height - $h) / 2)
+      return @{ X = $x; Y = $y; W = $w; H = $h; Mode = 'mini' }
+    }
+    $d = Get-DefaultWindowRect
+    $d.Mode = 'full'
+    return $d
+  }
+
+  function Set-CalcWindowMode {
+    param([string]$target)
+    if ($target -ne 'mini') { $target = 'full' }
+    $result = @{ ok = $false; mode = $target; reason = 'no-window' }
+    if (-not $script:hasW32) { $result.reason = 'no-win32'; return $result }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) {
+      try {
+        $alt = Find-OwnCalcWindow
+        if ($alt -ne [IntPtr]::Zero) { $script:hWnd = $alt }
+      } catch { }
+    }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return $result }
+    [void](Restore-CalcFromMaximized)
+
+    # ① 전환 직전 자리를 '지금 모드' 파일에 남깁니다 (그 값이 사라지지 않게)
+    $cur = New-Object 'W32+RECT'
+    if ([W32]::GetWindowRect($script:hWnd, [ref]$cur)) {
+      $cw = $cur.Right - $cur.Left
+      $ch = $cur.Bottom - $cur.Top
+      if ($cw -ge 200 -and $ch -ge 200) {
+        $curMode = 'full'
+        if ($cw -le [int](420 * $script:ui)) { $curMode = 'mini' }
+        $cc = Get-ClampedRect -X $cur.Left -Y $cur.Top -W $cw -H $ch
+        Ensure-StateDir
+        $ctxt = ('x={0}' -f $cc.X) + "`r`n" + ('y={0}' -f $cc.Y) + "`r`n" +
+                ('w={0}' -f $cc.W) + "`r`n" + ('h={0}' -f $cc.H) + "`r`n" + ('mode={0}' -f $curMode) + "`r`n" +
+                ('sizeVer={0}' -f 89) + "`r`n"
+        [IO.File]::WriteAllText((Get-WinPosPath $curMode), $ctxt)
+        Write-Log ('모드 전환 전 창 자리 저장(' + $curMode + '): ' + $cc.X + ',' + $cc.Y + ' ' + $cc.W + 'x' + $cc.H)
+      }
+    }
+
+    # ② 목표 모드의 마지막 자리 (없거나 최대화 흔적이면 기본값 — 화면 가운데)
+    $dst = Read-WinPosFile -path (Get-WinPosPath $target) -mode $target
+    if ($null -eq $dst) { $dst = Get-DefaultModeRect $target }
+    $d = Get-ClampedRect -X ([int]$dst.X) -Y ([int]$dst.Y) -W ([int]$dst.W) -H ([int]$dst.H)
+
+    try {
+      [void][W32]::MoveWindow($script:hWnd, $d.X, $d.Y, $d.W, $d.H, $true)
+    } catch {
+      $result.reason = 'move-failed'
+      Write-Log ('모드 전환 MoveWindow 실패: ' + $_.Exception.Message)
+      return $result
+    }
+    $script:calcW = [int]$d.W
+    $script:calcH = [int]$d.H
+
+    # ③ 실제로 그 크기가 됐는지 확인 — 안 됐으면 한 번 더
+    Start-Sleep -Milliseconds 140
+    $now = New-Object 'W32+RECT'
+    $got = @{ X = [int]$d.X; Y = [int]$d.Y; W = [int]$d.W; H = [int]$d.H }
+    if ([W32]::GetWindowRect($script:hWnd, [ref]$now)) {
+      $aw = $now.Right - $now.Left
+      $ah = $now.Bottom - $now.Top
+      if ([Math]::Abs($aw - $d.W) -gt 12 -or [Math]::Abs($ah - $d.H) -gt 12) {
+        try { [void][W32]::MoveWindow($script:hWnd, $d.X, $d.Y, $d.W, $d.H, $true) } catch { }
+        Start-Sleep -Milliseconds 80
+        if ([W32]::GetWindowRect($script:hWnd, [ref]$now)) {
+          $aw = $now.Right - $now.Left
+          $ah = $now.Bottom - $now.Top
+        }
+      }
+      $got = @{ X = [int]$now.Left; Y = [int]$now.Top; W = [int]$aw; H = [int]$ah }
+    }
+    Write-WinPosLastMode $target
+    $script:winPos = @{ X = [int]$d.X; Y = [int]$d.Y; W = [int]$d.W; H = [int]$d.H; Mode = $target }
+    $script:winPosSig = ('{0},{1},{2},{3}' -f $d.X, $d.Y, $d.W, $d.H)
+    Write-Log ('창 모드 전환 → ' + $target + ' : ' + $got.X + ',' + $got.Y + ' ' + $got.W + 'x' + $got.H)
+    return @{ ok = $true; mode = $target; x = [int]$got.X; y = [int]$got.Y; w = [int]$got.W; h = [int]$got.H }
+  }
+
+  # ── 로컬 RTF 클립보드 브릿지 (v75) · 이미지 브릿지 (v86) ────────────────
+  #  · 웹앱(https://vlzpdlwkd1-cpu.github.io/-/calc/)의 '전체 복사'가 사내 메신저·엑셀·워드에
+  #    '색이 살아 있는 서식(RTF)'으로 붙도록, 이 PC 안에서만(127.0.0.1:47391) 도는
+  #    아주 작은 HTTP 서버를 띄웁니다. 웹페이지는 fetch 로
+  #    http://127.0.0.1:47391/copy-rtf 에 {rows:[{label,val,tail,color}]} 를 POST 합니다.
+  #  · v86 — 같은 서버에 POST /copy-image { pngBase64 } 를 더했습니다.
+  #  · v87 — /copy-rtf(그리고 /copy-excel) 가 엑셀과 같은 3종 세트(HTML·RTF·평문)로 복사합니다.
+  #  · v88 — 그 3종을 실제 엑셀 복사본과 같게: HTML 은 border=1 인 '2열 표'(+널 종료),
+  #    RTF 는 표준 표(\trowd \cell \row), XML Spreadsheet 추가, UnicodeText 는 탭 구분.
+  #    사내 메신저는 말풍선 글자의 색 서식(RTF)을 무시하므로, 웹앱이 화면 그대로 그린 PNG 를
+  #    여기로 넘기고 이 위젯이 '진짜 그림'(CF_BITMAP · CF_DIB)으로 클립보드에 넣습니다 —
+  #    캡처도구(Win+Shift+S)로 찍은 것처럼 메신저에 Ctrl+V 로 붙습니다.
+  #  · 왜 HttpListener 가 아니라 TcpListener 인가 —
+  #    HttpListener(http.sys)는 관리자 권한이나 URL ACL(netsh http add urlacl) 없이는
+  #    회사 PC 에서 '액세스 거부'로 죽습니다. TcpListener 는 1024 이상 포트를 권한 없이
+  #    열 수 있어 어떤 PC 에서도 조용히 뜹니다. HTTP/1.1 문법만 직접 다룹니다.
+  #  · 클립보드는 STA 스레드에서만 다룰 수 있습니다. 이 위젯의 WinForms 메시지 루프가
+  #    STA 이므로 60ms 타이머가 요청을 받아 그 자리에서 복사합니다(스레드 넘김 없음).
+  #  · 포트가 이미 쓰이거나 보안이 막으면 예외를 잡아 조용히 포기합니다 —
+  #    위젯의 다른 기능에는 영향이 없고, 웹앱은 HTML·평문 복사로 폴백합니다.
+  $script:BridgePort  = 47391
+  $script:BridgeAch   = ''    # v84 — 마지막 프리플라이트가 요청한 헤더 목록(Access-Control-Allow-Headers 에 더함)
+  # v93 — 브릿지 잠금: 이번 요청의 출처(허용된 값일 때만 남김) · 거절 횟수
+  $script:BridgeOrigin = ''
+  $script:BridgeDenied = 0
+  $script:BridgeTokenFile = Join-Path $script:StateDir 'bridge-token.txt'
+  $script:BridgeTokenFresh = $false
+  $script:bridge      = $null
+  $script:bridgeTimer = $null
+  $script:bridgeHits  = 0
+  $script:bridgeFails = 0
+  $script:bridgeImageHits = 0
+
+  # ── v93 — 브릿지 토큰 (127.0.0.1:47391 을 '이 앱 화면'에만 열어 줍니다) ─────────
+  #  · 32자 hex 임의값을 만들어 앱 창 주소에 ?bt=<토큰> 으로 넘깁니다. 다른 웹사이트는
+  #    이 값을 알 수 없어(주소창에서는 곧바로 지웁니다) 메모·복사 API 를 부를 수 없습니다.
+  #  · 자동 업데이트로 바통터치할 때는 Edge 앱 창이 살아 있고 새 위젯이 그 창을 이어받습니다.
+  #    그 창의 페이지는 '이전 실행에서 받은 토큰'을 들고 있으므로, 토큰은 설치별로 파일에 남겨
+  #    다음 실행도 같은 값을 씁니다(파일이 없거나 깨졌을 때만 새로 만듭니다).
+  #    → 파일은 %LOCALAPPDATA%\SangrokCalcMini 안이라 다른 웹사이트가 읽을 수 없습니다.
+  function Get-BridgeToken {
+    try {
+      if (-not [string]::IsNullOrEmpty([string]$script:BridgeTokenFile) -and
+          (Test-Path -LiteralPath $script:BridgeTokenFile -PathType Leaf)) {
+        $t = ([IO.File]::ReadAllText($script:BridgeTokenFile)).Trim()
+        if ($t -match '^[0-9a-f]{32}$') {
+          $script:BridgeToken = $t
+          Write-Log '브릿지 토큰: 저장된 값을 이어받았습니다'
+          return
+        }
+      }
+    } catch { }
+    try { $t = [guid]::NewGuid().ToString('N') } catch { $t = '' }
+    if ($t -notmatch '^[0-9a-f]{32}$') { $t = ('{0:x16}{1:x16}' -f [DateTime]::UtcNow.Ticks, [int]$PID) }
+    $script:BridgeToken = $t
+    $script:BridgeTokenFresh = $true
+    try {
+      Ensure-StateDir
+      [IO.File]::WriteAllText($script:BridgeTokenFile, $t, (New-Object Text.UTF8Encoding($false)))
+    } catch { Write-Log ('브릿지 토큰 저장 실패(이번 실행만 유효): ' + $_.Exception.Message) }
+    Write-Log '브릿지 토큰: 새로 만들었습니다'
+  }
+
+  # 요청 출처 검사 — 우리 앱(github.io)과 파일로 연 화면(file:// · Origin 없음)만 받습니다.
+  #  · 출처(Origin)는 브라우저가 붙이는 값이라 다른 사이트가 우리 출처인 것처럼 꾸밀 수 없습니다.
+  function Test-BridgeOrigin([string]$origin) {
+    $o = ''
+    try { $o = ([string]$origin).Trim() } catch { $o = '' }
+    if ([string]::IsNullOrEmpty($o)) { return $true }          # 파일로 연 화면·브라우저 아닌 호출
+    if ($o -ieq 'null' -or $o -ieq 'file://') { return $true }  # file:// 에서 연 화면
+    foreach ($a in @($script:BridgeAllowedOrigins)) {
+      if ([string]::IsNullOrEmpty([string]$a)) { continue }
+      if ($o -ieq ([string]$a).TrimEnd('/')) { return $true }
+    }
+    return $false
+  }
+
+  # 토큰 검사 — /ping 을 뺀 나머지 경로는 토큰이 맞아야 합니다.
+  function Test-BridgeToken($req) {
+    if ($null -eq $req) { return $false }
+    if ([string]::IsNullOrEmpty([string]$script:BridgeToken)) { return $false }
+    $tok = ''
+    try { if ($null -ne $req.Token) { $tok = ([string]$req.Token).Trim() } } catch { $tok = '' }
+    if ($tok.Length -ne ([string]$script:BridgeToken).Length) { return $false }
+    return [string]::Equals($tok, [string]$script:BridgeToken, [StringComparison]::OrdinalIgnoreCase)
+  }
+
+  # 한글·기호를 RTF 유니코드(\uN?)로 바꿉니다 — \uc1 이라 대체문자 '?' 1개를 붙입니다
+  function ConvertTo-RtfText([string]$s) {
+    if ([string]::IsNullOrEmpty($s)) { return '' }
+    $sb = New-Object System.Text.StringBuilder
+    foreach ($ch in $s.ToCharArray()) {
+      $c = [int]$ch
+      if ($c -eq 92) { [void]$sb.Append('\\') }            # 역슬래시
+      elseif ($c -eq 123) { [void]$sb.Append('\{') }        # 여는 중괄호
+      elseif ($c -eq 125) { [void]$sb.Append('\}') }        # 닫는 중괄호
+      elseif ($c -eq 13) { }                                 # CR 은 버립니다
+      elseif ($c -eq 10) { [void]$sb.Append('\line ') }    # 줄바꿈
+      elseif ($c -eq 9) { [void]$sb.Append('\tab ') }
+      elseif ($c -lt 128) { [void]$sb.Append($ch) }
+      else {
+        $v = $c
+        if ($v -gt 32767) { $v = $v - 65536 }   # RTF 는 부호 있는 16비트
+        [void]$sb.Append('\u' + $v + '?')
+      }
+    }
+    return $sb.ToString()
+  }
+
+  # '#1E56C4' → '\red30\green86\blue196'
+  function ConvertTo-RtfColor([string]$hex) {
+    $m = [regex]::Match([string]$hex, '^#?([0-9A-Fa-f]{6})$')
+    if (-not $m.Success) { return $null }
+    $n = [Convert]::ToInt32($m.Groups[1].Value, 16)
+    return ('\red{0}\green{1}\blue{2}' -f (($n -shr 16) -band 255), (($n -shr 8) -band 255), ($n -band 255))
+  }
+
+  # rows → RTF 문서 — 실제 엑셀처럼 '2열 표'(\trowd … \cell \row)로 만듭니다 (v88)
+  #  · 사내 메신저는 표준 RTF 표(\trowd)만 표로 그립니다 — v87 처럼 문단(\par)만 쓰면
+  #    표가 아닌 검정 글자로 붙습니다.
+  #  · 1열 = 항목(연한 회색 배경 #F8FAFC · 굵게) · 2열 = 값(행 배경 · 굵게 + 행 색) + 꼬리말
+  function New-RtfFromRows {
+    param($rows, [string]$title = '')
+
+    # 색 테이블 — 1번은 본문 기본색, 2~5번은 표에 고정으로 쓰는 색, 나머지는 행마다 추가
+    $colors = New-Object System.Collections.Generic.List[string]
+    $colors.Add('\red24\green35\blue56')       # 1 #182338 본문
+    $colors.Add('\red203\green213\blue225')    # 2 #CBD5E1 표 테두리
+    $colors.Add('\red248\green250\blue252')    # 3 #F8FAFC 1열 배경
+    $colors.Add('\red255\green255\blue255')    # 4 #FFFFFF 제목 글자
+    $colors.Add('\red30\green58\blue138')      # 5 #1E3A8A 제목 배경
+    $map = @{ '#182338' = 1; '#CBD5E1' = 2; '#F8FAFC' = 3; '#FFFFFF' = 4; '#1E3A8A' = 5 }
+    $addColor = {
+      param([string]$hex)
+      $key = ([string]$hex).ToUpperInvariant()
+      if ([string]::IsNullOrWhiteSpace($key)) { return 0 }
+      if ($map.ContainsKey($key)) { return [int]$map[$key] }
+      $c = ConvertTo-RtfColor $key
+      if ([string]::IsNullOrEmpty($c)) { return 0 }
+      $colors.Add($c)
+      $i = $colors.Count
+      $map[$key] = $i
+      return $i
+    }
+
+    # 셀 테두리 — 얇은 실선 0.5pt(#CBD5E1)
+    $bd = ('\clbrdrt\brdrs\brdrw10\brdrcf2\clbrdrl\brdrs\brdrw10\brdrcf2' +
+           '\clbrdrb\brdrs\brdrw10\brdrcf2\clbrdrr\brdrs\brdrw10\brdrcf2')
+    $tbl = New-Object System.Text.StringBuilder
+
+    # 제목 행 — 2열을 합친 한 칸(\clmgf · \clmrg)
+    if (-not [string]::IsNullOrWhiteSpace($title)) {
+      [void]$tbl.Append('\trowd\trgaph108\trleft-108\clmgf\clvertalc\clcbpat5' + $bd + '\cellx2600 ')
+      [void]$tbl.Append('\trowd\trgaph108\trleft-108\clmrg\clvertalc\clcbpat5' + $bd + '\cellx8200 ')
+      [void]$tbl.Append('\pard\intbl\f0\fs22\cf4\b ' + (ConvertTo-RtfText $title) + '\b0\cf1\cell ')
+      [void]$tbl.Append('\pard\intbl\f0\fs20\cf1 \cell\row ')
+    }
+
+    $n = 0
+    foreach ($r in @($rows)) {
+      if ($null -eq $r) { continue }
+      $lab  = ConvertTo-RtfText ([string]$r.label)
+      $val  = ConvertTo-RtfText ([string]$r.val)
+      $tail = ConvertTo-RtfText ([string]$r.tail)
+      $ci = 1
+      if (-not [string]::IsNullOrWhiteSpace([string]$r.color)) { $ci = & $addColor ([string]$r.color) }
+      if ($ci -le 0) { $ci = 1 }
+      $shade = ''
+      if (-not [string]::IsNullOrWhiteSpace([string]$r.bg)) {
+        $bi = & $addColor ([string]$r.bg)
+        if ($bi -gt 0) { $shade = '\clcbpat' + $bi }
+      }
+
+      [void]$tbl.Append('\trowd\trgaph108\trleft-108\clvertalc\clcbpat3' + $bd + '\cellx2600 ')
+      [void]$tbl.Append('\trowd\trgaph108\trleft-108\clvertalc' + $shade + $bd + '\cellx8200 ')
+      [void]$tbl.Append('\pard\intbl\f0\fs20\cf1 ')
+      if ($lab.Length -gt 0) { [void]$tbl.Append('\b ' + $lab + '\b0 ') }
+      [void]$tbl.Append('\cell ')
+      [void]$tbl.Append('\pard\intbl\f0\fs20\cf1 ')
+      if ($val.Length -gt 0) { [void]$tbl.Append('{\b\cf' + $ci + ' ' + $val + '}') }
+      if ($tail.Length -gt 0) { [void]$tbl.Append('\cf1 ' + $tail) }
+      [void]$tbl.Append('\cell\row ')
+      $n++
+    }
+
+    if ($n -eq 0) {
+      [void]$tbl.Append('\trowd\trgaph108\trleft-108\clvertalc\clcbpat3' + $bd + '\cellx2600 ')
+      [void]$tbl.Append('\trowd\trgaph108\trleft-108\clvertalc' + $bd + '\cellx8200 ')
+      [void]$tbl.Append('\pard\intbl\f0\fs20\cf1 (내용 없음)\cell ')
+      [void]$tbl.Append('\pard\intbl\f0\fs20\cf1 \cell\row ')
+    }
+    [void]$tbl.Append('\pard\f0\fs20\cf1 ')
+
+    $colorTbl = '{\colortbl ;' + ($colors -join ';') + ';}'
+    return ('{\rtf1\ansi\ansicpg949\deff0' +
+            '{\fonttbl{\f0\fnil\fcharset129 Malgun Gothic;}}' +
+            $colorTbl + '\viewkind4\uc1 ' + $tbl.ToString() + '}')
+  }
+
+  # rows → 평문 (RTF·HTML 을 못 받는 앱·클립보드 실패 시)
+  function Get-PlanText {
+    param($rows, [string]$title = '')
+    $out = New-Object System.Collections.Generic.List[string]
+    if (-not [string]::IsNullOrWhiteSpace($title)) { $out.Add($title) }
+    foreach ($r in @($rows)) {
+      if ($null -eq $r) { continue }
+      $line = [string]$r.label
+      if (-not [string]::IsNullOrEmpty($line)) { $line += ' : ' }
+      $line += ([string]$r.val) + ([string]$r.tail)
+      $out.Add($line.TrimEnd())
+    }
+    return ($out -join "`r`n")
+  }
+
+  # rows → 엑셀식 평문(UnicodeText) — '항목<TAB>값 꼬리말' 로 열을 나눈 형식 (v88)
+  #  · 엑셀·메신저는 이 탭 구분 텍스트를 '서식 없는 대비용'으로 함께 받습니다.
+  function Get-ExcelText {
+    param($rows, [string]$title = '')
+    $out = New-Object System.Collections.Generic.List[string]
+    if (-not [string]::IsNullOrWhiteSpace($title)) { $out.Add($title) }
+    foreach ($r in @($rows)) {
+      if ($null -eq $r) { continue }
+      $out.Add((([string]$r.label) + "`t" + ([string]$r.val) + ([string]$r.tail)).TrimEnd())
+    }
+    return ($out -join "`r`n")
+  }
+
+  # 클립보드에 RTF + 유니코드 텍스트를 함께 넣습니다 (STA 스레드 = 이 위젯 UI 스레드)
+  function Set-RtfClipboard([string]$rtf, [string]$plain) {
+    $lastErr = ''
+    for ($i = 0; $i -lt 3; $i++) {
+      try {
+        $data = New-Object System.Windows.Forms.DataObject
+        $data.SetData([System.Windows.Forms.DataFormats]::Rtf, $rtf)
+        $data.SetData([System.Windows.Forms.DataFormats]::UnicodeText, $plain)
+        [System.Windows.Forms.Clipboard]::SetDataObject($data, $true)
+        return $true
+      } catch {
+        $lastErr = $_.Exception.Message
+        Start-Sleep -Milliseconds 60      # 다른 앱이 클립보드를 잡고 있으면 잠깐 기다렸다 다시
+      }
+    }
+    throw ('clipboard-failed: ' + $lastErr)
+  }
+
+  # ── 엑셀과 같은 '표(CF_HTML)' 클립보드 (v87 → v88) ────────────────────────
+  #  · 사내 메신저는 그림을 막고 '엑셀에서 복사한 표'만 받습니다. 실제 Excel 이 클립보드에
+  #    넣는 ① HTML Format(CF_HTML) ② RTF ③ XML Spreadsheet ④ UnicodeText 를 한 DataObject 에 담습니다.
+  #  · v88 — 메신저는 'border=1 인 2열 표 + 엑셀 네임스페이스(o/x) + ProgId' 일 때만 표로 그리고,
+  #    v87 처럼 1열(border=0)이면 검정 글자로만 받았습니다. 그래서 표 모양을 실제 엑셀과 같게 바꿉니다.
+  #  · CF_HTML 의 StartHTML/EndHTML/StartFragment/EndFragment 는 '글자 수'가 아니라
+  #    UTF-8 '바이트 위치'입니다(한글 1자 = 3바이트). 헤더를 10자리 0으로 먼저 만들어
+  #    길이를 고정해 두고 실제 값을 채우므로 오프셋이 1바이트도 밀리지 않습니다.
+  # HTML 에서 뜻이 있는 글자만 바꿉니다
+  function ConvertTo-HtmlText([string]$s) {
+    if ([string]::IsNullOrEmpty($s)) { return '' }
+    $t = $s.Replace('&', '&amp;')
+    $t = $t.Replace('<', '&lt;')
+    $t = $t.Replace('>', '&gt;')
+    $t = $t.Replace('"', '&quot;')
+    return $t
+  }
+
+  # 헤더 서식 — 10자리 0 패딩(자리수가 고정이라 실제 값을 채워도 길이가 같습니다)
+  $script:CfHtmlHeader = "Version:0.9`r`nStartHTML:{0:0000000000}`r`nEndHTML:{1:0000000000}`r`nStartFragment:{2:0000000000}`r`nEndFragment:{3:0000000000}`r`n"
+
+  # rows → CF_HTML (실제 Excel 이 클립보드에 넣는 것과 같은 '2열 표' · v88 / 카드 HTML · v101)
+  #  · v101 — 웹앱이 카드 HTML(`html`)을 함께 보내면, 표를 조립하지 않고 그 조각을 그대로
+  #    본문으로 감쌉니다(ProgId·UTF-8 바이트 오프셋 방식은 그대로).
+  #    `html`이 없으면(02 재서비스 등) 지금까지와 똑같이 rows 로 2열 표를 만듭니다.
+  #  돌려주는 값: @{ Html; StartHTML; EndHTML; StartFragment; EndFragment; SelfCheck; Card }
+  function New-CfHtmlFromRows {
+    param($rows, [string]$title = '', [string]$cardHtml = '')
+    $enc  = [System.Text.Encoding]::UTF8
+    $font = "'맑은 고딕',Malgun Gothic,'Apple SD Gothic Neo',sans-serif"
+    # v85 — white-space:nowrap — 메신저가 칸 폭을 최소값까지 줄여 '금\n일'처럼 한 글자씩 쪼개던 것을 막습니다
+    $tdFont = ('font-family:' + $font + ';font-size:10pt;vertical-align:middle;white-space:nowrap;')
+
+    $body = New-Object System.Text.StringBuilder
+    $n = 0
+    $isCard = -not [string]::IsNullOrWhiteSpace($cardHtml)
+    if (-not $isCard) {
+    if (-not [string]::IsNullOrWhiteSpace($title)) {
+      [void]$body.Append("<tr height=28><td colspan=2 width=440 style='width:440px;background:#1e3a8a;color:#ffffff;" + $tdFont + "font-size:11pt;font-weight:700'>" + (ConvertTo-HtmlText $title) + '</td></tr>')
+    }
+    foreach ($r in @($rows)) {
+      if ($null -eq $r) { continue }
+      $lab  = ConvertTo-HtmlText ([string]$r.label)
+      $val  = ConvertTo-HtmlText ([string]$r.val)
+      $tail = ConvertTo-HtmlText ([string]$r.tail)
+      $col  = '#182338'
+      if (-not [string]::IsNullOrWhiteSpace([string]$r.color)) { $col = [string]$r.color }
+      $bg = '#ffffff'
+      if (-not [string]::IsNullOrWhiteSpace([string]$r.bg)) { $bg = [string]$r.bg }
+
+      # 1열 — 항목(연한 회색 바탕 · 굵게) · 폭 140px (v85 — '90일초과 재서비스'가 한 줄에 들어가는 폭)
+      [void]$body.Append("<tr><td width=140 style='width:140px;background:#f8fafc;color:#182338;font-weight:600;" + $tdFont + "'>" + $lab + '</td>')
+      # 2열 — 값(행 색 바탕 · 값은 굵게 + 행 색 글자) + 꼬리말 · 폭 300px
+      [void]$body.Append("<td width=300 style='width:300px;background:" + $bg + ";color:#182338;" + $tdFont + "'>")
+      if ($val.Length -gt 0) {
+        [void]$body.Append("<font color='" + $col + "'><b>" + $val + '</b></font>')
+      }
+      if ($tail.Length -gt 0) { [void]$body.Append($tail) }
+      if ($lab.Length -eq 0 -and $val.Length -eq 0 -and $tail.Length -eq 0) { [void]$body.Append('&nbsp;') }
+      [void]$body.Append('</td></tr>')
+      $n++
+    }
+    if ($body.Length -eq 0 -and -not $isCard) {
+      [void]$body.Append("<tr><td colspan=2 width=440 style='width:440px;background:#f8fafc;color:#182338;" + $tdFont + "'>(내용 없음)</td></tr>")
+    }
+    }
+
+    # v85 — 폭(440px)과 table-layout:fixed 를 함께 줍니다. 폭이 없으면 메신저가 칸을 '가장 좁게' 그립니다.
+    # v101 — 카드(html)일 때는 웹앱이 만든 카드 표를 그대로 본문으로 씁니다.
+    if ($isCard) {
+      $fragment = $cardHtml
+    } else {
+      $fragment = ("<table border=1 cellpadding=0 cellspacing=0 width=440 style='border-collapse:collapse;table-layout:fixed;width:440px'>" + $body.ToString() + '</table>')
+    }
+
+    # v101 — 카드(html)일 때는 카드 칸에 테두리·고정 줄바꿈 규칙을 걸지 않습니다(카드가 격자로 보임).
+    #         카드 칸은 모두 인라인 style 로 자기 모양을 정합니다.
+    $tdStyle = "<style>td{border:.5pt solid #cbd5e1;padding:6px 10px;font-family:'맑은 고딕',sans-serif;font-size:10pt;vertical-align:middle;white-space:nowrap;}</style>"
+    if ($isCard) { $tdStyle = "<style>td{font-family:'맑은 고딕','Malgun Gothic',sans-serif;font-size:10pt;vertical-align:top;}</style>" }
+    $pre = ('<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">' +
+            '<head>' +
+            '<meta http-equiv=Content-Type content="text/html; charset=utf-8">' +
+            '<meta name=ProgId content=Excel.Sheet>' +
+            '<meta name=Generator content="Microsoft Excel 15">' +
+            $tdStyle +
+            '</head>' +
+            '<body>' +
+            '<!--StartFragment-->')
+    $post = ('<!--EndFragment-->' +
+             '</body>' +
+             '</html>')
+
+    # ① 0으로 채운 헤더의 '바이트' 길이 — 실제 값(10자리)과 길이가 같습니다
+    $sample    = [string]::Format($script:CfHtmlHeader, 0, 0, 0, 0)
+    $headLen   = $enc.GetByteCount($sample)
+    $preLen    = $enc.GetByteCount($pre)
+    $fragLen   = $enc.GetByteCount($fragment)
+    $postLen   = $enc.GetByteCount($post)
+
+    $startHtml = $headLen
+    $startFrag = $headLen + $preLen
+    $endFrag   = $startFrag + $fragLen
+    $endHtml   = $endFrag + $postLen
+
+    $head = [string]::Format($script:CfHtmlHeader, $startHtml, $endHtml, $startFrag, $endFrag)
+    $html = $head + $pre + $fragment + $post
+
+    # ② 스스로 검사 — 그 바이트 위치에 정말 조각이 시작·끝나는지 (로그로 확인할 수 있게)
+    $check = 'ok'
+    try {
+      $bytes = $enc.GetBytes($html)
+      if ($bytes.Length -ne $endHtml) { $check = 'len' }
+      elseif ($enc.GetString($bytes, $startHtml, 6) -ne '<html ') { $check = 'starthtml' }
+      elseif ($enc.GetString($bytes, $startFrag, 6) -ne '<table') { $check = 'startfrag' }
+      elseif ($enc.GetString($bytes, ($endFrag - 8), 8) -ne '</table>') { $check = 'endfrag' }
+      elseif (-not $isCard) {
+        # 2열 표인지 — <td> 개수 = 행 수×2 (+ 제목 행 1개)
+        $need = ($n * 2)
+        if (-not [string]::IsNullOrWhiteSpace($title)) { $need = $need + 1 }
+        if ($n -eq 0) { $need = 1 }
+        $got = ([regex]::Matches($fragment, '<td')).Count
+        if ($got -ne $need) { $check = 'twocol' }
+      }
+    } catch { $check = 'err' }
+
+    return @{
+      Html = $html
+      StartHTML = $startHtml; EndHTML = $endHtml
+      StartFragment = $startFrag; EndFragment = $endFrag
+      SelfCheck = $check; Card = [int]$isCard
+    }
+  }
+
+  # rows → XML Spreadsheet(Excel 2003 Workbook XML) — 엑셀이 함께 넣는 경량 표 (v88)
+  #  · 클립보드 'XML Spreadsheet' 형식은 엑셀이 표준으로 넣는 포맷입니다(UTF-8 바이트 스트림).
+  function New-XmlSpreadsheetFromRows {
+    param($rows, [string]$title = '')
+    $bd = ('<Borders>' +
+           '<Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>' +
+           '<Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>' +
+           '<Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>' +
+           '<Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>' +
+           '</Borders>')
+    $valStyles = New-Object System.Collections.Generic.List[string]
+    $valIds = @{}
+    $addValStyle = {
+      param([string]$bg, [string]$fg)
+      $b = ([string]$bg).ToUpperInvariant()
+      if ([string]::IsNullOrWhiteSpace($b)) { $b = '#FFFFFF' }
+      $f = ([string]$fg).ToUpperInvariant()
+      if ([string]::IsNullOrWhiteSpace($f)) { $f = '#182338' }
+      $key = $b + '|' + $f
+      if ($valIds.ContainsKey($key)) { return [string]$valIds[$key] }
+      $id = 'sVal' + ([int]$valIds.Count + 1)
+      $valStyles.Add('<Style ss:ID="' + $id + '"><Font ss:FontName="맑은 고딕" ss:Size="10" ss:Bold="1" ss:Color="' + $f +
+                     '"/><Interior ss:Color="' + $b + '" ss:Pattern="Solid"/>' +
+                     '<Alignment ss:Vertical="Center" ss:WrapText="0"/>' + $bd + '</Style>')
+      $valIds[$key] = $id
+      return $id
+    }
+
+    $body = New-Object System.Text.StringBuilder
+    if (-not [string]::IsNullOrWhiteSpace($title)) {
+      [void]$body.Append('<Row ss:Height="24"><Cell ss:StyleID="sTitle" ss:MergeAcross="1"><Data ss:Type="String">' + (ConvertTo-HtmlText $title) + '</Data></Cell></Row>')
+    }
+    foreach ($r in @($rows)) {
+      if ($null -eq $r) { continue }
+      $sid = & $addValStyle ([string]$r.bg) ([string]$r.color)
+      [void]$body.Append('<Row><Cell ss:StyleID="sLabel"><Data ss:Type="String">' + (ConvertTo-HtmlText ([string]$r.label)) + '</Data></Cell>')
+      [void]$body.Append('<Cell ss:StyleID="' + $sid + '"><Data ss:Type="String">' + (ConvertTo-HtmlText (([string]$r.val) + ([string]$r.tail))) + '</Data></Cell></Row>')
+    }
+    if ($body.Length -eq 0) {
+      [void]$body.Append('<Row><Cell ss:StyleID="sLabel"><Data ss:Type="String">(내용 없음)</Data></Cell><Cell ss:StyleID="sLabel"><Data ss:Type="String"></Data></Cell></Row>')
+    }
+
+    $fixed = ('<Style ss:ID="Default" ss:Name="Normal"><Font ss:FontName="맑은 고딕" ss:Size="10"/>' +
+              '<Alignment ss:Vertical="Center"/></Style>' +
+              '<Style ss:ID="sTitle"><Font ss:FontName="맑은 고딕" ss:Size="11" ss:Bold="1" ss:Color="#FFFFFF"/>' +
+              '<Interior ss:Color="#1E3A8A" ss:Pattern="Solid"/><Alignment ss:Vertical="Center"/></Style>' +
+              '<Style ss:ID="sLabel"><Font ss:FontName="맑은 고딕" ss:Size="10" ss:Bold="1" ss:Color="#182338"/>' +
+              '<Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/><Alignment ss:Vertical="Center"/>' + $bd + '</Style>')
+
+    return ('<?xml version="1.0" encoding="UTF-8"?>' + "`r`n" +
+            '<?mso-application progid="Excel.Sheet"?>' + "`r`n" +
+            '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"' +
+            ' xmlns:o="urn:schemas-microsoft-com:office:office"' +
+            ' xmlns:x="urn:schemas-microsoft-com:office:excel"' +
+            ' xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"' +
+            ' xmlns:html="http://www.w3.org/TR/REC-html40">' + "`r`n" +
+            '<Styles>' + $fixed + ($valStyles -join '') + '</Styles>' + "`r`n" +
+            '<Worksheet ss:Name="Sheet1"><Table><Column ss:Width="120"/><Column ss:Width="260"/>' +
+            $body.ToString() + '</Table></Worksheet></Workbook>')
+  }
+
+  # 클립보드에 HTML(CF_HTML) + RTF + XML Spreadsheet + 유니코드 텍스트를 함께 넣습니다
+  #  (STA 스레드 = 이 위젯 UI 스레드 · v88)
+  #  · 'HTML Format' 은 UTF-8 바이트를 그대로 넣어야 한글이 깨지지 않습니다.
+  #    → UTF-8 바이트 + 널(0x00)을 담은 MemoryStream 을 넘기고, 그것이 안 되면 문자열로 한 번 더 시도합니다.
+  function Set-ExcelClipboard([string]$html, [string]$rtf, [string]$plain, [string]$xml) {
+    $lastErr = ''
+    for ($i = 0; $i -lt 3; $i++) {
+      $ms = $null
+      $xs = $null
+      try {
+        $data = New-Object System.Windows.Forms.DataObject
+        # ① HTML Format — UTF-8 바이트 끝에 0x00 (C++ 네이티브 앱이 널 종료 문자열로 읽습니다)
+        $utf8 = [System.Text.Encoding]::UTF8.GetBytes($html)
+        $buff = New-Object byte[] ($utf8.Length + 1)
+        [System.Array]::Copy($utf8, $buff, $utf8.Length)
+        $buff[$utf8.Length] = 0
+        $ms   = New-Object System.IO.MemoryStream(, $buff)
+        $data.SetData([System.Windows.Forms.DataFormats]::Html, $ms)
+        # ② RTF — 2열 표(\trowd … \cell \row)
+        $data.SetData([System.Windows.Forms.DataFormats]::Rtf, $rtf)
+        # ③ XML Spreadsheet — 엑셀이 함께 넣는 경량 Workbook XML
+        if (-not [string]::IsNullOrEmpty($xml)) {
+          try {
+            $xs = New-Object System.IO.MemoryStream(, [System.Text.Encoding]::UTF8.GetBytes($xml))
+            $data.SetData('XML Spreadsheet', $xs)
+          } catch { }
+        }
+        # ④ UnicodeText — '항목<TAB>값' (엑셀과 같은 탭 구분)
+        $data.SetData([System.Windows.Forms.DataFormats]::UnicodeText, $plain)
+        [System.Windows.Forms.Clipboard]::SetDataObject($data, $true)
+        # v89 — 'HTML Format' 이 클립보드에 실제로 등록됐는지 확인합니다.
+        #  · MemoryStream 이 어떤 런타임에서 무시되면 표가 아닌 글자로 붙기 때문에,
+        #    그때는 아래 catch 의 '문자열 방식'으로 한 번 더 넣습니다.
+        $okHtml = $true
+        try {
+          $chkDo = [System.Windows.Forms.Clipboard]::GetDataObject()
+          if ($null -ne $chkDo) { $okHtml = (@($chkDo.GetFormats()) -contains 'HTML Format') }
+        } catch { $okHtml = $true }
+        if (-not $okHtml) { throw 'html-format-missing' }
+        return $true
+      } catch {
+        $lastErr = $_.Exception.Message
+        try {   # MemoryStream 이 막히는 런타임이면 문자열로 (CLR 4+ 는 내부에서 UTF-8 로 넣습니다)
+          $data2 = New-Object System.Windows.Forms.DataObject
+          $data2.SetData([System.Windows.Forms.DataFormats]::Html, $html)
+          $data2.SetData([System.Windows.Forms.DataFormats]::Rtf, $rtf)
+          $data2.SetData([System.Windows.Forms.DataFormats]::UnicodeText, $plain)
+          [System.Windows.Forms.Clipboard]::SetDataObject($data2, $true)
+          return $true
+        } catch { $lastErr = $_.Exception.Message }
+        Start-Sleep -Milliseconds 80   # 다른 앱이 클립보드를 잡고 있으면 잠깐 기다렸다 다시
+      } finally {
+        try { if ($null -ne $ms) { $ms.Dispose() } } catch { }
+        try { if ($null -ne $xs) { $xs.Dispose() } } catch { }
+      }
+    }
+    throw ('clipboard-excel-failed: ' + $lastErr)
+  }
+
+  # 요청 한 건 읽기 — 헤더 + Content-Length 만큼 본문 (기본 900ms · 큰 본문은 조금 더)
+  function Receive-BridgeRequest($stream) {
+    $buf = New-Object byte[] 65536
+    $ms = New-Object System.IO.MemoryStream
+    $need = -1
+    $headEnd = -1
+    $deadline = [DateTime]::UtcNow.AddMilliseconds(900)
+    while ([DateTime]::UtcNow -lt $deadline) {
+      $avail = $false
+      try { $avail = [bool]$stream.DataAvailable } catch { $avail = $false }
+      if (-not $avail) {
+        if ($headEnd -ge 0) {
+          if ($need -lt 0) { break }
+          if ($ms.Length -ge $need) { break }
+        }
+        Start-Sleep -Milliseconds 8
+        continue
+      }
+      $n = 0
+      try { $n = $stream.Read($buf, 0, $buf.Length) } catch { $n = 0 }
+      if ($n -le 0) { break }
+      $ms.Write($buf, 0, $n)
+      if ($headEnd -lt 0) {
+        $txt = [Text.Encoding]::ASCII.GetString($ms.ToArray())
+        $i2 = $txt.IndexOf("`r`n`r`n")
+        if ($i2 -ge 0) {
+          $headEnd = $i2 + 4
+          $m = [regex]::Match($txt.Substring(0, $i2), '(?im)^Content-Length:\s*(\d+)')
+          if ($m.Success) {
+            $need = $headEnd + [int]$m.Groups[1].Value
+            # v86 — 이미지(PNG base64)는 수백 KB 라, 본문 크기에 맞춰 마감을 넉넉히
+            $deadline = [DateTime]::UtcNow.AddMilliseconds(900 + [Math]::Min(5000, [int]($need / 200)))
+          } else { $need = $headEnd }
+        }
+      }
+      if ($headEnd -ge 0 -and $need -ge 0 -and $ms.Length -ge $need) { break }
+    }
+    if ($headEnd -lt 0) { return $null }
+    $all = $ms.ToArray()
+    $head = [Text.Encoding]::ASCII.GetString($all, 0, $headEnd)
+    # v84 — 브라우저 프리플라이트가 요청한 헤더 목록을 그대로 되돌려 주기 위해 담아 둡니다
+    try {
+      $mh = [regex]::Match($head, '(?im)^Access-Control-Request-Headers:\s*([^\r\n]+)')
+      $script:BridgeAch = $(if ($mh.Success) { ([regex]::Replace($mh.Groups[1].Value, '[\x00-\x1F\x7F]', '')).Trim() } else { '' })
+      if ($script:BridgeAch.Length -gt 300) { $script:BridgeAch = $script:BridgeAch.Substring(0, 300) }
+    } catch { $script:BridgeAch = '' }
+    $first = ($head -split "`r`n")[0]
+    $parts = $first -split ' '
+    $method = ''
+    $path = ''
+    if ($parts.Length -ge 2) {
+      $method = ([string]$parts[0]).ToUpperInvariant()
+      $path = [string]$parts[1]
+    }
+    # v93 — 출처(Origin) 헤더. 허용 목록과 맞는지는 Invoke-BridgeClient 가 판단합니다.
+    $origin = ''
+    try {
+      $mo = [regex]::Match($head, '(?im)^Origin:\s*([^\r\n]*)')
+      if ($mo.Success) { $origin = ([regex]::Replace($mo.Groups[1].Value, '[\x00-\x1F\x7F]', '')).Trim() }
+      if ($origin.Length -gt 200) { $origin = $origin.Substring(0, 200) }
+    } catch { $origin = '' }
+    $body = ''
+    if ($all.Length -gt $headEnd) {
+      $body = [Text.Encoding]::UTF8.GetString($all, $headEnd, ($all.Length - $headEnd))
+    }
+    # v93 — 브릿지 토큰: ① 헤더 X-Bridge-Token ② 주소의 ?bt= ③ 본문의 "bt":"..."
+    $token = ''
+    try {
+      $mt = [regex]::Match($head, '(?im)^X-Bridge-Token:\s*([^\r\n]*)')
+      if ($mt.Success) { $token = ([regex]::Replace($mt.Groups[1].Value, '[\x00-\x1F\x7F]', '')).Trim() }
+    } catch { $token = '' }
+    if ([string]::IsNullOrEmpty($token)) {
+      try {
+        $mq = [regex]::Match($path, '[?&](?:bt|token)=([0-9a-fA-F]{8,64})')
+        if ($mq.Success) { $token = $mq.Groups[1].Value }
+      } catch { }
+    }
+    if ([string]::IsNullOrEmpty($token) -and -not [string]::IsNullOrEmpty($body)) {
+      try {
+        $mb = [regex]::Match($body, '"(?:bt|bridgeToken)"\s*:\s*"([0-9a-fA-F]{8,64})"')
+        if ($mb.Success) { $token = $mb.Groups[1].Value }
+      } catch { }
+    }
+    return @{ Method = $method; Path = $path; Body = $body; Origin = $origin; Token = $token }
+  }
+
+  # 응답 — CORS + Private Network Access 헤더까지 붙여야 https 페이지가 127.0.0.1 을 부를 수 있습니다
+  # v93 — Access-Control-Allow-Origin: * 를 없앴습니다. 허용된 출처(우리 앱)일 때만 그 값을
+  #        되돌려 주므로, 다른 웹사이트는 응답 본문을 읽을 수 없습니다.
+  function Send-BridgeResponse($stream, [int]$code, [string]$json) {
+    $reason = 'OK'
+    if ($code -eq 204) { $reason = 'No Content'; $json = '' }   # v84 — 프리플라이트는 머리만, 본문 0바이트
+    elseif ($code -eq 400) { $reason = 'Bad Request' }
+    elseif ($code -eq 401) { $reason = 'Unauthorized' }
+    elseif ($code -eq 403) { $reason = 'Forbidden' }
+    elseif ($code -eq 404) { $reason = 'Not Found' }
+    elseif ($code -eq 500) { $reason = 'Internal Server Error' }
+    $bytes = [byte[]]@()
+    if (-not [string]::IsNullOrEmpty($json)) { $bytes = [Text.Encoding]::UTF8.GetBytes($json) }
+    # v84 — PNA 프리플라이트는 '요청한 헤더'까지 허용 목록에 있어야 통과합니다.
+    #       브라우저가 요구한 목록을 그대로 더합니다(v93 — X-Bridge-Token 포함).
+    $allowHeaders = 'Content-Type, X-Bridge-Token, Access-Control-Request-Private-Network'
+    try {
+      if (-not [string]::IsNullOrWhiteSpace($script:BridgeAch)) { $allowHeaders = $allowHeaders + ', ' + $script:BridgeAch }
+    } catch { }
+    $cors = ''
+    try {
+      $o = [string]$script:BridgeOrigin
+      if (-not [string]::IsNullOrEmpty($o)) {
+        $cors = "Access-Control-Allow-Origin: $o`r`n" + "Vary: Origin`r`n"
+      }
+    } catch { $cors = '' }
+    $head = ("HTTP/1.1 $code $reason`r`n" +
+             $cors +
+             "Access-Control-Allow-Methods: GET, POST, OPTIONS`r`n" +
+             "Access-Control-Allow-Headers: $allowHeaders`r`n" +
+             "Access-Control-Allow-Private-Network: true`r`n" +
+             "Access-Control-Max-Age: 86400`r`n" +
+             "Content-Type: application/json; charset=utf-8`r`n" +
+             "Content-Length: $($bytes.Length)`r`n" +
+             "Cache-Control: no-store`r`n" +
+             "Connection: close`r`n`r`n")
+    $hb = [Text.Encoding]::ASCII.GetBytes($head)
+    try {
+      $stream.Write($hb, 0, $hb.Length)
+      if ($bytes.Length -gt 0) { $stream.Write($bytes, 0, $bytes.Length) }
+      $stream.Flush()
+    } catch { }
+  }
+
+  # 클립보드에 '진짜 그림'으로 넣습니다 (v86 · STA 스레드 = 이 위젯 UI 스레드)
+  #  · Clipboard.SetImage 는 Windows 네이티브 CF_BITMAP 을 넣고, 시스템이 CF_DIB 를 자동으로
+  #    함께 만들어 주므로 캡처도구로 찍은 그림과 똑같이 모든 앱(사내 메신저 포함)에 붙습니다.
+  #  · PNG 형식을 아는 앱(그림판·브라우저)은 원본 PNG 를 그대로 받도록 'PNG' 포맷도 같이 넣습니다.
+  function Set-ImageClipboard([byte[]]$bytes) {
+    if ($null -eq $bytes -or $bytes.Length -lt 32) { throw 'image-empty' }
+    $lastErr = ''
+    for ($i = 0; $i -lt 3; $i++) {
+      $ms = $null; $img = $null; $bmp = $null; $png = $null
+      try {
+        $ms  = New-Object System.IO.MemoryStream(, $bytes)
+        $img = [System.Drawing.Image]::FromStream($ms)
+        # 스트림과 분리된 사본 — 클립보드가 그림을 다 가져간 뒤 원본을 정리해도 안전합니다
+        $bmp = New-Object System.Drawing.Bitmap $img
+        $data = New-Object System.Windows.Forms.DataObject
+        $data.SetData([System.Windows.Forms.DataFormats]::Bitmap, $bmp)
+        try {
+          $png = New-Object System.IO.MemoryStream(, $bytes)
+          $data.SetData('PNG', $png)
+        } catch { }
+        [System.Windows.Forms.Clipboard]::SetDataObject($data, $true)
+        return $true
+      } catch {
+        $lastErr = $_.Exception.Message
+        Start-Sleep -Milliseconds 80   # 다른 앱이 클립보드를 잡고 있으면 잠깐 기다렸다 다시
+      } finally {
+        try { if ($null -ne $bmp) { $bmp.Dispose() } } catch { }
+        try { if ($null -ne $img) { $img.Dispose() } } catch { }
+        try { if ($null -ne $ms)  { $ms.Dispose() } } catch { }
+      }
+    }
+    throw ('clipboard-image-failed: ' + $lastErr)
+  }
+
+  # POST /copy-image { pngBase64 } → 클립보드에 그림으로 (v86)
+  function Invoke-CopyImageRequest([string]$body, $stream) {
+    $obj = $null
+    try { $obj = $body | ConvertFrom-Json } catch { $obj = $null }
+    $b64 = ''
+    if ($null -ne $obj) {
+      try { if ($null -ne $obj.pngBase64) { $b64 = [string]$obj.pngBase64 } } catch { $b64 = '' }
+    }
+    if ([string]::IsNullOrWhiteSpace($b64)) {
+      # JSON 이 잘려 왔거나 따옴표 문제가 있어도 살리도록 본문에서 직접 뽑습니다
+      $m = [regex]::Match([string]$body, '"pngBase64"\s*:\s*"([A-Za-z0-9+/=\r\n]+)"')
+      if ($m.Success) { $b64 = $m.Groups[1].Value }
+    }
+    $b64 = [regex]::Replace([string]$b64, '\s', '')
+    if ($b64.Length -lt 32) { Send-BridgeResponse $stream 400 '{"ok":false,"error":"json"}'; return }
+    $bytes = $null
+    try { $bytes = [Convert]::FromBase64String($b64) } catch { $bytes = $null }
+    if ($null -eq $bytes -or $bytes.Length -lt 32) { Send-BridgeResponse $stream 400 '{"ok":false,"error":"image"}'; return }
+
+    [void](Set-ImageClipboard $bytes)
+    $script:bridgeImageHits++
+    Write-Log ('이미지 복사 완료 — PNG ' + [int]($bytes.Length / 1024) + 'KB')
+    Send-BridgeResponse $stream 200 ('{"ok":true,"bytes":' + $bytes.Length + '}')
+  }
+
+  # ── Excel COM 복사 (v90) — v91 에서 제거 ──────────────────────────────
+  #  · v90 은 숨은 Excel.Application COM 인스턴스를 띄워 Range.Copy() 로 '진짜 엑셀 복사'를 했습니다.
+  #  · 사내 PC(DRM/EDR)에서는 COM 생성이 매번 수 초 멈춘 뒤 실패해 복사가 느려지기만 했고,
+  #    사용자 요청으로 v91 에서 이 경로를 통째로 없앴습니다. 아래 /ping 은 옛 웹앱과의 호환을 위해
+  #    excel:'off' · com:0 을 그대로 돌려줍니다.
+  $script:ExcelComState = 'off'      # off — Excel COM 경로 없음(v91)
+  $script:ExcelComBlocked = $true    # 항상 'COM 없음'으로 봅니다(옛 /ping 호환)
+  $script:ExcelComLastErr = ''
+  $script:ExcelComFails = 0
+
+  # ── 주차 콘솔(주차 할인) 프록시 (v92 · v95) ────────────────────────────
+  #  · 웹앱(github.io)은 주차 콘솔 API 를 브라우저에서 직접 부를 수 없습니다 — 서버가 다른 출처의
+  #    요청을 CORS 로 막습니다(2026-12-03 확인: preflight 실패). 그래서 이 PC 의 런처가 대신 호출하고
+  #    응답 본문을 그대로 돌려줍니다.
+  #  · v95 — 콘솔 주소(base)와 허용 경로는 이 파일에 없습니다. 초대코드를 통과한 웹이 서버
+  #    (secureData · parking)에서 받은 값을 요청에 실어 보내고, 아래 두 함수가 형식을 검사합니다.
+  #    이 브릿지가 아무 주소나 여는 프록시(SSRF)가 되지 않게 https·공인 도메인·한 조각 경로만 받습니다.
+  #  · 로그인은 브라우저의 FormData 와 같은 multipart/form-data 로 보냅니다.
+  $script:ParcsMaxPath = 300
+
+  # base — 'https://호스트[:포트]' 만 받습니다(경로·쿼리·사용자정보·후행 슬래시 없음).
+  #   IP 리터럴·localhost·사내/로컬 도메인은 거절합니다(내부망으로 요청을 돌리는 SSRF 방지).
+  function Test-ParcsBase([string]$b) {
+    if ([string]::IsNullOrWhiteSpace($b)) { return '' }
+    $b = ([string]$b).Trim()
+    if (-not ($b -match '^https://(?<host>[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+)(?<port>:[0-9]{1,5})?$')) { return '' }
+    $h = $Matches['host'].ToLowerInvariant()
+    $p = [string]$Matches['port']
+    if ($h -notmatch '\.[a-z]{2,}$') { return '' }                      # TLD 는 글자 — IP 리터럴 거절
+    if ($h -match '^(localhost|.*\.(local|localdomain|internal|intranet|lan|home)\.?)$') { return '' }
+    if ($h -match '^(0\.|10\.|127\.|169\.254\.|192\.168\.|255\.)') { return '' }
+    if ($h -match '^172\.(1[6-9]|2[0-9]|3[01])\.') { return '' }
+    $port = 443
+    if (-not [string]::IsNullOrEmpty($p)) {
+      $n = 0
+      if (-not [int]::TryParse($p.Substring(1), [ref]$n)) { return '' }
+      if ($n -lt 1 -or $n -gt 65535) { return '' }
+      $port = $n
+    }
+    return 'https://' + $h + ':' + [string]$port
+  }
+
+  # path — '/' 로 시작하는 한 조각. '..' · '://' · 역슬래시 · 공백 · 제어문자는 거절합니다.
+  function Test-ParcsPath([string]$p) {
+    if ([string]::IsNullOrWhiteSpace($p)) { return '' }
+    $p = [string]$p
+    if ($p.Length -gt $script:ParcsMaxPath) { return '' }
+    if ($p -notmatch '^/[A-Za-z0-9][A-Za-z0-9._~%/=&?+%-]*$') { return '' }
+    if ($p -match '\.\.' -or $p -match '://' -or $p -match '\\') { return '' }
+    return $p
+  }
+
+  function Invoke-ParcsHttp([string]$method, [string]$url, [string]$token, [string]$jsonBody, [string]$contentType) {
+    try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch { }
+    # v83 — 사내 프록시 경유(기본 자격증명) → 직접 연결 순서로 시도합니다.
+    #   프록시가 인증을 요구하거나(407) 막아 버리는 PC 에서도 한 번은 직접 붙어 봅니다.
+    $sysProxy = $null
+    try { $sysProxy = [Net.WebRequest]::GetSystemWebProxy() } catch { $sysProxy = $null }
+    $modes = New-Object System.Collections.ArrayList
+    if ($null -ne $sysProxy) { [void]$modes.Add('proxy') }
+    [void]$modes.Add('direct')
+    $lastEx = $null
+    for ($i = 0; $i -lt $modes.Count; $i++) {
+      $viaProxy = ($modes[$i] -eq 'proxy')
+      $pxUse = $null
+      if ($viaProxy) { $pxUse = $sysProxy }
+      try {
+        $r = Send-ParcsRequest -method $method -url $url -token $token -jsonBody $jsonBody -contentType $contentType -proxy $pxUse
+        if ($i -gt 0) { Write-Log ('주차할인 API ' + $method + ' ' + $url + ' → 직접 연결로 성공 (' + [string]$r.status + ')') }
+        return $r
+      } catch {
+        $lastEx = $_.Exception
+        Write-Log ('주차할인 API ' + $(if ($viaProxy) { '프록시 경유' } else { '직접 연결' }) + ' 실패: ' + (Get-ParcsErrText $_.Exception))
+      }
+    }
+    if ($null -ne $lastEx) { throw $lastEx }
+    throw (New-Object Exception 'parcs-unreachable')
+  }
+
+  # 예외 메시지 + 내부 예외까지 한 줄로 (v83 — 웹앱에 실제 원인을 보여 주기 위해)
+  function Get-ParcsErrText($ex) {
+    if ($null -eq $ex) { return '' }
+    $m = ''
+    try { $m = [string]$ex.Message } catch { $m = '' }
+    try {
+      if ($null -ne $ex.InnerException) {
+        $inner = [string]$ex.InnerException.Message
+        if (-not [string]::IsNullOrWhiteSpace($inner)) { $m = $m + ' / ' + $inner }
+      }
+    } catch { }
+    if ([string]::IsNullOrWhiteSpace($m)) { $m = 'unknown' }
+    return $m
+  }
+
+  # 한 번의 요청 (프록시 지정 또는 직접 연결)
+  function Send-ParcsRequest([string]$method, [string]$url, [string]$token, [string]$jsonBody, [string]$contentType, $proxy) {
+    $req = [Net.HttpWebRequest]::Create($url)
+    $req.Method = $method
+    $req.Timeout = 15000
+    $req.ReadWriteTimeout = 15000
+    $req.UserAgent = 'ToktokSucheopLauncher'
+    try { $req.Accept = 'application/json, text/plain, */*' } catch { }
+    if ($null -ne $proxy) {
+      # 사내 프록시가 인증을 요구하는 PC — 기본 자격증명(도메인 로그인)을 붙입니다
+      try { $proxy.Credentials = [Net.CredentialCache]::DefaultCredentials } catch { }
+      $req.Proxy = $proxy
+    } else {
+      # 직접 연결 (프록시 없이)
+      $req.Proxy = $null
+    }
+    if (-not [string]::IsNullOrEmpty($token)) { try { [void]$req.Headers.Add('Authorization', 'Bearer ' + $token) } catch { } }
+    try { [void]$req.Headers.Add('actor', 'mhp.console') } catch { }
+    if (-not [string]::IsNullOrEmpty($jsonBody)) {
+      $bytes = [Text.Encoding]::UTF8.GetBytes($jsonBody)
+      $req.ContentType = $contentType
+      $req.ContentLength = $bytes.Length
+      $rs = $req.GetRequestStream()
+      try { $rs.Write($bytes, 0, $bytes.Length) } finally { $rs.Close() }
+    }
+    $code = 0
+    $text = ''
+    try {
+      $resp = $req.GetResponse()
+      try { $code = [int]$resp.StatusCode } catch { }
+      $sr = New-Object IO.StreamReader($resp.GetResponseStream(), [Text.Encoding]::UTF8)
+      try { $text = $sr.ReadToEnd() } finally { $sr.Close() }
+      try { $resp.Close() } catch { }
+    } catch [Net.WebException] {
+      $we = $_.Exception
+      if ($null -eq $we.Response) { throw }
+      # 401·400 처럼 '오류 응답'도 본문(오류 메시지)을 그대로 웹앱에 보냅니다
+      try { $code = [int]$we.Response.StatusCode } catch { }
+      try {
+        $sr2 = New-Object IO.StreamReader($we.Response.GetResponseStream(), [Text.Encoding]::UTF8)
+        try { $text = $sr2.ReadToEnd() } finally { $sr2.Close() }
+        $we.Response.Close()
+      } catch { }
+    }
+    # 프록시 인증 요구(407)는 '서버 응답'이 아니라 프록시 문제 — 직접 연결로 다시 시도하게 예외를 띄웁니다
+    if ($code -eq 407) { throw (New-Object Exception ('프록시 인증 요구 (407) ' + $text)) }
+    return @{ status = $code; body = $text }
+  }
+
+  function Invoke-ParcsProxy([string]$bodyStr, $stream) {
+    $obj = $null
+    try { $obj = $bodyStr | ConvertFrom-Json } catch { $obj = $null }
+    if ($null -eq $obj) { Send-BridgeResponse $stream 400 '{"ok":false,"error":"json"}'; return }
+    $method = 'GET'
+    try { if ($obj.method) { $method = ([string]$obj.method).ToUpper() } } catch { }
+    if ($method -notmatch '^(GET|POST|PUT|DELETE)$') { $method = 'GET' }
+    $path = ''
+    try { $path = [string]$obj.path } catch { }
+    $path = Test-ParcsPath $path
+    if ([string]::IsNullOrWhiteSpace($path)) { Send-BridgeResponse $stream 400 '{"ok":false,"error":"path"}'; return }
+    # v95 — 콘솔 주소는 웹이 서버(secureData)에서 받아 실어 보낸 값만 씁니다(형식 검사 통과분)
+    $base = ''
+    try { $base = [string]$obj.base } catch { $base = '' }
+    $base = Test-ParcsBase $base
+    if ([string]::IsNullOrWhiteSpace($base)) { Send-BridgeResponse $stream 400 '{"ok":false,"error":"base"}'; return }
+    $token = ''
+    try { if ($obj.token) { $token = [string]$obj.token } } catch { }
+    $payload = ''
+    $ctype = 'application/json; charset=utf-8'
+    try { if ($null -ne $obj.json) { $payload = ($obj.json | ConvertTo-Json -Compress -Depth 8) } } catch { $payload = '' }
+    try {
+      if ($null -ne $obj.form) {
+        $boundary = '----ToktokParcs' + [Guid]::NewGuid().ToString('N')
+        $sb = New-Object Text.StringBuilder
+        foreach ($prop in $obj.form.PSObject.Properties) {
+          [void]$sb.Append("--$boundary`r`n")
+          [void]$sb.Append(('Content-Disposition: form-data; name="{0}"' -f $prop.Name) + "`r`n`r`n")
+          [void]$sb.Append([string]$prop.Value + "`r`n")
+        }
+        [void]$sb.Append("--$boundary--`r`n")
+        $payload = $sb.ToString()
+        $ctype = 'multipart/form-data; boundary=' + $boundary
+      }
+    } catch { }
+    $url = $base + $path
+    try {
+      $r = Invoke-ParcsHttp -method $method -url $url -token $token -jsonBody $payload -contentType $ctype
+      Write-Log ('주차할인 API ' + $method + ' ' + $path + ' → ' + $r.status)
+      $out = @{ ok = $true; status = [int]$r.status; body = [string]$r.body } | ConvertTo-Json -Compress -Depth 4
+      Send-BridgeResponse $stream 200 $out
+    } catch {
+      $msg = Get-ParcsErrText $_.Exception
+      Write-Log ('주차할인 API 실패 ' + $method + ' ' + $path + ' : ' + $msg)
+      $out = @{ ok = $false; status = 0; error = $msg } | ConvertTo-Json -Compress -Depth 4
+      Send-BridgeResponse $stream 200 $out
+    }
+  }
+
+  # ── v87 — 10 메모장 : 로컬 폴더(.txt) 전용 API ──────────────────────────
+  #  · 웹 화면(github.io · file://)은 PC 폴더를 직접 못 읽으므로 이 위젯이 대신 읽고 씁니다.
+  #  · v90 — 폴더 슬롯을 '자유 목록'으로 일반화했습니다. 기본 세 칸(default 똑똑수첩 초록 ·
+  #    personal 개인자료 분홍 · shared 공유자료 연두)에 웹이 만든 폴더(f_xxxx)가 더해져
+  #    몇 개든 쓸 수 있습니다. 슬롯 ID 는 default · imgdata · personal · shared · f_[A-Za-z0-9_-]{1,40}
+  #    만 받습니다(그 밖의 값은 'bad-slot' 으로 거절 — 경로·파일명에 쓰이지 않습니다).
+  #    경로는 memo-dirs.json 에 { version:2, dirs:{ slot: path } } 로 기억하고,
+  #    default 는 옛 memo-dir.txt 와도 호환됩니다(둘 다 씁니다). v1 파일도 그대로 읽습니다.
+  #      GET  /memo/dir              → { dir(기본) · dirs{slot:path} · slots[] }
+  #      GET  /memo/list[?slots=a,b] → 등록된(또는 넘긴) 슬롯의 *.txt (항목마다 slot) + slots[]
+  #      POST /memo/save             → { slot, title, body, prev }  그 슬롯 폴더에 저장
+  #      POST /memo/delete           → { slot, title }               그 슬롯 폴더에서 삭제
+  #      POST /memo/dir              → { slot, dir }   경로 바꾸기 (빈 dir = 그 슬롯 연결 해제)
+  #      POST /memo/pick-dir         → { slot } 폴더 선택 창 → 그 슬롯에 저장
+  #      POST /memo/open-dir         → { slot } 탐색기로 그 슬롯 폴더 열기
+  #  · v91 — 슬롯에 imgdata(이미지자료)가 더해졌고, 표·그림 메모는 「제목.txt」 + 「제목.rich.json」 두 파일로 보관합니다.
+  #  · 다루는 것은 .txt 메모(과 그 곁파일 .rich.json)뿐이고, 저장 폴더 밖으로 나가는 경로는 전부 거절합니다.
+  $script:MemoDirs = $null
+  $script:MemoDir = ''
+  $script:MemoDirFile = Join-Path (Join-Path $env:LOCALAPPDATA 'SangrokCalcMini') 'memo-dir.txt'
+  $script:MemoDirsFile = Join-Path (Join-Path $env:LOCALAPPDATA 'SangrokCalcMini') 'memo-dirs.json'
+  $script:MemoBaseSlots = @('default', 'imgdata', 'personal', 'shared')
+  $script:MemoSlotPattern = '^f_[A-Za-z0-9_-]{1,40}$'
+  #  v91 — 이미지자료(imgdata) 슬롯은 표·그림 메모의 .txt + .rich.json 곁파일을 함께 보관합니다.
+
+  function Get-MemoDefaultDir {
+    $doc = ''
+    try { $doc = [Environment]::GetFolderPath('MyDocuments') } catch { $doc = '' }
+    if ([string]::IsNullOrWhiteSpace($doc)) { $doc = [string]$env:USERPROFILE }
+    if ([string]::IsNullOrWhiteSpace($doc)) { $doc = [string]$env:TEMP }
+    return (Join-Path $doc '똑똑수첩_메모')
+  }
+
+  function Get-MemoSlotLabel([string]$slot) {
+    if ($slot -eq 'imgdata') { return '이미지자료' }
+    if ($slot -eq 'personal') { return '개인자료' }
+    if ($slot -eq 'shared') { return '공유자료' }
+    if ($slot -eq 'default') { return '똑똑수첩' }
+    return ''
+  }
+
+  # 웹이 보낸 slot 을 검사해 정규화합니다. 모르는 값·경로 문자는 'bad-slot' 으로 거절합니다.
+  # (예전 v89 의 ConvertTo-MemoSlot 처럼 모르는 값을 default 로 바꾸면, 새 폴더를 지정할 때
+  #  기본 폴더 경로를 덮어쓸 수 있어 v90 부터는 거절이 원칙입니다.)
+  # 색 이름(g·p·l)은 v113 웹과의 호환을 위해 계속 받아 줍니다.
+  function Test-MemoSlot([string]$slot) {
+    $s = ([string]$slot).Trim()
+    if ([string]::IsNullOrWhiteSpace($s)) { return 'default' }
+    $low = $s.ToLowerInvariant()
+    if ($low -eq 'default') { return 'default' }
+    if ($low -eq 'imgdata' -or $low -eq 'img') { return 'imgdata' }
+    if ($low -eq 'personal' -or $low -eq 'p' -or $low -eq 'pink') { return 'personal' }
+    if ($low -eq 'shared' -or $low -eq 'l' -or $low -eq 'lime' -or $low -eq 'green2') { return 'shared' }
+    if ($s -match $script:MemoSlotPattern) { return $s }
+    throw 'bad-slot'
+  }
+
+  function Read-MemoDirsFile {
+    $map = @{}
+    try {
+      if (Test-Path -LiteralPath $script:MemoDirsFile) {
+        $raw = [IO.File]::ReadAllText($script:MemoDirsFile, [Text.Encoding]::UTF8)
+        if (-not [string]::IsNullOrWhiteSpace($raw)) {
+          $obj = $raw | ConvertFrom-Json
+          $dirs = $null
+          try { $dirs = $obj.dirs } catch { $dirs = $null }
+          if ($null -ne $dirs) {
+            foreach ($prop in $dirs.PSObject.Properties) {
+              $k = ''
+              try { $k = Test-MemoSlot ([string]$prop.Name) } catch { $k = '' }
+              if ([string]::IsNullOrWhiteSpace($k)) { continue }
+              $v = [string]$prop.Value
+              if (-not [string]::IsNullOrWhiteSpace($v)) { $map[$k] = $v.Trim().Trim('"') }
+            }
+          }
+        }
+      }
+    } catch { }
+    return $map
+  }
+
+  # 슬롯 경로를 읽습니다. 처음 한 번만 파일을 읽고, 그 뒤로는 $script:MemoDirs 를 씁니다.
+  function Get-MemoDirs {
+    if ($null -ne $script:MemoDirs) { return $script:MemoDirs }
+    $map = Read-MemoDirsFile
+    if (-not $map.ContainsKey('default') -or [string]::IsNullOrWhiteSpace([string]$map['default'])) {
+      $legacy = ''
+      try {
+        if (Test-Path -LiteralPath $script:MemoDirFile) {
+          $legacy = ([IO.File]::ReadAllText($script:MemoDirFile, [Text.Encoding]::UTF8)).Trim()
+        }
+      } catch { $legacy = '' }
+      if ([string]::IsNullOrWhiteSpace($legacy)) { $legacy = Get-MemoDefaultDir }
+      $map['default'] = $legacy
+    }
+    foreach ($k in @($map.Keys)) {
+      $p = [string]$map[$k]
+      if ([string]::IsNullOrWhiteSpace($p)) { $map.Remove($k); continue }
+      try { $map[$k] = [IO.Path]::GetFullPath($p.Trim().Trim('"')) } catch { $map.Remove($k) }
+    }
+    if (-not $map.ContainsKey('default') -or [string]::IsNullOrWhiteSpace([string]$map['default'])) {
+      $map['default'] = Get-MemoDefaultDir
+    }
+    try {
+      if (-not (Test-Path -LiteralPath $map['default'] -PathType Container)) { [void](New-Item -ItemType Directory -Path $map['default'] -Force) }
+    } catch { }
+    $script:MemoDirs = $map
+    $script:MemoDir = [string]$map['default']
+    return $script:MemoDirs
+  }
+
+  function Save-MemoDirs {
+    $d = Get-MemoDirs
+    $folder = Split-Path -Parent $script:MemoDirsFile
+    try { if (-not (Test-Path -LiteralPath $folder)) { [void](New-Item -ItemType Directory -Path $folder -Force) } } catch { }
+    try {
+      $dirsObj = @{}
+      foreach ($k in @($d.Keys | Sort-Object)) { $dirsObj[$k] = [string]$d[$k] }
+      $obj = @{ version = 2; dirs = $dirsObj }
+      [IO.File]::WriteAllText($script:MemoDirsFile, ($obj | ConvertTo-Json -Compress -Depth 6), (New-Object Text.UTF8Encoding($false)))
+    } catch { }
+    # 옛 런처·옛 웹과 호환 — default 경로는 memo-dir.txt 에도 남깁니다
+    try { [IO.File]::WriteAllText($script:MemoDirFile, [string]$d['default'], (New-Object Text.UTF8Encoding($false))) } catch { }
+  }
+
+  # 응답에 넣을 dirs 사본 (slot → 경로)
+  function Get-MemoDirsJson {
+    $d = Get-MemoDirs
+    $o = @{}
+    foreach ($k in @($d.Keys)) { $o[$k] = [string]$d[$k] }
+    return $o
+  }
+
+  function Get-MemoSlotDir([string]$slot) {
+    $key = Test-MemoSlot $slot
+    $d = Get-MemoDirs
+    if ($d.ContainsKey($key)) { return [string]$d[$key] }
+    return ''
+  }
+
+  function Set-MemoSlotDir([string]$slot, [string]$dir) {
+    $key = Test-MemoSlot $slot
+    $dir = ([string]$dir).Trim().Trim('"')
+    $d = Get-MemoDirs
+    if ([string]::IsNullOrWhiteSpace($dir)) {
+      if ($key -eq 'default') { throw 'empty-dir' }
+      if ($d.ContainsKey($key)) { $d.Remove($key) }
+      Save-MemoDirs
+      return ''
+    }
+    if ($dir -match '\.\.') { throw 'traversal' }
+    if ($dir -notmatch '^(?:[A-Za-z]:\\|\\\\)') { throw 'abs-only' }
+    if (-not (Test-Path -LiteralPath $dir -PathType Container)) { throw 'not-found' }
+    $full = [IO.Path]::GetFullPath($dir)
+    $d[$key] = $full
+    if ($key -eq 'default') { $script:MemoDir = $full }
+    Save-MemoDirs
+    return $full
+  }
+
+  # 제목 → 안전한 파일 이름 (경로 문자·제어문자 제거, 60자 제한)
+  function Get-MemoSafeName([string]$title) {
+    $t = [string]$title
+    if ($null -eq $t) { $t = '' }
+    $t = $t -replace '[\\/:*?"<>|\x00-\x1F]', ' '
+    $t = $t -replace '\s+', ' '
+    $t = $t.Trim()
+    while (($t.Length -gt 0) -and $t.EndsWith('.')) { $t = $t.Substring(0, $t.Length - 1).TrimEnd() }
+    if ($t.Length -gt 60) { $t = $t.Substring(0, 60).Trim() }
+    if ([string]::IsNullOrWhiteSpace($t)) { $t = '제목없음' }
+    return $t
+  }
+
+  # 슬롯 폴더 안의 파일 경로 (이름을 그대로 받습니다 — 폴더 밖으로 나가면 path-escape)
+  function Resolve-MemoPath([string]$slot, [string]$name) {
+    $dir = Get-MemoSlotDir $slot
+    if ([string]::IsNullOrWhiteSpace($dir)) { throw 'no-slot-dir' }
+    if (-not (Test-Path -LiteralPath $dir -PathType Container)) { throw 'slot-missing' }
+    $full = [IO.Path]::GetFullPath([IO.Path]::Combine($dir, $name))
+    $root = [IO.Path]::GetFullPath($dir).TrimEnd('\') + '\'
+    if (-not $full.StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) { throw 'path-escape' }
+    return $full
+  }
+
+  function Resolve-MemoFile([string]$slot, [string]$title) {
+    $safe = Get-MemoSafeName $title
+    return (Resolve-MemoPath $slot ($safe + '.txt'))
+  }
+
+  # v119 — 이미지자료(표·그림)를 같은 이름으로 보관하는 곁파일 「제목.rich.json」
+  function Resolve-MemoRichFile([string]$slot, [string]$title) {
+    $safe = Get-MemoSafeName $title
+    return (Resolve-MemoPath $slot ($safe + '.rich.json'))
+  }
+
+  # 등록된 슬롯의 상태(경로·준비 여부) — /memo/dir · /memo/list 응답에 함께 넣습니다
+  function Get-MemoSlotsInfo {
+    $d = Get-MemoDirs
+    $slots = @()
+    foreach ($k in @($d.Keys | Sort-Object)) {
+      $p = [string]$d[$k]
+      $ready = $false
+      if (-not [string]::IsNullOrWhiteSpace($p)) {
+        try { $ready = Test-Path -LiteralPath $p -PathType Container } catch { $ready = $false }
+      }
+      $slots += @{ slot = $k; label = (Get-MemoSlotLabel $k); dir = $p; ready = $ready }
+    }
+    return $slots
+  }
+
+  # GET /memo/dir · GET /memo/list · POST /memo/{save,delete,dir,pick-dir,open-dir}
+  function Invoke-MemoApi([string]$method, [string]$path, [string]$body, $stream) {
+    try {
+      # 쿼리(?slots=a,b)를 떼어 내고 경로만 남깁니다
+      $clean = $path
+      $want = @()
+      $qi = $path.IndexOf('?')
+      if ($qi -ge 0) {
+        $clean = $path.Substring(0, $qi)
+        foreach ($part in $path.Substring($qi + 1).Split('&')) {
+          if ($part -match '^slots=(.*)$') {
+            foreach ($one in [Uri]::UnescapeDataString($Matches[1]).Split(',')) {
+              $k = ''
+              try { $k = Test-MemoSlot $one } catch { $k = '' }
+              if (-not [string]::IsNullOrWhiteSpace($k)) { $want += $k }
+            }
+          }
+        }
+      }
+
+      if ($method -eq 'GET' -and $clean -match '^/memo/dir') {
+        $d = Get-MemoDirs
+        $json = @{ ok = $true; ver = [int]$script:LauncherVer; dir = [string]$d['default'];
+                   dirs = (Get-MemoDirsJson); slots = @(Get-MemoSlotsInfo) } | ConvertTo-Json -Compress -Depth 6
+        Send-BridgeResponse $stream 200 $json
+        return
+      }
+      if ($method -eq 'GET' -and $clean -match '^/memo/list') {
+        $d = Get-MemoDirs
+        $list = @()
+        foreach ($k in @($d.Keys | Sort-Object)) {
+          if ($want.Count -gt 0 -and ($want -notcontains $k)) { continue }
+          $dir = [string]$d[$k]
+          if ([string]::IsNullOrWhiteSpace($dir)) { continue }
+          $ready = $false
+          try { $ready = Test-Path -LiteralPath $dir -PathType Container } catch { $ready = $false }
+          if (-not $ready) { continue }
+          try {
+            $files = @(Get-ChildItem -LiteralPath $dir -Filter '*.txt' -File -ErrorAction Stop | Sort-Object LastWriteTime -Descending | Select-Object -First 400)
+            foreach ($f in $files) {
+              $text = ''
+              try { if ([int64]$f.Length -le 524288) { $text = [IO.File]::ReadAllText($f.FullName, [Text.Encoding]::UTF8) } } catch { $text = '' }
+              # v119 — 같은 이름의 .rich.json(표·그림)이 있으면 함께 실어 보냅니다(4MB 까지)
+              $rich = ''
+              try {
+                $rp = [IO.Path]::Combine($dir, ([IO.Path]::GetFileNameWithoutExtension($f.Name) + '.rich.json'))
+                if (Test-Path -LiteralPath $rp -PathType Leaf) {
+                  $ri = Get-Item -LiteralPath $rp -ErrorAction Stop
+                  if ([int64]$ri.Length -le 4194304) { $rich = [IO.File]::ReadAllText($rp, [Text.Encoding]::UTF8) }
+                }
+              } catch { $rich = '' }
+              $one = @{ slot = $k; title = [IO.Path]::GetFileNameWithoutExtension($f.Name); name = $f.Name; body = $text; size = [int64]$f.Length; mtime = $f.LastWriteTime.ToString('yyyy-MM-dd HH:mm') }
+              if (-not [string]::IsNullOrWhiteSpace($rich)) { $one['rich'] = $rich }
+              $list += $one
+            }
+          } catch { }
+        }
+        $json = @{ ok = $true; ver = [int]$script:LauncherVer; dir = [string]$d['default'];
+                   dirs = (Get-MemoDirsJson); slots = @(Get-MemoSlotsInfo); notes = $list } | ConvertTo-Json -Compress -Depth 6
+        Send-BridgeResponse $stream 200 $json
+        return
+      }
+
+      if ($method -ne 'POST') { Send-BridgeResponse $stream 404 '{"ok":false,"error":"method"}'; return }
+
+      # POST 본문 — 없거나 깨져도 기본값으로 계속합니다(예전 pick-dir 는 빈 본문이었음)
+      $obj = $null
+      if (-not [string]::IsNullOrWhiteSpace($body)) {
+        try { $obj = $body | ConvertFrom-Json } catch { $obj = $null }
+      }
+      if ($null -eq $obj) { $obj = New-Object psobject }
+
+      if ($clean -match '^/memo/pick-dir') {
+        $key = Test-MemoSlot ([string]$obj.slot)
+        $label = Get-MemoSlotLabel $key
+        if ([string]::IsNullOrWhiteSpace($label)) { $label = $key }
+        $current = Get-MemoSlotDir $key
+        $picked = ''
+        try {
+          $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
+          $dlg.Description = ('똑똑수첩 메모 — ' + $label + ' 폴더를 고르세요')
+          $dlg.ShowNewFolderButton = $true
+          try { if (Test-Path -LiteralPath $current) { $dlg.SelectedPath = $current } } catch { }
+          if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { $picked = [string]$dlg.SelectedPath }
+        } catch {
+          Write-Log ('메모 폴더 선택 창 실패: ' + $_.Exception.Message)
+        }
+        if ([string]::IsNullOrWhiteSpace($picked)) { Send-BridgeResponse $stream 200 ('{"ok":false,"slot":"' + $key + '","canceled":true}'); return }
+        $dir = Set-MemoSlotDir $key $picked
+        Send-BridgeResponse $stream 200 ((@{ ok = $true; slot = $key; label = $label; dir = $dir; dirs = (Get-MemoDirsJson) } | ConvertTo-Json -Compress -Depth 5))
+        return
+      }
+
+      if ($clean -match '^/memo/open-dir') {
+        $key = Test-MemoSlot ([string]$obj.slot)
+        $dir = Get-MemoSlotDir $key
+        if ([string]::IsNullOrWhiteSpace($dir)) { Send-BridgeResponse $stream 200 ('{"ok":false,"slot":"' + $key + '","error":"no-slot-dir"}'); return }
+        try { Start-Process -FilePath 'explorer.exe' -ArgumentList ('"' + $dir + '"') | Out-Null } catch { Write-Log ('폴더 열기 실패: ' + $_.Exception.Message) }
+        Send-BridgeResponse $stream 200 ((@{ ok = $true; slot = $key; dir = $dir } | ConvertTo-Json -Compress))
+        return
+      }
+
+      # ── v94 — 메모 자동 백업 : 웹이 보낸 백업 JSON 을 문서\똑똑수첩_백업\memo-backup-YYYY-MM-DD.json 으로 저장
+      #   · 본문은 웹이 만든 JSON 글자($obj.json)를 그대로 썱니다(복원 파일과 같은 형식).
+      #     객체($obj.backup)로 오면 여기서 직렬화합니다.
+      #   · 저장 폴더는 고정입니다 — 웹이 경로를 정하지 않습니다(다른 곳에 쓸 수 없슴).
+      #   · 최근 5개만 남기고 오래된 파일(이름 날짜 순)을 지웁니다.
+      if ($clean -match '^/memo/(auto-backup|backup)') {
+        $bkRoot = ''
+        try { $bkRoot = [Environment]::GetFolderPath('MyDocuments') } catch { $bkRoot = '' }
+        if ([string]::IsNullOrWhiteSpace($bkRoot)) { $bkRoot = [string]$env:USERPROFILE }
+        if ([string]::IsNullOrWhiteSpace($bkRoot)) { $bkRoot = [string]$env:TEMP }
+        $bkDir = Join-Path $bkRoot '똑똑수첩_백업'
+        $json = ''
+        try { if ($null -ne $obj.json) { $json = [string]$obj.json } } catch { $json = '' }
+        if ([string]::IsNullOrWhiteSpace($json)) {
+          $data = $null
+          try { if ($null -ne $obj.backup) { $data = $obj.backup } } catch { $data = $null }
+          if ($null -eq $data) { try { if ($null -ne $obj.memo) { $data = $obj } } catch { $data = $null } }
+          if ($null -eq $data) { Send-BridgeResponse $stream 200 '{"ok":false,"error":"no-backup"}'; return }
+          $json = ($data | ConvertTo-Json -Depth 12 -Compress)
+        }
+        $bad = $false
+        try { [void]($json | ConvertFrom-Json) } catch { $bad = $true }
+        if ($bad) { Send-BridgeResponse $stream 200 '{"ok":false,"error":"bad-json"}'; return }
+        try {
+          if (-not (Test-Path -LiteralPath $bkDir -PathType Container)) { [void](New-Item -ItemType Directory -Path $bkDir -Force) }
+        } catch {
+          Send-BridgeResponse $stream 200 '{"ok":false,"error":"no-folder"}'
+          return
+        }
+        $stamp = (Get-Date).ToString('yyyy-MM-dd')
+        $fileName = 'memo-backup-' + $stamp + '.json'
+        $file = Join-Path $bkDir $fileName
+        try {
+          [IO.File]::WriteAllText($file, $json, (New-Object Text.UTF8Encoding($false)))
+        } catch {
+          $safe = ([string]$_.Exception.Message) -replace '"', ' '
+          Write-Log ('메모 자동 백업 쓰기 실패: ' + $safe)
+          Send-BridgeResponse $stream 200 ('{"ok":false,"error":"write","detail":"' + $safe + '"}')
+          return
+        }
+        $kept = 0
+        $removed = 0
+        try {
+          $all = @(Get-ChildItem -LiteralPath $bkDir -Filter 'memo-backup-*.json' -File -ErrorAction Stop | Sort-Object Name -Descending)
+          $kept = $all.Count
+          if ($all.Count -gt 5) {
+            for ($bi = 5; $bi -lt $all.Count; $bi++) {
+              try { Remove-Item -LiteralPath $all[$bi].FullName -Force -ErrorAction Stop; $removed++; $kept-- } catch { }
+            }
+          }
+        } catch { }
+        $out = @{ ok = $true; file = $fileName; dir = $bkDir; kept = [int]$kept; removed = [int]$removed; size = [int64]$json.Length; ver = [int]$script:LauncherVer } | ConvertTo-Json -Compress
+        Send-BridgeResponse $stream 200 $out
+        return
+      }
+
+      if ($clean -match '^/memo/dir') {
+        $key = Test-MemoSlot ([string]$obj.slot)
+        $d = ''
+        try { if ($null -ne $obj.dir) { $d = [string]$obj.dir } } catch { }
+        $dir = Set-MemoSlotDir $key $d
+        Send-BridgeResponse $stream 200 ((@{ ok = $true; slot = $key; dir = $dir; dirs = (Get-MemoDirsJson) } | ConvertTo-Json -Compress -Depth 5))
+        return
+      }
+
+      if ($clean -match '^/memo/save') {
+        $key = Test-MemoSlot ([string]$obj.slot)
+        $title = ''
+        try { if ($null -ne $obj.title) { $title = [string]$obj.title } } catch { }
+        $text = ''
+        try { if ($null -ne $obj.body) { $text = [string]$obj.body } } catch { }
+        $prev = ''
+        try { if ($null -ne $obj.prev) { $prev = [string]$obj.prev } } catch { }
+        # v119 — rich(표·그림 JSON)를 보낸 경우에만 곁파일을 건드립니다(옛 웹·일반 폴더는 그대로)
+        $richGiven = $false
+        $richText = ''
+        try {
+          if ($obj.PSObject.Properties.Name -contains 'rich') {
+            $richGiven = $true
+            if ($null -ne $obj.rich) { $richText = [string]$obj.rich }
+          }
+        } catch { $richGiven = $false }
+        $file = Resolve-MemoFile $key $title
+        [IO.File]::WriteAllText($file, $text, (New-Object Text.UTF8Encoding($false)))
+        $richFile = ''
+        if ($richGiven) {
+          try {
+            $richFile = Resolve-MemoRichFile $key $title
+            if ([string]::IsNullOrWhiteSpace($richText)) {
+              if (Test-Path -LiteralPath $richFile) { Remove-Item -LiteralPath $richFile -Force }
+            } else {
+              [IO.File]::WriteAllText($richFile, $richText, (New-Object Text.UTF8Encoding($false)))
+            }
+          } catch {
+            Write-Log ('메모 곁파일(.rich.json) 저장 실패: ' + $_.Exception.Message)
+          }
+        }
+        if (-not [string]::IsNullOrWhiteSpace($prev)) {
+          try {
+            $old = Resolve-MemoFile $key $prev
+            if ($old -ne $file -and (Test-Path -LiteralPath $old)) { Remove-Item -LiteralPath $old -Force }
+          } catch { }
+          if ($richGiven) {
+            try {
+              $oldR = Resolve-MemoRichFile $key $prev
+              $newR = Resolve-MemoRichFile $key $title
+              if ($oldR -ne $newR -and (Test-Path -LiteralPath $oldR)) { Remove-Item -LiteralPath $oldR -Force }
+            } catch { }
+          }
+        }
+        $out = @{ ok = $true; slot = $key; dir = (Get-MemoSlotDir $key); name = [IO.Path]::GetFileName($file); rich = [bool]$richGiven } | ConvertTo-Json -Compress
+        Send-BridgeResponse $stream 200 $out
+        return
+      }
+
+      if ($clean -match '^/memo/delete') {
+        $key = Test-MemoSlot ([string]$obj.slot)
+        $title = ''
+        try { if ($null -ne $obj.title) { $title = [string]$obj.title } } catch { }
+        $file = Resolve-MemoFile $key $title
+        $deleted = $false
+        if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file -Force; $deleted = $true }
+        # v119 — 표·그림 곁파일도 함께 지웁니다
+        try {
+          $richFile2 = Resolve-MemoRichFile $key $title
+          if (Test-Path -LiteralPath $richFile2) { Remove-Item -LiteralPath $richFile2 -Force }
+        } catch { }
+        $out = @{ ok = $true; slot = $key; dir = (Get-MemoSlotDir $key); deleted = $deleted } | ConvertTo-Json -Compress
+        Send-BridgeResponse $stream 200 $out
+        return
+      }
+
+      Send-BridgeResponse $stream 404 '{"ok":false,"error":"path"}'
+    } catch {
+      $msg = $_.Exception.Message
+      Write-Log ('메모 API 실패: ' + $msg)
+      $safe = ([string]$msg) -replace '"', ' '
+      Send-BridgeResponse $stream 400 ('{"ok":false,"error":"' + $safe + '"}')
+    }
+  }
+
+  # ── v88 — 웹앱 '미니창' 버튼 → 이 PC 창을 그 모드의 마지막 자리로 옮깁니다 ──
+  function Format-WinRectJson($r) {
+    if ($null -eq $r) { return 'null' }
+    try {
+      return '{"x":' + [int]$r.X + ',"y":' + [int]$r.Y + ',"w":' + [int]$r.W + ',"h":' + [int]$r.H + '}'
+    } catch { return 'null' }
+  }
+
+  function Get-NativeWinRectJson {
+    if (-not $script:hasW32) { return 'null' }
+    if ($script:hWnd -eq [IntPtr]::Zero) { return 'null' }
+    try {
+      $rr = New-Object 'W32+RECT'
+      if (-not [W32]::GetWindowRect($script:hWnd, [ref]$rr)) { return 'null' }
+      return ('{"x":{0},"y":{1},"w":{2},"h":{3}}' -f [int]$rr.Left, [int]$rr.Top, [int]($rr.Right - $rr.Left), [int]($rr.Bottom - $rr.Top))
+    } catch { return 'null' }
+  }
+
+  function Invoke-WinModeRequest([string]$body, $stream) {
+    $mode = 'full'
+    try {
+      $obj = $body | ConvertFrom-Json
+      if ($null -ne $obj -and $null -ne $obj.mode) { $mode = ([string]$obj.mode).ToLower() }
+    } catch { }
+    if ($mode -ne 'mini') { $mode = 'full' }
+    $r = Set-CalcWindowMode $mode
+    $okTxt = 'false'
+    if ($r.ok) { $okTxt = 'true' }
+    $reason = ''
+    if ($null -ne $r.reason) { $reason = ([string]$r.reason) -replace '"', ' ' }
+    $js = '{"ok":' + $okTxt + ',"mode":"' + $mode + '","x":' + [int]$r.x + ',"y":' + [int]$r.y +
+          ',"w":' + [int]$r.w + ',"h":' + [int]$r.h + ',"reason":"' + $reason + '","ver":' + $script:LauncherVer + '}'
+    if (-not $r.ok) { Write-Log ('웹 미니창 전환 요청을 처리하지 못했습니다: ' + $reason) }
+    Send-BridgeResponse $stream 200 $js
+  }
+
+  function Invoke-WinStateRequest($stream) {
+    $mode = Read-WinPosLastMode
+    $cur = Get-NativeWinRectJson
+    if ($cur -ne 'null') {
+      try {
+        $mm = [regex]::Match($cur, '"w":(\d+)')
+        if ($mm.Success -and [int]$mm.Groups[1].Value -gt 0) {
+          if ([int]$mm.Groups[1].Value -le [int](420 * $script:ui)) { $mode = 'mini' } else { $mode = 'full' }
+        }
+      } catch { }
+    }
+    $full = Format-WinRectJson (Read-WinPosFile -path $script:WinPosFullFile -mode 'full')
+    $mini = Format-WinRectJson (Read-WinPosFile -path $script:WinPosMiniFile -mode 'mini')
+    $js = '{"ok":true,"ver":' + $script:LauncherVer + ',"mode":"' + $mode + '","rect":' + $cur +
+          ',"full":' + $full + ',"mini":' + $mini + ',"scale":' + $script:ui + '}'
+    Send-BridgeResponse $stream 200 $js
+  }
+
+  # 요청 한 건 처리 (OPTIONS 프리플라이트 · POST /copy-rtf·/copy-excel · POST /copy-image)
+  function Invoke-BridgeClient($client) {
+    $stream = $null
+    try {
+      try { $client.NoDelay = $true } catch { }
+      $stream = $client.GetStream()
+      try { $stream.ReadTimeout = 900; $stream.WriteTimeout = 5000 } catch { }
+      $req = Receive-BridgeRequest $stream
+      if ($null -eq $req) { return }
+      # ── v93 — 출처 검사 ─────────────────────────────────────────
+      #  · 우리 앱 화면(github.io)과 파일로 연 화면만 받습니다. 다른 사이트의 요청은
+      #    본문도 읽히지 않게 Access-Control-Allow-Origin 없이 403 으로 끝냅니다.
+      if (-not (Test-BridgeOrigin ([string]$req.Origin))) {
+        $script:BridgeOrigin = ''
+        $script:BridgeDenied++
+        Write-Log ('브릿지 거절(출처: ' + [string]$req.Origin + ') ' + [string]$req.Method + ' ' + [string]$req.Path)
+        if ($req.Method -eq 'OPTIONS') { Send-BridgeResponse $stream 403 ''; return }
+        Send-BridgeResponse $stream 403 '{"ok":false,"error":"origin"}'
+        return
+      }
+      $script:BridgeOrigin = [string]$req.Origin
+      if ($req.Method -eq 'OPTIONS') { Send-BridgeResponse $stream 204 ''; return }
+      # v89 — 브릿지가 살아 있는지 브라우저 주소창으로 바로 확인할 수 있는 점검용 주소
+      #  · v93 — /ping 은 토큰 없이도 답합니다(점검용). 메모 내용·파일은 건드리지 않습니다.
+      if ($req.Method -eq 'GET' -and $req.Path -match '^/ping') {
+        Send-BridgeResponse $stream 200 ('{"ok":true,"ver":' + $script:LauncherVer + ',"copies":' + $script:bridgeHits + ',"fails":' + $script:bridgeFails + ',"excel":"' + $script:ExcelComState + '","com":' + $(if ($script:ExcelComBlocked) { 0 } else { 1 }) + ',"parcs":2,"memo":4,"win":1,"auth":1,"locked":' + $script:BridgeDenied + '}')
+        return
+      }
+      # ── v93 — 토큰 검사 (아래 모든 경로) ─────────────
+      #  · 토큰은 런처가 앱 창을 열 때 ?bt= 로 넘긴 32자 hex 입니다. 웹은 헤더
+      #    X-Bridge-Token 으로 보냅니다. 토큰이 없거나 다르면 401 — 메모·복사·주차·창 모두 거부합니다.
+      if (-not (Test-BridgeToken $req)) {
+        $script:BridgeFails++
+        Write-Log ('브릿지 거절(토큰 없음·다름) ' + [string]$req.Method + ' ' + [string]$req.Path)
+        Send-BridgeResponse $stream 401 '{"ok":false,"error":"token"}'
+        return
+      }
+      # v88 — 창 모드(미니/큰 창) 전환과 현재 창 상태
+      if ($req.Method -eq 'GET' -and $req.Path -match '^/win/state') { Invoke-WinStateRequest $stream; return }
+      if ($req.Method -eq 'POST' -and $req.Path -match '^/win/mode') { Invoke-WinModeRequest $req.Body $stream; return }
+      # v87·v90 — 10 메모장(로컬 .txt 폴더 · 자유 슬롯) API 는 GET·POST 둘 다 씁니다 (/ping 다음에서 먼저 받습니다)
+      if ($req.Path -match '^/memo/') { Invoke-MemoApi $req.Method $req.Path $req.Body $stream; return }
+      if ($req.Method -ne 'POST') { Send-BridgeResponse $stream 404 '{"ok":false,"error":"method"}'; return }
+      if ($req.Path -match '^/parcs') { Invoke-ParcsProxy $req.Body $stream; return }
+      if ($req.Path -match '^/copy-image') { Invoke-CopyImageRequest $req.Body $stream; return }
+      if ($req.Path -notmatch '^/copy-(rtf|excel)') { Send-BridgeResponse $stream 404 '{"ok":false,"error":"path"}'; return }
+
+      $obj = $null
+      try { $obj = $req.Body | ConvertFrom-Json } catch { $obj = $null }
+      if ($null -eq $obj) { Send-BridgeResponse $stream 400 '{"ok":false,"error":"json"}'; return }
+
+      $rows = @()
+      try { if ($null -ne $obj.rows) { $rows = @($obj.rows) } } catch { $rows = @() }
+      $title = ''
+      try { if ($null -ne $obj.title) { $title = [string]$obj.title } } catch { }
+      # v101 — 웹앱이 만든 카드 HTML(있으면 CF_HTML 본문을 그걸로 대신합니다)
+      $cardHtml = ''
+      try { if ($null -ne $obj.html) { $cardHtml = [string]$obj.html } } catch { $cardHtml = '' }
+      if ($rows.Count -eq 0 -and [string]::IsNullOrWhiteSpace($cardHtml)) { Send-BridgeResponse $stream 400 '{"ok":false,"error":"empty"}'; return }
+
+      # v91 — 예전엔 여기서 Excel COM 복사를 1순위로 시도했습니다. 사내 보안 때문에
+      #        누를 때마다 수 초 멈추기만 해서 없앴습니다 — 바로 CF_HTML+RTF+XML 로 넣습니다.
+      try {
+        $script:bridgeHits++
+      } catch { }
+
+      # v89 — 포맷 하나를 만들다가 예외가 나더라도 브릿지 전체가 죽지 않게, 각 포맷을 따로 감쌉니다.
+      #        (v88 에서는 여기서 예외가 나면 요청이 500 으로 끝나 웹앱이 '서식 복사됨'으로만 동작했습니다)
+      $rtf = ''
+      try { $rtf = New-RtfFromRows -rows $rows -title $title } catch { Write-Log ('RTF 생성 실패(계속): ' + $_.Exception.Message); $rtf = '' }
+      $plain = ''
+      try { $plain = Get-PlanText -rows $rows -title $title } catch { $plain = '' }
+      $xlsText = ''
+      try { $xlsText = Get-ExcelText -rows $rows -title $title } catch { $xlsText = $plain }
+      $cf = $null
+      try { $cf = New-CfHtmlFromRows -rows $rows -title $title -cardHtml $cardHtml } catch { Write-Log ('CF_HTML 생성 실패(계속): ' + $_.Exception.Message); $cf = $null }
+      $xml = ''
+      try { $xml = New-XmlSpreadsheetFromRows -rows $rows -title $title } catch { Write-Log ('XML Spreadsheet 생성 실패(건너뜀): ' + $_.Exception.Message); $xml = '' }
+
+      $mode = 'excel'
+      if ($null -eq $cf) {
+        # 표를 만들지 못했으면 색 서식(RTF)만이라도
+        if ([string]::IsNullOrEmpty($rtf)) { throw 'html-empty' }
+        [void](Set-RtfClipboard $rtf $plain)
+        $mode = 'rtf'
+      } else {
+        try {
+          [void](Set-ExcelClipboard $cf.Html $rtf $xlsText $xml)
+        } catch {
+          # 표(HTML)를 못 넣는 환경이면 예전처럼 RTF+평문만이라도
+          Write-Log ('엑셀 서식 복사 실패 → RTF 만 시도: ' + $_.Exception.Message)
+          if ([string]::IsNullOrEmpty($rtf)) { throw }
+          [void](Set-RtfClipboard $rtf $plain)
+          $mode = 'rtf'
+        }
+      }
+      $htmlLen = 0; $frag = 0; $endPos = 0; $check = ''
+      if ($null -ne $cf) {
+        $htmlLen = [int]$cf.Html.Length; $frag = [int]$cf.StartFragment; $endPos = [int]$cf.EndFragment; $check = [string]$cf.SelfCheck
+        if ($check -ne 'ok') { Write-Log ('CF_HTML 자체검사 실패: ' + $check + ' (StartFragment ' + $frag + ' / EndFragment ' + $endPos + ')') }
+      }
+      # v89 — 클립보드에 실제로 어떤 포맷이 들어갔는지 남깁니다(다음에 표로 안 붙을 때 바로 원인을 보기 위해)
+      try {
+        $fm = @()
+        $do = [System.Windows.Forms.Clipboard]::GetDataObject()
+        if ($null -ne $do) { $fm = @($do.GetFormats()) }
+        Write-Log ('클립보드 포맷: ' + ($fm -join ', '))
+        if ($fm -notcontains 'HTML Format') { Write-Log '경고 — HTML Format 이 클립보드에 없습니다(메신저는 표로 받지 못함)' }
+      } catch { }
+      Write-Log ('서식 복사 완료(' + $mode + ') — ' + $rows.Count + '행' + $(if ([string]::IsNullOrWhiteSpace($cardHtml)) { '' } else { ' · 카드 HTML' }) + ' · HTML ' + $htmlLen + '자(' + $frag + '~' + $endPos + ' · ' + $check + ') · RTF ' + $rtf.Length + '자 · XML ' + $xml.Length + '자')
+      Send-BridgeResponse $stream 200 ('{"ok":true,"mode":"' + $mode + '","rows":' + $rows.Count + ',"card":' + $(if ([string]::IsNullOrWhiteSpace($cardHtml)) { 0 } else { 1 }) + ',"html":' + $htmlLen + ',"frag":' + $frag + ',"end":' + $endPos + ',"check":"' + $check + '","rtf":' + $rtf.Length + ',"xml":' + $xml.Length + '}')
+    } catch {
+      $script:bridgeFails++
+      Write-Log ('복사 브릿지 처리 실패: ' + $_.Exception.Message)
+      try { if ($null -ne $stream) { Send-BridgeResponse $stream 500 '{"ok":false,"error":"server"}' } } catch { }
+    } finally {
+      try { if ($null -ne $stream) { $stream.Close() } } catch { }
+      try { $client.Close() } catch { }
+    }
+  }
+
+  # 포트 47391 잡기 — 한 번 실패해도 바로 포기하지 않고 3회 재시도합니다 (v89)
+  #  · 자동 업데이트 직후에는 구버전 위젯이 아직 포트를 쥐고 있을 수 있습니다.
+  #    예전에는 그 한 번의 실패로 브릿지가 영영 뜨지 않아 웹앱이 '서식 복사됨' 폴백으로만 동작했습니다.
+  function Start-RtfBridge {
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+      try {
+        $l = New-Object System.Net.Sockets.TcpListener -ArgumentList @([System.Net.IPAddress]::Loopback, [int]$script:BridgePort)
+        $l.Start()
+        $script:bridge = @{ Listener = $l }
+        Write-Log ('복사 브릿지 대기 시작 — http://127.0.0.1:' + $script:BridgePort + '/copy-rtf · /copy-excel · /copy-image · /memo/*')
+        return $true
+      } catch {
+        $script:bridge = $null
+        $err = $_.Exception.Message
+        if ($err -ne $script:lastBridgeErr) { Write-Log ('RTF 브릿지 열기 실패(' + $attempt + '/3 · 포트 사용 중·보안 차단 등): ' + $err) }
+        $script:lastBridgeErr = $err
+        if ($attempt -lt 3) { Start-Sleep -Milliseconds 400 }
+      }
+    }
+    return $false
+  }
+
+  # 브릿지 수신 타이머까지 한 번에 준비 — 실패하면 감시 타이머가 4초마다 다시 부릅니다 (v89)
+  function Start-BridgeLoop {
+    if ($null -ne $script:bridge) { return $true }
+    if (-not (Start-RtfBridge)) { return $false }
+    try {
+      if ($null -eq $script:bridgeTimer) {
+        $script:bridgeTimer = New-Object System.Windows.Forms.Timer
+        $script:bridgeTimer.Interval = 60
+        $script:bridgeTimer.Add_Tick({
+            try {
+              if ($null -eq $script:bridge) { return }
+              $l = $script:bridge.Listener
+              if (-not $l.Pending()) { return }
+              $cl = $l.AcceptTcpClient()
+              Invoke-BridgeClient $cl
+            } catch { Write-Log ('RTF 브릿지 수신 오류: ' + $_.Exception.Message) }
+          })
+      }
+      $script:bridgeTimer.Start()
+      $script:lastBridgeErr = ''
+      return $true
+    } catch {
+      Write-Log ('브릿지 수신 타이머 준비 실패(위젯은 그대로): ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  function Stop-RtfBridge {
+    try { if ($null -ne $script:bridgeTimer) { $script:bridgeTimer.Stop() } } catch { }
+    try {
+      if ($null -ne $script:bridge -and $null -ne $script:bridge.Listener) { $script:bridge.Listener.Stop() }
+    } catch { }
+    if ($null -ne $script:bridge) {
+      Write-Log ('RTF 브릿지 종료 (복사 ' + $script:bridgeHits + '건 · 이미지 ' + $script:bridgeImageHits + '건 · 실패 ' + $script:bridgeFails + '건)')
+    }
+    $script:bridge = $null
+  }
+
+  # ── Edge 앱 창 ───────────────────────────────────────────────────
+  function Find-EdgePath {
+    $roots = @(${env:ProgramFiles(x86)}, $env:ProgramFiles, $env:LOCALAPPDATA)
+    foreach ($r in $roots) {
+      if ([string]::IsNullOrEmpty($r)) { continue }
+      $c = Join-Path $r 'Microsoft\Edge\Application\msedge.exe'
+      if (Test-Path -LiteralPath $c) { return $c }
+    }
+    return $null
+  }
+
+  # '이 위젯 전용 프로필'로 띄운 Edge 프로세스의 창만 찾습니다.
+  #  · 명령줄에 전용 프로필 경로(SangrokCalcMini\EdgeProfile)가 들어 있는 msedge.exe 만 후보입니다.
+  #    → 승규 님이 평소 쓰는 일반 Edge 창(계산기를 탭으로 열어 둔 경우 포함)은 후보에 들지 않습니다.
+  #  · 전용 프로필의 Edge가 이미 떠 있으면 새 프로세스는 창을 만들지 않고 곧바로 종료되므로
+  #    (같은 user-data-dir 는 기존 프로세스가 이어받습니다) 그때만 이 함수로 우리 창을 찾습니다.
+  function Find-OwnCalcWindow {
+    $needle = [string]$script:ProfDir
+    if ([string]::IsNullOrEmpty($needle)) { return [IntPtr]::Zero }
+    try {
+      $procs = @(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" -ErrorAction Stop)
+      $script:findOwnOk = $true      # WMI 조회가 실제로 된 경우에만 '창 없음'을 믿습니다(v73)
+      foreach ($p in $procs) {
+        try {
+          $cmd = [string]$p.CommandLine
+          if ($cmd.Length -eq 0) { continue }
+          if ($cmd.IndexOf($needle, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) { continue }
+          $q = Get-Process -Id $p.ProcessId -ErrorAction SilentlyContinue
+          if ($null -eq $q -or $q.MainWindowHandle -eq [IntPtr]::Zero) { continue }
+          return $q.MainWindowHandle
+        } catch { }
+      }
+    } catch { $script:findOwnOk = $false }
+    return [IntPtr]::Zero
+  }
+
+  # ── 창 상태 ────────────────────────────────────────────────
+  $script:calcOpen   = $false   # 창이 떠 있는지 기억(순수 .NET 모드에서 Win32 대신 사용)
+  $script:findOwnOk  = $false   # Find-OwnCalcWindow 의 WMI 조회가 성공했는지(v73)
+
+  # ── 계산기 창(Edge 앱 창) 타이틀바·작업표시줄 아이콘 ───────────────
+  #  WM_SETICON / SendMessage 로 창 아이콘을 직접 바꾸던 코드는 사내 보안(EDR)이 막아 없앴습니다.
+  #  대신 Edge 를 띄우기 '전에' 이 위젯 전용 프로필의 옛 파비콘 캐시 파일 딱 2개만 1회 지웁니다.
+  #    · 지우는 것: EdgeProfile\Default\Favicons, EdgeProfile\Default\Favicons-journal
+  #    · 절대 안 건드리는 것: Local Storage · IndexedDB · Cookies · History 등 나머지 전부
+  #      (초대코드 인증·로그인 상태가 들어 있어 지우면 다시 인증해야 합니다)
+  #    · Favicons.v51.done 마커가 이미 있으면 다시 지우지 않습니다(1회만).
+  $script:FavDoneName = 'Favicons.v51.done'
+  $script:FavClearVer = 'v51'
+
+  function Clear-OldFaviconCache {
+    try {
+      $marker = Join-Path $script:ProfDir $script:FavDoneName
+      if (Test-Path -LiteralPath $marker) {
+        Write-Log '옛 파비콘 캐시 정리는 이미 1회 끝났습니다.'
+        return
+      }
+      $defDir = Join-Path $script:ProfDir 'Default'
+      $targets = @(
+        (Join-Path $defDir 'Favicons'),
+        (Join-Path $defDir 'Favicons-journal')
+      )
+      $done = 0
+      $failed = 0
+      foreach ($t in $targets) {
+        try {
+          if (Test-Path -LiteralPath $t) {
+            Remove-Item -LiteralPath $t -Force -ErrorAction Stop
+            $done++
+            Write-Log ('옛 파비콘 캐시 삭제: ' + $t)
+          }
+        } catch {
+          $failed++
+          Write-Log ('옛 파비콘 캐시 삭제 실패(무시하고 계속): ' + $t + ' — ' + $_.Exception.Message)
+        }
+      }
+      if ($failed -eq 0) {
+        try { [IO.File]::WriteAllText($marker, $script:FavClearVer) } catch { }
+        Write-Log ('파비콘 캐시 정리 완료 (' + $done + '개 · 마커 ' + $script:FavDoneName + ')')
+      } else {
+        # 파일이 Edge 에 잠겨 있었으면 마커를 남기지 않고 다음 실행에 다시 시도합니다
+        Write-Log ('파비콘 캐시 정리 미완료(실패 ' + $failed + '건) — 다음 실행에 다시 시도합니다.')
+      }
+    } catch {
+      Write-Log ('파비콘 캐시 정리 중 오류(무시): ' + $_.Exception.Message)
+    }
+  }
+
+  # ── Edge 프로필의 '마지막 창 상태(최대화)' 지우기 (v89) ────────────────
+  #  · Edge 는 --user-data-dir 프로필의 Default\Preferences 에 마지막 창을 저장해 두고,
+  #    다음 실행 때 --window-size 를 무시하고 그 상태(최대화)로 엽니다.
+  #    → 실행 전에 그 값(maximized)만 false 로 바꾸고 크기를 원하는 값으로 맞춥니다.
+  #  · 전용 Edge 가 떠 있을 때는 건드리지 않습니다(Edge 가 메모리 값을 다시 쓰기 때문).
+  #  · 처음 한 번 원본을 Preferences.toktok.bak 으로 복사해 둡니다.
+  $script:PlaceL = 0; $script:PlaceT = 0; $script:PlaceR = 0; $script:PlaceB = 0
+
+  # placement 모양의 객체({"maximized":true,"left":..,"top":..,"right":..,"bottom":..})를 보정
+  function Repair-PlacementNode($node) {
+    if ($null -eq $node) { return $false }
+    if ($node -is [string] -or $node -is [ValueType]) { return $false }
+    $names = @()
+    try { $names = @($node.PSObject.Properties | ForEach-Object { $_.Name }) } catch { return $false }
+    if ($names.Count -eq 0) { return $false }
+    $hasMax = ($names -contains 'maximized')
+    $hasBounds = (($names -contains 'left') -and ($names -contains 'top') -and ($names -contains 'right') -and ($names -contains 'bottom'))
+    if (-not $hasMax -and -not $hasBounds) { return $false }
+    $did = $false
+    if ($hasMax) {
+      try { if ([bool]$node.maximized) { $node.maximized = $false; $did = $true } } catch { }
+    }
+    if ($hasBounds) {
+      try {
+        $node.left = [int]$script:PlaceL
+        $node.top = [int]$script:PlaceT
+        $node.right = [int]$script:PlaceR
+        $node.bottom = [int]$script:PlaceB
+        $did = $true
+      } catch { }
+    }
+    return $did
+  }
+
+  # browser 아래의 placement 속성 하나를 보정 (값이 JSON '문자열'인 예전 형식도 처리)
+  function Repair-PlacementProp($holder, [string]$name) {
+    if ($null -eq $holder -or [string]::IsNullOrEmpty($name)) { return $false }
+    try {
+      $p = $holder.PSObject.Properties[$name]
+      if ($null -eq $p) { return $false }
+      $v = $p.Value
+      if ($null -eq $v) { return $false }
+      if ($v -is [string]) {
+        $inner = $null
+        try { $inner = $v | ConvertFrom-Json } catch { return $false }
+        if ($null -eq $inner) { return $false }
+        $did = $false
+        if (Repair-PlacementNode $inner) { $did = $true }
+        else {
+          foreach ($np in @($inner.PSObject.Properties)) { if (Repair-PlacementNode $np.Value) { $did = $true } }
+        }
+        if ($did) { $p.Value = ($inner | ConvertTo-Json -Depth 20 -Compress) }
+        return $did
+      }
+      $did = Repair-PlacementNode $v
+      if (-not $did) {
+        foreach ($np in @($v.PSObject.Properties)) { if (Repair-PlacementNode $np.Value) { $did = $true } }
+      }
+      return $did
+    } catch { return $false }
+  }
+
+  function Reset-EdgeWindowState {
+    param([int]$L, [int]$T, [int]$R, [int]$B)
+    $script:PlaceL = $L; $script:PlaceT = $T; $script:PlaceR = $R; $script:PlaceB = $B
+    try {
+      if ([string]::IsNullOrEmpty($script:ProfDir)) { return }
+      $busy = $false
+      try {
+        foreach ($p in @(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" -ErrorAction SilentlyContinue)) {
+          $cmd = [string]$p.CommandLine
+          if ($cmd.Length -eq 0) { continue }
+          if ($cmd.IndexOf([string]$script:ProfDir, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) { $busy = $true; break }
+        }
+      } catch { }
+      if ($busy) { Write-Log '전용 Edge 가 떠 있어 창 상태 파일은 건드리지 않습니다'; return }
+
+      $pref = Join-Path $script:ProfDir 'Default\Preferences'
+      if (-not (Test-Path -LiteralPath $pref -PathType Leaf)) { Write-Log 'Edge Preferences 가 없어 창 상태 보정을 건너뜁니다'; return }
+      $raw = ''
+      try { $raw = [IO.File]::ReadAllText($pref, [System.Text.Encoding]::UTF8) } catch { Write-Log ('Edge Preferences 읽기 실패(건너뜀): ' + $_.Exception.Message); return }
+      if ([string]::IsNullOrWhiteSpace($raw)) { return }
+      $j = $null
+      try { $j = $raw | ConvertFrom-Json } catch { Write-Log ('Edge Preferences 해석 실패(건너뜀): ' + $_.Exception.Message); return }
+      if ($null -eq $j -or $null -eq $j.browser) { return }
+
+      $did = $false
+      foreach ($n in @('window_placement', 'app_window_placement', 'last_window_placement')) {
+        if (Repair-PlacementProp $j.browser $n) { $did = $true }
+      }
+      try {
+        foreach ($p in @($j.browser.PSObject.Properties)) {
+          if ([string]$p.Name -match 'window_placement') {
+            if (Repair-PlacementProp $j.browser ([string]$p.Name)) { $did = $true }
+          }
+        }
+      } catch { }
+      if (-not $did) { Write-Log 'Edge 창 상태 파일에 고칠 최대화 값이 없습니다'; return }
+
+      try {
+        $bak = $pref + '.toktok.bak'
+        if (-not (Test-Path -LiteralPath $bak)) { Copy-Item -LiteralPath $pref -Destination $bak -Force -ErrorAction SilentlyContinue }
+      } catch { }
+      $json = $j | ConvertTo-Json -Depth 100 -Compress
+      $tmp = $pref + '.toktok'
+      [IO.File]::WriteAllText($tmp, $json, (New-Object System.Text.UTF8Encoding($false)))
+      Move-Item -LiteralPath $tmp -Destination $pref -Force
+      Write-Log ('Edge 창 상태 보정 완료 — maximized=false · ' + $L + ',' + $T + ',' + $R + ',' + $B)
+    } catch {
+      Write-Log ('Edge 창 상태 보정 실패(무시하고 Win32 로 맞춥니다): ' + $_.Exception.Message)
+    }
+  }
+
+  # 우리 계산기 창이 아직 살아 있는지 — Win32 를 못 쓰는 PC 에서는 실행 상태 기억값으로 대신 판단합니다
+  function Test-OwnCalcAlive {
+    if ($script:hasW32) {
+      if ($script:hWnd -eq [IntPtr]::Zero) { return $false }
+      try { return [W32]::IsWindow($script:hWnd) } catch { return $false }
+    }
+    return [bool]$script:calcOpen
+  }
+
+  # 계산기 창을 '적당한 크기'(기본 860×760 · 작업영역 가운데)로 놓습니다 (v89)
+  function Place-CalcWindow {
+    # Win32 를 못 쓰는 PC(사내 보안으로 Add-Type 차단) 에서는 위치·크기를 건드리지 않고 끝냅니다
+    #  → Edge 가 --window-size / --window-position 으로 띄운 그대로 둡니다(창은 정상으로 뜨고 아이콘도 남습니다)
+    if (-not $script:hasW32) { return }
+    if ($script:hWnd -eq [IntPtr]::Zero) { return }
+    if (-not [W32]::IsWindow($script:hWnd)) { return }
+    # v89 — 최대화(풀모드)면 먼저 풀어야 MoveWindow 로 크기를 바꿀 수 있습니다
+    [void](Restore-CalcFromMaximized)
+    # 마지막에 쓰던 자리·크기가 있으면 그대로 (v72)
+    #  · 저장값은 Save-WinPos/Read-WinPos 에서 이미 작업영역 안으로 클램프되어 있습니다(한 번 더 확인)
+    #  · v89 — 최대화 흔적(화면 전체 크기)이면 쓰지 않고 기본 크기로 엽니다
+    if ($null -ne $script:winPos -and -not (Test-WinPosOversized $script:winPos)) {
+      $c = Get-ClampedRect -X ([int]$script:winPos.X) -Y ([int]$script:winPos.Y) -W ([int]$script:winPos.W) -H ([int]$script:winPos.H)
+      $script:calcW = [int]$c.W
+      $script:calcH = [int]$c.H
+      try { [void][W32]::MoveWindow($script:hWnd, $c.X, $c.Y, $c.W, $c.H, $true) } catch { Write-Log ('창 자리 복원 실패: ' + $_.Exception.Message) }
+      Write-Log ('계산기 창 자리 복원 ' + $c.X + ',' + $c.Y + ' ' + $c.W + 'x' + $c.H + ' (' + [string]$script:winPos.Mode + ')')
+      return
+    }
+    # 기본 크기 = 논리 860×760 × 화면 배율 (작업영역 90% 상한 · 비율 유지)
+    $def = Get-DefaultWindowRect
+    $script:calcW = [int]$def.W
+    $script:calcH = [int]$def.H
+    # Edge 가 --window-size 를 논리(DIP)·물리 픽셀 중 어느 쪽으로 받아들였든 결과가 같아지게 맞춥니다.
+    #  · 실제 창 크기가 목표와 40px 안쪽이면 그대로 존중하고(운영체제·Edge 미세 보정),
+    #  · 그보다 크게 다르면 아래 MoveWindow 에서 목표 물리 크기로 다시 맞춥니다.
+    $r = New-Object 'W32+RECT'
+    if ([W32]::GetWindowRect($script:hWnd, [ref]$r)) {
+      $w0 = $r.Right - $r.Left
+      $h0 = $r.Bottom - $r.Top
+      if ($w0 -gt 0 -and [Math]::Abs($w0 - $script:calcW) -le 40) { $script:calcW = $w0 }
+      if ($h0 -gt 0 -and [Math]::Abs($h0 - $script:calcH) -le 40) { $script:calcH = $h0 }
+    }
+    try { [void][W32]::MoveWindow($script:hWnd, $def.X, $def.Y, $script:calcW, $script:calcH, $true) } catch { Write-Log ('창 위치 설정 실패: ' + $_.Exception.Message) }
+    Write-Log ('계산기 창 기본 크기로 배치 ' + $def.X + ',' + $def.Y + ' ' + $script:calcW + 'x' + $script:calcH)
+  }
+
+  # ── '앱 창 항상 위' 적용 ───────────────────────────────────
+  #  · 켜져 있으면 Edge 앱 창을 HWND_TOPMOST 로, 꺼져 있으면 HWND_NOTOPMOST 로 되돌립니다.
+  #  · Win32 를 못 쓰는 PC(사내 보안으로 Add-Type 차단)에서는 아무것도 하지 않습니다.
+  #  · 창을 새로 열 때 / 다시 앞으로 올 때 / 몇 초마다 한 번 — 모두 이 함수를 거칩니다.
+  function Apply-CalcTopMost {
+    if (-not $script:hasW32) { return }
+    if ($script:hWnd -eq [IntPtr]::Zero) { return }
+    try {
+      if (-not [W32]::IsWindow($script:hWnd)) { return }
+      $after = $HWND_NOTOPMOST
+      if ($script:topMostWindow) { $after = $HWND_TOPMOST }
+      [void][W32]::SetWindowPos($script:hWnd, $after, 0, 0, 0, 0, ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE))
+    } catch { Write-Log ('앱 창 항상 위 적용 실패: ' + $_.Exception.Message) }
+  }
+
+  function Start-CalcWindow {
+    # 우리가 띄워 둔 전용 창이 아직 살아 있으면 그 창만 다시 씁니다 (새 창을 또 띄우지 않음)
+    if (Test-OwnCalcAlive) { return $true }
+    $script:hWnd = [IntPtr]::Zero
+
+    $edge = Find-EdgePath
+    if (-not $edge) { throw 'Microsoft Edge를 찾지 못했습니다.' }
+
+    if (-not (Test-Path -LiteralPath $script:ProfDir)) {
+      New-Item -ItemType Directory -Path $script:ProfDir -Force | Out-Null
+    }
+
+    # ── v89 — 전용 프로필의 계산기 창이 이미 떠 있으면 '새 창을 또 열지 않고' 그 창을 이어받습니다.
+    #  · 자동 업데이트 직후처럼 구버전의 Edge 창이 아직 남아 있을 때 --app --new-window 로
+    #    또 띄우면 창이 두 개가 됩니다('실행도 두개되는 느낌'). 그래서 먼저 찾아보고 있으면 재사용합니다.
+    $adopt = [IntPtr]::Zero
+    try { $adopt = Find-OwnCalcWindow } catch { $adopt = [IntPtr]::Zero }
+    # v93 — 이번 실행에서 토큰을 '새로' 만들었다면(= v93 첫 실행), 떠 있는 창은 이전 페이지라
+    #        토큰을 모릅니다. 그 창을 닫고 토큰이 실린 새 창을 엽니다(PC마다 한 번만 일어납니다).
+    if ($adopt -ne [IntPtr]::Zero -and $script:BridgeTokenFresh -and $script:hasW32) {
+      try {
+        Write-Log '브릿지 토큰이 새로 생겼습니다 — 떠 있던 옛 앱 창을 닫고 새 창으로 엽니다'
+        [void][W32]::PostMessageA($adopt, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)   # WM_CLOSE
+        Start-Sleep -Milliseconds 700
+      } catch { }
+      $adopt = [IntPtr]::Zero
+    }
+    if ($adopt -ne [IntPtr]::Zero) {
+      $script:hWnd = $adopt
+      $script:calcOpen = $true
+      $script:shown = $true
+      Write-Log ('떠 있던 전용 계산기 창을 이어받았습니다(새 창을 열지 않음) handle=' + $adopt)
+      Place-CalcWindow           # 최대화였으면 풀고, 적당한 크기로
+      Apply-CalcTopMost
+      $script:sizeGuardLeft = 8
+      return $true
+    }
+
+    # Edge 를 띄우기 전에 옛 파비콘 캐시만 1회 정리 — 창 아이콘이 새 똑똑수첩으로 나오게(초대코드 데이터는 건드리지 않음)
+    Clear-OldFaviconCache
+
+    $startXw = [int]$script:wa.Left + 8
+    $startYw = [int]$script:wa.Top + 8
+    $physW = $script:WantPhysW
+    $physH = $script:WantPhysH
+    # 기본은 화면 작업영역 가운데 · 기본 크기(860×760) (v89 — '미니창 두 배 · 풀모드 아님')
+    $def = Get-DefaultWindowRect
+    $startXw = [int]$def.X
+    $startYw = [int]$def.Y
+    $physW = [int]$def.W
+    $physH = [int]$def.H
+    # 마지막에 쓰던 자리·크기로 바로 뜨게 합니다(v72)
+    #  · v89 — 최대화(풀모드) 상태로 저장된 화면 전체 크기는 쓰지 않습니다
+    if ($null -ne $script:winPos -and -not (Test-WinPosOversized $script:winPos)) {
+      $startXw = [int]$script:winPos.X
+      $startYw = [int]$script:winPos.Y
+      $physW = [int]$script:winPos.W
+      $physH = [int]$script:winPos.H
+    }
+    # Edge 의 --window-size/--window-position 은 화면 배율이 반영된 논리(DIP) 좌표입니다 → 배율로 나눠 전달
+    $dipW = [int][Math]::Round($physW / $script:ui)
+    $dipH = [int][Math]::Round($physH / $script:ui)
+    $dipX = [int][Math]::Round($startXw / $script:ui)
+    $dipY = [int][Math]::Round($startYw / $script:ui)
+
+    # --app + --new-window : 전용 프로필에 "새 앱 창" 하나를 띄웁니다.
+    #  (--new-window 가 없으면 Edge가 이미 떠 있을 때 --app 이 무시되어 기존 창에 탭으로 붙을 수 있습니다)
+    #  일반 Edge 창을 찾아 끌어오는 동작은 없습니다 — 아래에서 방금 띄운 프로세스의 창만 잡습니다.
+    # v93 — 브릿지 토큰을 주소로 넘깁니다(웹 v122 는 이 값을 읽어 헤더 X-Bridge-Token 으로 보냅니다).
+    #        웹은 읽은 직후 history.replaceState 로 주소에서 지우므로 주소창에 남지 않습니다.
+    $appUrl = [string]$script:Url
+    try {
+      if (-not [string]::IsNullOrEmpty([string]$script:BridgeToken)) {
+        $sep = '?'
+        if ($appUrl.IndexOf('?') -ge 0) { $sep = '&' }
+        $appUrl = $appUrl + $sep + 'bt=' + [string]$script:BridgeToken
+      }
+    } catch { $appUrl = [string]$script:Url }
+    $argStr = '--app="' + $appUrl + '"' +
+              ' --new-window' +
+              ' --window-size=' + $dipW + ',' + $dipH +
+              ' --window-position=' + $dipX + ',' + $dipY +
+              ' --user-data-dir="' + $script:ProfDir + '"' +
+              ' --no-first-run --no-default-browser-check --disable-sync'
+
+    # 로그에는 토큰을 남기지 않습니다(주소 앞부분만)
+    $argLog = $argStr
+    try { if (-not [string]::IsNullOrEmpty([string]$script:BridgeToken)) { $argLog = $argStr.Replace('bt=' + [string]$script:BridgeToken, 'bt=****') } } catch { }
+    Write-Log ('Edge 실행: ' + $argLog)
+    # v89 — Edge 는 전용 프로필의 Preferences 에 저장된 마지막 창 상태("maximized": true)를
+    #        먼저 읽어 --window-size 를 무시하고 풀모드로 엽니다. 띄우기 전에 그 값만 지웁니다.
+    Reset-EdgeWindowState -L $dipX -T $dipY -R ($dipX + $dipW) -B ($dipY + $dipH)
+    $script:starting = $true
+    try {
+      $script:proc = Start-Process -FilePath $edge -ArgumentList $argStr -PassThru
+
+      $deadline = (Get-Date).AddSeconds(20)
+      while ((Get-Date) -lt $deadline -and $script:hWnd -eq [IntPtr]::Zero) {
+        Start-Sleep -Milliseconds 300
+        try { [System.Windows.Forms.Application]::DoEvents() } catch { }   # 기다리는 동안에도 아이콘이 멈추지 않게
+        try {
+          $script:proc.Refresh()
+          if ($script:proc.HasExited) { break }
+          if ($script:proc.MainWindowHandle -ne [IntPtr]::Zero) { $script:hWnd = $script:proc.MainWindowHandle }
+        } catch { }
+      }
+    } finally {
+      $script:starting = $false
+    }
+
+    # 방금 띄운 프로세스가 창을 만들기 전에 끝난 경우(= 전용 프로필의 Edge가 이미 떠 있어
+    # 새 창을 그 프로세스가 대신 만든 경우)에만, '우리 전용 프로필'의 창을 찾아 붙잡습니다.
+    #  → 일반 Edge 창은 후보에 들지 않으므로 절대 가져오지 않습니다.
+    if ($script:hWnd -eq [IntPtr]::Zero) {
+      $deadline = (Get-Date).AddSeconds(6)
+      while ((Get-Date) -lt $deadline -and $script:hWnd -eq [IntPtr]::Zero) {
+        Start-Sleep -Milliseconds 500
+        try { [System.Windows.Forms.Application]::DoEvents() } catch { }
+        $script:hWnd = Find-OwnCalcWindow
+      }
+    }
+    if ($script:hWnd -eq [IntPtr]::Zero) {
+      if (-not $script:hasW32) {
+        # Win32 없이도 Edge 창은 떠 있을 수 있습니다 — 실패로 보지 않고 계속합니다
+        $alive = $false
+        try {
+          if ($null -ne $script:proc) { $script:proc.Refresh(); $alive = (-not $script:proc.HasExited) }
+        } catch { }
+        if (-not $alive -and ((Find-OwnCalcWindow) -ne [IntPtr]::Zero)) { $alive = $true }
+        if ($alive) {
+          $script:calcOpen = $true
+          $script:shown = $true
+          Write-Log '계산기 창 실행(순수 .NET 모드 — 위치·크기 제어 없음)'
+          return $true
+        }
+      }
+      Write-Log 'Edge 창 핸들을 찾지 못했습니다.'
+      return $false
+    }
+    $script:calcW = $physW
+    $script:calcH = $physH
+    # 새 창을 처음 열 때만 초기 위치·크기를 잡습니다.
+    #  이후에는 사용자가 옮겨 둔 위치를 그대로 둡니다(숨겼다 다시 열어도 이동 없음).
+    Place-CalcWindow
+    $script:calcOpen = $true
+    Apply-CalcTopMost          # 새로 연 창에도 유저가 고른 '앱 창 항상 위' 상태를 그대로 적용합니다
+    # v89 — Edge 가 잠시 뒤에 다시 최대화로 바꾸는 경우가 있어 몇 초 동안 지켜봅니다(감시 타이머)
+    $script:sizeGuardLeft = 10
+    Write-Log ('계산기 창 준비 완료 handle=' + $script:hWnd)
+    return $true
+  }
+
+  # 살아 있는 계산기 창을 '사용자가 두었던 그 자리에' 되살려 맨 앞으로 가져옵니다
+  #  (위치는 건드리지 않습니다 — 아이콘을 움직여도 계산기 창은 따라오지 않습니다)
+  function Bring-CalcFront {
+    if (-not $script:hasW32) {
+      # 순수 .NET 모드: 숨기기·올리기 API 가 없어 앞으로 가져오기만 시도합니다(안 되면 그냥 둡니다)
+      try {
+        if ($null -ne $script:proc) {
+          $script:proc.Refresh()
+          if (-not $script:proc.HasExited) {
+            try { Add-Type -AssemblyName Microsoft.VisualBasic } catch { }
+            $null = [Microsoft.VisualBasic.Interaction]::AppActivate($script:proc.Id)
+            Write-Log '계산기 창 앞으로 가져오기(AppActivate)'
+          }
+        }
+      } catch {
+        Write-Log ('창 앞으로 가져오기 실패(무시하고 계속): ' + $_.Exception.Message)
+      }
+      return
+    }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return }
+    # v89 — 최대화(풀모드) 상태로 되살아나면 크기를 '적당한 크기'로 다시 맞춥니다
+    $wasZoomed = $false
+    try { $wasZoomed = [W32]::IsZoomed($script:hWnd) } catch { $wasZoomed = $false }
+    [void][W32]::ShowWindow($script:hWnd, $SW_RESTORE)       # SW_RESTORE (숨김·최소화 모두 복원)
+    [void][W32]::ShowWindow($script:hWnd, $SW_SHOW)          # SW_SHOW
+    if ($wasZoomed) {
+      Start-Sleep -Milliseconds 120
+      Place-CalcWindow
+      $script:sizeGuardLeft = 6
+    }
+    Apply-CalcTopMost                                        # '앱 창 항상 위' 설정 유지 (꺼져 있으면 일반 창으로)
+    [void][W32]::SetForegroundWindow($script:hWnd)
+  }
+
+  function Show-Calc {
+    # 이미 열려 있는 창은 위치를 건드리지 않고 보이기만 합니다.
+    #  (새 창을 여는 Start-CalcWindow 안에서만 초기 위치를 잡습니다)
+    if (-not (Test-OwnCalcAlive)) {
+      $script:hWnd = [IntPtr]::Zero
+      $script:calcOpen = $false
+      $ok = $false
+      try { $ok = Start-CalcWindow } catch { Write-Log ('계산기 창 열기 실패: ' + $_.Exception.Message); $ok = $false }
+      if (-not $ok) {
+        [void][System.Windows.Forms.MessageBox]::Show(
+          "계산기 창을 여는 중 문제가 생겼습니다.`n`nEdge 주소창에서 아래 주소를 직접 열어 주세요.`n" + $script:Url + "`n`n로그: " + $script:LogPath,
+          '똑똑수첩 미니창', 'OK', 'Warning')
+        return
+      }
+    }
+    Bring-CalcFront
+    $script:shown = $true
+    Write-Log ('계산기 창 표시 handle=' + $script:hWnd)
+  }
+
+  function Hide-Calc {
+    # 아이콘은 건드리지 않고 계산기 창만 숨깁니다 (아이콘이 맨 앞에 있을지는 '아이콘 항상 위' 설정을 따릅니다)
+    if (-not $script:hasW32) {
+      # Win32 없이 창을 숨길 방법이 없습니다 — 아이콘만(설정대로) 다시 올리고 창은 그대로 둡니다
+      try { $script:note.TopMost = $script:topMostIcon } catch { }
+      Write-Log '숨기기는 Win32 없이 지원하지 않습니다(창 유지)'
+      return
+    }
+    if ($script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+      Save-WinPos          # 숨기기 전에 지금 자리·크기를 남깁니다(v72)
+      try { [void][W32]::ShowWindow($script:hWnd, $SW_HIDE) } catch { }        # SW_HIDE
+    }
+    $script:shown = $false
+    try { $script:note.TopMost = $script:topMostIcon } catch { }
+    Write-Log '계산기 창 숨김(아이콘만 남김)'
+  }
+
+  function Toggle-Calc {
+    if (-not $script:hasW32) {
+      # 순수 .NET 모드: 숨기기를 지원하지 않으므로 더블클릭은 항상 '열기/앞으로' 입니다
+      Show-Calc
+      return
+    }
+    $visible = $false
+    if ($script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+      $visible = [W32]::IsWindowVisible($script:hWnd)
+      # 최소화해 둔 창(작업 표시줄)은 '숨김'과 같이 보고, 다시 눌렀을 때 되살립니다
+      if ($visible -and [W32]::IsIconic($script:hWnd)) { $visible = $false }
+    }
+    if ($visible) { Hide-Calc } else { Show-Calc }
+  }
+
+  # 더블클릭 이벤트와 마우스업 보조 판정이 겹쳐 들어와도 한 번만 토글되도록 300ms 안의 중복 호출은 무시합니다
+  function Invoke-Toggle {
+    try {
+      if ($script:starting) { Write-Log '계산기 창을 여는 중이라 클릭을 건너뜁니다.'; return }
+      $now = Get-Date
+      if ($null -ne $script:lastToggleAt -and (($now - $script:lastToggleAt).TotalMilliseconds -lt $script:ClickGapMs)) {
+        Write-Log '더블클릭 중복 호출 무시'
+        return
+      }
+      $script:lastToggleAt = $now
+      Toggle-Calc
+    } catch {
+      Write-Log ('토글 오류: ' + $_.Exception.Message)
+    }
+  }
+
+  # ── 완전 종료 (올킬 · v73) ─────────────────────────────────────────
+  #  · 오른쪽 클릭 [종료] 와 계산기 창의 X 닫기가 모두 이 길로 모입니다.
+  #  · 정리하는 대상은 '이 위젯 것'만 골라서:
+  #      ① 이 위젯 전용 Edge 프로필(SangrokCalcMini\EdgeProfile)을 쓰는 msedge.exe
+  #      ② 같은 mini.ps1(%TEMP%\sangrok-calc-mini.ps1)을 실행 중인, 남아 있던 powershell.exe
+  #  · 사용자가 따로 열어 둔 일반 Edge 창·탭과 다른 파워쉘은 절대 건드리지 않습니다 —
+  #    명령줄에 전용 프로필 경로(SangrokCalcMini) · sangrok-calc-mini.ps1 이 있는 것만 대상입니다.
+  #  · 사내 보안(EDR)에 걸리지 않게 Add-Type(C# 컴파일) 없이 Get-CimInstance + Stop-Process 만 씁니다.
+
+  # 이 위젯 전용 프로필을 쓰는 msedge.exe 만 정리합니다 (일반 Edge 는 명령줄에 이 경로가 없어 대상 아님)
+  function Stop-OwnEdgeProcess {
+    param([string[]]$Needle)
+    $killed = 0
+    for ($round = 0; $round -lt 3; $round++) {
+      $left = 0
+      try {
+        foreach ($p in @(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" -ErrorAction SilentlyContinue)) {
+          try {
+            $cmd = [string]$p.CommandLine
+            if ($cmd.Length -eq 0) { continue }
+            $hit = $false
+            foreach ($n in $Needle) {
+              if ([string]::IsNullOrEmpty($n)) { continue }
+              if ($cmd.IndexOf([string]$n, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) { $hit = $true; break }
+            }
+            if (-not $hit) { continue }
+            if ([int]$p.ProcessId -eq [int]$PID) { continue }
+            Stop-Process -Id ([int]$p.ProcessId) -Force -ErrorAction SilentlyContinue
+            $killed++
+          } catch { }
+        }
+      } catch {
+        Write-Log ('전용 Edge 프로세스 검색 실패(무시): ' + $_.Exception.Message)
+        break
+      }
+      # Edge 자식 프로세스가 늦게 끝나는 경우가 있어, 남아 있으면 조금 기다렸다 한 번 더 봅니다
+      Start-Sleep -Milliseconds 250
+      $left = 0
+      try {
+        foreach ($p in @(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" -ErrorAction SilentlyContinue)) {
+          try {
+            $cmd = [string]$p.CommandLine
+            if ($cmd.Length -eq 0) { continue }
+            foreach ($n in $Needle) {
+              if ([string]::IsNullOrEmpty($n)) { continue }
+              if ($cmd.IndexOf([string]$n, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) { $left++; break }
+            }
+          } catch { }
+        }
+      } catch { $left = 0 }
+      if ($left -eq 0) { break }
+    }
+    return $killed
+  }
+
+  # 같은 위젯 스크립트(sangrok-calc-mini.ps1)를 실행 중인 '남아 있던' powershell 만 정리합니다.
+  #  · 자기 자신($PID)은 여기서 죽이지 않고, 아이콘을 닫은 뒤 정상 종료 경로로 빠집니다.
+  #  · 명령줄에 이 스크립트 이름이 없는 파워쉘은 절대 건드리지 않습니다.
+  function Stop-StrayWidgetProcess {
+    # v89 — 바로가기가 직접 실행하는 %LOCALAPPDATA%\SangrokCalcMini\mini.ps1 까지 함께 잡도록 통일했습니다
+    return [int](Stop-OtherWidgetProcess)
+  }
+
+  # 완전 종료 — 아이콘 · 계산기 창 · 전용 Edge · 남아 있던 위젯 프로세스를 한 번에 정리하고 빠집니다
+  function Close-All {
+    param([string]$Reason = '종료 메뉴')
+    if ($script:closing) { return }
+    $script:closing = $true
+    Write-Log ('완전 종료 시작 (' + $Reason + ') — 아이콘 · 계산기 창 · 백그라운드 프로세스를 함께 정리합니다.')
+    Save-WinPos            # 닫기 전에 마지막 자리·크기를 남깁니다(v72)
+    Stop-RtfBridge         # 로컬 RTF 브릿지 포트를 닫습니다(v75)
+
+    # ① 우리 계산기 창에는 먼저 정중하게 닫기 요청 (Edge 가 상태를 저장할 틈을 줍니다)
+    if ($script:hasW32) {
+      try {
+        if ($script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+          [void][W32]::PostMessageA($script:hWnd, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)   # WM_CLOSE
+          Start-Sleep -Milliseconds 300
+        }
+      } catch { }
+    }
+
+    # ② 이 위젯 전용 프로필의 Edge 프로세스 정리 (창만 닫으면 백그라운드에 남습니다)
+    $needles = @()
+    try { if (-not [string]::IsNullOrEmpty([string]$script:ProfDir)) { $needles += [string]$script:ProfDir } } catch { }
+    $needles += 'SangrokCalcMini'
+    try {
+      $n = Stop-OwnEdgeProcess -Needle $needles
+      Write-Log ('전용 Edge 프로세스 정리: ' + $n + '개 종료')
+    } catch { Write-Log ('전용 Edge 프로세스 정리 실패(무시): ' + $_.Exception.Message) }
+
+    # ③ 남아 있던 다른 위젯 powershell 정리 (중복 실행으로 2~3개가 쌓여도 한 번에)
+    try {
+      $n2 = Stop-StrayWidgetProcess
+      Write-Log ('남아 있던 위젯 프로세스 정리: ' + $n2 + '개 종료')
+    } catch { Write-Log ('남아 있던 위젯 프로세스 정리 실패(무시): ' + $_.Exception.Message) }
+
+    $script:calcOpen = $false
+    try { $script:note.Close() } catch { }
+  }
+
+  # 오른쪽 클릭 메뉴가 뜨기 직전: 항목 이름·체크 표시를 지금 상태에 맞추고, 메뉴가 아이콘 위로 뜨도록 잠깐만 양보
+  function Update-MenuState {
+    try {
+      $visible = $false
+      if ($script:hasW32 -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+        $visible = [W32]::IsWindowVisible($script:hWnd)
+      }
+      $script:miToggle.Text = if ($visible) { '숨기기' } else { '열기' }
+      # '항상 위' 두 토글의 체크 표시를 지금 저장된 값에 맞춥니다
+      if ($null -ne $script:miTopWin -and $script:hasW32) { $script:miTopWin.Checked = [bool]$script:topMostWindow }
+      if ($null -ne $script:miTopIcon) { $script:miTopIcon.Checked = [bool]$script:topMostIcon }
+      if ($null -ne $script:miDesk) { $script:miDesk.Checked = [bool]$script:desktopShortcut }
+      if ($null -ne $script:miAutoStart) { $script:miAutoStart.Checked = [bool]$script:autoStart }
+      $script:menuOpen = $true          # 메뉴가 떠 있는 동안은 감시 타이머가 TopMost 를 되돌리지 않게
+      $script:note.TopMost = $false
+    } catch {
+      Write-Log ('메뉴 준비 오류: ' + $_.Exception.Message)
+    }
+  }
+
+  # ── 둥근 사각형 경로 (GDI+) ─────────────────────────────────────
+  # rx,ry,w,h,r : 모두 픽셀(소수 허용). 여러 번 호출해 한 GraphicsPath에 이어 붙일 수 있습니다.
+  function Add-RoundSub($path, [double]$x, [double]$y, [double]$w, [double]$h, [double]$r) {
+    if ($w -le 0 -or $h -le 0) { return }
+    $d = [Math]::Min($r * 2.0, [Math]::Min($w, $h))
+    if ($d -lt 0.5) { $d = [Math]::Min(0.5, [Math]::Min($w, $h)) }
+    $path.AddArc([single]$x, [single]$y, [single]$d, [single]$d, 180, 90)
+    $path.AddArc([single]($x + $w - $d), [single]$y, [single]$d, [single]$d, 270, 90)
+    $path.AddArc([single]($x + $w - $d), [single]($y + $h - $d), [single]$d, [single]$d, 0, 90)
+    $path.AddArc([single]$x, [single]($y + $h - $d), [single]$d, [single]$d, 90, 90)
+    $path.CloseFigure()
+  }
+
+  function New-RoundPath([double]$x, [double]$y, [double]$w, [double]$h, [double]$r) {
+    $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+    Add-RoundSub $path $x $y $w $h $r
+    return $path
+  }
+
+  # ── 아이콘 모양(둥근 사각형) ────────────────────────────────────
+  # 창의 '지금 실제 크기'에서 반경을 계산합니다. 64×64 로 계산한 값이 Windows 배율에 따라
+  # 실제 창 크기와 조금이라도 어긋나면 Region 이 창보다 작아져 그림이 잘려 보이므로,
+  # 항상 실제 클라이언트 크기 기준으로 다시 잡아 줍니다(크기가 바뀌면 다시 잡습니다).
+  function Set-IconShape {
+    try {
+      if ($null -eq $script:note) { return }
+      $cs = $script:note.ClientSize
+      $cw = [double]$cs.Width
+      $ch = [double]$cs.Height
+      if ($cw -lt 8 -or $ch -lt 8) { return }
+      $side = [Math]::Min($cw, $ch)
+      if ([Math]::Round($side) -eq $IconSize) {
+        $r = [double]$IconRadius
+      } else {
+        $r = [double]$script:DesignRadius * ($side / [double]$script:DesignSize)
+      }
+      $rp = New-RoundPath (($cw - $side) / 2.0) (($ch - $side) / 2.0) $side $side $r
+      $old = $script:note.Region
+      $script:note.Region = New-Object System.Drawing.Region -ArgumentList $rp
+      if ($null -ne $old) { try { $old.Dispose() } catch { } }
+      try { $rp.Dispose() } catch { }
+      Write-Log ('아이콘 모양: ' + [int]$cw + '×' + [int]$ch + ' 반경 ' + [Math]::Round($r, 1))
+    } catch {
+      Write-Log ('둥근 모서리 설정 실패(네모 아이콘으로 계속): ' + $_.Exception.Message)
+    }
+  }
+
+  # ── 색 (calc/make_icons.py 와 같은 값 — 웹 아이콘과 위젯 아이콘이 같은 모습) ──
+  #  배지: 연한 스카이 둥근 사각 · 몸통: 삼성 블루 입체 그라데이션 · 눈: 거의 검정
+  $script:badgeLight = [System.Drawing.Color]::FromArgb(255, 0xF2, 0xF7, 0xFF)   # 연한 스카이(좌상단)
+  $script:badgeDeep  = [System.Drawing.Color]::FromArgb(255, 0xCB, 0xDE, 0xFF)   # 조금 진한 하늘(우하단)
+  $script:rimWhite   = [System.Drawing.Color]::FromArgb(225, 255, 255, 255)      # 얇은 흰 테두리
+  $script:hairBlue   = [System.Drawing.Color]::FromArgb(60, 0x14, 0x28, 0xA0)    # 안쪽 삼성 블루 헤어라인
+  $script:bodyLight  = [System.Drawing.Color]::FromArgb(255, 0x7F, 0xB4, 0xFF)   # 밝은 블루(좌상단)
+  $script:bodyDeep   = [System.Drawing.Color]::FromArgb(255, 0x14, 0x28, 0xA0)   # 삼성 블루(우하단)
+  $script:sheenTop   = [System.Drawing.Color]::FromArgb(58, 255, 255, 255)       # 위쪽 유리 광택
+  $script:sheenEnd   = [System.Drawing.Color]::FromArgb(0, 255, 255, 255)
+  $script:deepInkTop = [System.Drawing.Color]::FromArgb(0, 0x06, 0x12, 0x5A)     # 아래쪽 깊이감(시작)
+  $script:deepInkBot = [System.Drawing.Color]::FromArgb(46, 0x06, 0x12, 0x5A)    # 아래쪽 깊이감(끝)
+  $script:eyeInk     = [System.Drawing.Color]::FromArgb(255, 0x10, 0x10, 0x14)   # 까만 눈
+  $script:dotWhite   = [System.Drawing.Color]::FromArgb(255, 255, 255, 255)      # 눈 하이라이트
+
+  # ── 위젯 아이콘 그림 (calc/icons/icon-192.png · 둥근 모서리 투명 PNG) ──
+  #   .bat 파일 하나로 동작해야 하므로 이미지 파일을 따로 두지 않고 Base64 로 이 파일에 넣습니다.
+  #   calc/make_icons.py 를 실행하면 아래 ICON_B64 블록이 새 아이콘으로 다시 채워집니다.
+# >>> ICON_B64 START
+$script:IconBase64 = @'
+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
+'@
+# >>> ICON_B64 END
+
+  # ── 바탕화면 바로가기 아이콘 (calc/icons/favicon.ico · 16·32·48·64 멀티사이즈) ──
+  #   .bat 파일 하나로 동작해야 하므로 .ico 도 파일로 두지 않고 Base64 로 이 파일에 넣습니다.
+  #   calc/make_icons.py 를 실행하면 아래 ICO_B64 블록도 새 아이콘으로 다시 채워집니다.
+# >>> ICO_B64 START
+$script:IcoBase64 = @'
+AAABAAQAEBAAAAEAIABoBAAARgAAACAgAAABACAAqBAAAK4EAAAwMAAAAQAgAKglAABWFQAAQEAAAAEAIAAoQgAA/joAACgAAAAQAAAAIAAAAAEAIAAAAAAA
+QAQAAAAAAAAAAAAAAAAAAAAAAAD+//8A/ebNSvyuXNX5mTf+8Yso/u6RM//tmT7/6pA0/+mPNf/oiy7/54Uo/+R9IP7wiyr9+KVRyPzjyTP+//8A/evVSfyl
+RPz5lCv/7ZI7/uSZWP/bkU//1o5I/9ugZv/Shj//1pNU/858Nv/frof/5ZtZ/vGCF//6mzno/OjSMfy/ddv+pT//9ZUx/O65iP/y6OD/2KiA/+razv/fv6b/
+1KF5/9y6of/UpX//4cm3/+OugP/viSX7/Zox//y4a9D8zov//Ldi/vidPP/yrWj/8MKU/+WgXv/svpD/5qlu/+CNPf/iomb/35FI/+27i//tpF3/9pw9//y3
+Yv78zYb//Nqh/vzYnf/90ZH/97Zn/+WNN//ijT7/4Yw+/+SXUP/illL/7qFf/9mDNf/rn03/+8iE//zWnP/826P//dib/vzYnf/92J///t6s//TBif/y2sz/
+9ujg//ft6//98/D/09rd/8Pe7v/gnnD/1Yw7///eoP/82qX//dif//3Ym//92J///dmi//zbqf/50qX//PHt//vv6P/57OT//eXa/9j0+v9ltML/pF4r/+GK
+df//0Jz//Nui//3aov/92Z///dmh//3apv/+4K///N2w//nj0f/62r///fLs///z5v//8en/nu76/3GnsP/okob/+syd//zZnf/82qL//dmd//3bpf/93q//
+++fC/8yba//57OP/+fLw/+7p8v+/ue//7OHk/+Tg6f/Qx+//trVx/+3Zef//1J7//Nqd//zYmP/72qT//+m//+G+mP+2cTj/+evh/+DW3//Isqn/vKm0/8+5
+r//azMf/88/D/6mofv/J16///9eV//vZmv/91pP//N2o//7kuv/027r/0Z1u//jizP/q4d3/zreq/+PTx//dzcT/3dTR///kz/+fqp//rd/X///blf/61pb/
+/dWT//3fq/794rn//NGk//jatv/85Mn/9vT1/+XZ1P/79PL/8ubh/+7b0P/87+n/4ZJM//7fq//95LP//NaU//zXl/793qn//eS4/vzguv/92rD//OC+//O/
+lv/yyKf/7bGB//LDm//rpm//9Maa/7Kpk//L18z//+Wz//zXm/782Jn//eS12/3ep//95Ln8/ebA//3nxP/61Kr/7riE//bNov/zypz/+tGl/+7fxP905v//
+YdT//9nl2Pz72qL//d2p2/315En936n8/d6m//3frP794rT//ejC///qxv/+6MH//ue9//7luv/958P/0ung/7Dk7P7i4sv//dym/Pzy4Un9//8A/fXmSv3m
+utX94rD+/eKx/v3jsv/84rP//OKy//3hsf/94K7//eCu///is/7+5Lv+/eW81f305Er9/f8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACgAAAAgAAAAQAAAAAEAIAAAAAAAgBAAAAAAAAAAAAAAAAAAAAAAAAD+/v4A/v38Af7//wH9//8A/Nq1Kvu2
+bHz7pUvF+aBDyvmeQMr2mz3L9Jk9y/CRNcvtiy/L7Iouy+yLMMvsjDHL64owy+uJMMvrijDL64gvy+2MMsvvkTfL8JI4y/KVOsr0mDzK9ptBufiuYnf61a8q
+/f//AP7//wH+/fwB/v7+AP79/AH+//8B/fPnAPu0aI38mC/1+5cv//mWMf/3lDH/85Au/+6JKP/nfBn/7qRL//GwW//uo0v/6pc9/+aPNP/mkDb/5o40/+SK
+Lv/okjb/5oot/95zFv/bbg3/33AN/+d5FP/whyP/9ooh//eLIfX4rF59/PHlAP7//wH+/fwB/v79A/317AH7q1Kb/Jgt//ufPf/4mjf885Ix/eqDIP3fdBP9
+2ncg/eCRS/3ZfCb914It/dOCLv3ZmU/936Nd/dySQP3Yjz/92ZdR/dR+LP3Qbxn9z3oz/daSW/3bmmT94pxf/eZ/I/3xiyr895Mv//mMHv/5oESb/fTqAf7+
+/QP9//8A/MJ/fP2eNP/8pEP5+546/vaVNP/riCr/67F6/+SreP/nu5X/7NG6/8VhEP/XmGX/zIRN/+K9ov/YpHz/t0sA/79nIv/t2cz/wm0s/7lSBP/etJP/
+9Ozm/+XLuf/59vP/3oEw/+yEIv/2ki7++Zo4+fqSJv/7unR8/v//AP3pzyn8qkn5/apK/P2lQ/76nz7/85Au/+uZS//x1rz/8d7N/+7ayP/ftpP/z49Z/+zZ
+yP/s2sr/69fG/9Kdcf/Smmv/48Kn/+zWxf/jwqj/0Ztx/9angf/Uonr/zZBi/+C5l//chDb/6oMh//WUMf/6mzj+/KA9/PygOvn85ssp/MuNeP2sS//9rlL8
+/ahJ//qiQ//zkzL/65dG/+/Or//25tn/8uLU/9+zjf/QjFP/5set//Xr4v/q08D/1qB0/86IS//nzrn/vmsu/966nf/Sl2f/16Z9/+rRvv/etpT/7dnI/+WW
+Tv/qhCL/9pg3//yhPv/9pUX8/aE5//zHh3j81Je8/bZf/vysT/38qEr/+qRF//WYOP/xoE7/+fDn/+zIpv/48ev/4a1//9uTUv/06uH/6Mqw//Xt5f/ZmmL/
+0XEa/+Osef/69vP/576Z/81wHv/fsIf//Pz8/+a3jP/03cj/7qhk//CMKP/5nTv//KE9//2mRP38tl/+/NSVvPzdp87815r//MZ8/fu0Xf/6pkn/95w8//GU
+Nf/voFL/6ptP/+mgW//qolz/5I04/+qsbv/moFz/6q1y/+ifWP/ihi3/3n4i/+ekY//egSv/4YIo/+WMN//lmVH/5IMo/+qONv/wlTn/9Zk4//moTf/8uWf/
+/M6J/fzYmf/915nO/NieyvzXm//826H9/Nme//zSkf/7xoD/+Lhs//etWP/1p1D/7pk+/+qQM//pkDX/5oYl/+SCIv/jfxz/5IIh/+WEJ//khiv/3nsd/+CA
+JP/ggCb/34gz//KhSP/0r2D/9rhu//nEgP/70pT//Nqi//zeqf/926P9/NWW//3Vlcr82J7L/Nea//3Xm/392J3//dqh//zZoP/+15z/9753/9+JN//XfzL/
+1X82/9eEPv/Zi0v/2pBV/96aZP/jpnb/462D/+GqgP/twJ//6set/92SVf+9YBT/2JdS///SjP/81Zn//dyl//3cpf/82qL//dif//3Xnf381pj//daYy/zY
+n8v92J3//die/f3Zof/91Zr//dOW//vKh//mkkj/68Oo//Ph1//36OH/+e3o//ry7//89vX/+/f4///+///u5eP/pZyV/+fb1v//6t//+OPV/9h4K/+9aCL/
++sF2//3Nif/91pv//dih//zZof/92qL//dif/fzXmv/82JrL/Nmgy/3Xnf/92KD9/dab//zjvP/958X/97lt//TMqf//////++vh//vu5//7+Pn/+/j4//r1
+9f/68/L/+vHu//js5//W8Pf/i9f4/6PAzP/41L//3IhF/7lfE//ttWb//9CM//zVm//92qX//dqj//3aov/92aH9/did//3Zncv82aDL/did//3YoP39157/
+/OG2//3lv//6w33/9tW2//vw7P/659n/+ubY//rs5f/43s3/+N3M//jcy//33Mz//e7n/6zs+f9D2P//bIOH/7ZhKP+vYif/uV0m/+ehcv/+zYr//NOW//3b
+pf/926X//Nqj//3aof392J7//dqey/zYn8v92J7//dih/f3apP/92aL//dum//vQlP/2zKH//fv7//vp3f/77uf/+/Tx//v08f/89vX//Pf2//r39///9fP/
+0Ovv/2Tj/v+Shmf/oWxE/6deIv/bf3n//q3Q//q/lf/80o7//dqj//zcpv/826T//dmh/f3Ynf/92p/L/dmgy/3ZoP/92aP9/dun//3drP/937H//Nqm//bH
+lf/8/f7/+tzG//jNq//89/b/+urh//nk1v/44dT/+N/R//fezv//7OT/qer3/1nf//84yP//d21Y/+h9Yv//teP//L+l//zPif/92KD//dyk//3bo//82aD9
+/did//3ansv82qLL/dqj//3bpv393az//t+y//3gtf//7MH/+82X//z29P/63sf/97mF//rUtv/78er/++vk///06f/98+z/+fHv//zz8P/x8Ov/f+b5/1bX
++P+pr6X/13VA/9qikv/4yI7//MyK//zWm//926T//dui//3Znv392Zz//dqdy/zapMv926X//dyq/f3fsf/84Lf//u3G/9/GoP/Eg0j//vfu//z7/f/9+vb/
+++/l//3+/////f3/5+P///Pv/////////Pr///Xt///Z6PD/6erj/9m74v+kkIz/tNZc/9TZev//yYr//NaY//3bof/925///dmd/fzYmf/82ZrL/Numy/3b
+pv/93q79/eC2//zjvf//9dL/p2xA/7FlJ///8d//+/3///f1/v/7/f//+/n2/9rV6v9oWMv/lInf/+bb0v/Ru7f/wKzH//Pk7v/e2fX/q6b9/7ick//D63b/
+zOWA//zKiv/91Zf//dqf//3anv/92Zv9/NeX//zYmMv826bL/dum//3fsP384Lj//+3L/+PIpP+bVSX/47WG///lyP/19v//2M3u/8mxrv/Yxbj/xLGy/7yz
+0P/Dtsb/zLWr/+fc1f/cyr7/0r2w//f5/f/mvq7/04Eo/7C7av/d1oz//s2O//zWl//9253//dqd//3Ymf391pT//daVy/zcp8v93Kf//d+w/fzhuf//8NH/
+vX1K/6BOE//BhlH//du2//7////Ntq//8enl/9PBuP+phW7/69vN/9nCsv/j1c7/oXpm/+rh3f/ZxLj/8+/w//rXuv/PgT//Y7nc/4HS5P/70ZT//diZ//3b
+nP/92Zr//NeW/f3Vkv/91pTL/N2oy/3dqf/937H9/OG6//7tzv/tzqj/vXI2/8uYa//82K///v///9G6rP//////08G4/6eFc//Ir6P/yrKm/9fDuf/r4t3/
+4NDJ/8+3qv/7+vv/993L/9aIR/9w1/z/Y+T//+zXpf//3Jv//Nyc//3YmP/81pT9/dSR//3WlMv83qnL/d2q//3gs/395sL/++fJ////7v/TpXz/1qh+//7Z
+rf/++/r/59vW/9O8sP/s4t3/1cG3/+bZ1P//////4tLM/9G7r//Ot6r/8+vn//z6+v/45tv/3otG/4e/yP+U4uX/89+o//3bl//92pv//NiX//zVlP391JL/
+/daWy/zeqcv93qr//eK3/fzmwv/6tHD//Niy//Ll0//x38j/+s+e//vx6P//////8uvo/864rP/Qu7L///////v4+f//////3M7I/93Sz//++vn/+vHu//ru
+6P/hjEb/xW0j//bSmP//6LL/++vK//3anP/815f//NaW/fzVlP/815fL/N+qy/3frP/94bX9/efD//zhvv/6tXX//dSq///x2v/4zZz/++nZ//v8/P/7+Pf/
+8+vo/+nd2P/w28v/9OTa//z49//24ND/5a+F//ju6//9+fv/+ezm/+COSP/pwZD//+3C//rjtP/87cz//dyg//3Ym//815f9/daW//3Ymcv936rM/d6q//3g
+sf396MP//OK9//zfuv/6tXL//OC9//vXrP/51bL//Pn6/+OTUv/149r//////+6iZP/osIb///////nVuf/qjUD/79K+//ngzP/xtH3/4ZVT/6xoNP/pz6z/
+/+/E//vdqP/93KX//dmd//zXmP391pb//dmby/zhrcf93qj+/eCv/f3itv/96MP//e3P//zkwf/96cr//ejJ//jHkv/5y6D/9aRj/+Wsfv/zxZv/+76I/+OW
+Wf/inF7/9r6I//e4gv/RcST/56Fe//7kuP+4ysX/erDB/2zH7v/e697//+nA///frf/82qH//Nea/fzWl/782qDJ/ea6jP3epf/936z8/eGw//3itv/947r/
+/efC//3lwP/958b//enJ//vZrv/8zqP/1XMl/+ShYv/+6sr/6qBk/9qJRf/+7Mz//Nq2/+abXf/22LT/8/bn/1zU//+X6v//ctf//1/L+f/t7dn/6eHC//3d
+qv/92Z78/NaX//3gr4D98Ngu/d2k+v3gqv394Kz+/eCv//3hsv/94rX//eO4//3kvf/95sP//e3P//3nyf/2xpj/+uLB//7tz//83bj//uK9//3oxv/85MD/
+/unI///ry//p693/eOH9/4Di+/9F0f7/Xs/7/9nq5f+12tr//eCx/v3ao/z91pf6/e3TJ/38+gD95LeM/t2k//3fq/r936r+/eCs//3gr//94LH//eG0//3k
+uv/95b///efE//7tzf/+6MX//OTA//3mwf/95b7//eO5//3juf/84rn//OTA//3rz//R7+z/lur9/2nb+//B6e//xuXk//7mwP7837D5/did//3gr4v9+/kA
+/f7+A/347gP94azC/d6l//7gq//94Kv8/eCs/f3frv394LD9/eK0/f3juP395Lv9/eO6/f3juf3847n9/OK2/f3itf394rT9/eCy/f3gsf394bb9/eS//f/q
+zP307tj91Ojl/djn3/3L4db86eDA//7bo//83KWb/ffsAP38/QP9/fsB/f7+Af347gX857uM/eCn9f3gp//94Kr//eCs//7grf/94a///eGw//3isf/94rL/
+/eKy//3hsf/94bH//eGw//3grv/936z//d6r//3erP/936///OCz///it//z48H/6+HB///ir//+3an1/OO5ff337QD9/f4C/fv5Af39/QD9/foB/v3+AP38
++wD9894u/erDiP3mtsX95LTK/eS0yv3ltcv95bXL/eW1y/3ltsv95bfL/eW2y/zktMv95bXL/uS1y/3js8v94rLL/uKyy/7iscv94bDL/OGyyv/is8r/5La5
+++bBd/3x3Sr+/PsA/v3+Af77+QH+/PsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoAAAAMAAAAGAAAAABACAAAAAAAIAlAAAAAAAA
+AAAAAAAAAAAAAAAA/v7+AP7+/gD+/v4A/v79AP79/AT+//8A/fz5APvdvC37v393+65cqfqnTsr5pEnK+aNJy/ihR8v2n0XL9Z1Ey/WbQsvymkHL8ZpCy/Ka
+Q8vxmkLL8JlCy/CYQcvvmEHL8JdAy/CWQMvvlkDL75Y/y++WP8vvlT7L8JY+y/CWPsvwlT3L8JY+y/GWP8vzmUDL9ZtByvaeRcr2pVOp+Ll4d/ratyv9+/gA
+/v//AP79/AP+/v0A/v7+AP7+/gD+/v4A/v7+AP7+/gD+/f0B/v7+Av3//wD727Y3+6tWt/yZMff8ly3/+5gw//qXMf/5lC//95It//WPKv/yjSj/8Isn/+6I
+Jv/rhyb/6H4d/+d6GP/mehj/5nkY/+V6Gv/lehr/5Xoa/+R5Gf/jeBn/5HcX/+N3GP/keBj/5nsb/+iAIP/ofyD/6YAg/+qBH//sgyH/74ck//KJJf/1iyP/
+94sg//eNJPT4oUqu+teyN/3//wD+/v4C/v39Af7+/gD+/v4A/v7+AP79/QH+/v4B/fz5APrAfoD7lir8/Joy//ydOv/6mzn8+Jk1/faVMv30kTD98Y0t/e2K
+Kf3qhyn954Ik/eaKLv30yHn99ch4/fK7af3vsFv966VQ/eidSf3ml0H95ZQ9/eSTPP3llT795plC/eicRf3qoEb96ZxA/d57Iv3cdx792nMZ/dtyF/3edRj9
+5Hsc/euEJf3wiij99o4r/PeQLf/5jST/94od/Pm4dnH9/PkA/v7+Av79/QH+/v4A/v39AP79/AP9/fsB+7x0mvyYK//8oT7++547/PucOP/5mDX/9ZQy//GQ
+MP/uiy7/6IUp/+OAJv/deyP/2nkj/9p2Hv/dgi3/35JA/+GeT//jqFv/5Kxf/+GmVf/lrV3/569f/+arWf/ho1L/2pM+/9mMOP/ahjL/1nok/9BsGP/JZxT/
+ym4j/851Lf/UfjX/2oEz/+F7IP/pgiP/8Ioo//WOKv73ky78+ZUx/viKG//5s2ma/f37AP79/AP+/f0A/v38BP3//wD7y5SA/Zww//ykQ/n8oDz+/J47//mc
+OP/2ljT/8Y8v/+qGJ//hexz/2nIX/9FkCP/VfTL/9unc/9R9NP/MZA7/xloC/79RAP+4SQD/u1cJ/+bGrv/IcCz/w1wJ/8VhEv+9WQv/5MCm/8+HUP/AVwT/
+yGcY/8BdC//mxan/8OHV/+jQvf/p0b3/9/Dq/+epc//hcxL/7Ygp//ONKv/3kiz/+ZUv/vqZNvr6jyL/+sWLcf3//wD+/fsD/v//APzp0jL8pT/7/ahH+/yk
+Qv78oT7/+547//maN//0lDX/64Mh/+qgWv/02L//8NO4/+3Nsf/w2MT//////8l0Lv/IcSj/5b+d/+K7mv/ftpT/48Kl///////Lhkz/uVQB/7lZCf+zUwX/
++vj1/9alfv+wSQD/vF8T/7ZUBv/y5dr/8ufe/+DAqP/jw6j//Pr6/+vCn//Zawv/64cp//KNKv/3ky//+Zcz//qaNv77nDr7+5gv/PznzjP+//8B/f/+AfzC
+e7z9p0L//apK/P2nRf/8o0H/+588//eZOP/ykjT/6ogr/+24h//w1r3/682y/+jJrf/qz7j/47+h/8VzL//LhEf/6dPA/+nRvv/my7b/58+7/+HCp/++bSz/
+zY1Z/+3Xxf/u28v///////n18f/w4NT/7tzM/7VbFP/gvqL/5Mew/8uOX//OkWH/58y0/+Kugf/XbA//6oYp//GNK//2kzD/+Zk1//ucOP/7oD77/Jsz//u7
+cbP9//8A/e7cK/ywU/n8rlH+/axN//2pSP/9pkX/+qFA//eaO//xkTL/6o0z//DLp//v0LT/897M//v38//qzrf/69K9/9mnfP/cr4j/6M64/+nQu//16+L/
+6NG9/+jPu//ft5b/xXc1/923lv/QmWz/yYhU/8iFT//Qmm7/0Ztu/8aDTP/v39H/vnA2/9eohP/VoXb/z5Rj/+rDn//ZbxH/6Ycr//GPLf/2lzT/+p06//yg
+Pf/8oj/+/aRB/vynRfT87dgp/NWkdv2uTv/9sln8/K5R//2qTP/9p0j/+qNE//ecPf/zljn/6oUj/+uudP/y177/8t7L//z8/P/r0bv/6c21/8l4Mv/JeTT/
+5MWq/+vXxv//////58+7/+bKs//NiU//wGAO/+/fz//s2Mj/v20r/79wMf/y5t3/48Cj/7pcEP/dtJH//fz6/+7Zxv/ZqX//9+7o//bfy//fdhj/64ou//KS
+Mv/3mTb/+588//2jQf/9pkT//ahJ/P2jPf/81KJ2+9qmrPy3X//9r1P8/bBU//yuUv/8qUv/+6RG//ifP//1mz7/7okk//nhyP/69vP/4aVv//Xl1//48On/
+4rGG/9B3Kv/hqHX//////9ypfP/q0Ln//fz7/9+yif/UiET/0HEd/9OBN//u0LX///////z59v/nwJ7/ym4f/819Of/lybH//v////Ddzv/ku5X/8dW8//ns
+4f/mgSL/75Ay//WXNv/5nTv/+6RC//2mRf/9pkT//ahI/Py6Y/783ais/OCuz/zYmv/8w3b9/LBX//yqTf/7qEr/+qVH//miQ//1nkH/8pQy//K0dv/438b/
+8tGw/+y9kf/249H/89zG/92LP//glU//9+nc//DaxP/mvJT/9+rf//Hdyf/gnFz/2nsi/9l8Jv/ScBX/9OHP/+vIqP/OZQf/13cg/9uHOv/mrnn/9OPS/+/H
+ov/hiTj/56Nh//XPqf/tjCz/85c5//ecO//5nz7/+6E///ymRf/8tV3//M2F/fzXlf/92Z3P/Nqjyv3Znf/93KP9/NWV//zDeP/7s13/+qdL//mgQP/2mjr/
+85c4/++PLv/siyz/6Iks/+aGKv/kiC//5Is0/+WLNP/jiC//4oo0/+OPPf/hhzH/4Yo3/+SRQP/jijT/44cv/+OJMv/ihi7/4Icz/+CINv/ihS7/44cv/+KC
+KP/edxj/4YMr/+J+If/ngyT/64gp/+yGI//ykTH/9Zg3//egQf/5rFT//L1v//zQjv/83KL//Nqe/f3TkP/915jK/Nqiy/zWmf/815r9/Nme//zcov/82Z//
+/NOS//vIgP/5u27/969d//WnUf/zn0b/8ZtB//CbQv/wmkH/8JpA/++ZP//vmUD/7pg9/+2VOv/slTz/7JQ6/+2UOf/slDr/7JI4/+uQNP/qjjP/6Iou/+iJ
+LP/ojDH/6Y41/+eNNf/wmD7/75c9/+6aQ//xok7/86lZ//a0af/4v3f/+suJ//vVmv/83af//OCs//3dpv/92Jz//NaY/f3Uk//915jL/Nqhy/vWmf/815v9
+/deb//zXmv/9153//dmg//3bov/92qH//daZ//3Pj///z4r/+sN5/++sXf/nmkn/4Y46/9yELv/dgiv/3H8o/9p5If/XdBv/2Xcd/9p4H//aeSH/2Xkj/9p8
+Kf/Xfi//14E3/9eEPP/WfjT/1HEc/81wIP++cSz/8LNo//7Mhv/80JD//die//3cpv/93qr//d6p//zcp//82qP//Nig//3Yn//92J3//NeZ/fzUk//915jL
+/Nmgy/zXmv/82Jv9/dic//3Ynf/92J7//ded//zXnP/91Zn//NCR//7Pjv/uql7/13Ic/89pF//ObSD/z3Mq/9J7N//Wg0P/14tQ/9mTXf/bnGz/36V7/+Ov
+if/ovJz/7cmw/+jHsv/yz7j/9trJ//Xl2//35Nj/5rSP/9VzI/++YBb/tmYj//rAc//9x3///MyK//zSlf/91p3//dif//zZoP/82aH//Nmh//3Yn//92J3/
+/Nea/fzUlf/92JrL/Nmgy/3Xm//82J39/Nid//3Yn//92KD//dig//zWm//81Jn//tSY//S3bv/cdiH/5al8//DQu//03M3/9+TZ//rs5P/78ez//PTx//33
+9v/9+fn//vr6//36+//8+Pj//////62Rgv+bf27/7djK//jayf/47Oj//vf0/+Ofaf/adR//r1gX/+OhWP//y4D//MqG//3Tlf/92J///dmh//zZof/82aH/
+/dmi//3ZoP/92J3//deb/fzVl//82ZvL/Nmhy/3Xnf/92J79/dif//3YoP/+2aL//daa//zYof/8z5L//taa/+yZRP/ww53//v////z9///8+/7//Pn7//v2
+9v/79PP/+vTy//rz8f/68vD/+vLv//nx7v/48Oz//fTw/9LHvv+rzdn/uN70/9XHvf/1zbX/+Ork/+m2kP/adiH/uV8b/9KLQ///zYH//MmF//3SlP/92J//
+/dmk//3Zo//92qL//dqi//3Zof/92Z///did/fzXmv/92Z3L/Nmiy/3Xnf/81579/die//3YoP/9153//N2u//z48P/837b//dCR/++kV//57OP//Pn5//nk
+1f/538z/+N/N//rz8P/79/j/+/n6//v5+v/6+Pr/+vj5//r3+P/69vb/+/Ds//H3+P/a/P//puP9/0jC/v+xvb///dW//+i4lv/WdCL/wGQc/8F4NP//zH//
++8iE//zQkv/9153//dqk//zbpf/82qP//dqi//3aov/92qH//dif/f3YnP/92p7L/Nmhy/3Ynf/81579/dif//3Zof/92aD//Nyp//zv2v/83K3//tWa//Os
+Yf/56t7//Pj3//ndyf/8+vv/+uXY//vr4f/68ez/+OHT//jf0P/428n/+NnG//fXw//21cD//evi/+bv8P+X6fv/U9j8/zHD/P9rgoz/s208/6xvRP+7Yx7/
+ul4T/6lcHf/9w3T//MmA//zPj//91pv//duk//3cpv/92qX//dqj//3aov/92aH//dmf/f3YnP/82p/L/Nmhy/3Xnf/92J79/dig//7Zof/92aP//dmi//3Y
+of/91p3//t2o//SwZv/43sr//f3///nfy//77+f/+uLS//vr4P/67eb/+NvI//ng0f/54dT/+eTY//rn3f/56uH/+vHt//Tv7P+D4vb/XOb//2Kvvf+yTAn/
+q1UW/6RTGP+bVBv/y2tL/+iNmf/6qbP//L6P//zPif/905j//dqi//3dpv/83KX//Nuj//3bo//92aH//dmf/f7Ynf/925/L/Nmhy/zXnf/92J/9/dih//3Z
+ov/92qT//dqm//3bqP/92qb//uGx//e6c//21LT//v////vw6f/759r/++rh//v18v/8+vv//Pz+//39///8/f///f3///z9///8/P//+fn7///28//Z6u3/
+c+j+/2jP4v+gflb/knte/66AXP+sXRz/zXNf//+pyf/7sdH/+7mk//zNg//80pb//dmh//3cpv/826X//Nqk//zbo//92aD//dme/f3Znf/926DL/Nmhy/3Y
+nv/92aH9/dmj//3apP/826j//dyq//3dq//93az//uS4//nGhv/1yJ3//f////vt5f/649P/+d3H//rq3//89/j/+/Hs//vu5//66+L/+ufc//nk1//44dP/
++N3N//bg0v//8Oz/qef0/2vn//9S2v3/M8j//1ilzv+fTxD/1HhQ//yfuf/7ss7/+7qx//zKgv/80ZT//ded//zbpP/93KT//duj//zaov/82aD//dmd/f3Y
+nP/92p/L/Nmiy/3ZoP/92aP9/dqk//3apv/93Kr//d6u//3fsP/937L//eW8//nRmf/0vYf//f////vu5P/4yKD/9aFa//nNqv/9/f//+NnF//jWwP/42MT/
++NnH//jczP/439D/+eHT//jm3f/88vD/7u3s/4fn+v9q4v3/StP8/yO8//+AcFj/3nI4//+kxf//uNj//cC2//zJgv/8z5H//NWa//3aov/83KT//dqj//3a
+oP/82Z///dmd/f3YnP/92p7L/Nqky/3Zof/92qT9/dum//3cqv/93q7//t+y//3htf/947j//Oa9///rvP/2u3z//f39//zx6v/52b7/+eDL//egV//63sf/
+/Pz9//34+f/9+fz//vz+///9/v/8+v7//Pv9//z5+v/49PT///Tu/8rs8f9v5v//Wtn5/4zI3v/gvaP/znQx/75yVv/QpHT/9cqD//zHhf/8zo///NWY//3Z
+oP/826P//dui//zan//92Z3//dmd/f3Zm//9257L/Nqky/3ao//926b9/dyo//3drf/937L//eG2//3ju//85b7///PN/8upgf/akk7//vnz//z8/v/89O//
+/Pb1//vz7f/77OH//Pz7//z4+P//+/n/+fX4//Pu9v//+/f/+/X2//r08//89/X/9u/z//ft7v+55uz/3uvp///ky//TuNP/rIKJ/620Rv+533L/xN10//fH
+gv/9zY3//NSW//3Znv/93KL//dug//3anv/92Z3//dia/fzXmP/82ZrL/Numy/3bpf/93Kf9/d2q//3er//84LX//eO7//zjvf//8s3/2rmR/3ozB//Cciz/
+//Lh//z+///9/Pz///78//39/f/7+/3/+/j4//z6+P/x7fX/tKv//6qg///h2/7////+///////w6vv/39r//+Pe///86Of/9erw/8zJ9/+knf//no7h/7rH
+aP/F64P/weZ7//DKf///zI7//NOV//3Znf/926D//dqe//3Znf/92Zv//NiZ/fzXl//92ZrL/Numy/3apP/93Kj9/d6t//3fsv/94rj//OO+//zmwv/+8tD/
+rXFC/5NKGv/Nh0b//eLF//3////8+fj/8+76//b0/v///////fz///////+7tNr/UT6s/25dyf98cMj/7eTf/8GklP+3loz/spGU/8i30f/6+Pz/29Xx/7e3
+/v+2s/r/wo6M/7u8WP/B64b/vep+/+fQgv//y4///NOU//3ZnP/925///Nqe//3anP/92Zr//diY/fzWlv/82JnL/Numy/3apP/93Kj9/d6u//zgtP/94rr/
+/OS////xz//x3r3/oFgj/7R4S//51KX/9sui///////s5vj/39n//9rQ7//EqqD/vqKR/8yzo/+9rrz/l42+/7Wtzf+0pr7/r4x7/+jc1v/9+vf/7ePa/7ub
+iP/ez8b///z5/+vo+P/aqZL/3HYe/8O2Vv/I23P/3OV///bQif/+zZD//dSV//3Ymv/9257//dqe//3Zm//92Jn//deW/f3Vk//915fL/Nyoy/3bpf/93aj9
+/d+v//3gtP/84rv//unH//bkw/+pazz/lUsX/6ZnOv/vzaP/+MaU//7+///08fv/4Nju/7CMgf/dzML/9e7s/9/QyP+/n4v/7eDS///////Rt6X/5NXP/+zk
+4f+wkYH/4dTP//z39v+7m4n//Pj3///8+//supP/33kk/6eGWf94lIj/qci8//PMlv/90ZH//NaX//3Zmv/925z//duc//3Zmv/915f//daT/f3Vkf/91pbL
+/dyoy/3cpv/83Kn9/d+v//3gtf/84rv//+/P/+vQrf+sWh3/vnAz/5tPFv/Di1r//ciP//r4+f//////z7ir/9nGvP//////7ePg/39LL//Isqf/vZ+Q/+vi
+3/+xjnz/9vDu/6N9aP+JWT//18e+//////++n43/9u7r//79///tyK7/43kg/5Svtf9V4P//TNv//7rQvP//04//+tib//3bnP/925z//dma//zYmP/81pX/
+/daT/f3Ukf/915bL/Nyoy/3cpv/93an9/d+v//zhtf/9473//efF//zu0f/Wnmv/wnAv/6teIv/VsY7/+8SI//nx6///////yK6e/+re2f/9/Pv/7ufk/2ou
+Dv+3m4z/waSU/7uaif+0kn//2Ma8///////r4Nv/6uDb/+jc1f+8nYz///38//v5+//x1L//4nsm/6apnf9m2vr/Y9/8/6vYz///15P/+9qd//3cnf/925v/
+/dmZ//zXlv/91ZT//dSS/f7TkP/915bL/N6py/3dp//93qv9/d+x//ziuP/95L///OXD//3s0f//+uT/37qV/6xfJP/z59H/+cOH//no2v//////3s7F/8it
+n////////////+Xb1v/czMX/vaCQ///////9+/v/v6CP/821qP/k19H/18W7/7SSf//u5eH//Pj3//r4+f/139D/5H8t/6+jjv9m4f//YOX//5ve3///3Jn/
++96h//3dnv/92pv//diY//3Xlv/91ZT//dWS/f3Vkf/815bL/N6qy/3dp//93qz9/eCy//3juv/958T//fPc//vv1///9+T/7ti8/65XFv/r2MH/+8uS//jd
+xP/9/////v38/8yzpP/IrJ3/39DH/9zLwf+3mIf/6N3Z//35+v/89/j//vr8/9zJwP/Ot6r/0Lmu//Xu7P/++/v/+fLx//r39//36N7/5YY4/72bc/99zNz/
+mN7d/9flwv/+3p//+9yd//3cnP/92pr//NiX//zWlf/81ZT//NWU/f3Uk//915fL/N+qy/zdp//93q39/eCz//zkvP/86Mf/+rd1//mZQv/87db/+fLk/9qs
+g//3797/+s2Z//jSrf/+/////fn4///////m2dL/z7ir/9C5rf/p3tv///3+//v09P/79vf//fj6//35+v/FrKD/vqSW//Ps6P/79fP/+/Lw//v08v/67OX/
+4I5M/9t+Lf+2XRj/8cKF///pr//83qP//Oi///3cof/92Zj//NiY//zWlf/81pX//dWU/fzUk//82JjL/N+ry/3eqP/93679/eG0//3kvv/85sP/+7t9//zg
+v//6y5z//ezW////+v//+Oj/+tKk//fGlv/+/////Pn4//v4+P//////8+3s/7idj//NuK/////////////8+Pf/+/b1//r19P/w5+T/7+Tf//749//78e7/
++/Lu//rx7v/78Or/45VW/9ZvGf/SkFP/++e5//zirP/857r//f78//zpxP/92Jf//dmb//zXmP/915b//NaV/fzWlf/82ZrL/N+ry/3eqf/93639/eGz//zj
+uv/958T//fzs//vCiP/6mUL/+tm0//m7gf/99+b/+9uz//a7gP/9/v///fr5//v5+f/38fD//fr6//jx7///////8NrK/+XApP/58e7/+/Lu//z4+P/wzLH/
+2X81/+K+pv/99PL/+u3n//z19f/47uj/4oc7/+eze//47cz//vDJ//vjtP/94q3//OjA//zepf/9257//dqd//zYmf/915f//deX/f3Wlv/92ZvL/N+ryv3e
+qP/936z9/eCx//3iuP/95sH//ezP//rBhf/87NL/+7t///qkVv/9+Of//eXF//aybf/79O3//f/+/+27k//Xgz//7dnM//739P/69fX/8a54/994I//ozLr/
+//n6//z7///60rT/84w2/+Othv/8+Pv/+vLw//nr4//qpGj/55dN/7t+Tf+qXCP/8Myi//3wzP/647b//eCr//3eqP/926P//dme//zXmf/815j//deY/f3W
+lv/82pzK/OCtz/3eqP/+36v9/d+v//3itf/95b7//efD//3w1f/99d7/+8mS//vRov/979X//u3S//jDiP/2w5D//P////zFmf/tiDb/6sq3//76/P/69/j/
+/s6n//SbUv/ovJ7/+eTU//fawv/1xJr//K9u/9+QU//mqXX/8rBy/+2dU//0tnb/7Mmh/7hvNf+TcU7/k6qp///53f/+6cX//OW7//3gsP/93Kj//dqh//3Y
+m//81pj//deX/f3Wlv/826DP/OOyrP3epv/93qn8/d+t//3hsf/847f//eW+//3mwf/95sP//e7R//3sz//958b//OjJ//zoyf/3vH3/9bV3//rAjf/1pWT/
+3ZRa//Cyef/xq2n/9LZ9//m1fP/TezL/24Ax/+6dUP/zt3r//syg/+SPSP/FYxT/4ZFL//3oxv//9dv/0OLd/1PC7/+T5f//N8X//3TP9P/z8Nv//OrI//ji
+uf/63q7//Nul//3Ynf/915r//NeZ/PzWlv/83aas/ejBdv3epP/93qn8/d+r//3grv/94bH//OO3//3ku//95L7//eXA//3lwP/95sL//ebE//3oyf/97M//
++9ao//rPof/6v43/2IQ6/8hkFf/vt3///OG9//3Qqf/ij0v/w2AV//LLof//8tf/+969//a1gP/WdCn/8Mab//7y2v/87tb/atP5/1jR//+66fn/n+H5/zfB
+//9/0/T///PV///rwv//5bT//N2r//3Zof/92Jv//Nea/P3Wlv/947Z2/fHZK/3epfn936n+/t+q//3frP/94K///eGy//3itf/947f//eS6//3ku//95L7/
+/eXB//3nw//958b//u7S//3rzf/93Lv/65hY/9qHRf/75cb//ezN//zixP/2tYD/8LB3//3oyf/95sT//OXC//zZsv/9163//OvN///s0f/m7uX/RdH+/4bi
++/+J4fz/c9v8/0rM/v9Rx/v/4u3l/5XX5/++2tP//uKy//zbpv/92Z7//dmd/v3Wl/n97tQr/fv1Af3isLv93qb//eCp/P3fqv/94Kz//eCt//3gr//94bH/
+/eK0//3itf/947f//eO6//3lv//95sP//ObE//3pyf/858j//dqy//7kwP/968v//efG//3nxf/95sT//urJ//3lwv/95cD//eXA//3mw//96Mf//ObF//7r
+z//v7+L/c+D8/5bq/f9l3v3/U9b9/zXK//9y0/n/+/Th/7Dc4v/E3dX//uK0//vbqP/92aD8/dib//zcpbz9+vQB/f7/APzv1T393aL//uCr+/3fqP793qn/
+/eCr//zgq//94K3//uCw//3hsf/94bP//eG0//3juP/95Lz//ebA//3mw//96Mb//erK//3oyP/95sP//ebD//zlwf/95MD//OO8//3jvP/947v//eO7//zi
+uv/947v//eXB//voyf//79X/wOvt/6nv//+O6v//S9f//2HW+//O7O7/zunl///vyP//5rv//N+y//3bpv792qL7/deX+/3t0TL9/v8A/f37BP79+wD85ryA
+/t2l//7gq/n936n+/t+q//7fqv/936v//eCt//3frf/94LD//eCx//3itP/947f//eS7//3lvv/95cD//eW///3lv//95b7//eS9//zjvP/847n//eO4//zj
+uP/94rb//eK1//3htf/94rb//OO6//3lwf/86Mr//+7V/9fu5/+06vD/tOjw/8vq7f//9N7/f9Tw/6HX4P/95bj/+96v/vzcp/n92Jz//OO1gP38+wD9+/oE
+/f37AP39/QP9+/UB/OW2mv3eo//94az8/eCr/P7fqv/84Kr//eCr//3grf/9367//eCv//3hsv/84rP//eO2//zkuP/95Ln//eO6//3kuf/847j//eO4//zi
+tv/84rX//OK0//3hs//84bP//uCy//3gsP/937D//eCz//3it//95L7//ObF///rzf//7tL///DV/4LV8P/w6dP//+rJ/9vgy//94rb8/N6s/vzZnv/84K+a
+/fr0Af38/AP9+/kA/f78AP39+gH+/f0B/fv2APzowID83qT//eCo//3hq//94az8/eGs/f7hrv394K39/uGu/f7hr/394rH9/eKy/f3is/3947T9/OO0/fzj
+tP384rT9/OK0/f3itP394rP9/eGy/f3hsf394bD9/eCu/f3frv393639/d+u/f3fsP394bT9/eK3/fvjvP355MD9++fE/dni0P315MT9/uS7/P/is//93av/
+/dqi/PzlvID9+vUA/vz9Af37+QH9+/oA/f38AP39+wD9/PoB/vz9Av79/QD989xC/ea3t/3gqPf94Kf//eCp//3grP/+4Kz//uCs//3grP/94a3//eGt//3h
+rv/94a7//eGv//3hr//94rD//eGv//3grv/84K7//OGu//3hrv/+4K3//d+r//7eqv/+3qr//t6q//7eqv/93qv//d6r//3erP/93q7//N+y///hsf/+4K//
+/N2q//zdqPf847a3/fHbN/39/QD9/PwC/fv6Af37+wD9+/oA/f39AP39/AD9/fwA/vz6AP77+gT9/f8A/fz5AP314y397sx3/em9qf3nucr95rjK/ea3y/3m
+uMv957nL/ee5y/3nucv957nL/ea5y/3nucv957rL/ee6y/zmuMv85rjL/Oa5y/3mucv95rjL/eW3y/3ltsv95LbL/eS2y/7ktsv947TL/eO0y/3ktMv947TL
+/eO2yvvjuMr95ryp/OrKd/3z4S39/PoA/v7/AP77+QT++/oA/vz7AP78+wD+/PsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKAAAAEAAAACAAAAAAQAgAAAA
+AAAAQgAAAAAAAAAAAAAAAAAAAAAAAP7+/gD+/v4A/v7+AP7+/gD+/v4A/v7+AP79/AP+//8A/v//APz8+gD75Mo5+smUd/q4b5n6r1zK+apUyvioUsv4qFLL
++adQy/elT8v2pE3L9qJNy/WhS8v0oUvL86BMy/KfSsvynkrL8p1Ky/CdScvxnUnL8JxJy/CcScvwnEjL8JtIy/CbSMvwm0fL75pHy++aR8vvmkfL75lGy++Z
+RsvwmkbL8ZtHy/GbR8vxm0bL8ZtHy/GcSMvynUnL9J9Jy/WgSsv2oUzK9qZTyvewaJj4xI5n+uHGLfz8+gD+//8A/v//AP79/AL+/v4A/v7+AP7+/gD+/v4A
+/v7+AP7+/gD+/v4A/v7+AP7+/gD+/v4A/v7+AP79+wT+//8A/Pr2BvvSpWD7rFfC/Js1/vuXLP/7ly7/+5gx//qWMP/5lS7/+JMu//iSLP/2kCn/844o//ON
+J//yiyb/8Icj/+2DH//thSL/7YYj/+2HJP/shyT/7IYj/+yGJP/rhSP/64Uj/+uEIv/sgyH/6oMh/+qDIv/rgyH/64Mg/+uCIP/rgiD/64Mg/+uCIP/sgiD/
+7IIg/+yCIP/sgh//7YMf//CGIf/xiCP/84ok//WLJf/2iyL/9osf//aPJ/f3ok3C+cyeYP369gT+//8A/vz7A/7+/gD+/v4A/v7+AP7+/gD+/v4A/v7+AP7+
+/gD+/v4A/v79Af79/AL+//8A++PGSPqpUNX9lir//Jkx//2dOf/7nDr8+ps4/PiZNv34lzT995Uy/faTMf30kC798Y8t/e+MLP3uiir964co/euPM/3smD79
+54cr/eR+If3iehz94nka/eJ4Gv3hdxv94Xgb/eB4HP3geBz933cb/d93G/3edhr93nQZ/d10Gf3edRr94Hcb/eJ7H/3kfiT95X8j/eR+Iv3kfiL95X8i/eaA
+Iv3ogiP964Ul/e6HJ/3wiin99I4r/PeQLP33kCv/+Y0k//iIG//3n0bJ+uDCN/7//wD+/fwD/v7+AP7+/gD+/v4A/v7+AP7+/gD+/v4A/v39Af79+wL9//8A
++tGhf/qaMf/8mjP//J89/PydOv38mzf/+po2//iYNP/3lTL/9ZIw//OPL//wjCz/7Ykp/+uHJ//phSj/6IYr/+R9IP/qokz/+uGW//rbjf/41IX/9cd2//K6
+Z//tr1v/6aVS/+eeSv/lmEL/5JU//+SUPv/klkD/5ZlC/+eeSP/qpE7/7KhP/+6sUf/vr1H/4YYs/9t1Hf/beCD/2nYf/9p1Hv/cdx//33og/+N9Iv/ogyX/
+64Uk//CJJv/1jSn/9o4q/veRLf35kzD7+I4l//iPJPv5y5pn/v//AP79+wT+/f0A/v7+AP7+/gD+/v4A/v79AP78+wP9//8A+86bmvyZLf/9oDz8/J88/fud
+Of/7nDj/+ps3//mYNf/2lTP/85Iw//GOLv/uiy3/6oYp/+aCJf/ifiT/3Xkf/9lvEf/bdRr/23kh/9yAKv/fjzz/4p9O/+etXv/qt2r/7cBz/+y9bf/svm3/
+8ch5//HGdv/ww3L/7r5s/+q3Zv/kpVD/4JtF/9+WQv/biTP/13wm/9NxG//QbBj/yF8I/8RaA//CVwH/xlsD/8pgBv/SaQ7/3HIT/+Z/If/rhCT/8Yoo//SN
+Kv/1kCv/95Is//iVMPz4lC7++Isd//nIkpb+//8A/vz7A/7+/gD+/v4A/v7+AP79+wP+//8A+9qzcPydMv/9o0H6/KE9/vygO//8nzv/+p05//mbN//2ljT/
+85Ew/++OLv/riCj/5oEk/+F8If/ceCD/13Ea/9h9Lf/rwpz/2oxI/9JrFP/UcR7/0WwZ/8xlE//IYRD/xWAR/8BaCv/NgUX/0IlO/8RdDP/IZRT/yGQT/8Zi
+Ev+/Wgj/zYNJ/82BR//CWgn/yWQS/8tnFf/JZxX/xWUV/9unfP/nxqv/7NO9//DYxf/y3sz/8tzI/+m5jf/edRn/54Ak/+yGJ//yiyn/9Y8r//eSLP/5lC7/
++ZUv/vmXM/z5kCT/+tatZ/7//wD+/PsD/v7+AP79/AP+//8A+/DfRPynRv/9pUL7/KRB/vyiPv/9oD3//J88//qcOf/4mTf/9ZMz//COLv/qhyn/5YYt/9+C
+Lv/ZeSX/1HQi/81mDv/YjU7//////+S1jv/IXgf/yWkX/8RfC//AXAj/u1gF/7pYB/+zTAD/7t3O//v59v/BZBb/xGUW/8ZpG//DZhn/vF8U//fx6v/38er/
+vF4R/8FjFv/FZhn/wF8P/8JuKf//////9e7o/9y3m//dup7/2a+N//Tr4//9/v3/2Xkl/+N6Hf/rhSX/8Ysp//WPLP/4ky3/+ZUv//qXMv/6mTX++5k0/Pqc
+N/377dwy/v//AP79/AP+/fwC/f//Bvu/eNr9pD///ahI/f2mQ//8pED//KE+//ufPP/6nDn/95g1//ORMv/tii7/54Qn//fk0P/9+/j/+/bw//r17//58ej/
++vTu///////htI7/vFIB/9GMUf/y383/79vI/+3Yxv/t18T/69TA///////7+vj/vWcg/7pZCv+2UwL/tFEB/69LAP/w39L/9ezk/69PA/+zUAL/t1YI/7ZS
+A/+9aif/+vby//Lm2//ixa7/6dG+/+nRvf/38uz//Pr4/9Z8L//edRn/6YQl//CKKf/0jyz/+JQv//mXM//6mTX/+ps3//udO/z7mC7/+rdsz/3//wb+/fwC
+/v//APvozl79qEP//axN/P2oSP/+p0b//KVD//yjQP/7nz3/+Zs5//aXNv/xkTP/7Iks/+aJMv/ornr/57iN/+O1jP/it5H/4bmV/+C2k//dso3/xXY1/7pV
+BP/GeDf/48Sq/+TGrf/lybL/5cu1/+TIsf/hwaf/0qF5/7FMAP/Edjj/58qy/+nPuv/o0Lv//f38///////u28z/797Q//Pm2v/Mjlz/r08E//r39P/38u3/
+3LSV/9erh//ToHf/6tO///n07//TeSz/3HUa/+iDJv/uiin/9I8s//eUMf/4mDX/+ps2//udOf/7nzz//KE//PueNP/75ste/v//AP7//wH8x4bG/apG/vyu
+Ufz9q0z//qpI//2oRv/8pEL/+qE///mbO//1lzf/8ZM2/+mDIP/yzaj//Pj0//nw5//57+f/9efb//Xn2//26uD/9erg//bs4//KgkX/69K8//Df0P/u28v/
+6tK//+XLtP/p1MH/69bF/+3bzP/ZrIX/x3s7//Df0P/s2Mf/797Q/+zYyP/q08D/7dnJ/+XJsv/kxaz/xoJM/8B4Qv/evJ//vGwt/6Y3AP/GhVD/v28w/8Ny
+L//mxqj/03Qi/954H//nhSj/7osq//SRLv/3ljP/+Zs3//ueOv/8nzz//KE+//2kQvz9nzX++8F8xv3//wL99eor/LVe9/2wUv/8r1P//K1O//2qS//9qEj/
+/aZG//qjQv/4nT//9Zg5//GSNP/siiz/55FA/+asdv/lsIH/5biQ///////z5tv/2qmB/92yjf/ZqoD/xXIt/9ime//fu5z/3LST//Dg0///////5c24/9y4
+mf/hvqH/1Z9x/7lVAv/Jh03/06F4/7VcFP+vSgD/slEE/6pDAP/IiVX/2KqE/7JPAP/r1sP//////9mtiv/gvJ///////9uth//PkFz//////9+XV//dcxb/
+6Ycr/+6MLf/zkzL/95k2//qdOv/8oD7//KJA//2jQP/9pUL//aZE//2tUPf89Ocp/N+6d/2vUP/9tFv8/bFV//yuUv/9rU7//alK//ynSP/7pET/+KBA//aZ
+Ov/ylDf/7Ywt/+eQPf/47OD/+vPt//nz7P/+////+fTw//Pl2f/27OX/3rKL/8BYAf/Ng0X/69O//+3ay//49fL//v///+rWxf/r2Mj/6tbE/8ZzLv/BXgv/
+5MCd///////48+3/0JRi/7pjH//hvqL///////bt5f/AZx3/t1cI/9Wlff///////fz7/82MVf/ZqYD/+/j1//7+/v/mpGn/4ngY/+uKL//wjzH/9JY0//ia
+N//7nzz//aJA//2kQv/9pkT//ahI//6pS/39pkH/++G9Z/vht5z7uGH//bBV/P2yWP/9sVb//K5S//yrTf/8qEn/+6RG//mhQv/3mzz/9Zk8//CNLP/to1n/
+//////DRtP/ajUf/4qx7///////rzbH/2ppi/9eQU//KZQ3/5riQ///////jupX/1ppn/+7cyv//////4LaR/92qfP/QezH/0HIg/81xH//Yl1z/+O7l////
+///27uX//////+bCo//Kcif/xWQR/9WZZf/fuZr/+/f0//br4v/kwKL/6Mal/+3Ip////v3/6693/+d/Hf/ukDP/8pM0//aZN//5nTr//KI///ylQ//9p0b/
+/alK//2oR//8qkv8/MBr//zlu5385LfN/Nia//zDdv39sVb//K1S//yuVP/8rlL/+6lM//qmR//5okP/954+//WbPv/ylDT/759N//z8+//8/Pv/+O3h/+i+
+lv/8/f3/+fTv//Lfz//ksoX/0msO/+Wygf//////8N3N/+K8mf/nyKz//////+nPuf/mxab/14U4/9d6I//YfSn/0W4V/9N/Mv/48en//////9qcY//KZQ3/
+03Ui/9FvGP/ovpb/+Orc//3+///+////9uHM/+KcXf/ejkP//////++3gP/qhCH/8ZQ3//WYN//3nTv/+aFB//ulRP/8pkf//KZF//ynRv/8tV3/+86H/f3W
+k//83abN/N2qyvzZnf/93aT9/NGP//u8a//8rlP/+6lL//uoSv/6pkj/+qVG//ihQ//1nT//85o9//CUNv/wp17/8LR5/+65g//mmU//6apu/+2/kv/vx5//
+6Khp/95+JP/gj0L/7cKZ//LSs//wy6f/4Z9g/+/LqP/02L3/89W3/+COQP/egSn/3oQu/96GMv/Zdxz/5Kly//HWvP/ZgC//2nwm/9yAKv/dfyj/2Xce/9Rw
+FP/otYT/6baG/9pzE//igSX/5443/+6sav/ul0L/8JI1//OYO//2nD3/+J8+//qgQP/8oUD//KdH//u1Xv/7zIP//Nue//zYmv390o3//Nmdyvzcpsv815r/
+/dic/f3bov/83KL//NOR//vCdv/6s1z/+qhM//miQv/4nT3/9po7//OZOv/xlzr/75Ax/+yLK//piCf/6Yov/+eHKv/kgyX/44Ij/+WHK//njjf/5Yox/+KC
+Jf/gfyH/4H4h/+GDKf/ffyL/334g/+B+IP/jiC7/5Iox/+SIL//kiC//44gw/+CAJv/efSH/4YQr/+KFLv/khi7/5IYt/+OGLf/lhy//4oAi/+OAIf/oizP/
+6o0y/+yNL//thyX/8I4t//OTMv/1ljT/95s6//ekRv/5sFv/+8J3//vTk//83qb//d2l//zXmf/81ZX9/dOP//3Ym8v826XL/NaZ//3YnP3915r//Nea//3a
+n//93KP//Nqf//zTk//7yYH/+rxu//ixXP/2p1D/859E//KaP//xlzv/75M4/+yQNP/skDb/7JI5/+yUOv/slDr/7JM4/+yUOf/slTz/65U7/+uUO//qkjn/
+6pM7/+uTO//rkzv/6pE4/+mQN//qjzX/6o82/+qPNv/qkDj/6pE5/+uROP/rkTj/6o82/+mONP/tkDX/7Y4y/+mMMf/qjjT/7JE1/+6VOv/wmkH/8qNP//Sr
+Wv/3t2r/+cN8//vPj//72Z///OCr//zhrf/83af//dmf//3Xm//815n//dWW/f3Tkf/92JrL/Nuky/zWmf/815v9+9aa//zXm//815v//Neb//3Xnv/82Z//
+/Nui//zbov/82Z///NOW//zNi//7x4D/+r5z//q8bv/6umn/97Nh//OsWf/wpVD/7J5J/+qaRP/smkP/65hC/+qUPv/okDn/5442/+mQN//qkTf/6pA2/+mN
+NP/nijH/5Ycr/+KEJ//ggSb/3n4j/9x7If/beiD/23of/99/J//dgiz/zHot/+GYSP/7umn/971z//nGgf/6zo7/+9SZ//zao//83qn//eCt//3grf/936v/
+/Nyn//zao//82aH//Nmg//3Znv/815z//Nea//zWlv3905L//tiay/zaosv81pn/+9eb/fzXm//92Jz//dic//3YnP/92J3//did//3XnP/81pr//dSZ//zS
+lP/8z5D//s6M//7Piv/0unH/5p1Q/9yJOv/Xfi3/03Yk/9BvHf/PbRn/0G0Z/89sF//OaRX/zGYS/8tlEv/MaBb/zGsZ/85uHv/QdCf/0ngv/9N+Ov/Wh0f/
+1YtR/9mVYP/cnWz/3Z9x/9qVYP/Ncyz/z2gW/8VpHf+kURP/0o1G///Jfv/9x4H//cyK//3Qkf/805f//NWa//zXnv/92KD//dmg//zZof/92qL//Nmh//3Z
+of/92J///Ned//zXmv/81Zb9/dST//3Ym8v82qLL/Nea//zYnP382Jv//dic//3Xnf/92J3//die//3Ynv/8153//Ned//zVmv/90ZT//c6N//zKhv/llkf/
+1GkS/85hC//NZxb/zm0i/9F1LP/Ufjr/14ZH/9qNU//blV//3p5t/+CmfP/jr4r/57mY/+rBpP/uy7L/89bC//bg0f/14tb/8dzP///o2f/6597//PDr//30
+8P/98uv/99rE/9WFRf/adB7/yGsg/6JMDf/mo1f//8d7//vGf//9zIn//NGT//zVm//92KD//dmh//3Zof/82aH//Nmh//zZof/92aH//die//zYnf/815v/
+/NWX/f3UlP/92ZzL/Nmiy/zXmv/92Z39/Nic//zYnf/92J7//dif//3Yof/92J///Nee//zXnf/81Jj//NCS//3Skv/qnlD/2WsS/96RU//pu5r/8M63//PY
+x//24NP/+Ofd//rt5v/78Ov//PPw//318//99/b//fj3//34+P/8+Pj//Pf3//z19P//+/r/5NjS/3tTOv+0kXz/89G8//TWxf/15Nz/+Ozn//z08f/yy63/
+1HIh/9x8K/+vVhT/xXo1///Ie//8xHv//cuG//3QkP/91Zr//dif//3Zof/82aH//Nmh//zZof/82aH//dmh//3Yn//92J3//Neb//zWmP381Zb//Nqdy/zZ
+osv815z//die/f3Xnv/92J7//dif//3YoP/+2aH//dig//3Wm//81Jj//dKY//7Tlv/5xoP/5YAl/+uygf/8+Pn//fr8//v5+v/7+fn//Pf3//v29P/79fP/
++/Ty//r08v/69PH/+vPx//ry8P/68u//+vLu//nx7v/58e3//vXy/+rc1P+QcV3/m7G4/7rY6P/ixbL/9820//Te0f/46+T/+eHR/9qDPv/deib/vGMd/7Vk
+I//8wXP//cZ9//3Khf/9z4///dWZ//3Yn//92aP//dmj//3Zov/92qL//dqi//3aov/92aH//die//3YnP/815v9/NaY//3ansv82qPL/Nec//3Ynv392J7/
+/die//3YoP/92KD//dmi//3Ulv/83Kr/+9+2//zLiP/+1pz/9bVr/+mURf/79vT/+/j4//r29f/69/f/+vTz//r08v/69fX/+vTy//r08v/69PP/+vTz//rz
+8v/78/L/+vPy//rz8f/68/D/+vLv//vy7//26+b/2fT6/8n5//+45P3/pNn3/7rAv//2yKv/8tvO//fdzf/Zi03/23Yi/8dtI/+rVxf/87Zo///Jf//8yYT/
+/M+O//zUmP/92J///dqk//zZpP/82qT//Nqj//3aov/92qL//dqh//7Zn//92J7//Nic/f3Xmf/82p7L/Nqjy/3Xnf/81539/Ned//3Ynv/92J///dih//3X
+nv/826j//Pfu//38+//7263//tab//WzaP/vrG7//P3///z39v/66+H/+dnB//nbxP/41bz/+urg//v4+P/79vb/+/j4//v4+f/7+fn/+vj5//r4+v/6+Pn/
++vj4//r29//78/L/+O7p/+L1+v/S8v3/sen7/13K/v8yuPr/y72y//bMs//22MX/2pBZ/9FvHP/Pcyj/o04T/+inXv//yoD//MeB//zOjf/90pb//die//3a
+pP/926X//Nul//3Zo//92qL//dqi//zZof/92qL//dif//3Ynv392Jv//Nqey/zao8v9153//die/fzXnf/92J///dig//3Yof/92aL//Nmh//zt1P/88+P/
+/Naf//7ZoP/4vHT/8K1t//z8/v/8+vz/+dzI//rn2v/7+fn/+uvh//nbx//8+vz/+vHt//ns5v/56uH/+ebb//ji1f/44ND/+N3L//fax//31sD/+Ong//vx
+7f/N7/b/pe3+/0zW/f9Ezvz/Kbf+/3SIkf+7dET/sntV/7dwPf/CYxf/y28g/5JAAP/Qj0D//895//vHfv/8zIr//NKU//3Xnf/92qT//tym//3cpf/92qT/
+/dqj//3aov/92aL//tmg//3Yn//92Z39/dib//3boMv82qPL/did//3Ynv392J7//dig//7Zof/92aH//Nmj//3YoP/92qX//Nuo//3VmP/926T/+ceF/++m
+X//89/f//Pz+//ri0v/76+H//f////v08f/42cH//Pv8//jcyP/2y6//9s+1//fPtf/3z7b/99K7//jVv//32MT/+NrI//fr5P//8+//uOfx/2Hi//9n3Pr/
+QNv//2yJif+iSw7/m1Me/5tRG/+XUB3/n1Mb/8ZnKf+4XUP/24ly//yzmP/7wYP//c2H//zQkv/91Zr//Nqi//3bpv/93KX//dyl//zbo//926L//dqi//3Z
+of/+2Z///tmf/f3YnP/83KDL/Nmiy/3XnP/81579/dif//3YoP/92KD//dmh//3Zo//92qT//dqk//3Zo//92aT//dun//vSmP/xolb/+vDo//79///77OP/
++Na8//rh0P/63Mf/+t/M//z5+f/79PD/+/Lt//z08f/79vT//Pf2//v4+P/8+fn/+/j5//v5+v/69fX/+vHv//zv6v+J5Pj/duX8/0/d//+We1b/vFkW/7Zh
+JP+2XRz/rWEo/51XHP/Fakz//56+//+qyP/7q8//+7Wh//zMgv/8z5D//dSY//zZoP/93KX//N2m//zbpf/82qT//duk//3aov/92Z///dmf//7Zn/392Z3/
+/dygy/zZosv815z//die/f3YoP/92KH//dmh//3Zo//92qX//Nql//3bqP/926j//duo//zcqf/93Kf/8qVV//jn1v/9/f///fj5//z08f/87+n//O/p//v3
+9f/8+fn//Pf4//z4+P/8+Pj//Pj4//v49//8+Pf//Pj4//v49//7+Pj/+/j5//j3+P/+8+//2urs/3Tk/P9y5/7/Zb3L/6h8Tv+LeV//i5KM/8F0QP+nXiD/
+vWlB//uXrv/7qsH//LTO//y1sf/8yYD//c2O//zSlv/92J///dul//3bpf/926X//Nqk//zbo//92qL//dig//3Znv/92Z39/dmc//3cocv82aLL/did//3Y
+n/392aH//Nii//3ao//82qX//Nuo//3cqv/93Kr//d2r//3drf/93a3//uO1//SrXf/32r7//f////z5+P/649L/+uLR//nn2v/528X/+/Dq//z5+//8+fv/
+/Pj6//z49//79fP/+/Pw//vw6//67eb/+eri//nn3f/44tb/9uvk///x7P+o5/T/def+/2Hi//9J2f//N8P//zLD//+Sd2P/o1AR/8lyPv/6lKn//arE//y1
+0P/7t7v//MeC//zNi//80pT//ded//zZo//83KX//dyk//3bo//826P//Nqh//3ZoP/92Z3//dmd/f3YnP/826HL/Nqiy/3Ynv/92aH9/dmi//3Zo//92qT/
+/Nqn//3cqv/93az//d6t//3erv/937L//d+x//7ovv/2tWz/9cqi//7////79PD/+uLQ//nYvv/1n1f/+d3H//vr4v/8+fr/99nE//fSuf/30bj/9s61//bO
+s//2zbP/9s60//bOtf/20Lj/9s+3//fj1//78/L/8uzq/4Dm+/9/5vz/VNr9/0zS+v80vvz/PZnG/5JID//WdzT/85Cg//2pxP/8ts//+7vJ//zFhv/8zIn/
+/NCT//zVmf/92aD//Nyk//3cpP/926P//tqi//zaoP/92Z///did//3YnP392Jv//Nufy/zapMv92Z///dqi/f7ao//92qT//Num//3cqf/93az//d6v//3f
+sv/94LP//eK1//zhtf/968P/9sB+//O8h//+/////fn3//rk0v/2uYb/97mF//WTQP/62sH//f////rj1v/649b/+ufd//vq4v/77ef/+/Ds//vy8P/79PP/
++/b1//v39//79vb/+PLx///x7P/K6vD/duj+/3bi+/9R2/7/Ocj//z28/f+vhWT/zWkc//aToP/+rMf//brN//7Ft//8x4L//cuL//zPkf/81Jf//dig//3b
+o//83KP//Nqj//3aof/82p///dme//3Znf/92Z39/dic//3boMv826bL/Nmg//3ao/392qX//dum//3cqP/93az//d6v//3fsv/+4LT//eK4//3kuf/85Ln/
+/u7J///cpP/zsXD//f7+//39/v/64s//+eHN//vv5//4w5X/95E8//vp2//8/////fv9//77/v/9+/3//Pn9//z4/P/79/r//Pj5//z4+P/89/f/+/b1//r1
+9P/58vH///Hs/5nn9/906P//W9v8/3bQ6v/Swrv/8Mar/8l2MP+9aDb/omU6/8+pYv/wynb//MSB//zKiv/8z4///dSW//3Xnf/92qL//Nuj//3ao//926D/
+/Nqf//3Znf/92Zz//dmb/f3Zmv/925/L/Nuly/3Zov/92qT9/dul//3cp//93Kv//d6v//3fsv/94LT//eK4//3kvf/95b7//urD//vuyf/Gmmr/655T//75
+9v/9/f7//Pn4//zv5//77+b//Pv8//rn2P/77+b//Pv7//z4+P/9+Pj//Pf3///9+P///Pj///74//33+P/89/j//Pf3//z39v/89/T/+vXz//7z8P/n7+3/
+lOHv/8zl6P/849j//dq+/9O7yv+zgZL/rpkw/7HPaf+84HP/ut90/+rJe//+yYn/+86O//3Tlf/915v//dqh//3cov/926H//duf//3Znv/92Z3//dia//3Y
+mv3815j//Nqby/zbpsv92aL//dum/f3bp//93Kn//d2s//3esP/84LT//eK5//3jvP/95sD//OjD//3wy/+relD/eTIE/+KRQ//98OP//f7///36+v/9/f//
+/P3///z6+v/8/v///Pz+//z5+f/8+vr//Pn6///+/P/W0Pv/sqn6/8zF+P/9+vn//Pf4//r09f/++ff/9/T8/+Xf/f/g2fn/7+Xz///p4P//+PD/+fHt/9LG
+6f+glfX/mYTr/7Ksb/+/4Xb/xuiC/7/qff/c0Xj//8eI//zPj//905T//deb//3aoP/93KD//duf//7anv/92Z3//Nmc//zXmf/82Jn9/NeX//zam8v83KfL
+/dqk//3cpv383Kf//t2r//3erv/937L//OG2//ziu//95L//++XA///20v/QqoP/iz8M/41JHP/QfC3//eXM//3////9+vn//fv6///9+v/+/Pr//Pr4//r3
+9//69/f/+PX2//79+v/SzOb/kIPy/6id//+ckf//zsf4////+v//////+vXy/9nN6P/Wzfr/4t7//93X///47uz/4Nnv/8DA//+yrf7/rKb+/6OV+f+yoWj/
+u9tv/8Tlf//A6nz/1tZ6///HiP/8zo///dKU//zXmv/92p7//Nqf//zanv/92p7//dmc//3Zmv/82Jj//NiY/f3Wlv/92pvL/Nuny/zao//926X9/dyo//3d
+rP/937H//eC1//3iuv/8473//ObC//zoxP/98c//rHFE/5xOGP+eXzL/35pW//nSqv/9/////fr4//z6+//x7fz/7en6//r4/P//////////////////////
+mo7A/0Qvl/9qWrv/W0qz/2xesv/49PL/vJ2M/6eAav+uhXP/o3ps/6yLk//l3fb///n0/+jh8f+/vvz/vb39/7Sz+v/Ij4//xZo7/7jZd//E437/wep//87d
+fP/+yIr//M6P//3Sk//915n//dqe//zbn//82p7//dqe//3Zm//92Jr//diY//3Xlv391pX//NmZy/zcp8v82qP//dul/f3cqP/93q7//N+y//zhtv/84rr/
+/eXA//zmw///8tD/+ezO/6ViMf+gUBb/yqJ+//7VoP/yuoX//v////76+P/q5f3/3db9/+Hc///i2/f/zbaq/7uci/+7nY3/2sm+/7232P9tXqT/mpC8/6GX
+wf+wpsn/pHxm/8KmmP/07ev////////9+v/JrZv/qoVv//n19P/+9/H/7ujy/9/Z8f/TmXn/4HQb/8mdSP+85H//zfGI/8jvhP/c3Yn//smM//zPkP/905T/
+/deX//3anP/925///Nqe//3Znf/82Zr//diY//3Xl//91pT9/dWT//3YmMv83KjL/Nqk//3bpv393Kj//d6t//3fsv/84bf//eO9//zlwv/+7Mr/9ubG/7R+
+Uv+XUR//nk8X/9Oyk///5b3/8rBw//3////++/r/5+L7/+Le///Uxt3/nnJh/7+ikf/cysH/4tLJ/8Gikf+yjnj//vz3////////////yq6a/8Knmf//////
+/////9K/tf/NuK7//////8KklP/Gq5z///////r08P//9O3/46Jv/915J//QiDf/qoo9/6eMUP/hzY///8yL//3Njv/80ZP//dSW//zXl//92pv//dyd//3b
+nP/92pv//diZ//3Xl//91pX//daS/f3Ukv/915bL/Nypy/3bpf/93Kf9/d2p//7frv/94LP//OG3//3jvv/75cL///fZ/8ygd/+TQwz/pl4n/5VOG/+kYjH/
+7M2n//ezbP/7+Pb//vz8//v4+//v7Pf/onhn/+PUyv///////////9/Qyv/Uxbz/zLSn/7eWhP///////vv//6uGc//17u3/3tDI/5lwWv+SZ1D/39LL//37
++v/u497/r4p0//77+//59PP//Pf3/+izi//feSH/xodR/2Kgv/9Ztdf/W8/y/6TMxP//z4z/+tKW//zWl//92Zr//duc//3bnP/92pv//dmb//zYmP/915b/
+/daT//3Wkv391JL//deXy/zcqMv926X//Nyn/f3cqf/93q7//d+z//3huP/85L7//OXD///32//PnW//tGEh/8V3OP+2ai7/lEkS/9GjeP/6t2//+ezh//z8
+////////3cvB/7mYhf//////+fTz//z7+/+MW0L/ZysK/+fe2f+xjXn/5NbP//Dl4v+ec1n//vv6/8y2qv+FUzb/mnBZ/8mzpv/9+vr/8unl/66Icf/9+fn/
++/X0//35+f/svpz/3nki/82VYf9p0f//Y+L//1vg//9v1vH/+c+V//7Ul//815n//dqb//3bnP/825v//dma//zYmP/815b//NaU//3Wkv/91ZH9/dSR//zY
+mMv83anL/dul//zdp/393an//d6u//3gs//84bj//eS+//zlw//+79L/8tu5/8N2OP++aSf/vnAy/6BUHP/ewqX/+rlz//fgyv/9/v///////8+4q//IrqD/
+/f38//r19f/+/f7/lmtU/2AgAP/Nua//xquc/5hpTv+zj3r/nXJZ/93Nxf///////vv7/9fFvP/HrqH//////9O8sf+3loP///////nz8f/8+fn/8Mmu/9x6
+KP/Tj1L/dMTq/2Xa/f9n3v7/b9v3/+3Uof//2Jj//Nqb//7bnP/93Jz//dua//3Zmf/82Jf//NaV//3VlP/91ZL//tSR/f7UkP/92JfL/N6qy/7cpv/93an9
+/d6r//3fsP/84LT//OK5//3kv//858X//OjK///02v/z38H/2ad5/65hJf+4ekj////y//a4df/31bP//f/////////j1c7/tJJ////////48fH//fz7/9PB
+uP+NYUn/8+3s/7COev/n2tb//////+/m4/+jemL/5NjS/////////////////97Oxv+eclr/7eTh//z5+P/69PL//Pn5//XVv//cfjD/2ItJ/33C4P9q3P3/
+buD7/2zf/v/e2bD//9uZ//vcnv/93Z7//dyd//7amv/92Zn//deX//3Wlf/91ZP//dSR//3Vkf3+1JD//diXy/zeq8v93ab//d2p/f3erP/937D//eG1//3j
+vP/85cL//efF//3qzP/87NP///jl//ry3v+2bTT/vHhC//z67f/5xIr/9saX//7////8+ff//v79/7OPev/UwLX//////////////////////9C6r/+siHX/
+//7///v19f///v//6dzV/66Hcv+1k4H/uZqJ/6uHc/+qg27/6d7Z///8/P/59PL/+vTz//v4+P/3387/3YM5/9+JPv+DwNn/aOf//2vn//9r5P//3t21///e
+nP/73qH//d6f//3cnf/92pr//dmZ//3Xlv/81pX//NWU//3Ukv/91ZL9/dWS//zYl8v83qrL/d2m//3dqf3+3q3//d+y//3ht//95L7//efF//3x1//89eH/
+/PTg//304v/57dj/vHE3/7drMP/59OT/+9Ge//W5fv/+/////Pn4//38/P/28e//s454/72ejP/Yxrv/1cG2/7KQff+jfWn/9e/t//35+v/89/j/+/b3///+
+////+/z/59nT/+XWzv/s4Nr/+/f2///8/f/58vL/+/X0//rz8f/69vX/+ebb/9+KRv/ghDT/mba3/4TJ0P+i2NL/yujQ//zgpP/836T//N2e//3cnf/925z/
+/dqa//zYmP/81pX//NaV//zVlf/81ZT//NSU/f3Uk//92JjL/N+sy/zcp//93qn9/d6t//3gsv/84rj//eXA//zpyf/70aL/+6ZY//ifTf/89OL//vvu/9iq
+gf/SoXb//frt//vasP/0r2v//f39//78/P/9+vr///7+///////cyb//xamZ/8qvoP/h0cn////////7/P/89/j//Pf4//z3+P/69PT//fv8/+PW0P+4nI3/
+poNx/9G9tP/9+/r/+fLv//vz8f/78u//+/Ty//vr4v/ej1H/3n0p/9J9Mv+xUw7/6bJx///ssP/84Kf//dyb//vktf/93aL//diV//zZmv/82Jj//deW//zW
+lf/81pX//dWU//zVlP381JP//Nmay/zfrMv93af//d6q/f3frv/94bP//OO4//3nwv/75sT/+ZM5//qYQf/706n//PTj//315f///fD///rq//714//848H/
+9Kpe//z17//+/f///fr6//z6+f/7+fn///////39/v/QvrT/w6yg/8OroP/++/v/+vTy//z29f/8+Pf//Pf2//z49//07er/0r2z/9/Szf/9+Pf/+vPw//vz
+8P/78/D/+/Lu//vz8P/87uj/4ZZc/+J+KP/ObyH/vmso//bdq//85rP//OGo//zmuf/9/Pf//PPh//zcn//92pn//dia//zXl//915f//daV//3Wlf/81pX9
+/NWU//zZmsv84KzL/d6n//3frP39367//eGz//3juP/85L///erJ//zoyf/9/fH/++jO//mOMf/74cP//PTj//zv2v/98Nz//OrP//SpW//66dj//v////36
++f/8+vr//fv7//z5+f/48/H/y7Wp/76klv/t5OH///3////////+/P7/+/X0//v29f/69PP//fj2///6+P/rzrr/8uPa//318//68Oz/+/Ht//rx7f/68e3/
+/PDr/+KYXv/eeCH/0oM//+zImP/+7MD//OOz//3irf/85rn//fr0//zy2//83aP//Nqc//3Zm//815r/+9eX//zXlv/81pb//NaW/f3Wlf/92pzL/OCsy/3e
+p//+36v9/d+t//3hsv/94rb//eS+//znxf/98df/++K///qEHP/6qF3/+/Le//iUPv/72LL//fPf//3t1f/2rWL/+Ni5//7//v/8+Pf//f3+//j09P/59fT/
+//z9//////////////////Hh1f/ao3f/6Mu2//339v/78+//+/Hu//35+v/jrIL/3XQc/8yBRf/z5d//++/q//ru6f/77uj//PTz//jr4//egDL/7KVg//Lj
+wv//9NH//+3G//zluv/85bX//eCn//zluP/836f//dud//3boP/92p7//dma//zXl//915f//deX//3Xl/391pb//dqdy/zgrcv93ab//d6r/f3frf/94LH/
+/eG0//3kvP/85sL//e7S//vXrP/5qV3//Pfk//vbtv/5gRv/+9+8//3w2f/979j/+Lt5//bBjf/9/////fv6//bq4//dklP/0oZJ/+7d0//89fL/+e/q//z5
++v/orH//74Ut/856Nf/v39b//fLt//vu6P/69PP/9buO//2eTf/bhD//7tfM//718//78/T//Pj6//r18v/npGr/6YYu/9Oldv+jXyz/rHFB/+zWtP/878z/
+/Oa9//zktv/84Kz//eCq//3dpv/926H//dqf//3Ym//815j//NeY//3Xl//915f9/NaV//zbnsv84K7K/d6n//3eqv3+36v//eCv//3hs//947r//ebB//3o
+xf/97dD//fLb//334v/7xo7/+Y8w//zt0f/97ND//uzT//vWqf/1p1n/+vPq///////12MT/+ptO/+F+LP/cspb///j3//vw7P/8+fz/+82p//6kWP/jk1T/
+9OHa//74+f/89vb//Pz///zXuf/8qWL/65hV/+rFrv/z2ML/9dS3//HAlf/plUn/6os1//PMnf/DdDj/s1QP/55DA/+5hlv///nd//rpyP/85r///OS3//3h
+sf/93qr//dyl//3aof/92Jz//NeZ//zXmP/915f//daY/f3Wlv/83KDK/OKxzf3epv/93qn9/d6q//3frf/94bL//OO3//3lvP/95sH//OfF//3ox//9687/
+/efG//veuP/97NH//enK//3oyf/9687/97l2//Sxbv/68OT//O/l//2xcf/ulUz/7cev//nu6P/57OP/+Ovh//jPrf/9tHX/6phV/92lfP/uvJD/9L2L/+6o
+av/tpGP//8aT/+uRSP/JbCD/4oQx/+uQO//xolX/9byA//zmxv/76M3/rY9s/6ehjv+Ntbz/QLPm/8jm6P//89X//OvM//3nwf/847f//d+w//3cqf/926P/
+/dme//3Ymv/81pj//daX//3Xl/3815b//d2lzfzluJz93qX//N6o/P3eqP/936z//eCv//3hs//847f//eS8//3mwP/958P//efE//3qyf/97M3//efG//3n
+x//858f//enL//znxv/4u3r/9aVY//Osa//8wIv/9KFd/9J7Nv/klU7/86Va/++ZSP/uoFf//9Cn/+yWT//MdCf/2Xgk/+WINv/1t3X/9b2E//zWs//3qmv/
+2o1L/8FlHv/WgTz//evN//3x1//+79b/9O/d/z7H//9m2P//mOf//0DF//8qu///kdrx//3y2f/87M3//ObA//vhtf/83q3//Nym//zZoP/915z//dib//zX
+mf/815n8/NaW//3grZz86sd2/d6k//3fqPz93qn//t+r//3frf/94K///eKz//zjtv/95Lv//eS9//3kv//+5sL//ebB//3mwv/95cL//ebE//3mxv/96cv/
+/ezP//zbsv/5w4n/+9Kq//iwdf/ej0n/znky/9N0J//1ypr/+9y0//zbu//5tX3/249O/7tdGP/ajU3///PZ//7rzP/627r//dCp/+SIQf/LZRj/7LB6///v
+1P/66M3///PZ/4za8/8swv7/hdn5/8Xs+f+b4fr/atD8/yC5//+t3+3///LW//3qyv/+5b3//OG0//3erP/82qT//die//zXm//815n//Nia/P3Wlf/85r52
+/fLdOP3epf3936n+/d6p//7fqv/+4Kz//eCt//3hsP/84bP//OK2//3juP/95Lr//eS8//3lvf/95b7//eXA//3lwv/958T//efF//3oyP/97ND//+/T//vf
+vv/90az/6ZRQ/8JiG//XhEH//OrM//7rzf/7377//Na1/+yRS//aeS7/9Mmc//7szf/85sT//OK+//rauP/7vIb/9bZ9//znx//868///+7V/+zv5P9Ezf3/
+Zdj9/67p+/+X4/z/k+H7/4fd/P8qvv//Ycv5//713//x7Nb/9+jK//7lvP/94LL//Nyo//3aof/92Jz//dia//3YnP791pf8/fDYN/769Qf94rDT/d6m/v3f
+qP3+4Kn//d+q//3grf/+4K///uCv//3hsv/94rT//eK1//3jt//947j//eS6//3kvP/95L7//ebB//3nxP/858b//ejH//3pyv/858b/+9/A//q3gf/umVT/
+9tKo//7tz//86Mj//efH//veu//8zJ//+9Kl//3qyv/95sT//ebD//3nxP/85cH//OXD//3rzf/96Mj/++nN///w1//f7uj/T9X+/1rb/f+Q5/z/Z9v9/1HU
+/f9L0P3/N8b//1rK+v/x8uX/btD0/0vF9/+Z09///+S0//rdrP/82qT//dmf//3Ynfz915r+/Nykx/369AP+/v8A/OzMXf3co//936n8/d+o//7fqf/936r/
+/eCs//3grf/94K7//eCv//3gsP/84rP//eG1//3itf/947f//OO5//3kvP/+5cD//ebC//znxf/86Mf//erL//3ox//84r///ejH//3szv/858b//ejG//3n
+xv/958X//OnH//3ox//848D//eXB//3lwP/95L///eXA//zlwP/95L///ebE//zoy//+7dT/9/Li/2ve+/+s7/3/geb9/1nc/f9Z2f7/VdX9/zPH//+J2fb/
+//jh/+rr2v/c5NX/5uPJ//3itv/83az//Nqk//3Zn//92Z/8/daW//zpxl7+/v8A/f39Av358gb84Kza/t+o//3gqf3936j//d+p//7fqv/94Kv//N+r//zg
+rP/94K7//uGw//3hsv/94bP//eGz//3htP/947f//eS7//3kvf/95sH//ebD//3nxf/96Mb//erI//3ox//85sT//efE//3mw//85sL//eXB//3kv//8473/
+/eO9//3kvf/947v//eS7//3jvP/847v//eS+//3lwf/858b/++rP///w2P/A6+z/iej+/9j4/f+M6P3/Vdr+/0PR//9Z0vz/5fHs/+Tv4///8dH//+rG///l
+u//84LT//d2r//zapP/92aD9/dmd//zbodr9+fEG/fz8Av39+gP+/v8A/PDXRPzdo/7+4Kv7/d+p/v3eqf/93qn//d+q//3gqv/94Kv//eCt//3grf/94K7/
+/eCw//3gsf/94LL//OK0//3jt//95Ln//eW9//3lv//95sH//ebC//3mwv/95sL//ebC//3lwf/95cD//OW///3kvf/95Lv//eO6//zjuv/947n//eK3//zj
+t//94rf//OK3//3juf/847z//OTA//zox//76tD///Ha/8ft6/+R6Pn/fOT8/2rd/P+S4vb/7/Tq//f04/9azvn/oNnk//vow//64rr//N+x//3dqf/92qP+
+/dqj+/3Ymv787tRE/f7/AP37+QP9/fsA/vz7BP7+/gD76saA/d2k//7grPn+4Kn+/eCq//7fqv/+36r//t+q//3fq//94Kz//N+s//zfrf/+36///uCw//3h
+s//94rT//eO1//3kuf/95Lv//eS8//3lvv/95b7//eS+//3kvP/95Lv//eS7//zjuv/847n//OO3//3it//84rf//eK2//3itP/94bT//eCz//3gs//94bT/
+/OK3//3juv/95cH//OfH//vqzv//79b//vHe/+7w4//69eH/xObs/7vj6v//9Nb/4OjY/1rJ9f/Y4M3//+S1//ver//93Kf+/Nul+v3Ym//858CA/f3+AP37
++gT9+/oA/f38APz9+wD9/fwD/f37AfvpwZr83qL//OGr/Pzgq/394ar//eCq//3fqv/84Kr//eCq//7grf/+4a7//eCu//3frv/94bH//eGy//zis//94rT/
+/OO2//zkuP/847j//eS5//3kuf/95Lj//OO4//zjt//947b//OK1//zitf/84rT//eGz//3hsv/94bL//eCy//7gsf/937D//d+w//7gsv/94bT//eO5//3k
+vf/95sL/++fI//zqzf/969H///DQ/6jc5v970+///+7J///pxv/+58P/+uO9//zhs//83az9/Nyn/PzYnP/85bua/fz7Af37+wP9+/oA/fv6AP3+/AD8/fsA
+/fz6Af78/AH9/fsA/OzJf/zepf/836j//OGs/P3hq/394av//eGr//3hq//+4a3//uGt//3grf/94K7//uGu//3hsP/94bL//eKy//3is//94rT//eO1//zi
+tf/84rX//eK0//zitP/84rT//eK0//3itP/84rP//eGy//3hsv/94rD//eGv//7frv/9367//d+t//3frf/9367//d+v//3gsv/94bX//OK4//3jvP/95L//
+++XC//3oxf/l5c7/x9/W//7nwf/65L7//eK4/v3gtP3937D8/dyn//zaoP/86cZw/fz7AP38+wL9+/oB/fv6AP37+gD9/vwA/f37AP39+wD9/PoB/vz7Av7+
+/wD8899I/OSz1f3fpf/936j//eGr//7irPz94az8/eCu/f3grv3+4a79/uGu/f7hrv394q/9/eKw/f3isP394rD9/eKx/f3isv394rL9/eKz/f3is/394rP9
+/eKy/f3isv394rL9/eKx/f3isf394rH9/eGw/f7hr/394K79/eCt/f7frf3+36z9/t+t/f3frf393679/d+w/f3fsP394LL9/OC0/f3htv384rn9/+S6/f/l
+uf384rn8/eG1/P3fr//93ar//duk//zhsNX88t1I/f7/AP37+wL9+/oB/fv6AP37+gD9+/oA/f39AP3+/AD8/fsA/f37AP78+wD+/PoE/v7/AP379wb98ddg
+/Oa5zvzhq/794Kj//eCo//zhqv/94az//uCs//7gq//+4Kv//eGt//3hrP/94a3//eGt//3hrf/94a3//eGu//3hrv/94a7//uKv//3irv/94a3//OCs//zg
+rP/84K3//OGt//7hrf/+36z//d+q//3eqv/93qr//d6q//7eqf/+3qr//t6p//3dqP/93aj//t6p//3dqf/93ar//d6t//verv/73q3//d6r//3cp//83an3
+/OO3wv3w12D9+/cG/v3/AP37+QP9+/oA/vz7AP78+wD9+/oA/vz7AP39/QD9/f0A/f78AP39+wD+/PsA/vz7AP37+QP9+/sA/v7/AP79+wP9+Oo5/fHWd/3s
+xpn86r/K/ei9yv3ovMv96LvL/ei7y/3ovMv96b3L/ei9y/3pvcv96L3L/ei9y/3ovcv86L3L/ei+y/3pvsv96b7L/ei8y/3ovMv957zL/ei8y/3ovcv96L3L
+/ee8y/3nu8v957vL/ee6y/3nusv95rrL/ea5y/3musv95bjL/eW3y/3muMv95bjL/eW4y/3lucv95brK/ee+yv3pxZj97tN3/fboLf78+wD+/v8A/vz6AP77
+9wP++/oA/vz7AP78+wD+/PsA/vz7AP78+wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+'@
+# >>> ICO_B64 END
+  $script:IconBmp = $null
+  $script:IconStream = $null
+  try {
+    $iconBytes = [Convert]::FromBase64String(($script:IconBase64 -replace '\s', ''))
+    $script:IconStream = New-Object System.IO.MemoryStream
+    $script:IconStream.Write($iconBytes, 0, $iconBytes.Length)
+    $script:IconStream.Position = 0
+    $script:IconBmp = New-Object System.Drawing.Bitmap -ArgumentList $script:IconStream
+    Write-Log ('위젯 아이콘 이미지 로드: ' + $script:IconBmp.Width + 'x' + $script:IconBmp.Height)
+  } catch {
+    $script:IconBmp = $null
+    Write-Log ('위젯 아이콘 이미지 로드 실패(직접 그리기로 계속): ' + $_.Exception.Message)
+  }
+
+  # ── 설치한 앱처럼: .bat 복사본 · toktok.ico · 바탕화면 '똑똑수첩' 바로가기 · 시작프로그램 ──
+  #   저장해 둔 설정(항상 위 · 시작 시 자동 실행)을 먼저 읽어 옵니다 — 시작프로그램 처리에 필요합니다
+  #   (파일이 없으면 기본값: 앱 창 꺼짐 · 아이콘 켜짐 · 시작 시 자동 실행 켜짐)
+  Load-State
+  # 저장해 둔 계산기 창 마지막 자리·크기(v72) — 다음에 창을 열 때 그 자리로 뜨게 합니다
+  $script:winPos = Read-WinPos
+
+  #   처음 실행했거나, 아이콘·바로가기가 지워졌거나, .bat 이 새 버전일 때 만들어 둡니다.
+  #   바탕화면 바로가기는 유저가 고릅니다(v63) — 저장된 선택이 없으면 여기서 한 번만 묻습니다.
+  $script:shortcutReady = $false
+  $script:startupReady = $false
+  try {
+    # v74 — .bat 이 있으면 사본을 최신으로 맞추고, 이 스크립트(mini.ps1)도 만들어 둡니다.
+    #  바로가기는 이 mini.ps1 사본을 직접 실행합니다.
+    [void](Update-BatCopy)
+    if (Ensure-SelfCopy) {
+      [void](Ensure-AppIcon)
+      Initialize-DesktopShortcutChoice
+      if ($script:desktopShortcut) {
+        $script:shortcutReady = [bool](Update-DesktopShortcut)
+      } else {
+        # 만들지 않기로 고른 선택 — 재시도 타이머도 돌지 않게 '준비됨'으로 둡니다
+        $script:shortcutReady = $true
+        Write-Log '바탕화면 바로가기는 유저가 꺼서 건너뜁니다'
+      }
+      # Windows 시작프로그램(Startup\똑똑수첩.lnk) — "시작 시 자동 실행" 이 켜져 있을 때만
+      if ($script:autoStart) { $script:startupReady = [bool](Write-StartupShortcut) }
+      else { $script:startupReady = [bool](Remove-StartupShortcut) }
+    }
+  } catch { Write-Log ('앱 바로가기 준비 오류: ' + $_.Exception.Message) }
+  if (-not $script:shortcutReady -or ($script:autoStart -and -not $script:startupReady)) {
+    # cmd 가 .bat 을 읽던 손을 떼고 나면(보통 1초 안) 다시 한 번 시도합니다
+    try {
+      $script:shortcutTimer = New-Object System.Windows.Forms.Timer
+      $script:shortcutTimer.Interval = 3000
+      $script:shortcutTimer.Add_Tick({
+          $script:shortcutTimer.Stop()
+          try {
+            [void](Update-BatCopy)
+            if (Ensure-SelfCopy) {
+              [void](Ensure-AppIcon)
+              if ($script:desktopShortcut) { [void](Update-DesktopShortcut) }
+              if ($script:autoStart) { [void](Write-StartupShortcut) } else { [void](Remove-StartupShortcut) }
+            }
+          } catch { Write-Log ('바로가기 재시도 오류: ' + $_.Exception.Message) }
+        })
+      $script:shortcutTimer.Start()
+      Write-Log '바로가기를 3초 뒤 한 번 더 시도합니다'
+    } catch { Write-Log ('바로가기 재시도 타이머 준비 실패: ' + $_.Exception.Message) }
+  }
+
+  # ── 아이콘(윈도우) ─────────────────────────────────────────────
+
+  $note = New-Object System.Windows.Forms.Form
+  $note.Text = $AppTitle
+  $note.FormBorderStyle = 'None'
+  $note.StartPosition = 'Manual'
+  $note.ShowInTaskbar = $false
+  $note.TopMost = [bool]$script:topMostIcon
+  $note.MinimizeBox = $false
+  $note.MaximizeBox = $false
+  $note.AutoScaleMode = 'None'
+  $note.BackColor = $script:badgeLight
+  $note.ClientSize = New-Object System.Drawing.Size($IconSize, $IconSize)
+  $note.Location = Get-StartPos
+  $note.Cursor = [System.Windows.Forms.Cursors]::Hand
+  $script:note = $note
+
+  # ── 위젯 툴팁: 아이콘 위에 마우스를 올리면 이름이 뜹니다 ──────────
+  try {
+    $script:tips = New-Object System.Windows.Forms.ToolTip
+    $script:tips.SetToolTip($note, '똑똑수첩 · 더블클릭하면 앱 창')
+  } catch { Write-Log ('툴팁 준비 실패: ' + $_.Exception.Message) }
+
+  # 창 핸들을 먼저 만들어 '실제' 클라이언트 크기를 확인합니다.
+  # (Windows 배율에 따라 WinForms 가 크기를 한 번 더 키우는 경우가 있어,
+  #  계산한 64×배율 값과 다르면 실제 값을 아이콘 크기로 다시 맞춥니다 → 그림이 잘리지 않음)
+  try { $null = $note.Handle } catch { }
+  try {
+    if ($note.ClientSize.Width -ne $IconSize -or $note.ClientSize.Height -ne $IconSize) {
+      Write-Log ('아이콘 크기 보정: ' + $note.ClientSize.Width + '×' + $note.ClientSize.Height + ' → ' + $IconSize + '×' + $IconSize)
+      $note.ClientSize = New-Object System.Drawing.Size($IconSize, $IconSize)
+    }
+  } catch { }
+
+  Set-IconShape
+  $note.Add_SizeChanged({ Set-IconShape })
+
+  # 다시 그릴 때 깜빡이지 않게 (protected 속성이라 리플렉션으로 켭니다)
+  try {
+    $pi = $note.GetType().GetProperty('DoubleBuffered', [System.Reflection.BindingFlags]'NonPublic,Instance')
+    if ($null -ne $pi) { $pi.SetValue($note, $true) }
+  } catch { }
+
+  # ── 그림: 연한 스카이 둥근 사각 배지 + 삼성 블루 입체 '똑똑수첩' 캐릭터 ──
+  #   · 그림 좌표는 64×64 '디자인 좌표계' 하나만 씁니다.
+  #   · Windows 화면 배율(DPI 100/125/150/200%)은 ScaleTransform 한 번으로만 반영하고,
+  #     배율은 '실제 창 크기'에서 다시 계산해 정사각으로 가운데 맞춥니다.
+  #     → 어떤 배율에서도 파란 똑똑수첩 캐릭터가 둥근 사각형 안에 선명하게 꽉 차게 그려집니다.
+  $note.Add_Paint({
+      param($s, $e)
+      $g = $e.Graphics
+      try { $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias } catch { }
+      try { $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality } catch { }
+      $w = [double]$s.ClientSize.Width
+      $h = [double]$s.ClientSize.Height
+      if ($w -lt 8 -or $h -lt 8) { return }
+
+      # 창 실제 크기 → 디자인 배율 (정사각·가운데 정렬이라 잘리거나 한쪽만 커지지 않습니다)
+      $side = [Math]::Min($w, $h)
+      $k = $side / [double]$script:DesignSize
+      if ($k -le 0) { return }
+      $ox = ($w - $side) / 2.0
+      $oy = ($h - $side) / 2.0
+
+      # ── 새 똑똑수첩 아이콘: 내장 PNG 를 창 크기(DPI 배율)에 맞춰 고해상도 보간으로 그립니다 ──
+      #   · HighQualityBicubic 이라 100/125/150/200% 어느 배율에서도 선명합니다.
+      #   · 그림을 못 그리면(예외) 예전 GDI+ 직접 그리기로 넘어갑니다 — 위젯은 절대 멈추지 않습니다.
+      if ($null -ne $script:IconBmp) {
+        $imgOk = $false
+        try {
+          $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+          $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+          $g.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
+          $dst = New-Object System.Drawing.RectangleF([single]$ox, [single]$oy, [single]$side, [single]$side)
+          $g.DrawImage($script:IconBmp, $dst)
+          $imgOk = $true
+        } catch {
+          Write-Log ('아이콘 이미지 그리기 실패(직접 그리기로 계속): ' + $_.Exception.Message)
+        }
+        if ($imgOk) { return }
+      }
+
+      # ① 배지 바탕 — 연한 스카이 그라데이션(창 전체 실제 픽셀). 실패하면 연한 스카이 단색
+      $bgPath = $null; $bgBrush = $null
+      try {
+        $bgPath = New-RoundPath 0 0 $w $h ([double]$script:DesignRadius * $k)
+        $bgBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush -ArgumentList (New-Object System.Drawing.Rectangle(0, 0, [int][Math]::Ceiling($w), [int][Math]::Ceiling($h))), $script:badgeLight, $script:badgeDeep, ([single]45)
+        $g.FillPath($bgBrush, $bgPath)
+      } catch {
+        Write-Log ('배지 배경 그리기 실패(단색으로 계속): ' + $_.Exception.Message)
+        try { $g.Clear($script:badgeLight) } catch { }
+      } finally {
+        foreach ($o in @($bgBrush, $bgPath)) { if ($null -ne $o) { try { $o.Dispose() } catch { } } }
+      }
+
+      # ②~④ 은 64×64 디자인 좌표계에서 그립니다 (배율·위치는 변환 행렬 하나로만 처리)
+      $gs = $null
+      $outer = $null
+      try {
+        $gs = $g.Save()
+        $g.TranslateTransform([single]$ox, [single]$oy)
+        $g.ScaleTransform([single]$k, [single]$k)
+
+        $w = [double]$script:DesignSize
+        $h = [double]$script:DesignSize
+        $u = 1.0                          # 디자인 좌표계에서는 64 기준 단위 = 1
+        $rad = [double]$script:DesignRadius
+        $outer = New-RoundPath 0 0 $w $h $rad
+
+        # ② 얇은 흰 테두리 + 안쪽 삼성 블루 헤어라인
+        $rim = $null; $rimPen = $null; $hair = $null; $hairPen = $null
+        try {
+          $rimW = [Math]::Max(1.0, [Math]::Round(1.25 * $u, 1))
+          $rim = New-RoundPath ($rimW / 2.0) ($rimW / 2.0) ($w - $rimW) ($h - $rimW) ([Math]::Max(1.0, $rad - $rimW / 2.0))
+          $rimPen = New-Object System.Drawing.Pen -ArgumentList $script:rimWhite, ([single]$rimW)
+          $g.DrawPath($rimPen, $rim)
+
+          $hin = [Math]::Max(1.6 * $u, $rimW + 0.7 * $u)
+          $hair = New-RoundPath $hin $hin ($w - 2.0 * $hin) ($h - 2.0 * $hin) ([Math]::Max(1.0, $rad - $hin))
+          $hairPen = New-Object System.Drawing.Pen -ArgumentList $script:hairBlue, ([single][Math]::Max(0.6, 0.7 * $u))
+          $g.DrawPath($hairPen, $hair)
+        } catch {
+          Write-Log ('테두리 그리기 실패: ' + $_.Exception.Message)
+        } finally {
+          foreach ($o in @($rim, $rimPen, $hair, $hairPen)) {
+            if ($null -ne $o) { try { $o.Dispose() } catch { } }
+          }
+        }
+
+        # ③ 몸통 — 삼성 블루 45° 입체 그라데이션 원 (반지름 26.8 → 지름 53.6 ≈ 배지의 84%)
+        $bcx = 32.0; $bcy = 32.0; $br = 26.8
+        $body = $null; $bodyBrush = $null
+        try {
+          $body = New-Object System.Drawing.Drawing2D.GraphicsPath
+          $body.AddEllipse([single]($bcx - $br), [single]($bcy - $br), [single](2.0 * $br), [single](2.0 * $br))
+          $bodyBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush -ArgumentList (New-Object System.Drawing.Rectangle([int][Math]::Floor($bcx - $br), [int][Math]::Floor($bcy - $br), [int][Math]::Ceiling(2.0 * $br) + 1, [int][Math]::Ceiling(2.0 * $br) + 1)), $script:bodyLight, $script:bodyDeep, ([single]45)
+          $g.FillPath($bodyBrush, $body)
+
+          # ③-1 원 안에서만: 위쪽 유리 광택 + 아래쪽 깊이감 → 둥근 입체감
+          $g.SetClip($body)
+          $glossBrush = $null; $deepBrush = $null
+          try {
+            $gloss = New-Object System.Drawing.Rectangle -ArgumentList @(0, [int][Math]::Floor($bcy - $br * 1.12), [int][Math]::Ceiling($w), [int][Math]::Ceiling($br * 1.22))
+            $glossBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush -ArgumentList $gloss, $script:sheenTop, $script:sheenEnd, ([single]90)
+            $g.FillRectangle($glossBrush, $gloss)
+
+            $deep = New-Object System.Drawing.Rectangle -ArgumentList @(0, [int][Math]::Floor($bcy + $br * 0.45), [int][Math]::Ceiling($w), [int][Math]::Ceiling($br * 0.61) + 1)
+            $deepBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush -ArgumentList $deep, $script:deepInkTop, $script:deepInkBot, ([single]90)
+            $g.FillRectangle($deepBrush, $deep)
+          } finally {
+            foreach ($o in @($glossBrush, $deepBrush)) { if ($null -ne $o) { try { $o.Dispose() } catch { } } }
+          }
+          $g.ResetClip()
+        } catch {
+          Write-Log ('똑똑수첩 몸통 그리기 실패: ' + $_.Exception.Message)
+          try { $g.ResetClip() } catch { }
+        } finally {
+          foreach ($o in @($bodyBrush, $body)) { if ($null -ne $o) { try { $o.Dispose() } catch { } } }
+        }
+
+        # ④ 까만 타원 눈 2개 + 우상단 흰 하이라이트
+        $eyeBrush = $null; $dotBrush = $null
+        try {
+          $eyeBrush = New-Object System.Drawing.SolidBrush -ArgumentList $script:eyeInk
+          $dotBrush = New-Object System.Drawing.SolidBrush -ArgumentList $script:dotWhite
+          $dd = 2.0 * $br
+          $ew = 0.199 * $dd; $eh = 0.250 * $dd
+          $edx = 0.167 * $dd; $edy = -0.029 * $dd
+          $dotR = 0.030 * $dd
+          foreach ($sx in @(-1.0, 1.0)) {
+            $ecx = $bcx + $edx * $sx
+            $ecy = $bcy + $edy
+            $g.FillEllipse($eyeBrush, [single]($ecx - $ew / 2.0), [single]($ecy - $eh / 2.0), [single]$ew, [single]$eh)
+            $hcx = $ecx + 0.076 * $dd
+            $hcy = $ecy - 0.081 * $dd
+            $g.FillEllipse($dotBrush, [single]($hcx - $dotR), [single]($hcy - $dotR), [single](2.0 * $dotR), [single](2.0 * $dotR))
+          }
+        } catch {
+          Write-Log ('똑똑수첩 눈 그리기 실패: ' + $_.Exception.Message)
+        } finally {
+          foreach ($o in @($eyeBrush, $dotBrush)) { if ($null -ne $o) { try { $o.Dispose() } catch { } } }
+        }
+      } catch {
+        Write-Log ('똑똑수첩 아이콘 그리기 실패: ' + $_.Exception.Message)
+      } finally {
+        if ($null -ne $outer) { try { $outer.Dispose() } catch { } }
+        if ($null -ne $gs) { try { $g.Restore($gs) } catch { } }
+      }
+    })
+
+
+  # ── 오른쪽 클릭 메뉴: 열기/숨기기 · 종료 ────────────────────────
+  $menu = New-Object System.Windows.Forms.ContextMenuStrip
+  $menu.ShowImageMargin = $false
+  $menu.ShowCheckMargin = $true   # '항상 위' 체크 표시가 왼쪽에 보이도록 체크 칸을 둡니다
+  $menu.BackColor = [System.Drawing.Color]::FromArgb(255, 0xF4, 0xFB, 0xF7)
+  $menu.ForeColor = [System.Drawing.Color]::FromArgb(255, 0x1C, 0x40, 0x32)
+  $menu.Font = New-Object System.Drawing.Font('Malgun Gothic', 9)
+  $menu.Padding = New-Object System.Windows.Forms.Padding(2, 3, 2, 3)
+
+  $miHead = New-Object System.Windows.Forms.ToolStripMenuItem('똑똑수첩 아이콘')
+  $miHead.Enabled = $false
+  $miHead.ForeColor = [System.Drawing.Color]::FromArgb(255, 0x6C, 0x7E, 0x76)
+  $miHead.Font = New-Object System.Drawing.Font('Malgun Gothic', 8)
+
+  $miToggle = New-Object System.Windows.Forms.ToolStripMenuItem('열기')
+  $miToggle.Font = New-Object System.Drawing.Font('Malgun Gothic', 9, [System.Drawing.FontStyle]::Bold)
+  $miToggle.Add_Click({
+      try {
+        if ($script:starting) { return }
+        Toggle-Calc
+      } catch { Write-Log ('메뉴 토글 오류: ' + $_.Exception.Message) }
+    })
+
+  $miSep = New-Object System.Windows.Forms.ToolStripSeparator
+
+  # ── 항상 위 토글 2종 ─────────────────────────────────────────────
+  #  · 체크 표시로 켜고 끄면 바로 적용되고, Save-Pos 로 다음 실행에도 유지됩니다.
+  #  · '앱 창 항상 위'는 Win32 SetWindowPos 가 필요합니다 — 사내 보안이 Add-Type 을 막은 PC에서는 비활성+안내.
+  $miTopWin = New-Object System.Windows.Forms.ToolStripMenuItem('앱 창 항상 위')
+  $miTopWin.Checked = [bool]$script:topMostWindow
+  $miTopWin.Add_Click({
+      try {
+        $script:topMostWindow = -not [bool]$script:topMostWindow
+        $script:miTopWin.Checked = [bool]$script:topMostWindow
+        Apply-CalcTopMost
+        Save-Pos
+        Write-Log ('앱 창 항상 위: ' + $script:topMostWindow)
+      } catch { Write-Log ('앱 창 항상 위 전환 오류: ' + $_.Exception.Message) }
+    })
+  if (-not $script:hasW32) {
+    $miTopWin.Text = '앱 창 항상 위 (사내 보안으로 사용 불가)'
+    $miTopWin.Checked = $false
+    $miTopWin.Enabled = $false
+    # 여기서 저장값을 0으로 덮어쓰지 않습니다 — 이번 실행에서만 못 쓰고, 다음에 Win32 가 되는 실행에서 유지됩니다
+  }
+
+  $miTopIcon = New-Object System.Windows.Forms.ToolStripMenuItem('아이콘 항상 위')
+  $miTopIcon.Checked = [bool]$script:topMostIcon
+  $miTopIcon.Add_Click({
+      try {
+        $script:topMostIcon = -not [bool]$script:topMostIcon
+        $script:miTopIcon.Checked = [bool]$script:topMostIcon
+        $script:note.TopMost = [bool]$script:topMostIcon
+        Save-Pos
+        Write-Log ('아이콘 항상 위: ' + $script:topMostIcon)
+      } catch { Write-Log ('아이콘 항상 위 전환 오류: ' + $_.Exception.Message) }
+    })
+
+  $miSep2 = New-Object System.Windows.Forms.ToolStripSeparator
+
+  # ── 바탕화면 바로가기 켜기/끄기 (v63) ─────────────────────────────
+  #  · 체크 한 번으로 바탕화면 '똑똑수첩.lnk' 를 만들거나 지우고,
+  #    선택은 icon-pos.txt 의 desktopShortcut=1/0 에 남습니다.
+  #  · 시작 메뉴 바로가기는 그대로 둡니다(Windows 검색에서 '똑똑수첩' 으로 찾기 위함).
+  $miDesk = New-Object System.Windows.Forms.ToolStripMenuItem('바탕화면 바로가기')
+  $miDesk.Checked = [bool]$script:desktopShortcut
+  $miDesk.Add_Click({
+      try {
+        $want = -not [bool]$script:desktopShortcut
+        if ($want) {
+          $ok = [bool](Update-DesktopShortcut)
+          if ($ok) {
+            $script:desktopShortcut = $true
+          } else {
+            try {
+              [void][System.Windows.Forms.MessageBox]::Show(
+                "바탕화면 바로가기를 만들지 못했습니다.`n`n로그: " + $script:LogPath,
+                '똑똑수첩', 'OK', 'Warning')
+            } catch { }
+          }
+        } else {
+          $ok = [bool](Remove-DesktopShortcut)
+          if ($ok) { $script:desktopShortcut = $false }
+        }
+        $script:miDesk.Checked = [bool]$script:desktopShortcut
+        Save-Pos
+        Write-Log ('바탕화면 바로가기: ' + $script:desktopShortcut)
+      } catch { Write-Log ('바탕화면 바로가기 전환 오류: ' + $_.Exception.Message) }
+    })
+
+  # ── 시작 시 자동 실행 (기본 켜짐 · v61) ────────────────────────────
+  #  · 체크를 풀면 Startup\똑똑수첩.lnk 를 바로 지워 부팅 때 뜨지 않게 하고,
+  #    다시 체크하면 같은 자리에 되살립니다. 선택은 icon-pos.txt 의 autoStart=1/0 에 남습니다.
+  $miAutoStart = New-Object System.Windows.Forms.ToolStripMenuItem('시작 시 자동 실행')
+  $miAutoStart.Checked = [bool]$script:autoStart
+  $miAutoStart.Add_Click({
+      try {
+        $script:autoStart = -not [bool]$script:autoStart
+        $script:miAutoStart.Checked = [bool]$script:autoStart
+        if ($script:autoStart) {
+          $ok = [bool](Write-StartupShortcut)
+          if (-not $ok) {
+            # 바로가기를 못 만들었으면 체크를 되돌려 사실대로 보여 줍니다
+            $script:autoStart = $false
+            $script:miAutoStart.Checked = $false
+            try {
+              [void][System.Windows.Forms.MessageBox]::Show(
+                "시작프로그램 바로가기를 만들지 못했습니다.`n`n로그: " + $script:LogPath,
+                '똑똑수첩', 'OK', 'Warning')
+            } catch { }
+          }
+        } else {
+          [void](Remove-StartupShortcut)
+        }
+        Save-Pos
+        Write-Log ('시작 시 자동 실행: ' + $script:autoStart)
+      } catch { Write-Log ('시작 시 자동 실행 전환 오류: ' + $_.Exception.Message) }
+    })
+
+  $miExit = New-Object System.Windows.Forms.ToolStripMenuItem('종료')
+  $miExit.Add_Click({ Close-All })
+
+  [void]$menu.Items.Add($miHead)
+  [void]$menu.Items.Add($miToggle)
+  [void]$menu.Items.Add($miSep)
+  [void]$menu.Items.Add($miTopWin)
+  [void]$menu.Items.Add($miTopIcon)
+  [void]$menu.Items.Add($miDesk)
+  [void]$menu.Items.Add($miAutoStart)
+  [void]$menu.Items.Add($miSep2)
+  [void]$menu.Items.Add($miExit)
+  $menu.Add_Opening({ Update-MenuState })
+  $menu.Add_Closed({
+      try {
+        $script:menuOpen = $false
+        $script:note.TopMost = [bool]$script:topMostIcon
+      } catch { }
+    })
+  $note.ContextMenuStrip = $menu
+  $script:menu = $menu
+  $script:miToggle = $miToggle
+  $script:miTopWin = $miTopWin
+  $script:miTopIcon = $miTopIcon
+  $script:miDesk = $miDesk
+  $script:miAutoStart = $miAutoStart
+
+  # ── 끌어 옮기기 · 더블클릭 · 오른쪽 클릭 ────────────────────────
+  $script:dragFrom   = $null
+  $script:dragOrigin = $null
+  $script:downPt     = $null
+  $script:moved      = $false
+  $script:lastClickAt = $null
+  $script:lastToggleAt = $null
+  $script:menuOpen = $false
+
+  $onDown = {
+    param($s, $e)
+    if ($e.Button -ne [System.Windows.Forms.MouseButtons]::Left) { return }
+    $p = [System.Windows.Forms.Cursor]::Position
+    $script:dragFrom = $p
+    $script:downPt = $p
+    $script:dragOrigin = $script:note.Location
+    $script:moved = $false
+  }
+
+  $onMove = {
+    param($s, $e)
+    if ($null -eq $script:dragFrom) { return }
+    if ($e.Button -ne [System.Windows.Forms.MouseButtons]::Left) { return }
+    $p = [System.Windows.Forms.Cursor]::Position
+    $dx = $p.X - $script:dragFrom.X
+    $dy = $p.Y - $script:dragFrom.Y
+    if (-not $script:moved) {
+      # 4px 넘게 움직였을 때만 '끌기'로 봅니다 (손떨림은 클릭)
+      if ([Math]::Abs($dx) -lt $script:DragLimit -and [Math]::Abs($dy) -lt $script:DragLimit) { return }
+      $script:moved = $true
+    }
+    $nx = $script:dragOrigin.X + $dx
+    $ny = $script:dragOrigin.Y + $dy
+    if ($script:note.Location.X -ne $nx -or $script:note.Location.Y -ne $ny) {
+      # 아이콘만 움직입니다. 계산기 창은 사용자가 옮겨 둔 제자리에 그대로 둡니다.
+      $script:note.Location = New-Object System.Drawing.Point($nx, $ny)
+    }
+  }
+
+  $onUp = {
+    param($s, $e)
+    if ($e.Button -eq [System.Windows.Forms.MouseButtons]::Right) {
+      return     # 오른쪽 클릭 메뉴는 폼의 ContextMenuStrip 이 알아서 띄웁니다
+    }
+    if ($e.Button -ne [System.Windows.Forms.MouseButtons]::Left) { return }
+    if ($null -eq $script:dragFrom) { return }
+    $wasMoved = $script:moved
+    $script:dragFrom = $null
+    $script:moved = $false
+    $script:downPt = $null
+    if ($wasMoved) {
+      Save-Pos
+      Write-Log ('아이콘 위치 저장: ' + $script:note.Location)
+      return
+    }
+    # 보조 판정: 더블클릭 이벤트가 오지 않는 경우에도 두 번 클릭으로 토글되도록
+    $now = Get-Date
+    if ($null -ne $script:lastClickAt -and ($now - $script:lastClickAt).TotalMilliseconds -lt $script:ClickGapMs) {
+      $script:lastClickAt = $null
+      Invoke-Toggle
+    } else {
+      $script:lastClickAt = $now
+    }
+  }
+
+  # 정식 더블클릭 이벤트 (끌어 옮기기와 구분: 누른 지점에서 4px 넘게 움직였으면 무시)
+  $onDouble = {
+    param($s, $e)
+    if ($e.Button -ne [System.Windows.Forms.MouseButtons]::Left) { return }
+    if ($null -ne $script:downPt) {
+      $p = [System.Windows.Forms.Cursor]::Position
+      if ([Math]::Abs($p.X - $script:downPt.X) -gt $script:DragLimit -or [Math]::Abs($p.Y - $script:downPt.Y) -gt $script:DragLimit) { return }
+    }
+    Write-Log '아이콘 더블클릭'
+    Invoke-Toggle
+  }
+
+  $note.Add_MouseDown($onDown)
+  $note.Add_MouseMove($onMove)
+  $note.Add_MouseUp($onUp)
+  $note.Add_DoubleClick($onDouble)
+
+  # ── 처음 한 번: 아이콘을 먼저 그린 뒤 계산기 창을 띄웁니다 ─────────
+  #  · --icon-only(부팅 시)에는 계산기 창을 열지 않고 아이콘만 남겨 둡니다(v61).
+  #    그 뒤 아이콘 더블클릭 · 우클릭 → [열기] · 바탕화면 아이콘으로 그때 열립니다.
+  $script:bootTimer = New-Object System.Windows.Forms.Timer
+  $script:bootTimer.Interval = 250
+  $script:bootTimer.Add_Tick({
+      $script:bootTimer.Stop()
+      # 아이콘이 실제로 떠서 정상 진입했습니다 — 자동 업데이트 롤백 판단용 기록(v74)
+      Write-RunOk
+      if ($script:IconOnly) {
+        Write-Log '부팅 실행(--icon-only) — 아이콘만 보여 주고 계산기 창은 열지 않습니다'
+        return
+      }
+      try { Show-Calc } catch { Write-Log ('시작 처리 오류: ' + $_.Exception.Message) }
+    })
+  $note.Add_Shown({ $script:bootTimer.Start() })
+
+  # ── '열기' 신호 감시 (0.2초) — 부팅 때 아이콘만 떠 있을 때 바탕화면 아이콘을 누르면 여기로 ──
+  if ($null -ne $script:openEvent) {
+    try {
+      $script:openPoll = New-Object System.Windows.Forms.Timer
+      $script:openPoll.Interval = 200
+      $script:openPoll.Add_Tick({
+          try {
+            if ($null -eq $script:openEvent) { return }
+            if ($script:openEvent.WaitOne(0)) {
+              Write-Log '다른 실행에서 열기 신호를 받았습니다 — 계산기 창을 엽니다'
+              if (-not $script:starting) { Show-Calc }
+            }
+          } catch { Write-Log ('열기 신호 처리 오류: ' + $_.Exception.Message) }
+        })
+      $script:openPoll.Start()
+    } catch { Write-Log ('열기 신호 타이머 준비 실패: ' + $_.Exception.Message) }
+  }
+
+  # ── 0.8초마다: 계산기 창 상태 확인 (v73) ─────────────────────────
+  #  · 사용자가 계산기 창 오른쪽 위 X 로 닫으면 → 프로그램 전체를 한 번에 끕니다(Close-All).
+  #    (예전에는 아이콘만 남겨 두어서, 꺼진 줄 알고 다시 켜다 보니 프로세스가 쌓였습니다)
+  #  · 아이콘 더블클릭으로 '숨기기'(SW_HIDE) 한 것은 창이 닫힌 게 아니므로 그대로 둡니다.
+  #  · Edge 가 창 핸들만 새로 만든 경우에는 끄지 않고 새 창으로 다시 붙잡습니다.
+  #  · 순수 .NET 모드(Add-Type 차단)는 5초에 한 번, 프로세스 종료와 창 없음을 함께 확인합니다.
+  $script:watch = New-Object System.Windows.Forms.Timer
+  $script:watch.Interval = 800
+  $script:watchSpin = 0
+  $script:watchTopSpin = 0
+  $script:watchPosSpin = 0
+  $script:watchGoneSpin = 0
+  $script:watch.Add_Tick({
+      try {
+        if ($script:hasW32) {
+          if ($script:hWnd -ne [IntPtr]::Zero -and -not [W32]::IsWindow($script:hWnd)) {
+            if ($script:starting -or $script:closing) {
+              # 창을 여는 중이거나 이미 종료 중 — 이번 차례는 그냥 넘어갑니다
+            } else {
+              # 창 핸들만 새로 바뀐 것인지 먼저 확인 — 우리 전용 프로필의 창이 아직 있으면 다시 붙잡습니다
+              $alt = [IntPtr]::Zero
+              try { $alt = Find-OwnCalcWindow } catch { }
+              if ($alt -ne [IntPtr]::Zero) {
+                $script:hWnd = $alt
+                $script:watchGoneSpin = 0
+                Write-Log '계산기 창 핸들을 새 창으로 다시 잡았습니다(끄지 않음).'
+              } else {
+                $script:watchGoneSpin++
+                if ($script:watchGoneSpin -ge 2) {
+                  Write-Log '계산기 창을 X로 닫았습니다 → 아이콘·백그라운드 프로세스까지 함께 종료합니다(v73).'
+                  Close-All -Reason '계산기 창 X 닫기'
+                  return
+                }
+              }
+            }
+          } else {
+            $script:watchGoneSpin = 0
+          }
+        } else {
+          # 순수 .NET 모드: 800ms 마다 무거운 확인을 하지 않고 약 5초에 한 번만 봅니다
+          $script:watchSpin++
+          if ($script:watchSpin -ge 6) {
+            $script:watchSpin = 0
+            if ($script:calcOpen -and -not $script:closing) {
+              # 두 가지 신호를 함께 봅니다 — ① 우리가 띄운 Edge 프로세스가 끝났는지 ② 전용 프로필 창이 없는지
+              #  (WMI 조회가 실패한 경우까지 '닫힘'으로 오해하지 않게 $script:findOwnOk 도 확인)
+              $procGone = $false
+              try {
+                if ($null -ne $script:proc) { $script:proc.Refresh(); $procGone = [bool]$script:proc.HasExited }
+              } catch { $procGone = $false }
+              $altWin = [IntPtr]::Zero
+              try { $altWin = Find-OwnCalcWindow } catch { }
+              if ($procGone -and $script:findOwnOk -and $altWin -eq [IntPtr]::Zero) {
+                $script:watchGoneSpin++
+                if ($script:watchGoneSpin -ge 2) {
+                  Write-Log '계산기 창이 닫혔습니다(순수 .NET 모드) → 아이콘·백그라운드 프로세스까지 함께 종료합니다(v73).'
+                  Close-All -Reason '계산기 창 닫기(순수 .NET 모드)'
+                  return
+                }
+              } else {
+                $script:watchGoneSpin = 0
+              }
+            }
+          }
+        }
+        # v89 — 창이 최대화(풀모드)로 되돌아가면 몇 초 동안은 '적당한 크기'로 되돌립니다
+        #  (Edge 가 --window-size 를 무시하고 프로필의 최대화 상태로 늦게 바꾸는 경우가 있습니다)
+        if ($script:sizeGuardLeft -gt 0) {
+          $script:sizeGuardLeft--
+          if ($script:shown -and $script:hasW32 -and $script:hWnd -ne [IntPtr]::Zero) {
+            try {
+              if ([W32]::IsWindow($script:hWnd) -and [W32]::IsZoomed($script:hWnd)) {
+                Write-Log '계산기 창이 최대화되어 있어 적당한 크기로 되돌립니다'
+                [void][W32]::ShowWindow($script:hWnd, $SW_RESTORE)
+                Start-Sleep -Milliseconds 120
+                Place-CalcWindow
+              }
+            } catch { }
+          }
+        }
+        # v89 — 브릿지가 뜨지 못했으면 4초마다 다시 잡아 봅니다(업데이트 직후 포트 경합 회복)
+        if ($null -eq $script:bridge -and -not $script:closing -and $script:bridgeRetryLeft -gt 0) {
+          $script:bridgeSpin++
+          if ($script:bridgeSpin -ge 5) {
+            $script:bridgeSpin = 0
+            $script:bridgeRetryLeft--
+            try {
+              if (Start-BridgeLoop) { Write-Log '복사 브릿지를 다시 잡았습니다' }
+            } catch { }
+          }
+        }
+        # '아이콘 항상 위'가 켜져 있을 때만 아이콘을 다시 맨 앞으로 올립니다 (꺼 두면 그대로 둠)
+        if ($script:topMostIcon -and -not $script:note.TopMost -and -not $script:menuOpen -and -not $script:menu.Visible) { $script:note.TopMost = $true }
+        # '앱 창 항상 위'가 켜져 있으면 약 6초에 한 번 한 번 더 앞으로 고정합니다
+        #  (Edge 가 포커스를 잃거나 창을 새로 만들 때 생기는 풀림을 따라가지 않고 유지)
+        if ($script:topMostWindow -and $script:hasW32) {
+          $script:watchTopSpin++
+          if ($script:watchTopSpin -ge 8) {
+            $script:watchTopSpin = 0
+            Apply-CalcTopMost
+          }
+        }
+        # 창 자리·크기를 저장합니다 — v88 부터 창을 옮기거나 크기를 바꾸면 약 1.6초 안에 그 모드 파일에 남깁니다.
+        #  (같은 사각형이면 쓰지 않으므로, 가만히 있을 때는 파일을 건드리지 않습니다)
+        if ($script:hasW32 -and $script:hWnd -ne [IntPtr]::Zero -and $script:shown) {
+          $script:watchPosSpin++
+          if ($script:watchPosSpin -ge 2) {
+            $script:watchPosSpin = 0
+            Save-WinPos
+          }
+        }
+      } catch {
+        Write-Log ('감시 타이머 오류: ' + $_.Exception.Message)
+      }
+    })
+  $script:watch.Start()
+
+  # ── 자동 업데이트 타이머 ────────────────────────────────────
+  #  · 위젯이 다 뜨고 계산기 창까지 열린 뒤(1.2초) 한 번만 확인합니다.
+  #  · 조회·다운로드는 백그라운드 runspace 라서 화면(아이콘·창)이 0.1초도 멈추지 않습니다.
+  #  · 실패하면 로그만 남기고 이 위젯을 계속 씁니다 (팝업 없음).
+  $script:updBusy = $false
+  $script:updPs = $null
+  $script:updHandle = $null
+  try {
+    if (-not (Test-UpdateSkipped)) {
+      $script:updTimer = New-Object System.Windows.Forms.Timer
+      $script:updTimer.Interval = 1200
+      $script:updTimer.Add_Tick({
+          try {
+            $script:updTimer.Stop()
+            Start-LauncherUpdate
+          } catch { Write-Log ('업데이트 타이머 오류: ' + $_.Exception.Message) }
+        })
+      $script:updTimer.Start()
+
+      $script:updPoll = New-Object System.Windows.Forms.Timer
+      $script:updPoll.Interval = 400
+      $script:updPoll.Add_Tick({
+          try {
+            if ($script:updating) { return }
+            [void](Receive-LauncherUpdate)
+            # 확인이 끝났으면(성공·실패 모두) 더 돌리지 않습니다
+            if (-not $script:updBusy -and -not $script:updating) { $script:updPoll.Stop() }
+          } catch { Write-Log ('업데이트 확인 타이머 오류: ' + $_.Exception.Message) }
+        })
+    }
+  } catch { Write-Log ('업데이트 타이머 준비 실패(위젯은 그대로): ' + $_.Exception.Message) }
+
+  # ── RTF 클립보드 브릿지 시작 (v75 → v89) ────────────────────────────────
+  #  · 포트가 막혀 있으면 조용히 넘어가지만, 감시 타이머가 4초마다 다시 시도합니다(최대 4분).
+  #  · 요청 수신은 60ms 타이머 — WinForms 메시지 루프(STA) 위에서 클립보드를 다룹니다.
+  try {
+    Get-BridgeToken          # v93 — 앱 창 주소(?bt=)와 브릿지 검사에 숨 토큰
+  } catch { Write-Log ('브릿지 토큰 준비 실패(브릿지는 열리지 않습니다): ' + $_.Exception.Message) }
+  try {
+    if (Start-BridgeLoop) {
+      Write-Log '복사 브릿지 준비 완료'
+    } else {
+      # 업데이트 직후 구버전이 포트를 쥐고 있었다면 잠시 뒤 다시 잡아 성공합니다
+      $script:bridgeRetryLeft = 60
+      Write-Log '복사 브릿지를 잠시 뒤 다시 시도합니다(4초 간격 · 최대 4분)'
+    }
+  } catch { Write-Log ('RTF 브릿지 준비 실패(위젯은 그대로): ' + $_.Exception.Message) }
+
+  [void][System.Windows.Forms.Application]::Run($note)
+  Stop-RtfBridge
+  $script:watch.Stop()
+  $script:bootTimer.Stop()
+  try { if ($null -ne $script:openPoll) { $script:openPoll.Stop() } } catch { }
+  try { if ($null -ne $script:openEvent) { $script:openEvent.Dispose() } } catch { }
+  try { if ($null -ne $script:updTimer) { $script:updTimer.Stop() } } catch { }
+  try { if ($null -ne $script:updPoll) { $script:updPoll.Stop() } } catch { }
+  Save-WinPos
+  Save-Pos
+  # 아이콘을 닫고 나가면 Mutex 도 함께 놓습니다 — 다음 실행이 곧바로 새 위젯을 띄울 수 있게
+  Release-SingleInstance
+  Write-Log '종료'
+}
+catch {
+  $msg = $_.Exception.Message
+  Write-Log ('오류: ' + $msg)
+  try { Release-SingleInstance } catch { }
+  try {
+    Add-Type -AssemblyName System.Windows.Forms
+    [void][System.Windows.Forms.MessageBox]::Show(
+      "미니 아이콘 위젯을 열지 못했습니다.`n`n" + $msg + "`n`n로그: " + $script:LogPath,
+      '똑똑수첩 미니창', 'OK', 'Error')
+  } catch { }
+}
