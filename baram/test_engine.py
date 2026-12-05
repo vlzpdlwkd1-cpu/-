@@ -260,8 +260,8 @@ html = open(INDEX, encoding="utf-8").read()
 for token in ('id="lifeTotal"', 'id="lifeChe"', 'id="lifeMa"',
               "E.totalExp(", "여태 누적"):
     check(token in html, "index.html 에 " + token + " 있음")
-check('id="appVer"' in html and ">v8<" in html, "index.html 헤더에 버전 표기 v8 있음")
-check("var APP_VER = 'v8';" in html, "index.html APP_VER = v8")
+check('id="appVer"' in html and ">v9<" in html, "index.html 헤더에 버전 표기 v9 있음")
+check("var APP_VER = 'v9';" in html, "index.html APP_VER = v9")
 check("'무한정'" in html, "index.html 체마표에 무한정 구간 표기")
 check("isFinite(row[1])" in html, "index.html 체마표 마지막 구간(무한정) 안전 처리")
 check('id="btnRefresh"' in html, "index.html 헤더에 🔄 새로고침 버튼 있음")
@@ -273,7 +273,7 @@ check("'SKIP_WAITING'" in html, "새로고침 → 새 워커에 SKIP_WAITING 전
 
 # ── ⑧ 서비스워커 자동 업데이트 ─────────────────────────────────
 sw = open(SW, encoding="utf-8").read()
-check("baram-v8" in sw, "sw.js 캐시 버전 baram-v8")
+check("baram-v9" in sw and "baram-v8" not in sw, "sw.js 캐시 버전 baram-v9")
 check("baram-v7" not in sw and "baram-v6" not in sw and "baram-v5" not in sw, "sw.js 옛 캐시 버전(baram-v7·v6·v5) 없음")
 check("self.skipWaiting()" in sw, "sw.js install → skipWaiting()")
 check("self.clients.claim()" in sw, "sw.js activate → clients.claim()")
@@ -434,8 +434,8 @@ for token in ('id="calTitle"', 'id="calSum"', 'id="calPrev"', 'id="calNext"', 'i
 check("위 <b>사냥 기록</b>과 따로 저장돼요" in html, "index.html 달력에 '사냥 기록과 따로 저장' 안내 있음")
 check('data-tab="log"' in html and ".card-log" in html and ".cal{" in html,
       "index.html 사냥 기록 카드 안에 달력 배치")
-check("var APP_VER = 'v8';" in html and 'id="appVer"' in html,
-      "index.html 버전 v8 표기")
+check("var APP_VER = 'v9';" in html and 'id="appVer"' in html,
+      "index.html 버전 v9 표기")
 
 # 달력은 위 사냥 기록 차감(compute)과 섞이지 않는 독립 데이터
 compute_src = html[html.index("function compute(p)"):html.index("/* ───────── 렌더")]
@@ -596,9 +596,11 @@ check(ev("2,000억") == num("BaramEngine.parseExp('2,000억')"), "parseExp 호�
 check(num("BaramEngine.parseExp('19조 5,000억')") == 195000, "parseExp 호환(19조 5,000억)")
 
 # 화면 연결: 수식 미리보기 · 어제로 넘기기 · 모달 합치기
-for token in ('id="dayMerge"', 'id="btnMoveYesterday"', 'class="daymerge"', "mv.className = 'mv'",
+for token in ('id="dayMerge"', 'id="btnMoveYesterday"', 'id="btnMoveToday"', 'class="daymerge"',
+              "mvPrev.className = 'mv'", "mvNext.className = 'mv'",
               "function moveTodayLogs(", "function moveOneLog(", "function setupDayMerge(",
-              "function todayLogSum(", "function todayLogsOf(", "E.evalExpInfo", "E.evalExp("):
+              "function todayLogSum(", "function todayLogsOf(", "function dayLogSum(",
+              "function yesterdayKey(", "function shiftTsDay(", "E.evalExpInfo", "E.evalExp("):
     check(token in html, "index.html 에 " + token + " 있음")
 check("var v = E.evalExp ? E.evalExp(raw) : E.parseExp(raw);" in html,
       "날짜 모달 저장이 수식 계산(evalExp)을 씀")
@@ -606,17 +608,76 @@ check("3,395+1,220" in html, "날짜 모달·달력에 수식 예시(3,395+1,220
 
 # 넘기기는 날짜(ts)만 바꾼다 → 총 누적·남은 경험치 그대로
 today_src = html[html.index("function todayLogsOf(p)"):]
-move_src = today_src[:today_src.index("/* 날짜 모달: 오늘 기록이 있으면")]
+move_src = today_src[:today_src.index("/* 날짜 모달: 지난 날짜면")]
 check("l.eok =" not in move_src.split("function moveOneLog")[1] and "l.eok=" not in move_src.split("function moveOneLog")[1],
       "moveOneLog 는 기록 금액(eok)을 건드리지 않음")
 check("l.ts = new Date(" in move_src, "moveTodayLogs 는 기록 날짜(ts)만 하루 앞으로 옮김")
 check("p.calendar[dateStr] = Math.round((calBefore + total) * 10000) / 10000;" in html,
       "모달 합치기는 그 날짜 달력 칸에 오늘 합계를 더함")
-check("date < todayKey() ? todayLogSum(P()) : 0" in html, "합치기 버튼은 지난 날짜일 때만(오늘 기록이 있으면) 표시")
+check("date < todayKey() ? todayLogSum(p) : 0" in html and "date === todayKey()" in html,
+      "합치기 버튼은 지난 날짜(오늘→과거)와 오늘 칸(어제→오늘) 두 경우에만 표시")
 check("if (calHad) q.calendar[dateStr] = calBefore;" in html and "else delete q.calendar[dateStr];" in html,
       "되돌리기는 달력 칸도 원래대로(없던 칸은 삭제)")
 check("backup.forEach(function (b)" in html and "if (l) l.ts = b.ts;" in html,
       "되돌리기는 기록 날짜를 원래대로 복원")
+
+
+# ── ⑯ 사냥 기록 양방향 날짜 이동 ↤/↦ (v9) ─────────
+# 날짜(ts)만 하루 옮기고 시:분:초는 그대로 → 12/5 23:41 +1일 = 12/6 23:41
+_m = _re.search(r"function shiftTsDay\(ts, delta\) \{.*?\n  \}", html, _re.S)
+check(_m is not None, "index.html 에 shiftTsDay() 정의 있음")
+if _m:
+    ctx.eval(_m.group(0))
+
+    def _shift(y, mo, d, h, mi, delta):
+        expr = ("(function(){var t=shiftTsDay(new Date(%d,%d,%d,%d,%d).getTime(),%d);"
+                "var x=new Date(t);"
+                "return x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate()+' '+x.getHours()+':'+('0'+x.getMinutes()).slice(-2);})()"
+                % (y, mo - 1, d, h, mi, delta))
+        return s(expr)
+
+    for _args, _want, _why in (
+        ((2026, 12, 5, 23, 41, 1), "2026-12-6 23:41", "어제 23:41 → 오늘 23:41(시각 유지)"),
+        ((2026, 12, 6, 0, 29, -1), "2026-12-5 0:29", "오늘 00:29 → 어제 00:29"),
+        ((2026, 12, 31, 23, 59, 1), "2027-1-1 23:59", "연말 12/31 → 1/1"),
+        ((2026, 1, 1, 0, 5, -1), "2025-12-31 0:05", "연초 1/1 → 12/31"),
+        ((2026, 3, 1, 12, 0, -1), "2026-2-28 12:00", "3/1 → 2/28(2026년 평년)"),
+    ):
+        _got = _shift(*_args)
+        check(_got == _want, "shiftTsDay " + _why + " (" + str(_got) + ")")
+
+# 각 기록 줄에 ↤·↦ 두 버튼이 항상 붙고, ↦는 과거 기록일 때만 열림
+_move_one = html[html.index("function moveOneLog(id, delta)"):]
+_move_one = _move_one[:_move_one.index("/* 날짜 모달: 지난 날짜면")]
+check("mvPrev.className = 'mv'" in html and "mvNext.className = 'mv'" in html,
+      "사냥 기록 모든 줄에 ↤·↦ 버튼을 만든다")
+check("mvNext.disabled = !(key < todayKey());" in html,
+      "↦는 오늘보다 과거 기록일 때만 열림(오늘·미래 기록은 잠금)")
+check("if (todayStr(d) === todayStr()) {" not in html,
+      "예전처럼 오늘 기록에만 ↤를 다는 분기는 없앰")
+check("if (delta > 0 && calKey(new Date(target)) > todayKey())" in html,
+      "↦는 오늘보다 뒤(미래)로 못 넘어가게 막음")
+check("mvPrev.addEventListener('click', function () { moveOneLog(l.id, -1); });" in html,
+      "↤ 클릭 → moveOneLog(id, -1)")
+check("if (!mvNext.disabled) moveOneLog(l.id, 1);" in html,
+      "↦ 클릭 → moveOneLog(id, 1)")
+check("var target = shiftTsDay(l.ts, delta);" in html and "l.ts = target;" in html,
+      "한 건 이동은 ts만 바꿈(eok 유지)")
+check("x.ts = back; sortLogs(q); save(); renderAll();" in _move_one,
+      "↤·↦ 모두 [되돌리기]로 원래 날짜 복원")
+check("grid-template-columns:54px 1fr auto auto auto" in html,
+      "기록 줄 격자가 버튼 3개(↤·↦·×) 자리를 가짐")
+# 어제 기록을 오늘로 한 번에 가져오기(하단 일괄 버튼 · 오늘 달력 칸)
+check('id="btnMoveToday"' in html, "하단에 [↦ 어제 기록 오늘로] 버튼 있음")
+check("backBtn.textContent = '↦ 어제 '" in html, "하단 버튼에 어제 날짜·합계 표시")
+check("moveYesterdayLogsToToday(false)" in html, "하단 버튼은 어제 기록 전부를 오늘로")
+check("function moveYesterdayLogsToToday(alsoCal)" in html and
+      "return moveDayLogs(yesterdayKey(), todayKey(), alsoCal);" in html,
+      "어제→오늘 이동은 moveDayLogs(어제, 오늘) 공통 처리")
+check("ui.dayMergeMode = 'pull'" in html and "moveYesterdayLogsToToday(true)" in html,
+      "오늘 달력 칸에서 '어제 기록 오늘로 가져오기'(달력 칸에도 합산)")
+check("moveDayLogs(fromKey, toKey, alsoCal)" in html and "logsOnDay(p, fromKey)" in html,
+      "양방향 모두 하루치 기록 전체를 옮기는 공통 함수 사용")
 
 
 # 스크립트 블록 모두 문법 검사(실행하지 않고 컴파일만)
