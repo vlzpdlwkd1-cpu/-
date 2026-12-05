@@ -376,6 +376,42 @@ def main():
               "while (list.length > PRICE_REPORT_MAX) list.shift();" in gs,
               "v130 서버: SR_PRICE_REPORTS 최근 100건")
 
+    # ── ⑮ v131 — 비서실 14일 실사용 추이·재방문(리텐션) · 02 단가 기준일/최근 대조일 ──
+    check('id="visitPanel"' in oi_txt and 'id="vpBars"' in oi_txt and "function renderVisitTrend()" in oi_txt,
+          "v131: 비서실 14일 실사용 추이 막대")
+    check('id="vpLegend"' in oi_txt and "재방문 <b>" in oi_txt and "연속 <b>" in oi_txt,
+          "v131: 비서실 재방문·연속(리텐션) 칩")
+    check("VISIT.days = obj.days" in oi_txt and "Array.isArray(obj.week)" in oi_txt,
+          "v131: 서버 days(14일) · 예전 week(7일) 모두 대응")
+    _vb = oi_txt[oi_txt.index("function loadVisitStats()"):]
+    _vb = _vb[:_vb.index("function renderKpis")]
+    check("sangrokDeviceId" not in _vb and "deviceId" not in _vb,
+          "v131: 비서실은 서버 숫자만 받음(기기ID 없음)")
+    if gs:
+        check("days.push({ d: day, n: n })" in gs and "repeatRate7: active7 ? Math.round(rep7 * 100 / active7) : 0" in gs,
+              "v131 서버: 14일 추이·재방문율 집계")
+        check("retention: c.retention, days: c.days, week: c.week, versions: c.versions" in gs,
+              "v131 서버: visitStats 에 리텐션·14일 포함")
+        check("return hex.slice(0, 8);" in gs and "for (i = 0; i < VISIT_KEEP_DAYS; i++) {" in gs,
+              "v131 서버: 해시 8자 · 14일 보관")
+    pm = os.path.join(CALC, "data", "price-meta.json")
+    check(os.path.exists(pm), "v131: data/price-meta.json 있음")
+    if os.path.exists(pm):
+        try:
+            meta = json.loads(read(pm))
+            nprice = len(json.loads(read(os.path.join(CALC, "data", "repair-prices.json"))))
+        except Exception:
+            meta, nprice = {}, 0
+        check(bool(meta.get("basis")) and bool(meta.get("checked")),
+              "v131: 단가 기준일·최근 대조일 값")
+        check(int(meta.get("models") or 0) == nprice,
+              "v131: price-meta 모델 수 = 단가표 %d종" % nprice)
+    check('id="rpBasis"' in index and 'id="rpBasisFull"' in index and "function paintBasis(meta)" in index,
+          "v131: 02 상단·하단 단가 기준일 표시")
+    check("SB.get('price-meta')" in index and 'id="rpBasis"' in std,
+          "v131: 단일 파일 배포본에도 기준일")
+    check("'./data/price-meta.json'" in sw, "v131: sw.js DATA 에 price-meta.json")
+
     print()
     if fails:
         print("RESULT: FAIL %d / %d" % (len(fails), len(oks) + len(fails)))

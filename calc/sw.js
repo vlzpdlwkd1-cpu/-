@@ -1,9 +1,10 @@
 /* 똑똑수첩 — 오프라인 캐시 */
-const CACHE = 'sangrok-calc-v130';
+const CACHE = 'sangrok-calc-v131';
 /* 화면(index.html)과 따로 두는 정적 데이터 — v80 */
 const DATA = [
   './data/repair-prices.json',
-  './data/waterproof.json'
+  './data/waterproof.json',
+  './data/price-meta.json'
 ];
 const ASSETS = [
   './',

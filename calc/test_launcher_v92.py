@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 95
-WEB_VER = "v130"
+WEB_VER = "v131"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -2145,14 +2145,14 @@ check('action=visitStats' in office_index_txt and 'function loadVisitStats()' in
 check('id="visitToday"' in office_index_txt and 'id="visitWeek"' in office_index_txt,
       "v129: 비서실 '오늘 실사용 · 7일' 숫자 자리")
 check('오늘 실사용' in office_index_txt and '7일' in office_index_txt, "v129: 비서실 접속 카운터 문구")
-check("const CACHE = 'sangteol-v10'" in open(os.path.join(OFFICE, "sw.js"), encoding="utf-8").read(),
-      "v129: 비서실 서비스워커 캐시 sangteol-v10")
+check("const CACHE = 'sangteol-v11'" in open(os.path.join(OFFICE, "sw.js"), encoding="utf-8").read(),
+      "v131: 비서실 서비스워커 캐시 sangteol-v11")
 
 # ④ 똑똑수첩 — 초대코드 인증 기기만, 하루 1회, 조용히 visit
 check('<script id="visit-ping">' in index and '<script id="visit-ping">' in std,
       "v129: 웹·단일 파일에 접속 핑 스크립트")
 check("var KEY = 'sangteol.visitPing.v1';" in index, "v129: 하루 1회 표식(sangteol.visitPing.v1)")
-check("var PING_VER = 'v130';" in index, "v129: 핑에 앱 버전을 실음")
+check(("var PING_VER = '%s';" % WEB_VER) in index, "v129: 핑에 앱 버전을 실음")
 check("if(ls(KEY) === day) return;" in index, "v129: 같은 날 두 번 보내지 않음")
 check("if(!apiUrl || !code || !dev) return;" in index, "v129: 인증 전 기기는 세지 않음")
 check("+ '?action=visit'" in index and "'&code=' + encodeURIComponent(code)" in index
@@ -2230,7 +2230,7 @@ check("deviceId" not in _check_gs.split("var rec = {")[1].split("};\n  if (!rec.
 check("if (!isAdmin_(key)) return { ok: false, reason: 'unauthorized' };" in _check_gs.split("function priceReports_")[1].split("function reportPrice_")[0],
       "v130 서버: priceReports 는 관리자 키 없으면 거절")
 check("writePriceReports_([]);" in _check_gs, "v130 서버: clear=1 이면 제보 목록 비우기")
-check("var SERVER_VER = 6;" in _check_gs, "v130 서버: 서버 버전 6 표시")
+check("var SERVER_VER = 7;" in _check_gs, "v131 서버: 서버 버전 7 표시")
 check("return { ok: true, server: SERVER_VER, dataSavedAt:" in _check_gs, "v130 서버: ping 응답")
 
 # ③ D6 — 키보드 단축키
@@ -2270,7 +2270,68 @@ check(("const CACHE = 'sangrok-calc-" + WEB_VER + "'") in sw, "v130: sw.js 캐�
 check(('var VER = \'' + WEB_VER + '\'') in index and ('id="amVer">' + WEB_VER + '<') in index,
       "v130: 화면 버전 %s" % WEB_VER)
 check(("v%d" % WEB_VER_NUM) in str(ver.get("note", "")) and "런처 v%d" % LAUNCHER_VER in str(ver.get("note", "")),
-      "v130: launcher-version.json note 에 웹 v130 · 런처 v95")
+      "v131: launcher-version.json note 에 웹 v131 · 런처 v95")
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# v131 — 비서실 실사용 추이·리텐션(14일) · 02 예상수리비 단가 기준일/최근 대조일
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# ① 서버 — 14일 추이 · 재방문(리텐션) 집계
+check("function visitCounts_(map)" in GS and "days.push({ d: day, n: n })" in GS,
+      "v131 서버: 14일 날짜별 집계(days)")
+check("cnt7[h] = (cnt7[h] || 0) + 1;" in GS and "cnt14[h] = (cnt14[h] || 0) + 1;" in GS,
+      "v131 서버: 7일·14일 기기별 방문 일수")
+check("function repeat(o)" in GS and "repeatRate7: active7 ? Math.round(rep7 * 100 / active7) : 0" in GS,
+      "v131 서버: 재방문 기기 수·재방문율")
+check("streak: streak" in GS and "newToday: todayN - returning" in GS,
+      "v131 서버: 연속 방문·오늘 처음 온 기기")
+check("retention: c.retention, days: c.days, week: c.week, versions: c.versions" in GS,
+      "v131 서버: visitStats 에 리텐션·14일 포함(숫자만)")
+check("active14" in GS and "return { ok: true, day: c.day, today: c.today, active7: c.active7, active14: c.active14 };" in GS,
+      "v131 서버: visit 응답에도 14일 활성")
+check("return hex.slice(0, 8);" in GS, "v131 서버: 해시 8자(14일치를 속성 한도 안에)")
+check("for (i = 0; i < VISIT_KEEP_DAYS; i++) {" in GS, "v131 서버: 정확히 14일만 보관")
+_v131_blk = GS[GS.index("function visitCounts_(map)"):GS.index("/* visit — 초대코드를 통과한")]
+check("deviceId" not in _v131_blk,
+      "v131 서버: 집계 함수는 기기ID를 받지도 쓰지도 않음")
+check('"ok", "day", "today", "active7", "active14", "retention", "days", "week", "versions"' in GS or
+      "retention: c.retention, days: c.days" in GS,
+      "v131 서버: 응답 필드 고정")
+
+# ② 비서실 화면 — 추이 막대 · 리텐션 칩
+check('id="visitPanel"' in office_index_txt and 'id="vpBars"' in office_index_txt,
+      "v131: 비서실에 실사용 추이 패널(막대)")
+check('id="vpLegend"' in office_index_txt and 'id="vpFoot"' in office_index_txt,
+      "v131: 비서실에 리텐션 요약(재방문·연속·14일)")
+check("function renderVisitTrend()" in office_index_txt and "VISIT.days = obj.days" in office_index_txt,
+      "v131: 비서실이 visitStats 의 days 를 그대로 그림")
+check("Array.isArray(obj.days)" in office_index_txt and "Array.isArray(obj.week)" in office_index_txt,
+      "v131: 서버가 v129(7일)여도 화면이 깨지지 않음")
+check("재방문 <b>" in office_index_txt and "연속 <b>" in office_index_txt,
+      "v131: 비서실 '재방문 N% · 연속 N' 표기")
+check("익명 해시 집계" in office_index_txt, "v131: 비서실에 집계 방식 안내(개인정보 없음)")
+check('class="VP"' not in office_index_txt and 'vp-bar' in office_index_txt, "v131: 막대 스타일(vp-bar)")
+_vis_blk = office_index_txt[office_index_txt.index("function loadVisitStats()"):]
+_vis_blk = _vis_blk[:_vis_blk.index("function renderKpis")]
+check("deviceId" not in _vis_blk and "sangrokDeviceId" not in _vis_blk,
+      "v131: 비서실은 기기ID를 읽지 않음(서버 숫자만)")
+
+# ③ 02 예상수리비 — 단가 기준일 / 최근 대조일
+check(os.path.exists(os.path.join(HERE, "data", "price-meta.json")), "v131: data/price-meta.json 있음")
+_meta = json.load(open(os.path.join(HERE, "data", "price-meta.json"), encoding="utf-8"))
+check(bool(_meta.get("basis")) and bool(_meta.get("checked")) and int(_meta.get("models") or 0) == len(json.load(open(REPAIR, encoding="utf-8"))),
+      "v131: 기준일·대조일·모델 수가 단가표와 맞음 (%s / %s / %s종)" % (_meta.get("basis"), _meta.get("checked"), _meta.get("models")))
+check('id="rpBasis"' in index and 'id="rpBasisFull"' in index, "v131: 02 상단·하단 기준일 자리")
+check("function paintBasis(meta)" in index and "SB.get('price-meta')" in index,
+      "v131: data/price-meta.json 을 받아 기준일을 그림")
+check("단가 기준일 <b>" in index and "최근 대조일 <b>" in index, "v131: 하단에 단가 기준일·최근 대조일 문구")
+check("단가 ' + mdDate(basis) + ' · 대조 ' + mdDate(checked)" in index, "v131: 상단에 짧은 기준·대조 표기")
+check('id="rpBasis"' in std and 'id="rpBasisFull"' in std and "function paintBasis(meta)" in std,
+      "v131: 단일 파일 배포본에도 기준일 표시")
+_sw = open(SW, encoding="utf-8").read()
+check("'./data/price-meta.json'" in _sw, "v131: sw.js DATA 에 price-meta.json")
+check("price-meta" in open(os.path.join(HERE, "build_standalone.py"), encoding="utf-8").read(),
+      "v131: 단일 파일 빌드에 price-meta 포함")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))

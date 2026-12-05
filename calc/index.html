@@ -3214,6 +3214,15 @@
   .rp-retry:active{transform:scale(.98)}
   .rp-note{margin:0;font-size:9.5px;line-height:1.4;font-weight:600;color:var(--ink-faint)}
   .rp-note b{font-weight:800;color:var(--ink-dim)}
+  /* v131 — 단가 기준일·최근 대조일 */
+  .snps-head .side.rp-basis-side{font-size:10.5px;font-weight:750;color:#7E8CA3;letter-spacing:-.01em}
+  .rp-basis{
+    margin:5px 0 0;display:flex;align-items:center;gap:0;flex-wrap:wrap;
+    font-size:9.5px;line-height:1.45;font-weight:700;color:var(--ink-faint);
+  }
+  .rp-basis b{font-weight:850;color:#4E5E78;font-variant-numeric:tabular-nums}
+  .rp-basis .rb-dot{margin:0 5px;color:#C7D0DD}
+  .rp-basis .rb-when{display:inline-flex;align-items:center;gap:3px}
   .rp-toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(20,40,80,.92);color:#fff;
     font-size:11px;font-weight:800;padding:7px 14px;border-radius:999px;z-index:60}
   /* v130 — 단가 오류 제보(C3) */
@@ -3646,7 +3655,7 @@ if(!window.bridgeHeaders){ window.bridgeHeaders = function(h){ return h || {}; }
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v130';
+  var VER = 'v131';
   var EMB = window.__SB_DATA__ || {};
   var cache = {};
   function get(name){
@@ -4086,7 +4095,7 @@ if(!window.bridgeHeaders){ window.bridgeHeaders = function(h){ return h || {}; }
   <section class="page repair" id="page-repair" role="tabpanel">
     <header class="snps-head">
       <div class="t"><span class="dot"></span>예상수리비 조회 · 삼성전자서비스 공개 기준</div>
-      <span class="side" id="rpBasis">공식 단가</span>
+      <span class="side rp-basis-side" id="rpBasis">공식 단가</span>
     </header>
 
     <div class="rp-series" id="rpSeries" role="tablist" aria-label="계열 선택"></div>
@@ -4136,6 +4145,8 @@ if(!window.bridgeHeaders){ window.bridgeHeaders = function(h){ return h || {}; }
     </div>
 
     <p class="rp-note">※ 삼성전자서비스 AI CS Bot(<b>chat?channel_id=PCB</b>) 공개 단가 · 실제 수리 시 부품 수급·점검에 따라 달라질 수 있습니다.</p>
+    <!-- v131 — 단가 기준일 / 최근 대조일 (data/price-meta.json) -->
+    <p class="rp-basis" id="rpBasisFull"></p>
     <div class="rp-toast" id="rpToast" hidden>복사됨</div>
 
     <div class="rpr" id="rpRepModal" hidden role="dialog" aria-modal="true" aria-labelledby="rpRepTitle">
@@ -8497,7 +8508,7 @@ if(!window.bridgeHeaders){ window.bridgeHeaders = function(h){ return h || {}; }
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v130</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v131</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <button class="am-ok" type="button" id="amOk">확인</button>
@@ -8507,7 +8518,7 @@ if(!window.bridgeHeaders){ window.bridgeHeaders = function(h){ return h || {}; }
 <script id="about-card">
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v130';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v131';   /* sw.js 캐시 버전과 함께 올립니다 */
   var brand = document.getElementById('brandBtn');
   var modal = document.getElementById('aboutModal');
   var verEl = document.getElementById('amVer');
@@ -17298,7 +17309,7 @@ window.SecureData = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v130';
+  var PING_VER = 'v131';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -17846,6 +17857,36 @@ window.VisitPing = (function(){
   window.__repairSelected = function(){ return (model && model.model) || ''; };
   }
 
+  /* ── v131 — 단가 기준일 · 최근 대조일 (data/price-meta.json) ──
+     값은 데이터 파일에만 두고, 주간·월간 대조 액션이 이 파일의 checked/basis 를 고칩니다. */
+  function tx(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+  function mdDate(s){
+    var p = String(s || '').split('-');
+    return p.length === 3 ? (Number(p[1]) + '.' + p[2]) : String(s || '');
+  }
+  function paintBasis(meta){
+    if(!meta || typeof meta !== 'object') return;
+    var basis = String(meta.basis || ''), checked = String(meta.checked || '') || basis;
+    var side = document.getElementById('rpBasis');
+    if(side){
+      side.textContent = basis ? ('단가 ' + mdDate(basis) + ' · 대조 ' + mdDate(checked)) : '공식 단가';
+      side.title = '단가 기준일 ' + (basis || '-') + ' · 최근 대조일 ' + (checked || '-') +
+        (meta.source ? '\n' + meta.source : '');
+    }
+    var full = document.getElementById('rpBasisFull');
+    if(full){
+      var n = Number(meta.models) || REPAIR_PRICES.length;
+      full.innerHTML = '<span class="rb-when">단가 기준일 <b>' + tx(basis || '-') + '</b></span>' +
+        '<span class="rb-dot">·</span><span class="rb-when">최근 대조일 <b>' + tx(checked || '-') + '</b></span>' +
+        '<span class="rb-dot">·</span><b>' + n + '</b>종' +
+        (meta.schedule ? '<span class="rb-dot">·</span>' + tx(meta.schedule) : '');
+    }
+  }
+
   /* ── 단가표 불러오기 (v74) ── */
   function start(){
     if(errEl) errEl.hidden = true;
@@ -17867,6 +17908,10 @@ window.VisitPing = (function(){
   }
   if(retryEl) retryEl.addEventListener('click', function(){ if(window.SB) SB.clear('repair-prices'); start(); });
   start();
+  /* v131 — 기준일·대조일은 따로 받아 옵니다(느려도 단가표 화면을 막지 않음) */
+  if(window.SB && SB.get){
+    SB.get('price-meta').then(paintBasis).catch(function(){ /* 없으면 '공식 단가' 그대로 */ });
+  }
 })();
 </script>
 
