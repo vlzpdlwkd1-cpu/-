@@ -1381,7 +1381,7 @@
       var pretty = String(raw).trim().replace(/\s/g, '');
       if (/^\d{4,}$/.test(pretty)) pretty = pretty.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
       el.textContent = (scaled ? '게임 원단위 ' : '입력 ') + pretty + ' → ' +
-        E.formatStat(value) + '(으)로 계산했어요.';
+        E.formatStat(value) + ' · 만 단위로 자동 변환';
       el.classList.add('on');
     }
     [['curChe', 'che'], ['curMa', 'ma'], ['tgtChe', 'tche'], ['tgtMa', 'tma']].forEach(function (pair) {
