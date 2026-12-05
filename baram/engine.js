@@ -110,6 +110,21 @@
 
   function round1(v) { return Math.round(v * 10) / 10; }
 
+  /* 구간표 처음(0만)부터 현재 스탯까지, 여태 쌓아 온 경험치(억)
+     체마표의 최하단(0만) 기준이라 '이 체력·마력이 되기까지 쓴 경험치'입니다. */
+  function expFromStart(typeKey, statKey, to) {
+    return expBetween(typeKey, statKey, 0, to);
+  }
+
+  /* 직업 + 현재 체마 → 여태 누적 경험치 (체력/마력/합계, 단위 억)
+     기준점은 각 구간표의 시작(0만). */
+  function totalExp(jobKey, che, ma) {
+    var job = JOBS[jobKey] || JOBS.rogue;
+    var c = expFromStart(job.type, 'che', che);
+    var m = expFromStart(job.type, 'ma', ma);
+    return { che: c, ma: m, total: round1(c + m) };
+  }
+
   /* 직업 + 현재/목표 체마 → 필요 경험치 3종 */
   function needExp(jobKey, curChe, curMa, tgtChe, tgtMa) {
     var job = JOBS[jobKey] || JOBS.rogue;
@@ -255,6 +270,8 @@
     JOBS: JOBS,
     STAT_MAX: STAT_MAX,
     expBetween: expBetween,
+    expFromStart: expFromStart,
+    totalExp: totalExp,
     needExp: needExp,
     addExp: addExp,
     stageIndex: stageIndex,
