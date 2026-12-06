@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" class="locked">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -653,9 +653,141 @@
     padding: 5px 12px;
   }
   .run-btn:disabled { opacity: .55; box-shadow: none; cursor: default; }
+  /* ── 🔒 전용 잠금 화면(v6) ─────────────────────────── */
+  html.locked .app { display: none !important; }
+  html.locked .toast { display: none !important; }
+  .lockscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(900px 420px at 50% -8%, rgba(109, 93, 246, 0.20), transparent 62%),
+      var(--bg);
+  }
+  html.locked .lockscreen { display: flex; }
+  .lock-card {
+    width: 100%;
+    max-width: 330px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    padding: 26px 20px 20px;
+    border-radius: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: 0 18px 48px rgba(22, 25, 34, 0.14);
+    text-align: center;
+  }
+  .lock-ico {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 2px;
+    border-radius: 19px;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(109, 93, 246, 0.28);
+  }
+  .lock-title {
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+  }
+  .lock-sub { font-size: 12px; color: var(--muted); line-height: 1.55; }
+  .lock-pin {
+    width: 100%;
+    margin-top: 2px;
+    padding: 13px 10px;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 0.55em;
+    text-indent: 0.55em;
+    text-align: center;
+    outline: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .lock-pin:focus { border-color: rgba(109, 93, 246, 0.55); }
+  .lock-btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 14px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(109, 93, 246, 0.26);
+  }
+  .lock-btn:disabled { opacity: 0.6; box-shadow: none; }
+  .lock-err { min-height: 15px; font-size: 11.5px; font-weight: 700; color: #D9453A; }
+  .lock-foot { font-size: 10px; color: var(--muted); letter-spacing: 0.2px; }
+  .lock-card.shake { animation: lockshake .34s ease; }
+  @keyframes lockshake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(3px); }
+  }
+  .lockbox {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 11px 12px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .lockbox-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .lockbox-name { font-size: 12.5px; font-weight: 800; }
+  .lockbox-state {
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .lockbox-state.on { color: #1E9E5C; background: rgba(47, 191, 113, 0.13); border-color: rgba(47, 191, 113, 0.3); }
 </style>
+<script>
+/* 첫 페인트 전에 잠금 상태 결정(깜빡임·노출 방지). 실제 키 복호화는 본 스크립트가 한다. */
+(function () {
+  try {
+    var raw = localStorage.getItem("agentalk_api_keys_v2") || localStorage.getItem("agentalk_api_keys_v1");
+    var k = raw ? JSON.parse(raw) : null;
+    var open = localStorage.getItem("agentalkUnlocked") === "1" && k && (k.openrouter || k.gemini);
+    if (!open) document.documentElement.classList.add("locked");
+  } catch (e) { /* 저장소를 못 읽으면 잠근 채로 시작 */ }
+})();
+</script>
 </head>
 <body>
+<div class="lockscreen" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <div class="lock-card">
+    <div class="lock-ico" aria-hidden="true">🔒</div>
+    <div class="lock-title" id="lockTitle">AI 토론방 · 전용 잠금</div>
+    <div class="lock-sub">이 폰에서만 여는 방이에요.<br>PIN을 넣으면 4대장 키가 자동으로 채워져요.</div>
+    <input class="lock-pin" id="lockPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8"
+           placeholder="••••" autocomplete="off" spellcheck="false" aria-label="잠금 PIN">
+    <div class="lock-err" id="lockErr" role="status" aria-live="polite"></div>
+    <button class="lock-btn" id="lockBtn" type="button">잠금 풀기</button>
+    <div class="lock-foot">agentalk v6 · 상털이 비서실</div>
+  </div>
+</div>
 <div class="app">
   <header>
     <div class="head-left">
@@ -664,7 +796,7 @@
           <span class="room-title" id="roomTitle">🤖 AI 토론방</span>
           <span class="mode-badge" id="modeBadge">💎 유료 4대장</span>
         </div>
-        <div class="room-sub" id="roomSub">GPT · 클로드 · 제미나이 · 딥시크 · v5</div>
+        <div class="room-sub" id="roomSub">GPT · 클로드 · 제미나이 · 딥시크 · v6</div>
       </div>
     </div>
     <div class="head-right">
@@ -803,12 +935,40 @@
 
     <div class="map-box" id="mapBox"></div>
 
+    <div class="lockbox">
+      <div class="lockbox-top">
+        <span class="lockbox-name">🔒 잠금 · 비밀번호(PIN)</span>
+        <span class="lockbox-state" id="lockState">잠김</span>
+      </div>
+      <div class="key-hint">
+        처음 PIN은 <b>7777</b>이에요. 한 번 풀면 이 폰에서는 다시 묻지 않아요. PIN을 바꾸면 새 PIN이 이 폰에만 저장되고, 기기·브라우저가 바뀌면 다시 물어요.
+      </div>
+      <div class="sheet-actions" style="justify-content:flex-start">
+        <button class="btn-ghost" type="button" onclick="openLockScreen()">🔒 잠금 다시 걸기</button>
+        <button class="btn-ghost" type="button" onclick="openPinSheet()">🔑 PIN 변경</button>
+      </div>
+    </div>
+
     <div class="sheet-actions">
       <button class="btn-ghost" type="button" id="setClear">키 지우기</button>
       <button class="btn-ghost" type="button" onclick="closeSettings()">닫기</button>
       <button class="send-btn" type="button" id="setSave">저장</button>
     </div>
-    <div class="key-hint" style="text-align:center">agentalk v5 · 상털이 비서실</div>
+    <div class="key-hint" style="text-align:center">agentalk v6 · 상털이 비서실</div>
+  </div>
+</div>
+
+<div class="mask" id="pinMask" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+    <div class="sheet-title" id="pinTitle">🔑 PIN 변경</div>
+    <div class="sheet-desc">새 PIN(숫자 4~8자리)을 두 번 넣어 주세요. 이 폰에만 저장되고, 기본 7777은 예비로 남아 있어요.</div>
+    <input class="sheet-input" id="pinNew1" type="password" inputmode="numeric" maxlength="8" placeholder="새 PIN" autocomplete="off" spellcheck="false">
+    <input class="sheet-input" id="pinNew2" type="password" inputmode="numeric" maxlength="8" placeholder="새 PIN 한 번 더" autocomplete="off" spellcheck="false">
+    <div class="lock-err" id="pinErr" role="status" aria-live="polite"></div>
+    <div class="sheet-actions">
+      <button class="btn-ghost" type="button" onclick="closePinSheet()">취소</button>
+      <button class="send-btn" type="button" id="pinSave">변경</button>
+    </div>
   </div>
 </div>
 
@@ -832,6 +992,228 @@ function agentMeta(who) { return AGENTS[who] || LEGACY_AGENTS[who] || null; }
 const KEY_STORE = "agentalk_api_keys_v2";
 const KEY_STORE_V1 = "agentalk_api_keys_v1";
 const MODE_STORE = "agentalk_mode_v1";
+
+/* ── 🔒 전용 잠금 · 키 보관함(v6) ─────────────────────── */
+/* 평문 키는 코드에 없다. PIN은 저장하지 않고, PBKDF2(SHA-256, 100,000회)로 만든 키로
+   AES-256-GCM 암호문을 풀 수 있는지만 확인한다. */
+const LOCK_FLAG = "agentalkUnlocked";
+const VAULT_LOCAL = "agentalk_vault_local_v1";
+const VAULT = {"iter": 100000, "salt": "+SDvujkNmyFtVVmHTgl7Nw==", "iv": "yQSW6rVcCA/DCvuI", "ct": "CkW205k2af2RmUTf8n10mKIY0hdIlPrqJkKcV0K0P4CldAEsohdRoLvFqRpfk29TtEzHV/HAlCRQ29Qnzp1JE1psJtYxAY1cOCAR3gEfIDqc0fIFfy6wbrQiTbJt0PPUOSdgesyKWgLidCLlnIyQvBJ27Cl0bS77Ije30reIvJPR/xlHZMqW8JuE9Aqhc198GJBWLPQ/55I6eqwxr8RHht5qDEr6Di+Y4SUFgbuG"};
+
+function b64ToBytes(s) {
+  const bin = atob(String(s || "").replace(/\s+/g, ""));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function bytesToB64(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+async function deriveVaultKey(pin, salt, iter) {
+  const raw = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: salt, iterations: iter || 100000, hash: "SHA-256" },
+    raw,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["decrypt", "encrypt"]
+  );
+}
+
+async function openVault(vault, pin) {
+  const key = await deriveVaultKey(pin, b64ToBytes(vault.salt), vault.iter);
+  const plain = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: b64ToBytes(vault.iv) },
+    key,
+    b64ToBytes(vault.ct)
+  );
+  const obj = JSON.parse(new TextDecoder().decode(plain));
+  if (!obj || typeof obj !== "object") throw new Error("빈 보관함");
+  return obj;
+}
+
+function savedPinVault() {
+  try {
+    const v = JSON.parse(localStorage.getItem(VAULT_LOCAL) || "null");
+    return v && v.salt && v.iv && v.ct ? v : null;
+  } catch (e) { return null; }
+}
+
+function vaultKeysPresent() {
+  const k = loadKeys();
+  return !!(k.openrouter || k.gemini);
+}
+
+function lockNeeded() {
+  return !(localStorage.getItem(LOCK_FLAG) === "1" && vaultKeysPresent());
+}
+
+function lockErr(msg, good) {
+  const el = document.getElementById("lockErr");
+  if (!el) return;
+  el.textContent = msg || "";
+  el.style.color = good ? "#1E9E5C" : "";
+}
+
+function lockShake() {
+  const card = document.querySelector(".lock-card");
+  if (!card) return;
+  card.classList.remove("shake");
+  void card.offsetWidth;
+  card.classList.add("shake");
+}
+
+function updateLockBox() {
+  const state = document.getElementById("lockState");
+  if (!state) return;
+  const on = localStorage.getItem(LOCK_FLAG) === "1" && vaultKeysPresent();
+  state.textContent = on ? "해제됨 · 이 폰" : "잠김";
+  state.className = "lockbox-state" + (on ? " on" : "");
+}
+
+function closeLockScreen() {
+  document.documentElement.classList.remove("locked");
+  lockErr("");
+}
+
+function openLockScreen(quiet) {
+  localStorage.removeItem(LOCK_FLAG);
+  closeSettings();
+  closeSheet();
+  closePinSheet();
+  document.documentElement.classList.add("locked");
+  lockErr("");
+  const pin = document.getElementById("lockPin");
+  pin.value = "";
+  updateLockBox();
+  if (!quiet) setTimeout(() => pin.focus(), 90);
+}
+
+function bootLock() {
+  if (!window.crypto || !crypto.subtle) {
+    lockErr("이 브라우저에서는 잠금 해제(암호 해독)를 쓸 수 없어요 — Chrome·Safari 최신 버전으로 열어 주세요");
+  }
+  if (lockNeeded()) {
+    document.documentElement.classList.add("locked");
+    updateLockBox();
+    setTimeout(() => {
+      const pin = document.getElementById("lockPin");
+      if (pin) pin.focus();
+    }, 160);
+  } else {
+    closeLockScreen();
+    updateLockBox();
+  }
+}
+
+let unlocking = false;
+async function tryUnlock() {
+  const pinInput = document.getElementById("lockPin");
+  const btn = document.getElementById("lockBtn");
+  const pin = String(pinInput.value || "").replace(/\D+/g, "");
+  if (unlocking) return;
+  if (pin.length < 4) {
+    lockErr("PIN을 넣어 주세요");
+    lockShake();
+    pinInput.focus();
+    return;
+  }
+  unlocking = true;
+  btn.disabled = true;
+  btn.textContent = "확인 중…";
+  lockErr("");
+  let payload = null;
+  const tries = [];
+  const local = savedPinVault();
+  if (local) tries.push(local);
+  tries.push(VAULT);
+  for (const v of tries) {
+    try { payload = await openVault(v, pin); break; } catch (e) { payload = null; }
+  }
+  if (!payload || (!payload.openrouter && !payload.gemini)) {
+    unlocking = false;
+    btn.disabled = false;
+    btn.textContent = "잠금 풀기";
+    lockErr("PIN이 맞지 않아요. 다시 넣어 주세요");
+    lockShake();
+    pinInput.value = "";
+    pinInput.focus();
+    return;
+  }
+  /* 성공: 이미 넣어 둔 키는 그대로 두고 빈 칸만 채운다 */
+  const keys = loadKeys();
+  const next = {
+    openrouter: keys.openrouter || String(payload.openrouter || "").trim(),
+    gemini: keys.gemini || String(payload.gemini || "").trim(),
+    openai: keys.openai,
+    customBase: keys.customBase,
+    customToken: keys.customToken,
+    customModel: keys.customModel
+  };
+  localStorage.setItem(KEY_STORE, JSON.stringify(next));
+  if (localStorage.getItem(MODE_STORE) === null) localStorage.setItem(MODE_STORE, "free");
+  localStorage.setItem(LOCK_FLAG, "1");
+  unlocking = false;
+  btn.disabled = false;
+  btn.textContent = "잠금 풀기";
+  pinInput.value = "";
+  closeLockScreen();
+  render();
+  updateLockBox();
+  showToast("잠금 해제! 4대장 키를 채웠어요 · " + modeName(loadMode()), 3600);
+}
+
+function openPinSheet() {
+  document.getElementById("pinNew1").value = "";
+  document.getElementById("pinNew2").value = "";
+  document.getElementById("pinErr").textContent = "";
+  document.getElementById("pinMask").hidden = false;
+  setTimeout(() => document.getElementById("pinNew1").focus(), 60);
+}
+
+function closePinSheet() {
+  const m = document.getElementById("pinMask");
+  if (m) m.hidden = true;
+}
+
+async function saveNewPin() {
+  const a = String(document.getElementById("pinNew1").value || "").replace(/\D+/g, "");
+  const b = String(document.getElementById("pinNew2").value || "").replace(/\D+/g, "");
+  const err = document.getElementById("pinErr");
+  err.textContent = "";
+  if (!/^\d{4,8}$/.test(a)) { err.textContent = "숫자 4~8자리로 정해 주세요"; return; }
+  if (a !== b) { err.textContent = "두 번 넣은 PIN이 서로 달라요"; return; }
+  const keys = loadKeys();
+  if (!keys.openrouter && !keys.gemini) { err.textContent = "저장된 키가 없어 PIN을 바꿀 수 없어요"; return; }
+  const btn = document.getElementById("pinSave");
+  btn.disabled = true;
+  try {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveVaultKey(a, salt, 100000);
+    const body = JSON.stringify({ openrouter: keys.openrouter, gemini: keys.gemini });
+    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, new TextEncoder().encode(body));
+    localStorage.setItem(VAULT_LOCAL, JSON.stringify({
+      iter: 100000,
+      salt: bytesToB64(salt),
+      iv: bytesToB64(iv),
+      ct: bytesToB64(ct)
+    }));
+    localStorage.setItem(LOCK_FLAG, "1");
+    closePinSheet();
+    updateLockBox();
+    showToast("PIN을 바꿨어요 — 이 폰에서는 새 PIN " + a.length + "자리로 열려요 (기본 7777은 예비로 남아 있어요)", 4400);
+  } catch (e) {
+    err.textContent = "PIN을 바꾸지 못했어요 — 잠시 뒤 다시 시도해 주세요";
+  } finally {
+    btn.disabled = false;
+  }
+}
 
 const OR_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions";
 const OPENAI_ENDPOINT = "https://api.openai.com/v1/chat/completions";
@@ -1754,6 +2136,29 @@ document.getElementById("sheetInput").addEventListener("keydown", (e) => {
 /* 설정 시트 이벤트 */
 document.getElementById("setSave").addEventListener("click", saveKeys);
 document.getElementById("setClear").addEventListener("click", clearKeys);
+document.getElementById("lockBtn").addEventListener("click", tryUnlock);
+document.getElementById("lockPin").addEventListener("input", (e) => {
+  const digits = e.target.value.replace(/\D+/g, "");
+  if (e.target.value !== digits) e.target.value = digits;
+  lockErr("");
+});
+document.getElementById("lockPin").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); tryUnlock(); }
+});
+document.getElementById("pinSave").addEventListener("click", saveNewPin);
+document.getElementById("pinMask").addEventListener("click", (e) => {
+  if (e.target.id === "pinMask") closePinSheet();
+});
+["pinNew1", "pinNew2"].forEach((id) => {
+  document.getElementById(id).addEventListener("input", (e) => {
+    const digits = e.target.value.replace(/\D+/g, "");
+    if (e.target.value !== digits) e.target.value = digits;
+    document.getElementById("pinErr").textContent = "";
+  });
+  document.getElementById(id).addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); saveNewPin(); }
+  });
+});
 document.getElementById("setMask").addEventListener("click", (e) => {
   if (e.target.id === "setMask") closeSettings();
 });
@@ -1764,6 +2169,7 @@ document.getElementById("setMask").addEventListener("click", (e) => {
 });
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
+  if (!document.getElementById("pinMask").hidden) { closePinSheet(); return; }
   if (!document.getElementById("setMask").hidden) closeSettings();
   else if (!document.getElementById("sheetMask").hidden) closeSheet();
 });
@@ -1828,6 +2234,7 @@ if ("serviceWorker" in navigator) {
 }
 
 render();
+bootLock();
 </script>
 </body>
 </html>
