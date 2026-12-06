@@ -460,20 +460,52 @@
   .logsum{display:flex;gap:6px;font-size:10px;color:#6b4a2e;flex-wrap:wrap}
   .logsum b{color:#7a3b2a}
   .card-log ul.loglist{flex:1;min-height:0}
-  ul.loglist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
-  ul.loglist li{
+  ul.loglist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+  ul.loglist li.logrow{
     display:grid;grid-template-columns:54px 1fr auto auto auto;align-items:center;gap:4px;
     font-size:11px;padding:5px 6px;border-radius:3px;background:#fff8e7aa;border:1px solid #d5bd8e;
   }
-  ul.loglist li .t{color:#8a6a3f;font-size:10px}
-  ul.loglist li .e{color:#7a3b2a}
-  ul.loglist li .d{font-size:10px;color:#a5834f}
-  ul.loglist li .x{border:0;background:transparent;color:#a5834f;cursor:pointer;font-size:12px;line-height:1;padding:2px 3px}
-  ul.loglist li .x:hover{color:#a83232}
-  ul.loglist li .mv{border:0;background:transparent;color:#a5834f;cursor:pointer;font-size:13px;line-height:1;padding:2px 2px;border-radius:3px}
-  ul.loglist li .mv:hover:not(:disabled){color:#7a3b2a;background:#e6c97944}
-  ul.loglist li .mv:disabled{color:#cdbb98;cursor:default}
-  ul.loglist li.new{animation:pop .35s ease}
+  ul.loglist li.logrow .t{color:#8a6a3f;font-size:10px}
+  ul.loglist li.logrow .e{color:#7a3b2a}
+  ul.loglist li.logrow .d{font-size:10px;color:#a5834f}
+  ul.loglist li.logrow .x{border:0;background:transparent;color:#a5834f;cursor:pointer;font-size:12px;line-height:1;padding:2px 3px}
+  ul.loglist li.logrow .x:hover{color:#a83232}
+  ul.loglist li.logrow .mv{border:0;background:transparent;color:#a5834f;cursor:pointer;font-size:13px;line-height:1;padding:2px 2px;border-radius:3px}
+  ul.loglist li.logrow .mv:hover:not(:disabled){color:#7a3b2a;background:#e6c97944}
+  ul.loglist li.logrow .mv:disabled{color:#cdbb98;cursor:default}
+  ul.loglist li.logrow.new{animation:pop .35s ease}
+
+  /* 날짜별 묶음 (v10) — 오늘은 펼침, 어제·이전 날짜는 접힘 */
+  ul.loglist li.logday{display:block;font-size:11px;padding:0;background:transparent;border:0}
+  .logday-head{
+    width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 9px;align-items:center;gap:5px;
+    font-family:inherit;font-size:11px;padding:5px 6px;border-radius:3px;cursor:pointer;text-align:left;
+    color:#5b3a22;background:linear-gradient(#f8ecd2,#e9d6ae);border:1px solid #c4ab7b;
+    box-shadow:inset 1px 1px 0 #fffaee;
+  }
+  .logday-head:hover{background:linear-gradient(#fffaee,#efdfbb)}
+  .logday-head:active{transform:translateY(1px)}
+  .logday-head:focus-visible{outline:1px dotted #7a3b2a;outline-offset:1px}
+  .logday-head .dlabel{display:flex;align-items:baseline;gap:4px;min-width:0;overflow:hidden}
+  .logday-head .dlabel b{font-size:11.5px;color:#7a3b2a;white-space:nowrap}
+  .logday-head .ddate{font-size:9px;color:#8a6a3f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .logday-head .dsum{display:flex;align-items:center;gap:3px;justify-content:flex-end}
+  .logday-head .badge{
+    font-size:9px;line-height:1.6;padding:0 5px;border-radius:8px;white-space:nowrap;
+    color:#7a3b2a;background:#fff8e7;border:1px solid #d5bd8e;
+  }
+  .logday-head .badge.e{background:linear-gradient(#f7e6ac,#ecd188);border-color:#c9a24a}
+  .logday-head .cv{font-size:8px;line-height:1;color:#8a6a3f;transition:transform .15s}
+  .logday.open .logday-head .cv{transform:rotate(180deg)}
+  .logday.today .logday-head{background:linear-gradient(#fff3d0,#f2dfa9);border-color:#c9a24a}
+  ul.loglist li.logday ul.logrows{list-style:none;margin:3px 0 1px;padding:0 0 0 5px;display:flex;flex-direction:column;gap:3px}
+  ul.loglist li.logday:not(.open) ul.logrows{display:none}
+  .logall{
+    margin-left:auto;font-family:inherit;font-size:9px;line-height:1;padding:3px 7px;border-radius:9px;cursor:pointer;
+    color:#7a3b2a;background:#fff8e7;border:1px solid #d5bd8e;
+  }
+  .logall:hover{background:#fff3d0}
+  .logall[hidden]{display:none}
   @keyframes pop{from{transform:scale(.96);background:#e6c97955}to{transform:none}}
   .logempty{font-size:11px;color:#8a6a3f;text-align:center;padding:18px 4px;border:1px dashed #c4ab7b;border-radius:4px;background:#00000006}
   .logfoot{display:flex;gap:5px;margin-top:auto;flex-wrap:wrap}
@@ -734,7 +766,7 @@
     <div class="brand">
       <div class="crest">⚔️</div>
       <h1>체마 계산기 · 경험치 수첩<small>바람의나라 옛날 감성 계산기</small></h1>
-      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v9</span>
+      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v10</span>
       <button id="btnRefresh" class="btn sm refresh" title="새 버전을 확인해서 바로 적용"><i class="ico">🔄</i> <span class="lbl">새로고침</span></button>
     </div>
     <div class="spacer"></div>
@@ -951,6 +983,7 @@
       <div class="logsum">
         <span>총 누적 <b id="logSum">0억</b></span>
         <span>기록 <b id="logCnt">0</b>건</span>
+        <button type="button" class="logall" id="btnLogAll" hidden>모두 펼치기</button>
       </div>
       <ul class="loglist scroll" id="logList"></ul>
       <div class="logempty" id="logEmpty">아직 사냥 기록이 없어요.<br>오늘 사냥한 경험치를 더해 보세요.</div>
@@ -1040,11 +1073,11 @@
 (function () {
   'use strict';
   var E = window.BaramEngine;
-  var APP_VER = 'v9';
+  var APP_VER = 'v10';
 
   var LSKEY = 'baram.chema.v1';
   var $ = function (id) { return document.getElementById(id); };
-  var state, ui = { tab: 'calc', promo: 'chal', tableTab: 'promo', calY: 0, calM: 0, dayMergeMode: null };
+  var state, ui = { tab: 'calc', promo: 'chal', tableTab: 'promo', calY: 0, calM: 0, dayMergeMode: null, openDays: {} };
 
   /* ───────── 저장/불러오기 ───────── */
   function uid() { return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -1298,50 +1331,128 @@
     }
   }
 
+  /* ── v10 기록 묶음 — 테스트가 이 블록만 떼어 실행합니다 ── */
+  /* 날짜(YYYY-MM-DD)별로 묶고 최근 날짜가 위로. 합계는 그 날짜 기록의 합(억). */
+  function logDayGroups(p) {
+    var map = {}, keys = [];
+    (p.logs || []).forEach(function (l) {
+      var key = calKey(new Date(l.ts));
+      if (!map[key]) { map[key] = { key: key, logs: [], sum: 0 }; keys.push(key); }
+      map[key].logs.push(l);
+      map[key].sum += num(l.eok);
+    });
+    keys.sort(function (a, b) { return a < b ? 1 : (a > b ? -1 : 0); });
+    return keys.map(function (k) {
+      var g = map[k];
+      g.logs.sort(function (a, b) { return b.ts - a.ts; });   // 그 날짜 안에서는 최근 것부터
+      g.sum = Math.round(g.sum * 10000) / 10000;
+      return g;
+    });
+  }
+  /* 오늘은 기본 펼침, 어제·이전 날짜는 기본 접힘. 사용자가 누른 상태만 ui.openDays 에 기억 */
+  function isDayOpen(key) {
+    if (ui.openDays && Object.prototype.hasOwnProperty.call(ui.openDays, key)) return !!ui.openDays[key];
+    return key === todayKey();
+  }
+  /* 묶음 머리 이름(오늘/어제/12/3)과 보조 날짜(12/6 (일)) */
+  function dayLabel(key) {
+    var d = dayStartOf(key), n = new Date();
+    var dateTxt = (d.getFullYear() === n.getFullYear())
+      ? (d.getMonth() + 1) + '/' + d.getDate()
+      : d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate();
+    var dow = '일월화수목금토'.charAt(d.getDay());
+    var name = key === todayKey() ? '오늘' : (key === yesterdayKey() ? '어제' : dateTxt);
+    var sub = name === dateTxt ? '(' + dow + ')' : dateTxt + ' (' + dow + ')';
+    return { name: name, sub: sub, full: dateTxt };
+  }
+  /* ── v10 기록 묶음 끝 ── */
+
+  function toggleDay(key) {
+    ui.openDays[key] = !isDayOpen(key);
+    renderLogs(compute(P()));
+  }
+
   function renderLogs(c) {
     var p = P(), ul = $('logList');
     ul.innerHTML = '';
-    var list = p.logs.slice().reverse();
-    list.forEach(function (l, idx) {
+    var groups = logDayGroups(p);
+    groups.forEach(function (g) {
+      var open = isDayOpen(g.key);
+      var lab = dayLabel(g.key);
       var li = document.createElement('li');
-      if (idx === 0 && ui.lastAdded === l.id) li.className = 'new';
-      var d = new Date(l.ts);
-      var key = calKey(d);
-      var isToday = key === todayKey();
-      var hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
-      var when = (isToday ? hm : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm);
-      li.innerHTML = '<span class="t">' + when + '</span>' +
-        '<span class="e">＋' + E.formatExp(l.eok) + '</span>';
+      li.className = 'logday' + (open ? ' open' : '') + (g.key === todayKey() ? ' today' : '');
+      li.setAttribute('data-daykey', g.key);
 
-      /* ↤ 하루 전 · ↦ 하루 뒤 — 모든 기록에 양방향. 오늘 기록의 ↦는 미래로 못 가서 잠금. */
-      var prev = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
-      var next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
-      var prevLabel = (prev.getMonth() + 1) + '/' + prev.getDate();
-      var nextLabel = (next.getMonth() + 1) + '/' + next.getDate();
-      var mvPrev = document.createElement('button');
-      mvPrev.className = 'mv'; mvPrev.type = 'button'; mvPrev.textContent = '↤';
-      mvPrev.title = '이 기록을 ' + prevLabel + '로 옮기기 · 총 누적은 그대로';
-      mvPrev.setAttribute('aria-label', when + ' ' + E.formatExp(l.eok) + ' 기록을 ' + prevLabel + '로 옮기기');
-      mvPrev.addEventListener('click', function () { moveOneLog(l.id, -1); });
-      li.appendChild(mvPrev);
+      /* 날짜 머리 — [날짜 · N회 · 합계 N억] 요약 배지, 누르면 접기/펼치기 */
+      var head = document.createElement('button');
+      head.type = 'button';
+      head.className = 'logday-head';
+      head.setAttribute('aria-expanded', open ? 'true' : 'false');
+      head.setAttribute('aria-controls', 'logRows_' + g.key);
+      head.title = lab.name + ' ' + lab.sub + ' · ' + g.logs.length + '회 · ' + E.formatExp(g.sum) +
+        ' — 눌러서 ' + (open ? '접기' : '펼치기');
+      head.innerHTML = '<span class="dlabel"><b>' + lab.name + '</b><span class="ddate">' + lab.sub + '</span></span>' +
+        '<span class="dsum"><span class="badge n">' + g.logs.length + '회</span>' +
+        '<span class="badge e">' + E.formatExp(g.sum) + '</span></span>' +
+        '<span class="cv" aria-hidden="true">\u25BE</span>';
+      head.addEventListener('click', function () { toggleDay(g.key); });
+      li.appendChild(head);
 
-      var mvNext = document.createElement('button');
-      mvNext.className = 'mv'; mvNext.type = 'button'; mvNext.textContent = '↦';
-      mvNext.disabled = !(key < todayKey());
-      mvNext.title = mvNext.disabled
-        ? '오늘 기록은 내일로 넘기지 않아요 (미래 기록은 만들 수 없어요)'
-        : '이 기록을 ' + nextLabel + '로 옮기기 · 총 누적은 그대로';
-      mvNext.setAttribute('aria-label', when + ' ' + E.formatExp(l.eok) + ' 기록을 ' + nextLabel + '로 옮기기' + (mvNext.disabled ? ' (오늘 기록은 잠김)' : ''));
-      mvNext.setAttribute('aria-disabled', mvNext.disabled ? 'true' : 'false');
-      mvNext.addEventListener('click', function () { if (!mvNext.disabled) moveOneLog(l.id, 1); });
-      li.appendChild(mvNext);
+      var rows = document.createElement('ul');
+      rows.className = 'logrows';
+      rows.id = 'logRows_' + g.key;
+      rows.hidden = !open;
+      if (open) {
+        g.logs.forEach(function (l, idx) {
+          var li2 = document.createElement('li');
+          li2.className = 'logrow' + (idx === 0 && ui.lastAdded === l.id ? ' new' : '');
+          var d = new Date(l.ts);
+          var key = g.key;
+          var hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+          var when = lab.full + ' ' + hm;
+          li2.innerHTML = '<span class="t">' + hm + '</span>' +
+            '<span class="e">＋' + E.formatExp(l.eok) + '</span>';
 
-      var x = document.createElement('button');
-      x.className = 'x'; x.type = 'button'; x.textContent = '×'; x.title = '이 기록 삭제';
-      x.addEventListener('click', function () { removeLog(l.id); });
-      li.appendChild(x);
+          /* ↤ 하루 전 · ↦ 하루 뒤 — 모든 기록에 양방향. 오늘 기록의 ↦는 미래로 못 가서 잠금. */
+          var prev = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
+          var next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+          var prevLabel = (prev.getMonth() + 1) + '/' + prev.getDate();
+          var nextLabel = (next.getMonth() + 1) + '/' + next.getDate();
+          var mvPrev = document.createElement('button');
+          mvPrev.className = 'mv'; mvPrev.type = 'button'; mvPrev.textContent = '↤';
+          mvPrev.title = '이 기록을 ' + prevLabel + '로 옮기기 · 총 누적은 그대로';
+          mvPrev.setAttribute('aria-label', when + ' ' + E.formatExp(l.eok) + ' 기록을 ' + prevLabel + '로 옮기기');
+          mvPrev.addEventListener('click', function () { moveOneLog(l.id, -1); });
+          li2.appendChild(mvPrev);
+
+          var mvNext = document.createElement('button');
+          mvNext.className = 'mv'; mvNext.type = 'button'; mvNext.textContent = '↦';
+          mvNext.disabled = !(key < todayKey());
+          mvNext.title = mvNext.disabled
+            ? '오늘 기록은 내일로 넘기지 않아요 (미래 기록은 만들 수 없어요)'
+            : '이 기록을 ' + nextLabel + '로 옮기기 · 총 누적은 그대로';
+          mvNext.setAttribute('aria-label', when + ' ' + E.formatExp(l.eok) + ' 기록을 ' + nextLabel + '로 옮기기' + (mvNext.disabled ? ' (오늘 기록은 잠김)' : ''));
+          mvNext.setAttribute('aria-disabled', mvNext.disabled ? 'true' : 'false');
+          mvNext.addEventListener('click', function () { if (!mvNext.disabled) moveOneLog(l.id, 1); });
+          li2.appendChild(mvNext);
+
+          var x = document.createElement('button');
+          x.className = 'x'; x.type = 'button'; x.textContent = '×'; x.title = '이 기록 삭제';
+          x.addEventListener('click', function () { removeLog(l.id); });
+          li2.appendChild(x);
+          rows.appendChild(li2);
+        });
+      }
+      li.appendChild(rows);
       ul.appendChild(li);
     });
+    var allBtn = $('btnLogAll');
+    if (allBtn) {
+      var allOpen = groups.length > 0 && groups.every(function (g) { return isDayOpen(g.key); });
+      allBtn.hidden = groups.length < 2;
+      allBtn.textContent = allOpen ? '모두 접기' : '모두 펼치기';
+      allBtn.title = allOpen ? '모든 날짜 기록을 접어요' : '모든 날짜 기록을 펼쳐요';
+    }
     $('logEmpty').style.display = p.logs.length ? 'none' : 'block';
     ul.style.display = p.logs.length ? 'flex' : 'none';
     $('logSum').textContent = E.formatExp(c.cum);
@@ -1517,6 +1628,7 @@
     p.logs.push(l);
     if (p.logs.length > 500) p.logs = p.logs.slice(-500);
     ui.lastAdded = l.id;
+    ui.openDays[todayKey()] = true;   // 새 기록이 보이는 곳(오늘 묶음)은 펼쳐 둠
     save(); renderAll();
     var c = compute(p);
     toast('＋' + E.formatExp(l.eok) + ' 기록 · 남은 ' + (c.done ? '목표 달성!' : E.formatExp(c.remain)), function () {
@@ -1589,6 +1701,7 @@
     if (alsoCal) {
       p.calendar[dateStr] = Math.round((calBefore + total) * 10000) / 10000;
     }
+    ui.openDays[toKey] = true;        // 옮겨 간 날짜 묶음은 펼쳐서 확인시키기
     trimCalendar(p);
     save(); renderAll();
     var label = (base.getMonth() + 1) + '월 ' + base.getDate() + '일';
@@ -1635,6 +1748,7 @@
     }
     l.ts = target;
     sortLogs(p);
+    ui.openDays[calKey(new Date(target))] = true;   // 옮겨 간 날짜 묶음을 펼침
     save(); renderAll();
     var y = new Date(target);
     toast(E.formatExp(l.eok) + ' 기록을 ' + (y.getMonth() + 1) + '월 ' + y.getDate() + '일로 옮겼어요 · 오늘 ' + E.formatExp(todayLogSum(p)), function () {
@@ -1756,7 +1870,8 @@
     $('expInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') addFromInput(); });
     Array.prototype.forEach.call(document.querySelectorAll('.quick .btn'), function (b) {
       b.addEventListener('click', function () {
-        var v = Number(b.getAttribute('data-tmadd'));
+        var v = Number(b.getAttribute('data-add'));
+        if (!(v > 0)) return;
         $('expInput').value = '';
         addLog(v);
       });
@@ -1795,6 +1910,12 @@
       var p = P();
       if (!p.logs.length) return;
       removeLog(p.logs[p.logs.length - 1].id);
+    });
+    $('btnLogAll').addEventListener('click', function () {
+      var groups = logDayGroups(P());
+      var allOpen = groups.length > 0 && groups.every(function (g) { return isDayOpen(g.key); });
+      groups.forEach(function (g) { ui.openDays[g.key] = !allOpen; });
+      renderLogs(compute(P()));
     });
     $('btnClearLog').addEventListener('click', function () {
       var p = P();
@@ -2346,7 +2467,7 @@
   setInterval(function () {
     renderCalc(compute(P()));
     var t = E.dayKey(new Date());
-    if (t !== lastToday) { lastToday = t; renderCalendar(); }
+    if (t !== lastToday) { lastToday = t; renderCalendar(); renderLogs(compute(P())); }
   }, 60000);
 })();
 </script>

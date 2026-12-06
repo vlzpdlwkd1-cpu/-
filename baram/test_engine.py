@@ -260,8 +260,8 @@ html = open(INDEX, encoding="utf-8").read()
 for token in ('id="lifeTotal"', 'id="lifeChe"', 'id="lifeMa"',
               "E.totalExp(", "여태 누적"):
     check(token in html, "index.html 에 " + token + " 있음")
-check('id="appVer"' in html and ">v9<" in html, "index.html 헤더에 버전 표기 v9 있음")
-check("var APP_VER = 'v9';" in html, "index.html APP_VER = v9")
+check('id="appVer"' in html and ">v10<" in html, "index.html 헤더에 버전 표기 v10 있음")
+check("var APP_VER = 'v10';" in html, "index.html APP_VER = v10")
 check("'무한정'" in html, "index.html 체마표에 무한정 구간 표기")
 check("isFinite(row[1])" in html, "index.html 체마표 마지막 구간(무한정) 안전 처리")
 check('id="btnRefresh"' in html, "index.html 헤더에 🔄 새로고침 버튼 있음")
@@ -273,8 +273,8 @@ check("'SKIP_WAITING'" in html, "새로고침 → 새 워커에 SKIP_WAITING 전
 
 # ── ⑧ 서비스워커 자동 업데이트 ─────────────────────────────────
 sw = open(SW, encoding="utf-8").read()
-check("baram-v9" in sw and "baram-v8" not in sw, "sw.js 캐시 버전 baram-v9")
-check("baram-v7" not in sw and "baram-v6" not in sw and "baram-v5" not in sw, "sw.js 옛 캐시 버전(baram-v7·v6·v5) 없음")
+check("baram-v10" in sw and "baram-v9" not in sw, "sw.js 캐시 버전 baram-v10")
+check("baram-v8" not in sw and "baram-v7" not in sw and "baram-v6" not in sw and "baram-v5" not in sw, "sw.js 옛 캐시 버전(baram-v9·v8·v7·v6·v5) 없음")
 check("self.skipWaiting()" in sw, "sw.js install → skipWaiting()")
 check("self.clients.claim()" in sw, "sw.js activate → clients.claim()")
 check("indexOf('baram-') === 0" in sw, "sw.js 이전 baram- 캐시만 삭제")
@@ -434,8 +434,8 @@ for token in ('id="calTitle"', 'id="calSum"', 'id="calPrev"', 'id="calNext"', 'i
 check("위 <b>사냥 기록</b>과 따로 저장돼요" in html, "index.html 달력에 '사냥 기록과 따로 저장' 안내 있음")
 check('data-tab="log"' in html and ".card-log" in html and ".cal{" in html,
       "index.html 사냥 기록 카드 안에 달력 배치")
-check("var APP_VER = 'v9';" in html and 'id="appVer"' in html,
-      "index.html 버전 v9 표기")
+check("var APP_VER = 'v10';" in html and 'id="appVer"' in html,
+      "index.html 버전 v10 표기")
 
 # 달력은 위 사냥 기록 차감(compute)과 섞이지 않는 독립 데이터
 compute_src = html[html.index("function compute(p)"):html.index("/* ───────── 렌더")]
@@ -680,7 +680,167 @@ check("moveDayLogs(fromKey, toKey, alsoCal)" in html and "logsOnDay(p, fromKey)"
       "양방향 모두 하루치 기록 전체를 옮기는 공통 함수 사용")
 
 
-# 스크립트 블록 모두 문법 검사(실행하지 않고 컴파일만)
+# ── ⑰ 빠른 추가 버튼 (+500억 · +1,000억 · +2,000억 · +5,000억) (v10) ─────
+# v9까지는 핸들러가 엉뚱한 속성(data-tmadd)을 읽어 Number(null)=0 → addLog(0)이 조용히 막혔습니다.
+quick_btns = _re.findall(r'<button class="btn" data-add="(\d+)">', html)
+check(quick_btns == ["500", "1000", "2000", "5000"],
+      "빠른 추가 버튼 4개 data-add = 500·1000·2000·5000 (실제 " + str(quick_btns) + ")")
+_qstart = html.index("Array.prototype.forEach.call(document.querySelectorAll('.quick .btn')")
+_qend = html.index("$('btnDiff')", _qstart)
+_quick_src = html[_qstart:_qend]
+check("getAttribute('data-add')" in _quick_src, "빠른 추가 핸들러가 data-add 를 읽음")
+check("data-tmadd" not in _quick_src, "빠른 추가 핸들러가 data-tmadd(타이머 속성)를 읽지 않음")
+check("if (!(v > 0)) return;" in _quick_src, "빠른 추가는 0·NaN 이면 기록하지 않음")
+
+# 핸들러 본문을 그대로 떼어 가짜 버튼으로 실행 → 실제로 addLog(500) 이 불리는지
+_qctx = quickjs.Context()
+_qctx.eval("""
+var added = [], cleared = 0;
+var BTN_VALUE = '__VAL__';
+var btn = {
+  getAttribute: function (k) { return k === 'data-add' ? BTN_VALUE : null; },
+  addEventListener: function (t, fn) { this.click = fn; }
+};
+var document = { querySelectorAll: function () { return [btn]; } };
+var expEl = { _v: 'stale', set value(v) { cleared++; }, get value() { return expEl._v; } };
+var $ = function (id) { return expEl; };
+function addLog(v) { added.push(v); }
+""".replace("__VAL__", "500") + _quick_src + "\nbtn.click();\n")
+check(str(_qctx.eval("added.join(',') ")) == "500", "+500억 클릭 → addLog(500) 호출 (실제 " + str(_qctx.eval("added.join(',') ")) + ")")
+check(int(_qctx.eval("cleared")) == 1, "+500억 클릭 → 입력칸 비움")
+
+_qctx2 = quickjs.Context()
+_qctx2.eval("""
+var added = [];
+var btn = {
+  getAttribute: function (k) { return k === 'data-add' ? String(null) : null; },
+  addEventListener: function (t, fn) { this.click = fn; }
+};
+var document = { querySelectorAll: function () { return [btn]; } };
+var expEl = { value: '' };
+var $ = function () { return expEl; };
+function addLog(v) { added.push(v); }
+""" + _quick_src + "\nbtn.click();\n")
+check(str(_qctx2.eval("added.length")) == "0", "data-add 가 없으면 기록하지 않음(예전 data-tmadd 버그 재발 방지)")
+
+
+# ── ⑱ 사냥 기록 날짜별 묶음 로직 (v10) ─────────────────────────────
+_bstart = html.index("/* ── v10 기록 묶음 — 테스트가 이 블록만 떼어 실행합니다 ── */")
+_bend = html.index("/* ── v10 기록 묶음 끝 ── */", _bstart)
+_group_src = html[_bstart:_bend]
+check("function logDayGroups(p)" in _group_src and "function isDayOpen(key)" in _group_src
+      and "function dayLabel(key)" in _group_src,
+      "v10 기록 묶음 블록에 logDayGroups·isDayOpen·dayLabel 있음")
+
+_gctx = quickjs.Context()
+_gctx.eval(open(ENGINE, encoding="utf-8").read())
+_gctx.eval("""
+var E = BaramEngine;
+var ui = { openDays: {} };
+function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+function calKey(d) { return E.dayKey(d); }
+function todayKey() { return calKey(new Date()); }
+function yesterdayKey() {
+  var n = new Date();
+  return calKey(new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1));
+}
+function dayStartOf(key) {
+  var a = String(key).split('-');
+  return new Date(Number(a[0]), Number(a[1]) - 1, Number(a[2]));
+}
+""" + _group_src + """
+var now = new Date();
+function ts(daysAgo, h) {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() - daysAgo, h || 9, 30).getTime();
+}
+var logs = [
+  { id: 't1', ts: ts(0, 9),  eok: 500 },
+  { id: 't2', ts: ts(0, 14), eok: 800 },
+  { id: 'y1', ts: ts(1, 8),  eok: 1000 },
+  { id: 'y2', ts: ts(1, 13), eok: 2000 },
+  { id: 'y3', ts: ts(1, 21), eok: 1200 },
+  { id: 'o1', ts: ts(3, 19), eok: 2500 }
+];
+var g = logDayGroups({ logs: logs });
+JSON.stringify({
+  n: g.length,
+  keys: g.map(function (x) { return x.key; }),
+  todayKey: todayKey(), yesterdayKey: yesterdayKey(), oldKey: calKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 3)),
+  counts: g.map(function (x) { return x.logs.length; }),
+  sums: g.map(function (x) { return x.sum; }),
+  firstIds: g.map(function (x) { return x.logs[0].id; }),
+  total: g.reduce(function (s, x) { return s + x.logs.length; }, 0)
+})
+""")
+_g = _json3.loads(str(_gctx.eval("JSON.stringify({n:g.length,keys:g.map(function(x){return x.key}),"
+                                "todayKey:todayKey(),yesterdayKey:yesterdayKey(),"
+                                "oldKey:calKey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-3)),"
+                                "counts:g.map(function(x){return x.logs.length}),"
+                                "sums:g.map(function(x){return x.sum}),"
+                                "firstIds:g.map(function(x){return x.logs[0].id}),"
+                                "total:g.reduce(function(s,x){return s+x.logs.length},0)})")))
+eq(_g["n"], 3, "서로 다른 3일 → 묶음 3개")
+eq(_g["total"], 6, "모든 기록이 빠짐없이 묶임(6건)")
+eq(_g["keys"][0], _g["todayKey"], "첫 묶음 = 오늘")
+eq(_g["keys"][1], _g["yesterdayKey"], "두 번째 묶음 = 어제")
+eq(_g["keys"][2], _g["oldKey"], "세 번째 묶음 = 3일 전(최근 날짜가 위)")
+eq(_g["counts"], [2, 3, 1], "묶음별 기록 수 2·3·1")
+eq(_g["sums"], [1300, 4200, 2500], "묶음별 합계 1,300·4,200·2,500억")
+eq(_g["firstIds"], ["t2", "y3", "o1"], "묶음 안에서는 최근 기록이 먼저(t2·y3·o1)")
+
+# 기본 펼침/접힘 — 오늘만 펼침, 어제·이전은 접힘. 누른 상태는 기억
+check(_gctx.eval("isDayOpen(todayKey())") is True, "오늘 묶음은 기본 펼침")
+check(_gctx.eval("isDayOpen(yesterdayKey())") is False, "어제 묶음은 기본 접힘")
+check(_gctx.eval("isDayOpen(calKey(new Date(2000,0,1)))") is False, "오래된 날짜 묶음은 기본 접힘")
+_gctx.eval("ui.openDays[yesterdayKey()] = true;")
+check(_gctx.eval("isDayOpen(yesterdayKey())") is True, "사용자가 펼친 어제 묶음은 기억됨")
+_gctx.eval("ui.openDays[todayKey()] = false;")
+check(_gctx.eval("isDayOpen(todayKey())") is False, "사용자가 접은 오늘 묶음도 기억됨")
+_gctx.eval("ui.openDays = {};")
+check(_gctx.eval("isDayOpen(todayKey())") is True, "기억 비우면 오늘은 다시 펼침")
+
+# 머리 이름: 오늘 / 어제 / 12/3 · 보조 표기 (요일)
+_lab_today = _json3.loads(str(_gctx.eval("JSON.stringify(dayLabel(todayKey()))")))
+_lab_y = _json3.loads(str(_gctx.eval("JSON.stringify(dayLabel(yesterdayKey()))")))
+_lab_o = _json3.loads(str(_gctx.eval("JSON.stringify(dayLabel(calKey(new Date(2000,0,1))))")))
+eq(_lab_today["name"], "오늘", "오늘 묶음 이름 = 오늘")
+eq(_lab_y["name"], "어제", "어제 묶음 이름 = 어제")
+echo = "2000/1/1"
+eq(_lab_o["name"], echo, "다른 해 날짜는 연도까지 표기")
+check("(" in _lab_today["sub"] and ")" in _lab_today["sub"], "오늘 묶음에 요일 표기 (" + _lab_today["sub"] + ")")
+check("/" in _lab_today["sub"], "오늘 묶음에 날짜 표기 (" + _lab_today["sub"] + ")")
+check(_lab_o["sub"] in ("(토)", "(금)", "(일)", "(월)", "(화)", "(수)", "(목)"),
+      "다른 날짜는 요일만 보조 표기 (" + _lab_o["sub"] + ")")
+
+# 빈 기록·한 건이면 그대로 동작
+check(str(_gctx.eval("logDayGroups({ logs: [] }).length")) == "0", "기록 0건 → 묶음 0개")
+check(str(_gctx.eval("logDayGroups({}).length")) == "0", "logs 없음도 오류 없이 0개")
+
+
+# 화면 연결(v10)
+for token in ('id="btnLogAll"', "head.className = 'logday-head'", "className = 'logday'",
+              "li2.className = 'logrow'", "rows.className = 'logrows'",
+              "head.setAttribute('aria-expanded'", "head.setAttribute('aria-controls'",
+              "class=\"badge n\"", "class=\"badge e\"", "회</span>",
+              "function toggleDay(", "ui.openDays", "openDays: {}"):
+    check(token in html, "index.html 에 " + token + " 있음")
+check("return key === todayKey();" in html, "기본 펼침 판정: 오늘만 펼침")
+check("ui.openDays[todayKey()] = true;" in html, "새 기록을 더하면 오늘 묶음을 펼침")
+check("ui.openDays[toKey] = true;" in html, "날짜 이동(하루치) 후 옮겨 간 묶음을 펼침")
+check("ui.openDays[calKey(new Date(target))] = true;" in html, "날짜 이동(한 건) 후 옮겨 간 묶음을 펼침")
+check("if (open) {" in html and "rows.hidden = !open;" in html, "접힌 묶음은 줄을 그리지 않고 hidden")
+check("ul.loglist li.logday:not(.open) ul.logrows{display:none}" in html, "접힌 묶음 줄 숨김 CSS")
+check("head.addEventListener('click', function () { toggleDay(g.key); });" in html,
+      "날짜 머리 클릭 → 접기/펼치기")
+check("allBtn.hidden = groups.length < 2;" in html, "묶음이 1개면 모두 펼치기 버튼 숨김")
+check("$('btnLogAll').addEventListener('click'" in html, "모두 펼치기/접기 버튼 연결")
+check("mvPrev.addEventListener('click', function () { moveOneLog(l.id, -1); });" in html
+      and "if (!mvNext.disabled) moveOneLog(l.id, 1);" in html,
+      "접기 안에서도 ↤·↦ 그대로 동작")
+check("x.addEventListener('click', function () { removeLog(l.id); });" in html,
+      "접기 안에서도 × 삭제 그대로 동작")
+
+
 import json as _json2
 blocks = _re.findall(r"<script>(.*?)</script>", html, _re.S)
 check(len(blocks) >= 1, "index.html 인라인 스크립트 블록 %d개" % len(blocks))
