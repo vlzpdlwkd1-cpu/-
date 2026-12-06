@@ -143,6 +143,15 @@
     border-style: dashed;
     border-color: rgba(109, 93, 246, 0.45);
   }
+  .rtab-x {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 0 2px;
+    color: var(--muted);
+    font-weight: 800;
+    line-height: 1;
+  }
+  .rtab-x:hover { color: #E4574C; }
   .chat-scroll {
     flex: 1;
     overflow-y: auto;
@@ -634,6 +643,22 @@ function addReaction(msgId) {
   render();
 }
 
+function deleteRoom(id) {
+  const rooms = JSON.parse(JSON.stringify(getAllRooms())).filter(r => r.id !== id);
+  localStorage.setItem(STORE_KEY, JSON.stringify(rooms));
+  if (!rooms.some(r => r.id === activeRoomId)) activeRoomId = rooms.length ? rooms[0].id : "room_sample";
+  closeSheet();
+  render();
+  showToast("방을 삭제했어요");
+}
+
+function askDelete(id) {
+  const rooms = getAllRooms();
+  const room = rooms.find(r => r.id === id);
+  if (!room) return;
+  openSheet("delete", null, room.title, id);
+}
+
 function switchRoom(id) {
   activeRoomId = id;
   sessionStorage.setItem("agentalk_active", id);
@@ -728,10 +753,12 @@ function showToast(msg, ms) {
   toastTimer = setTimeout(() => el.classList.remove("show"), ms || 2800);
 }
 
-/* 시트: 새 방 추가 / 수동 복사 */
+/* 시트: 새 방 추가 / 방 삭제 / 수동 복사 */
 let sheetMode = "add";
-function openSheet(mode, text) {
+let sheetDeleteId = null;
+function openSheet(mode, text, roomTitle, id) {
   sheetMode = mode;
+  sheetDeleteId = id || null;
   const mask = document.getElementById("sheetMask");
   const title = document.getElementById("sheetTitle");
   const desc = document.getElementById("sheetDesc");
@@ -739,6 +766,8 @@ function openSheet(mode, text) {
   const area = document.getElementById("sheetText");
   const ok = document.getElementById("sheetOk");
   const cancel = document.getElementById("sheetCancel");
+  ok.textContent = "추가";
+  ok.style.background = "";
   if (mode === "manual") {
     title.textContent = "주제 복사";
     desc.textContent = "자동 복사가 막혔어요. 아래 글을 길게 눌러 전체 선택 후 복사해 주세요.";
@@ -749,6 +778,18 @@ function openSheet(mode, text) {
     cancel.textContent = "닫기";
     mask.hidden = false;
     setTimeout(() => { area.focus(); area.select(); }, 30);
+    return;
+  }
+  if (mode === "delete") {
+    title.textContent = "방 삭제";
+    desc.textContent = "‘" + (roomTitle || "") + "’ 방을 지울까요? 방 안의 글도 함께 지워지고 되돌릴 수 없어요.";
+    input.hidden = true;
+    area.hidden = true;
+    ok.hidden = false;
+    ok.textContent = "삭제";
+    ok.style.background = "#E4574C";
+    cancel.textContent = "취소";
+    mask.hidden = false;
     return;
   }
   title.textContent = "새 방 추가";
@@ -768,6 +809,10 @@ function closeSheet() {
 
 document.getElementById("sheetCancel").addEventListener("click", closeSheet);
 document.getElementById("sheetOk").addEventListener("click", () => {
+  if (sheetMode === "delete") {
+    if (sheetDeleteId) deleteRoom(sheetDeleteId);
+    return;
+  }
   if (sheetMode !== "add") { closeSheet(); return; }
   const v = document.getElementById("sheetInput").value;
   if (!v.trim()) { document.getElementById("sheetInput").focus(); return; }
@@ -787,9 +832,11 @@ function render() {
   activeRoomId = room.id;
 
   document.getElementById("roomTitle").textContent = "🤖 " + room.title;
-  document.getElementById("roomTabs").innerHTML = rooms.map(r =>
-    `<button class="rtab ${r.id === room.id ? 'active' : ''}" onclick="switchRoom('${r.id}')">${esc(r.title)}</button>`
-  ).join("") + `<button class="rtab add" onclick="openSheet('add')">+ 방 추가</button>`;
+  document.getElementById("roomTabs").innerHTML = rooms.map(r => {
+    const isCustom = String(r.id).indexOf("room_") === 0;
+    const x = isCustom ? `<span class="rtab-x" role="button" aria-label="방 삭제" onclick="event.stopPropagation();askDelete('${r.id}')">✕</span>` : "";
+    return `<button class="rtab ${r.id === room.id ? 'active' : ''}" onclick="switchRoom('${r.id}')">${esc(r.title)}${x}</button>`;
+  }).join("") + `<button class="rtab add" onclick="openSheet('add')">+ 방 추가</button>`;
 
   const list = document.getElementById("chatList");
   list.innerHTML = `<div class="day-pill">오늘</div>` + room.messages.map(m => {
