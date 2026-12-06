@@ -1340,7 +1340,7 @@ async function runDebate() {
       const pv = PROVIDERS[step.provider];
       const stepModel = providerModel(step.provider, keys);
       if (failed[step.provider]) {
-        appendDebateMsg("", pv.label + " 키로는 응답을 받지 못해 " + step.name + " 발언은 건너뛰었어요.", true);
+        appendDebateMsg("", pv.label + (step.provider === "custom" ? " 주소로는" : " 키로는") + " 응답을 받지 못해 " + step.name + " 발언은 건너뛰었어요.", true);
         continue;
       }
       liveState = { who: step.name, label: pv.label + " · " + stepModel + " 생각 중…" };
