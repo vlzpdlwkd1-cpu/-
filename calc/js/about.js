@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v134';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v135';   /* sw.js 캐시 버전과 함께 올립니다 */
   var brand = document.getElementById('brandBtn');
   var modal = document.getElementById('aboutModal');
   var verEl = document.getElementById('amVer');

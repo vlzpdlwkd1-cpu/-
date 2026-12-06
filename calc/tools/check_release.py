@@ -548,6 +548,30 @@ def main():
           "v134: 항목을 누르면 그 기종을 02 에서 엽니다")
     check("price-changes" in std, "v134: 단일 파일 배포본에도 변동 내역")
 
+    # ── ⑲ v135 — 동료 제보 유형 · 모바일 한 손 퀵 뷰 · 비서실 제보 현황 ──
+    css_txt = read(css_path)
+    check('id="rpRepTypes"' in html and 'data-rt="model"' in html and 'data-rt="idea"' in html,
+          "v135: 제보 모달에 유형 선택(단가 오류·모델 누락·정보·기능 제안)")
+    check('id="rpRepSubject"' in html and "'&category=' + encodeURIComponent(repType)" in index,
+          "v135: 유형을 payload(category)로 함께 — action=reportPrice 는 그대로")
+    check('id="qvBar"' in html and 'id="qvBtn"' in html and 'id="qvPanel"' in html,
+          "v135: 모바일 퀵 바·패널")
+    check('js/quickview.js' in html and './js/quickview.js' in sw,
+          "v135: 퀵 뷰 모듈이 index·sw 에 연결")
+    check("var RECENT_KEY = 'sangteol.qvRecent.v1';" in index and 'var RECENT_MAX = 4;' in index,
+          "v135: 최근 본 기종 4개 · 이 기기에만")
+    check('@media (max-width:600px)' in css_txt and 'body.wide .qvbar{' in css_txt,
+          "v135: 퀵 바는 스마트폰 폭에서만(PC·위젯 화면 그대로)")
+    check('.qv-card b{font-size:23px' in css_txt and '--accent:#1E56C4' in css_txt,
+          "v135: 퀵 뷰 큰 글씨 · 소프트 블루 포인트")
+    check('"reports"' in oi_txt or "'reports'" in oi_txt, "v135: 비서실이 동료 제보 현황을 그림")
+    try:
+        _odj = json.loads(read(os.path.join(CALC, "..", "data.json")))
+        check(isinstance(_odj.get("reports"), dict) and "count" in _odj["reports"] and "items" in _odj["reports"],
+              "v135: 비서실 data.json 에 reports{count,items}")
+    except Exception as e:  # noqa: BLE001
+        ok("v135: 비서실 data.json 없음 — 건너뜀 (%s)" % e)
+
     print()
     if fails:
         print("RESULT: FAIL %d / %d" % (len(fails), len(oks) + len(fails)))

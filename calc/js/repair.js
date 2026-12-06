@@ -347,17 +347,36 @@
     }
   });
 
-  /* ── v130 — 단가 오류 제보(C3) ──────────────────────────────────────
-     · 지금 고른 모델·부품과 화면 단가를 모달에 그대로 채워 서버(action=reportPrice)로 보냅니다.
-     · 초대코드를 통과한 기기만 보낼 수 있습니다(서버가 코드·기기ID를 다시 확인합니다).
-     · 보내는 것: 모델 코드·부품 이름·지금 단가·제보 금액·메모·앱 버전뿐입니다.
+  /* ── v130 — 동료 제보(C3) · v135 유형(단가 오류 / 모델 누락 / 정보·기능 제안) ──
+     · 02 [제보하기]를 누르면 지금 고른 모델·부품·화면 단가가 그대로 채워집니다(단가 오류).
+     · 모델 누락·정보·기능 제안은 기종명(또는 주제)과 메모만 적으면 됩니다.
+     · 보내는 곳은 예전 그대로 action=reportPrice 하나이고, 유형은 category 로 함께 보냅니다.
+       예전 서버(Apps Script v9)는 모르는 값을 무시하지만 part 에 같은 유형 이름이 들어가
+       관리 화면(`python3 notes/invite_codes.py reports`)에서 유형이 보입니다.
+     · 보내는 것: 모델 코드·부품 이름·지금 단가·제보 금액·메모·앱 버전·유형뿐입니다.
+       기기ID·이름은 저장하지 않습니다(서버가 코드·기기만 확인하고 버립니다).
      · 보낸 제보는 서버 Script Properties(SR_PRICE_REPORTS)에 최근 100건까지만 남습니다. */
+  var REP_LABEL = { price: '단가 오류 제보', model: '모델 누락', idea: '정보·기능 제안' };
+  var REP_PART  = { price: '', model: '모델 누락', idea: '정보·기능 제안' };
+  var REP_SUBJ  = {
+    model: { lab: '기종 이름', ph: '예: 갤럭시 S26 기본형 (SM-S942N)', msg: '목록에 없는 기종 이름을 적어 주세요' },
+    idea:  { lab: '주제',      ph: '예: 02 예상수리비 · 05 유심 안내', msg: '제안할 곳을 주제에 적어 주세요' }
+  };
+  var repType = 'price';
   var repBtnEl = document.getElementById('rpReport');
   var repModal = document.getElementById('rpRepModal');
+  var repTitleEl = document.getElementById('rpRepTitle');
+  var repSubEl = document.getElementById('rpRepSub');
+  var repTypesEl = document.getElementById('rpRepTypes');
   var repModelEl = document.getElementById('rpRepModel');
   var repPartEl = document.getElementById('rpRepPart');
   var repShownEl = document.getElementById('rpRepShown');
   var repAmountEl = document.getElementById('rpRepAmount');
+  var repAmountLab = document.getElementById('rpRepAmountLab');
+  var repAmountRow = document.getElementById('rpRepAmountRow');
+  var repSubjectRow = document.getElementById('rpRepSubjectRow');
+  var repSubjectLab = document.getElementById('rpRepSubjectLab');
+  var repSubjectEl = document.getElementById('rpRepSubject');
   var repMemoEl = document.getElementById('rpRepMemo');
   var repMsgEl = document.getElementById('rpRepMsg');
   var repSendEl = document.getElementById('rpRepSend');
@@ -381,30 +400,80 @@
     var c = repCurrent();
     if(repShownEl) repShownEl.textContent = (c && c.price) ? won(c.price) + '원' : '–';
   }
-  function repOpen(){
-    if(!model || !repModal) return;
-    repModelEl.textContent = model.name + ' (' + model.model + ')';
-    var keys = [], k;
-    for(k in picked){ if(picked[k] && priceOf(k)) keys.push(k); }
-    if(!keys.length){ for(k in picked){ if(priceOf(k)) keys.push(k); } }
-    repPartEl.innerHTML = keys.map(function(k2){
-      return '<option value="' + k2 + '">' + labelOf(k2) + ' · ' + won(priceOf(k2)) + '원</option>';
-    }).join('');
+  /* 유형 바꾸기 — 단가 오류일 때만 모델·부품·금액 칸을 보여 줍니다 */
+  function repSetType(t){
+    repType = REP_LABEL[t] ? t : 'price';
+    if(repTypesEl){
+      [].forEach.call(repTypesEl.children, function(b){
+        var on = b.getAttribute('data-rt') === repType;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    var priceCells = document.querySelectorAll('#rpRepModal [data-rp="price"]');
+    for(var i = 0; i < priceCells.length; i++) priceCells[i].hidden = (repType !== 'price');
+    if(repSubjectRow) repSubjectRow.hidden = (repType === 'price');
+    if(repType !== 'price'){
+      var s = REP_SUBJ[repType];
+      if(repSubjectLab) repSubjectLab.textContent = s.lab;
+      if(repSubjectEl){
+        repSubjectEl.setAttribute('placeholder', s.ph);
+        repSubjectEl.setAttribute('aria-label', s.lab);
+      }
+    }
+    if(repAmountLab) repAmountLab.textContent = '올바른 금액';
+    if(repAmountRow) repAmountRow.hidden = (repType !== 'price');
+    if(repTitleEl) repTitleEl.textContent = REP_LABEL[repType];
+    if(repSubEl){
+      repSubEl.textContent = repType === 'price'
+        ? '지금 화면의 모델·부품이 그대로 채워집니다. 올바른 금액과 메모 중 하나만 있어도 보낼 수 있습니다.'
+        : (repType === 'model'
+            ? '단가표에 없는 기종을 알려 주세요. 기종 이름을 적고, 어느 화면에 없었는지 메모에 남겨 주시면 다음 업데이트에 넣습니다.'
+            : '있으면 좋겠는 정보·기능을 알려 주세요. 동료들이 같이 쓰는 앱이라 작은 불편도 반영합니다.');
+    }
+    repSetMsg('');
+  }
+  function repOpen(type){
+    if(!repModal) return;
+    repSetType(type || 'price');
+    if(model){
+      repModelEl.textContent = model.name + ' (' + model.model + ')';
+      var keys = [], k;
+      for(k in picked){ if(picked[k] && priceOf(k)) keys.push(k); }
+      if(!keys.length){ for(k in picked){ if(priceOf(k)) keys.push(k); } }
+      repPartEl.innerHTML = keys.map(function(k2){
+        return '<option value="' + k2 + '">' + labelOf(k2) + ' · ' + won(priceOf(k2)) + '원</option>';
+      }).join('');
+      if(!repPartEl.value && repPartEl.options.length) repPartEl.selectedIndex = 0;
+    } else {
+      if(repModelEl) repModelEl.textContent = '–';
+      repPartEl.innerHTML = '<option value="">부품 없음</option>';
+    }
     repAmountEl.value = '';
     repMemoEl.value = '';
-    repSetMsg('');
+    if(repSubjectEl) repSubjectEl.value = '';
     repSyncShown();
     repModal.hidden = false;
-    try{ repAmountEl.focus(); }catch(e){}
+    try{
+      if(repType === 'price') repAmountEl.focus();
+      else if(repSubjectEl && repType === 'model') repSubjectEl.focus();
+      else repMemoEl.focus();
+    }catch(e){}
   }
   function repClose(){ if(repModal) repModal.hidden = true; }
   function repSend(){
-    if(!model) return;
     var c = repCurrent();
     var amount = String(repAmountEl.value || '').replace(/[^0-9]/g, '');
     var memo = String(repMemoEl.value || '').trim().slice(0, 200);
-    if(!c){ repSetMsg('제보할 부품을 먼저 골라 주세요', true); return; }
-    if(!amount && !memo){ repSetMsg('올바른 금액이나 메모 중 하나는 적어 주세요', true); return; }
+    var subject = String((repSubjectEl && repSubjectEl.value) || '').trim().slice(0, 40);
+    if(repType === 'price'){
+      if(!model){ repSetMsg('기종을 먼저 골라 주세요', true); return; }
+      if(!c){ repSetMsg('제보할 부품을 먼저 골라 주세요', true); return; }
+      if(!amount && !memo){ repSetMsg('올바른 금액이나 메모 중 하나는 적어 주세요', true); return; }
+    } else {
+      if(repType === 'model' && !subject){ repSetMsg(REP_SUBJ.model.msg, true); return; }
+      if(!memo && !subject){ repSetMsg(REP_SUBJ[repType].msg, true); return; }
+    }
     var api = window.INVITE_API || '';
     var code = '', dev = '';
     try{
@@ -412,14 +481,23 @@
       dev = localStorage.getItem(window.INVITE_DEVICE_KEY || 'sangrokDeviceId') || '';
     }catch(e){}
     if(!api || !code || !dev){ repSetMsg('초대코드 인증 후 보낼 수 있습니다', true); return; }
+    /* 서버(예전 그대로)가 요구하는 값 — 모델은 항상, 금액·메모 중 하나는 반드시 비어 있지 않게 */
+    var sendModel = repType === 'price' ? (model.model || '')
+      : (subject || (repType === 'model' ? '기종 누락' : '기능 제안'));
+    var sendPart = repType === 'price' ? (c ? c.label : '') : REP_PART[repType];
+    var sendShown = repType === 'price' ? (c ? (c.price || 0) : 0) : 0;
+    var sendAmount = repType === 'price' ? (amount || 0) : 0;
+    var sendMemo = memo;
+    if(!sendMemo && repType === 'model') sendMemo = '누락 기종: ' + subject;
     var url = api + '?action=reportPrice'
       + '&code=' + encodeURIComponent(code)
       + '&deviceId=' + encodeURIComponent(dev)
-      + '&model=' + encodeURIComponent(model.model)
-      + '&part=' + encodeURIComponent(c.label)
-      + '&shown=' + encodeURIComponent(c.price || 0)
-      + '&amount=' + encodeURIComponent(amount || 0)
-      + '&memo=' + encodeURIComponent(memo)
+      + '&model=' + encodeURIComponent(sendModel)
+      + '&part=' + encodeURIComponent(sendPart)
+      + '&shown=' + encodeURIComponent(sendShown)
+      + '&amount=' + encodeURIComponent(sendAmount)
+      + '&memo=' + encodeURIComponent(sendMemo)
+      + '&category=' + encodeURIComponent(repType)
       + '&ver=' + encodeURIComponent(repVer())
       + '&_=' + Date.now();
     function done(ok, msg){
@@ -451,7 +529,13 @@
   }
   if(repBtnEl && repPartEl && !repBtnEl.dataset.bound){
     repBtnEl.dataset.bound = '1';
-    repBtnEl.addEventListener('click', repOpen);
+    repBtnEl.addEventListener('click', function(){ repOpen('price'); });
+    if(repTypesEl){
+      repTypesEl.addEventListener('click', function(e){
+        var b = e.target.closest('[data-rt]');
+        if(b) repSetType(b.getAttribute('data-rt'));
+      });
+    }
     document.getElementById('rpRepClose').addEventListener('click', repClose);
     document.getElementById('rpRepCancel').addEventListener('click', repClose);
     repSendEl.addEventListener('click', repSend);
@@ -461,7 +545,11 @@
       if(!repModal.hidden && (e.key === 'Escape' || e.key === 'Esc')){ e.preventDefault(); repClose(); }
     });
   }
-  window.__priceReport = { open: repOpen, close: repClose, send: repSend, state: function(){ return { model: model && model.model, part: repCurrent() }; } };
+  window.__priceReport = {
+    open: repOpen, close: repClose, send: repSend,
+    type: function(t){ repSetType(t); },
+    state: function(){ return { type: repType, model: model && model.model, part: repCurrent() }; }
+  };
 
   /* ── v134 — 최근 단가 변동 내역 (data/price-changes.json) ──────────────────
      · 주간(월)·월간 단가 대조 액션이 달라진 항목을 이 파일에 덧붙입니다.
@@ -669,6 +757,57 @@
     return true;
   };
   window.__repairSelected = function(){ return (model && model.model) || ''; };
+
+  /* ── v135 — 모바일 퀵 뷰(js/quickview.js)에 넘기는 값 ─────────────────
+     화면은 퀵 뷰가 그리고, 여기서는 그 모델의 핵심 금액과 동시 교체 차감액만 계산합니다.
+     퀵 뷰는 이 값을 그대로 보여 주기만 하고 단가표를 따로 저장하지 않습니다. */
+  function quickPrice(m, k, cap){
+    if(!m) return 0;
+    if(k === 'main') return (m.d && (m.d[0] || m.d[1])) || 0;
+    if(k === 'mb') return (m.mb && cap != null && m.mb[cap] != null) ? (m.mb[cap] || 0) : 0;
+    if(k === 'bat') return m.bat || 0;
+    if(k === 'back') return m.back || 0;
+    return 0;
+  }
+  function quickCut(m, keys, cap){
+    var t = LABOR[m.series];
+    if(!t) return 0;
+    var sel = keys.filter(function(k){ return quickPrice(m, k, cap) > 0; });
+    if(sel.length < 2) return 0;
+    var laborSum = 0, maxLabor = 0;
+    sel.forEach(function(k){ var l = t[k] || 0; laborSum += l; if(l > maxLabor) maxLabor = l; });
+    var applied = (sel.indexOf('main') >= 0 && sel.indexOf('mb') >= 0)
+      ? (LABOR_MAIN_MB[m.series] || maxLabor) : maxLabor;
+    var cut = laborSum - applied;
+    return cut > 0 ? cut : 0;
+  }
+  window.__repairQuick = function(code, capWanted){    var m = REPAIR_PRICES.filter(function(x){ return x.model === code; })[0];
+    if(!m) return null;
+    var caps = capsOf(m);
+    var cap = (capWanted && caps.indexOf(capWanted) >= 0) ? capWanted
+      : (m.model === (model && model.model) && capKey ? capKey : (caps[0] || null));
+    var pair = function(p){
+      if(!p || (!p[0] && !p[1])) return null;
+      return { ret: p[0] || p[1], keep: p[1] || p[0], two: hasPair(p) };
+    };
+    var cuts = [
+      { label: '액정+메인', cut: quickCut(m, ['main', 'mb'], cap) },
+      { label: '액정+후면', cut: quickCut(m, ['main', 'back'], cap) },
+      { label: '액정+배터리', cut: quickCut(m, ['main', 'bat'], cap) }
+    ].filter(function(c){ return c.cut > 0; });
+    return {
+      model: m.model, name: m.name, series: m.series,
+      caps: caps, cap: cap,
+      screen: pair(m.d),
+      sub: pair(m.sub) || (m.subSingle ? { single: m.subSingle, two: false } : null),
+      octa: m.octa || 0,
+      bat: m.bat || 0, back: m.back || 0, mb: quickPrice(m, 'mb', cap),
+      cuts: cuts
+    };
+  };
+
+  /* 단가표가 준비됐다고 알립니다 — 모바일 퀵 뷰(js/quickview.js)가 이때 처음 금액을 그립니다. */
+  try{ document.dispatchEvent(new Event('repair:ready')); }catch(e){}
   }
 
   /* ── v131 — 단가 기준일 · 최근 대조일 (data/price-meta.json) ──

@@ -1,0 +1,343 @@
+/* ══════════════════ v135 · 모바일 한 손 퀵 뷰 (현장 응대용) ══════════════════
+   · 스마트폰 폭(≤600px)에서만 아래 퀵 바가 보입니다. 누르면 아래에서 패널이 올라옵니다.
+     PC(1280) · 위젯(860×760) 화면과 11개 탭은 이 파일이 아무것도 바꾸지 않습니다.
+   · 담긴 것
+       ① 기종 검색 + 최근 본 기종 칩(최대 4개 · 이 기기 localStorage 에만)
+       ② 핵심 수리비 카드 — 액정(반납/미반납) · 배터리 · 후면 · 메인보드 · 동시 교체 차감
+       ③ 엄지 영역 원탭 — 수리모드(05) · 유심 안내(05) · 제보하기
+   · 값은 02 예상수리비와 같은 단가표(window.__repairIndex · __repairQuick)에서만 옵니다.
+     서버로 보내는 것은 없고, 고른 기종은 02 화면과 같은 선택으로 맞춥니다.
+   · 카드를 누르면 그 금액 한 줄이 복사됩니다(현장에서 메신저에 붙여 넣기용). */
+(function(){
+  'use strict';
+  var bar = document.getElementById('qvBar');
+  var btn = document.getElementById('qvBtn');
+  var panel = document.getElementById('qvPanel');
+  if(!bar || !btn || !panel) return;
+
+  var scrim = document.getElementById('qvScrim');
+  var closeBtn = document.getElementById('qvClose');
+  var input = document.getElementById('qvQ');
+  var clearBtn = document.getElementById('qvQClear');
+  var resEl = document.getElementById('qvRes');
+  var recentEl = document.getElementById('qvRecent');
+  var nameEl = document.getElementById('qvName');
+  var codeEl = document.getElementById('qvCode');
+  var capsEl = document.getElementById('qvCaps');
+  var cardsEl = document.getElementById('qvCards');
+  var cutsEl = document.getElementById('qvCuts');
+  var toastEl = document.getElementById('qvToast');
+  var noteEl = document.getElementById('qvNote');
+
+  var RECENT_KEY = 'sangteol.qvRecent.v1';
+  var RECENT_MAX = 4;
+  var cur = '';        /* 지금 보고 있는 기종 코드 */
+  var cap = '';        /* 메인보드 용량 */
+  var hits = [];       /* 검색 결과 */
+  var open = false;
+  var toastTimer = 0;
+
+  function won(n){ return (Number(n) || 0).toLocaleString('ko-KR'); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+  function norm(s){ return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
+  function index(){ return (window.__repairIndex && window.__repairIndex()) || []; }
+  function byCode(code){
+    var list = index();
+    for(var i = 0; i < list.length; i++){ if(list[i].model === code) return list[i]; }
+    return null;
+  }
+
+  /* ── 최근 본 기종 (이 기기 안에만) ── */
+  function readRecent(){
+    try{
+      var raw = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+      return Object.prototype.toString.call(raw) === '[object Array]' ? raw : [];
+    }catch(e){ return []; }
+  }
+  function saveRecent(list){
+    try{ localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, RECENT_MAX))); }catch(e){}
+  }
+  function pushRecent(code){
+    if(!code) return;
+    var list = readRecent().filter(function(c){ return c && c !== code; });
+    list.unshift(code);
+    saveRecent(list);
+  }
+
+  /* ── 패널 열기/닫기 ── */
+  function openPanel(){
+    if(open) return;
+    open = true;
+    panel.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    if(!cur){
+      var last = (window.__repairSelected && window.__repairSelected()) || '';
+      cur = last || ((index()[0] || {}).model || '');
+      if(cur) pushRecent(cur);
+    }
+    renderAll();
+    try{ panel.querySelector('.qv-sheet').scrollTop = 0; }catch(e){}
+  }
+  function closePanel(focusBack){
+    if(!open) return;
+    open = false;
+    panel.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    setResults([], '');
+    if(focusBack !== false){ try{ btn.focus(); }catch(e){} }
+  }
+
+  function toast(msg){
+    if(!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.hidden = true; }, 1400);
+  }
+
+  /* ── 검색 ── */
+  function match(q){
+    var list = index(), k = norm(q), out = [];
+    if(!k) return out;
+    for(var i = 0; i < list.length && out.length < 8; i++){
+      var m = list[i];
+      var hay = norm(m.name + ' ' + m.model);
+      var nameOnly = norm(m.name);
+      if(hay.indexOf(k) >= 0 || (k.length > 1 && nameOnly.indexOf(k) >= 0)){
+        out.push({ code:m.model, name:m.name, model:m.model, rank:(nameOnly.indexOf(k) === 0 ? 0 : 1) });
+      }
+    }
+    out.sort(function(a, b){ return a.rank - b.rank; });
+    return out;
+  }
+  function setResults(list, q){
+    hits = list || [];
+    if(!resEl) return;
+    if(!q){ resEl.hidden = true; resEl.innerHTML = ''; if(input) input.setAttribute('aria-expanded', 'false'); return; }
+    resEl.hidden = false;
+    if(input) input.setAttribute('aria-expanded', 'true');
+    if(!hits.length){
+      resEl.innerHTML = '<div class="qv-res-e">"' + esc(q) + '" 로는 기종을 찾지 못했습니다.<br>' +
+        '모델 코드(예: G991)나 이름(예: S21)으로 다시 적어 보세요.</div>';
+      return;
+    }
+    resEl.innerHTML = hits.map(function(h, i){
+      return '<button class="qv-res-i" type="button" role="option" data-i="' + i + '">' +
+        '<b>' + esc(h.name) + '</b><i>' + esc(h.model) + '</i></button>';
+    }).join('');
+  }
+  function renderRecent(){
+    if(!recentEl) return;
+    var list = readRecent().filter(function(c){ return !!byCode(c); }).slice(0, RECENT_MAX);
+    var now = cur;
+    recentEl.innerHTML = list.map(function(c){
+      var m = byCode(c);
+      return '<button class="qv-chip' + (c === now ? ' on' : '') + '" type="button" data-code="' + esc(c) + '">' +
+        esc(m ? m.name : c) + '</button>';
+    }).join('');
+    recentEl.hidden = !list.length;
+  }
+
+  /* ── 핵심 수리비 카드 ── */
+  function priceCard(key, label, val, sub){
+    return '<button class="qv-card" type="button" data-copy="' + esc(label + ' ' + won(val) + '원') + '">' +
+      '<span class="qv-k">' + esc(label) + '</span>' +
+      '<b>' + won(val) + '<i>원</i></b>' +
+      (sub ? '<span class="qv-pv"><i>' + esc(sub) + '</i></span>' : '') +
+    '</button>';
+  }
+  function renderCards(d){
+    if(!cardsEl) return;
+    if(!d){ cardsEl.innerHTML = '<div class="qv-empty">기종을 먼저 골라 주세요</div>'; return; }
+    var html = '', n = 0;
+    if(d.screen){
+      var s = d.screen;
+      if(s.two){
+        html += '<button class="qv-card wide" type="button" data-copy="' + esc('전면 액정 반납 ' + won(s.ret) + '원 · 미반납 ' + won(s.keep) + '원') + '">' +
+          '<span class="qv-k">전면 액정</span>' +
+          '<span class="qv-pair">' +
+            '<span class="qv-pv"><i>반납</i><b>' + won(s.ret) + '<i>원</i></b></span>' +
+            '<span class="qv-pv"><i>미반납</i><b>' + won(s.keep) + '<i>원</i></b></span>' +
+          '</span></button>';
+      } else {
+        html += priceCard('전면 액정', '전면 액정', s.ret, '');
+      }
+      n++;
+    }
+    if(d.bat){ html += priceCard('배터리', '배터리', d.bat, ''); n++; }
+    if(d.back){ html += priceCard('후면', '후면커버', d.back, ''); n++; }
+    if(d.mb){ html += priceCard('메인보드', '메인보드' + (d.cap && d.caps.length > 1 ? ' ' + d.cap : ''), d.mb, ''); n++; }
+    if(d.sub && d.sub.ret){ html += priceCard('서브 액정', '서브(커버) 액정', d.sub.ret, d.sub.two ? '반납가 기준' : ''); n++; }
+    if(d.octa){ html += priceCard('옥타', '옥타 단품수리', d.octa, ''); n++; }
+    if(!n) html = '<div class="qv-empty">이 기종은 등록된 부품 단가가 없습니다.<br>아래 [제보하기]로 알려 주세요.</div>';
+    cardsEl.innerHTML = html;
+  }
+  function renderCuts(d){
+    if(!cutsEl) return;
+    var cuts = (d && d.cuts) || [];
+    if(!cuts.length){ cutsEl.hidden = true; cutsEl.innerHTML = ''; return; }
+    cutsEl.hidden = false;
+    cutsEl.innerHTML = cuts.map(function(c){
+      return '<span class="qv-cut">' + esc(c.label) + ' <b>-' + won(c.cut) + '원</b></span>';
+    }).join('');
+  }
+  function renderCaps(d){
+    if(!capsEl) return;
+    var caps = (d && d.caps) || [];
+    if(caps.length < 2 || !d.mb){ capsEl.hidden = true; capsEl.innerHTML = ''; return; }
+    capsEl.hidden = false;
+    capsEl.innerHTML = caps.map(function(c){
+      return '<button class="qv-cap' + (c === d.cap ? ' on' : '') + '" type="button" data-cap="' + esc(c) + '">' + esc(c) + '</button>';
+    }).join('');
+  }
+  function renderAll(){
+    if(!recentEl) return;
+    var d = (cur && window.__repairQuick) ? window.__repairQuick(cur, cap) : null;
+    if(d){
+      cap = d.cap || cap;
+      if(nameEl) nameEl.textContent = d.name;
+      if(codeEl) codeEl.textContent = d.model;
+    } else {
+      if(nameEl) nameEl.textContent = '–';
+      if(codeEl) codeEl.textContent = '';
+    }
+    renderCaps(d);
+    renderCards(d);
+    renderCuts(d);
+    renderRecent();
+    if(noteEl){
+      noteEl.textContent = d
+        ? '삼성전자서비스 공개 단가 · 카드를 누르면 그 금액이 복사됩니다'
+        : '기종을 고르면 핵심 수리비가 바로 나옵니다';
+    }
+  }
+
+  function select(code){
+    if(!code) return;
+    var m = byCode(code);
+    if(!m) return;
+    cur = code;
+    cap = '';
+    if(window.__repairJump) window.__repairJump(code);   /* 02 화면 선택도 같이 맞춥니다 */
+    pushRecent(code);
+    if(input){ input.value = ''; if(clearBtn) clearBtn.classList.remove('on'); }
+    setResults([], '');
+    renderAll();
+    toast(m.name + ' 열었습니다');
+  }
+
+  /* ── 금액 복사 ── */
+  function copyText(text){
+    function done(){ toast('복사했습니다'); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+      return;
+    }
+    fallback();
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try{ document.execCommand('copy'); }catch(e){}
+      document.body.removeChild(ta);
+      done();
+    }
+  }
+
+  /* ── 이벤트 ── */
+  btn.addEventListener('click', openPanel);
+  if(closeBtn) closeBtn.addEventListener('click', function(){ closePanel(); });
+  if(scrim) scrim.addEventListener('click', function(){ closePanel(); });
+  document.addEventListener('keydown', function(e){
+    if(open && (e.key === 'Escape' || e.key === 'Esc')){ e.preventDefault(); closePanel(); }
+  });
+
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim();
+      if(clearBtn) clearBtn.classList.toggle('on', !!q);
+      setResults(match(q), q);
+    });
+    input.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){
+        e.preventDefault();
+        if(hits.length) select(hits[0].code);
+      } else if(e.key === 'Escape'){
+        input.value = '';
+        if(clearBtn) clearBtn.classList.remove('on');
+        setResults([], '');
+      }
+    });
+  }
+  if(clearBtn) clearBtn.addEventListener('click', function(){
+    if(input){ input.value = ''; try{ input.focus(); }catch(e){} }
+    clearBtn.classList.remove('on');
+    setResults([], '');
+  });
+
+  if(resEl) resEl.addEventListener('click', function(e){
+    var b = e.target.closest('[data-i]');
+    if(!b) return;
+    var h = hits[Number(b.getAttribute('data-i'))];
+    if(h) select(h.code);
+  });
+  if(recentEl) recentEl.addEventListener('click', function(e){
+    var b = e.target.closest('[data-code]');
+    if(b) select(b.getAttribute('data-code'));
+  });
+  if(capsEl) capsEl.addEventListener('click', function(e){
+    var b = e.target.closest('[data-cap]');
+    if(!b) return;
+    cap = b.getAttribute('data-cap');
+    renderAll();
+  });
+  if(cardsEl) cardsEl.addEventListener('click', function(e){
+    var b = e.target.closest('[data-copy]');
+    if(b) copyText(b.getAttribute('data-copy'));
+  });
+
+  /* ── 엄지 영역 원탭 ── */
+  panel.addEventListener('click', function(e){
+    var b = e.target.closest('[data-qv]');
+    if(!b) return;
+    var act = b.getAttribute('data-qv');
+    function goInfo(sub){
+      var t = document.querySelector('.tab[data-tab="info"]');
+      if(t){ try{ t.click(); }catch(err){} }
+      if(window.__infoJump){ try{ window.__infoJump(sub); }catch(err){} }
+    }
+    if(act === 'secunlock'){
+      closePanel(false);
+      goInfo('secunlock');
+      toast('05 유용한 정보 · 수리모드 안내');
+      return;
+    }
+    if(act === 'usim'){
+      closePanel(false);
+      goInfo('usim');
+      toast('05 유용한 정보 · 유심 인식불가 안내');
+      return;
+    }
+    if(act === 'report'){
+      closePanel(false);
+      if(window.__priceReport && window.__priceReport.open){ window.__priceReport.open('price'); }
+      return;
+    }
+  });
+
+  /* 시작 — 마지막에 보던 기종을 그대로 보여 줍니다(퀵 뷰를 열면 바로 금액이 보이게) */
+  cur = (window.__repairSelected && window.__repairSelected()) || ((index()[0] || {}).model || '');
+
+  /* 단가표가 늦게 준비되는 경우(앱을 막 켰거나 오프라인 복원) — 준비되면 패널을 다시 그립니다 */
+  document.addEventListener('repair:ready', function(){
+    if(!cur) cur = (window.__repairSelected && window.__repairSelected()) || ((index()[0] || {}).model || '');
+    if(open) renderAll();
+  });
+})();

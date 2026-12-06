@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 95
-WEB_VER = "v134"
+WEB_VER = "v135"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -2112,10 +2112,10 @@ check("repModelEl.textContent = model.name + ' (' + model.model + ')'" in index,
       "v130: 모달을 열면 지금 고른 모델이 자동으로 채워짐")
 check("for(k in picked){ if(picked[k] && priceOf(k)) keys.push(k); }" in index,
       "v130: 모달의 부품 목록은 지금 체크한 부품에서")
-check("+ '?action=reportPrice'" in index and "'&model=' + encodeURIComponent(model.model)" in index
-      and "'&part=' + encodeURIComponent(c.label)" in index and "'&amount=' + encodeURIComponent(amount || 0)" in index,
-      "v130: action=reportPrice 로 모델·부품·금액·메모를 보냄")
-check("'&shown=' + encodeURIComponent(c.price || 0)" in index and "'&ver=' + encodeURIComponent(repVer())" in index,
+check("+ '?action=reportPrice'" in index and "'&model=' + encodeURIComponent(sendModel)" in index
+      and "'&part=' + encodeURIComponent(sendPart)" in index and "'&amount=' + encodeURIComponent(sendAmount)" in index,
+      "v130: action=reportPrice 로 모델·부품·금액·메모를 보냄 (v135: 유형별 값)")
+check("'&shown=' + encodeURIComponent(sendShown)" in index and "'&ver=' + encodeURIComponent(repVer())" in index,
       "v130: 화면 단가·앱 버전도 함께(나중에 대조용)")
 check("if(!api || !code || !dev){ repSetMsg('초대코드 인증 후 보낼 수 있습니다', true); return; }" in index,
       "v130: 초대코드를 통과한 기기만 보낼 수 있음(앱 쪽)")
@@ -2287,12 +2287,64 @@ check(bool(_memo_re) and _memo_re.group(1) == r"^(SR-?\d{3,5}|[A-Z0-9]{4}-?[A-Z0
       "v132: 비서실 코드 행 판별이 SR-XXXX와 8자리를 모두 인식")
 
 # ④ 자동 갱신 규칙 — 21시 갱신 뒤에도 행이 8자리로 그려지도록 안내
-_act = os.path.join(os.path.dirname(os.path.dirname(OFFICE)), "scheduled-actions", "\U0001F4CA-비서실-대시보드-자동-업데이트", "action.md")
+_act = os.path.join(os.path.dirname(os.path.abspath(OFFICE)), "scheduled-actions", "\U0001F4CA-비서실-대시보드-자동-업데이트", "action.md")
 if os.path.exists(_act):
     _act_txt = open(_act, encoding="utf-8").read()
     check("8자리" in _act_txt and "ABCD-2345" in _act_txt, "v132: 비서실 자동 갱신 규칙에 8자리 코드 형식")
 else:
     ok("v132: 비서실 자동 갱신 action.md 없음 — 건너뜀")
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# v135 — ① 동료 제보 유형(단가 오류 / 모델 누락 / 정보·기능 제안)
+#        ② 모바일 한 손 퀵 뷰 · ③ 비서실 동료 제보 현황
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# ① 제보 유형 — 모달의 유형 칩 · 유형별 payload · 예전 서버 호환(part 에 유형 이름)
+check('id="rpRepTypes"' in index and 'data-rt="price"' in index and 'data-rt="model"' in index
+      and 'data-rt="idea"' in index, "v135: 제보 모달에 유형 선택(단가 오류·모델 누락·정보·기능 제안)")
+check('id="rpRepSubject"' in index and 'id="rpRepSubjectRow"' in index,
+      "v135: 모델 누락·제안용 기종/주제 입력칸")
+check("'&category=' + encodeURIComponent(repType)" in index and "var REP_PART  = { price: '', model: '모델 누락', idea: '정보·기능 제안' };" in index,
+      "v135: action=reportPrice 는 그대로 · 유형은 category 와 part 로 함께")
+check("if(repType === 'model' && !subject)" in index and "if(!sendMemo && repType === 'model') sendMemo = '누락 기종: ' + subject;" in index,
+      "v135: 모델 누락은 기종 이름을 필수로, 서버가 요구하는 메모도 비지 않게")
+check("function repSetType(t){" in index and "priceCells[i].hidden = (repType !== 'price')" in index,
+      "v135: 유형을 바꾸면 단가 칸이 숨고 기종/주제 칸이 나옴")
+check("window.__priceReport.open('price')" in index, "v135: 퀵 뷰 [제보하기]가 같은 제보 모달을 엽니다")
+
+# ② 모바일 한 손 퀵 뷰
+check('id="qvBar"' in index and 'id="qvBtn"' in index and 'id="qvPanel"' in index,
+      "v135: 모바일 퀵 바 · 패널")
+check('id="qvQ"' in index and 'id="qvRecent"' in index and 'id="qvCards"' in index and 'id="qvCuts"' in index,
+      "v135: 기종 검색 · 최근 본 기종 · 핵심 수리비 카드 · 동시 교체 차감")
+check("data-qv=\"secunlock\"" in index and "data-qv=\"usim\"" in index and "data-qv=\"report\"" in index,
+      "v135: 엄지 영역 원탭(수리모드·유심 안내·제보하기)")
+_qv = open(os.path.join(HERE, 'js', 'quickview.js'), encoding='utf-8').read()
+check("var RECENT_KEY = 'sangteol.qvRecent.v1';" in _qv and 'var RECENT_MAX = 4;' in _qv,
+      "v135: 최근 본 기종 최대 4개 · 이 기기에만(localStorage)")
+check("window.__repairQuick" in _qv and "window.__repairJump" in _qv,
+      "v135: 퀵 뷰는 02 단가표를 그대로 읽고, 고른 기종을 02 와 맞춤")
+check("@media (max-width:600px){" in index and 'body.wide .qvbar{' in index,
+      "v135: 퀵 바는 스마트폰 폭(≤600px)에서만 · 계산기 탭에서는 숨김")
+check('id="qvBar"' in std and 'id="qvPanel"' in std and 'id="qvBtn"' in std,
+      "v135: 단일 파일 배포본에도 퀵 뷰(모듈은 펼쳐져 들어감)")
+check("'./js/quickview.js'" in open(os.path.join(HERE, 'sw.js'), encoding='utf-8').read(),
+      "v135: 오프라인 캐시(sw.js CORE)에 퀵 뷰 모듈 등록")
+
+# ③ 비서실 — 동료 제보 현황
+if office_index_txt:
+    check('"reports"' in office_index_txt or 'reports:' in office_index_txt,
+          "v135: 비서실 화면이 동료 제보 영역을 그립니다")
+    try:
+        _od = json.load(open(OFFICE_DATA, encoding='utf-8'))
+        check(isinstance(_od.get('reports'), dict) and 'count' in _od['reports'] and 'items' in _od['reports'],
+              "v135: 비서실 data.json 에 reports{count,items}")
+    except Exception as e:  # noqa: BLE001
+        check(False, "v135: 비서실 data.json 을 읽지 못했습니다: %s" % e)
+if os.path.exists(_act):
+    _act_v135 = open(_act, encoding='utf-8').read()
+    check("invite_codes.py reports" in _act_v135 and "reports" in _act_v135,
+          "v135: 비서실 자동 갱신이 매일 동료 제보 현황을 반영")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))

@@ -17,18 +17,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="똑똑수첩">
-<link rel="stylesheet" href="./css/app.css?v=v134">
+<link rel="stylesheet" href="./css/app.css?v=v135">
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
-<script src="./js/invite-head.js?v=v134"></script>
+<script src="./js/invite-head.js?v=v135"></script>
 <!-- INVITE-GATE:HEAD:END -->
 <!-- BRIDGE-TOKEN:HEAD:START — v122 · 런처가 넘긴 이번 설치의 로컬 브릿지(127.0.0.1:47391) 토큰 -->
-<script src="./js/bridge.js?v=v134"></script>
+<script src="./js/bridge.js?v=v135"></script>
 <!-- BRIDGE-TOKEN:HEAD:END -->
 </head>
 <body>
 
-<script src="./js/data.js?v=v134"></script>
+<script src="./js/data.js?v=v135"></script>
 
 <!-- INVITE-GATE:START — 첫 화면 초대코드 잠금 (통과하면 html.iv-ok 로 숨겨집니다) -->
 <div id="inviteGate" role="dialog" aria-modal="true" aria-labelledby="ivTitle">
@@ -485,10 +485,10 @@
       </div>
     </div>
 
-    <!-- v130 — 단가 오류 제보(C3): 지금 고른 모델·부품이 모달에 그대로 채워집니다 -->
+    <!-- v130 — 동료 제보(C3) · v135 유형 선택(단가 오류 / 모델 누락 / 정보·기능 제안) -->
     <div class="rp-rep" id="rpRepRow">
-      <button class="rp-rep-btn" type="button" id="rpReport">단가 오류 제보</button>
-      <span class="rp-rep-hint">단가가 다르면 알려 주세요 · 다음 업데이트에 반영합니다</span>
+      <button class="rp-rep-btn" type="button" id="rpReport">✍️ 제보하기</button>
+      <span class="rp-rep-hint">단가가 다르거나 빠진 기종이 있으면 알려 주세요 · 다음 업데이트에 반영합니다</span>
     </div>
 
     <p class="rp-note">※ 삼성전자서비스 AI CS Bot(<b>chat?channel_id=PCB</b>) 공개 단가 · 실제 수리 시 부품 수급·점검에 따라 달라질 수 있습니다.</p>
@@ -499,15 +499,26 @@
     <div class="rpr" id="rpRepModal" hidden role="dialog" aria-modal="true" aria-labelledby="rpRepTitle">
       <div class="rpr-box">
         <div class="rpr-head">
-          <h3 id="rpRepTitle">단가 오류 제보</h3>
+          <h3 id="rpRepTitle">동료 제보</h3>
           <button class="rpr-x" type="button" id="rpRepClose" aria-label="제보 창 닫기">닫기</button>
         </div>
-        <p class="rpr-sub">지금 화면의 모델·부품이 그대로 채워집니다. 올바른 금액과 메모 중 하나만 있어도 보낼 수 있습니다.</p>
-        <div class="rpr-row"><span class="rpr-lab">모델</span><b id="rpRepModel">–</b></div>
-        <div class="rpr-row"><span class="rpr-lab">부품</span><select class="rpr-sel" id="rpRepPart" aria-label="제보할 부품"></select></div>
-        <div class="rpr-row"><span class="rpr-lab">지금 단가</span><b id="rpRepShown">–</b></div>
-        <label class="rpr-lab" for="rpRepAmount">올바른 금액</label>
-        <div class="rpr-amt"><input class="rpr-in" id="rpRepAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 71500"><span>원</span></div>
+        <p class="rpr-sub" id="rpRepSub">지금 화면의 모델·부품이 그대로 채워집니다. 올바른 금액과 메모 중 하나만 있어도 보낼 수 있습니다.</p>
+        <div class="rpr-types" id="rpRepTypes" role="group" aria-label="제보 유형">
+          <button class="rpr-type on" type="button" data-rt="price" aria-pressed="true">단가 오류 제보</button>
+          <button class="rpr-type" type="button" data-rt="model" aria-pressed="false">모델 누락</button>
+          <button class="rpr-type" type="button" data-rt="idea" aria-pressed="false">정보·기능 제안</button>
+        </div>
+        <div class="rpr-row" data-rp="price"><span class="rpr-lab">모델</span><b id="rpRepModel">–</b></div>
+        <div class="rpr-row" data-rp="price"><span class="rpr-lab">부품</span><select class="rpr-sel" id="rpRepPart" aria-label="제보할 부품"></select></div>
+        <div class="rpr-row" data-rp="price"><span class="rpr-lab">지금 단가</span><b id="rpRepShown">–</b></div>
+        <div class="rpr-amt-wrap" id="rpRepAmountRow" data-rp="price">
+          <label class="rpr-lab" for="rpRepAmount" id="rpRepAmountLab">올바른 금액</label>
+          <div class="rpr-amt"><input class="rpr-in" id="rpRepAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 71500"><span>원</span></div>
+        </div>
+        <div class="rpr-subj" id="rpRepSubjectRow" hidden>
+          <label class="rpr-lab" for="rpRepSubject" id="rpRepSubjectLab">기종 이름</label>
+          <input class="rpr-in" id="rpRepSubject" type="text" maxlength="40" autocomplete="off" placeholder="예: 갤럭시 S26 기본형 (SM-S942N)">
+        </div>
         <label class="rpr-lab" for="rpRepMemo">메모</label>
         <textarea class="rpr-ta" id="rpRepMemo" rows="3" maxlength="200" placeholder="예: S21 배터리 KIT 포함 금액입니다"></textarea>
         <div class="rpr-msg" id="rpRepMsg" role="status" aria-live="polite"></div>
@@ -2719,6 +2730,52 @@
       </div>
     </div>
   </section>
+
+  <!-- v135 — 모바일 한 손 퀵 뷰 바로가기 바 (스마트폰 폭에서만 · 계산기 탭에서는 숨김) -->
+  <div class="qvbar" id="qvBar" role="group" aria-label="현장 퀵 뷰">
+    <span class="qvbar-tx"><b>현장 응대</b> · 기종·수리비 한눈에</span>
+    <button class="qvbar-btn" type="button" id="qvBtn" aria-haspopup="dialog" aria-controls="qvPanel" aria-expanded="false"><span aria-hidden="true">⚡</span> 퀵 뷰</button>
+  </div>
+</div>
+
+<!-- v135 — 모바일 한 손 퀵 뷰 패널 (기종 검색 · 최근 본 기종 · 핵심 수리비 · 원탭 버튼) -->
+<div class="qv" id="qvPanel" hidden>
+  <div class="qv-scrim" id="qvScrim" aria-hidden="true"></div>
+  <div class="qv-sheet" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
+    <div class="qv-grip" aria-hidden="true"></div>
+    <div class="qv-head">
+      <div class="qv-h-t">
+        <h3 id="qvTitle">⚡ 현장 퀵 뷰</h3>
+        <p id="qvSub">기종을 고르면 핵심 수리비가 바로 나옵니다</p>
+      </div>
+      <button class="qv-x" type="button" id="qvClose" aria-label="퀵 뷰 닫기">닫기</button>
+    </div>
+
+    <div class="qv-search">
+      <span class="qv-s-ic" aria-hidden="true">🔍</span>
+      <input class="qv-q" id="qvQ" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"
+             placeholder="기종 검색 · 예: S23, G991, 폴드" aria-label="기종 검색" role="combobox" aria-expanded="false" aria-controls="qvRes">
+      <button class="qv-qx" type="button" id="qvQClear" aria-label="검색어 지우기">✕</button>
+    </div>
+    <div class="qv-res" id="qvRes" role="listbox" aria-label="검색 결과" hidden></div>
+
+    <div class="qv-recent" id="qvRecent" role="group" aria-label="최근 본 기종"></div>
+
+    <div class="qv-now">
+      <div class="qv-now-t"><b id="qvName">–</b><span id="qvCode"></span></div>
+      <span class="qv-caps" id="qvCaps" hidden></span>
+    </div>
+    <div class="qv-cards" id="qvCards"></div>
+    <div class="qv-cuts" id="qvCuts" hidden></div>
+
+    <div class="qv-acts">
+      <button class="qv-act" type="button" data-qv="secunlock"><span aria-hidden="true">🔧</span><b>수리모드</b></button>
+      <button class="qv-act" type="button" data-qv="usim"><span aria-hidden="true">📶</span><b>유심 안내</b></button>
+      <button class="qv-act pri" type="button" data-qv="report"><span aria-hidden="true">✍️</span><b>제보하기</b></button>
+    </div>
+    <p class="qv-note" id="qvNote">삼성전자서비스 공개 단가 · 카드를 누르면 그 금액이 복사됩니다</p>
+    <div class="qv-toast" id="qvToast" hidden>복사했습니다</div>
+  </div>
 </div>
 
 <!-- 10페이지 · 메모 폴더 추가/편집 모달 (v115) -->
@@ -2831,37 +2888,37 @@
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v134</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v135</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <button class="am-ok" type="button" id="amOk">확인</button>
   </div>
 </div>
 
-<script src="./js/about.js?v=v134"></script>
+<script src="./js/about.js?v=v135"></script>
 
 <div class="toast" id="toast" role="status"></div>
 <!-- v117 — 현장 타이머 종료 알림(화면 위쪽). 어느 탭에 있든 이 자리에 뜽니다. -->
 <div class="tm-toast" id="tmrToast" role="status" aria-live="assertive"><span class="tm-toast-tx" id="tmrToastTx"></span></div>
 
-<script src="./js/vendor-qrcode.js?v=v134"></script>
+<script src="./js/vendor-qrcode.js?v=v135"></script>
 
 <!-- UI-MOCK:START -->
-<script src="./js/ui-mock.js?v=v134"></script>
+<script src="./js/ui-mock.js?v=v135"></script>
 <!-- UI-MOCK:END -->
 
-<script src="./js/tab-order.js?v=v134"></script>
+<script src="./js/tab-order.js?v=v135"></script>
 
-<script src="./js/core.js?v=v134"></script>
-<script src="./js/mbo.js?v=v134"></script>
-<script src="./js/info.js?v=v134"></script>
-<script src="./js/calc.js?v=v134"></script>
-<script src="./js/snps.js?v=v134"></script>
-<script src="./js/schedule.js?v=v134"></script>
-<script src="./js/info-data.js?v=v134"></script>
-<script src="./js/qr.js?v=v134"></script>
-<script src="./js/wifi.js?v=v134"></script>
-<script src="./js/util.js?v=v134"></script>
+<script src="./js/core.js?v=v135"></script>
+<script src="./js/mbo.js?v=v135"></script>
+<script src="./js/info.js?v=v135"></script>
+<script src="./js/calc.js?v=v135"></script>
+<script src="./js/snps.js?v=v135"></script>
+<script src="./js/schedule.js?v=v135"></script>
+<script src="./js/info-data.js?v=v135"></script>
+<script src="./js/qr.js?v=v135"></script>
+<script src="./js/wifi.js?v=v135"></script>
+<script src="./js/util.js?v=v135"></script>
 <script>
 /* PWA */
 if('serviceWorker' in navigator){
@@ -2873,33 +2930,36 @@ if('serviceWorker' in navigator){
 
 
 
-<script src="./js/secure-data.js?v=v134"></script>
-<script src="./js/protected.js?v=v134"></script>
+<script src="./js/secure-data.js?v=v135"></script>
+<script src="./js/protected.js?v=v135"></script>
 
-<script src="./js/glossary.js?v=v134"></script>
+<script src="./js/glossary.js?v=v135"></script>
 
 <!-- INVITE-GATE:START — 초대코드 확인 · 잠금 해제 (서버 판정 · 파일로 열어도 동작) -->
-<script src="./js/invite-gate.js?v=v134"></script>
+<script src="./js/invite-gate.js?v=v135"></script>
 <!-- INVITE-GATE:END -->
 
-<script src="./js/visit-ping.js?v=v134"></script>
+<script src="./js/visit-ping.js?v=v135"></script>
 
-<script src="./js/repair.js?v=v134"></script>
+<script src="./js/repair.js?v=v135"></script>
 
-<script src="./js/plain-copy.js?v=v134"></script>
+<!-- v135 — 모바일 한 손 퀵 뷰 (repair.js 의 단가표를 그대로 읽어 그립니다) -->
+<script src="./js/quickview.js?v=v135"></script>
 
-
-<script src="./js/parking.js?v=v134"></script>
-
-
-<script src="./js/edu.js?v=v134"></script>
-<script src="./js/memo.js?v=v134"></script>
-<script src="./js/home.js?v=v134"></script>
-
-<script src="./js/search.js?v=v134"></script>
+<script src="./js/plain-copy.js?v=v135"></script>
 
 
-<script src="./js/keys.js?v=v134"></script>
+<script src="./js/parking.js?v=v135"></script>
+
+
+<script src="./js/edu.js?v=v135"></script>
+<script src="./js/memo.js?v=v135"></script>
+<script src="./js/home.js?v=v135"></script>
+
+<script src="./js/search.js?v=v135"></script>
+
+
+<script src="./js/keys.js?v=v135"></script>
 
 </body>
 </html>

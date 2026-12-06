@@ -721,6 +721,11 @@
     background: #FCF8F0; border: 1px dashed #EBDCC6; border-radius: 11px;
     padding: 9px 11px;
   }
+  /* v135 — 동료 제보 현황(똑똑수첩 카드 맨 위) */
+  .rep-sec{ margin-top: 0; }
+  .rep-sec .rep-n{ color: #1E56C4; font-weight: 900; }
+  .rep-sec .m-sec-title b{ font-weight: 900; }
+  .rep-more{ margin-top: 6px; font-size: 10px; font-weight: 700; color: var(--faint); }
   .m-links{ display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
   .m-link{
     display: flex; align-items: center; justify-content: center; gap: 4px;
@@ -1458,6 +1463,13 @@
               ]
           }
       ],
+      "reports": {
+          "updatedAt": "2026-12-06T15:10:00+09:00",
+          "count": 0,
+          "max": 100,
+          "items": [],
+          "note": "동료 기기의 02 예상수리비 [제보하기]에서 보낸 단가 오류·누락·제안입니다. 이름·기기ID는 받지 않습니다."
+      },
       "schedule": [
           {
               "date": "2026-12-06",
@@ -2131,6 +2143,32 @@
 
   /* ---------- 모달 ---------- */
   function sectionHtml(s) {
+    if (s.type === "reports") {
+      /* v135 — 동료 제보 현황(data.json 의 reports) — 유형·대상·요약·날짜만, 이름·기기ID 없음 */
+      var rep = (data && data.reports) || {};
+      var list = (rep.items || []).slice(0, 6);
+      var cnt = (typeof rep.count === "number") ? rep.count : list.length;
+      var rowsHtml2 = list.length
+        ? list.map(function (r) {
+            var main = (r.type || "제보") + (r.target ? " · " + r.target : "");
+            var sub = [r.date, r.summary].filter(function (x) { return !!String(x || "").trim(); }).join(" · ");
+            return '<div class="row"><div>' +
+              '<div class="r-main">' + esc(main) + '</div>' +
+              (sub ? '<div class="r-sub">' + esc(sub) + '</div>' : "") +
+              '</div><div class="r-val">접수</div></div>';
+          }).join("")
+        : '<div class="row"><div>' +
+            '<div class="r-main">아직 접수된 제보가 없습니다</div>' +
+            '<div class="r-sub">동료 기기의 02 예상수리비 [제보하기]에서 단가 오류·모델 누락·정보·기능 제안을 보냅니다</div>' +
+          '</div></div>';
+      return '<div class="m-sec rep-sec">' +
+        '<div class="m-sec-title">동료 제보 · ' + (cnt ? "미처리 <b class=\'rep-n\'>" + cnt + '건</b>' : "접수 0건") + '</div>' +
+        '<div class="rows">' + rowsHtml2 + '</div>' +
+        (list.length > 6 ? '<div class="rep-more">최근 6건만 보입니다 · 전체 ' + cnt + '건</div>' : '') +
+        '<div class="m-note">' + esc(rep.note || "동료 기기에서 보낸 제보입니다. 이름·기기ID는 받지 않습니다.") +
+          ' 반영한 제보는 reports-clear로 정리합니다.</div>' +
+      '</div>';
+    }
     if (s.type === "chips") {
       return '<div class="m-sec">' +
         (s.title ? '<div class="m-sec-title">' + esc(s.title) + '</div>' : "") +
@@ -2227,7 +2265,10 @@
     $("modalIco").textContent = c.icon || "•";
     $("modalTitle").textContent = c.title || "";
     $("modalLine").textContent = c.headline || "";
-    $("modalBody").innerHTML = (c.sections || []).map(sectionHtml).join("");
+    var secs = (c.sections || []).slice();
+    /* v135 — 똑똑수첩 카드 맨 위에 동료 제보 현황을 붙입니다(data.json 의 reports) */
+    if (c.id === "engibot") secs.unshift({ type: "reports" });
+    $("modalBody").innerHTML = secs.map(sectionHtml).join("");
     var m = $("modal");
     m.classList.add("is-open");
     document.body.style.overflow = "hidden";
