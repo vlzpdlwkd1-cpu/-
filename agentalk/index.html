@@ -982,6 +982,9 @@ const AGENTS = {
 /* v7: 예전 방에 저장된 캐릭터 이름(피클·뮤즈·큐·관찰자)은 자리 그대로 모델 이름으로 보여 준다.
    localStorage의 who 값은 건드리지 않으니 지난 방·메시지가 깨지지 않는다. */
 const LEGACY_ALIAS = { "피클": "GPT", "뮤즈": "클로드", "큐": "제미나이", "관찰자": "딥시크" };
+/* 옛 방에 남은 으모지 리액션도 모델 색으로 */
+const LEGACY_REACT = { "🥒": "🟢", "☁️": "🟠", "⚡": "🔵", "🧐": "🟣" };
+function reactLabel(r) { return LEGACY_REACT[String(r).trim()] || r; }
 function agentKey(who) { return AGENTS[who] ? who : (LEGACY_ALIAS[who] || ""); }
 function agentMeta(who) { const k = agentKey(who); return k ? AGENTS[k] : null; }
 function agentLabel(who) { return AGENTS[who] ? who : (LEGACY_ALIAS[who] || who); }
@@ -2196,7 +2199,7 @@ function render() {
     const ag = agentMeta(m.who);
     const avatar = isMe ? "" : `<div class="avatar" style="background:${ag ? ag.bg : '#eee'}">${ag ? ag.ico : '🤖'}</div>`;
     const sender = isMe ? "" : `<div class="sender">${esc(agentLabel(m.who))} <span class="badge">AI · ${ag ? esc(ag.role) : ''}</span></div>`;
-    const reacts = (m.reactions || []).map(r => `<span class="react-pill" onclick="addReaction('${m.id}')">${esc(r)}</span>`).join("");
+    const reacts = (m.reactions || []).map(r => `<span class="react-pill" onclick="addReaction('${m.id}')">${esc(reactLabel(r))}</span>`).join("");
     const replies = m.replies || [];
     const threadBtn = replies.length ? `<button class="thread-btn" onclick="toggleThread('${m.id}')">댓글 ${replies.length}개 ${openThreads[m.id] ? '접기' : '보기'}</button>` : "";
     const threadBox = (replies.length && openThreads[m.id]) ? `<div class="thread-box">${replies.map(rp => {
