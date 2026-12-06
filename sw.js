@@ -1,5 +1,5 @@
 /* 상털이 비서실 서비스워커 · 네트워크 우선, 끊기면 캐시로 */
-const CACHE = 'sangteol-v12';
+const CACHE = 'sangteol-v13';
 const CORE = [
   './',
   './index.html',
