@@ -1353,12 +1353,18 @@ function renderMapBox() {
   const mode = loadMode();
   const plan = planAll(keys, mode);
   let html = '<div class="map-head">' + modeName(mode) + ' 배정</div>';
+  const planSrc = mode === "free" ? FREE_PLAN : PAID_PLAN;
   html += plan.map(s => {
     const ag = AGENTS[s.name];
     const alt = (s.models && s.models.length > 1) ? ' <span class="map-state">대체 ' + (s.models.length - 1) + '</span>' : '';
-    const target = s.provider
-      ? '<b>' + esc(PROVIDER_LABEL[s.provider] || s.provider) + '</b> <span class="map-model">' + esc(s.model) + '</span>' + alt
-      : '<span style="color:var(--muted)">사용할 키 없음</span>';
+    let target;
+    if (s.provider) {
+      target = '<b>' + esc(PROVIDER_LABEL[s.provider] || s.provider) + '</b> <span class="map-model">' + esc(s.model) + '</span>' + alt;
+    } else {
+      /* 키가 없어도 어떤 모델을 쓰게 될지 보여 준다 */
+      const planned = ((planSrc[s.name] || {}).models || [])[0] || "";
+      target = '<span style="color:var(--muted)">' + (planned ? '<span class="map-model">' + esc(planned) + '</span>' : "사용할 키 없음") + '</span>';
+    }
     return '<div class="map-line"><span>' + ag.ico + ' <b>' + esc(s.name) + '</b> ' + esc(ag.role) + ' →</span> ' + target + ' ' + providerStatus(s) + '</div>';
   }).join("");
   html += '<div class="map-foot">' + (mode === "free"
