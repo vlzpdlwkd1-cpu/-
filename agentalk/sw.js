@@ -1,5 +1,5 @@
-/* AI 토론방 서비스워커 · 네트워크 우선, 끊기면 캐시(agentalk-v3)로 */
-const CACHE = 'agentalk-v3';
+/* AI 토론방 서비스워커 · 네트워크 우선, 끊기면 캐시(agentalk-v4)로 */
+const CACHE = 'agentalk-v4';
 const CORE = [
   './',
   './index.html',

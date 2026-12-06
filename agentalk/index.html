@@ -495,6 +495,10 @@
     color: var(--accent);
   }
   .tag.paid { background: rgba(228, 87, 76, 0.13); color: #D9453A; }
+  .tag.local { background: rgba(109, 93, 246, 0.1); color: #6D5DF6; }
+  .key-sub { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-top: 1px; }
+  .key-sub span { font-weight: 600; }
+  .key-hint { font-size: 10.5px; color: var(--muted); line-height: 1.5; }
   .key-link { font-size: 11px; font-weight: 600; color: var(--accent); text-decoration: none; white-space: nowrap; }
   .key-input-wrap { position: relative; display: flex; }
   .key-input {
@@ -502,6 +506,7 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 12.5px;
   }
+  .key-input.plain { padding-right: 12px; }
   .eye {
     position: absolute;
     right: 6px;
@@ -631,7 +636,7 @@
     </div>
     <div class="sheet-desc">
       키는 <b>이 브라우저(localStorage)</b>에만 저장되고 서버·저장소로는 전혀 보내지 않아요.
-      무료 키 1개만 넣어도 4명 토론이 실제로 돌아갑니다.
+      무료 키 1개나 커스텀 AI 주소만 넣어도 4명 토론이 실제로 돌아갑니다.
     </div>
 
     <div class="key-row">
@@ -667,6 +672,27 @@
       </div>
     </div>
 
+    <div class="key-row">
+      <div class="key-top">
+        <span class="key-name">🟣 커스텀 AI / 뮤즈 브릿지 (OpenAI 호환) <span class="tag local">직접 연결</span></span>
+      </div>
+      <div class="key-hint">PC에서 Muse-Chat-MCP 등 로컬 브릿지를 띄웠거나 외부 OpenAI 호환 서버가 있을 때 주소를 넣으세요.</div>
+
+      <label class="key-sub" for="keyCustomBase">Base URL</label>
+      <input class="sheet-input key-input plain" id="keyCustomBase" type="url" placeholder="http://localhost:8787/v1" autocomplete="off" spellcheck="false" autocapitalize="off" inputmode="url" aria-label="커스텀 AI Base URL">
+
+      <label class="key-sub" for="keyCustomToken">API Key / Token <span>(없으면 비워두세요)</span></label>
+      <div class="key-input-wrap">
+        <input class="sheet-input key-input" id="keyCustomToken" type="password" placeholder="없으면 비워두세요 (Bearer 생략)" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="커스텀 AI API 키 또는 토큰">
+        <button class="eye" type="button" aria-label="키 보기" onclick="toggleEye(this,'keyCustomToken')">👁</button>
+      </div>
+
+      <label class="key-sub" for="keyCustomModel">Model 이름</label>
+      <input class="sheet-input key-input plain" id="keyCustomModel" type="text" placeholder="muse" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="커스텀 AI 모델 이름">
+
+      <div class="key-hint">※ 폰에서는 localhost가 폰 자신을 가리키니 PC 주소(또는 https 터널)를 넣어 주세요.</div>
+    </div>
+
     <div class="map-box" id="mapBox"></div>
 
     <div class="sheet-actions">
@@ -690,10 +716,19 @@ const KEY_STORE = "agentalk_api_keys_v1";
 const PROVIDERS = {
   gemini: { id: "gemini", label: "Google Gemini", model: "gemini-3.5-flash-lite" },
   groq:   { id: "groq",   label: "Groq Llama 3.3", model: "llama-3.3-70b-versatile" },
-  openai: { id: "openai", label: "OpenAI GPT", model: "gpt-4o-mini" }
+  openai: { id: "openai", label: "OpenAI GPT", model: "gpt-4o-mini" },
+  custom: { id: "custom", label: "커스텀 AI (뮤즈 브릿지)", model: "muse" }
 };
-const PROVIDER_ORDER = ["gemini", "groq", "openai"];
-const AGENT_PREF = { "피클": "gemini", "뮤즈": "groq", "큐": "openai", "관찰자": null };
+const PROVIDER_ORDER = ["gemini", "groq", "openai", "custom"];
+const KEY_INPUTS = { gemini: "keyGemini", groq: "keyGroq", openai: "keyOpenai" };
+/* 캐릭터별 선호 순서 — 앞에서부터 '아직 안 쓴 모델'을 고른다(4명이 서로 다른 모델이 되도록) */
+const AGENT_PREF = {
+  "뮤즈": ["custom", "groq", "openai", "gemini"],
+  "피클": ["gemini", "groq", "custom", "openai"],
+  "큐":   ["openai", "groq", "gemini", "custom"],
+  "관찰자": []
+};
+const AGENT_ORDER = ["뮤즈", "피클", "큐", "관찰자"];
 
 const BASE_PROMPT = "너는 한국어로 대화하는 'AI 토론방'의 참여 AI다. 사용자가 올린 주제로 4명의 AI가 순서대로 토론한다. " +
   "말투는 정중한 '~해요/~입니다' 체로, 3~6문장으로 짧고 알차게 말한다. 제목이나 마크다운 기호(#, *, -, **)는 쓰지 말고 일반 문장으로만 쓴다. " +
@@ -712,30 +747,55 @@ function loadKeys() {
   return {
     gemini: String(k.gemini || "").trim(),
     groq: String(k.groq || "").trim(),
-    openai: String(k.openai || "").trim()
+    openai: String(k.openai || "").trim(),
+    customBase: String(k.customBase || "").trim().replace(/\/+$/, ""),
+    customToken: String(k.customToken || "").trim(),
+    customModel: String(k.customModel || "").trim() || PROVIDERS.custom.model
   };
 }
 
-function hasAnyKey(keys) {
+/* 커스텀 AI는 Base URL만 있으면 연결된 것으로 본다(로컬 브릿지는 토큰이 없는 경우가 많다) */
+function isProviderReady(provider, keys) {
+  if (provider === "custom") return !!keys.customBase;
+  return !!keys[provider];
+}
+
+function availableProviders(keys) {
   const k = keys || loadKeys();
-  return PROVIDER_ORDER.some(p => !!k[p]);
+  return PROVIDER_ORDER.filter(p => isProviderReady(p, k));
+}
+
+function providerModel(provider, keys) {
+  const k = keys || loadKeys();
+  if (provider === "custom") return k.customModel || PROVIDERS.custom.model;
+  return (PROVIDERS[provider] || {}).model || "";
+}
+
+function hasAnyKey(keys) {
+  return availableProviders(keys).length > 0;
 }
 
 /* 캐릭터 → 모델 배정: 선호 모델 키가 있으면 그걸, 없으면 사용 가능한 다른 키 */
 function planAgents() {
   const keys = loadKeys();
-  const avail = PROVIDER_ORDER.filter(p => keys[p]);
-  const out = [];
-  let last = null;
-  ["피클", "뮤즈", "큐", "관찰자"].forEach(name => {
-    const pref = AGENT_PREF[name];
+  const avail = availableProviders(keys);
+  const used = {};
+  const picked = {};
+  AGENT_ORDER.forEach(name => {
+    const prefs = AGENT_PREF[name] || [];
     let provider = null;
-    if (pref && keys[pref]) provider = pref;
-    else provider = avail.find(p => p !== last) || avail[0] || null;
-    out.push({ name: name, provider: provider });
-    if (provider) last = provider;
+    for (let i = 0; i < prefs.length; i++) {
+      if (avail.indexOf(prefs[i]) !== -1 && !used[prefs[i]]) { provider = prefs[i]; break; }
+    }
+    if (!provider) provider = prefs.find(p => avail.indexOf(p) !== -1) || null;
+    if (!provider && avail.length) {
+      /* 관찰자: 남은 모델 → 앞(큐)과 다른 모델 → 아무거나 */
+      provider = avail.find(p => !used[p]) || avail.find(p => p !== picked["큐"]) || avail[0];
+    }
+    picked[name] = provider;
+    if (provider) used[provider] = true;
   });
-  return out;
+  return ["피클", "뮤즈", "큐", "관찰자"].map(name => ({ name: name, provider: picked[name] || null }));
 }
 
 function buildUserPrompt(name, topic, spoken) {
@@ -789,9 +849,13 @@ async function callGemini(key, system, user) {
 }
 
 async function callOpenAICompatible(url, key, model, system, user) {
+  const headers = { "Content-Type": "application/json" };
+  const token = String(key || "").trim();
+  /* 토큰이 없으면 Authorization 헤더를 생략한다(로컬 브릿지) */
+  if (token) headers["Authorization"] = "Bearer " + token;
   const res = await fetch(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+    headers: headers,
     body: JSON.stringify({
       model: model,
       temperature: 0.9,
@@ -806,12 +870,29 @@ async function callOpenAICompatible(url, key, model, system, user) {
   return text;
 }
 
-function callProvider(provider, key, system, user) {
-  if (provider === "gemini") return callGemini(key, system, user);
-  if (provider === "groq") {
-    return callOpenAICompatible("https://api.groq.com/openai/v1/chat/completions", key, PROVIDERS.groq.model, system, user);
+/* 🟣 커스텀 AI / 뮤즈 브릿지: Base URL + /chat/completions */
+async function callCustom(keys, system, user) {
+  const base = String(keys.customBase || "").trim().replace(/\/+$/, "");
+  if (!base) throw new Error("Base URL이 비어 있어요");
+  const url = base + "/chat/completions";
+  try {
+    return await callOpenAICompatible(url, keys.customToken, keys.customModel, system, user);
+  } catch (err) {
+    const msg = String((err && err.message) || "알 수 없는 오류");
+    if (/Failed to fetch|NetworkError|load failed|Network request|로드하지 못/i.test(msg)) {
+      throw new Error("연결 실패 — 주소·CORS·HTTPS 혼합 차단을 확인해 주세요 (" + msg + ")");
+    }
+    throw err;
   }
-  return callOpenAICompatible("https://api.openai.com/v1/chat/completions", key, PROVIDERS.openai.model, system, user);
+}
+
+function callProvider(provider, keys, system, user) {
+  if (provider === "gemini") return callGemini(keys.gemini, system, user);
+  if (provider === "groq") {
+    return callOpenAICompatible("https://api.groq.com/openai/v1/chat/completions", keys.groq, PROVIDERS.groq.model, system, user);
+  }
+  if (provider === "custom") return callCustom(keys, system, user);
+  return callOpenAICompatible("https://api.openai.com/v1/chat/completions", keys.openai, PROVIDERS.openai.model, system, user);
 }
 
 const DEFAULT_ROOMS = [
@@ -1059,21 +1140,25 @@ async function copyTopic() {
 
 /* ── 설정 시트(API 키) ───────────────────────────────── */
 function keySummaryText(keys) {
-  const on = PROVIDER_ORDER.filter(p => keys[p]);
+  const on = availableProviders(keys);
   if (!on.length) return "0개";
-  return on.length + "개 (" + on.map(p => PROVIDERS[p].label.replace("Google ", "").replace("OpenAI ", "")).join("·") + ")";
+  return on.length + "개 (" + on.map(p => PROVIDERS[p].label.replace("Google ", "").replace("OpenAI ", "").replace(" (뮤즈 브릿지)", "")).join("·") + ")";
 }
 
 function renderMapBox() {
   const box = document.getElementById("mapBox");
   if (!box) return;
+  const keys = loadKeys();
   const plan = planAgents();
   let html = plan.map(s => {
     const ag = AGENTS[s.name];
     const p = s.provider ? PROVIDERS[s.provider] : null;
     const state = p ? '<span class="map-state on">연결</span>' : '<span class="map-state off">키 없음</span>';
+    const modelText = p
+      ? providerModel(s.provider, keys) + (s.provider === "custom" ? " · " + keys.customBase.replace(/^https?:\/\//i, "") : "")
+      : "";
     const target = p
-      ? '<b>' + esc(p.label) + '</b> <span style="color:var(--muted);font-size:10.5px">' + esc(p.model) + '</span>'
+      ? '<b>' + esc(p.label) + '</b> <span style="color:var(--muted);font-size:10.5px">' + esc(modelText) + '</span>'
       : '<span style="color:var(--muted)">사용 가능한 키 없음</span>';
     const extra = s.name === "관찰자" ? " · 마지막 요약" : "";
     return '<div class="map-line"><span>' + ag.ico + ' <b>' + esc(s.name) + '</b> ' + esc(ag.role) + extra + ' →</span> ' + target + state + '</div>';
@@ -1084,25 +1169,34 @@ function renderMapBox() {
 
 function updateKeyUi() {
   const keys = loadKeys();
-  const n = PROVIDER_ORDER.filter(p => keys[p]).length;
+  const on = availableProviders(keys);
+  const n = on.length;
   const dot = document.getElementById("gearDot");
   if (dot) dot.hidden = n === 0;
   const hint = document.getElementById("hintLine");
   if (hint) {
-    hint.innerHTML = n
-      ? '저장된 키 <b>' + n + '개</b>로 4명 AI가 실제로 순서대로 토론해요 · 키는 이 브라우저에만 저장'
-      : '주제를 복사해 <b>피클(상털이) 채팅창</b>에 붙여넣거나, ⚙️에서 무료 키를 넣으면 앱에서 바로 토론해요';
+    if (!n) {
+      hint.innerHTML = '주제를 복사해 <b>피클(상털이) 채팅창</b>에 붙여넣거나, ⚙️에서 무료 키를 넣으면 앱에서 바로 토론해요';
+    } else if (n === 1 && on[0] === "custom") {
+      hint.innerHTML = '커스텀 AI(<b>' + esc(keys.customModel) + '</b>)에 연결돼 4명 AI가 실제로 토론해요 · 설정은 이 브라우저에만 저장';
+    } else {
+      hint.innerHTML = '저장된 키 <b>' + n + '개</b>로 4명 AI가 실제로 순서대로 토론해요 · 키는 이 브라우저에만 저장';
+    }
   }
   return n;
 }
 
 function openSettings() {
   const keys = loadKeys();
-  PROVIDER_ORDER.forEach((p, i) => {
-    const el = document.getElementById(["keyGemini", "keyGroq", "keyOpenai"][i]);
+  ["gemini", "groq", "openai"].forEach(p => {
+    const el = document.getElementById(KEY_INPUTS[p]);
     el.value = keys[p] || "";
     el.type = "password";
   });
+  document.getElementById("keyCustomBase").value = keys.customBase || "";
+  document.getElementById("keyCustomToken").value = keys.customToken || "";
+  document.getElementById("keyCustomToken").type = "password";
+  document.getElementById("keyCustomModel").value = keys.customModel || "";
   document.querySelectorAll("#setMask .eye").forEach(b => {
     b.textContent = "👁";
     b.setAttribute("aria-label", "키 보기");
@@ -1130,10 +1224,20 @@ function saveKeys() {
   keys.gemini = document.getElementById("keyGemini").value;
   keys.groq = document.getElementById("keyGroq").value;
   keys.openai = document.getElementById("keyOpenai").value;
-  PROVIDER_ORDER.forEach(p => {
+  ["gemini", "groq", "openai"].forEach(p => {
     keys[p] = String(keys[p] || "").replace(/\s+/g, "");
-    document.getElementById(["keyGemini", "keyGroq", "keyOpenai"][PROVIDER_ORDER.indexOf(p)]).value = keys[p];
+    document.getElementById(KEY_INPUTS[p]).value = keys[p];
   });
+  keys.customBase = String(document.getElementById("keyCustomBase").value || "").replace(/\s+/g, "").replace(/\/+$/, "");
+  keys.customToken = String(document.getElementById("keyCustomToken").value || "").replace(/\s+/g, "");
+  keys.customModel = String(document.getElementById("keyCustomModel").value || "").replace(/\s+/g, "");
+  document.getElementById("keyCustomBase").value = keys.customBase;
+  document.getElementById("keyCustomModel").value = keys.customModel;
+  if (keys.customBase && !/^https?:\/\//i.test(keys.customBase)) {
+    showToast("Base URL은 http:// 또는 https:// 로 시작해야 해요 (예: http://localhost:8787/v1)", 4600);
+    document.getElementById("keyCustomBase").focus();
+    return;
+  }
   localStorage.setItem(KEY_STORE, JSON.stringify(keys));
   const n = updateKeyUi();
   renderMapBox();
@@ -1145,9 +1249,12 @@ function saveKeys() {
 
 function clearKeys() {
   localStorage.removeItem(KEY_STORE);
-  PROVIDER_ORDER.forEach((p, i) => {
-    document.getElementById(["keyGemini", "keyGroq", "keyOpenai"][i]).value = "";
+  ["gemini", "groq", "openai"].forEach(p => {
+    document.getElementById(KEY_INPUTS[p]).value = "";
   });
+  document.getElementById("keyCustomBase").value = "";
+  document.getElementById("keyCustomToken").value = "";
+  document.getElementById("keyCustomModel").value = "";
   updateKeyUi();
   renderMapBox();
   showToast("저장된 API 키를 모두 지웠어요", 2600);
@@ -1207,7 +1314,7 @@ async function runDebate() {
     }
     const ok = await copyText(text);
     if (!ok) openSheet("manual", text);
-    showToast("직접 AI를 돌리려면 오른쪽 위 ⚙️에서 무료 제미나이/Groq 키를 넣으세요", 5200);
+    showToast("직접 AI를 돌리려면 오른쪽 위 ⚙️에서 무료 제미나이/Groq 키나 커스텀 AI 주소를 넣으세요", 5200);
     return;
   }
 
@@ -1231,14 +1338,15 @@ async function runDebate() {
     for (let i = 0; i < plan.length; i++) {
       const step = plan[i];
       const pv = PROVIDERS[step.provider];
+      const stepModel = providerModel(step.provider, keys);
       if (failed[step.provider]) {
         appendDebateMsg("", pv.label + " 키로는 응답을 받지 못해 " + step.name + " 발언은 건너뛰었어요.", true);
         continue;
       }
-      liveState = { who: step.name, label: pv.label + " · " + pv.model + " 생각 중…" };
+      liveState = { who: step.name, label: pv.label + " · " + stepModel + " 생각 중…" };
       render();
       try {
-        const text = await callProvider(step.provider, keys[step.provider], BASE_PROMPT + "\n\n" + ROLE_PROMPT[step.name], buildUserPrompt(step.name, topic, spoken));
+        const text = await callProvider(step.provider, keys, BASE_PROMPT + "\n\n" + ROLE_PROMPT[step.name], buildUserPrompt(step.name, topic, spoken));
         liveState = null;
         spoken.push({ who: step.name, text: text });
         appendDebateMsg(step.name, text, false);
@@ -1356,7 +1464,7 @@ document.getElementById("setClear").addEventListener("click", clearKeys);
 document.getElementById("setMask").addEventListener("click", (e) => {
   if (e.target.id === "setMask") closeSettings();
 });
-["keyGemini", "keyGroq", "keyOpenai"].forEach(id => {
+["keyGemini", "keyGroq", "keyOpenai", "keyCustomBase", "keyCustomToken", "keyCustomModel"].forEach(id => {
   document.getElementById(id).addEventListener("keydown", (e) => {
     if (e.key === "Enter") { e.preventDefault(); saveKeys(); }
   });
