@@ -1441,7 +1441,8 @@ async function callGemini(key, model, system, user) {
     throw new Error("연결 실패 — 네트워크를 확인해 주세요");
   }
   data = await res.json().catch(() => null);
-  if (!res.ok && res.status === 400 && /thinking/i.test(JSON.stringify(data || {}))) {
+  /* 모델에 따라 thinkingConfig를 거부(400)한다 — 응답 문구와 무관하게 한 번은 빼고 재시도 */
+  if (!res.ok && res.status === 400 && body.generationConfig && "thinkingConfig" in body.generationConfig) {
     delete body.generationConfig.thinkingConfig;
     res = await send();
     data = await res.json().catch(() => null);
