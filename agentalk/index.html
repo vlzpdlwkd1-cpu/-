@@ -688,7 +688,7 @@ const AGENTS = {
 /* ── API 키 · 멀티 AI 엔진 ─────────────────────────────── */
 const KEY_STORE = "agentalk_api_keys_v1";
 const PROVIDERS = {
-  gemini: { id: "gemini", label: "Google Gemini", model: "gemini-2.5-flash" },
+  gemini: { id: "gemini", label: "Google Gemini", model: "gemini-3.5-flash-lite" },
   groq:   { id: "groq",   label: "Groq Llama 3.3", model: "llama-3.3-70b-versatile" },
   openai: { id: "openai", label: "OpenAI GPT", model: "gpt-4o-mini" }
 };
@@ -763,7 +763,7 @@ function shortErr(data, status) {
 }
 
 async function callGemini(key, system, user) {
-  const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key);
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(key);
   const body = {
     systemInstruction: { parts: [{ text: system }] },
     contents: [{ role: "user", parts: [{ text: user }] }],
