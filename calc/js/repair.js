@@ -423,6 +423,13 @@
     }
     if(repAmountLab) repAmountLab.textContent = '올바른 금액';
     if(repAmountRow) repAmountRow.hidden = (repType !== 'price');
+    if(repMemoEl){
+      repMemoEl.setAttribute('placeholder', repType === 'price'
+        ? '예: S21 배터리 KIT 포함 금액입니다'
+        : (repType === 'model'
+            ? '예: 02 예상수리비 목록에 없습니다 · 어느 화면에 필요했는지'
+            : '예: 유심 안내에 eSIM 절차도 넣어 주세요'));
+    }
     if(repTitleEl) repTitleEl.textContent = REP_LABEL[repType];
     if(repSubEl){
       repSubEl.textContent = repType === 'price'
