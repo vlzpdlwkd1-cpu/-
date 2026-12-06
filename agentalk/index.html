@@ -389,6 +389,8 @@
     opacity: 1;
     transform: translate(-50%, 0);
   }
+  .toast.top { bottom: auto; top: calc(14px + env(safe-area-inset-top)); transform: translate(-50%, -8px); }
+  .toast.top.show { transform: translate(-50%, 0); }
   /* 시트 */
   .mask {
     position: fixed;
@@ -1667,6 +1669,9 @@ async function runDebate() {
 let toastTimer = null;
 function showToast(msg, ms) {
   const el = document.getElementById("toast");
+  const setMask = document.getElementById("setMask");
+  /* 설정창이 열려 있으면 하단 버튼을 가리지 않게 위쪽에 띄운다 */
+  el.classList.toggle("top", !!(setMask && !setMask.hidden));
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(toastTimer);
