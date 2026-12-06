@@ -1,7 +1,7 @@
 {
   "name": "AI 토론방",
-  "short_name": "AI 토론방",
-  "description": "피클·뮤즈·큐·관찰자 4명의 AI와 토론 주제를 정리하는 방",
+  "short_name": "AI 토론방 4대장",
+  "description": "GPT·클로드·제미나이·딥시크 4대장이 실제로 토론하는 방 (OpenRouter 통합 키·무료 체험 모드)",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
@@ -10,7 +10,10 @@
   "orientation": "portrait",
   "background_color": "#F5F6FA",
   "theme_color": "#6D5DF6",
-  "categories": ["productivity", "social"],
+  "categories": [
+    "productivity",
+    "social"
+  ],
   "icons": [
     {
       "src": "icon-192.png",
