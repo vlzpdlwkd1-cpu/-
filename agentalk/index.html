@@ -837,19 +837,19 @@ const APP_TITLE = "AI-Agentalk";
 const OR_REFERER = "https://vlzpdlwkd1-cpu.github.io/-/agentalk/";
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
-/* 💎 유료 4대장 */
+/* 💎 유료 4대장 (models[0]이 기본, 뒤는 붐빌 때 대체 모델) */
 const PAID_PLAN = {
-  "GPT":      { openrouter: "openai/gpt-4o-mini", openaiDirect: "gpt-4o-mini" },
-  "클로드":   { openrouter: "anthropic/claude-3.5-haiku" },
-  "제미나이": { gemini: GEMINI_MODEL, openrouter: "google/gemini-2.0-flash-001" },
-  "딥시크":   { openrouter: "deepseek/deepseek-chat" }
+  "GPT":      { openaiDirect: "gpt-4o-mini", models: ["openai/gpt-4o-mini"] },
+  "클로드":   { models: ["anthropic/claude-haiku-5.5", "anthropic/claude-haiku-4.5"] },
+  "제미나이": { gemini: GEMINI_MODEL, models: ["google/gemini-3.5-flash-lite"] },
+  "딥시크":   { models: ["deepseek/deepseek-chat"] }
 };
-/* 🆓 무료 체험 — 크레딧 0에서도 4명 실토론 */
+/* 🆓 무료 체험 — 크레딧 0에서도 4명 실토론 (무료 모델이 붐비면 다음 모델로 자동 전환) */
 const FREE_PLAN = {
-  "GPT":      { openrouter: "google/gemma-4-26b-a4b-it:free" },
-  "클로드":   { openrouter: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free" },
-  "제미나이": { gemini: GEMINI_MODEL, openrouter: "google/gemma-4-31b-it:free" },
-  "딥시크":   { openrouter: "baidu/ernie-5.5-flash-preview:free" }
+  "GPT":      { models: ["google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3-ultra-550b-a55b:free"] },
+  "클로드":   { models: ["nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", "nvidia/nemotron-3-ultra-550b-a55b:free"] },
+  "제미나이": { gemini: GEMINI_MODEL, models: ["google/gemma-4-31b-it:free", "google/gemma-4-26b-a4b-it:free", "nvidia/nemotron-3-ultra-550b-a55b:free"] },
+  "딥시크":   { models: ["baidu/ernie-5.5-flash-preview:free", "nvidia/nemotron-3-ultra-550b-a55b:free"] }
 };
 const AGENT_ORDER = ["GPT", "클로드", "제미나이", "딥시크"];
 
@@ -888,18 +888,20 @@ function modeName(mode) {
 /* 캐릭터별 배정: 그 AI에 맞는 키가 있으면 그것, 없으면 커스텀 브릿지 */
 function resolveAgent(name, keys, mode) {
   const plan = (mode === "free" ? FREE_PLAN : PAID_PLAN)[name] || {};
+  const chain = Array.isArray(plan.models) && plan.models.length ? plan.models : [];
+  const or = (models) => ({ name: name, provider: "openrouter", model: models[0], models: models });
   if (name === "GPT") {
-    if (mode === "paid" && keys.openai) return { name: name, provider: "openai", model: plan.openaiDirect || "gpt-4o-mini" };
-    if (keys.openrouter) return { name: name, provider: "openrouter", model: plan.openrouter };
-    if (keys.openai) return { name: name, provider: "openai", model: plan.openaiDirect || "gpt-4o-mini" };
+    if (mode === "paid" && keys.openai) return { name: name, provider: "openai", model: plan.openaiDirect || "gpt-4o-mini", models: [plan.openaiDirect || "gpt-4o-mini"] };
+    if (keys.openrouter) return or(chain);
+    if (keys.openai) return { name: name, provider: "openai", model: plan.openaiDirect || "gpt-4o-mini", models: [plan.openaiDirect || "gpt-4o-mini"] };
   } else if (name === "제미나이") {
-    if (keys.gemini) return { name: name, provider: "gemini", model: plan.gemini || GEMINI_MODEL };
-    if (keys.openrouter) return { name: name, provider: "openrouter", model: plan.openrouter };
+    if (keys.gemini) return { name: name, provider: "gemini", model: plan.gemini || GEMINI_MODEL, models: [plan.gemini || GEMINI_MODEL] };
+    if (keys.openrouter) return or(chain);
   } else {
-    if (keys.openrouter) return { name: name, provider: "openrouter", model: plan.openrouter };
+    if (keys.openrouter) return or(chain);
   }
-  if (keys.customBase) return { name: name, provider: "custom", model: keys.customModel };
-  return { name: name, provider: null, model: "" };
+  if (keys.customBase) return { name: name, provider: "custom", model: keys.customModel, models: [keys.customModel] };
+  return { name: name, provider: null, model: "", models: [] };
 }
 
 function planAll(keys, mode) {
@@ -981,7 +983,7 @@ async function callOpenRouter(keys, model, system, user, attempt) {
       body: JSON.stringify({
         model: model,
         temperature: 0.9,
-        max_tokens: 900,
+        max_tokens: 1200,
         messages: [{ role: "system", content: system }, { role: "user", content: user }]
       })
     });
@@ -991,14 +993,19 @@ async function callOpenRouter(keys, model, system, user, attempt) {
   data = await res.json().catch(() => null);
   if (!res.ok) {
     if (res.status === 429 && attempt < 2) {
-      await sleep(2600);
+      await sleep(1800);
       return callOpenRouter(keys, model, system, user, attempt + 1);
     }
     throw apiError(data, res.status, "openrouter");
   }
   const msg = (data && data.choices && data.choices[0] && data.choices[0].message) || {};
-  const text = (String(msg.content || "").trim() || String(msg.reasoning || "").trim());
-  if (!text) throw new Error("빈 응답을 받았어요");
+  /* 추론형 모델은 생각(reasoning)을 다 못 채우면 content가 비어 온다 — 그때는 다른 모델로 넘긴다 */
+  const text = String(msg.content || "").trim();
+  if (!text) {
+    const e = new Error("이 모델이 답을 만들지 못했어요");
+    e.status = 0;
+    throw e;
+  }
   return text;
 }
 
@@ -1015,7 +1022,7 @@ async function callOpenAICompatible(url, key, model, system, user, provider) {
       body: JSON.stringify({
         model: model,
         temperature: 0.9,
-        max_tokens: 900,
+        max_tokens: 1200,
         messages: [{ role: "system", content: system }, { role: "user", content: user }]
       })
     });
@@ -1025,8 +1032,8 @@ async function callOpenAICompatible(url, key, model, system, user, provider) {
   data = await res.json().catch(() => null);
   if (!res.ok) throw apiError(data, res.status, provider);
   const msg = (data && data.choices && data.choices[0] && data.choices[0].message) || {};
-  const text = (String(msg.content || "").trim() || String(msg.reasoning || "").trim());
-  if (!text) throw new Error("빈 응답을 받았어요");
+  const text = String(msg.content || "").trim();
+  if (!text) throw new Error("이 모델이 답을 만들지 못했어요");
   return text;
 }
 
@@ -1036,7 +1043,7 @@ async function callGemini(key, model, system, user) {
   const body = {
     systemInstruction: { parts: [{ text: system }] },
     contents: [{ role: "user", parts: [{ text: user }] }],
-    generationConfig: { temperature: 0.9, topP: 0.95, maxOutputTokens: 900, thinkingConfig: { thinkingBudget: 0 } }
+    generationConfig: { temperature: 0.9, topP: 0.95, maxOutputTokens: 1200, thinkingConfig: { thinkingBudget: 0 } }
   };
   const send = () => fetch(url, {
     method: "POST",
@@ -1068,6 +1075,23 @@ function callAgent(cfg, keys, system, user) {
   if (cfg.provider === "gemini") return callGemini(keys.gemini, cfg.model, system, user);
   if (cfg.provider === "custom") return callOpenAICompatible(keys.customBase + "/chat/completions", keys.customToken, keys.customModel, system, user, "custom");
   return Promise.reject(new Error("연결 정보가 없어요"));
+}
+
+/* 기본 모델이 붐비면(429·404·빈 응답) 대체 모델로 넘어간다. 키·크레딧 문제는 바로 중단 */
+async function callAgentChain(cfg, keys, system, user, onTry) {
+  const models = (cfg.models && cfg.models.length) ? cfg.models : [cfg.model];
+  let lastErr = null;
+  for (let i = 0; i < models.length; i++) {
+    if (onTry) onTry(models[i], i);
+    try {
+      const text = await callAgent({ provider: cfg.provider, model: models[i] }, keys, system, user);
+      return { text: text, model: models[i] };
+    } catch (err) {
+      lastErr = err;
+      if (err && (err.fatal || err.status === 401 || err.status === 402)) throw err;
+    }
+  }
+  throw lastErr || new Error("답을 받지 못했어요");
 }
 
 /* ── 방 · 메시지 ──────────────────────────────────────── */
@@ -1319,7 +1343,6 @@ const KEY_INPUTS = { openrouter: "keyOpenrouter", gemini: "keyGemini", openai: "
 
 function providerStatus(s) {
   if (!s.provider) return '<span class="map-state off">키 없음</span>';
-  const custom = s.provider === "custom" ? " · " + (s.model || "") : "";
   return '<span class="map-state on">연결</span>';
 }
 
@@ -1332,8 +1355,9 @@ function renderMapBox() {
   let html = '<div class="map-head">' + modeName(mode) + ' 배정</div>';
   html += plan.map(s => {
     const ag = AGENTS[s.name];
+    const alt = (s.models && s.models.length > 1) ? ' <span class="map-state">대체 ' + (s.models.length - 1) + '</span>' : '';
     const target = s.provider
-      ? '<b>' + esc(PROVIDER_LABEL[s.provider] || s.provider) + '</b> <span class="map-model">' + esc(s.model) + '</span>'
+      ? '<b>' + esc(PROVIDER_LABEL[s.provider] || s.provider) + '</b> <span class="map-model">' + esc(s.model) + '</span>' + alt
       : '<span style="color:var(--muted)">사용할 키 없음</span>';
     return '<div class="map-line"><span>' + ag.ico + ' <b>' + esc(s.name) + '</b> ' + esc(ag.role) + ' →</span> ' + target + ' ' + providerStatus(s) + '</div>';
   }).join("");
@@ -1358,7 +1382,7 @@ function updateModeUi() {
   if (mh) {
     mh.innerHTML = mode === "free"
       ? "무료 키만으로 4명이 토론해요 — Gemini 무료 키 + OpenRouter 무료 모델 3종(하루 50회). 크레딧 충전 전에도 OK."
-      : "OpenRouter 크레딧으로 4대장이 답해요 — 기본 " + esc(PAID_PLAN["GPT"].openrouter) + " · " + esc(PAID_PLAN["클로드"].openrouter) + " · " + esc(PAID_PLAN["제미나이"].openrouter) + " · " + esc(PAID_PLAN["딥시크"].openrouter) + ".";
+      : "OpenRouter 크레딧으로 4대장이 답해요 — 기본 " + esc(PAID_PLAN["GPT"].models[0]) + " · " + esc(PAID_PLAN["클로드"].models[0]) + " · " + esc(PAID_PLAN["제미나이"].models[0]) + " · " + esc(PAID_PLAN["딥시크"].models[0]) + ".";
   }
   return keys;
 }
@@ -1586,15 +1610,22 @@ async function runDebate() {
       liveState = { who: step.name, label: PROVIDER_LABEL[step.provider] + " · " + shortModel(step.model) + " 생각 중…" };
       render();
       try {
-        const text = await callAgent(
+        const got = await callAgentChain(
           step,
           keys,
           BASE_PROMPT + "\n\n" + ROLE_PROMPT[step.name],
-          buildUserPrompt(step.name, topic, spoken)
+          buildUserPrompt(step.name, topic, spoken),
+          (model, idx) => {
+            liveState = { who: step.name, label: PROVIDER_LABEL[step.provider] + " · " + shortModel(model) + (idx ? " (대체 모델)" : "") + " 생각 중…" };
+            render();
+          }
         );
         liveState = null;
-        spoken.push({ who: step.name, text: text });
-        appendDebateMsg(step.name, text, false);
+        if (got.model !== step.model) {
+          appendDebateMsg("", "🔁 " + step.name + " 기본 모델이 붐벼 대체 모델(" + shortModel(got.model) + ")로 답했어요", true);
+        }
+        spoken.push({ who: step.name, text: got.text });
+        appendDebateMsg(step.name, got.text, false);
         okCount++;
       } catch (err) {
         liveState = null;
