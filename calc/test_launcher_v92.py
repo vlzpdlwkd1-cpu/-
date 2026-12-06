@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 95
-WEB_VER = "v136"
+WEB_VER = "v137"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -594,7 +594,7 @@ check("'삼케플 '+cpRate+'% · 자기부담금 '" in index, "웹: 안내 복�
 # ⑱ v100 — 08 개인 MBO 탭 (MBO 관리 시트.xlsx 수식)
 check('data-tab="mbo"' in index and 'id="page-mbo"' in index, "웹: 08 개인 MBO 탭·화면")
 check(len(re.findall(r'<button class="tab[^"]*"[^>]*data-tab="', index)) == 11,
-      "상단 탭 11개(v126: 00 홈(오늘) 포함)")
+      "상단 탭 11개(v126: 홈(이번 한 주도 화이팅😍) 포함)")
 check(index.index('data-tab="park"') < index.index('data-tab="mbo"'), "탭 순서 — 07 주차할인 다음 08 개인 MBO")
 check("mbo: document.getElementById('page-mbo')" in index, "웹: 탭 전환 목록에 mbo 등록")
 check("mbo: '#mbo'" in index and "tab8|8" in index, "웹: #mbo 해시 연결")
@@ -875,8 +875,8 @@ check("arr.splice(d.slot.at, 0, d.id);" in index, "드래그: 새 순서 조립"
 check("function numbers()" in index and "function renumber()" in index, "번호: 순서 기준 재계산 함수")
 check("n[id] = (i < 10 ? '0' : '') + i;" in index, "번호: 00부터 2자리 0-패딩")
 check("renumber();" in index and "var s = m.el.querySelector('.tnum');" in index, "번호: 탭 앞 번호에 적용")
-check("num[id] || '–'" in index, "번호: 순서 카드 목록도 같은 번호(숨김은 –)")
-check("'고정 · ' + (n[d[0]] || '–') + ' ' + d[2]" in index, "번호: 시작 탭 선택지도 같은 번호")
+check("num[id] || (id === 'home' ? '★' : '–')" in index, "번호: 순서 카드 목록도 같은 번호(홈은 ★, 숨김은 –)")
+check("'고정 · ' + (n[d[0]] ? n[d[0]] + ' ' : '') + d[2]" in index, "번호: 시작 탭 선택지도 같은 번호")
 check('<article class="rs-card"' not in std_html and 'id="eduReset"' in std_html and 'function renumber()' in std_html,
       "단일 파일: 진단툴 껍데기·번호 재매김 포함(본문은 서버에서)")
 
@@ -1853,16 +1853,16 @@ check("if(st.until > Date.now()) applyLock(st.until, null);" in index,
       "웹 v125: 새로고침해도 남은 잠금 시간 유지")
 
 
-# ── v126 — 00 홈(오늘) 대시보드 탭 ──────────────────────────────────
+# ── v126 — 홈 대시보드 탭 (v137 이름: 홈(이번 한 주도 화이팅😍)) ───────
 # ① 탭바 — 저장된 순서를 지키면서 맨 앞에 홈, 번호(00)는 기존 탭과 겹쳐도 그대로 둠
-check('data-tab="home"' in index, "웹 v126: 상단 탭바에 00 홈(오늘) 탭")
+check('data-tab="home"' in index, "웹 v126: 상단 탭바에 홈 탭")
 check(index.index('data-tab="home"') < index.index('data-tab="memo"'), "웹 v126: 홈 탭이 맨 앞(메모장보다 앞)")
-check("['home', '00', '홈(오늘)']" in index, "웹 v126: 탭 설정(DEFS)에 홈 등록 — 순서·숨김·시작 탭과 호환")
-check("if(id === 'home'){ n[id] = '00'; return; }" in index,
-      "웹 v126: 홈은 늘 00 — 다른 탭 번호(00 메모장·01 계산기 …)는 그대로")
+check("['home', '', '홈(이번 한 주도 화이팅😍)']" in index, "웹 v137: 탭 설정(DEFS)에 홈 등록 — 순서·숨김·시작 탭과 호환")
+check("if(id === 'home'){ n[id] = ''; return; }" in index,
+      "웹 v137: 홈 탭에는 번호를 붙이지 않음 — 다른 탭 번호(00 메모장·01 계산기 …)는 그대로")
 check("order.splice(at, 0, id);" in index and "DEFAULT_ORDER.forEach(function(id, di){" in index,
       "웹 v126: 저장된 순서에 없던 홈은 기본 자리(맨 앞)에 끼워 넣음 — 기존 사용자 순서 유지")
-check("pages[last] ? last : 'home'" in index, "웹 v126: 처음 켜면(마지막 탭 없음) 00 홈(오늘)이 보임")
+check("pages[last] ? last : 'home'" in index, "웹 v126: 처음 켜면(마지막 탭 없음) 홈이 보임")
 check("home: document.getElementById('page-home')," in index, "웹 v126: 화면 전환에 홈 등록")
 check("if(/^#(home|today)$/.test(h)) show('home');" in index, "웹 v126: #home·#today 주소로도 열림")
 check("if(name === 'home' && window.__homeRender)" in index, "웹 v126: 홈으로 들어올 때마다 다시 그림(날짜 갱신)")
@@ -1901,7 +1901,7 @@ _head = index[index.index('class="utilbar"'):index.index('<nav class="tabs"')]
 check('상록센터' not in _head, "웹 v126: 상단 머리에 '상록센터' 배지를 넣지 않음")
 check('class="brand"' in _head and 'id="reloadBtn"' in _head, "웹 v126: 기존 머리 구조 그대로")
 # ⑦ 단일 파일 배포본에도 홈이 들어감
-check('id="page-home"' in std and 'data-tab="home"' in std, "웹 v126: 단일 파일 배포본에도 00 홈(오늘)")
+check('id="page-home"' in std and 'data-tab="home"' in std, "웹 v126: 단일 파일 배포본에도 홈")
 # ⑧ 버전
 check(("const CACHE = 'sangrok-calc-" + WEB_VER + "'") in sw, "웹: sw.js 캐시 = sangrok-calc-%s" % WEB_VER)
 check(('id="amVer">' + WEB_VER + '<') in index, "웹: 앱 정보 카드 버전 %s" % WEB_VER)
@@ -1994,10 +1994,10 @@ check("slot: rawSlot(n), pin: !!n.pin };" in index, "웹 v128: 백업 저장에 
 check("pin: !!n.pin };   /* v128 — 백업에 담긴 📌 고정 상태 */" in index, "웹 v128: 백업 복원이 pin 을 읽음")
 check("savedTitle: '', slot: sk, pin: !!b.pin };" in index, "웹 v128: 복원 메모에 pin 되살림")
 check("return (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (+b.updated || 0) - (+a.updated || 0);" in index,
-      "웹 v128: 00 홈 메모 카드도 고정 먼저(기존 로직과 연결)")
+      "웹 v128: 홈 메모 카드도 고정 먼저(기존 로직과 연결)")
 check("try { if(window.__homeRender) window.__homeRender(); } catch(e){}" in index,
-      "웹 v128: 고정을 바꾸면 00 홈 카드도 바로 갱신")
-check("'📌 고정 <b>' + pinCnt + '개</b> 먼저 · '" in index, "웹 v128: 00 홈 카드 아래에 고정 개수 안내")
+      "웹 v128: 고정을 바꾸면 홈 카드도 바로 갱신")
+check("'📌 고정 <b>' + pinCnt + '개</b> 먼저 · '" in index, "웹 v128: 홈 카드 아래에 고정 개수 안내")
 # ③ 주차 — 웹이 서버에서 받은 base 를 런처에 넘김
 check("function PB(){" in index and "return (c && c.base) ? String(c.base) : '';" in index,
       "웹 v128: 07 주차할인이 서버 parking.base 를 읽음")
@@ -2381,6 +2381,31 @@ check("자유 제보 (기종 없이)" in index and "부품 선택 안 함" in in
 # ④ 단일 파일 배포본에도 그대로
 check("자유제보" in std and "예: S26 울트라 배터리값 틀림 69000이 아니라 71000임" in std,
       "v136: 단일 파일 배포본에도 간편 제보")
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# v137 — 홈 문구 정리(탭 이름 · 카드 아래 안내 삭제)
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# ① 상단 홈 탭 이름 — '홈(이번 한 주도 화이팅😍)' (번호 없이, 탭바 한 줄 전체 폭)
+check('>홈(이번 한 주도 화이팅😍)</button>' in HTML,
+      "v137: 상단 홈 탭 이름이 '홈(이번 한 주도 화이팅😍)'")
+check('data-tab="home"' in HTML and '<span class="tnum">00</span>홈' not in HTML,
+      "v137: 홈 탭에는 00 번호를 붙이지 않음")
+check('.tab[data-tab="home"]{grid-column:1 / -1;justify-content:center}' in index,
+      "v137: 홈 탭은 탭바 한 줄 전체 폭(가운데) 그대로")
+check('aria-label="홈(이번 한 주도 화이팅😍)"' in HTML, "v137: 홈 탭 읽어 주는 이름도 같은 문구")
+check('aria-label="홈 이번 한 주도 화이팅"' in HTML, "v137: 홈 화면 aria-label 도 같은 문구")
+check('00 홈(오늘)' not in index, "v137: 화면·코드에 옛 이름 '00 홈(오늘)' 남지 않음")
+
+# ② '이번 주 바뀐 단가·자료' 카드 아래 안내 문구 삭제 (왼쪽 위 똑똑수첩을 눌러도 안 열려서)
+check('바뀐 내용은 왼쪽 위' not in index and '눌러도 보여요' not in index,
+      "v137: 카드 아래 '바뀐 내용은 왼쪽 위 똑똑수첩을 눌러도 보여요' 안내 삭제")
+check("updBox.innerHTML = html;" in index, "v137: 카드는 바뀐 단가·자료 줄만 그림")
+check("var UPDATES = [" in index and "갤럭시 S21 배터리 71,500원 반영" in index,
+      "v137: 기존 바뀐 단가·자료 항목은 그대로")
+check("갤럭시 S21 배터리 71,500원 반영" in std and '바뀐 내용은 왼쪽 위' not in std,
+      "v137: 단일 파일 배포본에도 같음")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))

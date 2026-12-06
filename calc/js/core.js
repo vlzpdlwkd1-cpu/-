@@ -56,7 +56,7 @@
     let target = P ? P.startTabId() : '';
     if(!target){
       if(P && last && P.isHidden(last)) target = P.firstVisible();
-      else target = pages[last] ? last : 'home';   /* 처음 켜면 00 홈(오늘) */
+      else target = pages[last] ? last : 'home';   /* 처음 켜면 홈 */
     }
     show(pages[target] ? target : 'calc');
   }

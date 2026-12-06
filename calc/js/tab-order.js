@@ -9,7 +9,7 @@
   'use strict';
   var KEY = 'sangrokTabOrder.v1';
   var DEFS = [
-    ['home', '00', '홈(오늘)'],
+    ['home', '', '홈(이번 한 주도 화이팅😍)'],
     ['memo', '00', '메모장'],
     ['calc', '01', '계산기·타이머'],
     ['repair', '02', '예상수리비'],
@@ -101,8 +101,9 @@
     var n = {}, i = 0;
     prefs.order.forEach(function(id){
       if(!META[id]) return;
-      /* v126 — 홈은 늘 00(맨 앞 대시보드). 기존 탭 번호(00 메모장·01 계산기 …)는 그대로 둡니다. */
-      if(id === 'home'){ n[id] = '00'; return; }
+      /* v126 → v137 — 홈은 탭 이름에 번호를 붙이지 않습니다(늘 맨 앞 대시보드).
+         기존 탭 번호(00 메모장·01 계산기 …)는 그대로 둡니다. */
+      if(id === 'home'){ n[id] = ''; return; }
       if(isHidden(id)){ n[id] = ''; return; }
       n[id] = (i < 10 ? '0' : '') + i;
       i++;
@@ -156,7 +157,7 @@
     ];
     DEFS.forEach(function(d){
       if(!META[d[0]].el) return;
-      opts.push(['tab:' + d[0], '고정 · ' + (n[d[0]] || '–') + ' ' + d[2]]);
+      opts.push(['tab:' + d[0], '고정 · ' + (n[d[0]] ? n[d[0]] + ' ' : '') + d[2]]);
     });
     opts.forEach(function(o){
       var op = el('option', '', o[1]);
@@ -189,7 +190,8 @@
       grip.setAttribute('aria-label', m.label + ' 끌어서 옮기기');
       grip.setAttribute('title', '잡아서 위아래로 끌면 순서가 바뀝니다');
       row.appendChild(grip);
-      row.appendChild(el('span', 'tm-no', num[id] || '–'));
+      /* v137 — 홈은 번호 대신 ★(늘 맨 앞) — 숨긴 탭의 '–' 와 헷갈리지 않게 */
+      row.appendChild(el('span', 'tm-no', num[id] || (id === 'home' ? '★' : '–')));
       row.appendChild(el('span', 'tm-name', m.label));
 
       var up = el('button', 'tm-mv', '↑');

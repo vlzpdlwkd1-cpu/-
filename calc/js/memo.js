@@ -747,14 +747,14 @@
       var pin = !!n.pin;
       /* v113 — 전체 탭이거나 검색 중이면 어느 폴더 메모인지 색 배지로 보여 줍니다 */
       var badge = (tab === 'all' || key) ? ('<span class="memo-badge" style="' + colorVars(sm.color) + '"><i class="mdot"></i>' + esc(sm.name) + '</span>') : '';
-      var pinBadge = pin ? '<span class="memo-pinb" title="목록 맨 위·00 홈 카드에 계속 보입니다">📌 고정</span>' : '';
+      var pinBadge = pin ? '<span class="memo-pinb" title="목록 맨 위·홈 카드에 계속 보입니다">📌 고정</span>' : '';
       return '<div class="memo-item' + (on ? ' on' : '') + (pin ? ' pinned' : '') + '" role="button" tabindex="0" data-id="' + n.id + '"' +
         ' aria-pressed="' + on + '" aria-label="' + esc(t) + ' · ' + (at + 1) + '번째 · ' + esc(sm.name) + '">' +
         '<button class="memo-grip" type="button" tabindex="-1" aria-label="' + esc(t) + ' 끌어서 옮기기"' +
         ' title="' + (key ? '검색 중에는 순서를 바꿀 수 없습니다' : '잡아서 위아래로 끌면 순서가 바뀝니다') + '">⋮⋮</button>' +
         '<button class="memo-pin' + (pin ? ' on' : '') + '" type="button" tabindex="-1" data-pin="1"' +
         ' aria-pressed="' + (pin ? 'true' : 'false') + '" aria-label="' + esc(t) + (pin ? ' 고정 해제' : ' 고정') + '"' +
-        ' title="' + (pin ? '고정 해제 — 이제 새 메모와 함께 최근 순서로 돌아갑니다' : '고정 — 목록 맨 위와 00 홈 메모 카드 맨 위에 계속 보입니다') + '">📌</button>' +
+        ' title="' + (pin ? '고정 해제 — 이제 새 메모와 함께 최근 순서로 돌아갑니다' : '고정 — 목록 맨 위와 홈 메모 카드 맨 위에 계속 보입니다') + '">📌</button>' +
         '<div class="memo-txt"><div class="memo-tr"><b>' + esc(t) + '</b><em>' + stamp(n.updated) + '</em></div>' +
         '<div class="memo-line2">' + pinBadge + badge + '<span class="memo-pv">' + esc(first) + '</span></div></div>' +
         '<div class="memo-mvcol">' +
@@ -774,7 +774,7 @@
   }
 
   /* ══════════ v128 — 📌 고정 ══════════
-     · 고정한 메모는 이 기기(sangteol.memo.v1)에 pin:true 로 저장되고, 목록 맨 위와 00 홈(오늘)의
+     · 고정한 메모는 이 기기(sangteol.memo.v1)에 pin:true 로 저장되고, 목록 맨 위와 홈의
        '내 메모 바로가기' 카드 맨 위에 계속 머뭅니다(새 메모를 쌓아도 밀리지 않음).
      · 고정은 '어디에 보일지'만 바꾸고 updated(최근 수정 시각)는 건드리지 않습니다.
      · 백업 저장·복원에도 pin 이 함께 담겨 그대로 되살아나고, 예전 JSON(고정 없음)은 모두 풀린 상태로 읽힙니다. */
@@ -787,7 +787,7 @@
     pinBtn.disabled = !n;
     pinBtn.title = !n ? '메모를 먼저 고르세요'
       : (on ? '고정 해제 — 이제 새 메모와 함께 최근 순서로 돌아갑니다'
-            : '이 메모를 메모 목록 맨 위와 00 홈 메모 카드 맨 위에 고정합니다');
+            : '이 메모를 메모 목록 맨 위와 홈 메모 카드 맨 위에 고정합니다');
   }
   function togglePin(id){
     var n = find(id || cur);
@@ -797,9 +797,9 @@
     renderList();
     updateMeta(find(cur));      /* 아래 정보 줄은 지금 열어 둔 메모 기준(고정한 메모가 아닐 수 있음) */
     var label = (String(n.title || '').trim() || '제목 없음');
-    say(n.pin ? ('📌 「' + label + '」 고정 — 목록 맨 위와 00 홈에 계속 보입니다')
+    say(n.pin ? ('📌 「' + label + '」 고정 — 목록 맨 위와 홈에 계속 보입니다')
               : ('📌 「' + label + '」 고정을 풀었습니다'));
-    /* 00 홈 카드가 이 화면 안에 있으면 바로 다시 그립니다(다른 탭은 storage 이벤트로) */
+    /* 홈 카드가 이 화면 안에 있으면 바로 다시 그립니다(다른 탭은 storage 이벤트로) */
     try { if(window.__homeRender) window.__homeRender(); } catch(e){}
   }
 
@@ -2339,7 +2339,7 @@
   var tabBtn = document.querySelector('.tab[data-tab="memo"]');
   if(tabBtn) tabBtn.addEventListener('click', function(){ if(!bridge.ok) setTimeout(connect, 60); });
 
-  /* v126 — 00 홈(오늘) 카드에서 이 메모를 바로 엽니다(전체 폴더에서) */
+  /* v126 — 홈 카드에서 이 메모를 바로 엽니다(전체 폴더에서) */
   window.__memoJump = function(id, fresh){
     setTab('all', true);
     if(fresh){

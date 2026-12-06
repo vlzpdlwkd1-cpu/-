@@ -17,18 +17,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="똑똑수첩">
-<link rel="stylesheet" href="./css/app.css?v=v136">
+<link rel="stylesheet" href="./css/app.css?v=v137">
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
-<script src="./js/invite-head.js?v=v136"></script>
+<script src="./js/invite-head.js?v=v137"></script>
 <!-- INVITE-GATE:HEAD:END -->
 <!-- BRIDGE-TOKEN:HEAD:START — v122 · 런처가 넘긴 이번 설치의 로컬 브릿지(127.0.0.1:47391) 토큰 -->
-<script src="./js/bridge.js?v=v136"></script>
+<script src="./js/bridge.js?v=v137"></script>
 <!-- BRIDGE-TOKEN:HEAD:END -->
 </head>
 <body>
 
-<script src="./js/data.js?v=v136"></script>
+<script src="./js/data.js?v=v137"></script>
 
 <!-- INVITE-GATE:START — 첫 화면 초대코드 잠금 (통과하면 html.iv-ok 로 숨겨집니다) -->
 <div id="inviteGate" role="dialog" aria-modal="true" aria-labelledby="ivTitle">
@@ -88,7 +88,7 @@
   <!-- util:end -->
 
   <nav class="tabs" role="tablist">
-    <button class="tab" type="button" data-tab="home" role="tab" aria-selected="false"><span class="tnum">00</span>홈(오늘)</button>
+    <button class="tab" type="button" data-tab="home" role="tab" aria-selected="false" aria-label="홈(이번 한 주도 화이팅😍)">홈(이번 한 주도 화이팅😍)</button>
     <button class="tab" type="button" data-tab="memo" role="tab" aria-selected="false"><span class="tnum">00</span>메모장</button>
     <button class="tab on t-long" type="button" data-tab="calc" role="tab" aria-selected="true"><span class="tnum">01</span>계산기·타이머</button>
     <button class="tab" type="button" data-tab="repair" role="tab" aria-selected="false"><span class="tnum">02</span>예상수리비</button>
@@ -107,7 +107,7 @@
       <div class="tm-head">
         <div>
           <h3 id="tmTitle">탭 순서 · 시작 탭</h3>
-          <p>탭을 마우스로 잡아 끔 채로 놓으면 그 자리로 옮겨집니다. 탭 사이 빈틈이나 살짝 옆에 놓아도 가장 가까운 자리로 들어갑니다. 옮기면 앞 번호(00·01·02…)도 순서대로 다시 매겨집니다(00 홈(오늘)은 늘 맨 앞 고정). 마우스가 없으면 ↑ ↓ 로도 바꿀 수 있고, 안 쓰는 탭은 숨길 수 있습니다. 바꾸는 즉시 이 기기에 저장됩니다.</p>
+          <p>탭을 마우스로 잡아 끔 채로 놓으면 그 자리로 옮겨집니다. 탭 사이 빈틈이나 살짝 옆에 놓아도 가장 가까운 자리로 들어갑니다. 옮기면 앞 번호(00·01·02…)도 순서대로 다시 매겨집니다(홈(이번 한 주도 화이팅😍)은 늘 맨 앞 고정). 마우스가 없으면 ↑ ↓ 로도 바꿀 수 있고, 안 쓰는 탭은 숨길 수 있습니다. 바꾸는 즉시 이 기기에 저장됩니다.</p>
         </div>
         <button class="tm-x" type="button" id="tmClose" aria-label="설정 닫기">닫기</button>
       </div>
@@ -116,7 +116,7 @@
         <label for="tmStart">앱을 켜면</label>
         <select id="tmStart"></select>
       </div>
-      <div class="tm-keys">⌨️ 단축키 — <b>Alt+1~9</b> 탭 번호로 바로 이동 · <b>Alt+0</b> 메모장 · <b>Alt+H</b> 홈(오늘) · <b>Ctrl+K</b> 통합검색 · <b>Esc</b> 열린 창 닫기<br>(브라우저가 Ctrl+1~9 를 탭 전환으로 가로채는 곳이 있어 Alt 를 먼저 씁니다. Ctrl+1~9 도 함께 걸어 두었습니다.)</div>
+      <div class="tm-keys">⌨️ 단축키 — <b>Alt+1~9</b> 탭 번호로 바로 이동 · <b>Alt+0</b> 메모장 · <b>Alt+H</b> 홈 · <b>Ctrl+K</b> 통합검색 · <b>Esc</b> 열린 창 닫기<br>(브라우저가 Ctrl+1~9 를 탭 전환으로 가로채는 곳이 있어 Alt 를 먼저 씁니다. Ctrl+1~9 도 함께 걸어 두었습니다.)</div>
       <div class="tm-foot">
         <button class="tm-reset" type="button" id="tmReset">초기화</button>
         <button class="tm-save" type="button" id="tmDone">완료</button>
@@ -155,11 +155,11 @@
     </div>
   </div>
 
-  <!-- ══════════ 0페이지 · 00 홈(오늘) (v126) ══════════
+  <!-- ══════════ 0페이지 · 홈(이번 한 주도 화이팅😍) (v126 · 문구 v137) ══════════
        스크롤 없이 한 화면에 2×2 카드 — 왼쪽 위 오늘 일정, 오른쪽 위 바뀐 단가·자료,
        왼쪽 아래 빠른 실행, 오른쪽 아래 내 메모 미리보기입니다.
        · 위쪽 머리(유틸바)는 건드리지 않았습니다. -->
-  <section class="page home" id="page-home" role="tabpanel" aria-label="00 홈 오늘">
+  <section class="page home" id="page-home" role="tabpanel" aria-label="홈 이번 한 주도 화이팅">
    <div class="home-wrap">
     <header class="snps-head home-head">
       <div class="t"><span class="dot"></span><b id="homeDate">오늘</b> · 챙길 일정과 바로가기</div>
@@ -2888,37 +2888,37 @@
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v136</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v137</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <button class="am-ok" type="button" id="amOk">확인</button>
   </div>
 </div>
 
-<script src="./js/about.js?v=v136"></script>
+<script src="./js/about.js?v=v137"></script>
 
 <div class="toast" id="toast" role="status"></div>
 <!-- v117 — 현장 타이머 종료 알림(화면 위쪽). 어느 탭에 있든 이 자리에 뜽니다. -->
 <div class="tm-toast" id="tmrToast" role="status" aria-live="assertive"><span class="tm-toast-tx" id="tmrToastTx"></span></div>
 
-<script src="./js/vendor-qrcode.js?v=v136"></script>
+<script src="./js/vendor-qrcode.js?v=v137"></script>
 
 <!-- UI-MOCK:START -->
-<script src="./js/ui-mock.js?v=v136"></script>
+<script src="./js/ui-mock.js?v=v137"></script>
 <!-- UI-MOCK:END -->
 
-<script src="./js/tab-order.js?v=v136"></script>
+<script src="./js/tab-order.js?v=v137"></script>
 
-<script src="./js/core.js?v=v136"></script>
-<script src="./js/mbo.js?v=v136"></script>
-<script src="./js/info.js?v=v136"></script>
-<script src="./js/calc.js?v=v136"></script>
-<script src="./js/snps.js?v=v136"></script>
-<script src="./js/schedule.js?v=v136"></script>
-<script src="./js/info-data.js?v=v136"></script>
-<script src="./js/qr.js?v=v136"></script>
-<script src="./js/wifi.js?v=v136"></script>
-<script src="./js/util.js?v=v136"></script>
+<script src="./js/core.js?v=v137"></script>
+<script src="./js/mbo.js?v=v137"></script>
+<script src="./js/info.js?v=v137"></script>
+<script src="./js/calc.js?v=v137"></script>
+<script src="./js/snps.js?v=v137"></script>
+<script src="./js/schedule.js?v=v137"></script>
+<script src="./js/info-data.js?v=v137"></script>
+<script src="./js/qr.js?v=v137"></script>
+<script src="./js/wifi.js?v=v137"></script>
+<script src="./js/util.js?v=v137"></script>
 <script>
 /* PWA */
 if('serviceWorker' in navigator){
@@ -2930,36 +2930,36 @@ if('serviceWorker' in navigator){
 
 
 
-<script src="./js/secure-data.js?v=v136"></script>
-<script src="./js/protected.js?v=v136"></script>
+<script src="./js/secure-data.js?v=v137"></script>
+<script src="./js/protected.js?v=v137"></script>
 
-<script src="./js/glossary.js?v=v136"></script>
+<script src="./js/glossary.js?v=v137"></script>
 
 <!-- INVITE-GATE:START — 초대코드 확인 · 잠금 해제 (서버 판정 · 파일로 열어도 동작) -->
-<script src="./js/invite-gate.js?v=v136"></script>
+<script src="./js/invite-gate.js?v=v137"></script>
 <!-- INVITE-GATE:END -->
 
-<script src="./js/visit-ping.js?v=v136"></script>
+<script src="./js/visit-ping.js?v=v137"></script>
 
-<script src="./js/repair.js?v=v136"></script>
+<script src="./js/repair.js?v=v137"></script>
 
 <!-- v135 — 모바일 한 손 퀵 뷰 (repair.js 의 단가표를 그대로 읽어 그립니다) -->
-<script src="./js/quickview.js?v=v136"></script>
+<script src="./js/quickview.js?v=v137"></script>
 
-<script src="./js/plain-copy.js?v=v136"></script>
-
-
-<script src="./js/parking.js?v=v136"></script>
+<script src="./js/plain-copy.js?v=v137"></script>
 
 
-<script src="./js/edu.js?v=v136"></script>
-<script src="./js/memo.js?v=v136"></script>
-<script src="./js/home.js?v=v136"></script>
-
-<script src="./js/search.js?v=v136"></script>
+<script src="./js/parking.js?v=v137"></script>
 
 
-<script src="./js/keys.js?v=v136"></script>
+<script src="./js/edu.js?v=v137"></script>
+<script src="./js/memo.js?v=v137"></script>
+<script src="./js/home.js?v=v137"></script>
+
+<script src="./js/search.js?v=v137"></script>
+
+
+<script src="./js/keys.js?v=v137"></script>
 
 </body>
 </html>

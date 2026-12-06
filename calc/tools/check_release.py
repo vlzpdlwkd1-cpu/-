@@ -247,15 +247,15 @@ def main():
           "index.html: 사내 자료(규정·주차 설정)는 secureData 로만 받음")
     check("data/glossary.json" not in index, "index.html: 용어집 암호문 파일 참조 없음")
 
-    # ── ⑨ v126 — 00 홈(오늘) 탭 ─────────────────────────────────
+    # ── ⑨ v126 — 홈 탭 (v137: 이름 '홈(이번 한 주도 화이팅😍)') ──────
     check('data-tab="home"' in index and 'id="page-home"' in index,
-          "index.html: 00 홈(오늘) 탭·화면 있음")
+          "index.html: 홈 탭·화면 있음")
     check(html.index('data-tab="home"') < html.index('data-tab="memo"'),
           "index.html: 홈 탭이 맨 앞")
     check("home: document.getElementById('page-home')" in index,
           "index.html: 화면 전환에 홈 등록")
     check('id="page-home"' in std and 'data-tab="home"' in std,
-          "단일 파일 배포본에도 00 홈(오늘)")
+          "단일 파일 배포본에도 홈")
     check(html.count('class="hcard"') == 4, "index.html: 홈 카드 4개")
 
     # ── ⑩ v127 — 전역 통합검색 (Ctrl+K) ─────────────────────────
@@ -305,7 +305,7 @@ def main():
           "v128: 메모 목록 각 항목에도 📌 고정 버튼")
     check("function pinFirst(list){" in index and "var list = displayNotes();" in index,
           "v128: 고정 메모를 목록 맨 위에")
-    check("📌 고정 <b>" in index, "v128: 00 홈 메모 카드에 고정 개수 안내")
+    check("📌 고정 <b>" in index, "v128: 홈 메모 카드에 고정 개수 안내")
     check("pin: !!n.pin };   /* v128 — 예전 JSON(고정 없음)도 그대로 읽힙니다 */" in index,
           "v128: 예전 메모 JSON(고정 없음)과 호환")
     check("slot: rawSlot(n), pin: !!n.pin };" in index and "pin: !!b.pin };" in std,
@@ -582,6 +582,21 @@ def main():
     check("else repMemoEl.focus();" in index, "v136: 모달을 열면 메모 칸에 커서")
     check("기종·부품을 고르지 않아도 됩니다" in html, "v136: 모달 안내문에 ‘고르지 않아도 됨’")
     check("자유제보" in std and "자유 제보 (기종 없이)" in std, "v136: 단일 파일 배포본에도 간편 제보")
+
+    # ── ㉑ v137 — 홈 문구 정리(탭 이름 · 카드 아래 안내 삭제) ──────────────
+    check('>홈(이번 한 주도 화이팅😍)</button>' in html,
+          "v137: 상단 홈 탭 이름 '홈(이번 한 주도 화이팅😍)'")
+    check('<span class="tnum">00</span>홈' not in html and "['home', '', '홈(이번 한 주도 화이팅😍)']" in index,
+          "v137: 홈 탭 번호 없이 등록")
+    check('aria-label="홈(이번 한 주도 화이팅😍)"' in html and 'aria-label="홈 이번 한 주도 화이팅"' in html,
+          "v137: 홈 탭·화면 aria-label 도 같은 문구")
+    check('00 홈(오늘)' not in index, "v137: 옛 이름 '00 홈(오늘)' 남지 않음")
+    check('바뀐 내용은 왼쪽 위' not in index and '눌러도 보여요' not in index,
+          "v137: '이번 주 바뀐 단가·자료' 카드 아래 안내 삭제")
+    check("var UPDATES = [" in index and "갤럭시 S21 배터리 71,500원 반영" in index,
+          "v137: 기존 바뀐 단가·자료 항목은 그대로")
+    check("갤럭시 S21 배터리 71,500원 반영" in std and '바뀐 내용은 왼쪽 위' not in std,
+          "v137: 단일 파일 배포본에도 같음")
 
     print()
     if fails:

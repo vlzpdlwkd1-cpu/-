@@ -3466,7 +3466,7 @@
   /* 카드 제목·소제목 크기를 페이지마다 같은 눈금으로 */
   .phead h2,.snps-head .t{letter-spacing:-.01em}
 
-  /* ══════════ v126 · 00 홈(오늘) ══════════
+  /* ══════════ v126 · 홈 (v137 이름: 홈(이번 한 주도 화이팅😍)) ══════════
      · 기존 탭바(5열 그리드 · 여러 줄)는 그대로 두고, 맨 앞 홈 탭만 두 칸 폭으로 넣습니다.
      · 2×2 카드가 창 높이를 나눠 쓰고, 좁은 창에서는 한 줄로 쌓여 스크롤됩니다. */
   .tab[data-tab="home"]{grid-column:1 / -1;justify-content:center}
@@ -6204,7 +6204,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v136';
+  var VER = 'v137';
   var EMB = window.__SB_DATA__ || {};
   var cache = {};
   function get(name){
@@ -6278,7 +6278,7 @@ window.__SB_DATA__ = {"repair-prices":[
   </div>
 
   <nav class="tabs" role="tablist">
-    <button class="tab" type="button" data-tab="home" role="tab" aria-selected="false"><span class="tnum">00</span>홈(오늘)</button>
+    <button class="tab" type="button" data-tab="home" role="tab" aria-selected="false" aria-label="홈(이번 한 주도 화이팅😍)">홈(이번 한 주도 화이팅😍)</button>
     <button class="tab" type="button" data-tab="memo" role="tab" aria-selected="false"><span class="tnum">00</span>메모장</button>
     <button class="tab on t-long" type="button" data-tab="calc" role="tab" aria-selected="true"><span class="tnum">01</span>계산기·타이머</button>
     <button class="tab" type="button" data-tab="repair" role="tab" aria-selected="false"><span class="tnum">02</span>예상수리비</button>
@@ -6297,7 +6297,7 @@ window.__SB_DATA__ = {"repair-prices":[
       <div class="tm-head">
         <div>
           <h3 id="tmTitle">탭 순서 · 시작 탭</h3>
-          <p>탭을 마우스로 잡아 끔 채로 놓으면 그 자리로 옮겨집니다. 탭 사이 빈틈이나 살짝 옆에 놓아도 가장 가까운 자리로 들어갑니다. 옮기면 앞 번호(00·01·02…)도 순서대로 다시 매겨집니다(00 홈(오늘)은 늘 맨 앞 고정). 마우스가 없으면 ↑ ↓ 로도 바꿀 수 있고, 안 쓰는 탭은 숨길 수 있습니다. 바꾸는 즉시 이 기기에 저장됩니다.</p>
+          <p>탭을 마우스로 잡아 끔 채로 놓으면 그 자리로 옮겨집니다. 탭 사이 빈틈이나 살짝 옆에 놓아도 가장 가까운 자리로 들어갑니다. 옮기면 앞 번호(00·01·02…)도 순서대로 다시 매겨집니다(홈(이번 한 주도 화이팅😍)은 늘 맨 앞 고정). 마우스가 없으면 ↑ ↓ 로도 바꿀 수 있고, 안 쓰는 탭은 숨길 수 있습니다. 바꾸는 즉시 이 기기에 저장됩니다.</p>
         </div>
         <button class="tm-x" type="button" id="tmClose" aria-label="설정 닫기">닫기</button>
       </div>
@@ -6306,7 +6306,7 @@ window.__SB_DATA__ = {"repair-prices":[
         <label for="tmStart">앱을 켜면</label>
         <select id="tmStart"></select>
       </div>
-      <div class="tm-keys">⌨️ 단축키 — <b>Alt+1~9</b> 탭 번호로 바로 이동 · <b>Alt+0</b> 메모장 · <b>Alt+H</b> 홈(오늘) · <b>Ctrl+K</b> 통합검색 · <b>Esc</b> 열린 창 닫기<br>(브라우저가 Ctrl+1~9 를 탭 전환으로 가로채는 곳이 있어 Alt 를 먼저 씁니다. Ctrl+1~9 도 함께 걸어 두었습니다.)</div>
+      <div class="tm-keys">⌨️ 단축키 — <b>Alt+1~9</b> 탭 번호로 바로 이동 · <b>Alt+0</b> 메모장 · <b>Alt+H</b> 홈 · <b>Ctrl+K</b> 통합검색 · <b>Esc</b> 열린 창 닫기<br>(브라우저가 Ctrl+1~9 를 탭 전환으로 가로채는 곳이 있어 Alt 를 먼저 씁니다. Ctrl+1~9 도 함께 걸어 두었습니다.)</div>
       <div class="tm-foot">
         <button class="tm-reset" type="button" id="tmReset">초기화</button>
         <button class="tm-save" type="button" id="tmDone">완료</button>
@@ -6345,11 +6345,11 @@ window.__SB_DATA__ = {"repair-prices":[
     </div>
   </div>
 
-  <!-- ══════════ 0페이지 · 00 홈(오늘) (v126) ══════════
+  <!-- ══════════ 0페이지 · 홈(이번 한 주도 화이팅😍) (v126 · 문구 v137) ══════════
        스크롤 없이 한 화면에 2×2 카드 — 왼쪽 위 오늘 일정, 오른쪽 위 바뀐 단가·자료,
        왼쪽 아래 빠른 실행, 오른쪽 아래 내 메모 미리보기입니다.
        · 위쪽 머리(유틸바)는 건드리지 않았습니다. -->
-  <section class="page home" id="page-home" role="tabpanel" aria-label="00 홈 오늘">
+  <section class="page home" id="page-home" role="tabpanel" aria-label="홈 이번 한 주도 화이팅">
    <div class="home-wrap">
     <header class="snps-head home-head">
       <div class="t"><span class="dot"></span><b id="homeDate">오늘</b> · 챙길 일정과 바로가기</div>
@@ -9078,7 +9078,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v136</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v137</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <button class="am-ok" type="button" id="amOk">확인</button>
@@ -9089,7 +9089,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v136';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v137';   /* sw.js 캐시 버전과 함께 올립니다 */
   var brand = document.getElementById('brandBtn');
   var modal = document.getElementById('aboutModal');
   var verEl = document.getElementById('amVer');
@@ -12732,7 +12732,7 @@ var qrcode = function() {
   'use strict';
   var KEY = 'sangrokTabOrder.v1';
   var DEFS = [
-    ['home', '00', '홈(오늘)'],
+    ['home', '', '홈(이번 한 주도 화이팅😍)'],
     ['memo', '00', '메모장'],
     ['calc', '01', '계산기·타이머'],
     ['repair', '02', '예상수리비'],
@@ -12824,8 +12824,9 @@ var qrcode = function() {
     var n = {}, i = 0;
     prefs.order.forEach(function(id){
       if(!META[id]) return;
-      /* v126 — 홈은 늘 00(맨 앞 대시보드). 기존 탭 번호(00 메모장·01 계산기 …)는 그대로 둡니다. */
-      if(id === 'home'){ n[id] = '00'; return; }
+      /* v126 → v137 — 홈은 탭 이름에 번호를 붙이지 않습니다(늘 맨 앞 대시보드).
+         기존 탭 번호(00 메모장·01 계산기 …)는 그대로 둡니다. */
+      if(id === 'home'){ n[id] = ''; return; }
       if(isHidden(id)){ n[id] = ''; return; }
       n[id] = (i < 10 ? '0' : '') + i;
       i++;
@@ -12879,7 +12880,7 @@ var qrcode = function() {
     ];
     DEFS.forEach(function(d){
       if(!META[d[0]].el) return;
-      opts.push(['tab:' + d[0], '고정 · ' + (n[d[0]] || '–') + ' ' + d[2]]);
+      opts.push(['tab:' + d[0], '고정 · ' + (n[d[0]] ? n[d[0]] + ' ' : '') + d[2]]);
     });
     opts.forEach(function(o){
       var op = el('option', '', o[1]);
@@ -12912,7 +12913,8 @@ var qrcode = function() {
       grip.setAttribute('aria-label', m.label + ' 끌어서 옮기기');
       grip.setAttribute('title', '잡아서 위아래로 끌면 순서가 바뀝니다');
       row.appendChild(grip);
-      row.appendChild(el('span', 'tm-no', num[id] || '–'));
+      /* v137 — 홈은 번호 대신 ★(늘 맨 앞) — 숨긴 탭의 '–' 와 헷갈리지 않게 */
+      row.appendChild(el('span', 'tm-no', num[id] || (id === 'home' ? '★' : '–')));
       row.appendChild(el('span', 'tm-name', m.label));
 
       var up = el('button', 'tm-mv', '↑');
@@ -13254,7 +13256,7 @@ var qrcode = function() {
     let target = P ? P.startTabId() : '';
     if(!target){
       if(P && last && P.isHidden(last)) target = P.firstVisible();
-      else target = pages[last] ? last : 'home';   /* 처음 켜면 00 홈(오늘) */
+      else target = pages[last] ? last : 'home';   /* 처음 켜면 홈 */
     }
     show(pages[target] ? target : 'calc');
   }
@@ -17888,7 +17890,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v136';
+  var PING_VER = 'v137';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -21179,14 +21181,14 @@ window.VisitPing = (function(){
       var pin = !!n.pin;
       /* v113 — 전체 탭이거나 검색 중이면 어느 폴더 메모인지 색 배지로 보여 줍니다 */
       var badge = (tab === 'all' || key) ? ('<span class="memo-badge" style="' + colorVars(sm.color) + '"><i class="mdot"></i>' + esc(sm.name) + '</span>') : '';
-      var pinBadge = pin ? '<span class="memo-pinb" title="목록 맨 위·00 홈 카드에 계속 보입니다">📌 고정</span>' : '';
+      var pinBadge = pin ? '<span class="memo-pinb" title="목록 맨 위·홈 카드에 계속 보입니다">📌 고정</span>' : '';
       return '<div class="memo-item' + (on ? ' on' : '') + (pin ? ' pinned' : '') + '" role="button" tabindex="0" data-id="' + n.id + '"' +
         ' aria-pressed="' + on + '" aria-label="' + esc(t) + ' · ' + (at + 1) + '번째 · ' + esc(sm.name) + '">' +
         '<button class="memo-grip" type="button" tabindex="-1" aria-label="' + esc(t) + ' 끌어서 옮기기"' +
         ' title="' + (key ? '검색 중에는 순서를 바꿀 수 없습니다' : '잡아서 위아래로 끌면 순서가 바뀝니다') + '">⋮⋮</button>' +
         '<button class="memo-pin' + (pin ? ' on' : '') + '" type="button" tabindex="-1" data-pin="1"' +
         ' aria-pressed="' + (pin ? 'true' : 'false') + '" aria-label="' + esc(t) + (pin ? ' 고정 해제' : ' 고정') + '"' +
-        ' title="' + (pin ? '고정 해제 — 이제 새 메모와 함께 최근 순서로 돌아갑니다' : '고정 — 목록 맨 위와 00 홈 메모 카드 맨 위에 계속 보입니다') + '">📌</button>' +
+        ' title="' + (pin ? '고정 해제 — 이제 새 메모와 함께 최근 순서로 돌아갑니다' : '고정 — 목록 맨 위와 홈 메모 카드 맨 위에 계속 보입니다') + '">📌</button>' +
         '<div class="memo-txt"><div class="memo-tr"><b>' + esc(t) + '</b><em>' + stamp(n.updated) + '</em></div>' +
         '<div class="memo-line2">' + pinBadge + badge + '<span class="memo-pv">' + esc(first) + '</span></div></div>' +
         '<div class="memo-mvcol">' +
@@ -21206,7 +21208,7 @@ window.VisitPing = (function(){
   }
 
   /* ══════════ v128 — 📌 고정 ══════════
-     · 고정한 메모는 이 기기(sangteol.memo.v1)에 pin:true 로 저장되고, 목록 맨 위와 00 홈(오늘)의
+     · 고정한 메모는 이 기기(sangteol.memo.v1)에 pin:true 로 저장되고, 목록 맨 위와 홈의
        '내 메모 바로가기' 카드 맨 위에 계속 머뭅니다(새 메모를 쌓아도 밀리지 않음).
      · 고정은 '어디에 보일지'만 바꾸고 updated(최근 수정 시각)는 건드리지 않습니다.
      · 백업 저장·복원에도 pin 이 함께 담겨 그대로 되살아나고, 예전 JSON(고정 없음)은 모두 풀린 상태로 읽힙니다. */
@@ -21219,7 +21221,7 @@ window.VisitPing = (function(){
     pinBtn.disabled = !n;
     pinBtn.title = !n ? '메모를 먼저 고르세요'
       : (on ? '고정 해제 — 이제 새 메모와 함께 최근 순서로 돌아갑니다'
-            : '이 메모를 메모 목록 맨 위와 00 홈 메모 카드 맨 위에 고정합니다');
+            : '이 메모를 메모 목록 맨 위와 홈 메모 카드 맨 위에 고정합니다');
   }
   function togglePin(id){
     var n = find(id || cur);
@@ -21229,9 +21231,9 @@ window.VisitPing = (function(){
     renderList();
     updateMeta(find(cur));      /* 아래 정보 줄은 지금 열어 둔 메모 기준(고정한 메모가 아닐 수 있음) */
     var label = (String(n.title || '').trim() || '제목 없음');
-    say(n.pin ? ('📌 「' + label + '」 고정 — 목록 맨 위와 00 홈에 계속 보입니다')
+    say(n.pin ? ('📌 「' + label + '」 고정 — 목록 맨 위와 홈에 계속 보입니다')
               : ('📌 「' + label + '」 고정을 풀었습니다'));
-    /* 00 홈 카드가 이 화면 안에 있으면 바로 다시 그립니다(다른 탭은 storage 이벤트로) */
+    /* 홈 카드가 이 화면 안에 있으면 바로 다시 그립니다(다른 탭은 storage 이벤트로) */
     try { if(window.__homeRender) window.__homeRender(); } catch(e){}
   }
 
@@ -22771,7 +22773,7 @@ window.VisitPing = (function(){
   var tabBtn = document.querySelector('.tab[data-tab="memo"]');
   if(tabBtn) tabBtn.addEventListener('click', function(){ if(!bridge.ok) setTimeout(connect, 60); });
 
-  /* v126 — 00 홈(오늘) 카드에서 이 메모를 바로 엽니다(전체 폴더에서) */
+  /* v126 — 홈 카드에서 이 메모를 바로 엽니다(전체 폴더에서) */
   window.__memoJump = function(id, fresh){
     setTab('all', true);
     if(fresh){
@@ -22793,7 +22795,7 @@ window.VisitPing = (function(){
 </script>
 <script>
 
-/* ══════════════════ v126 · 00 홈(오늘) ══════════════════
+/* ══════════════════ v126 · 홈(이번 한 주도 화이팅😍) ══════════════════
    · 00 메모장(sangteol.memo.v1)에 적어 둔 날짜만 읽어 오늘·내일·7일 안쪽 일정을 모읍니다.
      알아보는 날짜: 2026-12-09 · 2026.12.09 · 12/09 · 12월 9일 (연도가 없으면 다가오는 날로 봅니다)
    · 메모가 없으면 안내만 보여 줍니다 — 예시 고객·가짜 일정은 넣지 않습니다.
@@ -22967,7 +22969,8 @@ window.VisitPing = (function(){
         ? '<button class="hrow" type="button" data-go="' + esc(u.tab) + '" title="' + esc(u.text) + ' — 바로 보기">' + inner + '</button>'
         : '<div class="hrow static">' + inner + '</div>';
     }
-    html += '<div class="hfoot">최신 <b>' + esc(appVer()) + '</b> · 바뀐 내용은 왼쪽 위 <b>똑똑수첩</b>을 눌러도 보여요</div>';
+    /* v137 — 카드 아래에 있던 버전·안내 줄은 지웠습니다.
+       (왼쪽 위 이름을 눌러도 바뀐 내용이 열리지 않아 안내가 맞지 않았습니다 — 버전은 카드 머리의 vNNN 배지에만 남깁니다.) */
     updBox.innerHTML = html;
   }
   function renderMemo(){
@@ -23702,7 +23705,7 @@ window.VisitPing = (function(){
 
 /* ══════════════ [v130] 키보드 단축키 (D6) ══════════════
    · Alt+1 ~ Alt+9 — 화면에 보이는 탭 번호(01~09)로 바로 이동 (탭 순서·숨김을 바꿔도 그 번호 그대로)
-   · Alt+0 — 00 메모장 · Alt+H — 00 홈(오늘)
+   · Alt+0 — 00 메모장 · Alt+H — 홈
    · Ctrl+1~9 — 보조 키. 브라우저가 자기 탭 전환으로 먼저 가로채는 곳이 있어 Alt 를 먼저 씁니다.
    · Ctrl+K 통합검색 · Esc 열린 창 닫기 — 기존 그대로(이 스크립트는 건드리지 않습니다).
    · Alt 조합은 글자를 넣지 않으므로 계산기·검색창에 커서가 있어도 안전합니다.
