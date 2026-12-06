@@ -77,8 +77,9 @@
     if(!cur){
       var last = (window.__repairSelected && window.__repairSelected()) || '';
       cur = last || ((index()[0] || {}).model || '');
-      if(cur) pushRecent(cur);
     }
+    /* 지금 보고 있는 기종도 '최근 본 기종' — 처음 열었을 때도 칩이 보이게 */
+    pushRecent(cur);
     renderAll();
     try{ panel.querySelector('.qv-sheet').scrollTop = 0; }catch(e){}
   }
@@ -338,6 +339,6 @@
   /* 단가표가 늦게 준비되는 경우(앱을 막 켰거나 오프라인 복원) — 준비되면 패널을 다시 그립니다 */
   document.addEventListener('repair:ready', function(){
     if(!cur) cur = (window.__repairSelected && window.__repairSelected()) || ((index()[0] || {}).model || '');
-    if(open) renderAll();
+    if(open){ pushRecent(cur); renderAll(); }
   });
 })();
