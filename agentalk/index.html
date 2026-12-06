@@ -1571,7 +1571,7 @@ function esc(s) {
 function formatMentions(s) {
   /* 옛 글의 @피클·@뮤즈·@큐·@관찰자도 화면에서는 @모델이름으로 */
   return esc(s)
-    .replace(/@(피클|뮤즈|큐|관찰자)(?![가-힣A-Za-z0-9_])/g, (m, w) => "@" + (LEGACY_ALIAS[w] || w))
+    .replace(/@(피클|뮤즈|관찰자|큐)/g, (m, w) => "@" + (LEGACY_ALIAS[w] || w))
     .replace(/(@[가-힣A-Za-z0-9_]+)/g, '<span class="mention">$1</span>');
 }
 
