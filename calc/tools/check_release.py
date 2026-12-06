@@ -572,6 +572,17 @@ def main():
     except Exception as e:  # noqa: BLE001
         ok("v135: 비서실 data.json 없음 — 건너뜀 (%s)" % e)
 
+    # ── ⑳ v136 — 간편 한줄 제보(기종·부품 선택 없이 메모 한 줄로 전송) ──────
+    check("repSetMsg('기종을 먼저 골라 주세요'" not in index and "repSetMsg('제보할 부품을 먼저 골라 주세요'" not in index,
+          "v136: 제보에 기종·부품 선택을 강제하지 않음")
+    check("(c ? c.label : '단가 제보')" in index and "|| subject || '자유제보'" in index,
+          "v136: 기종·부품이 없으면 자유제보·단가 제보로 전송")
+    check("'예: S26 울트라 배터리값 틀림 69000이 아니라 71000임'" in index,
+          "v136: 메모 칸에 한 줄 제보 예시")
+    check("else repMemoEl.focus();" in index, "v136: 모달을 열면 메모 칸에 커서")
+    check("기종·부품을 고르지 않아도 됩니다" in html, "v136: 모달 안내문에 ‘고르지 않아도 됨’")
+    check("자유제보" in std and "자유 제보 (기종 없이)" in std, "v136: 단일 파일 배포본에도 간편 제보")
+
     print()
     if fails:
         print("RESULT: FAIL %d / %d" % (len(fails), len(oks) + len(fails)))

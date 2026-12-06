@@ -347,9 +347,11 @@
     }
   });
 
-  /* ── v130 — 동료 제보(C3) · v135 유형(단가 오류 / 모델 누락 / 정보·기능 제안) ──
+  /* ── v130 — 동료 제보(C3) · v135 유형(단가 오류 / 모델 누락 / 정보·기능 제안)
+        · v136 — 기종·부품을 고르지 않아도 메모 한 줄이면 바로 보냅니다 ──
      · 02 [제보하기]를 누르면 지금 고른 모델·부품·화면 단가가 그대로 채워집니다(단가 오류).
-     · 모델 누락·정보·기능 제안은 기종명(또는 주제)과 메모만 적으면 됩니다.
+     · 고른 기종이 없어도 됩니다 — 메모 한 줄만 적으면 model=자유제보·part=단가 제보로 보냅니다.
+     · 모델 누락·정보·기능 제안은 기종명(또는 주제)과 메모 중 하나만 있으면 됩니다.
      · 보내는 곳은 예전 그대로 action=reportPrice 하나이고, 유형은 category 로 함께 보냅니다.
        예전 서버(Apps Script v9)는 모르는 값을 무시하지만 part 에 같은 유형 이름이 들어가
        관리 화면(`python3 notes/invite_codes.py reports`)에서 유형이 보입니다.
@@ -425,7 +427,7 @@
     if(repAmountRow) repAmountRow.hidden = (repType !== 'price');
     if(repMemoEl){
       repMemoEl.setAttribute('placeholder', repType === 'price'
-        ? '예: S21 배터리 KIT 포함 금액입니다'
+        ? '예: S26 울트라 배터리값 틀림 69000이 아니라 71000임'
         : (repType === 'model'
             ? '예: 02 예상수리비 목록에 없습니다 · 어느 화면에 필요했는지'
             : '예: 유심 안내에 eSIM 절차도 넣어 주세요'));
@@ -433,7 +435,7 @@
     if(repTitleEl) repTitleEl.textContent = REP_LABEL[repType];
     if(repSubEl){
       repSubEl.textContent = repType === 'price'
-        ? '지금 화면의 모델·부품이 그대로 채워집니다. 올바른 금액과 메모 중 하나만 있어도 보낼 수 있습니다.'
+        ? '기종·부품을 고르지 않아도 됩니다. 지금 화면의 모델·부품은 그대로 채워지고, 메모 한 줄만 적으면 바로 보냅니다.'
         : (repType === 'model'
             ? '단가표에 없는 기종을 알려 주세요. 기종 이름을 적고, 어느 화면에 없었는지 메모에 남겨 주시면 다음 업데이트에 넣습니다.'
             : '있으면 좋겠는 정보·기능을 알려 주세요. 동료들이 같이 쓰는 앱이라 작은 불편도 반영합니다.');
@@ -453,8 +455,9 @@
       }).join('');
       if(!repPartEl.value && repPartEl.options.length) repPartEl.selectedIndex = 0;
     } else {
-      if(repModelEl) repModelEl.textContent = '–';
-      repPartEl.innerHTML = '<option value="">부품 없음</option>';
+      /* v136 — 기종을 고르지 않아도 메모 한 줄로 제보할 수 있습니다 */
+      if(repModelEl) repModelEl.textContent = '자유 제보 (기종 없이)';
+      repPartEl.innerHTML = '<option value="">부품 선택 안 함</option>';
     }
     repAmountEl.value = '';
     repMemoEl.value = '';
@@ -462,8 +465,8 @@
     repSyncShown();
     repModal.hidden = false;
     try{
-      if(repType === 'price') repAmountEl.focus();
-      else if(repSubjectEl && repType === 'model') repSubjectEl.focus();
+      /* v136 — 열면 바로 한 줄을 칠 수 있게 메모 칸으로 이어 줍니다(모델 누락만 기종 이름 칸) */
+      if(repType === 'model' && repSubjectEl) repSubjectEl.focus();
       else repMemoEl.focus();
     }catch(e){}
   }
@@ -473,13 +476,15 @@
     var amount = String(repAmountEl.value || '').replace(/[^0-9]/g, '');
     var memo = String(repMemoEl.value || '').trim().slice(0, 200);
     var subject = String((repSubjectEl && repSubjectEl.value) || '').trim().slice(0, 40);
+    /* v136 — 기종·부품 선택을 강제하지 않습니다. 단가 오류는 금액이나 메모 하나면 충분합니다. */
     if(repType === 'price'){
-      if(!model){ repSetMsg('기종을 먼저 골라 주세요', true); return; }
-      if(!c){ repSetMsg('제보할 부품을 먼저 골라 주세요', true); return; }
       if(!amount && !memo){ repSetMsg('올바른 금액이나 메모 중 하나는 적어 주세요', true); return; }
     } else {
-      if(repType === 'model' && !subject){ repSetMsg(REP_SUBJ.model.msg, true); return; }
-      if(!memo && !subject){ repSetMsg(REP_SUBJ[repType].msg, true); return; }
+      if(!memo && !subject){
+        repSetMsg(repType === 'model' ? '기종 이름이나 메모 중 하나는 적어 주세요'
+                                      : '메모에 한 줄만 적어 주세요', true);
+        return;
+      }
     }
     var api = window.INVITE_API || '';
     var code = '', dev = '';
@@ -489,9 +494,10 @@
     }catch(e){}
     if(!api || !code || !dev){ repSetMsg('초대코드 인증 후 보낼 수 있습니다', true); return; }
     /* 서버(예전 그대로)가 요구하는 값 — 모델은 항상, 금액·메모 중 하나는 반드시 비어 있지 않게 */
-    var sendModel = repType === 'price' ? (model.model || '')
+    var sendModel = repType === 'price'
+      ? ((model && model.model) || subject || '자유제보')
       : (subject || (repType === 'model' ? '기종 누락' : '기능 제안'));
-    var sendPart = repType === 'price' ? (c ? c.label : '') : REP_PART[repType];
+    var sendPart = repType === 'price' ? (c ? c.label : '단가 제보') : REP_PART[repType];
     var sendShown = repType === 'price' ? (c ? (c.price || 0) : 0) : 0;
     var sendAmount = repType === 'price' ? (amount || 0) : 0;
     var sendMemo = memo;

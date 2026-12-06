@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 95
-WEB_VER = "v135"
+WEB_VER = "v136"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -2060,8 +2060,10 @@ check('action=visitStats' in office_index_txt and 'function loadVisitStats()' in
 check('id="visitToday"' in office_index_txt and 'id="visitWeek"' in office_index_txt,
       "v129: 비서실 '오늘 실사용 · 7일' 숫자 자리")
 check('오늘 실사용' in office_index_txt and '7일' in office_index_txt, "v129: 비서실 접속 카운터 문구")
-check("const CACHE = 'sangteol-v12'" in open(os.path.join(OFFICE, "sw.js"), encoding="utf-8").read(),
-      "v132: 비서실 서비스워커 캐시 sangteol-v12")
+_osw_txt = open(os.path.join(OFFICE, "sw.js"), encoding="utf-8").read()
+_m = re.search(r"const CACHE = 'sangteol-v(\d+)'", _osw_txt)
+check(bool(_m) and int(_m.group(1)) >= 12,
+      "v132: 비서실 서비스워커 캐시 sangteol-v12 이상 (지금 %s)" % (('v' + _m.group(1)) if _m else '-'))
 
 # ④ 똑똑수첩 — 초대코드 인증 기기만, 하루 1회, 조용히 visit
 check(TAG('visit-ping') in index and "var PING_VER = '%s';" % WEB_VER in std,
@@ -2306,8 +2308,8 @@ check('id="rpRepSubject"' in index and 'id="rpRepSubjectRow"' in index,
       "v135: 모델 누락·제안용 기종/주제 입력칸")
 check("'&category=' + encodeURIComponent(repType)" in index and "var REP_PART  = { price: '', model: '모델 누락', idea: '정보·기능 제안' };" in index,
       "v135: action=reportPrice 는 그대로 · 유형은 category 와 part 로 함께")
-check("if(repType === 'model' && !subject)" in index and "if(!sendMemo && repType === 'model') sendMemo = '누락 기종: ' + subject;" in index,
-      "v135: 모델 누락은 기종 이름을 필수로, 서버가 요구하는 메모도 비지 않게")
+check("if(!sendMemo && repType === 'model') sendMemo = '누락 기종: ' + subject;" in index,
+      "v135: 모델 누락은 서버가 요구하는 메모도 비지 않게")
 check("function repSetType(t){" in index and "priceCells[i].hidden = (repType !== 'price')" in index,
       "v135: 유형을 바꾸면 단가 칸이 숨고 기종/주제 칸이 나옴")
 check("window.__priceReport.open('price')" in index, "v135: 퀵 뷰 [제보하기]가 같은 제보 모달을 엽니다")
@@ -2345,6 +2347,40 @@ if os.path.exists(_act):
     _act_v135 = open(_act, encoding='utf-8').read()
     check("invite_codes.py reports" in _act_v135 and "reports" in _act_v135,
           "v135: 비서실 자동 갱신이 매일 동료 제보 현황을 반영")
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# v136 — 간편 한줄 제보(기종·부품 선택 없이 메모 한 줄로 바로 전송)
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# ① 기종·부품 강제 해제 — ‘기종을 먼저 골라 주세요’·‘부품을 먼저 골라 주세요’ 경고가 없어짐
+check("repSetMsg('기종을 먼저 골라 주세요'" not in index and "repSetMsg('제보할 부품을 먼저 골라 주세요'" not in index,
+      "v136: 기종·부품 선택을 강제하지 않음")
+check("if(!amount && !memo){ repSetMsg('올바른 금액이나 메모 중 하나는 적어 주세요', true); return; }" in index,
+      "v136: 단가 오류는 금액이나 메모 하나면 보냄")
+
+# ② 보낼 값 — 기종이 없으면 자유제보·단가 제보·현재단가 0 으로(서버는 model·(금액|메모)만 요구)
+check("? ((model && model.model) || subject || '자유제보')" in index,
+      "v136: 기종이 없으면 model=자유제보(또는 적어 둔 기종명)")
+check("(c ? c.label : '단가 제보')" in index,
+      "v136: 부품이 없으면 part=단가 제보")
+check("var sendShown = repType === 'price' ? (c ? (c.price || 0) : 0) : 0;" in index,
+      "v136: 부품이 없으면 화면 단가 0")
+
+# ③ 입력 UX — 메모 예시 문구·첫 커서·모달 안내
+check("'예: S26 울트라 배터리값 틀림 69000이 아니라 71000임'" in index,
+      "v136: 메모 칸 예시가 ‘한 줄 제보’ 문장")
+check("if(repType === 'model' && repSubjectEl) repSubjectEl.focus();" in index and "else repMemoEl.focus();" in index,
+      "v136: 모달을 열면 메모 칸으로 이어짐(모델 누락만 기종 이름)")
+check("if(!memo && !subject){" in index and "'기종 이름이나 메모 중 하나는 적어 주세요'" in index,
+      "v136: 모델 누락·제안도 기종/주제 없이 메모만으로 전송")
+check("기종·부품을 고르지 않아도 됩니다" in index,
+      "v136: 모달 안내문이 ‘고르지 않아도 됨’을 먼저 알림")
+check("자유 제보 (기종 없이)" in index and "부품 선택 안 함" in index,
+      "v136: 기종이 없을 때 모달 표시(자유 제보·부품 선택 안 함)")
+
+# ④ 단일 파일 배포본에도 그대로
+check("자유제보" in std and "예: S26 울트라 배터리값 틀림 69000이 아니라 71000임" in std,
+      "v136: 단일 파일 배포본에도 간편 제보")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))
