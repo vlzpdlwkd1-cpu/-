@@ -833,7 +833,7 @@ function render() {
 
   document.getElementById("roomTitle").textContent = "🤖 " + room.title;
   document.getElementById("roomTabs").innerHTML = rooms.map(r => {
-    const isCustom = String(r.id).indexOf("room_") === 0;
+    const isCustom = /^room_\d+$/.test(String(r.id));
     const x = isCustom ? `<span class="rtab-x" role="button" aria-label="방 삭제" onclick="event.stopPropagation();askDelete('${r.id}')">✕</span>` : "";
     return `<button class="rtab ${r.id === room.id ? 'active' : ''}" onclick="switchRoom('${r.id}')">${esc(r.title)}${x}</button>`;
   }).join("") + `<button class="rtab add" onclick="openSheet('add')">+ 방 추가</button>`;
