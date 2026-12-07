@@ -96,7 +96,7 @@
     background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:7px;padding:2px 8px}
   /* v151 — 앱 정보 카드의 '이번 버전에 담긴 것' 목록 */
   .am-new{margin:12px 0 0;padding:9px 10px 8px;border-radius:12px;text-align:left;
-    background:var(--accent-soft);border:1px solid var(--accent-line);max-height:134px;overflow-y:auto;
+    background:var(--accent-soft);border:1px solid var(--accent-line);max-height:170px;overflow-y:auto;
     scrollbar-width:thin}
   .am-new[hidden]{display:none}
   .am-new-h{margin-bottom:5px;font-size:10px;font-weight:800;color:var(--accent);letter-spacing:-.01em}
@@ -3545,7 +3545,9 @@
   .home-wrap{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;width:100%}
   .home-head{padding:0 3px 7px}
   .home-head .t b{font-weight:800;color:var(--ink-2)}
-  .home-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:stretch;min-height:0}
+  /* v151 — 좁은 창(360 미니창·폰)에서는 카드가 내용 높이만큼 자라고 홈이 스크롤됩니다.
+     (예전에는 네 카드가 화면 높이를 똑같이 나누다 보니 좁은 창에서 카드 속이 잘렸습니다.) */
+  .home-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:stretch;align-content:start;min-height:0}
   .hcard{display:flex;flex-direction:column;min-height:0;padding:12px 13px;
     background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
     -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -3667,7 +3669,7 @@
   @media (min-width:700px){
     .home{display:flex;overflow:hidden;padding:4px 18px calc(12px + env(safe-area-inset-bottom))}
     .home-grid{flex:1 1 auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-      grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px}
+      grid-template-rows:minmax(0,1fr) minmax(0,1fr);align-content:stretch;gap:12px}
     .hcard{padding:14px 15px}
     .hcard-h h2{font-size:13.5px}
     .htxt{font-size:12.5px}
