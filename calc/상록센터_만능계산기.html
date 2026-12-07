@@ -5636,7 +5636,7 @@ window.__SB_DATA__ = {"repair-prices":[
    91000,
    131500
   ],
-  "bat": 59000,
+  "bat": 61500,
   "back": 26500,
   "mb": {
    "128GB": 212000
@@ -6576,7 +6576,7 @@ window.__SB_DATA__ = {"repair-prices":[
 },"price-changes":{
   "basis": "2026-12-07",
   "checked": "2026-12-07",
-  "summary": "2026.12.07(월) AI CS Bot 전수 대조 114종 · 변동 0건 · 부품 추가 1건 · 신규 모델 3종",
+  "summary": "2026.12.07(월) AI CS Bot 전수 대조 114종 · 변동 0건 · 부품 추가 1건 · 신규 모델 3종 · 동료 제보 반영 1건",
   "changes": [
     {
       "model": "SM-F776N",
@@ -6613,6 +6613,15 @@ window.__SB_DATA__ = {"repair-prices":[
       "before": null,
       "after": 139500,
       "diff": null
+    },
+    {
+      "model": "SM-A155N",
+      "name": "갤럭시 A15 LTE",
+      "part": "배터리",
+      "type": "up",
+      "before": 59000,
+      "after": 61500,
+      "diff": 2500
     }
   ]
 }};
@@ -6627,7 +6636,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v141';
+  var VER = 'v142';
   var EMB = window.__SB_DATA__ || {};
   var cache = {};
   function get(name){
@@ -9578,7 +9587,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v141</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v142</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <button class="am-guide" type="button" data-guide aria-haspopup="dialog" aria-controls="guideModal">⌨️ 단축키 · 보안 안내</button>
@@ -9644,7 +9653,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v141';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v142';   /* sw.js 캐시 버전과 함께 올립니다 */
   var brand = document.getElementById('brandBtn');
   var modal = document.getElementById('aboutModal');
   var verEl = document.getElementById('amVer');
@@ -18512,7 +18521,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v141';
+  var PING_VER = 'v142';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
