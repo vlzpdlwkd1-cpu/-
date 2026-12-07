@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 95
-WEB_VER = "v155"
+WEB_VER = "v156"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -2096,25 +2096,26 @@ try:
         for _s in _c.get("sections", []):
             for _r in (_s.get("rows") or []):
                 _rows.append(_r)
-    check(len(_rows) >= 20, "v129: 비서실 초대코드 행이 그대로 있음 (%d행)" % len(_rows))
-    check(all(("memo" not in _r) or not str(_r.get("memo") or "").strip() for _r in _rows),
-          "v129: 초대코드 행에 이름(memo) 값 0건")
-    check(all(re.fullmatch(r"SR-\d{4}|[A-Z0-9]{4}-?[A-Z0-9]{4}", str(_r.get("main") or "")) for _r in _rows),
-          "v129: 초대코드 행은 SR-XXXX 또는 8자리(ABCD-2345) 형식")
-    check(all(str(_r.get("value") or "") in ("사용중", "미사용") for _r in _rows),
-          "v129: 초대코드 상태는 사용중/미사용만")
+    check(len(_rows) == 0, "12.07: 비서실 engibot 카드에 초대코드 행 없음(건수 요약만) — %d행" % len(_rows))
+    _stat = None
+    for _c in _od.get("cards", []):
+        if _c.get("id") != "engibot":
+            continue
+        for _s in _c.get("sections", []):
+            if _s.get("type") == "stat" and "초대코드" in str(_s.get("label") or ""):
+                _stat = _s
+    check(bool(_stat) and "사용중" in str(_stat.get("delta") or ""),
+          "12.07: engibot 카드가 초대코드 건수 요약(stat)만 보여 줌")
 except Exception as _e:
     fail("v129: 비서실 data.json 파싱 실패 — %s" % _e)
 
-# ② 이름·메모는 이 기기(localStorage)에만 + 내보내기/가져오기 백업
-check('sangteol.office.inviteMemo.v1' in office_index_txt, "v129: 비서실 이름 메모 저장소(localStorage)")
-check('data-memo-export="1"' in office_index_txt and "function exportInviteMemos()" in office_index_txt,
-      "v129: 비서실 [⬇ 내보내기] 버튼·동작")
-check('data-memo-import="1"' in office_index_txt and "function importInviteMemos(text)" in office_index_txt,
-      "v129: 비서실 [⬆ 가져오기] 버튼·동작")
-check('id="memoImportFile"' in office_index_txt and 'accept="application/json,.json"' in office_index_txt,
-      "v129: 비서실 가져오기 파일 선택(JSON)")
-check('sangteol-office-invite-memos' in office_index_txt, "v129: 백업 파일 표식(kind)")
+# ② 이름·메모 UI 는 2026-12-07 보안 조치로 비서실에서 걷어냈습니다(공개 주소에 이름·코드를 두지 않음).
+check('sangteol.office.inviteMemo.v1' not in office_index_txt,
+      "12.07: 비서실은 이름 메모를 브라우저에 두지 않음")
+check('exportInviteMemos' not in office_index_txt and 'importInviteMemos' not in office_index_txt,
+      "12.07: 비서실 [⬇ 내보내기]/[⬆ 가져오기] 없음")
+check('memoImportFile' not in office_index_txt and 'sangteol-office-invite-memos' not in office_index_txt,
+      "12.07: 비서실 메모 백업 파일 입력 없음")
 check('r.memo || ""' not in office_index_txt, "v129: 화면이 data.json 의 memo 를 기본값으로 쓰지 않음")
 
 # ③ 비서실 실사용 접속 표시(서버 visitStats)
@@ -2205,12 +2206,14 @@ check("var PROP_PRICE_REPORTS = 'SR_PRICE_REPORTS';" in _check_gs and "var PRICE
 check("var v = verify_(code, deviceId);            /* 초대코드를 통과한 기기만 */" in _check_gs,
       "v130 서버: 제보도 초대코드·기기 검증")
 check("while (list.length > PRICE_REPORT_MAX) list.shift();" in _check_gs, "v130 서버: 100건 넘으면 오래된 것부터 삭제")
-check("deviceId" not in _check_gs.split("var rec = {")[1].split("};\n  if (!rec.model)")[0],
-      "v130 서버: 제보 기록에 기기ID를 저장하지 않음")
+_rec_txt = _check_gs.split("var rec = {")[1].split("};\n  if (!rec.model)")[0]
+check("dev: visitHash_(deviceId)" in _rec_txt and "code: norm_(code)" in _rec_txt
+      and "deviceId:" not in _rec_txt,
+      "v156 서버: 제보 기록에는 초대코드·기기 해시만(원래 기기ID 없음)")
 check("if (!isAdmin_(key)) return { ok: false, reason: 'unauthorized' };" in _check_gs.split("function priceReports_")[1].split("function reportPrice_")[0],
       "v130 서버: priceReports 는 관리자 키 없으면 거절")
 check("writePriceReports_([]);" in _check_gs, "v130 서버: clear=1 이면 제보 목록 비우기")
-check("var SERVER_VER = 9;" in _check_gs, "v133 서버: 서버 버전 9 표시")
+check("var SERVER_VER = 10;" in _check_gs, "v156 서버: 서버 버전 10 표시")
 check("return { ok: true, server: SERVER_VER, dataSavedAt:" in _check_gs, "v130 서버: ping 응답")
 
 # ③ D6 — 키보드 단축키
@@ -2320,7 +2323,7 @@ GS_V132 = open(CODE, encoding="utf-8").read() if os.path.exists(CODE) else ""
 
 # ① 서버 — 새 발급은 8자리 영숫자(0·O·1·I·L 제외 31글자), 기존 SR-XXXX는 그대로 살림
 if GS_V132:
-    check("var SERVER_VER = 9;" in GS_V132, "v133 서버: 배포 버전 9")
+    check("var SERVER_VER = 10;" in GS_V132, "v156 서버: 배포 버전 10")
     check("var CODE_LEN = 8;" in GS_V132, "v132 서버: 새 코드 길이 8")
     check("var CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';" in GS_V132,
           "v132 서버: 31글자(0·O·1·I·L 제외)")
@@ -2346,16 +2349,17 @@ check("8자리(예: ABCD-2345)" in index and "SR-0000 코드도 그대로" in in
 check('placeholder="ABCD-2345"' in std and "function norm(s){ return String(s || '').replace(/[\\s\\-_]/g, '').toUpperCase(); }" in std,
       "v132: 단일 파일 배포본에도 같은 입력·정규화")
 
-# ③ 비서실 — 코드 행 판별이 8자리도 인식(이름 메모 칸이 새 코드에도 붙음)
+# ③ 비서실 — 12.07 보안 조치로 코드 행 판별(이름 메모 칸)을 걷어냈습니다.
 _memo_re = re.search(r"var MEMO_CODE_RE = /(.+?)/i;", office_index_txt)
-check(bool(_memo_re) and _memo_re.group(1) == r"^(SR-?\d{3,5}|[A-Z0-9]{4}-?[A-Z0-9]{4})$",
-      "v132: 비서실 코드 행 판별이 SR-XXXX와 8자리를 모두 인식")
+check(_memo_re is None,
+      "12.07: 비서실에서 코드 행 판별(MEMO_CODE_RE) 제거")
 
-# ④ 자동 갱신 규칙 — 21시 갱신 뒤에도 행이 8자리로 그려지도록 안내
+# ④ 자동 갱신 규칙 — 공개 페이지에는 초대코드 번호를 쓰지 않는다(2026-12-07 보안 조치)
 _act = os.path.join(os.path.dirname(os.path.abspath(OFFICE)), "scheduled-actions", "\U0001F4CA-비서실-대시보드-자동-업데이트", "action.md")
 if os.path.exists(_act):
     _act_txt = open(_act, encoding="utf-8").read()
-    check("8자리" in _act_txt and "ABCD-2345" in _act_txt, "v132: 비서실 자동 갱신 규칙에 8자리 코드 형식")
+    check("초대코드 번호는 절대 쓰지 않는다" in _act_txt or "번호 자체도 넣지 않는다" in _act_txt,
+          "12.07: 비서실 자동 갱신 규칙 — 공개 페이지에 초대코드 번호 금지")
 else:
     ok("v132: 비서실 자동 갱신 action.md 없음 — 건너뜀")
 
@@ -2739,12 +2743,12 @@ check('id="amNew"' in HTML and "var NEW_IN = [" in index,
       "v151: 앱 정보 카드에 '이번 버전에 담긴 것' 목록 자리")
 check("box.innerHTML = html + '</ul>';" in index,
       "v151: 목록은 about.js 가 그림")
-for _t in ('Z 플립5(SM-F731N) 배터리 120,500원', '동료 현장 제보 반영', '118,500 → 120,500원'):
-    check(_t in index, "v155: 앱 정보 카드 목록 — %s" % _t)
+for _t in ('동료 제보에 제보자 이름', '알림에서 누가 보냈는지', '공개 페이지에 저장하지 않고'):
+    check(_t in index, "v156: 앱 정보 카드 목록 — %s" % _t)
 check('.am-new-l li{' in CSSF and '.am-new{' in CSSF,
       "v151: 앱 정보 카드 목록 모양(작은 글씨 · 넘치면 스크롤)")
-check("웹 v155" in str(ver.get("note", "")) and "120,500" in str(ver.get("note", "")),
-      "v155: 새 소식(note)에 Z 플립5 배터리 120,500원 반영 내용")
+check("웹 v156" in str(ver.get("note", "")) and "제보자" in str(ver.get("note", "")),
+      "v156: 새 소식(note)에 제보자 이름 매칭 반영 내용")
 
 # ㉖ v153 — 360×560 미니창 계산기 한 화면 맞춤(상단 메뉴 펼친 상태 포함)
 _v153 = CSSF.split('v153 — 미니창', 1)[1] if 'v153 — 미니창' in CSSF else ''
@@ -2774,6 +2778,48 @@ check("if(window.SB && SB.ver) return String(SB.ver);" in index,
       "v151: 동료 제보에 실리는 ver 는 안 버전(v151)")
 check(('id="amVer">' + WEB_VER + '<') in index and ("const CACHE = 'sangrok-calc-" + WEB_VER + "'") in sw,
       "v151: 안 버전(amVer·캐시)은 %s 그대로" % WEB_VER)
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# v156 — 제보자(초대코드) 매칭 : 제보에 초대코드를 함께 보내고, 이름은 이 기기에서만 맞춤
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# ① 클라이언트 — 인증된 초대코드(sangrokInviteCode)와 기기ID 를 제보에 함께 보냄
+check("localStorage.getItem(window.INVITE_CODE_KEY || 'sangrokInviteCode')" in index
+      and "localStorage.getItem(window.INVITE_DEVICE_KEY || 'sangrokDeviceId')" in index,
+      "v156: 제보가 본인 인증 초대코드·기기ID 를 함께 보냄")
+check("'&code=' + encodeURIComponent(code)" in index and "'&deviceId=' + encodeURIComponent(dev)" in index,
+      "v156: reportPrice 요청에 code·deviceId 포함")
+check("v156 — 제보자 매칭을 위해 초대코드를 함께 보냅니다" in index,
+      "v156: 보내는 값 설명이 이름 미저장을 밝힘")
+check("'&code=' + encodeURIComponent(code)" in std and "'&deviceId=' + encodeURIComponent(dev)" in std,
+      "v156: 단일 파일 배포본에도 code·deviceId")
+
+# ② 서버 — 저장 레코드에 초대코드·기기 해시만(이름 없음)
+if GS:
+    check("code: norm_(code).slice(0, 12)" in GS and "dev: visitHash_(deviceId)" in GS,
+          "v156 서버: 제보 레코드에 code·dev(8자 해시)")
+    check("var SERVER_VER = 10;" in GS, "v156 서버: SERVER_VER 10")
+    check("기기ID 와 초대코드는 저장하지 않습니다" not in GS,
+          "v156 서버: 옛 설명(코드 저장 안 함)이 남아 있지 않음")
+
+# ③ 로컬 매칭 — 이름은 워크스페이스 메모에서만, 공개 JSON 에는 이름 없음
+_root = os.path.dirname(os.path.dirname(HERE))
+_ic = os.path.join(_root, "notes", "invite_codes.py")
+_act = os.path.join(_root, "scheduled-actions", "🔔-똑똑수첩-동료-제보-실시간-알림")
+if os.path.exists(_ic):
+    _ict = open(_ic, encoding="utf-8").read()
+    check("def reporter_name(r, memos=None):" in _ict and "invite-memos-backup.json" in _ict,
+          "v156: invite_codes.py 가 초대코드 메모로 제보자 이름을 맞춤")
+    check("with_names=('--names' in argv[2:])" in _ict and "item['reporterName'] = reporter_name(r, memos)" in _ict,
+          "v156: 이름은 --names 를 줄 때만(공개 data.json 보호)")
+if os.path.exists(os.path.join(_act, "check.sh")):
+    _ck = open(os.path.join(_act, "check.sh"), encoding="utf-8").read()
+    check('r["reporterName"] = reporter_name(r, memos)' in _ck and "invite-memos-backup.json" in _ck,
+          "v156: 알림 check.sh 가 제보자 이름을 붙임")
+if os.path.exists(os.path.join(_act, "action.md")):
+    _am = open(os.path.join(_act, "action.md"), encoding="utf-8").read()
+    check("제보자 이름" in _am and "reports --json --names" in _am,
+          "v156: 알림 안내가 제보자 이름을 함께 알리도록")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))

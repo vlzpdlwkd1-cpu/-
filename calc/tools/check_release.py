@@ -334,8 +334,9 @@ def main():
         check(not leaked, "v129: 공개 비서실 파일에 실명 0건 (문제 %s)" % (leaked or "없음"))
     else:
         ok("v129: 비공개 이름 목록 없음 — 구조 검사(memo 0건)만 수행")
-    check("function exportInviteMemos()" in oi_txt and "function importInviteMemos(text)" in oi_txt,
-          "v129: 비서실 이름 메모 [내보내기]/[가져오기]")
+    # 12-07 — 비서실에서 초대코드 목록·이름 메모 입력을 걷어냈습니다(건수 요약만 · 세부는 비서에게 문의).
+    check("exportInviteMemos" not in oi_txt and "memo-input" not in oi_txt,
+          "v129→12.07: 비서실은 초대코드 행·이름 메모 입력을 두지 않음(건수 요약만)")
     check("action=visitStats" in oi_txt and 'id="visitWeek"' in oi_txt,
           "v129: 비서실이 서버 visitStats 로 실사용 접속을 그림")
     check('js/visit-ping.js' in html and "var PING_VER = '%s';" % web_ver in index and ('var PING_VER = \'%s\';' % web_ver) in std,
@@ -429,12 +430,13 @@ def main():
           "v132: 화면이 하이픈·공백·소문자를 지우고 비교(기존 코드도 통과)")
     check("8자리(예: ABCD-2345)" in index and "SR-0000 코드도 그대로" in index,
           "v132: 게이트 안내에 새 코드·기존 코드 안내")
+    # 12-07 — 코드 행을 그리지 않으므로 판별식도 함께 걷어냈습니다(코드 문자열은 공개 파일에 없음).
     _memo_re = re.search(r"var MEMO_CODE_RE = /(.+?)/i;", oi_txt)
-    check(bool(_memo_re) and _memo_re.group(1) == r"^(SR-?\d{3,5}|[A-Z0-9]{4}-?[A-Z0-9]{4})$",
-          "v132: 비서실 코드 행 판별이 SR-XXXX와 8자리를 모두 인식")
+    check(_memo_re is None and "SR-" not in od_txt and "SR-" not in oi_txt,
+          "v132→12.07: 비서실에 초대코드 행·코드 문자열 0건")
     if gs:
-        check("var SERVER_VER = 9;" in gs and "var CODE_LEN = 8;" in gs,
-              "v133 서버: 배포 버전 9 · 새 코드 길이 8")
+        check("var SERVER_VER = 10;" in gs and "var CODE_LEN = 8;" in gs,
+              "v156 서버: 배포 버전 10 · 새 코드 길이 8")
         check("var CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';" in gs,
               "v132 서버: 31글자(0·O·1·I·L 제외)")
         check("var cand = randCode_();" in gs and "'SR' + ('0000' + Math.floor(Math.random() * 10000)).slice(-4)" not in gs,

@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v155';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v156';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,11 +12,11 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v155 · 이번 버전에 담긴 것 ──
+  /* ── v156 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🔋 Z 플립5(SM-F731N) 배터리 120,500원 — 동료 현장 제보 반영',
-    '📋 홈 단가 변경 내역·02 변동 내역에 118,500 → 120,500원 기록'
+    '🏷️ 동료 제보에 제보자 이름 — 알림에서 누가 보냈는지 함께 알려 드립니다',
+    '🔒 이름은 앱·공개 페이지에 저장하지 않고 관리자 기기의 초대코드 메모로만 맞춤'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
