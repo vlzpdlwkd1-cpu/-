@@ -2264,6 +2264,11 @@ function turnCopyHtml(roomId, msgId) {
   return `<div class="turn-copy-wrap"><button type="button" class="turn-copy" data-room="${esc(roomId)}" data-msg="${esc(msgId)}" title="이 질문과 그 답변만 복사">📋 이 질문+답변 복사</button></div>`;
 }
 
+function plainMentions(s) {
+  /* 화면(formatMentions)과 같게, 옛 멘션(@피클·@뮤즈·@큐·@관찰자)은 복사글에서도 모델 이름으로 */
+  return String(s || "").replace(/@(피클|뮤즈|관찰자|큐)/g, (m, w) => "@" + (LEGACY_ALIAS[w] || w));
+}
+
 function buildTurnText(room, startId) {
   const msgs = (room && room.messages) || [];
   const start = msgs.findIndex(m => !m.sys && m.who === "나" && m.id === startId);
@@ -2275,14 +2280,14 @@ function buildTurnText(room, startId) {
     if (m.sys) continue;
     if (m.who === "나") {
       if (answers.length) break; /* 다음 질문 = 다음 턴 */
-      questions.push(m.text);
+      questions.push(plainMentions(m.text));
     } else {
       answers.push(m);
     }
   }
   if (!questions.length || !answers.length) return "";
   const out = "[질문] " + questions.join("\n");
-  const answerLines = answers.map(a => "[" + agentLabel(a.who) + "] " + a.text);
+  const answerLines = answers.map(a => "[" + agentLabel(a.who) + "] " + plainMentions(a.text));
   return out + "\n\n" + answerLines.join("\n");
 }
 
