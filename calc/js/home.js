@@ -114,6 +114,8 @@
         (prPart(c) ? '<span class="prpt">' + esc(prPart(c)) + '</span>' : '') +
         '<span class="prp">' + pr + '</span>' + bd + '</button>';
     }
+    out += '<button class="hpr hpr-all" type="button" data-price-go="repair">' +
+      esc(no('repair') || '02') + ' 예상수리비에서 전체 보기 →</button>';
     return out;
   }
   function prLoad(){
@@ -131,10 +133,76 @@
     });
   }
   function togglePrice(){
-    pcOpen = !pcOpen;
-    renderUpd();
-    if(pcOpen && updBox){ try{ updBox.scrollTop = 0; }catch(e){} }
+    if(pcOpen){ closePrice(); return; }
+    var p = pricePop();
+    pcOpen = true;
+    p.innerHTML = prAcHtml();
+    p.hidden = false;
+    renderUpd();                 /* 화살표 회전 · aria-expanded · 줄 제목 */
+    placePrice();
   }
+  function closePrice(){
+    pcOpen = false;
+    if(pricePop) pricePop.hidden = true;
+    try{ renderUpd(); }catch(e){}
+  }
+  /* 카드가 아니라 화면에 떠 있는 상자 — 카드 높이에 잘리지 않게 body 에 붙입니다 */
+  var pricePop = null;
+  function pricePopEl(){
+    if(pricePop && pricePop.parentNode) return pricePop;
+    pricePop = document.createElement('div');
+    pricePop.className = 'hac-pop';
+    pricePop.id = 'homePriceAc';
+    pricePop.setAttribute('role', 'region');
+    pricePop.setAttribute('aria-label', '바뀐 단가 내역');
+    pricePop.hidden = true;
+    document.body.appendChild(pricePop);
+    pricePop.addEventListener('click', function(e){
+      var b = (e.target && e.target.closest) ? e.target.closest('[data-price-model],[data-price-go]') : null;
+      if(!b) return;
+      if(b.hasAttribute('data-price-model')){ openPriceModel(b); closePrice(); return; }
+      var go = b.getAttribute('data-price-go');
+      if(go){ goTab(go); closePrice(); }
+    });
+    return pricePop;
+  }
+  /* 단가 줄 바로 아래에 폭을 맞춰 띄웁니다 — 360 미니창과 넓은 창 모두 화면 안에 들어오게 */
+  function placePrice(){
+    var tb = updBox ? updBox.querySelector('[data-price-toggle]') : null;
+    var p = pricePop;
+    if(!tb || !p) return;
+    var row = tb.parentNode || tb;
+    var r = row.getBoundingClientRect();
+    var vw = window.innerWidth || document.documentElement.clientWidth || 360;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 600;
+    var w = Math.max(200, Math.min(r.width, vw - 12));
+    var left = Math.max(6, Math.min(r.left, vw - w - 6));
+    p.style.width = Math.round(w) + 'px';
+    p.style.left = Math.round(left) + 'px';
+    p.style.top = Math.round(r.bottom + 4) + 'px';
+    p.style.maxHeight = Math.round(Math.min(420, Math.max(150, vh - r.bottom - 14))) + 'px';
+  }
+  window.addEventListener('resize', function(){ if(pcOpen) placePrice(); });
+  window.addEventListener('scroll', function(e){
+    if(!pcOpen) return;
+    if(pricePop && e.target && pricePop.contains(e.target)) return;   /* 상자 안 목록 스크롤은 그대로 */
+    closePrice();
+  }, true);
+  document.addEventListener('keydown', function(e){
+    if(pcOpen && (e.key === 'Escape' || e.key === 'Esc')) closePrice();
+  });
+  document.addEventListener('click', function(e){
+    if(!pcOpen) return;
+    if(pricePop && pricePop.contains(e.target)) return;
+    if(e.target && e.target.closest && e.target.closest('[data-price-toggle]')) return;
+    closePrice();
+  }, true);
+  /* 홈이 아닌 탭으로 넘어가면(단축키 포함) 떠 있는 상자를 닫습니다 */
+  try{
+    new MutationObserver(function(){
+      if(pcOpen && !page.classList.contains('on')) closePrice();
+    }).observe(page, { attributes: true, attributeFilter: ['class'] });
+  }catch(e){}
   /* 펼친 줄 → 02 예상수리비에서 그 기종(부품까지) 바로 열기 */
   function openPriceModel(b){
     var code = b.getAttribute('data-price-model') || '';
@@ -292,19 +360,16 @@
       '</button>' +
       (u0.tab ? '<button class="hpg" type="button" data-go="' + esc(u0.tab) + '"' +
         ' title="' + esc(num0) + ' 예상수리비 탭으로 이동">' + esc(num0 || '02') + ' 탭</button>' : '') +
-    '</div>' +
-    '<div class="hac" id="homePriceAc"' + (pcOpen ? '' : ' hidden') + '>' + prAcHtml() + '</div>';
-    /* 펼쳤을 때는 바뀐 내역이 카드 안에 다 들어오도록 자료·보안 줄은 잠시 감춥니다(접으면 다시) */
-    if(!pcOpen){
-      for(i = 1; i < UPDATES.length; i++){
-        var u = UPDATES[i], num = u.tab ? no(u.tab) : '';
-        var inner = '<span class="hbadge ' + u.cls + '">' + esc(u.tag) + '</span>' +
-          '<span class="htxt">' + esc(u.text) + '</span>' +
-          '<span class="hsub">' + (num ? esc(num) + ' 탭' : '자동') + '</span>';
-        html += u.tab
-          ? '<button class="hrow" type="button" data-go="' + esc(u.tab) + '" title="' + esc(u.text) + ' — 바로 보기">' + inner + '</button>'
-          : '<div class="hrow static">' + inner + '</div>';
-      }
+    '</div>';
+    /* 펼친 목록은 카드 밖에 뜨는 상자(hac-pop)로 그립니다 — 카드 높이에 잘리지 않습니다 */
+    for(i = 1; i < UPDATES.length; i++){
+      var u = UPDATES[i], num = u.tab ? no(u.tab) : '';
+      var inner = '<span class="hbadge ' + u.cls + '">' + esc(u.tag) + '</span>' +
+        '<span class="htxt">' + esc(u.text) + '</span>' +
+        '<span class="hsub">' + (num ? esc(num) + ' 탭' : '자동') + '</span>';
+      html += u.tab
+        ? '<button class="hrow" type="button" data-go="' + esc(u.tab) + '" title="' + esc(u.text) + ' — 바로 보기">' + inner + '</button>'
+        : '<div class="hrow static">' + inner + '</div>';
     }
     /* v137 — 카드 아래에 있던 버전·안내 줄은 지웠습니다.
        (왼쪽 위 이름을 눌러도 바뀐 내용이 열리지 않아 안내가 맞지 않았습니다 — 버전은 카드 머리의 vNNN 배지에만 남깁니다.) */
