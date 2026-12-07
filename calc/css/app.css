@@ -3927,3 +3927,37 @@
   @media (max-width:619px){ .lbl-new{display:none} }
   /* 손가락만 있는 기기(폰)에서는 창을 둘 띄울 일이 없어 자리만 차지합니다 — 숨김 */
   @media (pointer:coarse){ #newWinBtn{display:none} }
+
+  /* ══════════ v138 · 07 주차할인 확인 창 (브라우저 confirm 대신) ══════════
+     미니창(폭 360)에서 기본 confirm 이 창보다 넓어 [확인]·[취소]가 잘리던 문제.
+     폭을 화면에 맞춰 묶고(최대 100vw - 24px), 버튼 두 개를 한 줄에 꽉 차게 둡니다. */
+  .adlg{position:fixed;inset:0;z-index:88;display:flex;align-items:center;justify-content:center;
+    padding:12px;background:rgba(12,28,56,.46);
+    -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  .adlg-box{width:100%;max-width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 24px);
+    overflow-y:auto;padding:16px 16px 13px;border-radius:16px;box-sizing:border-box;
+    background:linear-gradient(180deg,#FFFFFF,#F5F9FF);
+    border:1px solid rgba(255,255,255,.95);
+    box-shadow:0 24px 48px -22px rgba(8,24,54,.6),0 1px 2px rgba(24,52,110,.1);
+    animation:adlgIn .15s ease-out}
+  @keyframes adlgIn{from{opacity:0;transform:translateY(6px) scale(.99)}to{opacity:1;transform:none}}
+  .adlg-t{margin:0 0 7px;font-size:15px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+  .adlg-msg{margin:0;font-size:12.5px;line-height:1.5;font-weight:700;color:var(--ink-2);
+    letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+  .adlg-list{margin:9px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+  .adlg-list li{position:relative;padding-left:11px;font-size:11px;line-height:1.45;font-weight:650;
+    color:var(--ink-dim);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+  .adlg-list li::before{content:'·';position:absolute;left:2px;top:-1px;color:var(--accent);font-weight:900}
+  .adlg-btns{display:flex;gap:8px;margin-top:15px}
+  .adlg-btns button{flex:1 1 0;min-width:0;height:44px;border-radius:12px;font:inherit;
+    font-size:13.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .adlg-no{border:1px solid var(--line);background:#fff;color:var(--ink-dim)}
+  .adlg-no:active{background:#F1F5FB}
+  .adlg-ok{border:1px solid rgba(30,86,196,.5);
+    background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff}
+  .adlg-ok:active{background:linear-gradient(180deg,#1D4FB6,#163F8C)}
+  .adlg-ok.danger{border-color:rgba(196,72,42,.5);
+    background:linear-gradient(180deg,#E06A48,#C4482A)}
+  .adlg-btns button:focus-visible{outline:2px solid rgba(30,86,196,.55);outline-offset:1px}
+  @media (max-height:420px){ .adlg-box{padding:13px 14px 11px} .adlg-btns button{height:40px} }

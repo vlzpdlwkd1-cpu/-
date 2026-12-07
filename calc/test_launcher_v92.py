@@ -286,7 +286,13 @@ check("if(!parkCfg()){" in index and "window.SecureData.onData" in index,
       "웹 v125: 설정을 받으면 07 주차할인 자동 시작")
 check("grant_type: 'password'" in index and "grant_type: 'refresh_token'" in index, "웹: 로그인·토큰 갱신")
 check("sangrokParcs" in index, "웹: 이 기기에 로그인 정보 저장(자동 로그인)")
-check("window.confirm(q)" in index, "웹: 할인 적용 전 확인 창")
+check("function askBox(opt){" in index and "window.__askBox = askBox;" in index,
+      "v138: 할인 적용 전 확인은 앱 안 확인 창(좁은 창에서도 안 잘림)")
+check("window.confirm(q)" not in index and "window.confirm('로그아웃할까요?" not in index,
+      "v138: 주차할인에서 브라우저 confirm 을 쓰지 않음")
+check(".adlg-box{width:100%;max-width:min(360px,calc(100vw - 24px))" in index,
+      "v138: 확인 창 폭은 화면 폭에 맞춤(최대 100vw - 24px)")
+check("title: '할인 적용'," in index and "title: '로그아웃'," in index, "v138: 확인 창 제목(할인 적용·로그아웃)")
 check("const XLS_BRIDGE_WAIT = 1500;" in index, "웹: 복사 브릿지 1.5초 유지(v91)")
 
 # ⑦ v93 — 04 유용한 정보 > 신규 PC변경 및 포멧

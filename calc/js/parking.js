@@ -603,6 +603,54 @@
       }).then(function(){ S.busy = false; $('pkSearchBtn').disabled = false; });
   }
 
+  /* ── v138 — 좁은 미니창에서도 잘리지 않는 확인 창 ──
+     브라우저 기본 confirm 은 이 창(폭 360)보다 넓게 그려져 [확인]·[취소]가 화면 밖으로 밀렸습니다.
+     앱 안에서 직접 그리는 창으로 바꾸고, 폭을 화면 폭에 맞춰(최대 100vw - 24px) 묶습니다.
+     · Enter = 확인 · Esc·바깥 클릭 = 취소 · 버튼은 항상 두 개가 한 줄에 보입니다. */
+  function askBox(opt){
+    opt = opt || {};
+    return new Promise(function(resolve){
+      var old = document.querySelector('.adlg');
+      if(old){ try{ old.parentNode.removeChild(old); }catch(e){} }
+      var wrap = document.createElement('div');
+      wrap.className = 'adlg';
+      wrap.setAttribute('role', 'presentation');
+      var items = (opt.items || []).map(function(t){ return '<li>' + esc(String(t)) + '</li>'; }).join('');
+      wrap.innerHTML =
+        '<div class="adlg-box" role="dialog" aria-modal="true" aria-labelledby="adlgT">' +
+          '<h3 class="adlg-t" id="adlgT">' + esc(opt.title || '확인') + '</h3>' +
+          '<p class="adlg-msg">' + esc(opt.msg || '') + '</p>' +
+          (items ? '<ul class="adlg-list">' + items + '</ul>' : '') +
+          '<div class="adlg-btns">' +
+            '<button class="adlg-no" type="button">' + esc(opt.cancel || '취소') + '</button>' +
+            '<button class="adlg-ok' + (opt.danger ? ' danger' : '') + '" type="button">' + esc(opt.ok || '확인') + '</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(wrap);
+      var done = false;
+      function end(v){
+        if(done) return;
+        done = true;
+        document.removeEventListener('keydown', onKey, true);
+        try{ document.body.removeChild(wrap); }catch(e){}
+        resolve(!!v);
+      }
+      function onKey(e){
+        if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); end(false); }
+        else if(e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); end(true); }
+      }
+      wrap.querySelector('.adlg-ok').addEventListener('click', function(){ end(true); });
+      wrap.querySelector('.adlg-no').addEventListener('click', function(){ end(false); });
+      wrap.addEventListener('click', function(e){ if(e.target === wrap) end(false); });
+      document.addEventListener('keydown', onKey, true);
+      setTimeout(function(){
+        var b = wrap.querySelector('.adlg-ok');
+        if(b){ try{ b.focus({ preventScroll: true }); }catch(e){} }
+      }, 30);
+    });
+  }
+  window.__askBox = askBox;      /* 다른 화면에서도 같은 창을 쓸 수 있게 열어 둡니다 */
+
   /* ── 할인 적용 (운영 계정의 할인권을 씁니다 — 한 번 더 확인) ── */
   function onApply(btn){
     var vid = btn.getAttribute('data-vid');
@@ -619,14 +667,19 @@
     var memo = (card.querySelector('.pk-memo').value || '').slice(0, 40);
     var L = it ? discountLabel(it) : { name:'할인' };
     var plate = v.plateNumber || v.plate || '';
-    var q = plate + ' 차량에 ' + L.name + (L.unit ? '(' + L.unit + ')' : '') + ' ' + count + '매를 적용할까요?\n\n' +
-            '· 실제 매장 할인권이 차감됩니다.\n· 취소는 아래 적용 내역에서 할 수 있습니다.';
-    if(!window.confirm(q)) return;
-    if(S.busy) return;
-    S.busy = true;
-    btn.disabled = true;
-    btn.textContent = '적용 중…';
-    call('PUT', P('use') + encodeURIComponent(S.siteId) + '/' + encodeURIComponent(itemId),
+    var q = plate + ' 차량에 ' + L.name + (L.unit ? '(' + L.unit + ')' : '') + ' ' + count + '매를 적용할까요?';
+    askBox({
+      title: '할인 적용',
+      msg: q,
+      items: ['실제 매장 할인권이 차감됩니다.', '취소는 아래 적용 내역에서 할 수 있습니다.'],
+      ok: '할인 적용'
+    }).then(function(yes){
+      if(!yes) return;
+      if(S.busy) return;
+      S.busy = true;
+      btn.disabled = true;
+      btn.textContent = '적용 중…';
+      call('PUT', P('use') + encodeURIComponent(S.siteId) + '/' + encodeURIComponent(itemId),
          { inId: v._id || v.id, inOrderId: v.lastOrderId || '', applyCount: count, memo: memo })
       .then(function(r){
         var raw = r && r.data;
@@ -642,6 +695,7 @@
       }).then(function(){
         S.busy = false; btn.disabled = false; btn.textContent = '할인 적용';
       });
+    });
   }
 
   /* ── 로그인/로그아웃 ──────────────────────────────────────── */
@@ -742,7 +796,13 @@
     });
   });
   $('pkOut').addEventListener('click', function(){
-    if(window.confirm('로그아웃할까요?\n저장된 아이디·비밀번호도 이 기기에서 지워집니다.')) logout();
+    askBox({
+      title: '로그아웃',
+      msg: '로그아웃할까요?',
+      items: ['저장된 아이디·비밀번호도 이 기기에서 지워집니다.'],
+      ok: '로그아웃',
+      danger: true
+    }).then(function(yes){ if(yes) logout(); });
   });
   $('pkForm').addEventListener('submit', function(e){ e.preventDefault(); search(); });
   $('pkPlate').addEventListener('input', function(){

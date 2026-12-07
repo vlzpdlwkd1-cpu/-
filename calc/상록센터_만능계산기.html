@@ -3937,6 +3937,40 @@
   @media (max-width:619px){ .lbl-new{display:none} }
   /* 손가락만 있는 기기(폰)에서는 창을 둘 띄울 일이 없어 자리만 차지합니다 — 숨김 */
   @media (pointer:coarse){ #newWinBtn{display:none} }
+
+  /* ══════════ v138 · 07 주차할인 확인 창 (브라우저 confirm 대신) ══════════
+     미니창(폭 360)에서 기본 confirm 이 창보다 넓어 [확인]·[취소]가 잘리던 문제.
+     폭을 화면에 맞춰 묶고(최대 100vw - 24px), 버튼 두 개를 한 줄에 꽉 차게 둡니다. */
+  .adlg{position:fixed;inset:0;z-index:88;display:flex;align-items:center;justify-content:center;
+    padding:12px;background:rgba(12,28,56,.46);
+    -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  .adlg-box{width:100%;max-width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 24px);
+    overflow-y:auto;padding:16px 16px 13px;border-radius:16px;box-sizing:border-box;
+    background:linear-gradient(180deg,#FFFFFF,#F5F9FF);
+    border:1px solid rgba(255,255,255,.95);
+    box-shadow:0 24px 48px -22px rgba(8,24,54,.6),0 1px 2px rgba(24,52,110,.1);
+    animation:adlgIn .15s ease-out}
+  @keyframes adlgIn{from{opacity:0;transform:translateY(6px) scale(.99)}to{opacity:1;transform:none}}
+  .adlg-t{margin:0 0 7px;font-size:15px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+  .adlg-msg{margin:0;font-size:12.5px;line-height:1.5;font-weight:700;color:var(--ink-2);
+    letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+  .adlg-list{margin:9px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+  .adlg-list li{position:relative;padding-left:11px;font-size:11px;line-height:1.45;font-weight:650;
+    color:var(--ink-dim);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+  .adlg-list li::before{content:'·';position:absolute;left:2px;top:-1px;color:var(--accent);font-weight:900}
+  .adlg-btns{display:flex;gap:8px;margin-top:15px}
+  .adlg-btns button{flex:1 1 0;min-width:0;height:44px;border-radius:12px;font:inherit;
+    font-size:13.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .adlg-no{border:1px solid var(--line);background:#fff;color:var(--ink-dim)}
+  .adlg-no:active{background:#F1F5FB}
+  .adlg-ok{border:1px solid rgba(30,86,196,.5);
+    background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff}
+  .adlg-ok:active{background:linear-gradient(180deg,#1D4FB6,#163F8C)}
+  .adlg-ok.danger{border-color:rgba(196,72,42,.5);
+    background:linear-gradient(180deg,#E06A48,#C4482A)}
+  .adlg-btns button:focus-visible{outline:2px solid rgba(30,86,196,.55);outline-offset:1px}
+  @media (max-height:420px){ .adlg-box{padding:13px 14px 11px} .adlg-btns button{height:40px} }
 </style>
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
@@ -20124,6 +20158,54 @@ window.VisitPing = (function(){
       }).then(function(){ S.busy = false; $('pkSearchBtn').disabled = false; });
   }
 
+  /* ── v138 — 좁은 미니창에서도 잘리지 않는 확인 창 ──
+     브라우저 기본 confirm 은 이 창(폭 360)보다 넓게 그려져 [확인]·[취소]가 화면 밖으로 밀렸습니다.
+     앱 안에서 직접 그리는 창으로 바꾸고, 폭을 화면 폭에 맞춰(최대 100vw - 24px) 묶습니다.
+     · Enter = 확인 · Esc·바깥 클릭 = 취소 · 버튼은 항상 두 개가 한 줄에 보입니다. */
+  function askBox(opt){
+    opt = opt || {};
+    return new Promise(function(resolve){
+      var old = document.querySelector('.adlg');
+      if(old){ try{ old.parentNode.removeChild(old); }catch(e){} }
+      var wrap = document.createElement('div');
+      wrap.className = 'adlg';
+      wrap.setAttribute('role', 'presentation');
+      var items = (opt.items || []).map(function(t){ return '<li>' + esc(String(t)) + '</li>'; }).join('');
+      wrap.innerHTML =
+        '<div class="adlg-box" role="dialog" aria-modal="true" aria-labelledby="adlgT">' +
+          '<h3 class="adlg-t" id="adlgT">' + esc(opt.title || '확인') + '</h3>' +
+          '<p class="adlg-msg">' + esc(opt.msg || '') + '</p>' +
+          (items ? '<ul class="adlg-list">' + items + '</ul>' : '') +
+          '<div class="adlg-btns">' +
+            '<button class="adlg-no" type="button">' + esc(opt.cancel || '취소') + '</button>' +
+            '<button class="adlg-ok' + (opt.danger ? ' danger' : '') + '" type="button">' + esc(opt.ok || '확인') + '</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(wrap);
+      var done = false;
+      function end(v){
+        if(done) return;
+        done = true;
+        document.removeEventListener('keydown', onKey, true);
+        try{ document.body.removeChild(wrap); }catch(e){}
+        resolve(!!v);
+      }
+      function onKey(e){
+        if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); end(false); }
+        else if(e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); end(true); }
+      }
+      wrap.querySelector('.adlg-ok').addEventListener('click', function(){ end(true); });
+      wrap.querySelector('.adlg-no').addEventListener('click', function(){ end(false); });
+      wrap.addEventListener('click', function(e){ if(e.target === wrap) end(false); });
+      document.addEventListener('keydown', onKey, true);
+      setTimeout(function(){
+        var b = wrap.querySelector('.adlg-ok');
+        if(b){ try{ b.focus({ preventScroll: true }); }catch(e){} }
+      }, 30);
+    });
+  }
+  window.__askBox = askBox;      /* 다른 화면에서도 같은 창을 쓸 수 있게 열어 둡니다 */
+
   /* ── 할인 적용 (운영 계정의 할인권을 씁니다 — 한 번 더 확인) ── */
   function onApply(btn){
     var vid = btn.getAttribute('data-vid');
@@ -20140,14 +20222,19 @@ window.VisitPing = (function(){
     var memo = (card.querySelector('.pk-memo').value || '').slice(0, 40);
     var L = it ? discountLabel(it) : { name:'할인' };
     var plate = v.plateNumber || v.plate || '';
-    var q = plate + ' 차량에 ' + L.name + (L.unit ? '(' + L.unit + ')' : '') + ' ' + count + '매를 적용할까요?\n\n' +
-            '· 실제 매장 할인권이 차감됩니다.\n· 취소는 아래 적용 내역에서 할 수 있습니다.';
-    if(!window.confirm(q)) return;
-    if(S.busy) return;
-    S.busy = true;
-    btn.disabled = true;
-    btn.textContent = '적용 중…';
-    call('PUT', P('use') + encodeURIComponent(S.siteId) + '/' + encodeURIComponent(itemId),
+    var q = plate + ' 차량에 ' + L.name + (L.unit ? '(' + L.unit + ')' : '') + ' ' + count + '매를 적용할까요?';
+    askBox({
+      title: '할인 적용',
+      msg: q,
+      items: ['실제 매장 할인권이 차감됩니다.', '취소는 아래 적용 내역에서 할 수 있습니다.'],
+      ok: '할인 적용'
+    }).then(function(yes){
+      if(!yes) return;
+      if(S.busy) return;
+      S.busy = true;
+      btn.disabled = true;
+      btn.textContent = '적용 중…';
+      call('PUT', P('use') + encodeURIComponent(S.siteId) + '/' + encodeURIComponent(itemId),
          { inId: v._id || v.id, inOrderId: v.lastOrderId || '', applyCount: count, memo: memo })
       .then(function(r){
         var raw = r && r.data;
@@ -20163,6 +20250,7 @@ window.VisitPing = (function(){
       }).then(function(){
         S.busy = false; btn.disabled = false; btn.textContent = '할인 적용';
       });
+    });
   }
 
   /* ── 로그인/로그아웃 ──────────────────────────────────────── */
@@ -20263,7 +20351,13 @@ window.VisitPing = (function(){
     });
   });
   $('pkOut').addEventListener('click', function(){
-    if(window.confirm('로그아웃할까요?\n저장된 아이디·비밀번호도 이 기기에서 지워집니다.')) logout();
+    askBox({
+      title: '로그아웃',
+      msg: '로그아웃할까요?',
+      items: ['저장된 아이디·비밀번호도 이 기기에서 지워집니다.'],
+      ok: '로그아웃',
+      danger: true
+    }).then(function(yes){ if(yes) logout(); });
   });
   $('pkForm').addEventListener('submit', function(e){ e.preventDefault(); search(); });
   $('pkPlate').addEventListener('input', function(){
