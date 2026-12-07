@@ -1,7 +1,7 @@
 {
   "basis": "2026-12-07",
   "checked": "2026-12-07",
-  "summary": "2026.12.07(월) AI CS Bot 전수 대조 114종 · 변동 0건 · 부품 추가 1건 · 신규 모델 3종 · 동료 제보 반영 2건",
+  "summary": "2026.12.07(월) AI CS Bot 대조 · 태블릿 메인보드 용량 31건(23종) 추가 · 변동 0건 · 동료 제보 반영 2건",
   "changes": [
     {
       "model": "SM-F776N",
@@ -56,6 +56,316 @@
       "before": 76500,
       "after": 79500,
       "diff": 3000
+    },
+    {
+      "model": "SM-X936N",
+      "name": "갤럭시 탭 S11 Ultra 5G",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 1091000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X936N",
+      "name": "갤럭시 탭 S11 Ultra 5G",
+      "part": "메인보드 512GB",
+      "type": "new",
+      "before": null,
+      "after": 750000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X930",
+      "name": "갤럭시 탭 S11 Ultra Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 660000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X930",
+      "name": "갤럭시 탭 S11 Ultra Wi-Fi",
+      "part": "메인보드 512GB",
+      "type": "new",
+      "before": null,
+      "after": 690000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X736N",
+      "name": "갤럭시 탭 S11 5G",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 787000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X736N",
+      "name": "갤럭시 탭 S11 5G",
+      "part": "메인보드 512GB",
+      "type": "new",
+      "before": null,
+      "after": 770000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X730",
+      "name": "갤럭시 탭 S11 Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 933000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X730",
+      "name": "갤럭시 탭 S11 Wi-Fi",
+      "part": "메인보드 512GB",
+      "type": "new",
+      "before": null,
+      "after": 690000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X406N",
+      "name": "갤럭시 탭 S10 Lite 5G",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 497000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X400",
+      "name": "갤럭시 탭 S10 Lite Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 221000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X910N",
+      "name": "갤럭시 탭 S9 Ultra Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 594000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X910N",
+      "name": "갤럭시 탭 S9 Ultra Wi-Fi",
+      "part": "메인보드 512GB",
+      "type": "new",
+      "before": null,
+      "after": 633000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X810N",
+      "name": "갤럭시 탭 S9+ Wi-Fi",
+      "part": "메인보드 512GB",
+      "type": "new",
+      "before": null,
+      "after": 632000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X710N",
+      "name": "갤럭시 탭 S9 Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 712000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X900N",
+      "name": "갤럭시 탭 S8 Ultra Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 507000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X900N",
+      "name": "갤럭시 탭 S8 Ultra Wi-Fi",
+      "part": "메인보드 512GB",
+      "type": "new",
+      "before": null,
+      "after": 585000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X800N",
+      "name": "갤럭시 탭 S8+ Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 472000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X700N",
+      "name": "갤럭시 탭 S8 Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 514000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T976N",
+      "name": "갤럭시 탭 S7+ 5G",
+      "part": "메인보드 512GB",
+      "type": "new",
+      "before": null,
+      "after": 640000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T970N",
+      "name": "갤럭시 탭 S7+ Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 372000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T970N",
+      "name": "갤럭시 탭 S7+ Wi-Fi",
+      "part": "메인보드 512GB",
+      "type": "new",
+      "before": null,
+      "after": 434000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T870N",
+      "name": "갤럭시 탭 S7 Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 389000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T870N",
+      "name": "갤럭시 탭 S7 Wi-Fi",
+      "part": "메인보드 512GB",
+      "type": "new",
+      "before": null,
+      "after": 452000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T733N",
+      "name": "갤럭시 탭 S7 FE Wi-Fi",
+      "part": "메인보드 64GB",
+      "type": "new",
+      "before": null,
+      "after": 358000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T865N",
+      "name": "갤럭시 탭 S6 LTE",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 390000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T860N",
+      "name": "갤럭시 탭 S6 Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 355000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-P615N",
+      "name": "갤럭시 탭 S6 Lite LTE",
+      "part": "메인보드 64GB",
+      "type": "new",
+      "before": null,
+      "after": 150000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T725N",
+      "name": "갤럭시 탭 S5e LTE",
+      "part": "메인보드 64GB",
+      "type": "new",
+      "before": null,
+      "after": 193000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T720N",
+      "name": "갤럭시 탭 S5e Wi-Fi",
+      "part": "메인보드 64GB",
+      "type": "new",
+      "before": null,
+      "after": 197000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T835N",
+      "name": "갤럭시 탭 S4 LTE",
+      "part": "메인보드 64GB",
+      "type": "new",
+      "before": null,
+      "after": 386000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X200N",
+      "name": "갤럭시 탭 A8 Wi-Fi",
+      "part": "메인보드 64GB",
+      "type": "new",
+      "before": null,
+      "after": 308000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
     }
   ]
 }
