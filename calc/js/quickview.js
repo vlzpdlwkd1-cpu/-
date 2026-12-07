@@ -1,6 +1,8 @@
 /* ══════════════════ v135 · 모바일 한 손 퀵 뷰 (현장 응대용) ══════════════════
    · 스마트폰 폭(≤600px)에서만 아래 퀵 바가 보입니다. 누르면 아래에서 패널이 올라옵니다.
      PC(1280) · 위젯(860×760) 화면과 11개 탭은 이 파일이 아무것도 바꾸지 않습니다.
+   · v157 — 머리 툴바 [🔍 검색] 바로 왼쪽의 전역 [⚡ 퀵뷰](qvTopBtn)도 같은 패널을 엽니다.
+     어느 탭에서든 한 번에 열려서, 02 예상수리비까지 가지 않아도 됩니다.
    · 담긴 것
        ① 기종 검색 + 최근 본 기종 칩(최대 4개 · 이 기기 localStorage 에만)
        ② 핵심 수리비 카드 — 액정(반납/미반납) · 배터리 · 후면 · 메인보드 · 동시 교체 차감
@@ -15,7 +17,9 @@
   var panel = document.getElementById('qvPanel');
   /* v138 — 02 예상수리비 화면 위 [⚡ 퀵 뷰] (넓은 창·미니창 모두 보이는 버튼) */
   var rpBtn = document.getElementById('rpQvBtn');
-  if(!btn && !rpBtn) return;
+  /* v157 — 머리 툴바의 전역 [⚡ 퀵뷰] (검색 버튼 옆 · 어느 탭에서든) */
+  var topBtn = document.getElementById('qvTopBtn');
+  if(!btn && !rpBtn && !topBtn) return;
   if(!panel) return;
 
   var scrim = document.getElementById('qvScrim');
@@ -84,6 +88,7 @@
     panel.hidden = false;
     if(btn) btn.setAttribute('aria-expanded', 'true');
     if(rpBtn) rpBtn.setAttribute('aria-expanded', 'true');
+    if(topBtn) topBtn.setAttribute('aria-expanded', 'true');
     if(!cur){
       var last = (window.__repairSelected && window.__repairSelected()) || '';
       cur = last || ((index()[0] || {}).model || '');
@@ -99,6 +104,7 @@
     panel.hidden = true;
     if(btn) btn.setAttribute('aria-expanded', 'false');
     if(rpBtn) rpBtn.setAttribute('aria-expanded', 'false');
+    if(topBtn) topBtn.setAttribute('aria-expanded', 'false');
     setResults([], '');
     if(focusBack !== false && opener){ try{ opener.focus(); }catch(e){} }
   }
@@ -310,6 +316,7 @@
   /* ── 이벤트 ── */
   if(btn) btn.addEventListener('click', function(){ openPanel(btn); });
   if(rpBtn) rpBtn.addEventListener('click', function(){ openPanel(rpBtn); });
+  if(topBtn) topBtn.addEventListener('click', function(){ openPanel(topBtn); });
   if(closeBtn) closeBtn.addEventListener('click', function(){ closePanel(); });
   if(scrim) scrim.addEventListener('click', function(){ closePanel(); });
   document.addEventListener('keydown', function(e){

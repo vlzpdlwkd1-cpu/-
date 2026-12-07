@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v156';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v157';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,11 +12,12 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v156 · 이번 버전에 담긴 것 ──
+  /* ── v157 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🏷️ 동료 제보에 제보자 이름 — 알림에서 누가 보냈는지 함께 알려 드립니다',
-    '🔒 이름은 앱·공개 페이지에 저장하지 않고 관리자 기기의 초대코드 메모로만 맞춤'
+    '⚡ 머리 툴바에 [퀵뷰] — 어느 탭에서든 수리비 퀵뷰가 바로 열립니다',
+    '🔎 [검색] 바로 옆 · 넓은 창은 ⚡ 퀵뷰, 360 미니창은 ⚡ 아이콘만',
+    '🧾 02 안의 [⚡ 퀵 뷰]와 같은 창 — 기종·금액·삼케플 그대로'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');

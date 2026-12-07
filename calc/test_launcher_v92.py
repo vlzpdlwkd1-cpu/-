@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 95
-WEB_VER = "v156"
+WEB_VER = "v157"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -2743,12 +2743,12 @@ check('id="amNew"' in HTML and "var NEW_IN = [" in index,
       "v151: 앱 정보 카드에 '이번 버전에 담긴 것' 목록 자리")
 check("box.innerHTML = html + '</ul>';" in index,
       "v151: 목록은 about.js 가 그림")
-for _t in ('동료 제보에 제보자 이름', '알림에서 누가 보냈는지', '공개 페이지에 저장하지 않고'):
-    check(_t in index, "v156: 앱 정보 카드 목록 — %s" % _t)
+for _t in ('머리 툴바에 [퀵뷰]', '360 미니창은 ⚡ 아이콘만', '02 안의 [⚡ 퀵 뷰]와 같은 창'):
+    check(_t in index, "v157: 앱 정보 카드 목록 — %s" % _t)
 check('.am-new-l li{' in CSSF and '.am-new{' in CSSF,
       "v151: 앱 정보 카드 목록 모양(작은 글씨 · 넘치면 스크롤)")
-check("웹 v156" in str(ver.get("note", "")) and "제보자" in str(ver.get("note", "")),
-      "v156: 새 소식(note)에 제보자 이름 매칭 반영 내용")
+check("웹 v157" in str(ver.get("note", "")) and "퀵뷰" in str(ver.get("note", "")),
+      "v157: 새 소식(note)에 머리 [⚡ 퀵뷰] 버튼 내용")
 
 # ㉖ v153 — 360×560 미니창 계산기 한 화면 맞춤(상단 메뉴 펼친 상태 포함)
 _v153 = CSSF.split('v153 — 미니창', 1)[1] if 'v153 — 미니창' in CSSF else ''
@@ -2820,6 +2820,22 @@ if os.path.exists(os.path.join(_act, "action.md")):
     _am = open(os.path.join(_act, "action.md"), encoding="utf-8").read()
     check("제보자 이름" in _am and "reports --json --names" in _am,
           "v156: 알림 안내가 제보자 이름을 함께 알리도록")
+
+# ── v157 — 머리 툴바 전역 [⚡ 퀵뷰] (검색 바로 옆 · 어느 탭에서든) ─────────────
+check('id="qvTopBtn"' in index and 'aria-controls="qvPanel"' in index,
+      "v157: 머리에 [⚡ 퀵뷰] 버튼(qvTopBtn)")
+check(index.index('id="qvTopBtn"') < index.index('id="gsBtn"')
+      and index.index('id="gsBtn"') < index.index('<div class="util">'),
+      "v157: [⚡ 퀵뷰]가 [검색] 바로 왼쪽 — 둘 다 .util 묶음 밖")
+check('id="qvTopBtn"' in std and 'id="qvPanel"' in std,
+      "v157: 단일 파일 배포본에도 머리 퀵뷰 버튼")
+check("var topBtn = document.getElementById('qvTopBtn');" in index
+      and "if(topBtn) topBtn.addEventListener('click', function(){ openPanel(topBtn); });" in index,
+      "v157: 머리 버튼이 같은 퀵뷰 모달(openPanel)을 엽니다")
+check('id="rpQvBtn"' in index and "if(rpBtn) rpBtn.addEventListener('click', function(){ openPanel(rpBtn); });" in index,
+      "v157: 02 안의 [⚡ 퀵 뷰]도 그대로 같은 창")
+check('.ub.qv-top{' in CSSF and '.lbl-qv{display:none}' in CSSF,
+      "v157: 넓은 창은 '⚡ 퀵뷰', 좁은 창은 ⚡ 아이콘만")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))

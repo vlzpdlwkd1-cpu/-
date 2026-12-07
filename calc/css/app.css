@@ -3713,6 +3713,34 @@
     border:1px solid var(--line);border-radius:5px;padding:1px 4px;background:#fff;margin-left:1px}
   /* 검색 버튼이 들어와도 기존 버튼 묶음은 오른쪽 끝 그대로 */
   .utilbar .gs-btn + .util{margin-left:6px}
+
+  /* ══════════ v157 · 전역 [⚡ 퀵뷰] (머리) ══════════
+     · 어느 탭(00 주차할인·01 계산기·09 메모장…)에서든 [검색] 바로 왼쪽에서
+       현장 퀵 뷰(qvPanel)를 한 번에 엽니다. 02 안의 [⚡ 퀵 뷰]와 같은 창입니다.
+     · 이 버튼이 오른쪽 묶음의 시작이라 [검색]·[새로고침]·[파일 저장]과 한 줄로 붙습니다.
+     · 넓은 창은 '⚡ 퀵뷰', 좁은 창(≤520px)은 ⚡ 아이콘만 — 360 미니창에서도 한 줄 유지. */
+  .ub.qv-top{margin-left:auto;color:var(--accent);border-color:rgba(30,86,196,.30);
+    background:linear-gradient(180deg,#FFFFFF,#EDF4FF);box-shadow:0 1px 2px rgba(24,52,110,.06)}
+  .ub.qv-top:hover{background:var(--accent-soft)}
+  .ub.qv-top:active{background:rgba(30,86,196,.16)}
+  .ub.qv-top .qv-top-em{font-size:12.5px;line-height:1;flex:none}
+  .ub.qv-top + .ub.gs-btn{margin-left:0}
+  @media (max-width:520px){
+    .ub.qv-top .lbl-qv{display:none}
+    .ub.qv-top{padding:0 7px}
+    /* [파일 저장]도 검색과 같이 좁은 창에서는 아이콘만 — 버튼 하나가 늘어도 한 줄 유지 */
+    #saveBtn .lbl-save{display:none}
+  }
+  /* 360 미니창(inner 352) — 버튼 하나가 더 들어와도 머리 한 줄이 넘치지 않게
+     · 앞뒤 여백 14→10px · 버튼 사이 간격→5px · [미니·Wi-Fi·새 창] 묶음 여백 6→5px */
+  @media (max-width:400px){
+    .utilbar{margin-left:10px;margin-right:10px;gap:5px}
+    .utilbar .util{gap:4px}
+    .ub{gap:3px}
+    .wg .ub{padding:0 5px}
+    .ub.qv-top{padding:0 6px}
+    #saveBtn{padding:0 7px}
+  }
   @media (max-width:620px){ .gs-kbd{display:none} }
   @media (max-width:520px){ #gsBtn .lbl-gs{display:none} }
   /* 좁은 창(360 미니창·폰)에서는 검색 버튼 자리를 내주고 브랜드는 아이콘만 */
