@@ -2563,6 +2563,10 @@ check(".gs-modes{" in CSSF and ".gs-pc{" in CSSF and ".pc-row{" in CSSF and ".pc
       "v139: 폴더 검색·본문 보기 스타일")
 check("@media (max-width:420px){" in CSSF and ".pc-qwrap{flex:1 1 100%}" in CSSF,
       "v139: 360 미니창에서 검색줄이 접히는 반응형")
+check("var sc = 20;" in index and "sc += nameAll ? 0 : (pathAll ? 6 : 10);" in index and "if(sc >= 0) out.push(" in index,
+      "v139: 검색 점수는 20점 바닥 — 본문 보너스가 음수로 떨어져 맞는 파일이 빠지지 않음")
+check("if(lastQuery) runSearch();" in index and "setLine(statusText());" in index,
+      "v139: 본문을 읽는 동안에는 상태 줄만, 다 읽은 뒤 목록 한 번에")
 check('id="gsPc"' in std and "showDirectoryPicker" in std and 'id="pcView"' in std,
       "v139: 단일 파일 배포본에도 내 PC 폴더 검색")
 

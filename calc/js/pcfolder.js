@@ -600,7 +600,10 @@
       if(!b) pathAll = false;
       if(a) inName++;
     }
-    var sc = nameAll ? 0 : (pathAll ? 6 : 10);
+    /* 기본 20점에서 좋은 신호만큼 깎습니다.
+       0 에서 깎으면 점수가 음수가 되어 '맞는 파일'이 걸러지므로 넉넉한 바닥을 둡니다. */
+    var sc = 20;
+    sc += nameAll ? 0 : (pathAll ? 6 : 10);
     sc += Math.max(0, nts.length - inName);
     if(e.state === 'text' && e.nText.length){
       var c2 = countOf(e.text, nts);
