@@ -1,7 +1,7 @@
 {
   "basis": "2026-12-07",
   "checked": "2026-12-07",
-  "summary": "2026.12.07(월) AI CS Bot 전수 대조 114종 · 변동 0건 · 부품 추가 1건 · 신규 모델 1종",
+  "summary": "2026.12.07(월) AI CS Bot 전수 대조 114종 · 변동 0건 · 부품 추가 1건 · 신규 모델 3종",
   "changes": [
     {
       "model": "SM-F776N",
@@ -19,6 +19,24 @@
       "type": "new",
       "before": null,
       "after": 222000,
+      "diff": null
+    },
+    {
+      "model": "SM-X210",
+      "name": "갤럭시 탭 A9+ Wi-Fi",
+      "part": "신규 모델 편입",
+      "type": "new",
+      "before": null,
+      "after": 153000,
+      "diff": null
+    },
+    {
+      "model": "SM-X205N",
+      "name": "갤럭시 탭 A8 LTE",
+      "part": "신규 모델 편입",
+      "type": "new",
+      "before": null,
+      "after": 139500,
       "diff": null
     }
   ]
