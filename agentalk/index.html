@@ -276,6 +276,33 @@
     padding: 2px 4px;
     cursor: pointer;
   }
+  /* v9: 한 턴(질문 1개 + 그 답변들)만 복사하는 버튼 */
+  .turn-copy-wrap {
+    display: flex;
+    justify-content: center;
+    margin: -2px 0 0;
+  }
+  .turn-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px dashed var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .turn-copy:hover {
+    color: var(--accent);
+    border-color: rgba(109, 93, 246, 0.4);
+    background: var(--accent-soft);
+  }
+  .turn-copy:active { transform: translateY(1px); }
   .thread-box {
     margin-top: 4px;
     padding: 8px 10px;
@@ -785,7 +812,7 @@
            placeholder="••••" autocomplete="off" spellcheck="false" aria-label="잠금 PIN">
     <div class="lock-err" id="lockErr" role="status" aria-live="polite"></div>
     <button class="lock-btn" id="lockBtn" type="button">잠금 풀기</button>
-    <div class="lock-foot">agentalk v8 · 상털이 비서실</div>
+    <div class="lock-foot">agentalk v9 · 상털이 비서실</div>
   </div>
 </div>
 <div class="app">
@@ -796,7 +823,7 @@
           <span class="room-title" id="roomTitle">🤖 AI 토론방</span>
           <span class="mode-badge" id="modeBadge">💎 유료 4대장</span>
         </div>
-        <div class="room-sub" id="roomSub">GPT · 클로드 · 제미나이 · 딥시크 · v8</div>
+        <div class="room-sub" id="roomSub">GPT · 클로드 · 제미나이 · 딥시크 · v9</div>
       </div>
     </div>
     <div class="head-right">
@@ -954,7 +981,7 @@
       <button class="btn-ghost" type="button" onclick="closeSettings()">닫기</button>
       <button class="send-btn" type="button" id="setSave">저장</button>
     </div>
-    <div class="key-hint" style="text-align:center">agentalk v8 · 상털이 비서실</div>
+    <div class="key-hint" style="text-align:center">agentalk v9 · 상털이 비서실</div>
   </div>
 </div>
 
@@ -2191,6 +2218,86 @@ document.addEventListener("keydown", (e) => {
   else if (!document.getElementById("sheetMask").hidden) closeSheet();
 });
 
+/* ── v9: 한 턴(질문 1개 + 그 답변들) 복사 ───────────────── */
+/* 방의 글을 [질문들 + 그에 대한 AI 답변들] 단위로 나눈다.
+   · 답변이 오기 전에 이어 적은 질문들은 한 질문으로 묶는다.
+   · 시스템 안내글은 묶음에 넣지 않고, 턴을 끊지도 않는다. */
+function buildTurns(messages) {
+  const turns = [];
+  let cur = null;
+  (messages || []).forEach((m, i) => {
+    if (m.sys) return;
+    if (m.who === "나") {
+      if (cur && cur.answers.length === 0) {
+        cur.questions.push(m);
+      } else {
+        cur = { questions: [m], answers: [], startIdx: i, endIdx: i };
+        turns.push(cur);
+      }
+    } else {
+      if (!cur) {
+        cur = { questions: [], answers: [], startIdx: i, endIdx: i };
+        turns.push(cur);
+      }
+      cur.answers.push(m);
+      cur.endIdx = i;
+    }
+  });
+  return turns;
+}
+
+/* 버튼은 그 턴의 맨 아래(다음 질문 직전, 방 맨 끝)에 붙인다. */
+function turnCopySlots(messages) {
+  const msgs = messages || [];
+  const turns = buildTurns(msgs);
+  const slots = new Map(); /* 메시지 index → 그 턴 첫 질문 id */
+  turns.forEach((t, ti) => {
+    if (!t.questions.length || !t.answers.length) return;
+    const next = turns[ti + 1];
+    const slot = (next ? next.startIdx : msgs.length) - 1;
+    if (slot >= t.endIdx) slots.set(slot, t.questions[0].id);
+  });
+  return slots;
+}
+
+function turnCopyHtml(roomId, msgId) {
+  return `<div class="turn-copy-wrap"><button type="button" class="turn-copy" data-room="${esc(roomId)}" data-msg="${esc(msgId)}" title="이 질문과 그 답변만 복사">📋 이 질문+답변 복사</button></div>`;
+}
+
+function buildTurnText(room, startId) {
+  const msgs = (room && room.messages) || [];
+  const start = msgs.findIndex(m => !m.sys && m.who === "나" && m.id === startId);
+  if (start < 0) return "";
+  const questions = [];
+  const answers = [];
+  for (let i = start; i < msgs.length; i++) {
+    const m = msgs[i];
+    if (m.sys) continue;
+    if (m.who === "나") {
+      if (answers.length) break; /* 다음 질문 = 다음 턴 */
+      questions.push(m.text);
+    } else {
+      answers.push(m);
+    }
+  }
+  if (!questions.length || !answers.length) return "";
+  const out = "[질문] " + questions.join("\n");
+  const answerLines = answers.map(a => "[" + agentLabel(a.who) + "] " + a.text);
+  return out + "\n\n" + answerLines.join("\n");
+}
+
+async function copyTurn(roomId, msgId) {
+  const room = getAllRooms().find(r => r.id === roomId);
+  const text = room ? buildTurnText(room, msgId) : "";
+  if (!text) { showToast("복사할 질문·답변이 아직 없어요", 2400); return; }
+  const ok = await copyText(text);
+  if (ok) {
+    showToast("복사 완료! 상털이에게 붙여넣어 보세요 📋");
+  } else {
+    openSheet("manual", text);
+  }
+}
+
 function render() {
   const rooms = getAllRooms();
   const room = rooms.find(r => r.id === activeRoomId) || rooms[0];
@@ -2204,7 +2311,8 @@ function render() {
   }).join("") + `<button class="rtab add" onclick="openSheet('add')">+ 방 추가</button>`;
 
   const list = document.getElementById("chatList");
-  list.innerHTML = `<div class="day-pill">오늘</div>` + room.messages.map(m => {
+  const turnCopyAt = turnCopySlots(room.messages);
+  list.innerHTML = `<div class="day-pill">오늘</div>` + room.messages.map((m, mi) => {
     if (m.sys) return `<div class="sys-note">${formatMentions(m.text)}</div>`;
     const isMe = m.who === "나";
     const ag = agentMeta(m.who);
@@ -2232,7 +2340,7 @@ function render() {
           ${threadBox}
         </div>
       </div>
-    `;
+    ${turnCopyAt.has(mi) ? turnCopyHtml(room.id, turnCopyAt.get(mi)) : ""}`;
   }).join("") + loadingHtml();
   list.scrollTop = list.scrollHeight;
   updateModeUi();
@@ -2241,6 +2349,13 @@ function render() {
 
 document.getElementById("topicInput").addEventListener("keydown", function(e) {
   if (e.key === "Enter") postUserMsg();
+});
+
+/* v9: 턴 복사 버튼(방마다 다시 그리므로 위임으로 한 번만 단다) */
+document.getElementById("chatList").addEventListener("click", (e) => {
+  const btn = e.target.closest(".turn-copy");
+  if (!btn) return;
+  copyTurn(btn.getAttribute("data-room"), btn.getAttribute("data-msg"));
 });
 
 /* 서비스워커: 설치형(PWA) 오프라인 지원 */
