@@ -1024,6 +1024,8 @@
       });
     },
     mode: setMode,
+    /* 폴더 손잡이를 그대로 넣어 재귀 스캔을 확인할 수 있게 (자동 점검용) */
+    scan: function(h){ return scanHandle(h); },
     search: function(q){ qEl.value = q; runSearch(); return results.length; },
     view: function(i){ if(results[i]) openPreview(results[i].e); },
     state: function(){

@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 95
-WEB_VER = "v139"
+WEB_VER = "v140"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -1055,7 +1055,7 @@ ORDER_A = ["SM-A826S","SM-A716S","SM-A566S","SM-A556S","SM-A546S","SM-A536N","SM
            "SM-G885S","SM-G525N"]
 ORDER_TAB = ["SM-X936N","SM-X930","SM-X736N","SM-X730","SM-X926N","SM-X920N","SM-X826N","SM-X820N","SM-X626N","SM-X620N",
              "SM-X526N","SM-X520N","SM-X406N","SM-X400","SM-X910N","SM-X810N","SM-X710N","SM-X900N","SM-X800N","SM-X700N",
-             "SM-T976N","SM-T970N","SM-T870N","SM-T733N","SM-T865N","SM-T860N","SM-P615N","SM-P610","SM-T725N","SM-T720N","SM-T835N",
+             "SM-T976N","SM-T970N","SM-T870N","SM-T733N","SM-T736N","SM-T865N","SM-T860N","SM-P615N","SM-P610","SM-T725N","SM-T720N","SM-T835N",
              "SM-X200N","SM-T595N","SM-T515N","SM-T385","SM-P580N"]
 check("A: ['" + "','".join(ORDER_A) + "']" in index, "A 정렬 v114: index.html ORDER.A = SM-A → SM-M → SM-G 숫자 내림차순")
 check("TAB: ['" + "','".join(ORDER_TAB) + "']" in index, "TAB 정렬: index.html ORDER.TAB = S11 Ultra → S4 → 탭 A8 → A6 With S Pen")
@@ -1064,7 +1064,7 @@ rep_a = [r["model"] for r in repair if r.get("series") == "A"]
 rep_t = [r["model"] for r in repair if r.get("series") == "TAB"]
 check(rep_a == ORDER_A, "A 정렬 v114: repair-prices.json 순서가 ORDER.A 와 같음 (실제 %d건)" % len(rep_a))
 check(rep_t == ORDER_TAB, "TAB 정렬: repair-prices.json 순서가 ORDER.TAB 와 같음 (실제 %d건)" % len(rep_t))
-check(len(rep_a) == 32 and len(rep_t) == 36, "정렬: A 32 · TAB 36 모델 그대로")
+check(len(rep_a) == 32 and len(rep_t) == 37, "정렬: A 32 · TAB 37 모델 그대로")
 def _num(code):
     return int(re.search(r"(\d+)", code).group(1))
 grpA = [c for c in rep_a if c.startswith("SM-A")]

@@ -1,6 +1,25 @@
 {
-  "basis": "2026-12-03",
-  "checked": "2026-12-03",
-  "summary": "2026.12.07(월) AI CS Bot 전수 대조 후 변경된 단가가 여기에 자동으로 기록됩니다.",
-  "changes": []
+  "basis": "2026-12-07",
+  "checked": "2026-12-07",
+  "summary": "2026.12.07(월) AI CS Bot 전수 대조 114종 · 변동 0건 · 부품 추가 1건 · 신규 모델 1종",
+  "changes": [
+    {
+      "model": "SM-F776N",
+      "name": "갤럭시 Z 플립8",
+      "part": "옥타 단품수리",
+      "type": "new",
+      "before": null,
+      "after": 264000,
+      "diff": null
+    },
+    {
+      "model": "SM-T736N",
+      "name": "갤럭시 탭 S7 FE 5G",
+      "part": "신규 모델 편입",
+      "type": "new",
+      "before": null,
+      "after": 222000,
+      "diff": null
+    }
+  ]
 }
