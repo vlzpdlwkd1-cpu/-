@@ -3141,8 +3141,30 @@
   .rp-ser{flex:1 1 0;min-width:0;border:1px solid var(--line);background:rgba(255,255,255,.75);color:var(--ink-dim);
     font:inherit;font-size:10px;font-weight:800;letter-spacing:-.06em;padding:7px 0;border-radius:9px;white-space:nowrap;overflow:hidden}
   .rp-ser.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;border-color:transparent;box-shadow:0 4px 10px -8px rgba(30,86,196,.95)}
-  .rp-field{flex:none;display:flex;align-items:center;gap:8px;padding:0 2px}
+  .rp-field{flex:none;display:flex;align-items:center;gap:6px;padding:0 2px}
   .rp-lab{flex:none;font-size:11.5px;font-weight:900;letter-spacing:-.03em;color:var(--ink-dim)}
+  /* v146 — 자주 보는 기종 고정 */
+  .rp-pin{flex:none;height:36px;padding:0 8px;border-radius:10px;border:1px solid var(--accent-line);
+    background:rgba(255,255,255,.95);color:var(--accent);font:inherit;font-size:10px;font-weight:900;
+    letter-spacing:-.03em;white-space:nowrap}
+  .rp-pin:hover{background:var(--accent-soft)}
+  .rp-pin.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;border-color:transparent;
+    box-shadow:0 4px 10px -8px rgba(30,86,196,.95)}
+  .rp-pins{flex:none;display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:1px 2px}
+  .rp-pins[hidden]{display:none}
+  .rp-pins-l{flex:none;font-size:10px;font-weight:900;color:var(--ink-faint);line-height:1}
+  .rp-pch{display:inline-flex;align-items:center;max-width:100%;border:1px solid var(--line);border-radius:999px;
+    background:rgba(255,255,255,.85);overflow:hidden}
+  .rp-pch:hover{border-color:var(--accent-line);background:#F7FAFF}
+  .rp-pch.on{border-color:rgba(30,86,196,.55);background:linear-gradient(180deg,#F2F7FF,#E9F1FE)}
+  .rp-pgo{max-width:104px;height:23px;padding:0 2px 0 9px;border:0;background:none;font:inherit;
+    font-size:10px;font-weight:800;letter-spacing:-.03em;color:var(--ink-2);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rp-pch.on .rp-pgo{color:var(--accent);font-weight:900}
+  .rp-px{flex:none;width:18px;height:23px;padding:0;border:0;background:none;color:var(--ink-faint);
+    font:inherit;font-size:8.5px;font-weight:900;line-height:1}
+  .rp-px:hover{color:#C4482A;background:rgba(196,72,42,.08)}
+  .rp-pgo:focus-visible,.rp-px:focus-visible{outline:2px solid rgba(30,86,196,.45);outline-offset:-2px}
   .rp-sel{flex:1 1 auto;min-width:0;height:36px;border-radius:10px;border:1px solid var(--line);
     background:rgba(255,255,255,.95) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235d6d8e' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center;
     background-size:11px 7px;font:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink);
@@ -3339,6 +3361,8 @@
     #page-repair{gap:5px}
     .rp-part{min-height:42px;padding:5px 6px 6px}
     .rp-total{padding:6px 9px 7px}
+    .rp-pin{height:32px;font-size:9px;padding:0 6px}
+    .rp-pgo{max-width:86px;font-size:9.5px}
   }
 
   /* ── 07 주차할인 (센터 주차 콘솔) ──────────────────────────────────── */
@@ -4067,13 +4091,34 @@
   .pc-body{flex:1 1 auto;min-height:0;overflow:auto;padding:0 12px 10px;-webkit-overflow-scrolling:touch}
   .pc-intro{display:grid;gap:8px}
   .pc-intro[hidden]{display:none}
-  .pc-restore{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;
+  .pc-restore{display:grid;gap:5px;padding:8px 9px;border-radius:10px;
     border:1px dashed var(--accent-line);background:rgba(30,86,196,.05);
     font-size:10px;font-weight:800;color:var(--ink-dim)}
   .pc-restore[hidden]{display:none}
-  .pc-restore span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .pc-restore button{flex:none;height:24px;padding:0 9px;border-radius:7px;border:1px solid rgba(30,86,196,.45);
-    background:#fff;color:var(--accent);font:inherit;font-size:10px;font-weight:900}
+  .pc-rest-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10px;font-weight:900;color:var(--accent)}
+  .pc-rest-head span{font-size:9px;font-weight:700;color:var(--ink-faint);letter-spacing:-.01em}
+  .pc-rest-list{display:grid;gap:4px}
+  .pc-rest-go{display:flex;align-items:center;gap:6px;width:100%;min-width:0;height:26px;padding:0 8px;
+    border-radius:8px;border:1px solid rgba(30,86,196,.35);background:#fff;
+    color:var(--accent);font:inherit;font-size:10px;font-weight:800;text-align:left}
+  .pc-rest-go:hover{background:var(--accent-soft)}
+  .pc-rest-nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+  .pc-rest-tx{flex:none;font-size:9px;font-weight:900;color:var(--accent);white-space:nowrap}
+
+  /* v146 — 최근 검색어 칩 */
+  .pc-recent{flex:none;display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:0 12px 6px}
+  .pc-recent[hidden]{display:none!important}
+  .pc-rec-l{flex:none;font-size:9px;font-weight:900;color:var(--ink-faint);letter-spacing:-.01em;margin-right:1px}
+  .pc-rec{display:inline-flex;align-items:center;max-width:100%;border:1px solid var(--line);border-radius:999px;
+    background:#fff;overflow:hidden}
+  .pc-rec:hover{border-color:var(--accent-line);background:#F7FAFF}
+  .pc-rec-q{max-width:118px;height:21px;padding:0 3px 0 8px;border:0;background:none;font:inherit;
+    font-size:9.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink-2);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pc-rec-x{flex:none;width:17px;height:21px;padding:0;border:0;background:none;color:var(--ink-faint);
+    font:inherit;font-size:8.5px;font-weight:900;line-height:1}
+  .pc-rec-x:hover{color:#C4482A;background:rgba(196,72,42,.08)}
+  .pc-rec-q:focus-visible,.pc-rec-x:focus-visible{outline:2px solid rgba(30,86,196,.45);outline-offset:-2px}
   .pc-guide{margin:0;padding:0;list-style:none;display:grid;gap:6px}
   .pc-guide li{position:relative;padding:7px 9px 7px 23px;border-radius:10px;
     background:rgba(240,245,253,.72);font-size:10.5px;line-height:1.45;font-weight:650;
@@ -4136,10 +4181,40 @@
   .pcv-x{flex:none;height:25px;width:25px;padding:0;border-radius:8px;border:1px solid var(--line);
     background:#fff;color:var(--ink-dim);font:inherit;font-size:11px;font-weight:800}
   .pcv-x:active{background:var(--accent-soft);color:var(--accent)}
+  /* v146 — 매칭 줄 수 · 주변 문맥 ↔ 전체 본문 */
+  .pcv-bar{flex:none;display:flex;align-items:center;gap:6px;padding:7px 14px 0}
+  .pcv-bar[hidden]{display:none}
+  .pcv-hits{flex:1 1 auto;min-width:0;font-size:9.5px;font-weight:800;color:var(--ink-faint);letter-spacing:-.01em;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pcv-tgl{flex:none;height:23px;padding:0 9px;border-radius:7px;border:1px solid var(--accent-line);
+    background:#fff;color:var(--accent);font:inherit;font-size:9.5px;font-weight:900;letter-spacing:-.02em}
+  .pcv-tgl:hover{background:var(--accent-soft)}
+  .pcv-tgl[aria-pressed="false"]{border-color:var(--line);color:var(--ink-dim)}
+  .pcv-tgl[hidden]{display:none}
   .pcv-body{flex:1 1 auto;min-height:60px;overflow:auto;padding:11px 14px;-webkit-overflow-scrolling:touch;
     font-size:11.5px;line-height:1.62;font-weight:650;letter-spacing:-.01em;color:var(--ink-2);
     white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;background:#fff}
   .pcv-body mark{background:rgba(255,214,102,.7);color:inherit;border-radius:3px;padding:0 1px}
+  /* 줄 번호 보기 */
+  .pcv-body.lines{white-space:normal;padding:6px 6px 10px;word-break:normal}
+  .pcv-ln{display:grid;grid-template-columns:36px minmax(0,1fr);gap:6px;align-items:start;
+    padding:1px 0;border-radius:5px}
+  .pcv-ln:nth-child(even){background:rgba(240,245,253,.55)}
+  .pcv-ln:has(mark),.pcv-ln.hit{background:rgba(255,214,102,.22)}
+  .pcv-no{text-align:right;font-size:9.5px;font-weight:800;color:var(--ink-faint);
+    font-variant-numeric:tabular-nums;line-height:1.75;user-select:none}
+  .pcv-tx{min-width:0;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .pcv-gap{margin:5px 0 5px 42px;font-size:9px;font-weight:800;color:var(--ink-faint);letter-spacing:-.01em}
+  /* 엑셀 — 시트별 표 */
+  .pcv-sh{display:flex;align-items:baseline;gap:6px;margin:6px 0 5px;padding:0 2px}
+  .pcv-sh b{font-size:11.5px;font-weight:900;color:var(--ink)}
+  .pcv-sh span{font-size:9px;font-weight:750;color:var(--ink-faint)}
+  .pcv-tbw{overflow-x:auto;margin:0 0 10px;border:1px solid var(--line);border-radius:9px;-webkit-overflow-scrolling:touch}
+  .pcv-tb{border-collapse:collapse;font-size:10px;font-weight:650;line-height:1.4;color:var(--ink-2);background:#fff}
+  .pcv-tb td{border:1px solid rgba(34,48,73,.12);padding:3px 6px;vertical-align:top;
+    max-width:180px;min-width:52px;word-break:break-word;overflow-wrap:anywhere}
+  .pcv-tb tr:first-child td{background:#F3F8FF;font-weight:800;color:var(--ink)}
+  .pcv-inline{display:block;margin-top:10px;flex:none;max-width:220px}
   .pcv-cut{display:block;margin-top:8px;font-size:9.5px;font-weight:800;color:var(--ink-faint);white-space:normal}
   .pcv-acts{flex:none;display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px 4px}
   .pcv-b{flex:1 1 0;min-width:92px;height:34px;border-radius:10px;border:1px solid var(--accent-line);
@@ -4162,6 +4237,11 @@
     .pc-line{padding:0 10px 6px;font-size:9px}
     .pc-body{padding:0 9px 9px}
     .pc-foot{font-size:8.5px;padding:6px 10px 7px}
+    .pc-recent{padding:0 9px 5px}
+    .pc-rec-q{max-width:96px}
+    .pcv-bar{padding:6px 11px 0}
+    .pcv-ln{grid-template-columns:30px minmax(0,1fr);gap:5px}
+    .pcv-gap{margin-left:35px}
     .pcv{padding:8px}
     .pcv-box{max-height:calc(100dvh - 16px)}
     .pcv-acts{padding:9px 11px 3px}
@@ -6699,7 +6779,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v144';
+  var VER = 'v146';
   var EMB = window.__SB_DATA__ || {};
   var cache = {};
   function get(name){
@@ -6863,12 +6943,15 @@ window.__SB_DATA__ = {"repair-prices":[
             <button class="gs-x" type="button" id="pcClear" aria-label="검색어 지우기">✕</button>
           </div>
         </div>
+        <!-- v146 · 최근 검색어 칩 (누르면 바로 재검색 · ✕ 로 하나씩 지움) -->
+        <div class="pc-recent" id="pcRecent" hidden role="group" aria-label="최근 검색어"></div>
         <div class="pc-line" id="pcLine">폴더를 고르면 하위 폴더까지 읽어 둡니다 · 이 PC 밖으로 나가지 않습니다</div>
         <div class="pc-body" id="pcBody">
           <div class="pc-intro" id="pcIntro">
+            <!-- v146 · 최근에 연 폴더 1~3개 — 다시 열기(권한 확인 1클릭) -->
             <div class="pc-restore" id="pcRestore" hidden>
-              <span id="pcRestoreTx">지난 폴더</span>
-              <button type="button" id="pcRestoreBtn">다시 읽기</button>
+              <div class="pc-rest-head">최근에 연 폴더 <span>누르면 권한을 확인하고 바로 읽습니다</span></div>
+              <div class="pc-rest-list" id="pcRestList"></div>
             </div>
             <ul class="pc-guide">
               <li><b>📁 폴더 고르기</b>를 누르고 이 PC의 폴더(예: 바탕화면·문서)를 고르세요. 하위 폴더까지 한 번에 읽습니다.</li>
@@ -6896,6 +6979,11 @@ window.__SB_DATA__ = {"repair-prices":[
           <p id="pcvMeta"></p>
         </div>
         <button class="pcv-x" type="button" id="pcvClose" aria-label="닫기">✕</button>
+      </div>
+      <!-- v146 · 매칭 줄 수 · 주변 문맥 ↔ 전체 본문 -->
+      <div class="pcv-bar" id="pcvBar" hidden>
+        <span class="pcv-hits" id="pcvHits"></span>
+        <button class="pcv-tgl" type="button" id="pcvTgl" aria-pressed="true" title="매칭된 곳 주변만 보기 / 전체 본문 보기">주변 문맥</button>
       </div>
       <div class="pcv-body" id="pcvBody"></div>
       <div class="pcv-acts">
@@ -7207,6 +7295,9 @@ window.__SB_DATA__ = {"repair-prices":[
       </button>
     </div>
 
+    <!-- v146 · 자주 보는 기종 고정 (최대 6개 · 1클릭 전환) — 기종 선택 맨 위 -->
+    <div class="rp-pins" id="rpPins" hidden role="group" aria-label="자주 보는 기종"></div>
+
     <div class="rp-series" id="rpSeries" role="tablist" aria-label="계열 선택"></div>
 
     <div class="rp-load" id="rpLoad" role="status" aria-live="polite"><span class="rp-spin" aria-hidden="true"></span><span id="rpLoadTxt">단가표를 불러오는 중…</span></div>
@@ -7219,6 +7310,8 @@ window.__SB_DATA__ = {"repair-prices":[
     <div class="rp-field">
       <label class="rp-lab" for="rpModel">모델</label>
       <select class="rp-sel" id="rpModel" aria-label="모델 선택"></select>
+      <button class="rp-pin" type="button" id="rpPin" aria-pressed="false"
+        title="지금 고른 기종을 자주 보는 기종에 고정합니다">📌 고정</button>
     </div>
 
     <div class="rp-caps" id="rpCaps" hidden></div>
@@ -9650,7 +9743,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v144</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v146</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <button class="am-guide" type="button" data-guide aria-haspopup="dialog" aria-controls="guideModal">⌨️ 단축키 · 보안 안내</button>
@@ -9716,7 +9809,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v144';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v146';   /* sw.js 캐시 버전과 함께 올립니다 */
   var brand = document.getElementById('brandBtn');
   var modal = document.getElementById('aboutModal');
   var verEl = document.getElementById('amVer');
@@ -18584,7 +18677,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v144';
+  var PING_VER = 'v146';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -18656,8 +18749,84 @@ window.VisitPing = (function(){
     try{ return JSON.parse(localStorage.getItem(SEL_KEY) || 'null'); }catch(e){ return null; }
   }
 
+  /* ── v146 — 자주 보는 기종 고정 (최대 6개 · 이 기기에만 저장) ──
+     · [📌 고정] 은 지금 고른 기종을 맨 앞에 넣습니다. 6개를 넘으면 가장 오래된 것을 뺍니다.
+     · 고정한 기종은 계열 탭 · 모델 선택 위에 칩으로 늘 떠 있어 한 번에 전환할 수 있습니다.
+     · 360px 미니창에서도 깨지지 않게 칩은 줄바꿈되고, 이름이 길면 … 로 줄입니다. */
+  var PINS_KEY = 'sangrokRepairPins', MAX_PINS = 6;
+  var pins = readPins();
+  function readPins(){
+    try{
+      var a = JSON.parse(localStorage.getItem(PINS_KEY) || '[]');
+      if(!Array.isArray(a)) return [];
+      var out = [], i;
+      for(i = 0; i < a.length; i++){
+        if(typeof a[i] === 'string' && out.indexOf(a[i]) < 0) out.push(a[i]);
+      }
+      return out.slice(0, MAX_PINS);
+    }catch(e){ return []; }
+  }
+  function savePins(){
+    try{ localStorage.setItem(PINS_KEY, JSON.stringify(pins)); }catch(e){}
+  }
+  function modelByCode(code){
+    for(var i = 0; i < REPAIR_PRICES.length; i++){ if(REPAIR_PRICES[i].model === code) return REPAIR_PRICES[i]; }
+    return null;
+  }
+  function pinName(m){
+    return String((m && m.name) || '').replace(/^갤럭시\s*/, '').replace(/\s*5G$/, '');
+  }
+  function renderPins(){
+    if(!elPins) return;
+    /* 단가표에서 빠진 기종은 조용히 정리 */
+    var before = pins.length;
+    pins = pins.filter(function(code){ return !!modelByCode(code); });
+    if(pins.length !== before) savePins();
+    if(!pins.length){ elPins.hidden = true; elPins.innerHTML = ''; syncPinBtn(); return; }
+    elPins.hidden = false;
+    elPins.innerHTML = '<span class="rp-pins-l" title="자주 보는 기종">📌</span>' + pins.map(function(code){
+      var m = modelByCode(code);
+      if(!m) return '';
+      var on = !!(model && model.model === code);
+      return '<span class="rp-pch' + (on ? ' on' : '') + '">' +
+        '<button class="rp-pgo" type="button" data-pin="' + chgEsc(code) + '" title="' + chgEsc(m.name + ' (' + code + ')') + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + chgEsc(pinName(m)) + '</button>' +
+        '<button class="rp-px" type="button" data-unpin="' + chgEsc(code) + '" title="고정 해제" aria-label="' + chgEsc(m.name) + ' 고정 해제">✕</button>' +
+      '</span>';
+    }).join('');
+    syncPinBtn();
+  }
+  function syncPinBtn(){
+    if(!elPin) return;
+    var on = !!(model && pins.indexOf(model.model) >= 0);
+    elPin.classList.toggle('on', on);
+    elPin.setAttribute('aria-pressed', on ? 'true' : 'false');
+    elPin.textContent = on ? '📌 고정됨' : '📌 고정';
+    elPin.title = on ? '누르면 이 기종의 고정을 풉니다' : '지금 고른 기종을 자주 보는 기종에 고정합니다';
+  }
+  function togglePin(){
+    if(!model){ rpToastMsg('기종을 먼저 고르세요'); return; }
+    var code = model.model, i = pins.indexOf(code);
+    if(i >= 0){
+      pins.splice(i, 1);
+      savePins(); renderPins();
+      rpToastMsg(pinName(model) + ' 고정을 풀었습니다');
+      return;
+    }
+    pins.unshift(code);
+    var dropped = '';
+    if(pins.length > MAX_PINS){
+      var d = pins.pop();
+      var dm = modelByCode(d);
+      dropped = dm ? pinName(dm) : d;
+    }
+    savePins(); renderPins();
+    rpToastMsg(dropped ? ('고정 ' + MAX_PINS + '개를 넘어 ‘' + dropped + '’을 뺐습니다') : (pinName(model) + ' 고정했습니다'));
+  }
+
   var elSer = document.getElementById('rpSeries');
   var elSel = document.getElementById('rpModel');
+  var elPins = document.getElementById('rpPins');
+  var elPin = document.getElementById('rpPin');
   var elCaps = document.getElementById('rpCaps');
   var elParts = document.getElementById('rpParts');
   var elSum = document.getElementById('rpSum');
@@ -18736,6 +18905,7 @@ window.VisitPing = (function(){
   function render(){
     /* 계열 */
     [].forEach.call(elSer.children, function(b){ b.classList.toggle('on', b.dataset.ser===selSeries); });
+    renderPins();
 
     /* 용량 칩 */
     var caps = model ? capsOf(model) : [];
@@ -18909,6 +19079,30 @@ window.VisitPing = (function(){
   elSel.addEventListener('change', function(){
     var m = REPAIR_PRICES.filter(function(x){ return x.model===elSel.value; })[0];
     if(m) pickModel(m);
+  });
+
+  /* v146 — 자주 보는 기종 고정 */
+  if(elPin) elPin.addEventListener('click', togglePin);
+  if(elPins) elPins.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var x = t.closest('[data-unpin]');
+    if(x){
+      var code = x.getAttribute('data-unpin');
+      var i = pins.indexOf(code);
+      if(i >= 0){
+        pins.splice(i, 1);
+        savePins(); renderPins();
+        rpToastMsg('고정을 풀었습니다');
+      }
+      return;
+    }
+    var b = t.closest('[data-pin]');
+    if(!b) return;
+    var m = modelByCode(b.getAttribute('data-pin') || '');
+    if(!m){ rpToastMsg('이 기종은 지금 단가표에 없습니다'); return; }
+    pickModel(m);
+    rpToastMsg(pinName(m) + ' 열었습니다');
   });
 
   elParts.addEventListener('click', function(e){
@@ -19401,6 +19595,25 @@ window.VisitPing = (function(){
     return true;
   };
   window.__repairSelected = function(){ return (model && model.model) || ''; };
+  /* v146 — 자주 보는 기종 고정 (자동 점검용) */
+  window.__repairPins = {
+    list: function(){ return pins.slice(); },
+    toggle: togglePin,
+    pick: function(code){
+      var m = modelByCode(code);
+      if(!m) return false;
+      pickModel(m);
+      return true;
+    },
+    state: function(){
+      return {
+        pins: pins.slice(),
+        cur: (model && model.model) || '',
+        shown: !!elPins && !elPins.hidden,
+        chips: elPins ? elPins.querySelectorAll('[data-pin]').length : 0
+      };
+    }
+  };
 
   /* ── v135 — 모바일 퀵 뷰(js/quickview.js)에 넘기는 값 ─────────────────
      화면은 퀵 뷰가 그리고, 여기서는 그 모델의 핵심 금액과 동시 교체 차감액만 계산합니다.
@@ -21354,6 +21567,50 @@ window.VisitPing = (function(){
     return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; });
   }
 
+  /* ══════════ v146 — 앱 안 확인 창 ══════════
+     03 주차할인의 확인 창(.adlg · window.__askBox)과 같은 모양을 씁니다.
+     360px 미니창에서 브라우저 window.confirm 이 화면 밖으로 밀리던 문제를 없앱니다.
+     주차할인 화면이 없을 때에도 같은 확인 창을 그리도록 작은 대체 구현을 둡니다. */
+  function ask(opt){
+    opt = opt || {};
+    if(typeof window.__askBox === 'function') return window.__askBox(opt);
+    return new Promise(function(resolve){
+      var old = document.querySelector('.adlg');
+      if(old){ try{ old.parentNode.removeChild(old); }catch(e){} }
+      var wrap = document.createElement('div');
+      wrap.className = 'adlg';
+      var items = (opt.items || []).map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('');
+      wrap.innerHTML =
+        '<div class="adlg-box" role="dialog" aria-modal="true" aria-labelledby="adlgT">' +
+          '<h3 class="adlg-t" id="adlgT">' + esc(opt.title || '확인') + '</h3>' +
+          '<p class="adlg-msg">' + esc(opt.msg || '') + '</p>' +
+          (items ? '<ul class="adlg-list">' + items + '</ul>' : '') +
+          '<div class="adlg-btns">' +
+            '<button class="adlg-no" type="button">' + esc(opt.cancel || '취소') + '</button>' +
+            '<button class="adlg-ok' + (opt.danger ? ' danger' : '') + '" type="button">' + esc(opt.ok || '확인') + '</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(wrap);
+      var done = false;
+      function end(v){
+        if(done) return;
+        done = true;
+        document.removeEventListener('keydown', onKey, true);
+        try{ document.body.removeChild(wrap); }catch(e){}
+        resolve(!!v);
+      }
+      function onKey(e){
+        if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); end(false); }
+        else if(e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); end(true); }
+      }
+      wrap.querySelector('.adlg-ok').addEventListener('click', function(){ end(true); });
+      wrap.querySelector('.adlg-no').addEventListener('click', function(){ end(false); });
+      wrap.addEventListener('click', function(e){ if(e.target === wrap) end(false); });
+      document.addEventListener('keydown', onKey, true);
+      setTimeout(function(){ var b = wrap.querySelector('.adlg-ok'); if(b){ try{ b.focus({ preventScroll:true }); }catch(e){} } }, 30);
+    });
+  }
+
   /* ══════════ v119 — 🖼️ 이미지자료 (표 · 이미지 붙여넣기 전용 고정 탭) ══════════
      · 이 탭의 메모만 서식·그림을 씁니다. 다른 폴더는 지금처럼 .txt 평문 그대로입니다.
      · 표: Ctrl+V 로 들어온 HTML 을 화이트리스트로 정제해 <table> 그대로 보관합니다(n.rich).
@@ -21632,12 +21889,21 @@ window.VisitPing = (function(){
   function deleteImg(n, i){
     var list = noteImgs(n);
     if(!list[i]) return;
-    if(!window.confirm('이 그림을 지울까요?\n메모의 글·표는 그대로 둡니다.')) return;
-    list.splice(i, 1);
-    n.updated = Date.now();
-    persist(); updateMeta(n); renderImgs(n); paintEditor(); renderList();
-    if(bridge.ok && dirs[rawSlot(n)]) pushTxt(n);
-    say('그림 1장 삭제');
+    /* v146 — 브라우저 confirm 대신 앱 안 확인 창 */
+    ask({
+      title: '그림 삭제',
+      msg: '이 그림을 지울까요?',
+      items: ['메모의 글·표는 그대로 둡니다.'],
+      ok: '지우기', danger: true
+    }).then(function(yes){
+      if(!yes) return;
+      if(!list[i]) return;
+      list.splice(i, 1);
+      n.updated = Date.now();
+      persist(); updateMeta(n); renderImgs(n); paintEditor(); renderList();
+      if(bridge.ok && dirs[rawSlot(n)]) pushTxt(n);
+      say('그림 1장 삭제');
+    });
   }
   var lbList = [], lbAt = 0;
   function openLb(n, idx){
@@ -22778,21 +23044,29 @@ window.VisitPing = (function(){
     var label = (n.title || '').trim() || '제목 없음';
     var sm = slotMeta(slotOf(n));
     var where = (bridge.ok && dirs[slotOf(n)]) ? (sm.name + ' 폴더의 .txt 파일도 함께 지웁니다.') : '이 기기에서만 지웁니다.';
-    var msg = '「' + label + '」 메모를 삭제할까요?\n' + where;
-    if(!window.confirm(msg)) return;
-    var title = n.savedTitle || n.title;
-    var sk = slotOf(n);
-    var at = notes.indexOf(n);
-    notes = notes.filter(function(x){ return x.id !== n.id; });
-    if(!liveNotes().length) notes.push(newNote(sk));
-    cur = notes[Math.min(at, notes.length - 1)].id;
-    if(!slotOk(find(cur))) cur = '';
-    ensureCurInTab();
-    persist();
-    fill();
-    saveOrderFile();
-    say('삭제됨');
-    if(bridge.ok && (title || '').trim()){ post('/memo/delete', { title: title, slot: sk }).catch(function(){}); }
+    /* v146 — 브라우저 confirm 대신 앱 안 확인 창(360px 미니창에서도 버튼이 다 보입니다) */
+    ask({
+      title: '메모 삭제',
+      msg: '「' + label + '」 메모를 삭제할까요?',
+      items: [where],
+      ok: '삭제', danger: true
+    }).then(function(yes){
+      if(!yes) return;
+      if(!find(cur) || find(cur) !== n) return;
+      var title = n.savedTitle || n.title;
+      var sk = slotOf(n);
+      var at = notes.indexOf(n);
+      notes = notes.filter(function(x){ return x.id !== n.id; });
+      if(!liveNotes().length) notes.push(newNote(sk));
+      cur = notes[Math.min(at, notes.length - 1)].id;
+      if(!slotOk(find(cur))) cur = '';
+      ensureCurInTab();
+      persist();
+      fill();
+      saveOrderFile();
+      say('삭제됨');
+      if(bridge.ok && (title || '').trim()){ post('/memo/delete', { title: title, slot: sk }).catch(function(){}); }
+    });
   });
 
   /* ── .txt 내보내기 (런처가 없을 때도 다운로드로) ── */
@@ -23488,24 +23762,32 @@ window.VisitPing = (function(){
     if(f.fixed){ say('기본 똑똑수첩 폴더는 삭제할 수 없습니다 (이름·색은 바꿀 수 있습니다)'); return; }
     var cnt = 0;
     for(var i = 0; i < notes.length; i++){ if(rawSlot(notes[i]) === key) cnt++; }
-    var msg = '「' + f.name + '」 폴더를 삭제할까요?\n탭과 PC 폴더 연결만 끊고, PC 폴더의 실제 .txt 파일은 지우지 않습니다.';
-    if(cnt) msg += '\n이 폴더의 메모 ' + cnt + '개는 목록에서 사라집니다(이 기기에는 남겨 둡니다).';
-    if(!window.confirm(msg)) return;
-    folders = folders.filter(function(x){ return x.key !== key; });
-    delete dirs[key];
-    if(tab === key) tab = 'all';
-    if(!folderOf(tab) && tab !== 'all') tab = 'all';
-    if(!find(cur) || !slotOk(find(cur))){ var live = liveNotes(); cur = live.length ? live[0].id : ''; }
-    saveFolders();
-    try{ localStorage.setItem(TAB_KEY, tab); }catch(e){}
-    persist();
-    if(bridge.ok) post('/memo/dir', { slot: key, dir: '' }).catch(function(){});
-    if(mfEditKey === key){ mfModal.hidden = true; mfEditKey = null; }
-    qEl.value = ''; showHint('');
-    if(tab === 'all'){ pendingSlot = ''; }
-    else { ensureCurInTab(); }
-    fill();
-    say('폴더 삭제됨 · PC의 .txt 파일은 그대로입니다');
+    var items = ['탭과 PC 폴더 연결만 끊고, PC 폴더의 실제 .txt 파일은 지우지 않습니다.'];
+    if(cnt) items.push('이 폴더의 메모 ' + cnt + '개는 목록에서 사라집니다(이 기기에는 남겨 둡니다).');
+    /* v146 — 브라우저 confirm 대신 앱 안 확인 창 */
+    ask({
+      title: '폴더 삭제',
+      msg: '「' + f.name + '」 폴더를 삭제할까요?',
+      items: items,
+      ok: '삭제', danger: true
+    }).then(function(yes){
+      if(!yes) return;
+      folders = folders.filter(function(x){ return x.key !== key; });
+      delete dirs[key];
+      if(tab === key) tab = 'all';
+      if(!folderOf(tab) && tab !== 'all') tab = 'all';
+      if(!find(cur) || !slotOk(find(cur))){ var live = liveNotes(); cur = live.length ? live[0].id : ''; }
+      saveFolders();
+      try{ localStorage.setItem(TAB_KEY, tab); }catch(e){}
+      persist();
+      if(bridge.ok) post('/memo/dir', { slot: key, dir: '' }).catch(function(){});
+      if(mfEditKey === key){ mfModal.hidden = true; mfEditKey = null; }
+      qEl.value = ''; showHint('');
+      if(tab === 'all'){ pendingSlot = ''; }
+      else { ensureCurInTab(); }
+      fill();
+      say('폴더 삭제됨 · PC의 .txt 파일은 그대로입니다');
+    });
   }
 
   if(mfPal) mfPal.addEventListener('click', function(e){
@@ -24697,7 +24979,16 @@ window.VisitPing = (function(){
    · 결과 카드 — [📋 복사] 매칭된 본문 복사 · [📂 열기] 파일 열기
      카드를 누르면 전체 본문 보기 창이 열리고, 그 안에서 전체 복사·매칭 구간 복사·파일 열기/저장을 합니다.
    · 파일 열기: 브라우저가 여는 형식(txt·pdf·html·그림)은 새 창으로, 엑셀·워드·한글은 내려받기로 엽니다.
-   · 읽은 폴더 손잡이는 이 브라우저(IndexedDB)에만 남겨, 새로고침 뒤 [다시 읽기] 한 번으로 이어 씁니다.
+   · 읽은 폴더 손잡이는 이 브라우저(IndexedDB)에만 남겨, 새로고침 뒤 [다시 열기] 한 번으로 이어 씁니다.
+
+   ── v146 ──
+   · 최근 검색어: 입력한 키워드를 이 브라우저(localStorage)에 최근 8개까지 칩으로 남깁니다.
+     칩을 누르면 바로 재검색, ✕ 를 누르면 그 칩만 지웁니다(검색이 끝난 뒤 1.4초 쉬면 자동 기록, Enter·결과 열기에서도 기록).
+   · 최근에 연 폴더: 폴더 손잡이를 IndexedDB 에 1~3개 기억해 두고 [다시 열기] 버튼으로 권한 확인 1클릭에 이어 씁니다.
+     showDirectoryPicker 를 지원하지 않는 환경(파일 선택 대체)에서는 이 줄을 조용히 감춥니다.
+   · 본문 보기 강화: 줄 번호 + 매칭 키워드 하이라이트, 기본은 매칭 주변 문맥만(±4줄) 보여 주고
+     [전체 본문]으로 전환합니다. 엑셀(.xlsx)은 시트별 표로, .docx·.hwpx 는 표 칸을 탭으로 나눠 읽습니다.
+     구형 .hwp·.pdf 는 본문 대신 [원본 열기]로 자연스럽게 잇습니다.
 */
 (function(){
   'use strict';
@@ -24710,9 +25001,11 @@ window.VisitPing = (function(){
   var modesEl = $('gsModes'), modeAll = $('gsModeAll'), modePc = $('gsModePc'), modeN = $('gsModeN');
   var pickBtn = $('pcPick'), qEl = $('pcQ'), clearEl = $('pcClear');
   var lineEl = $('pcLine'), resEl = $('pcRes'), introEl = $('pcIntro'), bodyEl = $('pcBody');
-  var restoreEl = $('pcRestore'), restoreTx = $('pcRestoreTx'), restoreBtn = $('pcRestoreBtn');
+  var restoreEl = $('pcRestore'), restList = $('pcRestList');
+  var recentEl = $('pcRecent');
   var gsTop = modal.querySelector('.gs-top'), gsBody = $('gsBody'), gsFoot = modal.querySelector('.gs-foot');
   var pv = $('pcView'), pvTitle = $('pcvTitle'), pvMeta = $('pcvMeta'), pvBody = $('pcvBody');
+  var pvBar = $('pcvBar'), pvHits = $('pcvHits'), pvTgl = $('pcvTgl');
   var pvCopyAll = $('pcvCopyAll'), pvCopyHit = $('pcvCopyHit'), pvOpen = $('pcvOpen'), pvClose = $('pcvClose');
   var toastEl = document.getElementById('toast');
   if(!qEl || !resEl || !introEl) return;
@@ -24791,6 +25084,49 @@ window.VisitPing = (function(){
     var arr = [], n = Math.min(limit, items.length || 0), j;
     for(j = 0; j < n; j++) arr.push(next());
     return Promise.all(arr);
+  }
+
+  /* ── v146 · 최근 검색어 (이 브라우저에만 · 최대 8개) ── */
+  var QKEY = 'sangteol.pcRecentQ';
+  var MAX_RECENT_Q = 8;
+  var recentQ = [], qSaveTimer = 0, lastSavedQ = '';
+  function readRecentQ(){
+    try{
+      var a = JSON.parse(localStorage.getItem(QKEY) || '[]');
+      if(!Array.isArray(a)) return [];
+      return a.filter(function(s){ return typeof s === 'string' && s.trim(); }).slice(0, MAX_RECENT_Q);
+    }catch(e){ return []; }
+  }
+  function saveRecentQ(){
+    try{ localStorage.setItem(QKEY, JSON.stringify(recentQ.slice(0, MAX_RECENT_Q))); }catch(e){}
+  }
+  function pushRecentQ(q){
+    var s = String(q || '').replace(/\s+/g, ' ').trim();
+    if(s.length < 2) return;
+    var low = s.toLowerCase();
+    recentQ = recentQ.filter(function(x){ return x.toLowerCase() !== low; });
+    recentQ.unshift(s);
+    recentQ = recentQ.slice(0, MAX_RECENT_Q);
+    saveRecentQ();
+    renderRecentQ();
+  }
+  function dropRecentQ(q){
+    var low = String(q || '').toLowerCase();
+    recentQ = recentQ.filter(function(x){ return x.toLowerCase() !== low; });
+    if(lastSavedQ.toLowerCase() === low) lastSavedQ = '';
+    saveRecentQ();
+    renderRecentQ();
+  }
+  function renderRecentQ(){
+    if(!recentEl) return;
+    if(!recentQ.length){ recentEl.hidden = true; recentEl.innerHTML = ''; return; }
+    recentEl.hidden = false;
+    recentEl.innerHTML = '<span class="pc-rec-l">최근</span>' + recentQ.map(function(q){
+      return '<span class="pc-rec">' +
+        '<button class="pc-rec-q" type="button" data-q="' + esc(q) + '" title="' + esc(q) + ' 다시 검색">' + esc(q) + '</button>' +
+        '<button class="pc-rec-x" type="button" data-qx="' + esc(q) + '" aria-label="' + esc(q) + ' 지우기" title="최근 검색어에서 지우기">✕</button>' +
+      '</span>';
+    }).join('');
   }
 
   /* ── 상태 줄 ── */
@@ -25069,14 +25405,20 @@ window.VisitPing = (function(){
   function tidy(s){
     return String(s || '')
       .replace(/\r\n?/g, '\n')
-      .replace(/[ \t\u00a0]+/g, ' ')
+      /* v146 — 표칸 구분용 탭은 살리고, 공백만 줄입니다(docx·hwpx 표) */
+      .replace(/[ \u00a0]+/g, ' ')
+      .replace(/ *\t[ \t]*/g, '\t')
       .replace(/ *\n */g, '\n')
+      .replace(/\t+\n/g, '\n')
       .replace(/\n{3,}/g, '\n\n')
       .replace(/\u0000/g, '')
       .trim();
   }
 
-  /* ── 엑셀 ── */
+  /* ── 엑셀 ──
+     v146 — 본문 검색용 글자뿐 아니라 시트별 표(grid)도 함께 남깁니다.
+     보기 창은 이 grid 로 표를 그리고, 검색·복사는 예전처럼 ' | ' 로 이은 글자를 씁니다. */
+  var MAX_SHEET_ROWS = 600, MAX_SHEET_COLS = 40, MAX_SHEET_CELLS = 40000;
   function sharedStrings(xml){
     var s = String(xml || '').replace(/<(\w+:)?rPh\b[\s\S]*?<\/(\w+:)?rPh>/g, '');
     var out = [], re = /<(\w+:)?si\b[^>]*>([\s\S]*?)<\/(\w+:)?si>/g, m;
@@ -25087,39 +25429,54 @@ window.VisitPing = (function(){
     }
     return out;
   }
-  function sheetText(xml, shared){
+  function cellText(cell, shared){
+    var t = cell.getAttribute('t') || '', v = '', q;
+    if(t === 's'){
+      var ve = cell.getElementsByTagName('v')[0];
+      var si = ve ? parseInt(ve.textContent, 10) : -1;
+      v = (si >= 0 && shared[si] != null) ? shared[si] : '';
+    } else if(t === 'inlineStr'){
+      var ts = cell.getElementsByTagName('t');
+      for(q = 0; q < ts.length; q++) v += ts[q].textContent || '';
+    } else {
+      var v2 = cell.getElementsByTagName('v')[0];
+      v = v2 ? (v2.textContent || '') : '';
+    }
+    return String(v).replace(/\s+/g, ' ').trim();
+  }
+  function colOf(ref){
+    var m = /^([A-Za-z]+)/.exec(String(ref || ''));
+    if(!m) return -1;
+    var s = m[1].toUpperCase(), n = 0, i;
+    for(i = 0; i < s.length; i++) n = n * 26 + (s.charCodeAt(i) - 64);
+    return n - 1;
+  }
+  function sheetGrid(xml, shared){
     var doc = null;
     try{ doc = new DOMParser().parseFromString(xml, 'application/xml'); }catch(e){}
     if(!doc || !doc.documentElement || doc.getElementsByTagName('parsererror').length){
-      /* 파싱이 안 되면 글자만이라도 */
-      return tidy(unxml(String(xml || '').replace(/<[^>]*>/g, ' ')));
+      /* 파싱이 안 되면 글자만이라도 — 한 줄씩 */
+      var raw = tidy(unxml(String(xml || '').replace(/<[^>]*>/g, ' ')));
+      return raw ? raw.split('\n').map(function(l){ return [l]; }) : [];
     }
-    var rows = doc.getElementsByTagName('row'), out = [], len = 0, r;
-    for(r = 0; r < rows.length && r < 4000; r++){
-      var cells = rows[r].getElementsByTagName('c'), line = [], c;
+    var rowsEl = doc.getElementsByTagName('row'), out = [], total = 0, r, c;
+    for(r = 0; r < rowsEl.length && out.length < MAX_SHEET_ROWS && total < MAX_SHEET_CELLS; r++){
+      var cells = rowsEl[r].getElementsByTagName('c'), line = [];
       for(c = 0; c < cells.length; c++){
-        var cell = cells[c], t = cell.getAttribute('t') || '', v = '';
-        if(t === 's'){
-          var ve = cell.getElementsByTagName('v')[0];
-          var si = ve ? parseInt(ve.textContent, 10) : -1;
-          v = (si >= 0 && shared[si] != null) ? shared[si] : '';
-        } else if(t === 'inlineStr'){
-          var ts = cell.getElementsByTagName('t'), q;
-          for(q = 0; q < ts.length; q++) v += ts[q].textContent || '';
-        } else {
-          var v2 = cell.getElementsByTagName('v')[0];
-          v = v2 ? (v2.textContent || '') : '';
-        }
-        v = String(v).replace(/\s+/g, ' ').trim();
-        if(v) line.push(v);
+        var cell = cells[c], col = colOf(cell.getAttribute('r'));
+        if(col < 0) col = line.length;
+        if(col >= MAX_SHEET_COLS) continue;
+        var val = cellText(cell, shared);
+        while(line.length < col) line.push('');
+        line[col] = val;
+        total++;
       }
-      if(line.length){
-        var row = line.join(' | ');
-        out.push(row); len += row.length + 1;
-        if(len > MAX_CHARS) break;
-      }
+      while(line.length && !String(line[line.length - 1] || '').trim()) line.pop();
+      var any = false;
+      for(c = 0; c < line.length; c++){ if(String(line[c] || '').trim()){ any = true; break; } }
+      if(any) out.push(line);
     }
-    return tidy(out.join('\n'));
+    return out;
   }
   function sheetNames(buf, map){
     /* workbook.xml 의 탭 순서 + rels 의 파일 이름을 이어 붙입니다. 안 되면 파일 이름 순서. */
@@ -25153,7 +25510,7 @@ window.VisitPing = (function(){
       });
     }).catch(function(){ return []; });
   }
-  function xlsxText(buf){
+  function xlsxPack(buf){
     var map = zipMap(buf);
     return Promise.all([
       zipText(buf, map, 'xl/sharedStrings.xml'),
@@ -25166,24 +25523,29 @@ window.VisitPing = (function(){
           .sort(function(a, b){ return (parseInt(a.replace(/\D/g, ''), 10) || 0) - (parseInt(b.replace(/\D/g, ''), 10) || 0); })
           .map(function(n, i){ return { name:'시트 ' + (i + 1), file:n }; });
       }
-      var out = [], idx = 0;
+      var out = [], packs = [], idx = 0, chars = 0;
       function step(){
-        if(idx >= sheets.length || out.join('\n').length > MAX_CHARS) return Promise.resolve(out);
+        if(idx >= sheets.length || chars > MAX_CHARS) return Promise.resolve();
         var sh = sheets[idx++];
         return zipText(buf, map, sh.file).then(function(xml){
           if(xml){
-            var t = sheetText(xml, shared);
-            if(t) out.push('[' + sh.name + ']\n' + t);
+            var rows = sheetGrid(xml, shared);
+            if(rows.length){
+              packs.push({ name:sh.name, rows:rows });
+              var t = rows.map(function(r){ return r.join(' | '); }).join('\n');
+              out.push('[' + sh.name + ']\n' + t);
+              chars += t.length + sh.name.length + 4;
+            }
           }
           return step();
         }, function(){ return step(); });
       }
-      return step().then(function(){ return out.join('\n\n'); });
+      return step().then(function(){ return { text: out.join('\n\n'), sheets: packs }; });
     });
   }
 
-  /* ── 한글 HWPX · 워드 DOCX (XML 안의 글자만) ── */
-  function xmlText(xml, brk){
+  /* ── 한글 HWPX · 워드 DOCX (XML 안의 글자 · 표칸은 탭으로) ── */
+  function xmlText(xml, brk, cellTag){
     var doc = null;
     try{ doc = new DOMParser().parseFromString(xml, 'application/xml'); }catch(e){}
     if(!doc || !doc.documentElement || doc.getElementsByTagName('parsererror').length){
@@ -25200,15 +25562,18 @@ window.VisitPing = (function(){
         if(n.nodeType !== 1) continue;
         var ln = String(n.localName || n.nodeName || '').toLowerCase();
         if(ln === 'rph' || ln === 'ln' || ln === 'annotation') continue;
+        if(ln === 'tab' || ln === 'ptab'){ out.push('\t'); continue; }
+        var isCell = !!cellTag[ln];
         var br = !!brk[ln];
         if(br) nl();
         walk(n, depth + 1);
+        if(isCell) out.push('\t');
         if(br) nl();
       }
     })(doc.documentElement, 0);
     return tidy(out.join(''));
   }
-  function zipPartsText(buf, re, brk){
+  function zipPartsText(buf, re, brk, cellTag){
     var map = zipMap(buf);
     var names = Object.keys(map).filter(function(n){ return re.test(n); })
       .sort(function(a, b){ return (parseInt(a.replace(/\D/g, ''), 10) || 0) - (parseInt(b.replace(/\D/g, ''), 10) || 0); });
@@ -25217,20 +25582,21 @@ window.VisitPing = (function(){
       if(i >= names.length || out.join('\n').length > MAX_CHARS) return Promise.resolve(out.join('\n\n'));
       var n = names[i++];
       return zipText(buf, map, n).then(function(xml){
-        var t = xmlText(xml, brk);
+        var t = xmlText(xml, brk, cellTag);
         if(t) out.push(t);
         return step();
       }, function(){ return step(); });
     }
     return step();
   }
-  function hwpxText(buf){ return zipPartsText(buf, /^contents\/section\d*\.xml$/, { p:1, br:1, tr:1, linebreak:1 }); }
-  function docxText(buf){ return zipPartsText(buf, /^word\/document\d*\.xml$/, { p:1, br:1, tr:1, tab:0 }); }
+  var XML_CELL = { tc:1, cell:1 };
+  function hwpxText(buf){ return zipPartsText(buf, /^contents\/section\d*\.xml$/, { p:1, br:1, tr:1, linebreak:1 }, XML_CELL); }
+  function docxText(buf){ return zipPartsText(buf, /^word\/document\d*\.xml$/, { p:1, br:1, tr:1 }, XML_CELL); }
 
   function extractEntry(e){
     return readBuf(e.file).then(function(buf){
       if(TEXT_EXT[e.ext]) return decodeText(buf);
-      if(e.ext === 'xlsx') return xlsxText(buf);
+      if(e.ext === 'xlsx') return xlsxPack(buf).then(function(d){ e.sheets = d.sheets || null; return d.text; });
       if(e.ext === 'hwpx') return hwpxText(buf);
       if(e.ext === 'docx') return docxText(buf);
       return '';
@@ -25487,26 +25853,156 @@ window.VisitPing = (function(){
     setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(err){} }, 120000);
   }
 
-  /* ══════════ ⑥ 전체 본문 보기 창 ══════════ */
+  /* ══════════ ⑥ 전체 본문 보기 창 ══════════
+     v146 — 줄 번호·매칭 줄 표시, 기본은 매칭 주변(±4줄)만 보여 주고 [전체 본문]으로 전환.
+     .xlsx 는 시트별 표, .pdf·구형 .hwp 는 [원본 열기]로 자연스럽게 이어 줍니다. */
+  var PV_CTX = 4;            /* 매칭 줄 위아래로 보여 줄 줄 수 */
+  var PV_MAX_SEG = 14;       /* 매칭 구간(묶음) 최대 개수 */
+  var PV_FULL_CHARS = 60000; /* 전체 본문으로 볼 때 보여 주는 글자 수 */
+  var pvMode = 'ctx';
+  var pvHitLines = [];
+
+  function linesOfText(text){ return String(text || '').split('\n'); }
+  function matchLinesOf(lines, nts){
+    var out = [], i, j;
+    if(!nts.length) return out;
+    for(i = 0; i < lines.length; i++){
+      var n = norm(lines[i]);
+      if(!n) continue;
+      for(j = 0; j < nts.length; j++){
+        if(nts[j] && n.indexOf(nts[j]) >= 0){ out.push(i); break; }
+      }
+    }
+    return out;
+  }
+  function lineHtml(idx, text){
+    var hit = false;
+    if(curToks.length && text){
+      var n = norm(text);
+      for(var i = 0; i < curToks.length; i++){ if(curToks[i] && n.indexOf(curToks[i]) >= 0){ hit = true; break; } }
+    }
+    return '<div class="pcv-ln' + (hit ? ' hit' : '') + '"><span class="pcv-no">' + (idx + 1) + '</span>' +
+      '<span class="pcv-tx">' + (text ? highlight(text, curToks) : '&nbsp;') + '</span></div>';
+  }
+  function linesHtml(e, all){
+    var lines = linesOfText(e.text);
+    var html = [], i;
+    if(all){
+      var cut = 0, shown = 0;
+      for(i = 0; i < lines.length && shown < 1600 && cut < PV_FULL_CHARS; i++){
+        html.push(lineHtml(i, lines[i]));
+        cut += lines[i].length + 1;
+        shown++;
+      }
+      if(i < lines.length){
+        html.push('<div class="pcv-cut">… 여기까지 보여 줍니다 · [매칭 구간 복사]·[본문 복사]는 전체를 복사합니다</div>');
+      }
+      return html.join('');
+    }
+    var hits = pvHitLines, segs = [], last = null;
+    for(i = 0; i < hits.length; i++){
+      var a = Math.max(0, hits[i] - PV_CTX), b = Math.min(lines.length - 1, hits[i] + PV_CTX);
+      if(last && a <= last[1] + 1){ last[1] = Math.max(last[1], b); }
+      else { last = [a, b]; segs.push(last); }
+    }
+    if(segs.length > PV_MAX_SEG){
+      html.push('<div class="pcv-cut">매칭이 ' + commafy(hits.length) + '줄이라 앞 ' + PV_MAX_SEG + '곳만 보여 줍니다 · [전체 본문]으로 모두 볼 수 있습니다</div>');
+      segs = segs.slice(0, PV_MAX_SEG);
+    }
+    var prevEnd = -1;
+    for(i = 0; i < segs.length; i++){
+      var s = segs[i][0], en = segs[i][1], j;
+      if(s > prevEnd + 1){
+        html.push('<div class="pcv-gap">⋯ ' + commafy(s - prevEnd - 1) + '줄 건너뜀</div>');
+      }
+      for(j = s; j <= en; j++) html.push(lineHtml(j, lines[j]));
+      prevEnd = en;
+    }
+    return html.join('');
+  }
+  function sheetTablesHtml(e){
+    var out = [], si, ri, ci;
+    for(si = 0; si < e.sheets.length; si++){
+      var sh = e.sheets[si] || { name:'시트', rows:[] };
+      var rows = sh.rows || [], shown = rows.slice(0, 200);
+      out.push('<div class="pcv-sh"><b>' + esc(sh.name || ('시트 ' + (si + 1))) + '</b>' +
+        '<span>' + commafy(rows.length) + '줄' + (rows.length > shown.length ? ' 중 ' + shown.length + '줄' : '') + '</span></div>');
+      out.push('<div class="pcv-tbw"><table class="pcv-tb"><tbody>');
+      for(ri = 0; ri < shown.length; ri++){
+        var row = shown[ri] || [];
+        out.push('<tr>');
+        for(ci = 0; ci < row.length; ci++){
+          var cell = String(row[ci] == null ? '' : row[ci]).slice(0, 140);
+          out.push('<td>' + (cell ? highlight(cell, curToks) : '') + '</td>');
+        }
+        out.push('</tr>');
+      }
+      out.push('</tbody></table></div>');
+    }
+    return out.join('');
+  }
+  function paintPreview(scrollToHit){
+    var e = viewEntry;
+    if(!e || !pv) return;
+    var hasTable = !!(e.sheets && e.sheets.length);
+    pvHitLines = (e.state === 'text' && !hasTable) ? matchLinesOf(linesOfText(e.text), curToks) : [];
+    if(pvBar){
+      var note = '';
+      if(hasTable) note = '시트 ' + commafy(e.sheets.length) + '개 · 표로 보기';
+      else if(e.state === 'text') note = pvHitLines.length ? ('매칭 ' + commafy(pvHitLines.length) + '줄') : '매칭 없음';
+      if(pvHits) pvHits.textContent = note;
+      pvBar.hidden = !(hasTable || e.state === 'text');
+    }
+    if(pvTgl){
+      var canCtx = !hasTable && pvHitLines.length > 0;
+      pvTgl.hidden = !canCtx;
+      if(canCtx){
+        var ctx = pvMode !== 'all';
+        pvTgl.textContent = ctx ? '주변 문맥' : '전체 본문';
+        pvTgl.setAttribute('aria-pressed', ctx ? 'true' : 'false');
+        pvTgl.title = ctx ? '누르면 전체 본문을 보여 줍니다' : '누르면 매칭된 곳 주변만 보여 줍니다';
+      }
+    }
+    pvBody.className = 'pcv-body';
+    if(hasTable){
+      pvBody.innerHTML = sheetTablesHtml(e);
+    } else if(e.state === 'text'){
+      pvBody.classList.add('lines');
+      pvBody.innerHTML = linesHtml(e, pvMode === 'all' || !pvHitLines.length);
+    } else if(TEXT_EXT[e.ext] || ZIP_EXT[e.ext]){
+      pvBody.innerHTML = '<span class="pcv-cut">본문을 아직 읽지 못했습니다(' + esc(stateLabel(e)) + ') · [파일 열기]로 원본을 여세요.</span>';
+    } else {
+      var ext = e.ext || '';
+      var msg = ext === 'pdf'
+        ? 'PDF 는 브라우저가 바로 열어 줍니다 · 아래 [PDF 열기]를 누르면 새 창에서 보입니다.'
+        : '이 형식은 본문을 읽지 않습니다(구형 .hwp·.xls·.doc 등) · [원본 열기]로 열어 주세요.';
+      pvBody.innerHTML = '<span class="pcv-cut">' + esc(msg) + '</span>';
+      var ib = document.createElement('button');
+      ib.type = 'button';
+      ib.className = 'pcv-b primary pcv-inline';
+      ib.textContent = ext === 'pdf' ? '📄 PDF 열기' : '📂 원본 열기';
+      ib.addEventListener('click', function(){ openFile(e); });
+      pvBody.appendChild(ib);
+    }
+    if(pvCopyAll) pvCopyAll.disabled = e.state !== 'text';
+    if(pvCopyHit) pvCopyHit.disabled = e.state !== 'text';
+    if(scrollToHit !== false){
+      try{
+        var hit = pvBody.querySelector('.pcv-ln mark');
+        if(pvMode !== 'all' && hit && hit.offsetTop > pvBody.clientHeight * 0.5) pvBody.scrollTop = Math.max(0, hit.offsetTop - 16);
+        else pvBody.scrollTop = 0;
+      }catch(err){}
+    }
+  }
   function openPreview(e){
     if(!e) return;
     viewEntry = e;
     if(!pv) return;
+    pvMode = 'ctx';
     pvTitle.textContent = e.name;
     pvMeta.textContent = e.path + ' · ' + fmtSize(e.size) + ' · ' + stateLabel(e);
-    if(e.state === 'text'){
-      var body = e.text.length > 60000 ? e.text.slice(0, 60000) : e.text;
-      pvBody.innerHTML = highlight(body, curToks) +
-        (e.text.length > 60000 ? '<span class="pcv-cut">… 앞부분 60,000자만 보여 줍니다 · [본문 복사]는 전체를 복사합니다</span>' : '');
-    } else if(TEXT_EXT[e.ext] || ZIP_EXT[e.ext]){
-      pvBody.innerHTML = '<span class="pcv-cut">본문을 아직 읽지 못했습니다(' + esc(stateLabel(e)) + ') · [파일 열기]로 원본을 여세요.</span>';
-    } else {
-      pvBody.innerHTML = '<span class="pcv-cut">이 형식은 본문을 읽지 않습니다(구형 .hwp·.xls·.doc 등) · [파일 열기]로 원본을 여세요.</span>';
-    }
-    if(pvCopyAll) pvCopyAll.disabled = e.state !== 'text';
-    if(pvCopyHit) pvCopyHit.disabled = e.state !== 'text';
     pv.hidden = false;
-    try{ pvBody.scrollTop = 0; }catch(err){}
+    paintPreview();
   }
   function closePreview(){
     if(!pv || pv.hidden) return false;
@@ -25535,7 +26031,11 @@ window.VisitPing = (function(){
     }
   }
 
-  /* ══════════ ⑧ 지난 폴더 (IndexedDB) ══════════ */
+  /* ┄┄┄┄┄┄┄┄┄ ⑧ 지난 폴더 (IndexedDB) ┄┄┄┄┄┄┄┄┄
+     v146 — 마지막 한 개([last]) 대신 최근 3개([recent])를 기억합니다.
+     예전에 저장된 [last] 는 목록이 비어 있을 때 그대로 이어 받습니다. */
+  var MAX_DIRS = 3;
+  var savedDirs = [];
   function idbOpen(){
     return new Promise(function(res, rej){
       if(!window.indexedDB) return rej(new Error('no-idb'));
@@ -25546,21 +26046,12 @@ window.VisitPing = (function(){
       rq.onerror = function(){ rej(rq.error || new Error('idb')); };
     });
   }
-  function saveHandle(h){
-    idbOpen().then(function(db){
-      try{
-        var tx = db.transaction('h', 'readwrite');
-        tx.objectStore('h').put(h, 'last');
-        tx.oncomplete = function(){ try{ db.close(); }catch(e){} };
-      }catch(e){ try{ db.close(); }catch(e2){} }
-    }).catch(function(){});
-  }
-  function loadHandle(){
+  function idbGet(key){
     return idbOpen().then(function(db){
       return new Promise(function(res){
         try{
           var tx = db.transaction('h', 'readonly');
-          var rq = tx.objectStore('h').get('last');
+          var rq = tx.objectStore('h').get(key);
           rq.onsuccess = function(){ res(rq.result || null); };
           rq.onerror = function(){ res(null); };
           tx.oncomplete = function(){ try{ db.close(); }catch(e){} };
@@ -25568,15 +26059,62 @@ window.VisitPing = (function(){
       });
     }).catch(function(){ return null; });
   }
-  function showRestore(){
-    if(!restoreEl || !restoreTx || !savedHandle) return;
-    restoreTx.textContent = '지난 폴더 · ' + (savedHandle.name || '선택한 폴더');
-    restoreEl.hidden = false;
+  function idbPut(key, val){
+    return idbOpen().then(function(db){
+      return new Promise(function(res){
+        try{
+          var tx = db.transaction('h', 'readwrite');
+          tx.objectStore('h').put(val, key);
+          tx.oncomplete = function(){ try{ db.close(); }catch(e){} res(true); };
+          tx.onerror = function(){ try{ db.close(); }catch(e){} res(false); };
+        }catch(e){ res(false); }
+      });
+    }).catch(function(){ return false; });
   }
-  function restoreLast(){
-    if(!savedHandle) return;
-    var h = savedHandle;
-    function go(){ scanHandle(h); saveHandle(h); if(restoreEl) restoreEl.hidden = true; }
+  function dirKey(h){ return String((h && h.name) || '').trim().toLowerCase(); }
+  function saveHandle(h){
+    if(!h) return;
+    var k = dirKey(h);
+    savedDirs = savedDirs.filter(function(x){ return dirKey(x) !== k; });
+    savedDirs.unshift(h);
+    savedDirs = savedDirs.slice(0, MAX_DIRS);
+    idbPut('recent', savedDirs);
+    idbPut('last', h);
+    showRestore();
+  }
+  function loadHandle(){
+    return Promise.all([idbGet('recent'), idbGet('last')]).then(function(r){
+      var list = Array.isArray(r[0]) ? r[0].slice() : [];
+      if(!list.length && r[1]) list = [r[1]];   /* 예전 한 개 저장본 이어 받기 */
+      var out = [], seen = {}, i;
+      for(i = 0; i < list.length; i++){
+        var h = list[i];
+        if(!h || !dirKey(h)) continue;
+        var k = dirKey(h);
+        if(seen[k]) continue;
+        seen[k] = 1;
+        out.push(h);
+        if(out.length >= MAX_DIRS) break;
+      }
+      return out;
+    }).catch(function(){ return []; });
+  }
+  function showRestore(){
+    if(!restoreEl || !restList) return;
+    /* 폴더 손잡이를 쓸 수 없는 환경(파일 선택 대체)에서는 조용히 감춥니다 */
+    if(!window.showDirectoryPicker || !savedDirs.length){ restoreEl.hidden = true; return; }
+    restoreEl.hidden = false;
+    restList.innerHTML = savedDirs.map(function(h, i){
+      var nm = h.name || '선택한 폴더';
+      return '<button class="pc-rest-go" type="button" data-dir="' + i + '" title="' + esc(nm) + ' 폴더를 다시 읽습니다(권한 확인 1클릭)">' +
+        '<span class="pc-rest-nm">' + esc(nm) + '</span>' +
+        '<span class="pc-rest-tx">다시 열기</span></button>';
+    }).join('');
+  }
+  function openSavedDir(i){
+    var h = savedDirs[i];
+    if(!h) return;
+    function go(){ scanHandle(h); saveHandle(h); }
     if(h.queryPermission){
       h.queryPermission({ mode:'read' }).then(function(p){
         if(p === 'granted'){ go(); return; }
@@ -25587,24 +26125,61 @@ window.VisitPing = (function(){
       }).catch(function(){ go(); });
     } else go();
   }
-  loadHandle().then(function(h){ if(h){ savedHandle = h; showRestore(); } });
+  function restoreLast(){ if(savedDirs[0]) openSavedDir(0); }
+  loadHandle().then(function(list){
+    savedDirs = list || [];
+    if(savedDirs.length) savedHandle = savedDirs[0];
+    showRestore();
+  });
 
   /* ══════════ ⑨ 이벤트 ══════════ */
+  recentQ = readRecentQ();
+  renderRecentQ();
   if(modeAll) modeAll.addEventListener('click', function(){ setMode(false); });
   if(modePc)  modePc.addEventListener('click', function(){ setMode(true); });
   if(pickBtn) pickBtn.addEventListener('click', function(){ pick(); });
-  if(restoreBtn) restoreBtn.addEventListener('click', restoreLast);
+  if(restList) restList.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('.pc-rest-go') : null;
+    if(!b) return;
+    openSavedDir(parseInt(b.getAttribute('data-dir'), 10) || 0);
+  });
+  if(recentEl) recentEl.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if(!b) return;
+    if(b.hasAttribute('data-qx')){ dropRecentQ(b.getAttribute('data-qx')); return; }
+    var q = b.getAttribute('data-q');
+    if(q == null) return;
+    qEl.value = q;
+    if(clearEl) clearEl.classList.toggle('on', !!q);
+    pushRecentQ(q);
+    runSearch();
+    if(bodyEl) bodyEl.scrollTop = 0;
+    try{ qEl.focus({ preventScroll:true }); }catch(err){ try{ qEl.focus(); }catch(err2){} }
+  });
   if(qEl){
     qEl.addEventListener('input', function(){
       clearEl && clearEl.classList.toggle('on', !!qEl.value);
       runSearch();
       if(bodyEl) bodyEl.scrollTop = 0;
+      /* v146 — 타이핑이 멈춘 뒤 1.4초 뒤에만 최근 검색어로 남깁니다(글자마다 쌓이지 않게) */
+      clearTimeout(qSaveTimer);
+      qSaveTimer = setTimeout(function(){
+        var q = qEl.value;
+        if(!q || q === lastSavedQ || q.trim().length < 2) return;
+        if(!results.length) return;
+        lastSavedQ = q;
+        pushRecentQ(q);
+      }, 1400);
     });
     qEl.addEventListener('keydown', function(e){
       var k = e.key;
       if(k === 'ArrowDown'){ e.preventDefault(); if(results.length){ sel = (sel + 1 + results.length) % results.length; syncSel(); } }
       else if(k === 'ArrowUp'){ e.preventDefault(); if(results.length){ sel = (sel - 1 + results.length) % results.length; syncSel(); } }
-      else if(k === 'Enter'){ e.preventDefault(); if(sel >= 0 && results[sel]) openPreview(results[sel].e); }
+      else if(k === 'Enter'){
+        e.preventDefault();
+        if(qEl.value.trim().length >= 1 && results.length){ lastSavedQ = qEl.value; pushRecentQ(qEl.value); }
+        if(sel >= 0 && results[sel]) openPreview(results[sel].e);
+      }
       else if(k === 'Escape'){
         if(closePreview()){ e.preventDefault(); e.stopPropagation(); }
       }
@@ -25625,6 +26200,7 @@ window.VisitPing = (function(){
       if(!r) return;
       e.preventDefault();
       e.stopPropagation();
+      if(lastQuery && lastQuery.trim().length >= 2){ lastSavedQ = lastQuery; pushRecentQ(lastQuery); }
       var act = b.getAttribute('data-act');
       if(act === 'copy') copyText(hitText(r.e));
       else if(act === 'open') openFile(r.e);
@@ -25634,7 +26210,10 @@ window.VisitPing = (function(){
     var row = e.target && e.target.closest ? e.target.closest('.pc-row') : null;
     if(row){
       var j = parseInt(row.getAttribute('data-i'), 10);
-      if(!isNaN(j) && results[j]) openPreview(results[j].e);
+      if(!isNaN(j) && results[j]){
+        if(lastQuery && lastQuery.trim().length >= 2){ lastSavedQ = lastQuery; pushRecentQ(lastQuery); }
+        openPreview(results[j].e);
+      }
     }
   });
   resEl.addEventListener('keydown', function(e){
@@ -25649,6 +26228,11 @@ window.VisitPing = (function(){
 
   if(pvClose) pvClose.addEventListener('click', function(){ closePreview(); });
   if(pv) pv.addEventListener('click', function(e){ if(e.target === pv) closePreview(); });
+  if(pvTgl) pvTgl.addEventListener('click', function(){
+    pvMode = (pvMode === 'all') ? 'ctx' : 'all';
+    paintPreview(false);
+    try{ pvBody.scrollTop = 0; }catch(e){}
+  });
   if(pvCopyAll) pvCopyAll.addEventListener('click', function(){ if(viewEntry) copyText(viewEntry.text); });
   if(pvCopyHit) pvCopyHit.addEventListener('click', function(){ if(viewEntry) copyText(hitText(viewEntry) || viewEntry.text.slice(0, 1200)); });
   if(pvOpen) pvOpen.addEventListener('click', function(){ if(viewEntry) openFile(viewEntry); });
@@ -25683,17 +26267,28 @@ window.VisitPing = (function(){
   };
 
   /* ── 확인용 손잡이 (자동 점검) ── */
+  function b64Bytes(s){
+    var bin = '';
+    try{ bin = atob(String(s || '')); }catch(e){ return new Uint8Array(0); }
+    var a = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    return a;
+  }
   window.__pcTest = {
     reset: function(list){
       scanSeq++;
       files = []; results = []; sel = -1; textChars = 0;
       folderName = '테스트 폴더';
       var jobs = (list || []).map(function(o){
-        var data = o.bytes ? new Uint8Array(o.bytes) : (o.text != null ? o.text : '');
+        var data = o.b64 ? b64Bytes(o.b64) : (o.bytes ? new Uint8Array(o.bytes) : (o.text != null ? o.text : ''));
         var f = new File([data], o.name);
         var e = makeEntry(o.name, o.path || o.name, f);
         files.push(e);
-        if(o.text != null){ e.text = o.text; e.nText = norm(o.text); e.state = 'text'; return null; }
+        if(o.text != null){
+          e.text = o.text; e.nText = norm(o.text); e.state = 'text';
+          if(o.sheets) e.sheets = o.sheets;
+          return null;
+        }
         return extractEntry(e).catch(function(){});
       });
       return Promise.all(jobs).then(function(){
@@ -25708,11 +26303,28 @@ window.VisitPing = (function(){
     scan: function(h){ return scanHandle(h); },
     search: function(q){ qEl.value = q; runSearch(); return results.length; },
     view: function(i){ if(results[i]) openPreview(results[i].e); },
+    recent: function(){ return recentQ.slice(); },
+    pushRecent: pushRecentQ,
+    dropRecent: dropRecentQ,
+    dirs: function(){ return savedDirs.map(function(h){ return (h && h.name) || ''; }); },
+    preview: function(){
+      return {
+        open: !!pv && !pv.hidden,
+        mode: pvMode,
+        hits: pvHitLines.length,
+        lines: pvBody ? pvBody.querySelectorAll('.pcv-ln').length : 0,
+        marks: pvBody ? pvBody.querySelectorAll('.pcv-ln mark').length : 0,
+        tables: pvBody ? pvBody.querySelectorAll('.pcv-tb').length : 0,
+        title: pvTitle ? pvTitle.textContent : ''
+      };
+    },
+    toggle: function(){ if(pvTgl) pvTgl.click(); },
     state: function(){
       return {
         mode: pcOn,
         n: files.length,
         q: qEl.value,
+        sheets: files.filter(function(x){ return x.sheets && x.sheets.length; }).map(function(x){ return x.name + ':' + x.sheets.length; }),
         rows: results.slice(0, 12).map(function(r){ return r.e.path + ' :: ' + r.e.state; })
       };
     }

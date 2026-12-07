@@ -25,8 +25,84 @@
     try{ return JSON.parse(localStorage.getItem(SEL_KEY) || 'null'); }catch(e){ return null; }
   }
 
+  /* ── v146 — 자주 보는 기종 고정 (최대 6개 · 이 기기에만 저장) ──
+     · [📌 고정] 은 지금 고른 기종을 맨 앞에 넣습니다. 6개를 넘으면 가장 오래된 것을 뺍니다.
+     · 고정한 기종은 계열 탭 · 모델 선택 위에 칩으로 늘 떠 있어 한 번에 전환할 수 있습니다.
+     · 360px 미니창에서도 깨지지 않게 칩은 줄바꿈되고, 이름이 길면 … 로 줄입니다. */
+  var PINS_KEY = 'sangrokRepairPins', MAX_PINS = 6;
+  var pins = readPins();
+  function readPins(){
+    try{
+      var a = JSON.parse(localStorage.getItem(PINS_KEY) || '[]');
+      if(!Array.isArray(a)) return [];
+      var out = [], i;
+      for(i = 0; i < a.length; i++){
+        if(typeof a[i] === 'string' && out.indexOf(a[i]) < 0) out.push(a[i]);
+      }
+      return out.slice(0, MAX_PINS);
+    }catch(e){ return []; }
+  }
+  function savePins(){
+    try{ localStorage.setItem(PINS_KEY, JSON.stringify(pins)); }catch(e){}
+  }
+  function modelByCode(code){
+    for(var i = 0; i < REPAIR_PRICES.length; i++){ if(REPAIR_PRICES[i].model === code) return REPAIR_PRICES[i]; }
+    return null;
+  }
+  function pinName(m){
+    return String((m && m.name) || '').replace(/^갤럭시\s*/, '').replace(/\s*5G$/, '');
+  }
+  function renderPins(){
+    if(!elPins) return;
+    /* 단가표에서 빠진 기종은 조용히 정리 */
+    var before = pins.length;
+    pins = pins.filter(function(code){ return !!modelByCode(code); });
+    if(pins.length !== before) savePins();
+    if(!pins.length){ elPins.hidden = true; elPins.innerHTML = ''; syncPinBtn(); return; }
+    elPins.hidden = false;
+    elPins.innerHTML = '<span class="rp-pins-l" title="자주 보는 기종">📌</span>' + pins.map(function(code){
+      var m = modelByCode(code);
+      if(!m) return '';
+      var on = !!(model && model.model === code);
+      return '<span class="rp-pch' + (on ? ' on' : '') + '">' +
+        '<button class="rp-pgo" type="button" data-pin="' + chgEsc(code) + '" title="' + chgEsc(m.name + ' (' + code + ')') + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + chgEsc(pinName(m)) + '</button>' +
+        '<button class="rp-px" type="button" data-unpin="' + chgEsc(code) + '" title="고정 해제" aria-label="' + chgEsc(m.name) + ' 고정 해제">✕</button>' +
+      '</span>';
+    }).join('');
+    syncPinBtn();
+  }
+  function syncPinBtn(){
+    if(!elPin) return;
+    var on = !!(model && pins.indexOf(model.model) >= 0);
+    elPin.classList.toggle('on', on);
+    elPin.setAttribute('aria-pressed', on ? 'true' : 'false');
+    elPin.textContent = on ? '📌 고정됨' : '📌 고정';
+    elPin.title = on ? '누르면 이 기종의 고정을 풉니다' : '지금 고른 기종을 자주 보는 기종에 고정합니다';
+  }
+  function togglePin(){
+    if(!model){ rpToastMsg('기종을 먼저 고르세요'); return; }
+    var code = model.model, i = pins.indexOf(code);
+    if(i >= 0){
+      pins.splice(i, 1);
+      savePins(); renderPins();
+      rpToastMsg(pinName(model) + ' 고정을 풀었습니다');
+      return;
+    }
+    pins.unshift(code);
+    var dropped = '';
+    if(pins.length > MAX_PINS){
+      var d = pins.pop();
+      var dm = modelByCode(d);
+      dropped = dm ? pinName(dm) : d;
+    }
+    savePins(); renderPins();
+    rpToastMsg(dropped ? ('고정 ' + MAX_PINS + '개를 넘어 ‘' + dropped + '’을 뺐습니다') : (pinName(model) + ' 고정했습니다'));
+  }
+
   var elSer = document.getElementById('rpSeries');
   var elSel = document.getElementById('rpModel');
+  var elPins = document.getElementById('rpPins');
+  var elPin = document.getElementById('rpPin');
   var elCaps = document.getElementById('rpCaps');
   var elParts = document.getElementById('rpParts');
   var elSum = document.getElementById('rpSum');
@@ -105,6 +181,7 @@
   function render(){
     /* 계열 */
     [].forEach.call(elSer.children, function(b){ b.classList.toggle('on', b.dataset.ser===selSeries); });
+    renderPins();
 
     /* 용량 칩 */
     var caps = model ? capsOf(model) : [];
@@ -278,6 +355,30 @@
   elSel.addEventListener('change', function(){
     var m = REPAIR_PRICES.filter(function(x){ return x.model===elSel.value; })[0];
     if(m) pickModel(m);
+  });
+
+  /* v146 — 자주 보는 기종 고정 */
+  if(elPin) elPin.addEventListener('click', togglePin);
+  if(elPins) elPins.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var x = t.closest('[data-unpin]');
+    if(x){
+      var code = x.getAttribute('data-unpin');
+      var i = pins.indexOf(code);
+      if(i >= 0){
+        pins.splice(i, 1);
+        savePins(); renderPins();
+        rpToastMsg('고정을 풀었습니다');
+      }
+      return;
+    }
+    var b = t.closest('[data-pin]');
+    if(!b) return;
+    var m = modelByCode(b.getAttribute('data-pin') || '');
+    if(!m){ rpToastMsg('이 기종은 지금 단가표에 없습니다'); return; }
+    pickModel(m);
+    rpToastMsg(pinName(m) + ' 열었습니다');
   });
 
   elParts.addEventListener('click', function(e){
@@ -770,6 +871,25 @@
     return true;
   };
   window.__repairSelected = function(){ return (model && model.model) || ''; };
+  /* v146 — 자주 보는 기종 고정 (자동 점검용) */
+  window.__repairPins = {
+    list: function(){ return pins.slice(); },
+    toggle: togglePin,
+    pick: function(code){
+      var m = modelByCode(code);
+      if(!m) return false;
+      pickModel(m);
+      return true;
+    },
+    state: function(){
+      return {
+        pins: pins.slice(),
+        cur: (model && model.model) || '',
+        shown: !!elPins && !elPins.hidden,
+        chips: elPins ? elPins.querySelectorAll('[data-pin]').length : 0
+      };
+    }
+  };
 
   /* ── v135 — 모바일 퀵 뷰(js/quickview.js)에 넘기는 값 ─────────────────
      화면은 퀵 뷰가 그리고, 여기서는 그 모델의 핵심 금액과 동시 교체 차감액만 계산합니다.

@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 95
-WEB_VER = "v144"
+WEB_VER = "v146"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -692,7 +692,11 @@ for _id in ['memoQ', 'memoNew', 'memoDel', 'memoTitle', 'memoBody', 'memoDir',
             'memoPickDir', 'memoOpenDir', 'memoExport', 'memoReload', 'memoList', 'memoState']:
     check('id="%s"' % _id in index, "웹: 메모장 요소 #%s" % _id)
 check('sangteol.memo.v1' in index and 'localStorage.setItem(KEY' in index, "웹: 메모 로컬 자동 저장")
-check('window.confirm(msg)' in index and '메모를 삭제할까요?' in index, "웹: 삭제 확인 창")
+check('title: \'메모 삭제\'' in index and '메모를 삭제할까요?' in index
+      and "typeof window.__askBox === 'function'" in index,
+      "v146: 메모 삭제는 앱 안 확인 창(브라우저 confirm 대신)")
+check("window.confirm(msg)" not in index and "window.confirm('이 그림을 지울까요?" not in index,
+      "v146: 메모장에 브라우저 confirm 이 남아 있지 않음")
 check("function noteText(n){" in index and "norm2(noteText(n))" in index, "웹: 제목·본문(표 글자·그림 이름까지) 검색")
 check("'http://127.0.0.1:47391'" in index and "'/memo/save'" in index and "'/memo/list'" in index
       and "'/memo/delete'" in index and "'/memo/pick-dir'" in index and "'/memo/open-dir'" in index
@@ -2532,7 +2536,7 @@ check('id="gsPc"' in HTML and 'id="pcPick"' in HTML and 'id="pcQ"' in HTML and '
       "v139: 내 PC 폴더 검색 패널(폴더 고르기·검색창·결과)")
 check('id="pcView"' in HTML and 'id="pcvCopyAll"' in HTML and 'id="pcvCopyHit"' in HTML and 'id="pcvOpen"' in HTML,
       "v139: 전체 본문 보기 창 + [본문 복사]·[매칭 구간 복사]·[파일 열기/저장]")
-check('id="pcRestore"' in HTML and 'id="pcRestoreBtn"' in HTML, "v139: 지난 폴더 [다시 읽기]")
+check('id="pcRestore"' in HTML and 'id="pcRestList"' in HTML, "v146: 최근에 연 폴더 [다시 열기]")
 check(TAG('pcfolder') in HTML, "v139: pcfolder.js 로드")
 check("'./js/pcfolder.js'" in sw, "v139: sw.js CORE 에 pcfolder.js")
 check("window.showDirectoryPicker" in index and 'webkitdirectory' in index,
@@ -2605,6 +2609,40 @@ check('.hac-pop{position:fixed' in CSSF and 'placePrice()' in index
       and 'getBoundingClientRect()' in index,
       "v144: 카드 높이에 잘리지 않는 떠 있는 상자 — 단가 줄 아래에 폭 맞춰 띄움")
 check('data-price-go="repair"' in index, "v144: 상자 안에서 02 예상수리비 전체 보기")
+
+
+# ── v146 — 3번 PC 폴더 검색 고도화 · 4번 기종 핀 · 00 메모장 삭제창 통일 ────────
+check("var QKEY = 'sangteol.pcRecentQ';" in index and 'function pushRecentQ(q)' in index
+      and 'function renderRecentQ()' in index and 'MAX_RECENT_Q = 8' in index,
+      "v146: 폴더 검색 — 최근 검색어 8개 저장·칩")
+check('<div class="pc-recent" id="pcRecent"' in HTML and 'class="pc-rec-x"' in index,
+      "v146: 최근 검색어 칩과 개별 ✕ 삭제 버튼")
+check("var MAX_DIRS = 3;" in index and "idbPut('recent'" in index,
+      "v146: 폴더 손잡이 1~3개 기억(IndexedDB recent)")
+check('class="pc-rest-go"' in index and 'function openSavedDir(i)' in index,
+      "v146: 최근에 연 폴더 [다시 열기] — 권한 확인 1클릭")
+check('function matchLinesOf(lines, nts)' in index and 'class="pcv-ln' in index
+      and 'function linesHtml(e, all)' in index and 'class="pcv-no"' in index,
+      "v146: 본문 보기 — 줄 번호·매칭 줄 표시·주변 문맥")
+check('<div class="pcv-bar" id="pcvBar"' in HTML and 'id="pcvTgl"' in HTML,
+      "v146: 본문 보기 — 매칭 줄 수·[주변 문맥 ↔ 전체 본문] 전환")
+check('function sheetGrid(xml, shared)' in index and 'function sheetTablesHtml(e)' in index
+      and 'class="pcv-tb"' in index,
+      "v146: 엑셀은 시트별 표로 보기")
+check('var XML_CELL = { tc:1, cell:1 };' in index and "out.push('\\t')" in index,
+      "v146: docx·hwpx 표 칸을 탭으로 나눠 읽기")
+check("'📄 PDF 열기'" in index and 'pcv-inline' in index,
+      "v146: pdf·구형 hwp 는 [원본 열기]로 잇기")
+check('<div class="rp-pins" id="rpPins"' in HTML and 'id="rpPin"' in HTML,
+      "v146: 02 예상수리비 — 자주 보는 기종 핀 버튼·칩 줄")
+check("var PINS_KEY = 'sangrokRepairPins', MAX_PINS = 6;" in index and 'function renderPins()' in index
+      and 'function togglePin()' in index,
+      "v146: 핀 고정 6개 저장·1클릭 전환")
+check('.rp-pins{flex:none;display:flex;align-items:center;gap:4px;flex-wrap:wrap' in CSSF
+      and '.rp-pgo{max-width:104px' in CSSF,
+      "v146: 핀 칩이 360 미니창에서도 줄바꿈으로 안 깨짐")
+check('function ask(opt)' in index and 'class="adlg-box" role="dialog"' in index,
+      "v146: 00 메모장 삭제창은 03 주차할인과 같은 앱 안 확인 창")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))

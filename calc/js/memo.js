@@ -156,6 +156,50 @@
     return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; });
   }
 
+  /* ══════════ v146 — 앱 안 확인 창 ══════════
+     03 주차할인의 확인 창(.adlg · window.__askBox)과 같은 모양을 씁니다.
+     360px 미니창에서 브라우저 window.confirm 이 화면 밖으로 밀리던 문제를 없앱니다.
+     주차할인 화면이 없을 때에도 같은 확인 창을 그리도록 작은 대체 구현을 둡니다. */
+  function ask(opt){
+    opt = opt || {};
+    if(typeof window.__askBox === 'function') return window.__askBox(opt);
+    return new Promise(function(resolve){
+      var old = document.querySelector('.adlg');
+      if(old){ try{ old.parentNode.removeChild(old); }catch(e){} }
+      var wrap = document.createElement('div');
+      wrap.className = 'adlg';
+      var items = (opt.items || []).map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('');
+      wrap.innerHTML =
+        '<div class="adlg-box" role="dialog" aria-modal="true" aria-labelledby="adlgT">' +
+          '<h3 class="adlg-t" id="adlgT">' + esc(opt.title || '확인') + '</h3>' +
+          '<p class="adlg-msg">' + esc(opt.msg || '') + '</p>' +
+          (items ? '<ul class="adlg-list">' + items + '</ul>' : '') +
+          '<div class="adlg-btns">' +
+            '<button class="adlg-no" type="button">' + esc(opt.cancel || '취소') + '</button>' +
+            '<button class="adlg-ok' + (opt.danger ? ' danger' : '') + '" type="button">' + esc(opt.ok || '확인') + '</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(wrap);
+      var done = false;
+      function end(v){
+        if(done) return;
+        done = true;
+        document.removeEventListener('keydown', onKey, true);
+        try{ document.body.removeChild(wrap); }catch(e){}
+        resolve(!!v);
+      }
+      function onKey(e){
+        if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); end(false); }
+        else if(e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); end(true); }
+      }
+      wrap.querySelector('.adlg-ok').addEventListener('click', function(){ end(true); });
+      wrap.querySelector('.adlg-no').addEventListener('click', function(){ end(false); });
+      wrap.addEventListener('click', function(e){ if(e.target === wrap) end(false); });
+      document.addEventListener('keydown', onKey, true);
+      setTimeout(function(){ var b = wrap.querySelector('.adlg-ok'); if(b){ try{ b.focus({ preventScroll:true }); }catch(e){} } }, 30);
+    });
+  }
+
   /* ══════════ v119 — 🖼️ 이미지자료 (표 · 이미지 붙여넣기 전용 고정 탭) ══════════
      · 이 탭의 메모만 서식·그림을 씁니다. 다른 폴더는 지금처럼 .txt 평문 그대로입니다.
      · 표: Ctrl+V 로 들어온 HTML 을 화이트리스트로 정제해 <table> 그대로 보관합니다(n.rich).
@@ -434,12 +478,21 @@
   function deleteImg(n, i){
     var list = noteImgs(n);
     if(!list[i]) return;
-    if(!window.confirm('이 그림을 지울까요?\n메모의 글·표는 그대로 둡니다.')) return;
-    list.splice(i, 1);
-    n.updated = Date.now();
-    persist(); updateMeta(n); renderImgs(n); paintEditor(); renderList();
-    if(bridge.ok && dirs[rawSlot(n)]) pushTxt(n);
-    say('그림 1장 삭제');
+    /* v146 — 브라우저 confirm 대신 앱 안 확인 창 */
+    ask({
+      title: '그림 삭제',
+      msg: '이 그림을 지울까요?',
+      items: ['메모의 글·표는 그대로 둡니다.'],
+      ok: '지우기', danger: true
+    }).then(function(yes){
+      if(!yes) return;
+      if(!list[i]) return;
+      list.splice(i, 1);
+      n.updated = Date.now();
+      persist(); updateMeta(n); renderImgs(n); paintEditor(); renderList();
+      if(bridge.ok && dirs[rawSlot(n)]) pushTxt(n);
+      say('그림 1장 삭제');
+    });
   }
   var lbList = [], lbAt = 0;
   function openLb(n, idx){
@@ -1580,21 +1633,29 @@
     var label = (n.title || '').trim() || '제목 없음';
     var sm = slotMeta(slotOf(n));
     var where = (bridge.ok && dirs[slotOf(n)]) ? (sm.name + ' 폴더의 .txt 파일도 함께 지웁니다.') : '이 기기에서만 지웁니다.';
-    var msg = '「' + label + '」 메모를 삭제할까요?\n' + where;
-    if(!window.confirm(msg)) return;
-    var title = n.savedTitle || n.title;
-    var sk = slotOf(n);
-    var at = notes.indexOf(n);
-    notes = notes.filter(function(x){ return x.id !== n.id; });
-    if(!liveNotes().length) notes.push(newNote(sk));
-    cur = notes[Math.min(at, notes.length - 1)].id;
-    if(!slotOk(find(cur))) cur = '';
-    ensureCurInTab();
-    persist();
-    fill();
-    saveOrderFile();
-    say('삭제됨');
-    if(bridge.ok && (title || '').trim()){ post('/memo/delete', { title: title, slot: sk }).catch(function(){}); }
+    /* v146 — 브라우저 confirm 대신 앱 안 확인 창(360px 미니창에서도 버튼이 다 보입니다) */
+    ask({
+      title: '메모 삭제',
+      msg: '「' + label + '」 메모를 삭제할까요?',
+      items: [where],
+      ok: '삭제', danger: true
+    }).then(function(yes){
+      if(!yes) return;
+      if(!find(cur) || find(cur) !== n) return;
+      var title = n.savedTitle || n.title;
+      var sk = slotOf(n);
+      var at = notes.indexOf(n);
+      notes = notes.filter(function(x){ return x.id !== n.id; });
+      if(!liveNotes().length) notes.push(newNote(sk));
+      cur = notes[Math.min(at, notes.length - 1)].id;
+      if(!slotOk(find(cur))) cur = '';
+      ensureCurInTab();
+      persist();
+      fill();
+      saveOrderFile();
+      say('삭제됨');
+      if(bridge.ok && (title || '').trim()){ post('/memo/delete', { title: title, slot: sk }).catch(function(){}); }
+    });
   });
 
   /* ── .txt 내보내기 (런처가 없을 때도 다운로드로) ── */
@@ -2290,24 +2351,32 @@
     if(f.fixed){ say('기본 똑똑수첩 폴더는 삭제할 수 없습니다 (이름·색은 바꿀 수 있습니다)'); return; }
     var cnt = 0;
     for(var i = 0; i < notes.length; i++){ if(rawSlot(notes[i]) === key) cnt++; }
-    var msg = '「' + f.name + '」 폴더를 삭제할까요?\n탭과 PC 폴더 연결만 끊고, PC 폴더의 실제 .txt 파일은 지우지 않습니다.';
-    if(cnt) msg += '\n이 폴더의 메모 ' + cnt + '개는 목록에서 사라집니다(이 기기에는 남겨 둡니다).';
-    if(!window.confirm(msg)) return;
-    folders = folders.filter(function(x){ return x.key !== key; });
-    delete dirs[key];
-    if(tab === key) tab = 'all';
-    if(!folderOf(tab) && tab !== 'all') tab = 'all';
-    if(!find(cur) || !slotOk(find(cur))){ var live = liveNotes(); cur = live.length ? live[0].id : ''; }
-    saveFolders();
-    try{ localStorage.setItem(TAB_KEY, tab); }catch(e){}
-    persist();
-    if(bridge.ok) post('/memo/dir', { slot: key, dir: '' }).catch(function(){});
-    if(mfEditKey === key){ mfModal.hidden = true; mfEditKey = null; }
-    qEl.value = ''; showHint('');
-    if(tab === 'all'){ pendingSlot = ''; }
-    else { ensureCurInTab(); }
-    fill();
-    say('폴더 삭제됨 · PC의 .txt 파일은 그대로입니다');
+    var items = ['탭과 PC 폴더 연결만 끊고, PC 폴더의 실제 .txt 파일은 지우지 않습니다.'];
+    if(cnt) items.push('이 폴더의 메모 ' + cnt + '개는 목록에서 사라집니다(이 기기에는 남겨 둡니다).');
+    /* v146 — 브라우저 confirm 대신 앱 안 확인 창 */
+    ask({
+      title: '폴더 삭제',
+      msg: '「' + f.name + '」 폴더를 삭제할까요?',
+      items: items,
+      ok: '삭제', danger: true
+    }).then(function(yes){
+      if(!yes) return;
+      folders = folders.filter(function(x){ return x.key !== key; });
+      delete dirs[key];
+      if(tab === key) tab = 'all';
+      if(!folderOf(tab) && tab !== 'all') tab = 'all';
+      if(!find(cur) || !slotOk(find(cur))){ var live = liveNotes(); cur = live.length ? live[0].id : ''; }
+      saveFolders();
+      try{ localStorage.setItem(TAB_KEY, tab); }catch(e){}
+      persist();
+      if(bridge.ok) post('/memo/dir', { slot: key, dir: '' }).catch(function(){});
+      if(mfEditKey === key){ mfModal.hidden = true; mfEditKey = null; }
+      qEl.value = ''; showHint('');
+      if(tab === 'all'){ pendingSlot = ''; }
+      else { ensureCurInTab(); }
+      fill();
+      say('폴더 삭제됨 · PC의 .txt 파일은 그대로입니다');
+    });
   }
 
   if(mfPal) mfPal.addEventListener('click', function(e){

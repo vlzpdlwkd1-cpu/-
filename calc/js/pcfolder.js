@@ -17,7 +17,16 @@
    · 결과 카드 — [📋 복사] 매칭된 본문 복사 · [📂 열기] 파일 열기
      카드를 누르면 전체 본문 보기 창이 열리고, 그 안에서 전체 복사·매칭 구간 복사·파일 열기/저장을 합니다.
    · 파일 열기: 브라우저가 여는 형식(txt·pdf·html·그림)은 새 창으로, 엑셀·워드·한글은 내려받기로 엽니다.
-   · 읽은 폴더 손잡이는 이 브라우저(IndexedDB)에만 남겨, 새로고침 뒤 [다시 읽기] 한 번으로 이어 씁니다.
+   · 읽은 폴더 손잡이는 이 브라우저(IndexedDB)에만 남겨, 새로고침 뒤 [다시 열기] 한 번으로 이어 씁니다.
+
+   ── v146 ──
+   · 최근 검색어: 입력한 키워드를 이 브라우저(localStorage)에 최근 8개까지 칩으로 남깁니다.
+     칩을 누르면 바로 재검색, ✕ 를 누르면 그 칩만 지웁니다(검색이 끝난 뒤 1.4초 쉬면 자동 기록, Enter·결과 열기에서도 기록).
+   · 최근에 연 폴더: 폴더 손잡이를 IndexedDB 에 1~3개 기억해 두고 [다시 열기] 버튼으로 권한 확인 1클릭에 이어 씁니다.
+     showDirectoryPicker 를 지원하지 않는 환경(파일 선택 대체)에서는 이 줄을 조용히 감춥니다.
+   · 본문 보기 강화: 줄 번호 + 매칭 키워드 하이라이트, 기본은 매칭 주변 문맥만(±4줄) 보여 주고
+     [전체 본문]으로 전환합니다. 엑셀(.xlsx)은 시트별 표로, .docx·.hwpx 는 표 칸을 탭으로 나눠 읽습니다.
+     구형 .hwp·.pdf 는 본문 대신 [원본 열기]로 자연스럽게 잇습니다.
 */
 (function(){
   'use strict';
@@ -30,9 +39,11 @@
   var modesEl = $('gsModes'), modeAll = $('gsModeAll'), modePc = $('gsModePc'), modeN = $('gsModeN');
   var pickBtn = $('pcPick'), qEl = $('pcQ'), clearEl = $('pcClear');
   var lineEl = $('pcLine'), resEl = $('pcRes'), introEl = $('pcIntro'), bodyEl = $('pcBody');
-  var restoreEl = $('pcRestore'), restoreTx = $('pcRestoreTx'), restoreBtn = $('pcRestoreBtn');
+  var restoreEl = $('pcRestore'), restList = $('pcRestList');
+  var recentEl = $('pcRecent');
   var gsTop = modal.querySelector('.gs-top'), gsBody = $('gsBody'), gsFoot = modal.querySelector('.gs-foot');
   var pv = $('pcView'), pvTitle = $('pcvTitle'), pvMeta = $('pcvMeta'), pvBody = $('pcvBody');
+  var pvBar = $('pcvBar'), pvHits = $('pcvHits'), pvTgl = $('pcvTgl');
   var pvCopyAll = $('pcvCopyAll'), pvCopyHit = $('pcvCopyHit'), pvOpen = $('pcvOpen'), pvClose = $('pcvClose');
   var toastEl = document.getElementById('toast');
   if(!qEl || !resEl || !introEl) return;
@@ -111,6 +122,49 @@
     var arr = [], n = Math.min(limit, items.length || 0), j;
     for(j = 0; j < n; j++) arr.push(next());
     return Promise.all(arr);
+  }
+
+  /* ── v146 · 최근 검색어 (이 브라우저에만 · 최대 8개) ── */
+  var QKEY = 'sangteol.pcRecentQ';
+  var MAX_RECENT_Q = 8;
+  var recentQ = [], qSaveTimer = 0, lastSavedQ = '';
+  function readRecentQ(){
+    try{
+      var a = JSON.parse(localStorage.getItem(QKEY) || '[]');
+      if(!Array.isArray(a)) return [];
+      return a.filter(function(s){ return typeof s === 'string' && s.trim(); }).slice(0, MAX_RECENT_Q);
+    }catch(e){ return []; }
+  }
+  function saveRecentQ(){
+    try{ localStorage.setItem(QKEY, JSON.stringify(recentQ.slice(0, MAX_RECENT_Q))); }catch(e){}
+  }
+  function pushRecentQ(q){
+    var s = String(q || '').replace(/\s+/g, ' ').trim();
+    if(s.length < 2) return;
+    var low = s.toLowerCase();
+    recentQ = recentQ.filter(function(x){ return x.toLowerCase() !== low; });
+    recentQ.unshift(s);
+    recentQ = recentQ.slice(0, MAX_RECENT_Q);
+    saveRecentQ();
+    renderRecentQ();
+  }
+  function dropRecentQ(q){
+    var low = String(q || '').toLowerCase();
+    recentQ = recentQ.filter(function(x){ return x.toLowerCase() !== low; });
+    if(lastSavedQ.toLowerCase() === low) lastSavedQ = '';
+    saveRecentQ();
+    renderRecentQ();
+  }
+  function renderRecentQ(){
+    if(!recentEl) return;
+    if(!recentQ.length){ recentEl.hidden = true; recentEl.innerHTML = ''; return; }
+    recentEl.hidden = false;
+    recentEl.innerHTML = '<span class="pc-rec-l">최근</span>' + recentQ.map(function(q){
+      return '<span class="pc-rec">' +
+        '<button class="pc-rec-q" type="button" data-q="' + esc(q) + '" title="' + esc(q) + ' 다시 검색">' + esc(q) + '</button>' +
+        '<button class="pc-rec-x" type="button" data-qx="' + esc(q) + '" aria-label="' + esc(q) + ' 지우기" title="최근 검색어에서 지우기">✕</button>' +
+      '</span>';
+    }).join('');
   }
 
   /* ── 상태 줄 ── */
@@ -389,14 +443,20 @@
   function tidy(s){
     return String(s || '')
       .replace(/\r\n?/g, '\n')
-      .replace(/[ \t\u00a0]+/g, ' ')
+      /* v146 — 표칸 구분용 탭은 살리고, 공백만 줄입니다(docx·hwpx 표) */
+      .replace(/[ \u00a0]+/g, ' ')
+      .replace(/ *\t[ \t]*/g, '\t')
       .replace(/ *\n */g, '\n')
+      .replace(/\t+\n/g, '\n')
       .replace(/\n{3,}/g, '\n\n')
       .replace(/\u0000/g, '')
       .trim();
   }
 
-  /* ── 엑셀 ── */
+  /* ── 엑셀 ──
+     v146 — 본문 검색용 글자뿐 아니라 시트별 표(grid)도 함께 남깁니다.
+     보기 창은 이 grid 로 표를 그리고, 검색·복사는 예전처럼 ' | ' 로 이은 글자를 씁니다. */
+  var MAX_SHEET_ROWS = 600, MAX_SHEET_COLS = 40, MAX_SHEET_CELLS = 40000;
   function sharedStrings(xml){
     var s = String(xml || '').replace(/<(\w+:)?rPh\b[\s\S]*?<\/(\w+:)?rPh>/g, '');
     var out = [], re = /<(\w+:)?si\b[^>]*>([\s\S]*?)<\/(\w+:)?si>/g, m;
@@ -407,39 +467,54 @@
     }
     return out;
   }
-  function sheetText(xml, shared){
+  function cellText(cell, shared){
+    var t = cell.getAttribute('t') || '', v = '', q;
+    if(t === 's'){
+      var ve = cell.getElementsByTagName('v')[0];
+      var si = ve ? parseInt(ve.textContent, 10) : -1;
+      v = (si >= 0 && shared[si] != null) ? shared[si] : '';
+    } else if(t === 'inlineStr'){
+      var ts = cell.getElementsByTagName('t');
+      for(q = 0; q < ts.length; q++) v += ts[q].textContent || '';
+    } else {
+      var v2 = cell.getElementsByTagName('v')[0];
+      v = v2 ? (v2.textContent || '') : '';
+    }
+    return String(v).replace(/\s+/g, ' ').trim();
+  }
+  function colOf(ref){
+    var m = /^([A-Za-z]+)/.exec(String(ref || ''));
+    if(!m) return -1;
+    var s = m[1].toUpperCase(), n = 0, i;
+    for(i = 0; i < s.length; i++) n = n * 26 + (s.charCodeAt(i) - 64);
+    return n - 1;
+  }
+  function sheetGrid(xml, shared){
     var doc = null;
     try{ doc = new DOMParser().parseFromString(xml, 'application/xml'); }catch(e){}
     if(!doc || !doc.documentElement || doc.getElementsByTagName('parsererror').length){
-      /* 파싱이 안 되면 글자만이라도 */
-      return tidy(unxml(String(xml || '').replace(/<[^>]*>/g, ' ')));
+      /* 파싱이 안 되면 글자만이라도 — 한 줄씩 */
+      var raw = tidy(unxml(String(xml || '').replace(/<[^>]*>/g, ' ')));
+      return raw ? raw.split('\n').map(function(l){ return [l]; }) : [];
     }
-    var rows = doc.getElementsByTagName('row'), out = [], len = 0, r;
-    for(r = 0; r < rows.length && r < 4000; r++){
-      var cells = rows[r].getElementsByTagName('c'), line = [], c;
+    var rowsEl = doc.getElementsByTagName('row'), out = [], total = 0, r, c;
+    for(r = 0; r < rowsEl.length && out.length < MAX_SHEET_ROWS && total < MAX_SHEET_CELLS; r++){
+      var cells = rowsEl[r].getElementsByTagName('c'), line = [];
       for(c = 0; c < cells.length; c++){
-        var cell = cells[c], t = cell.getAttribute('t') || '', v = '';
-        if(t === 's'){
-          var ve = cell.getElementsByTagName('v')[0];
-          var si = ve ? parseInt(ve.textContent, 10) : -1;
-          v = (si >= 0 && shared[si] != null) ? shared[si] : '';
-        } else if(t === 'inlineStr'){
-          var ts = cell.getElementsByTagName('t'), q;
-          for(q = 0; q < ts.length; q++) v += ts[q].textContent || '';
-        } else {
-          var v2 = cell.getElementsByTagName('v')[0];
-          v = v2 ? (v2.textContent || '') : '';
-        }
-        v = String(v).replace(/\s+/g, ' ').trim();
-        if(v) line.push(v);
+        var cell = cells[c], col = colOf(cell.getAttribute('r'));
+        if(col < 0) col = line.length;
+        if(col >= MAX_SHEET_COLS) continue;
+        var val = cellText(cell, shared);
+        while(line.length < col) line.push('');
+        line[col] = val;
+        total++;
       }
-      if(line.length){
-        var row = line.join(' | ');
-        out.push(row); len += row.length + 1;
-        if(len > MAX_CHARS) break;
-      }
+      while(line.length && !String(line[line.length - 1] || '').trim()) line.pop();
+      var any = false;
+      for(c = 0; c < line.length; c++){ if(String(line[c] || '').trim()){ any = true; break; } }
+      if(any) out.push(line);
     }
-    return tidy(out.join('\n'));
+    return out;
   }
   function sheetNames(buf, map){
     /* workbook.xml 의 탭 순서 + rels 의 파일 이름을 이어 붙입니다. 안 되면 파일 이름 순서. */
@@ -473,7 +548,7 @@
       });
     }).catch(function(){ return []; });
   }
-  function xlsxText(buf){
+  function xlsxPack(buf){
     var map = zipMap(buf);
     return Promise.all([
       zipText(buf, map, 'xl/sharedStrings.xml'),
@@ -486,24 +561,29 @@
           .sort(function(a, b){ return (parseInt(a.replace(/\D/g, ''), 10) || 0) - (parseInt(b.replace(/\D/g, ''), 10) || 0); })
           .map(function(n, i){ return { name:'시트 ' + (i + 1), file:n }; });
       }
-      var out = [], idx = 0;
+      var out = [], packs = [], idx = 0, chars = 0;
       function step(){
-        if(idx >= sheets.length || out.join('\n').length > MAX_CHARS) return Promise.resolve(out);
+        if(idx >= sheets.length || chars > MAX_CHARS) return Promise.resolve();
         var sh = sheets[idx++];
         return zipText(buf, map, sh.file).then(function(xml){
           if(xml){
-            var t = sheetText(xml, shared);
-            if(t) out.push('[' + sh.name + ']\n' + t);
+            var rows = sheetGrid(xml, shared);
+            if(rows.length){
+              packs.push({ name:sh.name, rows:rows });
+              var t = rows.map(function(r){ return r.join(' | '); }).join('\n');
+              out.push('[' + sh.name + ']\n' + t);
+              chars += t.length + sh.name.length + 4;
+            }
           }
           return step();
         }, function(){ return step(); });
       }
-      return step().then(function(){ return out.join('\n\n'); });
+      return step().then(function(){ return { text: out.join('\n\n'), sheets: packs }; });
     });
   }
 
-  /* ── 한글 HWPX · 워드 DOCX (XML 안의 글자만) ── */
-  function xmlText(xml, brk){
+  /* ── 한글 HWPX · 워드 DOCX (XML 안의 글자 · 표칸은 탭으로) ── */
+  function xmlText(xml, brk, cellTag){
     var doc = null;
     try{ doc = new DOMParser().parseFromString(xml, 'application/xml'); }catch(e){}
     if(!doc || !doc.documentElement || doc.getElementsByTagName('parsererror').length){
@@ -520,15 +600,18 @@
         if(n.nodeType !== 1) continue;
         var ln = String(n.localName || n.nodeName || '').toLowerCase();
         if(ln === 'rph' || ln === 'ln' || ln === 'annotation') continue;
+        if(ln === 'tab' || ln === 'ptab'){ out.push('\t'); continue; }
+        var isCell = !!cellTag[ln];
         var br = !!brk[ln];
         if(br) nl();
         walk(n, depth + 1);
+        if(isCell) out.push('\t');
         if(br) nl();
       }
     })(doc.documentElement, 0);
     return tidy(out.join(''));
   }
-  function zipPartsText(buf, re, brk){
+  function zipPartsText(buf, re, brk, cellTag){
     var map = zipMap(buf);
     var names = Object.keys(map).filter(function(n){ return re.test(n); })
       .sort(function(a, b){ return (parseInt(a.replace(/\D/g, ''), 10) || 0) - (parseInt(b.replace(/\D/g, ''), 10) || 0); });
@@ -537,20 +620,21 @@
       if(i >= names.length || out.join('\n').length > MAX_CHARS) return Promise.resolve(out.join('\n\n'));
       var n = names[i++];
       return zipText(buf, map, n).then(function(xml){
-        var t = xmlText(xml, brk);
+        var t = xmlText(xml, brk, cellTag);
         if(t) out.push(t);
         return step();
       }, function(){ return step(); });
     }
     return step();
   }
-  function hwpxText(buf){ return zipPartsText(buf, /^contents\/section\d*\.xml$/, { p:1, br:1, tr:1, linebreak:1 }); }
-  function docxText(buf){ return zipPartsText(buf, /^word\/document\d*\.xml$/, { p:1, br:1, tr:1, tab:0 }); }
+  var XML_CELL = { tc:1, cell:1 };
+  function hwpxText(buf){ return zipPartsText(buf, /^contents\/section\d*\.xml$/, { p:1, br:1, tr:1, linebreak:1 }, XML_CELL); }
+  function docxText(buf){ return zipPartsText(buf, /^word\/document\d*\.xml$/, { p:1, br:1, tr:1 }, XML_CELL); }
 
   function extractEntry(e){
     return readBuf(e.file).then(function(buf){
       if(TEXT_EXT[e.ext]) return decodeText(buf);
-      if(e.ext === 'xlsx') return xlsxText(buf);
+      if(e.ext === 'xlsx') return xlsxPack(buf).then(function(d){ e.sheets = d.sheets || null; return d.text; });
       if(e.ext === 'hwpx') return hwpxText(buf);
       if(e.ext === 'docx') return docxText(buf);
       return '';
@@ -807,26 +891,156 @@
     setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(err){} }, 120000);
   }
 
-  /* ══════════ ⑥ 전체 본문 보기 창 ══════════ */
+  /* ══════════ ⑥ 전체 본문 보기 창 ══════════
+     v146 — 줄 번호·매칭 줄 표시, 기본은 매칭 주변(±4줄)만 보여 주고 [전체 본문]으로 전환.
+     .xlsx 는 시트별 표, .pdf·구형 .hwp 는 [원본 열기]로 자연스럽게 이어 줍니다. */
+  var PV_CTX = 4;            /* 매칭 줄 위아래로 보여 줄 줄 수 */
+  var PV_MAX_SEG = 14;       /* 매칭 구간(묶음) 최대 개수 */
+  var PV_FULL_CHARS = 60000; /* 전체 본문으로 볼 때 보여 주는 글자 수 */
+  var pvMode = 'ctx';
+  var pvHitLines = [];
+
+  function linesOfText(text){ return String(text || '').split('\n'); }
+  function matchLinesOf(lines, nts){
+    var out = [], i, j;
+    if(!nts.length) return out;
+    for(i = 0; i < lines.length; i++){
+      var n = norm(lines[i]);
+      if(!n) continue;
+      for(j = 0; j < nts.length; j++){
+        if(nts[j] && n.indexOf(nts[j]) >= 0){ out.push(i); break; }
+      }
+    }
+    return out;
+  }
+  function lineHtml(idx, text){
+    var hit = false;
+    if(curToks.length && text){
+      var n = norm(text);
+      for(var i = 0; i < curToks.length; i++){ if(curToks[i] && n.indexOf(curToks[i]) >= 0){ hit = true; break; } }
+    }
+    return '<div class="pcv-ln' + (hit ? ' hit' : '') + '"><span class="pcv-no">' + (idx + 1) + '</span>' +
+      '<span class="pcv-tx">' + (text ? highlight(text, curToks) : '&nbsp;') + '</span></div>';
+  }
+  function linesHtml(e, all){
+    var lines = linesOfText(e.text);
+    var html = [], i;
+    if(all){
+      var cut = 0, shown = 0;
+      for(i = 0; i < lines.length && shown < 1600 && cut < PV_FULL_CHARS; i++){
+        html.push(lineHtml(i, lines[i]));
+        cut += lines[i].length + 1;
+        shown++;
+      }
+      if(i < lines.length){
+        html.push('<div class="pcv-cut">… 여기까지 보여 줍니다 · [매칭 구간 복사]·[본문 복사]는 전체를 복사합니다</div>');
+      }
+      return html.join('');
+    }
+    var hits = pvHitLines, segs = [], last = null;
+    for(i = 0; i < hits.length; i++){
+      var a = Math.max(0, hits[i] - PV_CTX), b = Math.min(lines.length - 1, hits[i] + PV_CTX);
+      if(last && a <= last[1] + 1){ last[1] = Math.max(last[1], b); }
+      else { last = [a, b]; segs.push(last); }
+    }
+    if(segs.length > PV_MAX_SEG){
+      html.push('<div class="pcv-cut">매칭이 ' + commafy(hits.length) + '줄이라 앞 ' + PV_MAX_SEG + '곳만 보여 줍니다 · [전체 본문]으로 모두 볼 수 있습니다</div>');
+      segs = segs.slice(0, PV_MAX_SEG);
+    }
+    var prevEnd = -1;
+    for(i = 0; i < segs.length; i++){
+      var s = segs[i][0], en = segs[i][1], j;
+      if(s > prevEnd + 1){
+        html.push('<div class="pcv-gap">⋯ ' + commafy(s - prevEnd - 1) + '줄 건너뜀</div>');
+      }
+      for(j = s; j <= en; j++) html.push(lineHtml(j, lines[j]));
+      prevEnd = en;
+    }
+    return html.join('');
+  }
+  function sheetTablesHtml(e){
+    var out = [], si, ri, ci;
+    for(si = 0; si < e.sheets.length; si++){
+      var sh = e.sheets[si] || { name:'시트', rows:[] };
+      var rows = sh.rows || [], shown = rows.slice(0, 200);
+      out.push('<div class="pcv-sh"><b>' + esc(sh.name || ('시트 ' + (si + 1))) + '</b>' +
+        '<span>' + commafy(rows.length) + '줄' + (rows.length > shown.length ? ' 중 ' + shown.length + '줄' : '') + '</span></div>');
+      out.push('<div class="pcv-tbw"><table class="pcv-tb"><tbody>');
+      for(ri = 0; ri < shown.length; ri++){
+        var row = shown[ri] || [];
+        out.push('<tr>');
+        for(ci = 0; ci < row.length; ci++){
+          var cell = String(row[ci] == null ? '' : row[ci]).slice(0, 140);
+          out.push('<td>' + (cell ? highlight(cell, curToks) : '') + '</td>');
+        }
+        out.push('</tr>');
+      }
+      out.push('</tbody></table></div>');
+    }
+    return out.join('');
+  }
+  function paintPreview(scrollToHit){
+    var e = viewEntry;
+    if(!e || !pv) return;
+    var hasTable = !!(e.sheets && e.sheets.length);
+    pvHitLines = (e.state === 'text' && !hasTable) ? matchLinesOf(linesOfText(e.text), curToks) : [];
+    if(pvBar){
+      var note = '';
+      if(hasTable) note = '시트 ' + commafy(e.sheets.length) + '개 · 표로 보기';
+      else if(e.state === 'text') note = pvHitLines.length ? ('매칭 ' + commafy(pvHitLines.length) + '줄') : '매칭 없음';
+      if(pvHits) pvHits.textContent = note;
+      pvBar.hidden = !(hasTable || e.state === 'text');
+    }
+    if(pvTgl){
+      var canCtx = !hasTable && pvHitLines.length > 0;
+      pvTgl.hidden = !canCtx;
+      if(canCtx){
+        var ctx = pvMode !== 'all';
+        pvTgl.textContent = ctx ? '주변 문맥' : '전체 본문';
+        pvTgl.setAttribute('aria-pressed', ctx ? 'true' : 'false');
+        pvTgl.title = ctx ? '누르면 전체 본문을 보여 줍니다' : '누르면 매칭된 곳 주변만 보여 줍니다';
+      }
+    }
+    pvBody.className = 'pcv-body';
+    if(hasTable){
+      pvBody.innerHTML = sheetTablesHtml(e);
+    } else if(e.state === 'text'){
+      pvBody.classList.add('lines');
+      pvBody.innerHTML = linesHtml(e, pvMode === 'all' || !pvHitLines.length);
+    } else if(TEXT_EXT[e.ext] || ZIP_EXT[e.ext]){
+      pvBody.innerHTML = '<span class="pcv-cut">본문을 아직 읽지 못했습니다(' + esc(stateLabel(e)) + ') · [파일 열기]로 원본을 여세요.</span>';
+    } else {
+      var ext = e.ext || '';
+      var msg = ext === 'pdf'
+        ? 'PDF 는 브라우저가 바로 열어 줍니다 · 아래 [PDF 열기]를 누르면 새 창에서 보입니다.'
+        : '이 형식은 본문을 읽지 않습니다(구형 .hwp·.xls·.doc 등) · [원본 열기]로 열어 주세요.';
+      pvBody.innerHTML = '<span class="pcv-cut">' + esc(msg) + '</span>';
+      var ib = document.createElement('button');
+      ib.type = 'button';
+      ib.className = 'pcv-b primary pcv-inline';
+      ib.textContent = ext === 'pdf' ? '📄 PDF 열기' : '📂 원본 열기';
+      ib.addEventListener('click', function(){ openFile(e); });
+      pvBody.appendChild(ib);
+    }
+    if(pvCopyAll) pvCopyAll.disabled = e.state !== 'text';
+    if(pvCopyHit) pvCopyHit.disabled = e.state !== 'text';
+    if(scrollToHit !== false){
+      try{
+        var hit = pvBody.querySelector('.pcv-ln mark');
+        if(pvMode !== 'all' && hit && hit.offsetTop > pvBody.clientHeight * 0.5) pvBody.scrollTop = Math.max(0, hit.offsetTop - 16);
+        else pvBody.scrollTop = 0;
+      }catch(err){}
+    }
+  }
   function openPreview(e){
     if(!e) return;
     viewEntry = e;
     if(!pv) return;
+    pvMode = 'ctx';
     pvTitle.textContent = e.name;
     pvMeta.textContent = e.path + ' · ' + fmtSize(e.size) + ' · ' + stateLabel(e);
-    if(e.state === 'text'){
-      var body = e.text.length > 60000 ? e.text.slice(0, 60000) : e.text;
-      pvBody.innerHTML = highlight(body, curToks) +
-        (e.text.length > 60000 ? '<span class="pcv-cut">… 앞부분 60,000자만 보여 줍니다 · [본문 복사]는 전체를 복사합니다</span>' : '');
-    } else if(TEXT_EXT[e.ext] || ZIP_EXT[e.ext]){
-      pvBody.innerHTML = '<span class="pcv-cut">본문을 아직 읽지 못했습니다(' + esc(stateLabel(e)) + ') · [파일 열기]로 원본을 여세요.</span>';
-    } else {
-      pvBody.innerHTML = '<span class="pcv-cut">이 형식은 본문을 읽지 않습니다(구형 .hwp·.xls·.doc 등) · [파일 열기]로 원본을 여세요.</span>';
-    }
-    if(pvCopyAll) pvCopyAll.disabled = e.state !== 'text';
-    if(pvCopyHit) pvCopyHit.disabled = e.state !== 'text';
     pv.hidden = false;
-    try{ pvBody.scrollTop = 0; }catch(err){}
+    paintPreview();
   }
   function closePreview(){
     if(!pv || pv.hidden) return false;
@@ -855,7 +1069,11 @@
     }
   }
 
-  /* ══════════ ⑧ 지난 폴더 (IndexedDB) ══════════ */
+  /* ┄┄┄┄┄┄┄┄┄ ⑧ 지난 폴더 (IndexedDB) ┄┄┄┄┄┄┄┄┄
+     v146 — 마지막 한 개([last]) 대신 최근 3개([recent])를 기억합니다.
+     예전에 저장된 [last] 는 목록이 비어 있을 때 그대로 이어 받습니다. */
+  var MAX_DIRS = 3;
+  var savedDirs = [];
   function idbOpen(){
     return new Promise(function(res, rej){
       if(!window.indexedDB) return rej(new Error('no-idb'));
@@ -866,21 +1084,12 @@
       rq.onerror = function(){ rej(rq.error || new Error('idb')); };
     });
   }
-  function saveHandle(h){
-    idbOpen().then(function(db){
-      try{
-        var tx = db.transaction('h', 'readwrite');
-        tx.objectStore('h').put(h, 'last');
-        tx.oncomplete = function(){ try{ db.close(); }catch(e){} };
-      }catch(e){ try{ db.close(); }catch(e2){} }
-    }).catch(function(){});
-  }
-  function loadHandle(){
+  function idbGet(key){
     return idbOpen().then(function(db){
       return new Promise(function(res){
         try{
           var tx = db.transaction('h', 'readonly');
-          var rq = tx.objectStore('h').get('last');
+          var rq = tx.objectStore('h').get(key);
           rq.onsuccess = function(){ res(rq.result || null); };
           rq.onerror = function(){ res(null); };
           tx.oncomplete = function(){ try{ db.close(); }catch(e){} };
@@ -888,15 +1097,62 @@
       });
     }).catch(function(){ return null; });
   }
-  function showRestore(){
-    if(!restoreEl || !restoreTx || !savedHandle) return;
-    restoreTx.textContent = '지난 폴더 · ' + (savedHandle.name || '선택한 폴더');
-    restoreEl.hidden = false;
+  function idbPut(key, val){
+    return idbOpen().then(function(db){
+      return new Promise(function(res){
+        try{
+          var tx = db.transaction('h', 'readwrite');
+          tx.objectStore('h').put(val, key);
+          tx.oncomplete = function(){ try{ db.close(); }catch(e){} res(true); };
+          tx.onerror = function(){ try{ db.close(); }catch(e){} res(false); };
+        }catch(e){ res(false); }
+      });
+    }).catch(function(){ return false; });
   }
-  function restoreLast(){
-    if(!savedHandle) return;
-    var h = savedHandle;
-    function go(){ scanHandle(h); saveHandle(h); if(restoreEl) restoreEl.hidden = true; }
+  function dirKey(h){ return String((h && h.name) || '').trim().toLowerCase(); }
+  function saveHandle(h){
+    if(!h) return;
+    var k = dirKey(h);
+    savedDirs = savedDirs.filter(function(x){ return dirKey(x) !== k; });
+    savedDirs.unshift(h);
+    savedDirs = savedDirs.slice(0, MAX_DIRS);
+    idbPut('recent', savedDirs);
+    idbPut('last', h);
+    showRestore();
+  }
+  function loadHandle(){
+    return Promise.all([idbGet('recent'), idbGet('last')]).then(function(r){
+      var list = Array.isArray(r[0]) ? r[0].slice() : [];
+      if(!list.length && r[1]) list = [r[1]];   /* 예전 한 개 저장본 이어 받기 */
+      var out = [], seen = {}, i;
+      for(i = 0; i < list.length; i++){
+        var h = list[i];
+        if(!h || !dirKey(h)) continue;
+        var k = dirKey(h);
+        if(seen[k]) continue;
+        seen[k] = 1;
+        out.push(h);
+        if(out.length >= MAX_DIRS) break;
+      }
+      return out;
+    }).catch(function(){ return []; });
+  }
+  function showRestore(){
+    if(!restoreEl || !restList) return;
+    /* 폴더 손잡이를 쓸 수 없는 환경(파일 선택 대체)에서는 조용히 감춥니다 */
+    if(!window.showDirectoryPicker || !savedDirs.length){ restoreEl.hidden = true; return; }
+    restoreEl.hidden = false;
+    restList.innerHTML = savedDirs.map(function(h, i){
+      var nm = h.name || '선택한 폴더';
+      return '<button class="pc-rest-go" type="button" data-dir="' + i + '" title="' + esc(nm) + ' 폴더를 다시 읽습니다(권한 확인 1클릭)">' +
+        '<span class="pc-rest-nm">' + esc(nm) + '</span>' +
+        '<span class="pc-rest-tx">다시 열기</span></button>';
+    }).join('');
+  }
+  function openSavedDir(i){
+    var h = savedDirs[i];
+    if(!h) return;
+    function go(){ scanHandle(h); saveHandle(h); }
     if(h.queryPermission){
       h.queryPermission({ mode:'read' }).then(function(p){
         if(p === 'granted'){ go(); return; }
@@ -907,24 +1163,61 @@
       }).catch(function(){ go(); });
     } else go();
   }
-  loadHandle().then(function(h){ if(h){ savedHandle = h; showRestore(); } });
+  function restoreLast(){ if(savedDirs[0]) openSavedDir(0); }
+  loadHandle().then(function(list){
+    savedDirs = list || [];
+    if(savedDirs.length) savedHandle = savedDirs[0];
+    showRestore();
+  });
 
   /* ══════════ ⑨ 이벤트 ══════════ */
+  recentQ = readRecentQ();
+  renderRecentQ();
   if(modeAll) modeAll.addEventListener('click', function(){ setMode(false); });
   if(modePc)  modePc.addEventListener('click', function(){ setMode(true); });
   if(pickBtn) pickBtn.addEventListener('click', function(){ pick(); });
-  if(restoreBtn) restoreBtn.addEventListener('click', restoreLast);
+  if(restList) restList.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('.pc-rest-go') : null;
+    if(!b) return;
+    openSavedDir(parseInt(b.getAttribute('data-dir'), 10) || 0);
+  });
+  if(recentEl) recentEl.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    if(!b) return;
+    if(b.hasAttribute('data-qx')){ dropRecentQ(b.getAttribute('data-qx')); return; }
+    var q = b.getAttribute('data-q');
+    if(q == null) return;
+    qEl.value = q;
+    if(clearEl) clearEl.classList.toggle('on', !!q);
+    pushRecentQ(q);
+    runSearch();
+    if(bodyEl) bodyEl.scrollTop = 0;
+    try{ qEl.focus({ preventScroll:true }); }catch(err){ try{ qEl.focus(); }catch(err2){} }
+  });
   if(qEl){
     qEl.addEventListener('input', function(){
       clearEl && clearEl.classList.toggle('on', !!qEl.value);
       runSearch();
       if(bodyEl) bodyEl.scrollTop = 0;
+      /* v146 — 타이핑이 멈춘 뒤 1.4초 뒤에만 최근 검색어로 남깁니다(글자마다 쌓이지 않게) */
+      clearTimeout(qSaveTimer);
+      qSaveTimer = setTimeout(function(){
+        var q = qEl.value;
+        if(!q || q === lastSavedQ || q.trim().length < 2) return;
+        if(!results.length) return;
+        lastSavedQ = q;
+        pushRecentQ(q);
+      }, 1400);
     });
     qEl.addEventListener('keydown', function(e){
       var k = e.key;
       if(k === 'ArrowDown'){ e.preventDefault(); if(results.length){ sel = (sel + 1 + results.length) % results.length; syncSel(); } }
       else if(k === 'ArrowUp'){ e.preventDefault(); if(results.length){ sel = (sel - 1 + results.length) % results.length; syncSel(); } }
-      else if(k === 'Enter'){ e.preventDefault(); if(sel >= 0 && results[sel]) openPreview(results[sel].e); }
+      else if(k === 'Enter'){
+        e.preventDefault();
+        if(qEl.value.trim().length >= 1 && results.length){ lastSavedQ = qEl.value; pushRecentQ(qEl.value); }
+        if(sel >= 0 && results[sel]) openPreview(results[sel].e);
+      }
       else if(k === 'Escape'){
         if(closePreview()){ e.preventDefault(); e.stopPropagation(); }
       }
@@ -945,6 +1238,7 @@
       if(!r) return;
       e.preventDefault();
       e.stopPropagation();
+      if(lastQuery && lastQuery.trim().length >= 2){ lastSavedQ = lastQuery; pushRecentQ(lastQuery); }
       var act = b.getAttribute('data-act');
       if(act === 'copy') copyText(hitText(r.e));
       else if(act === 'open') openFile(r.e);
@@ -954,7 +1248,10 @@
     var row = e.target && e.target.closest ? e.target.closest('.pc-row') : null;
     if(row){
       var j = parseInt(row.getAttribute('data-i'), 10);
-      if(!isNaN(j) && results[j]) openPreview(results[j].e);
+      if(!isNaN(j) && results[j]){
+        if(lastQuery && lastQuery.trim().length >= 2){ lastSavedQ = lastQuery; pushRecentQ(lastQuery); }
+        openPreview(results[j].e);
+      }
     }
   });
   resEl.addEventListener('keydown', function(e){
@@ -969,6 +1266,11 @@
 
   if(pvClose) pvClose.addEventListener('click', function(){ closePreview(); });
   if(pv) pv.addEventListener('click', function(e){ if(e.target === pv) closePreview(); });
+  if(pvTgl) pvTgl.addEventListener('click', function(){
+    pvMode = (pvMode === 'all') ? 'ctx' : 'all';
+    paintPreview(false);
+    try{ pvBody.scrollTop = 0; }catch(e){}
+  });
   if(pvCopyAll) pvCopyAll.addEventListener('click', function(){ if(viewEntry) copyText(viewEntry.text); });
   if(pvCopyHit) pvCopyHit.addEventListener('click', function(){ if(viewEntry) copyText(hitText(viewEntry) || viewEntry.text.slice(0, 1200)); });
   if(pvOpen) pvOpen.addEventListener('click', function(){ if(viewEntry) openFile(viewEntry); });
@@ -1003,17 +1305,28 @@
   };
 
   /* ── 확인용 손잡이 (자동 점검) ── */
+  function b64Bytes(s){
+    var bin = '';
+    try{ bin = atob(String(s || '')); }catch(e){ return new Uint8Array(0); }
+    var a = new Uint8Array(bin.length);
+    for(var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    return a;
+  }
   window.__pcTest = {
     reset: function(list){
       scanSeq++;
       files = []; results = []; sel = -1; textChars = 0;
       folderName = '테스트 폴더';
       var jobs = (list || []).map(function(o){
-        var data = o.bytes ? new Uint8Array(o.bytes) : (o.text != null ? o.text : '');
+        var data = o.b64 ? b64Bytes(o.b64) : (o.bytes ? new Uint8Array(o.bytes) : (o.text != null ? o.text : ''));
         var f = new File([data], o.name);
         var e = makeEntry(o.name, o.path || o.name, f);
         files.push(e);
-        if(o.text != null){ e.text = o.text; e.nText = norm(o.text); e.state = 'text'; return null; }
+        if(o.text != null){
+          e.text = o.text; e.nText = norm(o.text); e.state = 'text';
+          if(o.sheets) e.sheets = o.sheets;
+          return null;
+        }
         return extractEntry(e).catch(function(){});
       });
       return Promise.all(jobs).then(function(){
@@ -1028,11 +1341,28 @@
     scan: function(h){ return scanHandle(h); },
     search: function(q){ qEl.value = q; runSearch(); return results.length; },
     view: function(i){ if(results[i]) openPreview(results[i].e); },
+    recent: function(){ return recentQ.slice(); },
+    pushRecent: pushRecentQ,
+    dropRecent: dropRecentQ,
+    dirs: function(){ return savedDirs.map(function(h){ return (h && h.name) || ''; }); },
+    preview: function(){
+      return {
+        open: !!pv && !pv.hidden,
+        mode: pvMode,
+        hits: pvHitLines.length,
+        lines: pvBody ? pvBody.querySelectorAll('.pcv-ln').length : 0,
+        marks: pvBody ? pvBody.querySelectorAll('.pcv-ln mark').length : 0,
+        tables: pvBody ? pvBody.querySelectorAll('.pcv-tb').length : 0,
+        title: pvTitle ? pvTitle.textContent : ''
+      };
+    },
+    toggle: function(){ if(pvTgl) pvTgl.click(); },
     state: function(){
       return {
         mode: pcOn,
         n: files.length,
         q: qEl.value,
+        sheets: files.filter(function(x){ return x.sheets && x.sheets.length; }).map(function(x){ return x.name + ':' + x.sheets.length; }),
         rows: results.slice(0, 12).map(function(r){ return r.e.path + ' :: ' + r.e.state; })
       };
     }

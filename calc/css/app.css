@@ -3131,8 +3131,30 @@
   .rp-ser{flex:1 1 0;min-width:0;border:1px solid var(--line);background:rgba(255,255,255,.75);color:var(--ink-dim);
     font:inherit;font-size:10px;font-weight:800;letter-spacing:-.06em;padding:7px 0;border-radius:9px;white-space:nowrap;overflow:hidden}
   .rp-ser.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;border-color:transparent;box-shadow:0 4px 10px -8px rgba(30,86,196,.95)}
-  .rp-field{flex:none;display:flex;align-items:center;gap:8px;padding:0 2px}
+  .rp-field{flex:none;display:flex;align-items:center;gap:6px;padding:0 2px}
   .rp-lab{flex:none;font-size:11.5px;font-weight:900;letter-spacing:-.03em;color:var(--ink-dim)}
+  /* v146 — 자주 보는 기종 고정 */
+  .rp-pin{flex:none;height:36px;padding:0 8px;border-radius:10px;border:1px solid var(--accent-line);
+    background:rgba(255,255,255,.95);color:var(--accent);font:inherit;font-size:10px;font-weight:900;
+    letter-spacing:-.03em;white-space:nowrap}
+  .rp-pin:hover{background:var(--accent-soft)}
+  .rp-pin.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;border-color:transparent;
+    box-shadow:0 4px 10px -8px rgba(30,86,196,.95)}
+  .rp-pins{flex:none;display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:1px 2px}
+  .rp-pins[hidden]{display:none}
+  .rp-pins-l{flex:none;font-size:10px;font-weight:900;color:var(--ink-faint);line-height:1}
+  .rp-pch{display:inline-flex;align-items:center;max-width:100%;border:1px solid var(--line);border-radius:999px;
+    background:rgba(255,255,255,.85);overflow:hidden}
+  .rp-pch:hover{border-color:var(--accent-line);background:#F7FAFF}
+  .rp-pch.on{border-color:rgba(30,86,196,.55);background:linear-gradient(180deg,#F2F7FF,#E9F1FE)}
+  .rp-pgo{max-width:104px;height:23px;padding:0 2px 0 9px;border:0;background:none;font:inherit;
+    font-size:10px;font-weight:800;letter-spacing:-.03em;color:var(--ink-2);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rp-pch.on .rp-pgo{color:var(--accent);font-weight:900}
+  .rp-px{flex:none;width:18px;height:23px;padding:0;border:0;background:none;color:var(--ink-faint);
+    font:inherit;font-size:8.5px;font-weight:900;line-height:1}
+  .rp-px:hover{color:#C4482A;background:rgba(196,72,42,.08)}
+  .rp-pgo:focus-visible,.rp-px:focus-visible{outline:2px solid rgba(30,86,196,.45);outline-offset:-2px}
   .rp-sel{flex:1 1 auto;min-width:0;height:36px;border-radius:10px;border:1px solid var(--line);
     background:rgba(255,255,255,.95) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235d6d8e' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center;
     background-size:11px 7px;font:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink);
@@ -3329,6 +3351,8 @@
     #page-repair{gap:5px}
     .rp-part{min-height:42px;padding:5px 6px 6px}
     .rp-total{padding:6px 9px 7px}
+    .rp-pin{height:32px;font-size:9px;padding:0 6px}
+    .rp-pgo{max-width:86px;font-size:9.5px}
   }
 
   /* ── 07 주차할인 (센터 주차 콘솔) ──────────────────────────────────── */
@@ -4057,13 +4081,34 @@
   .pc-body{flex:1 1 auto;min-height:0;overflow:auto;padding:0 12px 10px;-webkit-overflow-scrolling:touch}
   .pc-intro{display:grid;gap:8px}
   .pc-intro[hidden]{display:none}
-  .pc-restore{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;
+  .pc-restore{display:grid;gap:5px;padding:8px 9px;border-radius:10px;
     border:1px dashed var(--accent-line);background:rgba(30,86,196,.05);
     font-size:10px;font-weight:800;color:var(--ink-dim)}
   .pc-restore[hidden]{display:none}
-  .pc-restore span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .pc-restore button{flex:none;height:24px;padding:0 9px;border-radius:7px;border:1px solid rgba(30,86,196,.45);
-    background:#fff;color:var(--accent);font:inherit;font-size:10px;font-weight:900}
+  .pc-rest-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:10px;font-weight:900;color:var(--accent)}
+  .pc-rest-head span{font-size:9px;font-weight:700;color:var(--ink-faint);letter-spacing:-.01em}
+  .pc-rest-list{display:grid;gap:4px}
+  .pc-rest-go{display:flex;align-items:center;gap:6px;width:100%;min-width:0;height:26px;padding:0 8px;
+    border-radius:8px;border:1px solid rgba(30,86,196,.35);background:#fff;
+    color:var(--accent);font:inherit;font-size:10px;font-weight:800;text-align:left}
+  .pc-rest-go:hover{background:var(--accent-soft)}
+  .pc-rest-nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+  .pc-rest-tx{flex:none;font-size:9px;font-weight:900;color:var(--accent);white-space:nowrap}
+
+  /* v146 — 최근 검색어 칩 */
+  .pc-recent{flex:none;display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:0 12px 6px}
+  .pc-recent[hidden]{display:none!important}
+  .pc-rec-l{flex:none;font-size:9px;font-weight:900;color:var(--ink-faint);letter-spacing:-.01em;margin-right:1px}
+  .pc-rec{display:inline-flex;align-items:center;max-width:100%;border:1px solid var(--line);border-radius:999px;
+    background:#fff;overflow:hidden}
+  .pc-rec:hover{border-color:var(--accent-line);background:#F7FAFF}
+  .pc-rec-q{max-width:118px;height:21px;padding:0 3px 0 8px;border:0;background:none;font:inherit;
+    font-size:9.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink-2);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pc-rec-x{flex:none;width:17px;height:21px;padding:0;border:0;background:none;color:var(--ink-faint);
+    font:inherit;font-size:8.5px;font-weight:900;line-height:1}
+  .pc-rec-x:hover{color:#C4482A;background:rgba(196,72,42,.08)}
+  .pc-rec-q:focus-visible,.pc-rec-x:focus-visible{outline:2px solid rgba(30,86,196,.45);outline-offset:-2px}
   .pc-guide{margin:0;padding:0;list-style:none;display:grid;gap:6px}
   .pc-guide li{position:relative;padding:7px 9px 7px 23px;border-radius:10px;
     background:rgba(240,245,253,.72);font-size:10.5px;line-height:1.45;font-weight:650;
@@ -4126,10 +4171,40 @@
   .pcv-x{flex:none;height:25px;width:25px;padding:0;border-radius:8px;border:1px solid var(--line);
     background:#fff;color:var(--ink-dim);font:inherit;font-size:11px;font-weight:800}
   .pcv-x:active{background:var(--accent-soft);color:var(--accent)}
+  /* v146 — 매칭 줄 수 · 주변 문맥 ↔ 전체 본문 */
+  .pcv-bar{flex:none;display:flex;align-items:center;gap:6px;padding:7px 14px 0}
+  .pcv-bar[hidden]{display:none}
+  .pcv-hits{flex:1 1 auto;min-width:0;font-size:9.5px;font-weight:800;color:var(--ink-faint);letter-spacing:-.01em;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pcv-tgl{flex:none;height:23px;padding:0 9px;border-radius:7px;border:1px solid var(--accent-line);
+    background:#fff;color:var(--accent);font:inherit;font-size:9.5px;font-weight:900;letter-spacing:-.02em}
+  .pcv-tgl:hover{background:var(--accent-soft)}
+  .pcv-tgl[aria-pressed="false"]{border-color:var(--line);color:var(--ink-dim)}
+  .pcv-tgl[hidden]{display:none}
   .pcv-body{flex:1 1 auto;min-height:60px;overflow:auto;padding:11px 14px;-webkit-overflow-scrolling:touch;
     font-size:11.5px;line-height:1.62;font-weight:650;letter-spacing:-.01em;color:var(--ink-2);
     white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;background:#fff}
   .pcv-body mark{background:rgba(255,214,102,.7);color:inherit;border-radius:3px;padding:0 1px}
+  /* 줄 번호 보기 */
+  .pcv-body.lines{white-space:normal;padding:6px 6px 10px;word-break:normal}
+  .pcv-ln{display:grid;grid-template-columns:36px minmax(0,1fr);gap:6px;align-items:start;
+    padding:1px 0;border-radius:5px}
+  .pcv-ln:nth-child(even){background:rgba(240,245,253,.55)}
+  .pcv-ln:has(mark),.pcv-ln.hit{background:rgba(255,214,102,.22)}
+  .pcv-no{text-align:right;font-size:9.5px;font-weight:800;color:var(--ink-faint);
+    font-variant-numeric:tabular-nums;line-height:1.75;user-select:none}
+  .pcv-tx{min-width:0;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+  .pcv-gap{margin:5px 0 5px 42px;font-size:9px;font-weight:800;color:var(--ink-faint);letter-spacing:-.01em}
+  /* 엑셀 — 시트별 표 */
+  .pcv-sh{display:flex;align-items:baseline;gap:6px;margin:6px 0 5px;padding:0 2px}
+  .pcv-sh b{font-size:11.5px;font-weight:900;color:var(--ink)}
+  .pcv-sh span{font-size:9px;font-weight:750;color:var(--ink-faint)}
+  .pcv-tbw{overflow-x:auto;margin:0 0 10px;border:1px solid var(--line);border-radius:9px;-webkit-overflow-scrolling:touch}
+  .pcv-tb{border-collapse:collapse;font-size:10px;font-weight:650;line-height:1.4;color:var(--ink-2);background:#fff}
+  .pcv-tb td{border:1px solid rgba(34,48,73,.12);padding:3px 6px;vertical-align:top;
+    max-width:180px;min-width:52px;word-break:break-word;overflow-wrap:anywhere}
+  .pcv-tb tr:first-child td{background:#F3F8FF;font-weight:800;color:var(--ink)}
+  .pcv-inline{display:block;margin-top:10px;flex:none;max-width:220px}
   .pcv-cut{display:block;margin-top:8px;font-size:9.5px;font-weight:800;color:var(--ink-faint);white-space:normal}
   .pcv-acts{flex:none;display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px 4px}
   .pcv-b{flex:1 1 0;min-width:92px;height:34px;border-radius:10px;border:1px solid var(--accent-line);
@@ -4152,6 +4227,11 @@
     .pc-line{padding:0 10px 6px;font-size:9px}
     .pc-body{padding:0 9px 9px}
     .pc-foot{font-size:8.5px;padding:6px 10px 7px}
+    .pc-recent{padding:0 9px 5px}
+    .pc-rec-q{max-width:96px}
+    .pcv-bar{padding:6px 11px 0}
+    .pcv-ln{grid-template-columns:30px minmax(0,1fr);gap:5px}
+    .pcv-gap{margin-left:35px}
     .pcv{padding:8px}
     .pcv-box{max-height:calc(100dvh - 16px)}
     .pcv-acts{padding:9px 11px 3px}
