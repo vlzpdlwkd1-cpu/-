@@ -2313,7 +2313,11 @@ function render() {
   const list = document.getElementById("chatList");
   const turnCopyAt = turnCopySlots(room.messages);
   list.innerHTML = `<div class="day-pill">오늘</div>` + room.messages.map((m, mi) => {
-    if (m.sys) return `<div class="sys-note">${formatMentions(m.text)}</div>`;
+    if (m.sys) {
+      /* 안내글이 턴 맨 아래에 있으면 그 뒤에 복사 버튼을 붙인다 */
+      const sysCopy = turnCopyAt.has(mi) ? turnCopyHtml(room.id, turnCopyAt.get(mi)) : "";
+      return `<div class="sys-note">${formatMentions(m.text)}</div>` + sysCopy;
+    }
     const isMe = m.who === "나";
     const ag = agentMeta(m.who);
     const avatar = isMe ? "" : `<div class="avatar" style="background:${ag ? ag.bg : '#eee'}">${ag ? ag.ico : '🤖'}</div>`;
