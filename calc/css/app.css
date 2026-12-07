@@ -4006,8 +4006,10 @@
   .am-tools{display:grid;gap:6px;margin-top:9px}
   .am-tools .am-guide{margin-top:0}
   @media (max-height:600px){
-    .am-box{padding-top:16px}
-    .am-new{max-height:92px}
+    .am-box{padding-top:12px}
+    .am-ico{width:56px;height:56px;margin-bottom:8px}
+    .am-rows{margin-top:10px;padding-top:9px;gap:6px}
+    .am-new{max-height:96px}
   }
   .gd{position:fixed;inset:0;z-index:84;display:flex;align-items:center;justify-content:center;padding:16px;
     background:rgba(12,28,56,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
