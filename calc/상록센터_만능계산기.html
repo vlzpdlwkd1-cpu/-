@@ -3549,20 +3549,21 @@
   .hprice .hpt:focus-visible{outline:2px solid var(--accent-line);outline-offset:-2px;border-radius:9px}
   .hprice .htxt i{font-style:normal;font-weight:700;color:var(--ink-dim)}
   .hprice .hcnt{flex:none;font-size:10px;font-weight:800;color:var(--ink-faint);white-space:nowrap}
-  .hprice .hchev{flex:none;width:13px;text-align:center;font-size:9.5px;font-weight:800;color:var(--accent);
-    transition:transform .16s ease}
+  .hprice .hchev{flex:none;display:flex;align-items:center;justify-content:center;width:19px;height:19px;
+    border-radius:50%;border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);
+    font-size:10px;font-weight:800;line-height:1;transition:transform .16s ease}
   .hprice.on .hchev{transform:rotate(180deg)}
   .hprice .hpg{flex:none;align-self:center;margin:0 5px 0 3px;height:23px;padding:0 8px;border-radius:999px;
     border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);
     font:inherit;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer}
   .hprice .hpg:active{background:rgba(30,86,196,.2)}
-  .hac{margin-top:2px;padding:5px 6px 6px;border-radius:10px;background:rgba(255,255,255,.9);
+  .hac{margin-top:2px;padding:4px 6px 5px;border-radius:10px;background:rgba(255,255,255,.9);
     border:1px solid var(--accent-line)}
   .hac[hidden]{display:none}
-  .hac-meta{padding:0 3px 3px;font-size:9.5px;font-weight:700;color:var(--ink-faint);
+  .hac-meta{padding:0 3px 2px;font-size:9px;font-weight:700;color:var(--ink-faint);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hac-meta b{color:var(--ink-dim);font-weight:800}
-  .hpr{display:flex;align-items:center;gap:6px;width:100%;min-height:24px;padding:3px 5px;border:0;
+  .hpr{display:flex;align-items:center;gap:6px;width:100%;min-height:22px;padding:2px 5px;border:0;
     border-radius:7px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
   .hpr:hover{background:rgba(30,86,196,.07)}
   .hpr:active{background:rgba(30,86,196,.14)}
@@ -23690,8 +23691,6 @@ window.VisitPing = (function(){
     pcOpen = !pcOpen;
     renderUpd();
     if(pcOpen && updBox){ try{ updBox.scrollTop = 0; }catch(e){} }
-    var tb = updBox ? updBox.querySelector('[data-price-toggle]') : null;
-    if(tb){ try{ tb.focus({ preventScroll: true }); }catch(e){ try{ tb.focus(); }catch(e2){} } }
   }
   /* 펼친 줄 → 02 예상수리비에서 그 기종(부품까지) 바로 열기 */
   function openPriceModel(b){
@@ -23852,14 +23851,17 @@ window.VisitPing = (function(){
         ' title="' + esc(num0) + ' 예상수리비 탭으로 이동">' + esc(num0 || '02') + ' 탭</button>' : '') +
     '</div>' +
     '<div class="hac" id="homePriceAc"' + (pcOpen ? '' : ' hidden') + '>' + prAcHtml() + '</div>';
-    for(i = 1; i < UPDATES.length; i++){
-      var u = UPDATES[i], num = u.tab ? no(u.tab) : '';
-      var inner = '<span class="hbadge ' + u.cls + '">' + esc(u.tag) + '</span>' +
-        '<span class="htxt">' + esc(u.text) + '</span>' +
-        '<span class="hsub">' + (num ? esc(num) + ' 탭' : '자동') + '</span>';
-      html += u.tab
-        ? '<button class="hrow" type="button" data-go="' + esc(u.tab) + '" title="' + esc(u.text) + ' — 바로 보기">' + inner + '</button>'
-        : '<div class="hrow static">' + inner + '</div>';
+    /* 펼쳤을 때는 바뀐 내역이 카드 안에 다 들어오도록 자료·보안 줄은 잠시 감춥니다(접으면 다시) */
+    if(!pcOpen){
+      for(i = 1; i < UPDATES.length; i++){
+        var u = UPDATES[i], num = u.tab ? no(u.tab) : '';
+        var inner = '<span class="hbadge ' + u.cls + '">' + esc(u.tag) + '</span>' +
+          '<span class="htxt">' + esc(u.text) + '</span>' +
+          '<span class="hsub">' + (num ? esc(num) + ' 탭' : '자동') + '</span>';
+        html += u.tab
+          ? '<button class="hrow" type="button" data-go="' + esc(u.tab) + '" title="' + esc(u.text) + ' — 바로 보기">' + inner + '</button>'
+          : '<div class="hrow static">' + inner + '</div>';
+      }
     }
     /* v137 — 카드 아래에 있던 버전·안내 줄은 지웠습니다.
        (왼쪽 위 이름을 눌러도 바뀐 내용이 열리지 않아 안내가 맞지 않았습니다 — 버전은 카드 머리의 vNNN 배지에만 남깁니다.) */

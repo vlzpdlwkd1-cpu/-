@@ -134,8 +134,6 @@
     pcOpen = !pcOpen;
     renderUpd();
     if(pcOpen && updBox){ try{ updBox.scrollTop = 0; }catch(e){} }
-    var tb = updBox ? updBox.querySelector('[data-price-toggle]') : null;
-    if(tb){ try{ tb.focus({ preventScroll: true }); }catch(e){ try{ tb.focus(); }catch(e2){} } }
   }
   /* 펼친 줄 → 02 예상수리비에서 그 기종(부품까지) 바로 열기 */
   function openPriceModel(b){
@@ -296,14 +294,17 @@
         ' title="' + esc(num0) + ' 예상수리비 탭으로 이동">' + esc(num0 || '02') + ' 탭</button>' : '') +
     '</div>' +
     '<div class="hac" id="homePriceAc"' + (pcOpen ? '' : ' hidden') + '>' + prAcHtml() + '</div>';
-    for(i = 1; i < UPDATES.length; i++){
-      var u = UPDATES[i], num = u.tab ? no(u.tab) : '';
-      var inner = '<span class="hbadge ' + u.cls + '">' + esc(u.tag) + '</span>' +
-        '<span class="htxt">' + esc(u.text) + '</span>' +
-        '<span class="hsub">' + (num ? esc(num) + ' 탭' : '자동') + '</span>';
-      html += u.tab
-        ? '<button class="hrow" type="button" data-go="' + esc(u.tab) + '" title="' + esc(u.text) + ' — 바로 보기">' + inner + '</button>'
-        : '<div class="hrow static">' + inner + '</div>';
+    /* 펼쳤을 때는 바뀐 내역이 카드 안에 다 들어오도록 자료·보안 줄은 잠시 감춥니다(접으면 다시) */
+    if(!pcOpen){
+      for(i = 1; i < UPDATES.length; i++){
+        var u = UPDATES[i], num = u.tab ? no(u.tab) : '';
+        var inner = '<span class="hbadge ' + u.cls + '">' + esc(u.tag) + '</span>' +
+          '<span class="htxt">' + esc(u.text) + '</span>' +
+          '<span class="hsub">' + (num ? esc(num) + ' 탭' : '자동') + '</span>';
+        html += u.tab
+          ? '<button class="hrow" type="button" data-go="' + esc(u.tab) + '" title="' + esc(u.text) + ' — 바로 보기">' + inner + '</button>'
+          : '<div class="hrow static">' + inner + '</div>';
+      }
     }
     /* v137 — 카드 아래에 있던 버전·안내 줄은 지웠습니다.
        (왼쪽 위 이름을 눌러도 바뀐 내용이 열리지 않아 안내가 맞지 않았습니다 — 버전은 카드 머리의 vNNN 배지에만 남깁니다.) */

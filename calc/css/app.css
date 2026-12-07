@@ -3539,20 +3539,21 @@
   .hprice .hpt:focus-visible{outline:2px solid var(--accent-line);outline-offset:-2px;border-radius:9px}
   .hprice .htxt i{font-style:normal;font-weight:700;color:var(--ink-dim)}
   .hprice .hcnt{flex:none;font-size:10px;font-weight:800;color:var(--ink-faint);white-space:nowrap}
-  .hprice .hchev{flex:none;width:13px;text-align:center;font-size:9.5px;font-weight:800;color:var(--accent);
-    transition:transform .16s ease}
+  .hprice .hchev{flex:none;display:flex;align-items:center;justify-content:center;width:19px;height:19px;
+    border-radius:50%;border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);
+    font-size:10px;font-weight:800;line-height:1;transition:transform .16s ease}
   .hprice.on .hchev{transform:rotate(180deg)}
   .hprice .hpg{flex:none;align-self:center;margin:0 5px 0 3px;height:23px;padding:0 8px;border-radius:999px;
     border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);
     font:inherit;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer}
   .hprice .hpg:active{background:rgba(30,86,196,.2)}
-  .hac{margin-top:2px;padding:5px 6px 6px;border-radius:10px;background:rgba(255,255,255,.9);
+  .hac{margin-top:2px;padding:4px 6px 5px;border-radius:10px;background:rgba(255,255,255,.9);
     border:1px solid var(--accent-line)}
   .hac[hidden]{display:none}
-  .hac-meta{padding:0 3px 3px;font-size:9.5px;font-weight:700;color:var(--ink-faint);
+  .hac-meta{padding:0 3px 2px;font-size:9px;font-weight:700;color:var(--ink-faint);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hac-meta b{color:var(--ink-dim);font-weight:800}
-  .hpr{display:flex;align-items:center;gap:6px;width:100%;min-height:24px;padding:3px 5px;border:0;
+  .hpr{display:flex;align-items:center;gap:6px;width:100%;min-height:22px;padding:2px 5px;border:0;
     border-radius:7px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
   .hpr:hover{background:rgba(30,86,196,.07)}
   .hpr:active{background:rgba(30,86,196,.14)}
