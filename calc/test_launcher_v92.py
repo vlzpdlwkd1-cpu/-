@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 95
-WEB_VER = "v151"
+WEB_VER = "v152"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -584,18 +584,38 @@ check("할인 상품을 불러오지 못했습니다. 로그아웃 후 다시 �
       "웹: 옛 안내문(로그아웃 후 재로그인) 제거")
 check(os.path.exists(os.path.join(HERE, "test_unwrap_v99.py")), "언랩 실제 실행 검사(test_unwrap_v99.py) 있음")
 
-# ⑰ v100 — 02 예상수리비: 임직원 할인 제거 · 삼케플 구간별 자기부담금/할인 적용가
-check('id="rpEmp"' not in index and "임직원 할인 (25%)" not in index, "웹: 임직원 할인 체크박스 제거")
+# ⑰ v100 → v152 — 02 예상수리비: 삼케플 최소 자기부담금 3만 원 · 임직원 25% 할인 토글
+check('id="rpEmp"' not in index and "임직원 할인 (25%)" not in index, "웹: 옛 임직원 할인 체크박스 없음")
 check('id="rpCp"' in index and 'role="group"' in index, "웹: 삼케플 구간 선택(rpCp)")
-for rate in [0, 15, 20, 25, 30, 35]:
-    check(('data-cp="%d"' % rate) in index, "웹: 삼케플 구간 %s" % ("없음" if rate == 0 else str(rate) + "%"))
-check('data-cp="0" aria-pressed="true">없음<' in index, "웹: 삼케플 기본값 = 없음")
+_cpblock = index.split('id="rpCpBtns"')[1].split('</div>')[0]
+check('없음' not in _cpblock, "v152: 삼케플 줄에서 '없음' 버튼 제거")
+for rate in [15, 20, 25]:
+    check(('data-cp="%d"' % rate) in _cpblock, "v152: 삼케플 구간 %d%%" % rate)
+check('data-cp="30"' not in _cpblock and 'data-cp="35"' not in _cpblock,
+      "v152: 30·35% 버튼 없음(15·20·25 만)")
+check('data-cp="emp"' in _cpblock and '임직원 25%' in _cpblock, "v152: 임직원 25% 버튼")
+check('id="rpCpNote"' in index, "v152: 삼케플 안내 줄(최소 3만·적용 불가)")
 check('id="rpOwn"' in index and 'id="rpNet"' in index, "웹: 자기부담금·할인 적용가 칸")
-check("var own = cpRate > 0 ? Math.round(base * cpRate / 100) : 0;" in index, "웹: 자기부담금 = 합계 x 비율(원 단위 반올림)")
-check("var net = base - own;" in index, "웹: 할인 적용가 = 합계 - 자기부담금")
-check("elDuo.hidden = !(cpRate > 0 && base > 0);" in index, "웹: 없음일 때는 두 값을 숨기고 합계만")
-check("data-cp]" in index and "aria-pressed" in index, "웹: 구간 버튼 클릭 처리")
+check('var CP_MIN = 30000;' in index and 'var EMP_FACTOR = 0.75;' in index,
+      "v152: 최소 자기부담금 3만 원 · 임직원 25% 상수")
+check("out.left = Math.max(CP_MIN, own);" in index, "v152: 삼케플 자기부담금 = max(3만, 합계x비율)")
+check("'최소 자기부담금 30,000원 적용'" in index, "v152: 최소 3만 원 적용 안내 문구")
+check("'3만 원 미만은 삼케플 적용 불가'" in index, "v152: 3만 원 미만은 삼케플 적용 불가")
+check('out.net = Math.round(base * EMP_FACTOR);' in index, "v152: 임직원 25% = 합계 x 0.75")
+check("'임직원 25% 할인 적용'" in index, "v152: 임직원 25% 할인 적용 표시")
+check('if(cpEmp) cpRate = 0;' in index and 'if(cpRate) cpEmp = false;' in index,
+      "v152: 삼케플·임직원 서로 배타")
+check('cpRate = (cpRate === r) ? 0 : r;' in index, "v152: 같은 버튼을 다시 누르면 원가로 복귀")
+check("if(k === 'main'){ doReturn = !!picked.main; render(); return; }" in index,
+      "v152: 전면 액정을 끄면 액정 반납도 함께 해제")
+check("if((hasPair(m.d) || hasPair(m.sub)) && (picked.main || picked.sub)) html += retCard();" in index,
+      "v152: 액정을 하나도 안 골랐으면 액정 반납 카드도 숨김")
 check("'삼케플 '+cpRate+'% · 자기부담금 '" in index, "웹: 안내 복사에 삼케플 값")
+check('id="qvCp"' in index and 'data-qcp="emp"' in index and 'data-qcp="25"' in index,
+      "v152: 퀵 뷰 삼케플·임직원 토글")
+check('out.v = Math.max(CP_MIN, Math.round(n * cpRate / 100));' in index,
+      "v152: 퀵 뷰 삼케플 금액 = max(3만, 금액x비율)")
+check('out.v = Math.round(n * EMP_FACTOR);' in index, "v152: 퀵 뷰 임직원 = 금액 x 0.75")
 
 # ⑱ v100 — 08 개인 MBO 탭 (MBO 관리 시트.xlsx 수식)
 check('data-tab="mbo"' in index and 'id="page-mbo"' in index, "웹: 08 개인 MBO 탭·화면")
@@ -2703,13 +2723,13 @@ check('id="amNew"' in HTML and "var NEW_IN = [" in index,
       "v151: 앱 정보 카드에 '이번 버전에 담긴 것' 목록 자리")
 check("box.innerHTML = html + '</ul>';" in index,
       "v151: 목록은 about.js 가 그림")
-for _t in ('상황별 고객 응대 멘트 15종', '01 계산기·타이머 두 칸 분리',
-           '내 PC 폴더 검색 고도화', '홈 단가 변동 한 줄 펼치기'):
-    check(_t in index, "v151: 앱 정보 카드 목록 — %s" % _t)
+for _t in ('삼케플 최소 자기부담금 30,000원', '임직원 25% 할인 버튼',
+           '액정 반납도 함께 해제', '퀵 뷰에서도 삼케플'):
+    check(_t in index, "v152: 앱 정보 카드 목록 — %s" % _t)
 check('.am-new-l li{' in CSSF and '.am-new{' in CSSF,
       "v151: 앱 정보 카드 목록 모양(작은 글씨 · 넘치면 스크롤)")
-check("웹 v151" in str(ver.get("note", "")) and "응대 멘트 15종" in str(ver.get("note", "")),
-      "v151: 새 소식(note)에 멘트 15종 포함")
+check("웹 v152" in str(ver.get("note", "")) and "삼케플" in str(ver.get("note", "")),
+      "v152: 새 소식(note)에 삼케플 최소 3만 원 내용")
 
 # ㉕ v151 — 화면 표기 버전은 v1.5.1, 안 버전·캐시는 v151 그대로
 check("function fmtVer(v)" in index and "window.fmtVer = fmtVer;" in index,

@@ -31,6 +31,7 @@
   var cutsEl = document.getElementById('qvCuts');
   var toastEl = document.getElementById('qvToast');
   var noteEl = document.getElementById('qvNote');
+  var cpEl = document.getElementById('qvCp');   /* v152 — 삼케플·임직원 토글 */
 
   var RECENT_KEY = 'sangteol.qvRecent.v1';
   var RECENT_MAX = 4;
@@ -39,6 +40,9 @@
   var hits = [];       /* 검색 결과 */
   var open = false;
   var toastTimer = 0;
+  /* v152 — 삼케플(최소 자기부담금 3만 원) · 임직원 25% 할인 · 서로 배타 토글(다시 누르면 해제) */
+  var CP_MIN = 30000, EMP_FACTOR = 0.75;
+  var cpRate = 0, cpEmp = false;
 
   function won(n){ return (Number(n) || 0).toLocaleString('ko-KR'); }
   function esc(s){
@@ -150,12 +154,48 @@
     recentEl.hidden = !list.length;
   }
 
+  /* ── v152 — 부품 금액을 고객 부담금으로 바꾸기 ──
+     · 삼케플 : 자기부담금 = max(3만 원, 금액 x 비율) · 금액이 3만 원 미만이면 적용 불가(원가)
+     · 임직원 : 할인가 = round(금액 x 0.75) — 최소 3만 원 제한 없음 */
+  function applyFor(n){
+    n = Number(n) || 0;
+    var out = { v:n, tag:'', why:'' };
+    if(!(n > 0)) return out;
+    if(cpEmp){
+      out.v = Math.round(n * EMP_FACTOR);
+      out.tag = '임직원 25%';
+      out.why = '임직원 25% 할인가';
+      return out;
+    }
+    if(cpRate > 0 && n >= CP_MIN){
+      out.v = Math.max(CP_MIN, Math.round(n * cpRate / 100));
+      out.tag = '삼케플 ' + cpRate + '%';
+      out.why = '삼케플 ' + cpRate + '% 자기부담금';
+      return out;
+    }
+    return out;
+  }
+  function tagOn(){ return !!(cpEmp || cpRate > 0); }
+  function syncCp(){
+    if(!cpEl) return;
+    var bs = cpEl.querySelectorAll('[data-qcp]');
+    for(var i = 0; i < bs.length; i++){
+      var v = bs[i].getAttribute('data-qcp');
+      var on = (v === 'emp') ? cpEmp : (cpRate > 0 && Number(v) === cpRate);
+      bs[i].classList.toggle('on', on);
+      bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
   /* ── 핵심 수리비 카드 ── */
   function priceCard(key, label, val, sub){
-    return '<button class="qv-card" type="button" data-copy="' + esc(label + ' ' + won(val) + '원') + '">' +
+    var a = applyFor(val);
+    var bits = [sub, a.tag ? ('원가 ' + won(val) + '원') : ''].filter(Boolean).join(' · ');
+    var copy = label + ' ' + won(a.v) + '원' + (a.why ? ' (' + a.why + ')' : '');
+    return '<button class="qv-card" type="button" data-copy="' + esc(copy) + '">' +
       '<span class="qv-k">' + esc(label) + '</span>' +
-      '<b>' + won(val) + '<i>원</i></b>' +
-      (sub ? '<span class="qv-pv"><i>' + esc(sub) + '</i></span>' : '') +
+      '<b>' + won(a.v) + '<i>원</i></b>' +
+      (bits ? '<span class="qv-pv"><i>' + esc(bits) + '</i></span>' : '') +
     '</button>';
   }
   function renderCards(d){
@@ -165,12 +205,17 @@
     if(d.screen){
       var s = d.screen;
       if(s.two){
-        html += '<button class="qv-card wide" type="button" data-copy="' + esc('전면 액정 반납 ' + won(s.ret) + '원 · 미반납 ' + won(s.keep) + '원') + '">' +
+        var ar = applyFor(s.ret), ak = applyFor(s.keep);
+        var why = ar.why || ak.why;
+        var copy = '전면 액정 반납 ' + won(ar.v) + '원 · 미반납 ' + won(ak.v) + '원' + (why ? ' (' + why + ')' : '');
+        html += '<button class="qv-card wide" type="button" data-copy="' + esc(copy) + '">' +
           '<span class="qv-k">전면 액정</span>' +
           '<span class="qv-pair">' +
-            '<span class="qv-pv"><i>반납</i><b>' + won(s.ret) + '<i>원</i></b></span>' +
-            '<span class="qv-pv"><i>미반납</i><b>' + won(s.keep) + '<i>원</i></b></span>' +
-          '</span></button>';
+            '<span class="qv-pv"><i>반납</i><b>' + won(ar.v) + '<i>원</i></b></span>' +
+            '<span class="qv-pv"><i>미반납</i><b>' + won(ak.v) + '<i>원</i></b></span>' +
+          '</span>' +
+          (tagOn() ? '<span class="qv-pv"><i>원가 반납 ' + won(s.ret) + ' · 미반납 ' + won(s.keep) + '</i></span>' : '') +
+        '</button>';
       } else {
         html += priceCard('전면 액정', '전면 액정', s.ret, '');
       }
@@ -218,10 +263,13 @@
     renderCuts(d);
     renderRecent();
     if(noteEl){
-      noteEl.textContent = d
-        ? '삼성전자서비스 공개 단가 · 카드를 누르면 그 금액이 복사됩니다'
-        : '기종을 고르면 핵심 수리비가 바로 나옵니다';
+      noteEl.textContent = !d
+        ? '기종을 고르면 핵심 수리비가 바로 나옵니다'
+        : (cpEmp ? '임직원 25% 할인가 기준 · 카드를 누르면 그 금액이 복사됩니다'
+        : (cpRate > 0 ? ('삼케플 ' + cpRate + '% 자기부담금 기준 · 최소 3만 원 · 3만 원 미만 부품은 적용 불가')
+                      : '삼성전자서비스 공개 단가 · 카드를 누르면 그 금액이 복사됩니다'));
     }
+    syncCp();
   }
 
   function select(code){
@@ -268,7 +316,9 @@
     if(open && (e.key === 'Escape' || e.key === 'Esc')){ e.preventDefault(); closePanel(); }
   });
 
-  window.__qv = { open: openPanel, close: closePanel, isOpen: function(){ return open; } };
+  window.__qv = { open: openPanel, close: closePanel, isOpen: function(){ return open; },
+    /* v152 — 삼케플·임직원 토글 상태(자동 점검용) */
+    cp: function(){ return { rate: cpRate, emp: cpEmp }; } };
 
   if(input){
     input.addEventListener('input', function(){
@@ -312,6 +362,22 @@
   if(cardsEl) cardsEl.addEventListener('click', function(e){
     var b = e.target.closest('[data-copy]');
     if(b) copyText(b.getAttribute('data-copy'));
+  });
+  /* v152 — 삼케플·임직원 토글 (같은 버튼을 다시 누르면 원가로 복귀) */
+  if(cpEl) cpEl.addEventListener('click', function(e){
+    var b = e.target.closest('[data-qcp]');
+    if(!b) return;
+    var v = b.getAttribute('data-qcp');
+    if(v === 'emp'){
+      cpEmp = !cpEmp;
+      if(cpEmp) cpRate = 0;
+    } else {
+      var r = parseInt(v, 10) || 0;
+      cpRate = (cpRate === r) ? 0 : r;
+      if(cpRate) cpEmp = false;
+    }
+    syncCp();
+    renderAll();
   });
 
   /* ── 엄지 영역 원탭 ── */

@@ -3252,6 +3252,12 @@
     white-space:nowrap;cursor:pointer;transition:background .14s,color .14s}
   .rp-cpb.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));border-color:transparent;color:#fff;
     box-shadow:0 4px 10px -8px rgba(30,86,196,.95)}
+  /* v152 — 임직원 25% 버튼은 조금 넓게(글자가 길어 360 미니창에서도 안 잘리게) */
+  .rp-cpb-emp{flex:1.6 1 0}
+  .rp-cpb.emp.on{background:linear-gradient(180deg,#3AA46B,#2F7D4F);box-shadow:0 4px 10px -8px rgba(47,125,79,.95)}
+  /* v152 — 삼케플 최소 자기부담금 / 적용 불가 안내 한 줄 */
+  .rp-cpnote{grid-column:1/-1;font-size:10px;font-weight:800;letter-spacing:-.03em;line-height:1.3;color:#B4691A}
+  .rp-cpnote[hidden]{display:none!important}
   .rp-amt-tag{font-size:9.5px;font-weight:800;color:var(--ink-faint);margin-right:1px}
   .rp-amt-tag[hidden]{display:none!important}
   .rp-total.cp .rp-amt b{font-size:19px}
@@ -3858,6 +3864,16 @@
   .qv-now-t span{font-size:10.5px;font-weight:800;color:var(--ink-faint);font-variant-numeric:tabular-nums}
   .qv-caps{display:flex;gap:4px;margin-left:auto;flex:none}
   .qv-caps[hidden]{display:none!important}
+  /* v152 — 퀵 뷰 삼케플·임직원 토글 (360 미니창에서도 한 줄에 다 보이게) */
+  .qv-cp{flex:none;display:flex;align-items:center;gap:4px;min-width:0}
+  .qv-cp-l{flex:none;font-size:9.5px;font-weight:900;color:var(--ink-faint);letter-spacing:-.02em}
+  .qv-cpb{flex:1 1 0;min-width:0;border:1px solid var(--accent-line);background:rgba(255,255,255,.96);color:var(--ink-dim);
+    font:inherit;font-size:10px;font-weight:850;letter-spacing:-.03em;padding:5px 0;border-radius:8px;white-space:nowrap}
+  .qv-cpb.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));border-color:transparent;color:#fff;
+    box-shadow:0 4px 10px -8px rgba(30,86,196,.95)}
+  .qv-cpb.emp{flex:1.4 1 0}
+  .qv-cpb.emp.on{background:linear-gradient(180deg,#3AA46B,#2F7D4F);box-shadow:0 4px 10px -8px rgba(47,125,79,.95)}
+  .qv-cpb:active{transform:scale(.98)}
   .qv-cap{border:1px solid var(--accent-line);background:#fff;color:var(--ink-dim);font:inherit;
     font-size:10.5px;font-weight:800;padding:5px 9px;border-radius:999px}
   .qv-cap.on{background:rgba(30,86,196,.12);color:var(--accent);border-color:var(--accent)}

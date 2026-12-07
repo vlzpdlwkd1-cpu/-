@@ -14,7 +14,10 @@
 
   var SERIES = [['S','S 시리즈'],['FOLD','Z 폴드'],['FLIP','Z 플립'],['A','A 시리즈'],['TAB','갤럭시Tab']];
   var selSeries = 'S', model = null, capKey = null, doReturn = true;
-  var cpRate = 0;   /* v100 — 삼케플 자기부담 비율(0 = 없음) */
+  var cpRate = 0;   /* v100 — 삼케플 자기부담 비율(0 = 적용 안 함) */
+  var cpEmp = false;       /* v152 — 임직원 25% 할인(삼케플 비율과 서로 배타) */
+  var CP_MIN = 30000;      /* v152 — 삼케플 최소 자기부담금 3만 원 */
+  var EMP_FACTOR = 0.75;   /* v152 — 임직원 25% 할인 */
   var picked = { main:false, sub:false, octa:false, refurb:false, back:false, bat:false, mb:false };
   /* 마지막으로 고른 계열·모델·용량 기억 */
   var SEL_KEY = 'sangrokRepairSel';
@@ -111,7 +114,9 @@
   var elCpBtns = document.getElementById('rpCpBtns');
   var elDuo = document.getElementById('rpDuo');
   var elOwn = document.getElementById('rpOwn');
+  var elOwnLab = document.getElementById('rpOwnLab');
   var elNet = document.getElementById('rpNet');
+  var elCpNote = document.getElementById('rpCpNote');
   var elTotal = document.getElementById('rpTotal');
   var elCombo = document.getElementById('rpCombo');
   var elToast = document.getElementById('rpToast');
@@ -200,7 +205,8 @@
       html += part('main','전면(메인) 액정', doReturn ? (m.d[0]||m.d[1]) : (m.d[1]||m.d[0]), retLines(m.d));
     }
     /* 액정 반납 체크 항목 — 메인·서브 액정 금액을 함께 반납가/미반납가로 전환 */
-    if(hasPair(m.d) || hasPair(m.sub)) html += retCard();
+    /* v152 — 액정을 하나도 안 골랐으면 '액정 반납'도 함께 빠집니다(전면 액정을 끄면 자동 해제) */
+    if((hasPair(m.d) || hasPair(m.sub)) && (picked.main || picked.sub)) html += retCard();
     /* 서브 액정 */
     if(m.sub && (m.sub[0] || m.sub[1])) html += part('sub','서브(커버) 액정', doReturn ? (m.sub[0]||m.sub[1]) : (m.sub[1]||m.sub[0]), retLines(m.sub));
     else if(m.subSingle) html += part('sub','서브(커버) 액정', m.subSingle, '');
@@ -312,6 +318,36 @@
     return cut > 0 ? cut : 0;
   }
 
+  /* ── v152 — 삼케플 자기부담금(최소 3만 원) · 임직원 25% 할인 ──
+     · 삼케플 : 자기부담금 = max(3만 원, 합계 x 비율) / 할인 적용가 = 합계 - 자기부담금
+       합계가 3만 원 미만이면 사내 전산 규정상 혜택 적용 불가(원가 그대로 + 안내).
+     · 임직원 : 할인액 = 합계 x 25%, 할인 적용가 = round(합계 x 0.75) — 최소 3만 원 제한 없음 */
+  function cpCalc(base){
+    var out = { applied:false, emp:false, left:0, net:base, note:'' };
+    if(!(base > 0)) return out;
+    if(cpEmp){
+      out.applied = true; out.emp = true;
+      out.net = Math.round(base * EMP_FACTOR);
+      out.left = base - out.net;
+      out.note = '임직원 25% 할인 적용';
+      return out;
+    }
+    if(cpRate > 0){
+      if(base < CP_MIN){
+        out.net = base;
+        out.note = '3만 원 미만은 삼케플 적용 불가';
+        return out;
+      }
+      var own = Math.round(base * cpRate / 100);
+      out.applied = true;
+      out.left = Math.max(CP_MIN, own);
+      out.net = base - out.left;
+      out.note = own < CP_MIN ? '최소 자기부담금 30,000원 적용' : '';
+      return out;
+    }
+    return out;
+  }
+
   function updateTotal(){
     var total = 0, names = [];
     Object.keys(picked).forEach(function(k){
@@ -322,15 +358,16 @@
     /* 동시 교체 공임 통합 차감 */
     var cut = comboCut(model);
     var base = Math.max(0, total - cut);
-    /* v100 — 삼케플: 자기부담금 = 합계 x 비율, 할인 적용가 = 합계 - 자기부담금 */
-    var own = cpRate > 0 ? Math.round(base * cpRate / 100) : 0;
-    var net = base - own;
+    /* v152 — 삼케플(최소 3만 원) · 임직원 25% */
+    var cp = cpCalc(base);
     elAmt.textContent = won(base);
-    if(elAmtTag) elAmtTag.hidden = !(cpRate > 0 && base > 0);
-    if(elTotal) elTotal.classList.toggle('cp', cpRate > 0 && base > 0);
-    if(elDuo) elDuo.hidden = !(cpRate > 0 && base > 0);
-    if(elOwn) elOwn.textContent = won(own);
-    if(elNet) elNet.textContent = won(net);
+    if(elAmtTag) elAmtTag.hidden = !cp.applied;
+    if(elTotal) elTotal.classList.toggle('cp', cp.applied);
+    if(elDuo) elDuo.hidden = !cp.applied;
+    if(elOwnLab) elOwnLab.textContent = cp.emp ? '임직원 할인' : '자기부담금';
+    if(elOwn) elOwn.textContent = won(cp.left);
+    if(elNet) elNet.textContent = won(cp.net);
+    if(elCpNote){ elCpNote.hidden = !cp.note; elCpNote.textContent = cp.note || ''; }
     if(elCombo){
       if(cut > 0){
         elCombo.hidden = false;
@@ -387,6 +424,9 @@
     var p = e.target.closest('.rp-part'); if(!p) return;
     var k = p.dataset.part;
     picked[k] = !picked[k];
+    /* v152 — 전면(메인) 액정을 끄면 액정 반납도 함께 해제(미반납가)되고,
+       다시 켜면 기본값인 반납가 적용으로 돌아옵니다. */
+    if(k === 'main'){ doReturn = !!picked.main; render(); return; }
     p.classList.toggle('on', picked[k]);
     updateTotal();
   });
@@ -399,16 +439,32 @@
     saveSel();
   });
 
-  if(elCpBtns) elCpBtns.addEventListener('click', function(e){
-    var b = e.target.closest('[data-cp]'); if(!b) return;
-    cpRate = parseInt(b.dataset.cp, 10) || 0;
+  /* v152 — 삼케플·임직원 버튼 상태(아무것도 안 누른 상태가 원가, 같은 버튼을 다시 누르면 해제) */
+  function syncCpBtns(){
+    if(!elCpBtns) return;
     [].forEach.call(elCpBtns.children, function(x){
-      var on = x === b;
+      var v = x.getAttribute('data-cp');
+      var on = (v === 'emp') ? cpEmp : (cpRate > 0 && Number(v) === cpRate);
       x.classList.toggle('on', on);
       x.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+  }
+
+  if(elCpBtns) elCpBtns.addEventListener('click', function(e){
+    var b = e.target.closest('[data-cp]'); if(!b) return;
+    var v = b.getAttribute('data-cp');
+    if(v === 'emp'){
+      cpEmp = !cpEmp;
+      if(cpEmp) cpRate = 0;
+    } else {
+      var r = parseInt(v, 10) || 0;
+      cpRate = (cpRate === r) ? 0 : r;
+      if(cpRate) cpEmp = false;
+    }
+    syncCpBtns();
     updateTotal();
   });
+  syncCpBtns();
 
   /* 복사 — 모델명 + 선택 부품 + 예상 합계 (삼케플 선택 시 자기부담금·할인 적용가) */
   document.getElementById('rpCopy').addEventListener('click', function(){
@@ -426,11 +482,20 @@
     var cut = comboCut(model);
     var base = Math.max(0, total - cut);
     if(cut > 0) lines.push('· 동시 교체 공임 할인: -'+won(cut)+'원');
+    var cp = cpCalc(base);
     if(!total){ lines.push('· 선택된 부품 없음'); }
-    else if(cpRate > 0){
-      var ownAmt = Math.round(base * cpRate / 100);
-      lines.push('삼케플 '+cpRate+'% · 자기부담금 '+won(ownAmt)+'원 / 할인 적용가 '+won(base-ownAmt)+'원');
+    else if(cp.emp){
+      lines.push('임직원 25% 할인 · 할인 적용가 '+won(cp.net)+'원 (할인 '+won(cp.left)+'원)');
       lines.push('합계(원가) '+won(base)+'원');
+    }
+    else if(cp.applied){
+      lines.push('삼케플 '+cpRate+'% · 자기부담금 '+won(cp.left)+'원 / 할인 적용가 '+won(cp.net)+'원');
+      if(cp.note) lines.push('※ '+cp.note);
+      lines.push('합계(원가) '+won(base)+'원');
+    }
+    else if(cp.note){
+      lines.push('※ '+cp.note+' · 삼케플 혜택을 쓸 수 없어 원가로 안내합니다');
+      lines.push('합계 '+won(base)+'원');
     }
     else lines.push('합계 '+won(base)+'원');
     lines.push('※ 삼성전자서비스 AI CS Bot 공개 단가 · 실제 수리 시 변동 가능');
@@ -873,6 +938,17 @@
     return true;
   };
   window.__repairSelected = function(){ return (model && model.model) || ''; };
+  /* v152 — 삼케플·임직원 토글 상태(자동 점검용) */
+  window.__repairCp = {
+    state: function(){
+      var base = 0, names = [];
+      Object.keys(picked).forEach(function(k){ if(picked[k] && priceOf(k)){ base += priceOf(k); names.push(k); } });
+      base = Math.max(0, base - comboCut(model));
+      var cp = cpCalc(base);
+      return { rate: cpRate, emp: cpEmp, base: base, own: cp.left, net: cp.net,
+               applied: cp.applied, note: cp.note, doReturn: doReturn, picked: names };
+    }
+  };
   /* v146 — 자주 보는 기종 고정 (자동 점검용) */
   window.__repairPins = {
     list: function(){ return pins.slice(); },
