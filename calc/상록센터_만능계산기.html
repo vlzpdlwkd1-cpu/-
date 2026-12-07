@@ -178,21 +178,6 @@
   .tab.on .tnum{color:#fff;background:transparent;opacity:.8}
   .tab:active{background:rgba(30,86,196,.12)}
   .tab.on:active{background:linear-gradient(180deg,#1D4FB6,#163F8C)}
-  /* 창이 아주 낮을 때(미니창 360×560 · 작은 팝업) — 하위 탭 4줄이 화면 절반을 먹지 않게
-     한 줄 가로 스크롤로 바꾸고, 안내줄을 접어 카드 자리를 넓힙니다. */
-  @media (max-height:660px){
-    .mn-sub{display:none}
-    #page-info .itabs{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
-      scrollbar-width:none;-webkit-overflow-scrolling:touch}
-    #page-info .itabs::-webkit-scrollbar{display:none}
-    #page-info .itab{flex:0 0 auto;min-width:52px;white-space:nowrap;font-size:10px;padding:6px 8px}
-    #page-info .itab.nav-2l{white-space:nowrap;line-height:1.1}
-    #page-info .itab .nw{display:inline}
-  }
-  /* 현장 퀵 뷰 바(폭 600px 이하)가 마지막 카드를 가리지 않게 */
-  @media (max-width:600px){
-    .mn-list{padding-bottom:62px}
-  }
   @media (max-width:430px){
     .tab{flex-direction:column;justify-content:center;gap:1px;height:37px;font-size:10.5px;letter-spacing:-.04em;padding:0 1px;color:#1E293B}
     .tab .tnum{width:auto;font-size:8.5px;font-weight:800;text-align:center;background:transparent;color:#475569}
@@ -4388,6 +4373,22 @@
     .mn-h b{font-size:9.5px}
     .mn-tx{font-size:11px}
     .mn-add{padding:0 8px;font-size:10px}
+  }
+
+  /* 창이 아주 낮을 때(미니창 360×560 · 작은 팝업) — 하위 탭 4줄이 화면 절반을 먹지 않게
+     한 줄 가로 스크롤로 바꾸고, 안내줄을 접어 카드 자리를 넓힙니다. */
+  @media (max-height:660px){
+    .mn-sub{display:none}
+    #page-info .itabs{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+      scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    #page-info .itabs::-webkit-scrollbar{display:none}
+    #page-info .itab{flex:0 0 auto;min-width:52px;white-space:nowrap;font-size:10px;padding:6px 8px}
+    #page-info .itab.nav-2l{white-space:nowrap;line-height:1.1}
+    #page-info .itab .nw{display:inline}
+  }
+  /* 현장 퀵 뷰 바(폭 600px 이하)가 마지막 카드를 가리지 않게 */
+  @media (max-width:600px){
+    .mn-list{padding-bottom:62px}
   }
 </style>
 
