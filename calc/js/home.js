@@ -134,7 +134,7 @@
   }
   function togglePrice(){
     if(pcOpen){ closePrice(); return; }
-    var p = pricePop();
+    var p = pricePopEl();
     pcOpen = true;
     p.innerHTML = prAcHtml();
     p.hidden = false;

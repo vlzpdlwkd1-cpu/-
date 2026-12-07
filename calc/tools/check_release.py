@@ -606,6 +606,8 @@ def main():
     check('<div class="hrow hprice' in index and 'data-price-toggle="1"' in index
           and 'aria-controls="homePriceAc"' in index,
           "v144: 단가 줄에 화살표(펼치기) 버튼")
+    check("var p = pricePopEl();" in index and "pricePop()" not in index,
+          "v144: 상자를 만드는 함수를 바로 부름 — 'pricePop is not a function' 회귀 방지")
     check("pricePop.id = 'homePriceAc'" in index and "pricePop.hidden = true;" in index,
           "v144: 접힌 채로 시작하는 펼침 상자")
     check('<button class="hpg" type="button" data-go="' in index,
