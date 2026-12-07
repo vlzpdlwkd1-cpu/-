@@ -7522,6 +7522,15 @@ window.__SB_DATA__ = {"repair-prices":[
 (function(){
   'use strict';
   var VER = 'v151';
+
+  /* ── v151 · 화면에 보이는 버전 ──
+     안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
+     v1.5.1 처럼 마침표를 넣어 보여 줍니다. 세 자리 숫자가 아니면(예: v1.5.1) 그대로 돌려줍니다. */
+  function fmtVer(v){
+    var m = /^v(\d)(\d)(\d)$/.exec(String(v == null ? '' : v).trim());
+    return m ? 'v' + m[1] + '.' + m[2] + '.' + m[3] : String(v == null ? '' : v).trim();
+  }
+  window.fmtVer = fmtVer;
   var EMB = window.__SB_DATA__ || {};
   var cache = {};
   function get(name){
@@ -10589,11 +10598,15 @@ window.__SB_DATA__ = {"repair-prices":[
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
   var VER = 'v151';   /* sw.js 캐시 버전과 함께 올립니다 */
+  function fmtVer(v){
+    if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
+    return v;
+  }
   var brand = document.getElementById('brandBtn');
   var modal = document.getElementById('aboutModal');
   var verEl = document.getElementById('amVer');
   if(!brand || !modal) return;
-  if(verEl) verEl.textContent = VER;
+  if(verEl) verEl.textContent = fmtVer(VER);
 
   /* ── v151 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동). */
@@ -10606,7 +10619,7 @@ window.__SB_DATA__ = {"repair-prices":[
   (function fillNew(){
     var box = document.getElementById('amNew');
     if(!box || !NEW_IN.length) return;
-    var html = '<div class="am-new-h">이번 버전에 담긴 것</div><ul class="am-new-l">';
+    var html = '<div class="am-new-h">이번 버전 ' + fmtVer(VER) + '에 담긴 것</div><ul class="am-new-l">';
     for(var i = 0; i < NEW_IN.length; i++) html += '<li>' + NEW_IN[i] + '</li>';
     box.innerHTML = html + '</ul>';
     box.hidden = false;
@@ -20485,6 +20498,8 @@ window.VisitPing = (function(){
   var repSendEl = document.getElementById('rpRepSend');
 
   function repVer(){
+    /* 제보에 실리는 값은 안 버전(v151) — 화면 표기(v1.5.1)와 구분합니다 */
+    try{ if(window.SB && SB.ver) return String(SB.ver); }catch(e){}
     var a = document.getElementById('amVer');
     return a ? String(a.textContent || '').trim() : '';
   }
@@ -25431,7 +25446,10 @@ window.VisitPing = (function(){
   /* ── 그리기 ── */
   function appVer(){
     var a = document.getElementById('amVer');
-    return a ? String(a.textContent || '').trim() : '';
+    var v = a ? String(a.textContent || '').trim() : '';
+    /* v151 — 화면에는 v1.5.1 처럼 보여 줍니다(내부 버전은 v151 그대로) */
+    if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
+    return v;
   }
   function renderDate(){
     var d = new Date();

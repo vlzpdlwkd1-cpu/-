@@ -8,6 +8,15 @@
 (function(){
   'use strict';
   var VER = 'v151';
+
+  /* ── v151 · 화면에 보이는 버전 ──
+     안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
+     v1.5.1 처럼 마침표를 넣어 보여 줍니다. 세 자리 숫자가 아니면(예: v1.5.1) 그대로 돌려줍니다. */
+  function fmtVer(v){
+    var m = /^v(\d)(\d)(\d)$/.exec(String(v == null ? '' : v).trim());
+    return m ? 'v' + m[1] + '.' + m[2] + '.' + m[3] : String(v == null ? '' : v).trim();
+  }
+  window.fmtVer = fmtVer;
   var EMB = window.__SB_DATA__ || {};
   var cache = {};
   function get(name){

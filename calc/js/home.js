@@ -313,7 +313,10 @@
   /* ── 그리기 ── */
   function appVer(){
     var a = document.getElementById('amVer');
-    return a ? String(a.textContent || '').trim() : '';
+    var v = a ? String(a.textContent || '').trim() : '';
+    /* v151 — 화면에는 v1.5.1 처럼 보여 줍니다(내부 버전은 v151 그대로) */
+    if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
+    return v;
   }
   function renderDate(){
     var d = new Date();

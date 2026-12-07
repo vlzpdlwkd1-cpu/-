@@ -2,11 +2,15 @@
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
   var VER = 'v151';   /* sw.js 캐시 버전과 함께 올립니다 */
+  function fmtVer(v){
+    if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
+    return v;
+  }
   var brand = document.getElementById('brandBtn');
   var modal = document.getElementById('aboutModal');
   var verEl = document.getElementById('amVer');
   if(!brand || !modal) return;
-  if(verEl) verEl.textContent = VER;
+  if(verEl) verEl.textContent = fmtVer(VER);
 
   /* ── v151 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동). */
@@ -19,7 +23,7 @@
   (function fillNew(){
     var box = document.getElementById('amNew');
     if(!box || !NEW_IN.length) return;
-    var html = '<div class="am-new-h">이번 버전에 담긴 것</div><ul class="am-new-l">';
+    var html = '<div class="am-new-h">이번 버전 ' + fmtVer(VER) + '에 담긴 것</div><ul class="am-new-l">';
     for(var i = 0; i < NEW_IN.length; i++) html += '<li>' + NEW_IN[i] + '</li>';
     box.innerHTML = html + '</ul>';
     box.hidden = false;

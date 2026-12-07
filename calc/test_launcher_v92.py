@@ -2711,6 +2711,22 @@ check('.am-new-l li{' in CSSF and '.am-new{' in CSSF,
 check("웹 v151" in str(ver.get("note", "")) and "응대 멘트 15종" in str(ver.get("note", "")),
       "v151: 새 소식(note)에 멘트 15종 포함")
 
+# ㉕ v151 — 화면 표기 버전은 v1.5.1, 안 버전·캐시는 v151 그대로
+check("function fmtVer(v)" in index and "window.fmtVer = fmtVer;" in index,
+      "v151: 화면 표기 도우미 fmtVer(v151 → v1.5.1)")
+check("var m = /^v(\\d)(\\d)(\\d)$/.exec" in index,
+      "v151: 세 자리 숫자만 마침표 형식으로 바꿈")
+check("if(verEl) verEl.textContent = fmtVer(VER);" in index,
+      "v151: 앱 정보 카드 버전 = v1.5.1")
+check("이번 버전 ' + fmtVer(VER) + '에 담긴 것" in index,
+      "v151: 업데이트 내역 제목에도 화면 표기 버전")
+check("return window.fmtVer(v);" in index,
+      "v151: 홈 카드 버전 배지도 화면 표기(v1.5.1)")
+check("if(window.SB && SB.ver) return String(SB.ver);" in index,
+      "v151: 동료 제보에 실리는 ver 는 안 버전(v151)")
+check(('id="amVer">' + WEB_VER + '<') in index and ("const CACHE = 'sangrok-calc-" + WEB_VER + "'") in sw,
+      "v151: 안 버전(amVer·캐시)은 %s 그대로" % WEB_VER)
+
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))
 sys.exit(1 if fails else 0)

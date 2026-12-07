@@ -485,6 +485,8 @@
   var repSendEl = document.getElementById('rpRepSend');
 
   function repVer(){
+    /* 제보에 실리는 값은 안 버전(v151) — 화면 표기(v1.5.1)와 구분합니다 */
+    try{ if(window.SB && SB.ver) return String(SB.ver); }catch(e){}
     var a = document.getElementById('amVer');
     return a ? String(a.textContent || '').trim() : '';
   }
