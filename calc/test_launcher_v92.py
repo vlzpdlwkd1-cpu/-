@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 95
-WEB_VER = "v138"
+WEB_VER = "v139"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -2468,7 +2468,8 @@ check('AI' not in HTML[HTML.index('id="guideModal"'):HTML.index('id="guideModal"
       "v138: 안내 카드에 AI·프롬프트 흔적 없음")
 
 # ⑦ 오프라인 · 단일 파일 배포본
-check("'./js/search.js',\n  './js/keys.js',\n  './js/fold.js',\n  './js/guide.js'" in sw,
+# v139 — search.js 와 keys.js 사이에 pcfolder.js 가 들어갔으므로 넷을 각각 확인합니다.
+check(all(x in sw for x in ["'./js/search.js'", "'./js/keys.js'", "'./js/fold.js'", "'./js/guide.js'"]),
       "v138: sw.js CORE 에 fold.js · guide.js")
 check('id="foldBtn"' in std and 'id="guideModal"' in std and "sangteol.menuFold.v1" in std,
       "v138: 단일 파일 배포본에도 접기·안내")
@@ -2522,6 +2523,48 @@ check("if(ev.altKey || ev.ctrlKey || ev.metaKey) return;" in index,
 check("function markKey(){ window.__tabKeyAt = Date.now(); }" in index, "v138: 탭 단축키 처리 시각 기록")
 check("(Date.now() - window.__tabKeyAt) < 220" in index,
       "v138: 단축키 직후 겹쳐 오는 같은 키를 계산기가 무시")
+
+
+# ── v139 — 통합검색 카드 안의 [📁 내 PC 폴더 검색] ──
+check('id="gsModeAll"' in HTML and 'id="gsModePc"' in HTML and 'id="gsModes"' in HTML,
+      "v139: 검색 카드 위 [전체 검색]/[📁 내 PC 폴더 검색] 탭")
+check('id="gsPc"' in HTML and 'id="pcPick"' in HTML and 'id="pcQ"' in HTML and 'id="pcRes"' in HTML,
+      "v139: 내 PC 폴더 검색 패널(폴더 고르기·검색창·결과)")
+check('id="pcView"' in HTML and 'id="pcvCopyAll"' in HTML and 'id="pcvCopyHit"' in HTML and 'id="pcvOpen"' in HTML,
+      "v139: 전체 본문 보기 창 + [본문 복사]·[매칭 구간 복사]·[파일 열기/저장]")
+check('id="pcRestore"' in HTML and 'id="pcRestoreBtn"' in HTML, "v139: 지난 폴더 [다시 읽기]")
+check(TAG('pcfolder') in HTML, "v139: pcfolder.js 로드")
+check("'./js/pcfolder.js'" in sw, "v139: sw.js CORE 에 pcfolder.js")
+check("window.showDirectoryPicker" in index and 'webkitdirectory' in index,
+      "v139: 폴더 고르기(showDirectoryPicker) + 파일 선택(webkitdirectory) 자동 대체")
+check("new DecompressionStream('deflate-raw')" in index, "v139: ZIP 은 브라우저 내장 deflate-raw 로 해제")
+check("new TextDecoder('euc-kr')" in index and "new TextDecoder('utf-8', { fatal:true })" in index,
+      "v139: 본문 UTF-8 우선 · EUC-KR 대체")
+check("'xl/sharedStrings.xml'" in index and "xl\\/worksheets\\/sheet" in index,
+      "v139: xlsx sharedStrings + worksheets 파싱")
+check("contents\\/section" in index and "word\\/document" in index,
+      "v139: hwpx(Contents/section) · docx(word/document) 파싱")
+check("구형 .hwp는 파일명 검색만 지원(.hwpx·엑셀·txt는 본문까지 검색)" in HTML,
+      "v139: 구형 .hwp 안내 1줄")
+check(".replace(/[\\s\\u00a0\\u200b\\u200c\\u200d\\ufeff]+/g, '')" in index,
+      "v139: 검색어·본문 모두 공백을 지운 문자열로 비교(띄어쓰기 무시)")
+check("if(!a && !b && !c) return -1;" in index and "String(q || '').split(/[\\s\\u00a0]+/)" in index,
+      "v139: 공백으로 나눈 모든 키워드 AND(개수 제한 없음)")
+check("function hitSpans(" in index and "<mark>'" in index, "v139: 매칭 문맥 스니펫 + 키워드 하이라이트")
+check("navigator.clipboard.writeText" in index and "execCommand('copy')" in index,
+      "v139: 본문 복사(클립보드 차단 시 textarea 대체)")
+check("URL.createObjectURL(e.file)" in index and "window.open(url, '_blank')" in index and "a.download = name" in index,
+      "v139: 파일 열기 — 브라우저가 여는 형식은 새 창, 그 외는 내려받기")
+check("브라우저가 여는 파일(txt·pdf·html·그림)은 새 창으로" in HTML,
+      "v139: 파일 열기 안내 1줄")
+check("window.__pcKey" in index and "window.__pcOpen" in index and "window.__pcClose" in index,
+      "v139: search.js 와 Esc·화살표·Enter 를 나눠 씀")
+check(".gs-modes{" in CSSF and ".gs-pc{" in CSSF and ".pc-row{" in CSSF and ".pcv{" in CSSF,
+      "v139: 폴더 검색·본문 보기 스타일")
+check("@media (max-width:420px){" in CSSF and ".pc-qwrap{flex:1 1 100%}" in CSSF,
+      "v139: 360 미니창에서 검색줄이 접히는 반응형")
+check('id="gsPc"' in std and "showDirectoryPicker" in std and 'id="pcView"' in std,
+      "v139: 단일 파일 배포본에도 내 PC 폴더 검색")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))

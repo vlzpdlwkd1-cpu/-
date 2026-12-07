@@ -579,10 +579,15 @@
     clearEl.classList.remove('on');
     rows = []; sel = -1;
     renderIntro();
-    try{ input.focus({ preventScroll: true }); }catch(e){ try{ input.focus(); }catch(e2){} }
+    /* v139 — 내 PC 폴더 검색 탭을 마지막에 쓰고 있었으면 그 화면 그대로 엽니다 */
+    if(window.__pcOpen){ try{ window.__pcOpen(); }catch(e){} }
+    if(!window.__pcMode || !window.__pcMode()){
+      try{ input.focus({ preventScroll: true }); }catch(e){ try{ input.focus(); }catch(e2){} }
+    }
     if(bodyEl) bodyEl.scrollTop = 0;
   }
   function close(){
+    if(window.__pcClose){ try{ window.__pcClose(); }catch(e){} }
     modal.hidden = true;
     try{ input.blur(); }catch(e){}
   }
@@ -632,6 +637,8 @@
      카드가 열려 있을 때의 Esc·화살표·Enter 는 다른 화면 단축키로 새지 않게 여기서 먼저 받습니다. */
   document.addEventListener('keydown', function(e){
     var k = e.key || '';
+    /* v139 — 내 PC 폴더 검색 탭(본문 보기·결과 이동)이 먼저 받습니다 */
+    if(!modal.hidden && window.__pcKey && window.__pcKey(e)) return;
     if((e.ctrlKey || e.metaKey) && !e.altKey && (k === 'k' || k === 'K')){
       e.preventDefault();
       e.stopPropagation();
@@ -640,6 +647,8 @@
     }
     if(!modal.hidden && k === 'Escape'){ e.preventDefault(); e.stopPropagation(); close(); return; }
     if(!modal.hidden && (k === 'ArrowDown' || k === 'ArrowUp' || k === 'Enter')){
+      /* v139 — 내 PC 폴더 검색 탭에서는 그 목록이 직접 받습니다 */
+      if(window.__pcMode && window.__pcMode()) return;
       /* 입력창 안에서는 input 쪽 keydown 이 처리하므로 여기서는 초점이 밖에 있을 때만 */
       if(document.activeElement !== input){
         if(k === 'ArrowDown'){ e.preventDefault(); e.stopPropagation(); move(1); }

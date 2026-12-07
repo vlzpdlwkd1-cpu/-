@@ -17,18 +17,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="똑똑수첩">
-<link rel="stylesheet" href="./css/app.css?v=v138">
+<link rel="stylesheet" href="./css/app.css?v=v139">
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
-<script src="./js/invite-head.js?v=v138"></script>
+<script src="./js/invite-head.js?v=v139"></script>
 <!-- INVITE-GATE:HEAD:END -->
 <!-- BRIDGE-TOKEN:HEAD:START — v122 · 런처가 넘긴 이번 설치의 로컬 브릿지(127.0.0.1:47391) 토큰 -->
-<script src="./js/bridge.js?v=v138"></script>
+<script src="./js/bridge.js?v=v139"></script>
 <!-- BRIDGE-TOKEN:HEAD:END -->
 </head>
 <body>
 
-<script src="./js/data.js?v=v138"></script>
+<script src="./js/data.js?v=v139"></script>
 
 <!-- INVITE-GATE:START — 첫 화면 초대코드 잠금 (통과하면 html.iv-ok 로 숨겨집니다) -->
 <div id="inviteGate" role="dialog" aria-modal="true" aria-labelledby="ivTitle">
@@ -141,6 +141,11 @@
        · 최근 본 항목은 이 기기(localStorage sangteol.searchRecent.v1)에만 남습니다. -->
   <div class="gs" id="gsModal" hidden role="dialog" aria-modal="true" aria-label="통합검색">
     <div class="gs-box">
+      <!-- v139 · 앱 안 검색 / 내 PC 폴더 검색 -->
+      <div class="gs-modes" id="gsModes" role="tablist" aria-label="검색 종류">
+        <button class="gs-mode on" type="button" id="gsModeAll" data-gsm="all" role="tab" aria-selected="true">전체 검색</button>
+        <button class="gs-mode" type="button" id="gsModePc" data-gsm="pc" role="tab" aria-selected="false">📁 내 PC 폴더 검색<span class="gs-mode-n" id="gsModeN" hidden>0</span></button>
+      </div>
       <div class="gs-top">
         <svg class="gs-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
         <input class="gs-q" id="gsQ" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search"
@@ -162,6 +167,58 @@
         <span><b>↑↓</b> 이동 · <b>Enter</b> 바로 열기 · <b>Esc</b> 닫기</span>
         <span id="gsFootR">이 기기 안에서만 검색</span>
       </div>
+
+      <!-- v139 · 내 PC 폴더 검색 (폴더·하위 폴더를 읽어 파일명·본문 검색) -->
+      <div class="gs-pc" id="gsPc" hidden>
+        <div class="pc-top">
+          <button class="pc-pick" type="button" id="pcPick" title="폴더를 고르면 하위 폴더까지 읽습니다">📁 폴더 고르기</button>
+          <div class="pc-qwrap">
+            <input class="gs-q pc-q" id="pcQ" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"
+                   placeholder="파일명·본문 키워드 (띄어쓰기 무관 · 여러 개 동시)" aria-label="내 PC 폴더 검색어">
+            <button class="gs-x" type="button" id="pcClear" aria-label="검색어 지우기">✕</button>
+          </div>
+        </div>
+        <div class="pc-line" id="pcLine">폴더를 고르면 하위 폴더까지 읽어 둡니다 · 이 PC 밖으로 나가지 않습니다</div>
+        <div class="pc-body" id="pcBody">
+          <div class="pc-intro" id="pcIntro">
+            <div class="pc-restore" id="pcRestore" hidden>
+              <span id="pcRestoreTx">지난 폴더</span>
+              <button type="button" id="pcRestoreBtn">다시 읽기</button>
+            </div>
+            <ul class="pc-guide">
+              <li><b>📁 폴더 고르기</b>를 누르고 이 PC의 폴더(예: 바탕화면·문서)를 고르세요. 하위 폴더까지 한 번에 읽습니다.</li>
+              <li>띄어쓰기는 무시하고 찾습니다 — <b>삼성 전자</b>로도 <b>삼성전자</b>가 걸립니다.</li>
+              <li>키워드를 여러 개 넣으면 <b>모두 들어간 파일</b>만 보여 줍니다(개수 제한 없음).</li>
+              <li>카드를 누르면 전체 본문이 열리고, <b>[📋 본문 복사]</b> · <b>[📂 파일 열기]</b>로 바로 쓰실 수 있습니다.</li>
+            </ul>
+            <div class="pc-note">본문까지 검색: .txt .md .csv .log .json .xml · .xlsx · .hwpx · .docx / 구형 .hwp는 파일명 검색만 지원(.hwpx·엑셀·txt는 본문까지 검색)</div>
+          </div>
+          <div class="pc-res" id="pcRes" hidden role="list"></div>
+        </div>
+        <div class="pc-foot">
+          <span>읽은 내용은 이 브라우저 안에만 있습니다 · 서버로 보내지 않습니다</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- v139 · 내 PC 폴더 검색 — 전체 본문 보기 / 복사 / 파일 열기 -->
+  <div class="pcv" id="pcView" hidden role="dialog" aria-modal="true" aria-labelledby="pcvTitle">
+    <div class="pcv-box">
+      <div class="pcv-head">
+        <div class="pcv-ti">
+          <h3 id="pcvTitle">파일</h3>
+          <p id="pcvMeta"></p>
+        </div>
+        <button class="pcv-x" type="button" id="pcvClose" aria-label="닫기">✕</button>
+      </div>
+      <div class="pcv-body" id="pcvBody"></div>
+      <div class="pcv-acts">
+        <button class="pcv-b" type="button" id="pcvCopyAll">📋 본문 복사</button>
+        <button class="pcv-b" type="button" id="pcvCopyHit">📋 매칭 구간 복사</button>
+        <button class="pcv-b primary" type="button" id="pcvOpen">📂 파일 열기/저장</button>
+      </div>
+      <div class="pcv-note">브라우저가 여는 파일(txt·pdf·html·그림)은 새 창으로, 엑셀·워드·한글은 내려받기로 열립니다. 받은 파일을 두 번 누르면 해당 프로그램이 바로 뜹니다.</div>
     </div>
   </div>
 
@@ -2908,7 +2965,7 @@
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v138</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v139</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <button class="am-guide" type="button" data-guide aria-haspopup="dialog" aria-controls="guideModal">⌨️ 단축키 · 보안 안내</button>
@@ -2970,30 +3027,30 @@
   </div>
 </div>
 
-<script src="./js/about.js?v=v138"></script>
+<script src="./js/about.js?v=v139"></script>
 
 <div class="toast" id="toast" role="status"></div>
 <!-- v117 — 현장 타이머 종료 알림(화면 위쪽). 어느 탭에 있든 이 자리에 뜽니다. -->
 <div class="tm-toast" id="tmrToast" role="status" aria-live="assertive"><span class="tm-toast-tx" id="tmrToastTx"></span></div>
 
-<script src="./js/vendor-qrcode.js?v=v138"></script>
+<script src="./js/vendor-qrcode.js?v=v139"></script>
 
 <!-- UI-MOCK:START -->
-<script src="./js/ui-mock.js?v=v138"></script>
+<script src="./js/ui-mock.js?v=v139"></script>
 <!-- UI-MOCK:END -->
 
-<script src="./js/tab-order.js?v=v138"></script>
+<script src="./js/tab-order.js?v=v139"></script>
 
-<script src="./js/core.js?v=v138"></script>
-<script src="./js/mbo.js?v=v138"></script>
-<script src="./js/info.js?v=v138"></script>
-<script src="./js/calc.js?v=v138"></script>
-<script src="./js/snps.js?v=v138"></script>
-<script src="./js/schedule.js?v=v138"></script>
-<script src="./js/info-data.js?v=v138"></script>
-<script src="./js/qr.js?v=v138"></script>
-<script src="./js/wifi.js?v=v138"></script>
-<script src="./js/util.js?v=v138"></script>
+<script src="./js/core.js?v=v139"></script>
+<script src="./js/mbo.js?v=v139"></script>
+<script src="./js/info.js?v=v139"></script>
+<script src="./js/calc.js?v=v139"></script>
+<script src="./js/snps.js?v=v139"></script>
+<script src="./js/schedule.js?v=v139"></script>
+<script src="./js/info-data.js?v=v139"></script>
+<script src="./js/qr.js?v=v139"></script>
+<script src="./js/wifi.js?v=v139"></script>
+<script src="./js/util.js?v=v139"></script>
 <script>
 /* PWA */
 if('serviceWorker' in navigator){
@@ -3005,41 +3062,44 @@ if('serviceWorker' in navigator){
 
 
 
-<script src="./js/secure-data.js?v=v138"></script>
-<script src="./js/protected.js?v=v138"></script>
+<script src="./js/secure-data.js?v=v139"></script>
+<script src="./js/protected.js?v=v139"></script>
 
-<script src="./js/glossary.js?v=v138"></script>
+<script src="./js/glossary.js?v=v139"></script>
 
 <!-- INVITE-GATE:START — 초대코드 확인 · 잠금 해제 (서버 판정 · 파일로 열어도 동작) -->
-<script src="./js/invite-gate.js?v=v138"></script>
+<script src="./js/invite-gate.js?v=v139"></script>
 <!-- INVITE-GATE:END -->
 
-<script src="./js/visit-ping.js?v=v138"></script>
+<script src="./js/visit-ping.js?v=v139"></script>
 
-<script src="./js/repair.js?v=v138"></script>
+<script src="./js/repair.js?v=v139"></script>
 
 <!-- v135 — 모바일 한 손 퀵 뷰 (repair.js 의 단가표를 그대로 읽어 그립니다) -->
-<script src="./js/quickview.js?v=v138"></script>
+<script src="./js/quickview.js?v=v139"></script>
 
-<script src="./js/plain-copy.js?v=v138"></script>
-
-
-<script src="./js/parking.js?v=v138"></script>
+<script src="./js/plain-copy.js?v=v139"></script>
 
 
-<script src="./js/edu.js?v=v138"></script>
-<script src="./js/memo.js?v=v138"></script>
-<script src="./js/home.js?v=v138"></script>
-
-<script src="./js/search.js?v=v138"></script>
+<script src="./js/parking.js?v=v139"></script>
 
 
-<script src="./js/keys.js?v=v138"></script>
+<script src="./js/edu.js?v=v139"></script>
+<script src="./js/memo.js?v=v139"></script>
+<script src="./js/home.js?v=v139"></script>
+
+<script src="./js/search.js?v=v139"></script>
+
+<!-- v139 — 통합검색 카드 안의 [📁 내 PC 폴더 검색] -->
+<script src="./js/pcfolder.js?v=v139"></script>
+
+
+<script src="./js/keys.js?v=v139"></script>
 
 <!-- v138 — 위쪽 [접기] 버튼으로 탭 목록을 접고 펴기 · 홈/앱 정보의 [단축키 · 보안 안내] 카드 -->
-<script src="./js/fold.js?v=v138"></script>
-<script src="./js/guide.js?v=v138"></script>
-<script src="./js/newwin.js?v=v138"></script>
+<script src="./js/fold.js?v=v139"></script>
+<script src="./js/guide.js?v=v139"></script>
+<script src="./js/newwin.js?v=v139"></script>
 
 </body>
 </html>
