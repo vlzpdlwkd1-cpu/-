@@ -3557,7 +3557,14 @@
   .home-head .t b{font-weight:800;color:var(--ink-2)}
   /* v151 — 좁은 창(360 미니창·폰)에서는 카드가 내용 높이만큼 자라고 홈이 스크롤됩니다.
      (예전에는 네 카드가 화면 높이를 똑같이 나누다 보니 좁은 창에서 카드 속이 잘렸습니다.) */
-  .home-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:stretch;align-content:start;min-height:0}
+  .home-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:stretch;align-content:start;
+    flex:0 0 auto;grid-auto-rows:max-content;min-height:0}
+  @media (max-width:699px){
+    .hbody{overflow:visible}
+  }
+  @media (min-width:700px){
+    .hbody{overflow-y:auto}
+  }
   .hcard{display:flex;flex-direction:column;min-height:0;padding:12px 13px;
     background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
     -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
