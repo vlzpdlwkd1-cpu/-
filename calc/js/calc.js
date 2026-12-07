@@ -438,7 +438,7 @@
   var KEY = 'sangteol.timer.v2';
   var OLD_KEY = 'sangteol.timer.v1';
   var OLD_NAME = { t1: '타이머 1 · 히팅/엽폭', t2: '타이머 2 · 접착 경화', t3: '타이머 3 · 테스트/대기' };
-  var MAX = 99 * 60 + 59;      /* 99분 59초 */
+  var MAX = 999 * 60 + 59;     /* v154 — 999분 59초(약 16시간 39분)까지 */
   var C = 2 * Math.PI * 44;    /* 원형 게이지 둘레(r=44) */
 
   function $(sel, root){ return (root || document).querySelector(sel); }
@@ -482,6 +482,15 @@
     var s = Math.max(0, Math.ceil(sec - 0.001));
     var m = Math.floor(s / 60), r = s % 60;
     return (m < 10 ? '0' + m : '' + m) + ':' + (r < 10 ? '0' + r : '' + r);
+  }
+  /* v154 — 60분이 넘으면 숫자 아래에 '2시간 10분' 같은 보조 표기를 함께 보여 줍니다 */
+  function fmtLong(sec){
+    var s = Math.max(0, Math.ceil(sec - 0.001));
+    var m = Math.floor(s / 60);
+    if(m < 60) return '';
+    var h = Math.floor(m / 60), mm = m % 60, out = h + '시간';
+    if(mm) out += ' ' + mm + '분';
+    return out;
   }
 
   /* ── 알림음 (Web Audio) ── */
@@ -645,7 +654,7 @@
     var s = parseInt(String(t.sIn.value).replace(/\D/g, ''), 10);
     if(isNaN(m)) m = 0;
     if(isNaN(s)) s = 0;
-    return clamp(m, 0, 99) * 60 + clamp(s, 0, 59);
+    return clamp(m, 0, 999) * 60 + clamp(s, 0, 59);
   }
   function applyMan(t){
     if(t.running) return;
@@ -660,6 +669,16 @@
   function paint(t){
     var txt = fmt(t.remain);
     if(t.timeEl.textContent !== txt) t.timeEl.textContent = txt;
+    /* v154 — 분이 세 자리(100분 이상)면 게이지 안에서 넘치지 않게 글씨를 살짝 줄입니다 */
+    var wide = txt.length > 5;
+    var cls = 'tmc-time' + (wide ? ' w3' : '');
+    if(t.timeEl.className !== cls) t.timeEl.className = cls;
+    /* v154 — 60분이 넘으면 숫자 아래에 '2시간 10분' 보조 표기 */
+    if(t.longEl){
+      var lt = fmtLong(t.remain);
+      if(t.longEl.textContent !== lt) t.longEl.textContent = lt;
+      if(t.longEl.hidden !== !lt) t.longEl.hidden = !lt;
+    }
     var frac = t.total > 0 ? clamp(t.remain / t.total, 0, 1) : 0;
     t.bar.style.strokeDasharray = C.toFixed(2);
     t.bar.style.strokeDashoffset = (C * (1 - frac)).toFixed(2);
@@ -763,7 +782,7 @@
     var nt = t.total + d;
     if(nt > MAX){
       nt = MAX;
-      tmToast('한 번에 99분 59초까지 설정할 수 있어요');
+      tmToast('한 번에 999분(16시간 39분)까지 설정할 수 있어요');
     }
     var delta = nt - t.total;
     if(delta <= 0) return false;
@@ -817,7 +836,8 @@
         try{ inp.select(); }catch(e){}
       });
       inp.addEventListener('input', function(){
-        inp.value = inp.value.replace(/\D/g, '').slice(0, 2);
+        /* v154 — 분 칸은 세 자리(999까지) · 초 칸은 두 자리 */
+        inp.value = inp.value.replace(/\D/g, '').slice(0, inp === t.mIn ? 3 : 2);
         if(t.running) return;
         t.editing = true;
         applyMan(t);                 /* 입력 즉시 반영 */
@@ -864,6 +884,7 @@
       stateEl: $('.tmc-state', card),
       dial: $('.tmc-dial', card),
       timeEl: $('.tmc-time', card),
+      longEl: $('.tmc-long', card),
       mIn: $('.tmc-m', card),
       sIn: $('.tmc-s', card),
       bar: $('.tmc-dial .bar', card),

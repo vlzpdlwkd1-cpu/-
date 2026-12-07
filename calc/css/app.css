@@ -424,8 +424,11 @@
   #csub-timer .tmc-left{grid-column:1;grid-row:1 / span 2;width:auto;min-width:0;gap:5px}
   #csub-timer .tmc-dial{width:92px;height:92px}
   #csub-timer .tmc-time{font-size:21px;font-weight:900;letter-spacing:-.055em}
+  /* v154 — 100분 이상(130:00)은 세 자리 — 게이지 안에서 넘치지 않게 살짝 줄임 */
+  #csub-timer .tmc-time.w3{font-size:19px;letter-spacing:-.06em}
   #csub-timer .tmc-man{height:24px}
   #csub-timer .tmc-man input{width:24px;height:18px;font-size:12.5px}
+  #csub-timer .tmc-man .tmc-m{width:28px}
   #csub-timer .tmc-mascot{width:29px;height:29px}
   #csub-timer .tmc-name{font-size:12.5px}
   #csub-timer .tmc-ctrl{grid-column:2;grid-row:2;gap:6px}
@@ -437,6 +440,8 @@
     #csub-timer .tm-card{padding:9px 10px 10px;column-gap:8px}
     #csub-timer .tmc-dial{width:82px;height:82px}
     #csub-timer .tmc-time{font-size:19px}
+    #csub-timer .tmc-time.w3{font-size:17px}
+    #csub-timer .tmc-man .tmc-m{width:27px}
     #csub-timer .tmc-mascot{width:26px;height:26px}
   }
   /* 넓은 창 — 타이머 세 개를 2열로 크게 */
@@ -444,6 +449,8 @@
     #csub-timer .tmr-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
     #csub-timer .tmc-dial{width:100px;height:100px}
     #csub-timer .tmc-time{font-size:23px}
+    #csub-timer .tmc-time.w3{font-size:20.5px}
+    #csub-timer .tmc-man .tmc-m{width:30px}
     #csub-timer .tmc-q{height:31px;font-size:11.5px}
     #csub-timer .tmc-go{height:40px;font-size:14.5px}
     #csub-timer .tmc-reset{flex:0 0 70px;height:40px;font-size:12px}
@@ -485,13 +492,19 @@
   .tmc-body{display:flex;align-items:flex-start;gap:9px;min-width:0}
   .tmc-left{flex:0 0 auto;width:74px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
   .tmc-dial{position:relative;flex:0 0 auto;width:74px;height:74px;border-radius:50%;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;color:var(--ink);background:rgba(255,255,255,.78);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--ink);background:rgba(255,255,255,.78);
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.9)}
   .tmc-dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}
   .tmc-dial .trk{fill:none;stroke:rgba(24,34,52,.10);stroke-width:7}
   .tmc-dial .bar{fill:none;stroke:var(--tm);stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset .25s linear}
   .tmc-dial:focus-visible{outline:2px solid var(--tm-line);outline-offset:2px}
   .tmc-time{font-size:16.5px;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums;line-height:1}
+  /* v154 — 분이 세 자리(100분 이상)일 때만 살짝 줄여 한 줄로 */
+  .tmc-time.w3{font-size:14.5px;letter-spacing:-.06em}
+  /* v154 — 60분 넘으면 숫자 아래 '2시간 10분' */
+  .tmc-long{font-size:8.5px;font-weight:900;letter-spacing:-.02em;line-height:1;
+    color:var(--ink-faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tmc-long[hidden]{display:none}
   /* v117 — 원형 게이지 바로 아래에 늘 보이는 [분]:[초] 직접 입력칸 */
   .tmc-man{display:flex;align-items:center;justify-content:center;gap:1px;width:100%;height:22px;
     padding:0 2px;border-radius:8px;background:rgba(255,255,255,.94);border:1px solid var(--tm-line);
@@ -4479,6 +4492,9 @@
     #csub-timer .tm-card{padding:7px 10px 8px;row-gap:4px;column-gap:8px;border-radius:15px}
     #csub-timer .tmc-dial{width:72px;height:72px}
     #csub-timer .tmc-time{font-size:18px}
+    #csub-timer .tmc-time.w3{font-size:16px}
+    #csub-timer .tmc-long{font-size:8px}
+    #csub-timer .tmc-man .tmc-m{width:26px}
     #csub-timer .tmc-man{height:22px}
     #csub-timer .tmc-man input{width:22px;height:17px;font-size:11.5px}
     #csub-timer .tmc-mascot{width:24px;height:24px}

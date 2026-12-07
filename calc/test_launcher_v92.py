@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 95
-WEB_VER = "v153"
+WEB_VER = "v154"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -1326,7 +1326,8 @@ check("var wasIdle = t.remain >= t.total - 0.001 || t.remain <= 0.001;" in index
       "웹 v117: 시작 전·끝난 뒤에는 더한 만큼이 그대로 남음")
 check("t.remain += delta;" in index and "t.endAt += delta * 1000;" in index,
       "웹 v117: 실행 중에도 +시간은 남은 시간을 늘림")
-check("var MAX = 99 * 60 + 59;" in index and "한 번에 99분 59초까지 설정할 수 있어요" in index, "웹 v117: 99분 59초 상한")
+check("var MAX = 999 * 60 + 59;" in index and "한 번에 999분(16시간 39분)까지 설정할 수 있어요" in index,
+      "웹 v154: 999분 59초(약 16시간 39분) 상한")
 
 # ⑶ 기본 00:00 · 00:00 시작 안내 · 초기화 00:00
 check(index.count('<span class="tmc-time">00:00</span>') == 3, "웹 v117: 처음 값은 세 카드 모두 00:00")
@@ -1348,12 +1349,27 @@ for _k in range(3):
 check(".tmc-man{display:flex;align-items:center;justify-content:center;gap:1px;width:100%;height:22px;" in index,
       "웹 v117: 분·초 칸은 늘 보이는 작은 입력칸(숨김 없음)")
 check(".tmc-man input{width:22px;height:17px;" in index, "웹 v117: 숫자 입력칸 폭 22px")
-check("inp.value = inp.value.replace(/\\D/g, '').slice(0, 2);" in index, "웹 v117: 분·초 칸은 숫자 2자리만")
+check("inp.value = inp.value.replace(/\\D/g, '').slice(0, inp === t.mIn ? 3 : 2);" in index,
+      "웹 v154: 분 칸 3자리(999까지) · 초 칸 2자리")
 check("t.editing = true;\n        applyMan(t);" in index, "웹 v117: 입력 즉시 반영")
 check("function applyMan(t){" in index and "t.total = v;" in index and "t.remain = v;" in index,
       "웹 v117: 직접 입력한 값이 설정 시간·남은 시간이 됨")
-check("function readMan(t){" in index and "return clamp(m, 0, 99) * 60 + clamp(s, 0, 59);" in index,
-      "웹 v117: 분 0~99 · 초 0~59 로 정리")
+check("function readMan(t){" in index and "return clamp(m, 0, 999) * 60 + clamp(s, 0, 59);" in index,
+      "웹 v154: 분 0~999 · 초 0~59 로 정리")
+
+# ⑷-b v154 — 100분 이상(130:00)도 게이지·배지에 잘리지 않게
+check(index.count('class="tmc-m" type="text" inputmode="numeric" maxlength="3" value="0" aria-label="분"') == 3,
+      "웹 v154: 분 입력칸은 세 자리(999)까지")
+check("var wide = txt.length > 5;" in index and "var cls = 'tmc-time' + (wide ? ' w3' : '');" in index,
+      "웹 v154: 분이 세 자리면 게이지 숫자에 w3(살짝 작게) 클래스")
+check("#csub-timer .tmc-time.w3{font-size:19px;" in index and ".tmc-time.w3{font-size:14.5px;" in index,
+      "웹 v154: 130:00 은 게이지 안에서 넘치지 않게 크기 조정")
+check("function fmtLong(sec){" in index and "if(m < 60) return '';" in index and "out += ' ' + mm + '분';" in index,
+      "웹 v154: 60분이 넘으면 '2시간 10분' 보조 표기")
+check(index.count('<span class="tmc-long" hidden></span>') == 3 and '.tmc-long[hidden]{display:none}' in index,
+      "웹 v154: 카드마다 숫자 아래 보조 표기 자리(처음엔 숨김)")
+check("var lt = fmtLong(t.remain);" in index and "if(t.longEl.hidden !== !lt) t.longEl.hidden = !lt;" in index,
+      "웹 v154: 남은 시간이 바뀌면 보조 표기도 함께 갱신")
 check("try{ t.mIn.focus(); t.mIn.select(); }catch(e){}" in index, "웹 v117: 게이지를 눌러도 분·초 칸으로 커서")
 check('class="tmc-set"' not in index and ".tmc-dial.editing" not in index, "웹 v117: 예전 가운데 편집창 제거")
 check("if(tg && (tg.tagName === 'INPUT'" in index,
@@ -2723,13 +2739,12 @@ check('id="amNew"' in HTML and "var NEW_IN = [" in index,
       "v151: 앱 정보 카드에 '이번 버전에 담긴 것' 목록 자리")
 check("box.innerHTML = html + '</ul>';" in index,
       "v151: 목록은 about.js 가 그림")
-for _t in ('미니창에서 계산기 한 화면', '숫자판 다섯 줄이 남은 높이를',
-           '최근 계산 기록은 숫자판 자리에', '넓은 PC 창(높이 640px 초과)의 계산기'):
-    check(_t in index, "v153: 앱 정보 카드 목록 — %s" % _t)
+for _t in ('최대 999분', '분 칸에 세 자리 입력', '잘리지 않음', '상단 배지 카운트다운'):
+    check(_t in index, "v154: 앱 정보 카드 목록 — %s" % _t)
 check('.am-new-l li{' in CSSF and '.am-new{' in CSSF,
       "v151: 앱 정보 카드 목록 모양(작은 글씨 · 넘치면 스크롤)")
-check("웹 v153" in str(ver.get("note", "")) and "미니창" in str(ver.get("note", "")),
-      "v153: 새 소식(note)에 미니창 계산기 한 화면 내용")
+check("웹 v154" in str(ver.get("note", "")) and "999분" in str(ver.get("note", "")),
+      "v154: 새 소식(note)에 타이머 999분 확장 내용")
 
 # ㉖ v153 — 360×560 미니창 계산기 한 화면 맞춤(상단 메뉴 펼친 상태 포함)
 _v153 = CSSF.split('v153 — 미니창', 1)[1] if 'v153 — 미니창' in CSSF else ''
