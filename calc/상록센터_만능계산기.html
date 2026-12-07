@@ -178,6 +178,10 @@
   .tab.on .tnum{color:#fff;background:transparent;opacity:.8}
   .tab:active{background:rgba(30,86,196,.12)}
   .tab.on:active{background:linear-gradient(180deg,#1D4FB6,#163F8C)}
+  /* 창이 아주 낮을 때(미니창·작은 팝업) — 안내줄을 접어 카드 자리를 조금이라도 더 둡니다 */
+  @media (max-height:640px){
+    .mn-sub{display:none}
+  }
   @media (max-width:430px){
     .tab{flex-direction:column;justify-content:center;gap:1px;height:37px;font-size:10.5px;letter-spacing:-.04em;padding:0 1px;color:#1E293B}
     .tab .tnum{width:auto;font-size:8.5px;font-weight:800;text-align:center;background:transparent;color:#475569}
@@ -4253,7 +4257,8 @@
   /* ══════════ v149 · 05 유용한 정보 > 상황별 고객 응대 멘트 자판기 ══════════
      · 카드 = 분류 배지·아이콘 + 제목 + 상황 + [말로 설명]+말투 복사 + [문자·카톡]+문자 복사 + ⚠️ 주의
      · 360·240 미니창에서는 1열(글씨 작게), 760px 넓은 창에서는 2열 */
-  .isub.mn{gap:6px}
+  .isub.mn{gap:6px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+  .isub.mn::-webkit-scrollbar{display:none}
   .mn-head{gap:6px}
   .mn-count{flex:none;font-size:9.5px;font-weight:800;color:rgba(24,34,52,.42);font-variant-numeric:tabular-nums}
   .mn-add{flex:none;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--accent-line);
@@ -4280,7 +4285,7 @@
     box-shadow:0 4px 12px -9px rgba(30,86,196,.95)}
   .mn-chip.mine.on{background:linear-gradient(180deg,#8E6AE0,#6146B8)}
 
-  .mn-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  .mn-list{flex:1 1 auto;min-height:140px;overflow-y:auto;overscroll-behavior:contain;
     display:flex;flex-direction:column;gap:7px;padding:1px 1px 4px;scrollbar-width:none}
   .mn-list::-webkit-scrollbar{display:none}
 
