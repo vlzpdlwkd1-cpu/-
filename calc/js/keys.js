@@ -21,6 +21,10 @@
     var s = b.querySelector('.tnum');
     return s ? String(s.textContent || '').replace(/\s+/g, '') : '';
   }
+  /* v138 — 탭 단축키를 처리한 시각을 남깁니다.
+     Windows 브라우저는 Alt+1 같은 조합에서 같은 키를 한 번 더(수정키 없는 keydown 으로)
+     보내는 경우가 있어, 그 글자가 계산기·검색창에 찍히지 않게 다른 스크립트가 이 시각을 봅니다. */
+  function markKey(){ window.__tabKeyAt = Date.now(); }
   /* 화면에 보이는 탭 중 번호가 n 인 탭으로 (skipHome 이면 홈은 건너뜀) */
   function goNum(n, skipHome){
     var list = tabs(), i, b;
@@ -32,6 +36,7 @@
     return false;
   }
   function goHome(){
+    markKey();
     var b = document.querySelector('.tab[data-tab="home"]');
     if(b && !b.hidden){ b.click(); return true; }
     return false;
@@ -45,6 +50,7 @@
     return '';
   }
   function goDigit(d){
+    markKey();
     if(d === '0'){ if(!goNum('00', true)) goHome(); return; }
     goNum('0' + d, false);
   }

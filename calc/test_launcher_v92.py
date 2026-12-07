@@ -2513,6 +2513,9 @@ check('id="newWinBtn"' in std and 'id="revImg"' in std and 'id="rpQvBtn"' in std
       "v138: 단일 파일 배포본에도 새 창·그림·퀵 뷰")
 check("if(ev.altKey || ev.ctrlKey || ev.metaKey) return;" in index,
       "v138: 탭 단축키(Alt+숫자)가 계산기에 숫자로 찍히지 않음")
+check("function markKey(){ window.__tabKeyAt = Date.now(); }" in index, "v138: 탭 단축키 처리 시각 기록")
+check("(Date.now() - window.__tabKeyAt) < 220" in index,
+      "v138: 단축키 직후 겹쳐 오는 같은 키를 계산기가 무시")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))

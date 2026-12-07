@@ -345,6 +345,12 @@
     /* v138 — Alt+1~9·Ctrl+1~9 같은 탭 단축키가 계산기 숫자로 찍히지 않게 합니다.
        (키보드 단축키는 keys.js 가 먼저 잡아 탭을 바꾸고, 여기서는 글자만 무시) */
     if(ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    /* 탭 단축키(Alt+1~9 등)를 누른 직후 브라우저가 같은 키를 한 번 더 보내면,
+       그 글자가 계산기에 찍히지 않게 합니다(키보드로 탭만 바뀌고 숫자는 그대로). */
+    if(window.__tabKeyAt && (Date.now() - window.__tabKeyAt) < 220 && /^[0-9]$/.test(String(ev.key || ''))){
+      ev.preventDefault();
+      return;
+    }
     const k = ev.key;
     if(/^[0-9]$/.test(k)){ digit(k); render(); ev.preventDefault(); }
     else if(k === '.'){ dot(); render(); ev.preventDefault(); }
