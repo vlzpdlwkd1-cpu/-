@@ -674,32 +674,6 @@
     background: #FBF3E4; padding: 3px 8px; border-radius: 999px;
     font-variant-numeric: tabular-nums; white-space: nowrap;
   }
-  /* 초대코드 행 — '누구에게 줬는지' 메모(브라우저에만 저장) */
-  .row-code{ align-items: flex-start; }
-  .row-code .row-body{ flex: 1 1 auto; min-width: 0; }
-  .row-code .r-val{ margin-top: 1px; }
-  .memo-wrap{ display: flex; align-items: center; gap: 5px; margin-top: 6px; }
-  .memo-ico{ font-size: 10px; color: var(--faint); flex: 0 0 auto; }
-  .memo-input{
-    flex: 1 1 auto; min-width: 0; width: 100%;
-    font-family: inherit; font-size: 11px; font-weight: 700; color: #5A4A32;
-    background: #FCF8F0; border: 1px solid #EBDCC6; border-radius: 9px;
-    padding: 6px 9px; outline: none;
-    -webkit-appearance: none; appearance: none;
-    transition: border-color .15s ease, background .15s ease;
-  }
-  .memo-input::placeholder{ color: #BCAB90; font-weight: 650; }
-  .memo-input:focus{ border-color: #C9A9E8; background: #FFFDF8; box-shadow: 0 0 0 3px rgba(183, 156, 232, .16); }
-  .memo-input.has-memo{ background: #F7F1FE; border-color: #DCCBF4; color: #6B4E9E; }
-  .memo-hint{ margin-top: 8px; font-size: 10.5px; line-height: 1.5; font-weight: 700; color: var(--faint); }
-  .memo-actions{ display: flex; gap: 6px; margin-top: 9px; }
-  .memo-act{
-    appearance: none; border: 1px solid var(--line); background: var(--paper);
-    color: var(--ink-2); font-family: inherit; font-size: 11px; font-weight: 800;
-    padding: 6px 10px; border-radius: 9px; cursor: pointer;
-  }
-  .memo-act:active{ transform: scale(.97); }
-  .memo-notice{ margin-top: 6px; font-size: 10.5px; font-weight: 800; color: #6B4E9E; }
   .schip-visit{ cursor: default; }
   .schip-visit b{ color: #2E6B3E; }
 
@@ -1303,206 +1277,23 @@
                   }
               ]
           },
-          {
+                    {
               "id": "engibot",
               "icon": "💙",
               "title": "똑똑수첩 · 초대코드 관리",
               "status": "가동 중",
-              "headline": "총 25명(기기) 사용 중 · 미사용 10건",
-              "short": "사용중 25명 · 미사용 10건 · 발급 35건",
+              "headline": "총 31명(기기) 사용 중 · 미사용 0건",
+              "short": "사용중 31명 · 회수 4건 · 미사용 0건 · 발급 35건",
               "sections": [
                   {
                       "type": "stat",
                       "label": "초대코드 발급 현황",
-                      "value": "25명",
-                      "delta": "발급 35건 · 사용중 25 · 미사용 10"
+                      "value": "31명",
+                      "delta": "총 35건 · 사용중 31 · 회수 4 · 미사용 0"
                   },
                   {
-                      "type": "rows",
-                      "title": "미사용 코드 10건 (바로 전달 가능)",
-                      "rows": [
-                          {
-                              "main": "SR-4928",
-                              "sub": "아직 등록 전",
-                              "value": "미사용"
-                          },
-                          {
-                              "main": "BS52-ZSZS",
-                              "sub": "아직 등록 전",
-                              "value": "미사용"
-                          },
-                          {
-                              "main": "BWB7-JYNU",
-                              "sub": "아직 등록 전",
-                              "value": "미사용"
-                          },
-                          {
-                              "main": "D83E-QEM8",
-                              "sub": "아직 등록 전",
-                              "value": "미사용"
-                          },
-                          {
-                              "main": "GSGK-44NP",
-                              "sub": "아직 등록 전",
-                              "value": "미사용"
-                          },
-                          {
-                              "main": "NAN6-8XWG",
-                              "sub": "아직 등록 전",
-                              "value": "미사용"
-                          },
-                          {
-                              "main": "PXE2-5KTZ",
-                              "sub": "아직 등록 전",
-                              "value": "미사용"
-                          },
-                          {
-                              "main": "Q5GZ-SKG8",
-                              "sub": "아직 등록 전",
-                              "value": "미사용"
-                          },
-                          {
-                              "main": "RNEJ-4CMC",
-                              "sub": "아직 등록 전",
-                              "value": "미사용"
-                          },
-                          {
-                              "main": "UQNH-E79F",
-                              "sub": "아직 등록 전",
-                              "value": "미사용"
-                          }
-                      ]
-                  },
-                  {
-                      "type": "rows",
-                      "title": "사용중 코드 25건",
-                      "rows": [
-                          {
-                              "main": "3HSY-NS5F",
-                              "sub": "12/06 22:24 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-0457",
-                              "sub": "12/04 13:01 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-1040",
-                              "sub": "12/03 13:55 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-1468",
-                              "sub": "12/04 14:19 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-2134",
-                              "sub": "12/04 16:20 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-2267",
-                              "sub": "12/02 11:02 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-2270",
-                              "sub": "12/04 14:30 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-2744",
-                              "sub": "12/04 18:51 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-3475",
-                              "sub": "12/02 09:36 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-4728",
-                              "sub": "12/04 08:31 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-4757",
-                              "sub": "12/02 11:16 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-4831",
-                              "sub": "12/04 11:07 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-4836",
-                              "sub": "12/05 11:39 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-5175",
-                              "sub": "12/02 11:16 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-5218",
-                              "sub": "12/04 11:40 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-6612",
-                              "sub": "12/04 15:48 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-6888",
-                              "sub": "12/02 09:41 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-7134",
-                              "sub": "12/04 10:49 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-7135",
-                              "sub": "12/02 11:21 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-7179",
-                              "sub": "12/01 18:22 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-8320",
-                              "sub": "12/01 18:01 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-9031",
-                              "sub": "12/03 13:54 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-9437",
-                              "sub": "12/02 11:26 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-9519",
-                              "sub": "12/04 10:54 등록",
-                              "value": "사용중"
-                          },
-                          {
-                              "main": "SR-9574",
-                              "sub": "12/04 11:07 등록",
-                              "value": "사용중"
-                          }
-                      ]
+                      "type": "note",
+                      "text": "초대코드: 총 35건 · 사용중 31건 · 회수 4건 · 미사용 0건 (세부 내역은 비서에게 문의)"
                   },
                   {
                       "type": "links",
@@ -1520,7 +1311,7 @@
                   },
                   {
                       "type": "note",
-                      "text": "이 화면에는 이름을 저장하지 않습니다. 코드 옆 ✎칸에 '누구에게 줬는지'를 적으면 이 브라우저에만 저장되고(폰·PC 기기마다 따로), [⬇ 내보내기]로 파일로 백업해 두었다가 [⬆ 가져오기]로 되살릴 수 있습니다. 코드·등록 시각·사용 여부는 서버에서 자동으로 갱신됩니다."
+                      "text": "코드 번호와 받은 사람은 공개 주소에 남기지 않습니다. 코드 발급·회수·등록 상태는 비서에게 물어보면 바로 알려드립니다."
                   }
               ]
           }
@@ -1691,96 +1482,8 @@
 
   var STORE_CHECKS = "sangteol.office.checks.v1";
   var STORE_BOARD = "sangteol.office.board.v1";
-  var STORE_INVITE_MEMO = "sangteol.office.inviteMemo.v1";
   var INVITE_API = "https://script.google.com/macros/s/AKfycbwlEkvEMwY0K5gWj87fLT0t6MkHsnMqkP_lPkaAijLkOo_DQ-8GnpH7kkiSyUZcc_dPyw/exec";
   var data = FALLBACK;
-
-  /* 초대코드 메모 — 코드 행(SR-8320 / SR8320 / ABCD-2345 / ABCD2345 모두 같은 키)별 '누구에게 줬는지' 한 줄.
-     공개 저장소에 동료 이름이 올라가지 않도록 이 브라우저 localStorage에만 둔다.
-     v132 — 새 코드는 8자리 영숫자이므로 기존 SR-XXXX(4자리)와 8자리(하이픈은 있어도 없어도)를 모두 코드 행으로 봅니다. */
-  var MEMO_CODE_RE = /^(SR-?\d{3,5}|[A-Z0-9]{4}-?[A-Z0-9]{4})$/i;
-  function inviteMemoKey(code) {
-    return String(code == null ? "" : code).toUpperCase().replace(/[^A-Z0-9]/g, "");
-  }
-  function loadInviteMemos() {
-    try {
-      var raw = localStorage.getItem(STORE_INVITE_MEMO);
-      var obj = raw ? JSON.parse(raw) : {};
-      return (obj && typeof obj === "object" && !Array.isArray(obj)) ? obj : {};
-    } catch (e) { return {}; }
-  }
-  function saveInviteMemo(key, val) {
-    try {
-      var obj = loadInviteMemos();
-      var v = String(val == null ? "" : val).trim().slice(0, 40);
-      obj[key] = v;
-      localStorage.setItem(STORE_INVITE_MEMO, JSON.stringify(obj));
-    } catch (e) {}
-  }
-
-  /* 코드별 이름·메모 백업 — 이 브라우저에만 있는 값을 파일 하나로 내보내고 다시 가져옵니다.
-     공개 저장소(data.json)에는 이름을 쓰지 않으므로, 기기를 바꿨거나 저장소를 지웠을 때는
-     내보내 둔 파일로 되살립니다. */
-  function memoBackup() {
-    var tbl = loadInviteMemos(), out = {}, k, n = 0;
-    for (k in tbl) {
-      if (!Object.prototype.hasOwnProperty.call(tbl, k)) continue;
-      if (String(tbl[k] || "").trim()) { out[k] = String(tbl[k]).trim().slice(0, 40); n++; }
-    }
-    return { v: 1, kind: "sangteol-office-invite-memos", exportedAt: new Date().toISOString(), memos: out, count: n };
-  }
-  function exportInviteMemos() {
-    try {
-      var pack = memoBackup();
-      var d = new Date();
-      var stamp = d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2);
-      var blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" });
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "초대코드-이름-백업-" + stamp + ".json";
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function () { try { URL.revokeObjectURL(a.href); a.parentNode.removeChild(a); } catch (e) {} }, 800);
-      memoNotice(pack.count ? pack.count + "개 이름을 파일로 내보냈습니다" : "저장된 이름이 없어 빈 파일을 내보냈습니다");
-    } catch (e) { memoNotice("내보내지 못했습니다 · 브라우저가 파일 저장을 막았습니다"); }
-  }
-  /* 가져오기 — { memos:{ "SR0457":"이름" } } 또는 { "SR0457":"이름" } 둘 다 읽습니다 */
-  function importInviteMemos(text) {
-    var parsed = null;
-    try { parsed = JSON.parse(String(text || "")); } catch (e) { parsed = null; }
-    if (!parsed || typeof parsed !== "object") { memoNotice("백업 파일을 읽지 못했습니다 · JSON 파일인지 확인해 주세요"); return; }
-    var src = (parsed.memos && typeof parsed.memos === "object") ? parsed.memos : parsed;
-    var obj = loadInviteMemos(), added = 0, updated = 0, skipped = 0, k, val;
-    for (k in src) {
-      if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
-      var key = inviteMemoKey(k);
-      val = String(src[k] == null ? "" : src[k]).trim().slice(0, 40);
-      if (!MEMO_CODE_RE.test(String(k).trim()) || !val) { skipped++; continue; }
-      if (obj[key]) updated++; else added++;
-      obj[key] = val;
-    }
-    try { localStorage.setItem(STORE_INVITE_MEMO, JSON.stringify(obj)); } catch (e) {}
-    applyMemosToInputs();
-    var msg = "가져왔습니다 · 새로 " + added + " · 바뀜 " + updated;
-    if (skipped) msg += " · 건너뜀 " + skipped;
-    memoNotice(msg);
-  }
-  /* 모달을 닫았다 다시 열지 않아도 되게, 지금 열린 입력칸 값을 바로 맞춥니다 */
-  function applyMemosToInputs() {
-    var tbl = loadInviteMemos();
-    Array.prototype.forEach.call(document.querySelectorAll("[data-invite-memo]"), function (inp) {
-      var k = inp.getAttribute("data-invite-memo");
-      var v = Object.prototype.hasOwnProperty.call(tbl, k) ? String(tbl[k] || "") : "";
-      inp.value = v;
-      inp.classList.toggle("has-memo", !!v);
-    });
-  }
-  function memoNotice(text) {
-    var el = document.getElementById("memoNotice");
-    if (!el) return;
-    el.textContent = text;
-    el.hidden = !text;
-  }
 
   function esc(s) {
     return String(s == null ? "" : s)
@@ -2280,50 +1983,16 @@
         }).join("") + '</div></div>';
     }
     if (s.type === "rows") {
-      var memoTbl = loadInviteMemos();
-      var memoRows = 0;
       var rowsHtml = (s.rows || []).map(function (r) {
-        var isCode = MEMO_CODE_RE.test(String(r.main == null ? "" : r.main).trim());
-        if (!isCode) {
-          return '<div class="row">' +
-            '<div><div class="r-main">' + esc(r.main) + '</div>' +
-            (r.sub ? '<div class="r-sub">' + esc(r.sub) + '</div>' : "") + '</div>' +
-            (r.value ? '<div class="r-val">' + esc(r.value) + '</div>' : "") +
-          '</div>';
-        }
-        memoRows++;
-        var memoKey = inviteMemoKey(r.main);
-        var memoVal = Object.prototype.hasOwnProperty.call(memoTbl, memoKey)
-          ? memoTbl[memoKey]
-          : "";   /* 이름은 공개 data.json 에 없습니다 — 이 브라우저(localStorage)에만 */
-        return '<div class="row row-code">' +
-          '<div class="row-body">' +
-            '<div class="r-main">' + esc(r.main) + '</div>' +
-            (r.sub ? '<div class="r-sub">' + esc(r.sub) + '</div>' : "") +
-            '<label class="memo-wrap">' +
-              '<span class="memo-ico" aria-hidden="true">✎</span>' +
-              '<input class="memo-input' + (memoVal ? " has-memo" : "") + '" type="text" maxlength="40"' +
-                ' value="' + esc(memoVal) + '"' +
-                ' data-invite-memo="' + esc(memoKey) + '"' +
-                ' placeholder="누구에게 줬나요? (예: 내 PC, 김OO)"' +
-                ' title="직접 고치면 이 브라우저에만 저장됩니다"' +
-                ' aria-label="' + esc(r.main) + ' 받은 사람 메모"' +
-                ' autocomplete="off" autocapitalize="off" spellcheck="false">' +
-            '</label>' +
-          '</div>' +
+        return '<div class="row">' +
+          '<div><div class="r-main">' + esc(r.main) + '</div>' +
+          (r.sub ? '<div class="r-sub">' + esc(r.sub) + '</div>' : "") + '</div>' +
           (r.value ? '<div class="r-val">' + esc(r.value) + '</div>' : "") +
         '</div>';
       }).join("");
       return '<div class="m-sec">' +
         (s.title ? '<div class="m-sec-title">' + esc(s.title) + '</div>' : "") +
         '<div class="rows">' + rowsHtml + '</div>' +
-        (memoRows ? '<div class="memo-actions">' +
-            '<button type="button" class="memo-act" data-memo-export="1" title="이 브라우저에 적은 이름을 JSON 파일로 백업합니다">⬇ 내보내기</button>' +
-            '<button type="button" class="memo-act" data-memo-import="1" title="내보내 둔 JSON 파일에서 이름을 다시 읽습니다">⬆ 가져오기</button>' +
-            '<input type="file" id="memoImportFile" accept="application/json,.json" hidden>' +
-          '</div>' : "") +
-        (memoRows ? '<div class="memo-hint">✎ 이름은 이 브라우저에만 저장됩니다(공개 화면·저장소에는 남지 않습니다) · 기기를 바꾸면 [⬇ 내보내기] 파일을 [⬆ 가져오기]로 되살리세요</div>' : "") +
-        (memoRows ? '<div class="memo-notice" id="memoNotice" hidden></div>' : "") +
       '</div>';
     }
     if (s.type === "list") {
@@ -2448,14 +2117,6 @@
     var go = e.target.closest("[data-goto]");
     if (go) { switchView(go.getAttribute("data-goto")); return; }
 
-    /* v129 — 초대코드 이름 메모 백업: 내보내기 · 가져오기 */
-    if (e.target.closest("[data-memo-export]")) { exportInviteMemos(); return; }
-    if (e.target.closest("[data-memo-import]")) {
-      var fi = document.getElementById("memoImportFile");
-      if (fi) { fi.value = ""; fi.click(); }
-      return;
-    }
-
     var tap = e.target.closest("[data-action]");
     if (!tap) return;
     var act = String(tap.getAttribute("data-action") || "");
@@ -2467,32 +2128,8 @@
       switchView(parts[1]);
     }
   });
-  /* 초대코드 '받은 사람' 메모 — 입력 즉시 이 브라우저에 저장(모달을 닫거나 새로고침해도 유지) */
-  document.addEventListener("input", function (e) {
-    var inp = (e.target && e.target.closest) ? e.target.closest("[data-invite-memo]") : null;
-    if (!inp) return;
-    var v = String(inp.value || "").trim();
-    saveInviteMemo(inp.getAttribute("data-invite-memo"), v);
-    inp.classList.toggle("has-memo", !!v);
-  });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") { closeModal(); return; }
-    if (e.key === "Enter" && e.target && e.target.closest && e.target.closest("[data-invite-memo]")) {
-      e.preventDefault();
-      try { e.target.blur(); } catch (err) {}
-    }
-  });
-  /* v129 — 백업 JSON 파일을 고르면 이름을 읽어 이 브라우저에 저장합니다 */
-  document.addEventListener("change", function (e) {
-    var f = e.target;
-    if (!f || !f.id || f.id !== "memoImportFile" || !f.files || !f.files[0]) return;
-    var file = f.files[0];
-    try {
-      var reader = new FileReader();
-      reader.onload = function () { importInviteMemos(reader.result); };
-      reader.onerror = function () { memoNotice("파일을 읽지 못했습니다"); };
-      reader.readAsText(file, "utf-8");
-    } catch (err) { memoNotice("이 브라우저에서는 파일 가져오기를 쓸 수 없습니다"); }
   });
   Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (t) {
     t.addEventListener("click", function () { switchView(t.getAttribute("data-view")); });
