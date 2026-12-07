@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 95
-WEB_VER = "v137"
+WEB_VER = "v138"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -2406,6 +2406,111 @@ check("var UPDATES = [" in index and "갤럭시 S21 배터리 71,500원 반영" 
       "v137: 기존 바뀐 단가·자료 항목은 그대로")
 check("갤럭시 S21 배터리 71,500원 반영" in std and '바뀐 내용은 왼쪽 위' not in std,
       "v137: 단일 파일 배포본에도 같음")
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# v138 — 상단 메뉴 접기 · 단축키·보안 안내 카드
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# ① [접기] 버튼 — 위쪽 줄(유틸바)에서 탭 순서 버튼 바로 다음
+check('id="foldBtn"' in HTML and 'aria-controls="tabsNav"' in HTML and 'aria-expanded="true"' in HTML,
+      "v138: 위쪽 줄에 [접기] 버튼(aria-expanded 포함)")
+check(HTML.index('id="tabEditBtn"') < HTML.index('id="foldBtn"') < HTML.index('<nav class="tabs" id="tabsNav"'),
+      "v138: [접기] 버튼이 탭 순서 버튼과 탭 목록 사이에 있음")
+check('<nav class="tabs" id="tabsNav" role="tablist">' in HTML, "v138: 탭 목록에 id=tabsNav")
+check('class="lbl-fold"' in HTML, "v138: [접기] 글씨는 좁은 창에서 숨기는 span")
+
+# ② 접힘 모양 — 지금 보는 탭 한 줄만 남기고 나머지는 화면에서만 감춤(DOM 유지)
+check('.tabs.folded{display:flex;align-items:center;gap:6px}' in index, "v138: 접힌 탭 줄은 한 줄(flex)")
+check('.tabs.folded .tab{display:none}' in index, "v138: 접히면 나머지 탭은 display:none")
+check('.tabs.folded .tab.on{display:flex' in index, "v138: 지금 보는 탭만 작게 남김")
+check("content:'메뉴 펼치기 ▾'" in index, "v138: 접힌 줄에 '메뉴 펼치기 ▾' 안내")
+check('.fold-btn[aria-expanded="false"] svg{transform:rotate(180deg)}' in index,
+      "v138: 접히면 화살표 방향이 바뀜")
+
+# ③ 이 기기에 저장 · 새로고침해도 유지
+check("var KEY = 'sangteol.menuFold.v1';" in index, "v138: 접힘 상태 키(sangteol.menuFold.v1)")
+check("localStorage.setItem(KEY, v ? '1' : '0');" in index, "v138: 접힘 상태를 이 기기에 저장")
+check("paint(read(), false);" in index, "v138: 새로 열 때 저장한 상태로 시작")
+check("window.__menuFold = { toggle: toggle, isFolded: isFolded" in index, "v138: 확인용 노출(__menuFold)")
+
+# ④ 단축키·탭 순서와 충돌 없음 — 탭 버튼은 hidden 속성을 쓰지 않고 CSS 로만 감춤
+check("if(!b.hidden) out.push(b);" in index, "v138: 단축키는 지금처럼 hidden 이 아닌 탭을 찾음")
+check("nav.classList.toggle('folded', folded);" in index, "v138: 접기는 class 로만 (hidden 속성 미사용)")
+check(".tab[hidden]{display:none}" in index and "if(t && t.closest && t.closest('.tab')) return;" in index,
+      "v138: 접힌 줄에서 탭을 누른 것은 펼치기로 처리하지 않음")
+
+# ⑤ 단축키·보안 안내 카드 — 홈 위쪽 버튼 + 앱 정보 카드에서 열림
+check('id="guideModal"' in index and 'role="dialog"' in index, "v138: 단축키·보안 안내 카드(guideModal)")
+check('class="home-guide" type="button" data-guide' in index, "v138: 홈 위쪽 [⌨️ 단축키 · 보안 안내] 버튼")
+check('class="am-guide" type="button" data-guide' in index, "v138: 앱 정보 카드에도 같은 안내 버튼")
+check('data-guide-close' in index and "if(t === modal || t.closest('[data-guide-close]'))" in index,
+      "v138: 바깥 클릭·닫기로 닫힘")
+check("if(e.key === 'Escape' && isOpen()){ e.preventDefault(); close(); }" in index, "v138: Esc 로 닫힘")
+check("if(about && !about.hidden) about.hidden = true;" in index, "v138: 앱 정보 카드에서 열면 그 카드는 먼저 닫힘")
+
+# ⑥ 안내 내용 — 단축키 6가지 + 보안 4가지
+for _txt in ('<kbd>Alt</kbd>+<kbd>1~9</kbd>', '<kbd>Ctrl</kbd>+<kbd>1~9</kbd>', '<kbd>Alt</kbd>+<kbd>0</kbd>',
+             '<kbd>Alt</kbd>+<kbd>H</kbd>', '<kbd>Ctrl</kbd>+<kbd>K</kbd>', '<kbd>Esc</kbd>'):
+    check(_txt in HTML, "v138: 안내에 단축키 %s" % _txt)
+check('크롬·엣지 일반 탭' in HTML and '<b>Alt+숫자</b>' in HTML, "v138: 일반 브라우저 탭에서는 Alt+숫자 권장")
+check('초대코드로 등록한 <b>기기에서만</b> 접속' in HTML, "v138: 보안 — 등록 기기만 접속")
+check('<b>5회 연속</b> 틀리면 <b>5분 동안</b> 잠깁니다' in HTML, "v138: 보안 — 5회 오입력 5분 잠금")
+check('<b>별도 인증</b>을 통과한 기기에서만' in HTML, "v138: 보안 — 사내 전용 자료 별도 인증")
+check('화면 코드가 드러나지 않도록 분리' in HTML, "v138: 보안 — 실행 파일 코드 노출 분리")
+check('AI' not in HTML[HTML.index('id="guideModal"'):HTML.index('id="guideModal"') + 4000]
+      and '프롬프트' not in HTML[HTML.index('id="guideModal"'):HTML.index('id="guideModal"') + 4000],
+      "v138: 안내 카드에 AI·프롬프트 흔적 없음")
+
+# ⑦ 오프라인 · 단일 파일 배포본
+check("'./js/search.js',\n  './js/keys.js',\n  './js/fold.js',\n  './js/guide.js'" in sw,
+      "v138: sw.js CORE 에 fold.js · guide.js")
+check('id="foldBtn"' in std and 'id="guideModal"' in std and "sangteol.menuFold.v1" in std,
+      "v138: 단일 파일 배포본에도 접기·안내")
+
+
+# ── v138 추가 — ④ 발송 카드 [🖼️ 그림] · ⑤ 02 퀵 뷰 버튼 · ⑥ 메모장 좁은 창 · ⑦ [새 창] ──
+
+# ④ 발송 예정일 카드 — 그림으로 복사하고 막히면 PNG로 저장
+check('id="revImg"' in HTML and 'class="rv-copy rv-img"' in HTML, "v138: 발송 예정일 카드에 [🖼️ 그림] 버튼")
+check("copyCanvasToNativeOrWeb(cv, rowsPlain(rows), elRevImg" in index, "v138: [🖼️ 그림]은 카드 캔버스를 그림으로")
+check("if(document.hasFocus && !document.hasFocus()) throw new Error('not-focused');" in index,
+      "v138: ClipboardItem 전에 창 포커스 확인")
+check("navigator.permissions.query({ name: 'clipboard-write' })" in index, "v138: ClipboardItem 전에 쓰기 권한 확인")
+check("throw new Error('clipboard-denied');" in index, "v138: 권한 거부를 따로 구분")
+check("이미지 복사가 차단됨 · PNG로 저장했으니 대화방에 그림으로 보내 주세요" in index,
+      "v138: 막혔을 때 '이미지 복사가 차단됨' 안내")
+check("function saveCanvasPng(canvas, base){" in index and "a.download = (base || '똑똑수첩-카드') + '.png';" in index,
+      "v138: PNG 파일 저장(자동 대체)")
+check("복사됨 · 글자만 붙으면 [🖼️ 그림]을 눌러 주세요" in index, "v138: 글자만 붙을 때 [그림] 안내")
+
+# ⑤ 02 예상수리비 위 [⚡ 퀵 뷰] — 창 폭과 상관없이
+check('id="rpQvBtn"' in HTML and 'class="rp-qvrow"' in HTML, "v138: 02 화면 위 [⚡ 퀵 뷰] 버튼")
+check(HTML.index('id="rpQvBtn"') < HTML.index('id="rpSeries"'), "v138: 퀵 뷰 버튼이 계열 선택 위(화면 상단)")
+check("if(rpBtn) rpBtn.addEventListener('click', function(){ openPanel(rpBtn); });" in index,
+      "v138: 퀵 뷰 버튼이 같은 패널을 엽니다")
+check("window.__qv = { open: openPanel, close: closePanel" in index, "v138: 퀵 뷰 확인용 노출(__qv)")
+check('.qvbar{display:none}' in index and '@media (max-width:600px){' in index,
+      "v138: 기존 아래 퀵 바는 그대로(좁은 화면 전용)")
+
+# ⑥ 00 메모장 — 좁은 창(미니창)에서 겹치지 않게
+check('.memo-list{flex:0 0 auto;height:132px;max-height:132px}' in index, "v138: 메모장 목록 높이 고정(한 칸이 다 보임)")
+check('.memo-bar{flex-wrap:wrap;row-gap:5px}' in index, "v138: 메모장 검색줄 줄바꿈")
+check('.mf-btns .memo-btn{flex:1 1 auto;min-width:0;' in index, "v138: 폴더 버튼 줄바꿈·말줄임")
+check('.memo-wrap > .snps-head .side{flex:0 1 auto;min-width:0;max-width:44%' in index,
+      "v138: 메모장 머리 오른쪽 안내 말줄임")
+check('.mf-path{flex:1 1 120px;min-width:0}' in index, "v138: 폴더 경로 줄바꿈")
+
+# ⑦ [새 창] — 지금 창은 두고 독립 팝업을 하나 더
+check('id="newWinBtn"' in HTML and 'class="lbl-new"' in HTML, "v138: 위쪽 줄에 [새 창] 버튼")
+check("'./js/newwin.js'" in sw, "v138: sw.js CORE 에 newwin.js")
+check("var NAME = 'sangrokCalcSecond';" in index and "window.open(popupUrl(), NAME, feat)" in index,
+      "v138: 새 창은 따로 이름 붙인 팝업(한 번 더 누르면 그 창을 씀)")
+check("if(BRIDGE_TOKEN)" not in index and "u.searchParams.set('bt', window.BRIDGE_TOKEN);" in index,
+      "v138: 새 창 주소에 브릿지 토큰 유지")
+check("miniBtn.addEventListener('click', e => {" in index and "askLauncher(target).then(j => {" in index,
+      "v138: [미니창] 크기 전환은 그대로")
+check('id="newWinBtn"' in std and 'id="revImg"' in std and 'id="rpQvBtn"' in std,
+      "v138: 단일 파일 배포본에도 새 창·그림·퀵 뷰")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))

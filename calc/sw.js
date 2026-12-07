@@ -1,5 +1,5 @@
 /* 똑똑수첩 — 오프라인 캐시 */
-const CACHE = 'sangrok-calc-v137';
+const CACHE = 'sangrok-calc-v138';
 /* v133 — 화면 코드를 역할별 모듈로 나눴습니다. 아래 CORE 가 하나라도 빠지면
    오프라인에서 그 화면만 비어 보입니다. index.html 의 <link>/<script> 순서와 같습니다. */
 const CORE = [
@@ -34,7 +34,10 @@ const CORE = [
   './js/memo.js',
   './js/home.js',
   './js/search.js',
-  './js/keys.js'
+  './js/keys.js',
+  './js/fold.js',
+  './js/guide.js',
+  './js/newwin.js'
 ];
 /* 화면(index.html)과 따로 두는 정적 데이터 — v80 */
 const DATA = [

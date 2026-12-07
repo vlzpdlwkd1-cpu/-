@@ -3764,3 +3764,149 @@
     .qv-card b{font-size:21px}
     .qv-h-t h3{font-size:16.5px}
   }
+
+  /* ══════════ v138 · 상단 메뉴 접기 / 펼치기 ══════════
+     동료 피드백: 계산기 위주로 띄워 놓을 때 탭 목록이 세로 공간을 너무 많이 차지함.
+     · 위쪽 [접기] 버튼 한 번 → 탭 목록은 지금 보고 있는 탭 한 줄만 남습니다(나머지는 CSS 로만 숨김).
+     · 접힘 상태는 이 기기(localStorage.sangteol.menuFold.v1)에 저장되어 새로고침해도 그대로입니다.
+     · 탭 버튼은 DOM 에 그대로 있어 Alt+1~9 · Alt+0 · Alt+H · Ctrl+K 단축키는 접힌 상태에서도 그대로 됩니다. */
+  .fold-btn svg{transition:transform .16s}
+  .fold-btn[aria-expanded="false"] svg{transform:rotate(180deg)}
+  .fold-btn[aria-expanded="false"]{color:var(--accent);border-color:rgba(30,86,196,.34);background:linear-gradient(180deg,#F3F9FF,#E5F0FE)}
+  .tabs.folded{display:flex;align-items:center;gap:6px}
+  .tabs.folded .tab{display:none}
+  .tabs.folded .tab.on{display:flex;flex:none;max-width:calc(100% - 88px);height:26px;padding:0 9px;
+    gap:5px;border-radius:8px;font-size:11px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden}
+  .tabs.folded .tab.on .tnum{width:auto;font-size:8.5px;text-align:left;opacity:.85}
+  .tabs.folded::after{content:'메뉴 펼치기 ▾';margin-left:auto;flex:none;padding:0 9px;height:26px;
+    display:flex;align-items:center;border-radius:8px;cursor:pointer;
+    border:1px solid var(--accent-line);background:rgba(255,255,255,.9);color:var(--accent);
+    font-size:10px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  .tabs.folded::after:active{background:var(--accent-soft)}
+  @media (max-width:430px){
+    .tabs.folded{margin:6px 9px 7px;gap:5px;padding:4px}
+    .tabs.folded .tab.on{height:34px;padding:0 4px;font-size:10.2px;flex-direction:column;justify-content:center;gap:0}
+    .tabs.folded::after{height:27px;padding:0 7px;font-size:9.5px}
+  }
+  /* 좁은 창(360 미니창·폰)에서 [접기] 버튼 글씨는 숨기고 화살표만 — 위쪽 줄이 넘치지 않게 */
+  @media (max-width:620px){ .lbl-fold{display:none} #foldBtn{padding:0 8px} }
+  @media (max-width:400px){ #reloadBtn .lbl-reload{display:none} #reloadBtn{padding:0 8px} }
+
+  /* ══════════ v138 · 홈 위쪽 [⌨️ 단축키 · 보안 안내] 버튼 ══════════ */
+  .home-guide{flex:none;margin-left:auto;display:flex;align-items:center;gap:4px;height:24px;
+    padding:0 9px;border-radius:999px;border:1px solid var(--accent-line);background:var(--accent-soft);
+    color:var(--accent);font:inherit;font-size:10.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  .home-guide:active{background:rgba(30,86,196,.2)}
+  .home-guide .hg-em{font-size:11px;line-height:1}
+  @media (max-width:620px){ .home-guide .hg-tx{display:none} .home-guide{padding:0 8px} .home-guide .hg-em{font-size:12.5px} }
+
+  /* ══════════ v138 · 단축키 · 보안 안내 카드 ══════════ */
+  .am-guide{width:100%;height:31px;margin-top:9px;border-radius:9px;border:1px solid var(--accent-line);
+    background:var(--accent-soft);color:var(--accent);font:inherit;font-size:11px;font-weight:800;letter-spacing:-.01em}
+  .am-guide:active{background:rgba(30,86,196,.18)}
+  .gd{position:fixed;inset:0;z-index:84;display:flex;align-items:center;justify-content:center;padding:16px;
+    background:rgba(12,28,56,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .gd[hidden]{display:none}
+  .gd-box{width:100%;max-width:420px;max-height:calc(100dvh - 26px);display:flex;flex-direction:column;
+    border-radius:18px;overflow:hidden;
+    background:linear-gradient(180deg,#FFFFFF,#F4F8FE);border:1px solid rgba(255,255,255,.95);
+    box-shadow:0 26px 56px -24px rgba(8,24,54,.62),0 1px 2px rgba(24,52,110,.1);
+    animation:gdIn .16s ease-out}
+  @keyframes gdIn{from{opacity:0;transform:translateY(6px) scale(.99)}to{opacity:1;transform:none}}
+  .gd-head{flex:none;display:flex;align-items:flex-start;gap:8px;padding:15px 16px 10px;border-bottom:1px solid var(--line)}
+  .gd-ti{min-width:0}
+  .gd-ti h3{margin:0;font-size:15px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+  .gd-ti p{margin:3px 0 0;font-size:10.5px;font-weight:700;color:var(--ink-faint);letter-spacing:-.01em}
+  .gd-x{flex:none;margin-left:auto;height:25px;padding:0 9px;border-radius:8px;border:1px solid var(--line);
+    background:#fff;color:var(--ink-dim);font:inherit;font-size:10.5px;font-weight:800}
+  .gd-x:active{background:var(--accent-soft);color:var(--accent)}
+  .gd-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 16px 6px;-webkit-overflow-scrolling:touch}
+  .gd-sec + .gd-sec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+  .gd-sec h4{margin:0 0 8px;display:flex;align-items:center;gap:6px;
+    font-size:12px;font-weight:800;letter-spacing:-.02em;color:var(--ink-2)}
+  .gd-sec h4 .gd-em{font-size:13px;line-height:1}
+  .gd-keys{margin:0;display:grid;gap:6px}
+  .gd-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 10px;
+    padding:7px 9px;border-radius:10px;background:rgba(240,245,253,.72);border:1px solid transparent}
+  .gd-row dt{display:flex;align-items:center;gap:2px;flex-wrap:nowrap;white-space:nowrap}
+  .gd-row dd{margin:0;font-size:11px;line-height:1.35;font-weight:650;color:var(--ink-dim);letter-spacing:-.01em;word-break:keep-all}
+  .gd-row dd b{color:var(--ink);font-weight:800}
+  .gd-row kbd{font:inherit;font-size:10px;font-weight:800;color:var(--accent);background:#fff;
+    border:1px solid var(--accent-line);border-bottom-width:2px;border-radius:5px;padding:2px 5px;letter-spacing:0}
+  .gd-also{font-size:10px;font-weight:800;color:var(--ink-faint);padding:0 1px}
+  .gd-note{margin:8px 0 0;font-size:10px;line-height:1.5;font-weight:650;color:var(--ink-faint);
+    word-break:keep-all;overflow-wrap:anywhere}
+  .gd-note b{color:var(--ink-dim);font-weight:800}
+  .gd-list{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+  .gd-list li{position:relative;padding:7px 9px 7px 24px;border-radius:10px;
+    background:rgba(240,245,253,.72);font-size:11px;line-height:1.4;font-weight:650;color:var(--ink-dim);
+    letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+  .gd-list li::before{content:'✓';position:absolute;left:9px;top:7px;font-size:10.5px;font-weight:800;color:var(--accent)}
+  .gd-list li b{color:var(--ink);font-weight:800}
+  .gd-foot{flex:none;padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+  .gd-ok{width:100%;height:38px;border-radius:11px;border:1px solid rgba(30,86,196,.5);
+    background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;font:inherit;
+    font-size:12px;font-weight:800}
+  .gd-ok:active{background:linear-gradient(180deg,#1D4FB6,#163F8C)}
+  @media (max-width:380px){
+    .gd-row{grid-template-columns:minmax(0,1fr);gap:3px}
+    .gd-row dd{font-size:10.5px}
+  }
+
+  /* ══════════ v138 · 02 예상수리비 위 [⚡ 퀵 뷰] (창 폭과 상관없이 보임) ══════════
+     "퀵 뷰가 어디 있냐"는 물음 — 지금까지는 스마트폰 폭의 아래 바로만 있어
+     PC·위젯(넓은 창)에서는 찾을 수 없었습니다. 02 화면 머리 바로 아래에 두어
+     예상수리비에 들어오면 눈에 바로 띄게 합니다. */
+  .rp-qvrow{display:flex;justify-content:flex-end;flex:none;margin:-1px 0 6px}
+  .rp-qv-btn{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:999px;
+    border:1px solid rgba(30,86,196,.4);background:linear-gradient(180deg,#FFFFFF,#EDF4FF);color:var(--accent);
+    font:inherit;font-size:11px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;
+    box-shadow:0 2px 6px -5px rgba(24,52,110,.8);cursor:pointer}
+  .rp-qv-btn:active{transform:scale(.97);background:var(--accent-soft)}
+  .rp-qv-btn > span{font-size:12.5px;line-height:1}
+  .rp-qv-btn em{font-style:normal;font-size:9.5px;font-weight:800;color:var(--ink-faint);letter-spacing:-.03em}
+  @media (max-width:560px){ .rp-qv-btn em{display:none} .rp-qv-btn{height:27px;font-size:10.5px} }
+
+  /* ══════════ v138 · 04 발송 예정일 카드 [🖼️ 그림] ══════════
+     · 카드 복사가 글자만 붙는 곳(위젯 없이 브라우저로 쓰는 PC)을 위한 길입니다.
+     · [그림] = 카드를 그림으로 클립보드에 넣고, 막히면 PNG 파일로 저장합니다. */
+  .rv-copy.rv-img{margin-left:4px;border-color:rgba(30,86,196,.32);background:linear-gradient(180deg,#FFFFFF,#EDF4FF)}
+  @media (max-width:430px){ .rv-copy.rv-img{padding:3.5px 7px} }
+
+  /* ══════════ v138 · 00 메모장 — 좁은 창(미니창 · 폭 ~440px) 정리 ══════════
+     미니로 바꾸면 메모 목록·폴더 줄이 겹쳐 보이고 글씨가 잘리던 문제.
+     · 목록은 '한 칸이 다 보이는' 고정 높이(안에서 스크롤)로 두고,
+     · 머리 오른쪽 안내·검색줄·폴더 경로·버튼은 줄바꿈·말줄임으로 넘치지 않게 합니다. */
+  @media (max-width:639px){
+    .memo-wrap > .snps-head{align-items:center;gap:6px;flex-wrap:nowrap}
+    .memo-wrap > .snps-head .t{flex:1 1 auto;min-width:0;display:block;overflow:hidden;text-overflow:ellipsis}
+    .memo-wrap > .snps-head .side{flex:0 1 auto;min-width:0;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .memo-bar{flex-wrap:wrap;row-gap:5px}
+    .memo-bar .msearch{flex:1 1 150px}
+    .memo-side{flex:0 0 auto;min-height:0;max-height:none}
+    .memo-list{flex:0 0 auto;height:132px;max-height:132px}
+    .memo-item{min-height:50px}
+    .memo-tr,.memo-line2{min-width:0;max-width:100%}
+    .memo-item em{max-width:42%}
+    .mf-row{flex-wrap:wrap;row-gap:2px}
+    .mf-lbl{flex:none}
+    .mf-path{flex:1 1 120px;min-width:0}
+    .mf-btns .memo-btn{flex:1 1 auto;min-width:0;padding:0 6px;text-align:center;
+      overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #memoTitle{font-size:13px}
+  }
+  @media (max-width:639px) and (max-height:700px){
+    .memo-list{height:112px;max-height:112px}
+    .memo-side{min-height:0}
+  }
+  @media (max-width:639px) and (max-height:600px){
+    .memo-list{height:96px;max-height:96px}
+    .memo-item{min-height:44px}
+  }
+
+  /* ══════════ v138 · 위쪽 [새 창] 버튼 (큰 창 + 작은 창 함께 쓰기) ══════════ */
+  .ub.newwin{color:var(--accent)}
+  .ub.newwin svg{width:12px;height:12px}
+  @media (max-width:619px){ .lbl-new{display:none} }
+  /* 손가락만 있는 기기(폰)에서는 창을 둘 띄울 일이 없어 자리만 차지합니다 — 숨김 */
+  @media (pointer:coarse){ #newWinBtn{display:none} }

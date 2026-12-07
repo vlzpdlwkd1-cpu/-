@@ -3774,6 +3774,152 @@
     .qv-card b{font-size:21px}
     .qv-h-t h3{font-size:16.5px}
   }
+
+  /* ══════════ v138 · 상단 메뉴 접기 / 펼치기 ══════════
+     동료 피드백: 계산기 위주로 띄워 놓을 때 탭 목록이 세로 공간을 너무 많이 차지함.
+     · 위쪽 [접기] 버튼 한 번 → 탭 목록은 지금 보고 있는 탭 한 줄만 남습니다(나머지는 CSS 로만 숨김).
+     · 접힘 상태는 이 기기(localStorage.sangteol.menuFold.v1)에 저장되어 새로고침해도 그대로입니다.
+     · 탭 버튼은 DOM 에 그대로 있어 Alt+1~9 · Alt+0 · Alt+H · Ctrl+K 단축키는 접힌 상태에서도 그대로 됩니다. */
+  .fold-btn svg{transition:transform .16s}
+  .fold-btn[aria-expanded="false"] svg{transform:rotate(180deg)}
+  .fold-btn[aria-expanded="false"]{color:var(--accent);border-color:rgba(30,86,196,.34);background:linear-gradient(180deg,#F3F9FF,#E5F0FE)}
+  .tabs.folded{display:flex;align-items:center;gap:6px}
+  .tabs.folded .tab{display:none}
+  .tabs.folded .tab.on{display:flex;flex:none;max-width:calc(100% - 88px);height:26px;padding:0 9px;
+    gap:5px;border-radius:8px;font-size:11px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden}
+  .tabs.folded .tab.on .tnum{width:auto;font-size:8.5px;text-align:left;opacity:.85}
+  .tabs.folded::after{content:'메뉴 펼치기 ▾';margin-left:auto;flex:none;padding:0 9px;height:26px;
+    display:flex;align-items:center;border-radius:8px;cursor:pointer;
+    border:1px solid var(--accent-line);background:rgba(255,255,255,.9);color:var(--accent);
+    font-size:10px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  .tabs.folded::after:active{background:var(--accent-soft)}
+  @media (max-width:430px){
+    .tabs.folded{margin:6px 9px 7px;gap:5px;padding:4px}
+    .tabs.folded .tab.on{height:34px;padding:0 4px;font-size:10.2px;flex-direction:column;justify-content:center;gap:0}
+    .tabs.folded::after{height:27px;padding:0 7px;font-size:9.5px}
+  }
+  /* 좁은 창(360 미니창·폰)에서 [접기] 버튼 글씨는 숨기고 화살표만 — 위쪽 줄이 넘치지 않게 */
+  @media (max-width:620px){ .lbl-fold{display:none} #foldBtn{padding:0 8px} }
+  @media (max-width:400px){ #reloadBtn .lbl-reload{display:none} #reloadBtn{padding:0 8px} }
+
+  /* ══════════ v138 · 홈 위쪽 [⌨️ 단축키 · 보안 안내] 버튼 ══════════ */
+  .home-guide{flex:none;margin-left:auto;display:flex;align-items:center;gap:4px;height:24px;
+    padding:0 9px;border-radius:999px;border:1px solid var(--accent-line);background:var(--accent-soft);
+    color:var(--accent);font:inherit;font-size:10.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  .home-guide:active{background:rgba(30,86,196,.2)}
+  .home-guide .hg-em{font-size:11px;line-height:1}
+  @media (max-width:620px){ .home-guide .hg-tx{display:none} .home-guide{padding:0 8px} .home-guide .hg-em{font-size:12.5px} }
+
+  /* ══════════ v138 · 단축키 · 보안 안내 카드 ══════════ */
+  .am-guide{width:100%;height:31px;margin-top:9px;border-radius:9px;border:1px solid var(--accent-line);
+    background:var(--accent-soft);color:var(--accent);font:inherit;font-size:11px;font-weight:800;letter-spacing:-.01em}
+  .am-guide:active{background:rgba(30,86,196,.18)}
+  .gd{position:fixed;inset:0;z-index:84;display:flex;align-items:center;justify-content:center;padding:16px;
+    background:rgba(12,28,56,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .gd[hidden]{display:none}
+  .gd-box{width:100%;max-width:420px;max-height:calc(100dvh - 26px);display:flex;flex-direction:column;
+    border-radius:18px;overflow:hidden;
+    background:linear-gradient(180deg,#FFFFFF,#F4F8FE);border:1px solid rgba(255,255,255,.95);
+    box-shadow:0 26px 56px -24px rgba(8,24,54,.62),0 1px 2px rgba(24,52,110,.1);
+    animation:gdIn .16s ease-out}
+  @keyframes gdIn{from{opacity:0;transform:translateY(6px) scale(.99)}to{opacity:1;transform:none}}
+  .gd-head{flex:none;display:flex;align-items:flex-start;gap:8px;padding:15px 16px 10px;border-bottom:1px solid var(--line)}
+  .gd-ti{min-width:0}
+  .gd-ti h3{margin:0;font-size:15px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+  .gd-ti p{margin:3px 0 0;font-size:10.5px;font-weight:700;color:var(--ink-faint);letter-spacing:-.01em}
+  .gd-x{flex:none;margin-left:auto;height:25px;padding:0 9px;border-radius:8px;border:1px solid var(--line);
+    background:#fff;color:var(--ink-dim);font:inherit;font-size:10.5px;font-weight:800}
+  .gd-x:active{background:var(--accent-soft);color:var(--accent)}
+  .gd-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 16px 6px;-webkit-overflow-scrolling:touch}
+  .gd-sec + .gd-sec{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+  .gd-sec h4{margin:0 0 8px;display:flex;align-items:center;gap:6px;
+    font-size:12px;font-weight:800;letter-spacing:-.02em;color:var(--ink-2)}
+  .gd-sec h4 .gd-em{font-size:13px;line-height:1}
+  .gd-keys{margin:0;display:grid;gap:6px}
+  .gd-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 10px;
+    padding:7px 9px;border-radius:10px;background:rgba(240,245,253,.72);border:1px solid transparent}
+  .gd-row dt{display:flex;align-items:center;gap:2px;flex-wrap:nowrap;white-space:nowrap}
+  .gd-row dd{margin:0;font-size:11px;line-height:1.35;font-weight:650;color:var(--ink-dim);letter-spacing:-.01em;word-break:keep-all}
+  .gd-row dd b{color:var(--ink);font-weight:800}
+  .gd-row kbd{font:inherit;font-size:10px;font-weight:800;color:var(--accent);background:#fff;
+    border:1px solid var(--accent-line);border-bottom-width:2px;border-radius:5px;padding:2px 5px;letter-spacing:0}
+  .gd-also{font-size:10px;font-weight:800;color:var(--ink-faint);padding:0 1px}
+  .gd-note{margin:8px 0 0;font-size:10px;line-height:1.5;font-weight:650;color:var(--ink-faint);
+    word-break:keep-all;overflow-wrap:anywhere}
+  .gd-note b{color:var(--ink-dim);font-weight:800}
+  .gd-list{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+  .gd-list li{position:relative;padding:7px 9px 7px 24px;border-radius:10px;
+    background:rgba(240,245,253,.72);font-size:11px;line-height:1.4;font-weight:650;color:var(--ink-dim);
+    letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+  .gd-list li::before{content:'✓';position:absolute;left:9px;top:7px;font-size:10.5px;font-weight:800;color:var(--accent)}
+  .gd-list li b{color:var(--ink);font-weight:800}
+  .gd-foot{flex:none;padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+  .gd-ok{width:100%;height:38px;border-radius:11px;border:1px solid rgba(30,86,196,.5);
+    background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;font:inherit;
+    font-size:12px;font-weight:800}
+  .gd-ok:active{background:linear-gradient(180deg,#1D4FB6,#163F8C)}
+  @media (max-width:380px){
+    .gd-row{grid-template-columns:minmax(0,1fr);gap:3px}
+    .gd-row dd{font-size:10.5px}
+  }
+
+  /* ══════════ v138 · 02 예상수리비 위 [⚡ 퀵 뷰] (창 폭과 상관없이 보임) ══════════
+     "퀵 뷰가 어디 있냐"는 물음 — 지금까지는 스마트폰 폭의 아래 바로만 있어
+     PC·위젯(넓은 창)에서는 찾을 수 없었습니다. 02 화면 머리 바로 아래에 두어
+     예상수리비에 들어오면 눈에 바로 띄게 합니다. */
+  .rp-qvrow{display:flex;justify-content:flex-end;flex:none;margin:-1px 0 6px}
+  .rp-qv-btn{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:999px;
+    border:1px solid rgba(30,86,196,.4);background:linear-gradient(180deg,#FFFFFF,#EDF4FF);color:var(--accent);
+    font:inherit;font-size:11px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;
+    box-shadow:0 2px 6px -5px rgba(24,52,110,.8);cursor:pointer}
+  .rp-qv-btn:active{transform:scale(.97);background:var(--accent-soft)}
+  .rp-qv-btn > span{font-size:12.5px;line-height:1}
+  .rp-qv-btn em{font-style:normal;font-size:9.5px;font-weight:800;color:var(--ink-faint);letter-spacing:-.03em}
+  @media (max-width:560px){ .rp-qv-btn em{display:none} .rp-qv-btn{height:27px;font-size:10.5px} }
+
+  /* ══════════ v138 · 04 발송 예정일 카드 [🖼️ 그림] ══════════
+     · 카드 복사가 글자만 붙는 곳(위젯 없이 브라우저로 쓰는 PC)을 위한 길입니다.
+     · [그림] = 카드를 그림으로 클립보드에 넣고, 막히면 PNG 파일로 저장합니다. */
+  .rv-copy.rv-img{margin-left:4px;border-color:rgba(30,86,196,.32);background:linear-gradient(180deg,#FFFFFF,#EDF4FF)}
+  @media (max-width:430px){ .rv-copy.rv-img{padding:3.5px 7px} }
+
+  /* ══════════ v138 · 00 메모장 — 좁은 창(미니창 · 폭 ~440px) 정리 ══════════
+     미니로 바꾸면 메모 목록·폴더 줄이 겹쳐 보이고 글씨가 잘리던 문제.
+     · 목록은 '한 칸이 다 보이는' 고정 높이(안에서 스크롤)로 두고,
+     · 머리 오른쪽 안내·검색줄·폴더 경로·버튼은 줄바꿈·말줄임으로 넘치지 않게 합니다. */
+  @media (max-width:639px){
+    .memo-wrap > .snps-head{align-items:center;gap:6px;flex-wrap:nowrap}
+    .memo-wrap > .snps-head .t{flex:1 1 auto;min-width:0;display:block;overflow:hidden;text-overflow:ellipsis}
+    .memo-wrap > .snps-head .side{flex:0 1 auto;min-width:0;max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .memo-bar{flex-wrap:wrap;row-gap:5px}
+    .memo-bar .msearch{flex:1 1 150px}
+    .memo-side{flex:0 0 auto;min-height:0;max-height:none}
+    .memo-list{flex:0 0 auto;height:132px;max-height:132px}
+    .memo-item{min-height:50px}
+    .memo-tr,.memo-line2{min-width:0;max-width:100%}
+    .memo-item em{max-width:42%}
+    .mf-row{flex-wrap:wrap;row-gap:2px}
+    .mf-lbl{flex:none}
+    .mf-path{flex:1 1 120px;min-width:0}
+    .mf-btns .memo-btn{flex:1 1 auto;min-width:0;padding:0 6px;text-align:center;
+      overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #memoTitle{font-size:13px}
+  }
+  @media (max-width:639px) and (max-height:700px){
+    .memo-list{height:112px;max-height:112px}
+    .memo-side{min-height:0}
+  }
+  @media (max-width:639px) and (max-height:600px){
+    .memo-list{height:96px;max-height:96px}
+    .memo-item{min-height:44px}
+  }
+
+  /* ══════════ v138 · 위쪽 [새 창] 버튼 (큰 창 + 작은 창 함께 쓰기) ══════════ */
+  .ub.newwin{color:var(--accent)}
+  .ub.newwin svg{width:12px;height:12px}
+  @media (max-width:619px){ .lbl-new{display:none} }
+  /* 손가락만 있는 기기(폰)에서는 창을 둘 띄울 일이 없어 자리만 차지합니다 — 숨김 */
+  @media (pointer:coarse){ #newWinBtn{display:none} }
 </style>
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
@@ -6204,7 +6350,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v137';
+  var VER = 'v138';
   var EMB = window.__SB_DATA__ || {};
   var cache = {};
   function get(name){
@@ -6266,10 +6412,20 @@ window.__SB_DATA__ = {"repair-prices":[
       <button class="ub wifi" type="button" id="wifiBtn" aria-label="센터 Wi-Fi QR 바로 보기" aria-haspopup="dialog" aria-controls="wifiModal">
         <span class="wf-em" aria-hidden="true">📶</span><span class="lbl-wifi">Wi-Fi</span>
       </button>
+      <!-- v138 — 새 창 하나 더: 지금 창은 그대로 두고 독립된 팝업을 하나 더 엽니다(큰 창 + 작은 창 함께 쓰기) -->
+      <button class="ub newwin" type="button" id="newWinBtn" aria-label="새 창 하나 더 열기" title="새 창 하나 더 열기 — 큰 창과 작은 창을 함께 띄워 쓸 수 있습니다">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="12" height="12" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v11"/></svg>
+        <span class="lbl-new">새 창</span>
+      </button>
     </div>
     <button class="ub" type="button" id="tabEditBtn" aria-label="탭 순서 · 시작 탭 설정" aria-haspopup="dialog" aria-controls="tabModal" title="탭 순서 · 시작 탭">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
       <span class="lbl-tabedit">순서</span>
+    </button>
+    <!-- v138 · 상단 메뉴(탭 목록)를 접고 펴는 버튼 — 접힘 상태는 이 기기에 저장됩니다 -->
+    <button class="ub fold-btn" type="button" id="foldBtn" aria-controls="tabsNav" aria-expanded="true" aria-label="상단 메뉴 접기" title="상단 메뉴 접기 · 펼치기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg>
+      <span class="lbl-fold">접기</span>
     </button>
     <button class="ub gs-btn" type="button" id="gsBtn" aria-label="통합검색 열기 (Ctrl+K)" title="통합검색 — 모델·단가·교육자료·용어·내 메모" aria-haspopup="dialog" aria-controls="gsModal">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
@@ -6277,7 +6433,7 @@ window.__SB_DATA__ = {"repair-prices":[
     </button>
   </div>
 
-  <nav class="tabs" role="tablist">
+  <nav class="tabs" id="tabsNav" role="tablist">
     <button class="tab" type="button" data-tab="home" role="tab" aria-selected="false" aria-label="홈(이번 한 주도 화이팅😍)">홈(이번 한 주도 화이팅😍)</button>
     <button class="tab" type="button" data-tab="memo" role="tab" aria-selected="false"><span class="tnum">00</span>메모장</button>
     <button class="tab on t-long" type="button" data-tab="calc" role="tab" aria-selected="true"><span class="tnum">01</span>계산기·타이머</button>
@@ -6353,6 +6509,9 @@ window.__SB_DATA__ = {"repair-prices":[
    <div class="home-wrap">
     <header class="snps-head home-head">
       <div class="t"><span class="dot"></span><b id="homeDate">오늘</b> · 챙길 일정과 바로가기</div>
+      <button class="home-guide" type="button" data-guide aria-haspopup="dialog" aria-controls="guideModal" title="탭 이동 단축키 · 보안 안내 보기">
+        <span class="hg-em" aria-hidden="true">⌨️</span><span class="hg-tx">단축키 · 보안 안내</span>
+      </button>
     </header>
     <div class="home-grid">
       <section class="hcard" aria-label="오늘 챙길 일정과 해피콜">
@@ -6635,6 +6794,13 @@ window.__SB_DATA__ = {"repair-prices":[
       </div>
     </header>
 
+    <!-- v138 — 현장 퀵 뷰 버튼: 창 폭과 상관없이 02 화면 위에서 바로 누를 수 있게 (예상수리비 들어와서 찾지 않아도 됨) -->
+    <div class="rp-qvrow">
+      <button class="rp-qv-btn" type="button" id="rpQvBtn" aria-haspopup="dialog" aria-controls="qvPanel" aria-expanded="false" title="현장 퀵 뷰 — 기종을 고르면 핵심 수리비가 한눈에">
+        <span aria-hidden="true">⚡</span> 퀵 뷰 <em>기종 · 수리비 한눈에</em>
+      </button>
+    </div>
+
     <div class="rp-series" id="rpSeries" role="tablist" aria-label="계열 선택"></div>
 
     <div class="rp-load" id="rpLoad" role="status" aria-live="polite"><span class="rp-spin" aria-hidden="true"></span><span id="rpLoadTxt">단가표를 불러오는 중…</span></div>
@@ -6798,7 +6964,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <div class="sch-grid">
       <div class="sch-col">
         <section class="panel" id="schCalc">
-          <div class="phead"><span class="no">01</span><h2>발송 예정일 계산기</h2><span class="side" id="schSide">발송일 기준 · 해피콜</span><button class="rv-copy" type="button" id="revCopyAll" aria-label="발송 예정일·수리 완결일 전체 복사">전체 복사</button></div>
+          <div class="phead"><span class="no">01</span><h2>발송 예정일 계산기</h2><span class="side" id="schSide">발송일 기준 · 해피콜</span><button class="rv-copy" type="button" id="revCopyAll" aria-label="발송 예정일·수리 완결일 전체 복사">전체 복사</button><button class="rv-copy rv-img" type="button" id="revImg" aria-label="이 카드를 그림으로 복사 (붙여넣기가 안 되면 PNG 파일로 저장)">🖼️ 그림</button></div>
           <div class="sch-in">
             <input class="dtin" type="date" id="schDate" aria-label="발송 기준일">
           </div>
@@ -9078,10 +9244,65 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v137</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v138</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
+    <button class="am-guide" type="button" data-guide aria-haspopup="dialog" aria-controls="guideModal">⌨️ 단축키 · 보안 안내</button>
     <button class="am-ok" type="button" id="amOk">확인</button>
+  </div>
+</div>
+
+<!-- ══════════ v138 · 단축키 · 보안 안내 (홈 위쪽 [⌨️ 단축키 · 보안 안내]) ══════════
+     사내 동료가 그대로 읽는 안내입니다. 화면 코드에는 사람 이름·계정 정보를 넣지 않습니다. -->
+<div class="gd" id="guideModal" hidden>
+  <div class="gd-box" role="dialog" aria-modal="true" aria-labelledby="gdTitle">
+    <div class="gd-head">
+      <div class="gd-ti">
+        <h3 id="gdTitle">단축키 · 보안 안내</h3>
+        <p>빠르게 찾아가고, 안전하게 쓰는 방법입니다.</p>
+      </div>
+      <button class="gd-x" type="button" data-guide-close aria-label="안내 닫기">닫기</button>
+    </div>
+    <div class="gd-body">
+      <section class="gd-sec">
+        <h4><span class="gd-em" aria-hidden="true">⌨️</span>탭 이동 단축키</h4>
+        <dl class="gd-keys">
+          <div class="gd-row">
+            <dt><kbd>Alt</kbd>+<kbd>1~9</kbd> <span class="gd-also">/</span> <kbd>Ctrl</kbd>+<kbd>1~9</kbd></dt>
+            <dd>화면에 보이는 탭 번호(<b>01~09</b>)로 바로 이동 — 탭 순서를 바꿔도 그 번호를 따라갑니다</dd>
+          </div>
+          <div class="gd-row">
+            <dt><kbd>Alt</kbd>+<kbd>0</kbd> <span class="gd-also">/</span> <kbd>Ctrl</kbd>+<kbd>0</kbd></dt>
+            <dd><b>00 메모장</b>으로 이동</dd>
+          </div>
+          <div class="gd-row">
+            <dt><kbd>Alt</kbd>+<kbd>H</kbd></dt>
+            <dd><b>홈</b> 화면으로 이동</dd>
+          </div>
+          <div class="gd-row">
+            <dt><kbd>Ctrl</kbd>+<kbd>K</kbd></dt>
+            <dd><b>통합 검색</b> 열기 (모델·단가·자료·용어·내 메모)</dd>
+          </div>
+          <div class="gd-row">
+            <dt><kbd>Esc</kbd></dt>
+            <dd>열린 창·검색 닫기</dd>
+          </div>
+        </dl>
+        <p class="gd-note">크롬·엣지 일반 탭에서 열었을 때는 브라우저가 <b>Ctrl+숫자</b>를 먼저 가져가니 <b>Alt+숫자</b>를 쓰면 됩니다.</p>
+      </section>
+      <section class="gd-sec">
+        <h4><span class="gd-em" aria-hidden="true">🔒</span>보안 안내</h4>
+        <ul class="gd-list">
+          <li>초대코드로 등록한 <b>기기에서만</b> 접속할 수 있습니다. 등록되지 않은 기기는 열리지 않습니다.</li>
+          <li>초대코드를 <b>5회 연속</b> 틀리면 <b>5분 동안</b> 잠깁니다.</li>
+          <li>사내 전용 자료는 <b>별도 인증</b>을 통과한 기기에서만 열립니다.</li>
+          <li>실행 파일에는 화면 코드가 드러나지 않도록 분리되어 있습니다.</li>
+        </ul>
+      </section>
+    </div>
+    <div class="gd-foot">
+      <button class="gd-ok" type="button" data-guide-close>확인</button>
+    </div>
   </div>
 </div>
 
@@ -9089,7 +9310,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v137';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v138';   /* sw.js 캐시 버전과 함께 올립니다 */
   var brand = document.getElementById('brandBtn');
   var modal = document.getElementById('aboutModal');
   var verEl = document.getElementById('amVer');
@@ -15352,12 +15573,12 @@ var qrcode = function() {
   /* 날짜 누르면 복사 */
   const toastEl = document.getElementById('toast');
   let toastTimer = null;
-  function toast(msg){
+  function toast(msg, ms){
     if(!toastEl) return;
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1400);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms || 1400);
   }
   function copyText(t){
     const done = () => { toast(t + ' 복사됨'); try { if(navigator.vibrate) navigator.vibrate(8); } catch(e){} };
@@ -15457,31 +15678,75 @@ var qrcode = function() {
       });
     });
   }
-  /* 2순위 — 브라우저 이미지 클립보드 */
+  /* 2순위 — 브라우저 이미지 클립보드
+     v138 — ClipboardItem 을 만들기 전에 창 포커스·쓰기 권한을 먼저 봅니다.
+     브라우저가 조용히 거절하면 '복사됨'이 뜨고 붙여넣기는 글자만 되는 일이 있어,
+     막힌 이유(포커스 없음 · 권한 거부)를 구분해 돌려줍니다. */
   async function webCopyImage(canvas){
     if(!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem)){
       throw new Error('clipboard-image-unsupported');
     }
+    if(document.hasFocus && !document.hasFocus()) throw new Error('not-focused');
+    if(navigator.permissions && navigator.permissions.query){
+      try{
+        const st = await navigator.permissions.query({ name: 'clipboard-write' });
+        if(st && st.state === 'denied') throw new Error('clipboard-denied');
+      }catch(e){
+        if(String((e && e.message) || '') === 'clipboard-denied') throw e;
+        /* 이름을 모르는 브라우저는 권한 조회를 건너뜁니다(오류 아님) */
+      }
+    }
     const blob = await canvasBlob(canvas);
     if(!blob) throw new Error('canvas-blob-failed');
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    try{
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    }catch(e){
+      const nm = String((e && e.name) || '');
+      if(nm === 'NotAllowedError' || nm === 'SecurityError') throw new Error('clipboard-denied');
+      throw e;
+    }
     return 'web';
   }
-  /* 전체 복사 실행 — 브릿지 → 브라우저 이미지 → 평문 */
-  function copyCanvasToNativeOrWeb(canvas, plainText, btn){
+  /* ── v138 — 카드를 PNG 파일로 저장 (클립보드 그림이 막힌 곳의 확실한 길) ── */
+  function saveCanvasPng(canvas, base){
+    if(!canvas) return false;
+    try{
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = (base || '똑똑수첩-카드') + '.png';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { try{ a.parentNode && a.parentNode.removeChild(a); }catch(e){} }, 0);
+      return true;
+    }catch(e){ return false; }
+  }
+  /* 전체 복사 실행 — 브릿지 → 브라우저 이미지 → (막히면) PNG 저장 → 평문 */
+  function copyCanvasToNativeOrWeb(canvas, plainText, btn, opts){
+    opts = opts || {};
     window.__lastCopyCanvas = canvas || null;   /* 검증·디버그용 — 마지막으로 복사한 캔버스 */
     if(!canvas){ fallbackCopy(plainText, () => toast('텍스트로 복사됨')); return; }
     if(btn){ btn.classList.add('done'); setTimeout(() => btn.classList.remove('done'), 1200); }
     try { if(navigator.vibrate) navigator.vibrate(8); } catch(e){}
     bridgeCopyImage(canvas)
-      .then(() => toast('이미지 복사됨 · 메신저에 Ctrl+V'))
+      .then(() => toast('그림으로 복사됨 · 대화방에 Ctrl+V'))
       .catch(err => {
         try { console.warn('[copy] 브릿지 없음 → 브라우저 이미지 클립보드', err); } catch(e){}
         webCopyImage(canvas)
-          .then(() => toast('이미지 복사됨 · 메신저에 Ctrl+V'))
+          .then(() => toast('그림으로 복사됨 · 대화방에 Ctrl+V'))
           .catch(err2 => {
-            try { console.warn('[copy] 이미지 클립보드 실패 → 텍스트', err2); } catch(e){}
-            fallbackCopy(plainText, () => toast('텍스트로 복사됨'));
+            try { console.warn('[copy] 이미지 클립보드 실패 → PNG 저장', err2); } catch(e){}
+            const why = String((err2 && err2.message) || '');
+            const saved = saveCanvasPng(canvas, opts.name);
+            if(why === 'clipboard-denied' || why === 'not-focused'){
+              toast(saved
+                ? '이미지 복사가 차단됨 · PNG로 저장했으니 대화방에 그림으로 보내 주세요'
+                : '이미지 복사가 차단됨 · 이미지 저장으로 이용해 주세요', 3400);
+            }else if(saved){
+              toast('이 환경에서는 그림 복사가 안 되어 PNG 파일로 저장했습니다', 3400);
+            }else{
+              fallbackCopy(plainText, () => toast('텍스트로 복사됨'));
+            }
           });
       });
   }
@@ -15586,7 +15851,7 @@ var qrcode = function() {
         /* v101 — 구버전 런처(v85)는 카드 html 을 모르므로, 카드가 아닌 표로 복사되면 안내 */
         else if(!html) toast('엑셀 서식으로 복사됨 (메신저에 Ctrl+V)');
         else if(info && !info.card) toast('복사됨 · 똑똑수첩을 껐다 켜면 카드로 복사됩니다');
-        else toast('카드로 복사됨 (메신저에 Ctrl+V)');
+        else toast('카드로 복사됨 (대화방에 Ctrl+V)');
       })
       .catch(err => {
         try { console.warn('[copy] 엑셀 브릿지 없음 → HTML 표 복사', err); } catch(e){}
@@ -15596,10 +15861,12 @@ var qrcode = function() {
           toast('표 복사는 똑똑수첩 위젯 창에서 됩니다 — 위젯을 껐다 켜고 아이콘으로 열어 주세요');
         }
         richCopyHtml(rows, title, html)
-          .then(() => toast('서식 복사됨'))
+          /* v138 — 위젯 없이 브라우저에서만 복사하면 메신저에 따라 글자만 붙습니다.
+             그때는 [🖼️ 그림] 버튼으로 그림을 보내라고 한 번 더 알려 줍니다. */
+          .then(() => toast(html ? '복사됨 · 글자만 붙으면 [🖼️ 그림]을 눌러 주세요' : '서식 복사됨', 3000))
           .catch(err2 => {
             try { console.warn('[copy] HTML 복사 실패 → 텍스트', err2); } catch(e){}
-            fallbackCopy(plainText, () => toast('텍스트로 복사됨'));
+            fallbackCopy(plainText, () => toast('텍스트로 복사됨 · [🖼️ 그림]으로 보내면 모양 그대로 갑니다', 3000));
           });
       });
   }
@@ -16224,6 +16491,18 @@ var qrcode = function() {
   const elRevCopyAll = document.getElementById('revCopyAll');
   if(elRevCopyAll){
     elRevCopyAll.addEventListener('click', () => copyRevBox(elRevCopyAll));
+  }
+  /* v138 — [🖼️ 그림] — 카드를 그림으로 복사하고, 막히면 PNG 파일로 저장합니다.
+     위젯 없이 브라우저로 쓰는 PC 에서 카드가 글자만 붙는 경우를 위한 길입니다. */
+  const elRevImg = document.getElementById('revImg');
+  if(elRevImg){
+    elRevImg.setAttribute('title', '이 카드를 그림으로 복사 — 붙여넣기가 안 되면 PNG 파일로 저장합니다');
+    elRevImg.addEventListener('click', () => {
+      const rows = revRowsData();
+      const cv = revCanvas() || rvCanvas(rows);
+      if(!cv){ toast('그림을 만들지 못했습니다 · [전체 복사]를 이용해 주세요'); return; }
+      copyCanvasToNativeOrWeb(cv, rowsPlain(rows), elRevImg, { name:'똑똑수첩-발송예정일-' + keyOf(TODAY) });
+    });
   }
 
   function mondayOf(d){
@@ -17890,7 +18169,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v137';
+  var PING_VER = 'v138';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -18835,7 +19114,10 @@ window.VisitPing = (function(){
   var bar = document.getElementById('qvBar');
   var btn = document.getElementById('qvBtn');
   var panel = document.getElementById('qvPanel');
-  if(!bar || !btn || !panel) return;
+  /* v138 — 02 예상수리비 화면 위 [⚡ 퀵 뷰] (넓은 창·미니창 모두 보이는 버튼) */
+  var rpBtn = document.getElementById('rpQvBtn');
+  if(!btn && !rpBtn) return;
+  if(!panel) return;
 
   var scrim = document.getElementById('qvScrim');
   var closeBtn = document.getElementById('qvClose');
@@ -18891,11 +19173,14 @@ window.VisitPing = (function(){
   }
 
   /* ── 패널 열기/닫기 ── */
-  function openPanel(){
+  var opener = null;
+  function openPanel(from){
     if(open) return;
     open = true;
+    opener = from || btn || rpBtn;
     panel.hidden = false;
-    btn.setAttribute('aria-expanded', 'true');
+    if(btn) btn.setAttribute('aria-expanded', 'true');
+    if(rpBtn) rpBtn.setAttribute('aria-expanded', 'true');
     if(!cur){
       var last = (window.__repairSelected && window.__repairSelected()) || '';
       cur = last || ((index()[0] || {}).model || '');
@@ -18909,9 +19194,10 @@ window.VisitPing = (function(){
     if(!open) return;
     open = false;
     panel.hidden = true;
-    btn.setAttribute('aria-expanded', 'false');
+    if(btn) btn.setAttribute('aria-expanded', 'false');
+    if(rpBtn) rpBtn.setAttribute('aria-expanded', 'false');
     setResults([], '');
-    if(focusBack !== false){ try{ btn.focus(); }catch(e){} }
+    if(focusBack !== false && opener){ try{ opener.focus(); }catch(e){} }
   }
 
   function toast(msg){
@@ -19075,12 +19361,15 @@ window.VisitPing = (function(){
   }
 
   /* ── 이벤트 ── */
-  btn.addEventListener('click', openPanel);
+  if(btn) btn.addEventListener('click', function(){ openPanel(btn); });
+  if(rpBtn) rpBtn.addEventListener('click', function(){ openPanel(rpBtn); });
   if(closeBtn) closeBtn.addEventListener('click', function(){ closePanel(); });
   if(scrim) scrim.addEventListener('click', function(){ closePanel(); });
   document.addEventListener('keydown', function(e){
     if(open && (e.key === 'Escape' || e.key === 'Esc')){ e.preventDefault(); closePanel(); }
   });
+
+  window.__qv = { open: openPanel, close: closePanel, isOpen: function(){ return open; } };
 
   if(input){
     input.addEventListener('input', function(){
@@ -23788,6 +24077,183 @@ window.VisitPing = (function(){
     }).observe(nav, { childList: true, subtree: true, characterData: true });
   }
   window.__tabKeys = { go: goDigit, home: goHome, decorate: decorate };
+})();
+</script>
+
+<!-- v138 — 위쪽 [접기] 버튼으로 탭 목록을 접고 펴기 · 홈/앱 정보의 [단축키 · 보안 안내] 카드 -->
+<script>
+
+/* ══════════════ [v138] 상단 메뉴(탭 목록) 접기 · 펼치기 ══════════════
+   · 위쪽 [접기] 버튼(또는 접힌 줄의 '메뉴 펼치기 ▾')을 누르면 탭 목록이
+     지금 보고 있는 탭 한 줄로 접힙니다. 계산기·타이머 본문이 위로 올라와 세로 공간을 씁니다.
+   · 탭 버튼은 화면에서만 감추고(DOM 은 그대로) 두므로,
+     Alt+1~9 · Alt+0 · Alt+H · Ctrl+1~9 · Ctrl+K 단축키와 탭 순서 바꾸기는 그대로 됩니다.
+   · 접힘 상태는 이 기기(localStorage.sangteol.menuFold.v1)에 저장 — 새로고침해도 유지.
+   · 서버로 보내지 않습니다. */
+(function(){
+  'use strict';
+  var KEY = 'sangteol.menuFold.v1';
+  var nav = document.getElementById('tabsNav') || document.querySelector('.tabs');
+  var btn = document.getElementById('foldBtn');
+  if(!nav) return;
+
+  function read(){
+    try{ return localStorage.getItem(KEY) === '1'; }catch(e){ return false; }
+  }
+  function save(v){
+    try{ localStorage.setItem(KEY, v ? '1' : '0'); }catch(e){}
+  }
+  function isFolded(){ return nav.classList.contains('folded'); }
+
+  function paint(folded, persist){
+    nav.classList.toggle('folded', folded);
+    nav.setAttribute('data-folded', folded ? '1' : '0');
+    if(btn){
+      btn.setAttribute('aria-expanded', folded ? 'false' : 'true');
+      btn.setAttribute('aria-label', folded ? '상단 메뉴 펼치기' : '상단 메뉴 접기');
+      btn.title = folded ? '상단 메뉴 펼치기 (탭 목록 보이기)' : '상단 메뉴 접기 (탭 목록 숨기기)';
+      var lbl = btn.querySelector('.lbl-fold');
+      if(lbl) lbl.textContent = folded ? '메뉴' : '접기';
+    }
+    if(persist) save(folded);
+  }
+
+  function toggle(){
+    paint(!isFolded(), true);
+  }
+
+  paint(read(), false);
+
+  if(btn){
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      toggle();
+    });
+  }
+
+  /* 접힌 줄의 빈 곳·'메뉴 펼치기 ▾'를 눌러도 펼쳐집니다(탭 자체를 누른 것은 제외) */
+  nav.addEventListener('click', function(e){
+    if(!isFolded()) return;
+    var t = e.target;
+    if(t && t.closest && t.closest('.tab')) return;
+    paint(false, true);
+  });
+
+  /* 탭을 하나 고르면 접힌 줄에 그 탭 이름이 바로 보입니다(CSS 가 .tab.on 만 남김) */
+  function syncTitle(){
+    if(!isFolded() || !btn) return;
+    var on = nav.querySelector('.tab.on');
+    if(!on) return;
+    var name = String(on.textContent || '').replace(/\s+/g, ' ').trim();
+    if(name) btn.title = '지금 ' + name + ' · 눌러서 탭 목록 펼치기';
+  }
+  nav.addEventListener('click', syncTitle, false);
+  document.addEventListener('keydown', function(e){
+    if(!e.altKey && !e.ctrlKey && !e.metaKey) return;
+    setTimeout(syncTitle, 30);
+  }, false);
+
+  window.__menuFold = { toggle: toggle, isFolded: isFolded, set: function(v){ paint(!!v, true); } };
+})();
+</script>
+<script>
+
+/* ══════════════ [v138] 단축키 · 보안 안내 카드 ══════════════
+   · 여는 곳: 홈(이번 한 주도 화이팅😍) 위쪽 [⌨️ 단축키 · 보안 안내], 앱 정보 카드(왼쪽 위 '똑똑수첩')의 같은 버튼.
+   · 닫기: 오른쪽 위 [닫기] · [확인] · 바깥 클릭 · Esc.
+   · 안내 내용은 화면(index.html)에 들어 있습니다. 이 스크립트는 여닫기만 합니다. */
+(function(){
+  'use strict';
+  var modal = document.getElementById('guideModal');
+  if(!modal) return;
+  var opener = null;
+
+  function open(from){
+    opener = from || document.activeElement || null;
+    /* 앱 정보 카드에서 눌렀으면 그 카드는 먼저 닫습니다(카드가 겹치지 않게) */
+    var about = document.getElementById('aboutModal');
+    if(about && !about.hidden) about.hidden = true;
+    modal.hidden = false;
+    var x = modal.querySelector('.gd-x');
+    if(x){ try{ x.focus({ preventScroll: true }); }catch(e){} }
+    modal.scrollTop = 0;
+  }
+  function close(){
+    if(modal.hidden) return;
+    modal.hidden = true;
+    if(opener && opener.focus){ try{ opener.focus({ preventScroll: true }); }catch(e){} }
+  }
+  function isOpen(){ return !modal.hidden; }
+
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var openBtn = t.closest('[data-guide]');
+    if(openBtn){ e.preventDefault(); open(openBtn); return; }
+    if(!isOpen()) return;
+    if(t === modal || t.closest('[data-guide-close]')){ e.preventDefault(); close(); }
+  }, false);
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && isOpen()){ e.preventDefault(); close(); }
+  }, false);
+
+  window.__guide = { open: open, close: close, isOpen: isOpen };
+})();
+</script>
+<script>
+
+/* ══════════════ [v138] 새 창 하나 더 열기 ══════════════
+   · 위쪽 [새 창] 버튼 — 지금 창은 그대로 두고 독립된 팝업 창을 하나 더 엽니다.
+     (예: 큰 창은 계산기·발송 스케줄, 작은 창은 메모장을 나란히 띄워 놓고 쓰기)
+   · [미니창] 버튼은 예전처럼 '이 창의 크기'만 바꿉니다 — 두 버튼은 서로 간섭하지 않습니다.
+   · 한 번 더 누르면 이미 열어 둔 새 창을 그대로 씁니다(창이 계속 쌓이지 않게).
+   · 창 크기는 440×760 을 기본으로, 화면이 작으면 화면 안에 들어오게 줄입니다. */
+(function(){
+  'use strict';
+  var btn = document.getElementById('newWinBtn');
+  if(!btn) return;
+
+  var NAME = 'sangrokCalcSecond';
+
+  function popupUrl(){
+    try{
+      var u = new URL(location.href);
+      u.hash = '';
+      u.searchParams.set('v', String(Date.now()));      /* 캐시에 묶인 옛 화면 대신 새 화면 */
+      if(window.BRIDGE_TOKEN) u.searchParams.set('bt', window.BRIDGE_TOKEN);
+      return u.toString();
+    }catch(e){ return location.href.split('#')[0]; }
+  }
+
+  function toast(msg){
+    var el = document.getElementById('toast');
+    if(!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(window.__newWinToast);
+    window.__newWinToast = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+  }
+
+  btn.addEventListener('click', function(e){
+    e.preventDefault();
+    var aw = screen.availWidth || screen.width || 1280;
+    var ah = screen.availHeight || screen.height || 800;
+    var w = Math.min(440, Math.max(320, aw - 24));
+    var h = Math.min(760, Math.max(480, ah - 40));
+    var left = Math.max(0, Math.round(aw - w - 16));
+    var top = Math.max(0, Math.round((ah - h) / 2));
+    var feat = 'popup=yes,width=' + w + ',height=' + h + ',left=' + left + ',top=' + top +
+      ',resizable=yes,scrollbars=yes,noopener=no';
+    var pop = null;
+    try{ pop = window.open(popupUrl(), NAME, feat); }catch(err){ pop = null; }
+    if(pop && !pop.closed){
+      try{ pop.focus(); }catch(err){}
+      toast('새 창을 열었습니다 · 이 창은 그대로 둡니다', 2400);
+    }else{
+      toast('새 창이 차단되었습니다 · 주소창 오른쪽 팝업 허용을 눌러 주세요', 3600);
+    }
+  });
 })();
 </script>
 

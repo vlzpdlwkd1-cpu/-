@@ -13,7 +13,10 @@
   var bar = document.getElementById('qvBar');
   var btn = document.getElementById('qvBtn');
   var panel = document.getElementById('qvPanel');
-  if(!bar || !btn || !panel) return;
+  /* v138 — 02 예상수리비 화면 위 [⚡ 퀵 뷰] (넓은 창·미니창 모두 보이는 버튼) */
+  var rpBtn = document.getElementById('rpQvBtn');
+  if(!btn && !rpBtn) return;
+  if(!panel) return;
 
   var scrim = document.getElementById('qvScrim');
   var closeBtn = document.getElementById('qvClose');
@@ -69,11 +72,14 @@
   }
 
   /* ── 패널 열기/닫기 ── */
-  function openPanel(){
+  var opener = null;
+  function openPanel(from){
     if(open) return;
     open = true;
+    opener = from || btn || rpBtn;
     panel.hidden = false;
-    btn.setAttribute('aria-expanded', 'true');
+    if(btn) btn.setAttribute('aria-expanded', 'true');
+    if(rpBtn) rpBtn.setAttribute('aria-expanded', 'true');
     if(!cur){
       var last = (window.__repairSelected && window.__repairSelected()) || '';
       cur = last || ((index()[0] || {}).model || '');
@@ -87,9 +93,10 @@
     if(!open) return;
     open = false;
     panel.hidden = true;
-    btn.setAttribute('aria-expanded', 'false');
+    if(btn) btn.setAttribute('aria-expanded', 'false');
+    if(rpBtn) rpBtn.setAttribute('aria-expanded', 'false');
     setResults([], '');
-    if(focusBack !== false){ try{ btn.focus(); }catch(e){} }
+    if(focusBack !== false && opener){ try{ opener.focus(); }catch(e){} }
   }
 
   function toast(msg){
@@ -253,12 +260,15 @@
   }
 
   /* ── 이벤트 ── */
-  btn.addEventListener('click', openPanel);
+  if(btn) btn.addEventListener('click', function(){ openPanel(btn); });
+  if(rpBtn) rpBtn.addEventListener('click', function(){ openPanel(rpBtn); });
   if(closeBtn) closeBtn.addEventListener('click', function(){ closePanel(); });
   if(scrim) scrim.addEventListener('click', function(){ closePanel(); });
   document.addEventListener('keydown', function(e){
     if(open && (e.key === 'Escape' || e.key === 'Esc')){ e.preventDefault(); closePanel(); }
   });
+
+  window.__qv = { open: openPanel, close: closePanel, isOpen: function(){ return open; } };
 
   if(input){
     input.addEventListener('input', function(){

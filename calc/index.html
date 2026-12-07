@@ -17,18 +17,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="똑똑수첩">
-<link rel="stylesheet" href="./css/app.css?v=v137">
+<link rel="stylesheet" href="./css/app.css?v=v138">
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
-<script src="./js/invite-head.js?v=v137"></script>
+<script src="./js/invite-head.js?v=v138"></script>
 <!-- INVITE-GATE:HEAD:END -->
 <!-- BRIDGE-TOKEN:HEAD:START — v122 · 런처가 넘긴 이번 설치의 로컬 브릿지(127.0.0.1:47391) 토큰 -->
-<script src="./js/bridge.js?v=v137"></script>
+<script src="./js/bridge.js?v=v138"></script>
 <!-- BRIDGE-TOKEN:HEAD:END -->
 </head>
 <body>
 
-<script src="./js/data.js?v=v137"></script>
+<script src="./js/data.js?v=v138"></script>
 
 <!-- INVITE-GATE:START — 첫 화면 초대코드 잠금 (통과하면 html.iv-ok 로 숨겨집니다) -->
 <div id="inviteGate" role="dialog" aria-modal="true" aria-labelledby="ivTitle">
@@ -61,10 +61,20 @@
       <button class="ub wifi" type="button" id="wifiBtn" aria-label="센터 Wi-Fi QR 바로 보기" aria-haspopup="dialog" aria-controls="wifiModal">
         <span class="wf-em" aria-hidden="true">📶</span><span class="lbl-wifi">Wi-Fi</span>
       </button>
+      <!-- v138 — 새 창 하나 더: 지금 창은 그대로 두고 독립된 팝업을 하나 더 엽니다(큰 창 + 작은 창 함께 쓰기) -->
+      <button class="ub newwin" type="button" id="newWinBtn" aria-label="새 창 하나 더 열기" title="새 창 하나 더 열기 — 큰 창과 작은 창을 함께 띄워 쓸 수 있습니다">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="12" height="12" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v11"/></svg>
+        <span class="lbl-new">새 창</span>
+      </button>
     </div>
     <button class="ub" type="button" id="tabEditBtn" aria-label="탭 순서 · 시작 탭 설정" aria-haspopup="dialog" aria-controls="tabModal" title="탭 순서 · 시작 탭">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
       <span class="lbl-tabedit">순서</span>
+    </button>
+    <!-- v138 · 상단 메뉴(탭 목록)를 접고 펴는 버튼 — 접힘 상태는 이 기기에 저장됩니다 -->
+    <button class="ub fold-btn" type="button" id="foldBtn" aria-controls="tabsNav" aria-expanded="true" aria-label="상단 메뉴 접기" title="상단 메뉴 접기 · 펼치기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg>
+      <span class="lbl-fold">접기</span>
     </button>
     <button class="ub gs-btn" type="button" id="gsBtn" aria-label="통합검색 열기 (Ctrl+K)" title="통합검색 — 모델·단가·교육자료·용어·내 메모" aria-haspopup="dialog" aria-controls="gsModal">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
@@ -73,7 +83,7 @@
     <div class="util">
       <button class="ub reload" type="button" id="reloadBtn" aria-label="새로고침 · 최신 버전 반영">
         <svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M21 3.5V9h-5.5"/></svg>
-        새로고침
+        <span class="lbl-reload">새로고침</span>
       </button>
       <button class="ub" type="button" id="installBtn" aria-label="앱 설치">
         <svg viewBox="0 0 24 24"><path d="M12 3v11"/><path d="M8 10l4 4 4-4"/><path d="M5 19h14"/></svg>
@@ -87,7 +97,7 @@
   </div>
   <!-- util:end -->
 
-  <nav class="tabs" role="tablist">
+  <nav class="tabs" id="tabsNav" role="tablist">
     <button class="tab" type="button" data-tab="home" role="tab" aria-selected="false" aria-label="홈(이번 한 주도 화이팅😍)">홈(이번 한 주도 화이팅😍)</button>
     <button class="tab" type="button" data-tab="memo" role="tab" aria-selected="false"><span class="tnum">00</span>메모장</button>
     <button class="tab on t-long" type="button" data-tab="calc" role="tab" aria-selected="true"><span class="tnum">01</span>계산기·타이머</button>
@@ -163,6 +173,9 @@
    <div class="home-wrap">
     <header class="snps-head home-head">
       <div class="t"><span class="dot"></span><b id="homeDate">오늘</b> · 챙길 일정과 바로가기</div>
+      <button class="home-guide" type="button" data-guide aria-haspopup="dialog" aria-controls="guideModal" title="탭 이동 단축키 · 보안 안내 보기">
+        <span class="hg-em" aria-hidden="true">⌨️</span><span class="hg-tx">단축키 · 보안 안내</span>
+      </button>
     </header>
     <div class="home-grid">
       <section class="hcard" aria-label="오늘 챙길 일정과 해피콜">
@@ -445,6 +458,13 @@
       </div>
     </header>
 
+    <!-- v138 — 현장 퀵 뷰 버튼: 창 폭과 상관없이 02 화면 위에서 바로 누를 수 있게 (예상수리비 들어와서 찾지 않아도 됨) -->
+    <div class="rp-qvrow">
+      <button class="rp-qv-btn" type="button" id="rpQvBtn" aria-haspopup="dialog" aria-controls="qvPanel" aria-expanded="false" title="현장 퀵 뷰 — 기종을 고르면 핵심 수리비가 한눈에">
+        <span aria-hidden="true">⚡</span> 퀵 뷰 <em>기종 · 수리비 한눈에</em>
+      </button>
+    </div>
+
     <div class="rp-series" id="rpSeries" role="tablist" aria-label="계열 선택"></div>
 
     <div class="rp-load" id="rpLoad" role="status" aria-live="polite"><span class="rp-spin" aria-hidden="true"></span><span id="rpLoadTxt">단가표를 불러오는 중…</span></div>
@@ -608,7 +628,7 @@
     <div class="sch-grid">
       <div class="sch-col">
         <section class="panel" id="schCalc">
-          <div class="phead"><span class="no">01</span><h2>발송 예정일 계산기</h2><span class="side" id="schSide">발송일 기준 · 해피콜</span><button class="rv-copy" type="button" id="revCopyAll" aria-label="발송 예정일·수리 완결일 전체 복사">전체 복사</button></div>
+          <div class="phead"><span class="no">01</span><h2>발송 예정일 계산기</h2><span class="side" id="schSide">발송일 기준 · 해피콜</span><button class="rv-copy" type="button" id="revCopyAll" aria-label="발송 예정일·수리 완결일 전체 복사">전체 복사</button><button class="rv-copy rv-img" type="button" id="revImg" aria-label="이 카드를 그림으로 복사 (붙여넣기가 안 되면 PNG 파일로 저장)">🖼️ 그림</button></div>
           <div class="sch-in">
             <input class="dtin" type="date" id="schDate" aria-label="발송 기준일">
           </div>
@@ -2888,37 +2908,92 @@
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v137</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v138</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
+    <button class="am-guide" type="button" data-guide aria-haspopup="dialog" aria-controls="guideModal">⌨️ 단축키 · 보안 안내</button>
     <button class="am-ok" type="button" id="amOk">확인</button>
   </div>
 </div>
 
-<script src="./js/about.js?v=v137"></script>
+<!-- ══════════ v138 · 단축키 · 보안 안내 (홈 위쪽 [⌨️ 단축키 · 보안 안내]) ══════════
+     사내 동료가 그대로 읽는 안내입니다. 화면 코드에는 사람 이름·계정 정보를 넣지 않습니다. -->
+<div class="gd" id="guideModal" hidden>
+  <div class="gd-box" role="dialog" aria-modal="true" aria-labelledby="gdTitle">
+    <div class="gd-head">
+      <div class="gd-ti">
+        <h3 id="gdTitle">단축키 · 보안 안내</h3>
+        <p>빠르게 찾아가고, 안전하게 쓰는 방법입니다.</p>
+      </div>
+      <button class="gd-x" type="button" data-guide-close aria-label="안내 닫기">닫기</button>
+    </div>
+    <div class="gd-body">
+      <section class="gd-sec">
+        <h4><span class="gd-em" aria-hidden="true">⌨️</span>탭 이동 단축키</h4>
+        <dl class="gd-keys">
+          <div class="gd-row">
+            <dt><kbd>Alt</kbd>+<kbd>1~9</kbd> <span class="gd-also">/</span> <kbd>Ctrl</kbd>+<kbd>1~9</kbd></dt>
+            <dd>화면에 보이는 탭 번호(<b>01~09</b>)로 바로 이동 — 탭 순서를 바꿔도 그 번호를 따라갑니다</dd>
+          </div>
+          <div class="gd-row">
+            <dt><kbd>Alt</kbd>+<kbd>0</kbd> <span class="gd-also">/</span> <kbd>Ctrl</kbd>+<kbd>0</kbd></dt>
+            <dd><b>00 메모장</b>으로 이동</dd>
+          </div>
+          <div class="gd-row">
+            <dt><kbd>Alt</kbd>+<kbd>H</kbd></dt>
+            <dd><b>홈</b> 화면으로 이동</dd>
+          </div>
+          <div class="gd-row">
+            <dt><kbd>Ctrl</kbd>+<kbd>K</kbd></dt>
+            <dd><b>통합 검색</b> 열기 (모델·단가·자료·용어·내 메모)</dd>
+          </div>
+          <div class="gd-row">
+            <dt><kbd>Esc</kbd></dt>
+            <dd>열린 창·검색 닫기</dd>
+          </div>
+        </dl>
+        <p class="gd-note">크롬·엣지 일반 탭에서 열었을 때는 브라우저가 <b>Ctrl+숫자</b>를 먼저 가져가니 <b>Alt+숫자</b>를 쓰면 됩니다.</p>
+      </section>
+      <section class="gd-sec">
+        <h4><span class="gd-em" aria-hidden="true">🔒</span>보안 안내</h4>
+        <ul class="gd-list">
+          <li>초대코드로 등록한 <b>기기에서만</b> 접속할 수 있습니다. 등록되지 않은 기기는 열리지 않습니다.</li>
+          <li>초대코드를 <b>5회 연속</b> 틀리면 <b>5분 동안</b> 잠깁니다.</li>
+          <li>사내 전용 자료는 <b>별도 인증</b>을 통과한 기기에서만 열립니다.</li>
+          <li>실행 파일에는 화면 코드가 드러나지 않도록 분리되어 있습니다.</li>
+        </ul>
+      </section>
+    </div>
+    <div class="gd-foot">
+      <button class="gd-ok" type="button" data-guide-close>확인</button>
+    </div>
+  </div>
+</div>
+
+<script src="./js/about.js?v=v138"></script>
 
 <div class="toast" id="toast" role="status"></div>
 <!-- v117 — 현장 타이머 종료 알림(화면 위쪽). 어느 탭에 있든 이 자리에 뜽니다. -->
 <div class="tm-toast" id="tmrToast" role="status" aria-live="assertive"><span class="tm-toast-tx" id="tmrToastTx"></span></div>
 
-<script src="./js/vendor-qrcode.js?v=v137"></script>
+<script src="./js/vendor-qrcode.js?v=v138"></script>
 
 <!-- UI-MOCK:START -->
-<script src="./js/ui-mock.js?v=v137"></script>
+<script src="./js/ui-mock.js?v=v138"></script>
 <!-- UI-MOCK:END -->
 
-<script src="./js/tab-order.js?v=v137"></script>
+<script src="./js/tab-order.js?v=v138"></script>
 
-<script src="./js/core.js?v=v137"></script>
-<script src="./js/mbo.js?v=v137"></script>
-<script src="./js/info.js?v=v137"></script>
-<script src="./js/calc.js?v=v137"></script>
-<script src="./js/snps.js?v=v137"></script>
-<script src="./js/schedule.js?v=v137"></script>
-<script src="./js/info-data.js?v=v137"></script>
-<script src="./js/qr.js?v=v137"></script>
-<script src="./js/wifi.js?v=v137"></script>
-<script src="./js/util.js?v=v137"></script>
+<script src="./js/core.js?v=v138"></script>
+<script src="./js/mbo.js?v=v138"></script>
+<script src="./js/info.js?v=v138"></script>
+<script src="./js/calc.js?v=v138"></script>
+<script src="./js/snps.js?v=v138"></script>
+<script src="./js/schedule.js?v=v138"></script>
+<script src="./js/info-data.js?v=v138"></script>
+<script src="./js/qr.js?v=v138"></script>
+<script src="./js/wifi.js?v=v138"></script>
+<script src="./js/util.js?v=v138"></script>
 <script>
 /* PWA */
 if('serviceWorker' in navigator){
@@ -2930,36 +3005,41 @@ if('serviceWorker' in navigator){
 
 
 
-<script src="./js/secure-data.js?v=v137"></script>
-<script src="./js/protected.js?v=v137"></script>
+<script src="./js/secure-data.js?v=v138"></script>
+<script src="./js/protected.js?v=v138"></script>
 
-<script src="./js/glossary.js?v=v137"></script>
+<script src="./js/glossary.js?v=v138"></script>
 
 <!-- INVITE-GATE:START — 초대코드 확인 · 잠금 해제 (서버 판정 · 파일로 열어도 동작) -->
-<script src="./js/invite-gate.js?v=v137"></script>
+<script src="./js/invite-gate.js?v=v138"></script>
 <!-- INVITE-GATE:END -->
 
-<script src="./js/visit-ping.js?v=v137"></script>
+<script src="./js/visit-ping.js?v=v138"></script>
 
-<script src="./js/repair.js?v=v137"></script>
+<script src="./js/repair.js?v=v138"></script>
 
 <!-- v135 — 모바일 한 손 퀵 뷰 (repair.js 의 단가표를 그대로 읽어 그립니다) -->
-<script src="./js/quickview.js?v=v137"></script>
+<script src="./js/quickview.js?v=v138"></script>
 
-<script src="./js/plain-copy.js?v=v137"></script>
-
-
-<script src="./js/parking.js?v=v137"></script>
+<script src="./js/plain-copy.js?v=v138"></script>
 
 
-<script src="./js/edu.js?v=v137"></script>
-<script src="./js/memo.js?v=v137"></script>
-<script src="./js/home.js?v=v137"></script>
-
-<script src="./js/search.js?v=v137"></script>
+<script src="./js/parking.js?v=v138"></script>
 
 
-<script src="./js/keys.js?v=v137"></script>
+<script src="./js/edu.js?v=v138"></script>
+<script src="./js/memo.js?v=v138"></script>
+<script src="./js/home.js?v=v138"></script>
+
+<script src="./js/search.js?v=v138"></script>
+
+
+<script src="./js/keys.js?v=v138"></script>
+
+<!-- v138 — 위쪽 [접기] 버튼으로 탭 목록을 접고 펴기 · 홈/앱 정보의 [단축키 · 보안 안내] 카드 -->
+<script src="./js/fold.js?v=v138"></script>
+<script src="./js/guide.js?v=v138"></script>
+<script src="./js/newwin.js?v=v138"></script>
 
 </body>
 </html>

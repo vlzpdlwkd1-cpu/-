@@ -182,12 +182,12 @@
   /* 날짜 누르면 복사 */
   const toastEl = document.getElementById('toast');
   let toastTimer = null;
-  function toast(msg){
+  function toast(msg, ms){
     if(!toastEl) return;
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1400);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms || 1400);
   }
   function copyText(t){
     const done = () => { toast(t + ' 복사됨'); try { if(navigator.vibrate) navigator.vibrate(8); } catch(e){} };
@@ -287,31 +287,75 @@
       });
     });
   }
-  /* 2순위 — 브라우저 이미지 클립보드 */
+  /* 2순위 — 브라우저 이미지 클립보드
+     v138 — ClipboardItem 을 만들기 전에 창 포커스·쓰기 권한을 먼저 봅니다.
+     브라우저가 조용히 거절하면 '복사됨'이 뜨고 붙여넣기는 글자만 되는 일이 있어,
+     막힌 이유(포커스 없음 · 권한 거부)를 구분해 돌려줍니다. */
   async function webCopyImage(canvas){
     if(!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem)){
       throw new Error('clipboard-image-unsupported');
     }
+    if(document.hasFocus && !document.hasFocus()) throw new Error('not-focused');
+    if(navigator.permissions && navigator.permissions.query){
+      try{
+        const st = await navigator.permissions.query({ name: 'clipboard-write' });
+        if(st && st.state === 'denied') throw new Error('clipboard-denied');
+      }catch(e){
+        if(String((e && e.message) || '') === 'clipboard-denied') throw e;
+        /* 이름을 모르는 브라우저는 권한 조회를 건너뜁니다(오류 아님) */
+      }
+    }
     const blob = await canvasBlob(canvas);
     if(!blob) throw new Error('canvas-blob-failed');
-    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    try{
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    }catch(e){
+      const nm = String((e && e.name) || '');
+      if(nm === 'NotAllowedError' || nm === 'SecurityError') throw new Error('clipboard-denied');
+      throw e;
+    }
     return 'web';
   }
-  /* 전체 복사 실행 — 브릿지 → 브라우저 이미지 → 평문 */
-  function copyCanvasToNativeOrWeb(canvas, plainText, btn){
+  /* ── v138 — 카드를 PNG 파일로 저장 (클립보드 그림이 막힌 곳의 확실한 길) ── */
+  function saveCanvasPng(canvas, base){
+    if(!canvas) return false;
+    try{
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = (base || '똑똑수첩-카드') + '.png';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { try{ a.parentNode && a.parentNode.removeChild(a); }catch(e){} }, 0);
+      return true;
+    }catch(e){ return false; }
+  }
+  /* 전체 복사 실행 — 브릿지 → 브라우저 이미지 → (막히면) PNG 저장 → 평문 */
+  function copyCanvasToNativeOrWeb(canvas, plainText, btn, opts){
+    opts = opts || {};
     window.__lastCopyCanvas = canvas || null;   /* 검증·디버그용 — 마지막으로 복사한 캔버스 */
     if(!canvas){ fallbackCopy(plainText, () => toast('텍스트로 복사됨')); return; }
     if(btn){ btn.classList.add('done'); setTimeout(() => btn.classList.remove('done'), 1200); }
     try { if(navigator.vibrate) navigator.vibrate(8); } catch(e){}
     bridgeCopyImage(canvas)
-      .then(() => toast('이미지 복사됨 · 메신저에 Ctrl+V'))
+      .then(() => toast('그림으로 복사됨 · 대화방에 Ctrl+V'))
       .catch(err => {
         try { console.warn('[copy] 브릿지 없음 → 브라우저 이미지 클립보드', err); } catch(e){}
         webCopyImage(canvas)
-          .then(() => toast('이미지 복사됨 · 메신저에 Ctrl+V'))
+          .then(() => toast('그림으로 복사됨 · 대화방에 Ctrl+V'))
           .catch(err2 => {
-            try { console.warn('[copy] 이미지 클립보드 실패 → 텍스트', err2); } catch(e){}
-            fallbackCopy(plainText, () => toast('텍스트로 복사됨'));
+            try { console.warn('[copy] 이미지 클립보드 실패 → PNG 저장', err2); } catch(e){}
+            const why = String((err2 && err2.message) || '');
+            const saved = saveCanvasPng(canvas, opts.name);
+            if(why === 'clipboard-denied' || why === 'not-focused'){
+              toast(saved
+                ? '이미지 복사가 차단됨 · PNG로 저장했으니 대화방에 그림으로 보내 주세요'
+                : '이미지 복사가 차단됨 · 이미지 저장으로 이용해 주세요', 3400);
+            }else if(saved){
+              toast('이 환경에서는 그림 복사가 안 되어 PNG 파일로 저장했습니다', 3400);
+            }else{
+              fallbackCopy(plainText, () => toast('텍스트로 복사됨'));
+            }
           });
       });
   }
@@ -416,7 +460,7 @@
         /* v101 — 구버전 런처(v85)는 카드 html 을 모르므로, 카드가 아닌 표로 복사되면 안내 */
         else if(!html) toast('엑셀 서식으로 복사됨 (메신저에 Ctrl+V)');
         else if(info && !info.card) toast('복사됨 · 똑똑수첩을 껐다 켜면 카드로 복사됩니다');
-        else toast('카드로 복사됨 (메신저에 Ctrl+V)');
+        else toast('카드로 복사됨 (대화방에 Ctrl+V)');
       })
       .catch(err => {
         try { console.warn('[copy] 엑셀 브릿지 없음 → HTML 표 복사', err); } catch(e){}
@@ -426,10 +470,12 @@
           toast('표 복사는 똑똑수첩 위젯 창에서 됩니다 — 위젯을 껐다 켜고 아이콘으로 열어 주세요');
         }
         richCopyHtml(rows, title, html)
-          .then(() => toast('서식 복사됨'))
+          /* v138 — 위젯 없이 브라우저에서만 복사하면 메신저에 따라 글자만 붙습니다.
+             그때는 [🖼️ 그림] 버튼으로 그림을 보내라고 한 번 더 알려 줍니다. */
+          .then(() => toast(html ? '복사됨 · 글자만 붙으면 [🖼️ 그림]을 눌러 주세요' : '서식 복사됨', 3000))
           .catch(err2 => {
             try { console.warn('[copy] HTML 복사 실패 → 텍스트', err2); } catch(e){}
-            fallbackCopy(plainText, () => toast('텍스트로 복사됨'));
+            fallbackCopy(plainText, () => toast('텍스트로 복사됨 · [🖼️ 그림]으로 보내면 모양 그대로 갑니다', 3000));
           });
       });
   }
@@ -1054,6 +1100,18 @@
   const elRevCopyAll = document.getElementById('revCopyAll');
   if(elRevCopyAll){
     elRevCopyAll.addEventListener('click', () => copyRevBox(elRevCopyAll));
+  }
+  /* v138 — [🖼️ 그림] — 카드를 그림으로 복사하고, 막히면 PNG 파일로 저장합니다.
+     위젯 없이 브라우저로 쓰는 PC 에서 카드가 글자만 붙는 경우를 위한 길입니다. */
+  const elRevImg = document.getElementById('revImg');
+  if(elRevImg){
+    elRevImg.setAttribute('title', '이 카드를 그림으로 복사 — 붙여넣기가 안 되면 PNG 파일로 저장합니다');
+    elRevImg.addEventListener('click', () => {
+      const rows = revRowsData();
+      const cv = revCanvas() || rvCanvas(rows);
+      if(!cv){ toast('그림을 만들지 못했습니다 · [전체 복사]를 이용해 주세요'); return; }
+      copyCanvasToNativeOrWeb(cv, rowsPlain(rows), elRevImg, { name:'똑똑수첩-발송예정일-' + keyOf(TODAY) });
+    });
   }
 
   function mondayOf(d){
