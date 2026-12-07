@@ -2739,7 +2739,7 @@ check('id="amNew"' in HTML and "var NEW_IN = [" in index,
       "v151: 앱 정보 카드에 '이번 버전에 담긴 것' 목록 자리")
 check("box.innerHTML = html + '</ul>';" in index,
       "v151: 목록은 about.js 가 그림")
-for _t in ('최대 999분', '분 칸에 세 자리 입력', '잘리지 않음', '상단 배지 카운트다운'):
+for _t in ('최대 999분', '분 칸에 세 자리 입력', '잘리지 않음', '01로 돌아오면 배지가'):
     check(_t in index, "v154: 앱 정보 카드 목록 — %s" % _t)
 check('.am-new-l li{' in CSSF and '.am-new{' in CSSF,
       "v151: 앱 정보 카드 목록 모양(작은 글씨 · 넘치면 스크롤)")
