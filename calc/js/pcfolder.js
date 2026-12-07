@@ -151,7 +151,8 @@
   function dropRecentQ(q){
     var low = String(q || '').toLowerCase();
     recentQ = recentQ.filter(function(x){ return x.toLowerCase() !== low; });
-    if(lastSavedQ.toLowerCase() === low) lastSavedQ = '';
+    /* 지운 검색어가 입력창에 그대로 있으면, 지운 직후 타이머가 다시 쌓지 않게 막습니다 */
+    if(String(qEl && qEl.value || '').toLowerCase() === low) lastSavedQ = String(q || '');
     saveRecentQ();
     renderRecentQ();
   }
@@ -582,14 +583,14 @@
     });
   }
 
-  /* ── 한글 HWPX · 워드 DOCX (XML 안의 글자 · 표칸은 탭으로) ── */
+  /* ── 한글 HWPX · 워드 DOCX (XML 안의 글자 · 표는 한 줄에 칸을 탭으로) ── */
   function xmlText(xml, brk, cellTag){
     var doc = null;
     try{ doc = new DOMParser().parseFromString(xml, 'application/xml'); }catch(e){}
     if(!doc || !doc.documentElement || doc.getElementsByTagName('parsererror').length){
       return tidy(unxml(String(xml || '').replace(/<[^>]*>/g, ' ')));
     }
-    var out = [];
+    var out = [], cellDepth = 0;
     function nl(){ if(out.length && /\n$/.test(out[out.length - 1])) return; out.push('\n'); }
     (function walk(node, depth){
       if(depth > 60) return;
@@ -601,12 +602,23 @@
         var ln = String(n.localName || n.nodeName || '').toLowerCase();
         if(ln === 'rph' || ln === 'ln' || ln === 'annotation') continue;
         if(ln === 'tab' || ln === 'ptab'){ out.push('\t'); continue; }
+        if(ln === 'linebreak'){ out.push('\n'); continue; }
         var isCell = !!cellTag[ln];
+        var isRow = (ln === 'tr');
+        if(isCell) cellDepth++;
         var br = !!brk[ln];
-        if(br) nl();
+        if(br){
+          /* 표 칸 안의 문단은 줄을 바꾸지 않고 한 칸만 띄웁니다(표가 한 줄로 보이게) */
+          if(ln === 'p' && cellDepth > 0) out.push(' ');
+          else nl();
+        }
         walk(n, depth + 1);
-        if(isCell) out.push('\t');
-        if(br) nl();
+        if(br){
+          if(ln === 'p' && cellDepth > 0) out.push(' ');
+          else nl();
+        }
+        if(isCell){ cellDepth--; out.push('\t'); }
+        if(isRow) nl();
       }
     })(doc.documentElement, 0);
     return tidy(out.join(''));
@@ -628,8 +640,8 @@
     return step();
   }
   var XML_CELL = { tc:1, cell:1 };
-  function hwpxText(buf){ return zipPartsText(buf, /^contents\/section\d*\.xml$/, { p:1, br:1, tr:1, linebreak:1 }, XML_CELL); }
-  function docxText(buf){ return zipPartsText(buf, /^word\/document\d*\.xml$/, { p:1, br:1, tr:1 }, XML_CELL); }
+  function hwpxText(buf){ return zipPartsText(buf, /^contents\/section\d*\.xml$/, { p:1, br:1 }, XML_CELL); }
+  function docxText(buf){ return zipPartsText(buf, /^word\/document\d*\.xml$/, { p:1, br:1 }, XML_CELL); }
 
   function extractEntry(e){
     return readBuf(e.file).then(function(buf){
@@ -1026,8 +1038,8 @@
     if(pvCopyHit) pvCopyHit.disabled = e.state !== 'text';
     if(scrollToHit !== false){
       try{
-        var hit = pvBody.querySelector('.pcv-ln mark');
-        if(pvMode !== 'all' && hit && hit.offsetTop > pvBody.clientHeight * 0.5) pvBody.scrollTop = Math.max(0, hit.offsetTop - 16);
+        var firstHit = pvBody.querySelector('.pcv-ln.hit');
+        if(pvMode !== 'all' && firstHit) pvBody.scrollTop = Math.max(0, firstHit.offsetTop - 6);
         else pvBody.scrollTop = 0;
       }catch(err){}
     }
