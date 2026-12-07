@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v158';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v159';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,12 +12,10 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v158 · 이번 버전에 담긴 것 ──
+  /* ── v159 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🧹 머리 툴바를 정리했습니다 — [순서]·[Wi-Fi] 버튼을 내렸습니다',
-    '📶 Wi-Fi는 이 카드 안 [센터 Wi-Fi QR]에서 그대로 열립니다',
-    '⇄ 탭 순서는 예전처럼 탭을 마우스로 끌어 바꾸면 됩니다'
+    '↩️ 상단 툴바는 원래 구성 그대로 — [📶 Wi-Fi]·[⇄ 순서] 버튼 제자리'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');

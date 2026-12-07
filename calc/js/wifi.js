@@ -1,15 +1,12 @@
-/* ══════════════════ v103 · 센터 Wi-Fi QR (v133: 자료는 서버에서 · v158: 여는 곳은 앱 정보 카드) ══════════════════
+/* ══════════════════ v103 · 상단 📶 Wi-Fi — 센터 Wi-Fi QR (v133: 자료는 서버에서) ══════════════════
    · Wi-Fi 이름(SSID)·비밀번호·QR 원문은 공개 소스에 없습니다.
      초대코드를 통과한 기기만 서버(action=protectedData)에서 받아 그 자리에서 QR(SVG)로 그립니다.
-   · v158 — 머리 툴바를 정리하면서 '📶 Wi-Fi' 버튼을 앱 정보 카드(왼쪽 위 '📒 똑똑수첩') 안으로 옮겼습니다.
-     카드의 [📶 센터 Wi-Fi QR] 한 번 → QR 두 장이 큼지막하게 뜨고, 누르면 더 크게 보입니다.
+   · 앱을 켜자마자 어느 탭에서든 상단 '📶 Wi-Fi' 한 번 → QR 두 장이 큼지막하게 뜨고, 누르면 더 크게 보입니다.
    · QR은 내장 인코더(qrcode-generator)로 그 자리에서 SVG로 그립니다 — 외부 요청·이미지 파일 없음. */
 (function(){
+  const btn = document.getElementById('wifiBtn');
   const modal = document.getElementById('wifiModal');
-  if(!modal) return;
-  /* v158 — 여는 곳이 여럿일 수 있습니다(머리 버튼은 내렸고, 지금은 앱 정보 카드 안 버튼 하나) */
-  const opener = document.getElementById('amWifiBtn') || document.getElementById('wifiBtn');
-  const about = document.getElementById('aboutModal');
+  if(!btn || !modal) return;
   const grid = document.getElementById('wfGrid');
   const noteEl = document.getElementById('wfNote');
   const closeBtn = document.getElementById('wfClose');
@@ -81,8 +78,6 @@
     Array.prototype.forEach.call(grid.querySelectorAll('.wm-card'), c => c.classList.remove('on'));
   }
   function open(){
-    /* v158 — 앱 정보 카드 위에서 열리므로 카드는 닫습니다(카드가 Wi-Fi 창보다 앞 z-index 라 가림) */
-    if(about && !about.hidden) about.hidden = true;
     unbig();
     if(NET.length) render();
     else if(window.Protected && window.Protected.data && apply(window.Protected.data.wifi)){}
@@ -95,7 +90,7 @@
   }
   function close(){ modal.hidden = true; }
 
-  if(opener) opener.addEventListener('click', open);
+  btn.addEventListener('click', open);
   closeBtn.addEventListener('click', close);
   modal.addEventListener('click', e => { if(e.target === modal) close(); });
   grid.addEventListener('click', e => {

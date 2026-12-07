@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 95
-WEB_VER = "v158"
+WEB_VER = "v159"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -763,25 +763,26 @@ check(os.path.exists(os.path.join(HERE, 'tools', 'build_guide.py')), "공개 가
 check('id="page-edu"' in std_html and 'id="page-memo"' in std_html, "단일 파일: 09 · 10 화면 포함")
 check('id="eduLb"' in std_html and 'sangteol.memo.v1' in std_html, "단일 파일: 확대 모달 · 메모 저장 포함")
 
-# ㉑ v103 — 센터 Wi-Fi QR · v158: 여는 버튼은 앱 정보 카드 안(머리 툴바에서 내림)
-check('id="wifiBtn"' not in index, "v158: 머리 툴바에서 [📶 Wi-Fi] 버튼 제거")
+# ㉑ v103 — 상단 📶 Wi-Fi · 센터 Wi-Fi QR(svctest5 · svciptime) 팝업
+check('id="wifiBtn"' in index, "웹: 상단 헤더에 📶 Wi-Fi 버튼")
+check('id="wifiBtn"' in index and index.index('id="miniBtn"') < index.index('id="wifiBtn"'),
+      "웹: Wi-Fi 버튼이 미니창 오른쪽")
 check('id="wifiModal"' in index and 'id="wfGrid"' in index, "웹: Wi-Fi 팝업(모달)과 QR 두 칸")
-check('id="amWifiBtn"' in index and 'aria-controls="wifiModal"' in index,
-      "v158: 앱 정보 카드 안 [📶 센터 Wi-Fi QR] 버튼이 팝업과 연결(aria-controls)")
+check('aria-controls="wifiModal"' in index, "웹: 버튼이 팝업과 연결(aria-controls)")
 check('WIFI:S:' not in HTML and 'WIFI:S:' not in JSF and 'svc15883366' not in index,
       "웹: Wi-Fi 이름·비밀번호·QR 원문은 공개 소스 0건(서버 protectedData 만)")
 check('id="wfNote"' in index and "document.addEventListener('sangteol:protected'" in index,
       "웹: Wi-Fi QR 은 인증 기기 자료가 오면 그림")
-check('>📶 센터 Wi-Fi QR</button>' in index, "v158: 카드 안 버튼 표시 = 📶 센터 Wi-Fi QR")
-check('.am-tools{display:grid;gap:6px;margin-top:9px}' in index,
-      "v158: 카드 안 도구 두 개(단축키 안내와 같은 모양) 묶음")
+check('<span class="lbl-wifi">Wi-Fi</span>' in index and '<span class="wf-em"' in index,
+      "웹: 버튼 표시 = 📶 Wi-Fi")
+check(".ub .lbl-wifi{display:none}" in index, "웹: 좁은 화면은 📶 아이콘만")
 check('.wm-grid{display:grid;grid-template-columns:1fr 1fr' in index, "웹: QR 두 장을 나란히")
 check('.wm-grid.big .wm-card.on' in index, "웹: QR을 누르면 그 QR만 크게")
 check("function qrSvg(text)" in index and "shape-rendering=\"crispEdges\"" in index,
       "웹: QR을 흑백 벡터(SVG)로 그림")
 check("if(NET.length) render();" in index, "웹: 팝업을 열 때 QR 생성(첫 화면 가벼움)")
-check('id="amWifiBtn"' in std_html and 'id="wifiModal"' in std_html and 'svc15883366' not in std_html,
-      "단일 파일: 카드 안 Wi-Fi 버튼·팝업은 있고 QR 원문은 없음(서버에서)")
+check('id="wifiBtn"' in std_html and 'id="wifiModal"' in std_html and 'svc15883366' not in std_html,
+      "단일 파일: Wi-Fi 버튼·팝업은 있고 QR 원문은 없음(서버에서)")
 check("'./index.html'" in sw and "'./'" in sw, "sw.js: index.html 오프라인 캐시 유지")
 
 
@@ -821,13 +822,12 @@ check("this.rememberAndPick" not in index and "function rememberAndPick" in inde
 check("@media (min-width:760px){\n    .shell{max-width:860px}" in index, "웹: 넓은 창 셸 860px")
 check(".calc-main{flex:0 0 auto;height:100%" in index and "width:100%;max-width:560px;align-self:center}" in index,
       "웹: 계산기 본체는 560px 가운데(v116 · calc-main)")
-check(".wg{display:flex;align-items:center;gap:2px" in index, "웹: 미니창·새 창 한 묶음")
+check(".wg{display:flex;align-items:center;gap:2px" in index, "웹: 미니창·Wi-Fi 한 묶음")
 check(".tab .tnum{" in index and "width:18px" in index and "text-align:right" in index, "웹: 탭 번호 고정폭")
 check('<span class="tnum">06</span>QR 안내' in index, "웹: 06 QR 안내 탭 라벨")
 check("grid-template-columns:repeat(5,minmax(0,1fr));gap:4px" in index, "웹: 10개 탭 5×2 그리드")
 
-check('id="tabEditBtn"' not in index and 'id="tabModal"' in index,
-      "v158: 머리에서 [⇄ 순서] 버튼 제거 · 탭 설정 카드는 그대로")
+check('id="tabEditBtn"' in index and 'id="tabModal"' in index, "웹: 탭 순서 버튼·설정 카드")
 check('id="tmList"' in index and 'id="tmStart"' in index and 'id="tmReset"' in index, "웹: 순서 목록 · 시작 탭 · 초기화")
 check("var KEY = 'sangrokTabOrder.v1';" in index, "웹: 탭 설정 localStorage 키")
 check("function startTabId" in index and "P.startTabId()" in index, "웹: 시작 탭 설정을 첫 화면에 반영")
@@ -837,8 +837,8 @@ check("up.addEventListener('click', function(){ move(i, -1); })" in index, "웹:
 check("resetBtn.addEventListener('click'" in index and "prefs = defaultPrefs();" in index, "웹: 초기화 = 기본 순서 복원")
 check("if(modal) modal.addEventListener('click', function(e){ if(e.target === modal) close(); })" in index,
       "웹: 바깥을 누르면 닫힘")
-check('id="tabEditBtn"' not in std_html and 'id="tabModal"' in std_html and 'sangrokTabOrder.v1' in std_html,
-      "단일 파일: 탭 설정 포함")
+check('id="tabEditBtn"' in std_html and 'id="tabModal"' in std_html and 'sangrokTabOrder.v1' in std_html,
+      "단일 파일: 탭 순서 설정 포함")
 check('winpos-mini.txt' in ps1 and 'winpos-full.txt' in ps1, "런처: 두 모드 파일 이름 명시")
 
 # ㉓ v105 — 마우스 드래그로 탭 바 · 설정 카드 순서 바꾸기
@@ -2481,8 +2481,8 @@ check("갤럭시 S21 배터리 71,500원 반영" in std and '바뀐 내용은 �
 # ① [접기] 버튼 — 위쪽 줄(유틸바)에서 탭 순서 버튼 바로 다음
 check('id="foldBtn"' in HTML and 'aria-controls="tabsNav"' in HTML and 'aria-expanded="true"' in HTML,
       "v138: 위쪽 줄에 [접기] 버튼(aria-expanded 포함)")
-check(HTML.index('id="foldBtn"') < HTML.index('<nav class="tabs" id="tabsNav"'),
-      "v158: [접기] 버튼이 위쪽 줄 마지막 · 바로 다음이 탭 목록")
+check(HTML.index('id="tabEditBtn"') < HTML.index('id="foldBtn"') < HTML.index('<nav class="tabs" id="tabsNav"'),
+      "v138: [접기] 버튼이 탭 순서 버튼과 탭 목록 사이에 있음")
 check('<nav class="tabs" id="tabsNav" role="tablist">' in HTML, "v138: 탭 목록에 id=tabsNav")
 check('class="lbl-fold"' in HTML, "v138: [접기] 글씨는 좁은 창에서 숨기는 span")
 
@@ -2743,12 +2743,12 @@ check('id="amNew"' in HTML and "var NEW_IN = [" in index,
       "v151: 앱 정보 카드에 '이번 버전에 담긴 것' 목록 자리")
 check("box.innerHTML = html + '</ul>';" in index,
       "v151: 목록은 about.js 가 그림")
-for _t in ('머리 툴바를 정리', '센터 Wi-Fi QR', '탭을 마우스로 끌어'):
-    check(_t in index, "v158: 앱 정보 카드 목록 — %s" % _t)
+for _t in ('상단 툴바는 원래 구성 그대로', '[📶 Wi-Fi]·[⇄ 순서] 버튼 제자리'):
+    check(_t in index, "v159: 앱 정보 카드 목록 — %s" % _t)
 check('.am-new-l li{' in CSSF and '.am-new{' in CSSF,
       "v151: 앱 정보 카드 목록 모양(작은 글씨 · 넘치면 스크롤)")
-check("웹 v158" in str(ver.get("note", "")) and "Wi-Fi" in str(ver.get("note", "")),
-      "v158: 새 소식(note)에 머리 툴바 정리·Wi-Fi 이동 내용")
+check(("웹 " + WEB_VER) in str(ver.get("note", "")) and "Wi-Fi" in str(ver.get("note", "")),
+      "v159: 새 소식(note)에 상단 툴바 원복 내용")
 
 # ㉖ v153 — 360×560 미니창 계산기 한 화면 맞춤(상단 메뉴 펼친 상태 포함)
 _v153 = CSSF.split('v153 — 미니창', 1)[1] if 'v153 — 미니창' in CSSF else ''
@@ -2836,25 +2836,6 @@ check('id="rpQvBtn"' in index and "if(rpBtn) rpBtn.addEventListener('click', fun
       "v157: 02 안의 [⚡ 퀵 뷰]도 그대로 같은 창")
 check('.ub.qv-top{' in CSSF and '.lbl-qv{display:none}' in CSSF,
       "v157: 넓은 창은 '⚡ 퀵뷰', 좁은 창은 ⚡ 아이콘만")
-
-# ── v158 — 머리 툴바 정리(순서·Wi-Fi 내림) · Wi-Fi는 앱 정보 카드 안 ─────────────
-check('id="miniBtn"' in HTML and 'id="newWinBtn"' in HTML and 'id="foldBtn"' in HTML,
-      "v158: 머리 줄은 미니창·새 창·접기·퀵뷰·검색·유틸 그대로")
-check('id="wifiBtn"' not in HTML and 'id="tabEditBtn"' not in HTML,
-      "v158: 머리 툴바에서 [📶 Wi-Fi]·[⇄ 순서] 없음(단일 파일 포함)")
-check('id="wifiBtn"' not in std_html and 'id="tabEditBtn"' not in std_html,
-      "v158: 단일 파일 배포본에도 두 버튼 없음")
-check("if(opener) opener.addEventListener('click', open);" in index
-      and "const opener = document.getElementById('amWifiBtn')" in index,
-      "v158: 카드 안 버튼을 기존 Wi-Fi 창(open)에 연결")
-check("if(about && !about.hidden) about.hidden = true;" in index,
-      "v158: Wi-Fi 창을 열 때 앱 정보 카드는 닫음(z-index 75 > 72)")
-check("nav.addEventListener('pointerdown', startDrag);" in index
-      and "var DRAG_MIN = 6;" in index,
-      "v158: 탭 끌어 순서 변경은 그대로(버튼만 내렸음)")
-check(HTML.index('id="amWifiBtn"') < HTML.index('⌨️ 단축키 · 보안 안내</button>')
-      and HTML.index('id="amWifiBtn"') < HTML.index('id="amOk"'),
-      "v158: 카드 안 배치 — Wi-Fi → 단축키 안내 → 확인 순서")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))
