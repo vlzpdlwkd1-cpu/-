@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v154';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v155';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,13 +12,11 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v154 · 이번 버전에 담긴 것 ──
+  /* ── v155 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '⏱️ 타이머 최대 999분(약 16시간 39분) — 120·130·180분도 그대로',
-    '⌨️ 분 칸에 세 자리 입력 · +60분 버튼으로도 쌓기',
-    '🔢 130:00 도 게이지·배지에서 잘리지 않음 · 60분 넘으면 \'2시간 10분\'',
-    '🔔 다른 탭에서도 계속 돌고, 01로 돌아오면 배지가 맞춰져 있음'
+    '🔋 Z 플립5(SM-F731N) 배터리 120,500원 — 동료 현장 제보 반영',
+    '📋 홈 단가 변경 내역·02 변동 내역에 118,500 → 120,500원 기록'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');

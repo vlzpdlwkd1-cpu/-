@@ -5571,7 +5571,7 @@ window.__SB_DATA__ = {"repair-prices":[
    160000
   ],
   "octa": 259000,
-  "bat": 118500,
+  "bat": 120500,
   "back": 35500,
   "mb": {
    "256GB": 677000,
@@ -7031,7 +7031,7 @@ window.__SB_DATA__ = {"repair-prices":[
 },"price-changes":{
   "basis": "2026-12-07",
   "checked": "2026-12-07",
-  "summary": "2026.12.07(월) AI CS Bot 대조 · 태블릿 메인보드 용량 31건(23종) 추가 · 변동 0건 · 동료 제보 반영 2건",
+  "summary": "2026.12.07(월) AI CS Bot 대조 · 태블릿 메인보드 용량 31건(23종) 추가 · 변동 0건 · 동료 제보 반영 3건",
   "changes": [
     {
       "model": "SM-F776N",
@@ -7396,6 +7396,16 @@ window.__SB_DATA__ = {"repair-prices":[
       "after": 308000,
       "diff": null,
       "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-F731N",
+      "name": "갤럭시 Z 플립5",
+      "part": "배터리",
+      "type": "up",
+      "before": 118500,
+      "after": 120500,
+      "diff": 2000,
+      "note": "동료 제보 반영"
     }
   ]
 },"ment":{
@@ -7587,7 +7597,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v154';
+  var VER = 'v155';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -10606,7 +10616,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v154</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v155</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v151 — 이번 버전에 담긴 것 (about.js 의 NEW_IN 목록을 그립니다) -->
@@ -10674,7 +10684,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v154';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v155';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -10685,13 +10695,11 @@ window.__SB_DATA__ = {"repair-prices":[
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v154 · 이번 버전에 담긴 것 ──
+  /* ── v155 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '⏱️ 타이머 최대 999분(약 16시간 39분) — 120·130·180분도 그대로',
-    '⌨️ 분 칸에 세 자리 입력 · +60분 버튼으로도 쌓기',
-    '🔢 130:00 도 게이지·배지에서 잘리지 않음 · 60분 넘으면 \'2시간 10분\'',
-    '🔔 다른 탭에서도 계속 돌고, 01로 돌아오면 배지가 맞춰져 있음'
+    '🔋 Z 플립5(SM-F731N) 배터리 120,500원 — 동료 현장 제보 반영',
+    '📋 홈 단가 변경 내역·02 변동 내역에 118,500 → 120,500원 기록'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -20064,7 +20072,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v154';
+  var PING_VER = 'v155';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }

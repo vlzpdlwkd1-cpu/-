@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 95
-WEB_VER = "v154"
+WEB_VER = "v155"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -2739,12 +2739,12 @@ check('id="amNew"' in HTML and "var NEW_IN = [" in index,
       "v151: 앱 정보 카드에 '이번 버전에 담긴 것' 목록 자리")
 check("box.innerHTML = html + '</ul>';" in index,
       "v151: 목록은 about.js 가 그림")
-for _t in ('최대 999분', '분 칸에 세 자리 입력', '잘리지 않음', '01로 돌아오면 배지가'):
-    check(_t in index, "v154: 앱 정보 카드 목록 — %s" % _t)
+for _t in ('Z 플립5(SM-F731N) 배터리 120,500원', '동료 현장 제보 반영', '118,500 → 120,500원'):
+    check(_t in index, "v155: 앱 정보 카드 목록 — %s" % _t)
 check('.am-new-l li{' in CSSF and '.am-new{' in CSSF,
       "v151: 앱 정보 카드 목록 모양(작은 글씨 · 넘치면 스크롤)")
-check("웹 v154" in str(ver.get("note", "")) and "999분" in str(ver.get("note", "")),
-      "v154: 새 소식(note)에 타이머 999분 확장 내용")
+check("웹 v155" in str(ver.get("note", "")) and "120,500" in str(ver.get("note", "")),
+      "v155: 새 소식(note)에 Z 플립5 배터리 120,500원 반영 내용")
 
 # ㉖ v153 — 360×560 미니창 계산기 한 화면 맞춤(상단 메뉴 펼친 상태 포함)
 _v153 = CSSF.split('v153 — 미니창', 1)[1] if 'v153 — 미니창' in CSSF else ''
