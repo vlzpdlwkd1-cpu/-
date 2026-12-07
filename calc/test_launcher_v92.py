@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 95
-WEB_VER = "v150"
+WEB_VER = "v151"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -2689,6 +2689,27 @@ check("'./data/ment.json'" in open(os.path.join(HERE, 'sw.js'), encoding='utf-8'
       "v149: 단일 파일 배포본에도 멘트 데이터 내장")
 check('.mn-ic.tint-amber' in CSSF and '@media (max-width:260px)' in CSSF,
       "v149: 카드 아이콘 파스텔 배지 · 240px 대응")
+
+# ㉔ v151 — 홈 카드 `멘트` 줄 + 앱 정보 카드 '이번 버전에 담긴 것'
+check("{ tag: '멘트', cls: 'mt', text: '상황별 고객 응대 멘트 15종 (말투·문자 복사)', tab: 'info', name: '유용한 정보', sub: 'ment' }" in index,
+      "v151: 홈 카드 UPDATES 에 멘트 줄(05 유용한 정보 · 응대 멘트)")
+check("u.sub === 'ment' ? ' data-ment-open=\"1\"' : ''" in index,
+      "v151: 멘트 줄을 누르면 응대 멘트 화면으로 바로 이동")
+check(".hbadge.mt{background:#FDEAF2;color:#A8456E}" in CSSF,
+      "v151: 멘트 배지 파스텔(연분홍)")
+check('.hsub .hsw{display:none}' in CSSF and '.hsub.wide .hsw{display:inline}' in CSSF,
+      "v151: 오른쪽 탭 이름 — 좁은 창에서는 `05 탭`으로 줄임")
+check('id="amNew"' in HTML and "var NEW_IN = [" in index,
+      "v151: 앱 정보 카드에 '이번 버전에 담긴 것' 목록 자리")
+check("box.innerHTML = html + '</ul>';" in index,
+      "v151: 목록은 about.js 가 그림")
+for _t in ('상황별 고객 응대 멘트 15종', '01 계산기·타이머 두 칸 분리',
+           '내 PC 폴더 검색 고도화', '홈 단가 변동 한 줄 펼치기'):
+    check(_t in index, "v151: 앱 정보 카드 목록 — %s" % _t)
+check('.am-new-l li{' in CSSF and '.am-new{' in CSSF,
+      "v151: 앱 정보 카드 목록 모양(작은 글씨 · 넘치면 스크롤)")
+check("웹 v151" in str(ver.get("note", "")) and "응대 멘트 15종" in str(ver.get("note", "")),
+      "v151: 새 소식(note)에 멘트 15종 포함")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))

@@ -94,6 +94,15 @@
   .am-row dt{font-size:11.5px;font-weight:700;color:var(--ink-dim)}
   .am-row dd{margin:0;font-size:11.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em;
     background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:7px;padding:2px 8px}
+  /* v151 — 앱 정보 카드의 '이번 버전에 담긴 것' 목록 */
+  .am-new{margin:12px 0 0;padding:9px 10px 8px;border-radius:12px;text-align:left;
+    background:var(--accent-soft);border:1px solid var(--accent-line);max-height:134px;overflow-y:auto;
+    scrollbar-width:thin}
+  .am-new[hidden]{display:none}
+  .am-new-h{margin-bottom:5px;font-size:10px;font-weight:800;color:var(--accent);letter-spacing:-.01em}
+  .am-new-l{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+  .am-new-l li{font-size:10.5px;line-height:1.45;font-weight:700;color:var(--ink-dim);
+    letter-spacing:-.02em;word-break:keep-all}
   .am-ok{width:100%;height:37px;margin-top:14px;border-radius:11px;border:1px solid rgba(30,86,196,.5);
     background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;font:inherit;font-size:12px;font-weight:800}
   .am-ok:active{background:linear-gradient(180deg,#1D4FB6,#163F8C)}
@@ -3569,6 +3578,10 @@
   .hbadge.pin{background:#E7F6ED;color:#1F7A4D}
   .hbadge.doc{background:#E7F6ED;color:#1F7A4D}
   .hbadge.sec{background:#EFEAFE;color:#5B42C0}
+  /* v151 — 홈 카드 `멘트` 배지(연분홍) · 오른쪽에 탭 이름(좁은 창에서는 `05 탭`으로 짧게) */
+  .hbadge.mt{background:#FDEAF2;color:#A8456E}
+  .hsub .hsw{display:none}
+  @media (max-width:430px){ .hsub.wide .hsn{display:none} .hsub.wide .hsw{display:inline} }
   .htxt{flex:1 1 auto;min-width:0;font-size:12px;font-weight:700;letter-spacing:-.02em;color:var(--ink);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hsub{flex:none;font-size:10px;font-weight:700;color:var(--ink-faint);white-space:nowrap;

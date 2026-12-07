@@ -3,7 +3,8 @@
    · 00 메모장(sangteol.memo.v1)에 적어 둔 날짜만 읽어 오늘·내일·7일 안쪽 일정을 모읍니다.
      알아보는 날짜: 2026-12-09 · 2026.12.09 · 12/09 · 12월 9일 (연도가 없으면 다가오는 날로 봅니다)
    · 메모가 없으면 안내만 보여 줍니다 — 예시 고객·가짜 일정은 넣지 않습니다.
-   · 바뀐 단가·자료 세 줄은 실제 배포 이력에서 고른 것입니다(버전을 올릴 때 함께 봅니다).
+   · 바뀐 단가·자료 줄은 실제 배포 이력에서 고른 것입니다(버전을 올릴 때 함께 봅니다).
+   · v151 — `멘트` 줄을 넣었습니다. 누르면 05 유용한 정보 > 응대 멘트로 바로 갑니다(자료 줄과 같은 방식).
    · v144 — `단가` 줄은 data/price-changes.json 을 읽어 요약을 보여 주고,
      옆 화살표(▾)를 누르면 02 탭으로 가지 않고 그 자리에서 바뀐 내역을 한 줄에 1건씩 펼칩니다.
      펼친 줄을 누르면 02 예상수리비에서 그 기종이 바로 열립니다. 자료를 못 읽으면 기존 문구 그대로.
@@ -18,9 +19,11 @@
   var NEAR = 7;          /* '임박'으로 볼 범위 — 오늘부터 7일 */
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
 
-  /* 이번 주 바뀐 단가·자료 — 실제로 반영된 것만 적습니다 */
+  /* 이번 주 바뀐 단가·자료 — 실제로 반영된 것만 적습니다.
+     name 이 있으면 오른쪽에 `05 유용한 정보`처럼 탭 이름까지 적고, 없으면 `05 탭`. */
   var UPDATES = [
     { tag: '단가', cls: '', text: '갤럭시 S21 배터리 71,500원 반영', tab: 'repair' },
+    { tag: '멘트', cls: 'mt', text: '상황별 고객 응대 멘트 15종 (말투·문자 복사)', tab: 'info', name: '유용한 정보', sub: 'ment' },
     { tag: '자료', cls: 'doc', text: '충전·급방전 교육자료 · 검색·분류', tab: 'edu' },
     { tag: '보안', cls: 'sec', text: '초대코드 5회 틀리면 5분 잠금', tab: '' }
   ];
@@ -366,9 +369,14 @@
       var u = UPDATES[i], num = u.tab ? no(u.tab) : '';
       var inner = '<span class="hbadge ' + u.cls + '">' + esc(u.tag) + '</span>' +
         '<span class="htxt">' + esc(u.text) + '</span>' +
-        '<span class="hsub">' + (num ? esc(num) + ' 탭' : '자동') + '</span>';
+        '<span class="hsub' + (u.name ? ' wide' : '') + '">' +
+          (num ? esc(num) + (u.name ? ' <span class="hsn">' + esc(u.name) + '</span><span class="hsw"> 탭</span>' : ' 탭') : '자동') +
+        '</span>';
+      /* 하위 탭까지 바로 여는 줄(멘트)은 05 탭의 응대 멘트 화면으로 넘깁니다 */
       html += u.tab
-        ? '<button class="hrow" type="button" data-go="' + esc(u.tab) + '" title="' + esc(u.text) + ' — 바로 보기">' + inner + '</button>'
+        ? '<button class="hrow" type="button" data-go="' + esc(u.tab) + '"' +
+          (u.sub === 'ment' ? ' data-ment-open="1"' : '') +
+          ' title="' + esc(u.text + (u.name ? ' — ' + num + ' ' + u.name + '에서 열기' : ' — 바로 보기')) + '">' + inner + '</button>'
         : '<div class="hrow static">' + inner + '</div>';
     }
     /* v137 — 카드 아래에 있던 버전·안내 줄은 지웠습니다.
