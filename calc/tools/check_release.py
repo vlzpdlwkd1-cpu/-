@@ -598,6 +598,37 @@ def main():
     check("갤럭시 S21 배터리 71,500원 반영" in std and '바뀐 내용은 왼쪽 위' not in std,
           "v137: 단일 파일 배포본에도 같음")
 
+    # ── ㉒ v144 — 홈 '단가' 줄 아코디언(바뀐 내역 한 줄 펼치기) ────────────
+    check("var PC_STATE = 'idle';" in index and "SB.get('price-changes')" in index,
+          "v144: 홈이 data/price-changes.json 을 읽어 단가 줄 요약을 그림")
+    check("function prSummary()" in index and "function prAcHtml()" in index and "function prLoad()" in index,
+          "v144: 요약·펼친 목록·불러오기 함수")
+    check('<div class="hrow hprice' in index and 'data-price-toggle="1"' in index
+          and 'aria-controls="homePriceAc"' in index,
+          "v144: 단가 줄에 화살표(펼치기) 버튼")
+    check('<div class="hac" id="homePriceAc"' in index and "pcOpen ? '' : ' hidden'" in index,
+          "v144: 접힌 채로 시작하는 펼침 상자")
+    check('<button class="hpg" type="button" data-go="' in index,
+          "v144: 화살표와 따로 움직이는 [02 탭] 버튼")
+    check("if(b.hasAttribute('data-price-toggle')){ togglePrice(); return; }" in index,
+          "v144: 화살표를 누르면 02 로 가지 않고 그 자리에서 펼침")
+    check("if(b.hasAttribute('data-price-model')){ openPriceModel(b); return; }" in index
+          and "window.__repairJump(code, key ? [key] : null)" in index,
+          "v144: 펼친 줄을 누르면 02 에서 그 기종을 바로 열어 줌")
+    check(".hrow.hprice{padding:0;gap:0;align-items:stretch;overflow:hidden}" in read(css_path),
+          "v144: 단가 줄 — 화살표·[02 탭] 배치 스타일")
+    check(".hpr .prnm{flex:1 1 auto;min-width:0" in read(css_path)
+          and ".hpr .prp{flex:none" in read(css_path),
+          "v144: 펼친 목록이 한 줄에 1건(이름만 줄어들고 금액은 그대로)")
+    check(".hprice.on .hchev{transform:rotate(180deg)}" in read(css_path),
+          "v144: 펼치면 화살표가 위로")
+    check(".hprice .hpt .prpt, .hpr .prpt{display:none}" in read(css_path),
+          "v144: 360 미니창에서는 부품 이름만 숨김(잘림 없이)")
+    check("갤럭시 S21 배터리 71,500원 반영" in index and "갤럭시 S21 배터리 71,500원 반영" in std,
+          "v144: 자료를 못 읽으면 기존 문구를 그대로(폴백)")
+    check('data-price-toggle="1"' in std and 'id="homePriceAc"' in std,
+          "v144: 단일 파일 배포본에도 펼치기")
+
     print()
     if fails:
         print("RESULT: FAIL %d / %d" % (len(fails), len(oks) + len(fails)))

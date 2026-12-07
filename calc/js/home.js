@@ -4,6 +4,9 @@
      알아보는 날짜: 2026-12-09 · 2026.12.09 · 12/09 · 12월 9일 (연도가 없으면 다가오는 날로 봅니다)
    · 메모가 없으면 안내만 보여 줍니다 — 예시 고객·가짜 일정은 넣지 않습니다.
    · 바뀐 단가·자료 세 줄은 실제 배포 이력에서 고른 것입니다(버전을 올릴 때 함께 봅니다).
+   · v144 — `단가` 줄은 data/price-changes.json 을 읽어 요약을 보여 주고,
+     옆 화살표(▾)를 누르면 02 탭으로 가지 않고 그 자리에서 바뀐 내역을 한 줄에 1건씩 펼칩니다.
+     펼친 줄을 누르면 02 예상수리비에서 그 기종이 바로 열립니다. 자료를 못 읽으면 기존 문구 그대로.
    · 다음 버전의 통합 검색(Ctrl+K)이 이 화면 위에 얹히기 쉽게, 홈은 자기 데이터만 스스로 그립니다. */
 (function(){
   'use strict';
@@ -22,6 +25,16 @@
     { tag: '보안', cls: 'sec', text: '초대코드 5회 틀리면 5분 잠금', tab: '' }
   ];
 
+  /* ── v144 · 단가 변경 내역 (data/price-changes.json) ──
+     목록은 오래된 것부터 쌓이므로 뒤집어 최근 것을 위에 놓습니다. */
+  var PC_STATE = 'idle';          /* idle · ok · error */
+  var PC_META = {}, PC_LIST = [];
+  var pcOpen = false;             /* 화살표로 펼친 상태 */
+  var PR_PART = [                 /* 단가표(02) 부품 키와 맞춥니다 */
+    [/배터리/, 'bat'], [/후면/, 'back'], [/메인보드|메인/, 'mb'],
+    [/액정/, 'main'], [/옥타|단품/, 'octa'], [/서브/, 'sub']
+  ];
+
   var schedBox = document.getElementById('homeSched');
   var updBox = document.getElementById('homeUpd');
   var memoBox = document.getElementById('homeMemo');
@@ -35,6 +48,110 @@
     });
   }
   function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function won(n){
+    n = Number(n);
+    if(!isFinite(n) || !n) return '';
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function prKind(c){
+    var t = String((c && c.type) || '').toLowerCase();
+    return (t === 'down' || t === 'new') ? t : 'up';
+  }
+  function prGap(c){
+    var d = (c && c.diff != null) ? Number(c.diff) : NaN;
+    if(!isFinite(d)) d = (Number(c && c.after) || 0) - (Number(c && c.before) || 0);
+    return d || 0;
+  }
+  /* 화면에는 '갤럭시 '를 빼고 짧게 — 좁은 창에서도 잘리지 않게 */
+  function prName(c){ return String((c && (c.name || c.model)) || '').replace(/^갤럭시\s+/, ''); }
+  function prPart(c){ return String((c && c.part) || ''); }
+  function prDate(s){
+    var p = String(s || '').split('-');
+    return p.length === 3 ? (p[0] + '.' + p[1] + '.' + p[2]) : String(s || '');
+  }
+  function prPartKey(c){
+    var p = prPart(c), i;
+    for(i = 0; i < PR_PART.length; i++){ if(PR_PART[i][0].test(p)) return PR_PART[i][1]; }
+    return '';
+  }
+  /* 단가 줄 요약 — 가장 최근 건(마지막 항목)의 이름·부품·금액. 자료가 없으면 '' (기존 문구 사용) */
+  function prSummary(){
+    if(PC_STATE !== 'ok' || !PC_LIST.length) return '';
+    var last = PC_LIST[PC_LIST.length - 1], kind = prKind(last);
+    var html = esc(prName(last));
+    if(prPart(last)) html += ' <i class="prpt">' + esc(prPart(last)) + '</i>';
+    html += ' ' + (won(last.after)
+      ? (kind === 'new' ? '추가 ' : '') + won(last.after) + '원'
+      : (kind === 'new' ? '신규' : '—'));
+    return html;
+  }
+  /* 펼친 목록 — 한 줄에 1건씩 */
+  function prAcHtml(){
+    if(PC_STATE === 'idle') return '<div class="hac-meta">단가 변경 내역을 불러오는 중…</div>';
+    if(PC_STATE === 'error'){
+      return '<div class="hac-meta">변경 내역을 불러오지 못했습니다 · ' +
+        esc(no('repair') || '02') + ' 예상수리비 탭에서 볼 수 있어요</div>';
+    }
+    if(!PC_LIST.length) return '<div class="hac-meta">기록된 단가 변경이 없습니다</div>';
+    var meta = prDate(PC_META.checked || PC_META.basis), out = '', i;
+    out += '<div class="hac-meta">' + (meta ? esc(meta) + ' 대조 · ' : '') +
+      '변경 <b>' + PC_LIST.length + '건</b></div>';
+    for(i = PC_LIST.length - 1; i >= 0; i--){
+      var c = PC_LIST[i], kind = prKind(c), pr, bd, g;
+      if(kind === 'new'){
+        pr = '추가 ' + (won(c.after) ? won(c.after) + '원' : '—');
+        bd = '<span class="prd new">신규</span>';
+      } else {
+        g = prGap(c);
+        pr = (won(c.before) || '—') + ' → ' + (won(c.after) ? won(c.after) + '원' : '—');
+        bd = '<span class="prd ' + (g >= 0 ? 'up' : 'down') + '">' +
+          (g >= 0 ? '+' : '-') + won(Math.abs(g)) + '</span>';
+      }
+      out += '<button class="hpr" type="button" data-price-model="' + esc(c.model || '') + '"' +
+        ' data-price-part="' + esc(prPartKey(c)) + '"' +
+        ' title="' + esc(prName(c) + ' — ' + (no('repair') || '02') + ' 예상수리비에서 열기') + '">' +
+        '<span class="prnm">' + esc(prName(c)) + '</span>' +
+        (prPart(c) ? '<span class="prpt">' + esc(prPart(c)) + '</span>' : '') +
+        '<span class="prp">' + pr + '</span>' + bd + '</button>';
+    }
+    return out;
+  }
+  function prLoad(){
+    if(!(window.SB && SB.get)){ PC_STATE = 'error'; return; }
+    PC_STATE = 'idle';
+    SB.get('price-changes').then(function(d){
+      PC_META = (d && typeof d === 'object') ? d : {};
+      var raw = Array.isArray(PC_META.changes) ? PC_META.changes : [];
+      PC_LIST = raw.filter(function(c){ return c && (c.model || c.name); });
+      PC_STATE = 'ok';
+      renderUpd();
+    }).catch(function(){
+      PC_STATE = 'error';
+      renderUpd();
+    });
+  }
+  function togglePrice(){
+    pcOpen = !pcOpen;
+    renderUpd();
+    if(pcOpen && updBox){ try{ updBox.scrollTop = 0; }catch(e){} }
+    var tb = updBox ? updBox.querySelector('[data-price-toggle]') : null;
+    if(tb){ try{ tb.focus({ preventScroll: true }); }catch(e){ try{ tb.focus(); }catch(e2){} } }
+  }
+  /* 펼친 줄 → 02 예상수리비에서 그 기종(부품까지) 바로 열기 */
+  function openPriceModel(b){
+    var code = b.getAttribute('data-price-model') || '';
+    var key = b.getAttribute('data-price-part') || '';
+    goTab('repair');
+    if(!code) return;
+    var tries = 0;
+    (function jump(){
+      if(window.__repairJump){
+        try{ window.__repairJump(code, key ? [key] : null); }catch(e){}
+        return;
+      }
+      if(++tries < 25) setTimeout(jump, 80);   /* 02 화면이 아직 준비 전이면 잠깐 기다립니다 */
+    })();
+  }
   /* 탭 번호는 사용자가 순서를 바꾸면 달라지므로 화면의 번호를 그대로 읽어 씁니다 */
   function no(id){
     var b = document.querySelector('.tab[data-tab="' + id + '"] .tnum');
@@ -164,7 +281,22 @@
     if(!updBox) return;
     if(verEl) verEl.textContent = appVer();
     var html = '', i;
-    for(i = 0; i < UPDATES.length; i++){
+    /* ① 단가 줄 — 요약 + 화살표(펼치기) + [02 탭](이동). 자료를 못 읽으면 기존 문구 그대로 */
+    var u0 = UPDATES[0], num0 = u0.tab ? no(u0.tab) : '', sum = prSummary();
+    var cnt = (PC_STATE === 'ok' && PC_LIST.length > 1)
+      ? '<span class="hcnt">외 ' + (PC_LIST.length - 1) + '건</span>' : '';
+    html += '<div class="hrow hprice' + (pcOpen ? ' on' : '') + '">' +
+      '<button class="hpt" type="button" data-price-toggle="1" aria-expanded="' + (pcOpen ? 'true' : 'false') + '"' +
+        ' aria-controls="homePriceAc" title="' + (pcOpen ? '바뀐 단가 내역 접기' : '바뀐 단가 내역 펼치기') + '">' +
+        '<span class="hbadge ' + u0.cls + '">' + esc(u0.tag) + '</span>' +
+        '<span class="htxt">' + (sum || esc(u0.text)) + '</span>' + cnt +
+        '<span class="hchev" aria-hidden="true">▾</span>' +
+      '</button>' +
+      (u0.tab ? '<button class="hpg" type="button" data-go="' + esc(u0.tab) + '"' +
+        ' title="' + esc(num0) + ' 예상수리비 탭으로 이동">' + esc(num0 || '02') + ' 탭</button>' : '') +
+    '</div>' +
+    '<div class="hac" id="homePriceAc"' + (pcOpen ? '' : ' hidden') + '>' + prAcHtml() + '</div>';
+    for(i = 1; i < UPDATES.length; i++){
       var u = UPDATES[i], num = u.tab ? no(u.tab) : '';
       var inner = '<span class="hbadge ' + u.cls + '">' + esc(u.tag) + '</span>' +
         '<span class="htxt">' + esc(u.text) + '</span>' +
@@ -216,8 +348,11 @@
 
   /* 카드 안의 바로가기 — 탭 버튼을 그대로 눌러 기존 전환 로직을 씁니다 */
   page.addEventListener('click', function(e){
-    var t = e.target, b = (t && t.closest) ? t.closest('[data-go],[data-memo],[data-memo-new]') : null;
+    var t = e.target, b = (t && t.closest)
+      ? t.closest('[data-go],[data-memo],[data-memo-new],[data-price-toggle],[data-price-model]') : null;
     if(!b || !page.contains(b)) return;
+    if(b.hasAttribute('data-price-toggle')){ togglePrice(); return; }
+    if(b.hasAttribute('data-price-model')){ openPriceModel(b); return; }
     if(b.hasAttribute('data-memo-new')){ openMemo('', true); return; }
     if(b.hasAttribute('data-memo')){ openMemo(b.getAttribute('data-memo'), false); return; }
     var go = b.getAttribute('data-go');
@@ -225,6 +360,8 @@
   });
 
   try{ render(); }catch(e){}
+  /* 단가 변경 내역은 화면을 먼저 그린 뒤 조용히 채웁니다(못 읽어도 기존 문구가 남습니다) */
+  try{ prLoad(); }catch(e){}
   window.addEventListener('focus', function(){ if(page.classList.contains('on')) render(); });
   document.addEventListener('visibilitychange', function(){
     if(!document.hidden && page.classList.contains('on')) render();

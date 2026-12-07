@@ -3527,6 +3527,56 @@
   .hgrid2 .hno{font-size:9.5px;font-weight:800;color:var(--accent);letter-spacing:.02em}
   .hgrid2 .hnm{max-width:100%;font-size:12px;font-weight:800;letter-spacing:-.03em;color:var(--ink);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* ══════════ v144 · 단가 줄 펼치기(아코디언) ══════════
+     · 단가 줄: [단가] 요약 … ▾ [02 탭] — 화살표는 그 자리에서 펼치기, [02 탭]은 이동.
+     · 펼친 목록: 한 줄에 1건 — 이름 · 부품 · 이전 → 이후 · 차액. 줄을 누르면 02 에서 그 기종을 엽니다.
+     · 360 미니창에서는 부품 이름만 숨겨 한 줄에 다 들어가게 합니다(잘림 없이). */
+  .hrow.hprice{padding:0;gap:0;align-items:stretch;overflow:hidden}
+  .hprice .hpt{display:flex;align-items:center;gap:7px;flex:1 1 auto;min-width:0;min-height:33px;
+    padding:6px 3px 6px 9px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .hprice .hpt:active{background:rgba(30,86,196,.08)}
+  .hprice .hpt:focus-visible{outline:2px solid var(--accent-line);outline-offset:-2px;border-radius:9px}
+  .hprice .htxt i{font-style:normal;font-weight:700;color:var(--ink-dim)}
+  .hprice .hcnt{flex:none;font-size:10px;font-weight:800;color:var(--ink-faint);white-space:nowrap}
+  .hprice .hchev{flex:none;width:13px;text-align:center;font-size:9.5px;font-weight:800;color:var(--accent);
+    transition:transform .16s ease}
+  .hprice.on .hchev{transform:rotate(180deg)}
+  .hprice .hpg{flex:none;align-self:center;margin:0 5px 0 3px;height:23px;padding:0 8px;border-radius:999px;
+    border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);
+    font:inherit;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer}
+  .hprice .hpg:active{background:rgba(30,86,196,.2)}
+  .hac{margin-top:2px;padding:5px 6px 6px;border-radius:10px;background:rgba(255,255,255,.9);
+    border:1px solid var(--accent-line)}
+  .hac[hidden]{display:none}
+  .hac-meta{padding:0 3px 3px;font-size:9.5px;font-weight:700;color:var(--ink-faint);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hac-meta b{color:var(--ink-dim);font-weight:800}
+  .hpr{display:flex;align-items:center;gap:6px;width:100%;min-height:24px;padding:3px 5px;border:0;
+    border-radius:7px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .hpr:hover{background:rgba(30,86,196,.07)}
+  .hpr:active{background:rgba(30,86,196,.14)}
+  .hpr:focus-visible{outline:2px solid var(--accent-line);outline-offset:-1px}
+  .hpr .prnm{flex:1 1 auto;min-width:0;font-size:11px;font-weight:800;letter-spacing:-.02em;color:var(--ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hpr .prpt{flex:none;max-width:40%;font-size:9.5px;font-weight:700;color:var(--ink-faint);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hpr .prp{flex:none;font-size:10px;font-weight:700;color:var(--ink-dim);
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .hpr .prd{flex:none;min-width:42px;text-align:right;font-size:10px;font-weight:800;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .hpr .prd.up{color:#B3453A}
+  .hpr .prd.down{color:#1F7A4D}
+  .hpr .prd.new{color:var(--accent)}
+  @media (max-width:430px){
+    .hprice .hpt .prpt, .hpr .prpt{display:none}
+    .hpr{gap:5px}
+  }
+  @media (min-width:700px){
+    .hpr .prnm{font-size:11.5px}
+    .hpr .prp{font-size:10.5px}
+    .hac-meta{font-size:10px}
+  }
   @media (min-width:700px){
     .home{display:flex;overflow:hidden;padding:4px 18px calc(12px + env(safe-area-inset-bottom))}
     .home-grid{flex:1 1 auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
