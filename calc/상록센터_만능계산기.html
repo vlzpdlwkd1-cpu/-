@@ -3795,8 +3795,10 @@
   .tabs.folded::after:active{background:var(--accent-soft)}
   @media (max-width:430px){
     .tabs.folded{margin:6px 9px 7px;gap:5px;padding:4px}
-    .tabs.folded .tab.on{height:34px;padding:0 4px;font-size:10.2px;flex-direction:column;justify-content:center;gap:0}
-    .tabs.folded::after{height:27px;padding:0 7px;font-size:9.5px}
+    /* 접힌 줄은 폭이 좁아도 한 줄 그대로 — 세로 공간을 아끼는 것이 목적입니다 */
+    .tabs.folded .tab.on{height:26px;padding:0 7px;font-size:10.2px;flex-direction:row;justify-content:flex-start;gap:4px}
+    .tabs.folded .tab.on .tnum{font-size:8.2px}
+    .tabs.folded::after{height:26px;padding:0 7px;font-size:9.5px}
   }
   /* 좁은 창(360 미니창·폰)에서 [접기] 버튼 글씨는 숨기고 화살표만 — 위쪽 줄이 넘치지 않게 */
   @media (max-width:620px){ .lbl-fold{display:none} #foldBtn{padding:0 8px} }
@@ -3912,6 +3914,21 @@
   @media (max-width:639px) and (max-height:600px){
     .memo-list{height:96px;max-height:96px}
     .memo-item{min-height:44px}
+  }
+  /* 좁은 창에서는 목록·편집창·폴더 줄이 각자 제 높이를 지키고, 넘치면 화면이 스크롤됩니다.
+     (높이를 억지로 맞추면 편집창 아래 버튼 줄이 폴더 줄 밑으로 깔려 겹쳐 보였습니다) */
+  @media (max-width:639px){
+    #page-memo{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+    #page-memo::-webkit-scrollbar{display:none}
+    #page-memo .memo-wrap{min-height:0}
+    #page-memo .memo-main{flex:0 0 auto;min-height:0}
+    #page-memo .memo-side{flex:0 0 auto;min-height:0}
+    #page-memo .memo-edit{flex:0 0 auto;min-height:0;overflow:hidden}
+    #page-memo .memo-body,#page-memo #memoBody,#page-memo #memoHL{min-height:64px}
+    #page-memo .memo-folder{flex:0 0 auto}
+  }
+  @media (max-width:639px) and (max-height:600px){
+    #page-memo .memo-body,#page-memo #memoBody,#page-memo #memoHL{min-height:52px}
   }
 
   /* ══════════ v138 · 위쪽 [새 창] 버튼 (큰 창 + 작은 창 함께 쓰기) ══════════ */
