@@ -4249,6 +4249,130 @@
     .pcv-body{padding:10px 11px}
     .pcv-note{padding:7px 11px calc(9px + env(safe-area-inset-bottom));font-size:8.5px}
   }
+
+  /* ══════════ v149 · 05 유용한 정보 > 상황별 고객 응대 멘트 자판기 ══════════
+     · 카드 = 분류 배지·아이콘 + 제목 + 상황 + [말로 설명]+말투 복사 + [문자·카톡]+문자 복사 + ⚠️ 주의
+     · 360·240 미니창에서는 1열(글씨 작게), 760px 넓은 창에서는 2열 */
+  .isub.mn{gap:6px}
+  .mn-head{gap:6px}
+  .mn-count{flex:none;font-size:9.5px;font-weight:800;color:rgba(24,34,52,.42);font-variant-numeric:tabular-nums}
+  .mn-add{flex:none;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--accent-line);
+    background:var(--accent-soft);color:var(--accent);font:inherit;font-size:10.5px;font-weight:900;
+    letter-spacing:-.02em;cursor:pointer;white-space:nowrap}
+  .mn-add:active{background:rgba(30,86,196,.2)}
+  .mn-sub{flex:none;margin:-2px 2px 0;font-size:9.5px;font-weight:600;color:var(--ink-faint);letter-spacing:-.02em}
+  .mn-search{flex:none}
+  .mn-search > input{width:100%;height:36px;border-radius:11px;padding:0 32px 0 30px;
+    border:1px solid rgba(30,86,196,.22);background:rgba(255,255,255,.94);color:var(--ink);
+    font:inherit;font-size:12.5px;font-weight:700;letter-spacing:-.01em;
+    -webkit-appearance:none;appearance:none;box-shadow:inset 0 1px 2px rgba(24,52,110,.05)}
+  .mn-search > input::-webkit-search-cancel-button{display:none}
+  .mn-search > input::placeholder{color:var(--ink-faint);font-weight:600;font-size:11px;letter-spacing:-.02em}
+  .mn-search > input:focus{outline:none;border-color:rgba(30,86,196,.65);background:#fff;box-shadow:0 0 0 3px rgba(30,86,196,.12)}
+
+  .mn-chips{flex:none;display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;padding:1px 1px 2px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .mn-chips::-webkit-scrollbar{display:none}
+  .mn-chip{flex:none;height:27px;padding:0 11px;border-radius:999px;border:1px solid rgba(30,86,196,.24);
+    background:rgba(255,255,255,.92);color:var(--ink-dim);font:inherit;font-size:10.5px;font-weight:800;
+    letter-spacing:-.03em;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s}
+  .mn-chip.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));border-color:transparent;color:#fff;
+    box-shadow:0 4px 12px -9px rgba(30,86,196,.95)}
+  .mn-chip.mine.on{background:linear-gradient(180deg,#8E6AE0,#6146B8)}
+
+  .mn-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    display:flex;flex-direction:column;gap:7px;padding:1px 1px 4px;scrollbar-width:none}
+  .mn-list::-webkit-scrollbar{display:none}
+
+  .mn-card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:9px 10px 10px;
+    box-shadow:var(--shadow);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .mn-top{display:flex;align-items:flex-start;gap:8px}
+  .mn-ic{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;border:1px solid transparent}
+  .mn-ic svg{width:21px;height:21px;display:block}
+  .mn-ic.tint-blue{background:linear-gradient(180deg,#EDF3FF,#DCE9FF);color:#1E56C4;border-color:rgba(30,86,196,.16)}
+  .mn-ic.tint-amber{background:linear-gradient(180deg,#FFF6EA,#FDEBD5);color:#B9761A;border-color:rgba(196,132,29,.18)}
+  .mn-ic.tint-green{background:linear-gradient(180deg,#EDF7EE,#DCEEE0);color:#2F7D4F;border-color:rgba(47,125,79,.18)}
+  .mn-ic.tint-sky{background:linear-gradient(180deg,#EAF4FB,#DCEDF9);color:#2F6E9E;border-color:rgba(59,118,184,.18)}
+  .mn-ic.tint-violet{background:linear-gradient(180deg,#F3EFFD,#E7E0FA);color:#6146B8;border-color:rgba(107,86,196,.18)}
+  .mn-hd{min-width:0;flex:1 1 auto}
+  .mn-cat{display:inline-block;font-size:9px;font-weight:900;letter-spacing:.02em;color:var(--accent);
+    background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;padding:1px 7px}
+  .mn-title{margin:3px 0 0;font-size:13px;font-weight:900;letter-spacing:-.03em;line-height:1.28;color:var(--ink)}
+  .mn-sit{margin:3px 0 0;font-size:10px;font-weight:600;color:var(--ink-faint);line-height:1.4;letter-spacing:-.02em}
+  .mn-del{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:#fff;
+    color:var(--ink-faint);font:inherit;font-size:10.5px;font-weight:800;line-height:1;cursor:pointer;padding:0}
+  .mn-del:active{background:rgba(192,80,63,.12);color:#B04A34;border-color:rgba(192,80,63,.3)}
+
+  .mn-blk{margin-top:7px;border-radius:10px;padding:7px 9px 8px}
+  .mn-talk{background:rgba(30,86,196,.055);border:1px solid rgba(30,86,196,.14)}
+  .mn-sms{background:#fff;border:1px solid var(--line)}
+  .mn-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .mn-h b{font-size:10px;font-weight:900;letter-spacing:-.02em;color:var(--accent);
+    display:inline-flex;align-items:center;gap:4px;min-width:0}
+  .mn-sms .mn-h b{color:var(--gold)}
+  .mn-em{font-size:11px;line-height:1}
+  .mn-cp{margin-left:auto;flex:none;height:24px;padding:0 10px;border-radius:999px;border:0;
+    background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;font:inherit;
+    font-size:10px;font-weight:900;letter-spacing:-.02em;cursor:pointer;
+    box-shadow:0 4px 10px -8px rgba(30,86,196,.95);transition:background .15s,transform .12s}
+  .mn-cp.gold{background:linear-gradient(180deg,#D89A34,#B9761A);box-shadow:0 4px 10px -8px rgba(185,118,26,.95)}
+  .mn-cp.ok{background:linear-gradient(180deg,#3AA46B,#2F7D4F);box-shadow:none}
+  .mn-cp:active{transform:scale(.97)}
+  .mn-tx{margin:5px 0 0;font-size:12px;font-weight:600;line-height:1.55;color:var(--ink-2);
+    white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+  .mn-tip{margin:7px 0 0;padding-top:6px;border-top:1px dashed rgba(192,80,63,.25);
+    font-size:10px;font-weight:700;line-height:1.45;color:#B04A34;letter-spacing:-.02em}
+
+  .mn-empty{flex:none;padding:18px 10px;text-align:center;font-size:12px;font-weight:700;color:var(--ink-faint)}
+  .mn-empty b{display:block;font-size:12.5px;color:var(--ink-dim);margin-bottom:3px}
+  .mn-empty span{font-size:10.5px;font-weight:600}
+
+  /* 내 멘트 추가 창 — 앱 안에서 그립니다(브라우저 기본 입력창 대신) */
+  .mn-modal{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;
+    padding:10px;background:rgba(12,24,46,.5)}
+  .mn-modal[hidden]{display:none}
+  .mn-box{width:100%;max-width:520px;max-height:calc(100dvh - 24px);overflow-y:auto;background:#fff;
+    border-radius:16px;padding:14px;box-shadow:0 24px 60px -20px rgba(10,26,60,.6)}
+  .mn-box-t{margin:0;font-size:15px;font-weight:900;letter-spacing:-.03em;color:var(--ink)}
+  .mn-box-s{margin:4px 0 10px;font-size:10.5px;font-weight:600;line-height:1.5;color:var(--ink-faint);letter-spacing:-.02em}
+  .mn-f{display:block;margin-bottom:8px}
+  .mn-f > span{display:block;font-size:10px;font-weight:900;color:var(--ink-dim);margin-bottom:3px;letter-spacing:-.02em}
+  .mn-f input,.mn-f textarea{width:100%;border:1px solid rgba(30,86,196,.22);background:#F8FBFF;border-radius:10px;
+    padding:8px 10px;font:inherit;font-size:12px;font-weight:600;color:var(--ink);-webkit-appearance:none;appearance:none}
+  .mn-f textarea{resize:vertical;min-height:62px;line-height:1.5}
+  .mn-f input:focus,.mn-f textarea:focus{outline:none;border-color:rgba(30,86,196,.65);background:#fff;
+    box-shadow:0 0 0 3px rgba(30,86,196,.12)}
+  .mn-box-btns{display:flex;gap:6px;margin-top:10px}
+  .mn-box-btns button{flex:1 1 0;height:38px;border-radius:11px;font:inherit;font-size:12.5px;font-weight:900;
+    letter-spacing:-.02em;cursor:pointer;border:1px solid transparent}
+  .mn-no{background:#F1F5FB;border-color:var(--line);color:var(--ink-dim)}
+  .mn-ok{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff}
+
+  @media (min-width:760px){
+    .mn-list{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:start}
+    .mn-card{padding:11px 12px 12px}
+    .mn-tx{font-size:12.5px}
+    .mn-title{font-size:13.5px}
+  }
+  @media (max-width:430px){
+    .mn-card{padding:8px 9px 9px}
+    .mn-ic{width:32px;height:32px;border-radius:10px}
+    .mn-ic svg{width:19px;height:19px}
+    .mn-title{font-size:12.5px}
+    .mn-tx{font-size:11.5px}
+    .mn-tip{font-size:9.5px}
+    .mn-cp{height:23px;padding:0 9px;font-size:9.5px}
+    .mn-chip{height:25px;padding:0 9px;font-size:10px}
+    .mn-sub{font-size:9px}
+  }
+  @media (max-width:260px){
+    .mn-ic{width:28px;height:28px;border-radius:9px}
+    .mn-ic svg{width:17px;height:17px}
+    .mn-top{gap:6px}
+    .mn-h b{font-size:9.5px}
+    .mn-tx{font-size:11px}
+    .mn-add{padding:0 8px;font-size:10px}
+  }
 </style>
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
@@ -7108,6 +7232,183 @@ window.__SB_DATA__ = {"repair-prices":[
       "note": "공식 봇 용량별 단가 추가"
     }
   ]
+},"ment":{
+  "version": "v149",
+  "note": "상황별 고객 응대 멘트 — 문구만 고칠 때는 이 파일만 수정하면 됩니다(스크립트는 그대로).",
+  "cats": [
+    { "id": "wait", "name": "대기·지연", "tint": "blue" },
+    { "id": "money", "name": "요금·비용", "tint": "amber" },
+    { "id": "recall", "name": "재콜·재수리", "tint": "green" },
+    { "id": "data", "name": "데이터·초기화", "tint": "sky" },
+    { "id": "stock", "name": "제품·재고", "tint": "violet" }
+  ],
+  "items": [
+    {
+      "id": "wait-delay",
+      "cat": "wait",
+      "icon": "hourglass",
+      "title": "A/S 지연 (장시간 대기)",
+      "sit": "방문이 몰려 오래 기다리시게 될 때",
+      "kw": "대기 지연 오래 기다림 순서 밀림 시간 소요 방문 몰림",
+      "talk": "고객님, 바쁘신 시간 내서 오셨는데 오래 기다리시게 해서 죄송합니다. 지금 방문이 겹쳐 수리 순서가 조금 밀렸고, ○○님 순서는 ○번째입니다. 시작까지 ○○분 정도 걸릴 것으로 보이고, 시작할 때와 마칠 때 바로 말씀드리겠습니다. 급하신 일정이 있으시면 말씀 주시는 대로 맞춰 드리겠습니다.",
+      "sms": "고객님, 대기 시간이 길어져 불편을 드려 죄송합니다. 현재 ○번째 순서이며 시작까지 약 ○○분 예상됩니다. 수리 시작과 완료 시점에 바로 연락드리겠습니다.",
+      "tip": "'혼자만 대기하는 게 아니다'·'다른 손님 탓' 대신 센터가 먼저 사과"
+    },
+    {
+      "id": "money-warranty",
+      "cat": "money",
+      "icon": "calendar",
+      "title": "보증기간이 지난 제품 (유상 안내)",
+      "sit": "보증기간이 지나 유상으로 안내드려야 할 때",
+      "kw": "보증기간 경과 유상 무상 기간 만료 구매일 지난 제품",
+      "talk": "고객님, 오래 쓰신 제품에 증상이 생기면 수리비까지 부담되셔서 속상하신 마음 충분히 공감합니다. 제품은 사용 기간이 길어지면 부품이 자연스럽게 마모되어 고장이 생길 수 있어, 품질보증기간을 적용해 무상·유상을 안내드리고 있습니다. 이번에는 보증기간이 지나 유상으로 안내드리게 되었고, 교체한 부품에는 1년 재보증이 적용됩니다. 수리 범위를 최소로 잡은 견적도 함께 드릴게요.",
+      "sms": "고객님, 수리 안내드립니다. 품질보증기간이 지난 제품은 서비스 기준을 적용해 유상으로 진행되며, 교체 부품에는 1년 재보증이 적용됩니다. 수리 범위와 금액을 안내드리니 확인 후 결정해 주세요.",
+      "tip": "'기준이 그렇습니다' 대신 '서비스 기준을 적용해 안내드리고 있어 양해 부탁드립니다'"
+    },
+    {
+      "id": "money-price",
+      "cat": "money",
+      "icon": "receipt",
+      "title": "수리비가 너무 비싸다 (비용 항의)",
+      "sit": "견적을 듣고 비용이 부담된다고 하실 때",
+      "kw": "비용 수리비 금액 견적 비싸다 할인 공임 부품값 카드 청구할인 삼성케어플러스",
+      "talk": "고객님, 수리받으시려고 알아보셨는데 비용이 부담되시는 마음 충분히 이해합니다. 안내드린 금액은 부품값과 공임이 함께 포함된 금액이라 제가 임의로 조정해 드리기는 어렵습니다. 대신 꼭 필요한 부품만 교체하는 방법, 동시교체로 공임을 한 번만 내는 방법, 삼성케어플러스나 카드 청구할인까지 함께 비교해서 가장 적게 나오는 쪽으로 다시 정리해 드리겠습니다.",
+      "sms": "고객님, 수리비 안내드립니다. 안내드린 금액은 부품값과 공임이 포함된 금액입니다. 필요한 부분만 진행하거나 동시교체로 공임을 줄이는 방법이 있으니, 원하시면 다시 견적을 정리해 드리겠습니다.",
+      "tip": "'깎아 드릴게요' 식 약속 금지 — 대안은 수리 범위·할인으로"
+    },
+    {
+      "id": "money-new",
+      "cat": "money",
+      "icon": "sparkle-phone",
+      "title": "구입한 지 얼마 안 된 제품 (단기 고장)",
+      "sit": "산 지 얼마 안 됐는데 유상이라 이해하지 못하실 때",
+      "kw": "새 제품 단기 고장 얼마 안 됨 신품 구입 반품 교환 판매처",
+      "talk": "고객님, 구입하신 지 얼마 되지 않았는데 증상이 생겨 많이 불편하셨겠습니다. 품질보증기간이 지난 경우에는 서비스 기준을 적용해 유상으로 안내드리고 있어 양해 부탁드립니다. 구매일과 구매처를 알려주시면 무상 적용이 가능한 부분이 있는지 다시 확인해 드리고, 판매처의 반품·교환 기준에 해당하는지도 함께 확인해 드리겠습니다.",
+      "sms": "고객님, 수리 안내드립니다. 품질보증기간이 지난 제품은 유상으로 진행됩니다. 구매일·구매처를 회신 주시면 무상 적용 가능 여부와 판매처 반품·교환 기준 해당 여부를 함께 확인해 안내드리겠습니다.",
+      "tip": "단기 고장도 '보증기간 기준'임을 설명 — '제품 불량' 단정 표현 금지"
+    },
+    {
+      "id": "money-crack",
+      "cat": "money",
+      "icon": "crack",
+      "title": "액정 파손 (과실 미인정 항의)",
+      "sit": "떨어뜨려 깨졌는데 제품이 약하다고 하실 때",
+      "kw": "액정 파손 깨짐 과실 충격 OCTA 단품 강화유리 케이스 제품이 약하다",
+      "talk": "고객님, 쓰시다가 액정이 깨지면 정말 속상하신 마음 충분히 공감합니다. 휴대폰은 들고 다니며 쓰는 제품이라 외부 압력이나 충격에 의해 파손이 생길 수 있습니다. 현재 제품 상태를 기준으로 설명드리면 액정 파손으로 확인되어 유상 수리로 안내드리고 있습니다. 다만 액정 전체를 바꾸지 않고 OCTA 단품으로 수리할 수 있는 경우 그 방법으로 비용을 줄여 드리고, 교체한 부품에는 1년 재보증이 적용됩니다.",
+      "sms": "고객님, 액정 수리 안내드립니다. 현재 제품 상태 기준으로 액정 파손이 확인되어 유상으로 진행됩니다. 액정 전체 교체 대신 OCTA 단품 수리로 비용을 줄일 수 있는지 확인해 드리고, 교체 부품에는 1년 재보증이 적용됩니다.",
+      "tip": "'고객 과실'·'고객 잘못' 단정 표현 금지 — '현재 제품 상태 기준'으로 설명"
+    },
+    {
+      "id": "money-private",
+      "cat": "money",
+      "icon": "wrench",
+      "title": "사설 수리 이력",
+      "sit": "다른 곳에서 고친 흔적이 확인될 때",
+      "kw": "사설 수리 이력 비정품 부품 공식 서비스 제한 무상 제한",
+      "talk": "고객님, 확인해 보니 예전에 공식 서비스가 아닌 곳에서 수리하신 이력이 있습니다. 이런 경우에는 서비스 기준상 무상 수리가 제한되고, 부품 상태에 따라 유상으로 진행됩니다. 지금 상태에서 정상적으로 쓰실 수 있는 범위와 수리 가능한 부분을 정확히 점검해서 안내드리겠습니다.",
+      "sms": "고객님, 제품 확인 결과 비공식 수리 이력이 확인되었습니다. 서비스 기준상 무상 수리가 제한되며, 부품 상태에 따라 유상으로 진행됩니다. 점검 후 수리 가능 범위와 비용을 안내드리겠습니다.",
+      "tip": "'왜 사설에서 고치셨냐'는 비난조 금지 — 확인된 상태 기준으로만"
+    },
+    {
+      "id": "money-combo",
+      "cat": "money",
+      "icon": "combo",
+      "title": "동시교체 공임 절감",
+      "sit": "배터리만·액정만 하려는데 함께 하면 공임이 줄어들 때",
+      "kw": "동시교체 공임 절감 배터리 액정 같이 교체 결합 할인",
+      "talk": "고객님, 지금 배터리만 교체하시면 나중에 액정을 따로 하실 때 공임이 한 번 더 들어갑니다. 두 부품을 함께 교체하시면 분해·조립 공임이 한 번만 적용되어 전체 비용이 더 적게 나옵니다. 지금 액정 상태도 함께 점검해 드리고, 어느 쪽이 유리한지 비교해서 정하실 수 있게 안내드리겠습니다.",
+      "sms": "고객님, 동시교체 안내드립니다. 배터리와 액정처럼 두 개 이상을 함께 교체하시면 공임이 한 번만 적용되어 따로 진행하실 때보다 총 비용이 낮아집니다. 함께 점검 후 가장 적은 비용으로 견적을 정리해 드리겠습니다.",
+      "tip": "점검 결과와 상관없이 부품을 권하지 않기 — 필요할 때만"
+    },
+    {
+      "id": "recall-in",
+      "cat": "recall",
+      "icon": "recall",
+      "title": "보증 이내 동일고장",
+      "sit": "보증기간 안에 같은 증상으로 다시 오셨을 때",
+      "kw": "재콜 재수리 동일고장 같은 증상 보증 이내 다시 고장 재방문",
+      "talk": "고객님, 같은 증상으로 다시 찾아 주시게 해서 불편을 드려 죄송합니다. 품질보증기간 안에 같은 증상이 다시 발생한 경우에는 재수리로 진행해 드리고 있습니다. 이번에는 증상이 나타나는 조건까지 확인해서 원인을 다시 점검하고, 수리 후에도 같은 증상이 이어지면 바로 연락 주시면 우선으로 확인해 드리겠습니다.",
+      "sms": "고객님, 재수리 안내드립니다. 품질보증기간 내 동일 증상은 재수리로 진행되며, 이번에는 증상 발생 조건까지 함께 점검합니다. 수리 후에도 증상이 반복되면 바로 연락 주시기 바랍니다.",
+      "tip": "'이번엔 확실히' 같은 보장성 표현 대신 '조건까지 점검해 원인 확인'"
+    },
+    {
+      "id": "recall-after",
+      "cat": "recall",
+      "icon": "shield",
+      "title": "보증 이후 동일고장 (1년 재보증)",
+      "sit": "유상 수리 후 같은 고장이 다시 생겼다고 하실 때",
+      "kw": "재보증 1년 재콜 유상 수리 후 동일고장 부품 보증 걱정",
+      "talk": "고객님, 고장이 다시 생기면 수리비가 또 나갈까 걱정되시는 마음 충분히 이해합니다. 유상으로 교체한 부품은 1년 동안 재보증이 적용되어, 그 기간에 같은 부품 때문에 생긴 증상은 무상으로 다시 수리해 드립니다. 이번에는 지난 수리 이력을 확인해서 같은 부분이 원인인지 먼저 점검하고, 재발하지 않도록 확실히 조치하겠습니다.",
+      "sms": "고객님, 재수리 안내드립니다. 유상으로 교체한 부품은 1년 재보증이 적용되어, 기간 내 동일 부품 증상은 무상으로 진행됩니다. 지난 수리 이력을 확인해 원인을 점검하고 결과를 안내드리겠습니다.",
+      "tip": "재보증은 '교체한 부품' 한정 — 제품 전체 보증으로 오해되지 않게"
+    },
+    {
+      "id": "recall-norepro",
+      "cat": "recall",
+      "icon": "signal",
+      "title": "증상 미재현 (소프트웨어·통신)",
+      "sit": "점검했는데 증상이 그대로 나오지 않을 때",
+      "kw": "증상 미재현 재현 안됨 소프트웨어 통신 먹통 멈춤 오류 삼성 멤버스 오류 보내기",
+      "talk": "고객님, 시간 내서 오셨는데 증상이 그대로 보이지 않으면 허탈하실 수 있는데, 불편하신 마음 충분히 이해합니다. 점검 결과 지금은 같은 증상이 재현되지 않았고, 이런 증상은 소프트웨어나 통신 환경에 따라 간헐적으로 나타날 수 있습니다. 증상이 생길 때 삼성 멤버스의 [오류 보내기]로 알려 주시면 이력으로 확인해 드리고, 계속 이어지면 추가 점검으로 다시 안내드리겠습니다.",
+      "sms": "고객님, 점검 결과 현재 증상이 재현되지 않았습니다. 소프트웨어·통신 환경에 따라 간헐적으로 발생할 수 있어, 증상 발생 시 삼성 멤버스 [오류 보내기]로 이력을 남겨 주시면 확인 후 추가 점검을 진행해 드리겠습니다.",
+      "tip": "'예민하다'·'통신은 끊길 수 있다'는 당연한 듯한 표현 금지"
+    },
+    {
+      "id": "data-backup",
+      "cat": "data",
+      "icon": "cloud",
+      "title": "Data 백업 불가 (개인정보 보호)",
+      "sit": "초기화가 필요한데 백업을 못 해 오셨을 때",
+      "kw": "데이터 백업 초기화 개인정보 보호 삼성 클라우드 스마트 스위치 사진 연락처",
+      "talk": "고객님, 이번 수리는 초기화가 필요한 수리라 데이터 백업이 꼭 필요한데, 저희가 대신 옮겨 드리지 못해 불편을 드려 죄송합니다. 개인정보 보호가 강화되면서 고객님의 사진·연락처를 센터에서 열어 보거나 보관할 수 없게 되었습니다. 삼성 클라우드나 스마트 스위치로 미리 옮겨 두시면 수리 후 그대로 복원하실 수 있고, 방법이 어려우시면 순서대로 하나씩 알려드리겠습니다.",
+      "sms": "고객님, 수리 전 데이터 백업 안내드립니다. 개인정보 보호를 위해 센터에서 데이터를 열람·보관할 수 없어, 사진·연락처는 삼성 클라우드 또는 스마트 스위치로 미리 백업해 주셔야 합니다. 백업 없이 진행하실 경우 복구가 불가능합니다.",
+      "tip": "'고객이 데이터 관리를 못 했다'는 표현 금지 — 개인정보 보호 관점으로만"
+    },
+    {
+      "id": "data-account",
+      "cat": "data",
+      "icon": "account",
+      "title": "수리 후 계정 복원",
+      "sit": "초기화된 채로 돌려드릴 때",
+      "kw": "계정 복원 구글 계정 로그인 초기 설정 복원 비밀번호 백업",
+      "talk": "고객님, 수리가 끝나면 초기화된 상태로 전달드리고, 전원을 켜면 초기 설정 화면이 나옵니다. 그때 이전에 쓰시던 구글 계정으로 로그인하시면 백업해 두신 사진·연락처가 그대로 돌아옵니다. 계정 비밀번호가 기억나지 않으시면 수령 전에 미리 확인해 두시는 게 좋습니다.",
+      "sms": "고객님, 수리 완료 후 초기화된 상태로 전달드립니다. 초기 설정에서 이전에 사용하시던 구글 계정으로 로그인하시면 백업된 사진·연락처를 복원하실 수 있습니다. 계정 비밀번호를 미리 확인해 주세요.",
+      "tip": "초기화·계정 안내는 접수 때 한 번 더 — 수령 후 오해 방지"
+    },
+    {
+      "id": "stock-fold",
+      "cat": "stock",
+      "icon": "fold",
+      "title": "폴더블 내구성 불만 (힌지·주름·액정)",
+      "sit": "접히는 부분·힌지·액정 내구성을 항의하실 때",
+      "kw": "폴더블 힌지 주름 접히는 부분 내구성 액정 들뜸 플립 폴드",
+      "talk": "고객님, 접히는 부분이 신경 쓰이셔서 많이 불편하셨겠습니다. 먼저 힌지와 액정 상태를 정확히 점검해 드리고, 현재 제품 상태를 기준으로 설명드리겠습니다. 접힘 자국의 주름은 사용하면서 자연스럽게 나타날 수 있는 부분이고, 힌지 소리나 액정 들뜸은 점검 결과에 따라 무상 또는 유상으로 진행됩니다. 외부 압력이나 충격 등 사용 환경에서 생길 수 있는 부분까지 함께 확인해서 비용을 최소화하는 방법으로 안내드리겠습니다.",
+      "sms": "고객님, 폴더블 제품 점검 안내드립니다. 힌지·접힘 부분·액정 상태를 점검한 뒤 무상 수리 가능 여부를 안내드립니다. 사용 환경에 따라 발생할 수 있는 부분과 수리 범위를 확인해 비용을 줄이는 방법으로 안내드리겠습니다.",
+      "tip": "'이 제품은 원래 그렇다' 금지 — 주름도 점검 결과로 설명"
+    },
+    {
+      "id": "stock-part",
+      "cat": "stock",
+      "icon": "box",
+      "title": "부품 재고 없음 · 타 센터/택배",
+      "sit": "부품이 없어 당일 수리가 어려울 때",
+      "kw": "재고 없음 입고 대기 타센터 택배 접수 부품 없음 당일 수리 불가",
+      "talk": "고객님, 확인해 보니 그 부품이 지금 센터에 재고가 없어 오늘 바로 수리는 어렵습니다. 부품이 들어오면 바로 연락드리고, 오시는 시간에 맞춰 방문 예약을 잡아 드리겠습니다. 가까운 센터에 재고가 있으면 그곳으로 안내드리거나, 택배로 보내 수리받으시는 방법도 있으니 편하신 쪽으로 도와드리겠습니다.",
+      "sms": "고객님, 요청하신 부품이 현재 센터에 재고가 없어 당일 수리가 어렵습니다. 입고 후 순차적으로 연락드리고, 타 센터 방문 또는 택배 접수 중 편하신 방법을 안내드리겠습니다.",
+      "tip": "'언제 들어오나요'에 답 없이 넘기지 않기 — 예상 기간·연락 시점 안내"
+    },
+    {
+      "id": "stock-water",
+      "cat": "stock",
+      "icon": "drop",
+      "title": "침수 · 방수 성능 저하",
+      "sit": "침수 후 수리를 맡기며 방수는 괜찮냐고 물으실 때",
+      "kw": "침수 방수 방진 부식 물에 빠짐 물방울 성능 저하",
+      "talk": "고객님, 제품이 물에 닿아 걱정이 크시겠습니다. 침수된 제품은 내부 부식이 계속 진행될 수 있어서, 수리 후에도 방수 성능은 원래대로 돌아오지 않습니다. 지금 열어서 부식 정도를 확인하고, 고칠 수 있는 부분은 최대한 살려서 진행하겠습니다. 수리 후에도 물에 닿지 않게 사용해 주시고, 이상이 생기면 바로 확인해 드리겠습니다.",
+      "sms": "고객님, 침수 제품 안내드립니다. 침수 후에는 내부 부식이 진행될 수 있고, 개봉 수리 후 방수·방진 성능은 보장되지 않습니다. 수리 후에도 물 접촉을 피해 주시고, 이상 증상이 있으면 바로 연락 주시기 바랍니다.",
+      "tip": "방수 성능 '복원' 약속 금지 — 개봉 수리 후 미보장 안내"
+    }
+  ]
 }};
 </script>
 <script>
@@ -7120,7 +7421,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v148';
+  var VER = 'v149';
   var EMB = window.__SB_DATA__ || {};
   var cache = {};
   function get(name){
@@ -7373,6 +7674,7 @@ window.__SB_DATA__ = {"repair-prices":[
           <button type="button" data-go="calc"><span class="hno" data-no="calc">01</span><span class="hnm">계산기 · 타이머</span></button>
           <button type="button" data-go="memo"><span class="hno" data-no="memo">00</span><span class="hnm">메모장</span></button>
           <button type="button" data-go="park"><span class="hno" data-no="park">07</span><span class="hnm">주차할인</span></button>
+          <button type="button" data-go="info" data-ment-open="1" title="05 유용한 정보 · 상황별 고객 응대 멘트"><span class="hno" data-no="info">05</span><span class="hnm">응대 멘트</span></button>
         </div>
       </section>
       <section class="hcard" aria-label="내 메모 바로가기">
@@ -7876,7 +8178,9 @@ window.__SB_DATA__ = {"repair-prices":[
   <section class="page" id="page-info" role="tabpanel">
     <div class="info">
       <nav class="itabs" role="tablist" aria-label="유용한 정보 하위 메뉴">
-        <button class="itab on" type="button" role="tab" aria-selected="true" data-isub="water">방수 포인트</button>
+        <!-- v149 — 상황별 고객 응대 멘트 자판기 (05 탭을 열면 맨 먼저 보입니다) -->
+        <button class="itab on" type="button" role="tab" aria-selected="true" data-isub="ment" title="상황별 고객 응대 멘트 · 말투/문자 바로 복사">응대 멘트</button>
+        <button class="itab" type="button" role="tab" aria-selected="false" data-isub="water">방수 포인트</button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="grade">달성률 기준</button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="imei"><span class="short">IMEI FAIL</span><span class="long">IMEI CLOUD FAIL</span></button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="qual">기술자격</button>
@@ -7891,7 +8195,27 @@ window.__SB_DATA__ = {"repair-prices":[
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="glossary">서비스 용어집</button>
       </nav>
 
-      <div class="isub on" id="isub-water" role="tabpanel" aria-label="방수 포인트">
+      <!-- ══════════ v149 · 상황별 고객 응대 멘트 자판기 ══════════ -->
+      <div class="isub mn" id="isub-ment" role="tabpanel" aria-label="상황별 고객 응대 멘트">
+        <header class="snps-head mn-head">
+          <div class="t"><span class="dot"></span>상황별 고객 응대 멘트</div>
+          <span class="mn-count">0 / 0개</span>
+          <button class="mn-add" type="button" id="mnAdd" aria-label="내 멘트 추가">+ 내 멘트</button>
+        </header>
+        <p class="mn-sub">말로 할 때 · 문자로 보낼 때 바로 복사 — 카드마다 두 가지 문구</p>
+
+        <div class="inf-search mn-search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+          <input id="mnQ" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="상황·키워드 검색  예: 재보증, 힌지, 침수" aria-label="응대 멘트 검색">
+          <button class="inf-clear" type="button" id="mnClear" aria-label="검색어 지우기">✕</button>
+        </div>
+
+        <div class="mn-chips" id="mnChips" role="group" aria-label="상황 분류"></div>
+        <div class="mn-list" id="mnList" aria-live="polite"></div>
+        <div class="mn-empty" id="mnEmpty" hidden></div>
+      </div>
+
+      <div class="isub" id="isub-water" role="tabpanel" aria-label="방수 포인트">
         <header class="snps-head">
           <div class="t"><span class="dot"></span>갤럭시 방수 포인트 · 실링·지그</div>
           <span class="side" id="infCount">16개 모델</span>
@@ -10084,7 +10408,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v148</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v149</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <button class="am-guide" type="button" data-guide aria-haspopup="dialog" aria-controls="guideModal">⌨️ 단축키 · 보안 안내</button>
@@ -10150,7 +10474,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v148';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v149';   /* sw.js 캐시 버전과 함께 올립니다 */
   var brand = document.getElementById('brandBtn');
   var modal = document.getElementById('aboutModal');
   var verEl = document.getElementById('amVer');
@@ -14590,6 +14914,7 @@ var qrcode = function() {
   const tabs = document.querySelectorAll('#page-info .itab');
   if(!tabs.length) return;
   const panels = {
+    ment: document.getElementById('isub-ment'),
     water: document.getElementById('isub-water'),
     grade: document.getElementById('isub-grade'),
     imei: document.getElementById('isub-imei'),
@@ -15134,6 +15459,401 @@ var qrcode = function() {
   }
   bindSecure(0);
   update();
+})();
+</script>
+<!-- v149 — 05 유용한 정보 · 상황별 고객 응대 멘트 자판기 -->
+<script>
+/* ══════════════════ v149 · 상황별 고객 응대 멘트 자판기 (05 유용한 정보) ══════════════════
+   · 문구는 data/ment.json 에 있습니다(문구만 고칠 때 스크립트는 그대로).
+   · 카드마다 [말투 복사]=말로 설명(구어체) · [문자 복사]=문자·카톡 안내(공식) — 클립보드 복사 후 토스트.
+   · 분류 칩(전체 / 대기·지연 / 요금·비용 / 재콜·재수리 / 데이터·초기화 / 제품·재고) + 키워드 검색.
+   · [+ 내 멘트] 는 이 기기(localStorage 'sangteol.ment.v1')에만 저장합니다. 삭제는 앱 안 확인창(.adlg).
+   · 브라우저 기본 confirm/alert 은 쓰지 않습니다(360 미니창에서 버튼이 잘리는 문제). */
+(function(){
+  'use strict';
+  var root = document.getElementById('isub-ment');
+  if(!root) return;
+
+  var qEl = document.getElementById('mnQ');
+  var clrEl = document.getElementById('mnClear');
+  var chipEl = document.getElementById('mnChips');
+  var listEl = document.getElementById('mnList');
+  var emptyEl = document.getElementById('mnEmpty');
+  var addBtn = document.getElementById('mnAdd');
+  var KEY = 'sangteol.ment.v1';
+
+  var DATA = null;            /* data/ment.json */
+  var STATE = 'idle';         /* idle · ok · error */
+  var MINE = [];              /* 내가 추가한 멘트 */
+  var cat = 'all';
+  var q = '';
+  var TINTS = { blue: 1, amber: 1, green: 1, sky: 1, violet: 1 };
+
+  /* ── 아이콘 (인라인 SVG · 외부 이미지 없음) ─────────────────────── */
+  var ICON = {
+    hourglass: '<path d="M8 3.2h8M8 20.8h8M9.3 3.2v3c0 1.9 2.7 2.5 2.7 5.8s-2.7 3.9-2.7 5.8v3M14.7 3.2v3c0 1.9-2.7 2.5-2.7 5.8s2.7 3.9 2.7 5.8v3"/>',
+    calendar: '<rect x="3.6" y="5.2" width="16.8" height="15.2" rx="3"/><path d="M3.6 9.6h16.8M8.2 3.2v4M15.8 3.2v4"/><path d="M8.4 14.2l2.3 2.3 4.2-4.6"/>',
+    receipt: '<path d="M6.2 3.6h11.6v16.8l-1.9-1.4-2 1.4-1.9-1.4-2 1.4-1.9-1.4-1.9 1.4z"/><path d="M9.4 8.2h5.2M9.4 11.8h5.2M9.4 15.4h3"/>',
+    'sparkle-phone': '<rect x="5.4" y="3.6" width="10.4" height="17" rx="2.6"/><path d="M9.2 18.2h3"/><path d="M18.8 3.4l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="currentColor" stroke="none"/>',
+    crack: '<rect x="6" y="3.2" width="11.2" height="17.6" rx="2.6"/><path d="M11.9 3.8 10 9.4l3 2.4-2.5 3.4 1.9 3.2"/><path d="M9.4 18.4h1.4"/>',
+    wrench: '<path d="M15.4 3.6a4.5 4.5 0 0 0-3.1 7.6L4.5 19a2 2 0 1 0 2.8 2.8l7.7-7.8a4.5 4.5 0 0 0 5.6-6.7l-2.6 2.5-2.3-.5-.5-2.3z"/>',
+    combo: '<rect x="3.4" y="5.6" width="7.4" height="13" rx="2.2"/><rect x="13.2" y="5.6" width="7.4" height="13" rx="2.2"/><path d="M10.8 12h1.6"/>',
+    recall: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.4 4.2v4.4H16"/><path d="M12 8.6v3.8l2.8 1.7"/>',
+    shield: '<path d="M12 3.2l7.2 2.6v5.4c0 4.5-3.1 7.6-7.2 9.1-4.1-1.5-7.2-4.6-7.2-9.1V5.8z"/><path d="M9.2 12.2l2.1 2.1 3.7-3.9"/>',
+    signal: '<rect x="7" y="9.2" width="10" height="11.8" rx="2.6"/><path d="M10.4 6.8c.9-1 2.3-1 3.2 0"/><path d="M8.2 4c2.2-2.2 5.4-2.2 7.6 0"/><path d="M10.8 15.6h2.4"/>',
+    cloud: '<path d="M7.6 18.4h9.2a3.5 3.5 0 0 0 .5-7 5.3 5.3 0 0 0-10.2-1.3 3.7 3.7 0 0 0 .5 8.3z"/><path d="M12 12.6v3.6M10.4 14.2 12 12.6l1.6 1.6"/>',
+    account: '<circle cx="12" cy="8.9" r="3.3"/><path d="M5.4 19.6c.9-3.1 3.5-4.8 6.6-4.8 1.6 0 3 .4 4.2 1.3"/><path d="M17.8 15.2h3.4v3.4"/><path d="M21.2 15.2a5.6 5.6 0 0 0-1.6-1.4"/>',
+    fold: '<path d="M11 4.2H7a2.6 2.6 0 0 0-2.6 2.6v10.4A2.6 2.6 0 0 0 7 19.8h4z"/><path d="M13 4.2h4a2.6 2.6 0 0 1 2.6 2.6v10.4a2.6 2.6 0 0 1-2.6 2.6h-4z"/><path d="M12 4.4v15.2" stroke-dasharray="1.5 2"/>',
+    box: '<path d="M4.2 7.8 12 4l7.8 3.8v8.4L12 20 4.2 16.2z"/><path d="M4.2 7.8 12 11.6l7.8-3.8M12 11.6V20"/>',
+    drop: '<path d="M12 3.6c3.4 4 5.6 6.7 5.6 9.7a5.6 5.6 0 0 1-11.2 0c0-3 2.2-5.7 5.6-9.7z"/><path d="M9.6 13.6a2.7 2.7 0 0 0 2.3 2.4"/>',
+    note: '<path d="M6 3.6h8.6L19 8v12.4H6z"/><path d="M14.2 3.8V8H19"/><path d="M9 12.4h7M9 15.6h5"/>'
+  };
+  function svg(name){
+    var p = ICON[name] || ICON.note;
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+  }
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function norm(s){ return String(s || '').toLowerCase().replace(/\s+/g, ''); }
+
+  function toast(msg){
+    var t = document.getElementById('toast');
+    if(!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._mnT);
+    t._mnT = setTimeout(function(){ t.classList.remove('show'); }, 1700);
+  }
+
+  function copyText(v, done){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(v).then(done, function(){ fallback(); });
+      return;
+    }
+    fallback();
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = v;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-1000px;left:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      if(ok) done();
+      else toast('복사가 막혔어요 — 길게 눌러 복사해 주세요');
+    }
+  }
+
+  /* ── 내 멘트 저장/읽기 ─────────────────────────────────────────── */
+  function loadMine(){
+    try{
+      var d = JSON.parse(localStorage.getItem(KEY) || 'null');
+      var arr = (d && d.items) ? d.items : [];
+      MINE = arr.filter(function(x){
+        return x && typeof x === 'object' && String(x.title || '').trim();
+      }).map(function(x){
+        return {
+          id: String(x.id || ('my-' + Math.random().toString(36).slice(2, 8))),
+          title: String(x.title || '').slice(0, 60),
+          sit: String(x.sit || '').slice(0, 80),
+          talk: String(x.talk || '').slice(0, 1200),
+          sms: String(x.sms || '').slice(0, 1200),
+          at: +x.at || 0,
+          mine: true
+        };
+      });
+    }catch(e){ MINE = []; }
+  }
+  function saveMine(){
+    try{ localStorage.setItem(KEY, JSON.stringify({ v: 1, items: MINE })); }catch(e){}
+  }
+
+  /* ── 목록 만들기 ───────────────────────────────────────────────── */
+  function cats(){
+    var out = [{ id: 'all', name: '전체' }];
+    var base = (DATA && DATA.cats) || [];
+    for(var i = 0; i < base.length; i++) out.push({ id: base[i].id, name: base[i].name });
+    if(MINE.length) out.push({ id: 'mine', name: '내 멘트', mine: true });
+    return out;
+  }
+  function catOf(id){
+    var base = (DATA && DATA.cats) || [];
+    for(var i = 0; i < base.length; i++) if(base[i].id === id) return base[i];
+    return { id: id, name: id, tint: 'blue' };
+  }
+  function items(){
+    var base = (DATA && DATA.items) || [];
+    var out = base.slice();
+    if(MINE.length) out = out.concat(MINE);
+    return out;
+  }
+  function hit(it){
+    if(cat !== 'all'){
+      if(cat === 'mine'){ if(!it.mine) return false; }
+      else if(it.cat !== cat) return false;
+    }
+    if(!q) return true;
+    var hay = norm([it.title, it.sit, it.talk, it.sms, it.tip, it.kw].join(' '));
+    return hay.indexOf(q) >= 0;
+  }
+
+  function paintChips(){
+    if(!chipEl) return;
+    var list = cats(), html = '', i;
+    for(i = 0; i < list.length; i++){
+      var c = list[i], on = (c.id === cat);
+      html += '<button class="mn-chip' + (on ? ' on' : '') + (c.mine ? ' mine' : '') + '" type="button" ' +
+        'data-cat="' + esc(c.id) + '" role="button" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        esc(c.name) + '</button>';
+    }
+    chipEl.innerHTML = html;
+  }
+
+  function cardHtml(it){
+    var c = it.mine ? { name: '내 멘트', tint: 'violet' } : catOf(it.cat);
+    var tint = TINTS[c.tint] ? c.tint : 'blue';
+    var html = '<article class="mn-card" data-id="' + esc(it.id) + '">';
+    html += '<div class="mn-top">' +
+      '<span class="mn-ic tint-' + tint + '">' + svg(it.mine ? 'note' : it.icon) + '</span>' +
+      '<div class="mn-hd">' +
+        '<span class="mn-cat">' + esc(c.name) + '</span>' +
+        '<h3 class="mn-title">' + esc(it.title) + '</h3>' +
+        (it.sit ? '<p class="mn-sit">' + esc(it.sit) + '</p>' : '') +
+      '</div>' +
+      (it.mine ? '<button class="mn-del" type="button" data-del="' + esc(it.id) + '" ' +
+        'aria-label="이 내 멘트 삭제" title="삭제">✕</button>' : '') +
+    '</div>';
+    if(it.talk){
+      html += '<section class="mn-blk mn-talk">' +
+        '<div class="mn-h"><b><span class="mn-em" aria-hidden="true">🗣️</span>말로 설명</b>' +
+        '<button class="mn-cp" type="button" data-cp="talk" data-id="' + esc(it.id) + '">말투 복사</button></div>' +
+        '<p class="mn-tx">' + esc(it.talk) + '</p></section>';
+    }
+    if(it.sms){
+      html += '<section class="mn-blk mn-sms">' +
+        '<div class="mn-h"><b><span class="mn-em" aria-hidden="true">📩</span>문자·카톡 안내</b>' +
+        '<button class="mn-cp gold" type="button" data-cp="sms" data-id="' + esc(it.id) + '">문자 복사</button></div>' +
+        '<p class="mn-tx">' + esc(it.sms) + '</p></section>';
+    }
+    if(it.tip) html += '<p class="mn-tip"><span aria-hidden="true">⚠️</span> ' + esc(it.tip) + '</p>';
+    html += '</article>';
+    return html;
+  }
+
+  function paint(){
+    if(!listEl) return;
+    var all = items(), shown = [], i;
+    for(i = 0; i < all.length; i++) if(hit(all[i])) shown.push(all[i]);
+    var html = '', j;
+    for(j = 0; j < shown.length; j++) html += cardHtml(shown[j]);
+    listEl.innerHTML = html;
+    if(emptyEl){
+      emptyEl.hidden = shown.length !== 0;
+      if(shown.length === 0){
+        emptyEl.innerHTML = STATE === 'idle'
+          ? '<b>멘트를 불러오는 중…</b><span>잠시만 기다려 주세요</span>'
+          : (STATE === 'error'
+              ? '<b>멘트를 불러오지 못했습니다</b><span>화면을 한 번 새로고침해 주세요</span>'
+              : (q || cat !== 'all'
+                  ? '<b>찾는 멘트가 없습니다</b><span>다른 키워드로 검색해 보세요' + (q ? ' · ' + esc(q) : '') + '</span>'
+                  : '<b>아직 멘트가 없습니다</b><span>+ 내 멘트로 추가해 보세요</span>'));
+      }
+    }
+    var cnt = root.querySelector('.mn-count');
+    if(cnt) cnt.textContent = shown.length + ' / ' + all.length + '개';
+  }
+
+  /* ── 데이터 불러오기 ───────────────────────────────────────────── */
+  function boot(){
+    loadMine();
+    paintChips(); paint();
+    if(!(window.SB && SB.get)){ STATE = 'error'; render(); return; }
+    SB.get('ment').then(function(d){
+      DATA = (d && typeof d === 'object') ? d : null;
+      STATE = (DATA && DATA.items) ? 'ok' : 'error';
+      paintChips(); paint();
+    }).catch(function(){
+      DATA = null;
+      STATE = 'error';
+      paintChips(); paint();
+    });
+  }
+  function render(){ paintChips(); paint(); }
+
+  /* ── 입력 ──────────────────────────────────────────────────────── */
+  if(qEl){
+    qEl.addEventListener('input', function(){ q = norm(qEl.value); paint(); });
+    qEl.addEventListener('keydown', function(e){
+      if(e.key === 'Escape'){ qEl.value = ''; q = ''; paint(); }
+    });
+  }
+  if(clrEl) clrEl.addEventListener('click', function(){
+    if(qEl){ qEl.value = ''; qEl.focus(); }
+    q = ''; paint();
+  });
+  root.addEventListener('input', function(e){
+    if(e.target === qEl && clrEl) clrEl.classList.toggle('on', !!qEl.value);
+  });
+
+  if(chipEl) chipEl.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('.mn-chip') : null;
+    if(!b) return;
+    cat = b.getAttribute('data-cat') || 'all';
+    paintChips(); paint();
+    if(listEl) listEl.scrollTop = 0;
+  });
+
+  /* 복사 · 삭제 */
+  if(listEl) listEl.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('[data-cp],[data-del]') : null;
+    if(!b) return;
+    if(b.hasAttribute('data-del')){ askDelete(b.getAttribute('data-del')); return; }
+    var id = b.getAttribute('data-id') || '';
+    var which = b.getAttribute('data-cp');
+    var all = items(), it = null, i;
+    for(i = 0; i < all.length; i++) if(String(all[i].id) === String(id)){ it = all[i]; break; }
+    if(!it) return;
+    var v = which === 'sms' ? it.sms : it.talk;
+    if(!v){ toast(which === 'sms' ? '문자 안내가 없는 멘트입니다' : '말로 설명이 없는 멘트입니다'); return; }
+    copyText(v, function(){
+      toast('복사됐어요! 바로 붙여넣으세요');
+      b.classList.add('ok');
+      setTimeout(function(){ b.classList.remove('ok'); }, 1200);
+    });
+  });
+
+  /* ── 내 멘트 추가 창 ───────────────────────────────────────────── */
+  var modal = null;
+  function buildModal(){
+    if(modal && modal.parentNode) return modal;
+    modal = document.createElement('div');
+    modal.className = 'mn-modal';
+    modal.id = 'mnModal';
+    modal.hidden = true;
+    modal.innerHTML =
+      '<div class="mn-box" role="dialog" aria-modal="true" aria-labelledby="mnModalT">' +
+        '<h3 class="mn-box-t" id="mnModalT">내 멘트 추가</h3>' +
+        '<p class="mn-box-s">이 기기에만 저장됩니다. 제목은 필수, 말투·문자는 하나 이상 적어 주세요.</p>' +
+        '<label class="mn-f"><span>제목</span>' +
+          '<input id="mnFTitle" type="text" maxlength="50" placeholder="예: 유심 인식불가 안내" ' +
+          'autocomplete="off" spellcheck="false"></label>' +
+        '<label class="mn-f"><span>언제 쓰는 멘트인가요</span>' +
+          '<input id="mnFSit" type="text" maxlength="80" placeholder="예: 유심이 인식되지 않을 때" ' +
+          'autocomplete="off" spellcheck="false"></label>' +
+        '<label class="mn-f"><span>말로 설명 (구어체)</span>' +
+          '<textarea id="mnFTalk" rows="3" placeholder="고객님, …"></textarea></label>' +
+        '<label class="mn-f"><span>문자·카톡 안내 (공식)</span>' +
+          '<textarea id="mnFSms" rows="3" placeholder="고객님, …"></textarea></label>' +
+        '<div class="mn-box-btns">' +
+          '<button class="mn-no" type="button">취소</button>' +
+          '<button class="mn-ok" type="button">저장</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(modal);
+    modal.addEventListener('click', function(e){ if(e.target === modal) closeModal(); });
+    modal.querySelector('.mn-no').addEventListener('click', closeModal);
+    modal.querySelector('.mn-ok').addEventListener('click', saveNew);
+    document.addEventListener('keydown', function(e){
+      if(!modal || modal.hidden) return;
+      if(e.key === 'Escape'){ e.preventDefault(); closeModal(); }
+    });
+    return modal;
+  }
+  function openModal(){
+    buildModal();
+    modal.hidden = false;
+    var t = document.getElementById('mnFTitle');
+    if(t){ t.value = ''; try{ t.focus({ preventScroll: true }); }catch(e){} }
+    ['mnFSit', 'mnFTalk', 'mnFSms'].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) el.value = '';
+    });
+  }
+  function closeModal(){ if(modal) modal.hidden = true; }
+  function saveNew(){
+    var title = (document.getElementById('mnFTitle') || {}).value || '';
+    var sit = (document.getElementById('mnFSit') || {}).value || '';
+    var talk = (document.getElementById('mnFTalk') || {}).value || '';
+    var sms = (document.getElementById('mnFSms') || {}).value || '';
+    title = title.trim();
+    if(!title){ toast('제목을 적어 주세요'); focus('mnFTitle'); return; }
+    if(!talk.trim() && !sms.trim()){ toast('말투나 문자 중 하나는 적어 주세요'); focus('mnFTalk'); return; }
+    MINE.unshift({
+      id: 'my-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      title: title.slice(0, 60),
+      sit: sit.trim().slice(0, 80),
+      talk: talk.trim().slice(0, 1200),
+      sms: sms.trim().slice(0, 1200),
+      at: Date.now(),
+      mine: true
+    });
+    saveMine();
+    closeModal();
+    cat = 'mine';
+    paintChips(); paint();
+    toast('내 멘트에 저장했어요');
+    if(listEl) listEl.scrollTop = 0;
+  }
+  function focus(id){
+    var el = document.getElementById(id);
+    if(el){ try{ el.focus({ preventScroll: true }); }catch(e){} }
+  }
+
+  /* 삭제 — 앱 안 확인창(03 주차할인의 .adlg)을 그대로 씁니다 */
+  function askBox(opt){
+    if(typeof window.__askBox === 'function') return window.__askBox(opt);
+    return new Promise(function(resolve){
+      var wrap = document.createElement('div');
+      wrap.className = 'adlg';
+      wrap.innerHTML = '<div class="adlg-box" role="dialog" aria-modal="true">' +
+        '<h3 class="adlg-t">' + esc(opt.title || '확인') + '</h3>' +
+        '<p class="adlg-msg">' + esc(opt.msg || '') + '</p>' +
+        '<div class="adlg-btns"><button class="adlg-no" type="button">' + esc(opt.cancel || '취소') + '</button>' +
+        '<button class="adlg-ok' + (opt.danger ? ' danger' : '') + '" type="button">' + esc(opt.ok || '확인') + '</button></div></div>';
+      document.body.appendChild(wrap);
+      function end(v){ try{ document.body.removeChild(wrap); }catch(e){} resolve(!!v); }
+      wrap.querySelector('.adlg-ok').addEventListener('click', function(){ end(true); });
+      wrap.querySelector('.adlg-no').addEventListener('click', function(){ end(false); });
+      wrap.addEventListener('click', function(e){ if(e.target === wrap) end(false); });
+    });
+  }
+  function askDelete(id){
+    var it = null, i;
+    for(i = 0; i < MINE.length; i++) if(String(MINE[i].id) === String(id)){ it = MINE[i]; break; }
+    if(!it) return;
+    askBox({
+      title: '내 멘트 삭제',
+      msg: '“' + it.title + '” 을(를) 지울까요? 이 기기에서만 지워집니다.',
+      ok: '삭제', cancel: '취소', danger: true
+    }).then(function(yes){
+      if(!yes) return;
+      MINE = MINE.filter(function(x){ return String(x.id) !== String(id); });
+      saveMine();
+      if(!MINE.length && cat === 'mine') cat = 'all';
+      paintChips(); paint();
+      toast('삭제했어요');
+    });
+  }
+
+  if(addBtn) addBtn.addEventListener('click', openModal);
+
+  /* 홈 [빠른 실행] → 05 탭의 멘트 화면으로 */
+  document.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('[data-ment-open]') : null;
+    if(!b) return;
+    setTimeout(function(){
+      if(window.__infoJump){ try{ window.__infoJump('ment'); }catch(err){} }
+    }, 20);
+  });
+
+  boot();
 })();
 </script>
 <script>
@@ -19018,7 +19738,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v148';
+  var PING_VER = 'v149';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }

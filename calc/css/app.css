@@ -4239,3 +4239,127 @@
     .pcv-body{padding:10px 11px}
     .pcv-note{padding:7px 11px calc(9px + env(safe-area-inset-bottom));font-size:8.5px}
   }
+
+  /* ══════════ v149 · 05 유용한 정보 > 상황별 고객 응대 멘트 자판기 ══════════
+     · 카드 = 분류 배지·아이콘 + 제목 + 상황 + [말로 설명]+말투 복사 + [문자·카톡]+문자 복사 + ⚠️ 주의
+     · 360·240 미니창에서는 1열(글씨 작게), 760px 넓은 창에서는 2열 */
+  .isub.mn{gap:6px}
+  .mn-head{gap:6px}
+  .mn-count{flex:none;font-size:9.5px;font-weight:800;color:rgba(24,34,52,.42);font-variant-numeric:tabular-nums}
+  .mn-add{flex:none;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--accent-line);
+    background:var(--accent-soft);color:var(--accent);font:inherit;font-size:10.5px;font-weight:900;
+    letter-spacing:-.02em;cursor:pointer;white-space:nowrap}
+  .mn-add:active{background:rgba(30,86,196,.2)}
+  .mn-sub{flex:none;margin:-2px 2px 0;font-size:9.5px;font-weight:600;color:var(--ink-faint);letter-spacing:-.02em}
+  .mn-search{flex:none}
+  .mn-search > input{width:100%;height:36px;border-radius:11px;padding:0 32px 0 30px;
+    border:1px solid rgba(30,86,196,.22);background:rgba(255,255,255,.94);color:var(--ink);
+    font:inherit;font-size:12.5px;font-weight:700;letter-spacing:-.01em;
+    -webkit-appearance:none;appearance:none;box-shadow:inset 0 1px 2px rgba(24,52,110,.05)}
+  .mn-search > input::-webkit-search-cancel-button{display:none}
+  .mn-search > input::placeholder{color:var(--ink-faint);font-weight:600;font-size:11px;letter-spacing:-.02em}
+  .mn-search > input:focus{outline:none;border-color:rgba(30,86,196,.65);background:#fff;box-shadow:0 0 0 3px rgba(30,86,196,.12)}
+
+  .mn-chips{flex:none;display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;padding:1px 1px 2px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .mn-chips::-webkit-scrollbar{display:none}
+  .mn-chip{flex:none;height:27px;padding:0 11px;border-radius:999px;border:1px solid rgba(30,86,196,.24);
+    background:rgba(255,255,255,.92);color:var(--ink-dim);font:inherit;font-size:10.5px;font-weight:800;
+    letter-spacing:-.03em;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s}
+  .mn-chip.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));border-color:transparent;color:#fff;
+    box-shadow:0 4px 12px -9px rgba(30,86,196,.95)}
+  .mn-chip.mine.on{background:linear-gradient(180deg,#8E6AE0,#6146B8)}
+
+  .mn-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    display:flex;flex-direction:column;gap:7px;padding:1px 1px 4px;scrollbar-width:none}
+  .mn-list::-webkit-scrollbar{display:none}
+
+  .mn-card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:9px 10px 10px;
+    box-shadow:var(--shadow);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .mn-top{display:flex;align-items:flex-start;gap:8px}
+  .mn-ic{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;border:1px solid transparent}
+  .mn-ic svg{width:21px;height:21px;display:block}
+  .mn-ic.tint-blue{background:linear-gradient(180deg,#EDF3FF,#DCE9FF);color:#1E56C4;border-color:rgba(30,86,196,.16)}
+  .mn-ic.tint-amber{background:linear-gradient(180deg,#FFF6EA,#FDEBD5);color:#B9761A;border-color:rgba(196,132,29,.18)}
+  .mn-ic.tint-green{background:linear-gradient(180deg,#EDF7EE,#DCEEE0);color:#2F7D4F;border-color:rgba(47,125,79,.18)}
+  .mn-ic.tint-sky{background:linear-gradient(180deg,#EAF4FB,#DCEDF9);color:#2F6E9E;border-color:rgba(59,118,184,.18)}
+  .mn-ic.tint-violet{background:linear-gradient(180deg,#F3EFFD,#E7E0FA);color:#6146B8;border-color:rgba(107,86,196,.18)}
+  .mn-hd{min-width:0;flex:1 1 auto}
+  .mn-cat{display:inline-block;font-size:9px;font-weight:900;letter-spacing:.02em;color:var(--accent);
+    background:var(--accent-soft);border:1px solid var(--accent-line);border-radius:999px;padding:1px 7px}
+  .mn-title{margin:3px 0 0;font-size:13px;font-weight:900;letter-spacing:-.03em;line-height:1.28;color:var(--ink)}
+  .mn-sit{margin:3px 0 0;font-size:10px;font-weight:600;color:var(--ink-faint);line-height:1.4;letter-spacing:-.02em}
+  .mn-del{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--line);background:#fff;
+    color:var(--ink-faint);font:inherit;font-size:10.5px;font-weight:800;line-height:1;cursor:pointer;padding:0}
+  .mn-del:active{background:rgba(192,80,63,.12);color:#B04A34;border-color:rgba(192,80,63,.3)}
+
+  .mn-blk{margin-top:7px;border-radius:10px;padding:7px 9px 8px}
+  .mn-talk{background:rgba(30,86,196,.055);border:1px solid rgba(30,86,196,.14)}
+  .mn-sms{background:#fff;border:1px solid var(--line)}
+  .mn-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .mn-h b{font-size:10px;font-weight:900;letter-spacing:-.02em;color:var(--accent);
+    display:inline-flex;align-items:center;gap:4px;min-width:0}
+  .mn-sms .mn-h b{color:var(--gold)}
+  .mn-em{font-size:11px;line-height:1}
+  .mn-cp{margin-left:auto;flex:none;height:24px;padding:0 10px;border-radius:999px;border:0;
+    background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;font:inherit;
+    font-size:10px;font-weight:900;letter-spacing:-.02em;cursor:pointer;
+    box-shadow:0 4px 10px -8px rgba(30,86,196,.95);transition:background .15s,transform .12s}
+  .mn-cp.gold{background:linear-gradient(180deg,#D89A34,#B9761A);box-shadow:0 4px 10px -8px rgba(185,118,26,.95)}
+  .mn-cp.ok{background:linear-gradient(180deg,#3AA46B,#2F7D4F);box-shadow:none}
+  .mn-cp:active{transform:scale(.97)}
+  .mn-tx{margin:5px 0 0;font-size:12px;font-weight:600;line-height:1.55;color:var(--ink-2);
+    white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
+  .mn-tip{margin:7px 0 0;padding-top:6px;border-top:1px dashed rgba(192,80,63,.25);
+    font-size:10px;font-weight:700;line-height:1.45;color:#B04A34;letter-spacing:-.02em}
+
+  .mn-empty{flex:none;padding:18px 10px;text-align:center;font-size:12px;font-weight:700;color:var(--ink-faint)}
+  .mn-empty b{display:block;font-size:12.5px;color:var(--ink-dim);margin-bottom:3px}
+  .mn-empty span{font-size:10.5px;font-weight:600}
+
+  /* 내 멘트 추가 창 — 앱 안에서 그립니다(브라우저 기본 입력창 대신) */
+  .mn-modal{position:fixed;inset:0;z-index:96;display:flex;align-items:center;justify-content:center;
+    padding:10px;background:rgba(12,24,46,.5)}
+  .mn-modal[hidden]{display:none}
+  .mn-box{width:100%;max-width:520px;max-height:calc(100dvh - 24px);overflow-y:auto;background:#fff;
+    border-radius:16px;padding:14px;box-shadow:0 24px 60px -20px rgba(10,26,60,.6)}
+  .mn-box-t{margin:0;font-size:15px;font-weight:900;letter-spacing:-.03em;color:var(--ink)}
+  .mn-box-s{margin:4px 0 10px;font-size:10.5px;font-weight:600;line-height:1.5;color:var(--ink-faint);letter-spacing:-.02em}
+  .mn-f{display:block;margin-bottom:8px}
+  .mn-f > span{display:block;font-size:10px;font-weight:900;color:var(--ink-dim);margin-bottom:3px;letter-spacing:-.02em}
+  .mn-f input,.mn-f textarea{width:100%;border:1px solid rgba(30,86,196,.22);background:#F8FBFF;border-radius:10px;
+    padding:8px 10px;font:inherit;font-size:12px;font-weight:600;color:var(--ink);-webkit-appearance:none;appearance:none}
+  .mn-f textarea{resize:vertical;min-height:62px;line-height:1.5}
+  .mn-f input:focus,.mn-f textarea:focus{outline:none;border-color:rgba(30,86,196,.65);background:#fff;
+    box-shadow:0 0 0 3px rgba(30,86,196,.12)}
+  .mn-box-btns{display:flex;gap:6px;margin-top:10px}
+  .mn-box-btns button{flex:1 1 0;height:38px;border-radius:11px;font:inherit;font-size:12.5px;font-weight:900;
+    letter-spacing:-.02em;cursor:pointer;border:1px solid transparent}
+  .mn-no{background:#F1F5FB;border-color:var(--line);color:var(--ink-dim)}
+  .mn-ok{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff}
+
+  @media (min-width:760px){
+    .mn-list{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-content:start}
+    .mn-card{padding:11px 12px 12px}
+    .mn-tx{font-size:12.5px}
+    .mn-title{font-size:13.5px}
+  }
+  @media (max-width:430px){
+    .mn-card{padding:8px 9px 9px}
+    .mn-ic{width:32px;height:32px;border-radius:10px}
+    .mn-ic svg{width:19px;height:19px}
+    .mn-title{font-size:12.5px}
+    .mn-tx{font-size:11.5px}
+    .mn-tip{font-size:9.5px}
+    .mn-cp{height:23px;padding:0 9px;font-size:9.5px}
+    .mn-chip{height:25px;padding:0 9px;font-size:10px}
+    .mn-sub{font-size:9px}
+  }
+  @media (max-width:260px){
+    .mn-ic{width:28px;height:28px;border-radius:9px}
+    .mn-ic svg{width:17px;height:17px}
+    .mn-top{gap:6px}
+    .mn-h b{font-size:9.5px}
+    .mn-tx{font-size:11px}
+    .mn-add{padding:0 8px;font-size:10px}
+  }

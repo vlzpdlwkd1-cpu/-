@@ -3,6 +3,7 @@
   const tabs = document.querySelectorAll('#page-info .itab');
   if(!tabs.length) return;
   const panels = {
+    ment: document.getElementById('isub-ment'),
     water: document.getElementById('isub-water'),
     grade: document.getElementById('isub-grade'),
     imei: document.getElementById('isub-imei'),

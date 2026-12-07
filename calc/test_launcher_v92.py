@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 95
-WEB_VER = "v148"
+WEB_VER = "v149"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -532,7 +532,7 @@ check('data-isub="secunlock"' in index and 'id="isub-secunlock"' in index, "웹:
 check(index.index('data-isub="dgopt"') < index.index('data-isub="secunlock"') < index.index('data-isub="glossary"'),
       "서브 탭 순서 — 개발자 옵션 다음 · 용어집은 맨 마지막 고정")
 ITABS = re.findall(r'class="itab(?:\s[^"]*)?"', index)
-check(len(ITABS) == 12, "서브 탭 12개 — 실제 %d" % len(ITABS))
+check(len(ITABS) == 13, "서브 탭 13개 (v149 응대 멘트 추가) — 실제 %d" % len(ITABS))
 check('<span class="nw">보안솔루션해제</span><span class="nw">(수리모드)</span>' in index,
       "웹: 탭 이름 그대로(두 줄로 끊어도 글자 안 잘림)")
 check('title="보안솔루션해제 · 수리모드"' in index, "웹: 탭 title 속성")
@@ -2643,6 +2643,35 @@ check('.rp-pins{flex:none;display:flex;align-items:center;gap:4px;flex-wrap:wrap
       "v146: 핀 칩이 360 미니창에서도 줄바꿈으로 안 깨짐")
 check('function ask(opt)' in index and 'class="adlg-box" role="dialog"' in index,
       "v146: 00 메모장 삭제창은 03 주차할인과 같은 앱 안 확인 창")
+
+# ㉓ v149 — 05 유용한 정보 > 상황별 고객 응대 멘트 자판기
+check('data-isub="ment"' in HTML and 'id="isub-ment"' in HTML,
+      "v149: 05 하위 탭 맨 앞 '응대 멘트' + 화면")
+check(HTML.index('data-isub="ment"') < HTML.index('data-isub="water"'),
+      "v149: 응대 멘트가 방수 포인트보다 앞")
+check("ment: document.getElementById('isub-ment')" in index,
+      "v149: 하위 탭 전환에 멘트 화면 등록")
+check('js/ment.js' in HTML and './js/ment.js' in open(os.path.join(HERE, 'sw.js'), encoding='utf-8').read(),
+      "v149: 멘트 스크립트 · 오프라인 목록 연결")
+check("var KEY = 'sangteol.ment.v1';" in index and "localStorage.setItem(KEY" in index,
+      "v149: 내 멘트는 이 기기에만 저장")
+check('data-ment-open="1"' in HTML and "window.__infoJump('ment')" in index,
+      "v149: 홈 빠른 실행 → 응대 멘트 화면")
+_mentjs = open(os.path.join(HERE, 'js', 'ment.js'), encoding='utf-8').read()
+check("window.confirm" not in _mentjs and "window.alert" not in _mentjs and "askBox({" in _mentjs,
+      "v149: 브라우저 기본 confirm·alert 없이 앱 안 확인창")
+ment = json.loads(open(os.path.join(HERE, 'data', 'ment.json'), encoding='utf-8').read())
+check(len(ment.get('items') or []) >= 12, "v149: 멘트 %d개" % len(ment.get('items') or []))
+check(all(x.get('talk') and x.get('sms') and x.get('tip') for x in ment['items']),
+      "v149: 카드마다 말투·문자·주의 모두 있음")
+check(len({x.get('icon') for x in ment['items']}) >= 12, "v149: 카드마다 다른 인라인 SVG 아이콘")
+check('http' not in ''.join(str(x.get('icon')) for x in ment['items']),
+      "v149: 외부 이미지 URL 없음(인라인 SVG)")
+check("'./data/ment.json'" in open(os.path.join(HERE, 'sw.js'), encoding='utf-8').read()
+      and '"ment"' in open(os.path.join(HERE, 'build_standalone.py'), encoding='utf-8').read(),
+      "v149: 단일 파일 배포본에도 멘트 데이터 내장")
+check('.mn-ic.tint-amber' in CSSF and '@media (max-width:260px)' in CSSF,
+      "v149: 카드 아이콘 파스텔 배지 · 240px 대응")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))
