@@ -2511,6 +2511,8 @@ check("miniBtn.addEventListener('click', e => {" in index and "askLauncher(targe
       "v138: [미니창] 크기 전환은 그대로")
 check('id="newWinBtn"' in std and 'id="revImg"' in std and 'id="rpQvBtn"' in std,
       "v138: 단일 파일 배포본에도 새 창·그림·퀵 뷰")
+check("if(ev.altKey || ev.ctrlKey || ev.metaKey) return;" in index,
+      "v138: 탭 단축키(Alt+숫자)가 계산기에 숫자로 찍히지 않음")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))
