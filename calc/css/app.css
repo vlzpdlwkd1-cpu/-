@@ -4486,3 +4486,30 @@
     #csub-timer .tmc-go{height:32px;font-size:12.5px}
     #csub-timer .tmc-reset{flex:0 0 58px;height:32px;font-size:11px}
   }
+
+  /* ══════════ v153 — 미니창(360×560) 계산기 한 화면 맞춤 ══════════
+     상단 메뉴(탭 목록)를 펼친 상태에서도 계산기 칸이 스크롤 없이 C 줄부터
+     맨 아래 = 줄까지 다 보이게, 남은 세로 높이를 표시창과 숫자판이 정확히 나눠 갖습니다.
+     · 표시창은 필요한 만큼만(수식 16px + 숫자 그대로) 쓰고,
+     · 숫자판은 남은 높이를 다섯 줄이 똑같이 나눠 갖습니다(1fr · minmax(0,1fr)).
+     · 기록 상자는 숫자판을 밀어내지 않게 화면 위에 겹쳐 띄웁니다.
+     · 넓은 PC 창(높이 640px 초과)은 이 블록의 영향을 받지 않습니다. */
+  @media (max-height:640px){
+    #page-calc .ctabs{margin-bottom:4px}
+    /* 계산기 본체가 남은 높이를 그대로 채우고, 넘치면 스크롤 대신 줄어들게 */
+    #csub-calc .calc-main{flex:1 1 auto;height:auto;min-height:0;gap:4px}
+    /* 위쪽 기록 · 백스페이스 줄을 조금 낮게 */
+    #page-calc .calc-top{padding:0 2px}
+    #page-calc .icon-btn{width:28px;height:28px;border-radius:9px}
+    #page-calc .icon-btn svg{width:16px;height:16px}
+    /* 표시창 — 위아래 여백만 줄여 필요한 높이만 */
+    #page-calc .display{min-height:0;padding:1px 8px 3px}
+    #page-calc .expr{min-height:16px;line-height:1.25}
+    #page-calc .val{margin-top:2px;line-height:1.12}
+    /* 기록 상자는 숫자판을 밀어내지 않게 숫자판 자리에 겹쳐 띄웁니다(위의 숫자는 그대로 보이게) */
+    #csub-calc{position:relative}
+    #page-calc .hist-panel{position:absolute;left:0;right:0;top:auto;bottom:0;z-index:6;margin-bottom:0;max-height:calc(100% - 96px)}
+    /* 숫자판 다섯 줄이 남은 높이를 균등하게 */
+    #page-calc .pad{flex:1 1 auto;min-height:0;max-height:none;gap:5px;grid-template-rows:repeat(5,minmax(0,1fr))}
+    #page-calc .k{min-height:0}
+  }

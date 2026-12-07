@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 95
-WEB_VER = "v152"
+WEB_VER = "v153"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -2723,13 +2723,26 @@ check('id="amNew"' in HTML and "var NEW_IN = [" in index,
       "v151: 앱 정보 카드에 '이번 버전에 담긴 것' 목록 자리")
 check("box.innerHTML = html + '</ul>';" in index,
       "v151: 목록은 about.js 가 그림")
-for _t in ('삼케플 최소 자기부담금 30,000원', '임직원 25% 할인 버튼',
-           '액정 반납도 함께 해제', '퀵 뷰에서도 삼케플'):
-    check(_t in index, "v152: 앱 정보 카드 목록 — %s" % _t)
+for _t in ('미니창에서 계산기 한 화면', '숫자판 다섯 줄이 남은 높이를',
+           '최근 계산 기록은 숫자판 자리에', '넓은 PC 창(높이 640px 초과)의 계산기'):
+    check(_t in index, "v153: 앱 정보 카드 목록 — %s" % _t)
 check('.am-new-l li{' in CSSF and '.am-new{' in CSSF,
       "v151: 앱 정보 카드 목록 모양(작은 글씨 · 넘치면 스크롤)")
-check("웹 v152" in str(ver.get("note", "")) and "삼케플" in str(ver.get("note", "")),
-      "v152: 새 소식(note)에 삼케플 최소 3만 원 내용")
+check("웹 v153" in str(ver.get("note", "")) and "미니창" in str(ver.get("note", "")),
+      "v153: 새 소식(note)에 미니창 계산기 한 화면 내용")
+
+# ㉖ v153 — 360×560 미니창 계산기 한 화면 맞춤(상단 메뉴 펼친 상태 포함)
+_v153 = CSSF.split('v153 — 미니창', 1)[1] if 'v153 — 미니창' in CSSF else ''
+check('@media (max-height:640px)' in _v153[:700],
+      "v153: 규칙은 낮은 창(640px 이하) 블록 안에서만")
+check('#csub-calc .calc-main{flex:1 1 auto;height:auto;min-height:0' in _v153,
+      "v153: 계산기 본체가 남은 세로 높이를 정확히 채움")
+check('#page-calc .display{min-height:0' in _v153,
+      "v153: 표시창은 필요한 높이만(최소 높이 해제)")
+check('grid-template-rows:repeat(5,minmax(0,1fr))' in _v153,
+      "v153: 숫자판 다섯 줄이 남은 높이를 균등하게 나눔")
+check('top:auto;bottom:0' in _v153 and 'max-height:calc(100% - 96px)' in _v153,
+      "v153: 기록 상자는 숫자판 자리에 겹쳐 띄움(숫자 그대로 보이게)")
 
 # ㉕ v151 — 화면 표기 버전은 v1.5.1, 안 버전·캐시는 v151 그대로
 check("function fmtVer(v)" in index and "window.fmtVer = fmtVer;" in index,
