@@ -254,16 +254,40 @@
   .page{display:none;flex:1;min-height:0}
   .page.on{display:flex;flex-direction:column}
 
-  /* ══════════ 1페이지 · 일반 계산기 ══════════ */
+  /* ══════════ 1페이지 · [🧮 계산기] · [⏱️ 타이머] 두 칸 (v150) ══════════
+     · 위쪽 세그먼트(ctabs) 하나로 두 칸을 나눕니다. 각 칸은 화면 높이를 다 씁니다.
+     · 계산기 칸: 예전 그대로(최대 560px 가운데 · 버튼 크기 그대로)
+     · 타이머 칸: 타이머 3종만 큼직하게 (넓은 창은 2열) */
   .calc{padding:0 16px calc(12px + env(safe-area-inset-bottom))}
-  /* v117 — 계산기(왼쪽) + 현장 타이머(오른쪽). 창 폭이 모자라면 타이머가 계산기 아래로 내려갑니다.
-     계산기는 절대 찌그러지지 않습니다: 폭은 예전 그대로(max 560px · 좁은 창은 한 줄 폭),
-     높이도 stack 일 때 화면에 꽉 차던 그대로(height:100%)이고, 넘치는 타이머만 스크롤됩니다. */
+  .ctabs{flex:none;display:flex;gap:4px;padding:4px;margin:0 0 7px;border-radius:14px;
+    background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.9);box-shadow:var(--shadow)}
+  .ctab{flex:1 1 0;min-width:0;height:38px;border:0;border-radius:10px;background:transparent;
+    color:var(--ink-dim);font:inherit;font-size:13px;font-weight:900;letter-spacing:-.03em;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
+    transition:background .16s,color .16s,box-shadow .16s,transform .06s}
+  .ctab .ctab-ic{font-size:14px;line-height:1}
+  .ctab.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;
+    box-shadow:0 6px 14px -10px rgba(30,86,196,.95)}
+  .ctab:active{transform:scale(.99)}
+  .ctab:focus-visible{outline:2px solid rgba(30,86,196,.55);outline-offset:-2px}
+  /* 하위 탭 배지 — 타이머가 도는 동안 남은 시간(04:32) */
+  .ctab-b{flex:none;min-width:46px;padding:1px 7px;border-radius:999px;
+    background:rgba(30,86,196,.12);border:1px solid rgba(30,86,196,.2);color:var(--accent);
+    font-size:11px;font-weight:900;letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1.55}
+  .ctab.on .ctab-b{background:rgba(255,255,255,.26);border-color:rgba(255,255,255,.45);color:#fff}
+  .ctab-b[hidden]{display:none}
+  .ctab-b.live{animation:ctabPulse 1.2s ease-in-out infinite}
+  @keyframes ctabPulse{0%,100%{opacity:1}50%{opacity:.5}}
+  @media (prefers-reduced-motion:reduce){.ctab-b.live{animation:none}}
+  .csub{flex:1 1 auto;min-height:0;display:none;flex-direction:column}
+  .csub.on{display:flex}
   .calc-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
     overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
   .calc-body::-webkit-scrollbar{display:none}
   .calc-main{flex:0 0 auto;height:100%;min-height:0;display:flex;flex-direction:column;gap:6px;
     width:100%;max-width:560px;align-self:center}
+  /* v150 — 한 칸을 다 쓰므로, 남는 높이는 숫자판(pad)이 받도록 계산기 본체가 늘어납니다 */
+  #csub-calc .calc-main{flex:1 0 auto;height:auto}
   .calc-top{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 0}
   .calc-top .who{font-size:10.5px;font-weight:600;color:rgba(24,34,52,.42);letter-spacing:.02em}
   .icon-btn{
@@ -345,27 +369,15 @@
   @keyframes rip{to{transform:scale(2.6);opacity:0}}
 
   /* ══════════ 01 계산기 · 현장 타이머 3종 (v117) ══════════ */
-  .tmr{flex:0 0 auto;width:100%;max-width:560px;align-self:center;margin-top:12px;min-width:0;
-    display:flex;flex-direction:column;gap:7px}
-  /* v118 — Windows DPI 배율이 걸린 기본 큰 창은 창 폭이 680~840px 로 보입니다.
-     그래서 660px 부터는 무조건 계산기(왼쪽) + 타이머(오른쪽) 나란히 놓습니다.
-     660~859px 는 계산기가 100% 높이를 그대로 쓰고, 타이머가 남는 폭(최소 260px)을 차지합니다. */
-  @media (min-width:660px) and (max-width:859.98px){
+  .tmr{flex:1 1 auto;width:100%;min-width:0;min-height:0;
+    display:flex;flex-direction:column;gap:8px;
+    overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;padding:1px 1px 3px}
+  .tmr::-webkit-scrollbar{display:none}
+  /* v150 — 창이 넓어도 계산기는 한 줄 폭(최대 560px) 가운데 그대로입니다.
+     660px 부터는 좌우 여백만 조금 줄여 자리를 넓히고, 타이머는 2열로 크게 폅니다. */
+  @media (min-width:660px){
     .calc{padding:0 10px calc(12px + env(safe-area-inset-bottom))}
-    .calc-body{flex-direction:row;align-items:stretch;justify-content:center;gap:10px;overflow-y:auto}
-    .calc-main{flex:1 1 56%;width:auto;max-width:560px;min-width:0;height:100%;align-self:stretch}
-    .tmr{flex:0 0 clamp(260px,34vw,320px);width:auto;max-width:none;margin-top:0;min-height:0;
-      overflow-y:auto;padding:1px 1px 2px;scrollbar-width:none;overscroll-behavior:contain}
-    .tmr::-webkit-scrollbar{display:none}
     .tmr-sub{display:none}
-  }
-  /* 창 폭 860px 부터는 계산기 오른쪽 빈 자리에 나란히 (계산기 560px 는 그대로) */
-  @media (min-width:860px){
-    .calc-body{flex-direction:row;align-items:stretch;justify-content:center;gap:14px;overflow:visible}
-    .calc-main{height:100%;align-self:stretch}
-    .tmr{flex:1 1 auto;width:auto;max-width:none;min-width:260px;margin-top:0;min-height:0;overflow-y:auto;padding:1px 1px 2px;
-      scrollbar-width:none;overscroll-behavior:contain}
-    .tmr::-webkit-scrollbar{display:none}
   }
   .tmr-head{flex:none;display:flex;align-items:center;gap:5px;padding:0 2px 1px;min-width:0}
   .tmr-t{flex:none;font-size:12.5px;font-weight:900;letter-spacing:-.03em;color:var(--ink)}
@@ -393,6 +405,40 @@
   /* v121 — 울리는 동안 [정지]로 바뀝니다 */
   .tmr-vol-prev.stop{background:#1E56C4;border-color:#1E56C4;color:#fff}
   .tmr-list{display:flex;flex-direction:column;gap:7px;min-width:0}
+  /* v150 — 타이머 칸: 카드 하나가 화면 폭을 다 쓰고, 남은 시간(숫자)을 큼직하게
+     (이름은 원형 게이지 오른쪽 위 · 시간 버튼과 시작/초기화는 그 아래) */
+  #csub-timer .tm-card{display:grid;grid-template-columns:auto minmax(0,1fr);
+    grid-template-rows:auto auto;column-gap:10px;row-gap:5px;align-items:center;
+    padding:10px 12px 11px;border-radius:17px}
+  #csub-timer .tmc-head{grid-column:2;grid-row:1;min-width:0}
+  #csub-timer .tmc-body{display:contents}
+  #csub-timer .tmc-left{grid-column:1;grid-row:1 / span 2;width:auto;min-width:0;gap:5px}
+  #csub-timer .tmc-dial{width:92px;height:92px}
+  #csub-timer .tmc-time{font-size:21px;font-weight:900;letter-spacing:-.055em}
+  #csub-timer .tmc-man{height:24px}
+  #csub-timer .tmc-man input{width:24px;height:18px;font-size:12.5px}
+  #csub-timer .tmc-mascot{width:29px;height:29px}
+  #csub-timer .tmc-name{font-size:12.5px}
+  #csub-timer .tmc-ctrl{grid-column:2;grid-row:2;gap:6px}
+  #csub-timer .tmc-q{height:29px;font-size:11px}
+  #csub-timer .tmc-go{height:37px;font-size:13.5px}
+  #csub-timer .tmc-reset{flex:0 0 64px;height:37px;font-size:11.5px}
+  /* 미니창 360 — 살짝 줄여 세 카드가 한눈에 들어오게 */
+  @media (max-width:430px){
+    #csub-timer .tm-card{padding:9px 10px 10px;column-gap:8px}
+    #csub-timer .tmc-dial{width:82px;height:82px}
+    #csub-timer .tmc-time{font-size:19px}
+    #csub-timer .tmc-mascot{width:26px;height:26px}
+  }
+  /* 넓은 창 — 타이머 세 개를 2열로 크게 */
+  @media (min-width:700px){
+    #csub-timer .tmr-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+    #csub-timer .tmc-dial{width:100px;height:100px}
+    #csub-timer .tmc-time{font-size:23px}
+    #csub-timer .tmc-q{height:31px;font-size:11.5px}
+    #csub-timer .tmc-go{height:40px;font-size:14.5px}
+    #csub-timer .tmc-reset{flex:0 0 70px;height:40px;font-size:12px}
+  }
 
   .tm-card{--tm:#2563EB;--tm-bg:#F2F7FF;--tm-line:rgba(37,99,235,.26);
     flex:none;min-width:0;padding:8px 10px 9px;border-radius:15px;
@@ -4379,4 +4425,26 @@
   /* 현장 퀵 뷰 바(폭 600px 이하)가 마지막 카드를 가리지 않게 */
   @media (max-width:600px){
     .mn-list{padding-bottom:62px}
+  }
+
+  /* ══════════ v150 — 01 계산기·타이머: 창이 낮을 때(미니창 360×560 · 작은 팝업) ══════════
+     하위 탭 줄과 남은 시간 자리를 조금 줄여, 계산기 숫자판과 타이머 카드가 한 화면에 들어오게 합니다.
+     (미디어 블록은 파일 끝에 둡니다 — 앞에 두면 뒤의 넓은 창 규칙에 밀립니다) */
+  @media (max-height:640px){
+    .ctabs{padding:3px;margin-bottom:5px;gap:3px;border-radius:12px}
+    .ctab{height:31px;font-size:12px;border-radius:8px}
+    .ctab .ctab-ic{font-size:13px}
+    .ctab-b{min-width:42px;font-size:10.5px}
+    #page-calc .display{min-height:96px}
+    #page-calc .pad{min-height:0}
+    #csub-timer .tmr{gap:6px}
+    #csub-timer .tm-card{padding:7px 10px 8px;row-gap:4px;column-gap:8px;border-radius:15px}
+    #csub-timer .tmc-dial{width:72px;height:72px}
+    #csub-timer .tmc-time{font-size:18px}
+    #csub-timer .tmc-man{height:22px}
+    #csub-timer .tmc-man input{width:22px;height:17px;font-size:11.5px}
+    #csub-timer .tmc-mascot{width:24px;height:24px}
+    #csub-timer .tmc-q{height:26px;font-size:10.5px}
+    #csub-timer .tmc-go{height:32px;font-size:12.5px}
+    #csub-timer .tmc-reset{flex:0 0 58px;height:32px;font-size:11px}
   }

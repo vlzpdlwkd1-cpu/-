@@ -1,3 +1,56 @@
+/* ══════════════════ 01 계산기 · 타이머 — 하위 탭 두 칸 (v150) ══════════════════
+   · [🧮 계산기] [⏱️ 타이머] 로 01 안을 나눕니다. 두 칸은 같은 화면 높이를 번갈아 씁니다.
+   · 칸을 바꿔도 타이머는 멈추지 않습니다(타이머는 자기 시계로 계속 돕니다).
+   · 마지막에 보던 칸을 이 기기에 저장합니다 — 타이머만 쓰는 사람은 앱을 열면 바로 타이머부터.
+   · 타이머가 도는 동안 [⏱️ 타이머] 버튼 옆에 남은 시간(04:32)이 붙습니다(calc.js 타이머 쪽에서 그립니다). */
+(function(){
+  'use strict';
+  var nav = document.querySelector('#page-calc .ctabs');
+  if(!nav) return;
+  var tabs = [].slice.call(nav.querySelectorAll('.ctab'));
+  var panels = {
+    calc: document.getElementById('csub-calc'),
+    timer: document.getElementById('csub-timer')
+  };
+  var KEY = 'sangteol.calcsub.v1';
+  function read(){ try{ return localStorage.getItem(KEY) || ''; }catch(e){ return ''; } }
+  function pick(name, remember){
+    if(!panels[name]) name = 'calc';
+    if(remember !== false){ try{ localStorage.setItem(KEY, name); }catch(e){} }
+    tabs.forEach(function(t){
+      var on = t.getAttribute('data-csub') === name;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.setAttribute('tabindex', on ? '0' : '-1');
+    });
+    Object.keys(panels).forEach(function(k){
+      if(!panels[k]) return;
+      var on = k === name;
+      panels[k].classList.toggle('on', on);
+      if(on && panels[k].scrollTop) panels[k].scrollTop = 0;
+    });
+    window.__calcSub = name;
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){
+      pick(t.getAttribute('data-csub'));
+      try{ if(navigator.vibrate) navigator.vibrate(6); }catch(e){}
+    });
+  });
+  /* 키보드 ← → 로 두 칸을 오갑니다(탭 목록 표준 동작) */
+  nav.addEventListener('keydown', function(e){
+    if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    var i = tabs.indexOf(document.activeElement);
+    if(i < 0) return;
+    e.preventDefault();
+    var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    if(next){ next.focus(); pick(next.getAttribute('data-csub')); }
+  });
+  window.__calcSubPick = pick;
+  var start = read();
+  pick(panels[start] ? start : 'calc', false);
+})();
+
 /* ══════════════════ 1페이지 · 일반 계산기 ══════════════════ */
 (function(){
   'use strict';
@@ -339,6 +392,9 @@
 
   window.addEventListener('keydown', ev => {
     if(!document.getElementById('page-calc').classList.contains('on')) return;
+    /* v150 — 타이머 칸에서는 숫자·연산 키가 계산기로 들어가지 않습니다 */
+    const timerPane = document.getElementById('csub-timer');
+    if(timerPane && timerPane.classList.contains('on')) return;
     /* v117 — 타이머 이름·분/초 입력창에 치는 글자가 계산기로 들어가지 않게 */
     const tg = ev.target;
     if(tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.tagName === 'SELECT' || tg.isContentEditable)) return;
@@ -626,6 +682,33 @@
     if(t.mIn.disabled !== t.running){ t.mIn.disabled = t.running; t.sIn.disabled = t.running; }
     setMan(t);
     if(t.nameEl.getAttribute('title') !== t.name) t.nameEl.setAttribute('title', t.name);
+    paintBadge();
+  }
+
+  /* ── v150 — [⏱️ 타이머] 하위 탭 배지: 지금 도는 타이머의 남은 시간(04:32) ──
+     · 여러 개가 돌면 가장 먼저 끝나는 것, 도는 게 없으면 일시정지된 것의 남은 시간을 보입니다.
+     · 00:00 이면 숨깁니다. 다른 탭·계산기 칸에 있어도 여기서 계속 갱신됩니다. */
+  var badgeEl = document.getElementById('ctabTimerBadge');
+  function paintBadge(){
+    if(!badgeEl) return;
+    var run = null, runLeft = Infinity, keep = null, keepLeft = Infinity;
+    for(var i = 0; i < list.length; i++){
+      var t = list[i];
+      if(!t || t.remain <= 0.001) continue;
+      if(t.running){
+        if(t.remain < runLeft){ run = t; runLeft = t.remain; }
+      }else if(t.remain < keepLeft){ keep = t; keepLeft = t.remain; }
+    }
+    var p = run || keep;
+    if(!p){
+      if(!badgeEl.hidden){ badgeEl.hidden = true; badgeEl.textContent = ''; badgeEl.className = 'ctab-b'; }
+      return;
+    }
+    var txt = fmt(p.remain);
+    if(badgeEl.textContent !== txt) badgeEl.textContent = txt;
+    badgeEl.hidden = false;
+    badgeEl.className = 'ctab-b' + (run ? ' live' : '');
+    badgeEl.setAttribute('title', (p.name || '타이머') + ' · ' + (run ? '남은 시간 ' : '일시정지 · 남은 시간 ') + txt);
   }
 
   /* ── 동작 ── */

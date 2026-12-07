@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 95
-WEB_VER = "v149"
+WEB_VER = "v150"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -1391,27 +1391,44 @@ check("if(t.mIn.disabled !== t.running){ t.mIn.disabled = t.running; t.sIn.disab
 # 계산기 크기 보존 — 사용자 핵심 조건
 check(".calc-main{flex:0 0 auto;height:100%" in index and "max-width:560px;align-self:center}" in index,
       "웹 v117: 계산기 본체는 여전히 최대 560px 가운데")
-check("@media (min-width:860px){\n    .calc-body{flex-direction:row" in index,
-      "웹 v118: 창 860px 이상은 계산기 560px 그대로 나란히")
-check(".tmr{flex:0 0 auto;width:100%;max-width:560px;align-self:center;margin-top:12px" in index,
-      "웹 v117: 좁은 창(미니창)에서는 계산기 아래로 — 계산기는 그대로")
-check(".calc{align-items:center}" not in index and ".calc > .calc-top" not in index,
+check('.calc{align-items:center}' not in index and '.calc > .calc-top' not in index,
       "웹 v117: 예전 .calc 직접 배치 규칙 제거(옆 배치와 충돌 없음)")
 check(".calc-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;" in index and ".calc-body::-webkit-scrollbar{display:none}" in index,
-      "웹 v117: 아래로 내려간 타이머는 계산기 영역 스크롤로")
+      "웹 v150: 계산기 칸은 한 줄 세로 배치·필요하면 스크롤")
 check('id="tmrPanel"' in std_html and 'class="tm-card' in std_html and 'id="tmrToast"' in std_html and 'class="tmc-man"' in std_html,
       "단일 파일: 현장 타이머(분·초 칸 포함)도 함께 들어감")
 check(('sangrok-calc-' + WEB_VER) in sw and ("var VER = '" + WEB_VER + "'") in std_html, "단일 파일·sw 도 " + WEB_VER)
 
-# ⑰ v118 — 01 계산기·타이머 660px 나란히 · 09 ⚡ 충전·급방전 (카드 10개 · 4분류)
-check('@media (min-width:660px) and (max-width:859.98px){\n    .calc{padding:0 10px' in index,
-      "웹 v118: 660~859px 창(DPI 배율 기본 큰 창)에서 계산기·타이머 좌우 나란히")
-check('.calc-main{flex:1 1 56%;width:auto;max-width:560px;min-width:0;height:100%;align-self:stretch}' in index,
-      "웹 v118: 그 구간 계산기는 남는 폭을 쓰고 최대 560px")
-check('.tmr{flex:0 0 clamp(260px,34vw,320px)' in index, "웹 v118: 그 구간 타이머 폭 260~320px")
+# ⑯-2 v150 — 01 계산기·타이머를 두 칸(하위 탭)으로 나눔
+check('class="ctabs" role="tablist"' in index and 'data-csub="calc"' in index and 'data-csub="timer"' in index,
+      "웹 v150: 01 위쪽 하위 탭 [🧮 계산기] · [⏱️ 타이머]")
+check(index.count('data-csub="') == 2 and 'aria-selected="true" aria-controls="csub-calc" data-csub="calc"' in index,
+      "웹 v150: 하위 탭 버튼 2개 · 처음은 계산기")
+check('id="csub-calc"' in index and 'id="csub-timer"' in index and index.count('class="csub') == 2,
+      "웹 v150: 계산기 칸·타이머 칸 두 패널")
+check(index.count('class="ctab-ic"') == 2 and '🧮' in index and '⏱️' in index,
+      "웹 v150: 두 칸 이름 앞 계산기·타이머 아이콘")
+check('id="ctabTimerBadge"' in index and '.ctab-b.live{animation:ctabPulse' in index,
+      "웹 v150: 타이머 탭 남은 시간 배지(도는 동안 표시)")
+check("var KEY = 'sangteol.calcsub.v1';" in index and "localStorage.setItem(KEY, name);" in index and 'var start = read();' in index,
+      "웹 v150: 마지막에 보던 하위 탭을 이 기기에 저장·복원")
+check('function paintBadge(){' in index and "badgeEl.textContent = txt;" in index and "badgeEl.className = 'ctab-b' + (run ? ' live' : '');" in index,
+      "웹 v150: 배지에 가장 먼저 끝나는 타이머의 남은 시간(04:32)")
+check("const timerPane = document.getElementById('csub-timer');" in index and "if(timerPane && timerPane.classList.contains('on')) return;" in index,
+      "웹 v150: 타이머 칸에서는 숫자·연산 키가 계산기로 들어가지 않음")
+check('#csub-timer .tm-card{display:grid;grid-template-columns:auto minmax(0,1fr);' in index and
+      '#csub-timer .tmc-dial{width:92px;height:92px}' in index,
+      "웹 v150: 타이머 칸은 카드가 폭을 다 쓰고 남은 시간 숫자를 큼직하게")
+check('@media (min-width:700px){\n    #csub-timer .tmr-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))' in index,
+      "웹 v150: 넓은 창은 타이머 세 개를 2열로")
+check('@media (max-height:640px){' in index and '#page-calc .pad{min-height:0}' in index and
+      '#csub-timer .tmc-dial{width:72px;height:72px}' in index,
+      "웹 v150: 미니창(낮은 창)은 하위 탭·카드를 줄여 한 화면에")
+check('@media (min-width:660px){\n    .calc{padding:0 10px' in index and '.tmr{flex:1 1 auto;width:100%;min-width:0;min-height:0;' in index,
+      "웹 v150: 계산기는 창 폭과 상관없이 한 줄 폭 가운데 · 타이머 칸은 화면 높이를 다 씀")
 check('@media (min-width:660px){\n    .shell{max-width:860px}' in index, "웹 v118: 660px 부터 큰 창 틀(860px)")
-check('.tmr{flex:0 0 auto;width:100%;max-width:560px;align-self:center;margin-top:12px' in index,
-      "웹 v118: 659px 이하(미니창)는 지금처럼 계산기 아래로")
+
+# ⑰ v118 — 09 ⚡ 충전·급방전 (카드 10개 · 4분류)
 check('data-edu="charge">⚡ 충전·급방전</button>' in index, "웹 v118: 09 다섯 번째 하위 메뉴 ⚡ 충전·급방전")
 check(index.count('data-edu="') == 5, "웹 v118: 09 하위 메뉴 5개 — 실제 %d" % index.count('data-edu="'))
 check('<article class="chg-card' not in HTML and 'article class="chg-card' not in index,
