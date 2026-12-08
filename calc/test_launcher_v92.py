@@ -2743,8 +2743,8 @@ check('id="amNew"' in HTML and "var NEW_IN = [" in index,
       "v151: 앱 정보 카드에 '이번 버전에 담긴 것' 목록 자리")
 check("box.innerHTML = html + '</ul>';" in index,
       "v151: 목록은 about.js 가 그림")
-for _t in ('상단 툴바는 원래 구성 그대로', '[📶 Wi-Fi]·[⇄ 순서] 버튼 제자리'):
-    check(_t in index, "v159: 앱 정보 카드 목록 — %s" % _t)
+for _t in ('켜 둔 PC 위젯도 저절로 최신으로', '런처가 30분마다 새 버전을 확인'):
+    check(_t in index, "v160: 앱 정보 카드 목록 — %s" % _t)
 check('.am-new-l li{' in CSSF and '.am-new{' in CSSF,
       "v151: 앱 정보 카드 목록 모양(작은 글씨 · 넘치면 스크롤)")
 check(("웹 " + WEB_VER) in str(ver.get("note", "")) and "30분마다" in str(ver.get("note", "")) and
