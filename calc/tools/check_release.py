@@ -456,6 +456,22 @@ def main():
     missing = [p for p in (["css/app.css"] + ["js/%s.js" % n for n in modules]) if p not in listed]
     check(not missing, "v133: sw.js CORE 에 CSS 1 · JS %d 전부 등록 (빠진 것: %s)"
           % (len(modules), missing or "없음"))
+
+    # ── v163 — 화면이 부르는 CSS 를 하나도 빠짐없이 sw.js CORE 에 등록 ──
+    #   (index.html 의 <link rel="stylesheet"> 순서 그대로 · v2.css 같은 두 번째 장도 포함)
+    sheet_links = re.findall(r'<link rel="stylesheet" href="\./((?:css/)?[^"?]+\.css)\?v=[^"]+">', html)
+    check(bool(sheet_links), "v163: index.html 에 스타일 장이 있음 (%s)" % (sheet_links or "-"))
+    sheet_missing = [p for p in sheet_links if ("'./" + p + "'") not in sw]
+    check(not sheet_missing, "v163: 화면이 부르는 CSS %d장 모두 sw.js CORE 에 등록 (빠진 것: %s)"
+          % (len(sheet_links), sheet_missing or "없음"))
+    for p in sheet_links:
+        check(os.path.exists(os.path.join(CALC, p.replace("/", os.sep))), "v163: %s 파일 있음" % p)
+    check("css/app.css" in sheet_links and "css/v2.css" in sheet_links,
+          "v163: app.css 뒤에 v2.css 를 함께 부름 (%s)" % sheet_links)
+    if "css/v2.css" in sheet_links:
+        check(sheet_links.index("css/app.css") < sheet_links.index("css/v2.css"),
+              "v163: v2.css 는 app.css 다음(던어쓰기 순서)")
+
     check("const CACHE = 'sangrok-calc-%s'" % web_ver in sw, "v133: sw.js 캐시 = %s" % web_ver)
     check("/\/js\/[^/]+\.js$/.test(url.pathname)" in sw and "codeFirst(req)" in sw,
           "v133: sw.js — 모듈은 네트워크 우선(배포 직후 바로 반영) + 오프라인 사본")
@@ -466,6 +482,8 @@ def main():
     # 공개 소스 어디에도 09 본문·Wi-Fi 원문이 없어야 합니다
     public = {"index.html": html, "css/app.css": read(css_path), "sw.js": sw,
               "상록센터_만능계산기.html": std}
+    if "css/v2.css" in sheet_links:
+        public["css/v2.css"] = read(os.path.join(CALC, "css", "v2.css"))
     for name in modules:
         public["js/" + name + ".js"] = read(os.path.join(CALC, "js", name + ".js"))
     secret_marks = ["svc15883366", "svciptime", "svctest5", "WIFI:S:",
@@ -636,6 +654,37 @@ def main():
           and 'getBoundingClientRect()' in index,
           "v144: 카드 높이에 잘리지 않는 떠 있는 상자 — 단가 줄 아래에 폭 맞춰 띄움")
     check('data-price-go="repair"' in index, "v144: 상자 안에서 02 예상수리비 전체 보기")
+
+    # ── v163 — UI v2 전체 탭 적용 (css/v2.css) ─────────────────
+    v2_path = os.path.join(CALC, "css", "v2.css")
+    if os.path.exists(v2_path):
+        v2 = read(v2_path)
+        check("--v2-blue:#2563EB" in v2 and "--v2-card:#FFFFFF" in v2 and "--v2-line:#E3EAF4" in v2,
+              "v163: v2 토큰(배경·흰 카드·헤어라인·포인트)")
+        check("--accent:#2563EB" in v2 and "--card:#FFFFFF" in v2,
+              "v163: app.css 가 쓰는 변수도 같은 톤으로 갈아 끼움(모든 페이지 같은 톤)")
+        for _sel, _what in ((".utilbar{", "상단 유틸바 슬림"), (".tabs{", "홈 캡슐 + 탭 칩"),
+                            ("#page-repair", "02 예상수리비 1열 목록"), (".ctabs{", "01 서브탭 세그먼트"),
+                            (".itabs{", "05 가로 스크롤 알약"), (".qv-sheet{", "⚡퀵뷰 시트")):
+            check(_sel in v2, "v163: %s 규칙" % _what)
+        check("grid-template-columns:minmax(0,1fr);grid-auto-flow:row" in v2,
+              "v163: 02 부품은 두 칸 카드 대신 1열 목록")
+        check("#page-repair > .rp-qvrow{display:none!important}" in v2,
+              "v163: 02 안 퀵뷰 줄은 숨기고 머리 [⚡ 퀵뷰] 하나로(v161 머리 버튼은 그대로)")
+        check(".qvbar{display:none!important}" in v2, "v163: 홈 아래 중복 퀵뷰 바 제거")
+        check("@media (min-width:760px){" in v2, "v163:  큰 창(1280×800) 분기")
+        # v153 계산기 한 화면 규칙을 덮어쓰지 않아야 합니다
+        check("#csub-calc .calc-main" not in v2 and "#page-calc .display{min-height" not in v2,
+              "v163: 미니창 계산기 높이 규칙(v153)은 건드리지 않음")
+        check("#page-calc .pad" not in v2 and "grid-template-rows:repeat(5" not in v2,
+              "v163: 숫자판 5줄 높이 규칙도 그대로")
+        # 머리 툴팁(v161)을 깨뜨리지 않아야 합니다
+        check("content:attr(data-tip)" not in v2 and "[data-tip]::after" not in v2,
+              "v163: v161 툴팁 규칙을 다시 쓰지 않음(그대로 동작)")
+        check("--v2-blue:#2563EB" in std and ".qv-sheet{" in std,
+              "v163: 단일 파일 배포본에도 v2 스타일이 펼쳐져 들어감")
+    else:
+        fail("v163: css/v2.css 가 없습니다")
 
     print()
     if fails:

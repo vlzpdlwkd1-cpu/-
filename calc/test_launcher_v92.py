@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 98
-WEB_VER = "v162"
+WEB_VER = "v163"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -88,6 +88,8 @@ bat = open(BAT, "rb").read()
 #   index : HTML + CSS + JS 모듈 전체(문서 순서) — 코드 문장 검사
 HTML = open(INDEX, encoding="utf-8").read()
 CSSF = open(os.path.join(HERE, "css", "app.css"), encoding="utf-8").read()
+V2CSS = os.path.join(HERE, "css", "v2.css")
+CSF2 = open(V2CSS, encoding="utf-8").read() if os.path.exists(V2CSS) else ""
 MODULES = re.findall(r'<script src="\./js/([^"?.]+)\.js\?v=[^"]+"></script>', HTML)
 JSF = "".join(open(os.path.join(HERE, "js", n + ".js"), encoding="utf-8").read() for n in MODULES)
 
@@ -2743,8 +2745,8 @@ check('id="amNew"' in HTML and "var NEW_IN = [" in index,
       "v151: 앱 정보 카드에 '이번 버전에 담긴 것' 목록 자리")
 check("box.innerHTML = html + '</ul>';" in index,
       "v151: 목록은 about.js 가 그림")
-for _t in ('갤럭시 Z 플립7 FE(SM-F761N) 후면커버 단가를 현장 제보 값인 17,000원으로', '31,500원 → 17,000원 인하 내역'):
-    check(_t in index, "v162: 앱 정보 카드 목록 — %s" % _t)
+for _t in ('전체 화면을 새 UI v2로', '360×560 미니창 한 화면에'):
+    check(_t in index, "v163: 앱 정보 카드 목록 — %s" % _t)
 check('.am-new-l li{' in CSSF and '.am-new{' in CSSF,
       "v151: 앱 정보 카드 목록 모양(작은 글씨 · 넘치면 스크롤)")
 check(("웹 " + WEB_VER) in str(ver.get("note", "")) and "30분마다" in str(ver.get("note", "")) and
@@ -3027,6 +3029,58 @@ check("btn.title = folded" not in index and "miniBtn.title" not in index,
 # ⑤ 단일 파일 배포본에도 툴팁이 그대로
 check('data-tip="상단 메뉴 접기"' in std and 'content:attr(data-tip)' in std,
       "v161: 단일 파일 배포본에도 머리 툴팁")
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# v163 · UI v2 전체 탭 적용 — app.css 뒤에 css/v2.css 한 장(등록·캐시·단일 파일 모두)
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+check(os.path.exists(V2CSS) and len(CSF2) > 20000, "v163: css/v2.css 있음 (%d자)" % len(CSF2))
+_sheets = re.findall(r'<link rel="stylesheet" href="\./(css/[^"?]+\.css)\?v=(v\d+)">', HTML)
+check([s for s, _ in _sheets] == ["css/app.css", "css/v2.css"],
+      "v163: index.html 스타일 장 순서 = app.css → v2.css (%s)" % [s for s, _ in _sheets])
+check(all(v == WEB_VER for _, v in _sheets), "v163: 두 스타일 장 모두 ?v=%s" % WEB_VER)
+check("'./css/v2.css'" in sw and sw.index("'./css/app.css'") < sw.index("'./css/v2.css'"),
+      "v163: sw.js CORE 에 v2.css 등록(app.css 다음) — 오프라인 캐시")
+check("--v2-blue:#2563EB" in std and "--v2-card:#FFFFFF" in std and ".qv-sheet{" in std,
+      "v163: 단일 파일 배포본에도 v2 스타일이 펼쳐져 들어감")
+check("--v2-card:#FFFFFF" in CSF2 and "--v2-blue:#2563EB" in CSF2 and "--v2-blue-soft:#EAF1FE" in CSF2,
+      "v163: v2 토큰 — 흰 카드 · 포인트 파랑 · 연한 파랑")
+check("--accent:#2563EB" in CSF2 and "--card:#FFFFFF" in CSF2 and "--line:#E3EAF4" in CSF2,
+      "v163: app.css 변수도 같은 값으로(전 페이지 한 톤)")
+for _sel, _what in ((".utilbar{", "상단 유틸바 슬림"), (".tab{", "탭 칩"), (".display{", "계산기 표시창 카드"),
+                    (".k{", "계산기 키"), (".rp-parts{", "02 부품 목록"), (".qv-sheet{", "⚡퀵뷰"),
+                    (".memo-edit{", "00 메모장"), (".snps .res{", "03 SNPS 결과"), (".sch .rbox{", "04 스케줄"),
+                    (".itab{", "05 정보 알약"), (".qr-item{", "06 QR 카드"), (".pk-card{", "07 주차"),
+                    (".mb-card{", "08 MBO"), (".edu-card{", "09 교육자료")):
+    check(_sel in CSF2, "v163: %s — v2 규칙" % _what)
+check("@media (min-width:760px){" in CSF2 and ".tabs{padding:9px 22px 11px" in CSF2,
+      "v163: 큰 창(1280×800) 분기 — 유틸바 46px · 탭 40px")
+check("grid-template-columns:minmax(0,1fr);grid-auto-flow:row" in CSF2,
+      "v163: 02 부품은 1열 목록(겹침 제거) · 미니창에서 부품 5줄 + 삼케플 + 합계가 한 화면")
+check("#page-repair > #rpTotal{order:7;position:static}" in CSF2,
+      "v163: 02 합계 카드는 목록 아래 독립 카드(position:static — 덮지 않음)")
+check("#page-repair > .rp-qvrow{display:none!important}" in CSF2,
+      "v163: 02 안 퀵뷰 줄은 숨김 — 머리 [⚡ 퀵뷰](qvTopBtn) 하나로(버튼 자체는 그대로)")
+check(".qvbar{display:none!important}" in CSF2, "v163: 홈 하단 중복 퀵뷰 바 제거")
+# 계산기 한 화면(v153) 규칙을 v2 가 덮어쓰지 않아야 합니다
+check("#csub-calc" not in CSF2 and "#page-calc .pad" not in CSF2 and "#page-calc .display" not in CSF2,
+      "v163: 미니창 계산기 높이 규칙(v153)은 건드리지 않음 — 숫자판 다섯 줄 그대로")
+check("grid-template-rows:repeat(5" not in CSF2 and "scrollHeight" not in CSF2,
+      "v163: 숫자판 5줄·스크롤 규칙을 새로 덮지 않음")
+# 머리 툴팁(v161) 그대로
+check("[data-tip]::after" not in CSF2 and "content:attr(data-tip)" not in CSF2,
+      "v163: v161 머리 툴팁 규칙은 그대로(중복 정의 없음)")
+check('data-tip="앱 정보 · 버전"' in HTML and 'data-tip="파일 저장"' in HTML,
+      "v163: 머리 아이콘 11개의 data-tip 이름도 그대로")
+# 제보하기(v130·v135) — 모달이 열린 뒤 배경 클릭으로만 닫히고, 안쪽 클릭으로 닫히지 않아야 합니다
+check('id="rpReport"' in HTML and 'type="button"' in HTML.split('id="rpReport"')[0][-80:],
+      "v163: [제보하기]는 type=button(폼 전송 없음)")
+check("repModal.addEventListener('click', function(e){ if(e.target === repModal) repClose(); });" in index,
+      "v163: 제보 모달은 배경(e.target===모달)을 누를 때만 닫힘 — 안쪽 클릭은 그대로")
+check("document.getElementById('rpRepClose').addEventListener('click', repClose);" in index
+      and "document.getElementById('rpRepCancel').addEventListener('click', repClose);" in index,
+      "v163: [닫기]·[취소]로도 닫힘")
+check("repBtnEl.addEventListener('click', function(){ repOpen('price'); });" in index,
+      "v163: [제보하기] → 모달 열기 그대로")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))
