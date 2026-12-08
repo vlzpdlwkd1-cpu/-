@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 98
-WEB_VER = "v166"
+WEB_VER = "v167"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -2745,8 +2745,14 @@ check('id="amNew"' in HTML and "var NEW_IN = [" in index,
       "v151: 앱 정보 카드에 '이번 버전에 담긴 것' 목록 자리")
 check("box.innerHTML = html + '</ul>';" in index,
       "v151: 목록은 about.js 가 그림")
-for _t in ('고른 시안 「B · 네이비 헤더 프로 노트」', '빠른 삽입 칩 4개'):
-    check(_t in index, "v165: 앱 정보 카드 목록 — %s" % _t)
+for _t in ('갤럭시 S24(SM-S921N) 배터리를 76,000원에서 78,000원으로', '화면과 다른 탭은 v1.6.6 그대로입니다'):
+    check(_t in index, "v167: 앱 정보 카드 목록 — %s" % _t)
+_pc = json.load(open(os.path.join(HERE, 'data', 'price-changes.json'), encoding='utf-8'))
+_allowed = {'model', 'name', 'part', 'type', 'before', 'after', 'diff', 'note'}
+_stray = sorted({k for _c in _pc['changes'] for k in _c} - _allowed)
+check(not _stray, "v167: 변동 내역 항목은 정해진 칸만(제보자 이름·초대코드 없음) — 남은 칸: %s" % (_stray or '없음'))
+check('note' in _pc['changes'][-1] and _pc['changes'][-1]['note'] == '동료 제보 반영',
+      "v167: 새 변동 내역의 메모는 '동료 제보 반영'까지만")
 check('.am-new-l li{' in CSSF and '.am-new{' in CSSF,
       "v151: 앱 정보 카드 목록 모양(작은 글씨 · 넘치면 스크롤)")
 check(("웹 " + WEB_VER) in str(ver.get("note", "")) and "30분마다" in str(ver.get("note", "")) and
