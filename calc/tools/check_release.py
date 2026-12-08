@@ -435,8 +435,8 @@ def main():
     check(_memo_re is None and "SR-" not in od_txt and "SR-" not in oi_txt,
           "v132→12.07: 비서실에 초대코드 행·코드 문자열 0건")
     if gs:
-        check("var SERVER_VER = 10;" in gs and "var CODE_LEN = 8;" in gs,
-              "v156 서버: 배포 버전 10 · 새 코드 길이 8")
+        check("var SERVER_VER = 11;" in gs and "var CODE_LEN = 8;" in gs,
+              "v169 서버: 배포 버전 11 · 새 코드 길이 8")
         check("var CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';" in gs,
               "v132 서버: 31글자(0·O·1·I·L 제외)")
         check("var cand = randCode_();" in gs and "'SR' + ('0000' + Math.floor(Math.random() * 10000)).slice(-4)" not in gs,

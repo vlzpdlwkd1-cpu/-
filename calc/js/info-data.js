@@ -6,8 +6,10 @@
   const clearEl = document.getElementById('infClear');
   const countEl = document.getElementById('infCount');
 
-  /* 모델명 | 펫네임 | 실링포인트 | 방수지그 (S 시리즈는 방수 포인트 한 줄) */
-  let DATA = [];      /* data/waterproof.json (v74) */
+  /* 모델명 | 펫네임 | 실링포인트 | 방수지그 (S 시리즈는 방수 포인트 한 줄)
+     v169 — 방수 포인트 자료는 공개 파일(data/waterproof.json)이 아니라
+     초대코드를 통과한 기기만 받는 보호 자료(서버 secureData → SecureData)에 있습니다. */
+  let DATA = [];
 
   const SERIES = {flip:'Flip', fold:'Fold', s:'S'};
   const norm = s => String(s || '').toUpperCase().replace(/\s+/g, '');
@@ -54,20 +56,31 @@
   qEl.addEventListener('keydown', e => { if(e.key === 'Escape'){ qEl.value = ''; draw(); } });
   clearEl.addEventListener('click', () => { qEl.value = ''; qEl.focus(); draw(); });
 
-  /* v74 · 방수 포인트는 data/waterproof.json 에서 불러옵니다 */
-  listEl.innerHTML = '<div class="inf-empty"><b>방수 포인트를 불러오는 중…</b></div>';
-  countEl.textContent = '';
-  if(window.SB && SB.get){
-    SB.get('waterproof').then(function(rows){
-      if(!Array.isArray(rows) || !rows.length) throw new Error('empty');
-      prepare(rows);
-    }).catch(function(){
-      listEl.innerHTML = '<div class="inf-empty"><b>방수 포인트를 불러오지 못했습니다</b>' +
-        '<span>네트워크를 확인한 뒤 새로고침을 눌러 주세요</span></div>';
-    });
-  } else {
-    listEl.innerHTML = '<div class="inf-empty"><b>방수 포인트를 불러오지 못했습니다</b><span>새로고침을 눌러 주세요</span></div>';
+  /* v169 · 방수 포인트는 초대코드를 통과한 기기만 받는 보호 자료에서 옵니다
+     (이 기기에 받아 둔 사본이 있으면 바로 그리고, 새로 받으면 그때 다시 그립니다) */
+  function locked(msg){
+    listEl.innerHTML = '<div class="inf-empty"><b>' + (msg || '초대코드 인증 후 표시됩니다') + '</b>' +
+      '<span>' + (msg ? '잠시 후 다시 열어 주세요' : '이 기기에서 한 번 인증하면 다음부터 바로 열립니다') + '</span></div>';
+    countEl.textContent = '';
   }
+  function fromSecure(d){
+    const rows = d && d.waterproof;
+    if(Array.isArray(rows) && rows.length){ prepare(rows); return true; }
+    return false;
+  }
+  let infBound = false;
+  function bindSecure(tries){
+    if(infBound) return;
+    if(window.SecureData && window.SecureData.onData){
+      infBound = true;
+      if(!fromSecure(window.SecureData.data)) locked();
+      window.SecureData.onData(function(d){ if(!fromSecure(d)) locked(); });
+      return;
+    }
+    if((tries || 0) < 120) setTimeout(function(){ bindSecure((tries || 0) + 1); }, 50);
+  }
+  locked('방수 포인트를 불러오는 중…');
+  bindSecure(0);
 })();
 
 /* ══════════════════ 4페이지 · 달성률 기준표 (1~16등급) + ST 계산기 ══════════════════ */

@@ -1,5 +1,6 @@
 /* ══════════════════ v149 · 상황별 고객 응대 멘트 자판기 (05 유용한 정보) ══════════════════
-   · 문구는 data/ment.json 에 있습니다(문구만 고칠 때 스크립트는 그대로).
+   · v169 — 문구는 공개 파일(data/ment.json)이 아니라 초대코드를 통과한 기기만 받는 보호 자료
+     (서버 secureData → SecureData)에 있습니다. 화면 틀(footnote · 칩 · 카드)은 여기 그대로 있습니다.
    · 카드마다 [말투 복사]=말로 설명(구어체) · [문자 복사]=문자·카톡 안내(공식) — 클립보드 복사 후 토스트.
    · 분류 칩(전체 / 대기·지연 / 요금·비용 / 재콜·재수리 / 데이터·초기화 / 제품·재고) + 키워드 검색.
    · [+ 내 멘트] 는 이 기기(localStorage 'sangteol.ment.v1')에만 저장합니다. 삭제는 앱 안 확인창(.adlg).
@@ -194,31 +195,48 @@
       if(shown.length === 0){
         emptyEl.innerHTML = STATE === 'idle'
           ? '<b>멘트를 불러오는 중…</b><span>잠시만 기다려 주세요</span>'
-          : (STATE === 'error'
-              ? '<b>멘트를 불러오지 못했습니다</b><span>화면을 한 번 새로고침해 주세요</span>'
-              : (q || cat !== 'all'
-                  ? '<b>찾는 멘트가 없습니다</b><span>다른 키워드로 검색해 보세요' + (q ? ' · ' + esc(q) : '') + '</span>'
-                  : '<b>아직 멘트가 없습니다</b><span>+ 내 멘트로 추가해 보세요</span>'));
+          : (STATE === 'locked'
+              ? '<b>초대코드 인증 후 표시됩니다</b><span>이 기기에서 한 번 인증하면 다음부터 바로 열립니다</span>'
+              : (STATE === 'error'
+                  ? '<b>멘트를 불러오지 못했습니다</b><span>화면을 한 번 새로고침해 주세요</span>'
+                  : (q || cat !== 'all'
+                      ? '<b>찾는 멘트가 없습니다</b><span>다른 키워드로 검색해 보세요' + (q ? ' · ' + esc(q) : '') + '</span>'
+                      : '<b>아직 멘트가 없습니다</b><span>+ 내 멘트로 추가해 보세요</span>')));
       }
     }
     var cnt = root.querySelector('.mn-count');
     if(cnt) cnt.textContent = shown.length + ' / ' + all.length + '개';
   }
 
-  /* ── 데이터 불러오기 ───────────────────────────────────────────── */
+  /* ── 데이터 불러오기 ─────────────────────────────────────────────
+     v169 — 멘트는 공개 파일(data/ment.json)이 아니라 초대코드를 통과한 기기만 받는
+     보호 자료(서버 secureData → SecureData)에 있습니다. 이 화면 스크립트가 로더보다
+     먼저 실행되므로, 로더가 준비될 때까지 잠깐 기다렸다가 붙습니다(info.js 와 같은 방식). */
+  var mentBound = false;
+  function applySecure(d){
+    var m = d && d.ment;
+    if(m && m.items && m.items.length){
+      DATA = m;
+      STATE = 'ok';
+      paintChips(); paint();
+      return true;
+    }
+    return false;
+  }
+  function bindSecure(tries){
+    if(mentBound) return;
+    if(window.SecureData && window.SecureData.onData){
+      mentBound = true;
+      if(!applySecure(window.SecureData.data)){ STATE = 'locked'; paintChips(); paint(); }
+      window.SecureData.onData(function(d){ if(!applySecure(d)){ STATE = 'locked'; paintChips(); paint(); } });
+      return;
+    }
+    if((tries || 0) < 120) setTimeout(function(){ bindSecure((tries || 0) + 1); }, 50);
+  }
   function boot(){
     loadMine();
     paintChips(); paint();
-    if(!(window.SB && SB.get)){ STATE = 'error'; render(); return; }
-    SB.get('ment').then(function(d){
-      DATA = (d && typeof d === 'object') ? d : null;
-      STATE = (DATA && DATA.items) ? 'ok' : 'error';
-      paintChips(); paint();
-    }).catch(function(){
-      DATA = null;
-      STATE = 'error';
-      paintChips(); paint();
-    });
+    bindSecure(0);
   }
   function render(){ paintChips(); paint(); }
 

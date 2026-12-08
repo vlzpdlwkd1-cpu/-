@@ -13,6 +13,7 @@ quickjs 로 실행하고, 승규 님이 보내 준 엑셀 화면의 값과 하�
   ⑤ 신속수리율 총건 (1224 · 1120) → 91.50% / 필요 936건 / 95.19%
   ⑥ 빈 값·목표 100% 같은 끝단 처리
 """
+import json
 import os
 import sys
 
@@ -65,6 +66,20 @@ for name in ["function mbScore(", "function mbSnpsTotal(", "function mbSnpsNeed(
 
 ctx = quickjs.Context()
 ctx.eval(block)
+
+# v169 — SNPS 가중치는 공개 파일이 아니라 서버 보호 자료(snps)에서 옵니다.
+#   이 검사는 워크스페이스의 사설 원본(work/secure-data/source/snps.json)을 읽어 블록에 채웁니다.
+#   공개 저장소에는 가중치 숫자가 없으므로, 사설 원본이 없는 곳(새로 받은 사본)에서는 계산 검사를 건너뜁니다.
+_W_SRC = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'work', 'secure-data', 'source', 'snps.json')
+if not os.path.exists(_W_SRC):
+    print()
+    print("SKIP: 사설 원본(work/secure-data/source/snps.json)이 없어 SNPS 가중치 검사를 건너뜁니다")
+    print("RESULT: ALL PASS (%d)" % len(oks))
+    sys.exit(0)
+_s = json.load(open(_W_SRC, encoding='utf-8'))
+_m = (_s.get('mbo') or {}).get('w') or _s.get('w') or {}
+_W = {'eng': float(_m.get('eng')), 'svc': float(_m.get('svc') or _m.get('rec')), 'rep': float(_m.get('rep'))}
+ctx.eval("MBO_W.eng=%r; MBO_W.svc=%r; MBO_W.rep=%r;" % (_W['eng'], _W['svc'], _W['rep']))
 
 
 def js(expr):

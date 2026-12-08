@@ -1,14 +1,18 @@
 
-/* ══════════════════ [v123·v125] 사내 자료 · 초대코드 인증 기기만 내려받기 ══════════════════
+/* ══════════════════ [v123·v125·v169] 사내 자료 · 초대코드 인증 기기만 내려받기 ══════════════════
    · 서비스 용어집(357개)·사내 인트라넷 링크·임직원 할인 규정·주차장 접속 설정은
      저장소(index.html·data/*.json)에 없습니다.
+   · v169 — 방수 실링포인트·지그(waterproof) · 상황별 응대 멘트(ment) · SNPS 가중치와
+     기본 목표(snps)도 같은 보호 자료로 옮겼습니다(공개 파일에서는 지웠습니다).
      초대코드를 통과한 기기(sangrokInviteCode + sangrokDeviceId)만 Apps Script 서버의
      action=secureData 에서 받아 옵니다.
    · 한 번 받은 자료는 이 기기 localStorage(sangteolSecure.v1)에 두어 다음부터는 바로 열립니다.
    · 코드가 회수되면 초대 잠금이 걸리면서 이 사본도 함께 지워집니다(SecureData.clear).
    · 화면의 <a data-sec-link="u01"> 자리표시자는 자료가 오면 실제 주소로 채워집니다.
    · v125 — 같은 자료에 임직원 할인 규정(discount rules)과 주차장 접속 설정(parking)이 더해져,
-     `04 할인·승인` 화면과 `07 주차할인` 이 서버에서 받은 값으로 채워집니다. */
+     `04 할인·승인` 화면과 `07 주차할인` 이 서버에서 받은 값으로 채워집니다.
+   · v169 — `05 유용한 정보`의 방수 포인트·응대 멘트와 `03 SNPS 목표`의 기준값이
+     같은 자료(waterproof · ment · snps)에서 채워집니다. */
 window.SecureData = (function(){
   'use strict';
   var KEY = 'sangteolSecure.v1';
@@ -26,6 +30,7 @@ window.SecureData = (function(){
       var d = JSON.parse(s);
       if(d && (d.terms && d.terms.length)) return d;
       if(d && (d.rules || d.parking || (d.links && Object.keys(d.links).length))) return d;  /* v125 */
+      if(d && (d.waterproof || d.ment || d.snps)) return d;                              /* v169 */
     }catch(e){}
     return null;
   }
@@ -60,7 +65,8 @@ window.SecureData = (function(){
   }
 
   function setData(d, source){
-    DATA = { terms: d.terms || [], links: d.links || {}, rules: d.rules || null, parking: d.parking || null };
+    DATA = { terms: d.terms || [], links: d.links || {}, rules: d.rules || null, parking: d.parking || null,
+             waterproof: d.waterproof || null, ment: d.ment || null, snps: d.snps || null };   /* v169 */
     try{
       localStorage.setItem(KEY, JSON.stringify({
         v: 2,
@@ -69,7 +75,10 @@ window.SecureData = (function(){
         links: DATA.links,
         terms: DATA.terms,
         rules: DATA.rules,
-        parking: DATA.parking
+        parking: DATA.parking,
+        waterproof: DATA.waterproof,
+        ment: DATA.ment,
+        snps: DATA.snps
       }));
     }catch(e){}
     fillLinks();
@@ -147,7 +156,8 @@ window.SecureData = (function(){
           return;
         }
         setData({ terms: res.terms || [], links: res.links || {}, rules: res.rules || null,
-                  parking: res.parking || null }, res.version || '');
+                  parking: res.parking || null, waterproof: res.waterproof || null,
+                  ment: res.ment || null, snps: res.snps || null }, res.version || '');
         resolve(DATA);
       });
     });
@@ -164,7 +174,9 @@ window.SecureData = (function(){
   (function boot(){
     var cached = parse(ls(KEY));
     if(cached) DATA = { terms: cached.terms || [], links: cached.links || {},
-                        rules: cached.rules || null, parking: cached.parking || null };
+                        rules: cached.rules || null, parking: cached.parking || null,
+                        waterproof: cached.waterproof || null, ment: cached.ment || null,
+                        snps: cached.snps || null };
     fillLinks();
   })();
 

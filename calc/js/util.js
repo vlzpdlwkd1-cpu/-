@@ -146,7 +146,8 @@
     const c = document.documentElement.cloneNode(true);
     c.querySelectorAll('#tbl .trow:not(.head), #hlist > *, #wbody > *, .ripple').forEach(n => n.remove());
     c.querySelectorAll('.toast').forEach(n => n.classList.remove('show'));
-    c.querySelectorAll('input').forEach(n => { if(n.id === 'target') n.setAttribute('value', '98.55'); });
+    /* v169 — 목표 칸 기본값은 서버 보호 자료에서 오므로 저장본에는 비워 둡니다 */
+    c.querySelectorAll('input').forEach(n => { if(n.id === 'target') n.setAttribute('value', ''); });
     return '<!DOCTYPE html>\n' + c.outerHTML;
   }
   function save(text){

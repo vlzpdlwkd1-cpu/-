@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 98
-WEB_VER = "v168"
+WEB_VER = "v169"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -628,7 +628,13 @@ check("mbo: document.getElementById('page-mbo')" in index, "웹: 탭 전환 목�
 check("mbo: '#mbo'" in index and "tab8|8" in index, "웹: #mbo 해시 연결")
 check("/* MBO-CALC:START */" in index and "/* MBO-CALC:END */" in index, "웹: 계산식 블록 표시(MBO-CALC)")
 check("((a - c) * 100) / t" in index, "웹: SNPS 점수 = (9~10점 - 0~6점) / 총건 x 100")
-check("0.25" in index and "0.50" in index and "MBO_W" in index, "웹: SNPS 가중치 25·25·50")
+_mbjs = open(os.path.join(HERE, 'js', 'mbo.js'), encoding='utf-8').read()
+_snjs = open(os.path.join(HERE, 'js', 'snps.js'), encoding='utf-8').read()
+check("var MBO_W = { eng: 0, svc: 0, rep: 0 };" in _mbjs and "MBO_W.eng = eng;" in _mbjs,
+      "v169: SNPS 가중치는 서버 보호 자료에서(SecureData.snps → MBO_W) 채움")
+check("0.25" not in _mbjs and "0.50" not in _mbjs and "0.25" not in _snjs and "0.50" not in _snjs
+      and "98.55" not in index,
+      "v169: 공개 코드(js)에 SNPS 가중치·기본 목표 숫자가 없음")
 check("Math.ceil(r / (tg / 100) - t - 1e-9)" in index, "웹: 재서비스 필요 = ceil(재서비스/목표 - 총건)")
 check("Math.ceil(((tg / 100) * t - o) / (1 - tg / 100) - 1e-9)" in index, "웹: 신속수리 필요 = ceil((목표x총건-성공)/(1-목표))")
 check("if(tg >= 100) return o >= t ? 0 : null;" in index, "웹: 신속수리 목표 100% 방어")
@@ -2215,7 +2221,7 @@ check("dev: visitHash_(deviceId)" in _rec_txt and "code: norm_(code)" in _rec_tx
 check("if (!isAdmin_(key)) return { ok: false, reason: 'unauthorized' };" in _check_gs.split("function priceReports_")[1].split("function reportPrice_")[0],
       "v130 서버: priceReports 는 관리자 키 없으면 거절")
 check("writePriceReports_([]);" in _check_gs, "v130 서버: clear=1 이면 제보 목록 비우기")
-check("var SERVER_VER = 10;" in _check_gs, "v156 서버: 서버 버전 10 표시")
+check("var SERVER_VER = 11;" in _check_gs, "v169 서버: 서버 버전 11 표시")
 check("return { ok: true, server: SERVER_VER, dataSavedAt:" in _check_gs, "v130 서버: ping 응답")
 
 # ③ D6 — 키보드 단축키
@@ -2325,7 +2331,7 @@ GS_V132 = open(CODE, encoding="utf-8").read() if os.path.exists(CODE) else ""
 
 # ① 서버 — 새 발급은 8자리 영숫자(0·O·1·I·L 제외 31글자), 기존 SR-XXXX는 그대로 살림
 if GS_V132:
-    check("var SERVER_VER = 10;" in GS_V132, "v156 서버: 배포 버전 10")
+    check("var SERVER_VER = 11;" in GS_V132, "v169 서버: 배포 버전 11")
     check("var CODE_LEN = 8;" in GS_V132, "v132 서버: 새 코드 길이 8")
     check("var CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';" in GS_V132,
           "v132 서버: 31글자(0·O·1·I·L 제외)")
@@ -2721,16 +2727,18 @@ check("u.sub === 'ment'" in index and 'data-ment-open=' in index and "window.__i
 _mentjs = open(os.path.join(HERE, 'js', 'ment.js'), encoding='utf-8').read()
 check("window.confirm" not in _mentjs and "window.alert" not in _mentjs and "askBox({" in _mentjs,
       "v149: 브라우저 기본 confirm·alert 없이 앱 안 확인창")
-ment = json.loads(open(os.path.join(HERE, 'data', 'ment.json'), encoding='utf-8').read())
-check(len(ment.get('items') or []) >= 12, "v149: 멘트 %d개" % len(ment.get('items') or []))
-check(all(x.get('talk') and x.get('sms') and x.get('tip') for x in ment['items']),
-      "v149: 카드마다 말투·문자·주의 모두 있음")
-check(len({x.get('icon') for x in ment['items']}) >= 12, "v149: 카드마다 다른 인라인 SVG 아이콘")
-check('http' not in ''.join(str(x.get('icon')) for x in ment['items']),
-      "v149: 외부 이미지 URL 없음(인라인 SVG)")
-check("'./data/ment.json'" in open(os.path.join(HERE, 'sw.js'), encoding='utf-8').read()
-      and '"ment"' in open(os.path.join(HERE, 'build_standalone.py'), encoding='utf-8').read(),
-      "v149: 단일 파일 배포본에도 멘트 데이터 내장")
+# v169 — 멘트 원본은 공개 저장소가 아니라 워크스페이스(work/secure-data/source)에만 있습니다.
+_MENT_SRC = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'work', 'secure-data', 'source', 'ment.json')
+if os.path.exists(_MENT_SRC):
+    ment = json.loads(open(_MENT_SRC, encoding='utf-8').read())
+    check(len(ment.get('items') or []) >= 12, "v149: 멘트 %d개(사설 원본)" % len(ment.get('items') or []))
+    check(all(x.get('talk') and x.get('sms') and x.get('tip') for x in ment['items']),
+          "v149: 카드마다 말투·문자·주의 모두 있음")
+    check(len({x.get('icon') for x in ment['items']}) >= 12, "v149: 카드마다 다른 인라인 SVG 아이콘")
+    check('http' not in ''.join(str(x.get('icon')) for x in ment['items']),
+          "v149: 외부 이미지 URL 없음(인라인 SVG)")
+else:
+    ok("v149: 멘트 사설 원본이 이 워크스페이스에 없음 — 내용 검사 건너뜀")
 check('.mn-ic.tint-amber' in CSSF and '@media (max-width:260px)' in CSSF,
       "v149: 카드 아이콘 파스텔 배지 · 240px 대응")
 
@@ -2747,9 +2755,10 @@ check('id="amNew"' in HTML and "var NEW_IN = [" in index,
       "v151: 앱 정보 카드에 '이번 버전에 담긴 것' 목록 자리")
 check("box.innerHTML = html + '</ul>';" in index,
       "v151: 목록은 about.js 가 그림")
-for _t in ('홈 왼쪽 위 「오늘 챙길 일정 · 해피콜」', '홈 왼쪽 아래 「빠른 실행」을 「빠른 수리비 · 액션」으로',
-           '인기 칩 4개(S24 배터리 · 플립5 액정 · S25 Ultra · 노트20U)', '주차할인은 v1.6.6 그대로입니다'):
-    check(_t in index, "v168: 앱 정보 카드 목록 — %s" % _t)
+for _t in ('방수 실링포인트·지그, 상황별 응대 멘트 15종, SNPS 가중치·기본 목표가 공개 주소에서 사라졌습니다',
+           '공개 저장소에서 방수·멘트 데이터 파일을 지웠습니다',
+           '03 SNPS 목표 — 가중치와 기본 목표를 서버에서 받아 계산합니다'):
+    check(_t in index, "v169: 앱 정보 카드 목록 — %s" % _t)
 _pc = json.load(open(os.path.join(HERE, 'data', 'price-changes.json'), encoding='utf-8'))
 _allowed = {'model', 'name', 'part', 'type', 'before', 'after', 'diff', 'note'}
 _stray = sorted({k for _c in _pc['changes'] for k in _c} - _allowed)
@@ -2810,7 +2819,7 @@ check("'&code=' + encodeURIComponent(code)" in std and "'&deviceId=' + encodeURI
 if GS:
     check("code: norm_(code).slice(0, 12)" in GS and "dev: visitHash_(deviceId)" in GS,
           "v156 서버: 제보 레코드에 code·dev(8자 해시)")
-    check("var SERVER_VER = 10;" in GS, "v156 서버: SERVER_VER 10")
+    check("var SERVER_VER = 11;" in GS, "v169 서버: SERVER_VER 11")
     check("기기ID 와 초대코드는 저장하지 않습니다" not in GS,
           "v156 서버: 옛 설명(코드 저장 안 함)이 남아 있지 않음")
 
@@ -3313,6 +3322,54 @@ check('#page-home .home-grid > .hcard:first-child .hfoot{margin-top:auto;' in CS
 check('.hs-dl' in std and 'hq-search' in std and 'hq-res' in std,
       "v168: 단일 파일 배포본에도 새 홈 스타일")
 check('__timerQuick' in std, "v168: 단일 파일 배포본에도 타이머 원클릭")
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# v169 — 방수지그·응대멘트·SNPS 기준을 서버 보호 자료로 옮김(공개 파일에서 제거)
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# ① 공개 저장소에서 데이터 파일이 사라졌는지
+check(not os.path.exists(os.path.join(HERE, 'data', 'waterproof.json')),
+      "v169: 공개 저장소에 data/waterproof.json 없음")
+check(not os.path.exists(os.path.join(HERE, 'data', 'ment.json')),
+      "v169: 공개 저장소에 data/ment.json 없음")
+check("'./data/waterproof.json'" not in sw and "'./data/ment.json'" not in sw,
+      "v169: sw.js 오프라인 목록에서 방수·멘트 제거")
+_sa = open(os.path.join(HERE, 'build_standalone.py'), encoding='utf-8').read()
+check('"waterproof"' not in _sa and '"ment"' not in _sa,
+      "v169: 단일 파일 배포본에 방수·멘트를 넣지 않음")
+check('상단에어홀' not in std and '"waterproof":[' not in std,
+      "v169: 단일 파일(상록센터_만능계산기.html)에 방수 자료 없음")
+check('상단에어홀' not in index and '바쁘신 시간 내서' not in index,
+      "v169: 화면·스크립트 어디에도 방수지그·멘트 원문 없음")
+
+# ② 클라이언트가 서버 보호 자료를 읽는지
+_sdjs = open(os.path.join(HERE, 'js', 'secure-data.js'), encoding='utf-8').read()
+for _k in ('waterproof', 'ment', 'snps'):
+    check(('data.%s' % _k) in _sdjs or ('%s: d.%s' % (_k, _k)) in _sdjs,
+          "v169: SecureData 가 %s 를 보관·캐시" % _k)
+_idjs = open(os.path.join(HERE, 'js', 'info-data.js'), encoding='utf-8').read()
+check("window.SecureData" in _idjs and "d.waterproof" in _idjs and "SB.get('waterproof')" not in _idjs,
+      "v169: 방수 포인트는 SecureData(서버 보호 자료)에서")
+check("window.SecureData" in _mentjs and "d.ment" in _mentjs and "SB.get('ment')" not in _mentjs,
+      "v169: 응대 멘트는 SecureData(서버 보호 자료)에서")
+check("window.SecureData" in _snjs and "d.snps" in _snjs and "SB.get('ment')" not in _snjs,
+      "v169: SNPS 기준은 SecureData(서버 보호 자료)에서")
+check("초대코드 인증 후 표시됩니다" in _snjs and "초대코드 인증 후 표시됩니다" in _idjs
+      and "초대코드 인증 후 표시됩니다" in _mentjs,
+      "v169: 인증 전에는 세 화면 모두 안내 문구")
+check('id="snpsWLine"' in HTML and '목표 -' in HTML and 'value="98.55"' not in HTML,
+      "v169: SNPS 화면 기본 목표 칸이 비어 있고 가중치 줄은 서버 값으로")
+check("n.setAttribute('value', '')" in index or "setAttribute('value', '')" in index,
+      "v169: 저장본 만들 때도 목표 칸 기본값 비움")
+
+# ③ 서버 쪽 통로(Code.gs)
+if GS:
+    check("waterproof: data.waterproof || null" in GS and "ment: data.ment || null" in GS
+          and "snps: data.snps || null" in GS,
+          "v169 서버: secureData 가 waterproof·ment·snps 를 함께 내려줌")
+    check("!waterproof && !ment && !snps" in GS, "v169 서버: setSecure 가 새 항목만으로도 적재")
+    check("if (!waterproof) waterproof = cur.waterproof || null;" in GS,
+          "v169 서버: 부분 갱신 시 기존 값 유지")
+    check("waterproof: payload.waterproof ? 1 : 0" in GS, "v169 서버: 요약에 새 항목 수")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))

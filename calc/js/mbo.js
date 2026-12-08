@@ -6,7 +6,9 @@
 (function(){
   'use strict';
   /* MBO-CALC:START */
-  var MBO_W = { eng: 0.25, svc: 0.25, rep: 0.50 };
+  /* v169 — SNPS 가중치(25·25·50)는 공개 파일에 두지 않고 서버 보호 자료(SecureData.snps)에서 받아
+     이 객체를 채웁니다. 값이 오기 전에는 0 이라 SNPS 칸이 「초대코드 인증 후 표시됩니다」로 남습니다. */
+  var MBO_W = { eng: 0, svc: 0, rep: 0 };
   function mbNum(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; }
   /* 엑셀 예상 점수 칸처럼 소수 둘째 자리로 맞춘 값으로 계산합니다(필요 건수가 204로 나오는 기준) */
   function mbR2(v){ return Math.round((v + 1e-9) * 100) / 100; }
@@ -139,15 +141,20 @@
       rep: { n910: st['rep.n910'], n78: st['rep.n78'], n06: st['rep.n06'] }
     };
     var hasSnps = (mbNum(o.eng.n910)+mbNum(o.eng.n78)+mbNum(o.eng.n06)) > 0;
+    var wReady = (mbNum(MBO_W.eng) + mbNum(MBO_W.svc) + mbNum(MBO_W.rep)) > 0;   /* v169 */
     var se = mbScore(o.eng.n910, o.eng.n78, o.eng.n06);
     var ss = mbScore(o.svc.n910, o.svc.n78, o.svc.n06);
     var sr = mbScore(o.rep.n910, o.rep.n78, o.rep.n06);
     put('mbScEng', n2(se)); put('mbScSvc', n2(ss)); put('mbScRep', n2(sr));
-    var tot = mbSnpsTotal(o);
-    put('mbSnpsTotal', n2(tot));
-    paint('mbSnpsLine', tot >= mbNum(st.tSnps) - 1e-9, hasSnps);
-    var k = mbSnpsNeed(o, st.tSnps);
-    if(!hasSnps){
+    var tot = wReady ? mbSnpsTotal(o) : null;
+    put('mbSnpsTotal', wReady ? n2(tot) : '-');
+    paint('mbSnpsLine', wReady && tot >= mbNum(st.tSnps) - 1e-9, hasSnps && wReady);
+    var k = wReady ? mbSnpsNeed(o, st.tSnps) : null;
+    if(!wReady){
+      put('mbNeedEng','-'); put('mbNeedSvc','-'); put('mbNeedRep','-');
+      put('mbExpEng','-'); put('mbExpSvc','-'); put('mbExpRep','-'); put('mbExpTotal','-');
+      put('mbSnpsGoal', '초대코드 인증 후 표시됩니다.');
+    } else if(!hasSnps){
       put('mbNeedEng','-'); put('mbNeedSvc','-'); put('mbNeedRep','-');
       put('mbExpEng','-'); put('mbExpSvc','-'); put('mbExpRep','-'); put('mbExpTotal','-');
       put('mbSnpsGoal', '응답 건수를 넣으면 필요한 9~10점 건수를 계산합니다.');
@@ -253,8 +260,37 @@
     fillInputs(); render(); writeStore();
   });
 
+  /* v169 — SNPS 가중치는 서버 보호 자료(SecureData.snps)에서 받아 채웁니다.
+     이 화면 스크립트가 로더보다 먼저 실행되므로, 로더가 준비될 때까지 잠깐 기다렸다가 붙습니다. */
+  function applyWeights(d){
+    var s = d && d.snps;
+    if(!s) return false;
+    var m = (s.mbo && s.mbo.w) ? s.mbo.w : null;
+    var eng = m ? m.eng : (s.w ? s.w.eng : null);
+    var svc = m ? m.svc : (s.w ? s.w.rec : null);
+    var rep = m ? m.rep : (s.w ? s.w.rep : null);
+    eng = Number(eng); svc = Number(svc); rep = Number(rep);
+    if(!isFinite(eng) || !isFinite(svc) || !isFinite(rep)) return false;
+    if(!(eng > 0) || !(svc > 0) || !(rep > 0)) return false;
+    MBO_W.eng = eng; MBO_W.svc = svc; MBO_W.rep = rep;
+    render();
+    return true;
+  }
+  var mbBound = false;
+  function bindSecure(tries){
+    if(mbBound) return;
+    if(window.SecureData && window.SecureData.onData){
+      mbBound = true;
+      applyWeights(window.SecureData.data);
+      window.SecureData.onData(function(d){ if(!applyWeights(d)) render(); });
+      return;
+    }
+    if((tries || 0) < 120) setTimeout(function(){ bindSecure((tries || 0) + 1); }, 50);
+  }
+
   st = readStore();
   fillInputs();
   render();
+  bindSecure(0);
 })();
 
