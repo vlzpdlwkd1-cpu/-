@@ -3395,8 +3395,11 @@ check('<option value="">부품 선택 안 함 (직접 선택)</option>' in RPJS,
       "v171: 부품을 안 눌렀으면 '부품 선택 안 함 (직접 선택)'")
 check("if(v && keys.indexOf(v) < 0 && priceOf(v)) keys.push(v);" in RPJS,
       "v171: 체크하지 않은 부품도 제보 대상으로 고를 수 있음")
-check("if(!c && !memo){ repSetMsg('부품을 고르거나, 어느 부품인지 메모에 적어 주세요', true); return; }" in RPJS,
+check("var REP_HINT2 = '부품을 고르거나, 어느 부품인지 메모에 적어 주세요';" in RPJS
+      and 'if(!c && !memo){ repSetMsg(REP_HINT2, true); return; }' in RPJS,
       "v171: 부품을 고르지 않았으면 안내(엉뚱한 부품으로 접수 방지)")
+check('if(repMsgEl.textContent === REP_HINT || repMsgEl.textContent === REP_HINT2)' in RPJS,
+      "v171: 부품을 고르면 부품 안내를 바로 지움")
 check('last: lastPartKey' in RPJS,
       "v171: 자동 점검(__priceReport.state)에서도 마지막 부품 확인")
 check('lastPartKey = parts[0] || null;' in RPJS,

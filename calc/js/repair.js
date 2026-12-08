@@ -577,14 +577,19 @@
     if(!k) return null;
     return { key: k, label: labelOf(k), price: priceOf(k) || 0 };
   }
-  /* v171 — 부품 칸을 비워 둔 채 보낼 때의 안내(같은 문구만 지우고, 오류 안내는 그대로 둡니다) */
+  /* v171 — 부품 칸을 비워 둔 채 보낼 때의 안내(같은 안내만 지우고, 다른 오류는 그대로 둡니다) */
   var REP_HINT = '부품을 고르지 않으면 ‘단가 제보’로 접수됩니다 · 어느 부품인지 메모에 적어 주세요';
+  var REP_HINT2 = '부품을 고르거나, 어느 부품인지 메모에 적어 주세요';
   function repSyncShown(){
     var c = repCurrent();
     var has = !!(c && c.price);
     if(repShownEl) repShownEl.textContent = has ? won(c.price) + '원' : '–';
     if(!repMsgEl) return;
-    if(has){ if(repMsgEl.textContent === REP_HINT) repSetMsg(''); return; }
+    if(has){
+      /* 부품을 고르면 부품 안내는 바로 지웁니다(보내기 전에 오류가 남아 있지 않게) */
+      if(repMsgEl.textContent === REP_HINT || repMsgEl.textContent === REP_HINT2) repSetMsg('');
+      return;
+    }
     repSetMsg(REP_HINT);
   }
   /* 유형 바꾸기 — 단가 오류일 때만 모델·부품·금액 칸을 보여 줍니다 */
@@ -675,7 +680,7 @@
        v171 — 부품을 고르지 않으면 어느 부품인지 메모에 적게 해서 엉뚱한 부품으로 접수되지 않게 합니다. */
     if(repType === 'price'){
       if(!amount && !memo){ repSetMsg('올바른 금액이나 메모 중 하나는 적어 주세요', true); return; }
-      if(!c && !memo){ repSetMsg('부품을 고르거나, 어느 부품인지 메모에 적어 주세요', true); return; }
+      if(!c && !memo){ repSetMsg(REP_HINT2, true); return; }
     } else {
       if(!memo && !subject){
         repSetMsg(repType === 'model' ? '기종 이름이나 메모 중 하나는 적어 주세요'
