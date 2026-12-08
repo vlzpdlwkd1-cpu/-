@@ -81,7 +81,11 @@
   /* MBO-CALC:END */
 
   var KEY = 'sangrokMbo.v1';
-  var DEF = { tSnps: 98, tRej: 3.5, tGen: 95, tSgl: 95, tAll: 95 };
+  /* v177 — 목표치 기본값(SNPS·재서비스·신속수리·단품·전체)도 공개 파일에 두지 않습니다.
+     서버 보호 자료(SecureData.snps.mbo.targets)에서 받아 이 객체를 채웁니다.
+     값이 오기 전에는 0 이고, 화면은 「초대코드 인증 후 표시됩니다」로 남습니다. */
+  var DEF = { tSnps: 0, tRej: 0, tGen: 0, tSgl: 0, tAll: 0 };
+  var TGT_READY = false;
   var COUNT_KEYS = ['eng.n910','eng.n78','eng.n06','svc.n910','svc.n78','svc.n06',
                     'rep.n910','rep.n78','rep.n06','rej.total','rej.re','gen.total','gen.ok','sgl.total','sgl.ok'];
   var TGT_KEYS = ['tSnps','tRej','tGen','tSgl','tAll'];
@@ -123,7 +127,11 @@
       inp.value = String(st[inp.getAttribute('data-mb')] || 0);
     });
     [].forEach.call(page.querySelectorAll('[data-tgt]'), function(inp){
-      inp.value = String(st[inp.getAttribute('data-tgt')]);
+      var k = inp.getAttribute('data-tgt');
+      /* v177 — 목표치 기본값을 서버에서 받기 전에는 빈 칸으로 둡니다(0 이 아니라) */
+      inp.value = TGT_READY ? String(st[k]) : '';
+      inp.placeholder = TGT_READY ? '' : '인증 후';
+      inp.disabled = !TGT_READY;
     });
   }
 
@@ -134,7 +142,24 @@
   function warnBox(id, on){ var el = document.getElementById(id); if(el) el.classList.toggle('warn', !!on); }
   function needTxt(k){ return k === null ? '-' : (k > 0 ? '+'+nInt(k)+'건' : '0건'); }
 
+  /* v177 — 목표치(서버 보호 자료)가 오기 전 화면: 숫자는 비우고 안내만 남깁니다 */
+  function holdNumbers(){
+    var ids = ['mbScEng','mbScSvc','mbScRep','mbSnpsTotal','mbNeedEng','mbNeedSvc','mbNeedRep',
+               'mbExpEng','mbExpSvc','mbExpRep','mbExpTotal','mbRejNow','mbRejNeed','mbRejExp',
+               'mbGenNow','mbGenNeed','mbGenExp','mbSglNow','mbSglNeed','mbSglExp',
+               'mbAllNow','mbAllNeed','mbAllExp'];
+    for(var i = 0; i < ids.length; i++) put(ids[i], '-');
+    put('mbSnpsGoal', '초대코드 인증 후 표시됩니다.');
+    var goal = document.getElementById('mbSnpsGoal');
+    if(goal) goal.classList.remove('ok');
+    ['mbSnpsLine','mbRejNowBox','mbGenNowBox','mbSglNowBox','mbAllNowBox'].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el){ el.classList.remove('ok'); el.classList.remove('warn'); }
+    });
+  }
+
   function render(){
+    if(!TGT_READY){ holdNumbers(); return; }
     var o = {
       eng: { n910: st['eng.n910'], n78: st['eng.n78'], n06: st['eng.n06'] },
       svc: { n910: st['svc.n910'], n78: st['svc.n78'], n06: st['svc.n06'] },
@@ -255,7 +280,7 @@
   });
   var btnT = document.getElementById('mbResetTargets');
   if(btnT) btnT.addEventListener('click', function(){
-    if(!window.confirm('목표치를 기본값(SNPS 98 · 재서비스 3.50% · 신속수리율 95.00%)으로 돌릴까요?')) return;
+    if(!window.confirm('목표치를 기본값(SNPS ' + n2(DEF.tSnps) + ' · 재서비스 ' + n2(DEF.tRej) + '% · 신속수리율 ' + n2(DEF.tGen) + '%)으로 돌릴까요?')) return;
     TGT_KEYS.forEach(function(k){ st[k] = DEF[k]; });
     fillInputs(); render(); writeStore();
   });
@@ -273,9 +298,50 @@
     if(!isFinite(eng) || !isFinite(svc) || !isFinite(rep)) return false;
     if(!(eng > 0) || !(svc > 0) || !(rep > 0)) return false;
     MBO_W.eng = eng; MBO_W.svc = svc; MBO_W.rep = rep;
+    applyTargets(s);
     render();
     return true;
   }
+
+  /* v177 — MBO 목표치 기본값도 서버 보호 자료에서 받습니다.
+     이 기기에 이미 저장된 목표치가 있으면 그것을 존중하고, 비어 있는 칸만 서버 기본값으로 채웁니다. */
+  function applyTargets(s){
+    var t = (s && s.mbo && s.mbo.targets) ? s.mbo.targets : null;
+    if(!t) return false;
+    var map = { tSnps: t.snps, tRej: t.rej, tGen: t.gen, tSgl: t.sgl, tAll: t.all };
+    var any = false;
+    for(var k in map){
+      if(!Object.prototype.hasOwnProperty.call(map, k)) continue;
+      var v = parseFloat(map[k]);
+      if(!isFinite(v)) continue;
+      DEF[k] = v;
+      if(!(mbNum(st[k]) > 0)){ st[k] = v; any = true; }
+    }
+    TGT_READY = true;
+    fillInputs();
+    return any || true;
+  }
+  function applyWeightsSilent(d){
+    var s0 = d && d.snps;
+    if(!s0) return false;
+    var m = (s0.mbo && s0.mbo.w) ? s0.mbo.w : null;
+    var eng = Number(m ? m.eng : (s0.w ? s0.w.eng : NaN));
+    var svc = Number(m ? m.svc : (s0.w ? s0.w.rec : NaN));
+    var rep = Number(m ? m.rep : (s0.w ? s0.w.rep : NaN));
+    if(eng > 0 && svc > 0 && rep > 0){ MBO_W.eng = eng; MBO_W.svc = svc; MBO_W.rep = rep; }
+    var t = (s0.mbo && s0.mbo.targets) ? s0.mbo.targets : null;
+    if(t){
+      var map = { tSnps: t.snps, tRej: t.rej, tGen: t.gen, tSgl: t.sgl, tAll: t.all };
+      for(var k in map){
+        if(!Object.prototype.hasOwnProperty.call(map, k)) continue;
+        var v = parseFloat(map[k]);
+        if(isFinite(v)) DEF[k] = v;
+      }
+      TGT_READY = true;
+    }
+    return true;
+  }
+
   var mbBound = false;
   function bindSecure(tries){
     if(mbBound) return;
@@ -288,6 +354,8 @@
     if((tries || 0) < 120) setTimeout(function(){ bindSecure((tries || 0) + 1); }, 50);
   }
 
+  /* v169 · v177 — 이 기기에 받아 둔 보호 자료가 있으면 목표치·가중치를 먼저 채운 뒤 첫 화면을 그립니다 */
+  try{ if(window.SecureData && window.SecureData.data){ applyWeightsSilent(window.SecureData.data); } }catch(e){}
   st = readStore();
   fillInputs();
   render();

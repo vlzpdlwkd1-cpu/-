@@ -1,3 +1,8 @@
 .vercel
 .nfs*
 __pycache__/
+
+# v177 — 공개 배포에 필요 없는 개발용 파일은 저장소에 올리지 않습니다(작업 사본은 이 PC에 그대로).
+*.py
+tools/
+launcher/mini.ps1

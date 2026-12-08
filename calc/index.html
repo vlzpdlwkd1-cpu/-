@@ -17,20 +17,20 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="똑똑수첩">
-<link rel="stylesheet" href="./css/app.css?v=v171">
+<link rel="stylesheet" href="./css/app.css?v=v200">
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
-<link rel="stylesheet" href="./css/v2.css?v=v171">
+<link rel="stylesheet" href="./css/v2.css?v=v200">
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
-<script src="./js/invite-head.js?v=v171"></script>
+<script src="./js/invite-head.js?v=v200"></script>
 <!-- INVITE-GATE:HEAD:END -->
 <!-- BRIDGE-TOKEN:HEAD:START — v122 · 런처가 넘긴 이번 설치의 로컬 브릿지(127.0.0.1:47391) 토큰 -->
-<script src="./js/bridge.js?v=v171"></script>
+<script src="./js/bridge.js?v=v200"></script>
 <!-- BRIDGE-TOKEN:HEAD:END -->
 </head>
 <body>
 
-<script src="./js/data.js?v=v171"></script>
+<script src="./js/data.js?v=v200"></script>
 
 <!-- INVITE-GATE:START — 첫 화면 초대코드 잠금 (통과하면 html.iv-ok 로 숨겨집니다) -->
 <div id="inviteGate" role="dialog" aria-modal="true" aria-labelledby="ivTitle">
@@ -2492,10 +2492,10 @@
       <!-- 로그인 -->
       <div class="pk-card" id="pkLoginCard">
         <div class="pk-h"><span class="dot"></span>센터 주차 콘솔 로그인 · 주차 할인</div>
-        <p class="pk-sub">센터(매장)마다 아이디가 다릅니다. 이 기기에서 한 번 로그인하면 그 아이디로 계속 자동 로그인되고, 로그아웃하면 지워집니다.</p>
+        <p class="pk-sub">센터(매장)마다 아이디가 다릅니다. 이 기기에서 한 번 로그인하면 아이디로 계속 이어지고(비밀번호는 저장하지 않습니다), 로그아웃하면 지워집니다.</p>
         <label class="pk-l">아이디<input id="pkId" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="예: SAG03"></label>
         <label class="pk-l">비밀번호<input id="pkPw" type="password" autocomplete="current-password" placeholder="비밀번호"></label>
-        <label class="pk-keep"><input id="pkSave" type="checkbox" checked> 이 기기에 아이디·비밀번호 저장 (자동 로그인)</label>
+        <label class="pk-keep"><input id="pkSave" type="checkbox" checked> 이 기기에 로그인 유지 (비밀번호는 저장하지 않습니다)</label>
         <button class="pk-btn" type="button" id="pkGo">로그인</button>
         <p class="pk-msg" id="pkMsg"></p>
         <div class="pk-diag">
@@ -2574,7 +2574,7 @@
         <div class="mb-line" id="mbSnpsLine"><s>총점</s><b id="mbSnpsTotal">0.00</b><i>점</i></div>
         <div class="mb-goal">
           <label for="mbSnpsTarget">목표점수</label>
-          <input class="tgt" id="mbSnpsTarget" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="98" data-tgt="tSnps" aria-label="SNPS 목표 점수">
+          <input class="tgt" id="mbSnpsTarget" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="" data-tgt="tSnps" aria-label="SNPS 목표 점수">
           <span class="mb-unit">점</span>
           <p class="goal-out" id="mbSnpsGoal">목표를 바꾸면 필요한 9~10점 건수를 계산합니다.</p>
         </div>
@@ -2590,7 +2590,7 @@
         <div class="phead"><span class="no">02</span><h2>재서비스</h2><span class="side">목표 이하</span></div>
         <div class="mb-goal">
           <label for="mbRejTarget">목표</label>
-          <input class="tgt" id="mbRejTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="3.50" data-tgt="tRej" aria-label="재서비스 목표 비율">
+          <input class="tgt" id="mbRejTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tRej" aria-label="재서비스 목표 비율">
           <span class="mb-unit">%</span>
         </div>
         <div class="mb-in2">
@@ -2609,7 +2609,7 @@
         <div class="phead"><span class="no">03</span><h2>신속수리율 일반</h2><span class="side">목표 이상</span></div>
         <div class="mb-goal">
           <label for="mbGenTarget">목표</label>
-          <input class="tgt" id="mbGenTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="95.00" data-tgt="tGen" aria-label="신속수리율 일반 목표">
+          <input class="tgt" id="mbGenTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tGen" aria-label="신속수리율 일반 목표">
           <span class="mb-unit">%</span>
         </div>
         <div class="mb-in2">
@@ -2628,7 +2628,7 @@
         <div class="phead"><span class="no">04</span><h2>신속수리율 단품</h2><span class="side">목표 이상</span></div>
         <div class="mb-goal">
           <label for="mbSglTarget">목표</label>
-          <input class="tgt" id="mbSglTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="95.00" data-tgt="tSgl" aria-label="신속수리율 단품 목표">
+          <input class="tgt" id="mbSglTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tSgl" aria-label="신속수리율 단품 목표">
           <span class="mb-unit">%</span>
         </div>
         <div class="mb-in2">
@@ -2647,7 +2647,7 @@
         <div class="phead"><span class="no">05</span><h2>신속수리율 총건</h2><span class="side">일반 + 단품</span></div>
         <div class="mb-goal">
           <label for="mbAllTarget">목표</label>
-          <input class="tgt" id="mbAllTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="95.00" data-tgt="tAll" aria-label="신속수리율 총건 목표">
+          <input class="tgt" id="mbAllTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tAll" aria-label="신속수리율 총건 목표">
           <span class="mb-unit">%</span>
         </div>
         <div class="mb-in2">
@@ -3073,9 +3073,19 @@
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v171</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v200</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
+    <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
+    <div class="sy" id="syBox">
+      <div class="sy-h"><span>🔄 내 데이터 동기화</span><b id="syState">꺼짐</b></div>
+      <p class="sy-n" id="syNote">메모·탭 설정·MBO·마지막 기종을 다른 PC에서도 그대로 엽니다. 그림 파일은 이 기기에만 저장됩니다.</p>
+      <div class="sy-b">
+        <button type="button" id="syUp" aria-label="이 기기 내용을 서버에 올리기">⬆ 올리기</button>
+        <button type="button" id="syDown" aria-label="서버 사본을 이 기기로 내려받기">⬇ 내려받기</button>
+        <button type="button" id="syKey" class="sy-tiny" aria-label="동기화 키 보기·바꾸기">🔑</button>
+      </div>
+    </div>
     <!-- v151 — 이번 버전에 담긴 것 (about.js 의 NEW_IN 목록을 그립니다) -->
     <div class="am-new" id="amNew" hidden></div>
     <button class="am-guide" type="button" data-guide aria-haspopup="dialog" aria-controls="guideModal">⌨️ 단축키 · 보안 안내</button>
@@ -3137,32 +3147,32 @@
   </div>
 </div>
 
-<script src="./js/about.js?v=v171"></script>
+<script src="./js/about.js?v=v200"></script>
 
 <div class="toast" id="toast" role="status"></div>
 <!-- v117 — 현장 타이머 종료 알림(화면 위쪽). 어느 탭에 있든 이 자리에 뜽니다. -->
 <div class="tm-toast" id="tmrToast" role="status" aria-live="assertive"><span class="tm-toast-tx" id="tmrToastTx"></span></div>
 
-<script src="./js/vendor-qrcode.js?v=v171"></script>
+<script src="./js/vendor-qrcode.js?v=v200"></script>
 
 <!-- UI-MOCK:START -->
-<script src="./js/ui-mock.js?v=v171"></script>
+<script src="./js/ui-mock.js?v=v200"></script>
 <!-- UI-MOCK:END -->
 
-<script src="./js/tab-order.js?v=v171"></script>
+<script src="./js/tab-order.js?v=v200"></script>
 
-<script src="./js/core.js?v=v171"></script>
-<script src="./js/mbo.js?v=v171"></script>
-<script src="./js/info.js?v=v171"></script>
+<script src="./js/core.js?v=v200"></script>
+<script src="./js/mbo.js?v=v200"></script>
+<script src="./js/info.js?v=v200"></script>
 <!-- v149 — 05 유용한 정보 · 상황별 고객 응대 멘트 자판기 -->
-<script src="./js/ment.js?v=v171"></script>
-<script src="./js/calc.js?v=v171"></script>
-<script src="./js/snps.js?v=v171"></script>
-<script src="./js/schedule.js?v=v171"></script>
-<script src="./js/info-data.js?v=v171"></script>
-<script src="./js/qr.js?v=v171"></script>
-<script src="./js/wifi.js?v=v171"></script>
-<script src="./js/util.js?v=v171"></script>
+<script src="./js/ment.js?v=v200"></script>
+<script src="./js/calc.js?v=v200"></script>
+<script src="./js/snps.js?v=v200"></script>
+<script src="./js/schedule.js?v=v200"></script>
+<script src="./js/info-data.js?v=v200"></script>
+<script src="./js/qr.js?v=v200"></script>
+<script src="./js/wifi.js?v=v200"></script>
+<script src="./js/util.js?v=v200"></script>
 <script>
 /* PWA */
 if('serviceWorker' in navigator){
@@ -3174,44 +3184,47 @@ if('serviceWorker' in navigator){
 
 
 
-<script src="./js/secure-data.js?v=v171"></script>
-<script src="./js/protected.js?v=v171"></script>
+<script src="./js/secure-data.js?v=v200"></script>
+<script src="./js/protected.js?v=v200"></script>
 
-<script src="./js/glossary.js?v=v171"></script>
+<script src="./js/glossary.js?v=v200"></script>
 
 <!-- INVITE-GATE:START — 초대코드 확인 · 잠금 해제 (서버 판정 · 파일로 열어도 동작) -->
-<script src="./js/invite-gate.js?v=v171"></script>
+<script src="./js/invite-gate.js?v=v200"></script>
 <!-- INVITE-GATE:END -->
 
-<script src="./js/visit-ping.js?v=v171"></script>
+<script src="./js/visit-ping.js?v=v200"></script>
 
-<script src="./js/repair.js?v=v171"></script>
+<script src="./js/repair.js?v=v200"></script>
 
 <!-- v135 — 모바일 한 손 퀵 뷰 (repair.js 의 단가표를 그대로 읽어 그립니다) -->
-<script src="./js/quickview.js?v=v171"></script>
+<script src="./js/quickview.js?v=v200"></script>
 
-<script src="./js/plain-copy.js?v=v171"></script>
-
-
-<script src="./js/parking.js?v=v171"></script>
+<script src="./js/plain-copy.js?v=v200"></script>
 
 
-<script src="./js/edu.js?v=v171"></script>
-<script src="./js/memo.js?v=v171"></script>
-<script src="./js/home.js?v=v171"></script>
+<script src="./js/parking.js?v=v200"></script>
 
-<script src="./js/search.js?v=v171"></script>
+
+<script src="./js/edu.js?v=v200"></script>
+<script src="./js/memo.js?v=v200"></script>
+<script src="./js/home.js?v=v200"></script>
+
+<script src="./js/search.js?v=v200"></script>
 
 <!-- v139 — 통합검색 카드 안의 [📁 내 PC 폴더 검색] -->
-<script src="./js/pcfolder.js?v=v171"></script>
+<script src="./js/pcfolder.js?v=v200"></script>
 
 
-<script src="./js/keys.js?v=v171"></script>
+<script src="./js/keys.js?v=v200"></script>
 
 <!-- v138 — 위쪽 [접기] 버튼으로 탭 목록을 접고 펴기 · 홈/앱 정보의 [단축키 · 보안 안내] 카드 -->
-<script src="./js/fold.js?v=v171"></script>
-<script src="./js/guide.js?v=v171"></script>
-<script src="./js/newwin.js?v=v171"></script>
+<script src="./js/fold.js?v=v200"></script>
+<script src="./js/guide.js?v=v200"></script>
+<script src="./js/newwin.js?v=v200"></script>
+
+<!-- v177 — 내 데이터 동기화 (앱 정보 카드의 [⬆ 올리기]/[⬇ 내려받기]) -->
+<script src="./js/sync.js?v=v200"></script>
 
 </body>
 </html>

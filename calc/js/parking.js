@@ -48,16 +48,28 @@
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
   }
+  /* v177 — 비밀번호는 이 브라우저에 저장하지 않습니다.
+     예전 판(평문 저장)으로 남아 있는 비밀번호는 이 기기에서 지우고, 아이디·리프레시 토큰만 남깁니다.
+     토큰으로 다시 못 들어가면 그때 화면에서 비밀번호를 한 번 더 넣습니다. */
   function store(){
     try{
-      var o = JSON.parse(localStorage.getItem(SK) || 'null');
-      if(o && o.id){ S.id = o.id; S.pw = o.pw || ''; S.save = o.save !== false; S.at = o.at || ''; S.rt = o.rt || ''; S.exp = o.exp || 0; }
+      var raw = localStorage.getItem(SK);
+      var o = raw ? JSON.parse(raw) : null;
+      if(o && o.id){
+        S.id = o.id; S.save = o.save !== false; S.at = o.at || ''; S.rt = o.rt || ''; S.exp = o.exp || 0;
+        if(o.pw){                                   /* 옛 저장본 — 평문 비밀번호 삭제 */
+          try{
+            localStorage.setItem(SK, JSON.stringify({ id:S.id, save:true, at:S.at, rt:S.rt, exp:S.exp }));
+          }catch(e){}
+        }
+      }
     }catch(e){}
   }
   function persist(){
     try{
       if(!S.save || !S.id){ localStorage.removeItem(SK); return; }
-      localStorage.setItem(SK, JSON.stringify({ id:S.id, pw:S.pw, save:true, at:S.at, rt:S.rt, exp:S.exp }));
+      /* 비밀번호(pw)는 넣지 않습니다 — 화면을 새로 열면 토큰으로 다시 붙습니다 */
+      localStorage.setItem(SK, JSON.stringify({ id:S.id, save:true, at:S.at, rt:S.rt, exp:S.exp }));
     }catch(e){}
   }
   function say(text, kind, second){
@@ -303,6 +315,8 @@
     return msg || ('HTTP ' + r.status);
   }
   function bridgeHint(e){
+    /* v177 — 저장하지 않는 비밀번호를 쓰는 흐름: 토큰이 만료됐으면 다시 넣게 안내 */
+    if(e && e.needPassword) return '로그인이 풀렸습니다 · 아이디와 비밀번호를 한 번 더 넣어 주세요.';
     var det = e && e.bridgeOrig ? e.bridgeOrig : errDetail(e);
     /* v125 — 서버에서 주차 설정(호출 경로)을 아직 못 받은 경우 */
     if(e && e.parkingConfig){
@@ -348,10 +362,15 @@
         return true;
       });
   }
+  function needPw(){
+    var e = new Error('비밀번호를 한 번 더 넣어 주세요.');
+    e.needPassword = true;
+    return e;
+  }
   function ensureToken(){
     if(S.at && S.exp && S.exp - Date.now() > 60000) return Promise.resolve(true);
-    if(S.rt){ return refresh().catch(function(){ return login(S.id, S.pw); }); }
-    return login(S.id, S.pw);
+    if(S.rt){ return refresh().catch(function(){ return S.pw ? login(S.id, S.pw) : Promise.reject(needPw()); }); }
+    return S.pw ? login(S.id, S.pw) : Promise.reject(needPw());
   }
   /* 인증이 필요한 호출 — 401 이면 토큰을 새로 받아 한 번만 다시 시도 */
   function call(method, path, body, opt){
@@ -360,7 +379,7 @@
       return api(method, path, { token: S.at, json: body, timeout: opt.timeout });
     }).then(function(r){
       if(r.status === 401){
-        return refresh().catch(function(){ return login(S.id, S.pw); }).then(function(){
+        return refresh().catch(function(){ return S.pw ? login(S.id, S.pw) : Promise.reject(needPw()); }).then(function(){
           return api(method, path, { token: S.at, json: body, timeout: opt.timeout });
         });
       }
@@ -703,7 +722,7 @@
     $('pkLoginCard').hidden = false;
     $('pkMain').hidden = true;
     if(S.id){ $('pkId').value = S.id; $('pkId').readOnly = false; }
-    if(S.pw){ $('pkPw').value = S.pw; }
+    /* v177 — 저장해 둔 비밀번호는 없습니다. 빈 칸으로 두고 필요할 때만 입력합니다. */
   }
   function showMain(){
     $('pkLoginCard').hidden = true;
@@ -757,14 +776,16 @@
     }
     S.booted = true;
     store();
-    if(S.id && S.pw){
-      say('자동 로그인 중입니다…');
-      doLogin(S.id, S.pw, true).then(function(){
-        say('', '');
-      }).catch(function(e){
-        showLogin();
-        say(e && e.message && e.message.indexOf('HTTP') === 0 ? e.message : bridgeHint(e), 'err');
-      });
+    if(S.id && S.rt){
+      /* v177 — 비밀번호 대신 리프레시 토큰으로 다시 붙습니다. 토큰이 만료됐으면 로그인 화면으로. */
+      say('로그인 유지 중입니다…');
+      refresh().then(function(){ S.save = true; return loadStore(); })
+        .then(function(){ showMain(); return Promise.all([loadDiscounts(), loadCredit()]); })
+        .then(function(){ say('', ''); })
+        .catch(function(e){
+          showLogin();
+          say('다시 로그인해 주세요.', 'err');
+        });
     } else {
       showLogin();
     }
