@@ -192,9 +192,28 @@
       }
     }
     elValue.textContent = valueStr;
-    const len = valueStr.length;
-    elValue.style.fontSize = len > 15 ? '30px' : len > 12 ? '36px' : len > 10 ? '42px' : '';
+    fitValue();
     elValue.scrollLeft = elValue.scrollWidth;
+  }
+
+  /* v201 — 결과 숫자 크기는 화면(미니창 54px · 큰 창 58px)이 정하고,
+     자릿수가 길어 칸을 넘칠 때만 화면 폭에 맞춰 한 번에 줄입니다.
+     (예전에는 12·15자리에서 고정 42/36/30px 로 줄였는데, 54px 기준에서는 그 문턱이 맞지 않습니다)
+     · 크기를 재는 동안만 transition 을 끕니다 — 애니메이션 중간값으로 재면 폭이 어긋납니다. */
+  function fitValue(){
+    const v = elValue;
+    const keep = v.style.transition;
+    v.style.transition = 'none';
+    v.style.fontSize = '';
+    const w = v.clientWidth;
+    if(w){
+      const sw = v.scrollWidth;
+      if(sw > w){
+        const base = parseFloat(getComputedStyle(v).fontSize) || 52;
+        v.style.fontSize = Math.max(22, Math.floor(base * (w / sw) * 0.98)) + 'px';
+      }
+    }
+    v.style.transition = keep;
   }
 
   function curNum(){

@@ -357,7 +357,11 @@
     width:100%;max-width:560px;align-self:center}
   /* v150 — 한 칸을 다 쓰므로, 남는 높이는 숫자판(pad)이 받도록 계산기 본체가 늘어납니다 */
   #csub-calc .calc-main{flex:1 0 auto;height:auto}
-  .calc-top{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 0}
+  /* v201 — 위 줄(기록·백스페이스 아이콘)에 수식(#expr)이 함께 삽니다.
+     넓은 창에서는 아래 규칙(order:2 · 100% 폭)으로 아이콘 줄 다음 한 줄에 내려가
+     결과 숫자 위에 오른쪽 정렬로 놓입니다(예전 모습 그대로). 미니창은 v201 블록에서 한 줄로 붙입니다. */
+  .calc-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:2px 2px 0}
+  .calc-top .expr{order:2;flex:1 0 100%;margin-right:2px;text-align:right}
   .calc-top .who{font-size:10.5px;font-weight:600;color:rgba(24,34,52,.42);letter-spacing:.02em}
   .icon-btn{
     width:36px;height:36px;border-radius:11px;border:1px solid transparent;
@@ -4617,6 +4621,56 @@
     #page-calc .pad{flex:1 1 auto;min-height:0;max-height:none;gap:5px;grid-template-rows:repeat(5,minmax(0,1fr))}
     #page-calc .k{min-height:0}
   }
+  /* ══════════════════════════════════════════════════════════════════════
+     v201 · 01 계산기 A안(키패드 확대) — 2026-12-09 승규 님 선택
+     · 미니창(높이 640 이하): 수식을 기록·백스페이스 아이콘과 같은 줄로 올려 한 줄을 덜고
+       그 높이를 결과 숫자에 줍니다. 결과 35→54px · 숫자 키 23→30px · 키 80×52→81×53.
+     · 큰 창(높이 641 이상): 배치는 그대로 두고 크기만 한 단계 위로 — 결과 53→58px · 키 글자 26→28px.
+     · 연산 기호의 파란 글씨는 검정으로(파란색은 버튼 바탕에만) — 앱 톤(소프트 블루)은 그대로.
+     · 이 블록은 v153(미니창 한 화면 맞춤) 바로 뒤에 둡니다 — 그 규칙을 덮고,
+       뒤에는 #page-memo·#page-home 처럼 다른 탭 안에서만 도는 규칙이 옵니다.
+     ══════════════════════════════════════════════════════════════════════ */
+  /* ── 색·굵기 — 창 크기와 상관없이 ── */
+  #page-calc .expr{color:#5C6B82}
+  #page-calc .val{font-weight:700;letter-spacing:-.03em}
+  #page-calc .val.preview:not(.error){color:#2C374A}
+  #page-calc .val.error{font-size:30px;letter-spacing:0}
+  #page-calc .k{font-weight:600;border-color:rgba(24,52,110,.10);
+    box-shadow:0 2px 4px -2px rgba(24,52,110,.13)}
+  #page-calc .k.op{color:#182338;background:#E4EDFA;border-color:rgba(24,52,110,.12)}
+  #page-calc .k.op:active{background:#D3E2F6}
+  #page-calc .k.fn,#page-calc .k.soft{font-weight:700;color:#4A5A73}
+  #page-calc .k.fn{color:#B4503C}
+  #page-calc .k.eq{font-weight:700}
+
+  /* ── 미니창(360×560) — 수식은 아이콘 줄로, 숫자·결과는 크게 ── */
+  @media (max-height:640px){
+    #page-calc.calc{padding-left:9px;padding-right:9px}
+    #page-calc .ctabs{padding:3px;margin-bottom:5px}
+    #page-calc .calc-top{height:20px;padding:0 2px;flex-wrap:nowrap;align-items:center}
+    #page-calc .icon-btn{width:26px;height:26px;border-radius:8px}
+    #page-calc .icon-btn svg{width:16px;height:16px}
+    #page-calc .expr{order:0;flex:1 1 auto;min-width:0;min-height:0;height:20px;margin:0 4px;
+      font-size:13px;line-height:20px;text-align:right;overflow:hidden}
+    #page-calc .display{min-height:0;padding:0 6px 2px}
+    #page-calc .val{font-size:54px;line-height:1.06;margin-top:0}
+    #page-calc .pad{gap:6px}
+    #page-calc .k{font-size:30px;border-radius:20px}
+    #page-calc .k.op{font-size:31px}
+    #page-calc .k.fn,#page-calc .k.soft{font-size:19px}
+    #page-calc .k.eq{font-size:32px}
+  }
+
+  /* ── 큰 창(높이 641 이상) — 배치는 그대로, 크기만 한 단계 위로 ── */
+  @media (min-height:641px){
+    #page-calc .display{min-height:99px}
+    #page-calc .expr{font-size:17px}
+    #page-calc .val{font-size:58px;line-height:1.08}
+    #page-calc .k{font-size:28px;border-radius:22px}
+    #page-calc .k.op{font-size:30px}
+    #page-calc .k.fn,#page-calc .k.soft{font-size:19px}
+    #page-calc .k.eq{font-size:31px}
+  }
 
   /* ══════════════════════════════════════════════════════════════════════
      v165 · 00 메모장 전용 — 시안 B 「네이비 헤더 프로 노트」
@@ -7912,7 +7966,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v200';
+  var VER = 'v201';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -8239,13 +8293,13 @@ window.__SB_DATA__ = {"repair-prices":[
       <button class="icon-btn hist" type="button" id="histBtn" aria-label="최근 계산 기록">
         <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg>
       </button>
+      <div class="expr" id="expr"></div>
       <button class="icon-btn" type="button" data-act="back" aria-label="백스페이스">
         <svg viewBox="0 0 24 24"><path d="M20 6H9.5L4 12l5.5 6H20a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1z"/><path d="M17 9l-5 6M12 9l5 6"/></svg>
       </button>
     </div>
 
     <div class="display" aria-live="polite">
-      <div class="expr" id="expr"></div>
       <div class="val" id="value">0</div>
     </div>
 
@@ -10978,7 +11032,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v200</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v201</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -11056,7 +11110,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v200';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v201';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -11067,9 +11121,12 @@ window.__SB_DATA__ = {"repair-prices":[
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.0.0 · 이번 버전에 담긴 것 ──
+  /* ── v2.0.1 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
+    '🔢 01 계산기 — 미니창에서 결과 숫자가 커졌습니다(35→54px). 숫자 키 글씨도 커지고(23→30px) 키가 조금 넓어졌습니다(80→81px)',
+    '🧾 위쪽 수식(45,000 + 10%)은 기록·백스페이스 아이콘과 같은 줄로 올라가 한 줄을 덜고 그 높이를 결과 숫자에 줬습니다',
+    '🖤 연산 기호(÷ × − +)의 파란 글씨를 검정으로 — 파란색은 버튼 바탕에만 남겼습니다',
     '🔄 내 데이터 동기화 — 00 메모장·탭 순서/시작 탭·08 MBO·02 마지막 기종을 다른 PC에서도 그대로 엽니다 (앱 정보 카드의 [⬆ 올리기]·[⬇ 내려받기])',
     '🔑 처음 한 번 [⬆ 올리기]를 누르면 동기화 키가 만들어집니다. 두 번째 PC에서는 [⬇ 내려받기]를 누르고 그 키를 한 번 넣으면 됩니다',
     '🖼️ 그림 파일은 크기 때문에 올리지 않습니다 — 메모 글·표·이미지 개수만 옮기고 그림 원본은 그 PC에 남습니다',
@@ -16780,9 +16837,28 @@ var qrcode = function() {
       }
     }
     elValue.textContent = valueStr;
-    const len = valueStr.length;
-    elValue.style.fontSize = len > 15 ? '30px' : len > 12 ? '36px' : len > 10 ? '42px' : '';
+    fitValue();
     elValue.scrollLeft = elValue.scrollWidth;
+  }
+
+  /* v201 — 결과 숫자 크기는 화면(미니창 54px · 큰 창 58px)이 정하고,
+     자릿수가 길어 칸을 넘칠 때만 화면 폭에 맞춰 한 번에 줄입니다.
+     (예전에는 12·15자리에서 고정 42/36/30px 로 줄였는데, 54px 기준에서는 그 문턱이 맞지 않습니다)
+     · 크기를 재는 동안만 transition 을 끕니다 — 애니메이션 중간값으로 재면 폭이 어긋납니다. */
+  function fitValue(){
+    const v = elValue;
+    const keep = v.style.transition;
+    v.style.transition = 'none';
+    v.style.fontSize = '';
+    const w = v.clientWidth;
+    if(w){
+      const sw = v.scrollWidth;
+      if(sw > w){
+        const base = parseFloat(getComputedStyle(v).fontSize) || 52;
+        v.style.fontSize = Math.max(22, Math.floor(base * (w / sw) * 0.98)) + 'px';
+      }
+    }
+    v.style.transition = keep;
   }
 
   function curNum(){
@@ -20691,7 +20767,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v200';
+  var PING_VER = 'v201';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }

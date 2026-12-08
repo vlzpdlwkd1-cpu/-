@@ -347,7 +347,11 @@
     width:100%;max-width:560px;align-self:center}
   /* v150 — 한 칸을 다 쓰므로, 남는 높이는 숫자판(pad)이 받도록 계산기 본체가 늘어납니다 */
   #csub-calc .calc-main{flex:1 0 auto;height:auto}
-  .calc-top{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 0}
+  /* v201 — 위 줄(기록·백스페이스 아이콘)에 수식(#expr)이 함께 삽니다.
+     넓은 창에서는 아래 규칙(order:2 · 100% 폭)으로 아이콘 줄 다음 한 줄에 내려가
+     결과 숫자 위에 오른쪽 정렬로 놓입니다(예전 모습 그대로). 미니창은 v201 블록에서 한 줄로 붙입니다. */
+  .calc-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:2px 2px 0}
+  .calc-top .expr{order:2;flex:1 0 100%;margin-right:2px;text-align:right}
   .calc-top .who{font-size:10.5px;font-weight:600;color:rgba(24,34,52,.42);letter-spacing:.02em}
   .icon-btn{
     width:36px;height:36px;border-radius:11px;border:1px solid transparent;
@@ -4606,6 +4610,56 @@
     /* 숫자판 다섯 줄이 남은 높이를 균등하게 */
     #page-calc .pad{flex:1 1 auto;min-height:0;max-height:none;gap:5px;grid-template-rows:repeat(5,minmax(0,1fr))}
     #page-calc .k{min-height:0}
+  }
+  /* ══════════════════════════════════════════════════════════════════════
+     v201 · 01 계산기 A안(키패드 확대) — 2026-12-09 승규 님 선택
+     · 미니창(높이 640 이하): 수식을 기록·백스페이스 아이콘과 같은 줄로 올려 한 줄을 덜고
+       그 높이를 결과 숫자에 줍니다. 결과 35→54px · 숫자 키 23→30px · 키 80×52→81×53.
+     · 큰 창(높이 641 이상): 배치는 그대로 두고 크기만 한 단계 위로 — 결과 53→58px · 키 글자 26→28px.
+     · 연산 기호의 파란 글씨는 검정으로(파란색은 버튼 바탕에만) — 앱 톤(소프트 블루)은 그대로.
+     · 이 블록은 v153(미니창 한 화면 맞춤) 바로 뒤에 둡니다 — 그 규칙을 덮고,
+       뒤에는 #page-memo·#page-home 처럼 다른 탭 안에서만 도는 규칙이 옵니다.
+     ══════════════════════════════════════════════════════════════════════ */
+  /* ── 색·굵기 — 창 크기와 상관없이 ── */
+  #page-calc .expr{color:#5C6B82}
+  #page-calc .val{font-weight:700;letter-spacing:-.03em}
+  #page-calc .val.preview:not(.error){color:#2C374A}
+  #page-calc .val.error{font-size:30px;letter-spacing:0}
+  #page-calc .k{font-weight:600;border-color:rgba(24,52,110,.10);
+    box-shadow:0 2px 4px -2px rgba(24,52,110,.13)}
+  #page-calc .k.op{color:#182338;background:#E4EDFA;border-color:rgba(24,52,110,.12)}
+  #page-calc .k.op:active{background:#D3E2F6}
+  #page-calc .k.fn,#page-calc .k.soft{font-weight:700;color:#4A5A73}
+  #page-calc .k.fn{color:#B4503C}
+  #page-calc .k.eq{font-weight:700}
+
+  /* ── 미니창(360×560) — 수식은 아이콘 줄로, 숫자·결과는 크게 ── */
+  @media (max-height:640px){
+    #page-calc.calc{padding-left:9px;padding-right:9px}
+    #page-calc .ctabs{padding:3px;margin-bottom:5px}
+    #page-calc .calc-top{height:20px;padding:0 2px;flex-wrap:nowrap;align-items:center}
+    #page-calc .icon-btn{width:26px;height:26px;border-radius:8px}
+    #page-calc .icon-btn svg{width:16px;height:16px}
+    #page-calc .expr{order:0;flex:1 1 auto;min-width:0;min-height:0;height:20px;margin:0 4px;
+      font-size:13px;line-height:20px;text-align:right;overflow:hidden}
+    #page-calc .display{min-height:0;padding:0 6px 2px}
+    #page-calc .val{font-size:54px;line-height:1.06;margin-top:0}
+    #page-calc .pad{gap:6px}
+    #page-calc .k{font-size:30px;border-radius:20px}
+    #page-calc .k.op{font-size:31px}
+    #page-calc .k.fn,#page-calc .k.soft{font-size:19px}
+    #page-calc .k.eq{font-size:32px}
+  }
+
+  /* ── 큰 창(높이 641 이상) — 배치는 그대로, 크기만 한 단계 위로 ── */
+  @media (min-height:641px){
+    #page-calc .display{min-height:99px}
+    #page-calc .expr{font-size:17px}
+    #page-calc .val{font-size:58px;line-height:1.08}
+    #page-calc .k{font-size:28px;border-radius:22px}
+    #page-calc .k.op{font-size:30px}
+    #page-calc .k.fn,#page-calc .k.soft{font-size:19px}
+    #page-calc .k.eq{font-size:31px}
   }
 
   /* ══════════════════════════════════════════════════════════════════════
