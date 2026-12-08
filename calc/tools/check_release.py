@@ -677,6 +677,23 @@ def main():
     else:
         fail("v164: css/v2.css 가 없습니다")
 
+    # ── v166 — 00 메모장 본문: 크림 종이 줄노트(시안 A)를 B 헤더 안쪽에 합체 ────────
+    _css = read(css_path)
+    check("#page-memo .memo-body{background:#FFFDF7;padding:0}" in _css,
+          "v166: 메모장 본문 바탕 = 크림 종이 #FFFDF7")
+    check("#page-memo #memoBody,\n  #page-memo .memo-rich,\n  #page-memo #memoHL{" in _css,
+          "v166: textarea · 이미지자료 서식 상자 · 검색 보기 세 곳에 같은 종이")
+    check("font-size:12.5px;line-height:26px;font-weight:500;" in _css
+          and "rgba(96,128,182,.30) 25px 26px" in _css
+          and "background-position:0 0,0 8px" in _css,
+          "v166: 글자 line-height 26px = 줄선 26px · 글자 시작만큼 줄선도 내림")
+    check("background-attachment:scroll,local" in _css,
+          "v166: 줄선은 local — 스크롤해도 글자와 함께 움직임")
+    check("rgba(203,84,84,.42) 38px 39px" in _css and "padding:8px 16px 12px 46px" in _css,
+          "v166: 왼쪽 여백선 오른쪽에서 글자 시작(겹치지 않음)")
+    check("background-attachment:scroll,local" in std and "#page-memo .memo-body{background:#FFFDF7;padding:0}" in std,
+          "v166: 단일 파일 배포본에도 같은 종이")
+
     print()
     if fails:
         print("RESULT: FAIL %d / %d" % (len(fails), len(oks) + len(fails)))

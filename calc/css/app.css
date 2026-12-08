@@ -4769,3 +4769,75 @@
     #page-memo .memo-imgbar{margin:6px 10px 0}
     #page-memo .memo-imgs{padding:3px 10px 2px}
   }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     v166 · 00 메모장 본문 — 시안 A 「크림 종이 줄노트」를 시안 B 헤더 안쪽에 합체
+     · v165 의 네이비 헤더 카드 · 빠른 삽입 칩 4개 · 목록 트레이 · 저장 폴더 안내 바는
+       그대로 두고, 편집창 '본문'만 크림 종이(#FFFDF7) + 가로 줄선 + 왼쪽 여백선으로 바꿉니다.
+     · 줄선 정렬: line-height 26px = 줄 간격 26px, 글자 시작 높이(padding-top) 8px 만큼
+       줄선을 함께 내려(background-position 0 8px) 글자가 줄 위에 가지런히 앉습니다.
+     · background-attachment: local — 글이 길어 스크롤해도 줄선이 글자와 같이 움직입니다.
+       세로 여백선만 scroll 로 두어 스크롤해도 제자리에 남습니다.
+     · textarea(#memoBody) · 🖼️ 이미지자료 서식 상자(.memo-rich) · 검색 결과 보기(#memoHL)
+       세 곳에 같은 종이를 깝니다. 표·그림(첨부 썸네일)은 그대로 위에 표시됩니다.
+     ══════════════════════════════════════════════════════════════════════ */
+  #page-memo .memo-body{background:#FFFDF7;padding:0}
+  #page-memo #memoBody,
+  #page-memo .memo-rich,
+  #page-memo #memoHL{
+    color:#3A3F49;font-size:12.5px;line-height:26px;font-weight:500;
+    padding:8px 16px 12px 46px;
+    background-color:#FFFDF7;
+    background-image:
+      linear-gradient(to right,
+        rgba(255,253,247,0) 0 38px,
+        rgba(203,84,84,.42) 38px 39px,
+        rgba(96,128,182,.24) 39px 40px,
+        rgba(255,253,247,0) 40px 100%),
+      repeating-linear-gradient(to bottom,
+        rgba(255,253,247,0) 0 25px,
+        rgba(96,128,182,.30) 25px 26px);
+    background-size:100% 100%,100% 26px;
+    background-repeat:no-repeat,repeat;
+    background-attachment:scroll,local;
+    background-position:0 0,0 8px;
+  }
+  /* 서식 상자(이미지자료) — 종이가 상자 전체를 덮도록 테두리·둥근 모서리·그림자를 걷어냅니다 */
+  #page-memo .memo-rich{border:0;border-radius:0;box-shadow:none}
+  #page-memo .memo-rich:focus{outline:none;box-shadow:inset 0 0 0 2px rgba(30,86,196,.16)}
+  /* 문단·줄바꿈이 줄 간격을 밀지 않게 — 붙여넣은 글도 줄 위에 앉습니다(표는 흰 바탕 그대로) */
+  #page-memo .memo-rich p,
+  #page-memo .memo-rich div{margin:0;line-height:26px}
+  #page-memo .memo-rich ul,
+  #page-memo .memo-rich ol{margin:0 0 0 18px}
+  #page-memo .memo-rich li{line-height:26px}
+  /* 파일을 끌어다 놓을 때도 종이 줄선을 지우지 않고 안내 테두리만 */
+  #page-memo .memo-rich.drag-on{background-color:#FBF7EE;
+    outline:2px dashed rgba(79,70,229,.55);outline-offset:-3px}
+  #page-memo #memoBody::placeholder{color:#9A9686}
+  #page-memo #memoBody::-webkit-scrollbar-thumb{background:rgba(96,128,182,.28)}
+  #page-memo .memo-rich::-webkit-scrollbar-thumb{background:rgba(96,128,182,.28)}
+
+  /* ── 미니창(360×560) — 여백선·줄 간격을 좁혀 본문 폭을 살립니다 ── */
+  @media (max-width:639px){
+    #page-memo #memoBody,
+    #page-memo .memo-rich,
+    #page-memo #memoHL{
+      font-size:11.5px;line-height:21px;
+      padding:6px 10px 9px 30px;
+      background-image:
+        linear-gradient(to right,
+          rgba(255,253,247,0) 0 22px,
+          rgba(203,84,84,.42) 22px 23px,
+          rgba(96,128,182,.24) 23px 24px,
+          rgba(255,253,247,0) 24px 100%),
+        repeating-linear-gradient(to bottom,
+          rgba(255,253,247,0) 0 20px,
+          rgba(96,128,182,.30) 20px 21px);
+      background-size:100% 100%,100% 21px;
+      background-position:0 0,0 6px;
+    }
+    #page-memo .memo-rich p,
+    #page-memo .memo-rich div,
+    #page-memo .memo-rich li{line-height:21px}
+  }

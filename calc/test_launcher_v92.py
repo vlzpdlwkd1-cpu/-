@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 98
-WEB_VER = "v165"
+WEB_VER = "v166"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -3163,6 +3163,67 @@ check('class="memo-hero"' in std and 'id="memoChips"' in std and 'data-ins="tpl"
       "v165: 단일 파일 배포본에도 헤더 카드·빠른 삽입 칩")
 check('#page-memo .memo-hero{' in std and 'E6EDF7' in std and 'FEF9C3' in std,
       "v165: 단일 파일 배포본에도 시안 B 스타일")
+
+# ══════════════════ v166 · 00 메모장 본문 — 크림 종이 줄노트 합체 ══════════════════
+# ① 종이 — 크림(#FFFDF7) 바탕 · 가로 줄선 · 왼쪽 여백선. 세 곳(textarea·서식 상자·검색 보기)에 같게
+check('#page-memo .memo-body{background:#FFFDF7;padding:0}' in CSSF,
+      "v166: 본문 상자 바탕을 크림 종이(#FFFDF7)로")
+check('#page-memo #memoBody,\n  #page-memo .memo-rich,\n  #page-memo #memoHL{\n    color:#3A3F49;' in CSSF,
+      "v166: textarea · 이미지자료 서식 상자(.memo-rich) · 검색 보기(#memoHL) 세 곳에 같은 종이")
+check('background-color:#FFFDF7;' in CSSF and 'rgba(255,253,247,0) 0 25px' in CSSF,
+      "v166: 종이색 #FFFDF7 — 줄선 사이는 종이색 그대로(줄만 그음)")
+# ② 줄 정렬 — 글자 line-height 와 줄선 간격을 26px 로 같게, 글자 시작 8px 만큼 줄선도 내림
+check('font-size:12.5px;line-height:26px;font-weight:500;' in CSSF
+      and 'rgba(96,128,182,.30) 25px 26px' in CSSF
+      and 'background-size:100% 100%,100% 26px' in CSSF
+      and 'background-position:0 0,0 8px' in CSSF
+      and 'padding:8px 16px 12px 46px;' in CSSF,
+      "v166: 글자 line-height 26px = 줄선 간격 26px · 글자 시작(8px)만큼 줄선도 내려 정렬")
+# ③ 스크롤 — 줄선은 글자를 따라(local), 세로 여백선은 제자리(scroll)
+check('background-attachment:scroll,local;' in CSSF and 'background-repeat:no-repeat,repeat;' in CSSF,
+      "v166: 줄선은 background-attachment:local — 길게 써도 스크롤해도 글자와 함께 움직임")
+# ④ 왼쪽 여백선 — 빨간 1px + 옅은 파란 1px, 글자는 그 오른쪽에서 시작(겹치지 않음)
+check('rgba(203,84,84,.42) 38px 39px' in CSSF and 'rgba(96,128,182,.24) 39px 40px' in CSSF,
+      "v166: 왼쪽 여백선(빨강 1px + 옅은 파랑 1px)을 그라데이션으로")
+check('padding:8px 16px 12px 46px;' in CSSF and 46 > 40,
+      "v166: 본문 글자는 여백선(40px) 오른쪽 46px 에서 시작 — 겹치지 않음")
+# ⑤ 이미지자료 서식 상자 — 종이가 상자 전체를 덮고, 표·그림 규칙은 그대로
+check('#page-memo .memo-rich{border:0;border-radius:0;box-shadow:none}' in CSSF,
+      "v166: 서식 상자의 테두리·둥근 모서리를 걷어 종이가 상자 전체를 덮게")
+check('.memo-rich table{border-collapse:collapse;margin:7px 0;font-size:12px;background:#fff}' in CSSF
+      and '.memo-rich th,.memo-rich td{border:1px solid #b8c6dc' in CSSF,
+      "v166: 붙여넣은 표는 흰 바탕·테두리 그대로(종이와 겹쳐도 읽힘)")
+check('#page-memo .memo-rich p,\n  #page-memo .memo-rich div{margin:0;line-height:26px}' in CSSF,
+      "v166: 붙여넣은 문단 여백을 없애 문단 글자도 줄 위에(표는 그대로)")
+check("function addImages(files)" in JSF and "richEl.addEventListener('paste', function(e)" in JSF
+      and "function shrinkImage(file)" in JSF and "'<figure class=\"mimg\" data-i=\"'" in JSF,
+      "v166: 이미지 첨부·붙여넣기·크게 보기 기능은 그대로")
+check('.memo-imgs{flex:none;display:block;max-height:118px;' in CSSF and '.mimg img{display:block;width:88px' in CSSF,
+      "v166: 첨부 그림 썸네일 줄도 그대로")
+# ⑥ 미니창(360) — 여백선·줄 간격을 좁혀 본문 폭 확보(21px)
+check('font-size:11.5px;line-height:21px;' in CSSF and 'rgba(96,128,182,.30) 20px 21px' in CSSF
+      and 'background-size:100% 100%,100% 21px' in CSSF and 'background-position:0 0,0 6px' in CSSF
+      and 'padding:6px 10px 9px 30px;' in CSSF,
+      "v166: 미니창은 줄 간격 21px · 글자 시작 6px · 여백선 22px · 글자 30px")
+check('rgba(203,84,84,.42) 22px 23px' in CSSF,
+      "v166: 미니창 왼쪽 여백선도 함께 좁힘")
+# ⑦ 다른 탭·기존 기능은 그대로 — v165 헤더·칩·목록·저장 폴더 바
+check('#page-memo .memo-hero{flex:none;display:flex;flex-direction:column;gap:9px;' in CSSF
+      and '#page-memo .mchip{flex:none;display:inline-flex;' in CSSF
+      and '#page-memo .memo-side{background:#E6EDF7;border:1px solid #C9D7EA;' in CSSF
+      and '#page-memo .memo-folder{background:#fff;border:1px solid #C9D7EA;border-radius:12px}' in CSSF,
+      "v166: v165 네이비 헤더 · 빠른 삽입 칩 · 목록 트레이 · 저장 폴더 바는 그대로")
+check('function insertChip(kind)' in JSF and "function togglePin(id)" in JSF
+      and "function saveFolderModal()" in JSF and "function applyQ()" in JSF,
+      "v166: 메모장 기능(칩·고정·폴더·검색) 그대로")
+_leak = [x for x in ('#page-calc', '#page-repair', '#page-snps', '.hprice') if x in
+         CSSF.split('v166 · 00 메모장 본문')[1]]
+check(not _leak, "v166: 새 규칙은 #page-memo 안에서만 (다른 탭 선택자: %s)" % (_leak or '없음'))
+check(CSF2.count('FFFDF7') == 0, "v166: 상단 머리 v2.css 에는 종이색을 넣지 않음")
+# ⑧ 단일 파일 배포본에도 같은 종이
+check('background-attachment:scroll,local' in std and 'rgba(96,128,182,.30) 25px 26px' in std
+      and '#page-memo .memo-body{background:#FFFDF7;padding:0}' in std,
+      "v166: 단일 파일 배포본에도 크림 종이 줄노트")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))
