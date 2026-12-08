@@ -1669,6 +1669,7 @@ if (-not $ok) {
         $script:updating = $true
         if ($null -ne $script:updPoll) { $script:updPoll.Stop() }
         if ($null -ne $script:updTimer) { $script:updTimer.Stop() }
+        if ($null -ne $script:updRepeat) { $script:updRepeat.Stop() }
         if ($null -ne $script:watch) { $script:watch.Stop() }
         if ($null -ne $script:bootTimer) { $script:bootTimer.Stop() }
         if ($null -ne $script:note) { $script:note.Close() }
