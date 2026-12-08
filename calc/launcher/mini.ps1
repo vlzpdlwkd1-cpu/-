@@ -159,6 +159,15 @@
 #    런처는 형식을 검사해 통과한 것만 대신 호출합니다(아래 Test-ParcsBase · Test-ParcsPath).
 #    → 아무 주소나 여는 프록시가 되지 않게 https·정상 도메인·내부망 아님·한 조각 경로만 받습니다.
 #
+#  · v96 — 아이콘 더블클릭으로 계산기 창을 숨기면 잠시 뒤 64×64 아이콘까지 사라지던 문제를 고칩니다.
+#    · 원인: 0.8초 감시 타이머가 '창 핸들이 무효'를 곧바로 '사용자가 X 로 닫았다'로 보고
+#      Close-All(아이콘·Edge·프로세스까지 종료)을 불렀습니다. 숨김(SW_HIDE) 직후 Edge 앱 창의
+#      핸들이 잠깐 무효가 되면(숨긴 창은 MainWindowHandle 도 0) 정확히 1.6초 뒤에 그 길로 빠졌습니다.
+#    · 고침: '내가 숨겼다($script:calcHidden)'를 기록해, 숨김 상태에서는 창이 사라져도 종료하지 않고
+#      아이콘만 제자리에 남깁니다(다시 더블클릭하면 새 창). X 로 닫은 경우의 종료 동작은 그대로입니다.
+#    · 그리고 숨긴 뒤 아이콘 폼이 보이지 않게 되면 활성화 없이 다시 보여 주고(Assert-IconAlive),
+#      '아이콘 항상 위'가 켜져 있으면 SetWindowPos 로 맨 앞 자리를 다시 잡습니다.
+#
 #  · v83 — 주차할인이 '위젯이 켜져 있어야 합니다'로만 막히던 문제를 고칩니다.
 #    (위젯은 켜져 있고 /ping 도 parcs 로 정상인데 로그인에서 실패 — 사내망·프록시 환경)
 #    ① 웹앱이 j.ok=false(위젯은 살아 있으나 위젯→주차 콘솔 통신 실패)를 '위젯 꺼짐'으로 표시하던 것을
@@ -267,7 +276,7 @@ $script:LogPath = Join-Path $env:TEMP 'sangrok-calc-mini.log'
 # ── 자동 업데이트 설정 ────────────────────────────────────────────────
 #  · 런처(이 .bat) 버전입니다. .bat 을 새로 배포할 때마다 1씩 올리고,
 #    calc/launcher-version.json 의 version 과 같은 값으로 맞춥니다.
-$script:LauncherVer = 95
+$script:LauncherVer = 96
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 #  · v93 — 로컬 브릿지(127.0.0.1:47391) 잠금용 토큰과, 브릿지를 부를 수 있는 출처 목록
 #    (아래 Get-BridgeToken · Test-BridgeOrigin 에서 채우고 씁니다)
@@ -378,6 +387,9 @@ public class W32 {
   $script:proc     = $null
   $script:shown    = $false
   $script:starting = $false
+  # v96 — '아이콘 더블클릭으로 내가 창을 숨겼다' 표식. 감시 타이머가 숨김을 'X 로 닫음'으로
+  #        오해해 위젯을 통째로 끄지 않게 합니다(보일 때 X 로 닫으면 예전처럼 전체 종료).
+  $script:calcHidden = $false
   # v89 — 창을 연 뒤 이만큼(0.8초 × N)은 '최대화로 되돌아갔는지'를 지켜보며 적당한 크기로 되돌립니다
   $script:sizeGuardLeft = 0
   $script:bridgeRetryLeft = 0
@@ -3945,6 +3957,7 @@ if (-not $ok) {
       $script:hWnd = $adopt
       $script:calcOpen = $true
       $script:shown = $true
+      $script:calcHidden = $false     # v96 — 창을 받아 왔으니 '숨김' 표식을 풉니다
       Write-Log ('떠 있던 전용 계산기 창을 이어받았습니다(새 창을 열지 않음) handle=' + $adopt)
       Place-CalcWindow           # 최대화였으면 풀고, 적당한 크기로
       Apply-CalcTopMost
@@ -4059,6 +4072,7 @@ if (-not $ok) {
     #  이후에는 사용자가 옮겨 둔 위치를 그대로 둡니다(숨겼다 다시 열어도 이동 없음).
     Place-CalcWindow
     $script:calcOpen = $true
+    $script:calcHidden = $false        # v96 — 새 창을 열었으니 '숨김' 표식을 풉니다
     Apply-CalcTopMost          # 새로 연 창에도 유저가 고른 '앱 창 항상 위' 상태를 그대로 적용합니다
     # v89 — Edge 가 잠시 뒤에 다시 최대화로 바꾸는 경우가 있어 몇 초 동안 지켜봅니다(감시 타이머)
     $script:sizeGuardLeft = 10
@@ -4100,6 +4114,26 @@ if (-not $ok) {
     [void][W32]::SetForegroundWindow($script:hWnd)
   }
 
+  # v96 — 창을 숨겨도 64×64 아이콘은 제자리에 살아 있게 합니다.
+  #  · 폼이 어떤 이유로든 '보이지 않음' 상태가 되면 활성화 없이 다시 보여 줍니다.
+  #  · '아이콘 항상 위'가 켜져 있으면 위치·크기·활성화는 건드리지 않고 맨 앞 자리만 다시 잡습니다.
+  #  · 아이콘을 끄는 길은 오른쪽 클릭 [종료]·계산기 창 X 닫기뿐입니다(Close-All).
+  function Assert-IconAlive {
+    param([string]$Why = '')
+    if ($null -eq $script:note) { return }
+    try {
+      if (-not $script:note.Visible) {
+        $script:note.Show()
+        Write-Log ('아이콘을 다시 표시했습니다(' + $Why + ')')
+      }
+    } catch { Write-Log ('아이콘 다시 표시 실패(무시): ' + $_.Exception.Message) }
+    try {
+      if ($script:hasW32 -and $script:topMostIcon -and -not $script:menuOpen) {
+        [void][W32]::SetWindowPos($script:note.Handle, $HWND_TOPMOST, 0, 0, 0, 0, ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE))
+      }
+    } catch { }
+  }
+
   function Show-Calc {
     # 이미 열려 있는 창은 위치를 건드리지 않고 보이기만 합니다.
     #  (새 창을 여는 Start-CalcWindow 안에서만 초기 위치를 잡습니다)
@@ -4116,6 +4150,7 @@ if (-not $ok) {
       }
     }
     Bring-CalcFront
+    $script:calcHidden = $false     # v96 — 다시 열었으니 '숨김' 표식을 풉니다
     $script:shown = $true
     Write-Log ('계산기 창 표시 handle=' + $script:hWnd)
   }
@@ -4132,9 +4167,19 @@ if (-not $ok) {
       Save-WinPos          # 숨기기 전에 지금 자리·크기를 남깁니다(v72)
       try { [void][W32]::ShowWindow($script:hWnd, $SW_HIDE) } catch { }        # SW_HIDE
     }
+    # v96 — '내가 숨겼다'를 남깁니다. 이 표식이 없으면 감시 타이머가 숨김을 'X 로 닫음'으로
+    #        오해하고 1.6초 뒤 Close-All(아이콘·Edge까지 종료)을 불러 아이콘이 사라졌습니다.
+    $script:calcHidden = $true
     $script:shown = $false
     try { $script:note.TopMost = $script:topMostIcon } catch { }
+    Assert-IconAlive -Why '숨기기'
     Write-Log '계산기 창 숨김(아이콘만 남김)'
+    # 진단 — 숨긴 직후 창 핸들이 무효가 되는 PC 가 있습니다(그래도 아이콘은 유지합니다)
+    try {
+      if ($script:hWnd -ne [IntPtr]::Zero -and -not [W32]::IsWindow($script:hWnd)) {
+        Write-Log '숨긴 직후 계산기 창 핸들이 무효가 되었습니다 — 숨김 상태이므로 아이콘은 그대로 둡니다(v96)'
+      }
+    } catch { }
   }
 
   function Toggle-Calc {
@@ -5872,10 +5917,28 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
   $script:watchGoneSpin = 0
   $script:watch.Add_Tick({
       try {
+        # v96 — 창을 숨긴 뒤에도 아이콘은 늘 제자리에. 폼이 가렸으면 활성화 없이 다시 보여 줍니다.
+        if ($null -ne $script:note -and -not $script:note.Visible -and -not $script:closing -and -not $script:menuOpen) {
+          Assert-IconAlive -Why '감시'
+        }
         if ($script:hasW32) {
           if ($script:hWnd -ne [IntPtr]::Zero -and -not [W32]::IsWindow($script:hWnd)) {
             if ($script:starting -or $script:closing) {
               # 창을 여는 중이거나 이미 종료 중 — 이번 차례는 그냥 넘어갑니다
+            } elseif ($script:calcHidden) {
+              # v96 — 아이콘 더블클릭으로 '내가 숨긴' 창입니다. 핸들이 무효가 되어도 X 로 닫은 것이
+              #        아니므로 종료(Close-All)하지 않고 아이콘을 제자리에 둡니다.
+              $alt = [IntPtr]::Zero
+              try { $alt = Find-OwnCalcWindow } catch { }
+              if ($alt -ne [IntPtr]::Zero) {
+                $script:hWnd = $alt
+                Write-Log '숨긴 계산기 창의 핸들을 다시 잡았습니다(아이콘 유지).'
+              } else {
+                Write-Log '숨긴 계산기 창이 사라졌습니다 — 종료하지 않고 아이콘만 유지합니다(다시 더블클릭하면 새 창).'
+                $script:hWnd = [IntPtr]::Zero
+                $script:calcOpen = $false
+              }
+              $script:watchGoneSpin = 0
             } else {
               # 창 핸들만 새로 바뀐 것인지 먼저 확인 — 우리 전용 프로필의 창이 아직 있으면 다시 붙잡습니다
               $alt = [IntPtr]::Zero

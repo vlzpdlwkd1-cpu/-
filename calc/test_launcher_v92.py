@@ -44,7 +44,7 @@ STANDALONE = os.path.join(HERE, "상록센터_만능계산기.html")
 DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
-LAUNCHER_VER = 95
+LAUNCHER_VER = 96
 WEB_VER = "v159"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
@@ -2836,6 +2836,46 @@ check('id="rpQvBtn"' in index and "if(rpBtn) rpBtn.addEventListener('click', fun
       "v157: 02 안의 [⚡ 퀵 뷰]도 그대로 같은 창")
 check('.ub.qv-top{' in CSSF and '.lbl-qv{display:none}' in CSSF,
       "v157: 넓은 창은 '⚡ 퀵뷰', 좁은 창은 ⚡ 아이콘만")
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# v96 — 아이콘 더블클릭으로 창을 숨겨도 64×64 아이콘은 제자리에 살아 있게
+#   원인: 0.8초 감시 타이머가 '창 핸들 무효'를 'X 로 닫음'으로 보고 Close-All(아이콘까지 종료)
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# ① 숨김 표식 — '내가 숨겼다'를 남기고, 다시 열 때 풀립니다
+check("$script:calcHidden = $false" in ps1, "v96: 숨김 표식($script:calcHidden) 초기화")
+_hc = ps1.split("function Hide-Calc {", 1)[1].split("function Toggle-Calc", 1)[0] if "function Hide-Calc {" in ps1 else ""
+_sc = ps1.split("function Show-Calc {", 1)[1].split("function Hide-Calc {", 1)[0] if "function Show-Calc {" in ps1 else ""
+check("$script:calcHidden = $true" in _hc, "v96: Hide-Calc 가 숨김 표식을 세움")
+check("$script:calcHidden = $false" in _sc, "v96: Show-Calc 가 숨김 표식을 풀어 줌")
+check(ps1.count("$script:calcHidden = $false") >= 3,
+      "v96: 창을 새로 열 때·이어받을 때도 숨김 표식을 풀어 줌(%d곳)" % ps1.count("$script:calcHidden = $false"))
+
+# ② 감시 타이머 — 숨김 상태에서는 종료(Close-All)하지 않고 아이콘만 유지
+check("} elseif ($script:calcHidden) {" in ps1, "v96: 감시 타이머에 '숨김 상태' 분기")
+_hidden_branch = ps1.split("} elseif ($script:calcHidden) {", 1)[1].split("창 핸들만 새로 바뀐 것인지", 1)[0] \
+    if "} elseif ($script:calcHidden) {" in ps1 else ""
+check("Close-All -Reason" not in _hidden_branch,
+      "v96: 숨김 상태 분기는 Close-All(아이콘 종료)을 부르지 않음")
+check("$script:watchGoneSpin = 0" in _hidden_branch, "v96: 숨김 상태에서는 '닫힘' 카운터를 0 으로")
+check("종료하지 않고 아이콘만 유지합니다" in _hidden_branch,
+      "v96: 숨김 상태에서 창이 사라져도 아이콘을 남긴다는 기록")
+# X 로 닫았을 때의 기존 동작은 그대로
+check("계산기 창을 X로 닫았습니다 → 아이콘·백그라운드 프로세스까지 함께 종료합니다(v73)" in ps1,
+      "v96: X 로 닫았을 때 전체 종료 동작은 그대로")
+
+# ③ 아이콘 살리기 — 폼이 가리면 다시 보여 주고, '아이콘 항상 위'면 맨 앞 자리 재적용
+check("function Assert-IconAlive" in ps1, "v96: 아이콘 살리기 함수(Assert-IconAlive)")
+check("Assert-IconAlive -Why '숨기기'" in _hc, "v96: 숨긴 직후 아이콘을 다시 확인")
+check("Assert-IconAlive -Why '감시'" in ps1, "v96: 감시 타이머가 아이콘이 가려지면 되살림")
+check("$script:note.Show()" in ps1, "v96: 아이콘 폼이 보이지 않으면 활성화 없이 다시 표시")
+check("SetWindowPos($script:note.Handle, $HWND_TOPMOST" in ps1,
+      "v96: '아이콘 항상 위'가 켜져 있으면 아이콘 맨 앞 자리를 다시 잡음")
+check("SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE))" in ps1,
+      "v96: 아이콘 자리·크기·활성화는 건드리지 않음(SWP_NOMOVE·NOSIZE·NOACTIVATE)")
+
+# ④ 진단 로그 — 숨긴 직후 핸들이 무효가 되는 PC 를 로그로 확인할 수 있게
+check("숨긴 직후 계산기 창 핸들이 무효가 되었습니다" in _hc, "v96: 숨김 직후 핸들 무효 여부를 로그에 남김")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))
