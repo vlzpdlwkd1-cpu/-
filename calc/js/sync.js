@@ -103,9 +103,11 @@ window.Sync = (function(){
     return { v: 1, notes: notes, folders: folders, order: d.order || [], tab: String(d.tab || '') };
   }
   function collectSettings(){
-    var out = { v: 1, tabOrder: null, lastView: ls('sangrokLastView') };
+    /* v177 — '마지막에 보던 화면'(sangrokLastView)은 기기마다 다른 화면 상태라 올리지 않습니다.
+       탭을 누를 때마다 동기화가 도는 것을 막고, 시작 탭은 tabOrder.start 로 이미 옮겨집니다. */
+    var out = { v: 1, tabOrder: null };
     try{ out.tabOrder = JSON.parse(ls('sangrokTabOrder.v1') || 'null'); }catch(e){}
-    if(!out.tabOrder && !out.lastView) return null;
+    if(!out.tabOrder) return null;
     return out;
   }
   function collectRepair(){
@@ -174,9 +176,9 @@ window.Sync = (function(){
     return true;
   }
   function applySettings(d){
-    if(d.tabOrder) lsSet('sangrokTabOrder.v1', JSON.stringify(d.tabOrder));
-    if(d.lastView) lsSet('sangrokLastView', String(d.lastView));
-    return !!(d.tabOrder || d.lastView);
+    if(!d.tabOrder) return false;
+    lsSet('sangrokTabOrder.v1', JSON.stringify(d.tabOrder));
+    return true;
   }
   function applyRepair(d){
     if(d.sel) lsSet('sangrokRepairSel', JSON.stringify(d.sel));
@@ -346,8 +348,10 @@ window.Sync = (function(){
   }
 
   /* ── 자동: 새 것이 있으면 받고, 내가 고친 것이 있으면 올림 ── */
-  function tick(manual){
+  var bootPull = false;
+  function tick(manual, allowPull){
     if(st.busy) return;
+    bootPull = !!allowPull;
     st.busy = true;
     status(function(err, res){
       if(err || (res && res.ok === false)){
@@ -362,7 +366,9 @@ window.Sync = (function(){
         var sRev = Number((srv[sec] || {}).rev || 0);
         var aRev = Number(st.applied[sec] || 0);
         var isDirty = !!(snap[sec] && st.hashes[sec] && snap[sec].hash !== st.hashes[sec]);
-        if(sRev > aRev && !isDirty) pullNeeded.push(sec);
+        /* v177 — 자동으로 받아오는 것은 앱을 열 때(boot) 한 번만. 쓰는 중에 다른 PC가 새로고침되지 않게
+           그 뒤에는 내가 고친 것만 올립니다. 받고 싶으면 [⬇ 내려받기]를 누릅니다. */
+        if(bootPull && sRev > aRev && !isDirty) pullNeeded.push(sec);
         else if(isDirty) dirty.push(sec);
       }
       if(!pullNeeded.length && !dirty.length){
@@ -519,11 +525,11 @@ window.Sync = (function(){
       }
       if(!dirty.length) return;
       clearTimeout(st.pushTimer);
-      st.pushTimer = setTimeout(function(){ tick(false); }, DEBOUNCE_MS);
+      st.pushTimer = setTimeout(function(){ tick(false, false); }, DEBOUNCE_MS);
     }, 15000);
     try{
       document.addEventListener('visibilitychange', function(){
-        if(!document.hidden && st.key) tick(false);
+        if(!document.hidden && st.key) tick(false, false);
       });
     }catch(e){}
   }
@@ -559,8 +565,8 @@ window.Sync = (function(){
     if(!st.key) return;
     watch();
     /* 앱이 열린 직후 한 번 + 이후 45초마다 */
-    setTimeout(function(){ tick(false); }, 1500);
-    setInterval(function(){ tick(false); }, TICK_MS);
+    setTimeout(function(){ tick(false, true); }, 1500);   /* 앱을 열 때 한 번 — 서버가 더 새로우면 받아 옵니다 */
+    setInterval(function(){ tick(false, false); }, TICK_MS);
     lsDel(RELOAD_LS);
   }
 
@@ -572,7 +578,7 @@ window.Sync = (function(){
     on: function(fn){ if(typeof fn === 'function') listeners.push(fn); },
     up: manualUp,
     down: manualDown,
-    tick: function(cb){ tick(!!cb); },
+    tick: function(cb){ tick(!!cb, false); },
     _internal: { collect: collect, apply: apply, snapshot: snapshot, state: st }
   };
 })();
