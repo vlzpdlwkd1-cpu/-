@@ -27,7 +27,8 @@
     if(btn){
       btn.setAttribute('aria-expanded', folded ? 'false' : 'true');
       btn.setAttribute('aria-label', folded ? '상단 메뉴 펼치기' : '상단 메뉴 접기');
-      btn.title = folded ? '상단 메뉴 펼치기 (탭 목록 보이기)' : '상단 메뉴 접기 (탭 목록 숨기기)';
+      /* v161 — 기본 title 대신 머리 툴팁(data-tip)도 같은 이름으로 바꿉니다 */
+      btn.setAttribute('data-tip', folded ? '상단 메뉴 펼치기' : '상단 메뉴 접기');
       var lbl = btn.querySelector('.lbl-fold');
       if(lbl) lbl.textContent = folded ? '메뉴' : '접기';
     }
@@ -61,7 +62,7 @@
     var on = nav.querySelector('.tab.on');
     if(!on) return;
     var name = String(on.textContent || '').replace(/\s+/g, ' ').trim();
-    if(name) btn.title = '지금 ' + name + ' · 눌러서 탭 목록 펼치기';
+    if(name) btn.setAttribute('data-tip', '지금 ' + name + ' · 메뉴 펼치기');
   }
   nav.addEventListener('click', syncTitle, false);
   document.addEventListener('keydown', function(e){

@@ -204,6 +204,8 @@
     if(el) el.textContent = txt;
     else miniBtn.lastChild.textContent = ' ' + txt;
     miniBtn.setAttribute('aria-label', txt === '원래크기' ? '원래 크기로 되돌리기' : '미니 크기로 줄이기');
+    /* v161 — 머리 툴팁(data-tip)도 버튼 글씨와 같이 바뀝니다 */
+    miniBtn.setAttribute('data-tip', txt === '원래크기' ? '원래 크기로 되돌리기' : '미니창으로 줄이기');
   }
   function isMini(){ return (window.outerWidth || 0) > 0 && (window.outerWidth || 0) <= MINI_MAX_W; }
   /* 창이 밖에서(런처·드래그) 바뀌어도 버튼 글씨가 실제 모드를 따라갑니다 */

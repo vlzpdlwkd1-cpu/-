@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 98
-WEB_VER = "v160"
+WEB_VER = "v161"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -2743,8 +2743,8 @@ check('id="amNew"' in HTML and "var NEW_IN = [" in index,
       "v151: 앱 정보 카드에 '이번 버전에 담긴 것' 목록 자리")
 check("box.innerHTML = html + '</ul>';" in index,
       "v151: 목록은 about.js 가 그림")
-for _t in ('켜 둔 PC 위젯도 저절로 최신으로', '런처가 30분마다 새 버전을 확인'):
-    check(_t in index, "v160: 앱 정보 카드 목록 — %s" % _t)
+for _t in ('상단 아이콘에 마우스만 올려도 이름이 바로', '미니창에서 글자가 숨는 아이콘'):
+    check(_t in index, "v161: 앱 정보 카드 목록 — %s" % _t)
 check('.am-new-l li{' in CSSF and '.am-new{' in CSSF,
       "v151: 앱 정보 카드 목록 모양(작은 글씨 · 넘치면 스크롤)")
 check(("웹 " + WEB_VER) in str(ver.get("note", "")) and "30분마다" in str(ver.get("note", "")) and
@@ -2980,6 +2980,53 @@ check("$script:updTimer.Interval = 1200" in ps1, "v98: 첫 확인 1.2초 타이�
 check("function Install-LauncherUpdate" in ps1 and "function Start-UpdateWatcher" in ps1,
       "v98: 업데이트 교체·롤백 감시 함수 그대로")
 check("if ($script:updating) { return }" in ps1, "v98: 업데이트 중에는 주기 확인을 돌리지 않음")
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# ⓩ v161 · 상단 아이콘 마우스 툴팁 (머리 유틸바 전부)
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# ① 머리의 모든 아이콘 버튼에 data-tip — 기본 title 은 걷어내 두 개가 겹치지 않게
+_head161 = HTML[HTML.index('class="utilbar"'):HTML.index('<nav class="tabs"')]
+for _id, _tip in (('brandBtn', '앱 정보 · 버전'), ('miniBtn', '미니창으로 줄이기'),
+                  ('wifiBtn', '센터 Wi-Fi QR 보기'), ('newWinBtn', '새 창 하나 더 열기'),
+                  ('tabEditBtn', '탭 순서 · 시작 탭'), ('foldBtn', '상단 메뉴 접기'),
+                  ('qvTopBtn', '현장 퀵 뷰'), ('gsBtn', '통합검색 (Ctrl+K)'),
+                  ('reloadBtn', '새로고침'), ('installBtn', '앱 설치'), ('saveBtn', '파일 저장')):
+    check('id="%s"' % _id in _head161 and 'data-tip="%s"' % _tip in _head161,
+          "v161: 머리 [%s] 툴팁 — %s" % (_id, _tip))
+check(_head161.count('data-tip="') == 11, "v161: 머리 버튼 11개 모두 툴팁(실제 %d)" % _head161.count('data-tip="'))
+check('title="' not in _head161, "v161: 머리에 기본 title 을 남기지 않음(같은 이름 두 번 방지)")
+check('aria-label="통합검색 열기 (Ctrl+K)"' in _head161, "v161: [검색] 이름(aria-label)은 그대로")
+# ② 창 가장자리 — 왼쪽 묶음은 start, 오른쪽 묶음은 end
+for _id in ('brandBtn', 'miniBtn', 'wifiBtn', 'newWinBtn'):
+    _seg = _head161.split('id="%s"' % _id, 1)[0][-260:] + _head161.split('id="%s"' % _id, 1)[1][:260]
+    check('data-tip-align="start"' in _seg, "v161: [%s] 툴팁은 왼쪽 정렬(start)" % _id)
+for _id in ('reloadBtn', 'installBtn', 'saveBtn'):
+    _seg = _head161.split('id="%s"' % _id, 1)[0][-260:] + _head161.split('id="%s"' % _id, 1)[1][:260]
+    check('data-tip-align="end"' in _seg, "v161: [%s] 툴팁은 오른쪽 정렬(end)" % _id)
+# ③ CSS — 호버 즉시 · 클릭 방해 없음 · 마우스 기기에서만
+check('[data-tip]::after{' in CSSF and 'content:attr(data-tip)' in CSSF,
+      "v161: CSS 툴팁(content:attr(data-tip))")
+check('top:calc(100% + 6px)' in CSSF, "v161: 버튼 바로 아래에 뜸")
+check('pointer-events:none' in CSSF.split('[data-tip]::after{')[1][:600],
+      "v161: 툴팁은 클릭을 가로채지 않음(pointer-events:none)")
+check('transition:opacity .09s' in CSSF and 'transition-delay' not in CSSF.split('[data-tip]::after{')[1][:900],
+      "v161: 기다리지 않고 바로 뜸(지연 없음)")
+check('@media (hover:hover), (pointer:fine){' in CSSF, "v161: 마우스가 있는 기기에서만")
+check('[data-tip]:hover::after,[data-tip]:focus-visible::after{' in CSSF,
+      "v161: 호버·키보드 포커스에 함께 뜸")
+# ④ 상태가 바뀌는 버튼은 이름도 따라 바뀜 (접기 · 미니창)
+check("btn.setAttribute('data-tip', folded ? '상단 메뉴 펼치기' : '상단 메뉴 접기');" in index,
+      "v161: [접기]는 접힘에 따라 툴팁 이름이 바뀜")
+check("btn.setAttribute('data-tip', '지금 ' + name + ' · 메뉴 펼치기');" in index,
+      "v161: 접힌 줄에서 고른 탭 이름도 툴팁에")
+check("miniBtn.setAttribute('data-tip', txt === '원래크기' ? '원래 크기로 되돌리기' : '미니창으로 줄이기');" in index,
+      "v161: [미니창]은 모드에 따라 툴팁 이름이 바뀜")
+check("btn.title = folded" not in index and "miniBtn.title" not in index,
+      "v161: 툴팁이 있는 버튼에 title 을 다시 넣지 않음")
+# ⑤ 단일 파일 배포본에도 툴팁이 그대로
+check('data-tip="상단 메뉴 접기"' in std and 'content:attr(data-tip)' in std,
+      "v161: 단일 파일 배포본에도 머리 툴팁")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))

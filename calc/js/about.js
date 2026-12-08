@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v160';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v161';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,10 +12,10 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v159 · 이번 버전에 담긴 것 ──
+  /* ── v161 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🔄 켜 둔 PC 위젯도 저절로 최신으로 — 런처가 30분마다 새 버전을 확인하고, [새로고침]을 누르면 위젯 런처까지 함께 확인합니다'
+    '🖱️ 상단 아이콘에 마우스만 올려도 이름이 바로 — 기다리지 않고 뜨고, 미니창에서 글자가 숨는 아이콘(미니창·Wi-Fi·순서·퀵뷰·검색·새로고침·파일 저장)까지 한 번에 보입니다. 툴팁이 버튼·탭 누름을 막지 않고, 창 끝에서도 잘리지 않게 좌·우에 맞춰 붙습니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
