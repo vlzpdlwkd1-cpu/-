@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 98
-WEB_VER = "v161"
+WEB_VER = "v162"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -2743,8 +2743,8 @@ check('id="amNew"' in HTML and "var NEW_IN = [" in index,
       "v151: 앱 정보 카드에 '이번 버전에 담긴 것' 목록 자리")
 check("box.innerHTML = html + '</ul>';" in index,
       "v151: 목록은 about.js 가 그림")
-for _t in ('상단 아이콘에 마우스만 올려도 이름이 바로', '미니창에서 글자가 숨는 아이콘'):
-    check(_t in index, "v161: 앱 정보 카드 목록 — %s" % _t)
+for _t in ('갤럭시 Z 플립7 FE(SM-F761N) 후면커버 단가를 현장 제보 값인 17,000원으로', '31,500원 → 17,000원 인하 내역'):
+    check(_t in index, "v162: 앱 정보 카드 목록 — %s" % _t)
 check('.am-new-l li{' in CSSF and '.am-new{' in CSSF,
       "v151: 앱 정보 카드 목록 모양(작은 글씨 · 넘치면 스크롤)")
 check(("웹 " + WEB_VER) in str(ver.get("note", "")) and "30분마다" in str(ver.get("note", "")) and

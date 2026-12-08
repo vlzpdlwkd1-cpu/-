@@ -5582,7 +5582,7 @@ window.__SB_DATA__ = {"repair-prices":[
    131000
   ],
   "bat": 114000,
-  "back": 31500,
+  "back": 17000,
   "mb": {
    "256GB": 457000
   },
@@ -7088,16 +7088,16 @@ window.__SB_DATA__ = {"repair-prices":[
   ]
  }
 ],"price-meta":{
-  "basis": "2026-12-07",
+  "basis": "2026-12-08",
   "checked": "2026-12-07",
   "models": 117,
   "source": "삼성전자서비스 AI CS Bot 공개 단가 (chat?channel_id=PCB)",
   "schedule": "매주 월요일 자동 대조",
   "note": "basis=단가 기준일(값을 모은 날) · checked=최근 대조일(공식 공개 단가와 다시 맞춰 본 날)"
 },"price-changes":{
-  "basis": "2026-12-07",
+  "basis": "2026-12-08",
   "checked": "2026-12-07",
-  "summary": "2026.12.07(월) AI CS Bot 대조 · 태블릿 메인보드 용량 31건(23종) 추가 · 변동 0건 · 동료 제보 반영 3건",
+  "summary": "2026.12.08 동료 제보 반영 · 변동 1건(갤럭시 Z 플립7 FE 후면커버 인하) · AI CS Bot 최근 대조 2026.12.07",
   "changes": [
     {
       "model": "SM-F776N",
@@ -7472,6 +7472,16 @@ window.__SB_DATA__ = {"repair-prices":[
       "after": 120500,
       "diff": 2000,
       "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F761N",
+      "name": "갤럭시 Z 플립7 FE",
+      "part": "후면커버",
+      "type": "down",
+      "before": 31500,
+      "after": 17000,
+      "diff": -14500,
+      "note": "동료 제보 반영"
     }
   ]
 },"ment":{
@@ -7663,7 +7673,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v161';
+  var VER = 'v162';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -10686,7 +10696,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v161</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v162</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v151 — 이번 버전에 담긴 것 (about.js 의 NEW_IN 목록을 그립니다) -->
@@ -10754,7 +10764,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v161';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v162';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -10765,10 +10775,10 @@ window.__SB_DATA__ = {"repair-prices":[
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v161 · 이번 버전에 담긴 것 ──
+  /* ── v162 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🖱️ 상단 아이콘에 마우스만 올려도 이름이 바로 — 기다리지 않고 뜨고, 미니창에서 글자가 숨는 아이콘(미니창·Wi-Fi·순서·퀵뷰·검색·새로고침·파일 저장)까지 한 번에 보입니다. 툴팁이 버튼·탭 누름을 막지 않고, 창 끝에서도 잘리지 않게 좌·우에 맞춰 붙습니다'
+    '🔧 갤럭시 Z 플립7 FE(SM-F761N) 후면커버 단가를 현장 제보 값인 17,000원으로 맞췄습니다 — [02 예상수리비]에서 이 기종을 고르면 후면커버가 17,000원으로 계산되고, [📋 변동 내역]에도 31,500원 → 17,000원 인하 내역이 함께 남습니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -20143,7 +20153,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v161';
+  var PING_VER = 'v162';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }

@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v161';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v162';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,10 +12,10 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v161 · 이번 버전에 담긴 것 ──
+  /* ── v162 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🖱️ 상단 아이콘에 마우스만 올려도 이름이 바로 — 기다리지 않고 뜨고, 미니창에서 글자가 숨는 아이콘(미니창·Wi-Fi·순서·퀵뷰·검색·새로고침·파일 저장)까지 한 번에 보입니다. 툴팁이 버튼·탭 누름을 막지 않고, 창 끝에서도 잘리지 않게 좌·우에 맞춰 붙습니다'
+    '🔧 갤럭시 Z 플립7 FE(SM-F761N) 후면커버 단가를 현장 제보 값인 17,000원으로 맞췄습니다 — [02 예상수리비]에서 이 기종을 고르면 후면커버가 17,000원으로 계산되고, [📋 변동 내역]에도 31,500원 → 17,000원 인하 내역이 함께 남습니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
