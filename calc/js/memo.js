@@ -1627,6 +1627,92 @@
   /* v128 — 편집창 아래 [📌 고정] 버튼 */
   if(pinBtn) pinBtn.addEventListener('click', function(){ togglePin(cur); });
 
+  /* ══════════ v165 — 빠른 삽입 칩 (📞 해피콜 · ☑️ 체크 · 📅 오늘날짜 · 💡 메모템플릿) ══════════
+     · 커서가 본문에 있으면 그 자리에, 없으면 본문 끝에 넣습니다.
+     · 넣은 뒤에는 기존 자동 저장(touched) 그대로 — 이 기기 저장 · 목록 미리보기 · 글자수가
+       곧바로 바뀝니다(별도의 저장 버튼이 없습니다).
+     · 이미지자료 메모(서식 상자)에서는 커서 자리에 글자로만 넣습니다(표·그림은 그대로). */
+  var chipsEl = document.getElementById('memoChips');
+  /* 칩을 누르면 본문에서 잠시 포커스가 떠납니다 — 누르기 직전 커서 자리를 기억해 두었다가
+     그 자리에 넣습니다(기억이 없으면 본문 끝). */
+  var caretAt = null, caretFor = '';
+  function rememberCaret(){
+    if(!bodyEl) return;
+    try {
+      if(typeof bodyEl.selectionStart === 'number'){
+        caretAt = { s: bodyEl.selectionStart, e: bodyEl.selectionEnd };
+        caretFor = cur;
+      }
+    } catch(e){}
+  }
+  if(bodyEl){
+    bodyEl.addEventListener('focus', rememberCaret);
+    bodyEl.addEventListener('keyup', rememberCaret);
+    bodyEl.addEventListener('mouseup', rememberCaret);
+    bodyEl.addEventListener('select', rememberCaret);
+  }
+  function chipText(kind){
+    var d = new Date();
+    function tp(v){ return (v < 10 ? '0' : '') + v; }
+    var md = tp(d.getMonth() + 1) + '/' + tp(d.getDate());
+    if(kind === 'call')  return '해피콜 ' + md + ' ';              /* 00 홈 해피콜 카드가 읽는 형식 */
+    if(kind === 'check') return '□ ';
+    if(kind === 'date')  return d.getFullYear() + '-' + tp(d.getMonth() + 1) + '-' + tp(d.getDate()) + ' ';
+    if(kind === 'tpl')   return '[증상]\n\n[안내]\n\n[후속]\n';
+    return '';
+  }
+  function chipLabel(kind){
+    return kind === 'call' ? '해피콜' : kind === 'check' ? '체크' : kind === 'date' ? '오늘날짜' :
+           kind === 'tpl' ? '메모템플릿' : '';
+  }
+  function insertChip(kind){
+    var txt = chipText(kind);
+    if(!txt) return;
+    /* 검색 중(하이라이트 보기)이면 검색을 닫고 본문으로 돌아옵니다 */
+    if(isSearching()){ qEl.value = ''; closeHl(); showHint(''); applyQ(); }
+    var n = ensureNote();
+    if(!n){ say('메모를 먼저 고르거나 + 새 메모를 눌러 주세요'); return; }
+    /* 🖼️ 이미지자료 메모 — 서식 상자의 커서 자리에 글자로 */
+    if(isImgNote(n) && richEl){
+      paintEditor();
+      try { richEl.focus(); } catch(e){}
+      var done = false;
+      try { done = document.execCommand('insertText', false, txt); } catch(e1){ done = false; }
+      if(!done) richEl.innerHTML = String(richEl.innerHTML || '') + esc(txt).replace(/\n/g, '<br>');
+      richChanged();
+      say('빠른 삽입 · ' + chipLabel(kind) + ' · 자동 저장');
+      return;
+    }
+    var ta = bodyEl;
+    if(!ta) return;
+    var v = String(ta.value || '');
+    var s = v.length, e = v.length;   /* 기본: 본문 끝 */
+    if(document.activeElement === ta && typeof ta.selectionStart === 'number'){
+      s = Math.max(0, Math.min(ta.selectionStart, v.length));
+      e = Math.max(s, Math.min(ta.selectionEnd, v.length));
+    } else if(caretAt && caretFor === cur){
+      s = Math.max(0, Math.min(caretAt.s, v.length));
+      e = Math.max(s, Math.min(caretAt.e, v.length));
+    }
+    /* 끝에 붙일 때 앞 글자와 달라붙지 않게 한 칸 띄웁니다(서식은 그대로) */
+    var add = txt;
+    if(kind !== 'tpl' && s === v.length && v && !/\s$/.test(v)) add = ' ' + txt;
+    ta.value = v.slice(0, s) + add + v.slice(e);
+    touched();                                  /* 저장 → 목록 · 글자수 · 이 기기 저장 */
+    try {
+      ta.focus();
+      var at = s + add.length;
+      ta.setSelectionRange(at, at);
+      caretAt = { s: at, e: at }; caretFor = cur;
+    } catch(e2){}
+    say('빠른 삽입 · ' + chipLabel(kind) + ' · 자동 저장');
+  }
+  if(chipsEl) chipsEl.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('.mchip') : null;
+    if(!b) return;
+    insertChip(b.getAttribute('data-ins'));
+  });
+
   document.getElementById('memoDel').addEventListener('click', function(){
     var n = find(cur);
     if(!n) return;

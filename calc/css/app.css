@@ -4595,3 +4595,177 @@
     #page-calc .pad{flex:1 1 auto;min-height:0;max-height:none;gap:5px;grid-template-rows:repeat(5,minmax(0,1fr))}
     #page-calc .k{min-height:0}
   }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     v165 · 00 메모장 전용 — 시안 B 「네이비 헤더 프로 노트」
+     · 이 블록은 #page-memo 안에서만 적용합니다.
+       다른 탭(00 홈 · 01 계산기 · 02 예상수리비 …)과 v164 상단 머리,
+       v161 머리 툴팁, v1.6.2 단가표는 건드리지 않습니다.
+     · 위쪽: 제목 · 폴더 탭 · 검색/백업·복원/+새 메모 → 네이비 그라데이션 카드
+     · 목록: 연회색 트레이(#E6EDF7) + 흰 메모 카드(선택 = 진한 #2563EB 테두리,
+             📌 고정 = 연노랑 #FEF9C3)
+     · 편집창: 네이비 제목줄 + 빠른 삽입 칩 4개 + 흰 종이 본문 + 저장 폴더 안내 바
+     ══════════════════════════════════════════════════════════════════════ */
+  /* ── 위쪽 네이비 헤더 카드 ── */
+  #page-memo .memo-hero{flex:none;display:flex;flex-direction:column;gap:9px;
+    padding:12px 14px 13px;border-radius:16px;
+    background:linear-gradient(118deg,#0F2A5C 0%,#1E3A8A 48%,#2563EB 100%);
+    box-shadow:0 20px 36px -30px rgba(9,25,60,.95),inset 0 2px 0 rgba(255,255,255,.14)}
+  #page-memo .memo-hero > .snps-head{flex:none;padding:0;gap:8px}
+  #page-memo .memo-hero .snps-head .t{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:7px;
+    font-size:13px;font-weight:800;color:#fff;letter-spacing:-.02em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #page-memo .memo-hero .snps-head .t .dot{width:9px;height:9px;border-radius:3px;background:#7FB2FF;
+    box-shadow:0 0 0 3px rgba(255,255,255,.16)}
+  #page-memo .memo-hero .msub{font-size:10.5px;font-weight:600;color:#C3D8F8;
+    letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #page-memo .memo-hero .snps-head .side{flex:0 1 auto;min-width:0;max-width:46%;
+    display:inline-flex;align-items:center;gap:6px;height:25px;padding:0 11px;border-radius:999px;
+    background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);color:#E6F0FF;
+    font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #page-memo .memo-hero .snps-head .side::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;
+    background:#5EE39A;box-shadow:0 0 0 2px rgba(94,227,154,.25)}
+  /* 폴더 탭 — 네이비 위에서는 흰 테두리·반투명, 고른 탭만 흰 바탕 */
+  #page-memo .memo-tabs{gap:6px;padding:0}
+  #page-memo .mtab{height:28px;padding:0 11px;font-size:11px;
+    border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.12);color:#DCE9FF}
+  #page-memo .mtab .mtn{background:rgba(255,255,255,.2);color:#EAF2FF}
+  #page-memo .mtab.on,
+  #page-memo .mtab.all.on{background:#fff;border-color:#fff;color:#12275C;
+    box-shadow:0 6px 16px -10px rgba(0,0,0,.7)}
+  #page-memo .mtab.on .mtn,
+  #page-memo .mtab.all.on .mtn{background:#E7EEFA;color:#12275C}
+  #page-memo .mtab.on .mdot{background:#12275C;opacity:1}
+  #page-memo .mtab.add{background:transparent;border-style:dashed;border-color:rgba(255,255,255,.42);color:#DCE9FF}
+  #page-memo .mtab.add:hover{background:rgba(255,255,255,.14)}
+  #page-memo .mtab.dragging{background:#fff;border-color:#fff;color:#12275C}
+  #page-memo .mtab.drop-on{background:rgba(255,255,255,.34);border-color:#fff;color:#fff;
+    outline-color:rgba(255,255,255,.6)}
+  #page-memo .mtab.drop-on .mtn{background:rgba(255,255,255,.9);color:#12275C}
+  #page-memo .mtx:hover{background:rgba(18,39,92,.12)}
+  #page-memo .memo-tabs.searching .mtab{opacity:.5}
+  #page-memo .memo-shint{color:#C3D8F8;padding:0 2px;margin-top:-3px}
+  /* 검색창 · 백업/복원 · + 새 메모 */
+  #page-memo .memo-bar{gap:7px}
+  #page-memo .memo-bar .msearch svg{stroke:#7185A0}
+  #page-memo #memoQ{height:36px;border-radius:11px;border:1px solid #fff;background:#fff;color:#12275C;
+    box-shadow:0 2px 6px -4px rgba(6,20,50,.6)}
+  #page-memo #memoQ::placeholder{color:#8A9AAE}
+  #page-memo #memoQ:focus{border-color:#fff;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+  #page-memo .memo-bar .memo-btn{height:36px;border-radius:11px;
+    border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#EAF2FF}
+  #page-memo .memo-bar .memo-btn.pri{background:linear-gradient(180deg,#FFFFFF,#E4EEFF);
+    border-color:#fff;color:#0F2A5C;box-shadow:0 8px 18px -10px rgba(0,0,0,.75)}
+
+  /* ── 왼쪽 메모 목록 트레이 ── */
+  #page-memo .memo-side{background:#E6EDF7;border:1px solid #C9D7EA;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+  #page-memo .memo-lh{border-bottom-color:#CBD9EC}
+  #page-memo .memo-lh b{color:#33475F}
+  #page-memo .memo-lh .n{color:#1D4ED8}
+  #page-memo .memo-lh-tg{border-color:#C9D8EF;background:#fff;color:#2F5AA8}
+  #page-memo .memo-item{background:#fff;border:1px solid #DAE4F2;border-radius:11px;
+    padding:5px 6px 5px 4px;box-shadow:0 3px 8px -5px rgba(23,43,77,.55)}
+  #page-memo .memo-item b{color:#17263C}
+  #page-memo .memo-item.on{border:2px solid #2563EB;background:#EAF1FE;
+    padding:4px 5px 4px 3px;box-shadow:0 12px 22px -16px rgba(37,99,235,.95)}
+  #page-memo .memo-item.on b{color:#1D4ED8}
+  #page-memo .memo-item.on .memo-pv{color:#5B7BA8}
+  #page-memo .memo-item.pinned{background:#FEF9C3;border-color:#F0E4A6}
+  #page-memo .memo-item.pinned b{color:#6B5310}
+  #page-memo .memo-item.pinned .memo-pv{color:#8A7530}
+  #page-memo .memo-item.pinned.on{background:#FEF9C3;border-color:#2563EB}
+  #page-memo .memo-item:active{background:#F1F6FF}
+  #page-memo .memo-item.pinned:active{background:#FDF4B4}
+  #page-memo .memo-mv{border-color:#CFDDF2;background:#fff;color:#2563EB}
+  #page-memo .memo-item.drop-on{border-color:#2563EB;background:#F4F8FF}
+  #page-memo .memo-empty{color:#7A8BA1}
+  #page-memo .memo-badge{box-shadow:inset 0 0 0 1px rgba(23,43,77,.06)}
+  #page-memo .memo-pin.on{background:#FDE68A}
+
+  /* ── 편집창 — 네이비 제목줄 · 흰 종이 · 아래 안내 ── */
+  #page-memo .memo-edit{background:#fff;border:1px solid #D3DFF0;border-radius:14px;
+    padding:0;gap:0;overflow:hidden;box-shadow:0 22px 40px -34px #16294D}
+  #page-memo .memo-edtop{flex:none;display:flex;align-items:center;gap:9px;padding:10px 14px 9px;
+    background:linear-gradient(115deg,#1E3A8A,#2563EB);border-bottom:1px solid rgba(255,255,255,.16)}
+  #page-memo #memoTitle{flex:1 1 auto;min-width:0;height:26px;padding:0;border:0;background:transparent;
+    color:#fff;font-size:15px;font-weight:800;letter-spacing:-.03em;text-overflow:ellipsis}
+  #page-memo #memoTitle::placeholder{color:rgba(255,255,255,.62);font-weight:700;font-size:12.5px}
+  #page-memo #memoTitle:focus{outline:none;border:0}
+  #page-memo .memo-edtop .memo-slot{flex:none;height:21px;padding:0 9px;font-size:9.5px;
+    background:rgba(255,255,255,.18);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+  #page-memo .memo-edtop .memo-slot .mdot{background:#fff;opacity:.92}
+  /* 빠른 삽입 칩 4개 — 제목줄 바로 아래 한 줄 */
+  #page-memo .memo-chips{flex:none;display:flex;align-items:center;gap:6px;padding:8px 14px;
+    background:#F2F7FF;border-bottom:1px solid #E0EAF8;
+    overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
+  #page-memo .memo-chips::-webkit-scrollbar{display:none;width:0;height:0}
+  #page-memo .mchip{flex:none;display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;
+    border-radius:999px;border:1px solid #C9D8F0;background:#fff;color:#1D3F86;
+    font:inherit;font-size:10.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;
+    box-shadow:0 2px 4px -3px rgba(20,45,90,.6);cursor:pointer}
+  #page-memo .mchip:hover{background:#F5F9FF;border-color:#A9C4EA}
+  #page-memo .mchip:active{transform:scale(.97);background:#E9F2FF}
+  #page-memo .mchip:focus-visible{outline:2px solid rgba(37,99,235,.55);outline-offset:1px}
+  #page-memo .memo-body{flex:1 1 auto;min-height:0;padding:8px 14px 6px;background:#fff}
+  #page-memo #memoBody{color:#2C3D55;font-size:12.5px;line-height:1.6;padding:0}
+  #page-memo #memoHL{color:#2C3D55;padding:0 3px 30px 0}
+  #page-memo .memo-imgbar{margin:8px 14px 0;background:rgba(79,70,229,.07)}
+  #page-memo .memo-imgs{padding:4px 14px 2px}
+  #page-memo .memo-foot{flex:none;padding:8px 14px;gap:8px;
+    border-top:1px solid #E4EDF9;background:#F8FBFF;border-radius:0}
+  #page-memo .memo-meta{color:#8A9AAE}
+  /* 저장 폴더 안내 바 — 흰 카드로 */
+  #page-memo .memo-folder{background:#fff;border:1px solid #C9D7EA;border-radius:12px}
+  #page-memo .mf-lbl{color:#33475F}
+  #page-memo .mf-path{color:#2C4D86}
+  #page-memo .mf-btns .memo-btn{height:27px;padding:0 9px;border-radius:8px;font-size:9.5px;
+    border-color:#D7E0EE;background:#fff;color:#3F5B86}
+  #page-memo .mf-note{color:#8493A8}
+
+  /* ── 미니창(360×560 · 폭 ~640px) — 잘림·가로 넘침 없이 ── */
+  @media (max-width:639px){
+    #page-memo .memo-hero{padding:7px 9px 8px;border-radius:13px;gap:6px}
+    #page-memo .memo-wrap{padding-bottom:4px;gap:5px}
+    #page-memo .memo-main{gap:5px}
+    #page-memo .memo-hero > .snps-head{gap:6px}
+    #page-memo .memo-hero .snps-head .t{font-size:11.5px;gap:6px}
+    #page-memo .memo-hero .msub{display:none}
+    #page-memo .memo-hero .snps-head .side{height:21px;padding:0 8px;font-size:8.5px;gap:5px;max-width:56%}
+    #page-memo .memo-hero .snps-head .side::before{width:5px;height:5px}
+    #page-memo .memo-tabs{gap:4px}
+    #page-memo .mtab{height:25px;padding:0 9px;font-size:10px;gap:4px}
+    #page-memo .mtab .mtn{min-width:14px;line-height:14px;font-size:8.5px;padding:0 4px}
+    #page-memo .mtab.add{padding:0 9px}
+    #page-memo .memo-bar{gap:5px;flex-wrap:nowrap}
+    #page-memo .memo-bar .msearch{flex:1 1 120px}
+    #page-memo .memo-bar .msearch svg{left:9px;width:13px;height:13px}
+    #page-memo #memoQ{height:32px;border-radius:10px;font-size:10.5px;padding:0 9px 0 28px}
+    #page-memo #memoQ::placeholder{font-size:9.5px}
+    #page-memo .memo-bar .memo-btn{height:32px;padding:0 8px;font-size:10px;border-radius:9px}
+    #page-memo .memo-bar .memo-btn.bk{padding:0 7px}
+    /* 미니창에서는 [백업 저장]·[백업 복원]의 앞머리(백업)를 감춰 [저장]·[복원]으로
+       — 두 버튼이 같은 이름으로 보이지 않게 합니다 */
+    #page-memo .memo-bar .memo-btn.bk b{display:none}
+    #page-memo .memo-bar .memo-btn.bk .bkw{display:inline}
+    #page-memo .memo-side{padding:6px;border-radius:12px}
+    #page-memo .memo-item{padding:4px 6px 4px 4px}
+    #page-memo .memo-item.on{border-width:2px;padding:3px 5px 3px 3px}
+    #page-memo .memo-edit{border-radius:12px}
+    #page-memo .memo-edtop{padding:5px 10px 4px;gap:6px}
+    #page-memo #memoTitle{height:22px;font-size:12.5px}
+    #page-memo .memo-edtop .memo-slot{height:18px;padding:0 7px;font-size:8px;gap:3px}
+    #page-memo .memo-edtop .memo-slot .mdot{width:5px;height:5px}
+    #page-memo .memo-chips{padding:4px 9px;gap:4px}
+    #page-memo .mchip{height:23px;padding:0 8px;font-size:9px;gap:3px}
+    #page-memo .memo-body{padding:5px 10px 3px}
+    #page-memo #memoBody{font-size:11.5px}
+    #page-memo .memo-foot{padding:4px 10px;gap:6px}
+    #page-memo .memo-pinbtn,#page-memo .memo-del{height:24px;padding:0 8px;font-size:9px;border-radius:7px}
+    #page-memo .memo-folder{padding:5px 8px 6px;border-radius:10px}
+    #page-memo .mf-row{flex-wrap:nowrap;gap:5px}
+    #page-memo .mf-path{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #page-memo .mf-btns .memo-btn{font-size:9px;padding:0 6px}
+    #page-memo .memo-imgbar{margin:6px 10px 0}
+    #page-memo .memo-imgs{padding:3px 10px 2px}
+  }

@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 98
-WEB_VER = "v164"
+WEB_VER = "v165"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -2745,8 +2745,8 @@ check('id="amNew"' in HTML and "var NEW_IN = [" in index,
       "v151: 앱 정보 카드에 '이번 버전에 담긴 것' 목록 자리")
 check("box.innerHTML = html + '</ul>';" in index,
       "v151: 목록은 about.js 가 그림")
-for _t in ('본문 화면을 지난 v1.6.2 모습으로 되돌렸습니다', '상단 머리는 그대로'):
-    check(_t in index, "v164: 앱 정보 카드 목록 — %s" % _t)
+for _t in ('고른 시안 「B · 네이비 헤더 프로 노트」', '빠른 삽입 칩 4개'):
+    check(_t in index, "v165: 앱 정보 카드 목록 — %s" % _t)
 check('.am-new-l li{' in CSSF and '.am-new{' in CSSF,
       "v151: 앱 정보 카드 목록 모양(작은 글씨 · 넘치면 스크롤)")
 check(("웹 " + WEB_VER) in str(ver.get("note", "")) and "30분마다" in str(ver.get("note", "")) and
@@ -3084,6 +3084,85 @@ check("document.getElementById('rpRepClose').addEventListener('click', repClose)
       "v163: [닫기]·[취소]로도 닫힘")
 check("repBtnEl.addEventListener('click', function(){ repOpen('price'); });" in index,
       "v163: [제보하기] → 모달 열기 그대로")
+
+# ══════════════════ v165 · 00 메모장 시안 B (네이비 헤더 프로 노트) ══════════════════
+# ① 위쪽 네이비 헤더 카드 — 제목·폴더 탭·검색/백업·복원/+새 메모를 한 카드로 묶음
+check('class="memo-hero"' in HTML and '</div><!-- /memo-hero -->' in HTML,
+      "v165: 메모장 위쪽을 네이비 헤더 카드(.memo-hero)로 묶음")
+check(HTML.index('class="memo-hero"') < HTML.index('id="memoTabs"')
+      < HTML.index('id="memoShint"') < HTML.index('class="memo-bar"')
+      < HTML.index('</div><!-- /memo-hero -->'),
+      "v165: 제목 → 폴더 탭 → 검색 안내 → 검색/버튼 순서를 카드 안에")
+check('class="msub"' in HTML and 'FEF9C3' in CSSF and 'E6EDF7' in CSSF,
+      "v165: 제목 옆 설명(msub) · 목록 트레이(#E6EDF7) · 고정 카드(#FEF9C3)")
+check('#page-memo .memo-hero{flex:none;display:flex;flex-direction:column;gap:9px;' in CSSF
+      and 'background:linear-gradient(118deg,#0F2A5C 0%,#1E3A8A 48%,#2563EB 100%)' in CSSF,
+      "v165: 헤더 카드 네이비 그라데이션(#0F2A5C → #1E3A8A → #2563EB)")
+check('#page-memo .memo-side{background:#E6EDF7;border:1px solid #C9D7EA;' in CSSF,
+      "v165: 왼쪽 메모 목록 트레이 #E6EDF7")
+check('#page-memo .memo-item.on{border:2px solid #2563EB;background:#EAF1FE;' in CSSF
+      and '#page-memo .memo-item.pinned{background:#FEF9C3;border-color:#F0E4A6}' in CSSF,
+      "v165: 고른 카드 = #2563EB 테두리 + 연파랑 · 📌 고정 카드 = 연노랑 #FEF9C3")
+check('#page-memo .memo-edtop{flex:none;display:flex;align-items:center;gap:9px;padding:10px 14px 9px;' in CSSF
+      and 'background:linear-gradient(115deg,#1E3A8A,#2563EB)' in CSSF
+      and '#page-memo #memoTitle{flex:1 1 auto;min-width:0;height:26px;padding:0;border:0;background:transparent;' in CSSF,
+      "v165: 편집창 제목줄도 네이비 헤더(제목 흰 글자)")
+check('#page-memo .memo-folder{background:#fff;border:1px solid #C9D7EA;border-radius:12px}' in CSSF,
+      "v165: 아래 저장 폴더 안내 바 유지(흰 카드)")
+# ② #page-memo 안에서만 — 다른 탭·상단 머리·v2 CSS 는 건드리지 않음
+check(CSSF.count('.memo-hero{') == CSSF.count('#page-memo .memo-hero{'),
+      "v165: 헤더 카드 규칙은 모두 #page-memo 로 한정(다른 탭 영향 없음)")
+check('.memo-hero' not in CSF2 and 'mchip' not in CSF2,
+      "v165: 상단 머리 v2.css 에는 메모장 규칙을 넣지 않음")
+# ③ 빠른 삽입 칩 4개 — 마크업·배치
+check('id="memoChips"' in HTML and HTML.count('class="mchip"') == 4,
+      "v165: 빠른 삽입 칩 버튼 4개(#memoChips)")
+for _k, _t in (('call', '📞 해피콜'), ('check', '☑️ 체크'), ('date', '📅 오늘날짜'), ('tpl', '💡 메모템플릿')):
+    check('data-ins="%s"' % _k in HTML and _t in HTML, "v165: 칩 %s 표기 그대로" % _t)
+check(HTML.index('id="memoTitle"') < HTML.index('id="memoChips"') < HTML.index('id="memoImgBar"'),
+      "v165: 칩 줄은 제목줄 바로 아래(이미지 도구 줄 위)")
+check('#page-memo .memo-chips{flex:none;display:flex;align-items:center;gap:6px;padding:8px 14px;' in CSSF
+      and '#page-memo .mchip{flex:none;display:inline-flex;' in CSSF,
+      "v165: 칩 줄 스타일(한 줄 · 넘치면 가로 스크롤)")
+# ④ 칩 동작 — 커서 자리(또는 본문 끝)에 넣고 즉시 자동 저장 · 글자수 갱신
+check("if(kind === 'call')  return '해피콜 ' + md + ' '" in JSF
+      and "if(kind === 'check') return '□ '" in JSF
+      and "if(kind === 'date')  return d.getFullYear() + '-' + tp(d.getMonth() + 1) + '-' + tp(d.getDate()) + ' '" in JSF
+      and r"if(kind === 'tpl')   return '[증상]\n\n[안내]\n\n[후속]\n'" in JSF,
+      "v165: 칩 글자 — 해피콜 MM/DD · □ · YYYY-MM-DD · [증상]/[안내]/[후속]")
+check('function insertChip(kind)' in JSF and "insertChip(b.getAttribute('data-ins'))" in JSF,
+      "v165: 칩 클릭 → insertChip(data-ins)")
+check("ta.value = v.slice(0, s) + add + v.slice(e);" in JSF and 'touched();' in JSF
+      and "document.activeElement === ta && typeof ta.selectionStart === 'number'" in JSF
+      and 'else if(caretAt && caretFor === cur)' in JSF,
+      "v165: 커서 자리(없으면 본문 끝)에 삽입 → touched() 자동 저장·글자수 갱신")
+check("var caretAt = null, caretFor = '';" in JSF and "bodyEl.addEventListener('mouseup', rememberCaret);" in JSF,
+      "v165: 칩을 누르기 직전 본문 커서 자리를 기억")
+check("'해피콜 ' + md" in JSF and 'var d = new Date();' in JSF.split('function chipText')[1][:160],
+      "v165: 해피콜은 오늘 날짜(00 홈 카드가 읽는 '해피콜 MM/DD' 형식)로 들어감")
+# ⑤ 기존 메모장 기능은 그대로 — 폴더 추가/삭제 · 검색 · 고정 · 삭제 확인창 · .txt 내보내기
+for _need, _what in (("function saveFolderModal()", "폴더 추가/편집"),
+                     ("function deleteFolder(key)", "폴더 삭제"),
+                     ("title: '메모 삭제'", "메모 삭제 인앱 확인창"),
+                     ("window.__askBox", "앱 안 확인 창"),
+                     ("document.getElementById('memoExport').addEventListener", ".txt 내보내기"),
+                     ("post('/memo/save', payload)", "PC 위젯 .txt 동기화"),
+                     ("function applyQ()", "전체 폴더 검색"),
+                     ("function togglePin(id)", "📌 고정")):
+    check(_need in JSF, "v165: 메모장 기존 기능 유지 — %s" % _what)
+# ⑥ 미니창(360×560) — 목록 접기/펼치기 · 칩 · 버튼이 한 줄 안에
+check('#page-memo .memo-bar .memo-btn.bk b{display:none}' in CSSF
+      and '#page-memo .memo-bar .memo-btn.bk .bkw{display:inline}' in CSSF,
+      "v165: 미니창에서는 [백업 저장]·[백업 복원]이 [저장]·[복원]으로(같은 이름 방지)")
+check('@media (max-width:639px){\n    #page-memo .memo-hero{padding:7px 9px 8px;border-radius:13px;gap:6px}' in CSSF,
+      "v165: 미니창 헤더 카드 여백")
+check('#page-memo .memo-chips::-webkit-scrollbar{display:none;width:0;height:0}' in CSSF,
+      "v165: 칩 줄은 가로 넘침 대신 스크롤(잘리지 않음)")
+# ⑦ 단일 파일 배포본에도 같은 화면·칩
+check('class="memo-hero"' in std and 'id="memoChips"' in std and 'data-ins="tpl"' in std,
+      "v165: 단일 파일 배포본에도 헤더 카드·빠른 삽입 칩")
+check('#page-memo .memo-hero{' in std and 'E6EDF7' in std and 'FEF9C3' in std,
+      "v165: 단일 파일 배포본에도 시안 B 스타일")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))
