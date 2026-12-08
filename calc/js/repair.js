@@ -19,6 +19,9 @@
   var CP_MIN = 30000;      /* v152 — 삼케플 최소 자기부담금 3만 원 */
   var EMP_FACTOR = 0.75;   /* v152 — 임직원 25% 할인 */
   var picked = { main:false, sub:false, octa:false, refurb:false, back:false, bat:false, mb:false };
+  /* v171 — 마지막으로 누른 부품 행. 제보 창의 부품 칸은 '지금 보고 있던 부품'을 기본으로 엽니다.
+     (v170까지는 늘 전면 액정이 기본이라 배터리를 보다가 제보하면 전면 액정으로 잘못 접수됐습니다) */
+  var lastPartKey = null;
   /* 마지막으로 고른 계열·모델·용량 기억 */
   var SEL_KEY = 'sangrokRepairSel';
   function saveSel(){
@@ -175,6 +178,7 @@
     model = m; capKey = capsOf(m)[0] || null;
     /* v82 — 기본 체크는 전면(메인) 액정만. 서브(커버) 액정·옥타 단품은 사용자가 눌러 추가 */
     picked = { main:true, sub:false, octa:false, refurb:false, back:false, bat:false, mb:false };
+    lastPartKey = null;   /* v171 — 기종을 바꾸면 부품도 새로 고르게 합니다 */
     doReturn = true;
     if(m.series !== selSeries) selSeries = m.series;
     fillSel(selSeries);
@@ -423,6 +427,8 @@
     if(r){ doReturn = !doReturn; render(); return; }
     var p = e.target.closest('.rp-part'); if(!p) return;
     var k = p.dataset.part;
+    /* v171 — 동료가 마지막으로 누른 부품을 기억해 두었다가 제보 창의 기본 부품으로 씁니다 */
+    if(k) lastPartKey = k;
     picked[k] = !picked[k];
     /* v152 — 전면(메인) 액정을 끄면 액정 반납도 함께 해제(미반납가)되고,
        다시 켜면 기본값인 반납가 적용으로 돌아옵니다. */
@@ -515,7 +521,9 @@
 
   /* ── v130 — 동료 제보(C3) · v135 유형(단가 오류 / 모델 누락 / 정보·기능 제안)
         · v136 — 기종·부품을 고르지 않아도 메모 한 줄이면 바로 보냅니다
-        · v156 — 제보자 매칭을 위해 초대코드를 함께 보냅니다(이름은 이 기기 밖으로 나가지 않음) ──
+        · v156 — 제보자 매칭을 위해 초대코드를 함께 보냅니다(이름은 이 기기 밖으로 나가지 않음)
+        · v171 — 부품 칸 기본값을 '마지막으로 누른 부품'으로 바꿉니다(늘 전면 액정으로
+          접수되던 오접수 방지). 아무 부품도 누르지 않았으면 '부품 선택 안 함 (직접 선택)'. ──
      · 02 [제보하기]를 누르면 지금 고른 모델·부품·화면 단가가 그대로 채워집니다(단가 오류).
      · 고른 기종이 없어도 됩니다 — 메모 한 줄만 적으면 model=자유제보·part=단가 제보로 보냅니다.
      · 모델 누락·정보·기능 제안은 기종명(또는 주제)과 메모 중 하나만 있으면 됩니다.
@@ -569,9 +577,15 @@
     if(!k) return null;
     return { key: k, label: labelOf(k), price: priceOf(k) || 0 };
   }
+  /* v171 — 부품 칸을 비워 둔 채 보낼 때의 안내(같은 문구만 지우고, 오류 안내는 그대로 둡니다) */
+  var REP_HINT = '부품을 고르지 않으면 ‘단가 제보’로 접수됩니다 · 어느 부품인지 메모에 적어 주세요';
   function repSyncShown(){
     var c = repCurrent();
-    if(repShownEl) repShownEl.textContent = (c && c.price) ? won(c.price) + '원' : '–';
+    var has = !!(c && c.price);
+    if(repShownEl) repShownEl.textContent = has ? won(c.price) + '원' : '–';
+    if(!repMsgEl) return;
+    if(has){ if(repMsgEl.textContent === REP_HINT) repSetMsg(''); return; }
+    repSetMsg(REP_HINT);
   }
   /* 유형 바꾸기 — 단가 오류일 때만 모델·부품·금액 칸을 보여 줍니다 */
   function repSetType(t){
@@ -606,7 +620,7 @@
     if(repTitleEl) repTitleEl.textContent = REP_LABEL[repType];
     if(repSubEl){
       repSubEl.textContent = repType === 'price'
-        ? '기종·부품을 고르지 않아도 됩니다. 지금 화면의 모델·부품은 그대로 채워지고, 메모 한 줄만 적으면 바로 보냅니다.'
+        ? '부품 칸에는 02 화면에서 마지막으로 누른 부품이 채워집니다. 기종·부품을 고르지 않아도 메모 한 줄이면 보낼 수 있습니다.'
         : (repType === 'model'
             ? '단가표에 없는 기종을 알려 주세요. 기종 이름을 적고, 어느 화면에 없었는지 메모에 남겨 주시면 다음 업데이트에 넣습니다.'
             : '있으면 좋겠는 정보·기능을 알려 주세요. 동료들이 같이 쓰는 앱이라 작은 불편도 반영합니다.');
@@ -621,14 +635,24 @@
       var keys = [], k;
       for(k in picked){ if(picked[k] && priceOf(k)) keys.push(k); }
       if(!keys.length){ for(k in picked){ if(priceOf(k)) keys.push(k); } }
-      repPartEl.innerHTML = keys.map(function(k2){
+      /* v171 — 체크하지 않은 부품도 화면에 있으면 골라서 제보할 수 있게 뒤에 붙입니다 */
+      if(elParts){
+        [].forEach.call(elParts.querySelectorAll('[data-part]'), function(b){
+          var v = b.getAttribute('data-part');
+          if(v && keys.indexOf(v) < 0 && priceOf(v)) keys.push(v);
+        });
+      }
+      /* v171 — 기본값은 '마지막으로 누른 부품'. 아무 부품도 누르지 않았으면 직접 고르게 합니다 */
+      var defKey = (lastPartKey && keys.indexOf(lastPartKey) >= 0) ? lastPartKey : '';
+      repPartEl.innerHTML = '<option value="">부품 선택 안 함 (직접 선택)</option>' + keys.map(function(k2){
         return '<option value="' + k2 + '">' + labelOf(k2) + ' · ' + won(priceOf(k2)) + '원</option>';
       }).join('');
+      repPartEl.value = defKey;
       if(!repPartEl.value && repPartEl.options.length) repPartEl.selectedIndex = 0;
     } else {
       /* v136 — 기종을 고르지 않아도 메모 한 줄로 제보할 수 있습니다 */
       if(repModelEl) repModelEl.textContent = '자유 제보 (기종 없이)';
-      repPartEl.innerHTML = '<option value="">부품 선택 안 함</option>';
+      repPartEl.innerHTML = '<option value="">부품 선택 안 함 (직접 선택)</option>';
     }
     repAmountEl.value = '';
     repMemoEl.value = '';
@@ -647,9 +671,11 @@
     var amount = String(repAmountEl.value || '').replace(/[^0-9]/g, '');
     var memo = String(repMemoEl.value || '').trim().slice(0, 200);
     var subject = String((repSubjectEl && repSubjectEl.value) || '').trim().slice(0, 40);
-    /* v136 — 기종·부품 선택을 강제하지 않습니다. 단가 오류는 금액이나 메모 하나면 충분합니다. */
+    /* v136 — 기종·부품 선택을 강제하지 않습니다. 단가 오류는 금액이나 메모 하나면 충분합니다.
+       v171 — 부품을 고르지 않으면 어느 부품인지 메모에 적게 해서 엉뚱한 부품으로 접수되지 않게 합니다. */
     if(repType === 'price'){
       if(!amount && !memo){ repSetMsg('올바른 금액이나 메모 중 하나는 적어 주세요', true); return; }
+      if(!c && !memo){ repSetMsg('부품을 고르거나, 어느 부품인지 메모에 적어 주세요', true); return; }
     } else {
       if(!memo && !subject){
         repSetMsg(repType === 'model' ? '기종 이름이나 메모 중 하나는 적어 주세요'
@@ -732,7 +758,7 @@
   window.__priceReport = {
     open: repOpen, close: repClose, send: repSend,
     type: function(t){ repSetType(t); },
-    state: function(){ return { type: repType, model: model && model.model, part: repCurrent() }; }
+    state: function(){ return { type: repType, model: model && model.model, part: repCurrent(), last: lastPartKey }; }
   };
 
   /* ── v134 — 최근 단가 변동 내역 (data/price-changes.json) ──────────────────
@@ -936,6 +962,8 @@
          합계가 '그 부품' 금액으로 나오게 합니다. */
       Object.keys(picked).forEach(function(k){ picked[k] = false; });
       parts.forEach(function(k){ if(k in picked) picked[k] = true; });
+      /* v171 — 검색에서 고른 부품을 제보 창도 기본으로 골라 둡니다 */
+      lastPartKey = parts[0] || null;
       render(); updateTotal();
     }
     return true;

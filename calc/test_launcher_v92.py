@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 98
-WEB_VER = "v170"
+WEB_VER = "v171"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -2755,9 +2755,9 @@ check('id="amNew"' in HTML and "var NEW_IN = [" in index,
       "v151: 앱 정보 카드에 '이번 버전에 담긴 것' 목록 자리")
 check("box.innerHTML = html + '</ul>';" in index,
       "v151: 목록은 about.js 가 그림")
-for _t in ('갤럭시 S25(SM-S931N) 배터리를 76,000원에서 78,000원으로',
-           '방수·응대 멘트·SNPS 기준의 서버 보호 자료는 v1.6.9 그대로입니다'):
-    check(_t in index, "v170: 앱 정보 카드 목록 — %s" % _t)
+for _t in ('배터리나 후면커버를 보다가 눌러도 부품이 ‘전면(메인) 액정’으로 잘못 들어가던 문제를 바로잡았습니다',
+           '제보 창의 부품 칸은 02 화면에서 마지막으로 누른 부품으로 자동 선택됩니다'):
+    check(_t in index, "v171: 앱 정보 카드 목록 — %s" % _t)
 _pc = json.load(open(os.path.join(HERE, 'data', 'price-changes.json'), encoding='utf-8'))
 _allowed = {'model', 'name', 'part', 'type', 'before', 'after', 'diff', 'note'}
 _stray = sorted({k for _c in _pc['changes'] for k in _c} - _allowed)
@@ -3376,6 +3376,35 @@ if GS:
     check("if (!waterproof) waterproof = cur.waterproof || null;" in GS,
           "v169 서버: 부분 갱신 시 기존 값 유지")
     check("waterproof: payload.waterproof ? 1 : 0" in GS, "v169 서버: 요약에 새 항목 수")
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# v171 — 02 예상수리비 제보 창: 부품 기본값 = 마지막으로 누른 부품(오접수 방지)
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+RPJS = open(os.path.join(HERE, 'js', 'repair.js'), encoding='utf-8').read()
+check('var lastPartKey = null;' in RPJS,
+      "v171: 마지막으로 누른 부품을 담는 변수")
+check('if(k) lastPartKey = k;' in RPJS,
+      "v171: 부품 행을 누를 때 그 부품을 기억")
+check('lastPartKey = null;   /* v171' in RPJS,
+      "v171: 기종을 바꾸면 기억한 부품을 비움")
+check("var defKey = (lastPartKey && keys.indexOf(lastPartKey) >= 0) ? lastPartKey : '';" in RPJS,
+      "v171: 제보 창 기본 부품 = 마지막으로 누른 부품")
+check('repPartEl.value = defKey;' in RPJS,
+      "v171: 그 부품을 부품 칸에 실제로 선택")
+check('<option value="">부품 선택 안 함 (직접 선택)</option>' in RPJS,
+      "v171: 부품을 안 눌렀으면 '부품 선택 안 함 (직접 선택)'")
+check("if(v && keys.indexOf(v) < 0 && priceOf(v)) keys.push(v);" in RPJS,
+      "v171: 체크하지 않은 부품도 제보 대상으로 고를 수 있음")
+check("if(!c && !memo){ repSetMsg('부품을 고르거나, 어느 부품인지 메모에 적어 주세요', true); return; }" in RPJS,
+      "v171: 부품을 고르지 않았으면 안내(엉뚱한 부품으로 접수 방지)")
+check('last: lastPartKey' in RPJS,
+      "v171: 자동 점검(__priceReport.state)에서도 마지막 부품 확인")
+check('lastPartKey = parts[0] || null;' in RPJS,
+      "v171: 검색으로 부품을 열면 그 부품이 제보 기본값")
+check('lastPartKey' in std and 'var defKey = (lastPartKey' in std,
+      "v171: 단일 파일 배포본에도 같은 수정")
+check("repSubEl.textContent = repType === 'price'" in RPJS and '마지막으로 누른 부품이 채워집니다' in RPJS,
+      "v171: 제보 창 안내 문구도 새 동작에 맞춤")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))
