@@ -655,36 +655,27 @@ def main():
           "v144: 카드 높이에 잘리지 않는 떠 있는 상자 — 단가 줄 아래에 폭 맞춰 띄움")
     check('data-price-go="repair"' in index, "v144: 상자 안에서 02 예상수리비 전체 보기")
 
-    # ── v163 — UI v2 전체 탭 적용 (css/v2.css) ─────────────────
+    # ── v164 — 상단 머리만 v2 유지 · 본문은 app.css(v1.6.2) ────────
     v2_path = os.path.join(CALC, "css", "v2.css")
     if os.path.exists(v2_path):
         v2 = read(v2_path)
-        check("--v2-blue:#2563EB" in v2 and "--v2-card:#FFFFFF" in v2 and "--v2-line:#E3EAF4" in v2,
-              "v163: v2 토큰(배경·흰 카드·헤어라인·포인트)")
-        check("--accent:#2563EB" in v2 and "--card:#FFFFFF" in v2,
-              "v163: app.css 가 쓰는 변수도 같은 톤으로 갈아 끼움(모든 페이지 같은 톤)")
-        for _sel, _what in ((".utilbar{", "상단 유틸바 슬림"), (".tabs{", "홈 캡슐 + 탭 칩"),
-                            ("#page-repair", "02 예상수리비 1열 목록"), (".ctabs{", "01 서브탭 세그먼트"),
-                            (".itabs{", "05 가로 스크롤 알약"), (".qv-sheet{", "⚡퀵뷰 시트")):
-            check(_sel in v2, "v163: %s 규칙" % _what)
-        check("grid-template-columns:minmax(0,1fr);grid-auto-flow:row" in v2,
-              "v163: 02 부품은 두 칸 카드 대신 1열 목록")
-        check("#page-repair > .rp-qvrow{display:none!important}" in v2,
-              "v163: 02 안 퀵뷰 줄은 숨기고 머리 [⚡ 퀵뷰] 하나로(v161 머리 버튼은 그대로)")
-        check(".qvbar{display:none!important}" in v2, "v163: 홈 아래 중복 퀵뷰 바 제거")
-        check("@media (min-width:760px){" in v2, "v163:  큰 창(1280×800) 분기")
-        # v153 계산기 한 화면 규칙을 덮어쓰지 않아야 합니다
-        check("#csub-calc .calc-main" not in v2 and "#page-calc .display{min-height" not in v2,
-              "v163: 미니창 계산기 높이 규칙(v153)은 건드리지 않음")
-        check("#page-calc .pad" not in v2 and "grid-template-rows:repeat(5" not in v2,
-              "v163: 숫자판 5줄 높이 규칙도 그대로")
-        # 머리 툴팁(v161)을 깨뜨리지 않아야 합니다
+        check(".utilbar{" in v2 and ".tabs{" in v2 and '.tab[data-tab="home"]{' in v2,
+              "v164: 상단 머리 규칙(유틸바 · 🏠 홈 캡슐 · 탭 칩)")
+        check("--v2-blue:#2563EB" in v2 and "--v2-line:#E3EAF4" in v2, "v164: 상단 전용 토큰")
+        check("--accent:#2563EB" not in v2 and "--card:#FFFFFF" not in v2 and "body{" not in v2,
+              "v164: app.css 변수·body 는 건드리지 않음(본문 v1.6.2 톤 그대로)")
+        _leaks = [x for x in (".page{", "#page-repair", ".ctabs{", ".pad{", ".display{", ".k{",
+                              ".qv-sheet{", ".memo-edit{", ".itabs{", ".pk-card{", ".mb-card{",
+                              ".qvbar{") if x in v2]
+        check(not _leaks, "v164: 본문 v2 규칙 없음 (남은 것: %s)" % (_leaks or "없음"))
+        check("@media (min-width:760px){" in v2 and ".tabs{padding:9px 22px 11px" in v2,
+              "v164: 큰 창(1280×800) 상단 분기 그대로")
         check("content:attr(data-tip)" not in v2 and "[data-tip]::after" not in v2,
-              "v163: v161 툴팁 규칙을 다시 쓰지 않음(그대로 동작)")
-        check("--v2-blue:#2563EB" in std and ".qv-sheet{" in std,
-              "v163: 단일 파일 배포본에도 v2 스타일이 펼쳐져 들어감")
+              "v164: v161 툴팁 규칙을 다시 쓰지 않음(그대로 동작)")
+        check("--v2-blue:#2563EB" in std and '.tab[data-tab="home"]{' in std,
+              "v164: 단일 파일 배포본에도 상단 머리 v2")
     else:
-        fail("v163: css/v2.css 가 없습니다")
+        fail("v164: css/v2.css 가 없습니다")
 
     print()
     if fails:
