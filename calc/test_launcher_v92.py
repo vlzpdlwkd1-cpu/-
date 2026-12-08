@@ -44,7 +44,7 @@ STANDALONE = os.path.join(HERE, "상록센터_만능계산기.html")
 DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
-LAUNCHER_VER = 96
+LAUNCHER_VER = 97
 WEB_VER = "v159"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
@@ -2860,9 +2860,9 @@ check("Close-All -Reason" not in _hidden_branch,
 check("$script:watchGoneSpin = 0" in _hidden_branch, "v96: 숨김 상태에서는 '닫힘' 카운터를 0 으로")
 check("종료하지 않고 아이콘만 유지합니다" in _hidden_branch,
       "v96: 숨김 상태에서 창이 사라져도 아이콘을 남긴다는 기록")
-# X 로 닫았을 때의 기존 동작은 그대로
-check("계산기 창을 X로 닫았습니다 → 아이콘·백그라운드 프로세스까지 함께 종료합니다(v73)" in ps1,
-      "v96: X 로 닫았을 때 전체 종료 동작은 그대로")
+# v97 에서 X 닫기는 '아이콘 유지'로 바뀌었습니다 — 예전 전체 종료 문구·호출이 남아 있으면 실패
+check("계산기 창을 X로 닫았습니다 → 아이콘·백그라운드 프로세스까지 함께 종료합니다(v73)" not in ps1,
+      "v97: 예전 'X 닫기 = 전체 종료' 문구가 없음")
 
 # ③ 아이콘 살리기 — 폼이 가리면 다시 보여 주고, '아이콘 항상 위'면 맨 앞 자리 재적용
 check("function Assert-IconAlive" in ps1, "v96: 아이콘 살리기 함수(Assert-IconAlive)")
@@ -2876,6 +2876,39 @@ check("SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE))" in ps1,
 
 # ④ 진단 로그 — 숨긴 직후 핸들이 무효가 되는 PC 를 로그로 확인할 수 있게
 check("숨긴 직후 계산기 창 핸들이 무효가 되었습니다" in _hc, "v96: 숨김 직후 핸들 무효 여부를 로그에 남김")
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# v97 — 창 오른쪽 위 X 로 닫아도 바탕화면 64×64 아이콘은 그대로
+#   완전 종료는 우클릭 [종료] 하나로만 — 감시 타이머는 창 핸들·상태만 정리(Reset-CalcWindow)
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# ① 창만 닫는 함수 — 아이콘은 끄지 않습니다
+check("function Reset-CalcWindow" in ps1, "v97: 창만 닫는 함수(Reset-CalcWindow)")
+_rst = ps1.split("function Reset-CalcWindow {", 1)[1].split("function Close-All {", 1)[0] \
+    if "function Reset-CalcWindow {" in ps1 else ""
+check("$script:hWnd = [IntPtr]::Zero" in _rst, "v97: 창 핸들을 비움")
+check("$script:shown = $false" in _rst, "v97: 표시 상태를 끔")
+check("$script:calcOpen = $false" in _rst, "v97: '창 열림' 기억값을 끔" )
+check("$script:calcHidden = $true" in _rst, "v97: 대기(창 없음) 표식을 세움")
+check("Assert-IconAlive -Why '창 닫힘'" in _rst, "v97: 닫힌 뒤 아이콘을 다시 확인")
+check("Close-All" not in _rst, "v97: 창만 닫는 함수는 전체 종료(Close-All)를 부르지 않음")
+check("$script:note.Close()" not in _rst, "v97: 아이콘 폼을 닫지 않음")
+
+# ② 감시 타이머 — Win32 분기·순수 .NET 분기 모두 Reset-CalcWindow 로
+check("Reset-CalcWindow -Why '계산기 창 X 닫기'" in ps1, "v97: 감시 타이머(Win32)가 X 닫기를 Reset-CalcWindow 로 처리")
+check("Reset-CalcWindow -Why '계산기 창 X 닫기(순수 .NET 모드)'" in ps1,
+      "v97: 감시 타이머(순수 .NET)도 X 닫기를 Reset-CalcWindow 로 처리")
+check("Close-All -Reason" not in ps1, "v97: 감시 타이머가 Close-All(전체 종료)을 더 이상 부르지 않음")
+_xclose = ps1.split("계산기 창 핸들을 새 창으로 다시 잡았습니다", 1)[1][:900] \
+    if "계산기 창 핸들을 새 창으로 다시 잡았습니다" in ps1 else ""
+check("Close-All -Reason" not in _xclose and "Reset-CalcWindow -Why '계산기 창 X 닫기'" in _xclose,
+      "v97: X 닫기 분기 안에 Close-All 호출이 없고 Reset-CalcWindow 만 있음")
+check("닫혔습니다(' + $Why + ') — 64×64 아이콘은 그대로 두고" in ps1,
+      "v97: '아이콘은 그대로 두고 다시 열면 새 창' 로그")
+
+# ③ 완전 종료는 우클릭 [종료] 하나 — 아이콘을 끄는 유일한 길
+check("$miExit.Add_Click({ Close-All })" in ps1, "v97: 우클릭 [종료]는 그대로 Close-All")
+check(ps1.count("Close-All -Reason") == 0, "v97: Close-All 은 종료 메뉴에서만(이유 인자 호출 없음)")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))

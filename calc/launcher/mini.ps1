@@ -159,6 +159,14 @@
 #    런처는 형식을 검사해 통과한 것만 대신 호출합니다(아래 Test-ParcsBase · Test-ParcsPath).
 #    → 아무 주소나 여는 프록시가 되지 않게 https·정상 도메인·내부망 아님·한 조각 경로만 받습니다.
 #
+#  · v97 — 계산기 창 오른쪽 위 X 로 창을 닫아도 64×64 플로팅 아이콘은 사라지지 않고 그대로 남습니다.
+#    · 요청: "X표시해서 끄면 떠잇던 앱 아이콘도 사라짐" — 창을 닫으면 아이콘까지 같이 꺼지던 동작을 바꿉니다.
+#    · 고침: 0.8초 감시 타이머가 X 닫기를 알아채면 Close-All(아이콘·Edge·프로세스 종료) 대신
+#      Reset-CalcWindow 로 '창 핸들·표시 상태'만 비우고(아이콘은 그대로, Assert-IconAlive) 대기합니다.
+#      다시 더블클릭(또는 우클릭 [열기])하면 Start-CalcWindow 로 계산기 창이 새로 열립니다.
+#    · 완전 종료(Close-All)는 오른쪽 클릭 [종료] 하나로만 남깁니다 — 명시적으로 끌 때만 다 같이 종료.
+#    · 순수 .NET 모드(Add-Type 차단 PC)의 창 닫힘 감지도 같은 방식으로 맞췄습니다.
+#
 #  · v96 — 아이콘 더블클릭으로 계산기 창을 숨기면 잠시 뒤 64×64 아이콘까지 사라지던 문제를 고칩니다.
 #    · 원인: 0.8초 감시 타이머가 '창 핸들이 무효'를 곧바로 '사용자가 X 로 닫았다'로 보고
 #      Close-All(아이콘·Edge·프로세스까지 종료)을 불렀습니다. 숨김(SW_HIDE) 직후 Edge 앱 창의
@@ -276,7 +284,7 @@ $script:LogPath = Join-Path $env:TEMP 'sangrok-calc-mini.log'
 # ── 자동 업데이트 설정 ────────────────────────────────────────────────
 #  · 런처(이 .bat) 버전입니다. .bat 을 새로 배포할 때마다 1씩 올리고,
 #    calc/launcher-version.json 의 version 과 같은 값으로 맞춥니다.
-$script:LauncherVer = 96
+$script:LauncherVer = 97
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 #  · v93 — 로컬 브릿지(127.0.0.1:47391) 잠금용 토큰과, 브릿지를 부를 수 있는 출처 목록
 #    (아래 Get-BridgeToken · Test-BridgeOrigin 에서 채우고 씁니다)
@@ -387,8 +395,8 @@ public class W32 {
   $script:proc     = $null
   $script:shown    = $false
   $script:starting = $false
-  # v96 — '아이콘 더블클릭으로 내가 창을 숨겼다' 표식. 감시 타이머가 숨김을 'X 로 닫음'으로
-  #        오해해 위젯을 통째로 끄지 않게 합니다(보일 때 X 로 닫으면 예전처럼 전체 종료).
+  # v96·v97 — '지금은 화면에 내 계산기 창이 없다' 표식. 감시 타이머가 숨김·닫힘을 'X 로 닫음'으로
+  #        오해해 위젯을 통째로 끄지 않게 합니다(아이콘을 끄는 길은 우클릭 [종료] 하나뿐).
   $script:calcHidden = $false
   # v89 — 창을 연 뒤 이만큼(0.8초 × N)은 '최대화로 되돌아갔는지'를 지켜보며 적당한 크기로 되돌립니다
   $script:sizeGuardLeft = 0
@@ -4117,7 +4125,7 @@ if (-not $ok) {
   # v96 — 창을 숨겨도 64×64 아이콘은 제자리에 살아 있게 합니다.
   #  · 폼이 어떤 이유로든 '보이지 않음' 상태가 되면 활성화 없이 다시 보여 줍니다.
   #  · '아이콘 항상 위'가 켜져 있으면 위치·크기·활성화는 건드리지 않고 맨 앞 자리만 다시 잡습니다.
-  #  · 아이콘을 끄는 길은 오른쪽 클릭 [종료]·계산기 창 X 닫기뿐입니다(Close-All).
+  #  · 아이콘을 끄는 길은 오른쪽 클릭 [종료] 하나뿐입니다(Close-All). 창 X 닫기는 아이콘을 남깁니다(v97).
   function Assert-IconAlive {
     param([string]$Why = '')
     if ($null -eq $script:note) { return }
@@ -4213,8 +4221,9 @@ if (-not $ok) {
     }
   }
 
-  # ── 완전 종료 (올킬 · v73) ─────────────────────────────────────────
-  #  · 오른쪽 클릭 [종료] 와 계산기 창의 X 닫기가 모두 이 길로 모입니다.
+  # ── 완전 종료 (올킬 · v73 · v97) ───────────────────────────────────
+  #  · 오른쪽 클릭 [종료](명시적 종료)만 이 길로 옵니다. 계산기 창의 X 닫기는 Reset-CalcWindow 로
+  #    창만 정리하고 64×64 아이콘은 그대로 남깁니다(v97).
   #  · 정리하는 대상은 '이 위젯 것'만 골라서:
   #      ① 이 위젯 전용 Edge 프로필(SangrokCalcMini\EdgeProfile)을 쓰는 msedge.exe
   #      ② 같은 mini.ps1(%TEMP%\sangrok-calc-mini.ps1)을 실행 중인, 남아 있던 powershell.exe
@@ -4274,6 +4283,23 @@ if (-not $ok) {
   function Stop-StrayWidgetProcess {
     # v89 — 바로가기가 직접 실행하는 %LOCALAPPDATA%\SangrokCalcMini\mini.ps1 까지 함께 잡도록 통일했습니다
     return [int](Stop-OtherWidgetProcess)
+  }
+
+  # ── 창만 닫힘 (v97) ───────────────────────────────────────────────
+  #  · 사용자가 계산기 창 오른쪽 위 X 로 창을 닫았을 때: 창 핸들·표시 상태만 비우고 아이콘은 살립니다.
+  #  · 아이콘(64×64)은 끄지 않습니다 — 다시 더블클릭하거나 우클릭 [열기]를 누르면 Start-CalcWindow 가
+  #    새 창을 엽니다(전용 프로필의 창이 남아 있으면 그 창을 이어받습니다).
+  #  · calcHidden 을 세워 두어, 같은 '창 없음'으로 감시 타이머가 다시 판정하지 않게 합니다.
+  function Reset-CalcWindow {
+    param([string]$Why = '계산기 창 닫기')
+    $script:hWnd = [IntPtr]::Zero
+    $script:shown = $false
+    $script:calcOpen = $false
+    $script:calcHidden = $true
+    $script:watchGoneSpin = 0
+    $script:sizeGuardLeft = 0
+    Write-Log ('계산기 창만 닫혔습니다(' + $Why + ') — 64×64 아이콘은 그대로 두고, 다시 열면 새 창을 엽니다(v97).')
+    Assert-IconAlive -Why '창 닫힘'
   }
 
   # 완전 종료 — 아이콘 · 계산기 창 · 전용 Edge · 남아 있던 위젯 프로세스를 한 번에 정리하고 빠집니다
@@ -5903,10 +5929,11 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     } catch { Write-Log ('열기 신호 타이머 준비 실패: ' + $_.Exception.Message) }
   }
 
-  # ── 0.8초마다: 계산기 창 상태 확인 (v73) ─────────────────────────
-  #  · 사용자가 계산기 창 오른쪽 위 X 로 닫으면 → 프로그램 전체를 한 번에 끕니다(Close-All).
-  #    (예전에는 아이콘만 남겨 두어서, 꺼진 줄 알고 다시 켜다 보니 프로세스가 쌓였습니다)
-  #  · 아이콘 더블클릭으로 '숨기기'(SW_HIDE) 한 것은 창이 닫힌 게 아니므로 그대로 둡니다.
+  # ── 0.8초마다: 계산기 창 상태 확인 (v73 · v97) ────────────────────
+  #  · 사용자가 계산기 창 오른쪽 위 X 로 닫으면 → 창 핸들·표시 상태만 정리하고(Reset-CalcWindow)
+  #    64×64 아이콘은 그대로 둡니다(v97). 다시 더블클릭하면 새 창이 열립니다.
+  #  · 완전 종료(Close-All)는 우클릭 [종료]로 명시적으로 끌 때만 합니다.
+  #  · 아이콘 더블클릭으로 '숨기기'(SW_HIDE) 한 것도 창이 닫힌 게 아니므로 그대로 둡니다.
   #  · Edge 가 창 핸들만 새로 만든 경우에는 끄지 않고 새 창으로 다시 붙잡습니다.
   #  · 순수 .NET 모드(Add-Type 차단)는 5초에 한 번, 프로세스 종료와 창 없음을 함께 확인합니다.
   $script:watch = New-Object System.Windows.Forms.Timer
@@ -5950,8 +5977,9 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
               } else {
                 $script:watchGoneSpin++
                 if ($script:watchGoneSpin -ge 2) {
-                  Write-Log '계산기 창을 X로 닫았습니다 → 아이콘·백그라운드 프로세스까지 함께 종료합니다(v73).'
-                  Close-All -Reason '계산기 창 X 닫기'
+                  # v97 — X 로 창을 닫아도 64×64 아이콘은 살립니다(예전 v73~v96 은 Close-All 로 다 같이 종료).
+                  #        창 핸들·표시 상태만 비우고, 다시 더블클릭하면 새 창을 엽니다.
+                  Reset-CalcWindow -Why '계산기 창 X 닫기'
                   return
                 }
               }
@@ -5976,8 +6004,8 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
               if ($procGone -and $script:findOwnOk -and $altWin -eq [IntPtr]::Zero) {
                 $script:watchGoneSpin++
                 if ($script:watchGoneSpin -ge 2) {
-                  Write-Log '계산기 창이 닫혔습니다(순수 .NET 모드) → 아이콘·백그라운드 프로세스까지 함께 종료합니다(v73).'
-                  Close-All -Reason '계산기 창 닫기(순수 .NET 모드)'
+                  # v97 — 순수 .NET 모드도 X 닫기는 아이콘을 남깁니다(창 상태만 정리).
+                  Reset-CalcWindow -Why '계산기 창 X 닫기(순수 .NET 모드)'
                   return
                 }
               } else {
