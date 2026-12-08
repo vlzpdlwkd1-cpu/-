@@ -1406,7 +1406,7 @@ catch {
       $script:updPs = $ps
       $script:updBusy = $true
       Write-Log ('자동 업데이트 확인 시작 (현재 런처 v' + $script:LauncherVer + ')')
-
+      try { $script:updLastState = '' } catch { }
       if ($null -ne $script:updPoll) { $script:updPoll.Start() }
       return $true
     } catch {
@@ -1712,8 +1712,9 @@ if (-not $ok) {
       } else {
         # v98 — 지금이 최신이면 메뉴에 '· 최신' 을 적어 두고, 확인 실패(망·프록시)면 지금 버전만 적습니다
         try {
+          if ($out.StartsWith('NONE|already-current')) { $script:updLastState = 'latest' } else { $script:updLastState = '' }
           if ($null -ne $script:miUpd) {
-            if ($out.StartsWith('NONE|already-current')) { $script:miUpd.Text = ('업데이트 확인 (지금 v' + $script:LauncherVer + ' · 최신)') }
+            if ([string]$script:updLastState -eq 'latest') { $script:miUpd.Text = ('업데이트 확인 (지금 v' + $script:LauncherVer + ' · 최신)') }
             else { $script:miUpd.Text = ('업데이트 확인 (지금 v' + $script:LauncherVer + ')') }
           }
         } catch { }
@@ -4401,7 +4402,9 @@ if (-not $ok) {
       if ($null -ne $script:miAutoStart) { $script:miAutoStart.Checked = [bool]$script:autoStart }
       # v98 — [업데이트 확인] 메뉴에는 지금 버전을 적고, 확인 중이면 '확인 중…' 으로 보여 줍니다
       if ($null -ne $script:miUpd) {
-        $script:miUpd.Text = if ($script:updBusy) { '업데이트 확인 중…' } else { ('업데이트 확인 (지금 v' + $script:LauncherVer + ')') }
+        if ($script:updBusy) { $script:miUpd.Text = '업데이트 확인 중…' }
+        elseif ([string]$script:updLastState -eq 'latest') { $script:miUpd.Text = ('업데이트 확인 (지금 v' + $script:LauncherVer + ' · 최신)') }
+        else { $script:miUpd.Text = ('업데이트 확인 (지금 v' + $script:LauncherVer + ')') }
       }
       $script:menuOpen = $true          # 메뉴가 떠 있는 동안은 감시 타이머가 TopMost 를 되돌리지 않게
       $script:note.TopMost = $false
@@ -6150,6 +6153,8 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
   $script:updPs = $null
   $script:updHandle = $null
   $script:updRepeat = $null
+  # v98 — 마지막 확인 결과('latest' = 지금이 최신). 메뉴를 다시 열어도 '· 최신' 표시가 유지됩니다
+  $script:updLastState = ''
   try {
     # 결과 받기(400ms) — 확인을 시작할 때마다 Start-LauncherUpdate 가 다시 켭니다
     $script:updPoll = New-Object System.Windows.Forms.Timer
