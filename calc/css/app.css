@@ -176,6 +176,15 @@
     [data-tip-align="end"]:focus-visible::after{transform:none}
     /* 뜬 툴팁이 아래 탭 줄을 덮어도 버튼 자체는 눌립니다 */
     [data-tip]:hover,[data-tip]:focus-visible{z-index:60}
+    /* v202 — 동료 설치용 단일 파일(상록센터_만능계산기.html)은 빌드할 때 서버가 필요한
+       util 묶음(새로고침·앱 설치·파일 저장)을 빼므로, 상단 바의 맨 끝이 [검색](gsBtn)이 됩니다.
+       그 툴팁은 가운데 정렬이라 상자의 절반이 창 오른쪽 밖으로 나가고(보이지 않아도
+       absolute 상자라 문서에 가로 스크롤이 생깁니다 — 320·360·400·660px 에서 33px),
+       창을 옆으로 밀 수 있게 됩니다. 바의 마지막 자식이 툴팁 버튼일 때만 왼쪽으로 펼칩니다.
+       라이브(index.html)는 마지막 자식이 util 묶음이라 이 규칙이 걸리지 않습니다. */
+    .utilbar > [data-tip]:last-child::after{left:auto;right:0;transform:translateY(-3px)}
+    .utilbar > [data-tip]:last-child:hover::after,
+    .utilbar > [data-tip]:last-child:focus-visible::after{transform:none}
   }
   /* v104 — 탭 순서 버튼: 넓은 창에서는 '순서'까지, 좁은 창은 아이콘만 */
   #tabEditBtn .lbl-tabedit{display:none}
