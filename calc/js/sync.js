@@ -437,7 +437,7 @@ window.Sync = (function(){
     var when = fmtTime(last.at || st.lastAt);
     if(last.ok) stateEl.textContent = '켜짐 · ' + (last.text || '최신') + (when ? ' · ' + when : '');
     else stateEl.textContent = '켜짐 · ' + (last.text || '확인 중') + (when ? ' · ' + when : '');
-    if(noteEl) noteEl.textContent = '초대코드 인증 + 동기화 키로만 열립니다. 다른 PC에서는 [⬇ 내려받기]를 누르고 이 기기의 키를 한 번 넣으면 됩니다.';
+    if(noteEl) noteEl.textContent = '초대코드 인증 + 동기화 키로만 열립니다. 다른 PC에서는 [⬇ 내려받기]를 누르고 이 기기의 키를 한 번 넣으면 됩니다. 🔑에서 키를 비우면 이 기기에서 끕니다.';
   }
 
   function makeKey(){
@@ -540,9 +540,17 @@ window.Sync = (function(){
     if(keyBtn) keyBtn.addEventListener('click', function(){
       if(!st.key){ manualUp(); return; }
       var v = '';
-      try{ v = window.prompt('이 기기의 동기화 키입니다. 다른 PC에서 [⬇ 내려받기] 때 넣으세요.\n바꾸려면 새 키를 입력하세요.', st.key) || ''; }catch(e){}
+      try{ v = window.prompt('이 기기의 동기화 키입니다. 다른 PC에서 [⬇ 내려받기] 때 넣으세요.\n· 바꾸려면 새 키(8자 이상)를 입력\n· 비우고 확인하면 이 기기에서 동기화를 끕니다', st.key) || ''; }catch(e){}
       var k = String(v).replace(/[^0-9A-Za-z]/g, '').toUpperCase();
-      if(!k || k === String(st.key).replace(/[^0-9A-Za-z]/g, '').toUpperCase()) return;
+      if(k === String(st.key).replace(/[^0-9A-Za-z]/g, '').toUpperCase()) return;
+      if(!k){
+        /* v177 — 키를 비우고 확인하면 이 기기에서 동기화를 끕니다(서버 사본은 그대로).
+           다시 켜려면 [⬆ 올리기]를 누르거나 다른 PC의 키를 넣으면 됩니다. */
+        st.key = ''; st.applied = {}; st.hashes = {};
+        save(); paint();
+        toast('동기화를 껐습니다 · 서버 사본은 그대로 있습니다');
+        return;
+      }
       if(k.length < 8){ toast('8자 이상으로 넣어 주세요'); return; }
       st.key = k; st.applied = {}; st.hashes = {};
       save(); paint();
