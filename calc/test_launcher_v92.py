@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 98
-WEB_VER = "v167"
+WEB_VER = "v168"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -1938,8 +1938,8 @@ check('id="page-home"' in index, "웹 v126: 홈 화면(page-home)")
 for _id in ('homeSched', 'homeUpd', 'homeMemo', 'homeDate', 'homeVer', 'homeSchedGo'):
     check(('id="%s"' % _id) in index, "웹 v126: 홈 카드 요소 #%s" % _id)
 check(index.count('class="hcard"') == 4, "웹 v126: 카드 4개(일정·바뀐 자료·빠른 실행·메모)")
-for _go in ('repair', 'calc', 'memo', 'park'):
-    check(('data-go="%s"' % _go) in index, "웹 v126: 빠른 실행 [%s] 버튼" % _go)
+for _go in ('calc', 'memo', 'park'):
+    check(('data-go="%s"' % _go) in index, "웹 v126: 홈 카드 [%s] 바로가기(v168 타일에도 유지)" % _go)
 # ③ 일정 — 메모장 날짜 자동 스캔 · 가짜 데이터 없음
 check("var MEMO_KEY = 'sangteol.memo.v1';" in index, "웹 v126: 홈이 00 메모장(sangteol.memo.v1)을 읽음")
 check("function scanSched()" in index and "var NEAR = 7;" in index, "웹 v126: 메모 날짜 자동 스캔(오늘~7일)")
@@ -2651,8 +2651,9 @@ check('<button class="hpg" type="button" data-go="' in index,
 check("if(b.hasAttribute('data-price-toggle')){ togglePrice(); return; }" in index,
       "v144: 화살표를 누르면 02 로 가지 않고 그 자리에서 펼침")
 check("if(b.hasAttribute('data-price-model')){ openPriceModel(b); return; }" in index
-      and "window.__repairJump(code, key ? [key] : null)" in index,
-      "v144: 펼친 줄을 누르면 02 에서 그 기종을 바로 열어 줌")
+      and "repairJump(code, key ? [key] : null);" in index
+      and "window.__repairJump(code, parts || null);" in index,
+      "v144: 펼친 줄을 누르면 02 에서 그 기종을 바로 열어 줌(v168: repairJump 하나로 합침)")
 check(".hrow.hprice{padding:0;gap:0;align-items:stretch;overflow:hidden}" in CSSF,
       "v144: 단가 줄 — 화살표·[02 탭] 배치 스타일")
 check(".hpr .prnm{flex:1 1 auto;min-width:0" in CSSF and ".hpr .prp{flex:none" in CSSF,
@@ -2714,8 +2715,9 @@ check('js/ment.js' in HTML and './js/ment.js' in open(os.path.join(HERE, 'sw.js'
       "v149: 멘트 스크립트 · 오프라인 목록 연결")
 check("var KEY = 'sangteol.ment.v1';" in index and "localStorage.setItem(KEY" in index,
       "v149: 내 멘트는 이 기기에만 저장")
-check('data-ment-open="1"' in HTML and "window.__infoJump('ment')" in index,
-      "v149: 홈 빠른 실행 → 응대 멘트 화면")
+check("u.sub === 'ment'" in index and 'data-ment-open=' in index and "window.__infoJump('ment')" in index
+      and "var go = b.getAttribute('data-go');" in index,
+      "v149: 홈 '멘트' 줄 → 응대 멘트 화면(v168: 빠른 실행 5칸은 기종·부품 검색으로 대체, 멘트는 바뀐 자료 카드에 그대로)")
 _mentjs = open(os.path.join(HERE, 'js', 'ment.js'), encoding='utf-8').read()
 check("window.confirm" not in _mentjs and "window.alert" not in _mentjs and "askBox({" in _mentjs,
       "v149: 브라우저 기본 confirm·alert 없이 앱 안 확인창")
@@ -2745,8 +2747,9 @@ check('id="amNew"' in HTML and "var NEW_IN = [" in index,
       "v151: 앱 정보 카드에 '이번 버전에 담긴 것' 목록 자리")
 check("box.innerHTML = html + '</ul>';" in index,
       "v151: 목록은 about.js 가 그림")
-for _t in ('갤럭시 S24(SM-S921N) 배터리를 76,000원에서 78,000원으로', '화면과 다른 탭은 v1.6.6 그대로입니다'):
-    check(_t in index, "v167: 앱 정보 카드 목록 — %s" % _t)
+for _t in ('홈 왼쪽 위 「오늘 챙길 일정 · 해피콜」', '홈 왼쪽 아래 「빠른 실행」을 「빠른 수리비 · 액션」으로',
+           '인기 칩 4개(S24 배터리 · 플립5 액정 · S25 Ultra · 노트20U)', '주차할인은 v1.6.6 그대로입니다'):
+    check(_t in index, "v168: 앱 정보 카드 목록 — %s" % _t)
 _pc = json.load(open(os.path.join(HERE, 'data', 'price-changes.json'), encoding='utf-8'))
 _allowed = {'model', 'name', 'part', 'type', 'before', 'after', 'diff', 'note'}
 _stray = sorted({k for _c in _pc['changes'] for k in _c} - _allowed)
@@ -3230,6 +3233,86 @@ check(CSF2.count('FFFDF7') == 0, "v166: 상단 머리 v2.css 에는 종이색을
 check('background-attachment:scroll,local' in std and 'rgba(96,128,182,.30) 25px 26px' in std
       and '#page-memo .memo-body{background:#FFFDF7;padding:0}' in std,
       "v166: 단일 파일 배포본에도 크림 종이 줄노트")
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# v168 — 홈 두 카드 UI 개선 (오늘 챙길 일정 · 해피콜 / 빠른 수리비 · 액션)
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# ① 일정 카드 — `08 탭 보기` → `전체 ↗` + 툴팁 제거
+check('id="homeSchedGo" data-go="sch"' in HTML and '전체 <span class="arw" aria-hidden="true">↗</span>' in HTML,
+      "v168: 일정 카드 [전체 ↗] 링크(원래 발송 스케줄 탭으로)")
+check("schedGo.removeAttribute('title')" in index and "schedGo.setAttribute('aria-label'" in index,
+      "v168: [전체 ↗]는 글자를 덮던 툴팁을 쓰지 않음(낭독기 이름만)")
+check("schedGo.innerHTML = '전체 <span class=\"arw\" aria-hidden=\"true\">↗</span>';" in index,
+      "v168: renderSched 가 [전체 ↗]로 다시 그린다")
+
+# ② 발송 마감 띠 — 남은 시간·진행 막대·오늘 요약 (실데이터)
+check("var DL_KEY = 'sangteol.home.deadline';" in index and "} : { h: 14, m: 0 };" in index,
+      "v168: 마감 시각 저장 키 · 기본 14:00")
+check("function renderDeadline(list)" in index and "var DL_OPEN = 9;" in index,
+      "v168: 마감 띠는 09:00~마감 사이 진행을 그린다")
+check("dlBox.className = 'hs-dl';" in index and "card.insertBefore(dlBox, schedBox);" in index,
+      "v168: 마감 띠는 카드 머리 바로 아래(일정 목록 위)")
+check("pill = '마감 완료'" in index and "pill = '주말 · 발송 없음'" in index,
+      "v168: 마감이 지나면 [마감 완료], 토·일은 발송 없는 날")
+check("if(/해피콜/.test(tx)) hap++;" in index and "else if(/발송/.test(tx)) snd++;" in index,
+      "v168: 아래 한 줄은 오늘 메모(scanSched)의 해피콜·발송 건수를 센다")
+check('17시 이후' not in HTML and '오늘 발송 3건' not in HTML and '오늘 발송 3건' not in JSF,
+      "v168: 시안의 예시 값(해피콜 17시 이후 1건 · 오늘 발송 3건)을 넣지 않음")
+check("renderDeadline(scanSched());" in index,
+      "v168: 1분마다 남은 시간만 다시 계산(다른 카드는 그대로)")
+check("dlBox.id = 'homeDl';" in index and "box.setAttribute('aria-label'," in index,
+      "v168: 마감 띠는 낭독기용 요약도 함께 갱신")
+
+# ③ 빠른 수리비 · 액션 — 탭 중복 5칸 제거 + 검색·칩·타일
+check(HTML.count('class="hcard"') == 4, "v168: 홈 카드는 그대로 4개")
+check('aria-label="빠른 실행"' not in HTML and 'aria-label="빠른 수리비와 액션"' in HTML,
+      "v168: 왼쪽 아래 카드 이름 = 빠른 수리비 · 액션")
+_old5 = ['<span class="hnm">예상수리비</span>', '<span class="hnm">계산기 · 타이머</span>',
+         '<span class="hnm">주차할인</span>', '<span class="hnm">응대 멘트</span>']
+check(not [x for x in _old5 if x in HTML], "v168: 탭과 겹치던 5칸은 없앰")
+check('id="hqIn"' in HTML and 'placeholder="기종·부품으로 바로 찾기 — S24 배터리"' in HTML,
+      "v168: 한 줄 기종·부품 검색창")
+check("SB.get('repair-prices')" in index and 'SB.get(\'price-meta\')' in index,
+      "v168: 검색은 실제 단가표(data/repair-prices.json)·기준일을 읽는다")
+for _q in ('S24 배터리', '플립5 액정', 'S25 Ultra', '노트20U'):
+    check(('data-q="%s"' % _q) in HTML, "v168: 인기 칩 — %s" % _q)
+check("hqResEl.className = 'hq-res';" in index and "document.body.appendChild(hqResEl);" in index,
+      "v168: 결과 판은 카드 밖(body)에 띄워 카드 높이에 잘리지 않음")
+check(".hq-res{position:fixed;z-index:85;" in CSSF, "v168: 결과 판은 fixed · 검색창 아래에 뜸")
+check("(res.same ? '' : '<span class=\"nm\">'" in index or "(res.same ? '' : '<span class=\"nm\">' + esc(r.name)" in index,
+      "v168: 같은 기종이면 부품만, 아니면 기종과 함께 보여 줌")
+check("repairJump(code, key ? [key] : null);" in index and "window.__repairJump(code, parts || null);" in index,
+      "v168: 결과를 고르면 02 예상수리비에서 그 기종(부품)을 연다")
+check("hqReady(function(){" in index and "hqPick(res.rows[0].code, hqPartOf(q) ? res.rows[0].key : '');" in index,
+      "v168: 인기 칩은 누르는 즉시 그 기종·부품으로 이동(기종만 적힌 칩은 부품 지정 없이)")
+check('data-timer="60"' in HTML and 'data-memo-new="1"' in HTML and 'data-go="park"' in HTML,
+      "v168: 원클릭 3타일 — 타이머 60분 · 새 메모 · 주차할인")
+check("function startQuickTimer(min)" in index and "window.__calcSubPick('timer')" in index
+      and "window.__timerQuick(min)" in index,
+      "v168: 타이머 타일은 01 타이머 칸으로 가서 60분을 세팅·시작")
+check("window.__timerQuick = function(min){" in index and "add(t, m * 60);" in index and "start(t);" in index,
+      "v168: __timerQuick — 빈 카드에 시간을 넣고 바로 시작(쓰던 타이머는 건드리지 않음)")
+check("배터리·액정 <b>같이 하면 공임 한 번</b>" in HTML and 'class="hq-tip"' in HTML,
+      "v168: 카드 바닥 한 줄 팁")
+
+# ④ CSS — 홈 범위로만
+_v168css = CSSF.split('v168 · 홈 두 카드', 1)[1]
+_sel = [l.strip() for l in _v168css.splitlines()
+        if l.strip().endswith('{') and not l.strip().startswith(('@', '/*', '*'))]
+_leak168 = [x for x in _sel if not (x.startswith('#page-home') or x.startswith('.hq-'))]
+check(not _leak168, "v168: 새 규칙은 #page-home 안(검색 결과 판 .hq-*)에서만 — 새는 선택자: %s"
+      % (_leak168[:3] or '없음'))
+check('@media (max-width:430px)' in _v168css and '@media (min-width:700px)' in _v168css,
+      "v168: 360 미니창 · 큰 창 반응형 규칙")
+check('#page-home .hq-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));' in CSSF,
+      "v168: 원클릭 타일 3열 그리드")
+check('#page-home .home-grid > .hcard:first-child .hfoot{margin-top:auto;' in CSSF,
+      "v168: `외 N개 더` 안내는 카드 바닥에 고정")
+check('.hs-dl' in std and 'hq-search' in std and 'hq-res' in std,
+      "v168: 단일 파일 배포본에도 새 홈 스타일")
+check('__timerQuick' in std, "v168: 단일 파일 배포본에도 타이머 원클릭")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))

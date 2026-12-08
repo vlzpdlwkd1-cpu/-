@@ -635,8 +635,9 @@ def main():
     check("if(b.hasAttribute('data-price-toggle')){ togglePrice(); return; }" in index,
           "v144: 화살표를 누르면 02 로 가지 않고 그 자리에서 펼침")
     check("if(b.hasAttribute('data-price-model')){ openPriceModel(b); return; }" in index
-          and "window.__repairJump(code, key ? [key] : null)" in index,
-          "v144: 펼친 줄을 누르면 02 에서 그 기종을 바로 열어 줌")
+          and "repairJump(code, key ? [key] : null);" in index
+          and "window.__repairJump(code, parts || null);" in index,
+          "v144: 펼친 줄을 누르면 02 에서 그 기종을 바로 열어 줌(v168: repairJump 하나로 합침)")
     check(".hrow.hprice{padding:0;gap:0;align-items:stretch;overflow:hidden}" in read(css_path),
           "v144: 단가 줄 — 화살표·[02 탭] 배치 스타일")
     check(".hpr .prnm{flex:1 1 auto;min-width:0" in read(css_path)

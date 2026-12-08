@@ -983,5 +983,28 @@
   });
 
   window.__timer = { list: list, fmt: fmt, beep: beep, playBells: playBells, stopBeep: stopBeep, isBeeping: isBeeping };
+  /* ── v168 — 홈 [타이머 60분] 타일: 한 번에 설정해 바로 시작 ──
+     · 아직 안 쓴 카드(00:00·대기)를 먼저 골라 그 카드에 시간을 넣고 시작합니다.
+     · 세 카드가 모두 실행 중이거나 일시정지 상태이면 그 타이머를 건드리지 않고 안내만 띄웁니다. */
+  window.__timerQuick = function(min){
+    var m = Math.round(Number(min) || 0);
+    if(m <= 0) return false;
+    var t = null, i;
+    for(i = 0; i < list.length; i++){
+      if(!list[i].running && list[i].remain <= 0.001){ t = list[i]; break; }
+    }
+    if(!t){
+      tmToast('타이머 3개가 모두 사용 중 — 01 타이머에서 직접 시작하세요');
+      return false;
+    }
+    t.total = 0;
+    t.remain = 0;
+    t.endAt = 0;
+    t.el.classList.remove('flash');
+    add(t, m * 60);
+    start(t);
+    tmToast('⏱ ' + t.name + ' — ' + m + '분 시작');
+    return true;
+  };
 })();
 

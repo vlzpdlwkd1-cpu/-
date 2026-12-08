@@ -8,7 +8,10 @@
    · v144 — `단가` 줄은 data/price-changes.json 을 읽어 요약을 보여 주고,
      옆 화살표(▾)를 누르면 02 탭으로 가지 않고 그 자리에서 바뀐 내역을 한 줄에 1건씩 펼칩니다.
      펼친 줄을 누르면 02 예상수리비에서 그 기종이 바로 열립니다. 자료를 못 읽으면 기존 문구 그대로.
-   · 다음 버전의 통합 검색(Ctrl+K)이 이 화면 위에 얹히기 쉽게, 홈은 자기 데이터만 스스로 그립니다. */
+   · 다음 버전의 통합 검색(Ctrl+K)이 이 화면 위에 얹히기 쉽게, 홈은 자기 데이터만 스스로 그립니다.
+   · v168 — ① 일정 카드: `08 탭 보기` → `전체 ↗`(툴팁 제거) + 머리 아래 발송 마감 띠(남은 시간·진행 막대·오늘 메모의 해피콜/발송 건수).
+     ② 왼쪽 아래 카드를 `빠른 수리비 · 액션`으로 — 탭과 겹치던 5칸 대신 기종·부품 한 줄 검색(SB.get('repair-prices'))
+        + 인기 칩 4개 + 원클릭 3타일(타이머 60분 · 새 메모 · 주차할인). */
 (function(){
   'use strict';
   var page = document.getElementById('page-home');
@@ -206,20 +209,23 @@
       if(pcOpen && !page.classList.contains('on')) closePrice();
     }).observe(page, { attributes: true, attributeFilter: ['class'] });
   }catch(e){}
-  /* 펼친 줄 → 02 예상수리비에서 그 기종(부품까지) 바로 열기 */
-  function openPriceModel(b){
-    var code = b.getAttribute('data-price-model') || '';
-    var key = b.getAttribute('data-price-part') || '';
-    goTab('repair');
+  /* 02 예상수리비에서 그 기종(부품까지) 바로 열기 — 단가 줄·검색 결과·인기 칩이 함께 씁니다 */
+  function repairJump(code, parts){
     if(!code) return;
+    goTab('repair');
     var tries = 0;
     (function jump(){
       if(window.__repairJump){
-        try{ window.__repairJump(code, key ? [key] : null); }catch(e){}
+        try{ window.__repairJump(code, parts || null); }catch(e){}
         return;
       }
       if(++tries < 25) setTimeout(jump, 80);   /* 02 화면이 아직 준비 전이면 잠깐 기다립니다 */
     })();
+  }
+  function openPriceModel(b){
+    var code = b.getAttribute('data-price-model') || '';
+    var key = b.getAttribute('data-price-part') || '';
+    repairJump(code, key ? [key] : null);
   }
   /* 탭 번호는 사용자가 순서를 바꾸면 달라지므로 화면의 번호를 그대로 읽어 씁니다 */
   function no(id){
@@ -324,7 +330,13 @@
   }
   function renderSched(){
     if(!schedBox) return;
-    if(schedGo) schedGo.textContent = (no('sch') || '04') + ' 탭 보기';
+    /* v168 — `08 탭 보기` 대신 `전체 ↗`. 마우스를 올리면 뜨던 툴팁(title)은 카드 글자를 덮어서 뺐고,
+       화면 낭독기용 이름(aria-label)만 남깁니다. */
+    if(schedGo){
+      schedGo.innerHTML = '전체 <span class="arw" aria-hidden="true">↗</span>';
+      schedGo.removeAttribute('title');
+      schedGo.setAttribute('aria-label', (no('sch') || '04') + ' 발송 스케줄 전체 보기');
+    }
     var list = scanSched(), shown = list.slice(0, MAX_ROWS), html = '', i;
     for(i = 0; i < shown.length; i++){
       var it = shown[i], k = kindOf(noteText(it.note));
@@ -348,6 +360,111 @@
         esc(no('sch') || '04') + ' 발송 스케줄</div>';
     }
     schedBox.innerHTML = html;
+    renderDeadline(list);
+  }
+
+  /* ══════════ v168 · 발송 마감 띠 ══════════
+     · 마감 시각은 이 기기에 저장한 값(sangteol.home.deadline, 없으면 기본 14:00)을 씁니다.
+     · 남은 시간·진행 막대는 지금 시각에서 매번 다시 계산합니다(창을 다시 열어도 어긋나지 않게).
+     · 아래 한 줄은 오늘 메모장에 적어 둔 해피콜·발송 건수를 그대로 셉니다 — 예시 값은 넣지 않습니다.
+     · 토·일은 이 앱의 발송 규칙(금·토·일 완결 → 수 발송)상 발송이 없는 날이라 그렇게 적습니다. */
+  var DL_KEY = 'sangteol.home.deadline';
+  var DL_OPEN = 9;                     /* 창구가 열리는 시각(09:00) — 진행 막대의 시작 */
+  var dlBox = null;
+  var DL_IC = {
+    truck: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.2h9.4v9.6H3z"/>' +
+      '<path d="M12.4 10.4h3.9l3.5 3.1v3.3h-7.4z"/><circle cx="7" cy="18.4" r="1.7"/>' +
+      '<circle cx="16.8" cy="18.4" r="1.7"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.3 3.6h3.2l1.4 4.1-2 1.3a12.6 12.6 0 0 0 6.1 6.1l1.3-2 4.1 1.4v3.2a2 2 0 0 1-2.2 2A16.8 16.8 0 0 1 4.3 5.8a2 2 0 0 1 2-2.2z"/></svg>'
+  };
+  function dlHM(){
+    var s = '';
+    try{ s = String(localStorage.getItem(DL_KEY) || ''); }catch(e){}
+    var m = /^(\d{1,2}):(\d{2})$/.exec(s);
+    return m ? { h: Math.min(23, +m[1]), m: Math.min(59, +m[2]) } : { h: 14, m: 0 };
+  }
+  function dlDate(d){ return pad2(d.getMonth() + 1) + '/' + pad2(d.getDate()) + '(' + WD[d.getDay()] + ')'; }
+  function dlBoxEl(){
+    if(dlBox && dlBox.parentNode) return dlBox;
+    var card = page.querySelector('.hcard[aria-label="오늘 챙길 일정과 해피콜"]');
+    if(!card || !schedBox) return null;
+    dlBox = document.createElement('div');
+    dlBox.className = 'hs-dl';
+    dlBox.id = 'homeDl';
+    dlBox.setAttribute('role', 'group');
+    dlBox.setAttribute('aria-label', '오늘 발송 마감과 해피콜 시간');
+    dlBox.innerHTML =
+      '<div class="hs-dl-top">' +
+        '<span class="hs-dl-ic">' + DL_IC.truck + '</span>' +
+        '<span class="hs-dl-tx">오늘 발송 마감</span>' +
+        '<b class="hs-dl-time">14:00</b>' +
+        '<span class="hs-dl-left calm">—</span>' +
+      '</div>' +
+      '<div class="hs-dl-bar" aria-hidden="true"><i style="width:0%"></i></div>' +
+      '<div class="hs-dl-sub">' + DL_IC.phone + '<span class="hs-dl-txs"></span></div>';
+    card.insertBefore(dlBox, schedBox);
+    return dlBox;
+  }
+  function renderDeadline(list){
+    var box = dlBoxEl();
+    if(!box) return;
+    var now = new Date(), hm = dlHM();
+    var open = new Date(now.getFullYear(), now.getMonth(), now.getDate(), DL_OPEN, 0, 0);
+    var shut = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hm.h, hm.m, 0);
+    var wd = now.getDay(), off = (wd === 0 || wd === 6);
+    var left = Math.round((shut - now) / 60000);      /* 남은 분 — 0 아래면 마감 지남 */
+    var done = left <= 0;
+    var lh = Math.floor(left / 60), lm = left % 60;
+    var leftTxt = lh > 0 ? lh + '시간 ' + (lm ? lm + '분 ' : '') : lm + '분 ';
+    var pill, calm;
+    if(off){ pill = '주말 · 발송 없음'; calm = true; }
+    else if(done){ pill = '마감 완료'; calm = true; }
+    else if(left > 120){ pill = leftTxt + '남음'; calm = true; }
+    else { pill = leftTxt + '남음'; calm = false; }
+    var span = shut - open;
+    var pct = done ? 100 : (span > 0 ? Math.min(100, Math.max(0, (now - open) / span * 100)) : 0);
+
+    /* 오늘 메모에서 해피콜·발송·그 밖의 일정을 셉니다(scanSched 결과 그대로) */
+    var hap = 0, snd = 0, etc = 0, next = null, i;
+    for(i = 0; i < (list || []).length; i++){
+      var it = list[i];
+      if(it.dd === 0){
+        var tx = noteText(it.note);
+        if(/해피콜/.test(tx)) hap++;
+        else if(/발송/.test(tx)) snd++;
+        else etc++;
+      } else if(!next){ next = it; }
+    }
+    var bits = [];
+    if(hap) bits.push('해피콜 <b>' + hap + '건</b>');
+    if(snd) bits.push('발송 <b>' + snd + '건</b>');
+    if(etc) bits.push('일정 <b>' + etc + '건</b>');
+    var sub;
+    if(bits.length){
+      sub = '오늘 ' + bits.join(' · ') +
+        (next ? ' <span class="sep">·</span> 다음 <b>' + esc(dlDate(next.at)) + '</b>' : '');
+    } else if(next){
+      var nt = noteTitle(next.note);
+      sub = '오늘은 없음 <span class="sep">·</span> 다음 <b>' + esc(dlDate(next.at)) + '</b> ' +
+        esc(nt.length > 14 ? nt.slice(0, 14) + '…' : nt);
+    } else {
+      sub = '오늘 메모에 적어 둔 해피콜·발송 없음';
+    }
+
+    var txEl = box.querySelector('.hs-dl-tx');
+    var timeEl = box.querySelector('.hs-dl-time');
+    var leftEl = box.querySelector('.hs-dl-left');
+    var barEl = box.querySelector('.hs-dl-bar');
+    var fill = box.querySelector('.hs-dl-bar i');
+    var subEl = box.querySelector('.hs-dl-txs');
+    if(txEl) txEl.textContent = off ? '오늘은 발송 없는 날' : '오늘 발송 마감';
+    if(timeEl){ timeEl.textContent = pad2(hm.h) + ':' + pad2(hm.m); timeEl.hidden = off; }
+    if(leftEl){ leftEl.textContent = pill; leftEl.className = 'hs-dl-left' + (calm ? ' calm' : ''); }
+    if(barEl){ barEl.hidden = off; }
+    if(fill) fill.style.width = pct.toFixed(1) + '%';
+    if(subEl) subEl.innerHTML = sub;
+    box.setAttribute('aria-label', (off ? '오늘은 발송 없는 날' : '오늘 발송 마감 ' + pad2(hm.h) + ':' + pad2(hm.m)) +
+      ' · ' + pill + ' · ' + sub.replace(/<[^>]+>/g, ''));
   }
   function renderUpd(){
     if(!updBox) return;
@@ -413,12 +530,292 @@
     }
     memoBox.innerHTML = html;
   }
+
+  /* ══════════ v168 · 빠른 수리비 · 액션 (왼쪽 아래 카드) ══════════
+     · 한 줄 검색 — data/repair-prices.json(SB.get('repair-prices'))의 실제 단가를 그대로 읽어
+       기종·부품으로 거르고, 고르면 02 예상수리비에서 그 기종(부품까지)을 바로 엽니다.
+     · 결과 판(.hq-res)은 카드 밖(body)에 fixed 로 띄웁니다 — 카드 높이에 잘리지 않게(02 탭 단가 펼치기와 같은 방식).
+     · 인기 칩 4개는 누르는 즉시 그 기종·부품으로, 원클릭 3타일은 타이머(60분)·새 메모·주차할인으로 갑니다. */
+  var HQ_PARTS = [
+    { key: 'bat',  re: /(배터리|밧데리|밧대리)/, label: '배터리' },
+    { key: 'main', re: /(액정|전면|디스플레이)/, label: '액정' },
+    { key: 'back', re: /(후면|뒷판|백커버)/, label: '후면' },
+    { key: 'mb',   re: /(메인보드|보드|fpcb)/, label: '메인보드' },
+    { key: 'sub',  re: /(서브|커버액정)/, label: '서브 액정' },
+    { key: 'octa', re: /(옥타|단품수리)/, label: '옥타 단품' }
+  ];
+  var hqState = 'idle', hqList = null, hqWait = [];
+  var hqCard = null, hqInput = null, hqWrap = null, hqResEl = null;
+  var hqRows = [];
+
+  function hqShort(name){ return String(name || '').replace(/^갤럭시\s+/, ''); }
+  function hqNorm(s){ return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
+  function hqNames(m){
+    var out = [hqNorm(hqShort(m.name)), hqNorm(m.name), hqNorm(m.model)];
+    var u = hqNorm(String(hqShort(m.name)).replace(/\s*ultra\b/i, 'u'));   /* 노트20U · S25U */
+    if(u !== out[0]) out.push(u);
+    return out;
+  }
+  function hqHay(m){
+    return hqNorm(m.name) + ' ' + hqNorm(hqShort(m.name)) + ' ' + hqNorm(m.model) +
+      ' ' + hqNorm(m.series) + ' ' + hqNames(m).join(' ');
+  }
+  function hqScore(m, q){
+    if(!q) return -1;
+    var names = hqNames(m), best = -1, i;
+    for(i = 0; i < names.length; i++){
+      var n = names[i];
+      if(!n) continue;
+      var s = (n === q) ? 0 : (n.indexOf(q) === 0 ? 1 : (n.indexOf(q) >= 0 ? 2 : -1));
+      if(s >= 0 && (best < 0 || s < best)) best = s;
+    }
+    if(best >= 0) return best;
+    return hqHay(m).indexOf(q) >= 0 ? 3 : -1;
+  }
+  function hqPartOf(raw){
+    var s = String(raw || '').toLowerCase().replace(/\s+/g, ''), i;
+    for(i = 0; i < HQ_PARTS.length; i++){ if(HQ_PARTS[i].re.test(s)) return HQ_PARTS[i]; }
+    return null;
+  }
+  function hqPartLabel(key){
+    for(var i = 0; i < HQ_PARTS.length; i++){ if(HQ_PARTS[i].key === key) return HQ_PARTS[i].label; }
+    return '';
+  }
+  function hqPriceOf(m, key){
+    if(!m) return 0;
+    if(key === 'bat') return m.bat || 0;
+    if(key === 'back') return m.back || 0;
+    if(key === 'main') return (m.d && (m.d[0] || m.d[1])) || 0;
+    if(key === 'mb'){
+      var o = m.mb || {}, k = Object.keys(o)[0];
+      return k ? (o[k] || 0) : 0;
+    }
+    if(key === 'sub') return (m.sub && (m.sub[0] || m.sub[1])) || m.subSingle || 0;
+    if(key === 'octa') return m.octa || 0;
+    return 0;
+  }
+  /* 검색어 → { head, rows:[{code,name,part,key,price}], empty, same } */
+  function hqBuild(raw){
+    var out = { head: '', rows: [], empty: '', same: false };
+    var q = String(raw || '').trim();
+    if(!q) return out;
+    if(hqState === 'error'){ out.head = '단가표를 불러오지 못했습니다'; out.empty = '앱을 새로 고치면 다시 불러옵니다'; return out; }
+    if(!hqList){ out.head = '단가표를 불러오는 중…'; return out; }
+    var part = hqPartOf(q);
+    var mq = hqNorm(part ? q.replace(part.re, ' ') : q);
+    if(!mq){ out.head = '기종도 함께 넣어 주세요'; out.empty = '예: S24 배터리 · 플립5 액정'; return out; }
+    var hits = [], i;
+    for(i = 0; i < hqList.length; i++){
+      var sc = hqScore(hqList[i], mq);
+      if(sc < 0) continue;
+      hits.push({ s: sc, i: i, m: hqList[i] });
+    }
+    if(!hits.length){
+      out.head = '맞는 기종이 없습니다';
+      out.empty = esc(no('repair') || '02') + ' 예상수리비에서 모델명으로 찾아보세요';
+      return out;
+    }
+    hits.sort(function(a, b){
+      return a.s - b.s || hqShort(a.m.name).length - hqShort(b.m.name).length || a.i - b.i;
+    });
+    var top = hits[0];
+    if(part){
+      out.head = esc(part.label) + ' 단가 <b>' + hits.length + '건</b>';
+      out.rows = hits.slice(0, 4).map(function(h){
+        return { code: h.m.model, name: hqShort(h.m.name), part: part.label, key: part.key,
+                 price: hqPriceOf(h.m, part.key) };
+      });
+    } else if(top.s <= 2){
+      /* 한 기종을 콕 집어 찾았으면 그 기종의 부품 단가를 펼칩니다 (S24 → 배터리·액정·후면·메인보드) */
+      var keys = ['bat', 'main', 'back', 'mb'], rows2 = [], j;
+      for(j = 0; j < keys.length && rows2.length < 4; j++){
+        var pr = hqPriceOf(top.m, keys[j]);
+        if(!pr) continue;
+        rows2.push({ code: top.m.model, name: hqShort(top.m.name), part: hqPartLabel(keys[j]),
+                     key: keys[j], price: pr });
+      }
+      out.head = esc(top.m.name) + ' · <b>' + rows2.length + '건</b>';
+      out.rows = rows2;
+      out.same = true;
+    } else {
+      out.head = '단가 <b>' + hits.length + '건</b>';
+      out.rows = hits.slice(0, 4).map(function(h){
+        var k = hqPriceOf(h.m, 'main') ? 'main' : 'bat';
+        return { code: h.m.model, name: hqShort(h.m.name), part: hqPartLabel(k),
+                 key: k, price: hqPriceOf(h.m, k) };
+      });
+    }
+    return out;
+  }
+  function hqHide(){
+    if(!hqResEl) return;
+    hqResEl.hidden = true;
+    if(hqWrap) hqWrap.classList.remove('on');
+    if(hqInput) hqInput.setAttribute('aria-expanded', 'false');
+  }
+  function hqPlace(){
+    if(!hqResEl || !hqWrap) return;
+    var r = hqWrap.getBoundingClientRect();
+    var vw = window.innerWidth || document.documentElement.clientWidth || 360;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 600;
+    var w = Math.min(Math.max(220, r.width), vw - 16);
+    hqResEl.style.width = Math.round(w) + 'px';
+    hqResEl.style.left = Math.round(Math.max(8, Math.min(r.left, vw - w - 8))) + 'px';
+    hqResEl.style.top = Math.round(r.bottom + 5) + 'px';
+    hqResEl.style.maxHeight = Math.round(Math.min(300, Math.max(120, vh - r.bottom - 20))) + 'px';
+  }
+  function hqRender(raw){
+    if(!hqResEl) return;
+    if(!String(raw || '').trim()){ hqHide(); return; }
+    var res = hqBuild(raw);
+    hqRows = res.rows || [];
+    var html = '<div class="hq-res-h">' + (res.head || '') + '</div>';
+    if(!hqRows.length){
+      html += '<div class="hq-res-f">' + (res.empty || '') + '</div>';
+    } else {
+      for(var i = 0; i < hqRows.length; i++){
+        var r = hqRows[i];
+        html += '<button class="hq-r' + (i === 0 ? ' sel' : '') + '" type="button" role="option"' +
+          ' data-code="' + esc(r.code) + '" data-part="' + esc(r.key || '') + '"' +
+          ' title="' + esc(r.name + ' · ' + r.part + ' — ' + (no('repair') || '02') + ' 예상수리비에서 열기') + '">' +
+          (res.same ? '' : '<span class="nm">' + esc(r.name) + '</span>') +
+          '<span class="pt' + (res.same ? ' big' : '') + '">' + esc(r.part) + '</span>' +
+          '<span class="pr">' + (r.price ? won(r.price) + '원' : '—') + '</span>' +
+          '<span class="ch" aria-hidden="true">›</span></button>';
+      }
+      html += '<div class="hq-res-f">' + esc(no('repair') || '02') + ' 예상수리비와 같은 표를 씁니다</div>';
+    }
+    hqResEl.innerHTML = html;
+    hqResEl.hidden = false;
+    if(hqWrap) hqWrap.classList.add('on');
+    if(hqInput) hqInput.setAttribute('aria-expanded', 'true');
+    hqPlace();
+  }
+  function hqMove(d){
+    if(!hqRows.length) return;
+    var list = hqResEl.querySelectorAll('.hq-r');
+    if(!list.length) return;
+    var cur = -1, i;
+    for(i = 0; i < list.length; i++){ if(list[i].classList.contains('sel')) cur = i; }
+    var next = (cur + d + list.length) % list.length;
+    for(i = 0; i < list.length; i++) list[i].classList.toggle('sel', i === next);
+  }
+  /* 결과 한 줄을 고르면 화면을 닫고 02 예상수리비에서 그 기종(부품)을 바로 엽니다 */
+  function hqPick(code, key){
+    hqHide();
+    if(hqInput) hqInput.value = '';
+    repairJump(code, key ? [key] : null);
+  }
+  function hqLoad(){
+    if(hqState === 'ok' || hqState === 'loading') return;
+    if(!(window.SB && SB.get)){ hqState = 'error'; return; }
+    hqState = 'loading';
+    SB.get('repair-prices').then(function(d){
+      hqList = (Object.prototype.toString.call(d) === '[object Array]' ? d : []).filter(function(m){
+        return m && m.model && m.name;
+      });
+      hqState = 'ok';
+      var q = hqWait; hqWait = [];
+      if(hqInput && hqInput.value) hqRender(hqInput.value);
+      for(var i = 0; i < q.length; i++){ try{ q[i](); }catch(e){} }
+    }).catch(function(){
+      hqState = 'error';
+      if(hqInput && hqInput.value) hqRender(hqInput.value);
+    });
+  }
+  function hqReady(fn){
+    if(hqState === 'ok'){ fn(); return; }
+    hqWait.push(fn);
+    hqLoad();
+  }
+  function startQuickTimer(min){
+    goTab('calc');
+    if(window.__calcSubPick){ try{ window.__calcSubPick('timer'); }catch(e){} }
+    if(window.__timerQuick){ try{ window.__timerQuick(min); }catch(e){} }
+  }
+  function hqInit(){
+    hqCard = page.querySelector('[data-hq-card]');
+    if(!hqCard) return;
+    hqInput = hqCard.querySelector('#hqIn');
+    hqWrap = hqCard.querySelector('.hq-search');
+    if(!hqResEl){
+      hqResEl = document.createElement('div');
+      hqResEl.className = 'hq-res';
+      hqResEl.id = 'hqRes';
+      hqResEl.setAttribute('role', 'listbox');
+      hqResEl.setAttribute('aria-label', '단가 검색 결과');
+      hqResEl.hidden = true;
+      document.body.appendChild(hqResEl);
+      hqResEl.addEventListener('click', function(e){
+        var b = (e.target && e.target.closest) ? e.target.closest('.hq-r') : null;
+        if(!b) return;
+        hqPick(b.getAttribute('data-code'), b.getAttribute('data-part'));
+      });
+    }
+    if(hqInput){
+      hqInput.addEventListener('input', function(){ hqLoad(); hqRender(hqInput.value); });
+      hqInput.addEventListener('focus', function(){ if(hqInput.value) hqRender(hqInput.value); });
+      hqInput.addEventListener('keydown', function(e){
+        if(e.key === 'Enter'){
+          e.preventDefault();
+          if(hqRows.length) hqPick(hqRows[0].code, hqRows[0].key);
+          return;
+        }
+        if(e.key === 'ArrowDown'){ e.preventDefault(); hqMove(1); return; }
+        if(e.key === 'ArrowUp'){ e.preventDefault(); hqMove(-1); return; }
+        if(e.key === 'Escape' || e.key === 'Esc') hqHide();
+      });
+    }
+    var chips = hqCard.querySelectorAll('.hq-chip');
+    for(var i = 0; i < chips.length; i++){
+      (function(b){
+        b.addEventListener('click', function(){
+          var q = b.getAttribute('data-q') || '';
+          hqReady(function(){
+            var res = hqBuild(q);
+            if(res.rows && res.rows.length){
+              /* 부품까지 적힌 칩(S24 배터리)은 그 부품으로, 기종만 적힌 칩(S25 Ultra)은 그 기종만 연다 */
+              hqPick(res.rows[0].code, hqPartOf(q) ? res.rows[0].key : '');
+            } else {
+              if(hqInput) hqInput.value = q;
+              hqRender(q);
+            }
+          });
+        });
+      })(chips[i]);
+    }
+    window.addEventListener('scroll', function(){ if(hqResEl && !hqResEl.hidden) hqPlace(); }, true);
+    window.addEventListener('resize', function(){ if(hqResEl && !hqResEl.hidden) hqPlace(); });
+    document.addEventListener('click', function(e){
+      if(!hqResEl || hqResEl.hidden) return;
+      if(hqResEl.contains(e.target)) return;
+      if(hqCard.contains(e.target)) return;
+      hqHide();
+    });
+    document.addEventListener('keydown', function(e){
+      if((e.key === 'Escape' || e.key === 'Esc') && hqResEl && !hqResEl.hidden) hqHide();
+    });
+    /* 다른 탭으로 넘어가면 떠 있는 결과 판을 닫습니다 */
+    try{
+      new MutationObserver(function(){
+        if(hqResEl && !hqResEl.hidden && !page.classList.contains('on')) hqHide();
+      }).observe(page, { attributes: true, attributeFilter: ['class'] });
+    }catch(e){}
+    /* 머리 오른쪽 `단가 12.08` — data/price-meta.json 의 기준일(실데이터) */
+    if(window.SB && SB.get){
+      SB.get('price-meta').then(function(d){
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String((d && d.basis) || ''));
+        var el = document.getElementById('hqBasis');
+        if(el && m) el.textContent = '단가 ' + m[2] + '.' + m[3];
+      }).catch(function(){});
+    }
+  }
   function render(){
     renderDate();
     renderSched();
     renderUpd();
     renderMemo();
-    var sel = page.querySelectorAll('.hgrid2 .hno');
+    var sel = page.querySelectorAll('.hgrid2 .hno, .hq-tip [data-no]');
     for(var i = 0; i < sel.length; i++) sel[i].textContent = no(sel[i].getAttribute('data-no')) || sel[i].textContent;
   }
   window.__homeRender = render;
@@ -426,8 +823,9 @@
   /* 카드 안의 바로가기 — 탭 버튼을 그대로 눌러 기존 전환 로직을 씁니다 */
   page.addEventListener('click', function(e){
     var t = e.target, b = (t && t.closest)
-      ? t.closest('[data-go],[data-memo],[data-memo-new],[data-price-toggle],[data-price-model]') : null;
+      ? t.closest('[data-timer],[data-go],[data-memo],[data-memo-new],[data-price-toggle],[data-price-model]') : null;
     if(!b || !page.contains(b)) return;
+    if(b.hasAttribute('data-timer')){ startQuickTimer(parseInt(b.getAttribute('data-timer'), 10) || 60); return; }
     if(b.hasAttribute('data-price-toggle')){ togglePrice(); return; }
     if(b.hasAttribute('data-price-model')){ openPriceModel(b); return; }
     if(b.hasAttribute('data-memo-new')){ openMemo('', true); return; }
@@ -437,6 +835,7 @@
   });
 
   try{ render(); }catch(e){}
+  try{ hqInit(); }catch(e){}
   /* 단가 변경 내역은 화면을 먼저 그린 뒤 조용히 채웁니다(못 읽어도 기존 문구가 남습니다) */
   try{ prLoad(); }catch(e){}
   window.addEventListener('focus', function(){ if(page.classList.contains('on')) render(); });
@@ -448,6 +847,8 @@
   var lastDay = dayNum(startOfDay(new Date()));
   setInterval(function(){
     var d = dayNum(startOfDay(new Date()));
-    if(d !== lastDay){ lastDay = d; render(); }
+    if(d !== lastDay){ lastDay = d; render(); return; }
+    /* v168 — 같은 날에도 1분마다 발송 마감 남은 시간만 다시 계산합니다(다른 카드는 그대로) */
+    if(page.classList.contains('on')){ try{ renderDeadline(scanSched()); }catch(e){} }
   }, 60000);
 })();
