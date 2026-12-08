@@ -3071,6 +3071,8 @@ check("[data-tip]::after" not in CSF2 and "content:attr(data-tip)" not in CSF2,
       "v163: v161 머리 툴팁 규칙은 그대로(중복 정의 없음)")
 check('data-tip="앱 정보 · 버전"' in HTML and 'data-tip="파일 저장"' in HTML,
       "v163: 머리 아이콘 11개의 data-tip 이름도 그대로")
+check('#installBtn{display:none!important}' not in CSF2 and "installBtn.style.display = 'flex'" in index,
+      "v163: [앱 설치] 기능을 숨기지 않음 — util.js 가 모바일에서만 보이게 하는 그대로")
 # 제보하기(v130·v135) — 모달이 열린 뒤 배경 클릭으로만 닫히고, 안쪽 클릭으로 닫히지 않아야 합니다
 check('id="rpReport"' in HTML and 'type="button"' in HTML.split('id="rpReport"')[0][-80:],
       "v163: [제보하기]는 type=button(폼 전송 없음)")
