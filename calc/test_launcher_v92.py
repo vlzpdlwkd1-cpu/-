@@ -45,7 +45,7 @@ DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
 LAUNCHER_VER = 98
-WEB_VER = "v169"
+WEB_VER = "v170"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -2755,16 +2755,22 @@ check('id="amNew"' in HTML and "var NEW_IN = [" in index,
       "v151: 앱 정보 카드에 '이번 버전에 담긴 것' 목록 자리")
 check("box.innerHTML = html + '</ul>';" in index,
       "v151: 목록은 about.js 가 그림")
-for _t in ('방수 실링포인트·지그, 상황별 응대 멘트 15종, SNPS 가중치·기본 목표가 공개 주소에서 사라졌습니다',
-           '공개 저장소에서 방수·멘트 데이터 파일을 지웠습니다',
-           '03 SNPS 목표 — 가중치와 기본 목표를 서버에서 받아 계산합니다'):
-    check(_t in index, "v169: 앱 정보 카드 목록 — %s" % _t)
+for _t in ('갤럭시 S25(SM-S931N) 배터리를 76,000원에서 78,000원으로',
+           '방수·응대 멘트·SNPS 기준의 서버 보호 자료는 v1.6.9 그대로입니다'):
+    check(_t in index, "v170: 앱 정보 카드 목록 — %s" % _t)
 _pc = json.load(open(os.path.join(HERE, 'data', 'price-changes.json'), encoding='utf-8'))
 _allowed = {'model', 'name', 'part', 'type', 'before', 'after', 'diff', 'note'}
 _stray = sorted({k for _c in _pc['changes'] for k in _c} - _allowed)
 check(not _stray, "v167: 변동 내역 항목은 정해진 칸만(제보자 이름·초대코드 없음) — 남은 칸: %s" % (_stray or '없음'))
 check('note' in _pc['changes'][-1] and _pc['changes'][-1]['note'] == '동료 제보 반영',
       "v167: 새 변동 내역의 메모는 '동료 제보 반영'까지만")
+# v170 — 갤럭시 S25(SM-S931N) 배터리 78,000원 반영(2026-12-08 동료 제보 · 사용자 승인)
+_rp = json.load(open(os.path.join(HERE, 'data', 'repair-prices.json'), encoding='utf-8'))
+_s931 = [m for m in _rp if m.get('model') == 'SM-S931N']
+check(len(_s931) == 1 and _s931[0].get('bat') == 78000,
+      "v170: SM-S931N(갤럭시 S25) 배터리 78,000원 — 실제 %s" % ("%s원" % _s931[0].get('bat') if _s931 else '모델 없음'))
+check(_pc['basis'] == '2026-12-08' and '갤럭시 S25 배터리 인상' in _pc.get('summary', ''),
+      "v170: 변동 내역 기준일·요약에 갤럭시 S25 배터리 인상 포함")
 check('.am-new-l li{' in CSSF and '.am-new{' in CSSF,
       "v151: 앱 정보 카드 목록 모양(작은 글씨 · 넘치면 스크롤)")
 check(("웹 " + WEB_VER) in str(ver.get("note", "")) and "30분마다" in str(ver.get("note", "")) and

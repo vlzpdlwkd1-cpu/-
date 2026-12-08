@@ -5333,7 +5333,7 @@ window.__SB_DATA__ = {"repair-prices":[
    201000,
    264000
   ],
-  "bat": 76000,
+  "bat": 78000,
   "back": 65500,
   "mb": {
    "256GB": 1028000,
@@ -7481,7 +7481,7 @@ window.__SB_DATA__ = {"repair-prices":[
 },"price-changes":{
   "basis": "2026-12-08",
   "checked": "2026-12-07",
-  "summary": "2026.12.08 동료 제보 반영 · 변동 2건(갤럭시 Z 플립7 FE 후면커버 인하 · 갤럭시 S24 배터리 인상) · AI CS Bot 최근 대조 2026.12.07",
+  "summary": "2026.12.08 동료 제보 반영 · 변동 3건(갤럭시 Z 플립7 FE 후면커버 인하 · 갤럭시 S24 배터리 인상 · 갤럭시 S25 배터리 인상) · AI CS Bot 최근 대조 2026.12.07",
   "changes": [
     {
       "model": "SM-F776N",
@@ -7876,6 +7876,16 @@ window.__SB_DATA__ = {"repair-prices":[
       "after": 78000,
       "diff": 2000,
       "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-S931N",
+      "name": "갤럭시 S25",
+      "part": "배터리",
+      "type": "up",
+      "before": 76000,
+      "after": 78000,
+      "diff": 2000,
+      "note": "동료 제보 반영"
     }
   ]
 }};
@@ -7890,7 +7900,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v169';
+  var VER = 'v170';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -10956,7 +10966,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v169</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v170</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v151 — 이번 버전에 담긴 것 (about.js 의 NEW_IN 목록을 그립니다) -->
@@ -11024,7 +11034,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v169';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v170';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -11035,15 +11045,13 @@ window.__SB_DATA__ = {"repair-prices":[
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v169 · 이번 버전에 담긴 것 ──
+  /* ── v170 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🔒 방수 실링포인트·지그, 상황별 응대 멘트 15종, SNPS 가중치·기본 목표가 공개 주소에서 사라졌습니다 — 초대코드를 통과한 기기만 서버에서 받아 봅니다',
-    '📦 공개 저장소에서 방수·멘트 데이터 파일을 지웠습니다 — 주소를 알아도 받아 갈 수 없습니다',
-    '💧 05 유용한 정보 > 방수 포인트 — 화면은 그대로이고, 처음 한 번 받아 두면 끊겨도 열립니다',
-    '💬 05 유용한 정보 > 응대 멘트 — 분류 칩·검색·내 멘트 그대로, 문구만 서버 보호 자료에서 옵니다',
-    '🎯 03 SNPS 목표 — 가중치와 기본 목표를 서버에서 받아 계산합니다. 인증 전에는 「초대코드 인증 후 표시됩니다」',
-    '📐 다른 탭과 화면 모양은 v1.6.8 그대로입니다'
+    '🔋 02 예상수리비 단가 정정 — 갤럭시 S25(SM-S931N) 배터리를 76,000원에서 78,000원으로 바로잡았습니다. 현장에서 확인해 주신 제보를 반영한 값입니다',
+    '💰 배터리를 넣고 계산하면 예상수리비 합계도 새 금액(78,000원)으로 나옵니다 — 나머지 부품·공임 계산은 그대로입니다',
+    '📋 02 화면의 [변동 내역]에도 2026.12.08 자로 「갤럭시 S25 배터리 76,000원 → 78,000원」이 올라갑니다',
+    '🔒 방수·응대 멘트·SNPS 기준의 서버 보호 자료는 v1.6.9 그대로입니다 — 화면과 다른 탭도 손대지 않았습니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -20590,7 +20598,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v169';
+  var PING_VER = 'v170';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
