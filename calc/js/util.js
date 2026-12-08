@@ -65,6 +65,17 @@
       ]);
       const skipWaiting = (w) => { try{ if(w) w.postMessage({ type: 'SKIP_WAITING' }); }catch(e){} };
 
+      /* 0) PC 위젯(런처 v98+)이 켜져 있으면 그 런처도 새 버전인지 백그라운드로 확인시킵니다.
+            · 위젯 브릿지(127.0.0.1:47391)의 GET /update-check — 런처만 별도로 확인하고 바로 응답합니다.
+            · 새 런처가 있으면 위젯이 스스로 갈아타며 계산기 창도 이어집니다(화면은 멈추지 않음).
+            · 브릿지가 없는 폰·다른 PC·옛 런처에서는 그냥 실패할 뿐이라, 기다리지 않고 보내기만 합니다. */
+      try{
+        fetch('http://127.0.0.1:47391/update-check', {
+          cache: 'no-store',
+          headers: (window.bridgeHeaders ? window.bridgeHeaders({}) : {})
+        }).catch(function(){ return null; });
+      }catch(e){}
+
       /* 1) 서비스워커 업데이트 확인 → 새 버전이 있으면 바로 활성화 */
       try{
         if('serviceWorker' in navigator){

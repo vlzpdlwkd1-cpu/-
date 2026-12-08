@@ -40,7 +40,7 @@
 #     대신 Edge 를 띄우기 전에 전용 프로필의 옛 파비콘 캐시 2개만 1회 지우고, 웹 파비콘(?v=58)을 새로 받습니다)
 #  · 사내 보안이 Add-Type 의 .dll 컴파일을 막아도 위젯은 죽지 않습니다 —
 #    그때는 순수 .NET(System.Windows.Forms·System.Drawing·Process)만으로 아이콘과 앱 창이 동작합니다.
-#  · 오른쪽 클릭 → [열기/숨기기] · [앱 창 항상 위] · [아이콘 항상 위] · [바탕화면 바로가기] · [시작 시 자동 실행] · [종료] 메뉴
+#  · 오른쪽 클릭 → [열기/숨기기] · [앱 창 항상 위] · [아이콘 항상 위] · [바탕화면 바로가기] · [시작 시 자동 실행] · [업데이트 확인] · [종료] 메뉴
 #    '항상 위' 두 가지는 체크 표시로 유저가 직접 켜고 끕니다 — 고른 상태는 다음 실행에도 그대로 유지됩니다.
 #    (앱 창 항상 위 기본값 꺼짐 · 아이콘 항상 위 기본값 켜짐)
 #    아이콘은 이 메뉴의 '종료' 또는 계산기 창의 X 로 닫힙니다(v73).
@@ -73,7 +73,8 @@
 #    · 자동 업데이트로 새 버전이 다시 뜰 때(--updated / 환경변수 SANGROK_CALC_UPDATED)만
 #      구버전이 Mutex 를 놓고 종료할 때까지 최대 3초 기다립니다. 일반 실행은 즉시 판정합니다.
 #  · 켜 둔 채로 새 버전이 나오면 스스로 갈아탑니다(자동 업데이트).
-#    위젯이 다 뜬 뒤 백그라운드에서 launcher-version.json 을 한 번 조회해(4초 제한),
+#    위젯이 다 뜬 뒤 백그라운드에서 launcher-version.json 을 조회해(4초 제한),
+#    v98 부터는 켜져 있는 동안 30분마다 한 번씩 더 조회합니다(재설치·재실행 없이 반영).
 #    원격 version 이 이 파일의 $script:LauncherVer 보다 크면 새 .bat 을 받아 검증한 뒤
 #    %LOCALAPPDATA%\SangrokCalcMini\똑똑수첩.bat(과 실행된 .bat)을 교체하고 새 버전을 다시 띄웁니다.
 #    · 화면은 절대 멈추지 않습니다(조회·다운로드는 별도 스레드).
@@ -158,6 +159,19 @@
 #    초대코드를 통과한 웹이 서버(secureData)에서 받은 base·path 를 요청에 실어 보내고,
 #    런처는 형식을 검사해 통과한 것만 대신 호출합니다(아래 Test-ParcsBase · Test-ParcsPath).
 #    → 아무 주소나 여는 프록시가 되지 않게 https·정상 도메인·내부망 아님·한 조각 경로만 받습니다.
+#
+#  · v98 — 위젯을 켜 둔 채로 있어도 새 런처가 저절로 적용됩니다(주기적·즉시 자동 업데이트).
+#    · 요청: "자동업데이트로 개선해줘야지 찾아봐 방법을 재설치하면 힘들지 사람들이"
+#    · 원인: v97 까지는 위젯이 켜질 때 1.2초 뒤 **딱 한 번**만 확인했습니다. 그래서
+#      X 로 창만 닫고 아이콘을 계속 켜 두거나 하루 종일 켜 둔 PC 는, 새 런처가 나와도
+#      재실행 전까지 그대로 옛 버전으로 돌았습니다.
+#    · 고침 ① 켜져 있는 동안 30분마다 백그라운드로 다시 확인합니다(조회·다운로드는 별도 스레드 —
+#      화면·아이콘은 그대로). 방금 업데이트로 다시 뜬 실행(--updated)은 첫 확인을 건너뛰고
+#      30분 뒤부터 확인합니다. 이미 확인 중이면 겹쳐 돌지 않습니다($script:updBusy).
+#    · 고침 ② 오른쪽 클릭 메뉴 [업데이트 확인 (지금 vNN)] — 원할 때 재실행 없이 바로 확인·교체합니다.
+#    · 고침 ③ 웹앱 [새로고침] 버튼이 로컬 브릿지 GET /update-check 를 부르면 위와 같은 확인을
+#      백그라운드로 시킵니다(토큰·출처 검사는 기존 브릿지와 같음). 브릿지가 없어도 웹은 그대로 동작합니다.
+#    · 새 버전으로 갈아탈 때의 흐름(창 이어받기·롤백 감시·무결성 검사)은 v97 그대로입니다.
 #
 #  · v97 — 계산기 창 오른쪽 위 X 로 창을 닫아도 64×64 플로팅 아이콘은 사라지지 않고 그대로 남습니다.
 #    · 요청: "X표시해서 끄면 떠잇던 앱 아이콘도 사라짐" — 창을 닫으면 아이콘까지 같이 꺼지던 동작을 바꿉니다.
@@ -273,6 +287,13 @@
 #      · v94 런처는 base 를 무시하고 예전처럼 자기 주소를 쓰므로, 웹 v128 은 두 런처 모두에서 동작합니다.
 #      · /ping 의 parcs 값이 2가 됩니다(이 런처는 base 를 받아 쓸 수 있음).
 #
+#  · 런처 v98 (웹 v160) — 주기적·즉시 자동 업데이트
+#      · GET /update-check → {ok, ver, checking}  웹앱 [새로고침] 버튼이 부릅니다(브릿지 토큰·출처 필요).
+#        위젯이 launcher-version.json 을 백그라운드로 다시 조회하게만 하고 바로 응답합니다 —
+#        화면은 그대로이고, 새 버전이 있으면 v97 업데이트 흐름대로 자연스럽게 새 런처로 다시 뜨며
+#        열려 있던 계산기 창도 이어집니다. 확인 중이면 checking:false 로 답하고 새로 겹쳐 돌지 않습니다.
+#        브릿지가 없는 폰·다른 PC 에서는 이 주소가 실패할 뿐, 새로고침 동작은 지금과 같습니다.
+#
 #  이 파일이 똑똑수첩.bat(= 똑똑수첩_미니창.bat · 엔지봇_미니창.bat · 만능계산기_미니창.bat)
 #  안에 그대로 들어 있는 원본입니다.
 #  (수정 → build_launcher.py 실행 → .bat 다시 생성)
@@ -284,7 +305,7 @@ $script:LogPath = Join-Path $env:TEMP 'sangrok-calc-mini.log'
 # ── 자동 업데이트 설정 ────────────────────────────────────────────────
 #  · 런처(이 .bat) 버전입니다. .bat 을 새로 배포할 때마다 1씩 올리고,
 #    calc/launcher-version.json 의 version 과 같은 값으로 맞춥니다.
-$script:LauncherVer = 97
+$script:LauncherVer = 98
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 #  · v93 — 로컬 브릿지(127.0.0.1:47391) 잠금용 토큰과, 브릿지를 부를 수 있는 출처 목록
 #    (아래 Get-BridgeToken · Test-BridgeOrigin 에서 채우고 씁니다)
@@ -1369,11 +1390,12 @@ catch {
   }
 
   # 백그라운드 확인 시작 (별도 runspace → 화면 멈춤 없음)
+  #  · v98 — 시작했으면 $true, 이미 확인 중이라 건너뛰었으면 $false 를 돌려줍니다(메뉴·브릿지 응답용).
   function Start-LauncherUpdate {
     try {
-      if ($script:updBusy) { return }
-      if ($null -eq $script:LauncherVer -or $script:LauncherVer -le 0) { return }
-      if ([string]::IsNullOrEmpty($script:UpdateCheckScript)) { return }
+      if ($script:updBusy) { return $false }
+      if ($null -eq $script:LauncherVer -or $script:LauncherVer -le 0) { return $false }
+      if ([string]::IsNullOrEmpty($script:UpdateCheckScript)) { return $false }
 
       $ps = [PowerShell]::Create()
       $ps = $ps.AddScript([string]$script:UpdateCheckScript)
@@ -1386,12 +1408,14 @@ catch {
       Write-Log ('자동 업데이트 확인 시작 (현재 런처 v' + $script:LauncherVer + ')')
 
       if ($null -ne $script:updPoll) { $script:updPoll.Start() }
+      return $true
     } catch {
       Write-Log ('자동 업데이트를 시작하지 못했습니다(위젯은 그대로 동작): ' + $_.Exception.Message)
       $script:updBusy = $false
       try { if ($null -ne $script:updPs) { $script:updPs.Dispose() } } catch { }
       $script:updPs = $null
       $script:updHandle = $null
+      return $false
     }
   }
 
@@ -1684,6 +1708,14 @@ if (-not $ok) {
         $ver = 0
         if ($parts.Length -ge 3) { [void][int]::TryParse($parts[1], [ref]$ver) }
         if ($parts.Length -ge 3) { [void](Install-LauncherUpdate -newBat $parts[2] -remoteVer $ver) }
+      } else {
+        # v98 — 지금이 최신이면 메뉴에 '· 최신' 을 적어 두고, 확인 실패(망·프록시)면 지금 버전만 적습니다
+        try {
+          if ($null -ne $script:miUpd) {
+            if ($out.StartsWith('NONE|already-current')) { $script:miUpd.Text = ('업데이트 확인 (지금 v' + $script:LauncherVer + ' · 최신)') }
+            else { $script:miUpd.Text = ('업데이트 확인 (지금 v' + $script:LauncherVer + ')') }
+          }
+        } catch { }
       }
       return $true
     } catch {
@@ -3529,6 +3561,19 @@ if (-not $ok) {
       }
       # v88 — 창 모드(미니/큰 창) 전환과 현재 창 상태
       if ($req.Method -eq 'GET' -and $req.Path -match '^/win/state') { Invoke-WinStateRequest $stream; return }
+      # v98 — 웹앱 [새로고침] 과 연동: 지금 런처 업데이트를 백그라운드로 확인합니다.
+      #  · 화면은 그대로 두고(별도 스레드) 확인만 시킵니다 — 새 버전이 있으면 새 런처로 다시 뜨고
+      #    열려 있던 계산기 창도 자연스럽게 이어집니다(v97 흐름).
+      #  · 브릿지가 없거나 토큰이 다르면 웹은 응답을 받지 못하고 조용히 넘어갑니다(웹 동작 영향 없음).
+      if ($req.Method -eq 'GET' -and $req.Path -match '^/update-check') {
+        $started = $false
+        try {
+          if (-not $script:updating -and -not $script:updBusy) { $started = [bool](Start-LauncherUpdate) }
+        } catch { Write-Log ('/update-check 시작 오류: ' + $_.Exception.Message) }
+        Write-Log ('웹 새로고침으로 업데이트 확인: 시작=' + $started + ' (지금 v' + $script:LauncherVer + ')')
+        Send-BridgeResponse $stream 200 ('{"ok":true,"ver":' + $script:LauncherVer + ',"checking":' + $(if ($started) { 'true' } else { 'false' }) + '}')
+        return
+      }
       if ($req.Method -eq 'POST' -and $req.Path -match '^/win/mode') { Invoke-WinModeRequest $req.Body $stream; return }
       # v87·v90 — 10 메모장(로컬 .txt 폴더 · 자유 슬롯) API 는 GET·POST 둘 다 씁니다 (/ping 다음에서 먼저 받습니다)
       if ($req.Path -match '^/memo/') { Invoke-MemoApi $req.Method $req.Path $req.Body $stream; return }
@@ -4353,6 +4398,10 @@ if (-not $ok) {
       if ($null -ne $script:miTopIcon) { $script:miTopIcon.Checked = [bool]$script:topMostIcon }
       if ($null -ne $script:miDesk) { $script:miDesk.Checked = [bool]$script:desktopShortcut }
       if ($null -ne $script:miAutoStart) { $script:miAutoStart.Checked = [bool]$script:autoStart }
+      # v98 — [업데이트 확인] 메뉴에는 지금 버전을 적고, 확인 중이면 '확인 중…' 으로 보여 줍니다
+      if ($null -ne $script:miUpd) {
+        $script:miUpd.Text = if ($script:updBusy) { '업데이트 확인 중…' } else { ('업데이트 확인 (지금 v' + $script:LauncherVer + ')') }
+      }
       $script:menuOpen = $true          # 메뉴가 떠 있는 동안은 감시 타이머가 TopMost 를 되돌리지 않게
       $script:note.TopMost = $false
     } catch {
@@ -5785,6 +5834,28 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       } catch { Write-Log ('시작 시 자동 실행 전환 오류: ' + $_.Exception.Message) }
     })
 
+  # ── 업데이트 확인 (v98) ────────────────────────────────
+  #  · 누르면 지금 바로 launcher-version.json 을 조회해, 새 런처가 있으면 재실행 없이
+  #    교체하고 새 버전으로 다시 뜹니다(확인·다운로드는 백그라운드 — 화면·아이콘은 그대로).
+  #  · 메뉴에는 지금 버전을 함께 적어 두어, 누르기 전에 최신인지 보입니다.
+  $miUpd = New-Object System.Windows.Forms.ToolStripMenuItem(('업데이트 확인 (지금 v' + $script:LauncherVer + ')'))
+  $miUpd.Add_Click({
+      try {
+        if ($script:updating) { return }
+        if ($script:updBusy) {
+          $script:miUpd.Text = '업데이트 확인 중…'
+          Write-Log '업데이트 확인 — 이미 확인 중입니다'
+          return
+        }
+        Write-Log '사용자가 오른쪽 클릭 메뉴에서 업데이트 확인을 눌렀습니다'
+        if ([bool](Start-LauncherUpdate)) {
+          $script:miUpd.Text = '업데이트 확인 중…'
+        } else {
+          $script:miUpd.Text = ('업데이트 확인 (지금 v' + $script:LauncherVer + ')')
+        }
+      } catch { Write-Log ('업데이트 확인 메뉴 오류: ' + $_.Exception.Message) }
+    })
+
   $miExit = New-Object System.Windows.Forms.ToolStripMenuItem('종료')
   $miExit.Add_Click({ Close-All })
 
@@ -5795,6 +5866,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
   [void]$menu.Items.Add($miTopIcon)
   [void]$menu.Items.Add($miDesk)
   [void]$menu.Items.Add($miAutoStart)
+  [void]$menu.Items.Add($miUpd)
   [void]$menu.Items.Add($miSep2)
   [void]$menu.Items.Add($miExit)
   $menu.Add_Opening({ Update-MenuState })
@@ -5807,6 +5879,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
   $note.ContextMenuStrip = $menu
   $script:menu = $menu
   $script:miToggle = $miToggle
+  $script:miUpd = $miUpd
   $script:miTopWin = $miTopWin
   $script:miTopIcon = $miTopIcon
   $script:miDesk = $miDesk
@@ -6067,13 +6140,41 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
   $script:watch.Start()
 
   # ── 자동 업데이트 타이머 ────────────────────────────────────
-  #  · 위젯이 다 뜨고 계산기 창까지 열린 뒤(1.2초) 한 번만 확인합니다.
+  #  · 위젯이 다 뜨고 계산기 창까지 열린 뒤(1.2초) 한 번 확인하고,
+  #    v98 부터는 켜져 있는 동안 30분마다 한 번씩 더 확인합니다(주기 확인).
+  #    → X 로 창만 닫고 아이콘을 계속 켜 두거나 하루 종일 켜 둔 PC 도 재설치·재실행 없이 새 런처로 갈아탑니다.
   #  · 조회·다운로드는 백그라운드 runspace 라서 화면(아이콘·창)이 0.1초도 멈추지 않습니다.
   #  · 실패하면 로그만 남기고 이 위젯을 계속 씁니다 (팝업 없음).
   $script:updBusy = $false
   $script:updPs = $null
   $script:updHandle = $null
+  $script:updRepeat = $null
   try {
+    # 결과 받기(400ms) — 확인을 시작할 때마다 Start-LauncherUpdate 가 다시 켭니다
+    $script:updPoll = New-Object System.Windows.Forms.Timer
+    $script:updPoll.Interval = 400
+    $script:updPoll.Add_Tick({
+        try {
+          if ($script:updating) { return }
+          [void](Receive-LauncherUpdate)
+          # 확인이 끝났으면(성공·실패 모두) 더 돌리지 않습니다 — 다음 확인 때 다시 켭니다
+          if (-not $script:updBusy -and -not $script:updating) { $script:updPoll.Stop() }
+        } catch { Write-Log ('업데이트 확인 타이머 오류: ' + $_.Exception.Message) }
+      })
+
+    # v98 — 30분 주기 확인. --updated 로 방금 갈아탄 실행도 이 타이머는 그대로 걸립니다
+    #        (첫 확인만 건너뛰고 30분 뒤부터 — 다시 뜨자마자 또 확인해 무한 재실행되는 일 방지).
+    $script:updRepeat = New-Object System.Windows.Forms.Timer
+    $script:updRepeat.Interval = 1800000
+    $script:updRepeat.Add_Tick({
+        try {
+          if ($script:updating) { return }
+          Write-Log '주기 자동 업데이트 확인(30분) 시작'
+          Start-LauncherUpdate
+        } catch { Write-Log ('주기 업데이트 타이머 오류: ' + $_.Exception.Message) }
+      })
+    $script:updRepeat.Start()
+
     if (-not (Test-UpdateSkipped)) {
       $script:updTimer = New-Object System.Windows.Forms.Timer
       $script:updTimer.Interval = 1200
@@ -6084,17 +6185,8 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
           } catch { Write-Log ('업데이트 타이머 오류: ' + $_.Exception.Message) }
         })
       $script:updTimer.Start()
-
-      $script:updPoll = New-Object System.Windows.Forms.Timer
-      $script:updPoll.Interval = 400
-      $script:updPoll.Add_Tick({
-          try {
-            if ($script:updating) { return }
-            [void](Receive-LauncherUpdate)
-            # 확인이 끝났으면(성공·실패 모두) 더 돌리지 않습니다
-            if (-not $script:updBusy -and -not $script:updating) { $script:updPoll.Stop() }
-          } catch { Write-Log ('업데이트 확인 타이머 오류: ' + $_.Exception.Message) }
-        })
+    } else {
+      Write-Log '이번 실행은 첫 확인을 건너뜁니다 — 30분 뒤 주기 확인부터 합니다'
     }
   } catch { Write-Log ('업데이트 타이머 준비 실패(위젯은 그대로): ' + $_.Exception.Message) }
 
@@ -6121,6 +6213,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
   try { if ($null -ne $script:openPoll) { $script:openPoll.Stop() } } catch { }
   try { if ($null -ne $script:openEvent) { $script:openEvent.Dispose() } } catch { }
   try { if ($null -ne $script:updTimer) { $script:updTimer.Stop() } } catch { }
+  try { if ($null -ne $script:updRepeat) { $script:updRepeat.Stop() } } catch { }
   try { if ($null -ne $script:updPoll) { $script:updPoll.Stop() } } catch { }
   Save-WinPos
   Save-Pos

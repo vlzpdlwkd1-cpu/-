@@ -44,8 +44,8 @@ STANDALONE = os.path.join(HERE, "상록센터_만능계산기.html")
 DEVOPT = os.path.join(HERE, "data", "devopt")
 REPAIR = os.path.join(HERE, "data", "repair-prices.json")
 
-LAUNCHER_VER = 97
-WEB_VER = "v159"
+LAUNCHER_VER = 98
+WEB_VER = "v160"
 # 공개 저장소에 사람 이름을 적지 않습니다 — 워크스페이스의 비공개 목록(notes/public-name-guard.json)으로 검사합니다.
 def _guard_names():
     path = os.path.join(HERE, "..", "..", "notes", "public-name-guard.json")
@@ -2747,8 +2747,9 @@ for _t in ('상단 툴바는 원래 구성 그대로', '[📶 Wi-Fi]·[⇄ 순�
     check(_t in index, "v159: 앱 정보 카드 목록 — %s" % _t)
 check('.am-new-l li{' in CSSF and '.am-new{' in CSSF,
       "v151: 앱 정보 카드 목록 모양(작은 글씨 · 넘치면 스크롤)")
-check(("웹 " + WEB_VER) in str(ver.get("note", "")) and "Wi-Fi" in str(ver.get("note", "")),
-      "v159: 새 소식(note)에 상단 툴바 원복 내용")
+check(("웹 " + WEB_VER) in str(ver.get("note", "")) and "30분마다" in str(ver.get("note", "")) and
+      "업데이트 확인" in str(ver.get("note", "")),
+      "v98: 새 소식(note)에 30분 주기·[업데이트 확인] 설명")
 
 # ㉖ v153 — 360×560 미니창 계산기 한 화면 맞춤(상단 메뉴 펼친 상태 포함)
 _v153 = CSSF.split('v153 — 미니창', 1)[1] if 'v153 — 미니창' in CSSF else ''
@@ -2909,6 +2910,76 @@ check("닫혔습니다(' + $Why + ') — 64×64 아이콘은 그대로 두고" i
 # ③ 완전 종료는 우클릭 [종료] 하나 — 아이콘을 끄는 유일한 길
 check("$miExit.Add_Click({ Close-All })" in ps1, "v97: 우클릭 [종료]는 그대로 Close-All")
 check(ps1.count("Close-All -Reason") == 0, "v97: Close-All 은 종료 메뉴에서만(이유 인자 호출 없음)")
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# v98 — 주기적·즉시 자동 업데이트 (재설치·재실행 없이 새 런처로)
+#   ① 켜져 있는 동안 30분마다 백그라운드 확인  ② 우클릭 [업데이트 확인]
+#   ③ 웹 [새로고침] → 브릿지 GET /update-check
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# ① 켜져 있는 동안 30분마다 확인하는 타이머
+_upd = ps1.split("자동 업데이트 타이머", 1)[1].split("RTF 클립보드 브릿지 시작", 1)[0] \
+    if "자동 업데이트 타이머" in ps1 else ""
+check("$script:updRepeat = New-Object System.Windows.Forms.Timer" in _upd,
+      "v98: 30분 주기 확인 타이머($script:updRepeat)")
+check("$script:updRepeat.Interval = 1800000" in _upd, "v98: 주기 확인 간격 = 1800000ms(30분)")
+check("$script:updRepeat.Start()" in _upd, "v98: 위젯이 뜰 때 주기 확인 타이머를 켬")
+check("$script:updRepeat.Add_Tick" in _upd and "Start-LauncherUpdate" in _upd,
+      "v98: 주기 타이머 Tick 이 Start-LauncherUpdate 를 부름")
+# --updated 로 방금 갈아탄 실행도 주기 타이머는 걸립니다(첫 1회 1.2초 확인만 건너뜀)
+check(_upd.index("$script:updRepeat.Start()") < _upd.index("if (-not (Test-UpdateSkipped))"),
+      "v98: 주기 타이머는 Test-UpdateSkipped 와 무관하게 먼저 걸림(첫 확인만 건너뜀)")
+check("$script:updPoll = New-Object System.Windows.Forms.Timer" in _upd,
+      "v98: 결과 받기 타이머도 건너뛴 실행에서도 준비(주기 확인 결과를 받기 위해)")
+check(_upd.index("$script:updPoll = New-Object") < _upd.index("if (-not (Test-UpdateSkipped))"),
+      "v98: 결과 받기 타이머는 건너뛰기 분기 밖에 있음")
+check("이번 실행은 첫 확인을 건너뜁니다" in _upd, "v98: 건너뛴 실행을 로그로 남김")
+check("if ($script:updTimer) { $script:updTimer.Stop() }" in ps1 or
+      "$script:updRepeat.Stop()" in ps1, "v98: 종료할 때 주기 타이머를 멈춤")
+
+# ② 겹쳐 돌지 않기 — 이미 확인 중이면 시작하지 않음
+_start = ps1.split("function Start-LauncherUpdate {", 1)[1].split("# v74 — 자동 업데이트 롤백 감시", 1)[0] \
+    if "function Start-LauncherUpdate {" in ps1 else ""
+check("if ($script:updBusy) { return $false }" in _start, "v98: 확인 중이면 겹쳐 시작하지 않음(updBusy)")
+check("return $true" in _start, "v98: 시작했으면 $true 를 돌려줌(메뉴·브릿지 응답용)")
+
+# ③ 우클릭 [업데이트 확인 (지금 vNN)]
+check("$miUpd = New-Object System.Windows.Forms.ToolStripMenuItem(('업데이트 확인 (지금 v' + $script:LauncherVer + ')'))" in ps1,
+      "v98: 우클릭 메뉴에 [업데이트 확인 (지금 vNN)]")
+check("[void]$menu.Items.Add($miUpd)" in ps1, "v98: 그 항목이 메뉴에 실제로 붙음")
+check("$script:miUpd = $miUpd" in ps1, "v98: 메뉴 참조를 보관(확인 중·최신 표시)")
+_miupd = ps1.split("$miUpd = New-Object", 1)[1].split("$miExit = New-Object", 1)[0] \
+    if "$miUpd = New-Object" in ps1 else ""
+check("Start-LauncherUpdate" in _miupd, "v98: 누르면 바로 백그라운드 확인 시작")
+check("이미 확인 중입니다" in _miupd, "v98: 확인 중에 또 누르면 안내만 하고 넘어감")
+check("'업데이트 확인 중…'" in ps1, "v98: 확인하는 동안 메뉴에 '확인 중…' 표시")
+check("업데이트 확인 (지금 v' + $script:LauncherVer + ' · 최신)" in ps1,
+      "v98: 지금이 최신이면 메뉴에 '· 최신' 표시")
+
+# ④ 웹 [새로고침] → 로컬 브릿지 GET /update-check (토큰·출처 검사 뒤)
+check("$req.Path -match '^/update-check'" in ps1, "v98: 브릿지 GET /update-check 경로")
+check('"checking":' in ps1, "v98: /update-check 응답에 checking(지금 확인 시작 여부)")
+_updc = ps1.split("$req.Path -match '^/update-check'", 1)[0] \
+    if "$req.Path -match '^/update-check'" in ps1 else ""
+check("if (-not (Test-BridgeToken $req))" in _updc,
+      "v98: /update-check 도 토큰 검사 뒤에 처리(브릿지 잠금 그대로)")
+check("Start-LauncherUpdate" in ps1.split("$req.Path -match '^/update-check'", 1)[1][:700],
+      "v98: /update-check 가 Start-LauncherUpdate 를 부름")
+# 웹 쪽 — 새로고침 처리에서 브릿지로 확인을 보내고, 실패해도 기다리지 않음
+check("'http://127.0.0.1:47391/update-check'" in index, "v98(웹): 새로고침에서 브릿지 /update-check 호출")
+check("window.bridgeHeaders ? window.bridgeHeaders({}) : {}" in index, "v98(웹): 브릿지 토큰 헤더를 함께 보냄")
+check(".catch(function(){ return null; })" in index, "v98(웹): 브릿지가 없거나 실패해도 조용히 넘어감(무시)")
+_reload = index.split("'http://127.0.0.1:47391/update-check'", 1)[0] \
+    if "'http://127.0.0.1:47391/update-check'" in index else ""
+check("reloadBtn.addEventListener('click'" in _reload, "v98(웹): 새로고침 버튼 클릭 처리 안에서 호출")
+check("location.replace(url.toString())" in index.split("'http://127.0.0.1:47391/update-check'", 1)[1],
+      "v98(웹): 런처 확인을 기다리지 않고 새 화면 열기 그대로")
+
+# ⑤ 첫 확인(1.2초) 흐름과 업데이트 교체·롤백은 v97 그대로
+check("$script:updTimer.Interval = 1200" in ps1, "v98: 첫 확인 1.2초 타이머 유지")
+check("function Install-LauncherUpdate" in ps1 and "function Start-UpdateWatcher" in ps1,
+      "v98: 업데이트 교체·롤백 감시 함수 그대로")
+check("if ($script:updating) { return }" in ps1, "v98: 업데이트 중에는 주기 확인을 돌리지 않음")
 
 print()
 print("RESULT:", "ALL PASS (%d)" % len(oks) if not fails else "FAIL %d / %d" % (len(fails), len(oks) + len(fails)))
