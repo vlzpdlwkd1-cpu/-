@@ -568,6 +568,39 @@
     if(t) copyText(t, '합계를 복사했습니다');
   });
   if(sumResetEl) sumResetEl.addEventListener('click', function(){ clearPicks(); });
+
+  /* ── v208 — 고른 카드로 80mm 감열지 예상수리비 출력 ──────────────────
+     · 표는 js/receipt.js 가 그립니다. 여기서는 02 와 같은 금액(고객 부담액)만 넘깁니다.
+     · 카드를 하나도 안 골랐으면 빈 종이 대신 [카드를 먼저 선택해 주세요]로 안내합니다.
+     · 리퍼·단품은 이 기종에 값이 있으면 같은 할인(삼케플/임직원) 기준 금액, 없으면 X. */
+  var printEl = document.getElementById('qvPrint');
+  var RCPT_LABEL = { screen:'전면(메인) 액정', sub:'서브(커버) 액정', deco:'DECO', octa:'옥타 단품수리',
+                     back:'후면커버', bat:'배터리', mb:'메인보드' };
+  if(printEl) printEl.addEventListener('click', function(){
+    if(!window.__receipt){ toast('감열 출력을 열 수 없습니다'); return; }
+    if(!lastD){ toast('기종을 먼저 골라 주세요'); return; }
+    var info = sumInfo();
+    if(!info){ toast('카드를 먼저 선택해 주세요'); return; }
+    var order = ['screen','sub','deco','octa','back','bat','mb'];
+    var parts = order.filter(function(k){ return picks.indexOf(k) >= 0 && cardAmount(lastD, k) > 0; })
+      .map(function(k){
+        if(k === 'mb' && lastD.caps && lastD.caps.length > 1 && lastD.cap) return RCPT_LABEL.mb + ' ' + lastD.cap;
+        return RCPT_LABEL[k] || k;
+      });
+    var basis = [];
+    if(cpEmp) basis.push('임직원 25% 할인가 기준');
+    else if(cpRate > 0) basis.push('삼케플 ' + cpRate + '% 자기부담금 기준');
+    if(picks.indexOf('screen') >= 0 && lastD.screen && lastD.screen.two) basis.push('전면(메인) 액정 반납가 기준');
+    window.__receipt.open({
+      model: lastD.model,
+      name: lastD.name,
+      base: info.total,
+      refurb: lastD.refurb ? applyFor(lastD.refurb).v : 0,
+      octa: lastD.octa ? applyFor(lastD.octa).v : 0,
+      parts: parts,
+      basis: basis
+    });
+  });
   /* v152 — 삼케플·임직원 토글 (같은 버튼을 다시 누르면 원가로 복귀) */
   if(cpEl) cpEl.addEventListener('click', function(e){
     var b = e.target.closest('[data-qcp]');

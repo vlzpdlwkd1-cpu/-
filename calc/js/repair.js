@@ -147,7 +147,7 @@
        SM-M(퀀텀3 · 점프4 · 점프2 · 와이드8) → SM-G(A9 Pro · A8 Star · 엑스커버5)
      · TAB: 탭 S 최신 내림차순(S11 Ultra → S4, 같은 세대는 5G → Wi-Fi) 다음 탭 A(A8 → A6 With S Pen) → data/repair-prices.json 과 같은 순서 */
   var ORDER = {
-    A: ['SM-A826S','SM-A716S','SM-A566S','SM-A556S','SM-A546S','SM-A536N','SM-A528N','SM-A516N','SM-A426N','SM-A366N','SM-A356N','SM-A346N','SM-A336N','SM-A325N','SM-A315N','SM-A256N','SM-A245N','SM-A235N','SM-A217N','SM-A175N','SM-A166L','SM-A165N','SM-A155N','SM-A125N','SM-A102N','SM-M536S','SM-M366K','SM-M336K','SM-M166S','SM-G887N','SM-G885S','SM-G525N'],
+    A: ['SM-A826S','SM-A716S','SM-A566S','SM-A556S','SM-A546S','SM-A536N','SM-A528N','SM-A516N','SM-A426N','SM-A366N','SM-A356N','SM-A346N','SM-A336N','SM-A325N','SM-A315N','SM-A256N','SM-A245N','SM-A235N','SM-A217N','SM-A175N','SM-A166L','SM-A165N','SM-A156L','SM-A155N','SM-A125N','SM-A102N','SM-M536S','SM-M366K','SM-M336K','SM-M166S','SM-G887N','SM-G885S','SM-G525N'],
     TAB: ['SM-X936N','SM-X930','SM-X736N','SM-X730','SM-X926N','SM-X920N','SM-X826N','SM-X820N','SM-X626N','SM-X620N','SM-X526N','SM-X520N','SM-X406N','SM-X400','SM-X910N','SM-X810N','SM-X710N','SM-X900N','SM-X800N','SM-X700N','SM-T976N','SM-T970N','SM-T870N','SM-T733N','SM-T736N','SM-T865N','SM-T860N','SM-P615N','SM-P610','SM-T725N','SM-T720N','SM-T835N','SM-X210','SM-X200N','SM-X205N','SM-T595N','SM-T515N','SM-T385','SM-P580N']
   };
   function seriesList(ser){
@@ -580,6 +580,62 @@
       try{ document.execCommand('copy'); }catch(e){}
       document.body.removeChild(ta); done();
     }
+  });
+
+  /* ── v208 — 80mm 감열지 예상수리비 출력 ──────────────────────────────
+     현장 감열지 표 양식(예상 수리비용 안내 / 모 델 / 수리비용 기본·리퍼·단품 / 수리부품 /
+     *리퍼? · *단품?) 그대로 종이에 찍습니다. 표를 그리는 일은 js/receipt.js 가 하고,
+     여기서는 지금 화면의 금액만 넘깁니다.
+     · 기본 = 선택한 부품의 고객 부담액(동시 교체 공임 차감 뒤 삼케플/임직원 할인 적용가)
+     · 리퍼 = 이 기종에 refurbD(리퍼자재) 값이 있으면 같은 할인 기준 금액, 없으면 X
+     · 단품 = 이 기종에 octa(옥타 단품수리) 값이 있으면 같은 할인 기준 금액, 없으면 X
+     · 부품을 하나도 안 골랐으면 빈 종이를 찍지 않고 [부품을 먼저 선택하세요]로 안내합니다. */
+  function receiptParts(){
+    var lab = {
+      main:'전면(메인) 액정', sub:'서브(커버) 액정', deco:'DECO', octa:'옥타 단품수리',
+      refurb: (model && model.refurbDMain) ? '리퍼 액정(MAIN)' : '리퍼 단품',
+      back:'후면커버', bat:'배터리',
+      mb:'메인보드' + (capKey ? ' ' + capKey : '')
+    };
+    var out = [];
+    ['main','sub','deco','octa','refurb','back','bat','mb'].forEach(function(k){
+      if(picked[k] && priceOf(k) > 0) out.push(lab[k]);
+    });
+    /* 모델 전용 추가 부품(extras)은 고른 순서대로 뒤에 붙입니다 */
+    Object.keys(picked).forEach(function(k){
+      if(k.indexOf('x:') !== 0 || !picked[k]) return;
+      var ex = extraOf(k);
+      if(ex) out.push(ex.label);
+    });
+    return out;
+  }
+  var elPrint = document.getElementById('rpPrint');
+  if(elPrint) elPrint.addEventListener('click', function(){
+    if(!window.__receipt){ rpToastMsg('감열 출력을 열 수 없습니다'); return; }
+    if(!model){ rpToastMsg('기종을 먼저 고르세요'); return; }
+    var total = 0;
+    Object.keys(picked).forEach(function(k){ if(picked[k]) total += priceOf(k); });
+    if(!(total > 0)){ rpToastMsg('부품을 먼저 선택하세요'); return; }
+    var base = Math.max(0, total - comboCut(model));
+    var cp = cpCalc(base);
+    /* 리퍼·단품도 같은 할인(삼케플 자기부담 / 임직원 25%) 기준으로 적습니다 */
+    function cust(v){ var n = Number(v) || 0; return n > 0 ? cpCalc(n).net : 0; }
+    var basis = [];
+    if(cp.emp) basis.push('임직원 25% 할인가 기준');
+    else if(cp.applied) basis.push('삼케플 ' + cpRate + '% 자기부담금 기준');
+    if(cp.note) basis.push(cp.note);
+    if(picked.main && hasPair(model.d)) basis.push(doReturn ? '전면(메인) 액정 반납가 기준' : '전면(메인) 액정 미반납가 기준');
+    if(picked.sub && hasPair(model.sub)) basis.push(doReturn ? '서브(커버) 액정 반납가 기준' : '서브(커버) 액정 미반납가 기준');
+    var refurb = model.refurbD || model.refurbDMain || 0;
+    window.__receipt.open({
+      model: model.model,
+      name: model.name,
+      base: cp.net,
+      refurb: cust(refurb),
+      octa: cust(model.octa),
+      parts: receiptParts(),
+      basis: basis
+    });
   });
 
   /* ── v130 — 동료 제보(C3) · v135 유형(단가 오류 / 모델 누락 / 정보·기능 제안)
@@ -1189,6 +1245,8 @@
       sub: pair(m.sub) || (m.subSingle ? { single: m.subSingle, two: false } : null),
       octa: m.octa || 0,
       deco: m.deco || 0,
+      /* v208 — 퀵 뷰 [🖨️ 감열 출력]의 리 칸 (리퍼자재 없으면 0 → 종이에 X) */
+      refurb: m.refurbD || m.refurbDMain || 0,
       bat: m.bat || 0, back: m.back || 0, mb: quickPrice(m, 'mb', cap),
       cuts: cuts
     };

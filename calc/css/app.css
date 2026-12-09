@@ -5165,3 +5165,80 @@
     #page-home .hq-act .hq-lb{font-size:12px}
     #page-home .hq-act .hq-sb{font-size:10px}
   }
+
+/* ══════════════════ v208 · 80mm 감열지 예상수리비 출력 ══════════════════
+   · 02 하단 [🖨️ 감열 출력] + ⚡ 현장 퀵 뷰 하단 [🖨️ 감열 출력]
+   · 미리보기 창은 실제 인쇄 폭(72mm) 그대로 보여 줍니다.
+   · 인쇄는 body.rcpt-print 일 때 이 종이만 찍힙니다(@page 는 js/receipt.js 가 그때만 넣습니다). */
+  .rp-act2{grid-column:1/-1;display:flex;gap:6px;margin-top:1px}
+  .rp-act2 .rp-copy{flex:1 1 0}
+  .rp-act2 .rp-print{background:linear-gradient(180deg,#5B92F0,#2F6BE0)}
+
+  .qv-bottom{flex:none;display:flex;flex-direction:column;gap:6px;margin-top:auto}
+  .qv-bottom .qv-acts{margin-top:0}
+  .qv-print{flex:none}
+  .qv-pr{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;height:34px;
+    border:1px solid var(--accent-line);border-radius:11px;background:rgba(255,255,255,.92);
+    font:inherit;font-size:12px;font-weight:900;letter-spacing:-.03em;color:var(--accent)}
+  .qv-pr span{font-size:13.5px;line-height:1}
+  .qv-pr em{font-style:normal;font-size:9.5px;font-weight:800;color:var(--ink-faint);letter-spacing:-.03em}
+  .qv-pr:active{background:var(--accent-soft);transform:scale(.99)}
+
+  /* ── 미리보기 창 ── */
+  .rcpt{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;padding:10px}
+  .rcpt[hidden]{display:none!important}
+  .rcpt-scrim{position:absolute;inset:0;background:rgba(12,22,42,.52)}
+  .rcpt-box{position:relative;display:flex;flex-direction:column;width:min(366px,100%);max-height:94vh;
+    background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 26px 70px -28px rgba(8,18,40,.75)}
+  .rcpt-head{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .rcpt-head b{flex:none;font-size:13px;font-weight:900;letter-spacing:-.03em;color:var(--ink)}
+  .rcpt-head span{flex:1 1 auto;min-width:0;font-size:10px;font-weight:700;color:var(--ink-faint);
+    text-align:right;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rcpt-x{flex:none;border:0;background:transparent;font:inherit;font-size:11.5px;font-weight:800;
+    color:var(--ink-dim);padding:4px 6px;border-radius:8px}
+  .rcpt-scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:12px;background:#EDF2F9;-webkit-overflow-scrolling:touch}
+  .rcpt-paper{width:72mm;max-width:100%;margin:0 auto;background:#fff;
+    box-shadow:0 8px 22px -12px rgba(10,24,50,.5)}
+  .rcpt-foot{flex:none;display:flex;gap:8px;padding:10px 12px 8px;border-top:1px solid var(--line)}
+  .rcpt-b{flex:1 1 0;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;
+    font-size:12.5px;font-weight:900;letter-spacing:-.03em;color:var(--ink);padding:10px 8px}
+  .rcpt-b.pri{border-color:transparent;background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff}
+  .rcpt-note{flex:none;margin:0;padding:0 12px 10px;font-size:9.5px;font-weight:700;line-height:1.35;
+    color:var(--ink-faint)}
+
+  /* ── 종이(영수증) — 감열지는 검정 한 색이라 글자·테두리 모두 #000 ── */
+  .rcpt-paper{color:#000;padding:2mm 0;
+    font-family:'Gulim','굴림','Dotum','돋움','Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif;
+    font-size:9pt;line-height:1.35;font-variant-numeric:tabular-nums}
+  .rc-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+  .rc-tbl .rc-c1{width:17mm}
+  .rc-tbl .rc-c2{width:13mm}
+  .rc-tbl td{border:1px solid #000;padding:1.2mm 1mm;vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere}
+  .rc-tbl .rc-t{text-align:center;font-size:11pt;font-weight:700;letter-spacing:.12em;padding:1.8mm 1mm;white-space:nowrap}
+  .rc-tbl .rc-l{font-weight:700;letter-spacing:-.02em;text-align:center}
+  .rc-tbl .rc-nw{white-space:nowrap;font-size:8.5pt;letter-spacing:-.06em}
+  .rc-tbl .rc-mid{line-height:1.6}
+  .rc-tbl .rc-m{font-size:8.5pt;letter-spacing:-.02em}
+  .rc-tbl .rc-num{text-align:right;font-weight:700;font-size:8.5pt;letter-spacing:-.01em;white-space:nowrap}
+  .rc-tbl .rc-parts{font-size:8.5pt;letter-spacing:-.02em}
+  .rc-tbl .rc-d{font-size:8pt;line-height:1.4;letter-spacing:-.02em}
+  .rc-basis{margin-top:1.2mm}
+  .rc-basis p{margin:0 0 .6mm;font-size:7.5pt;line-height:1.35;letter-spacing:-.02em}
+
+  /* ── 인쇄: 이 종이만 남깁니다(body.rcpt-print 는 js/receipt.js 가 붙였다 뗍니다) ── */
+  @media print{
+    html,body{height:auto!important;margin:0!important;padding:0!important;overflow:visible!important;
+      background:#fff!important;color:#000!important}
+    body.rcpt-print > *:not(#rcptWrap){display:none!important}
+    body.rcpt-print #rcptWrap{position:static!important;display:block!important;inset:auto!important;
+      padding:0!important;background:#fff!important;z-index:auto!important}
+    body.rcpt-print .rcpt-scrim,
+    body.rcpt-print .rcpt-head,
+    body.rcpt-print .rcpt-foot,
+    body.rcpt-print .rcpt-note{display:none!important}
+    body.rcpt-print .rcpt-box{display:block!important;width:auto!important;max-width:none!important;
+      max-height:none!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;background:#fff!important}
+    body.rcpt-print .rcpt-scroll{overflow:visible!important;max-height:none!important;padding:0!important;background:#fff!important}
+    body.rcpt-print .rcpt-paper{width:72mm!important;max-width:none!important;margin:0 auto!important;
+      padding:0!important;box-shadow:none!important}
+  }

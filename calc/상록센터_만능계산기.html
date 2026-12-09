@@ -5175,6 +5175,83 @@
     #page-home .hq-act .hq-lb{font-size:12px}
     #page-home .hq-act .hq-sb{font-size:10px}
   }
+
+/* ══════════════════ v208 · 80mm 감열지 예상수리비 출력 ══════════════════
+   · 02 하단 [🖨️ 감열 출력] + ⚡ 현장 퀵 뷰 하단 [🖨️ 감열 출력]
+   · 미리보기 창은 실제 인쇄 폭(72mm) 그대로 보여 줍니다.
+   · 인쇄는 body.rcpt-print 일 때 이 종이만 찍힙니다(@page 는 js/receipt.js 가 그때만 넣습니다). */
+  .rp-act2{grid-column:1/-1;display:flex;gap:6px;margin-top:1px}
+  .rp-act2 .rp-copy{flex:1 1 0}
+  .rp-act2 .rp-print{background:linear-gradient(180deg,#5B92F0,#2F6BE0)}
+
+  .qv-bottom{flex:none;display:flex;flex-direction:column;gap:6px;margin-top:auto}
+  .qv-bottom .qv-acts{margin-top:0}
+  .qv-print{flex:none}
+  .qv-pr{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;height:34px;
+    border:1px solid var(--accent-line);border-radius:11px;background:rgba(255,255,255,.92);
+    font:inherit;font-size:12px;font-weight:900;letter-spacing:-.03em;color:var(--accent)}
+  .qv-pr span{font-size:13.5px;line-height:1}
+  .qv-pr em{font-style:normal;font-size:9.5px;font-weight:800;color:var(--ink-faint);letter-spacing:-.03em}
+  .qv-pr:active{background:var(--accent-soft);transform:scale(.99)}
+
+  /* ── 미리보기 창 ── */
+  .rcpt{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;padding:10px}
+  .rcpt[hidden]{display:none!important}
+  .rcpt-scrim{position:absolute;inset:0;background:rgba(12,22,42,.52)}
+  .rcpt-box{position:relative;display:flex;flex-direction:column;width:min(366px,100%);max-height:94vh;
+    background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 26px 70px -28px rgba(8,18,40,.75)}
+  .rcpt-head{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .rcpt-head b{flex:none;font-size:13px;font-weight:900;letter-spacing:-.03em;color:var(--ink)}
+  .rcpt-head span{flex:1 1 auto;min-width:0;font-size:10px;font-weight:700;color:var(--ink-faint);
+    text-align:right;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rcpt-x{flex:none;border:0;background:transparent;font:inherit;font-size:11.5px;font-weight:800;
+    color:var(--ink-dim);padding:4px 6px;border-radius:8px}
+  .rcpt-scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:12px;background:#EDF2F9;-webkit-overflow-scrolling:touch}
+  .rcpt-paper{width:72mm;max-width:100%;margin:0 auto;background:#fff;
+    box-shadow:0 8px 22px -12px rgba(10,24,50,.5)}
+  .rcpt-foot{flex:none;display:flex;gap:8px;padding:10px 12px 8px;border-top:1px solid var(--line)}
+  .rcpt-b{flex:1 1 0;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;
+    font-size:12.5px;font-weight:900;letter-spacing:-.03em;color:var(--ink);padding:10px 8px}
+  .rcpt-b.pri{border-color:transparent;background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff}
+  .rcpt-note{flex:none;margin:0;padding:0 12px 10px;font-size:9.5px;font-weight:700;line-height:1.35;
+    color:var(--ink-faint)}
+
+  /* ── 종이(영수증) — 감열지는 검정 한 색이라 글자·테두리 모두 #000 ── */
+  .rcpt-paper{color:#000;padding:2mm 0;
+    font-family:'Gulim','굴림','Dotum','돋움','Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif;
+    font-size:9pt;line-height:1.35;font-variant-numeric:tabular-nums}
+  .rc-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+  .rc-tbl .rc-c1{width:17mm}
+  .rc-tbl .rc-c2{width:13mm}
+  .rc-tbl td{border:1px solid #000;padding:1.2mm 1mm;vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere}
+  .rc-tbl .rc-t{text-align:center;font-size:11pt;font-weight:700;letter-spacing:.12em;padding:1.8mm 1mm;white-space:nowrap}
+  .rc-tbl .rc-l{font-weight:700;letter-spacing:-.02em;text-align:center}
+  .rc-tbl .rc-nw{white-space:nowrap;font-size:8.5pt;letter-spacing:-.06em}
+  .rc-tbl .rc-mid{line-height:1.6}
+  .rc-tbl .rc-m{font-size:8.5pt;letter-spacing:-.02em}
+  .rc-tbl .rc-num{text-align:right;font-weight:700;font-size:8.5pt;letter-spacing:-.01em;white-space:nowrap}
+  .rc-tbl .rc-parts{font-size:8.5pt;letter-spacing:-.02em}
+  .rc-tbl .rc-d{font-size:8pt;line-height:1.4;letter-spacing:-.02em}
+  .rc-basis{margin-top:1.2mm}
+  .rc-basis p{margin:0 0 .6mm;font-size:7.5pt;line-height:1.35;letter-spacing:-.02em}
+
+  /* ── 인쇄: 이 종이만 남깁니다(body.rcpt-print 는 js/receipt.js 가 붙였다 뗍니다) ── */
+  @media print{
+    html,body{height:auto!important;margin:0!important;padding:0!important;overflow:visible!important;
+      background:#fff!important;color:#000!important}
+    body.rcpt-print > *:not(#rcptWrap){display:none!important}
+    body.rcpt-print #rcptWrap{position:static!important;display:block!important;inset:auto!important;
+      padding:0!important;background:#fff!important;z-index:auto!important}
+    body.rcpt-print .rcpt-scrim,
+    body.rcpt-print .rcpt-head,
+    body.rcpt-print .rcpt-foot,
+    body.rcpt-print .rcpt-note{display:none!important}
+    body.rcpt-print .rcpt-box{display:block!important;width:auto!important;max-width:none!important;
+      max-height:none!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;background:#fff!important}
+    body.rcpt-print .rcpt-scroll{overflow:visible!important;max-height:none!important;padding:0!important;background:#fff!important}
+    body.rcpt-print .rcpt-paper{width:72mm!important;max-width:none!important;margin:0 auto!important;
+      padding:0!important;box-shadow:none!important}
+  }
 </style>
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
 <style>
@@ -6821,6 +6898,20 @@ window.__SB_DATA__ = {"repair-prices":[
   }
  },
  {
+  "model": "SM-A156L",
+  "name": "갤럭시 A15 5G",
+  "series": "A",
+  "d": [
+   90500,
+   130500
+  ],
+  "bat": 61500,
+  "sc": [
+   32625,
+   30000
+  ]
+ },
+ {
   "model": "SM-A155N",
   "name": "갤럭시 A15 LTE",
   "series": "A",
@@ -7640,14 +7731,14 @@ window.__SB_DATA__ = {"repair-prices":[
 ],"price-meta":{
   "basis": "2026-12-09",
   "checked": "2026-12-07",
-  "models": 117,
+  "models": 118,
   "source": "삼성전자서비스 AI CS Bot 공개 단가 (chat?channel_id=PCB)",
   "schedule": "매주 월요일 자동 대조",
   "note": "basis=단가 기준일(값을 모은 날) · checked=최근 대조일(공식 공개 단가와 다시 맞춰 본 날)"
 },"price-changes":{
   "basis": "2026-12-09",
   "checked": "2026-12-07",
-  "summary": "2026.12.09 동료 제보 반영 · 변동 17건(폴드·플립 6종 UB·리퍼 R UB 단가 · DECO 6건) · AI CS Bot 최근 대조 2026.12.07",
+  "summary": "2026.12.09 동료 제보 반영 · 변동 17건(폴드·플립 6종 UB·리퍼 R UB 단가 · DECO 6건) · 신규 1종(SM-A156L 갤럭시 A15 5G) · AI CS Bot 최근 대조 2026.12.07",
   "changes": [
     {
       "model": "SM-F776N",
@@ -8222,6 +8313,16 @@ window.__SB_DATA__ = {"repair-prices":[
       "after": 48500,
       "diff": null,
       "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-A156L",
+      "name": "갤럭시 A15 5G",
+      "part": "신규 모델 편입",
+      "type": "new",
+      "before": null,
+      "after": 90500,
+      "diff": null,
+      "note": "동료 제보 반영"
     }
   ]
 }};
@@ -8236,7 +8337,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v207';
+  var VER = 'v208';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -8848,7 +8949,11 @@ window.__SB_DATA__ = {"repair-prices":[
       <div class="rp-combo" id="rpCombo" hidden></div>
       <div class="rp-cpnote" id="rpCpNote" hidden></div>
       <div class="rp-amt"><span class="rp-amt-tag" id="rpAmtTag" hidden>원가 합계</span><b id="rpAmt">0</b><span>원</span></div>
-      <button class="rp-copy" id="rpCopy" type="button">안내 복사</button>
+      <div class="rp-act2">
+        <button class="rp-copy" id="rpCopy" type="button">안내 복사</button>
+        <!-- v208 — 80mm 감열지 예상수리비 출력 (동료가 쓰던 표 양식) -->
+        <button class="rp-copy rp-print" id="rpPrint" type="button" aria-haspopup="dialog" aria-controls="rcptWrap" title="80mm 감열지로 예상수리비를 인쇄합니다">🖨️ 감열 출력</button>
+      </div>
       <div class="rp-duo" id="rpDuo" hidden>
         <div class="rp-duo-c own"><span id="rpOwnLab">자기부담금</span><b id="rpOwn">0</b><i>원</i></div>
         <div class="rp-duo-c net"><span>할인 적용가</span><b id="rpNet">0</b><i>원</i></div>
@@ -11201,10 +11306,16 @@ window.__SB_DATA__ = {"repair-prices":[
       </div>
     </div>
 
-    <div class="qv-acts">
-      <button class="qv-act" type="button" data-qv="secunlock"><span aria-hidden="true">🔧</span><b>수리모드</b></button>
-      <button class="qv-act" type="button" data-qv="usim"><span aria-hidden="true">📶</span><b>유심 안내</b></button>
-      <button class="qv-act pri" type="button" data-qv="report"><span aria-hidden="true">✍️</span><b>제보하기</b></button>
+    <div class="qv-bottom">
+      <!-- v208 — 고른 카드로 80mm 감열지 예상수리비 출력 -->
+      <div class="qv-print">
+        <button class="qv-pr" type="button" id="qvPrint" aria-haspopup="dialog" aria-controls="rcptWrap" title="고른 부품으로 80mm 감열지 예상수리비를 인쇄합니다"><span aria-hidden="true">🖨️</span> 감열 출력 <em>80mm 영수증</em></button>
+      </div>
+      <div class="qv-acts">
+        <button class="qv-act" type="button" data-qv="secunlock"><span aria-hidden="true">🔧</span><b>수리모드</b></button>
+        <button class="qv-act" type="button" data-qv="usim"><span aria-hidden="true">📶</span><b>유심 안내</b></button>
+        <button class="qv-act pri" type="button" data-qv="report"><span aria-hidden="true">✍️</span><b>제보하기</b></button>
+      </div>
     </div>
     <p class="qv-note" id="qvNote">카드를 눌러 선택하면 합계가 나옵니다 · [복사]로 금액을 복사합니다</p>
     <div class="qv-toast" id="qvToast" hidden>복사했습니다</div>
@@ -11321,7 +11432,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v207</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v208</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -11395,11 +11506,34 @@ window.__SB_DATA__ = {"repair-prices":[
   </div>
 </div>
 
+<!-- v208 — 80mm 감열지 예상수리비 출력 (미리보기 + 바로 인쇄)
+     · 02 예상수리비·⚡ 현장 퀵 뷰의 [🖨️ 감열 출력]이 이 창을 엽니다.
+     · 화면에서는 실제 인쇄 폭(72mm) 그대로 보여 주고, [🖨️ 바로 인쇄]가 window.print() 를 부릅니다.
+     · 인쇄할 때는 body.rcpt-print 로 이 종이만 남깁니다(@page size:80mm auto · margin:2mm). -->
+<div class="rcpt" id="rcptWrap" hidden>
+  <div class="rcpt-scrim" id="rcptScrim" aria-hidden="true"></div>
+  <div class="rcpt-box" role="dialog" aria-modal="true" aria-labelledby="rcptTitle">
+    <div class="rcpt-head">
+      <b id="rcptTitle">감열지 미리보기</b>
+      <span>80mm 감열지 · 인쇄 폭 72mm</span>
+      <button class="rcpt-x" type="button" id="rcptX" aria-label="미리보기 닫기">닫기</button>
+    </div>
+    <div class="rcpt-scroll">
+      <div class="rcpt-paper" id="rcptPaper"></div>
+    </div>
+    <div class="rcpt-foot">
+      <button class="rcpt-b pri" type="button" id="rcptPrint">🖨️ 바로 인쇄</button>
+      <button class="rcpt-b" type="button" id="rcptClose">닫기</button>
+    </div>
+    <p class="rcpt-note">Windows 감열 프린터를 고르고 [인쇄]를 누르면 이 종이 그대로 나옵니다 · 용지 80mm · 여백 2mm</p>
+  </div>
+</div>
+
 <script>
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v207';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v208';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -11410,12 +11544,12 @@ window.__SB_DATA__ = {"repair-prices":[
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.0.7 · 이번 버전에 담긴 것 ──
+  /* ── v2.0.8 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🚀 폴드·플립도 동시 교체 공임 통합 대상에 넣었습니다 — 전면 액정+메인보드(폴드6 25,000원 · 플립7 36,000원), 전면+서브(22,000원), 액정+배터리(15,000원), 배터리+후면(폴드 7,500원 · 플립 14,500원)처럼 두 부품을 함께 하면 공임이 한 번만 들어가는 만큼 자동으로 뺍니다(02 예상수리비·⚡ 현장 퀵 뷰 같은 금액)',
-    '🏷 폴드·플립 단품 공임을 공식 공임표(폴더블 칸)에 맞췄습니다 — 전면 액정 40,000 · 서브 액정 22,000 · 메인보드 40,000 · 배터리 37,000 · 후면 14,500원',
-    '⚡ 현장 퀵 뷰의 「동시교체하면 …」 안내 칩이 부품을 고르는 중에도 사라지지 않고 계속 남습니다. 그 기종에서 가능한 조합을 모두 보여 주고, 지금 고른 조합은 파란 테두리와 [적용]으로 표시합니다'
+    '🖨️ 02 예상수리비·⚡ 현장 퀵 뷰 하단에 [감열 출력]을 넣었습니다 — 고른 부품 금액을 삼성전자서비스 80mm 감열지(인쇄 폭 72mm) 예상수리비 표로 바로 찍습니다. 표는 동료가 쓰던 감열지 양식 그대로 「예상 수리비용 안내 · 모 델 · 수리비용(기본·리퍼·단품) · 수리부품 · *리퍼? · *단품?」',
+    '👀 [감열 출력]을 누르면 실제 72mm 폭 그대로 미리보기가 먼저 뜨고, [🖨️ 바로 인쇄]로 Windows 감열 프린터에서 한 장 나옵니다(용지 80mm · 여백 2mm로 맞춰 인쇄)',
+    '📱 SM-A156L(갤럭시 A15 5G) 신설 — A 시리즈 SM-A155N(A15 LTE) 옆에 넣었습니다 · 액정 반납가 90,500원 / 미반납가 130,500원 · 배터리 61,500원'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -21061,7 +21195,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v207';
+  var PING_VER = 'v208';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -21105,6 +21239,144 @@ window.VisitPing = (function(){
 (function(){ try{ window.VisitPing.ping(); }catch(e){} })();
 </script>
 
+<script>
+
+/* ══════════════════ v208 · 80mm 감열지 예상수리비 출력 ══════════════════
+   · 02 예상수리비와 ⚡ 현장 퀵 뷰에서 [🖨️ 감열 출력]을 누르면 이 창이 뜹니다.
+   · 종이: 삼성전자서비스 80mm 감열지(인쇄 폭 72mm). 표 서식은 동료가 쓰던 감열지 양식 그대로 —
+       예상 수리비용 안내 / 모 델 / 수리비용(기본·리퍼·단품) / 수리부품 / *리퍼? / *단품?
+   · 금액은 부르는 쪽이 정해서 넘깁니다(이 파일은 계산하지 않습니다):
+       base   기본 — 지금 선택한 부품의 고객 부담액(동시교체 공임 차감·삼케플/임직원 할인 반영)
+       refurb 리퍼 — 그 기종에 refurbD(리퍼자재) 값이 있으면 금액, 없으면 X
+       octa   단품 — 그 기종에 octa(옥타 단품수리) 값이 있으면 금액, 없으면 X
+   · 화면에서는 실제 72mm 폭 그대로 미리보기를 띄우고, [🖨️ 바로 인쇄]로 인쇄 창을 엽니다.
+     인쇄할 때는 body 에 rcpt-print 를 붙여 이 종이 말고는 아무것도 찍히지 않게 합니다
+     (@page size:80mm auto · margin:2mm). 다녀오면 afterprint 에서 스스로 뗍니다.
+   · 서버로 보내는 값은 없습니다. 화면에 보이는 금액만 종이에 옮겨 적습니다. */
+(function(){
+  'use strict';
+  var wrap = document.getElementById('rcptWrap');
+  if(!wrap) return;
+  var paperEl = document.getElementById('rcptPaper');
+  var printEl = document.getElementById('rcptPrint');
+  var closeEl = document.getElementById('rcptClose');
+  var xEl = document.getElementById('rcptX');
+  var scrimEl = document.getElementById('rcptScrim');
+
+  var last = null, prevFocus = null, offTimer = 0;
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+  function won(n){ return (Number(n) || 0).toLocaleString('ko-KR'); }
+  /* 금액 칸 — 값이 없으면 X (감열지 양식과 같음) */
+  function money(v){
+    var n = Number(v) || 0;
+    return n > 0 ? (won(n) + '원') : 'X';
+  }
+
+  /* 표 한 장 — 위에서 아래로: 제목 · 모델 · 수리비용 3줄 · 수리부품 · *리퍼? · *단품? */
+  function build(d){
+    d = d || {};
+    var parts = (d.parts && d.parts.length) ? d.parts.join(', ') : '—';
+    var modelLine = String(d.model || '') + (d.name ? ' · ' + d.name : '');
+    var basis = (d.basis || []).filter(function(t){ return !!t; });
+    var h = '<table class="rc-tbl" aria-label="예상 수리비용 안내">' +
+      '<colgroup><col class="rc-c1"><col class="rc-c2"><col></colgroup>' +
+      '<tr><td class="rc-t" colspan="3">예상 수리비용 안내</td></tr>' +
+      '<tr><td class="rc-l rc-nw">모 델 :</td><td class="rc-m" colspan="2">' + esc(modelLine) + '</td></tr>' +
+      '<tr><td class="rc-l rc-mid" rowspan="3">수리비용</td>' +
+        '<td class="rc-l">기본 :</td><td class="rc-num">' + money(d.base) + '</td></tr>' +
+      '<tr><td class="rc-l">리퍼 :</td><td class="rc-num">' + money(d.refurb) + '</td></tr>' +
+      '<tr><td class="rc-l">단품 :</td><td class="rc-num">' + money(d.octa) + '</td></tr>' +
+      '<tr><td class="rc-l">수리부품</td><td class="rc-parts" colspan="2">' + esc(parts) + '</td></tr>' +
+      '<tr><td class="rc-l rc-nw">*리퍼? :</td><td class="rc-d" colspan="2">' +
+        '회수부품을 가공해 신품과 동등한 성능·품질로 개선한 부품</td></tr>' +
+      '<tr><td class="rc-l rc-nw">*단품? :</td><td class="rc-d" colspan="2">' +
+        '디스플레이 파손 시, 디스플레이 패널 등 필요한 부품만 선별 교체하는 방식 (수리시간 상승)</td></tr>' +
+      '</table>';
+    if(basis.length){
+      h += '<div class="rc-basis">' + basis.map(function(t){ return '<p>※ ' + esc(t) + '</p>'; }).join('') + '</div>';
+    }
+    return h;
+  }
+
+  function open(d){
+    last = d || null;
+    prevFocus = document.activeElement;
+    if(paperEl) paperEl.innerHTML = build(last);
+    wrap.hidden = false;
+    try{ document.body.classList.add('rcpt-open'); }catch(e){}
+    try{ if(printEl) printEl.focus({ preventScroll:true }); }catch(e){}
+    if(scrimEl) scrimEl.scrollTop = 0;
+  }
+  function close(){
+    if(wrap.hidden) return;
+    wrap.hidden = true;
+    try{ document.body.classList.remove('rcpt-open'); }catch(e){}
+    if(prevFocus && prevFocus.focus){ try{ prevFocus.focus({ preventScroll:true }); }catch(e){} }
+    prevFocus = null;
+  }
+
+  /* 인쇄 — 이 종이만 남기고(body.rcpt-print) 인쇄 창을 엽니다.
+     · @page(80mm 롤 · 여백 2mm)는 인쇄할 때만 <style> 로 넣습니다 — 앱 화면을 그냥 Ctrl+P 로
+       찍을 때까지 80mm 롤로 바꿔 버리지 않게 하려고 파일에 상수로 두지 않았습니다.
+     · afterprint 로 돌아오면 class·@page 를 떼고, 오지 않는 브라우저를 위해 60초 뒤에도 뗍니다. */
+  function doPrint(){
+    if(wrap.hidden) return;
+    document.body.classList.add('rcpt-print');
+    var pageStyle = document.getElementById('rcptPageStyle');
+    if(!pageStyle){
+      pageStyle = document.createElement('style');
+      pageStyle.id = 'rcptPageStyle';
+      pageStyle.textContent = '@page{size:80mm auto;margin:2mm}'
+        + '@media print{html,body{width:76mm}}';
+      document.head.appendChild(pageStyle);
+    }
+    var off = function(){
+      document.body.classList.remove('rcpt-print');
+      var st = document.getElementById('rcptPageStyle');
+      if(st && st.parentNode) st.parentNode.removeChild(st);
+      clearTimeout(offTimer);
+      offTimer = 0;
+      window.removeEventListener('afterprint', off);
+    };
+    window.addEventListener('afterprint', off);
+    clearTimeout(offTimer);
+    offTimer = setTimeout(off, 60000);
+    /* 화면이 인쇄용 배치로 한 번 그려진 뒤 인쇄 창을 엽니다 */
+    setTimeout(function(){
+      try{ window.print(); }catch(e){ off(); }
+    }, 60);
+  }
+
+  if(printEl) printEl.addEventListener('click', doPrint);
+  if(closeEl) closeEl.addEventListener('click', close);
+  if(xEl) xEl.addEventListener('click', close);
+  if(scrimEl) scrimEl.addEventListener('click', close);
+  document.addEventListener('keydown', function(e){
+    if(wrap.hidden) return;
+    if(e.key === 'Escape' || e.key === 'Esc'){
+      /* 아래에 겹쳐 있는 퀵 뷰까지 함께 닫히지 않게 여기서 멈춥니다 */
+      e.preventDefault();
+      if(e.stopImmediatePropagation) e.stopImmediatePropagation();
+      close();
+    }
+  });
+
+  window.__receipt = {
+    open: open,
+    close: close,
+    print: doPrint,
+    isOpen: function(){ return !wrap.hidden; },
+    paper: function(){ return paperEl ? (paperEl.innerText || '').trim() : ''; },
+    html: function(){ return paperEl ? paperEl.innerHTML : ''; },
+    last: function(){ return last; }
+  };
+})();
+</script>
 <script>
 
 /* ══════════════════ 2페이지 · 예상수리비 조회 ══════════════════ */
@@ -21255,7 +21527,7 @@ window.VisitPing = (function(){
        SM-M(퀀텀3 · 점프4 · 점프2 · 와이드8) → SM-G(A9 Pro · A8 Star · 엑스커버5)
      · TAB: 탭 S 최신 내림차순(S11 Ultra → S4, 같은 세대는 5G → Wi-Fi) 다음 탭 A(A8 → A6 With S Pen) → data/repair-prices.json 과 같은 순서 */
   var ORDER = {
-    A: ['SM-A826S','SM-A716S','SM-A566S','SM-A556S','SM-A546S','SM-A536N','SM-A528N','SM-A516N','SM-A426N','SM-A366N','SM-A356N','SM-A346N','SM-A336N','SM-A325N','SM-A315N','SM-A256N','SM-A245N','SM-A235N','SM-A217N','SM-A175N','SM-A166L','SM-A165N','SM-A155N','SM-A125N','SM-A102N','SM-M536S','SM-M366K','SM-M336K','SM-M166S','SM-G887N','SM-G885S','SM-G525N'],
+    A: ['SM-A826S','SM-A716S','SM-A566S','SM-A556S','SM-A546S','SM-A536N','SM-A528N','SM-A516N','SM-A426N','SM-A366N','SM-A356N','SM-A346N','SM-A336N','SM-A325N','SM-A315N','SM-A256N','SM-A245N','SM-A235N','SM-A217N','SM-A175N','SM-A166L','SM-A165N','SM-A156L','SM-A155N','SM-A125N','SM-A102N','SM-M536S','SM-M366K','SM-M336K','SM-M166S','SM-G887N','SM-G885S','SM-G525N'],
     TAB: ['SM-X936N','SM-X930','SM-X736N','SM-X730','SM-X926N','SM-X920N','SM-X826N','SM-X820N','SM-X626N','SM-X620N','SM-X526N','SM-X520N','SM-X406N','SM-X400','SM-X910N','SM-X810N','SM-X710N','SM-X900N','SM-X800N','SM-X700N','SM-T976N','SM-T970N','SM-T870N','SM-T733N','SM-T736N','SM-T865N','SM-T860N','SM-P615N','SM-P610','SM-T725N','SM-T720N','SM-T835N','SM-X210','SM-X200N','SM-X205N','SM-T595N','SM-T515N','SM-T385','SM-P580N']
   };
   function seriesList(ser){
@@ -21688,6 +21960,62 @@ window.VisitPing = (function(){
       try{ document.execCommand('copy'); }catch(e){}
       document.body.removeChild(ta); done();
     }
+  });
+
+  /* ── v208 — 80mm 감열지 예상수리비 출력 ──────────────────────────────
+     현장 감열지 표 양식(예상 수리비용 안내 / 모 델 / 수리비용 기본·리퍼·단품 / 수리부품 /
+     *리퍼? · *단품?) 그대로 종이에 찍습니다. 표를 그리는 일은 js/receipt.js 가 하고,
+     여기서는 지금 화면의 금액만 넘깁니다.
+     · 기본 = 선택한 부품의 고객 부담액(동시 교체 공임 차감 뒤 삼케플/임직원 할인 적용가)
+     · 리퍼 = 이 기종에 refurbD(리퍼자재) 값이 있으면 같은 할인 기준 금액, 없으면 X
+     · 단품 = 이 기종에 octa(옥타 단품수리) 값이 있으면 같은 할인 기준 금액, 없으면 X
+     · 부품을 하나도 안 골랐으면 빈 종이를 찍지 않고 [부품을 먼저 선택하세요]로 안내합니다. */
+  function receiptParts(){
+    var lab = {
+      main:'전면(메인) 액정', sub:'서브(커버) 액정', deco:'DECO', octa:'옥타 단품수리',
+      refurb: (model && model.refurbDMain) ? '리퍼 액정(MAIN)' : '리퍼 단품',
+      back:'후면커버', bat:'배터리',
+      mb:'메인보드' + (capKey ? ' ' + capKey : '')
+    };
+    var out = [];
+    ['main','sub','deco','octa','refurb','back','bat','mb'].forEach(function(k){
+      if(picked[k] && priceOf(k) > 0) out.push(lab[k]);
+    });
+    /* 모델 전용 추가 부품(extras)은 고른 순서대로 뒤에 붙입니다 */
+    Object.keys(picked).forEach(function(k){
+      if(k.indexOf('x:') !== 0 || !picked[k]) return;
+      var ex = extraOf(k);
+      if(ex) out.push(ex.label);
+    });
+    return out;
+  }
+  var elPrint = document.getElementById('rpPrint');
+  if(elPrint) elPrint.addEventListener('click', function(){
+    if(!window.__receipt){ rpToastMsg('감열 출력을 열 수 없습니다'); return; }
+    if(!model){ rpToastMsg('기종을 먼저 고르세요'); return; }
+    var total = 0;
+    Object.keys(picked).forEach(function(k){ if(picked[k]) total += priceOf(k); });
+    if(!(total > 0)){ rpToastMsg('부품을 먼저 선택하세요'); return; }
+    var base = Math.max(0, total - comboCut(model));
+    var cp = cpCalc(base);
+    /* 리퍼·단품도 같은 할인(삼케플 자기부담 / 임직원 25%) 기준으로 적습니다 */
+    function cust(v){ var n = Number(v) || 0; return n > 0 ? cpCalc(n).net : 0; }
+    var basis = [];
+    if(cp.emp) basis.push('임직원 25% 할인가 기준');
+    else if(cp.applied) basis.push('삼케플 ' + cpRate + '% 자기부담금 기준');
+    if(cp.note) basis.push(cp.note);
+    if(picked.main && hasPair(model.d)) basis.push(doReturn ? '전면(메인) 액정 반납가 기준' : '전면(메인) 액정 미반납가 기준');
+    if(picked.sub && hasPair(model.sub)) basis.push(doReturn ? '서브(커버) 액정 반납가 기준' : '서브(커버) 액정 미반납가 기준');
+    var refurb = model.refurbD || model.refurbDMain || 0;
+    window.__receipt.open({
+      model: model.model,
+      name: model.name,
+      base: cp.net,
+      refurb: cust(refurb),
+      octa: cust(model.octa),
+      parts: receiptParts(),
+      basis: basis
+    });
   });
 
   /* ── v130 — 동료 제보(C3) · v135 유형(단가 오류 / 모델 누락 / 정보·기능 제안)
@@ -22297,6 +22625,8 @@ window.VisitPing = (function(){
       sub: pair(m.sub) || (m.subSingle ? { single: m.subSingle, two: false } : null),
       octa: m.octa || 0,
       deco: m.deco || 0,
+      /* v208 — 퀵 뷰 [🖨️ 감열 출력]의 리 칸 (리퍼자재 없으면 0 → 종이에 X) */
+      refurb: m.refurbD || m.refurbDMain || 0,
       bat: m.bat || 0, back: m.back || 0, mb: quickPrice(m, 'mb', cap),
       cuts: cuts
     };
@@ -22936,6 +23266,39 @@ window.VisitPing = (function(){
     if(t) copyText(t, '합계를 복사했습니다');
   });
   if(sumResetEl) sumResetEl.addEventListener('click', function(){ clearPicks(); });
+
+  /* ── v208 — 고른 카드로 80mm 감열지 예상수리비 출력 ──────────────────
+     · 표는 js/receipt.js 가 그립니다. 여기서는 02 와 같은 금액(고객 부담액)만 넘깁니다.
+     · 카드를 하나도 안 골랐으면 빈 종이 대신 [카드를 먼저 선택해 주세요]로 안내합니다.
+     · 리퍼·단품은 이 기종에 값이 있으면 같은 할인(삼케플/임직원) 기준 금액, 없으면 X. */
+  var printEl = document.getElementById('qvPrint');
+  var RCPT_LABEL = { screen:'전면(메인) 액정', sub:'서브(커버) 액정', deco:'DECO', octa:'옥타 단품수리',
+                     back:'후면커버', bat:'배터리', mb:'메인보드' };
+  if(printEl) printEl.addEventListener('click', function(){
+    if(!window.__receipt){ toast('감열 출력을 열 수 없습니다'); return; }
+    if(!lastD){ toast('기종을 먼저 골라 주세요'); return; }
+    var info = sumInfo();
+    if(!info){ toast('카드를 먼저 선택해 주세요'); return; }
+    var order = ['screen','sub','deco','octa','back','bat','mb'];
+    var parts = order.filter(function(k){ return picks.indexOf(k) >= 0 && cardAmount(lastD, k) > 0; })
+      .map(function(k){
+        if(k === 'mb' && lastD.caps && lastD.caps.length > 1 && lastD.cap) return RCPT_LABEL.mb + ' ' + lastD.cap;
+        return RCPT_LABEL[k] || k;
+      });
+    var basis = [];
+    if(cpEmp) basis.push('임직원 25% 할인가 기준');
+    else if(cpRate > 0) basis.push('삼케플 ' + cpRate + '% 자기부담금 기준');
+    if(picks.indexOf('screen') >= 0 && lastD.screen && lastD.screen.two) basis.push('전면(메인) 액정 반납가 기준');
+    window.__receipt.open({
+      model: lastD.model,
+      name: lastD.name,
+      base: info.total,
+      refurb: lastD.refurb ? applyFor(lastD.refurb).v : 0,
+      octa: lastD.octa ? applyFor(lastD.octa).v : 0,
+      parts: parts,
+      basis: basis
+    });
+  });
   /* v152 — 삼케플·임직원 토글 (같은 버튼을 다시 누르면 원가로 복귀) */
   if(cpEl) cpEl.addEventListener('click', function(e){
     var b = e.target.closest('[data-qcp]');

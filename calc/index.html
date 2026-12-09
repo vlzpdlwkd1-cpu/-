@@ -17,20 +17,20 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="똑똑수첩">
-<link rel="stylesheet" href="./css/app.css?v=v207">
+<link rel="stylesheet" href="./css/app.css?v=v208">
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
-<link rel="stylesheet" href="./css/v2.css?v=v207">
+<link rel="stylesheet" href="./css/v2.css?v=v208">
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
-<script src="./js/invite-head.js?v=v207"></script>
+<script src="./js/invite-head.js?v=v208"></script>
 <!-- INVITE-GATE:HEAD:END -->
 <!-- BRIDGE-TOKEN:HEAD:START — v122 · 런처가 넘긴 이번 설치의 로컬 브릿지(127.0.0.1:47391) 토큰 -->
-<script src="./js/bridge.js?v=v207"></script>
+<script src="./js/bridge.js?v=v208"></script>
 <!-- BRIDGE-TOKEN:HEAD:END -->
 </head>
 <body>
 
-<script src="./js/data.js?v=v207"></script>
+<script src="./js/data.js?v=v208"></script>
 
 <!-- INVITE-GATE:START — 첫 화면 초대코드 잠금 (통과하면 html.iv-ok 로 숨겨집니다) -->
 <div id="inviteGate" role="dialog" aria-modal="true" aria-labelledby="ivTitle">
@@ -619,7 +619,11 @@
       <div class="rp-combo" id="rpCombo" hidden></div>
       <div class="rp-cpnote" id="rpCpNote" hidden></div>
       <div class="rp-amt"><span class="rp-amt-tag" id="rpAmtTag" hidden>원가 합계</span><b id="rpAmt">0</b><span>원</span></div>
-      <button class="rp-copy" id="rpCopy" type="button">안내 복사</button>
+      <div class="rp-act2">
+        <button class="rp-copy" id="rpCopy" type="button">안내 복사</button>
+        <!-- v208 — 80mm 감열지 예상수리비 출력 (동료가 쓰던 표 양식) -->
+        <button class="rp-copy rp-print" id="rpPrint" type="button" aria-haspopup="dialog" aria-controls="rcptWrap" title="80mm 감열지로 예상수리비를 인쇄합니다">🖨️ 감열 출력</button>
+      </div>
       <div class="rp-duo" id="rpDuo" hidden>
         <div class="rp-duo-c own"><span id="rpOwnLab">자기부담금</span><b id="rpOwn">0</b><i>원</i></div>
         <div class="rp-duo-c net"><span>할인 적용가</span><b id="rpNet">0</b><i>원</i></div>
@@ -2972,10 +2976,16 @@
       </div>
     </div>
 
-    <div class="qv-acts">
-      <button class="qv-act" type="button" data-qv="secunlock"><span aria-hidden="true">🔧</span><b>수리모드</b></button>
-      <button class="qv-act" type="button" data-qv="usim"><span aria-hidden="true">📶</span><b>유심 안내</b></button>
-      <button class="qv-act pri" type="button" data-qv="report"><span aria-hidden="true">✍️</span><b>제보하기</b></button>
+    <div class="qv-bottom">
+      <!-- v208 — 고른 카드로 80mm 감열지 예상수리비 출력 -->
+      <div class="qv-print">
+        <button class="qv-pr" type="button" id="qvPrint" aria-haspopup="dialog" aria-controls="rcptWrap" title="고른 부품으로 80mm 감열지 예상수리비를 인쇄합니다"><span aria-hidden="true">🖨️</span> 감열 출력 <em>80mm 영수증</em></button>
+      </div>
+      <div class="qv-acts">
+        <button class="qv-act" type="button" data-qv="secunlock"><span aria-hidden="true">🔧</span><b>수리모드</b></button>
+        <button class="qv-act" type="button" data-qv="usim"><span aria-hidden="true">📶</span><b>유심 안내</b></button>
+        <button class="qv-act pri" type="button" data-qv="report"><span aria-hidden="true">✍️</span><b>제보하기</b></button>
+      </div>
     </div>
     <p class="qv-note" id="qvNote">카드를 눌러 선택하면 합계가 나옵니다 · [복사]로 금액을 복사합니다</p>
     <div class="qv-toast" id="qvToast" hidden>복사했습니다</div>
@@ -3092,7 +3102,7 @@
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v207</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v208</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -3166,32 +3176,55 @@
   </div>
 </div>
 
-<script src="./js/about.js?v=v207"></script>
+<!-- v208 — 80mm 감열지 예상수리비 출력 (미리보기 + 바로 인쇄)
+     · 02 예상수리비·⚡ 현장 퀵 뷰의 [🖨️ 감열 출력]이 이 창을 엽니다.
+     · 화면에서는 실제 인쇄 폭(72mm) 그대로 보여 주고, [🖨️ 바로 인쇄]가 window.print() 를 부릅니다.
+     · 인쇄할 때는 body.rcpt-print 로 이 종이만 남깁니다(@page size:80mm auto · margin:2mm). -->
+<div class="rcpt" id="rcptWrap" hidden>
+  <div class="rcpt-scrim" id="rcptScrim" aria-hidden="true"></div>
+  <div class="rcpt-box" role="dialog" aria-modal="true" aria-labelledby="rcptTitle">
+    <div class="rcpt-head">
+      <b id="rcptTitle">감열지 미리보기</b>
+      <span>80mm 감열지 · 인쇄 폭 72mm</span>
+      <button class="rcpt-x" type="button" id="rcptX" aria-label="미리보기 닫기">닫기</button>
+    </div>
+    <div class="rcpt-scroll">
+      <div class="rcpt-paper" id="rcptPaper"></div>
+    </div>
+    <div class="rcpt-foot">
+      <button class="rcpt-b pri" type="button" id="rcptPrint">🖨️ 바로 인쇄</button>
+      <button class="rcpt-b" type="button" id="rcptClose">닫기</button>
+    </div>
+    <p class="rcpt-note">Windows 감열 프린터를 고르고 [인쇄]를 누르면 이 종이 그대로 나옵니다 · 용지 80mm · 여백 2mm</p>
+  </div>
+</div>
+
+<script src="./js/about.js?v=v208"></script>
 
 <div class="toast" id="toast" role="status"></div>
 <!-- v117 — 현장 타이머 종료 알림(화면 위쪽). 어느 탭에 있든 이 자리에 뜽니다. -->
 <div class="tm-toast" id="tmrToast" role="status" aria-live="assertive"><span class="tm-toast-tx" id="tmrToastTx"></span></div>
 
-<script src="./js/vendor-qrcode.js?v=v207"></script>
+<script src="./js/vendor-qrcode.js?v=v208"></script>
 
 <!-- UI-MOCK:START -->
-<script src="./js/ui-mock.js?v=v207"></script>
+<script src="./js/ui-mock.js?v=v208"></script>
 <!-- UI-MOCK:END -->
 
-<script src="./js/tab-order.js?v=v207"></script>
+<script src="./js/tab-order.js?v=v208"></script>
 
-<script src="./js/core.js?v=v207"></script>
-<script src="./js/mbo.js?v=v207"></script>
-<script src="./js/info.js?v=v207"></script>
+<script src="./js/core.js?v=v208"></script>
+<script src="./js/mbo.js?v=v208"></script>
+<script src="./js/info.js?v=v208"></script>
 <!-- v149 — 05 유용한 정보 · 상황별 고객 응대 멘트 자판기 -->
-<script src="./js/ment.js?v=v207"></script>
-<script src="./js/calc.js?v=v207"></script>
-<script src="./js/snps.js?v=v207"></script>
-<script src="./js/schedule.js?v=v207"></script>
-<script src="./js/info-data.js?v=v207"></script>
-<script src="./js/qr.js?v=v207"></script>
-<script src="./js/wifi.js?v=v207"></script>
-<script src="./js/util.js?v=v207"></script>
+<script src="./js/ment.js?v=v208"></script>
+<script src="./js/calc.js?v=v208"></script>
+<script src="./js/snps.js?v=v208"></script>
+<script src="./js/schedule.js?v=v208"></script>
+<script src="./js/info-data.js?v=v208"></script>
+<script src="./js/qr.js?v=v208"></script>
+<script src="./js/wifi.js?v=v208"></script>
+<script src="./js/util.js?v=v208"></script>
 <script>
 /* PWA */
 if('serviceWorker' in navigator){
@@ -3203,47 +3236,48 @@ if('serviceWorker' in navigator){
 
 
 
-<script src="./js/secure-data.js?v=v207"></script>
-<script src="./js/protected.js?v=v207"></script>
+<script src="./js/secure-data.js?v=v208"></script>
+<script src="./js/protected.js?v=v208"></script>
 
-<script src="./js/glossary.js?v=v207"></script>
+<script src="./js/glossary.js?v=v208"></script>
 
 <!-- INVITE-GATE:START — 초대코드 확인 · 잠금 해제 (서버 판정 · 파일로 열어도 동작) -->
-<script src="./js/invite-gate.js?v=v207"></script>
+<script src="./js/invite-gate.js?v=v208"></script>
 <!-- INVITE-GATE:END -->
 
-<script src="./js/visit-ping.js?v=v207"></script>
+<script src="./js/visit-ping.js?v=v208"></script>
 
-<script src="./js/repair.js?v=v207"></script>
+<script src="./js/receipt.js?v=v208"></script>
+<script src="./js/repair.js?v=v208"></script>
 
 <!-- v135 — 모바일 한 손 퀵 뷰 (repair.js 의 단가표를 그대로 읽어 그립니다) -->
-<script src="./js/quickview.js?v=v207"></script>
+<script src="./js/quickview.js?v=v208"></script>
 
-<script src="./js/plain-copy.js?v=v207"></script>
-
-
-<script src="./js/parking.js?v=v207"></script>
+<script src="./js/plain-copy.js?v=v208"></script>
 
 
-<script src="./js/edu.js?v=v207"></script>
-<script src="./js/memo.js?v=v207"></script>
-<script src="./js/home.js?v=v207"></script>
+<script src="./js/parking.js?v=v208"></script>
 
-<script src="./js/search.js?v=v207"></script>
+
+<script src="./js/edu.js?v=v208"></script>
+<script src="./js/memo.js?v=v208"></script>
+<script src="./js/home.js?v=v208"></script>
+
+<script src="./js/search.js?v=v208"></script>
 
 <!-- v139 — 통합검색 카드 안의 [📁 내 PC 폴더 검색] -->
-<script src="./js/pcfolder.js?v=v207"></script>
+<script src="./js/pcfolder.js?v=v208"></script>
 
 
-<script src="./js/keys.js?v=v207"></script>
+<script src="./js/keys.js?v=v208"></script>
 
 <!-- v138 — 위쪽 [접기] 버튼으로 탭 목록을 접고 펴기 · 홈/앱 정보의 [단축키 · 보안 안내] 카드 -->
-<script src="./js/fold.js?v=v207"></script>
-<script src="./js/guide.js?v=v207"></script>
-<script src="./js/newwin.js?v=v207"></script>
+<script src="./js/fold.js?v=v208"></script>
+<script src="./js/guide.js?v=v208"></script>
+<script src="./js/newwin.js?v=v208"></script>
 
 <!-- v177 — 내 데이터 동기화 (앱 정보 카드의 [⬆ 올리기]/[⬇ 내려받기]) -->
-<script src="./js/sync.js?v=v207"></script>
+<script src="./js/sync.js?v=v208"></script>
 
 </body>
 </html>

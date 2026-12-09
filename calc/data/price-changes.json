@@ -1,7 +1,7 @@
 {
   "basis": "2026-12-09",
   "checked": "2026-12-07",
-  "summary": "2026.12.09 동료 제보 반영 · 변동 17건(폴드·플립 6종 UB·리퍼 R UB 단가 · DECO 6건) · AI CS Bot 최근 대조 2026.12.07",
+  "summary": "2026.12.09 동료 제보 반영 · 변동 17건(폴드·플립 6종 UB·리퍼 R UB 단가 · DECO 6건) · 신규 1종(SM-A156L 갤럭시 A15 5G) · AI CS Bot 최근 대조 2026.12.07",
   "changes": [
     {
       "model": "SM-F776N",
@@ -574,6 +574,16 @@
       "type": "new",
       "before": null,
       "after": 48500,
+      "diff": null,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-A156L",
+      "name": "갤럭시 A15 5G",
+      "part": "신규 모델 편입",
+      "type": "new",
+      "before": null,
+      "after": 90500,
       "diff": null,
       "note": "동료 제보 반영"
     }
