@@ -4,8 +4,8 @@
    새 버전은 install 때 바로 대기 없이 넘겨받고(skipWaiting),
    activate 에서 이전 baram- 캐시를 지운 뒤 화면 제어권을 잡습니다(clients.claim).
    index.html·engine.js 는 network-first 라서 열 때마다 최신 배포를 먼저 확인합니다. */
-const CACHE = 'baram-v10';
-const VERSION = 'v10';
+const CACHE = 'baram-v11';
+const VERSION = 'v11';
 const CORE = [
   './',
   './index.html',

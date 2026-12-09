@@ -735,6 +735,15 @@
   .daymerge:hover{background:linear-gradient(#ffedc0,#eccd88)}
   .daymerge b{font-weight:400;color:#6b3416}
   .daymerge small{display:block;font-size:9.5px;color:#7a5a33;margin-top:1px}
+  .daylink{
+    display:flex;flex-wrap:wrap;align-items:center;gap:5px;
+    font-size:10.5px;line-height:1.4;color:#5b4730;
+    background:#fff6dd99;border:1px dashed #c4ab7b;border-radius:3px;padding:5px 6px;
+  }
+  .daylink[hidden]{display:none}
+  .daylink .t b{font-weight:400;color:#7a3b2a}
+  .daylink .same{color:#4a6b34;margin-left:auto}
+  .daylink .btn{margin-left:auto;padding:3px 7px;font-size:10.5px}
   #dayDel{margin-right:auto;color:#8a3b2a}
 
   table.ptable{width:100%;border-collapse:collapse;font-size:11px;background:#fff8e7aa}
@@ -766,7 +775,7 @@
     <div class="brand">
       <div class="crest">⚔️</div>
       <h1>체마 계산기 · 경험치 수첩<small>바람의나라 옛날 감성 계산기</small></h1>
-      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v10</span>
+      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v11</span>
       <button id="btnRefresh" class="btn sm refresh" title="새 버전을 확인해서 바로 적용"><i class="ico">🔄</i> <span class="lbl">새로고침</span></button>
     </div>
     <div class="spacer"></div>
@@ -1004,7 +1013,7 @@
         </div>
         <div class="caldow" aria-hidden="true"><span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span></div>
         <div class="calgrid" id="calGrid" role="grid" aria-label="날짜별 경험치"></div>
-        <p class="calnote">날짜 칸을 눌러 그날 경험치를 적어 두세요 · <b>3,395+1,220</b> 처럼 더하기·빼기도 돼요 · 위 <b>사냥 기록</b>과 따로 저장돼요</p>
+        <p class="calnote">위 <b>사냥 기록</b>과 자동으로 이어져요 · 칸을 눌러 직접 수정할 수도 있어요 · 덧셈/뺄셈(3395+1220) 지원</p>
       </div>
     </section>
 
@@ -1057,6 +1066,7 @@
           <button type="button" data-day="5000">5,000억</button>
         </div>
         <div class="dayhint" id="dayHint"></div>
+        <div class="daylink" id="dayLink" hidden></div>
         <button type="button" class="daymerge" id="dayMerge" hidden></button>
       </div>
     </div>
@@ -1073,7 +1083,7 @@
 (function () {
   'use strict';
   var E = window.BaramEngine;
-  var APP_VER = 'v10';
+  var APP_VER = 'v11';
 
   var LSKEY = 'baram.chema.v1';
   var $ = function (id) { return document.getElementById(id); };
@@ -1553,6 +1563,7 @@
     $('dayExp').value = v > 0 ? E.formatExp(v) : '';
     $('dayDel').hidden = !(v > 0);
     setupDayMerge(date);
+    setupDayLink(date);
     dayPreview();
     $('dayDlg').showModal();
     setTimeout(function () { $('dayExp').focus(); $('dayExp').select(); }, 40);
@@ -1627,11 +1638,13 @@
     var l = { id: uid(), ts: Date.now(), eok: Math.round(eok * 10000) / 10000 };
     p.logs.push(l);
     if (p.logs.length > 500) p.logs = p.logs.slice(-500);
+    calAdd(p, calKey(new Date(l.ts)), l.eok);   // v11 — 달력 같은 날 칸에도 바로 합산
     ui.lastAdded = l.id;
     ui.openDays[todayKey()] = true;   // 새 기록이 보이는 곳(오늘 묶음)은 펼쳐 둠
     save(); renderAll();
     var c = compute(p);
-    toast('＋' + E.formatExp(l.eok) + ' 기록 · 남은 ' + (c.done ? '목표 달성!' : E.formatExp(c.remain)), function () {
+    toast('＋' + E.formatExp(l.eok) + ' 기록 · 달력 오늘 ' + E.formatExp(calOf(p, todayKey())) +
+      ' · 남은 ' + (c.done ? '목표 달성!' : E.formatExp(c.remain)), function () {
       removeLog(l.id, true);
     });
     return true;
@@ -1641,11 +1654,44 @@
     var i = p.logs.findIndex(function (l) { return l.id === id; });
     if (i < 0) return;
     var back = p.logs[i];
+    var backKey = calKey(new Date(back.ts));
     p.logs.splice(i, 1);
+    calAdd(p, backKey, -back.eok);   // v11 — 달력 그날 칸에서도 같이 뺌
     save(); renderAll();
-    if (!silent) toast('기록 1건을 지웠어요 (−' + E.formatExp(back.eok) + ')', function () {
-      p.logs.push(back); p.logs.sort(function (a, b) { return a.ts - b.ts; }); save(); renderAll();
+    if (!silent) toast('기록 1건을 지웠어요 (−' + E.formatExp(back.eok) + ' · 달력도 같이)', function () {
+      p.logs.push(back); sortLogs(p);
+      calAdd(p, backKey, back.eok);
+      save(); renderAll();
     });
+  }
+
+  /* 전체 삭제 — 달력에 직접 적어 둔 값은 남기고, 위 기록이 더해 둔 날짜별 몫만 달력에서 뺌 */
+  function clearAllLogs() {
+    var p = P();
+    if (!p.logs.length) return 0;
+    var byDay = logsByDay(p);
+    var calBack = {}, calHad = {};
+    p.calendar = p.calendar || {};
+    Object.keys(byDay).forEach(function (k) {
+      calHad[k] = hasOwn(p.calendar, k);
+      calBack[k] = num(p.calendar[k]);
+      calAdd(p, k, -byDay[k]);
+    });
+    var n = p.logs.length;
+    var logsBack = p.logs.slice();
+    p.logs = [];
+    save(); renderAll();
+    toast('기록 ' + n + '건을 지웠어요 · 달력은 직접 적은 값만 남겼어요', function () {
+      var q = P();
+      q.logs = logsBack.slice();
+      sortLogs(q);
+      q.calendar = q.calendar || {};
+      Object.keys(calBack).forEach(function (k) {
+        if (calHad[k]) q.calendar[k] = calBack[k]; else delete q.calendar[k];
+      });
+      trimCalendar(q); save(); renderAll();
+    });
+    return n;
   }
 
   /* ───────── 사냥 기록 날짜 옮기기 (양방향) ─────────
@@ -1672,6 +1718,53 @@
   function todayLogSum(p) { return dayLogSum(p, todayKey()); }
   function sortLogs(p) { p.logs.sort(function (a, b) { return a.ts - b.ts; }); }
 
+  /* ───────── v11 사냥 기록 ↔ 달력 연동 — 테스트가 이 블록을 떼어 실행합니다 ─────────
+     위 사냥 기록(p.logs)을 더하고·지우고·날짜를 옮길 때, 달력(p.calendar)의 같은 날 칸도
+     같은 만큼 따라 움직입니다. 칸에 직접 적어 둔 값은 지우지 않고 '위 기록 몫'만 더하고 뺍니다. */
+  function hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o || {}, k); }
+  function calOf(p, key) { return num((p.calendar || {})[key]); }
+  /* 달력 칸에 delta(억)를 더함 — 0 이하면 칸 자체를 지움 (= 직접 적은 값도 없음) */
+  function calAdd(p, key, delta) {
+    if (!p || !key) return 0;
+    p.calendar = p.calendar || {};
+    var v = Math.round((num(p.calendar[key]) + num(delta)) * 10000) / 10000;
+    if (v > 0) p.calendar[key] = v; else delete p.calendar[key];
+    return v > 0 ? v : 0;
+  }
+  /* 위 사냥 기록을 날짜별로 합계 (전체 삭제 때 날짜별로 달력에서 빼려고) */
+  function logsByDay(p) {
+    var out = {};
+    (p.logs || []).forEach(function (l) {
+      var k = calKey(new Date(l.ts));
+      out[k] = Math.round((num(out[k]) + num(l.eok)) * 10000) / 10000;
+    });
+    return out;
+  }
+  /* 오늘 위 사냥 기록은 있는데 달력 오늘 칸이 비어 있으면 그 합계로 채움
+     (이미 숫자가 있는 칸·과거 날짜·직접 적은 값은 건드리지 않음) */
+  function fillTodayCell(p) {
+    if (!p) return false;
+    var key = todayKey(), s = dayLogSum(p, key);
+    if (!(s > 0)) return false;
+    if (calOf(p, key) > 0) return false;
+    p.calendar = p.calendar || {};
+    p.calendar[key] = Math.round(s * 10000) / 10000;
+    return true;
+  }
+  function fillTodayCells() {
+    var n = 0;
+    (state.profiles || []).forEach(function (p) { if (fillTodayCell(p)) n++; });
+    return n;
+  }
+  /* 그날 위 사냥 기록 몇 건·얼마인지 + 달력 칸 값 */
+  function dayLogInfo(date) {
+    var p = P();
+    var list = logsOnDay(p, date);
+    var sum = Math.round(list.reduce(function (s, l) { return s + num(l.eok); }, 0) * 10000) / 10000;
+    return { n: list.length, sum: sum, cal: calOf(p, date) };
+  }
+  /* ───────── v11 사냥 기록 ↔ 달력 연동 끝 ───────── */
+
   /* ts(ms)의 날짜만 delta일 옮김 — 시:분:초는 그대로 */
   function shiftTsDay(ts, delta) {
     var d = new Date(ts);
@@ -1679,34 +1772,40 @@
       d.getHours(), d.getMinutes(), d.getSeconds(), d.getMilliseconds()).getTime();
   }
 
-  /* fromKey 날짜 기록 전부를 toKey로 옮길 때의 공통 처리 · alsoCal 이면 toKey 달력 칸에 합계를 더함 */
+  /* fromKey 날짜 기록 전부를 toKey로 옮길 때의 공통 처리
+     v11 — 위 기록과 달력이 이어져 있어서 alsoCal(예전 버튼)과 상관없이 항상
+     출발 날짜 달력 칸에서 total만큼 빼고 도착 날짜 달력 칸에 total만큼 더합니다. */
+  function mmdd(key) {
+    var d = dayStartOf(key);
+    return (d.getMonth() + 1) + '/' + d.getDate();
+  }
   function moveDayLogs(fromKey, toKey, alsoCal) {
     var p = P();
     var moved = logsOnDay(p, fromKey);
-    if (!moved.length) return 0;
+    if (!moved.length || fromKey === toKey) return 0;
     var total = moved.reduce(function (s, l) { return s + num(l.eok); }, 0);
     total = Math.round(total * 10000) / 10000;
     var base = dayStartOf(toKey);
-    var dateStr = toKey;
     var backup = moved.map(function (l) { return { id: l.id, ts: l.ts }; });
     p.calendar = p.calendar || {};
-    var calHad = Object.prototype.hasOwnProperty.call(p.calendar, dateStr);
-    var calBefore = num(p.calendar[dateStr]);
+    var fromHad = hasOwn(p.calendar, fromKey), fromBefore = calOf(p, fromKey);
+    var toHad = hasOwn(p.calendar, toKey), toBefore = calOf(p, toKey);
     moved.forEach(function (l) {
       var d = new Date(l.ts);
       l.ts = new Date(base.getFullYear(), base.getMonth(), base.getDate(),
         d.getHours(), d.getMinutes(), d.getSeconds(), d.getMilliseconds()).getTime();
     });
     sortLogs(p);
-    if (alsoCal) {
-      p.calendar[dateStr] = Math.round((calBefore + total) * 10000) / 10000;
-    }
+    calAdd(p, fromKey, -total);      // v11 — 출발 날짜 달력 칸에서 빼고
+    calAdd(p, toKey, total);         //        도착 날짜 달력 칸에 더함
+    var fromAfter = calOf(p, fromKey), toAfter = calOf(p, toKey);
     ui.openDays[toKey] = true;        // 옮겨 간 날짜 묶음은 펼쳐서 확인시키기
     trimCalendar(p);
     save(); renderAll();
     var label = (base.getMonth() + 1) + '월 ' + base.getDate() + '일';
-    var msg = label + '로 ' + E.formatExp(total) + ' 옮겼어요 · 오늘 ' + E.formatExp(todayLogSum(p));
-    if (alsoCal) msg += ' · 달력 ' + E.formatExp(calBefore) + ' → ' + E.formatExp(p.calendar[dateStr]);
+    var msg = mmdd(fromKey) + '→' + label + '로 ' + E.formatExp(total) + ' 옮겼어요 · 달력 ' +
+      mmdd(fromKey) + ' ' + E.formatExp(fromBefore) + '→' + E.formatExp(fromAfter) + ' · ' +
+      mmdd(toKey) + ' ' + E.formatExp(toBefore) + '→' + E.formatExp(toAfter);
     toast(msg, function () {
       var q = P();
       backup.forEach(function (b) {
@@ -1714,10 +1813,9 @@
         if (l) l.ts = b.ts;
       });
       sortLogs(q);
-      if (alsoCal) {
-        if (calHad) q.calendar[dateStr] = calBefore;
-        else delete q.calendar[dateStr];
-      }
+      q.calendar = q.calendar || {};
+      if (fromHad) q.calendar[fromKey] = fromBefore; else delete q.calendar[fromKey];
+      if (toHad) q.calendar[toKey] = toBefore; else delete q.calendar[toKey];
       trimCalendar(q);
       save(); renderAll();
     });
@@ -1740,22 +1838,31 @@
     var l = p.logs.find(function (x) { return x.id === id; });
     if (!l) return;
     var back = l.ts;
+    var fromKey = calKey(new Date(l.ts));
     var target = shiftTsDay(l.ts, delta);
+    var toKey = calKey(new Date(target));
     /* ↦는 오늘보다 뒤(미래)로 못 감 */
-    if (delta > 0 && calKey(new Date(target)) > todayKey()) {
+    if (delta > 0 && toKey > todayKey()) {
       toast('오늘 기록은 내일로 넘기지 않아요 · 미래 기록은 만들 수 없어요.', null, true);
       return;
     }
+    if (toKey === fromKey) return;
     l.ts = target;
     sortLogs(p);
-    ui.openDays[calKey(new Date(target))] = true;   // 옮겨 간 날짜 묶음을 펼침
+    calAdd(p, fromKey, -l.eok);      // v11 — 출발 날짜 달력 칸에서 빼고
+    calAdd(p, toKey, l.eok);         //        도착 날짜 달력 칸에 더함
+    ui.openDays[toKey] = true;   // 옮겨 간 날짜 묶음을 펼침
     save(); renderAll();
     var y = new Date(target);
-    toast(E.formatExp(l.eok) + ' 기록을 ' + (y.getMonth() + 1) + '월 ' + y.getDate() + '일로 옮겼어요 · 오늘 ' + E.formatExp(todayLogSum(p)), function () {
+    toast(E.formatExp(l.eok) + ' 기록을 ' + (y.getMonth() + 1) + '월 ' + y.getDate() + '일로 옮겼어요 · 달력 ' +
+      mmdd(fromKey) + '→' + E.formatExp(calOf(p, fromKey)) + ' · ' + mmdd(toKey) + '→' + E.formatExp(calOf(p, toKey)), function () {
       var q = P();
       var x = q.logs.find(function (z) { return z.id === id; });
       if (!x) return;
-      x.ts = back; sortLogs(q); save(); renderAll();
+      x.ts = back; sortLogs(q);
+      calAdd(q, toKey, -x.eok);
+      calAdd(q, fromKey, x.eok);
+      save(); renderAll();
     });
   }
 
@@ -1771,7 +1878,7 @@
       btn.hidden = false;
       ui.dayMergeMode = 'pull';
       btn.innerHTML = '어제(' + (yd.getMonth() + 1) + '/' + yd.getDate() + ') 기록 <b>' + E.formatExp(yTotal) + '</b> 오늘로 가져오기' +
-        '<small>사냥 기록을 오늘로 옮기고 이 칸에 더해요 · 총 누적은 그대로</small>';
+        '<small>사냥 기록과 달력 어제 칸을 함께 오늘로 옮겨요 · 총 누적은 그대로</small>';
       return;
     }
     var total = date < todayKey() ? todayLogSum(p) : 0;
@@ -1780,14 +1887,63 @@
     btn.hidden = false;
     ui.dayMergeMode = 'push';
     btn.innerHTML = '오늘 기록 <b>' + E.formatExp(total) + '</b> 여기에 합치기' +
-      '<small>사냥 기록을 ' + (d.getMonth() + 1) + '/' + d.getDate() + '로 옮기고 이 칸에 더해요 · 오늘 0억</small>';
+      '<small>사냥 기록과 달력 오늘 칸을 ' + (d.getMonth() + 1) + '/' + d.getDate() + '로 옮겨요 · 여기 적어 둔 값에 더해져요</small>';
+  }
+
+  /* 날짜 모달 — 그날 위 사냥 기록이 몇 건·얼마인지 보여 주고, 달력 칸과 다르면 한 번에 맞추기 */
+  function setupDayLink(date) {
+    var box = $('dayLink');
+    if (!box) return;
+    var info = dayLogInfo(date);
+    box.hidden = false;
+    if (!info.n) {
+      box.innerHTML = '<span class="t">위 사냥 기록 <b>0건</b> · 이 칸은 직접 적는 값이에요</span>';
+      return;
+    }
+    var html = '<span class="t">위 사냥 기록 <b>' + info.n + '건</b> · 합계 <b>' + E.formatExp(info.sum) + '</b></span>';
+    if (Math.abs(info.cal - info.sum) < 0.0001) {
+      html += '<span class="same">달력과 같아요 ✓</span>';
+    } else {
+      if (info.cal > 0) html += '<span class="t">지금 칸 ' + E.formatExp(info.cal) + '</span>';
+      html += '<button type="button" class="btn sm dark" data-daysync="1">위 사냥 기록(' + E.formatExp(info.sum) + ')으로 맞추기</button>';
+    }
+    box.innerHTML = html;
+  }
+
+  /* 달력 칸을 그날 위 사냥 기록 합계로 바로 맞추기 (되돌리기 포함) */
+  function syncDayToLogs(date) {
+    date = date || dayEdit;
+    if (!date) return false;
+    var p = P(), info = dayLogInfo(date);
+    if (!(info.sum > 0)) {
+      toast('그날 위 사냥 기록이 없어요. 위에서 사냥 기록을 먼저 더해 주세요.', null, true);
+      return false;
+    }
+    p.calendar = p.calendar || {};
+    var had = hasOwn(p.calendar, date), back = num(p.calendar[date]);
+    if (Math.abs(back - info.sum) < 0.0001) return false;
+    p.calendar[date] = info.sum;
+    trimCalendar(p); save(); renderCalendar();
+    $('dayExp').value = E.formatExp(info.sum);
+    dayPreview();
+    try { $('dayDlg').close(); } catch (e) { /* 구형 브라우저 */ }
+    var d = dayStartOf(date);
+    toast((d.getMonth() + 1) + '월 ' + d.getDate() + '일 칸을 위 사냥 기록 ' + E.formatExp(info.sum) + '으로 맞췄어요.', function () {
+      var q = P();
+      q.calendar = q.calendar || {};
+      if (had) q.calendar[date] = back; else delete q.calendar[date];
+      trimCalendar(q); save(); renderCalendar();
+    });
+    return true;
   }
 
   /* ───────── 이벤트 ───────── */
   function bind() {
     // 프로필
     $('profileSelect').addEventListener('change', function (e) {
-      state.activeId = e.target.value; save(); clearEntry(); renderAll();
+      state.activeId = e.target.value;
+      fillTodayCell(P());          // v11 — 프로필을 바꾸면 그 프로필의 오늘 달력 칸도 맞춰 둠
+      save(); clearEntry(); renderAll();
     });
     $('btnNewProfile').addEventListener('click', function () {
       var p = seedProfile();
@@ -1920,8 +2076,8 @@
     $('btnClearLog').addEventListener('click', function () {
       var p = P();
       if (!p.logs.length) return;
-      if (!confirm('사냥 기록 ' + p.logs.length + '건을 모두 지울까요? (되돌릴 수 없어요)')) return;
-      p.logs = []; save(); renderAll(); toast('기록을 모두 지웠어요.');
+      if (!confirm('사냥 기록 ' + p.logs.length + '건을 모두 지울까요?\n달력에 직접 적어 둔 값은 그대로 두고, 위 사냥 기록이 더해 둔 만큼만 달력에서 빼요.')) return;
+      clearAllLogs();
     });
 
     // 월간 달력 — 월 이동 · 오늘 · 날짜 칸 누르면 입력 모달
@@ -1947,6 +2103,12 @@
       $('dayDlg').close();
       moveTodayLogs(date, true);
     });
+    if ($('dayLink')) {
+      $('dayLink').addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('[data-daysync]') : null;
+        if (b) syncDayToLogs(dayEdit);
+      });
+    }
     $('dayExp').addEventListener('input', dayPreview);
     $('dayExp').addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); saveDay(); }
@@ -2191,6 +2353,7 @@
         var profiles = src.profiles.map(normalizeProfile);
         var activeId = profiles.some(function (p) { return p.id === src.activeId; }) ? src.activeId : profiles[0].id;
         state = { v: 1, activeId: activeId, profiles: profiles };
+        fillTodayCells();          // v11 — 복원한 기록의 오늘 달력 칸도 맞춰 둠
         save(); clearEntry(); renderAll(); toast('백업을 복원했어요.');
       } catch (err) {
         toast('백업 파일을 읽지 못했어요. (JSON 확인)', null, true);
@@ -2453,6 +2616,7 @@
 
   /* ───────── 시작 ───────── */
   state = load();
+  if (fillTodayCells()) save();    // v11 — 오늘 위 기록은 있는데 달력 오늘 칸이 비어 있으면 채움
   if ($('appVer')) $('appVer').textContent = APP_VER;
   var startNow = new Date();
   ui.calY = startNow.getFullYear();
