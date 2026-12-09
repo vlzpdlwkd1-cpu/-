@@ -1116,7 +1116,7 @@
     ntDel(NT_CACHE);
     ntHide();
   }
-  function ntFetch(force){
+  function ntFetch(force, onFail){
     var api = ntApi(), code = ntCode(), dev = ntDev();
     if(!api || !code || !dev || !window.fetch) return;      /* 아직 인증 전 기기 — 조용히 넘어갑니다 */
     if(ntBusy) return;
@@ -1135,12 +1135,12 @@
         clearTimeout(timer); ntBusy = false;
         var body = String(txt).replace(/^\s*\)\]\}'[^\n]*\n/, ''), obj = null;
         try{ obj = JSON.parse(body); }catch(e){}
-        if(!obj || typeof obj !== 'object') return;         /* 응답을 못 읽으면 지금 배너를 그대로 둡니다 */
+        if(!obj || typeof obj !== 'object'){ if(onFail) onFail(); return; }  /* 응답을 못 읽으면 지금 배너를 그대로 둡니다 */
         if(obj.ok){ ntSave(obj.notice); ntShow(obj.notice); return; }
         /* 초대코드가 회수·타 기기·잠김이면 배너와 사본을 함께 지웁니다(초대 잠금과 같은 판정) */
         if(obj.reason === 'invalid' || obj.reason === 'already_used' || obj.reason === 'locked') ntClear();
       })
-      .catch(function(){ clearTimeout(timer); ntBusy = false; });   /* 오프라인 — 받아 둔 배너 유지 */
+      .catch(function(){ clearTimeout(timer); ntBusy = false; if(onFail) onFail(); });  /* 오프라인 — 받아 둔 배너 유지 */
   }
 
   /* 다른 화면(초대 잠금·회수)에서도 부를 수 있게 열어 둡니다 */
@@ -1158,9 +1158,15 @@
   });
 
   (function ntBoot(){
-    var cached = ntFromCache();
-    if(cached) ntShow(cached);              /* 오프라인·첫 화면 — 받아 둔 공지를 먼저 그립니다 */
-    ntFetch(true);
+    var cached = ntFromCache(), done = false;
+    function offline(){
+      if(done) return;
+      done = true;
+      if(cached) ntShow(cached);            /* 서버에 못 닿을 때만 받아 둔 공지를 보여 줍니다 */
+    }
+    /* 내려간 공지를 받아 둔 사본으로 잠깐 띄우지 않도록, 먼저 서버에 물어보고
+       실패(오프라인·응답 없음)했을 때만 캐시를 씁니다. */
+    ntFetch(true, offline);
     setInterval(function(){ if(ntCode() && !document.hidden) ntFetch(true); }, NT_GAP);
     document.addEventListener('visibilitychange', function(){ if(!document.hidden) ntFetch(false); });
     window.addEventListener('focus', function(){ ntFetch(false); });
