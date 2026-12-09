@@ -108,4 +108,7 @@
   /* 인증 기기에 자료가 오면 (열려 있으면) 바로 그립니다 */
   document.addEventListener('sangteol:protected', e => { apply(e.detail && e.detail.wifi); });
   if(window.Protected && window.Protected.data) apply(window.Protected.data.wifi);
+
+  /* v203 — 현장 퀵 뷰 왼쪽 카드가 같은 QR 원문으로 바로 그립니다(자료는 초대코드 서버 인증 그대로) */
+  window.__wifiQR = { svg: qrSvg, open: open };
 })();

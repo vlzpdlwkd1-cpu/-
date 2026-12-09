@@ -3955,17 +3955,34 @@
   .qv-res-i i{font-style:normal;font-size:10.5px;font-weight:800;color:var(--ink-faint);margin-left:auto;flex:none}
   .qv-res-e{padding:11px 12px;border:1px dashed var(--accent-line);border-radius:12px;background:rgba(255,255,255,.75);
     font-size:12px;font-weight:700;color:var(--ink-dim);line-height:1.5}
-  .qv-recent{flex:none;display:flex;gap:5px;flex-wrap:wrap}
-  .qv-recent[hidden]{display:none!important}
-  .qv-chip{border:1px solid var(--accent-line);background:#fff;color:var(--ink-dim);font:inherit;
-    font-size:12px;font-weight:800;letter-spacing:-.02em;padding:8px 12px;border-radius:999px;
-    max-width:49%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .qv-chip.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));border-color:transparent;color:#fff}
-  .qv-now{flex:none;display:flex;align-items:center;gap:8px;padding:1px 2px 0;flex-wrap:wrap}
-  .qv-now-t{min-width:0;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
-  .qv-now-t b{font-size:15.5px;font-weight:900;letter-spacing:-.03em;color:var(--ink);
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .qv-now-t span{font-size:10.5px;font-weight:800;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+  /* v203 — 검색창 아래 A안: ① 모델·용량·삼케플 컴팩트 카드 ② 그 아래 사내 Wi-Fi QR 2장 좌우
+     (최근 본 기종 칩 줄은 없앰 — 검색창으로 대신) */
+  .qva{flex:none;display:flex;flex-direction:column;gap:8px}
+  .qva-info{display:flex;flex-direction:column;gap:6px;padding:8px 10px 9px;border-radius:14px;
+    background:#fff;border:1px solid var(--accent-line);box-shadow:0 8px 18px -20px rgba(16,42,90,.9)}
+  .qva-l1{display:flex;align-items:flex-start;gap:6px;min-width:0}
+  .qva-l1 b{min-width:0;font:inherit;font-size:15px;line-height:1.22;font-weight:900;letter-spacing:-.03em;
+    color:var(--ink);white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+  .qva-code{flex:none;margin-top:2px;font-size:10px;font-weight:800;color:var(--ink-faint);
+    font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .qva-l1 .qv-caps{margin-left:auto;flex:none;display:flex;gap:3px;padding-top:1px}
+  .qva-l1 .qv-cap{font-size:9.5px;font-weight:850;padding:3px 6px;border-radius:8px}
+  .qva-l2{display:flex;align-items:center;gap:4px;min-width:0}
+  .qva-l2 .qv-cpb{flex:1 1 0;min-width:0;padding:5px 0;border-radius:8px;font-size:10px}
+  .qva-qrs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .qva-qrs[data-count="1"]{grid-template-columns:1fr}
+  .qva-qr{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;
+    padding:8px 9px 7px;border-radius:14px;border:1px solid var(--accent-line);background:#fff;font:inherit;
+    box-shadow:0 8px 18px -20px rgba(16,42,90,.9)}
+  .qva-qr:active{transform:scale(.99);background:var(--mint-key)}
+  .qva-qr.wide{grid-column:1/-1}
+  .qva-qr-h{display:flex;align-items:center;gap:3px;font-size:10px;font-weight:900;
+    color:var(--ink-dim);letter-spacing:-.03em;white-space:nowrap}
+  .qva-qr-b{display:flex;align-items:center;justify-content:center;width:100%;min-height:0}
+  .qva-qr-b svg{display:block;width:100%;height:auto;max-height:146px;border-radius:3px}
+  .qva-qrs[data-count="1"] .qva-qr-b svg{width:146px;max-width:100%;margin:0 auto}
+  .qva-qr-m{max-width:100%;font-size:9px;font-weight:800;color:var(--ink-faint);letter-spacing:-.02em;
+    line-height:1.3;text-align:center;word-break:break-all}
   .qv-caps{display:flex;gap:4px;margin-left:auto;flex:none}
   .qv-caps[hidden]{display:none!important}
   /* v152 — 퀵 뷰 삼케플·임직원 토글 (360 미니창에서도 한 줄에 다 보이게) */
@@ -3978,6 +3995,10 @@
   .qv-cpb.emp{flex:1.4 1 0}
   .qv-cpb.emp.on{background:linear-gradient(180deg,#3AA46B,#2F7D4F);box-shadow:0 4px 10px -8px rgba(47,125,79,.95)}
   .qv-cpb:active{transform:scale(.98)}
+  .qv-qr-lock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    width:100%;min-height:76px;padding:4px 2px;text-align:center;
+    font-size:9px;font-weight:750;line-height:1.35;color:var(--ink-faint)}
+  .qv-qr-lock b{font-size:15px;line-height:1}
   .qv-cap{border:1px solid var(--accent-line);background:#fff;color:var(--ink-dim);font:inherit;
     font-size:10.5px;font-weight:800;padding:5px 9px;border-radius:999px}
   .qv-cap.on{background:rgba(30,86,196,.12);color:var(--accent);border-color:var(--accent)}
@@ -4002,7 +4023,7 @@
     border:1px solid var(--accent-line);border-radius:10px;padding:6px 10px;
     font-size:10.5px;font-weight:800;color:var(--ink-dim);letter-spacing:-.02em}
   .qv-cut b{font-size:11.5px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
-  .qv-acts{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}
+  .qv-acts{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto}
   .qv-act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:58px;font:inherit;
     border:1px solid var(--accent-line);border-radius:13px;background:rgba(255,255,255,.96)}
   .qv-act span{font-size:17px;line-height:1}
@@ -4012,9 +4033,30 @@
     box-shadow:0 8px 16px -12px rgba(30,86,196,.95)}
   .qv-act.pri b{color:#fff}
   .qv-note{margin:2px 0 0;font-size:9.5px;line-height:1.45;font-weight:650;color:var(--ink-faint);text-align:center}
-  .qv-toast{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  .qv-toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    z-index:2;pointer-events:none;
     background:rgba(20,40,80,.92);color:#fff;font-size:11px;font-weight:800;padding:8px 15px;border-radius:999px}
   .qv-toast[hidden]{display:none!important}
+  /* v203 — 미니창·폰(≤600px): 시트가 창에 꽉 차게(위 반투명 여백 없음)
+     · 높이는 화면 높이 그대로 — 위에 남던 어두운 백드롭이 사라집니다.
+     · 화면에 붙으므로 위쪽 둥근 모서리와 드래그 손잡이는 없앱니다. */
+  @media (max-width:600px){
+    .qv-sheet{height:100dvh;max-height:100dvh;border-radius:0;border:0;padding-top:10px;
+      box-shadow:0 -18px 40px -30px rgba(10,26,58,.35)}
+    .qv-grip{display:none}
+    .qv-sheet{max-width:100%;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+  }
+  /* v203 — 데스크톱(≥601px): 꽉 찬 시트가 아니라 가운데에 뜨는 모달
+     · 폭 520px · 네 모서리 둥글게 · 바깥 여백 16px · 내용이 길면 모달 안에서만 스크롤 */
+  @media (min-width:601px){
+    .qv{align-items:center;padding:16px}
+    .qv-sheet{height:auto;max-height:calc(100dvh - 32px);max-width:520px;border-radius:22px;
+      border:1px solid rgba(255,255,255,.9);padding:6px 14px 14px;
+      box-shadow:0 26px 64px -28px rgba(10,26,58,.62)}
+    .qv-grip{display:none}
+  }
+  /* 퀵 뷰 위에서 QR 을 누르면 기존 Wi-Fi 창이 위로 올라옵니다(가려지지 않게) */
+  body.qv-open .wmodal{z-index:90}
 
   /* ── v135 · 동료 제보 유형(단가 오류 / 모델 누락 / 정보·기능 제안) ── */
   .rpr-types{display:flex;gap:5px;flex-wrap:wrap}

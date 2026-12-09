@@ -3965,17 +3965,34 @@
   .qv-res-i i{font-style:normal;font-size:10.5px;font-weight:800;color:var(--ink-faint);margin-left:auto;flex:none}
   .qv-res-e{padding:11px 12px;border:1px dashed var(--accent-line);border-radius:12px;background:rgba(255,255,255,.75);
     font-size:12px;font-weight:700;color:var(--ink-dim);line-height:1.5}
-  .qv-recent{flex:none;display:flex;gap:5px;flex-wrap:wrap}
-  .qv-recent[hidden]{display:none!important}
-  .qv-chip{border:1px solid var(--accent-line);background:#fff;color:var(--ink-dim);font:inherit;
-    font-size:12px;font-weight:800;letter-spacing:-.02em;padding:8px 12px;border-radius:999px;
-    max-width:49%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .qv-chip.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));border-color:transparent;color:#fff}
-  .qv-now{flex:none;display:flex;align-items:center;gap:8px;padding:1px 2px 0;flex-wrap:wrap}
-  .qv-now-t{min-width:0;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
-  .qv-now-t b{font-size:15.5px;font-weight:900;letter-spacing:-.03em;color:var(--ink);
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .qv-now-t span{font-size:10.5px;font-weight:800;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+  /* v203 — 검색창 아래 A안: ① 모델·용량·삼케플 컴팩트 카드 ② 그 아래 사내 Wi-Fi QR 2장 좌우
+     (최근 본 기종 칩 줄은 없앰 — 검색창으로 대신) */
+  .qva{flex:none;display:flex;flex-direction:column;gap:8px}
+  .qva-info{display:flex;flex-direction:column;gap:6px;padding:8px 10px 9px;border-radius:14px;
+    background:#fff;border:1px solid var(--accent-line);box-shadow:0 8px 18px -20px rgba(16,42,90,.9)}
+  .qva-l1{display:flex;align-items:flex-start;gap:6px;min-width:0}
+  .qva-l1 b{min-width:0;font:inherit;font-size:15px;line-height:1.22;font-weight:900;letter-spacing:-.03em;
+    color:var(--ink);white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+  .qva-code{flex:none;margin-top:2px;font-size:10px;font-weight:800;color:var(--ink-faint);
+    font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .qva-l1 .qv-caps{margin-left:auto;flex:none;display:flex;gap:3px;padding-top:1px}
+  .qva-l1 .qv-cap{font-size:9.5px;font-weight:850;padding:3px 6px;border-radius:8px}
+  .qva-l2{display:flex;align-items:center;gap:4px;min-width:0}
+  .qva-l2 .qv-cpb{flex:1 1 0;min-width:0;padding:5px 0;border-radius:8px;font-size:10px}
+  .qva-qrs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .qva-qrs[data-count="1"]{grid-template-columns:1fr}
+  .qva-qr{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;
+    padding:8px 9px 7px;border-radius:14px;border:1px solid var(--accent-line);background:#fff;font:inherit;
+    box-shadow:0 8px 18px -20px rgba(16,42,90,.9)}
+  .qva-qr:active{transform:scale(.99);background:var(--mint-key)}
+  .qva-qr.wide{grid-column:1/-1}
+  .qva-qr-h{display:flex;align-items:center;gap:3px;font-size:10px;font-weight:900;
+    color:var(--ink-dim);letter-spacing:-.03em;white-space:nowrap}
+  .qva-qr-b{display:flex;align-items:center;justify-content:center;width:100%;min-height:0}
+  .qva-qr-b svg{display:block;width:100%;height:auto;max-height:146px;border-radius:3px}
+  .qva-qrs[data-count="1"] .qva-qr-b svg{width:146px;max-width:100%;margin:0 auto}
+  .qva-qr-m{max-width:100%;font-size:9px;font-weight:800;color:var(--ink-faint);letter-spacing:-.02em;
+    line-height:1.3;text-align:center;word-break:break-all}
   .qv-caps{display:flex;gap:4px;margin-left:auto;flex:none}
   .qv-caps[hidden]{display:none!important}
   /* v152 — 퀵 뷰 삼케플·임직원 토글 (360 미니창에서도 한 줄에 다 보이게) */
@@ -3988,6 +4005,10 @@
   .qv-cpb.emp{flex:1.4 1 0}
   .qv-cpb.emp.on{background:linear-gradient(180deg,#3AA46B,#2F7D4F);box-shadow:0 4px 10px -8px rgba(47,125,79,.95)}
   .qv-cpb:active{transform:scale(.98)}
+  .qv-qr-lock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    width:100%;min-height:76px;padding:4px 2px;text-align:center;
+    font-size:9px;font-weight:750;line-height:1.35;color:var(--ink-faint)}
+  .qv-qr-lock b{font-size:15px;line-height:1}
   .qv-cap{border:1px solid var(--accent-line);background:#fff;color:var(--ink-dim);font:inherit;
     font-size:10.5px;font-weight:800;padding:5px 9px;border-radius:999px}
   .qv-cap.on{background:rgba(30,86,196,.12);color:var(--accent);border-color:var(--accent)}
@@ -4012,7 +4033,7 @@
     border:1px solid var(--accent-line);border-radius:10px;padding:6px 10px;
     font-size:10.5px;font-weight:800;color:var(--ink-dim);letter-spacing:-.02em}
   .qv-cut b{font-size:11.5px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
-  .qv-acts{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}
+  .qv-acts{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto}
   .qv-act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:58px;font:inherit;
     border:1px solid var(--accent-line);border-radius:13px;background:rgba(255,255,255,.96)}
   .qv-act span{font-size:17px;line-height:1}
@@ -4022,9 +4043,30 @@
     box-shadow:0 8px 16px -12px rgba(30,86,196,.95)}
   .qv-act.pri b{color:#fff}
   .qv-note{margin:2px 0 0;font-size:9.5px;line-height:1.45;font-weight:650;color:var(--ink-faint);text-align:center}
-  .qv-toast{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  .qv-toast{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    z-index:2;pointer-events:none;
     background:rgba(20,40,80,.92);color:#fff;font-size:11px;font-weight:800;padding:8px 15px;border-radius:999px}
   .qv-toast[hidden]{display:none!important}
+  /* v203 — 미니창·폰(≤600px): 시트가 창에 꽉 차게(위 반투명 여백 없음)
+     · 높이는 화면 높이 그대로 — 위에 남던 어두운 백드롭이 사라집니다.
+     · 화면에 붙으므로 위쪽 둥근 모서리와 드래그 손잡이는 없앱니다. */
+  @media (max-width:600px){
+    .qv-sheet{height:100dvh;max-height:100dvh;border-radius:0;border:0;padding-top:10px;
+      box-shadow:0 -18px 40px -30px rgba(10,26,58,.35)}
+    .qv-grip{display:none}
+    .qv-sheet{max-width:100%;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+  }
+  /* v203 — 데스크톱(≥601px): 꽉 찬 시트가 아니라 가운데에 뜨는 모달
+     · 폭 520px · 네 모서리 둥글게 · 바깥 여백 16px · 내용이 길면 모달 안에서만 스크롤 */
+  @media (min-width:601px){
+    .qv{align-items:center;padding:16px}
+    .qv-sheet{height:auto;max-height:calc(100dvh - 32px);max-width:520px;border-radius:22px;
+      border:1px solid rgba(255,255,255,.9);padding:6px 14px 14px;
+      box-shadow:0 26px 64px -28px rgba(10,26,58,.62)}
+    .qv-grip{display:none}
+  }
+  /* 퀵 뷰 위에서 QR 을 누르면 기존 Wi-Fi 창이 위로 올라옵니다(가려지지 않게) */
+  body.qv-open .wmodal{z-index:90}
 
   /* ── v135 · 동료 제보 유형(단가 오류 / 모델 누락 / 정보·기능 제안) ── */
   .rpr-types{display:flex;gap:5px;flex-wrap:wrap}
@@ -5934,8 +5976,8 @@ window.__SB_DATA__ = {"repair-prices":[
    132000,
    224000
   ],
-  "octa": 622000,
-  "refurbD": 463000,
+  "octa": 624000,
+  "refurbD": 465000,
   "bat": 134000,
   "back": 72500,
   "mb": {
@@ -5987,8 +6029,8 @@ window.__SB_DATA__ = {"repair-prices":[
    123000,
    206000
   ],
-  "octa": 566000,
-  "refurbD": 422000,
+  "octa": 571000,
+  "refurbD": 427000,
   "bat": 135000,
   "back": 72500,
   "mb": {
@@ -6018,7 +6060,7 @@ window.__SB_DATA__ = {"repair-prices":[
    174000
   ],
   "octa": 546000,
-  "refurbD": 408000,
+  "refurbD": 412000,
   "bat": 120000,
   "back": 79500,
   "mb": {
@@ -6164,7 +6206,8 @@ window.__SB_DATA__ = {"repair-prices":[
    129000,
    160000
   ],
-  "octa": 264000,
+  "octa": 265000,
+  "refurbD": 207000,
   "bat": 146000,
   "back": 41500,
   "mb": {
@@ -6218,8 +6261,8 @@ window.__SB_DATA__ = {"repair-prices":[
    129000,
    160000
   ],
-  "octa": 259000,
-  "refurbD": 201000,
+  "octa": 261000,
+  "refurbD": 203000,
   "bat": 149000,
   "back": 41500,
   "mb": {
@@ -6247,7 +6290,8 @@ window.__SB_DATA__ = {"repair-prices":[
    129000,
    160000
   ],
-  "octa": 259000,
+  "octa": 261000,
+  "refurbD": 203000,
   "bat": 120500,
   "back": 35500,
   "mb": {
@@ -7547,16 +7591,16 @@ window.__SB_DATA__ = {"repair-prices":[
   }
  }
 ],"price-meta":{
-  "basis": "2026-12-08",
+  "basis": "2026-12-09",
   "checked": "2026-12-07",
   "models": 117,
   "source": "삼성전자서비스 AI CS Bot 공개 단가 (chat?channel_id=PCB)",
   "schedule": "매주 월요일 자동 대조",
   "note": "basis=단가 기준일(값을 모은 날) · checked=최근 대조일(공식 공개 단가와 다시 맞춰 본 날)"
 },"price-changes":{
-  "basis": "2026-12-08",
+  "basis": "2026-12-09",
   "checked": "2026-12-07",
-  "summary": "2026.12.08 동료 제보 반영 · 변동 3건(갤럭시 Z 플립7 FE 후면커버 인하 · 갤럭시 S24 배터리 인상 · 갤럭시 S25 배터리 인상) · AI CS Bot 최근 대조 2026.12.07",
+  "summary": "2026.12.09 동료 제보 반영 · 변동 11건(폴드·플립 6종 UB·리퍼 R UB 단가) · AI CS Bot 최근 대조 2026.12.07",
   "changes": [
     {
       "model": "SM-F776N",
@@ -7961,6 +8005,116 @@ window.__SB_DATA__ = {"repair-prices":[
       "after": 78000,
       "diff": 2000,
       "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F731N",
+      "name": "갤럭시 Z 플립5",
+      "part": "옥타 단품수리",
+      "type": "up",
+      "before": 259000,
+      "after": 261000,
+      "diff": 2000,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F731N",
+      "name": "갤럭시 Z 플립5",
+      "part": "리퍼 단품",
+      "type": "new",
+      "before": null,
+      "after": 203000,
+      "diff": null,
+      "note": "동료 제보 반영 · 리퍼자재(R UB) 단가 신규 반영"
+    },
+    {
+      "model": "SM-F741N",
+      "name": "갤럭시 Z 플립6",
+      "part": "옥타 단품수리",
+      "type": "up",
+      "before": 259000,
+      "after": 261000,
+      "diff": 2000,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F741N",
+      "name": "갤럭시 Z 플립6",
+      "part": "리퍼 단품",
+      "type": "up",
+      "before": 201000,
+      "after": 203000,
+      "diff": 2000,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F766N",
+      "name": "갤럭시 Z 플립7",
+      "part": "옥타 단품수리",
+      "type": "up",
+      "before": 264000,
+      "after": 265000,
+      "diff": 1000,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F766N",
+      "name": "갤럭시 Z 플립7",
+      "part": "리퍼 단품",
+      "type": "new",
+      "before": null,
+      "after": 207000,
+      "diff": null,
+      "note": "동료 제보 반영 · 리퍼자재(R UB) 단가 신규 반영"
+    },
+    {
+      "model": "SM-F946N",
+      "name": "갤럭시 Z 폴드5",
+      "part": "리퍼 단품",
+      "type": "up",
+      "before": 408000,
+      "after": 412000,
+      "diff": 4000,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F956N",
+      "name": "갤럭시 Z 폴드6",
+      "part": "옥타 단품수리",
+      "type": "up",
+      "before": 566000,
+      "after": 571000,
+      "diff": 5000,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F956N",
+      "name": "갤럭시 Z 폴드6",
+      "part": "리퍼 단품",
+      "type": "up",
+      "before": 422000,
+      "after": 427000,
+      "diff": 5000,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F966N",
+      "name": "갤럭시 Z 폴드7",
+      "part": "옥타 단품수리",
+      "type": "up",
+      "before": 622000,
+      "after": 624000,
+      "diff": 2000,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F966N",
+      "name": "갤럭시 Z 폴드7",
+      "part": "리퍼 단품",
+      "type": "up",
+      "before": 463000,
+      "after": 465000,
+      "diff": 2000,
+      "note": "동료 제보 반영"
     }
   ]
 }};
@@ -7975,7 +8129,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v202';
+  var VER = 'v203';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -8629,7 +8783,7 @@ window.__SB_DATA__ = {"repair-prices":[
           <input class="rpr-in" id="rpRepSubject" type="text" maxlength="40" autocomplete="off" placeholder="예: 갤럭시 S26 기본형 (SM-S942N)">
         </div>
         <label class="rpr-lab" for="rpRepMemo">메모</label>
-        <textarea class="rpr-ta" id="rpRepMemo" rows="3" maxlength="200" placeholder="예: S26 울트라 배터리값 틀림 69000이 아니라 71000임"></textarea>
+        <textarea class="rpr-ta" id="rpRepMemo" rows="3" maxlength="1000" placeholder="예: S26 울트라 배터리값 틀림 69000이 아니라 71000임"></textarea>
         <div class="rpr-msg" id="rpRepMsg" role="status" aria-live="polite"></div>
         <div class="rpr-foot">
           <button class="rpr-cancel" type="button" id="rpRepCancel">취소</button>
@@ -10904,20 +11058,27 @@ window.__SB_DATA__ = {"repair-prices":[
     </div>
     <div class="qv-res" id="qvRes" role="listbox" aria-label="검색 결과" hidden></div>
 
-    <div class="qv-recent" id="qvRecent" role="group" aria-label="최근 본 기종"></div>
+    <!-- v203 — 검색창 바로 아래 A안: 모델·용량·삼케플 컴팩트 카드 → 사내 Wi-Fi QR 2장 좌우 나란히 (최근 본 기종 칩 줄은 없앰) -->
+    <div class="qva">
+      <div class="qva-info">
+        <div class="qva-l1">
+          <b id="qvName">–</b>
+          <span class="qva-code" id="qvCode"></span>
+          <span class="qv-caps" id="qvCaps" hidden></span>
+        </div>
+        <!-- v152 — 퀵 뷰 삼케플·임직원 토글: 누르면 아래 카드 금액이 고객 부담금으로 바뀝니다 -->
+        <div class="qva-l2" id="qvCp" role="group" aria-label="삼케플 자기부담 비율 · 임직원 할인">
+          <span class="qv-cp-l">삼케플</span>
+          <button class="qv-cpb" type="button" data-qcp="15" aria-pressed="false">15%</button>
+          <button class="qv-cpb" type="button" data-qcp="20" aria-pressed="false">20%</button>
+          <button class="qv-cpb" type="button" data-qcp="25" aria-pressed="false">25%</button>
+          <button class="qv-cpb emp" type="button" data-qcp="emp" aria-pressed="false">임직원</button>
+        </div>
+      </div>
+      <!-- 사내 Wi-Fi QR — 서버 인증 자료의 nets 를 전부(최대 2장: 5G · 2.4G) 좌우로 그립니다 -->
+      <div class="qva-qrs" id="qvQrs" data-count="0" aria-label="센터 Wi-Fi QR"></div>
+    </div>
 
-    <div class="qv-now">
-      <div class="qv-now-t"><b id="qvName">–</b><span id="qvCode"></span></div>
-      <span class="qv-caps" id="qvCaps" hidden></span>
-    </div>
-    <!-- v152 — 퀵 뷰 삼케플·임직원 토글: 누르면 아래 카드 금액이 고객 부담금으로 바뀝니다 -->
-    <div class="qv-cp" id="qvCp" role="group" aria-label="삼케플 자기부담 비율 · 임직원 할인">
-      <span class="qv-cp-l">삼케플</span>
-      <button class="qv-cpb" type="button" data-qcp="15" aria-pressed="false">15%</button>
-      <button class="qv-cpb" type="button" data-qcp="20" aria-pressed="false">20%</button>
-      <button class="qv-cpb" type="button" data-qcp="25" aria-pressed="false">25%</button>
-      <button class="qv-cpb emp" type="button" data-qcp="emp" aria-pressed="false">임직원</button>
-    </div>
     <div class="qv-cards" id="qvCards"></div>
     <div class="qv-cuts" id="qvCuts" hidden></div>
 
@@ -11041,7 +11202,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v202</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v203</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -11119,7 +11280,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v202';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v203';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -19736,6 +19897,9 @@ var qrcode = function() {
   /* 인증 기기에 자료가 오면 (열려 있으면) 바로 그립니다 */
   document.addEventListener('sangteol:protected', e => { apply(e.detail && e.detail.wifi); });
   if(window.Protected && window.Protected.data) apply(window.Protected.data.wifi);
+
+  /* v203 — 현장 퀵 뷰 왼쪽 카드가 같은 QR 원문으로 바로 그립니다(자료는 초대코드 서버 인증 그대로) */
+  window.__wifiQR = { svg: qrSvg, open: open };
 })();
 </script>
 <script>
@@ -20776,7 +20940,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v202';
+  var PING_VER = 'v203';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -21497,7 +21661,7 @@ window.VisitPing = (function(){
   function repSend(){
     var c = repCurrent();
     var amount = String(repAmountEl.value || '').replace(/[^0-9]/g, '');
-    var memo = String(repMemoEl.value || '').trim().slice(0, 200);
+    var memo = String(repMemoEl.value || '').trim().slice(0, 1000);
     var subject = String((repSubjectEl && repSubjectEl.value) || '').trim().slice(0, 40);
     /* v136 — 기종·부품 선택을 강제하지 않습니다. 단가 오류는 금액이나 메모 하나면 충분합니다.
        v171 — 부품을 고르지 않으면 어느 부품인지 메모에 적게 해서 엉뚱한 부품으로 접수되지 않게 합니다. */
@@ -21538,6 +21702,9 @@ window.VisitPing = (function(){
       + '&category=' + encodeURIComponent(repType)
       + '&ver=' + encodeURIComponent(repVer())
       + '&_=' + Date.now();
+    /* v203 — 제보 메모 1,000자: 주소(URL)가 너무 길어지지 않게 200자를 넘으면 POST 로 보냅니다.
+       서버(Code.gs v178)는 GET·POST 모두 같은 reportPrice_ 로 받고 메모를 1,000자까지 저장합니다. */
+    var memoLong = sendMemo.length > 200;
     function done(ok, msg){
       if(repSendEl) repSendEl.disabled = false;
       if(ok){ repSetMsg(msg || '보냈습니다 · 반영해 주셔서 고맙습니다'); setTimeout(repClose, 1200); }
@@ -21546,8 +21713,43 @@ window.VisitPing = (function(){
     if(repSendEl) repSendEl.disabled = true;
     repSetMsg('보내는 중…');
     if(!(window.fetch && window.Promise)){ done(false, '이 브라우저에서는 제보를 보낼 수 없습니다'); return; }
-    var ctrl = null, opts = { method: 'GET', cache: 'no-store', redirect: 'follow' };
+    var ctrl = null, opts;
+    if(memoLong){
+      url = api + '?action=reportprice';
+      opts = { method: 'POST', cache: 'no-store', redirect: 'follow',
+               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+               body: JSON.stringify({ action: 'reportprice', code: code, deviceId: dev, model: sendModel,
+                 part: sendPart, shown: sendShown, amount: sendAmount, memo: sendMemo,
+                 category: repType, ver: repVer() }) };
+    } else {
+      opts = { method: 'GET', cache: 'no-store', redirect: 'follow' };
+    }
     try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
+    /* 서버가 아직 v178 이전(doPost 에 reportprice 없음)이면 POST 가 bad_action 으로 돌아옵니다.
+       그때는 예전처럼 GET 으로 200자까지만 접수하고, 잘렸다는 사실을 숨기지 않고 알려 줍니다. */
+    function retryOldServer(){
+      var shortUrl = api + '?action=reportPrice'
+        + '&code=' + encodeURIComponent(code)
+        + '&deviceId=' + encodeURIComponent(dev)
+        + '&model=' + encodeURIComponent(sendModel)
+        + '&part=' + encodeURIComponent(sendPart)
+        + '&shown=' + encodeURIComponent(sendShown)
+        + '&amount=' + encodeURIComponent(sendAmount)
+        + '&memo=' + encodeURIComponent(sendMemo.slice(0, 200))
+        + '&category=' + encodeURIComponent(repType)
+        + '&ver=' + encodeURIComponent(repVer())
+        + '&_=' + Date.now();
+      fetch(shortUrl, { method: 'GET', cache: 'no-store', redirect: 'follow' })
+        .then(function(r){ return r.text(); })
+        .then(function(txt){
+          var body = String(txt).replace(/^\s*\)\]\}'[^\n]*\n/, '');
+          var o2 = null;
+          try{ o2 = JSON.parse(body); }catch(e){}
+          if(o2 && o2.ok){ done(true, '보냈습니다 · 지금은 서버가 예전 버전이라 메모는 200자까지만 접수했습니다'); return; }
+          done(false, (o2 && o2.message) || '보내지 못했습니다 · 잠시 뒤 다시 시도해 주세요', true);
+        })
+        .catch(function(){ done(false, '보내지 못했습니다 · 잠시 뒤 다시 시도해 주세요', true); });
+    }
     var timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} done(false, '서버 응답이 없습니다 · 잠시 뒤 다시 시도해 주세요'); }, 12000);
     fetch(url, opts)
       .then(function(r){ return r.text(); })
@@ -21561,6 +21763,7 @@ window.VisitPing = (function(){
         if(obj && (obj.reason === 'invalid' || obj.reason === 'already_used')){
           done(false, '초대코드 인증이 풀렸습니다 · 앱을 새로고침한 뒤 다시 시도해 주세요'); return;
         }
+        if(memoLong && (!obj || obj.reason === 'bad_action')){ retryOldServer(); return; }
         done(false);
       })
       .catch(function(){ clearTimeout(timer); done(false); });
@@ -21946,9 +22149,10 @@ window.VisitPing = (function(){
    · v157 — 머리 툴바 [🔍 검색] 바로 왼쪽의 전역 [⚡ 퀵뷰](qvTopBtn)도 같은 패널을 엽니다.
      어느 탭에서든 한 번에 열려서, 02 예상수리비까지 가지 않아도 됩니다.
    · 담긴 것
-       ① 기종 검색 + 최근 본 기종 칩(최대 4개 · 이 기기 localStorage 에만)
-       ② 핵심 수리비 카드 — 액정(반납/미반납) · 배터리 · 후면 · 메인보드 · 동시 교체 차감
-       ③ 엄지 영역 원탭 — 수리모드(05) · 유심 안내(05) · 제보하기
+       ① 기종 검색 (검색창에 치면 바로 아래에 모델이 뜹니다)
+       ② v203 — 검색창 아래 A안: 모델명/모델코드 + 용량 + 삼케플 컴팩트 카드 → 그 아래 사내 Wi-Fi QR 2장(5G·2.4G) 좌우
+       ③ 핵심 수리비 카드 — 액정(반납/미반납) · 배터리 · 후면 · 메인보드 · 동시 교체 차감
+       ④ 엄지 영역 원탭 — 수리모드(05) · 유심 안내(05) · 제보하기
    · 값은 02 예상수리비와 같은 단가표(window.__repairIndex · __repairQuick)에서만 옵니다.
      서버로 보내는 것은 없고, 고른 기종은 02 화면과 같은 선택으로 맞춥니다.
    · 카드를 누르면 그 금액 한 줄이 복사됩니다(현장에서 메신저에 붙여 넣기용). */
@@ -21969,7 +22173,7 @@ window.VisitPing = (function(){
   var input = document.getElementById('qvQ');
   var clearBtn = document.getElementById('qvQClear');
   var resEl = document.getElementById('qvRes');
-  var recentEl = document.getElementById('qvRecent');
+  var qrsEl = document.getElementById('qvQrs');
   var nameEl = document.getElementById('qvName');
   var codeEl = document.getElementById('qvCode');
   var capsEl = document.getElementById('qvCaps');
@@ -21979,8 +22183,6 @@ window.VisitPing = (function(){
   var noteEl = document.getElementById('qvNote');
   var cpEl = document.getElementById('qvCp');   /* v152 — 삼케플·임직원 토글 */
 
-  var RECENT_KEY = 'sangteol.qvRecent.v1';
-  var RECENT_MAX = 4;
   var cur = '';        /* 지금 보고 있는 기종 코드 */
   var cap = '';        /* 메인보드 용량 */
   var hits = [];       /* 검색 결과 */
@@ -22004,21 +22206,55 @@ window.VisitPing = (function(){
     return null;
   }
 
-  /* ── 최근 본 기종 (이 기기 안에만) ── */
-  function readRecent(){
-    try{
-      var raw = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
-      return Object.prototype.toString.call(raw) === '[object Array]' ? raw : [];
-    }catch(e){ return []; }
+  /* ── v203 — 사내 Wi-Fi QR 2장 (자료·인증은 상단 📶 Wi-Fi 와 같은 서버 자료 그대로) ──
+     · 서버 자료의 nets 를 전부(최대 2개: 5G · 2.4G) 좌우로 그립니다 — 첫 번째만 그리던 것을 고쳤습니다.
+     · 자료가 없으면 잠금 안내 카드 한 장, 있으면 그 자리에서 바로 QR 을 그립니다.
+     · 카드를 누르면 기존 Wi-Fi 창(크게 보기)이 열립니다. */
+  function wifiNets(){
+    var d = (window.Protected && window.Protected.data) || null;
+    var nets = (d && d.wifi && d.wifi.nets) || [];
+    return nets.length ? nets.slice(0, 2) : [];
   }
-  function saveRecent(list){
-    try{ localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, RECENT_MAX))); }catch(e){}
+  function bandOf(ssid){
+    var s = String(ssid || '');
+    if(/2\s*[._-]?\s*4/i.test(s)) return '2.4G';
+    if(/5\s*g/i.test(s)) return '5G';
+    return '';
   }
-  function pushRecent(code){
-    if(!code) return;
-    var list = readRecent().filter(function(c){ return c && c !== code; });
-    list.unshift(code);
-    saveRecent(list);
+  function lockMsg(){
+    var st = (window.Protected && window.Protected.state) || 'idle';
+    return st === 'loading' ? '불러오는 중…'
+      : st === 'locked' ? '초대코드 인증 후 표시'
+      : st === 'error' ? '지금은 불러올 수 없어요'
+      : 'Wi-Fi QR 준비 중';
+  }
+  function qrCard(net){
+    var svg = (window.__wifiQR && window.__wifiQR.svg) ? window.__wifiQR.svg(net.u) : '';
+    var band = bandOf(net.ssid);
+    return '<button class="qva-qr" type="button" data-wifi="1" aria-haspopup="dialog" aria-controls="wifiModal"' +
+      ' aria-label="' + esc(net.ssid || 'Wi-Fi') + ' QR 크게 보기">' +
+      '<span class="qva-qr-h"><span aria-hidden="true">📶</span> Wi-Fi' + (band ? ' ' + band : '') + '</span>' +
+      '<span class="qva-qr-b">' + (svg || ('<span class="qv-qr-lock"><b aria-hidden="true">🔒</b>' + esc(lockMsg()) + '</span>')) + '</span>' +
+      '<span class="qva-qr-m">' + esc(net.ssid || 'Wi-Fi') + ' · 탭하면 크게</span></button>';
+  }
+  function renderQr(){
+    if(!qrsEl) return;
+    var nets = wifiNets();
+    if(nets.length){
+      qrsEl.setAttribute('data-count', String(nets.length));
+      qrsEl.innerHTML = nets.map(qrCard).join('');
+      return;
+    }
+    qrsEl.setAttribute('data-count', '0');
+    qrsEl.innerHTML = '<button class="qva-qr wide" type="button" data-wifi="1" aria-haspopup="dialog" aria-controls="wifiModal" aria-label="센터 Wi-Fi QR 크게 보기">' +
+      '<span class="qva-qr-h"><span aria-hidden="true">📶</span> Wi-Fi QR</span>' +
+      '<span class="qva-qr-b"><span class="qv-qr-lock"><b aria-hidden="true">🔒</b>' + esc(lockMsg()) + '</span></span>' +
+      '<span class="qva-qr-m">탭하면 크게</span></button>';
+  }
+  function openWifi(){
+    if(window.__wifiQR && window.__wifiQR.open){ window.__wifiQR.open(); return; }
+    var wb = document.getElementById('wifiBtn');
+    if(wb){ try{ wb.click(); }catch(e){} }
   }
 
   /* ── 패널 열기/닫기 ── */
@@ -22028,6 +22264,7 @@ window.VisitPing = (function(){
     open = true;
     opener = from || btn || rpBtn;
     panel.hidden = false;
+    try{ document.body.classList.add('qv-open'); }catch(e){}
     if(btn) btn.setAttribute('aria-expanded', 'true');
     if(rpBtn) rpBtn.setAttribute('aria-expanded', 'true');
     if(topBtn) topBtn.setAttribute('aria-expanded', 'true');
@@ -22035,15 +22272,15 @@ window.VisitPing = (function(){
       var last = (window.__repairSelected && window.__repairSelected()) || '';
       cur = last || ((index()[0] || {}).model || '');
     }
-    /* 지금 보고 있는 기종도 '최근 본 기종' — 처음 열었을 때도 칩이 보이게 */
-    pushRecent(cur);
     renderAll();
+    if(!wifiNets().length){ try{ if(window.Protected && !window.Protected.data) window.Protected.refresh(); }catch(e){} }
     try{ panel.querySelector('.qv-sheet').scrollTop = 0; }catch(e){}
   }
   function closePanel(focusBack){
     if(!open) return;
     open = false;
     panel.hidden = true;
+    try{ document.body.classList.remove('qv-open'); }catch(e){}
     if(btn) btn.setAttribute('aria-expanded', 'false');
     if(rpBtn) rpBtn.setAttribute('aria-expanded', 'false');
     if(topBtn) topBtn.setAttribute('aria-expanded', 'false');
@@ -22089,17 +22326,6 @@ window.VisitPing = (function(){
       return '<button class="qv-res-i" type="button" role="option" data-i="' + i + '">' +
         '<b>' + esc(h.name) + '</b><i>' + esc(h.model) + '</i></button>';
     }).join('');
-  }
-  function renderRecent(){
-    if(!recentEl) return;
-    var list = readRecent().filter(function(c){ return !!byCode(c); }).slice(0, RECENT_MAX);
-    var now = cur;
-    recentEl.innerHTML = list.map(function(c){
-      var m = byCode(c);
-      return '<button class="qv-chip' + (c === now ? ' on' : '') + '" type="button" data-code="' + esc(c) + '">' +
-        esc(m ? m.name : c) + '</button>';
-    }).join('');
-    recentEl.hidden = !list.length;
   }
 
   /* ── v152 — 부품 금액을 고객 부담금으로 바꾸기 ──
@@ -22196,7 +22422,7 @@ window.VisitPing = (function(){
     }).join('');
   }
   function renderAll(){
-    if(!recentEl) return;
+    if(!cardsEl) return;
     var d = (cur && window.__repairQuick) ? window.__repairQuick(cur, cap) : null;
     if(d){
       cap = d.cap || cap;
@@ -22209,7 +22435,7 @@ window.VisitPing = (function(){
     renderCaps(d);
     renderCards(d);
     renderCuts(d);
-    renderRecent();
+    renderQr();
     if(noteEl){
       noteEl.textContent = !d
         ? '기종을 고르면 핵심 수리비가 바로 나옵니다'
@@ -22227,7 +22453,6 @@ window.VisitPing = (function(){
     cur = code;
     cap = '';
     if(window.__repairJump) window.__repairJump(code);   /* 02 화면 선택도 같이 맞춥니다 */
-    pushRecent(code);
     if(input){ input.value = ''; if(clearBtn) clearBtn.classList.remove('on'); }
     setResults([], '');
     renderAll();
@@ -22262,7 +22487,12 @@ window.VisitPing = (function(){
   if(closeBtn) closeBtn.addEventListener('click', function(){ closePanel(); });
   if(scrim) scrim.addEventListener('click', function(){ closePanel(); });
   document.addEventListener('keydown', function(e){
-    if(open && (e.key === 'Escape' || e.key === 'Esc')){ e.preventDefault(); closePanel(); }
+    if(open && (e.key === 'Escape' || e.key === 'Esc')){
+      /* Wi-Fi QR 크게 보기 창이 위에 떠 있으면 그 창만 닫습니다 */
+      var wm = document.getElementById('wifiModal');
+      if(wm && !wm.hidden) return;
+      e.preventDefault(); closePanel();
+    }
   });
 
   window.__qv = { open: openPanel, close: closePanel, isOpen: function(){ return open; },
@@ -22298,9 +22528,9 @@ window.VisitPing = (function(){
     var h = hits[Number(b.getAttribute('data-i'))];
     if(h) select(h.code);
   });
-  if(recentEl) recentEl.addEventListener('click', function(e){
-    var b = e.target.closest('[data-code]');
-    if(b) select(b.getAttribute('data-code'));
+  if(qrsEl) qrsEl.addEventListener('click', function(e){
+    var b = e.target.closest('[data-wifi]');
+    if(b) openWifi();
   });
   if(capsEl) capsEl.addEventListener('click', function(e){
     var b = e.target.closest('[data-cap]');
@@ -22364,8 +22594,11 @@ window.VisitPing = (function(){
   /* 단가표가 늦게 준비되는 경우(앱을 막 켰거나 오프라인 복원) — 준비되면 패널을 다시 그립니다 */
   document.addEventListener('repair:ready', function(){
     if(!cur) cur = (window.__repairSelected && window.__repairSelected()) || ((index()[0] || {}).model || '');
-    if(open){ pushRecent(cur); renderAll(); }
+    if(open) renderAll();
   });
+  /* 서버 보호 자료(Wi-Fi)가 도착·잠금되면 QR 카드 2장을 다시 그립니다 */
+  document.addEventListener('sangteol:protected', renderQr);
+  renderQr();
 })();
 </script>
 

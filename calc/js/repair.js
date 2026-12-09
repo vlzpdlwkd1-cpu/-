@@ -674,7 +674,7 @@
   function repSend(){
     var c = repCurrent();
     var amount = String(repAmountEl.value || '').replace(/[^0-9]/g, '');
-    var memo = String(repMemoEl.value || '').trim().slice(0, 200);
+    var memo = String(repMemoEl.value || '').trim().slice(0, 1000);
     var subject = String((repSubjectEl && repSubjectEl.value) || '').trim().slice(0, 40);
     /* v136 — 기종·부품 선택을 강제하지 않습니다. 단가 오류는 금액이나 메모 하나면 충분합니다.
        v171 — 부품을 고르지 않으면 어느 부품인지 메모에 적게 해서 엉뚱한 부품으로 접수되지 않게 합니다. */
@@ -715,6 +715,9 @@
       + '&category=' + encodeURIComponent(repType)
       + '&ver=' + encodeURIComponent(repVer())
       + '&_=' + Date.now();
+    /* v203 — 제보 메모 1,000자: 주소(URL)가 너무 길어지지 않게 200자를 넘으면 POST 로 보냅니다.
+       서버(Code.gs v178)는 GET·POST 모두 같은 reportPrice_ 로 받고 메모를 1,000자까지 저장합니다. */
+    var memoLong = sendMemo.length > 200;
     function done(ok, msg){
       if(repSendEl) repSendEl.disabled = false;
       if(ok){ repSetMsg(msg || '보냈습니다 · 반영해 주셔서 고맙습니다'); setTimeout(repClose, 1200); }
@@ -723,8 +726,43 @@
     if(repSendEl) repSendEl.disabled = true;
     repSetMsg('보내는 중…');
     if(!(window.fetch && window.Promise)){ done(false, '이 브라우저에서는 제보를 보낼 수 없습니다'); return; }
-    var ctrl = null, opts = { method: 'GET', cache: 'no-store', redirect: 'follow' };
+    var ctrl = null, opts;
+    if(memoLong){
+      url = api + '?action=reportprice';
+      opts = { method: 'POST', cache: 'no-store', redirect: 'follow',
+               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+               body: JSON.stringify({ action: 'reportprice', code: code, deviceId: dev, model: sendModel,
+                 part: sendPart, shown: sendShown, amount: sendAmount, memo: sendMemo,
+                 category: repType, ver: repVer() }) };
+    } else {
+      opts = { method: 'GET', cache: 'no-store', redirect: 'follow' };
+    }
     try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
+    /* 서버가 아직 v178 이전(doPost 에 reportprice 없음)이면 POST 가 bad_action 으로 돌아옵니다.
+       그때는 예전처럼 GET 으로 200자까지만 접수하고, 잘렸다는 사실을 숨기지 않고 알려 줍니다. */
+    function retryOldServer(){
+      var shortUrl = api + '?action=reportPrice'
+        + '&code=' + encodeURIComponent(code)
+        + '&deviceId=' + encodeURIComponent(dev)
+        + '&model=' + encodeURIComponent(sendModel)
+        + '&part=' + encodeURIComponent(sendPart)
+        + '&shown=' + encodeURIComponent(sendShown)
+        + '&amount=' + encodeURIComponent(sendAmount)
+        + '&memo=' + encodeURIComponent(sendMemo.slice(0, 200))
+        + '&category=' + encodeURIComponent(repType)
+        + '&ver=' + encodeURIComponent(repVer())
+        + '&_=' + Date.now();
+      fetch(shortUrl, { method: 'GET', cache: 'no-store', redirect: 'follow' })
+        .then(function(r){ return r.text(); })
+        .then(function(txt){
+          var body = String(txt).replace(/^\s*\)\]\}'[^\n]*\n/, '');
+          var o2 = null;
+          try{ o2 = JSON.parse(body); }catch(e){}
+          if(o2 && o2.ok){ done(true, '보냈습니다 · 지금은 서버가 예전 버전이라 메모는 200자까지만 접수했습니다'); return; }
+          done(false, (o2 && o2.message) || '보내지 못했습니다 · 잠시 뒤 다시 시도해 주세요', true);
+        })
+        .catch(function(){ done(false, '보내지 못했습니다 · 잠시 뒤 다시 시도해 주세요', true); });
+    }
     var timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} done(false, '서버 응답이 없습니다 · 잠시 뒤 다시 시도해 주세요'); }, 12000);
     fetch(url, opts)
       .then(function(r){ return r.text(); })
@@ -738,6 +776,7 @@
         if(obj && (obj.reason === 'invalid' || obj.reason === 'already_used')){
           done(false, '초대코드 인증이 풀렸습니다 · 앱을 새로고침한 뒤 다시 시도해 주세요'); return;
         }
+        if(memoLong && (!obj || obj.reason === 'bad_action')){ retryOldServer(); return; }
         done(false);
       })
       .catch(function(){ clearTimeout(timer); done(false); });

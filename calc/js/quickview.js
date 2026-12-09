@@ -4,9 +4,10 @@
    · v157 — 머리 툴바 [🔍 검색] 바로 왼쪽의 전역 [⚡ 퀵뷰](qvTopBtn)도 같은 패널을 엽니다.
      어느 탭에서든 한 번에 열려서, 02 예상수리비까지 가지 않아도 됩니다.
    · 담긴 것
-       ① 기종 검색 + 최근 본 기종 칩(최대 4개 · 이 기기 localStorage 에만)
-       ② 핵심 수리비 카드 — 액정(반납/미반납) · 배터리 · 후면 · 메인보드 · 동시 교체 차감
-       ③ 엄지 영역 원탭 — 수리모드(05) · 유심 안내(05) · 제보하기
+       ① 기종 검색 (검색창에 치면 바로 아래에 모델이 뜹니다)
+       ② v203 — 검색창 아래 A안: 모델명/모델코드 + 용량 + 삼케플 컴팩트 카드 → 그 아래 사내 Wi-Fi QR 2장(5G·2.4G) 좌우
+       ③ 핵심 수리비 카드 — 액정(반납/미반납) · 배터리 · 후면 · 메인보드 · 동시 교체 차감
+       ④ 엄지 영역 원탭 — 수리모드(05) · 유심 안내(05) · 제보하기
    · 값은 02 예상수리비와 같은 단가표(window.__repairIndex · __repairQuick)에서만 옵니다.
      서버로 보내는 것은 없고, 고른 기종은 02 화면과 같은 선택으로 맞춥니다.
    · 카드를 누르면 그 금액 한 줄이 복사됩니다(현장에서 메신저에 붙여 넣기용). */
@@ -27,7 +28,7 @@
   var input = document.getElementById('qvQ');
   var clearBtn = document.getElementById('qvQClear');
   var resEl = document.getElementById('qvRes');
-  var recentEl = document.getElementById('qvRecent');
+  var qrsEl = document.getElementById('qvQrs');
   var nameEl = document.getElementById('qvName');
   var codeEl = document.getElementById('qvCode');
   var capsEl = document.getElementById('qvCaps');
@@ -37,8 +38,6 @@
   var noteEl = document.getElementById('qvNote');
   var cpEl = document.getElementById('qvCp');   /* v152 — 삼케플·임직원 토글 */
 
-  var RECENT_KEY = 'sangteol.qvRecent.v1';
-  var RECENT_MAX = 4;
   var cur = '';        /* 지금 보고 있는 기종 코드 */
   var cap = '';        /* 메인보드 용량 */
   var hits = [];       /* 검색 결과 */
@@ -62,21 +61,55 @@
     return null;
   }
 
-  /* ── 최근 본 기종 (이 기기 안에만) ── */
-  function readRecent(){
-    try{
-      var raw = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
-      return Object.prototype.toString.call(raw) === '[object Array]' ? raw : [];
-    }catch(e){ return []; }
+  /* ── v203 — 사내 Wi-Fi QR 2장 (자료·인증은 상단 📶 Wi-Fi 와 같은 서버 자료 그대로) ──
+     · 서버 자료의 nets 를 전부(최대 2개: 5G · 2.4G) 좌우로 그립니다 — 첫 번째만 그리던 것을 고쳤습니다.
+     · 자료가 없으면 잠금 안내 카드 한 장, 있으면 그 자리에서 바로 QR 을 그립니다.
+     · 카드를 누르면 기존 Wi-Fi 창(크게 보기)이 열립니다. */
+  function wifiNets(){
+    var d = (window.Protected && window.Protected.data) || null;
+    var nets = (d && d.wifi && d.wifi.nets) || [];
+    return nets.length ? nets.slice(0, 2) : [];
   }
-  function saveRecent(list){
-    try{ localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, RECENT_MAX))); }catch(e){}
+  function bandOf(ssid){
+    var s = String(ssid || '');
+    if(/2\s*[._-]?\s*4/i.test(s)) return '2.4G';
+    if(/5\s*g/i.test(s)) return '5G';
+    return '';
   }
-  function pushRecent(code){
-    if(!code) return;
-    var list = readRecent().filter(function(c){ return c && c !== code; });
-    list.unshift(code);
-    saveRecent(list);
+  function lockMsg(){
+    var st = (window.Protected && window.Protected.state) || 'idle';
+    return st === 'loading' ? '불러오는 중…'
+      : st === 'locked' ? '초대코드 인증 후 표시'
+      : st === 'error' ? '지금은 불러올 수 없어요'
+      : 'Wi-Fi QR 준비 중';
+  }
+  function qrCard(net){
+    var svg = (window.__wifiQR && window.__wifiQR.svg) ? window.__wifiQR.svg(net.u) : '';
+    var band = bandOf(net.ssid);
+    return '<button class="qva-qr" type="button" data-wifi="1" aria-haspopup="dialog" aria-controls="wifiModal"' +
+      ' aria-label="' + esc(net.ssid || 'Wi-Fi') + ' QR 크게 보기">' +
+      '<span class="qva-qr-h"><span aria-hidden="true">📶</span> Wi-Fi' + (band ? ' ' + band : '') + '</span>' +
+      '<span class="qva-qr-b">' + (svg || ('<span class="qv-qr-lock"><b aria-hidden="true">🔒</b>' + esc(lockMsg()) + '</span>')) + '</span>' +
+      '<span class="qva-qr-m">' + esc(net.ssid || 'Wi-Fi') + ' · 탭하면 크게</span></button>';
+  }
+  function renderQr(){
+    if(!qrsEl) return;
+    var nets = wifiNets();
+    if(nets.length){
+      qrsEl.setAttribute('data-count', String(nets.length));
+      qrsEl.innerHTML = nets.map(qrCard).join('');
+      return;
+    }
+    qrsEl.setAttribute('data-count', '0');
+    qrsEl.innerHTML = '<button class="qva-qr wide" type="button" data-wifi="1" aria-haspopup="dialog" aria-controls="wifiModal" aria-label="센터 Wi-Fi QR 크게 보기">' +
+      '<span class="qva-qr-h"><span aria-hidden="true">📶</span> Wi-Fi QR</span>' +
+      '<span class="qva-qr-b"><span class="qv-qr-lock"><b aria-hidden="true">🔒</b>' + esc(lockMsg()) + '</span></span>' +
+      '<span class="qva-qr-m">탭하면 크게</span></button>';
+  }
+  function openWifi(){
+    if(window.__wifiQR && window.__wifiQR.open){ window.__wifiQR.open(); return; }
+    var wb = document.getElementById('wifiBtn');
+    if(wb){ try{ wb.click(); }catch(e){} }
   }
 
   /* ── 패널 열기/닫기 ── */
@@ -86,6 +119,7 @@
     open = true;
     opener = from || btn || rpBtn;
     panel.hidden = false;
+    try{ document.body.classList.add('qv-open'); }catch(e){}
     if(btn) btn.setAttribute('aria-expanded', 'true');
     if(rpBtn) rpBtn.setAttribute('aria-expanded', 'true');
     if(topBtn) topBtn.setAttribute('aria-expanded', 'true');
@@ -93,15 +127,15 @@
       var last = (window.__repairSelected && window.__repairSelected()) || '';
       cur = last || ((index()[0] || {}).model || '');
     }
-    /* 지금 보고 있는 기종도 '최근 본 기종' — 처음 열었을 때도 칩이 보이게 */
-    pushRecent(cur);
     renderAll();
+    if(!wifiNets().length){ try{ if(window.Protected && !window.Protected.data) window.Protected.refresh(); }catch(e){} }
     try{ panel.querySelector('.qv-sheet').scrollTop = 0; }catch(e){}
   }
   function closePanel(focusBack){
     if(!open) return;
     open = false;
     panel.hidden = true;
+    try{ document.body.classList.remove('qv-open'); }catch(e){}
     if(btn) btn.setAttribute('aria-expanded', 'false');
     if(rpBtn) rpBtn.setAttribute('aria-expanded', 'false');
     if(topBtn) topBtn.setAttribute('aria-expanded', 'false');
@@ -147,17 +181,6 @@
       return '<button class="qv-res-i" type="button" role="option" data-i="' + i + '">' +
         '<b>' + esc(h.name) + '</b><i>' + esc(h.model) + '</i></button>';
     }).join('');
-  }
-  function renderRecent(){
-    if(!recentEl) return;
-    var list = readRecent().filter(function(c){ return !!byCode(c); }).slice(0, RECENT_MAX);
-    var now = cur;
-    recentEl.innerHTML = list.map(function(c){
-      var m = byCode(c);
-      return '<button class="qv-chip' + (c === now ? ' on' : '') + '" type="button" data-code="' + esc(c) + '">' +
-        esc(m ? m.name : c) + '</button>';
-    }).join('');
-    recentEl.hidden = !list.length;
   }
 
   /* ── v152 — 부품 금액을 고객 부담금으로 바꾸기 ──
@@ -254,7 +277,7 @@
     }).join('');
   }
   function renderAll(){
-    if(!recentEl) return;
+    if(!cardsEl) return;
     var d = (cur && window.__repairQuick) ? window.__repairQuick(cur, cap) : null;
     if(d){
       cap = d.cap || cap;
@@ -267,7 +290,7 @@
     renderCaps(d);
     renderCards(d);
     renderCuts(d);
-    renderRecent();
+    renderQr();
     if(noteEl){
       noteEl.textContent = !d
         ? '기종을 고르면 핵심 수리비가 바로 나옵니다'
@@ -285,7 +308,6 @@
     cur = code;
     cap = '';
     if(window.__repairJump) window.__repairJump(code);   /* 02 화면 선택도 같이 맞춥니다 */
-    pushRecent(code);
     if(input){ input.value = ''; if(clearBtn) clearBtn.classList.remove('on'); }
     setResults([], '');
     renderAll();
@@ -320,7 +342,12 @@
   if(closeBtn) closeBtn.addEventListener('click', function(){ closePanel(); });
   if(scrim) scrim.addEventListener('click', function(){ closePanel(); });
   document.addEventListener('keydown', function(e){
-    if(open && (e.key === 'Escape' || e.key === 'Esc')){ e.preventDefault(); closePanel(); }
+    if(open && (e.key === 'Escape' || e.key === 'Esc')){
+      /* Wi-Fi QR 크게 보기 창이 위에 떠 있으면 그 창만 닫습니다 */
+      var wm = document.getElementById('wifiModal');
+      if(wm && !wm.hidden) return;
+      e.preventDefault(); closePanel();
+    }
   });
 
   window.__qv = { open: openPanel, close: closePanel, isOpen: function(){ return open; },
@@ -356,9 +383,9 @@
     var h = hits[Number(b.getAttribute('data-i'))];
     if(h) select(h.code);
   });
-  if(recentEl) recentEl.addEventListener('click', function(e){
-    var b = e.target.closest('[data-code]');
-    if(b) select(b.getAttribute('data-code'));
+  if(qrsEl) qrsEl.addEventListener('click', function(e){
+    var b = e.target.closest('[data-wifi]');
+    if(b) openWifi();
   });
   if(capsEl) capsEl.addEventListener('click', function(e){
     var b = e.target.closest('[data-cap]');
@@ -422,6 +449,9 @@
   /* 단가표가 늦게 준비되는 경우(앱을 막 켰거나 오프라인 복원) — 준비되면 패널을 다시 그립니다 */
   document.addEventListener('repair:ready', function(){
     if(!cur) cur = (window.__repairSelected && window.__repairSelected()) || ((index()[0] || {}).model || '');
-    if(open){ pushRecent(cur); renderAll(); }
+    if(open) renderAll();
   });
+  /* 서버 보호 자료(Wi-Fi)가 도착·잠금되면 QR 카드 2장을 다시 그립니다 */
+  document.addEventListener('sangteol:protected', renderQr);
+  renderQr();
 })();
