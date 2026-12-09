@@ -5206,24 +5206,32 @@
   .rcpt-note{flex:none;margin:0;padding:0 12px 10px;font-size:9.5px;font-weight:700;line-height:1.35;
     color:var(--ink-faint)}
 
-  /* ── 종이(영수증) — 감열지는 검정 한 색이라 글자·테두리 모두 #000 ── */
-  .rcpt-paper{color:#000;padding:2mm 0;
+  /* ── 종이(영수증) — 감열지는 검정 한 색이라 글자·테두리 모두 순수 검정(#000) ──
+     · v209: 감열 프린터는 회색·가는 획(1px·400)을 점선(디더링)으로 흐리게 찍습니다.
+       그래서 회색을 아예 쓰지 않고, 글자는 전부 굵게(700 기본 · 800 금액·제목),
+       표 선은 칸 2px(≈0.53mm)·외곽 3px(≈0.79mm)로 두껍게 했습니다.
+       (1.5px 로 적으면 Chrome 이 정수 CSS px 로 내려 1px 로 찍혀서, 실측해 보고 2px 로 올렸습니다.)
+     · 맨 아래는 종이 여백 5mm + 인쇄 여백 6mm — 절단선에 기준 문구가 잘리지 않게. */
+  .rcpt-paper{color:#000;padding:2mm 0 5mm;
     font-family:'Gulim','굴림','Dotum','돋움','Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif;
-    font-size:9pt;line-height:1.35;font-variant-numeric:tabular-nums}
-  .rc-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
-  .rc-tbl .rc-c1{width:17mm}
+    font-size:12px;font-weight:700;line-height:1.34;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .rc-tbl{width:100%;border-collapse:collapse;table-layout:fixed;border:3px solid #000}
+  .rc-tbl .rc-c1{width:19mm}
   .rc-tbl .rc-c2{width:13mm}
-  .rc-tbl td{border:1px solid #000;padding:1.2mm 1mm;vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere}
-  .rc-tbl .rc-t{text-align:center;font-size:11pt;font-weight:700;letter-spacing:.12em;padding:1.8mm 1mm;white-space:nowrap}
-  .rc-tbl .rc-l{font-weight:700;letter-spacing:-.02em;text-align:center}
-  .rc-tbl .rc-nw{white-space:nowrap;font-size:8.5pt;letter-spacing:-.06em}
-  .rc-tbl .rc-mid{line-height:1.6}
-  .rc-tbl .rc-m{font-size:8.5pt;letter-spacing:-.02em}
-  .rc-tbl .rc-num{text-align:right;font-weight:700;font-size:8.5pt;letter-spacing:-.01em;white-space:nowrap}
-  .rc-tbl .rc-parts{font-size:8.5pt;letter-spacing:-.02em}
-  .rc-tbl .rc-d{font-size:8pt;line-height:1.4;letter-spacing:-.02em}
-  .rc-basis{margin-top:1.2mm}
-  .rc-basis p{margin:0 0 .6mm;font-size:7.5pt;line-height:1.35;letter-spacing:-.02em}
+  .rc-tbl td{border:2px solid #000;padding:1.3mm 1mm;vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere}
+  .rc-tbl .rc-t{text-align:center;font-size:16.5px;font-weight:800;letter-spacing:.1em;padding:2mm 1mm;
+    white-space:nowrap;-webkit-text-stroke:.2px #000}
+  .rc-tbl .rc-l{font-weight:700;letter-spacing:0;text-align:center}
+  .rc-tbl .rc-nw{white-space:nowrap;font-size:11.5px}
+  .rc-tbl .rc-mid{line-height:1.7;font-size:12px}
+  .rc-tbl .rc-m{font-size:12px}
+  .rc-tbl .rc-k{font-size:11.5px}
+  .rc-tbl .rc-num{text-align:right;font-weight:800;font-size:15px;letter-spacing:0;white-space:nowrap;
+    padding-right:1.6mm;-webkit-text-stroke:.2px #000}
+  .rc-tbl .rc-parts{font-size:12px}
+  .rc-tbl .rc-d{font-size:10.5px;font-weight:700;line-height:1.42;letter-spacing:-.01em}
+  .rc-basis{margin-top:1.6mm}
+  .rc-basis p{margin:0 0 .8mm;font-size:11px;font-weight:700;line-height:1.35;letter-spacing:-.01em}
 
   /* ── 인쇄: 이 종이만 남깁니다(body.rcpt-print 는 js/receipt.js 가 붙였다 뗍니다) ── */
   @media print{
@@ -5240,5 +5248,5 @@
       max-height:none!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;background:#fff!important}
     body.rcpt-print .rcpt-scroll{overflow:visible!important;max-height:none!important;padding:0!important;background:#fff!important}
     body.rcpt-print .rcpt-paper{width:72mm!important;max-width:none!important;margin:0 auto!important;
-      padding:0!important;box-shadow:none!important}
+      padding:2mm 0 5mm!important;box-shadow:none!important}
   }

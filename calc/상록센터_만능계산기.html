@@ -5216,24 +5216,32 @@
   .rcpt-note{flex:none;margin:0;padding:0 12px 10px;font-size:9.5px;font-weight:700;line-height:1.35;
     color:var(--ink-faint)}
 
-  /* ── 종이(영수증) — 감열지는 검정 한 색이라 글자·테두리 모두 #000 ── */
-  .rcpt-paper{color:#000;padding:2mm 0;
+  /* ── 종이(영수증) — 감열지는 검정 한 색이라 글자·테두리 모두 순수 검정(#000) ──
+     · v209: 감열 프린터는 회색·가는 획(1px·400)을 점선(디더링)으로 흐리게 찍습니다.
+       그래서 회색을 아예 쓰지 않고, 글자는 전부 굵게(700 기본 · 800 금액·제목),
+       표 선은 칸 2px(≈0.53mm)·외곽 3px(≈0.79mm)로 두껍게 했습니다.
+       (1.5px 로 적으면 Chrome 이 정수 CSS px 로 내려 1px 로 찍혀서, 실측해 보고 2px 로 올렸습니다.)
+     · 맨 아래는 종이 여백 5mm + 인쇄 여백 6mm — 절단선에 기준 문구가 잘리지 않게. */
+  .rcpt-paper{color:#000;padding:2mm 0 5mm;
     font-family:'Gulim','굴림','Dotum','돋움','Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif;
-    font-size:9pt;line-height:1.35;font-variant-numeric:tabular-nums}
-  .rc-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
-  .rc-tbl .rc-c1{width:17mm}
+    font-size:12px;font-weight:700;line-height:1.34;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .rc-tbl{width:100%;border-collapse:collapse;table-layout:fixed;border:3px solid #000}
+  .rc-tbl .rc-c1{width:19mm}
   .rc-tbl .rc-c2{width:13mm}
-  .rc-tbl td{border:1px solid #000;padding:1.2mm 1mm;vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere}
-  .rc-tbl .rc-t{text-align:center;font-size:11pt;font-weight:700;letter-spacing:.12em;padding:1.8mm 1mm;white-space:nowrap}
-  .rc-tbl .rc-l{font-weight:700;letter-spacing:-.02em;text-align:center}
-  .rc-tbl .rc-nw{white-space:nowrap;font-size:8.5pt;letter-spacing:-.06em}
-  .rc-tbl .rc-mid{line-height:1.6}
-  .rc-tbl .rc-m{font-size:8.5pt;letter-spacing:-.02em}
-  .rc-tbl .rc-num{text-align:right;font-weight:700;font-size:8.5pt;letter-spacing:-.01em;white-space:nowrap}
-  .rc-tbl .rc-parts{font-size:8.5pt;letter-spacing:-.02em}
-  .rc-tbl .rc-d{font-size:8pt;line-height:1.4;letter-spacing:-.02em}
-  .rc-basis{margin-top:1.2mm}
-  .rc-basis p{margin:0 0 .6mm;font-size:7.5pt;line-height:1.35;letter-spacing:-.02em}
+  .rc-tbl td{border:2px solid #000;padding:1.3mm 1mm;vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere}
+  .rc-tbl .rc-t{text-align:center;font-size:16.5px;font-weight:800;letter-spacing:.1em;padding:2mm 1mm;
+    white-space:nowrap;-webkit-text-stroke:.2px #000}
+  .rc-tbl .rc-l{font-weight:700;letter-spacing:0;text-align:center}
+  .rc-tbl .rc-nw{white-space:nowrap;font-size:11.5px}
+  .rc-tbl .rc-mid{line-height:1.7;font-size:12px}
+  .rc-tbl .rc-m{font-size:12px}
+  .rc-tbl .rc-k{font-size:11.5px}
+  .rc-tbl .rc-num{text-align:right;font-weight:800;font-size:15px;letter-spacing:0;white-space:nowrap;
+    padding-right:1.6mm;-webkit-text-stroke:.2px #000}
+  .rc-tbl .rc-parts{font-size:12px}
+  .rc-tbl .rc-d{font-size:10.5px;font-weight:700;line-height:1.42;letter-spacing:-.01em}
+  .rc-basis{margin-top:1.6mm}
+  .rc-basis p{margin:0 0 .8mm;font-size:11px;font-weight:700;line-height:1.35;letter-spacing:-.01em}
 
   /* ── 인쇄: 이 종이만 남깁니다(body.rcpt-print 는 js/receipt.js 가 붙였다 뗍니다) ── */
   @media print{
@@ -5250,7 +5258,7 @@
       max-height:none!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;background:#fff!important}
     body.rcpt-print .rcpt-scroll{overflow:visible!important;max-height:none!important;padding:0!important;background:#fff!important}
     body.rcpt-print .rcpt-paper{width:72mm!important;max-width:none!important;margin:0 auto!important;
-      padding:0!important;box-shadow:none!important}
+      padding:2mm 0 5mm!important;box-shadow:none!important}
   }
 </style>
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
@@ -8337,7 +8345,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v208';
+  var VER = 'v209';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -11432,7 +11440,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v208</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v209</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -11509,7 +11517,7 @@ window.__SB_DATA__ = {"repair-prices":[
 <!-- v208 — 80mm 감열지 예상수리비 출력 (미리보기 + 바로 인쇄)
      · 02 예상수리비·⚡ 현장 퀵 뷰의 [🖨️ 감열 출력]이 이 창을 엽니다.
      · 화면에서는 실제 인쇄 폭(72mm) 그대로 보여 주고, [🖨️ 바로 인쇄]가 window.print() 를 부릅니다.
-     · 인쇄할 때는 body.rcpt-print 로 이 종이만 남깁니다(@page size:80mm auto · margin:2mm). -->
+     · 인쇄할 때는 body.rcpt-print 로 이 종이만 남깁니다(@page size:80mm auto · margin:2mm 2mm 6mm). -->
 <div class="rcpt" id="rcptWrap" hidden>
   <div class="rcpt-scrim" id="rcptScrim" aria-hidden="true"></div>
   <div class="rcpt-box" role="dialog" aria-modal="true" aria-labelledby="rcptTitle">
@@ -11525,7 +11533,7 @@ window.__SB_DATA__ = {"repair-prices":[
       <button class="rcpt-b pri" type="button" id="rcptPrint">🖨️ 바로 인쇄</button>
       <button class="rcpt-b" type="button" id="rcptClose">닫기</button>
     </div>
-    <p class="rcpt-note">Windows 감열 프린터를 고르고 [인쇄]를 누르면 이 종이 그대로 나옵니다 · 용지 80mm · 여백 2mm</p>
+    <p class="rcpt-note">Windows 감열 프린터를 고르고 [인쇄]를 누르면 이 종이 그대로 나옵니다 · 용지 80mm · 여백 위 2mm · 아래 6mm</p>
   </div>
 </div>
 
@@ -11533,7 +11541,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v208';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v209';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -11544,12 +11552,12 @@ window.__SB_DATA__ = {"repair-prices":[
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.0.8 · 이번 버전에 담긴 것 ──
+  /* ── v2.0.9 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🖨️ 02 예상수리비·⚡ 현장 퀵 뷰 하단에 [감열 출력]을 넣었습니다 — 고른 부품 금액을 삼성전자서비스 80mm 감열지(인쇄 폭 72mm) 예상수리비 표로 바로 찍습니다. 표는 동료가 쓰던 감열지 양식 그대로 「예상 수리비용 안내 · 모 델 · 수리비용(기본·리퍼·단품) · 수리부품 · *리퍼? · *단품?」',
-    '👀 [감열 출력]을 누르면 실제 72mm 폭 그대로 미리보기가 먼저 뜨고, [🖨️ 바로 인쇄]로 Windows 감열 프린터에서 한 장 나옵니다(용지 80mm · 여백 2mm로 맞춰 인쇄)',
-    '📱 SM-A156L(갤럭시 A15 5G) 신설 — A 시리즈 SM-A155N(A15 LTE) 옆에 넣었습니다 · 액정 반납가 90,500원 / 미반납가 130,500원 · 배터리 61,500원'
+    '🖨️ 실제 감열지 출력물을 보고 찍은 대로 다듬었습니다 — 회색을 없애고 글자·표 선을 전부 순수 검정으로, 글자는 한 단계 굵고 크게(금액 15px · 제목 16.5px) 했습니다. 감열 프린터는 가는 선(1px)·회색 글씨를 점선으로 흐리게 찍어서, 표 선은 1.5px · 외곽 2px로 두껍게 해 은은하게 나오지 않습니다.',
+    '✍️ 표 문구를 깔끔하게 — 리퍼·단품 설명 라벨의 물음표와 콜론을 덜어 내고 「리퍼 안내」·「단품 안내」로 바꿨습니다. 「모델 · 기본 · 리퍼 · 단품」 라벨도 콜론 없이 정돈했고, 기본·리퍼·단품 금액은 오른쪽 정렬 굵은 글씨로 한눈에 들어옵니다',
+    '✂️ 맨 아래 잘림 방지 — 종이 아래 여백 5mm + 인쇄 여백 6mm(위 2mm)로 두어 「※ 전면(메인) 액정 반납가 기준」 줄이 절단선에 걸리지 않습니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -21195,7 +21203,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v208';
+  var PING_VER = 'v209';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -21244,14 +21252,16 @@ window.VisitPing = (function(){
 /* ══════════════════ v208 · 80mm 감열지 예상수리비 출력 ══════════════════
    · 02 예상수리비와 ⚡ 현장 퀵 뷰에서 [🖨️ 감열 출력]을 누르면 이 창이 뜹니다.
    · 종이: 삼성전자서비스 80mm 감열지(인쇄 폭 72mm). 표 서식은 동료가 쓰던 감열지 양식 그대로 —
-       예상 수리비용 안내 / 모 델 / 수리비용(기본·리퍼·단품) / 수리부품 / *리퍼? / *단품?
+       예상 수리비용 안내 / 모델 / 수리비용(기본·리퍼·단품) / 수리부품 / 리퍼 안내 / 단품 안내
    · 금액은 부르는 쪽이 정해서 넘깁니다(이 파일은 계산하지 않습니다):
        base   기본 — 지금 선택한 부품의 고객 부담액(동시교체 공임 차감·삼케플/임직원 할인 반영)
        refurb 리퍼 — 그 기종에 refurbD(리퍼자재) 값이 있으면 금액, 없으면 X
        octa   단품 — 그 기종에 octa(옥타 단품수리) 값이 있으면 금액, 없으면 X
    · 화면에서는 실제 72mm 폭 그대로 미리보기를 띄우고, [🖨️ 바로 인쇄]로 인쇄 창을 엽니다.
      인쇄할 때는 body 에 rcpt-print 를 붙여 이 종이 말고는 아무것도 찍히지 않게 합니다
-     (@page size:80mm auto · margin:2mm). 다녀오면 afterprint 에서 스스로 뗍니다.
+     (@page size:80mm auto · margin:2mm 2mm 6mm). 다녀오면 afterprint 에서 스스로 뗍니다.
+   · v209: 실제 출력물에서 가는 선·작은 글씨가 흐리게 찍혔고 맨 아래 기준 문구가 절단선에 잘렸습니다.
+     라벨의 물음표·콜론을 없애고, 글자 크기·굵기와 표 선을 올렸습니다(css/app.css 의 .rcpt-paper 참고).
    · 서버로 보내는 값은 없습니다. 화면에 보이는 금액만 종이에 옮겨 적습니다. */
 (function(){
   'use strict';
@@ -21277,7 +21287,8 @@ window.VisitPing = (function(){
     return n > 0 ? (won(n) + '원') : 'X';
   }
 
-  /* 표 한 장 — 위에서 아래로: 제목 · 모델 · 수리비용 3줄 · 수리부품 · *리퍼? · *단품? */
+  /* 표 한 장 — 위에서 아래로: 제목 · 모델 · 수리비용 3줄 · 수리부품 · 리퍼 안내 · 단품 안내
+     (v209: 라벨의 물음표·콜론을 덜어 내고, 금액은 오른쪽 정렬 · 굵은 글씨로) */
   function build(d){
     d = d || {};
     var parts = (d.parts && d.parts.length) ? d.parts.join(', ') : '—';
@@ -21286,15 +21297,15 @@ window.VisitPing = (function(){
     var h = '<table class="rc-tbl" aria-label="예상 수리비용 안내">' +
       '<colgroup><col class="rc-c1"><col class="rc-c2"><col></colgroup>' +
       '<tr><td class="rc-t" colspan="3">예상 수리비용 안내</td></tr>' +
-      '<tr><td class="rc-l rc-nw">모 델 :</td><td class="rc-m" colspan="2">' + esc(modelLine) + '</td></tr>' +
+      '<tr><td class="rc-l rc-nw">모델</td><td class="rc-m" colspan="2">' + esc(modelLine) + '</td></tr>' +
       '<tr><td class="rc-l rc-mid" rowspan="3">수리비용</td>' +
-        '<td class="rc-l">기본 :</td><td class="rc-num">' + money(d.base) + '</td></tr>' +
-      '<tr><td class="rc-l">리퍼 :</td><td class="rc-num">' + money(d.refurb) + '</td></tr>' +
-      '<tr><td class="rc-l">단품 :</td><td class="rc-num">' + money(d.octa) + '</td></tr>' +
-      '<tr><td class="rc-l">수리부품</td><td class="rc-parts" colspan="2">' + esc(parts) + '</td></tr>' +
-      '<tr><td class="rc-l rc-nw">*리퍼? :</td><td class="rc-d" colspan="2">' +
+        '<td class="rc-l rc-k">기본</td><td class="rc-num">' + money(d.base) + '</td></tr>' +
+      '<tr><td class="rc-l rc-k">리퍼</td><td class="rc-num">' + money(d.refurb) + '</td></tr>' +
+      '<tr><td class="rc-l rc-k">단품</td><td class="rc-num">' + money(d.octa) + '</td></tr>' +
+      '<tr><td class="rc-l rc-nw">수리부품</td><td class="rc-parts" colspan="2">' + esc(parts) + '</td></tr>' +
+      '<tr><td class="rc-l rc-nw">리퍼 안내</td><td class="rc-d" colspan="2">' +
         '회수부품을 가공해 신품과 동등한 성능·품질로 개선한 부품</td></tr>' +
-      '<tr><td class="rc-l rc-nw">*단품? :</td><td class="rc-d" colspan="2">' +
+      '<tr><td class="rc-l rc-nw">단품 안내</td><td class="rc-d" colspan="2">' +
         '디스플레이 파손 시, 디스플레이 패널 등 필요한 부품만 선별 교체하는 방식 (수리시간 상승)</td></tr>' +
       '</table>';
     if(basis.length){
@@ -21331,7 +21342,7 @@ window.VisitPing = (function(){
     if(!pageStyle){
       pageStyle = document.createElement('style');
       pageStyle.id = 'rcptPageStyle';
-      pageStyle.textContent = '@page{size:80mm auto;margin:2mm}'
+      pageStyle.textContent = '@page{size:80mm auto;margin:2mm 2mm 6mm}'
         + '@media print{html,body{width:76mm}}';
       document.head.appendChild(pageStyle);
     }
@@ -21963,8 +21974,8 @@ window.VisitPing = (function(){
   });
 
   /* ── v208 — 80mm 감열지 예상수리비 출력 ──────────────────────────────
-     현장 감열지 표 양식(예상 수리비용 안내 / 모 델 / 수리비용 기본·리퍼·단품 / 수리부품 /
-     *리퍼? · *단품?) 그대로 종이에 찍습니다. 표를 그리는 일은 js/receipt.js 가 하고,
+     현장 감열지 표 양식(예상 수리비용 안내 / 모델 / 수리비용 기본·리퍼·단품 / 수리부품 /
+     리퍼 안내 · 단품 안내) 그대로 종이에 찍습니다. 표를 그리는 일은 js/receipt.js 가 하고,
      여기서는 지금 화면의 금액만 넘깁니다.
      · 기본 = 선택한 부품의 고객 부담액(동시 교체 공임 차감 뒤 삼케플/임직원 할인 적용가)
      · 리퍼 = 이 기종에 refurbD(리퍼자재) 값이 있으면 같은 할인 기준 금액, 없으면 X
