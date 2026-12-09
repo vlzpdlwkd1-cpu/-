@@ -18,7 +18,7 @@
   var cpEmp = false;       /* v152 — 임직원 25% 할인(삼케플 비율과 서로 배타) */
   var CP_MIN = 30000;      /* v152 — 삼케플 최소 자기부담금 3만 원 */
   var EMP_FACTOR = 0.75;   /* v152 — 임직원 25% 할인 */
-  var picked = { main:false, sub:false, octa:false, refurb:false, back:false, bat:false, mb:false };
+  var picked = { main:false, sub:false, deco:false, octa:false, refurb:false, back:false, bat:false, mb:false };
   /* v171 — 마지막으로 누른 부품 행. 제보 창의 부품 칸은 '지금 보고 있던 부품'을 기본으로 엽니다.
      (v170까지는 늘 전면 액정이 기본이라 배터리를 보다가 제보하면 전면 액정으로 잘못 접수됐습니다) */
   var lastPartKey = null;
@@ -177,7 +177,7 @@
   function pickModel(m){
     model = m; capKey = capsOf(m)[0] || null;
     /* v82 — 기본 체크는 전면(메인) 액정만. 서브(커버) 액정·옥타 단품은 사용자가 눌러 추가 */
-    picked = { main:true, sub:false, octa:false, refurb:false, back:false, bat:false, mb:false };
+    picked = { main:true, sub:false, deco:false, octa:false, refurb:false, back:false, bat:false, mb:false };
     lastPartKey = null;   /* v171 — 기종을 바꾸면 부품도 새로 고르게 합니다 */
     doReturn = true;
     if(m.series !== selSeries) selSeries = m.series;
@@ -214,6 +214,8 @@
     /* 서브 액정 */
     if(m.sub && (m.sub[0] || m.sub[1])) html += part('sub','서브(커버) 액정', doReturn ? (m.sub[0]||m.sub[1]) : (m.sub[1]||m.sub[0]), retLines(m.sub));
     else if(m.subSingle) html += part('sub','서브(커버) 액정', m.subSingle, '');
+    /* DECO — 폴드·플립 6종에만 값이 있어 그 기종에만 한 칸 나옵니다 (v205) */
+    if(m.deco) html += part('deco','DECO', m.deco, '');
     if(m.octa) html += part('octa','옥타 단품수리', m.octa, '');
     if(m.refurbD) html += part('refurb','리퍼 단품', m.refurbD, '');
     if(m.refurbDMain) html += part('refurb','리퍼 액정(MAIN)', m.refurbDMain, '');
@@ -268,6 +270,8 @@
       return m.subSingle || 0;
     }
     if(key==='octa') return m.octa||0;
+    /* v205 — DECO (폴드·플립 낱개 부품 단가표의 DECO 칸) */
+    if(key==='deco') return m.deco||0;
     if(key==='refurb') return m.refurbD || m.refurbDMain || 0;
     if(key==='back') return m.back||0;
     if(key==='bat') return m.bat||0;
@@ -281,6 +285,7 @@
     if(key==='main') return '전면(메인) 액정'+retTag(m.d);
     if(key==='sub') return '서브(커버) 액정'+retTag(m.sub);
     if(key==='octa') return '옥타 단품수리';
+    if(key==='deco') return 'DECO';
     if(key==='refurb') return m.refurbDMain ? '리퍼 액정(MAIN)' : '리퍼 단품';
     if(key==='back') return '후면커버';
     if(key==='bat') return '배터리';
@@ -295,7 +300,10 @@
      · 기본 부품: 전면(메인) 액정 · 메인보드 · 배터리 · 후면커버
      · 전면 액정 + 메인보드를 함께 하면 통합 공임(S·A 48,000 / Tab 51,000),
        그 외 조합은 선택된 부품 중 가장 큰 단품 공임 하나만 적용
-     · Z 폴드·Z 플립은 차감 없음 / SUB+FPCB 등 추가 부품은 계산에서 제외 */
+     · Z 폴드·Z 플립은 위 규칙 대상이 아님 / SUB+FPCB 등 추가 부품은 계산에서 제외
+     · v205 — Z 폴드(series FOLD)는 전면(메인) 액정 + 서브 액정을 함께 교체하면
+       공임이 한 번만 들어가 22,000원을 뺍니다(전면메인액정 + 서브액정 공임 포함 금액 기준).
+       예) 폴드6 전면 739,000 + 서브 123,000 = 862,000 → 840,000 */
   var LABOR = {
     S:   { main:40000, mb:44000, bat:20000, back:14500 },
     A:   { main:40000, mb:44000, bat:20000, back:14500 },
@@ -303,23 +311,35 @@
   };
   var LABOR_MAIN_MB = { S:48000, A:48000, TAB:51000 };   /* 전면 액정 + 메인보드 통합 공임 */
   var BASE_PARTS = ['main','mb','bat','back'];
+  var FOLD_MS_CUT = 22000;   /* v205 — 폴드 전면(메인)+서브 액정 동시 교체 공임 차감 */
+  function foldDuoCut(m){
+    if(!m || m.series !== 'FOLD') return 0;
+    if(!(picked.main && picked.sub)) return 0;
+    if(!(priceOf('main') > 0 && priceOf('sub') > 0)) return 0;
+    return FOLD_MS_CUT;
+  }
   function comboCut(m){
     if(!m) return 0;
+    var cut = 0;
     var t = LABOR[m.series];
-    if(!t) return 0;
-    var sel = BASE_PARTS.filter(function(k){ return picked[k] && priceOf(k) > 0; });
-    if(sel.length < 2) return 0;
-    var laborSum = 0, maxLabor = 0;
-    sel.forEach(function(k){
-      var l = t[k] || 0;
-      laborSum += l;
-      if(l > maxLabor) maxLabor = l;
-    });
-    var appliedLabor = (picked.main && picked.mb && priceOf('main') && priceOf('mb'))
-      ? (LABOR_MAIN_MB[m.series] || maxLabor)
-      : maxLabor;
-    var cut = laborSum - appliedLabor;
-    return cut > 0 ? cut : 0;
+    if(t){
+      var sel = BASE_PARTS.filter(function(k){ return picked[k] && priceOf(k) > 0; });
+      if(sel.length >= 2){
+        var laborSum = 0, maxLabor = 0;
+        sel.forEach(function(k){
+          var l = t[k] || 0;
+          laborSum += l;
+          if(l > maxLabor) maxLabor = l;
+        });
+        var appliedLabor = (picked.main && picked.mb && priceOf('main') && priceOf('mb'))
+          ? (LABOR_MAIN_MB[m.series] || maxLabor)
+          : maxLabor;
+        cut = laborSum - appliedLabor;
+        if(cut < 0) cut = 0;
+      }
+    }
+    cut += foldDuoCut(m);
+    return cut;
   }
 
   /* ── v152 — 삼케플 자기부담금(최소 3만 원) · 임직원 25% 할인 ──
@@ -1053,7 +1073,16 @@
     if(k === 'mb') return (m.mb && cap != null && m.mb[cap] != null) ? (m.mb[cap] || 0) : 0;
     if(k === 'bat') return m.bat || 0;
     if(k === 'back') return m.back || 0;
+    /* v205 — 폴드 M+S(전면+서브) 차감과 퀵 뷰 DECO 칸에서도 쓸 수 있게 */
+    if(k === 'sub') return (m.sub && (m.sub[0] || m.sub[1])) || m.subSingle || 0;
+    if(k === 'deco') return m.deco || 0;
     return 0;
+  }
+  function quickFoldDuo(m, keys){
+    if(!m || m.series !== 'FOLD') return 0;
+    if(!keys || keys.indexOf('main') < 0 || keys.indexOf('sub') < 0) return 0;
+    if(!(quickPrice(m, 'main') > 0 && quickPrice(m, 'sub') > 0)) return 0;
+    return FOLD_MS_CUT;
   }
   function quickCut(m, keys, cap){
     var t = LABOR[m.series];
@@ -1070,14 +1099,16 @@
   /* ── v204 — 퀵 뷰 다중 선택 합계의 동시 교체 차감 ──────────────────
      퀵 뷰(js/quickview.js)는 카드 2~4개를 함께 고를 수 있습니다. 그 조합의 공임 통합 차감액을
      02 화면과 같은 규칙(quickCut · LABOR)으로 계산해 돌려줍니다 — 단가표를 따로 두지 않습니다.
-     기본 부품(main·mb·bat·back)만 대상이고, SUB·옥타 등 추가 부품은 02 와 같이 제외합니다. */
+     기본 부품(main·mb·bat·back)만 대상이고, SUB·옥타 등 추가 부품은 02 와 같이 제외합니다.
+     v205 — 폴드는 전면(메인)+서브 액정을 함께 고르면 22,000원을 더 뻐니다(02 와 같은 규칙). */
   window.__repairCombo = function(code, keys, capWanted){
     var m = REPAIR_PRICES.filter(function(x){ return x.model === code; })[0];
     if(!m) return 0;
     var caps = capsOf(m);
     var cap = (capWanted && caps.indexOf(capWanted) >= 0) ? capWanted : (caps[0] || null);
-    var base = (keys || []).filter(function(k){ return BASE_PARTS.indexOf(k) >= 0; });
-    return quickCut(m, base, cap);
+    var all = keys || [];
+    var base = all.filter(function(k){ return BASE_PARTS.indexOf(k) >= 0; });
+    return quickCut(m, base, cap) + quickFoldDuo(m, all);
   };
   window.__repairQuick = function(code, capWanted){    var m = REPAIR_PRICES.filter(function(x){ return x.model === code; })[0];
     if(!m) return null;
@@ -1091,7 +1122,9 @@
     var cuts = [
       { label: '액정+메인', cut: quickCut(m, ['main', 'mb'], cap) },
       { label: '액정+후면', cut: quickCut(m, ['main', 'back'], cap) },
-      { label: '액정+배터리', cut: quickCut(m, ['main', 'bat'], cap) }
+      { label: '액정+배터리', cut: quickCut(m, ['main', 'bat'], cap) },
+      /* v205 — 폴드 전면+서브 동시 교체 공임 차감 */
+      { label: '전면+서브', cut: quickFoldDuo(m, ['main', 'sub']) }
     ].filter(function(c){ return c.cut > 0; });
     return {
       model: m.model, name: m.name, series: m.series,
@@ -1099,6 +1132,7 @@
       screen: pair(m.d),
       sub: pair(m.sub) || (m.subSingle ? { single: m.subSingle, two: false } : null),
       octa: m.octa || 0,
+      deco: m.deco || 0,
       bat: m.bat || 0, back: m.back || 0, mb: quickPrice(m, 'mb', cap),
       cuts: cuts
     };

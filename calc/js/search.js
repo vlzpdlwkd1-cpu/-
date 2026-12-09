@@ -2,7 +2,7 @@
 /* ══════════════════ v127 · 전역 통합검색 (Ctrl+K) ══════════════════
    · 어느 탭에서든 [🔍 검색] 버튼이나 Ctrl+K(Mac 은 Cmd+K)로 이 카드를 엽니다.
    · 찾는 곳
-       예상수리비 : 모델명·모델코드·부품(배터리·액정·후면·메인보드·서브·옥타) → 02 탭에서 그 모델·부품
+       예상수리비 : 모델명·모델코드·부품(배터리·액정·후면·메인보드·서브·옥타·데코) → 02 탭에서 그 모델·부품
        업무교육자료 : 휴대폰 기초 묶음 · 진단툴 · 로그분석 · 디버그 · 충전·급방전 → 그 자료로
        유용한 정보 : 방수·달성률·IMEI·기술자격·할인·통신사·유심·PC·개발자 옵션·수리모드·워치
                     + 서버에서 받아 둔 서비스 용어집(초대코드를 통과한 기기에서만)
@@ -137,7 +137,8 @@
     { key:'back', re:/(후면|뒷판|백커버)/,              label:'후면커버' },
     { key:'mb',   re:/(메인보드|보드|fpcb)/,            label:'메인보드' },
     { key:'sub',  re:/(서브|커버액정)/,                  label:'서브(커버) 액정' },
-    { key:'octa', re:/(옥타|단품수리)/,                  label:'옥타 단품수리' }
+    { key:'octa', re:/(옥타|단품수리)/,                  label:'옥타 단품수리' },
+    { key:'deco', re:/(데코|deco)/,                     label:'DECO' }
   ];
   function partOf(q){
     var s = String(q || '').toLowerCase().replace(/\s+/g, '');
@@ -170,6 +171,7 @@
       return p ? ('서브 액정 ' + won(p) + '원') : '';
     }
     if(part.key === 'octa') return m.octa ? ('옥타 단품수리 ' + won(m.octa) + '원') : '';
+    if(part.key === 'deco') return m.deco ? ('DECO ' + won(m.deco) + '원') : '';
     return '';
   }
   function lastRepairModel(){

@@ -62,7 +62,7 @@
   var picks = [];
   var pickOn = {};
   var lastD = null;
-  var CARD_LABEL = { screen:'전면 액정', bat:'배터리', back:'후면커버', mb:'메인보드', sub:'서브(커버) 액정', octa:'옥타 단품수리' };
+  var CARD_LABEL = { screen:'전면 액정', bat:'배터리', back:'후면커버', mb:'메인보드', sub:'서브(커버) 액정', octa:'옥타 단품수리', deco:'DECO' };
   /* 동시 교체 공임 통합 규칙이 적용되는 기본 부품 (02 와 같음 — SUB·옥타는 제외) */
   var CARD_BASE = { screen:'main', bat:'bat', back:'back', mb:'mb' };
 
@@ -279,6 +279,7 @@
     if(d.back){ html += priceCard('back', '후면커버', d.back, ''); }
     if(d.mb){ html += priceCard('mb', '메인보드' + (d.cap && d.caps.length > 1 ? ' ' + d.cap : ''), d.mb, ''); }
     if(d.sub && d.sub.ret){ html += priceCard('sub', '서브(커버) 액정', d.sub.ret, d.sub.two ? '반납가 기준' : ''); }
+    if(d.deco){ html += priceCard('deco', 'DECO', d.deco, ''); }
     if(d.octa){ html += priceCard('octa', '옥타 단품수리', d.octa, ''); }
     if(html === '') html = '<div class="qv-empty">이 기종은 등록된 부품 단가가 없습니다.<br>아래 [제보하기]로 알려 주세요.</div>';
     cardsEl.innerHTML = html;
@@ -313,6 +314,7 @@
     if(key === 'back') return applyFor(d.back).v;
     if(key === 'mb') return applyFor(d.mb).v;
     if(key === 'sub') return applyFor((d.sub && d.sub.ret) || 0).v;
+    if(key === 'deco') return applyFor(d.deco).v;
     if(key === 'octa') return applyFor(d.octa).v;
     return 0;
   }
@@ -335,6 +337,8 @@
       line = lineOf(d, k);
       if(line) lines.push(line);
       if(CARD_BASE[k]) bases.push(CARD_BASE[k]);
+      /* v205 — 폴드 M+S(전면+서브) 차감은 'sub' 도 __repairCombo 로 넘겨야 계산됩니다 */
+      else if(k === 'sub') bases.push('sub');
     }
     if(!lines.length) return null;
     /* 기종을 바꿔 사라진 카드는 선택 목록에서도 정리합니다(개수 표시가 어김이지 않게) */
