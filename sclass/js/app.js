@@ -94,10 +94,12 @@
       '<div class="cat' + (c.on ? ' on' : '') + '" data-key="' + key + '">' +
         '<div class="cat-top">' +
           '<input type="checkbox" class="switch" data-act="toggle" ' + (c.on ? 'checked' : '') + ' aria-label="' + esc(c.label) + ' 분류 사용">' +
-          '<div class="cat-title"><b>' + esc(c.label) + '</b><small>' + esc(c.hint) + note + '</small></div>' +
+          '<div class="cat-title">' +
+            '<div class="cat-name"><b>' + esc(c.label) + '</b><small>' + esc(c.hint) + note + '</small></div>' +
+            '<div class="chips">' + c.exts.map(function (e) { return '<span class="chip">' + esc(e) + '</span>'; }).join('') + '</div>' +
+          '</div>' +
           '<input class="folder-in" data-act="folder" value="' + esc(c.folder) + '" aria-label="' + esc(c.label) + ' 폴더 이름" maxlength="60">' +
         '</div>' +
-        '<div class="chips">' + c.exts.map(function (e) { return '<span class="chip">' + esc(e) + '</span>'; }).join('') + '</div>' +
       '</div>';
   }
 

@@ -220,11 +220,13 @@ main {
   gap: 12px;
 }
 
-.cat-title { display: flex; flex-direction: column; min-width: 0; }
-.cat-title b { font-size: 15.5px; font-weight: 700; }
+.cat-title { display: flex; flex-direction: column; min-width: 0; gap: 4px; }
+
+.cat-name { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+.cat-title b { font-size: 15.5px; font-weight: 700; white-space: nowrap; }
 .cat-title small { color: var(--sub); font-size: 13px; }
 
-.chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 0 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; }
 
 .chip {
   display: inline-flex;
