@@ -525,6 +525,7 @@
 
     var ok = 0;
     var fail = [];
+    var done = [];
     for (var i = mine.length - 1; i >= 0; i--) {
       var r = mine[i];
       try {
@@ -540,6 +541,7 @@
         var chk = await out.getFile();
         if (chk.size !== f.size) throw new Error('복사 크기 확인 실패');
         await d.removeEntry(r.saved);
+        done.push(r);
         ok++;
       } catch (e) {
         fail.push(r.name + ' — ' + (e && e.message ? e.message : String(e)));
@@ -547,8 +549,8 @@
       }
     }
 
-    var remain = fsLogLoad().filter(function (r) {
-      return mine.indexOf(r) < 0 || fail.length > 0;
+    var remain = log.filter(function (r) {
+      return mine.indexOf(r) < 0 || done.indexOf(r) < 0;
     });
     fsLogSave(remain);
     await fsScan();
