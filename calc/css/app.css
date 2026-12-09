@@ -5307,6 +5307,8 @@
   .rc-tbl .rc-d{font-size:10.5px;font-weight:700;line-height:1.42;letter-spacing:-.01em}
   .rc-basis{margin-top:1.6mm}
   .rc-basis p{margin:0 0 .8mm;font-size:11px;font-weight:700;line-height:1.35;letter-spacing:-.01em}
+  /* v212 — 리퍼·단품 주석: 금액만 한 단계 크고 굵게(80mm 감열지에서도 진하게 찍히도록 획 보강) */
+  .rc-basis .rc-fig{font-size:12.5px;font-weight:900;letter-spacing:0;-webkit-text-stroke:.4px #000}
   /* ── v210: 공식 견적서의 '※ 제품 수리 시 유의사항' — 표·기준 줄 아래, 순수 검정 굵은 글씨 ──
      · 줄이 바뀌어도 '·' 뒤 글자가 같은 자리에서 시작하게(text-indent 음수) 다듬었습니다. */
   .rc-notice{margin-top:1.8mm}

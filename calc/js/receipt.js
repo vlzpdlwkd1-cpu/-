@@ -2,7 +2,7 @@
 /* ══════════════════ v208 · 80mm 감열지 예상수리비 출력 ══════════════════
    · 02 예상수리비와 ⚡ 현장 퀵 뷰에서 [🖨️ 감열 출력]을 누르면 이 창이 뜹니다.
    · 종이: 삼성전자서비스 80mm 감열지(인쇄 폭 72mm). 표 서식은 동료가 쓰던 감열지 양식 그대로 —
-       예상 수리비용 안내 / 모델 / 수리비용 / 수리부품 / 리퍼 안내 / 단품 안내
+       예상 수리비용 안내 / 모델 / 수리비용 / 수리부품, 그리고 표 아래 ※ 리퍼 · ※ 단품 주석
    · 금액은 부르는 쪽이 정해서 넘깁니다(이 파일은 계산하지 않습니다).
      넘기는 값(v210):
        model·name      기종 코드·이름
@@ -18,7 +18,7 @@
    · v209: 실제 출력물에서 가는 선·작은 글씨가 흐리게 찍혔고 맨 아래 기준 문구가 절단선에 잘렸습니다.
      라벨의 물음표·콜론을 없애고, 글자 크기·굵기와 표 선을 올렸습니다(css/app.css 의 .rcpt-paper 참고).
    · v210: 박성현 님 제안대로 표를 '그 상황에 맞게' 동적으로 —
-       ① 액정 + 리퍼·단품이 있는 기종 → 기본 · 리퍼 · 단품 비교 + 리퍼/단품 안내
+       ① 액정 + 리퍼·단품이 있는 기종 → 표에는 기본 금액만, 리퍼·단품 금액은 표 아래 ※ 주석
        ② 액정인데 리퍼·단품이 없는 기종 → 리퍼·단품 대신 반납가 · 미반납가 비교
        ③ 여러 부품(또는 액정이 아닌 부품) → 부품별 내역 · 동시교체 할인 · 총 합계
        값이 없는 행은 안내 줄까지 함께 빠지고, '수리비용' 칸 rowspan 도 실제 줄 수에 맞춥니다.
@@ -26,6 +26,13 @@
    · v211: 리퍼·단품 설명은 표 안의 행에서 빼서 표 아래 ※ 주석으로 내렸습니다(박성현 님 제안).
      표에는 모델 · 수리비용(내역 + 리퍼/단품 가격) · 수리부품만 남아 80mm 종이에서 훨씬 짧고,
      '※ 리퍼: …' '※ 단품: …' 주석이 '※ 제품 수리 시 유의사항' 바로 위에 이어집니다.
+   · v212: 리퍼·단품 '가격 행'까지 표에서 완전히 뺐습니다(승규 님 지시). 리퍼·단품이 있는 기종에서
+     액정을 골라도 표의 수리비용 칸에는 고른 부품 금액(내역·할인·총 합계)만 남고,
+     비교 머리줄과 '리퍼' '단품' 가격 줄은 표에 없습니다. 대신 표 아래 ※ 주석에
+       ※ 리퍼: <strong>203,000원</strong> (회수부품을 가공해 신품과 동등한 성능·품질로 개선한 부품)
+       ※ 단품: <strong>261,000원</strong> (디스플레이 파손 시 필요한 부품만 선별 교체, 수리시간 상승)
+     처럼 금액을 굵게 앞세워 한눈에 들어오게 적습니다. 액정 단독 + 리퍼·단품이 없는 기종의
+     반납가(적용)/미반납가 비교는 예전 그대로 표 안에 둡니다(비교할 값이 그것뿐이라서).
    · 서버로 보내는 값은 없습니다. 화면에 보이는 금액만 종이에 옮겨 적습니다. */
 (function(){
   'use strict';
@@ -73,7 +80,8 @@
   }
 
   /* 표 한 장 — 위에서 아래로:
-       제목 · 모델 · 수리비용(상황에 따라 1~6줄) · 수리부품 · [리퍼 안내] · [단품 안내] */
+       제목 · 모델 · 수리비용(상황에 따라 1~3줄) · 수리부품
+     리퍼·단품 금액은 표가 아니라 아래 ※ 주석(basis)에서 그립니다(v212). */
   function build(d){
     d = d || {};
     var items = (d.items || []).filter(function(it){ return it && Number(it.amount) > 0; });
@@ -105,12 +113,9 @@
       rows.push({ lb: (items.length === 1 && !screenSel) ? (items[0].label || '기본') : '기본',
                   v: total, cls: (items.length === 1 && !screenSel) ? 'rc-nm' : 'rc-k' });
     }
-    if(cmpRepair){
-      /* 부품 내역 아래에 비교를 붙일 때는 합계와 섞이지 않게 작은 머리줄을 둡니다 */
-      if(itemized) rows.push({ lb:'액정 수리 방식 비교', sec:true });
-      if(hasRefurb) rows.push({ lb:'리퍼', v: d.refurb, cls:'rc-k' });
-      if(hasOcta) rows.push({ lb:'단품', v: d.octa, cls:'rc-k' });
-    } else if(cmpReturn && itemized){
+    /* v212 — 리퍼·단품 가격 행은 표에 넣지 않습니다(표 아래 ※ 주석으로).
+       표의 수리비용 칸에는 지금 고른 부품 금액만 남습니다. */
+    if(cmpReturn && itemized){
       rows.push({ lb:'액정 반납 조건 비교', sec:true });
       rows.push({ lb: '반납가' + (useRet ? '(적용)' : ''), v: d.screen.ret, cls:'rc-k' });
       rows.push({ lb: '미반납가' + (useRet ? '' : '(적용)'), v: d.screen.keep, cls:'rc-k' });
@@ -130,16 +135,23 @@
     /* 표 아래 조건 줄 — 반납가/미반납가를 비교하면 그 뜻을 여기서 설명합니다 */
     var basis = (d.basis || []).filter(function(t){ return !!t; });
     if(cmpReturn){
-      basis = basis.filter(function(t){ return !/액정\s*(반납가|미반납가) 기준/.test(t); });
+      basis = basis.filter(function(t){ return !/액정\s*(반납가|미반납가) 기준/.test(String(t)); });
       basis.push('반납가 기준: 파손 액정 반납 시 적용');
       basis.push('미반납가: 액정을 반납하지 않을 때 적용');
     }
-    /* v211 — 리퍼·단품 설명은 표 안의 행이 아니라 표 아래 ※ 주석으로(박성현 님 제안).
-       표에는 모델 · 수리비용 · 수리부품만 남아 80mm 종이에서 훨씬 짧아집니다. */
-    if(cmpRepair && hasRefurb) basis.push('리퍼: 회수부품을 가공해 신품과 동등한 성능·품질로 개선한 부품');
-    if(cmpRepair && hasOcta) basis.push('단품: 디스플레이 파손 시 필요한 부품만 선별 교체하는 방식 (수리시간 상승)');
+    /* v212 — 리퍼·단품은 금액까지 표 밖 ※ 주석으로. 금액을 굵게(<strong>) 앞세우고 설명을 괄호로 붙입니다. */
+    if(cmpRepair && hasRefurb)
+      basis.push({ html: '리퍼: <strong class="rc-fig">' + esc(money(d.refurb)) + '</strong>'
+        + ' (회수부품을 가공해 신품과 동등한 성능·품질로 개선한 부품)' });
+    if(cmpRepair && hasOcta)
+      basis.push({ html: '단품: <strong class="rc-fig">' + esc(money(d.octa)) + '</strong>'
+        + ' (디스플레이 파손 시 필요한 부품만 선별 교체, 수리시간 상승)' });
     if(basis.length){
-      h += '<div class="rc-basis">' + basis.map(function(t){ return '<p>※ ' + esc(t) + '</p>'; }).join('') + '</div>';
+      h += '<div class="rc-basis">' + basis.map(function(t){
+        /* 문자열은 그대로, {html} 로 넘어온 줄(리퍼·단품 금액)은 굵은 금액을 살려 씁니다 */
+        if(t && typeof t === 'object' && t.html) return '<p class="rc-fig-line">※ ' + t.html + '</p>';
+        return '<p>※ ' + esc(t) + '</p>';
+      }).join('') + '</div>';
     }
     h += '<div class="rc-notice"><p class="rc-notice-h">※ 제품 수리 시 유의사항</p>' +
       NOTICE.map(function(t){ return '<p class="rc-notice-i">· ' + esc(t) + '</p>'; }).join('') + '</div>';
