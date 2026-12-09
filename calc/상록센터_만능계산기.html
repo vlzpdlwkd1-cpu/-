@@ -5174,15 +5174,18 @@
     #page-home .hs-wt-in{width:100px;font-size:10px}
   }
   @media (min-width:700px){
-    #page-home .hs-wt{padding:4px 10px 5px}
-    #page-home .hs-wt-main{font-size:13px}
-    #page-home .hs-wt-in{width:116px;height:22px;font-size:11px}
+    #page-home .hs-wt{padding:3px 9px 4px;margin-top:3px}
+    #page-home .hs-wt-main{margin-top:1px;font-size:12px;line-height:1.15}
+    #page-home .hs-wt-in{width:112px;height:19px;font-size:10.5px}
   }
 
   /* 일정 줄 — 한 줄 높이·간격만 살짝 조임 + 안내줄은 카드 아래에 고정 */
   #page-home .home-grid > .hcard:first-child .hrow{min-height:32px}
   #page-home .home-grid > .hcard:first-child .hfoot{margin-top:auto;padding-top:7px;
     border-top:1px solid rgba(30,86,196,.09)}
+  /* v216 — 아주 낮은 창에서 한 줄도 안 들어가면 안내 줄·두 버튼을 접음(글자를 자르지 않음) */
+  #page-home .home-grid > .hcard:first-child .hbody.tight .hfoot,
+  #page-home .home-grid > .hcard:first-child .hbody.tight .hbtns{display:none}
 
   /* ── ② 빠른 수리비 · 액션 ─────────────────────────────────── */
   #page-home .hq{position:relative;flex:1 1 auto;display:flex;flex-direction:column;gap:8px;min-height:0}
@@ -5279,14 +5282,25 @@
   /* ── 큰 창(≥700px) ────────────────────────────────────────── */
   @media (min-width:700px){
     #page-home .home-grid .hcard{padding:15px 16px}
-    #page-home .hs-dl{padding:8px 11px 9px 10px;margin-bottom:8px}
-    #page-home .hs-dl-bar{margin:5px 0 5px}
-    #page-home .home-grid > .hcard:first-child .hrow{min-height:30px}
-    #page-home .home-grid > .hcard:first-child .hfoot{padding-top:5px;font-size:9.5px}
+    /* v216 — 위젯(860×760)처럼 카드 높이가 화면이 나눠 정해지는 창에서는
+       발송 마감 띠·착하기간 칸의 위아래 여백을 조금씩 덜어 일정 목록에 자리를 냅니다.
+       (그래도 모자라면 js/home.js 가 보이는 줄 수를 3 → 2로 스스로 줄입니다.) */
+    #page-home .home-grid > .hcard:first-child .hcard-h{margin-bottom:7px}
+    #page-home .hs-dl{padding:6px 10px 6px 9px;margin-bottom:7px}
+    #page-home .hs-dl-ic{width:19px;height:19px;border-radius:6px}
+    #page-home .hs-dl-ic svg{width:12px;height:12px}
+    #page-home .hs-dl-bar{height:2px;margin:4px 0 4px}
+    #page-home .home-grid > .hcard:first-child .hbody{gap:4px}
+    #page-home .home-grid > .hcard:first-child .hrow{min-height:26px;padding:3px 8px}
+    #page-home .home-grid > .hcard:first-child .hfoot{padding-top:3px;font-size:9.5px;line-height:1.25}
+    #page-home .home-grid > .hcard:first-child .hempty{padding:7px 10px;font-size:10.5px;line-height:1.45}
+    #page-home .home-grid > .hcard:first-child .hbtns button{height:27px;font-size:10.5px}
+    #page-home .hs-wt-ic{width:16px;height:16px;border-radius:5px}
+    #page-home .hs-wt-ic svg{width:10px;height:10px}
     #page-home .hs-dl-tx{font-size:11.5px}
-    #page-home .hs-dl-time{font-size:15.5px}
+    #page-home .hs-dl-time{font-size:14px}
     #page-home .hs-dl-left{font-size:11px}
-    #page-home .hs-dl-sub{font-size:11px}
+    #page-home .hs-dl-sub{font-size:10.5px;line-height:1.25}
     #page-home .hq-search{height:40px}
     #page-home .hq-search input{font-size:12.5px}
     #page-home .hq-chip{height:25px;font-size:11px}
@@ -8521,7 +8535,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v215';
+  var VER = 'v216';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -11671,7 +11685,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v215</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v216</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -11774,7 +11788,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v215';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v216';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -11785,13 +11799,13 @@ window.__SB_DATA__ = {"repair-prices":[
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.1.5 · 이번 버전에 담긴 것 ──
+  /* ── v2.1.6 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🗓️ 00 홈 > 오늘 챙길 일정 카드 아래에 착하기간 계산기를 넣었습니다',
-    '📅 개통일을 고르지 않아도 오늘 기준 바로 계산됩니다',
-    '🗓️ 개통일을 고르면 막날과 D-n 남음 · 오늘 마감 · 기간 지남을 바로 판정합니다',
-    '🎉 기간은 달력 그대로 14일 — 막날이 일·공휴일일 때만 다음 영업일로 넘깁니다'
+    '🗓️ 00 홈 일정 카드 — 위젯에서도 목록이 스크롤되지 않습니다',
+    '📅 일정이 많으면 두 줄 + `외 N개 더`로 보여 줍니다',
+    '↕️ 창을 키우면 들어가는 만큼 줄이 늘어납니다',
+    '🎉 발송 마감 · 착하기간 칸과 카드 높이는 그대로'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -21442,7 +21456,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v215';
+  var PING_VER = 'v216';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -27892,7 +27906,7 @@ window.VisitPing = (function(){
   if(!page) return;
 
   var MEMO_KEY = 'sangteol.memo.v1';
-  var MAX_ROWS = 3;      /* 카드에 보이는 일정 줄 수 */
+  var MAX_ROWS = 3;      /* 카드에 보이는 일정 줄 수 — 카드 높이가 모자라면 fitSched 가 하나씩 줄입니다 */
   var NEAR = 7;          /* '임박'으로 볼 범위 — 오늘부터 7일 */
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -28202,16 +28216,14 @@ window.VisitPing = (function(){
     var d = new Date();
     if(dateEl) dateEl.textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WD[d.getDay()] + '요일';
   }
-  function renderSched(){
-    if(!schedBox) return;
-    /* v168 — `08 탭 보기` 대신 `전체 ↗`. 마우스를 올리면 뜨던 툴팁(title)은 카드 글자를 덮어서 뺐고,
-       화면 낭독기용 이름(aria-label)만 남깁니다. */
-    if(schedGo){
-      schedGo.innerHTML = '전체 <span class="arw" aria-hidden="true">↗</span>';
-      schedGo.removeAttribute('title');
-      schedGo.setAttribute('aria-label', (no('sch') || '04') + ' 발송 스케줄 전체 보기');
-    }
-    var list = scanSched(), shown = list.slice(0, MAX_ROWS), html = '', i;
+  /* ── 일정 줄 그리기 (v216) ──
+     `rows` 줄까지만 그리고, 남는 메모가 있으면 `외 N개 더` 안내를 붙입니다.
+     · 위젯(860×760)처럼 카드 높이가 화면이 나뉜 만큼으로 정해지는 창에서는
+       발송 마감 띠 + 착하기간 칸까지 넣으면 3줄이 들어가지 않습니다.
+       그래서 fitSched 가 실제 높이를 재어 들어가는 만큼만(3 → 2) 보여 줍니다 —
+       글꼴이 조금 달라도 목록에 스크롤이 생기지 않습니다. */
+  function schedHtml(list, rows){
+    var shown = list.slice(0, rows), html = '', i;
     for(i = 0; i < shown.length; i++){
       var it = shown[i], k = kindOf(noteText(it.note));
       html += '<button class="hrow" type="button" data-memo="' + esc(it.note.id) + '" title="눌러서 이 메모를 엽니다">' +
@@ -28226,16 +28238,50 @@ window.VisitPing = (function(){
           '<button type="button" data-go="sch">' + esc(no('sch') || '04') + ' 발송 스케줄</button>' +
           '<button type="button" data-go="memo">' + esc(no('memo') || '00') + ' 메모장</button>' +
         '</div>';
-    } else if(list.length > MAX_ROWS){
-      html += '<div class="hfoot">외 <b>' + (list.length - MAX_ROWS) + '개</b> 더 — ' +
+    } else if(list.length > rows){
+      html += '<div class="hfoot">외 <b>' + (list.length - rows) + '개</b> 더 — ' +
         esc(no('memo') || '00') + ' 메모장에 있어요</div>';
     } else {
       html += '<div class="hfoot">눌러서 그 메모를 바로 엽니다 · 해피콜 역산은 ' +
         esc(no('sch') || '04') + ' 발송 스케줄</div>';
     }
-    schedBox.innerHTML = html;
+    return html;
+  }
+  /* 목록 영역에 스크롤이 생기지 않을 때까지 줄 수를 줄입니다(3 → 2 → 1).
+     scrollHeight 는 정수로 반올림되므로 1px 여유를 둡니다.
+     · 메모가 없거나 아주 낮은 창이라 한 줄도 안 들어가면 `.tight` 를 붙여
+       안내 줄(`외 N개 더`)·두 버튼을 접습니다 — 글자를 잘라 내지는 않습니다. */
+  function fitSched(list){
+    schedBox.classList.remove('tight');
+    if(!list.length){
+      schedBox.innerHTML = schedHtml(list, MAX_ROWS);
+      if(schedBox.scrollHeight > schedBox.clientHeight + 1) schedBox.classList.add('tight');
+      return MAX_ROWS;
+    }
+    var rows = MAX_ROWS;
+    schedBox.innerHTML = schedHtml(list, rows);
+    while(rows > 1 && schedBox.scrollHeight > schedBox.clientHeight + 1){
+      rows--;
+      schedBox.innerHTML = schedHtml(list, rows);
+    }
+    if(schedBox.scrollHeight > schedBox.clientHeight + 1) schedBox.classList.add('tight');
+    return rows;
+  }
+  function renderSched(){
+    if(!schedBox) return;
+    /* v168 — `08 탭 보기` 대신 `전체 ↗`. 마우스를 올리면 뜨던 툴팁(title)은 카드 글자를 덮어서 뺐고,
+       화면 낭독기용 이름(aria-label)만 남깁니다. */
+    if(schedGo){
+      schedGo.innerHTML = '전체 <span class="arw" aria-hidden="true">↗</span>';
+      schedGo.removeAttribute('title');
+      schedGo.setAttribute('aria-label', (no('sch') || '04') + ' 발송 스케줄 전체 보기');
+    }
+    var list = scanSched();
+    schedBox.innerHTML = schedHtml(list, MAX_ROWS);
     renderDeadline(list);
     renderWarranty();
+    /* v216 — 발송 마감 띠·착하기간 칸이 자리를 잡은 뒤 실제 높이로 다시 맞춥니다 */
+    fitSched(list);
   }
 
   /* ══════════ v215 · 착하기간 (2주 불량판정서) ══════════
@@ -28903,6 +28949,18 @@ window.VisitPing = (function(){
     if(!document.hidden && page.classList.contains('on')) render();
   });
   window.addEventListener('storage', function(e){ if(!e || !e.key || e.key === MEMO_KEY) render(); });
+  /* v216 — 창 크기(위젯 ↔ 넓은 창)가 바뀌면 보이는 줄 수를 다시 맞춥니다 */
+  var fitT = 0;
+  window.addEventListener('resize', function(){
+    clearTimeout(fitT);
+    fitT = setTimeout(function(){ if(page.classList.contains('on')){ try{ renderSched(); }catch(e){} } }, 120);
+  });
+  /* 홈 탭이 보이게 될 때(다른 탭에서 돌아옴) — 숨어 있는 동안에는 높이를 잴 수 없어 다시 맞춥니다 */
+  try{
+    new MutationObserver(function(){
+      if(page.classList.contains('on')){ try{ renderSched(); }catch(e){} }
+    }).observe(page, { attributes: true, attributeFilter: ['class'] });
+  }catch(e){}
   /* 자정이 지나면 '오늘'이 바뀝니다 — 1분마다 날짜만 확인합니다 */
   var lastDay = dayNum(startOfDay(new Date()));
   setInterval(function(){

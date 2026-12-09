@@ -5164,15 +5164,18 @@
     #page-home .hs-wt-in{width:100px;font-size:10px}
   }
   @media (min-width:700px){
-    #page-home .hs-wt{padding:4px 10px 5px}
-    #page-home .hs-wt-main{font-size:13px}
-    #page-home .hs-wt-in{width:116px;height:22px;font-size:11px}
+    #page-home .hs-wt{padding:3px 9px 4px;margin-top:3px}
+    #page-home .hs-wt-main{margin-top:1px;font-size:12px;line-height:1.15}
+    #page-home .hs-wt-in{width:112px;height:19px;font-size:10.5px}
   }
 
   /* 일정 줄 — 한 줄 높이·간격만 살짝 조임 + 안내줄은 카드 아래에 고정 */
   #page-home .home-grid > .hcard:first-child .hrow{min-height:32px}
   #page-home .home-grid > .hcard:first-child .hfoot{margin-top:auto;padding-top:7px;
     border-top:1px solid rgba(30,86,196,.09)}
+  /* v216 — 아주 낮은 창에서 한 줄도 안 들어가면 안내 줄·두 버튼을 접음(글자를 자르지 않음) */
+  #page-home .home-grid > .hcard:first-child .hbody.tight .hfoot,
+  #page-home .home-grid > .hcard:first-child .hbody.tight .hbtns{display:none}
 
   /* ── ② 빠른 수리비 · 액션 ─────────────────────────────────── */
   #page-home .hq{position:relative;flex:1 1 auto;display:flex;flex-direction:column;gap:8px;min-height:0}
@@ -5269,14 +5272,25 @@
   /* ── 큰 창(≥700px) ────────────────────────────────────────── */
   @media (min-width:700px){
     #page-home .home-grid .hcard{padding:15px 16px}
-    #page-home .hs-dl{padding:8px 11px 9px 10px;margin-bottom:8px}
-    #page-home .hs-dl-bar{margin:5px 0 5px}
-    #page-home .home-grid > .hcard:first-child .hrow{min-height:30px}
-    #page-home .home-grid > .hcard:first-child .hfoot{padding-top:5px;font-size:9.5px}
+    /* v216 — 위젯(860×760)처럼 카드 높이가 화면이 나눠 정해지는 창에서는
+       발송 마감 띠·착하기간 칸의 위아래 여백을 조금씩 덜어 일정 목록에 자리를 냅니다.
+       (그래도 모자라면 js/home.js 가 보이는 줄 수를 3 → 2로 스스로 줄입니다.) */
+    #page-home .home-grid > .hcard:first-child .hcard-h{margin-bottom:7px}
+    #page-home .hs-dl{padding:6px 10px 6px 9px;margin-bottom:7px}
+    #page-home .hs-dl-ic{width:19px;height:19px;border-radius:6px}
+    #page-home .hs-dl-ic svg{width:12px;height:12px}
+    #page-home .hs-dl-bar{height:2px;margin:4px 0 4px}
+    #page-home .home-grid > .hcard:first-child .hbody{gap:4px}
+    #page-home .home-grid > .hcard:first-child .hrow{min-height:26px;padding:3px 8px}
+    #page-home .home-grid > .hcard:first-child .hfoot{padding-top:3px;font-size:9.5px;line-height:1.25}
+    #page-home .home-grid > .hcard:first-child .hempty{padding:7px 10px;font-size:10.5px;line-height:1.45}
+    #page-home .home-grid > .hcard:first-child .hbtns button{height:27px;font-size:10.5px}
+    #page-home .hs-wt-ic{width:16px;height:16px;border-radius:5px}
+    #page-home .hs-wt-ic svg{width:10px;height:10px}
     #page-home .hs-dl-tx{font-size:11.5px}
-    #page-home .hs-dl-time{font-size:15.5px}
+    #page-home .hs-dl-time{font-size:14px}
     #page-home .hs-dl-left{font-size:11px}
-    #page-home .hs-dl-sub{font-size:11px}
+    #page-home .hs-dl-sub{font-size:10.5px;line-height:1.25}
     #page-home .hq-search{height:40px}
     #page-home .hq-search input{font-size:12.5px}
     #page-home .hq-chip{height:25px;font-size:11px}

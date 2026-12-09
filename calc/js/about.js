@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v215';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v216';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,13 +12,13 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.1.5 · 이번 버전에 담긴 것 ──
+  /* ── v2.1.6 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🗓️ 00 홈 > 오늘 챙길 일정 카드 아래에 착하기간 계산기를 넣었습니다',
-    '📅 개통일을 고르지 않아도 오늘 기준 바로 계산됩니다',
-    '🗓️ 개통일을 고르면 막날과 D-n 남음 · 오늘 마감 · 기간 지남을 바로 판정합니다',
-    '🎉 기간은 달력 그대로 14일 — 막날이 일·공휴일일 때만 다음 영업일로 넘깁니다'
+    '🗓️ 00 홈 일정 카드 — 위젯에서도 목록이 스크롤되지 않습니다',
+    '📅 일정이 많으면 두 줄 + `외 N개 더`로 보여 줍니다',
+    '↕️ 창을 키우면 들어가는 만큼 줄이 늘어납니다',
+    '🎉 발송 마감 · 착하기간 칸과 카드 높이는 그대로'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');

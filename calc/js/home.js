@@ -18,7 +18,7 @@
   if(!page) return;
 
   var MEMO_KEY = 'sangteol.memo.v1';
-  var MAX_ROWS = 3;      /* 카드에 보이는 일정 줄 수 */
+  var MAX_ROWS = 3;      /* 카드에 보이는 일정 줄 수 — 카드 높이가 모자라면 fitSched 가 하나씩 줄입니다 */
   var NEAR = 7;          /* '임박'으로 볼 범위 — 오늘부터 7일 */
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -328,16 +328,14 @@
     var d = new Date();
     if(dateEl) dateEl.textContent = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WD[d.getDay()] + '요일';
   }
-  function renderSched(){
-    if(!schedBox) return;
-    /* v168 — `08 탭 보기` 대신 `전체 ↗`. 마우스를 올리면 뜨던 툴팁(title)은 카드 글자를 덮어서 뺐고,
-       화면 낭독기용 이름(aria-label)만 남깁니다. */
-    if(schedGo){
-      schedGo.innerHTML = '전체 <span class="arw" aria-hidden="true">↗</span>';
-      schedGo.removeAttribute('title');
-      schedGo.setAttribute('aria-label', (no('sch') || '04') + ' 발송 스케줄 전체 보기');
-    }
-    var list = scanSched(), shown = list.slice(0, MAX_ROWS), html = '', i;
+  /* ── 일정 줄 그리기 (v216) ──
+     `rows` 줄까지만 그리고, 남는 메모가 있으면 `외 N개 더` 안내를 붙입니다.
+     · 위젯(860×760)처럼 카드 높이가 화면이 나뉜 만큼으로 정해지는 창에서는
+       발송 마감 띠 + 착하기간 칸까지 넣으면 3줄이 들어가지 않습니다.
+       그래서 fitSched 가 실제 높이를 재어 들어가는 만큼만(3 → 2) 보여 줍니다 —
+       글꼴이 조금 달라도 목록에 스크롤이 생기지 않습니다. */
+  function schedHtml(list, rows){
+    var shown = list.slice(0, rows), html = '', i;
     for(i = 0; i < shown.length; i++){
       var it = shown[i], k = kindOf(noteText(it.note));
       html += '<button class="hrow" type="button" data-memo="' + esc(it.note.id) + '" title="눌러서 이 메모를 엽니다">' +
@@ -352,16 +350,50 @@
           '<button type="button" data-go="sch">' + esc(no('sch') || '04') + ' 발송 스케줄</button>' +
           '<button type="button" data-go="memo">' + esc(no('memo') || '00') + ' 메모장</button>' +
         '</div>';
-    } else if(list.length > MAX_ROWS){
-      html += '<div class="hfoot">외 <b>' + (list.length - MAX_ROWS) + '개</b> 더 — ' +
+    } else if(list.length > rows){
+      html += '<div class="hfoot">외 <b>' + (list.length - rows) + '개</b> 더 — ' +
         esc(no('memo') || '00') + ' 메모장에 있어요</div>';
     } else {
       html += '<div class="hfoot">눌러서 그 메모를 바로 엽니다 · 해피콜 역산은 ' +
         esc(no('sch') || '04') + ' 발송 스케줄</div>';
     }
-    schedBox.innerHTML = html;
+    return html;
+  }
+  /* 목록 영역에 스크롤이 생기지 않을 때까지 줄 수를 줄입니다(3 → 2 → 1).
+     scrollHeight 는 정수로 반올림되므로 1px 여유를 둡니다.
+     · 메모가 없거나 아주 낮은 창이라 한 줄도 안 들어가면 `.tight` 를 붙여
+       안내 줄(`외 N개 더`)·두 버튼을 접습니다 — 글자를 잘라 내지는 않습니다. */
+  function fitSched(list){
+    schedBox.classList.remove('tight');
+    if(!list.length){
+      schedBox.innerHTML = schedHtml(list, MAX_ROWS);
+      if(schedBox.scrollHeight > schedBox.clientHeight + 1) schedBox.classList.add('tight');
+      return MAX_ROWS;
+    }
+    var rows = MAX_ROWS;
+    schedBox.innerHTML = schedHtml(list, rows);
+    while(rows > 1 && schedBox.scrollHeight > schedBox.clientHeight + 1){
+      rows--;
+      schedBox.innerHTML = schedHtml(list, rows);
+    }
+    if(schedBox.scrollHeight > schedBox.clientHeight + 1) schedBox.classList.add('tight');
+    return rows;
+  }
+  function renderSched(){
+    if(!schedBox) return;
+    /* v168 — `08 탭 보기` 대신 `전체 ↗`. 마우스를 올리면 뜨던 툴팁(title)은 카드 글자를 덮어서 뺐고,
+       화면 낭독기용 이름(aria-label)만 남깁니다. */
+    if(schedGo){
+      schedGo.innerHTML = '전체 <span class="arw" aria-hidden="true">↗</span>';
+      schedGo.removeAttribute('title');
+      schedGo.setAttribute('aria-label', (no('sch') || '04') + ' 발송 스케줄 전체 보기');
+    }
+    var list = scanSched();
+    schedBox.innerHTML = schedHtml(list, MAX_ROWS);
     renderDeadline(list);
     renderWarranty();
+    /* v216 — 발송 마감 띠·착하기간 칸이 자리를 잡은 뒤 실제 높이로 다시 맞춥니다 */
+    fitSched(list);
   }
 
   /* ══════════ v215 · 착하기간 (2주 불량판정서) ══════════
@@ -1029,6 +1061,18 @@
     if(!document.hidden && page.classList.contains('on')) render();
   });
   window.addEventListener('storage', function(e){ if(!e || !e.key || e.key === MEMO_KEY) render(); });
+  /* v216 — 창 크기(위젯 ↔ 넓은 창)가 바뀌면 보이는 줄 수를 다시 맞춥니다 */
+  var fitT = 0;
+  window.addEventListener('resize', function(){
+    clearTimeout(fitT);
+    fitT = setTimeout(function(){ if(page.classList.contains('on')){ try{ renderSched(); }catch(e){} } }, 120);
+  });
+  /* 홈 탭이 보이게 될 때(다른 탭에서 돌아옴) — 숨어 있는 동안에는 높이를 잴 수 없어 다시 맞춥니다 */
+  try{
+    new MutationObserver(function(){
+      if(page.classList.contains('on')){ try{ renderSched(); }catch(e){} }
+    }).observe(page, { attributes: true, attributeFilter: ['class'] });
+  }catch(e){}
   /* 자정이 지나면 '오늘'이 바뀝니다 — 1분마다 날짜만 확인합니다 */
   var lastDay = dayNum(startOfDay(new Date()));
   setInterval(function(){
