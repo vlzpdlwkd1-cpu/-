@@ -6677,7 +6677,7 @@ window.__SB_DATA__ = {"repair-prices":[
    118500,
    148500
   ],
-  "bat": 76000,
+  "bat": 79000,
   "back": 32500,
   "mb": {
    "128GB": 232000
@@ -7830,7 +7830,7 @@ window.__SB_DATA__ = {"repair-prices":[
 },"price-changes":{
   "basis": "2026-12-09",
   "checked": "2026-12-09",
-  "summary": "2026.12.09 동료 제보 반영 · 변동 17건(폴드·플립 6종 UB·리퍼 R UB 단가 · DECO 6건) · 신규 1종(SM-A156L 갤럭시 A15 5G) · SM-A165N(갤럭시 A16 LTE) 액정 반납 82,000 · 미반납 135,000(사용자 확정) · AI CS Bot 최근 대조 2026.12.09",
+  "summary": "2026.12.09 동료 제보 반영 · 변동 17건(폴드·플립 6종 UB·리퍼 R UB 단가 · DECO 6건) · 신규 1종(SM-A156L 갤럭시 A15 5G) · SM-A165N(갤럭시 A16 LTE) 액정 반납 82,000 · 미반납 135,000(사용자 확정) · SM-A546S(갤럭시 퀀텀4) 배터리 79,000(현장 확정) · AI CS Bot 최근 대조 2026.12.09",
   "changes": [
     {
       "model": "SM-F776N",
@@ -8435,6 +8435,16 @@ window.__SB_DATA__ = {"repair-prices":[
       "after": 135000,
       "diff": 13500,
       "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-A546S",
+      "name": "갤럭시 퀀텀4",
+      "part": "배터리",
+      "type": "up",
+      "before": 76000,
+      "after": 79000,
+      "diff": 3000,
+      "note": "현장 확정"
     }
   ]
 }};
@@ -8449,7 +8459,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v213';
+  var VER = 'v214';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -11599,7 +11609,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v213</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v214</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -11702,7 +11712,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v213';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v214';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -11713,13 +11723,13 @@ window.__SB_DATA__ = {"repair-prices":[
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.1.3 · 이번 버전에 담긴 것 ──
+  /* ── v2.1.4 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🔧 02 예상수리비 단가 정정 — 갤럭시 A16 LTE(SM-A165N) 전면 액정을 반납가 82,000원 · 미반납가 135,000원으로 바로잡았습니다. 공식 안내가 121,500원 한 값이라 계산이 어긋나던 기종입니다',
-    '↩️ 액정 카드 아래에 「반납 82,000 / 미반납 135,000」 두 줄과 [액정 반납] 토글이 생겼습니다 — 파손 액정을 반납하면 82,000원, 반납하지 않으면 135,000원으로 합계가 바뀝니다',
-    '🧾 ⚡ 현장 퀵 뷰와 80mm 감열지에도 같은 두 값이 찍히고, 표 아래에 「반납가 기준: 파손 액정 반납 시 적용 / 미반납가: 액정을 반납하지 않을 때 적용」 주석이 붙습니다',
-    '📋 02 [변동 내역]에 2026.12.09 자로 「A16 LTE 전면 액정 반납 121,500 → 82,000원 · 미반납 121,500 → 135,000원」이 올라갑니다. 배터리(60,000원) · 후면(22,000원) · 메인보드는 그대로입니다'
+    '🔧 02 예상수리비 단가 정정 — 갤럭시 퀀텀4(SM-A546S) 배터리를 76,000원 → 79,000원으로 바로잡았습니다(현장 확정값)',
+    '📋 02 [변동 내역]에 2026.12.09 자로 「퀀텀4 배터리 76,000 → 79,000원(+3,000원)」이 올라갑니다',
+    '💰 02 합계 · ⚡ 현장 퀵 뷰 · 80mm 감열지 모두 같은 79,000원으로 계산·출력됩니다',
+    '✅ 액정 118,500 / 148,500원 · 후면 32,500원 · 메인보드 128GB 232,000원과 다른 기종 단가, 계산 규칙·런처(v100)는 그대로입니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -21366,7 +21376,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v213';
+  var PING_VER = 'v214';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
