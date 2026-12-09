@@ -1,7 +1,7 @@
 {
   "basis": "2026-12-09",
-  "checked": "2026-12-07",
-  "summary": "2026.12.09 동료 제보 반영 · 변동 17건(폴드·플립 6종 UB·리퍼 R UB 단가 · DECO 6건) · 신규 1종(SM-A156L 갤럭시 A15 5G) · AI CS Bot 최근 대조 2026.12.07",
+  "checked": "2026-12-09",
+  "summary": "2026.12.09 동료 제보 반영 · 변동 17건(폴드·플립 6종 UB·리퍼 R UB 단가 · DECO 6건) · 신규 1종(SM-A156L 갤럭시 A15 5G) · SM-A165N(갤럭시 A16 LTE) 액정 반납 82,000 · 미반납 135,000(사용자 확정) · AI CS Bot 최근 대조 2026.12.09",
   "changes": [
     {
       "model": "SM-F776N",
@@ -585,6 +585,26 @@
       "before": null,
       "after": 90500,
       "diff": null,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-A165N",
+      "name": "갤럭시 A16 LTE",
+      "part": "전면 액정 반납가",
+      "type": "down",
+      "before": 121500,
+      "after": 82000,
+      "diff": -39500,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-A165N",
+      "name": "갤럭시 A16 LTE",
+      "part": "전면 액정 미반납가",
+      "type": "up",
+      "before": 121500,
+      "after": 135000,
+      "diff": 13500,
       "note": "동료 제보 반영"
     }
   ]
