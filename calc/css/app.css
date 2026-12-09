@@ -5164,7 +5164,7 @@
     #page-home .hs-wt-in{width:100px;font-size:10px}
   }
   @media (min-width:700px){
-    #page-home .hs-wt{padding:3px 9px 4px;margin-top:3px}
+    #page-home .hs-wt{padding:2px 9px 3px;margin-top:3px}
     #page-home .hs-wt-main{margin-top:1px;font-size:12px;line-height:1.15}
     #page-home .hs-wt-in{width:112px;height:19px;font-size:10.5px}
   }
@@ -5275,14 +5275,14 @@
     /* v216 — 위젯(860×760)처럼 카드 높이가 화면이 나눠 정해지는 창에서는
        발송 마감 띠·착하기간 칸의 위아래 여백을 조금씩 덜어 일정 목록에 자리를 냅니다.
        (그래도 모자라면 js/home.js 가 보이는 줄 수를 3 → 2로 스스로 줄입니다.) */
-    #page-home .home-grid > .hcard:first-child .hcard-h{margin-bottom:7px}
-    #page-home .hs-dl{padding:6px 10px 6px 9px;margin-bottom:7px}
+    #page-home .home-grid > .hcard:first-child .hcard-h{margin-bottom:6px}
+    #page-home .hs-dl{padding:5px 10px 5px 9px;margin-bottom:7px}
     #page-home .hs-dl-ic{width:19px;height:19px;border-radius:6px}
     #page-home .hs-dl-ic svg{width:12px;height:12px}
-    #page-home .hs-dl-bar{height:2px;margin:4px 0 4px}
+    #page-home .hs-dl-bar{height:2px;margin:3px 0 3px}
     #page-home .home-grid > .hcard:first-child .hbody{gap:4px}
     #page-home .home-grid > .hcard:first-child .hrow{min-height:26px;padding:3px 8px}
-    #page-home .home-grid > .hcard:first-child .hfoot{padding-top:3px;font-size:9.5px;line-height:1.25}
+    #page-home .home-grid > .hcard:first-child .hfoot{padding-top:2px;font-size:9.5px;line-height:1.2}
     #page-home .home-grid > .hcard:first-child .hempty{padding:7px 10px;font-size:10.5px;line-height:1.45}
     #page-home .home-grid > .hcard:first-child .hbtns button{height:27px;font-size:10.5px}
     #page-home .hs-wt-ic{width:16px;height:16px;border-radius:5px}
