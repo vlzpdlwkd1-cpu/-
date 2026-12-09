@@ -1,4 +1,9 @@
-/* ══════════════════ 10페이지 · 메모장 (v102 · v110 검색 하이라이트·순서 · v112 목록 가시성 · v113 다중 폴더 · v115 자유 폴더 · v119 이미지자료 · v120 폴더 탭 드래그 · v124 백업 저장·복원) ══════════════════
+/* ══════════════════ 10페이지 · 메모장 (v102 · v110 검색 하이라이트·순서 · v112 목록 가시성 · v113 다중 폴더 · v115 자유 폴더 · v119 이미지자료 · v120 폴더 탭 드래그 · v124 백업 저장·복원 · v206 폴더 지정 유지) ══════════════════
+   · v206 — 폴더 지정 유지 보강(배경오 님 제보: "메모가 없는 카테고리는 폴더 지정하고 업데이트하면 폴더 지정이 초기화된다").
+            폴더별 PC 경로(dirs)를 이 기기(localStorage sangteol.memo.dirs.v1)에도 사본으로 남겨,
+            업데이트로 위젯이 다시 뜨는 동안에도 마지막으로 고른 폴더가 '(미지정)'으로 돌아가지 않습니다.
+            런처가 빈 값·모르는 값으로 답해도 사본을 지우지 않고(지우는 것은 폴더 삭제·추가 취소 때뿐),
+            메모가 0개인 카테고리의 경로도 그대로 둡니다. 위젯이 늦게 떠도 30초마다 조용하게 다시 붙어 봅니다.
    · v124 — 메모 유실 방지(백업·복원). 툴바에 [백업 저장] [백업 복원] 버튼.
             [백업 저장]은 본문·표·그림·폴더·순서를 .json 한 파일로 내려받고,
             [백업 복원]은 그 파일을 검사한 뒤 확인 모달에서 병합(없는 메모만) / 전체 복원 중 골라 되살립니다.
@@ -38,6 +43,7 @@
   var FOLD_KEY = 'sangteol.memo.listFold.v1';   /* v112 — 좁은 창에서 목록 접기/펼치기 기억 */
   var TAB_KEY = 'sangteol.memo.folderTab.v1';   /* v113 — 마지막으로 보던 폴더 탭 */
   var FOLDERS_KEY = 'sangteol.memo.folders.v1'; /* v115 — 폴더 목록(이름·색)을 이 기기에 기억 */
+  var DIRS_KEY = 'sangteol.memo.dirs.v1';       /* v206 — 폴더별 PC 경로 사본(위젯이 잠깐 꺼져 있어도 '지정한 폴더'가 보이게) */
   var BASE = 'http://127.0.0.1:47391';
   var ORDER_FILE = '_똑똑수첩_순서';     /* 폴더 모드 — 목록 순서를 적어 두는 파일(목록에는 안 보입니다) */
 
@@ -106,7 +112,7 @@
   var notes = [];
   var cur = '';
   var tab = 'all';                      /* all | 폴더 key */
-  var dirs = {};                        /* slot → PC 폴더 경로 (런처 /memo/dir) */
+  var dirs = dirsCacheRead();           /* slot → PC 폴더 경로 (런처 /memo/dir + v206 이 기기 사본) */
   var bridge = { ok: false };
   var lsTimer = null, txtTimer = null, editing = false, orderTimer = null;
 
@@ -510,6 +516,48 @@
     if(lbPic) lbPic.removeAttribute('src');
   }
 
+  /* ══════════ v206 — 폴더별 PC 경로를 이 기기에도 기억 ══════════
+     배경오 님 제보: "메모가 없는 카테고리는 폴더 지정하고 업데이트하면 폴더 지정이 초기화된다".
+     dirs 는 런처(/memo/dir) 응답으로만 채워지는 메모리 값이라, 업데이트로 위젯이 다시 뜨는 동안
+     (또는 첫 연결이 늦는 동안) 비어 있어 폴더가 모두 '(미지정)'으로 보였습니다.
+     · 지정에 성공하면 이 기기(localStorage sangteol.memo.dirs.v1)에도 바로 사본을 남기고,
+       화면을 그릴 때 그 사본을 먼저 씁니다 — 위젯 연결 전에도 마지막으로 고른 폴더가 그대로 보입니다.
+     · 런처가 보낸 값 중 '비어 있지 않은 경로'만 반영합니다. 런처가 아직 모르거나 빈 값으로 답해도
+       사본을 지우지 않고, 지우는 것은 사용자가 폴더를 삭제하거나 연결을 취소했을 때뿐입니다.
+     · 메모 개수와는 무관합니다 — 메모가 0개인 카테고리의 경로도 그대로 남습니다. */
+  function dirsCacheRead(){
+    var out = {}, d = null;
+    try { var raw = localStorage.getItem(DIRS_KEY); d = raw ? JSON.parse(raw) : null; } catch(e){ d = null; }
+    if(d && typeof d === 'object'){
+      for(var k in d){
+        if(!Object.prototype.hasOwnProperty.call(d, k)) continue;
+        if(typeof d[k] !== 'string') continue;
+        var p = String(d[k]).trim();
+        if(p) out[String(k)] = p;
+      }
+    }
+    return out;
+  }
+  function dirsCacheWrite(){
+    try { localStorage.setItem(DIRS_KEY, JSON.stringify(dirs)); } catch(e){}
+  }
+  /* 폴더 경로를 기억합니다(바뀐 것이 없으면 아무 일도 하지 않음) */
+  function setDir(key, path){
+    var p = String(path || '').trim();
+    if(!key || !p) return false;
+    if(dirs[key] === p) return false;
+    dirs[key] = p;
+    dirsCacheWrite();
+    return true;
+  }
+  /* 사용자가 폴더를 지웠거나 지정을 취소했을 때만 기억을 지웁니다(서버 연결 해제는 부르는 쪽이 함께) */
+  function forgetDir(key){
+    if(!key) return;
+    var had = Object.prototype.hasOwnProperty.call(dirs, key);
+    if(had) delete dirs[key];
+    if(had) dirsCacheWrite();
+  }
+
   /* ── 폴더(탭) 헬퍼 (v115) ── */
   function isHex(s){ return /^#[0-9a-fA-F]{6}$/.test(String(s || '')); }
   function isFoldKey(k){ return k === 'default' || k === 'imgdata' || k === 'personal' || k === 'shared' || /^f_[A-Za-z0-9_-]{1,40}$/.test(String(k || '')); }
@@ -857,21 +905,34 @@
   }
 
   /* ── 폴더 경로 · 저장 폴더 표시 (v115) ── */
+  /* v206 — 런처가 보낸 경로는 '비어 있지 않은 값'만 반영합니다.
+     · d.dirs 가 없거나 빈 객체·빈 문자열로 와도(업데이트 직후 새 런처가 아직 읽기 전 등)
+       이 기기에 기억해 둔 경로를 지우지 않습니다.
+     · 지우는 것은 deleteFolder · 폴더 추가 취소처럼 사용자가 직접 끊은 경우뿐입니다(forgetDir). */
   function applyDirs(d){
     if(!d) return;
-    if(d.dirs && typeof d.dirs === 'object'){
-      for(var k in d.dirs){
-        if(!Object.prototype.hasOwnProperty.call(d.dirs, k)) continue;
-        if(typeof d.dirs[k] === 'string'){ dirs[k] = d.dirs[k]; }
+    var before = JSON.stringify(dirs);
+    var list = null;
+    if(d.dirs && typeof d.dirs === 'object') list = d.dirs;
+    else if(typeof d.dir === 'string') list = { default: d.dir };
+    if(list){
+      for(var k in list){
+        if(!Object.prototype.hasOwnProperty.call(list, k)) continue;
+        if(typeof list[k] !== 'string') continue;
+        var p = String(list[k]).trim();
+        if(!p) continue;
+        dirs[String(k)] = p;
       }
-    } else if(typeof d.dir === 'string'){
-      dirs.default = String(d.dir);
     }
     if(d.slots && d.slots.length){
       d.slots.forEach(function(x){
-        if(x && x.slot && typeof x.dir === 'string'){ dirs[x.slot] = x.dir; }
+        if(!x || !x.slot || typeof x.dir !== 'string') return;
+        var p2 = String(x.dir).trim();
+        if(!p2) return;
+        dirs[String(x.slot)] = p2;
       });
     }
+    if(JSON.stringify(dirs) !== before) dirsCacheWrite();
   }
   function showHint(msg){
     if(!shintEl) return;
@@ -895,7 +956,9 @@
       if(allTab){
         dirEl.textContent = folders.map(function(x){ return x.name + (dirs[x.key] ? ' ✓' : '(미지정)'); }).join(' · ');
       } else {
-        dirEl.textContent = dirs[tab] || '미지정 — [폴더 변경]으로 골라 주세요';
+        /* v206 — 위젯이 아직 붙기 전에도 마지막으로 고른 폴더를 그대로 보여 줍니다 */
+        dirEl.textContent = dirs[tab] ? (dirs[tab] + (bridge.ok ? '' : ' · 연결 대기'))
+                                      : '미지정 — [폴더 변경]으로 골라 주세요';
       }
     }
     if(pickBtn){
@@ -1887,7 +1950,7 @@
       if(d && d.ok){
         var f = String(d.name || '').replace(/\.txt$/i, '');
         n.savedTitle = f || n.savedTitle;
-        if(d.dir) dirs[sk] = d.dir;
+        if(d.dir) setDir(sk, d.dir);
         say('이 기기 + ' + slotMeta(sk).name + ' 폴더 저장됨');
         updateMeta(n);
         renderList();
@@ -2258,14 +2321,24 @@
      화면이 'PC 위젯 꺼져 있음 · 폴더 미지정'으로 남아, 지정해 둔 폴더가 초기화된 것처럼 보였습니다.
      연결이 안 될 때만 몇 초 간격으로 저절로 다시 붙어 보고(최대 4번), 창이 다시 보이거나
      다시 활성화될 때도 한 번 더 시도합니다. 잠김(401·403)은 다시 시도하지 않습니다. */
-  var connTimer = 0, connTries = 0;
+  var connTimer = 0, connTries = 0, connSlow = 0;
   var CONN_WAIT = [1500, 3500, 7000, 12000];
+  var CONN_SLOW = 30000;     /* v206 — 빠른 재시도를 다 쓴 뒤에도 30초마다 한 번씩(최대 20번) */
+  var CONN_SLOW_MAX = 20;
   function connectRetry(later){
     clearTimeout(connTimer);
     if(later === false) return;
-    if(connTries >= CONN_WAIT.length) return;
-    var ms = CONN_WAIT[connTries++];
-    connTimer = setTimeout(function(){ connect(); }, ms);
+    if(connTries < CONN_WAIT.length){
+      var ms = CONN_WAIT[connTries++];
+      connTimer = setTimeout(function(){ connect(); }, ms);
+      return;
+    }
+    /* v206 — 위젯이 업데이트로 늦게 뜨는 경우, 그 뒤로도 메모 화면을 보고 있는 동안에는
+       조용하게 다시 붙어 봅니다(예전엔 4번 뒤에 포기해 '폴더 미지정'으로 남았습니다) */
+    if(connSlow >= CONN_SLOW_MAX) return;
+    if(!page.classList.contains('on')) return;
+    connSlow++;
+    connTimer = setTimeout(function(){ connect(); }, CONN_SLOW);
   }
 
   function connect(){
@@ -2273,6 +2346,7 @@
       if(!d || !d.ok) throw new Error('dir');
       bridge.ok = true;
       connTries = 0;
+      connSlow = 0;
       clearTimeout(connTimer);
       applyDirs(d);
       renderTabs();
@@ -2299,10 +2373,10 @@
 
   /* 창이 다시 보이거나 활성화될 때 — 위젯이 방금 다시 뜬 경우 폴더 연결을 스스로 되찾습니다 */
   document.addEventListener('visibilitychange', function(){
-    if(document.visibilityState === 'visible' && !bridge.ok){ connTries = 0; connect(); }
+    if(document.visibilityState === 'visible' && !bridge.ok){ connTries = 0; connSlow = 0; connect(); }
   });
   window.addEventListener('focus', function(){
-    if(!bridge.ok && document.visibilityState !== 'hidden'){ connTries = 0; connect(); }
+    if(!bridge.ok && document.visibilityState !== 'hidden'){ connTries = 0; connSlow = 0; connect(); }
   });
 
   document.getElementById('memoReload').addEventListener('click', function(){
@@ -2318,7 +2392,7 @@
     memoFetch('/memo/pick-dir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slot: key }) }, 120000)
       .then(function(d){
         if(d && d.ok && d.dir){
-          dirs[key] = d.dir;
+          setDir(key, d.dir);
           applyDirs(d);
           renderTabs();
           paintFolder();
@@ -2394,7 +2468,7 @@
     /* 추가를 취소했는데 [폴더 고르기]로 PC에 슬롯이 잡혔다면 그 연결만 되돌립니다 */
     if(!mfEditKey && mfPickedNow && mfSlot){
       if(bridge.ok) post('/memo/dir', { slot: mfSlot, dir: '' }).catch(function(){});
-      delete dirs[mfSlot];
+      forgetDir(mfSlot);
     }
     mfEditKey = null; mfPickedNow = false;
   }
@@ -2413,7 +2487,7 @@
       if(!f){ closeFolderModal(); return; }
       f.name = name;
       f.color = mfColor;
-      if(mfDir) dirs[f.key] = mfDir;
+      if(mfDir) setDir(f.key, mfDir);
       saveFolders(); persist();
       mfModal.hidden = true; mfEditKey = null;
       renderTabs(); paintFolder(); renderList(); updateMeta(find(cur));
@@ -2422,7 +2496,7 @@
     }
     if(folders.length >= MAX_FOLDERS + 2){ setMfNote('폴더는 최대 ' + MAX_FOLDERS + '개까지 만들 수 있습니다.'); return; }
     folders.push({ key: mfSlot, name: name, color: mfColor, fixed: false });
-    if(mfDir) dirs[mfSlot] = mfDir;
+    if(mfDir) setDir(mfSlot, mfDir);
     saveFolders();
     tab = mfSlot;
     try{ localStorage.setItem(TAB_KEY, tab); }catch(e){}
@@ -2443,6 +2517,7 @@
         if(mfPick) mfPick.disabled = false;
         if(d && d.ok && d.dir){
           mfDir = d.dir; mfPickedNow = true;
+          setDir(mfSlot, mfDir);
           if(mfPath) mfPath.value = mfDir;
           if(d.dirs) applyDirs(d);
           setMfNote('이 PC 폴더에 .txt로 저장됩니다 — ' + mfDir);
@@ -2473,7 +2548,7 @@
     }).then(function(yes){
       if(!yes) return;
       folders = folders.filter(function(x){ return x.key !== key; });
-      delete dirs[key];
+      forgetDir(key);
       if(tab === key) tab = 'all';
       if(!folderOf(tab) && tab !== 'all') tab = 'all';
       if(!find(cur) || !slotOk(find(cur))){ var live = liveNotes(); cur = live.length ? live[0].id : ''; }
@@ -2517,7 +2592,9 @@
 
   /* 탭을 열 때 연결 상태를 한 번 확인합니다 */
   var tabBtn = document.querySelector('.tab[data-tab="memo"]');
-  if(tabBtn) tabBtn.addEventListener('click', function(){ if(!bridge.ok) setTimeout(connect, 60); });
+  if(tabBtn) tabBtn.addEventListener('click', function(){
+    if(!bridge.ok){ connTries = 0; connSlow = 0; setTimeout(connect, 60); }
+  });
 
   /* v126 — 홈 카드에서 이 메모를 바로 엽니다(전체 폴더에서) */
   window.__memoJump = function(id, fresh){

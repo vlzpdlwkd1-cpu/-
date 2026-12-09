@@ -287,10 +287,16 @@
   function renderCuts(d){
     if(!cutsEl) return;
     var cuts = (d && d.cuts) || [];
-    if(!cuts.length){ cutsEl.hidden = true; cutsEl.innerHTML = ''; return; }
+    /* ── v206 — 이 칩들은 '무엇을 함께 하면 공임이 깎이는지' 알려 주는 안내입니다 ──
+       예전에는 무엇을 고르든 늘 떠 있어(배터리+메인보드를 골라도 「전면+서브 -22,000원」)
+       고른 조합에 그 차감이 적용된 줄로 보였습니다(배경오 님 제보).
+       · 아무것도 고르지 않았을 때만 '동시교체하면' 안내로 보여 줍니다.
+       · 하나라도 고르면 실제로 적용된 차감액만 아래 합계 바(qvSumCut)에 나옵니다. */
+    if(!cuts.length || picks.length){ cutsEl.hidden = true; cutsEl.innerHTML = ''; return; }
     cutsEl.hidden = false;
-    cutsEl.innerHTML = cuts.map(function(c){
-      return '<span class="qv-cut">' + esc(c.label) + ' <b>-' + won(c.cut) + '원</b></span>';
+    cutsEl.innerHTML = '<span class="qv-cut-t">동시교체하면</span>' + cuts.map(function(c){
+      return '<span class="qv-cut" title="두 부품을 함께 교체하면 공임이 한 번만 들어갑니다">' +
+        esc(c.label) + ' <b>-' + won(c.cut) + '원</b></span>';
     }).join('');
   }
   function renderCaps(d){
@@ -378,6 +384,7 @@
     picks = [];
     pickOn = {};
     renderCards(lastD);
+    renderCuts(lastD);        /* v206 — 선택을 비우면 동시교체 안내 칩이 다시 보입니다 */
     renderSum();
     if(!silent) toast('선택을 해제했습니다');
   }
@@ -393,6 +400,7 @@
       picks.push(key);
     }
     renderCards(lastD);
+    renderCuts(lastD);        /* v206 — 카드를 고르는 순간 안내 칩은 숨고, 적용된 차감은 합계 바에만 */
     renderSum(true);
     /* 같은 카드에 초점을 돌려 둡니다(키보드로 연달아 고를 때 길을 잃지 않게) */
     try{

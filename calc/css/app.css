@@ -4033,6 +4033,9 @@
     border:1px solid var(--accent-line);border-radius:10px;padding:6px 10px;
     font-size:10.5px;font-weight:800;color:var(--ink-dim);letter-spacing:-.02em}
   .qv-cut b{font-size:11.5px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
+  /* v206 — 안내 칩 앞머리: '동시교체하면' (선택 전 안내임을 분명히) */
+  .qv-cut-t{display:inline-flex;align-items:center;align-self:center;font-size:10.5px;font-weight:800;
+    color:var(--ink-faint);letter-spacing:-.02em;margin-right:-1px}
   /* v204 — 선택 카드 자동 합계 바 (하단 버튼 바로 위) */
   .qv-sum{flex:none;display:flex;align-items:center;gap:8px;padding:7px 9px 8px;border-radius:13px;
     background:linear-gradient(180deg,#1B3F7C,#122E5C);color:#fff;
