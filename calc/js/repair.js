@@ -1016,7 +1016,7 @@
   window.__repairIndex = function(){
     return REPAIR_PRICES.map(function(m){
       return { model: m.model, name: m.name, series: m.series, d: m.d, bat: m.bat, back: m.back,
-               mb: m.mb, sub: m.sub, subSingle: m.subSingle, octa: m.octa, caps: capsOf(m) };
+               mb: m.mb, sub: m.sub, subSingle: m.subSingle, octa: m.octa, deco: m.deco, caps: capsOf(m) };
     });
   };
   window.__repairJump = function(code, parts){

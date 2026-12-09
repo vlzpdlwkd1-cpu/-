@@ -218,6 +218,13 @@
     for(i = 0; i < hits.length && out.length < 5; i++) out.push(repairItem(hits[i].m, part, ''));
     /* 부품 이름만 넣었을 때 — 마지막에 보던 모델로 바로 */
     if(!hits.length && part){
+      /* v205 — DECO 는 값이 있는 기종만 보여 줍니다(단가가 없는 기종을 열면 빈 칸이 됩니다) */
+      if(part.key === 'deco'){
+        var dl = [], j;
+        for(j = 0; j < list.length && dl.length < 5; j++){ if(partPrice(list[j], part)) dl.push(list[j]); }
+        for(j = 0; j < dl.length; j++) out.push(repairItem(dl[j], part, ''));
+        if(dl.length) return;
+      }
       var last = lastRepairModel();
       var lm = last ? list.filter(function(x){ return x.model === last; })[0] : null;
       lm = lm || list[0];
