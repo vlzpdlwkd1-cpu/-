@@ -3465,6 +3465,11 @@
   .rpr-x{border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);
     border-radius:8px;padding:4px 9px;font-size:11px;font-weight:800;cursor:pointer}
   .rpr-sub{margin:0;font-size:11px;line-height:1.5;font-weight:600;color:var(--ink-dim)}
+  /* v219 — 지금 어느 부품을 제보하는지 창 위에 한 줄로 */
+  .rpr-pick{border:1px solid var(--accent-line);background:var(--accent-soft);border-radius:10px;
+    padding:7px 10px;font-size:11.5px;font-weight:900;color:var(--ink);line-height:1.35}
+  .rpr-pick.none{background:#F4F7FC;border-color:var(--line);color:var(--ink-dim)}
+  .rpr-pick[hidden]{display:none!important}
   .rpr-row{display:flex;align-items:center;gap:8px;font-size:11.5px}
   .rpr-lab{flex:none;min-width:56px;font-size:11px;font-weight:800;color:var(--ink-dim)}
   .rpr-row b{font-weight:800;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -8707,7 +8712,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v218';
+  var VER = 'v219';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -9365,6 +9370,8 @@ window.__SB_DATA__ = {"repair-prices":[
           <button class="rpr-type" type="button" data-rt="model" aria-pressed="false">모델 누락</button>
           <button class="rpr-type" type="button" data-rt="idea" aria-pressed="false">정보·기능 제안</button>
         </div>
+        <!-- v219 — 지금 어느 부품을 제보하는지 한 줄로 보여 줍니다(단가 오류 제보일 때만) -->
+        <div class="rpr-pick" id="rpRepPick" data-rp="price">–</div>
         <div class="rpr-row" data-rp="price"><span class="rpr-lab">모델</span><b id="rpRepModel">–</b></div>
         <div class="rpr-row" data-rp="price"><span class="rpr-lab">부품</span><select class="rpr-sel" id="rpRepPart" aria-label="제보할 부품"></select></div>
         <div class="rpr-row" data-rp="price"><span class="rpr-lab">지금 단가</span><b id="rpRepShown">–</b></div>
@@ -11867,7 +11874,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v218</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v219</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -11970,7 +11977,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v218';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v219';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -11981,13 +11988,10 @@ window.__SB_DATA__ = {"repair-prices":[
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.1.8 · 이번 버전에 담긴 것 ──
+  /* ── v2.1.9 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '📢 홈 맨 위에 실시간 한 줄 공지 배너 — 사무실에서 올린 공지가 5분 안에 표시',
-    '🔔 공지 태그(공지 · 자재 · 긴급 · 안내)와 문구, [×]로 이 기기에서만 닫기',
-    '🔐 공지는 초대코드를 통과한 기기에만 — 회수·잠금되면 배너와 사본도 함께 삭제',
-    '📶 새 소식이 없으면 배너가 보이지 않아 홈 한 화면 구성 그대로'
+    '✍️ 제보 시 부품 항목이 액정으로 고정되던 문제 수정'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -21642,7 +21646,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v218';
+  var PING_VER = 'v219';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -22593,9 +22597,13 @@ window.VisitPing = (function(){
         · v136 — 기종·부품을 고르지 않아도 메모 한 줄이면 바로 보냅니다
         · v156 — 제보자 매칭을 위해 초대코드를 함께 보냅니다(이름은 이 기기 밖으로 나가지 않음)
         · v171 — 부품 칸 기본값을 '마지막으로 누른 부품'으로 바꿉니다(늘 전면 액정으로
-          접수되던 오접수 방지). 아무 부품도 누르지 않았으면 '부품 선택 안 함 (직접 선택)'. ──
+          접수되던 오접수 방지). 아무 부품도 누르지 않았으면 '부품 선택 안 함 (직접 선택)'.
+        · v219 — 보내는 부품은 **부품 칸에서 고른 key 하나**로만 정합니다(옵션 순서·기본값을
+          다시 훑지 않음). 고른 부품이 없으면 part=부품 미선택 · partKey=빈 값으로 보내
+          액정 같은 다른 부품으로 채워 접수되지 않게 하고, 창 위에 '기종 · 부품 제보'를
+          한 줄로 보여 줍니다. 서버 스키마·단가표는 그대로입니다(서버는 partKey를 무시). ──
      · 02 [제보하기]를 누르면 지금 고른 모델·부품·화면 단가가 그대로 채워집니다(단가 오류).
-     · 고른 기종이 없어도 됩니다 — 메모 한 줄만 적으면 model=자유제보·part=단가 제보로 보냅니다.
+     · 고른 기종이 없어도 됩니다 — 메모 한 줄만 적으면 model=자유제보·part=부품 미선택으로 보냅니다.
      · 모델 누락·정보·기능 제안은 기종명(또는 주제)과 메모 중 하나만 있으면 됩니다.
      · 보내는 곳은 예전 그대로 action=reportPrice 하나이고, 유형은 category 로 함께 보냅니다.
        서버는 모르는 값을 무시하므로 화면에는 영향이 없습니다.
@@ -22620,6 +22628,7 @@ window.VisitPing = (function(){
   var repModelEl = document.getElementById('rpRepModel');
   var repPartEl = document.getElementById('rpRepPart');
   var repShownEl = document.getElementById('rpRepShown');
+  var repPickEl = document.getElementById('rpRepPick');
   var repAmountEl = document.getElementById('rpRepAmount');
   var repAmountLab = document.getElementById('rpRepAmountLab');
   var repAmountRow = document.getElementById('rpRepAmountRow');
@@ -22643,16 +22652,32 @@ window.VisitPing = (function(){
   }
   function repCurrent(){
     if(!repPartEl) return null;
-    var k = repPartEl.value;
+    var k = String(repPartEl.value || '');
     if(!k) return null;
+    /* v219 — 지금 목록에 있는 그 key 일 때만 인정합니다(남아 있던 값이 엉뚱한 부품으로 바뀌지 않게) */
+    var found = false, i;
+    for(i = 0; i < repPartEl.options.length; i++){
+      if(String(repPartEl.options[i].value) === k){ found = true; break; }
+    }
+    if(!found) return null;
     return { key: k, label: labelOf(k), price: priceOf(k) || 0 };
   }
+  /* v219 — 이 창이 어느 부품을 제보하는지 한 줄로 보여 줍니다('OO · 배터리 제보') */
+  function repSyncPick(){
+    if(!repPickEl) return;
+    var c = repCurrent();
+    var mn = (repType === 'price' && model) ? String(model.model || '') : '';
+    var pn = c ? (c.label + ' 제보') : '부품 미선택';
+    repPickEl.textContent = (mn ? mn + ' · ' : '') + pn;
+    repPickEl.classList.toggle('none', !c);
+  }
   /* v171 — 부품 칸을 비워 둔 채 보낼 때의 안내(같은 안내만 지우고, 다른 오류는 그대로 둡니다) */
-  var REP_HINT = '부품을 고르지 않으면 ‘단가 제보’로 접수됩니다 · 어느 부품인지 메모에 적어 주세요';
+  var REP_HINT = '부품을 고르지 않으면 ‘부품 미선택’으로 접수됩니다 · 어느 부품인지 메모에 적어 주세요';
   var REP_HINT2 = '부품을 고르거나, 어느 부품인지 메모에 적어 주세요';
   function repSyncShown(){
     var c = repCurrent();
     var has = !!(c && c.price);
+    repSyncPick();
     if(repShownEl) repShownEl.textContent = has ? won(c.price) + '원' : '–';
     if(!repMsgEl) return;
     if(has){
@@ -22769,7 +22794,11 @@ window.VisitPing = (function(){
     var sendModel = repType === 'price'
       ? ((model && model.model) || subject || '자유제보')
       : (subject || (repType === 'model' ? '기종 누락' : '기능 제안'));
-    var sendPart = repType === 'price' ? (c ? c.label : '단가 제보') : REP_PART[repType];
+    /* v219 — 부품은 부품 칸에서 고른 key 로만 정합니다(고른 게 없으면 '부품 미선택').
+       key 는 partKey 로도 함께 보내 두어, 나중에 서버가 key 로 맞출 수 있게 합니다
+       (지금 서버 v14 는 모르는 값을 무시하고 part 글자만 저장합니다). */
+    var sendPart = repType === 'price' ? (c ? c.label : '부품 미선택') : REP_PART[repType];
+    var sendPartKey = (repType === 'price' && c) ? c.key : '';
     var sendShown = repType === 'price' ? (c ? (c.price || 0) : 0) : 0;
     var sendAmount = repType === 'price' ? (amount || 0) : 0;
     var sendMemo = memo;
@@ -22779,6 +22808,7 @@ window.VisitPing = (function(){
       + '&deviceId=' + encodeURIComponent(dev)
       + '&model=' + encodeURIComponent(sendModel)
       + '&part=' + encodeURIComponent(sendPart)
+      + '&partKey=' + encodeURIComponent(sendPartKey)
       + '&shown=' + encodeURIComponent(sendShown)
       + '&amount=' + encodeURIComponent(sendAmount)
       + '&memo=' + encodeURIComponent(sendMemo)
@@ -22802,7 +22832,7 @@ window.VisitPing = (function(){
       opts = { method: 'POST', cache: 'no-store', redirect: 'follow',
                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                body: JSON.stringify({ action: 'reportprice', code: code, deviceId: dev, model: sendModel,
-                 part: sendPart, shown: sendShown, amount: sendAmount, memo: sendMemo,
+                 part: sendPart, partKey: sendPartKey, shown: sendShown, amount: sendAmount, memo: sendMemo,
                  category: repType, ver: repVer() }) };
     } else {
       opts = { method: 'GET', cache: 'no-store', redirect: 'follow' };
@@ -22816,6 +22846,7 @@ window.VisitPing = (function(){
         + '&deviceId=' + encodeURIComponent(dev)
         + '&model=' + encodeURIComponent(sendModel)
         + '&part=' + encodeURIComponent(sendPart)
+        + '&partKey=' + encodeURIComponent(sendPartKey)
         + '&shown=' + encodeURIComponent(sendShown)
         + '&amount=' + encodeURIComponent(sendAmount)
         + '&memo=' + encodeURIComponent(sendMemo.slice(0, 200))
@@ -28102,7 +28133,9 @@ window.VisitPing = (function(){
     { tag: '단가', cls: '', text: '갤럭시 S21 배터리 71,500원 반영', tab: 'repair' },
     { tag: '멘트', cls: 'mt', text: '상황별 고객 응대 멘트 15종 (말투·문자 복사)', tab: 'info', name: '유용한 정보', sub: 'ment' },
     { tag: '자료', cls: 'doc', text: '충전·급방전 교육자료 · 검색·분류', tab: 'edu' },
-    { tag: '보안', cls: 'sec', text: '초대코드 5회 틀리면 5분 잠금', tab: '' }
+    { tag: '보안', cls: 'sec', text: '초대코드 5회 틀리면 5분 잠금', tab: '' },
+    /* v219 — 동료 제보의 부품 칸이 액정으로 고정되던 문제 수정 (배포 노트) */
+    { tag: '수정', cls: '', text: '제보 시 부품 항목이 액정으로 고정되던 문제 수정', tab: 'repair' }
   ];
 
   /* ── v144 · 단가 변경 내역 (data/price-changes.json) ──

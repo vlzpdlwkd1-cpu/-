@@ -28,7 +28,9 @@
     { tag: '단가', cls: '', text: '갤럭시 S21 배터리 71,500원 반영', tab: 'repair' },
     { tag: '멘트', cls: 'mt', text: '상황별 고객 응대 멘트 15종 (말투·문자 복사)', tab: 'info', name: '유용한 정보', sub: 'ment' },
     { tag: '자료', cls: 'doc', text: '충전·급방전 교육자료 · 검색·분류', tab: 'edu' },
-    { tag: '보안', cls: 'sec', text: '초대코드 5회 틀리면 5분 잠금', tab: '' }
+    { tag: '보안', cls: 'sec', text: '초대코드 5회 틀리면 5분 잠금', tab: '' },
+    /* v219 — 동료 제보의 부품 칸이 액정으로 고정되던 문제 수정 (배포 노트) */
+    { tag: '수정', cls: '', text: '제보 시 부품 항목이 액정으로 고정되던 문제 수정', tab: 'repair' }
   ];
 
   /* ── v144 · 단가 변경 내역 (data/price-changes.json) ──

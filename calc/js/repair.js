@@ -669,9 +669,13 @@
         · v136 — 기종·부품을 고르지 않아도 메모 한 줄이면 바로 보냅니다
         · v156 — 제보자 매칭을 위해 초대코드를 함께 보냅니다(이름은 이 기기 밖으로 나가지 않음)
         · v171 — 부품 칸 기본값을 '마지막으로 누른 부품'으로 바꿉니다(늘 전면 액정으로
-          접수되던 오접수 방지). 아무 부품도 누르지 않았으면 '부품 선택 안 함 (직접 선택)'. ──
+          접수되던 오접수 방지). 아무 부품도 누르지 않았으면 '부품 선택 안 함 (직접 선택)'.
+        · v219 — 보내는 부품은 **부품 칸에서 고른 key 하나**로만 정합니다(옵션 순서·기본값을
+          다시 훑지 않음). 고른 부품이 없으면 part=부품 미선택 · partKey=빈 값으로 보내
+          액정 같은 다른 부품으로 채워 접수되지 않게 하고, 창 위에 '기종 · 부품 제보'를
+          한 줄로 보여 줍니다. 서버 스키마·단가표는 그대로입니다(서버는 partKey를 무시). ──
      · 02 [제보하기]를 누르면 지금 고른 모델·부품·화면 단가가 그대로 채워집니다(단가 오류).
-     · 고른 기종이 없어도 됩니다 — 메모 한 줄만 적으면 model=자유제보·part=단가 제보로 보냅니다.
+     · 고른 기종이 없어도 됩니다 — 메모 한 줄만 적으면 model=자유제보·part=부품 미선택으로 보냅니다.
      · 모델 누락·정보·기능 제안은 기종명(또는 주제)과 메모 중 하나만 있으면 됩니다.
      · 보내는 곳은 예전 그대로 action=reportPrice 하나이고, 유형은 category 로 함께 보냅니다.
        서버는 모르는 값을 무시하므로 화면에는 영향이 없습니다.
@@ -696,6 +700,7 @@
   var repModelEl = document.getElementById('rpRepModel');
   var repPartEl = document.getElementById('rpRepPart');
   var repShownEl = document.getElementById('rpRepShown');
+  var repPickEl = document.getElementById('rpRepPick');
   var repAmountEl = document.getElementById('rpRepAmount');
   var repAmountLab = document.getElementById('rpRepAmountLab');
   var repAmountRow = document.getElementById('rpRepAmountRow');
@@ -719,16 +724,32 @@
   }
   function repCurrent(){
     if(!repPartEl) return null;
-    var k = repPartEl.value;
+    var k = String(repPartEl.value || '');
     if(!k) return null;
+    /* v219 — 지금 목록에 있는 그 key 일 때만 인정합니다(남아 있던 값이 엉뚱한 부품으로 바뀌지 않게) */
+    var found = false, i;
+    for(i = 0; i < repPartEl.options.length; i++){
+      if(String(repPartEl.options[i].value) === k){ found = true; break; }
+    }
+    if(!found) return null;
     return { key: k, label: labelOf(k), price: priceOf(k) || 0 };
   }
+  /* v219 — 이 창이 어느 부품을 제보하는지 한 줄로 보여 줍니다('OO · 배터리 제보') */
+  function repSyncPick(){
+    if(!repPickEl) return;
+    var c = repCurrent();
+    var mn = (repType === 'price' && model) ? String(model.model || '') : '';
+    var pn = c ? (c.label + ' 제보') : '부품 미선택';
+    repPickEl.textContent = (mn ? mn + ' · ' : '') + pn;
+    repPickEl.classList.toggle('none', !c);
+  }
   /* v171 — 부품 칸을 비워 둔 채 보낼 때의 안내(같은 안내만 지우고, 다른 오류는 그대로 둡니다) */
-  var REP_HINT = '부품을 고르지 않으면 ‘단가 제보’로 접수됩니다 · 어느 부품인지 메모에 적어 주세요';
+  var REP_HINT = '부품을 고르지 않으면 ‘부품 미선택’으로 접수됩니다 · 어느 부품인지 메모에 적어 주세요';
   var REP_HINT2 = '부품을 고르거나, 어느 부품인지 메모에 적어 주세요';
   function repSyncShown(){
     var c = repCurrent();
     var has = !!(c && c.price);
+    repSyncPick();
     if(repShownEl) repShownEl.textContent = has ? won(c.price) + '원' : '–';
     if(!repMsgEl) return;
     if(has){
@@ -845,7 +866,11 @@
     var sendModel = repType === 'price'
       ? ((model && model.model) || subject || '자유제보')
       : (subject || (repType === 'model' ? '기종 누락' : '기능 제안'));
-    var sendPart = repType === 'price' ? (c ? c.label : '단가 제보') : REP_PART[repType];
+    /* v219 — 부품은 부품 칸에서 고른 key 로만 정합니다(고른 게 없으면 '부품 미선택').
+       key 는 partKey 로도 함께 보내 두어, 나중에 서버가 key 로 맞출 수 있게 합니다
+       (지금 서버 v14 는 모르는 값을 무시하고 part 글자만 저장합니다). */
+    var sendPart = repType === 'price' ? (c ? c.label : '부품 미선택') : REP_PART[repType];
+    var sendPartKey = (repType === 'price' && c) ? c.key : '';
     var sendShown = repType === 'price' ? (c ? (c.price || 0) : 0) : 0;
     var sendAmount = repType === 'price' ? (amount || 0) : 0;
     var sendMemo = memo;
@@ -855,6 +880,7 @@
       + '&deviceId=' + encodeURIComponent(dev)
       + '&model=' + encodeURIComponent(sendModel)
       + '&part=' + encodeURIComponent(sendPart)
+      + '&partKey=' + encodeURIComponent(sendPartKey)
       + '&shown=' + encodeURIComponent(sendShown)
       + '&amount=' + encodeURIComponent(sendAmount)
       + '&memo=' + encodeURIComponent(sendMemo)
@@ -878,7 +904,7 @@
       opts = { method: 'POST', cache: 'no-store', redirect: 'follow',
                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                body: JSON.stringify({ action: 'reportprice', code: code, deviceId: dev, model: sendModel,
-                 part: sendPart, shown: sendShown, amount: sendAmount, memo: sendMemo,
+                 part: sendPart, partKey: sendPartKey, shown: sendShown, amount: sendAmount, memo: sendMemo,
                  category: repType, ver: repVer() }) };
     } else {
       opts = { method: 'GET', cache: 'no-store', redirect: 'follow' };
@@ -892,6 +918,7 @@
         + '&deviceId=' + encodeURIComponent(dev)
         + '&model=' + encodeURIComponent(sendModel)
         + '&part=' + encodeURIComponent(sendPart)
+        + '&partKey=' + encodeURIComponent(sendPartKey)
         + '&shown=' + encodeURIComponent(sendShown)
         + '&amount=' + encodeURIComponent(sendAmount)
         + '&memo=' + encodeURIComponent(sendMemo.slice(0, 200))
