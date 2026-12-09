@@ -21411,8 +21411,10 @@ window.VisitPing = (function(){
   var LABOR_MAIN_MB = { S:48000, A:48000, TAB:51000 };   /* 전면 액정 + 메인보드 통합 공임 */
   var BASE_PARTS = ['main','mb','bat','back'];
   var FOLD_MS_CUT = 22000;   /* v205 — 폴드 전면(메인)+서브 액정 동시 교체 공임 차감 */
+  /* · 단일가(subSingle)만 있는 폴드 스페셜에디션은 표에 M+S 칸이 없으므로 차감하지 않습니다 */
+  function hasSubPair(m){ return !!(m && m.sub && (m.sub[0] || m.sub[1])); }
   function foldDuoCut(m){
-    if(!m || m.series !== 'FOLD') return 0;
+    if(!m || m.series !== 'FOLD' || !hasSubPair(m)) return 0;
     if(!(picked.main && picked.sub)) return 0;
     if(!(priceOf('main') > 0 && priceOf('sub') > 0)) return 0;
     return FOLD_MS_CUT;
@@ -22178,7 +22180,7 @@ window.VisitPing = (function(){
     return 0;
   }
   function quickFoldDuo(m, keys){
-    if(!m || m.series !== 'FOLD') return 0;
+    if(!m || m.series !== 'FOLD' || !hasSubPair(m)) return 0;
     if(!keys || keys.indexOf('main') < 0 || keys.indexOf('sub') < 0) return 0;
     if(!(quickPrice(m, 'main') > 0 && quickPrice(m, 'sub') > 0)) return 0;
     return FOLD_MS_CUT;
