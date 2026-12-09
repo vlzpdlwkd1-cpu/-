@@ -5226,22 +5226,37 @@
     font-family:'Gulim','굴림','Dotum','돋움','Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif;
     font-size:12px;font-weight:700;line-height:1.34;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
   .rc-tbl{width:100%;border-collapse:collapse;table-layout:fixed;border:3px solid #000}
-  .rc-tbl .rc-c1{width:19mm}
-  .rc-tbl .rc-c2{width:13mm}
+  .rc-tbl .rc-c1{width:17mm}
+  .rc-tbl .rc-c2{width:28mm}
   .rc-tbl td{border:2px solid #000;padding:1.3mm 1mm;vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere}
   .rc-tbl .rc-t{text-align:center;font-size:16.5px;font-weight:800;letter-spacing:.1em;padding:2mm 1mm;
     white-space:nowrap;-webkit-text-stroke:.2px #000}
   .rc-tbl .rc-l{font-weight:700;letter-spacing:0;text-align:center}
-  .rc-tbl .rc-nw{white-space:nowrap;font-size:11.5px}
+  .rc-tbl .rc-nw{white-space:nowrap;font-size:11px}
   .rc-tbl .rc-mid{line-height:1.7;font-size:12px}
   .rc-tbl .rc-m{font-size:12px}
   .rc-tbl .rc-k{font-size:11.5px}
+  /* v210 — 부품별 내역 줄: 이름이 길어 왼쪽 정렬로 */
+  .rc-tbl .rc-nm{text-align:left;font-size:11px;letter-spacing:-.02em;padding-left:1.4mm}
+  /* v210 — 합계 뒤 '비교' 묶음의 작은 머리줄 */
+  .rc-tbl .rc-sec{text-align:left;font-size:10.5px;font-weight:700;letter-spacing:-.01em;
+    padding:.9mm 1.2mm;line-height:1.25}
   .rc-tbl .rc-num{text-align:right;font-weight:800;font-size:15px;letter-spacing:0;white-space:nowrap;
     padding-right:1.6mm;-webkit-text-stroke:.2px #000}
+  .rc-tbl .rc-num.rc-neg{font-size:13.5px}
+  /* 총 합계·고객 부담가 — 위선을 굵게 그어 합계임을 보이게 */
+  .rc-tbl .rc-total{border-top:3px solid #000!important;font-weight:800;font-size:11.5px}
+  .rc-tbl .rc-sum{border-top:3px solid #000!important}
   .rc-tbl .rc-parts{font-size:12px}
   .rc-tbl .rc-d{font-size:10.5px;font-weight:700;line-height:1.42;letter-spacing:-.01em}
   .rc-basis{margin-top:1.6mm}
   .rc-basis p{margin:0 0 .8mm;font-size:11px;font-weight:700;line-height:1.35;letter-spacing:-.01em}
+  /* ── v210: 공식 견적서의 '※ 제품 수리 시 유의사항' — 표·기준 줄 아래, 순수 검정 굵은 글씨 ──
+     · 줄이 바뀌어도 '·' 뒤 글자가 같은 자리에서 시작하게(text-indent 음수) 다듬었습니다. */
+  .rc-notice{margin-top:1.8mm}
+  .rc-notice-h{margin:0 0 1mm;font-size:11px;font-weight:800;line-height:1.3;letter-spacing:-.01em}
+  .rc-notice-i{margin:0 0 .6mm;padding-left:2.7mm;text-indent:-2.7mm;
+    font-size:10.5px;font-weight:700;line-height:1.36;letter-spacing:-.01em;word-break:keep-all}
 
   /* ── 인쇄: 이 종이만 남깁니다(body.rcpt-print 는 js/receipt.js 가 붙였다 뗍니다) ── */
   @media print{
@@ -8345,7 +8360,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v209';
+  var VER = 'v210';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -11440,7 +11455,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v209</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v210</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -11541,7 +11556,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v209';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v210';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -11552,12 +11567,12 @@ window.__SB_DATA__ = {"repair-prices":[
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.0.9 · 이번 버전에 담긴 것 ──
+  /* ── v2.1.0 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🖨️ 실제 감열지 출력물을 보고 찍은 대로 다듬었습니다 — 회색을 없애고 글자·표 선을 전부 순수 검정으로, 글자는 한 단계 굵고 크게(금액 15px · 제목 16.5px) 했습니다. 감열 프린터는 가는 선(1px)·회색 글씨를 점선으로 흐리게 찍어서, 표 선은 칸 2px · 외곽 3px로 두껍게 했습니다.',
-    '✍️ 표 문구를 깔끔하게 — 리퍼·단품 설명 라벨의 물음표와 콜론을 덜어 내고 「리퍼 안내」·「단품 안내」로 바꿨습니다. 「모델 · 기본 · 리퍼 · 단품」 라벨도 콜론 없이 정돈했고, 기본·리퍼·단품 금액은 오른쪽 정렬 굵은 글씨로 한눈에 들어옵니다',
-    '✂️ 맨 아래 잘림 방지 — 종이 아래 여백 5mm + 인쇄 여백 6mm(위 2mm)로 두어 「※ 전면(메인) 액정 반납가 기준」 줄이 절단선에 걸리지 않습니다'
+    '📐 그 기종에 없는 값은 표에서 아예 빠집니다 — 리퍼·단품이 없는 기종(예: S23 Ultra)은 「기본」 한 줄만, 둘 다 있는 기종(예: 플립5)은 「기본·리퍼·단품」 세 줄로 나옵니다. 「수리비용」 칸도 줄 수에 맞춰 늘어나 표가 어긋나지 않습니다 (박성현 님 제안)',
+    '📋 공식 견적서의 「※ 제품 수리 시 유의사항」을 종이 아래에 그대로 넣었습니다 — 예상 금액이라 실제 수리비와 다를 수 있다는 안내 · 사전 부품예약 1588-3366 · 전국 서비스센터 부품비 정찰제',
+    '✂️ 기준 문구와 유의사항 사이를 정돈하고, 맨 아래 여백 5mm는 그대로 두어 절단선에 잘리지 않습니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -21203,7 +21218,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v209';
+  var PING_VER = 'v210';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -21252,16 +21267,27 @@ window.VisitPing = (function(){
 /* ══════════════════ v208 · 80mm 감열지 예상수리비 출력 ══════════════════
    · 02 예상수리비와 ⚡ 현장 퀵 뷰에서 [🖨️ 감열 출력]을 누르면 이 창이 뜹니다.
    · 종이: 삼성전자서비스 80mm 감열지(인쇄 폭 72mm). 표 서식은 동료가 쓰던 감열지 양식 그대로 —
-       예상 수리비용 안내 / 모델 / 수리비용(기본·리퍼·단품) / 수리부품 / 리퍼 안내 / 단품 안내
-   · 금액은 부르는 쪽이 정해서 넘깁니다(이 파일은 계산하지 않습니다):
-       base   기본 — 지금 선택한 부품의 고객 부담액(동시교체 공임 차감·삼케플/임직원 할인 반영)
-       refurb 리퍼 — 그 기종에 refurbD(리퍼자재) 값이 있으면 금액, 없으면 X
-       octa   단품 — 그 기종에 octa(옥타 단품수리) 값이 있으면 금액, 없으면 X
-   · 화면에서는 실제 72mm 폭 그대로 미리보기를 띄우고, [🖨️ 바로 인쇄]로 인쇄 창을 엽니다.
-     인쇄할 때는 body 에 rcpt-print 를 붙여 이 종이 말고는 아무것도 찍히지 않게 합니다
-     (@page size:80mm auto · margin:2mm 2mm 6mm). 다녀오면 afterprint 에서 스스로 뗍니다.
+       예상 수리비용 안내 / 모델 / 수리비용 / 수리부품 / 리퍼 안내 / 단품 안내
+   · 금액은 부르는 쪽이 정해서 넘깁니다(이 파일은 계산하지 않습니다).
+     넘기는 값(v210):
+       model·name      기종 코드·이름
+       total           지금 화면의 고객 부담액(할인·동시교체 차감 반영)
+       items           [{label, amount}] 선택한 부품별 금액 — 2개 이상이면 표에 내역으로 폅니다
+       discount        {label, amount} 동시교체 공임 통합 차감(없으면 null)
+       adj             {label, amount} 삼케플 자기부담금·임직원 할인 차감(02 화면용, 없으면 null)
+       screen          액정을 골랐을 때만 {two, ret, keep} — two 면 반납가/미반납가 비교
+       useRet          액정 반납 조건을 쓰고 있는지(반납가/미반납가 줄에 '적용' 표시)
+       refurb·octa     리퍼자재·옥타 단품수리 금액(이 기종에 없으면 0)
+       parts           수리부품 이름 목록
+       basis           표 아래 조건 줄(※ …)
    · v209: 실제 출력물에서 가는 선·작은 글씨가 흐리게 찍혔고 맨 아래 기준 문구가 절단선에 잘렸습니다.
      라벨의 물음표·콜론을 없애고, 글자 크기·굵기와 표 선을 올렸습니다(css/app.css 의 .rcpt-paper 참고).
+   · v210: 박성현 님 제안대로 표를 '그 상황에 맞게' 동적으로 —
+       ① 액정 + 리퍼·단품이 있는 기종 → 기본 · 리퍼 · 단품 비교 + 리퍼/단품 안내
+       ② 액정인데 리퍼·단품이 없는 기종 → 리퍼·단품 대신 반납가 · 미반납가 비교
+       ③ 여러 부품(또는 액정이 아닌 부품) → 부품별 내역 · 동시교체 할인 · 총 합계
+       값이 없는 행은 안내 줄까지 함께 빠지고, '수리비용' 칸 rowspan 도 실제 줄 수에 맞춥니다.
+     표 아래에는 공식 견적서의 '※ 제품 수리 시 유의사항' 세 줄을 늘 넣습니다.
    · 서버로 보내는 값은 없습니다. 화면에 보이는 금액만 종이에 옮겨 적습니다. */
 (function(){
   'use strict';
@@ -21281,36 +21307,104 @@ window.VisitPing = (function(){
     });
   }
   function won(n){ return (Number(n) || 0).toLocaleString('ko-KR'); }
-  /* 금액 칸 — 값이 없으면 X (감열지 양식과 같음) */
+  /* 금액 칸 — 0 이면 X (감열지 양식과 같음) */
   function money(v){
     var n = Number(v) || 0;
     return n > 0 ? (won(n) + '원') : 'X';
   }
+  /* 내역 줄 금액 — 차감은 -7,500원 처럼 앞에 마이너스 */
+  function signed(v){
+    var n = Number(v) || 0;
+    if(n < 0) return '-' + won(-n) + '원';
+    return money(n);
+  }
 
-  /* 표 한 장 — 위에서 아래로: 제목 · 모델 · 수리비용 3줄 · 수리부품 · 리퍼 안내 · 단품 안내
-     (v209: 라벨의 물음표·콜론을 덜어 내고, 금액은 오른쪽 정렬 · 굵은 글씨로) */
+  /* 표 아래 유의사항 — 공식 견적서의 '※ 제품 수리 시 유의사항' 그대로 */
+  var NOTICE = [
+    '상기 비용은 예상 금액으로 실제 수리 시 비용과 다를 수 있습니다.',
+    '사전 부품예약: 고객센터 1588-3366',
+    '전국 서비스센터 수리비(부품비)는 동일하며 정찰제 운영됩니다.'
+  ];
+
+  /* 수리비용 칸의 한 줄 — 라벨 · 금액 (sec 는 두 칸을 합친 작은 안내 머리) */
+  function rowHtml(r){
+    if(r.sec) return '<td class="rc-sec" colspan="2">' + esc(r.lb) + '</td>';
+    var lc = 'rc-l ' + (r.cls || 'rc-k') + (r.total ? ' rc-total' : '');
+    var ac = 'rc-num' + (r.v < 0 ? ' rc-neg' : '') + (r.total ? ' rc-sum' : '');
+    return '<td class="' + lc + '">' + esc(r.lb) + '</td><td class="' + ac + '">' + signed(r.v) + '</td>';
+  }
+
+  /* 표 한 장 — 위에서 아래로:
+       제목 · 모델 · 수리비용(상황에 따라 1~6줄) · 수리부품 · [리퍼 안내] · [단품 안내] */
   function build(d){
     d = d || {};
+    var items = (d.items || []).filter(function(it){ return it && Number(it.amount) > 0; });
+    var screenSel = !!d.screen;
+    var hasRefurb = Number(d.refurb) > 0;   /* 이 기종에 리퍼자재(refurbD/refurbDMain) 값이 있을 때만 */
+    var hasOcta = Number(d.octa) > 0;       /* 이 기종에 옥타 단품수리(octa) 값이 있을 때만 */
+    var cmpRepair = screenSel && (hasRefurb || hasOcta);      /* 리퍼·단품 비교 */
+    var cmpReturn = screenSel && !cmpRepair && d.screen && d.screen.two
+      && Number(d.screen.ret) > 0 && Number(d.screen.keep) > 0;   /* 반납가·미반납가 비교 */
+    var total = Number(d.total) || 0;
+    var adj = (d.adj && Number(d.adj.amount) > 0) ? d.adj : null;
+    var itemized = items.length > 1;        /* 부품이 둘 이상이면 내역을 폅니다 */
+    var useRet = d.useRet !== false;
+
+    /* ── 수리비용 칸의 줄 ────────────────────────────────────────── */
+    var rows = [];
+    if(itemized){
+      items.forEach(function(it){ rows.push({ lb: it.label, v: Number(it.amount), cls:'rc-nm' }); });
+      if(d.discount && Number(d.discount.amount) > 0)
+        rows.push({ lb: d.discount.label || '동시교체 할인', v: -Math.abs(Number(d.discount.amount)), cls:'rc-nm' });
+      if(adj)
+        rows.push({ lb: adj.label, v: -Math.abs(Number(adj.amount)), cls:'rc-nm' });
+      rows.push({ lb: adj ? '고객 부담가' : '총 합계', v: total, cls:'rc-nm', total:true });
+    } else if(cmpReturn){
+      rows.push({ lb: '반납가' + (useRet ? '(적용)' : ''), v: d.screen.ret, cls:'rc-k' });
+      rows.push({ lb: '미반납가' + (useRet ? '' : '(적용)'), v: d.screen.keep, cls:'rc-k' });
+    } else {
+      /* 액정이 아닌 부품 하나만 골랐으면 라벨을 그 부품 이름으로 — 무엇을 고친 견적인지 바로 보이게 */
+      rows.push({ lb: (items.length === 1 && !screenSel) ? (items[0].label || '기본') : '기본',
+                  v: total, cls: (items.length === 1 && !screenSel) ? 'rc-nm' : 'rc-k' });
+    }
+    if(cmpRepair){
+      /* 부품 내역 아래에 비교를 붙일 때는 합계와 섞이지 않게 작은 머리줄을 둡니다 */
+      if(itemized) rows.push({ lb:'액정 수리 방식 비교', sec:true });
+      if(hasRefurb) rows.push({ lb:'리퍼', v: d.refurb, cls:'rc-k' });
+      if(hasOcta) rows.push({ lb:'단품', v: d.octa, cls:'rc-k' });
+    } else if(cmpReturn && itemized){
+      rows.push({ lb:'액정 반납 조건 비교', sec:true });
+      rows.push({ lb: '반납가' + (useRet ? '(적용)' : ''), v: d.screen.ret, cls:'rc-k' });
+      rows.push({ lb: '미반납가' + (useRet ? '' : '(적용)'), v: d.screen.keep, cls:'rc-k' });
+    }
+
     var parts = (d.parts && d.parts.length) ? d.parts.join(', ') : '—';
     var modelLine = String(d.model || '') + (d.name ? ' · ' + d.name : '');
-    var basis = (d.basis || []).filter(function(t){ return !!t; });
     var h = '<table class="rc-tbl" aria-label="예상 수리비용 안내">' +
-      '<colgroup><col class="rc-c1"><col class="rc-c2"><col></colgroup>' +
+      '<colgroup><col class="rc-c1"><col class="rc-c2"><col class="rc-c3"></colgroup>' +
       '<tr><td class="rc-t" colspan="3">예상 수리비용 안내</td></tr>' +
       '<tr><td class="rc-l rc-nw">모델</td><td class="rc-m" colspan="2">' + esc(modelLine) + '</td></tr>' +
-      '<tr><td class="rc-l rc-mid" rowspan="3">수리비용</td>' +
-        '<td class="rc-l rc-k">기본</td><td class="rc-num">' + money(d.base) + '</td></tr>' +
-      '<tr><td class="rc-l rc-k">리퍼</td><td class="rc-num">' + money(d.refurb) + '</td></tr>' +
-      '<tr><td class="rc-l rc-k">단품</td><td class="rc-num">' + money(d.octa) + '</td></tr>' +
-      '<tr><td class="rc-l rc-nw">수리부품</td><td class="rc-parts" colspan="2">' + esc(parts) + '</td></tr>' +
-      '<tr><td class="rc-l rc-nw">리퍼 안내</td><td class="rc-d" colspan="2">' +
-        '회수부품을 가공해 신품과 동등한 성능·품질로 개선한 부품</td></tr>' +
-      '<tr><td class="rc-l rc-nw">단품 안내</td><td class="rc-d" colspan="2">' +
-        '디스플레이 파손 시, 디스플레이 패널 등 필요한 부품만 선별 교체하는 방식 (수리시간 상승)</td></tr>' +
-      '</table>';
+      '<tr><td class="rc-l rc-mid" rowspan="' + rows.length + '">수리비용</td>' + rowHtml(rows[0]) + '</tr>';
+    for(var i = 1; i < rows.length; i++) h += '<tr>' + rowHtml(rows[i]) + '</tr>';
+    h += '<tr><td class="rc-l rc-nw">수리부품</td><td class="rc-parts" colspan="2">' + esc(parts) + '</td></tr>';
+    if(cmpRepair && hasRefurb) h += '<tr><td class="rc-l rc-nw">리퍼 안내</td><td class="rc-d" colspan="2">' +
+        '회수부품을 가공해 신품과 동등한 성능·품질로 개선한 부품</td></tr>';
+    if(cmpRepair && hasOcta) h += '<tr><td class="rc-l rc-nw">단품 안내</td><td class="rc-d" colspan="2">' +
+        '디스플레이 파손 시, 디스플레이 패널 등 필요한 부품만 선별 교체하는 방식 (수리시간 상승)</td></tr>';
+    h += '</table>';
+
+    /* 표 아래 조건 줄 — 반납가/미반납가를 비교하면 그 뜻을 여기서 설명합니다 */
+    var basis = (d.basis || []).filter(function(t){ return !!t; });
+    if(cmpReturn){
+      basis = basis.filter(function(t){ return !/액정\s*(반납가|미반납가) 기준/.test(t); });
+      basis.push('반납가 기준: 파손 액정 반납 시 적용');
+      basis.push('미반납가: 액정을 반납하지 않을 때 적용');
+    }
     if(basis.length){
       h += '<div class="rc-basis">' + basis.map(function(t){ return '<p>※ ' + esc(t) + '</p>'; }).join('') + '</div>';
     }
+    h += '<div class="rc-notice"><p class="rc-notice-h">※ 제품 수리 시 유의사항</p>' +
+      NOTICE.map(function(t){ return '<p class="rc-notice-i">· ' + esc(t) + '</p>'; }).join('') + '</div>';
     return h;
   }
 
@@ -21974,13 +22068,16 @@ window.VisitPing = (function(){
   });
 
   /* ── v208 — 80mm 감열지 예상수리비 출력 ──────────────────────────────
-     현장 감열지 표 양식(예상 수리비용 안내 / 모델 / 수리비용 기본·리퍼·단품 / 수리부품 /
+     현장 감열지 표 양식(예상 수리비용 안내 / 모델 / 수리비용 / 수리부품 /
      리퍼 안내 · 단품 안내) 그대로 종이에 찍습니다. 표를 그리는 일은 js/receipt.js 가 하고,
      여기서는 지금 화면의 금액만 넘깁니다.
      · 기본 = 선택한 부품의 고객 부담액(동시 교체 공임 차감 뒤 삼케플/임직원 할인 적용가)
-     · 리퍼 = 이 기종에 refurbD(리퍼자재) 값이 있으면 같은 할인 기준 금액, 없으면 X
-     · 단품 = 이 기종에 octa(옥타 단품수리) 값이 있으면 같은 할인 기준 금액, 없으면 X
-     · 부품을 하나도 안 골랐으면 빈 종이를 찍지 않고 [부품을 먼저 선택하세요]로 안내합니다. */
+     · 리퍼 = 이 기종에 refurbD(리퍼자재) 값이 있으면 같은 할인 기준 금액, 없으면 0(표에서 빠짐)
+     · 단품 = 이 기종에 octa(옥타 단품수리) 값이 있으면 같은 할인 기준 금액, 없으면 0(표에서 빠짐)
+     · 부품을 하나도 안 골랐으면 빈 종이를 찍지 않고 [부품을 먼저 선택하세요]로 안내합니다.
+     · v210 — 표를 상황에 맞게 넘깁니다: items(부품별 금액 → 2개 이상이면 내역 줄),
+       discount(동시교체 할인) · adj(삼케플/임직원) · screen(액정을 골랐을 때 반납가/미반납가 비교) ·
+       refurb·octa(리퍼/단품 비교) */
   function receiptParts(){
     var lab = {
       main:'전면(메인) 액정', sub:'서브(커버) 액정', deco:'DECO', octa:'옥타 단품수리',
@@ -22004,24 +22101,48 @@ window.VisitPing = (function(){
   if(elPrint) elPrint.addEventListener('click', function(){
     if(!window.__receipt){ rpToastMsg('감열 출력을 열 수 없습니다'); return; }
     if(!model){ rpToastMsg('기종을 먼저 고르세요'); return; }
-    var total = 0;
-    Object.keys(picked).forEach(function(k){ if(picked[k]) total += priceOf(k); });
+    /* 고른 부품을 화면과 같은 순서로 — 내역 줄·합계가 화면 금액과 같게 */
+    var keys = ['main','sub','deco','octa','refurb','back','bat','mb'];
+    Object.keys(picked).forEach(function(k){ if(k.indexOf('x:') === 0) keys.push(k); });
+    var total = 0, items = [];
+    keys.forEach(function(k){
+      if(!picked[k]) return;
+      var p = priceOf(k);
+      if(!(p > 0)) return;
+      total += p;
+      items.push({ label: labelOf(k), amount: p });
+    });
     if(!(total > 0)){ rpToastMsg('부품을 먼저 선택하세요'); return; }
-    var base = Math.max(0, total - comboCut(model));
-    var cp = cpCalc(base);
+    var cut = comboCut(model);
+    var baseRaw = Math.max(0, total - cut);
+    var cp = cpCalc(baseRaw);
     /* 리퍼·단품도 같은 할인(삼케플 자기부담 / 임직원 25%) 기준으로 적습니다 */
     function cust(v){ var n = Number(v) || 0; return n > 0 ? cpCalc(n).net : 0; }
     var basis = [];
     if(cp.emp) basis.push('임직원 25% 할인가 기준');
     else if(cp.applied) basis.push('삼케플 ' + cpRate + '% 자기부담금 기준');
-    if(cp.note) basis.push(cp.note);
+    if(cp.note && !cp.emp) basis.push(cp.note);   /* 임직원은 위 줄과 같은 말이라 한 번만 */
     if(picked.main && hasPair(model.d)) basis.push(doReturn ? '전면(메인) 액정 반납가 기준' : '전면(메인) 액정 미반납가 기준');
     if(picked.sub && hasPair(model.sub)) basis.push(doReturn ? '서브(커버) 액정 반납가 기준' : '서브(커버) 액정 미반납가 기준');
+    /* 액정을 골랐으면 — 리퍼·단품이 없는 기종은 반납가/미반납가를 나란히 보여 줍니다 */
+    var screen = null;
+    if(picked.main && model.d && (model.d[0] || model.d[1])){
+      screen = { two: hasPair(model.d), ret: cust(model.d[0] || model.d[1]), keep: cust(model.d[1] || model.d[0]) };
+    } else if(picked.sub && model.sub && (model.sub[0] || model.sub[1])){
+      screen = { two: hasPair(model.sub), ret: cust(model.sub[0] || model.sub[1]), keep: cust(model.sub[1] || model.sub[0]) };
+    } else if(picked.main || picked.sub){
+      screen = { two:false };
+    }
     var refurb = model.refurbD || model.refurbDMain || 0;
     window.__receipt.open({
       model: model.model,
       name: model.name,
-      base: cp.net,
+      total: cp.net,
+      items: items,
+      discount: cut > 0 ? { label:'동시교체 할인', amount: cut } : null,
+      adj: cp.applied ? { label: (cp.emp ? '임직원 25% 할인' : '삼케플 ' + cpRate + '% 자기부담금'), amount: cp.left } : null,
+      screen: screen,
+      useRet: doReturn,
       refurb: cust(refurb),
       octa: cust(model.octa),
       parts: receiptParts(),
@@ -23279,31 +23400,51 @@ window.VisitPing = (function(){
   if(sumResetEl) sumResetEl.addEventListener('click', function(){ clearPicks(); });
 
   /* ── v208 — 고른 카드로 80mm 감열지 예상수리비 출력 ──────────────────
-     · 표는 js/receipt.js 가 그립니다. 여기서는 02 와 같은 금액(고객 부담액)만 넘깁니다.
+     · 표는 js/receipt.js 가 그립니다. 여기서는 02 와 같은 금액(카드에 보이는 고객 부담액)만 넘깁니다.
      · 카드를 하나도 안 골랐으면 빈 종이 대신 [카드를 먼저 선택해 주세요]로 안내합니다.
-     · 리퍼·단품은 이 기종에 값이 있으면 같은 할인(삼케플/임직원) 기준 금액, 없으면 X. */
+     · 리퍼·단품은 이 기종에 값이 있으면 같은 할인(삼케플/임직원) 기준 금액, 없으면 0(표에서 빠짐).
+     · v210 — 카드 2개 이상은 부품별 내역 · 동시교체 할인 · 총 합계로, 액정을 골랐을 때만
+       리퍼/단품 비교(없는 기종은 반납가/미반납가 비교)를 함께 넘깁니다. */
   var printEl = document.getElementById('qvPrint');
   var RCPT_LABEL = { screen:'전면(메인) 액정', sub:'서브(커버) 액정', deco:'DECO', octa:'옥타 단품수리',
                      back:'후면커버', bat:'배터리', mb:'메인보드' };
+  function rcpLabel(d, k){
+    if(k === 'mb' && d.caps && d.caps.length > 1 && d.cap) return RCPT_LABEL.mb + ' ' + d.cap;
+    if(k === 'screen') return RCPT_LABEL.screen + ((d.screen && d.screen.two) ? '(반납가)' : '');
+    if(k === 'sub') return RCPT_LABEL.sub + ((d.sub && d.sub.two) ? '(반납가)' : '');
+    return RCPT_LABEL[k] || k;
+  }
   if(printEl) printEl.addEventListener('click', function(){
     if(!window.__receipt){ toast('감열 출력을 열 수 없습니다'); return; }
     if(!lastD){ toast('기종을 먼저 골라 주세요'); return; }
     var info = sumInfo();
     if(!info){ toast('카드를 먼저 선택해 주세요'); return; }
     var order = ['screen','sub','deco','octa','back','bat','mb'];
-    var parts = order.filter(function(k){ return picks.indexOf(k) >= 0 && cardAmount(lastD, k) > 0; })
-      .map(function(k){
-        if(k === 'mb' && lastD.caps && lastD.caps.length > 1 && lastD.cap) return RCPT_LABEL.mb + ' ' + lastD.cap;
-        return RCPT_LABEL[k] || k;
-      });
+    var pickedKeys = order.filter(function(k){ return picks.indexOf(k) >= 0 && cardAmount(lastD, k) > 0; });
+    var items = pickedKeys.map(function(k){ return { label: rcpLabel(lastD, k), amount: cardAmount(lastD, k) }; });
+    var parts = pickedKeys.map(function(k){ return rcpLabel(lastD, k); });
     var basis = [];
     if(cpEmp) basis.push('임직원 25% 할인가 기준');
     else if(cpRate > 0) basis.push('삼케플 ' + cpRate + '% 자기부담금 기준');
-    if(picks.indexOf('screen') >= 0 && lastD.screen && lastD.screen.two) basis.push('전면(메인) 액정 반납가 기준');
+    if(picks.indexOf('screen') >= 0 && lastD.screen) basis.push('전면(메인) 액정 반납가 기준');
+    /* 액정을 골랐을 때만 — 리퍼·단품이 없으면 반납가/미반납가로 비교합니다 */
+    var screen = null;
+    if(picks.indexOf('screen') >= 0 && lastD.screen){
+      screen = { two: !!lastD.screen.two, ret: applyFor(lastD.screen.ret).v,
+                 keep: applyFor(lastD.screen.keep || lastD.screen.ret).v };
+    } else if(picks.indexOf('sub') >= 0 && lastD.sub){
+      screen = { two: !!lastD.sub.two, ret: applyFor(lastD.sub.ret).v,
+                 keep: applyFor(lastD.sub.keep || lastD.sub.ret).v };
+    }
     window.__receipt.open({
       model: lastD.model,
       name: lastD.name,
-      base: info.total,
+      total: info.total,
+      items: items,
+      discount: info.cut > 0 ? { label:'동시교체 할인', amount: info.cut } : null,
+      adj: null,            /* 카드 금액이 이미 삼케플·임직원 적용가입니다 */
+      screen: screen,
+      useRet: true,
       refurb: lastD.refurb ? applyFor(lastD.refurb).v : 0,
       octa: lastD.octa ? applyFor(lastD.octa).v : 0,
       parts: parts,

@@ -583,13 +583,16 @@
   });
 
   /* ── v208 — 80mm 감열지 예상수리비 출력 ──────────────────────────────
-     현장 감열지 표 양식(예상 수리비용 안내 / 모델 / 수리비용 기본·리퍼·단품 / 수리부품 /
+     현장 감열지 표 양식(예상 수리비용 안내 / 모델 / 수리비용 / 수리부품 /
      리퍼 안내 · 단품 안내) 그대로 종이에 찍습니다. 표를 그리는 일은 js/receipt.js 가 하고,
      여기서는 지금 화면의 금액만 넘깁니다.
      · 기본 = 선택한 부품의 고객 부담액(동시 교체 공임 차감 뒤 삼케플/임직원 할인 적용가)
-     · 리퍼 = 이 기종에 refurbD(리퍼자재) 값이 있으면 같은 할인 기준 금액, 없으면 X
-     · 단품 = 이 기종에 octa(옥타 단품수리) 값이 있으면 같은 할인 기준 금액, 없으면 X
-     · 부품을 하나도 안 골랐으면 빈 종이를 찍지 않고 [부품을 먼저 선택하세요]로 안내합니다. */
+     · 리퍼 = 이 기종에 refurbD(리퍼자재) 값이 있으면 같은 할인 기준 금액, 없으면 0(표에서 빠짐)
+     · 단품 = 이 기종에 octa(옥타 단품수리) 값이 있으면 같은 할인 기준 금액, 없으면 0(표에서 빠짐)
+     · 부품을 하나도 안 골랐으면 빈 종이를 찍지 않고 [부품을 먼저 선택하세요]로 안내합니다.
+     · v210 — 표를 상황에 맞게 넘깁니다: items(부품별 금액 → 2개 이상이면 내역 줄),
+       discount(동시교체 할인) · adj(삼케플/임직원) · screen(액정을 골랐을 때 반납가/미반납가 비교) ·
+       refurb·octa(리퍼/단품 비교) */
   function receiptParts(){
     var lab = {
       main:'전면(메인) 액정', sub:'서브(커버) 액정', deco:'DECO', octa:'옥타 단품수리',
@@ -613,24 +616,48 @@
   if(elPrint) elPrint.addEventListener('click', function(){
     if(!window.__receipt){ rpToastMsg('감열 출력을 열 수 없습니다'); return; }
     if(!model){ rpToastMsg('기종을 먼저 고르세요'); return; }
-    var total = 0;
-    Object.keys(picked).forEach(function(k){ if(picked[k]) total += priceOf(k); });
+    /* 고른 부품을 화면과 같은 순서로 — 내역 줄·합계가 화면 금액과 같게 */
+    var keys = ['main','sub','deco','octa','refurb','back','bat','mb'];
+    Object.keys(picked).forEach(function(k){ if(k.indexOf('x:') === 0) keys.push(k); });
+    var total = 0, items = [];
+    keys.forEach(function(k){
+      if(!picked[k]) return;
+      var p = priceOf(k);
+      if(!(p > 0)) return;
+      total += p;
+      items.push({ label: labelOf(k), amount: p });
+    });
     if(!(total > 0)){ rpToastMsg('부품을 먼저 선택하세요'); return; }
-    var base = Math.max(0, total - comboCut(model));
-    var cp = cpCalc(base);
+    var cut = comboCut(model);
+    var baseRaw = Math.max(0, total - cut);
+    var cp = cpCalc(baseRaw);
     /* 리퍼·단품도 같은 할인(삼케플 자기부담 / 임직원 25%) 기준으로 적습니다 */
     function cust(v){ var n = Number(v) || 0; return n > 0 ? cpCalc(n).net : 0; }
     var basis = [];
     if(cp.emp) basis.push('임직원 25% 할인가 기준');
     else if(cp.applied) basis.push('삼케플 ' + cpRate + '% 자기부담금 기준');
-    if(cp.note) basis.push(cp.note);
+    if(cp.note && !cp.emp) basis.push(cp.note);   /* 임직원은 위 줄과 같은 말이라 한 번만 */
     if(picked.main && hasPair(model.d)) basis.push(doReturn ? '전면(메인) 액정 반납가 기준' : '전면(메인) 액정 미반납가 기준');
     if(picked.sub && hasPair(model.sub)) basis.push(doReturn ? '서브(커버) 액정 반납가 기준' : '서브(커버) 액정 미반납가 기준');
+    /* 액정을 골랐으면 — 리퍼·단품이 없는 기종은 반납가/미반납가를 나란히 보여 줍니다 */
+    var screen = null;
+    if(picked.main && model.d && (model.d[0] || model.d[1])){
+      screen = { two: hasPair(model.d), ret: cust(model.d[0] || model.d[1]), keep: cust(model.d[1] || model.d[0]) };
+    } else if(picked.sub && model.sub && (model.sub[0] || model.sub[1])){
+      screen = { two: hasPair(model.sub), ret: cust(model.sub[0] || model.sub[1]), keep: cust(model.sub[1] || model.sub[0]) };
+    } else if(picked.main || picked.sub){
+      screen = { two:false };
+    }
     var refurb = model.refurbD || model.refurbDMain || 0;
     window.__receipt.open({
       model: model.model,
       name: model.name,
-      base: cp.net,
+      total: cp.net,
+      items: items,
+      discount: cut > 0 ? { label:'동시교체 할인', amount: cut } : null,
+      adj: cp.applied ? { label: (cp.emp ? '임직원 25% 할인' : '삼케플 ' + cpRate + '% 자기부담금'), amount: cp.left } : null,
+      screen: screen,
+      useRet: doReturn,
       refurb: cust(refurb),
       octa: cust(model.octa),
       parts: receiptParts(),

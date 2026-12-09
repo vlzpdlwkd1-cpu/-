@@ -5216,22 +5216,37 @@
     font-family:'Gulim','굴림','Dotum','돋움','Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif;
     font-size:12px;font-weight:700;line-height:1.34;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
   .rc-tbl{width:100%;border-collapse:collapse;table-layout:fixed;border:3px solid #000}
-  .rc-tbl .rc-c1{width:19mm}
-  .rc-tbl .rc-c2{width:13mm}
+  .rc-tbl .rc-c1{width:17mm}
+  .rc-tbl .rc-c2{width:28mm}
   .rc-tbl td{border:2px solid #000;padding:1.3mm 1mm;vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere}
   .rc-tbl .rc-t{text-align:center;font-size:16.5px;font-weight:800;letter-spacing:.1em;padding:2mm 1mm;
     white-space:nowrap;-webkit-text-stroke:.2px #000}
   .rc-tbl .rc-l{font-weight:700;letter-spacing:0;text-align:center}
-  .rc-tbl .rc-nw{white-space:nowrap;font-size:11.5px}
+  .rc-tbl .rc-nw{white-space:nowrap;font-size:11px}
   .rc-tbl .rc-mid{line-height:1.7;font-size:12px}
   .rc-tbl .rc-m{font-size:12px}
   .rc-tbl .rc-k{font-size:11.5px}
+  /* v210 — 부품별 내역 줄: 이름이 길어 왼쪽 정렬로 */
+  .rc-tbl .rc-nm{text-align:left;font-size:11px;letter-spacing:-.02em;padding-left:1.4mm}
+  /* v210 — 합계 뒤 '비교' 묶음의 작은 머리줄 */
+  .rc-tbl .rc-sec{text-align:left;font-size:10.5px;font-weight:700;letter-spacing:-.01em;
+    padding:.9mm 1.2mm;line-height:1.25}
   .rc-tbl .rc-num{text-align:right;font-weight:800;font-size:15px;letter-spacing:0;white-space:nowrap;
     padding-right:1.6mm;-webkit-text-stroke:.2px #000}
+  .rc-tbl .rc-num.rc-neg{font-size:13.5px}
+  /* 총 합계·고객 부담가 — 위선을 굵게 그어 합계임을 보이게 */
+  .rc-tbl .rc-total{border-top:3px solid #000!important;font-weight:800;font-size:11.5px}
+  .rc-tbl .rc-sum{border-top:3px solid #000!important}
   .rc-tbl .rc-parts{font-size:12px}
   .rc-tbl .rc-d{font-size:10.5px;font-weight:700;line-height:1.42;letter-spacing:-.01em}
   .rc-basis{margin-top:1.6mm}
   .rc-basis p{margin:0 0 .8mm;font-size:11px;font-weight:700;line-height:1.35;letter-spacing:-.01em}
+  /* ── v210: 공식 견적서의 '※ 제품 수리 시 유의사항' — 표·기준 줄 아래, 순수 검정 굵은 글씨 ──
+     · 줄이 바뀌어도 '·' 뒤 글자가 같은 자리에서 시작하게(text-indent 음수) 다듬었습니다. */
+  .rc-notice{margin-top:1.8mm}
+  .rc-notice-h{margin:0 0 1mm;font-size:11px;font-weight:800;line-height:1.3;letter-spacing:-.01em}
+  .rc-notice-i{margin:0 0 .6mm;padding-left:2.7mm;text-indent:-2.7mm;
+    font-size:10.5px;font-weight:700;line-height:1.36;letter-spacing:-.01em;word-break:keep-all}
 
   /* ── 인쇄: 이 종이만 남깁니다(body.rcpt-print 는 js/receipt.js 가 붙였다 뗍니다) ── */
   @media print{
