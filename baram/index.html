@@ -1803,7 +1803,7 @@
     trimCalendar(p);
     save(); renderAll();
     var label = (base.getMonth() + 1) + '월 ' + base.getDate() + '일';
-    var msg = mmdd(fromKey) + '→' + label + '로 ' + E.formatExp(total) + ' 옮겼어요 · 달력 ' +
+    var msg = mmdd(fromKey) + ' 기록 ' + E.formatExp(total) + '을 ' + label + '로 옮겼어요 · 달력 ' +
       mmdd(fromKey) + ' ' + E.formatExp(fromBefore) + '→' + E.formatExp(fromAfter) + ' · ' +
       mmdd(toKey) + ' ' + E.formatExp(toBefore) + '→' + E.formatExp(toAfter);
     toast(msg, function () {
