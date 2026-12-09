@@ -5107,6 +5107,68 @@
     stroke-linecap:round;stroke-linejoin:round;margin-right:1px}
   #page-home .hs-dl-sub .hs-dl-txs{min-width:0;overflow:hidden;text-overflow:ellipsis}
 
+  /* ── v215 · 착하기간(2주 불량판정서) — 개통일 + 14일, 막날이 일·공휴일이면 이월 ──
+     · 일정 목록 아래 카드 끝에 붙는 두 줄짜리 칸(머리 줄 + 결과 줄).
+       소프트 블루/화이트 톤, 날짜는 검정(굵게)으로만 강조하고 파란 글씨는 쓰지 않습니다.
+     · 기준 설명은 넓은 창에서 머리 줄에, 좁은 창(≤430px)에서는 아래 줄에 한 번만 나옵니다. */
+  #page-home .hs-wt{
+    flex:none;margin:4px 0 0;padding:4px 9px 5px;border-radius:11px;
+    background:linear-gradient(180deg,#FCFDFF 0%,#F2F7FE 100%);
+    border:1px solid rgba(30,86,196,.14);
+    box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(24,52,110,.04);
+  }
+  #page-home .hs-wt-h{display:flex;align-items:center;gap:4px;min-width:0}
+  #page-home .hs-wt-ic{flex:none;display:flex;align-items:center;justify-content:center;width:18px;height:18px;
+    border-radius:6px;background:#E7EFFC}
+  #page-home .hs-wt-ic svg{width:11px;height:11px;fill:none;stroke:#1E56C4;stroke-width:1.9;
+    stroke-linecap:round;stroke-linejoin:round}
+  #page-home .hs-wt-lb{flex:none;font-size:10.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink-2)}
+  #page-home .hs-wt-pill{flex:none;padding:1px 6px;border-radius:999px;background:#E7F6ED;color:#1F7A4D;
+    font-size:9.5px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+    white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(31,122,77,.14)}
+  #page-home .hs-wt-pill[hidden]{display:none}
+  #page-home .hs-wt-pill.soon{background:#FDECEA;color:#B3453A;box-shadow:inset 0 0 0 1px rgba(179,69,58,.14)}
+  #page-home .hs-wt-pill.today{background:#B3453A;color:#fff;box-shadow:none}
+  #page-home .hs-wt-pill.over,#page-home .hs-wt-pill.wait{background:#EEF1F6;color:#5C6880;
+    box-shadow:inset 0 0 0 1px rgba(92,104,128,.14)}
+  #page-home .hs-wt-cap{flex:1 1 auto;min-width:0;margin-left:1px;font-size:9.5px;font-weight:700;
+    color:var(--ink-faint);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #page-home .hs-wt-in-b{margin-left:auto;flex:none;display:flex;align-items:center;gap:2px;min-width:0}
+  #page-home .hs-wt-in{
+    width:110px;height:21px;border-radius:6px;border:1px solid rgba(30,86,196,.2);
+    background:rgba(255,255,255,.95);color:var(--ink-2);font:inherit;font-size:10.5px;font-weight:700;
+    padding:0 3px;color-scheme:light;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  }
+  #page-home .hs-wt-in:focus{outline:none;border-color:rgba(30,86,196,.6);box-shadow:0 0 0 3px rgba(30,86,196,.12)}
+  #page-home .hs-wt-in::-webkit-calendar-picker-indicator{opacity:.55;margin:0 1px 0 0;transform:scale(.85)}
+  #page-home .hs-wt-x{flex:none;display:flex;align-items:center;justify-content:center;width:18px;height:18px;
+    border:1px solid rgba(30,86,196,.16);border-radius:6px;background:#fff;color:#7A8798;
+    font:inherit;font-size:9.5px;font-weight:800;line-height:1}
+  #page-home .hs-wt-x[hidden]{display:none}
+  #page-home .hs-wt-x:active{background:#EEF4FE;color:#1E56C4}
+  #page-home .hs-wt-main{margin-top:2px;font-size:12.5px;font-weight:800;letter-spacing:-.03em;
+    color:var(--ink-2);line-height:1.2}
+  #page-home .hs-wt-main b{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+  #page-home .hs-wt-foot{display:none;margin-top:2px;font-size:9.5px;font-weight:700;
+    letter-spacing:-.02em;line-height:1.3;color:var(--ink-faint)}
+  #page-home .hs-wt-foot .hs-wt-f1{display:none}
+  #page-home .hs-wt-foot .hs-wt-f2:not(:empty)::before{content:'· ';opacity:.6}
+  #page-home .hs-wt-foot[data-note="1"]{display:block}
+  #page-home .hs-wt-foot[data-note="1"] .hs-wt-f2:not(:empty)::before{content:''}
+  @media (max-width:430px){
+    #page-home .hs-wt-cap{display:none}
+    #page-home .hs-wt-foot{display:block}
+    #page-home .hs-wt-foot .hs-wt-f1{display:inline}
+    #page-home .hs-wt-foot .hs-wt-f2:not(:empty)::before{content:' · '}
+    #page-home .hs-wt-main{font-size:12px}
+    #page-home .hs-wt-in{width:100px;font-size:10px}
+  }
+  @media (min-width:700px){
+    #page-home .hs-wt{padding:4px 10px 5px}
+    #page-home .hs-wt-main{font-size:13px}
+    #page-home .hs-wt-in{width:116px;height:22px;font-size:11px}
+  }
+
   /* 일정 줄 — 한 줄 높이·간격만 살짝 조임 + 안내줄은 카드 아래에 고정 */
   #page-home .home-grid > .hcard:first-child .hrow{min-height:32px}
   #page-home .home-grid > .hcard:first-child .hfoot{margin-top:auto;padding-top:7px;

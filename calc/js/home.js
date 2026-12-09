@@ -361,7 +361,193 @@
     }
     schedBox.innerHTML = html;
     renderDeadline(list);
+    renderWarranty();
   }
+
+  /* ══════════ v215 · 착하기간 (2주 불량판정서) ══════════
+     · 제품을 개통(구입)한 뒤 2주 안에 불량이면 불량판정서가 나갑니다. 그 기간을 세는 계산기입니다.
+     · 기간은 달력 일수 그대로입니다 — 중간에 낀 일요일·공휴일도 빼지 않습니다.
+       개통일 + 14일이 막날입니다(예: 12/01 개통 → 12/15, 15일째).
+     · 막날이 일요일이거나 대한민국 공휴일(대체공휴일 포함)일 때만 그다음 첫 영업일로 넘깁니다.
+       토요일은 영업일로 봅니다.
+     · 공휴일 목록은 js/schedule.js 한 곳(window.SANGTEOL_HOL)만 봅니다 — 두 곳에 적으면 어긋납니다.
+     · 개통일을 고르지 않으면, 막날이 오늘(또는 그 뒤)이 되는 가장 이른 개통일을 역산해
+       '오늘 기준 어느 날 이후 개통건까지 가능한지'를 보여 줍니다(어제가 막날이었어도 이월되면 포함).
+     · 공휴일 목록은 2027-12-27 까지라, 막날이 그 뒤면 '2028년 공휴일 미반영'을 함께 적습니다. */
+  var WT_DAYS = 14;
+  var wtBox = null;
+  var WT_IC = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<rect x="3.4" y="5.4" width="17.2" height="15.2" rx="3"/>' +
+    '<path d="M3.4 10h17.2M8.1 3.4v3.4M15.9 3.4v3.4M12 13.1v2.5l1.9 1.2"/></svg>';
+
+  function wtHolidayMap(){
+    var h = window.SANGTEOL_HOL;
+    return (h && h.map) ? h.map : null;
+  }
+  function wtLastKnown(){
+    var h = window.SANGTEOL_HOL;
+    return (h && h.last) ? String(h.last) : '2027-12-27';
+  }
+  function wtKey(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function wtParse(s){
+    var p = String(s || '').split('-').map(Number);
+    if(p.length !== 3 || !p[0] || !p[1] || !p[2]) return null;
+    return mkDate(p[0], p[1], p[2]);
+  }
+  /* 일요일과 공휴일 — 이 날은 막날이 될 수 없습니다(토요일은 영업일) */
+  function wtClosed(d, hm){ return d.getDay() === 0 || (!!hm && hm.has(wtKey(d))); }
+  /* 개통일 + 14일 (달력 그대로) */
+  function wtRawEnd(start){
+    var d = startOfDay(start);
+    d.setDate(d.getDate() + WT_DAYS);
+    return d;
+  }
+  /* 막날 — 일·공휴일이면 그다음 첫 영업일로 넘깁니다 */
+  function wtEnd(start){
+    var hm = wtHolidayMap(), d = wtRawEnd(start), guard = 0;
+    while(wtClosed(d, hm) && guard++ < 60) d.setDate(d.getDate() + 1);
+    return d;
+  }
+  /* 오늘 기준 — 막날이 오늘(또는 그 뒤)이 되는 가장 이른 개통일 */
+  function wtFirst(today){
+    var d = startOfDay(today), p, guard = 0;
+    while(guard++ < 40){
+      p = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      p.setDate(p.getDate() - 1);
+      if(dayNum(wtEnd(p)) < dayNum(today)) break;
+      d = p;
+    }
+    return d;
+  }
+  function wtMD(d){ return (d.getMonth() + 1) + '/' + pad2(d.getDate()); }
+  function wtMDW(d){ return wtMD(d) + '(' + WD[d.getDay()] + ')'; }
+
+  /* 한 건 계산 · purchase 가 없으면 '오늘 기준 가장 이른 개통일'만 구합니다 */
+  function wtCalc(purchase){
+    var today = startOfDay(new Date());
+    var r = { today: today, first: wtFirst(today), pick: purchase || null,
+              raw: null, exp: null, left: null, rolled: false,
+              over: false, future: false, unknown: false };
+    if(purchase){
+      r.raw = wtRawEnd(purchase);
+      r.exp = wtEnd(purchase);
+      r.left = dayNum(r.exp) - dayNum(today);      /* 달력 일수 그대로 — 오늘 = 0 */
+      r.rolled = wtKey(r.raw) !== wtKey(r.exp);
+      r.over = r.left < 0;
+      r.future = dayNum(purchase) > dayNum(today);
+      r.unknown = wtKey(r.exp) > wtLastKnown();
+    }
+    return r;
+  }
+  /* 상태 배지 — 기간 지남 / 오늘 마감 / D-n 남음 / 개통 전 */
+  function wtPill(r){
+    if(!r.pick) return { cls: '', txt: '' };
+    if(r.over) return { cls: ' over', txt: '기간 지남' };
+    if(r.future) return { cls: ' wait', txt: '개통 전' };
+    if(r.left === 0) return { cls: ' today', txt: '오늘 마감' };
+    return { cls: (r.left <= 3 ? ' soon' : ''), txt: 'D-' + r.left + ' 남음' };
+  }
+
+  function wtBoxEl(){
+    if(wtBox && wtBox.parentNode) return wtBox;
+    if(!wtHolidayMap()) return null;          /* 공휴일 목록(schedule.js)이 아직 없으면 그리지 않습니다 */
+    var card = page.querySelector('.hcard[aria-label="오늘 챙길 일정과 해피콜"]');
+    if(!card || !schedBox) return null;
+    wtBox = document.createElement('div');
+    wtBox.className = 'hs-wt';
+    wtBox.id = 'homeWarranty';
+    wtBox.setAttribute('role', 'group');
+    wtBox.innerHTML =
+      '<div class="hs-wt-h">' +
+        '<span class="hs-wt-ic">' + WT_IC + '</span>' +
+        '<span class="hs-wt-lb">착하기간</span>' +
+        '<span class="hs-wt-pill" hidden></span>' +
+        '<span class="hs-wt-cap"></span>' +
+        '<span class="hs-wt-in-b">' +
+          '<input class="hs-wt-in" type="date" aria-label="개통일(구입일) 선택">' +
+          '<button class="hs-wt-x" type="button" aria-label="개통일 지우기" hidden>✕</button>' +
+        '</span>' +
+      '</div>' +
+      '<div class="hs-wt-main" aria-live="polite"></div>' +
+      '<div class="hs-wt-foot"><span class="hs-wt-f1"></span><span class="hs-wt-f2"></span></div>';
+    card.appendChild(wtBox);        /* 일정 목록(#homeSched) 바로 아래 = 카드 맨 아래 */
+    var inp = wtBox.querySelector('.hs-wt-in');
+    var x = wtBox.querySelector('.hs-wt-x');
+    if(inp){
+      inp.addEventListener('change', renderWarranty);
+      inp.addEventListener('input', renderWarranty);
+    }
+    if(x) x.addEventListener('click', function(){ if(inp) inp.value = ''; renderWarranty(); });
+    return wtBox;
+  }
+
+  function renderWarranty(){
+    var box = wtBoxEl();
+    if(!box) return;
+    var inp = box.querySelector('.hs-wt-in');
+    var pillEl = box.querySelector('.hs-wt-pill');
+    var mainEl = box.querySelector('.hs-wt-main');
+    var footEl = box.querySelector('.hs-wt-foot');
+    var xEl = box.querySelector('.hs-wt-x');
+    var pick = inp ? wtParse(inp.value) : null;
+    if(xEl) xEl.hidden = !pick;
+    var r = wtCalc(pick), p = wtPill(r), main, cap, capLong, note = '';
+    if(pick){
+      /* 고른 날짜는 입력칸에 그대로 보이므로 머리 설명에는 기준만 적습니다 */
+      main = '<b>' + esc(wtMDW(r.exp)) + '</b>' + (r.over ? '까지였음' : '까지 가능');
+      cap = r.rolled ? '휴일 이월' : '개통 +14일';
+      capLong = r.rolled ? ('휴일 이월 — 원래 ' + wtMDW(r.raw) + ' 마감') : '개통 +14일';
+      if(r.future) note = '오늘보다 뒤 날짜예요';
+      if(r.unknown) note += (note ? ' · ' : '') + '2028년 공휴일 미반영';
+    } else {
+      main = '오늘 기준 <b>' + esc(wtMDW(r.first)) + '</b> 이후 개통건까지 가능';
+      cap = '개통 +14일 · 휴일 이월';
+      capLong = '개통 +14일 · 휴일이면 다음 영업일';
+    }
+    if(mainEl) mainEl.innerHTML = main;
+    var capEl = box.querySelector('.hs-wt-cap');
+    if(capEl) capEl.textContent = cap;
+    var f1 = box.querySelector('.hs-wt-f1'), f2 = box.querySelector('.hs-wt-f2');
+    if(f1) f1.textContent = capLong;
+    if(f2) f2.textContent = note;
+    if(footEl) footEl.setAttribute('data-note', note ? '1' : '0');
+    if(pillEl){
+      pillEl.className = 'hs-wt-pill' + p.cls;
+      pillEl.textContent = p.txt;
+      pillEl.hidden = !p.txt;
+    }
+    box.setAttribute('aria-label', '착하기간 — ' + (main + ' · ' + cap + (note ? ' · ' + note : '')).replace(/<[^>]+>/g, ''));
+  }
+
+  /* 검증·디버그용 (v215) — 화면 없이도 같은 계산을 부를 수 있게 둡니다 */
+  window.__homeWarranty = {
+    calc: function(key){
+      var pick = key ? wtParse(key) : null;
+      if(key && !pick) return null;
+      var r = wtCalc(pick), p = wtPill(r);
+      return { today: wtKey(r.today), first: r.first ? wtKey(r.first) : null,
+               pick: pick ? wtKey(pick) : null, raw: r.raw ? wtKey(r.raw) : null,
+               exp: r.exp ? wtKey(r.exp) : null,
+               left: r.left, over: r.over, future: r.future, unknown: r.unknown, rolled: r.rolled,
+               pill: p.txt, pillCls: p.cls };
+    },
+    state: function(){
+      var box = document.getElementById('homeWarranty');
+      if(!box) return null;
+      var inp = box.querySelector('.hs-wt-in'), pill = box.querySelector('.hs-wt-pill');
+      var capEl = box.querySelector('.hs-wt-cap');
+      return { value: inp ? inp.value : '', main: (box.querySelector('.hs-wt-main') || {}).textContent || '',
+               cap: capEl ? capEl.textContent : '',
+               note: (box.querySelector('.hs-wt-f2') || {}).textContent || '',
+               foot1: (box.querySelector('.hs-wt-f1') || {}).textContent || '',
+               footShown: !!box.querySelector('.hs-wt-foot') && getComputedStyle(box.querySelector('.hs-wt-foot')).display !== 'none',
+               capShown: !!capEl && getComputedStyle(capEl).display !== 'none',
+               pill: pill && !pill.hidden ? (pill.textContent || '') : '',
+               pillCls: pill ? String(pill.className || '').replace('hs-wt-pill', '').trim() : '',
+               xHidden: !!box.querySelector('.hs-wt-x') && box.querySelector('.hs-wt-x').hidden,
+               aria: box.getAttribute('aria-label') || '' };
+    }
+  };
 
   /* ══════════ v168 · 발송 마감 띠 ══════════
      · 마감 시각은 이 기기에 저장한 값(sangteol.home.deadline, 없으면 기본 14:00)을 씁니다.

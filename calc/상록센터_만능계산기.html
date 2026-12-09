@@ -5117,6 +5117,68 @@
     stroke-linecap:round;stroke-linejoin:round;margin-right:1px}
   #page-home .hs-dl-sub .hs-dl-txs{min-width:0;overflow:hidden;text-overflow:ellipsis}
 
+  /* ── v215 · 착하기간(2주 불량판정서) — 개통일 + 14일, 막날이 일·공휴일이면 이월 ──
+     · 일정 목록 아래 카드 끝에 붙는 두 줄짜리 칸(머리 줄 + 결과 줄).
+       소프트 블루/화이트 톤, 날짜는 검정(굵게)으로만 강조하고 파란 글씨는 쓰지 않습니다.
+     · 기준 설명은 넓은 창에서 머리 줄에, 좁은 창(≤430px)에서는 아래 줄에 한 번만 나옵니다. */
+  #page-home .hs-wt{
+    flex:none;margin:4px 0 0;padding:4px 9px 5px;border-radius:11px;
+    background:linear-gradient(180deg,#FCFDFF 0%,#F2F7FE 100%);
+    border:1px solid rgba(30,86,196,.14);
+    box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(24,52,110,.04);
+  }
+  #page-home .hs-wt-h{display:flex;align-items:center;gap:4px;min-width:0}
+  #page-home .hs-wt-ic{flex:none;display:flex;align-items:center;justify-content:center;width:18px;height:18px;
+    border-radius:6px;background:#E7EFFC}
+  #page-home .hs-wt-ic svg{width:11px;height:11px;fill:none;stroke:#1E56C4;stroke-width:1.9;
+    stroke-linecap:round;stroke-linejoin:round}
+  #page-home .hs-wt-lb{flex:none;font-size:10.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink-2)}
+  #page-home .hs-wt-pill{flex:none;padding:1px 6px;border-radius:999px;background:#E7F6ED;color:#1F7A4D;
+    font-size:9.5px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+    white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(31,122,77,.14)}
+  #page-home .hs-wt-pill[hidden]{display:none}
+  #page-home .hs-wt-pill.soon{background:#FDECEA;color:#B3453A;box-shadow:inset 0 0 0 1px rgba(179,69,58,.14)}
+  #page-home .hs-wt-pill.today{background:#B3453A;color:#fff;box-shadow:none}
+  #page-home .hs-wt-pill.over,#page-home .hs-wt-pill.wait{background:#EEF1F6;color:#5C6880;
+    box-shadow:inset 0 0 0 1px rgba(92,104,128,.14)}
+  #page-home .hs-wt-cap{flex:1 1 auto;min-width:0;margin-left:1px;font-size:9.5px;font-weight:700;
+    color:var(--ink-faint);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #page-home .hs-wt-in-b{margin-left:auto;flex:none;display:flex;align-items:center;gap:2px;min-width:0}
+  #page-home .hs-wt-in{
+    width:110px;height:21px;border-radius:6px;border:1px solid rgba(30,86,196,.2);
+    background:rgba(255,255,255,.95);color:var(--ink-2);font:inherit;font-size:10.5px;font-weight:700;
+    padding:0 3px;color-scheme:light;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  }
+  #page-home .hs-wt-in:focus{outline:none;border-color:rgba(30,86,196,.6);box-shadow:0 0 0 3px rgba(30,86,196,.12)}
+  #page-home .hs-wt-in::-webkit-calendar-picker-indicator{opacity:.55;margin:0 1px 0 0;transform:scale(.85)}
+  #page-home .hs-wt-x{flex:none;display:flex;align-items:center;justify-content:center;width:18px;height:18px;
+    border:1px solid rgba(30,86,196,.16);border-radius:6px;background:#fff;color:#7A8798;
+    font:inherit;font-size:9.5px;font-weight:800;line-height:1}
+  #page-home .hs-wt-x[hidden]{display:none}
+  #page-home .hs-wt-x:active{background:#EEF4FE;color:#1E56C4}
+  #page-home .hs-wt-main{margin-top:2px;font-size:12.5px;font-weight:800;letter-spacing:-.03em;
+    color:var(--ink-2);line-height:1.2}
+  #page-home .hs-wt-main b{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+  #page-home .hs-wt-foot{display:none;margin-top:2px;font-size:9.5px;font-weight:700;
+    letter-spacing:-.02em;line-height:1.3;color:var(--ink-faint)}
+  #page-home .hs-wt-foot .hs-wt-f1{display:none}
+  #page-home .hs-wt-foot .hs-wt-f2:not(:empty)::before{content:'· ';opacity:.6}
+  #page-home .hs-wt-foot[data-note="1"]{display:block}
+  #page-home .hs-wt-foot[data-note="1"] .hs-wt-f2:not(:empty)::before{content:''}
+  @media (max-width:430px){
+    #page-home .hs-wt-cap{display:none}
+    #page-home .hs-wt-foot{display:block}
+    #page-home .hs-wt-foot .hs-wt-f1{display:inline}
+    #page-home .hs-wt-foot .hs-wt-f2:not(:empty)::before{content:' · '}
+    #page-home .hs-wt-main{font-size:12px}
+    #page-home .hs-wt-in{width:100px;font-size:10px}
+  }
+  @media (min-width:700px){
+    #page-home .hs-wt{padding:4px 10px 5px}
+    #page-home .hs-wt-main{font-size:13px}
+    #page-home .hs-wt-in{width:116px;height:22px;font-size:11px}
+  }
+
   /* 일정 줄 — 한 줄 높이·간격만 살짝 조임 + 안내줄은 카드 아래에 고정 */
   #page-home .home-grid > .hcard:first-child .hrow{min-height:32px}
   #page-home .home-grid > .hcard:first-child .hfoot{margin-top:auto;padding-top:7px;
@@ -8459,7 +8521,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v214';
+  var VER = 'v215';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -11609,7 +11671,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v214</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v215</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -11712,7 +11774,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v214';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v215';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -11723,13 +11785,13 @@ window.__SB_DATA__ = {"repair-prices":[
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.1.4 · 이번 버전에 담긴 것 ──
+  /* ── v2.1.5 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🔧 02 예상수리비 단가 정정 — 갤럭시 퀀텀4(SM-A546S) 배터리를 76,000원 → 79,000원으로 바로잡았습니다(현장 확정값)',
-    '📋 02 [변동 내역]에 2026.12.09 자로 「퀀텀4 배터리 76,000 → 79,000원(+3,000원)」이 올라갑니다',
-    '💰 02 합계 · ⚡ 현장 퀵 뷰 · 80mm 감열지 모두 같은 79,000원으로 계산·출력됩니다',
-    '✅ 액정 118,500 / 148,500원 · 후면 32,500원 · 메인보드 128GB 232,000원과 다른 기종 단가, 계산 규칙·런처(v100)는 그대로입니다'
+    '🗓️ 00 홈 > 오늘 챙길 일정 카드 아래에 <b>착하기간</b> 계산기를 새로 넣었습니다(2주 불량판정서)',
+    '📅 개통일을 고르지 않아도 <b>오늘 기준 며칠 이후 개통건까지 가능한지</b>가 바로 나옵니다',
+    '🗓️ 개통일을 고르면 막날(예: 12/15(화)까지)과 <b>D-n 남음 · 오늘 마감 · 기간 지남</b>을 바로 판정합니다',
+    '🎉 기간은 달력 그대로 14일이고, 막날이 일요일·공휴일일 때만 다음 영업일로 넘깁니다(성탄절 → 12/26 등) · 토요일은 영업일'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -18602,6 +18664,10 @@ var qrcode = function() {
   const now = new Date();
   const TODAY = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const LAST_KNOWN = '2027-12-27';
+  /* v215 — 00 홈의 '착하기간' 계산기도 이 목록 하나만 봅니다.
+     목록을 두 곳에 적으면 한쪽만 고쳐져 계산이 어긋나므로, 여기 있는 것을 그대로 넘겨 씁니다.
+     (home.js 는 이 스크립트가 먼저 실행된 뒤에 그리므로 항상 채워져 있습니다.) */
+  window.SANGTEOL_HOL = { list: HOLIDAYS, map: HMAP, last: LAST_KNOWN };
 
   /* 완결일자 → 발송 예정일 (기본 + 공휴일·주말 이월) */
   function plan(k){
@@ -21376,7 +21442,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v214';
+  var PING_VER = 'v215';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -28169,7 +28235,193 @@ window.VisitPing = (function(){
     }
     schedBox.innerHTML = html;
     renderDeadline(list);
+    renderWarranty();
   }
+
+  /* ══════════ v215 · 착하기간 (2주 불량판정서) ══════════
+     · 제품을 개통(구입)한 뒤 2주 안에 불량이면 불량판정서가 나갑니다. 그 기간을 세는 계산기입니다.
+     · 기간은 달력 일수 그대로입니다 — 중간에 낀 일요일·공휴일도 빼지 않습니다.
+       개통일 + 14일이 막날입니다(예: 12/01 개통 → 12/15, 15일째).
+     · 막날이 일요일이거나 대한민국 공휴일(대체공휴일 포함)일 때만 그다음 첫 영업일로 넘깁니다.
+       토요일은 영업일로 봅니다.
+     · 공휴일 목록은 js/schedule.js 한 곳(window.SANGTEOL_HOL)만 봅니다 — 두 곳에 적으면 어긋납니다.
+     · 개통일을 고르지 않으면, 막날이 오늘(또는 그 뒤)이 되는 가장 이른 개통일을 역산해
+       '오늘 기준 어느 날 이후 개통건까지 가능한지'를 보여 줍니다(어제가 막날이었어도 이월되면 포함).
+     · 공휴일 목록은 2027-12-27 까지라, 막날이 그 뒤면 '2028년 공휴일 미반영'을 함께 적습니다. */
+  var WT_DAYS = 14;
+  var wtBox = null;
+  var WT_IC = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+    '<rect x="3.4" y="5.4" width="17.2" height="15.2" rx="3"/>' +
+    '<path d="M3.4 10h17.2M8.1 3.4v3.4M15.9 3.4v3.4M12 13.1v2.5l1.9 1.2"/></svg>';
+
+  function wtHolidayMap(){
+    var h = window.SANGTEOL_HOL;
+    return (h && h.map) ? h.map : null;
+  }
+  function wtLastKnown(){
+    var h = window.SANGTEOL_HOL;
+    return (h && h.last) ? String(h.last) : '2027-12-27';
+  }
+  function wtKey(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function wtParse(s){
+    var p = String(s || '').split('-').map(Number);
+    if(p.length !== 3 || !p[0] || !p[1] || !p[2]) return null;
+    return mkDate(p[0], p[1], p[2]);
+  }
+  /* 일요일과 공휴일 — 이 날은 막날이 될 수 없습니다(토요일은 영업일) */
+  function wtClosed(d, hm){ return d.getDay() === 0 || (!!hm && hm.has(wtKey(d))); }
+  /* 개통일 + 14일 (달력 그대로) */
+  function wtRawEnd(start){
+    var d = startOfDay(start);
+    d.setDate(d.getDate() + WT_DAYS);
+    return d;
+  }
+  /* 막날 — 일·공휴일이면 그다음 첫 영업일로 넘깁니다 */
+  function wtEnd(start){
+    var hm = wtHolidayMap(), d = wtRawEnd(start), guard = 0;
+    while(wtClosed(d, hm) && guard++ < 60) d.setDate(d.getDate() + 1);
+    return d;
+  }
+  /* 오늘 기준 — 막날이 오늘(또는 그 뒤)이 되는 가장 이른 개통일 */
+  function wtFirst(today){
+    var d = startOfDay(today), p, guard = 0;
+    while(guard++ < 40){
+      p = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      p.setDate(p.getDate() - 1);
+      if(dayNum(wtEnd(p)) < dayNum(today)) break;
+      d = p;
+    }
+    return d;
+  }
+  function wtMD(d){ return (d.getMonth() + 1) + '/' + pad2(d.getDate()); }
+  function wtMDW(d){ return wtMD(d) + '(' + WD[d.getDay()] + ')'; }
+
+  /* 한 건 계산 · purchase 가 없으면 '오늘 기준 가장 이른 개통일'만 구합니다 */
+  function wtCalc(purchase){
+    var today = startOfDay(new Date());
+    var r = { today: today, first: wtFirst(today), pick: purchase || null,
+              raw: null, exp: null, left: null, rolled: false,
+              over: false, future: false, unknown: false };
+    if(purchase){
+      r.raw = wtRawEnd(purchase);
+      r.exp = wtEnd(purchase);
+      r.left = dayNum(r.exp) - dayNum(today);      /* 달력 일수 그대로 — 오늘 = 0 */
+      r.rolled = wtKey(r.raw) !== wtKey(r.exp);
+      r.over = r.left < 0;
+      r.future = dayNum(purchase) > dayNum(today);
+      r.unknown = wtKey(r.exp) > wtLastKnown();
+    }
+    return r;
+  }
+  /* 상태 배지 — 기간 지남 / 오늘 마감 / D-n 남음 / 개통 전 */
+  function wtPill(r){
+    if(!r.pick) return { cls: '', txt: '' };
+    if(r.over) return { cls: ' over', txt: '기간 지남' };
+    if(r.future) return { cls: ' wait', txt: '개통 전' };
+    if(r.left === 0) return { cls: ' today', txt: '오늘 마감' };
+    return { cls: (r.left <= 3 ? ' soon' : ''), txt: 'D-' + r.left + ' 남음' };
+  }
+
+  function wtBoxEl(){
+    if(wtBox && wtBox.parentNode) return wtBox;
+    if(!wtHolidayMap()) return null;          /* 공휴일 목록(schedule.js)이 아직 없으면 그리지 않습니다 */
+    var card = page.querySelector('.hcard[aria-label="오늘 챙길 일정과 해피콜"]');
+    if(!card || !schedBox) return null;
+    wtBox = document.createElement('div');
+    wtBox.className = 'hs-wt';
+    wtBox.id = 'homeWarranty';
+    wtBox.setAttribute('role', 'group');
+    wtBox.innerHTML =
+      '<div class="hs-wt-h">' +
+        '<span class="hs-wt-ic">' + WT_IC + '</span>' +
+        '<span class="hs-wt-lb">착하기간</span>' +
+        '<span class="hs-wt-pill" hidden></span>' +
+        '<span class="hs-wt-cap"></span>' +
+        '<span class="hs-wt-in-b">' +
+          '<input class="hs-wt-in" type="date" aria-label="개통일(구입일) 선택">' +
+          '<button class="hs-wt-x" type="button" aria-label="개통일 지우기" hidden>✕</button>' +
+        '</span>' +
+      '</div>' +
+      '<div class="hs-wt-main" aria-live="polite"></div>' +
+      '<div class="hs-wt-foot"><span class="hs-wt-f1"></span><span class="hs-wt-f2"></span></div>';
+    card.appendChild(wtBox);        /* 일정 목록(#homeSched) 바로 아래 = 카드 맨 아래 */
+    var inp = wtBox.querySelector('.hs-wt-in');
+    var x = wtBox.querySelector('.hs-wt-x');
+    if(inp){
+      inp.addEventListener('change', renderWarranty);
+      inp.addEventListener('input', renderWarranty);
+    }
+    if(x) x.addEventListener('click', function(){ if(inp) inp.value = ''; renderWarranty(); });
+    return wtBox;
+  }
+
+  function renderWarranty(){
+    var box = wtBoxEl();
+    if(!box) return;
+    var inp = box.querySelector('.hs-wt-in');
+    var pillEl = box.querySelector('.hs-wt-pill');
+    var mainEl = box.querySelector('.hs-wt-main');
+    var footEl = box.querySelector('.hs-wt-foot');
+    var xEl = box.querySelector('.hs-wt-x');
+    var pick = inp ? wtParse(inp.value) : null;
+    if(xEl) xEl.hidden = !pick;
+    var r = wtCalc(pick), p = wtPill(r), main, cap, capLong, note = '';
+    if(pick){
+      /* 고른 날짜는 입력칸에 그대로 보이므로 머리 설명에는 기준만 적습니다 */
+      main = '<b>' + esc(wtMDW(r.exp)) + '</b>' + (r.over ? '까지였음' : '까지 가능');
+      cap = r.rolled ? '휴일 이월' : '개통 +14일';
+      capLong = r.rolled ? ('휴일 이월 — 원래 ' + wtMDW(r.raw) + ' 마감') : '개통 +14일';
+      if(r.future) note = '오늘보다 뒤 날짜예요';
+      if(r.unknown) note += (note ? ' · ' : '') + '2028년 공휴일 미반영';
+    } else {
+      main = '오늘 기준 <b>' + esc(wtMDW(r.first)) + '</b> 이후 개통건까지 가능';
+      cap = '개통 +14일 · 휴일 이월';
+      capLong = '개통 +14일 · 휴일이면 다음 영업일';
+    }
+    if(mainEl) mainEl.innerHTML = main;
+    var capEl = box.querySelector('.hs-wt-cap');
+    if(capEl) capEl.textContent = cap;
+    var f1 = box.querySelector('.hs-wt-f1'), f2 = box.querySelector('.hs-wt-f2');
+    if(f1) f1.textContent = capLong;
+    if(f2) f2.textContent = note;
+    if(footEl) footEl.setAttribute('data-note', note ? '1' : '0');
+    if(pillEl){
+      pillEl.className = 'hs-wt-pill' + p.cls;
+      pillEl.textContent = p.txt;
+      pillEl.hidden = !p.txt;
+    }
+    box.setAttribute('aria-label', '착하기간 — ' + (main + ' · ' + cap + (note ? ' · ' + note : '')).replace(/<[^>]+>/g, ''));
+  }
+
+  /* 검증·디버그용 (v215) — 화면 없이도 같은 계산을 부를 수 있게 둡니다 */
+  window.__homeWarranty = {
+    calc: function(key){
+      var pick = key ? wtParse(key) : null;
+      if(key && !pick) return null;
+      var r = wtCalc(pick), p = wtPill(r);
+      return { today: wtKey(r.today), first: r.first ? wtKey(r.first) : null,
+               pick: pick ? wtKey(pick) : null, raw: r.raw ? wtKey(r.raw) : null,
+               exp: r.exp ? wtKey(r.exp) : null,
+               left: r.left, over: r.over, future: r.future, unknown: r.unknown, rolled: r.rolled,
+               pill: p.txt, pillCls: p.cls };
+    },
+    state: function(){
+      var box = document.getElementById('homeWarranty');
+      if(!box) return null;
+      var inp = box.querySelector('.hs-wt-in'), pill = box.querySelector('.hs-wt-pill');
+      var capEl = box.querySelector('.hs-wt-cap');
+      return { value: inp ? inp.value : '', main: (box.querySelector('.hs-wt-main') || {}).textContent || '',
+               cap: capEl ? capEl.textContent : '',
+               note: (box.querySelector('.hs-wt-f2') || {}).textContent || '',
+               foot1: (box.querySelector('.hs-wt-f1') || {}).textContent || '',
+               footShown: !!box.querySelector('.hs-wt-foot') && getComputedStyle(box.querySelector('.hs-wt-foot')).display !== 'none',
+               capShown: !!capEl && getComputedStyle(capEl).display !== 'none',
+               pill: pill && !pill.hidden ? (pill.textContent || '') : '',
+               pillCls: pill ? String(pill.className || '').replace('hs-wt-pill', '').trim() : '',
+               xHidden: !!box.querySelector('.hs-wt-x') && box.querySelector('.hs-wt-x').hidden,
+               aria: box.getAttribute('aria-label') || '' };
+    }
+  };
 
   /* ══════════ v168 · 발송 마감 띠 ══════════
      · 마감 시각은 이 기기에 저장한 값(sangteol.home.deadline, 없으면 기본 14:00)을 씁니다.

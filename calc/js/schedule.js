@@ -43,6 +43,10 @@
   const now = new Date();
   const TODAY = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const LAST_KNOWN = '2027-12-27';
+  /* v215 — 00 홈의 '착하기간' 계산기도 이 목록 하나만 봅니다.
+     목록을 두 곳에 적으면 한쪽만 고쳐져 계산이 어긋나므로, 여기 있는 것을 그대로 넘겨 씁니다.
+     (home.js 는 이 스크립트가 먼저 실행된 뒤에 그리므로 항상 채워져 있습니다.) */
+  window.SANGTEOL_HOL = { list: HOLIDAYS, map: HMAP, last: LAST_KNOWN };
 
   /* 완결일자 → 발송 예정일 (기본 + 공휴일·주말 이월) */
   function plan(k){
