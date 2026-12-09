@@ -2254,10 +2254,26 @@
     });
   }
 
+  /* v204 — 위젯이 업데이트로 다시 뜨는 동안(백그라운드 교체·재실행) 첫 연결이 실패하면
+     화면이 'PC 위젯 꺼져 있음 · 폴더 미지정'으로 남아, 지정해 둔 폴더가 초기화된 것처럼 보였습니다.
+     연결이 안 될 때만 몇 초 간격으로 저절로 다시 붙어 보고(최대 4번), 창이 다시 보이거나
+     다시 활성화될 때도 한 번 더 시도합니다. 잠김(401·403)은 다시 시도하지 않습니다. */
+  var connTimer = 0, connTries = 0;
+  var CONN_WAIT = [1500, 3500, 7000, 12000];
+  function connectRetry(later){
+    clearTimeout(connTimer);
+    if(later === false) return;
+    if(connTries >= CONN_WAIT.length) return;
+    var ms = CONN_WAIT[connTries++];
+    connTimer = setTimeout(function(){ connect(); }, ms);
+  }
+
   function connect(){
     memoFetch('/memo/dir', {}, 1500).then(function(d){
       if(!d || !d.ok) throw new Error('dir');
       bridge.ok = true;
+      connTries = 0;
+      clearTimeout(connTimer);
       applyDirs(d);
       renderTabs();
       paintFolder();
@@ -2277,8 +2293,17 @@
       renderTabs();
       paintFolder();
       say('이 기기에 자동 저장');
+      connectRetry(!locked);
     });
   }
+
+  /* 창이 다시 보이거나 활성화될 때 — 위젯이 방금 다시 뜬 경우 폴더 연결을 스스로 되찾습니다 */
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'visible' && !bridge.ok){ connTries = 0; connect(); }
+  });
+  window.addEventListener('focus', function(){
+    if(!bridge.ok && document.visibilityState !== 'hidden'){ connTries = 0; connect(); }
+  });
 
   document.getElementById('memoReload').addEventListener('click', function(){
     if(!bridge.ok){ connect(); return; }

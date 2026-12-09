@@ -8,9 +8,14 @@
        ② v203 — 검색창 아래 A안: 모델명/모델코드 + 용량 + 삼케플 컴팩트 카드 → 그 아래 사내 Wi-Fi QR 2장(5G·2.4G) 좌우
        ③ 핵심 수리비 카드 — 액정(반납/미반납) · 배터리 · 후면 · 메인보드 · 동시 교체 차감
        ④ 엄지 영역 원탭 — 수리모드(05) · 유심 안내(05) · 제보하기
+   · v204 — 카드 다중 선택 · 자동 합계 바 (승규 님 요청 "두개 누르면 총합이 얼마인지")
+     · 카드를 누르면 그 카드가 선택/해제됩니다(선택 표시 ✓). 복사는 합계 바의 [복사]에서만 합니다.
+     · 1개만 골라도 하단 버튼 바로 위에 합계 바가 떠서 금액을 확인·복사할 수 있습니다.
+     · 기본 부품(전면 액정·메인보드·배터리·후면커버) 2개 이상이면 02 화면과 같은 규칙으로
+       동시 교체 공임 차감액을 빼고 '(동시교체 -20,000원 적용)'을 함께 보여 줍니다(__repairCombo).
+     · 기종·용량·삼케플(임직원)을 바꾸면 금액이 달라지므로 선택을 깔끔하게 비웁니다.
    · 값은 02 예상수리비와 같은 단가표(window.__repairIndex · __repairQuick)에서만 옵니다.
-     서버로 보내는 것은 없고, 고른 기종은 02 화면과 같은 선택으로 맞춥니다.
-   · 카드를 누르면 그 금액 한 줄이 복사됩니다(현장에서 메신저에 붙여 넣기용). */
+     서버로 보내는 것은 없고, 고른 기종은 02 화면과 같은 선택으로 맞춥니다. */
 (function(){
   'use strict';
   var bar = document.getElementById('qvBar');
@@ -37,6 +42,13 @@
   var toastEl = document.getElementById('qvToast');
   var noteEl = document.getElementById('qvNote');
   var cpEl = document.getElementById('qvCp');   /* v152 — 삼케플·임직원 토글 */
+  /* v204 — 다중 선택 합계 바 */
+  var sumEl = document.getElementById('qvSum');
+  var sumNEl = document.getElementById('qvSumN');
+  var sumTotEl = document.getElementById('qvSumTot');
+  var sumCutEl = document.getElementById('qvSumCut');
+  var sumCopyEl = document.getElementById('qvSumCopy');
+  var sumResetEl = document.getElementById('qvSumReset');
 
   var cur = '';        /* 지금 보고 있는 기종 코드 */
   var cap = '';        /* 메인보드 용량 */
@@ -46,6 +58,13 @@
   /* v152 — 삼케플(최소 자기부담금 3만 원) · 임직원 25% 할인 · 서로 배타 토글(다시 누르면 해제) */
   var CP_MIN = 30000, EMP_FACTOR = 0.75;
   var cpRate = 0, cpEmp = false;
+  /* v204 — 고른 카드(누른 순서)와 지금 그려 둔 기종 값 */
+  var picks = [];
+  var pickOn = {};
+  var lastD = null;
+  var CARD_LABEL = { screen:'전면 액정', bat:'배터리', back:'후면커버', mb:'메인보드', sub:'서브(커버) 액정', octa:'옥타 단품수리' };
+  /* 동시 교체 공임 통합 규칙이 적용되는 기본 부품 (02 와 같음 — SUB·옥타는 제외) */
+  var CARD_BASE = { screen:'main', bat:'bat', back:'back', mb:'mb' };
 
   function won(n){ return (Number(n) || 0).toLocaleString('ko-KR'); }
   function esc(s){
@@ -216,46 +235,52 @@
     }
   }
 
-  /* ── 핵심 수리비 카드 ── */
+  /* ── 핵심 수리비 카드 ──
+     v204 — 누르면 '선택'(다중 선택 토글)이고, 복사는 하단 합계 바의 [복사]에서만 합니다. */
+  function card(key, label, cls, body, copy){
+    var on = !!pickOn[key];
+    return '<button class="qv-card' + (cls ? ' ' + cls : '') + (on ? ' on' : '') + '" type="button"' +
+      ' data-key="' + esc(key) + '" data-copy="' + esc(copy) + '"' +
+      ' aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(label) + ' 선택">' +
+      '<span class="qv-sel" aria-hidden="true">✓</span>' + body + '</button>';
+  }
   function priceCard(key, label, val, sub){
     var a = applyFor(val);
     var bits = [sub, a.tag ? ('원가 ' + won(val) + '원') : ''].filter(Boolean).join(' · ');
     var copy = label + ' ' + won(a.v) + '원' + (a.why ? ' (' + a.why + ')' : '');
-    return '<button class="qv-card" type="button" data-copy="' + esc(copy) + '">' +
+    return card(key, label, '',
       '<span class="qv-k">' + esc(label) + '</span>' +
       '<b>' + won(a.v) + '<i>원</i></b>' +
-      (bits ? '<span class="qv-pv"><i>' + esc(bits) + '</i></span>' : '') +
-    '</button>';
+      (bits ? '<span class="qv-pv"><i>' + esc(bits) + '</i></span>' : ''), copy);
   }
   function renderCards(d){
     if(!cardsEl) return;
     if(!d){ cardsEl.innerHTML = '<div class="qv-empty">기종을 먼저 골라 주세요</div>'; return; }
-    var html = '', n = 0;
+    var html = '';
     if(d.screen){
       var s = d.screen;
       if(s.two){
         var ar = applyFor(s.ret), ak = applyFor(s.keep);
         var why = ar.why || ak.why;
         var copy = '전면 액정 반납 ' + won(ar.v) + '원 · 미반납 ' + won(ak.v) + '원' + (why ? ' (' + why + ')' : '');
-        html += '<button class="qv-card wide" type="button" data-copy="' + esc(copy) + '">' +
+        html += card('screen', '전면 액정', 'wide',
           '<span class="qv-k">전면 액정</span>' +
           '<span class="qv-pair">' +
             '<span class="qv-pv"><i>반납</i><b>' + won(ar.v) + '<i>원</i></b></span>' +
             '<span class="qv-pv"><i>미반납</i><b>' + won(ak.v) + '<i>원</i></b></span>' +
           '</span>' +
-          (tagOn() ? '<span class="qv-pv"><i>원가 반납 ' + won(s.ret) + ' · 미반납 ' + won(s.keep) + '</i></span>' : '') +
-        '</button>';
+          (tagOn() ? '<span class="qv-pv"><i>원가 반납 ' + won(s.ret) + ' · 미반납 ' + won(s.keep) + '</i></span>' : ''),
+          copy);
       } else {
-        html += priceCard('전면 액정', '전면 액정', s.ret, '');
+        html += priceCard('screen', '전면 액정', s.ret, '');
       }
-      n++;
     }
-    if(d.bat){ html += priceCard('배터리', '배터리', d.bat, ''); n++; }
-    if(d.back){ html += priceCard('후면', '후면커버', d.back, ''); n++; }
-    if(d.mb){ html += priceCard('메인보드', '메인보드' + (d.cap && d.caps.length > 1 ? ' ' + d.cap : ''), d.mb, ''); n++; }
-    if(d.sub && d.sub.ret){ html += priceCard('서브 액정', '서브(커버) 액정', d.sub.ret, d.sub.two ? '반납가 기준' : ''); n++; }
-    if(d.octa){ html += priceCard('옥타', '옥타 단품수리', d.octa, ''); n++; }
-    if(!n) html = '<div class="qv-empty">이 기종은 등록된 부품 단가가 없습니다.<br>아래 [제보하기]로 알려 주세요.</div>';
+    if(d.bat){ html += priceCard('bat', '배터리', d.bat, ''); }
+    if(d.back){ html += priceCard('back', '후면커버', d.back, ''); }
+    if(d.mb){ html += priceCard('mb', '메인보드' + (d.cap && d.caps.length > 1 ? ' ' + d.cap : ''), d.mb, ''); }
+    if(d.sub && d.sub.ret){ html += priceCard('sub', '서브(커버) 액정', d.sub.ret, d.sub.two ? '반납가 기준' : ''); }
+    if(d.octa){ html += priceCard('octa', '옥타 단품수리', d.octa, ''); }
+    if(html === '') html = '<div class="qv-empty">이 기종은 등록된 부품 단가가 없습니다.<br>아래 [제보하기]로 알려 주세요.</div>';
     cardsEl.innerHTML = html;
   }
   function renderCuts(d){
@@ -276,9 +301,110 @@
       return '<button class="qv-cap' + (c === d.cap ? ' on' : '') + '" type="button" data-cap="' + esc(c) + '">' + esc(c) + '</button>';
     }).join('');
   }
+  /* ── v204 — 다중 선택 · 자동 합계 바 ───────────────────────────────
+     · 카드를 누르면 선택/해제(✓ 표시). 자동 복사는 하지 않습니다 — 복사는 [복사] 버튼으로.
+     · 1개만 골라도 합계 바가 떠서 금액을 바로 확인·복사할 수 있습니다.
+     · 기본 부품 2개 이상이면 동시 교체 공임 차감액을 02 와 같은 규칙(__repairCombo)으로 빼고
+       '(동시교체 -XX,XXX원 적용)'을 보여 줍니다. */
+  function cardAmount(d, key){
+    if(!d) return 0;
+    if(key === 'screen') return d.screen ? applyFor(d.screen.ret).v : 0;   /* 반납가 기준 */
+    if(key === 'bat') return applyFor(d.bat).v;
+    if(key === 'back') return applyFor(d.back).v;
+    if(key === 'mb') return applyFor(d.mb).v;
+    if(key === 'sub') return applyFor((d.sub && d.sub.ret) || 0).v;
+    if(key === 'octa') return applyFor(d.octa).v;
+    return 0;
+  }
+  function lineOf(d, key){
+    var v = cardAmount(d, key);
+    if(!(v > 0)) return '';
+    if(key === 'screen') return '전면 액정(반납) ' + won(v) + '원';
+    return (CARD_LABEL[key] || key) + ' ' + won(v) + '원';
+  }
+  function sumInfo(){
+    var d = lastD;
+    if(!d || !picks.length) return null;
+    var gross = 0, lines = [], bases = [], i, k, v, line;
+    for(i = 0; i < picks.length; i++){
+      k = picks[i];
+      v = cardAmount(d, k);
+      if(!(v > 0)) continue;
+      gross += v;
+      line = lineOf(d, k);
+      if(line) lines.push(line);
+      if(CARD_BASE[k]) bases.push(CARD_BASE[k]);
+    }
+    if(!lines.length) return null;
+    var cut = 0;
+    if(bases.length > 1 && window.__repairCombo){
+      cut = Number(window.__repairCombo(cur, bases, cap)) || 0;
+    }
+    if(cut > gross) cut = gross;
+    return { n: picks.length, gross: gross, cut: cut, total: Math.max(0, gross - cut), lines: lines };
+  }
+  function renderSum(reveal){
+    if(!sumEl) return;
+    var info = sumInfo();
+    if(!info){ sumEl.hidden = true; return; }
+    var wasHidden = sumEl.hidden;
+    sumEl.hidden = false;
+    if(sumNEl) sumNEl.textContent = '선택 ' + info.n + '개 ·';
+    if(sumTotEl) sumTotEl.innerHTML = won(info.total) + '<i>원</i>';
+    if(sumCutEl){
+      if(info.cut > 0){
+        sumCutEl.hidden = false;
+        sumCutEl.innerHTML = '동시교체 <b>-' + won(info.cut) + '원</b> 적용';
+      } else {
+        sumCutEl.hidden = true;
+        sumCutEl.innerHTML = '';
+      }
+    }
+    /* 방금 처음 떴으면 화면 안으로 한 번만 끌어옵니다(카드가 길어 아래에 숨는 경우) */
+    if(reveal && wasHidden){ try{ sumEl.scrollIntoView({ block:'nearest' }); }catch(e){} }
+  }
+  function clearPicks(silent){
+    picks = [];
+    pickOn = {};
+    renderCards(lastD);
+    renderSum();
+    if(!silent) toast('선택을 해제했습니다');
+  }
+  function togglePick(key){
+    if(!lastD || !key) return;
+    var i;
+    if(pickOn[key]){
+      delete pickOn[key];
+      i = picks.indexOf(key);
+      if(i >= 0) picks.splice(i, 1);
+    } else {
+      pickOn[key] = true;
+      picks.push(key);
+    }
+    renderCards(lastD);
+    renderSum(true);
+    /* 같은 카드에 초점을 돌려 둡니다(키보드로 연달아 고를 때 길을 잃지 않게) */
+    try{
+      var again = cardsEl ? cardsEl.querySelector('[data-key="' + key + '"]') : null;
+      if(again) again.focus({ preventScroll:true });
+    }catch(e){}
+  }
+  function sumText(){
+    var info = sumInfo();
+    if(!info) return '';
+    var d = lastD || {};
+    var head = '[똑똑수첩 퀵 뷰] ' + (d.name || '') + (d.model ? ' (' + d.model + ')' : '');
+    if(tagOn()) head += ' · ' + (cpEmp ? '임직원 25%' : ('삼케플 ' + cpRate + '%')) + ' 기준';
+    var body = info.lines.map(function(t){ return '· ' + t; });
+    if(info.cut > 0) body.push('· 동시 교체 공임 차감 -' + won(info.cut) + '원');
+    body.push('= ' + won(info.total) + '원');
+    return head + '\n' + body.join('\n');
+  }
+
   function renderAll(){
     if(!cardsEl) return;
     var d = (cur && window.__repairQuick) ? window.__repairQuick(cur, cap) : null;
+    lastD = d;
     if(d){
       cap = d.cap || cap;
       if(nameEl) nameEl.textContent = d.name;
@@ -291,12 +417,13 @@
     renderCards(d);
     renderCuts(d);
     renderQr();
+    renderSum();
     if(noteEl){
       noteEl.textContent = !d
         ? '기종을 고르면 핵심 수리비가 바로 나옵니다'
-        : (cpEmp ? '임직원 25% 할인가 기준 · 카드를 누르면 그 금액이 복사됩니다'
-        : (cpRate > 0 ? ('삼케플 ' + cpRate + '% 자기부담금 기준 · 최소 3만 원 · 3만 원 미만 부품은 적용 불가')
-                      : '삼성전자서비스 공개 단가 · 카드를 누르면 그 금액이 복사됩니다'));
+        : (cpEmp ? '임직원 25% 할인가 기준 · 카드를 눌러 선택하면 합계가 나옵니다'
+        : (cpRate > 0 ? ('삼케플 ' + cpRate + '% 자기부담금 기준 · 카드를 눌러 선택 · [복사]로 금액 복사')
+                      : '카드를 눌러 선택하면 합계가 나옵니다 · [복사]로 금액을 복사합니다'));
     }
     syncCp();
   }
@@ -307,6 +434,8 @@
     if(!m) return;
     cur = code;
     cap = '';
+    picks = [];
+    pickOn = {};            /* v204 — 다른 기종의 금액이 합계에 섞이지 않게 비웁니다 */
     if(window.__repairJump) window.__repairJump(code);   /* 02 화면 선택도 같이 맞춥니다 */
     if(input){ input.value = ''; if(clearBtn) clearBtn.classList.remove('on'); }
     setResults([], '');
@@ -315,8 +444,8 @@
   }
 
   /* ── 금액 복사 ── */
-  function copyText(text){
-    function done(){ toast('복사했습니다'); }
+  function copyText(text, msg){
+    function done(){ toast(msg || '복사했습니다'); }
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done, fallback);
       return;
@@ -352,7 +481,11 @@
 
   window.__qv = { open: openPanel, close: closePanel, isOpen: function(){ return open; },
     /* v152 — 삼케플·임직원 토글 상태(자동 점검용) */
-    cp: function(){ return { rate: cpRate, emp: cpEmp }; } };
+    cp: function(){ return { rate: cpRate, emp: cpEmp }; },
+    /* v204 — 선택한 카드·합계(자동 점검용) */
+    picks: function(){ return picks.slice(); },
+    sum: function(){ var i = sumInfo(); return i ? { n: i.n, gross: i.gross, cut: i.cut, total: i.total, lines: i.lines.slice(), text: sumText() } : null; },
+    pick: togglePick, clear: function(){ clearPicks(true); } };
 
   if(input){
     input.addEventListener('input', function(){
@@ -391,12 +524,20 @@
     var b = e.target.closest('[data-cap]');
     if(!b) return;
     cap = b.getAttribute('data-cap');
+    picks = [];
+    pickOn = {};          /* v204 — 용량이 바뀌면 메인보드 금액도 바뀌므로 선택을 비웁니다 */
     renderAll();
   });
+  /* v204 — 카드를 누르면 선택/해제 (자동 복사 없음 — 복사는 합계 바의 [복사]) */
   if(cardsEl) cardsEl.addEventListener('click', function(e){
-    var b = e.target.closest('[data-copy]');
-    if(b) copyText(b.getAttribute('data-copy'));
+    var b = e.target.closest('[data-key]');
+    if(b) togglePick(b.getAttribute('data-key'));
   });
+  if(sumCopyEl) sumCopyEl.addEventListener('click', function(){
+    var t = sumText();
+    if(t) copyText(t, '합계를 복사했습니다');
+  });
+  if(sumResetEl) sumResetEl.addEventListener('click', function(){ clearPicks(); });
   /* v152 — 삼케플·임직원 토글 (같은 버튼을 다시 누르면 원가로 복귀) */
   if(cpEl) cpEl.addEventListener('click', function(e){
     var b = e.target.closest('[data-qcp]');
@@ -411,6 +552,8 @@
       if(cpRate) cpEmp = false;
     }
     syncCp();
+    picks = [];
+    pickOn = {};          /* v204 — 할인율이 바뀌면 카드 금액이 모두 바뀌므로 선택을 비웁니다 */
     renderAll();
   });
 

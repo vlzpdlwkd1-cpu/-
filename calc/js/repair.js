@@ -1067,6 +1067,18 @@
     var cut = laborSum - applied;
     return cut > 0 ? cut : 0;
   }
+  /* ── v204 — 퀵 뷰 다중 선택 합계의 동시 교체 차감 ──────────────────
+     퀵 뷰(js/quickview.js)는 카드 2~4개를 함께 고를 수 있습니다. 그 조합의 공임 통합 차감액을
+     02 화면과 같은 규칙(quickCut · LABOR)으로 계산해 돌려줍니다 — 단가표를 따로 두지 않습니다.
+     기본 부품(main·mb·bat·back)만 대상이고, SUB·옥타 등 추가 부품은 02 와 같이 제외합니다. */
+  window.__repairCombo = function(code, keys, capWanted){
+    var m = REPAIR_PRICES.filter(function(x){ return x.model === code; })[0];
+    if(!m) return 0;
+    var caps = capsOf(m);
+    var cap = (capWanted && caps.indexOf(capWanted) >= 0) ? capWanted : (caps[0] || null);
+    var base = (keys || []).filter(function(k){ return BASE_PARTS.indexOf(k) >= 0; });
+    return quickCut(m, base, cap);
+  };
   window.__repairQuick = function(code, capWanted){    var m = REPAIR_PRICES.filter(function(x){ return x.model === code; })[0];
     if(!m) return null;
     var caps = capsOf(m);

@@ -179,7 +179,11 @@
 /* mini:start ══════════ 미니창 — 360×560 ⇄ 마지막 큰 창 (v104 · 모드별 위치·크기 기억) ══════════ */
 (function(){
   const MINI_W = 360, MINI_H = 560;      // 미니 크기
-  const MINI_MAX_W = 400;                // 이 폭 이하면 '미니 크기'로 봅니다
+  /* v204 — '미니 크기' 판정을 넉넉하게(520 이하). 예전 400 은 Windows 창 테두리·화면 배율(125% 등)을
+     더한 outerWidth 가 400 을 살짝 넘으면 큰 창을 미니창으로 오해해, 버튼을 눌러도 '미니창'만
+     반복 요청되어 큰 창으로 돌아가지 못했습니다(승규 님 제보). innerWidth 를 우선 보되,
+     바깥 폭이 더 작게 보고되는 환경도 있어 둘 중 작은 값을 씁니다. */
+  const MINI_MAX_W = 520;                // 이 폭 이하면 '미니 크기'로 봅니다
   const BACK_W = 860, BACK_H = 760;      // v104 — 런처 기본 창과 같은 크기(기억한 값이 없을 때)
   /* v104 — PC 위젯(런처)이 켜져 있으면 창 이동·크기는 런처가 합니다.
      런처는 일반창(winpos-full.txt)과 미니창(winpos-mini.txt)의 위치·크기를 따로 기억하고,
@@ -208,7 +212,12 @@
     /* v161 — 머리 툴팁(data-tip)도 버튼 글씨와 같이 바뀝니다 */
     miniBtn.setAttribute('data-tip', txt === '원래크기' ? '원래 크기로 되돌리기' : '미니창으로 줄이기');
   }
-  function isMini(){ return (window.outerWidth || 0) > 0 && (window.outerWidth || 0) <= MINI_MAX_W; }
+  function isMini(){
+    const iw = window.innerWidth || 0;
+    const ow = window.outerWidth || 0;
+    const w = Math.min(iw > 0 ? iw : 9999, ow > 0 ? ow : 9999);
+    return w > 0 && w <= MINI_MAX_W;
+  }
   /* 창이 밖에서(런처·드래그) 바뀌어도 버튼 글씨가 실제 모드를 따라갑니다 */
   function syncLabel(){ setLabel(isMini() ? '원래크기' : '미니창'); }
   window.addEventListener('resize', () => { if(!busy) syncLabel(); });

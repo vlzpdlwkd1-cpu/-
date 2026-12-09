@@ -3967,7 +3967,7 @@
     font-size:12px;font-weight:700;color:var(--ink-dim);line-height:1.5}
   /* v203 — 검색창 아래 A안: ① 모델·용량·삼케플 컴팩트 카드 ② 그 아래 사내 Wi-Fi QR 2장 좌우
      (최근 본 기종 칩 줄은 없앰 — 검색창으로 대신) */
-  .qva{flex:none;display:flex;flex-direction:column;gap:8px}
+  .qva{flex:none;display:flex;flex-direction:column;gap:7px}
   .qva-info{display:flex;flex-direction:column;gap:6px;padding:8px 10px 9px;border-radius:14px;
     background:#fff;border:1px solid var(--accent-line);box-shadow:0 8px 18px -20px rgba(16,42,90,.9)}
   .qva-l1{display:flex;align-items:flex-start;gap:6px;min-width:0}
@@ -3979,20 +3979,21 @@
   .qva-l1 .qv-cap{font-size:9.5px;font-weight:850;padding:3px 6px;border-radius:8px}
   .qva-l2{display:flex;align-items:center;gap:4px;min-width:0}
   .qva-l2 .qv-cpb{flex:1 1 0;min-width:0;padding:5px 0;border-radius:8px;font-size:10px}
-  .qva-qrs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .qva-qrs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
   .qva-qrs[data-count="1"]{grid-template-columns:1fr}
-  .qva-qr{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;
-    padding:8px 9px 7px;border-radius:14px;border:1px solid var(--accent-line);background:#fff;font:inherit;
+  .qva-qr{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;
+    padding:5px 7px 4px;border-radius:12px;border:1px solid var(--accent-line);background:#fff;font:inherit;
     box-shadow:0 8px 18px -20px rgba(16,42,90,.9)}
   .qva-qr:active{transform:scale(.99);background:var(--mint-key)}
   .qva-qr.wide{grid-column:1/-1}
-  .qva-qr-h{display:flex;align-items:center;gap:3px;font-size:10px;font-weight:900;
+  .qva-qr-h{display:flex;align-items:center;gap:3px;font-size:9.5px;font-weight:900;
     color:var(--ink-dim);letter-spacing:-.03em;white-space:nowrap}
   .qva-qr-b{display:flex;align-items:center;justify-content:center;width:100%;min-height:0}
-  .qva-qr-b svg{display:block;width:100%;height:auto;max-height:146px;border-radius:3px}
-  .qva-qrs[data-count="1"] .qva-qr-b svg{width:146px;max-width:100%;margin:0 auto}
-  .qva-qr-m{max-width:100%;font-size:9px;font-weight:800;color:var(--ink-faint);letter-spacing:-.02em;
-    line-height:1.3;text-align:center;word-break:break-all}
+  /* v204 — QR 144px → 104px: 수리비 카드가 아래로 밀리지 않게 컴팩트(탭하면 크게 보기는 그대로) */
+  .qva-qr-b svg{display:block;width:100%;height:auto;max-width:104px;max-height:104px;margin:0 auto;border-radius:3px}
+  .qva-qrs[data-count="1"] .qva-qr-b svg{width:104px;max-width:104px}
+  .qva-qr-m{max-width:100%;font-size:8.5px;font-weight:800;color:var(--ink-faint);letter-spacing:-.02em;
+    line-height:1.25;text-align:center;word-break:break-all}
   .qv-caps{display:flex;gap:4px;margin-left:auto;flex:none}
   .qv-caps[hidden]{display:none!important}
   /* v152 — 퀵 뷰 삼케플·임직원 토글 (360 미니창에서도 한 줄에 다 보이게) */
@@ -4006,18 +4007,27 @@
   .qv-cpb.emp.on{background:linear-gradient(180deg,#3AA46B,#2F7D4F);box-shadow:0 4px 10px -8px rgba(47,125,79,.95)}
   .qv-cpb:active{transform:scale(.98)}
   .qv-qr-lock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-    width:100%;min-height:76px;padding:4px 2px;text-align:center;
+    width:100%;min-height:64px;padding:4px 2px;text-align:center;
     font-size:9px;font-weight:750;line-height:1.35;color:var(--ink-faint)}
   .qv-qr-lock b{font-size:15px;line-height:1}
   .qv-cap{border:1px solid var(--accent-line);background:#fff;color:var(--ink-dim);font:inherit;
     font-size:10.5px;font-weight:800;padding:5px 9px;border-radius:999px}
   .qv-cap.on{background:rgba(30,86,196,.12);color:var(--accent);border-color:var(--accent)}
   .qv-cards{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:7px}
-  .qv-card{display:flex;flex-direction:column;gap:1px;align-items:flex-start;text-align:left;font:inherit;min-width:0;
+  .qv-card{position:relative;display:flex;flex-direction:column;gap:1px;align-items:flex-start;text-align:left;font:inherit;min-width:0;
     background:#fff;border:1px solid var(--accent-line);border-radius:14px;padding:10px 12px 11px;
     box-shadow:0 8px 18px -20px rgba(16,42,90,.9)}
   .qv-card:active{transform:scale(.99);background:var(--mint-key)}
   .qv-card.wide{grid-column:1/-1}
+  /* v204 — 고른 카드(다중 선택) 표시: 파란 테두리·옅은 바탕·오른쪽 위 ✓ */
+  .qv-card.on{border-color:var(--accent);background:rgba(30,86,196,.07);
+    box-shadow:inset 0 0 0 1px var(--accent),0 8px 18px -18px rgba(30,86,196,.9)}
+  .qv-card.on:active{background:rgba(30,86,196,.13)}
+  .qv-sel{position:absolute;top:6px;right:7px;display:none;align-items:center;justify-content:center;
+    width:16px;height:16px;border-radius:999px;background:var(--accent);color:#fff;
+    font-style:normal;font-size:10px;font-weight:900;line-height:1}
+  .qv-card.on .qv-sel{display:inline-flex}
+  .qv-card.on .qv-k{padding-right:16px}
   .qv-k{font-size:11px;font-weight:900;color:var(--ink-dim);letter-spacing:-.02em}
   .qv-card b{font-size:23px;line-height:1.12;font-weight:900;letter-spacing:-.045em;color:var(--ink);
     font-variant-numeric:tabular-nums}
@@ -4033,6 +4043,28 @@
     border:1px solid var(--accent-line);border-radius:10px;padding:6px 10px;
     font-size:10.5px;font-weight:800;color:var(--ink-dim);letter-spacing:-.02em}
   .qv-cut b{font-size:11.5px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
+  /* v204 — 선택 카드 자동 합계 바 (하단 버튼 바로 위) */
+  .qv-sum{flex:none;display:flex;align-items:center;gap:8px;padding:7px 9px 8px;border-radius:13px;
+    background:linear-gradient(180deg,#1B3F7C,#122E5C);color:#fff;
+    box-shadow:0 12px 22px -18px rgba(8,20,44,.95)}
+  .qv-sum[hidden]{display:none!important}
+  .qv-sum-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .qv-sum-l1{display:flex;align-items:baseline;gap:5px;min-width:0}
+  .qv-sum-n{flex:none;font-size:10px;font-weight:850;letter-spacing:-.02em;color:rgba(255,255,255,.68);white-space:nowrap}
+  .qv-sum-tot{min-width:0;font-size:17px;line-height:1.14;font-weight:900;letter-spacing:-.045em;
+    color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .qv-sum-tot i{font-style:normal;font-size:10.5px;font-weight:800;color:rgba(255,255,255,.66);margin-left:1px;letter-spacing:0}
+  .qv-sum-cut{font-size:9.5px;font-weight:800;letter-spacing:-.02em;color:#9AE3BE;line-height:1.3}
+  .qv-sum-cut[hidden]{display:none!important}
+  .qv-sum-cut b{color:#C6F3DA;font-weight:900;font-variant-numeric:tabular-nums}
+  .qv-sum-b{flex:none;display:flex;gap:4px}
+  .qv-sum-btn{flex:none;font:inherit;font-size:11.5px;font-weight:900;letter-spacing:-.02em;
+    padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.34);
+    background:rgba(255,255,255,.12);color:#fff}
+  .qv-sum-btn:active{transform:scale(.98);background:rgba(255,255,255,.22)}
+  .qv-sum-btn.pri{border-color:transparent;background:linear-gradient(180deg,#5B92F0,#2F6BE0);
+    box-shadow:0 6px 14px -10px rgba(0,0,0,.9)}
+  .qv-sum-btn.pri:active{background:linear-gradient(180deg,#4F86E6,#2A62D2)}
   .qv-acts{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto}
   .qv-act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:58px;font:inherit;
     border:1px solid var(--accent-line);border-radius:13px;background:rgba(255,255,255,.96)}
@@ -8129,7 +8161,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v203';
+  var VER = 'v204';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -11082,12 +11114,24 @@ window.__SB_DATA__ = {"repair-prices":[
     <div class="qv-cards" id="qvCards"></div>
     <div class="qv-cuts" id="qvCuts" hidden></div>
 
+    <!-- v204 — 선택한 카드들의 자동 합계 바 (하단 버튼 바로 위) · 복사는 여기서만 -->
+    <div class="qv-sum" id="qvSum" hidden role="status" aria-live="polite">
+      <div class="qv-sum-tx">
+        <div class="qv-sum-l1"><span class="qv-sum-n" id="qvSumN">선택 1개 ·</span><b class="qv-sum-tot" id="qvSumTot">0<i>원</i></b></div>
+        <div class="qv-sum-cut" id="qvSumCut" hidden></div>
+      </div>
+      <div class="qv-sum-b">
+        <button class="qv-sum-btn pri" type="button" id="qvSumCopy">복사</button>
+        <button class="qv-sum-btn" type="button" id="qvSumReset">해제</button>
+      </div>
+    </div>
+
     <div class="qv-acts">
       <button class="qv-act" type="button" data-qv="secunlock"><span aria-hidden="true">🔧</span><b>수리모드</b></button>
       <button class="qv-act" type="button" data-qv="usim"><span aria-hidden="true">📶</span><b>유심 안내</b></button>
       <button class="qv-act pri" type="button" data-qv="report"><span aria-hidden="true">✍️</span><b>제보하기</b></button>
     </div>
-    <p class="qv-note" id="qvNote">삼성전자서비스 공개 단가 · 카드를 누르면 그 금액이 복사됩니다</p>
+    <p class="qv-note" id="qvNote">카드를 눌러 선택하면 합계가 나옵니다 · [복사]로 금액을 복사합니다</p>
     <div class="qv-toast" id="qvToast" hidden>복사했습니다</div>
   </div>
 </div>
@@ -11202,7 +11246,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v203</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v204</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -11280,7 +11324,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v203';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v204';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -11291,19 +11335,15 @@ window.__SB_DATA__ = {"repair-prices":[
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.0.1 · 이번 버전에 담긴 것 ──
+  /* ── v2.0.4 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🔢 01 계산기 — 미니창에서 결과 숫자가 커졌습니다(35→54px). 숫자 키 글씨도 커지고(23→30px) 키가 조금 넓어졌습니다(80→81px)',
-    '🧾 위쪽 수식(45,000 + 10%)은 기록·백스페이스 아이콘과 같은 줄로 올라가 한 줄을 덜고 그 높이를 결과 숫자에 줬습니다',
-    '🖤 연산 기호(÷ × − +)의 파란 글씨를 검정으로 — 파란색은 버튼 바탕에만 남겼습니다',
-    '🔄 내 데이터 동기화 — 00 메모장·탭 순서/시작 탭·08 MBO·02 마지막 기종을 다른 PC에서도 그대로 엽니다 (앱 정보 카드의 [⬆ 올리기]·[⬇ 내려받기])',
-    '🔑 처음 한 번 [⬆ 올리기]를 누르면 동기화 키가 만들어집니다. 두 번째 PC에서는 [⬇ 내려받기]를 누르고 그 키를 한 번 넣으면 됩니다',
-    '🖼️ 그림 파일은 크기 때문에 올리지 않습니다 — 메모 글·표·이미지 개수만 옮기고 그림 원본은 그 PC에 남습니다',
-    '🔒 초대코드 인증 + 동기화 키가 모두 맞아야 서버가 내려 줍니다. 끊겨도 앱은 이 기기 사본으로 그대로 동작합니다',
-    '🅿️ 07 주차할인 — 비밀번호를 브라우저에 저장하지 않습니다. 아이디와 로그인 유지(토큰)만 두고, 필요할 때 한 번 더 입력합니다',
-    '🛡️ 초대코드 대입 방어 강화 — 기기ID 를 바꿔 가는 시도는 전체 10분 40회에서 잠시 닫히고, 묶인 코드를 다른 기기가 시도하면 관리자 목록에 복사 시도로 남습니다',
-    '📋 08 MBO 기본 목표치도 서버 보호 자료에서 받습니다(공개 소스 0건)'
+    '⚡ 현장 퀵 뷰 — 수리비 카드를 누르면 복사 대신 선택(✓)됩니다. 하단 합계 바에 「선택 2개 · 427,500원 (동시교체 -20,000원 적용) [복사] [해제]」처럼 나오고, [복사]를 눌러야 클립보드에 들어갑니다',
+    '➕ 카드를 1개만 골라도 합계 바가 떠서 금액을 바로 확인·복사할 수 있습니다. 전면 액정·메인보드·배터리·후면커버를 2개 이상 고르면 동시 교체 공임 차감을 자동으로 빼 줍니다',
+    '📶 퀵 뷰 사내 Wi-Fi QR 두 장을 144→104px 로 줄였습니다 — 미니창에서 수리비 카드가 아래로 밀리지 않고 한눈에 들어옵니다(탭하면 크게 보기 그대로)',
+    '📁 [폴더 지정] 창이 똑똑수첩 창 뒤(맨 밑)로 숨던 문제 수정 — 이제 항상 맨 위에 뜹니다',
+    '💾 업데이트 뒤 창 위치·메모 폴더 지정이 초기화되어 보이던 문제 수정 — 갈아타기 직전 자리 저장·설정 백업(.bak)·자동 재연결',
+    '🔁 미니창에서 큰 창으로 돌아가지 못하던 문제 수정 — 미니 판정을 넓히고(520px) 큰 창은 최소 640×600 으로 복원합니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -19906,7 +19946,11 @@ var qrcode = function() {
 /* mini:start ══════════ 미니창 — 360×560 ⇄ 마지막 큰 창 (v104 · 모드별 위치·크기 기억) ══════════ */
 (function(){
   const MINI_W = 360, MINI_H = 560;      // 미니 크기
-  const MINI_MAX_W = 400;                // 이 폭 이하면 '미니 크기'로 봅니다
+  /* v204 — '미니 크기' 판정을 넉넉하게(520 이하). 예전 400 은 Windows 창 테두리·화면 배율(125% 등)을
+     더한 outerWidth 가 400 을 살짝 넘으면 큰 창을 미니창으로 오해해, 버튼을 눌러도 '미니창'만
+     반복 요청되어 큰 창으로 돌아가지 못했습니다(승규 님 제보). innerWidth 를 우선 보되,
+     바깥 폭이 더 작게 보고되는 환경도 있어 둘 중 작은 값을 씁니다. */
+  const MINI_MAX_W = 520;                // 이 폭 이하면 '미니 크기'로 봅니다
   const BACK_W = 860, BACK_H = 760;      // v104 — 런처 기본 창과 같은 크기(기억한 값이 없을 때)
   /* v104 — PC 위젯(런처)이 켜져 있으면 창 이동·크기는 런처가 합니다.
      런처는 일반창(winpos-full.txt)과 미니창(winpos-mini.txt)의 위치·크기를 따로 기억하고,
@@ -19935,7 +19979,12 @@ var qrcode = function() {
     /* v161 — 머리 툴팁(data-tip)도 버튼 글씨와 같이 바뀝니다 */
     miniBtn.setAttribute('data-tip', txt === '원래크기' ? '원래 크기로 되돌리기' : '미니창으로 줄이기');
   }
-  function isMini(){ return (window.outerWidth || 0) > 0 && (window.outerWidth || 0) <= MINI_MAX_W; }
+  function isMini(){
+    const iw = window.innerWidth || 0;
+    const ow = window.outerWidth || 0;
+    const w = Math.min(iw > 0 ? iw : 9999, ow > 0 ? ow : 9999);
+    return w > 0 && w <= MINI_MAX_W;
+  }
   /* 창이 밖에서(런처·드래그) 바뀌어도 버튼 글씨가 실제 모드를 따라갑니다 */
   function syncLabel(){ setLabel(isMini() ? '원래크기' : '미니창'); }
   window.addEventListener('resize', () => { if(!busy) syncLabel(); });
@@ -20940,7 +20989,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v203';
+  var PING_VER = 'v204';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -22054,6 +22103,18 @@ window.VisitPing = (function(){
     var cut = laborSum - applied;
     return cut > 0 ? cut : 0;
   }
+  /* ── v204 — 퀵 뷰 다중 선택 합계의 동시 교체 차감 ──────────────────
+     퀵 뷰(js/quickview.js)는 카드 2~4개를 함께 고를 수 있습니다. 그 조합의 공임 통합 차감액을
+     02 화면과 같은 규칙(quickCut · LABOR)으로 계산해 돌려줍니다 — 단가표를 따로 두지 않습니다.
+     기본 부품(main·mb·bat·back)만 대상이고, SUB·옥타 등 추가 부품은 02 와 같이 제외합니다. */
+  window.__repairCombo = function(code, keys, capWanted){
+    var m = REPAIR_PRICES.filter(function(x){ return x.model === code; })[0];
+    if(!m) return 0;
+    var caps = capsOf(m);
+    var cap = (capWanted && caps.indexOf(capWanted) >= 0) ? capWanted : (caps[0] || null);
+    var base = (keys || []).filter(function(k){ return BASE_PARTS.indexOf(k) >= 0; });
+    return quickCut(m, base, cap);
+  };
   window.__repairQuick = function(code, capWanted){    var m = REPAIR_PRICES.filter(function(x){ return x.model === code; })[0];
     if(!m) return null;
     var caps = capsOf(m);
@@ -22153,9 +22214,14 @@ window.VisitPing = (function(){
        ② v203 — 검색창 아래 A안: 모델명/모델코드 + 용량 + 삼케플 컴팩트 카드 → 그 아래 사내 Wi-Fi QR 2장(5G·2.4G) 좌우
        ③ 핵심 수리비 카드 — 액정(반납/미반납) · 배터리 · 후면 · 메인보드 · 동시 교체 차감
        ④ 엄지 영역 원탭 — 수리모드(05) · 유심 안내(05) · 제보하기
+   · v204 — 카드 다중 선택 · 자동 합계 바 (승규 님 요청 "두개 누르면 총합이 얼마인지")
+     · 카드를 누르면 그 카드가 선택/해제됩니다(선택 표시 ✓). 복사는 합계 바의 [복사]에서만 합니다.
+     · 1개만 골라도 하단 버튼 바로 위에 합계 바가 떠서 금액을 확인·복사할 수 있습니다.
+     · 기본 부품(전면 액정·메인보드·배터리·후면커버) 2개 이상이면 02 화면과 같은 규칙으로
+       동시 교체 공임 차감액을 빼고 '(동시교체 -20,000원 적용)'을 함께 보여 줍니다(__repairCombo).
+     · 기종·용량·삼케플(임직원)을 바꾸면 금액이 달라지므로 선택을 깔끔하게 비웁니다.
    · 값은 02 예상수리비와 같은 단가표(window.__repairIndex · __repairQuick)에서만 옵니다.
-     서버로 보내는 것은 없고, 고른 기종은 02 화면과 같은 선택으로 맞춥니다.
-   · 카드를 누르면 그 금액 한 줄이 복사됩니다(현장에서 메신저에 붙여 넣기용). */
+     서버로 보내는 것은 없고, 고른 기종은 02 화면과 같은 선택으로 맞춥니다. */
 (function(){
   'use strict';
   var bar = document.getElementById('qvBar');
@@ -22182,6 +22248,13 @@ window.VisitPing = (function(){
   var toastEl = document.getElementById('qvToast');
   var noteEl = document.getElementById('qvNote');
   var cpEl = document.getElementById('qvCp');   /* v152 — 삼케플·임직원 토글 */
+  /* v204 — 다중 선택 합계 바 */
+  var sumEl = document.getElementById('qvSum');
+  var sumNEl = document.getElementById('qvSumN');
+  var sumTotEl = document.getElementById('qvSumTot');
+  var sumCutEl = document.getElementById('qvSumCut');
+  var sumCopyEl = document.getElementById('qvSumCopy');
+  var sumResetEl = document.getElementById('qvSumReset');
 
   var cur = '';        /* 지금 보고 있는 기종 코드 */
   var cap = '';        /* 메인보드 용량 */
@@ -22191,6 +22264,13 @@ window.VisitPing = (function(){
   /* v152 — 삼케플(최소 자기부담금 3만 원) · 임직원 25% 할인 · 서로 배타 토글(다시 누르면 해제) */
   var CP_MIN = 30000, EMP_FACTOR = 0.75;
   var cpRate = 0, cpEmp = false;
+  /* v204 — 고른 카드(누른 순서)와 지금 그려 둔 기종 값 */
+  var picks = [];
+  var pickOn = {};
+  var lastD = null;
+  var CARD_LABEL = { screen:'전면 액정', bat:'배터리', back:'후면커버', mb:'메인보드', sub:'서브(커버) 액정', octa:'옥타 단품수리' };
+  /* 동시 교체 공임 통합 규칙이 적용되는 기본 부품 (02 와 같음 — SUB·옥타는 제외) */
+  var CARD_BASE = { screen:'main', bat:'bat', back:'back', mb:'mb' };
 
   function won(n){ return (Number(n) || 0).toLocaleString('ko-KR'); }
   function esc(s){
@@ -22361,46 +22441,52 @@ window.VisitPing = (function(){
     }
   }
 
-  /* ── 핵심 수리비 카드 ── */
+  /* ── 핵심 수리비 카드 ──
+     v204 — 누르면 '선택'(다중 선택 토글)이고, 복사는 하단 합계 바의 [복사]에서만 합니다. */
+  function card(key, label, cls, body, copy){
+    var on = !!pickOn[key];
+    return '<button class="qv-card' + (cls ? ' ' + cls : '') + (on ? ' on' : '') + '" type="button"' +
+      ' data-key="' + esc(key) + '" data-copy="' + esc(copy) + '"' +
+      ' aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(label) + ' 선택">' +
+      '<span class="qv-sel" aria-hidden="true">✓</span>' + body + '</button>';
+  }
   function priceCard(key, label, val, sub){
     var a = applyFor(val);
     var bits = [sub, a.tag ? ('원가 ' + won(val) + '원') : ''].filter(Boolean).join(' · ');
     var copy = label + ' ' + won(a.v) + '원' + (a.why ? ' (' + a.why + ')' : '');
-    return '<button class="qv-card" type="button" data-copy="' + esc(copy) + '">' +
+    return card(key, label, '',
       '<span class="qv-k">' + esc(label) + '</span>' +
       '<b>' + won(a.v) + '<i>원</i></b>' +
-      (bits ? '<span class="qv-pv"><i>' + esc(bits) + '</i></span>' : '') +
-    '</button>';
+      (bits ? '<span class="qv-pv"><i>' + esc(bits) + '</i></span>' : ''), copy);
   }
   function renderCards(d){
     if(!cardsEl) return;
     if(!d){ cardsEl.innerHTML = '<div class="qv-empty">기종을 먼저 골라 주세요</div>'; return; }
-    var html = '', n = 0;
+    var html = '';
     if(d.screen){
       var s = d.screen;
       if(s.two){
         var ar = applyFor(s.ret), ak = applyFor(s.keep);
         var why = ar.why || ak.why;
         var copy = '전면 액정 반납 ' + won(ar.v) + '원 · 미반납 ' + won(ak.v) + '원' + (why ? ' (' + why + ')' : '');
-        html += '<button class="qv-card wide" type="button" data-copy="' + esc(copy) + '">' +
+        html += card('screen', '전면 액정', 'wide',
           '<span class="qv-k">전면 액정</span>' +
           '<span class="qv-pair">' +
             '<span class="qv-pv"><i>반납</i><b>' + won(ar.v) + '<i>원</i></b></span>' +
             '<span class="qv-pv"><i>미반납</i><b>' + won(ak.v) + '<i>원</i></b></span>' +
           '</span>' +
-          (tagOn() ? '<span class="qv-pv"><i>원가 반납 ' + won(s.ret) + ' · 미반납 ' + won(s.keep) + '</i></span>' : '') +
-        '</button>';
+          (tagOn() ? '<span class="qv-pv"><i>원가 반납 ' + won(s.ret) + ' · 미반납 ' + won(s.keep) + '</i></span>' : ''),
+          copy);
       } else {
-        html += priceCard('전면 액정', '전면 액정', s.ret, '');
+        html += priceCard('screen', '전면 액정', s.ret, '');
       }
-      n++;
     }
-    if(d.bat){ html += priceCard('배터리', '배터리', d.bat, ''); n++; }
-    if(d.back){ html += priceCard('후면', '후면커버', d.back, ''); n++; }
-    if(d.mb){ html += priceCard('메인보드', '메인보드' + (d.cap && d.caps.length > 1 ? ' ' + d.cap : ''), d.mb, ''); n++; }
-    if(d.sub && d.sub.ret){ html += priceCard('서브 액정', '서브(커버) 액정', d.sub.ret, d.sub.two ? '반납가 기준' : ''); n++; }
-    if(d.octa){ html += priceCard('옥타', '옥타 단품수리', d.octa, ''); n++; }
-    if(!n) html = '<div class="qv-empty">이 기종은 등록된 부품 단가가 없습니다.<br>아래 [제보하기]로 알려 주세요.</div>';
+    if(d.bat){ html += priceCard('bat', '배터리', d.bat, ''); }
+    if(d.back){ html += priceCard('back', '후면커버', d.back, ''); }
+    if(d.mb){ html += priceCard('mb', '메인보드' + (d.cap && d.caps.length > 1 ? ' ' + d.cap : ''), d.mb, ''); }
+    if(d.sub && d.sub.ret){ html += priceCard('sub', '서브(커버) 액정', d.sub.ret, d.sub.two ? '반납가 기준' : ''); }
+    if(d.octa){ html += priceCard('octa', '옥타 단품수리', d.octa, ''); }
+    if(html === '') html = '<div class="qv-empty">이 기종은 등록된 부품 단가가 없습니다.<br>아래 [제보하기]로 알려 주세요.</div>';
     cardsEl.innerHTML = html;
   }
   function renderCuts(d){
@@ -22421,9 +22507,110 @@ window.VisitPing = (function(){
       return '<button class="qv-cap' + (c === d.cap ? ' on' : '') + '" type="button" data-cap="' + esc(c) + '">' + esc(c) + '</button>';
     }).join('');
   }
+  /* ── v204 — 다중 선택 · 자동 합계 바 ───────────────────────────────
+     · 카드를 누르면 선택/해제(✓ 표시). 자동 복사는 하지 않습니다 — 복사는 [복사] 버튼으로.
+     · 1개만 골라도 합계 바가 떠서 금액을 바로 확인·복사할 수 있습니다.
+     · 기본 부품 2개 이상이면 동시 교체 공임 차감액을 02 와 같은 규칙(__repairCombo)으로 빼고
+       '(동시교체 -XX,XXX원 적용)'을 보여 줍니다. */
+  function cardAmount(d, key){
+    if(!d) return 0;
+    if(key === 'screen') return d.screen ? applyFor(d.screen.ret).v : 0;   /* 반납가 기준 */
+    if(key === 'bat') return applyFor(d.bat).v;
+    if(key === 'back') return applyFor(d.back).v;
+    if(key === 'mb') return applyFor(d.mb).v;
+    if(key === 'sub') return applyFor((d.sub && d.sub.ret) || 0).v;
+    if(key === 'octa') return applyFor(d.octa).v;
+    return 0;
+  }
+  function lineOf(d, key){
+    var v = cardAmount(d, key);
+    if(!(v > 0)) return '';
+    if(key === 'screen') return '전면 액정(반납) ' + won(v) + '원';
+    return (CARD_LABEL[key] || key) + ' ' + won(v) + '원';
+  }
+  function sumInfo(){
+    var d = lastD;
+    if(!d || !picks.length) return null;
+    var gross = 0, lines = [], bases = [], i, k, v, line;
+    for(i = 0; i < picks.length; i++){
+      k = picks[i];
+      v = cardAmount(d, k);
+      if(!(v > 0)) continue;
+      gross += v;
+      line = lineOf(d, k);
+      if(line) lines.push(line);
+      if(CARD_BASE[k]) bases.push(CARD_BASE[k]);
+    }
+    if(!lines.length) return null;
+    var cut = 0;
+    if(bases.length > 1 && window.__repairCombo){
+      cut = Number(window.__repairCombo(cur, bases, cap)) || 0;
+    }
+    if(cut > gross) cut = gross;
+    return { n: picks.length, gross: gross, cut: cut, total: Math.max(0, gross - cut), lines: lines };
+  }
+  function renderSum(reveal){
+    if(!sumEl) return;
+    var info = sumInfo();
+    if(!info){ sumEl.hidden = true; return; }
+    var wasHidden = sumEl.hidden;
+    sumEl.hidden = false;
+    if(sumNEl) sumNEl.textContent = '선택 ' + info.n + '개 ·';
+    if(sumTotEl) sumTotEl.innerHTML = won(info.total) + '<i>원</i>';
+    if(sumCutEl){
+      if(info.cut > 0){
+        sumCutEl.hidden = false;
+        sumCutEl.innerHTML = '동시교체 <b>-' + won(info.cut) + '원</b> 적용';
+      } else {
+        sumCutEl.hidden = true;
+        sumCutEl.innerHTML = '';
+      }
+    }
+    /* 방금 처음 떴으면 화면 안으로 한 번만 끌어옵니다(카드가 길어 아래에 숨는 경우) */
+    if(reveal && wasHidden){ try{ sumEl.scrollIntoView({ block:'nearest' }); }catch(e){} }
+  }
+  function clearPicks(silent){
+    picks = [];
+    pickOn = {};
+    renderCards(lastD);
+    renderSum();
+    if(!silent) toast('선택을 해제했습니다');
+  }
+  function togglePick(key){
+    if(!lastD || !key) return;
+    var i;
+    if(pickOn[key]){
+      delete pickOn[key];
+      i = picks.indexOf(key);
+      if(i >= 0) picks.splice(i, 1);
+    } else {
+      pickOn[key] = true;
+      picks.push(key);
+    }
+    renderCards(lastD);
+    renderSum(true);
+    /* 같은 카드에 초점을 돌려 둡니다(키보드로 연달아 고를 때 길을 잃지 않게) */
+    try{
+      var again = cardsEl ? cardsEl.querySelector('[data-key="' + key + '"]') : null;
+      if(again) again.focus({ preventScroll:true });
+    }catch(e){}
+  }
+  function sumText(){
+    var info = sumInfo();
+    if(!info) return '';
+    var d = lastD || {};
+    var head = '[똑똑수첩 퀵 뷰] ' + (d.name || '') + (d.model ? ' (' + d.model + ')' : '');
+    if(tagOn()) head += ' · ' + (cpEmp ? '임직원 25%' : ('삼케플 ' + cpRate + '%')) + ' 기준';
+    var body = info.lines.map(function(t){ return '· ' + t; });
+    if(info.cut > 0) body.push('· 동시 교체 공임 차감 -' + won(info.cut) + '원');
+    body.push('= ' + won(info.total) + '원');
+    return head + '\n' + body.join('\n');
+  }
+
   function renderAll(){
     if(!cardsEl) return;
     var d = (cur && window.__repairQuick) ? window.__repairQuick(cur, cap) : null;
+    lastD = d;
     if(d){
       cap = d.cap || cap;
       if(nameEl) nameEl.textContent = d.name;
@@ -22436,12 +22623,13 @@ window.VisitPing = (function(){
     renderCards(d);
     renderCuts(d);
     renderQr();
+    renderSum();
     if(noteEl){
       noteEl.textContent = !d
         ? '기종을 고르면 핵심 수리비가 바로 나옵니다'
-        : (cpEmp ? '임직원 25% 할인가 기준 · 카드를 누르면 그 금액이 복사됩니다'
-        : (cpRate > 0 ? ('삼케플 ' + cpRate + '% 자기부담금 기준 · 최소 3만 원 · 3만 원 미만 부품은 적용 불가')
-                      : '삼성전자서비스 공개 단가 · 카드를 누르면 그 금액이 복사됩니다'));
+        : (cpEmp ? '임직원 25% 할인가 기준 · 카드를 눌러 선택하면 합계가 나옵니다'
+        : (cpRate > 0 ? ('삼케플 ' + cpRate + '% 자기부담금 기준 · 카드를 눌러 선택 · [복사]로 금액 복사')
+                      : '카드를 눌러 선택하면 합계가 나옵니다 · [복사]로 금액을 복사합니다'));
     }
     syncCp();
   }
@@ -22452,6 +22640,8 @@ window.VisitPing = (function(){
     if(!m) return;
     cur = code;
     cap = '';
+    picks = [];
+    pickOn = {};            /* v204 — 다른 기종의 금액이 합계에 섞이지 않게 비웁니다 */
     if(window.__repairJump) window.__repairJump(code);   /* 02 화면 선택도 같이 맞춥니다 */
     if(input){ input.value = ''; if(clearBtn) clearBtn.classList.remove('on'); }
     setResults([], '');
@@ -22460,8 +22650,8 @@ window.VisitPing = (function(){
   }
 
   /* ── 금액 복사 ── */
-  function copyText(text){
-    function done(){ toast('복사했습니다'); }
+  function copyText(text, msg){
+    function done(){ toast(msg || '복사했습니다'); }
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done, fallback);
       return;
@@ -22497,7 +22687,11 @@ window.VisitPing = (function(){
 
   window.__qv = { open: openPanel, close: closePanel, isOpen: function(){ return open; },
     /* v152 — 삼케플·임직원 토글 상태(자동 점검용) */
-    cp: function(){ return { rate: cpRate, emp: cpEmp }; } };
+    cp: function(){ return { rate: cpRate, emp: cpEmp }; },
+    /* v204 — 선택한 카드·합계(자동 점검용) */
+    picks: function(){ return picks.slice(); },
+    sum: function(){ var i = sumInfo(); return i ? { n: i.n, gross: i.gross, cut: i.cut, total: i.total, lines: i.lines.slice(), text: sumText() } : null; },
+    pick: togglePick, clear: function(){ clearPicks(true); } };
 
   if(input){
     input.addEventListener('input', function(){
@@ -22536,12 +22730,20 @@ window.VisitPing = (function(){
     var b = e.target.closest('[data-cap]');
     if(!b) return;
     cap = b.getAttribute('data-cap');
+    picks = [];
+    pickOn = {};          /* v204 — 용량이 바뀌면 메인보드 금액도 바뀌므로 선택을 비웁니다 */
     renderAll();
   });
+  /* v204 — 카드를 누르면 선택/해제 (자동 복사 없음 — 복사는 합계 바의 [복사]) */
   if(cardsEl) cardsEl.addEventListener('click', function(e){
-    var b = e.target.closest('[data-copy]');
-    if(b) copyText(b.getAttribute('data-copy'));
+    var b = e.target.closest('[data-key]');
+    if(b) togglePick(b.getAttribute('data-key'));
   });
+  if(sumCopyEl) sumCopyEl.addEventListener('click', function(){
+    var t = sumText();
+    if(t) copyText(t, '합계를 복사했습니다');
+  });
+  if(sumResetEl) sumResetEl.addEventListener('click', function(){ clearPicks(); });
   /* v152 — 삼케플·임직원 토글 (같은 버튼을 다시 누르면 원가로 복귀) */
   if(cpEl) cpEl.addEventListener('click', function(e){
     var b = e.target.closest('[data-qcp]');
@@ -22556,6 +22758,8 @@ window.VisitPing = (function(){
       if(cpRate) cpEmp = false;
     }
     syncCp();
+    picks = [];
+    pickOn = {};          /* v204 — 할인율이 바뀌면 카드 금액이 모두 바뀌므로 선택을 비웁니다 */
     renderAll();
   });
 
@@ -26205,10 +26409,26 @@ window.VisitPing = (function(){
     });
   }
 
+  /* v204 — 위젯이 업데이트로 다시 뜨는 동안(백그라운드 교체·재실행) 첫 연결이 실패하면
+     화면이 'PC 위젯 꺼져 있음 · 폴더 미지정'으로 남아, 지정해 둔 폴더가 초기화된 것처럼 보였습니다.
+     연결이 안 될 때만 몇 초 간격으로 저절로 다시 붙어 보고(최대 4번), 창이 다시 보이거나
+     다시 활성화될 때도 한 번 더 시도합니다. 잠김(401·403)은 다시 시도하지 않습니다. */
+  var connTimer = 0, connTries = 0;
+  var CONN_WAIT = [1500, 3500, 7000, 12000];
+  function connectRetry(later){
+    clearTimeout(connTimer);
+    if(later === false) return;
+    if(connTries >= CONN_WAIT.length) return;
+    var ms = CONN_WAIT[connTries++];
+    connTimer = setTimeout(function(){ connect(); }, ms);
+  }
+
   function connect(){
     memoFetch('/memo/dir', {}, 1500).then(function(d){
       if(!d || !d.ok) throw new Error('dir');
       bridge.ok = true;
+      connTries = 0;
+      clearTimeout(connTimer);
       applyDirs(d);
       renderTabs();
       paintFolder();
@@ -26228,8 +26448,17 @@ window.VisitPing = (function(){
       renderTabs();
       paintFolder();
       say('이 기기에 자동 저장');
+      connectRetry(!locked);
     });
   }
+
+  /* 창이 다시 보이거나 활성화될 때 — 위젯이 방금 다시 뜬 경우 폴더 연결을 스스로 되찾습니다 */
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'visible' && !bridge.ok){ connTries = 0; connect(); }
+  });
+  window.addEventListener('focus', function(){
+    if(!bridge.ok && document.visibilityState !== 'hidden'){ connTries = 0; connect(); }
+  });
 
   document.getElementById('memoReload').addEventListener('click', function(){
     if(!bridge.ok){ connect(); return; }

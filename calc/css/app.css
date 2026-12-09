@@ -3957,7 +3957,7 @@
     font-size:12px;font-weight:700;color:var(--ink-dim);line-height:1.5}
   /* v203 — 검색창 아래 A안: ① 모델·용량·삼케플 컴팩트 카드 ② 그 아래 사내 Wi-Fi QR 2장 좌우
      (최근 본 기종 칩 줄은 없앰 — 검색창으로 대신) */
-  .qva{flex:none;display:flex;flex-direction:column;gap:8px}
+  .qva{flex:none;display:flex;flex-direction:column;gap:7px}
   .qva-info{display:flex;flex-direction:column;gap:6px;padding:8px 10px 9px;border-radius:14px;
     background:#fff;border:1px solid var(--accent-line);box-shadow:0 8px 18px -20px rgba(16,42,90,.9)}
   .qva-l1{display:flex;align-items:flex-start;gap:6px;min-width:0}
@@ -3969,20 +3969,21 @@
   .qva-l1 .qv-cap{font-size:9.5px;font-weight:850;padding:3px 6px;border-radius:8px}
   .qva-l2{display:flex;align-items:center;gap:4px;min-width:0}
   .qva-l2 .qv-cpb{flex:1 1 0;min-width:0;padding:5px 0;border-radius:8px;font-size:10px}
-  .qva-qrs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .qva-qrs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
   .qva-qrs[data-count="1"]{grid-template-columns:1fr}
-  .qva-qr{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;
-    padding:8px 9px 7px;border-radius:14px;border:1px solid var(--accent-line);background:#fff;font:inherit;
+  .qva-qr{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;
+    padding:5px 7px 4px;border-radius:12px;border:1px solid var(--accent-line);background:#fff;font:inherit;
     box-shadow:0 8px 18px -20px rgba(16,42,90,.9)}
   .qva-qr:active{transform:scale(.99);background:var(--mint-key)}
   .qva-qr.wide{grid-column:1/-1}
-  .qva-qr-h{display:flex;align-items:center;gap:3px;font-size:10px;font-weight:900;
+  .qva-qr-h{display:flex;align-items:center;gap:3px;font-size:9.5px;font-weight:900;
     color:var(--ink-dim);letter-spacing:-.03em;white-space:nowrap}
   .qva-qr-b{display:flex;align-items:center;justify-content:center;width:100%;min-height:0}
-  .qva-qr-b svg{display:block;width:100%;height:auto;max-height:146px;border-radius:3px}
-  .qva-qrs[data-count="1"] .qva-qr-b svg{width:146px;max-width:100%;margin:0 auto}
-  .qva-qr-m{max-width:100%;font-size:9px;font-weight:800;color:var(--ink-faint);letter-spacing:-.02em;
-    line-height:1.3;text-align:center;word-break:break-all}
+  /* v204 — QR 144px → 104px: 수리비 카드가 아래로 밀리지 않게 컴팩트(탭하면 크게 보기는 그대로) */
+  .qva-qr-b svg{display:block;width:100%;height:auto;max-width:104px;max-height:104px;margin:0 auto;border-radius:3px}
+  .qva-qrs[data-count="1"] .qva-qr-b svg{width:104px;max-width:104px}
+  .qva-qr-m{max-width:100%;font-size:8.5px;font-weight:800;color:var(--ink-faint);letter-spacing:-.02em;
+    line-height:1.25;text-align:center;word-break:break-all}
   .qv-caps{display:flex;gap:4px;margin-left:auto;flex:none}
   .qv-caps[hidden]{display:none!important}
   /* v152 — 퀵 뷰 삼케플·임직원 토글 (360 미니창에서도 한 줄에 다 보이게) */
@@ -3996,18 +3997,27 @@
   .qv-cpb.emp.on{background:linear-gradient(180deg,#3AA46B,#2F7D4F);box-shadow:0 4px 10px -8px rgba(47,125,79,.95)}
   .qv-cpb:active{transform:scale(.98)}
   .qv-qr-lock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-    width:100%;min-height:76px;padding:4px 2px;text-align:center;
+    width:100%;min-height:64px;padding:4px 2px;text-align:center;
     font-size:9px;font-weight:750;line-height:1.35;color:var(--ink-faint)}
   .qv-qr-lock b{font-size:15px;line-height:1}
   .qv-cap{border:1px solid var(--accent-line);background:#fff;color:var(--ink-dim);font:inherit;
     font-size:10.5px;font-weight:800;padding:5px 9px;border-radius:999px}
   .qv-cap.on{background:rgba(30,86,196,.12);color:var(--accent);border-color:var(--accent)}
   .qv-cards{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:7px}
-  .qv-card{display:flex;flex-direction:column;gap:1px;align-items:flex-start;text-align:left;font:inherit;min-width:0;
+  .qv-card{position:relative;display:flex;flex-direction:column;gap:1px;align-items:flex-start;text-align:left;font:inherit;min-width:0;
     background:#fff;border:1px solid var(--accent-line);border-radius:14px;padding:10px 12px 11px;
     box-shadow:0 8px 18px -20px rgba(16,42,90,.9)}
   .qv-card:active{transform:scale(.99);background:var(--mint-key)}
   .qv-card.wide{grid-column:1/-1}
+  /* v204 — 고른 카드(다중 선택) 표시: 파란 테두리·옅은 바탕·오른쪽 위 ✓ */
+  .qv-card.on{border-color:var(--accent);background:rgba(30,86,196,.07);
+    box-shadow:inset 0 0 0 1px var(--accent),0 8px 18px -18px rgba(30,86,196,.9)}
+  .qv-card.on:active{background:rgba(30,86,196,.13)}
+  .qv-sel{position:absolute;top:6px;right:7px;display:none;align-items:center;justify-content:center;
+    width:16px;height:16px;border-radius:999px;background:var(--accent);color:#fff;
+    font-style:normal;font-size:10px;font-weight:900;line-height:1}
+  .qv-card.on .qv-sel{display:inline-flex}
+  .qv-card.on .qv-k{padding-right:16px}
   .qv-k{font-size:11px;font-weight:900;color:var(--ink-dim);letter-spacing:-.02em}
   .qv-card b{font-size:23px;line-height:1.12;font-weight:900;letter-spacing:-.045em;color:var(--ink);
     font-variant-numeric:tabular-nums}
@@ -4023,6 +4033,28 @@
     border:1px solid var(--accent-line);border-radius:10px;padding:6px 10px;
     font-size:10.5px;font-weight:800;color:var(--ink-dim);letter-spacing:-.02em}
   .qv-cut b{font-size:11.5px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
+  /* v204 — 선택 카드 자동 합계 바 (하단 버튼 바로 위) */
+  .qv-sum{flex:none;display:flex;align-items:center;gap:8px;padding:7px 9px 8px;border-radius:13px;
+    background:linear-gradient(180deg,#1B3F7C,#122E5C);color:#fff;
+    box-shadow:0 12px 22px -18px rgba(8,20,44,.95)}
+  .qv-sum[hidden]{display:none!important}
+  .qv-sum-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .qv-sum-l1{display:flex;align-items:baseline;gap:5px;min-width:0}
+  .qv-sum-n{flex:none;font-size:10px;font-weight:850;letter-spacing:-.02em;color:rgba(255,255,255,.68);white-space:nowrap}
+  .qv-sum-tot{min-width:0;font-size:17px;line-height:1.14;font-weight:900;letter-spacing:-.045em;
+    color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .qv-sum-tot i{font-style:normal;font-size:10.5px;font-weight:800;color:rgba(255,255,255,.66);margin-left:1px;letter-spacing:0}
+  .qv-sum-cut{font-size:9.5px;font-weight:800;letter-spacing:-.02em;color:#9AE3BE;line-height:1.3}
+  .qv-sum-cut[hidden]{display:none!important}
+  .qv-sum-cut b{color:#C6F3DA;font-weight:900;font-variant-numeric:tabular-nums}
+  .qv-sum-b{flex:none;display:flex;gap:4px}
+  .qv-sum-btn{flex:none;font:inherit;font-size:11.5px;font-weight:900;letter-spacing:-.02em;
+    padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.34);
+    background:rgba(255,255,255,.12);color:#fff}
+  .qv-sum-btn:active{transform:scale(.98);background:rgba(255,255,255,.22)}
+  .qv-sum-btn.pri{border-color:transparent;background:linear-gradient(180deg,#5B92F0,#2F6BE0);
+    box-shadow:0 6px 14px -10px rgba(0,0,0,.9)}
+  .qv-sum-btn.pri:active{background:linear-gradient(180deg,#4F86E6,#2A62D2)}
   .qv-acts{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto}
   .qv-act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:58px;font:inherit;
     border:1px solid var(--accent-line);border-radius:13px;background:rgba(255,255,255,.96)}
