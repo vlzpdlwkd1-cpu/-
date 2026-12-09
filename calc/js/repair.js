@@ -300,48 +300,89 @@
      · 기본 부품: 전면(메인) 액정 · 메인보드 · 배터리 · 후면커버
      · 전면 액정 + 메인보드를 함께 하면 통합 공임(S·A 48,000 / Tab 51,000),
        그 외 조합은 선택된 부품 중 가장 큰 단품 공임 하나만 적용
-     · Z 폴드·Z 플립은 위 규칙 대상이 아님 / SUB+FPCB 등 추가 부품은 계산에서 제외
+     · SUB+FPCB 등 추가 부품은 계산에서 제외(폴더블의 서브 액정은 v207부터 포함)
      · v205 — Z 폴드(series FOLD)는 전면(메인) 액정 + 서브 액정을 함께 교체하면
        공임이 한 번만 들어가 22,000원을 뺍니다(전면메인액정 + 서브액정 공임 포함 금액 기준).
-       예) 폴드6 전면 739,000 + 서브 123,000 = 862,000 → 840,000 */
+       예) 폴드6 전면 739,000 + 서브 123,000 = 862,000 → 840,000
+     · v207 — Z 폴드·Z 플립도 같은 규칙 대상입니다(공임 기준표의 폴더블 칸).
+       단품 공임: 전면(메인) 액정 40,000 · 서브 액정 22,000 · 메인보드 40,000 ·
+       배터리 37,000 · 후면커버(메인부 백글라스) 14,500 (폴드·플립 같음)
+       동시 교체 통합 공임(선택된 부품에 해당하는 것 중 가장 큰 값, 단품 최대 공임보다 작지 않게):
+        · 메인보드 + 메인/서브 부품 동시 교체 → 폴드 55,000 / 플립 44,000
+        · 메인(OCTA) + 배터리 → 폴드·플립 62,000
+        · 배터리 + 전장물 → 폴드 44,000 / 플립 37,000
+        · 후면(백글라스) + 서브 액정 → 폴드 29,500 / 플립 25,500
+        · 후면(기구물) + 메인 부품 → 폴드 40,000 / 플립 33,000
+        · 전면 + 서브 액정 → 전면 공임 한 번(40,000) = 22,000원 차감
+       예) 폴드6 액정 739,000 + 메인보드 891,000 → 공임 80,000 중 55,000만 적용 = 1,605,000
+       예) 폴드6 액정 739,000 + 배터리 135,000 → 공임 77,000 중 62,000 = 859,000 */
   var LABOR = {
-    S:   { main:40000, mb:44000, bat:20000, back:14500 },
-    A:   { main:40000, mb:44000, bat:20000, back:14500 },
-    TAB: { main:41000, mb:48000, bat:20000, back:14500 }
+    S:    { main:40000, mb:44000, bat:20000, back:14500 },
+    A:    { main:40000, mb:44000, bat:20000, back:14500 },
+    TAB:  { main:41000, mb:48000, bat:20000, back:14500 },
+    FOLD: { main:40000, sub:22000, mb:40000, bat:37000, back:14500 },
+    FLIP: { main:40000, sub:22000, mb:40000, bat:37000, back:14500 }
   };
-  var LABOR_MAIN_MB = { S:48000, A:48000, TAB:51000 };   /* 전면 액정 + 메인보드 통합 공임 */
+  var LABOR_MAIN_MB = { S:48000, A:48000, TAB:51000 };   /* 전면 액정 + 메인보드 통합 공임 (S·A·Tab) */
+  /* v207 — 폴더블 동시 교체 통합 공임 (앞의 두 값은 폴드 / 플립 순서) */
+  var FOLD_COMBO = {
+    DM: [55000, 44000],   /* 메인보드 및 메인/서브 부품 동시 교체 */
+    DO: [29500, 25500],   /* 후면(백글라스) + 서브 액정 */
+    DC: [44000, 37000],   /* 배터리 + 전장물 */
+    DL: [62000, 62000],   /* 메인(OCTA) + 전장물 동시 교체 */
+    DK: [40000, 33000]    /* 기구물(후면) + 메인/서브 부품 */
+  };
   var BASE_PARTS = ['main','mb','bat','back'];
-  var FOLD_MS_CUT = 22000;   /* v205 — 폴드 전면(메인)+서브 액정 동시 교체 공임 차감 */
   /* · 단일가(subSingle)만 있는 폴드 스페셜에디션은 표에 M+S 칸이 없으므로 차감하지 않습니다 */
   function hasSubPair(m){ return !!(m && m.sub && (m.sub[0] || m.sub[1])); }
-  function foldDuoCut(m){
-    if(!m || m.series !== 'FOLD' || !hasSubPair(m)) return 0;
-    if(!(picked.main && picked.sub)) return 0;
-    if(!(priceOf('main') > 0 && priceOf('sub') > 0)) return 0;
-    return FOLD_MS_CUT;
+  /* 폴더블 통합 공임을 쓰는지 (S·A·Tab 은 기존 규칙 그대로) */
+  function isFold(m){ return !!(m && (m.series === 'FOLD' || m.series === 'FLIP')); }
+  function foldIdx(m){ return m && m.series === 'FLIP' ? 1 : 0; }
+  /* 선택된 부품들에 해당하는 통합 공임 중 가장 큰 값 (없으면 0) */
+  function foldComboLabor(m, sel){
+    if(!isFold(m)) return 0;
+    var i = foldIdx(m), best = 0;
+    function has(k){ return sel.indexOf(k) >= 0; }
+    function take(code){
+      var v = FOLD_COMBO[code][i] || 0;
+      if(v > best) best = v;
+    }
+    if(has('mb')) take('DM');                                   /* 메인보드가 들어가면 메인/서브 부품 동시 교체 */
+    if(has('main') && has('bat')) take('DL');                   /* 메인(OCTA) + 배터리 */
+    if(has('bat') && (has('sub') || has('back'))) take('DC');   /* 배터리 + 전장물 */
+    if(has('sub') && has('back')) take('DO');                   /* 후면(백글라스) + 서브 액정 */
+    if(has('back') && has('main')) take('DK');                 /* 후면(기구물) + 메인 부품 */
+    /* 전면 + 서브만 고른 경우는 따로 통합 공임이 없어, 아래에서 단품 최대 공임(전면)이 적용됩니다 */
+    return best;
+  }
+  /* 동시 교체 대상 부품 (폴더블은 서브 액정까지) */
+  function comboNames(m){
+    var parts = BASE_PARTS.slice();
+    if(isFold(m) && hasSubPair(m)) parts.push('sub');
+    return parts;
   }
   function comboCut(m){
     if(!m) return 0;
-    var cut = 0;
     var t = LABOR[m.series];
-    if(t){
-      var sel = BASE_PARTS.filter(function(k){ return picked[k] && priceOf(k) > 0; });
-      if(sel.length >= 2){
-        var laborSum = 0, maxLabor = 0;
-        sel.forEach(function(k){
-          var l = t[k] || 0;
-          laborSum += l;
-          if(l > maxLabor) maxLabor = l;
-        });
-        var appliedLabor = (picked.main && picked.mb && priceOf('main') && priceOf('mb'))
-          ? (LABOR_MAIN_MB[m.series] || maxLabor)
-          : maxLabor;
-        cut = laborSum - appliedLabor;
-        if(cut < 0) cut = 0;
-      }
+    if(!t) return 0;
+    var sel = comboNames(m).filter(function(k){ return picked[k] && priceOf(k) > 0; });
+    if(sel.length < 2) return 0;
+    var laborSum = 0, maxLabor = 0;
+    sel.forEach(function(k){
+      var l = t[k] || 0;
+      laborSum += l;
+      if(l > maxLabor) maxLabor = l;
+    });
+    var appliedLabor;
+    if(isFold(m)){
+      appliedLabor = Math.max(maxLabor, foldComboLabor(m, sel));
+    } else {
+      appliedLabor = (picked.main && picked.mb && priceOf('main') && priceOf('mb'))
+        ? (LABOR_MAIN_MB[m.series] || maxLabor)
+        : maxLabor;
     }
-    cut += foldDuoCut(m);
-    return cut;
+    var cut = laborSum - appliedLabor;
+    return cut > 0 ? cut : 0;
   }
 
   /* ── v152 — 삼케플 자기부담금(최소 3만 원) · 임직원 25% 할인 ──
@@ -1080,29 +1121,29 @@
     if(k === 'deco') return m.deco || 0;
     return 0;
   }
-  function quickFoldDuo(m, keys){
-    if(!m || m.series !== 'FOLD' || !hasSubPair(m)) return 0;
-    if(!keys || keys.indexOf('main') < 0 || keys.indexOf('sub') < 0) return 0;
-    if(!(quickPrice(m, 'main') > 0 && quickPrice(m, 'sub') > 0)) return 0;
-    return FOLD_MS_CUT;
-  }
   function quickCut(m, keys, cap){
     var t = LABOR[m.series];
     if(!t) return 0;
-    var sel = keys.filter(function(k){ return quickPrice(m, k, cap) > 0; });
+    var sel = keys.filter(function(k){ return quickPrice(m, k, cap) > 0 && (t[k] || 0) > 0; });
     if(sel.length < 2) return 0;
     var laborSum = 0, maxLabor = 0;
     sel.forEach(function(k){ var l = t[k] || 0; laborSum += l; if(l > maxLabor) maxLabor = l; });
-    var applied = (sel.indexOf('main') >= 0 && sel.indexOf('mb') >= 0)
-      ? (LABOR_MAIN_MB[m.series] || maxLabor) : maxLabor;
+    var applied;
+    if(isFold(m)){
+      /* v207 — 폴드·플립은 선택된 부품에 해당하는 통합 공임(표의 폴더블 칸) 중 가장 큰 값 */
+      applied = Math.max(maxLabor, foldComboLabor(m, sel));
+    } else {
+      applied = (sel.indexOf('main') >= 0 && sel.indexOf('mb') >= 0)
+        ? (LABOR_MAIN_MB[m.series] || maxLabor) : maxLabor;
+    }
     var cut = laborSum - applied;
     return cut > 0 ? cut : 0;
   }
   /* ── v204 — 퀵 뷰 다중 선택 합계의 동시 교체 차감 ──────────────────
      퀵 뷰(js/quickview.js)는 카드 2~4개를 함께 고를 수 있습니다. 그 조합의 공임 통합 차감액을
      02 화면과 같은 규칙(quickCut · LABOR)으로 계산해 돌려줍니다 — 단가표를 따로 두지 않습니다.
-     기본 부품(main·mb·bat·back)만 대상이고, SUB·옥타 등 추가 부품은 02 와 같이 제외합니다.
-     v205 — 폴드는 전면(메인)+서브 액정을 함께 고르면 22,000원을 더 뻐니다(02 와 같은 규칙). */
+     기본 부품(main·mb·bat·back)만 대상이고, 옥타 등 추가 부품은 02 와 같이 제외합니다.
+     v207 — 폴더블은 서브(커버) 액정까지 조합에 들어가고, 통합 공임도 폴더블 칸을 씁니다. */
   window.__repairCombo = function(code, keys, capWanted){
     var m = REPAIR_PRICES.filter(function(x){ return x.model === code; })[0];
     if(!m) return 0;
@@ -1110,7 +1151,8 @@
     var cap = (capWanted && caps.indexOf(capWanted) >= 0) ? capWanted : (caps[0] || null);
     var all = keys || [];
     var base = all.filter(function(k){ return BASE_PARTS.indexOf(k) >= 0; });
-    return quickCut(m, base, cap) + quickFoldDuo(m, all);
+    if(isFold(m) && hasSubPair(m) && all.indexOf('sub') >= 0) base.push('sub');
+    return quickCut(m, base, cap);
   };
   window.__repairQuick = function(code, capWanted){    var m = REPAIR_PRICES.filter(function(x){ return x.model === code; })[0];
     if(!m) return null;
@@ -1121,13 +1163,25 @@
       if(!p || (!p[0] && !p[1])) return null;
       return { ret: p[0] || p[1], keep: p[1] || p[0], two: hasPair(p) };
     };
-    var cuts = [
-      { label: '액정+메인', cut: quickCut(m, ['main', 'mb'], cap) },
-      { label: '액정+후면', cut: quickCut(m, ['main', 'back'], cap) },
-      { label: '액정+배터리', cut: quickCut(m, ['main', 'bat'], cap) },
-      /* v205 — 폴드 전면+서브 동시 교체 공임 차감 */
-      { label: '전면+서브', cut: quickFoldDuo(m, ['main', 'sub']) }
-    ].filter(function(c){ return c.cut > 0; });
+    /* v207 — 이 기종에서 동시 교체할 수 있는 조합을 모두 안내 칩으로 넘깁니다(퀵 뷰가 상시 표시).
+       keys 는 02 화면과 같은 부품 이름이고, 퀵 뷰가 고른 카드와 대조해 '적용' 칩을 표시합니다. */
+    var combos = [
+      ['액정+메인', ['main','mb']],
+      ['액정+후면', ['main','back']],
+      ['액정+배터리', ['main','bat']]
+    ];
+    if(hasSubPair(m)){
+      combos.push(['전면+서브', ['main','sub']]);
+      combos.push(['메인+서브', ['mb','sub']]);
+      combos.push(['서브+후면', ['sub','back']]);
+      combos.push(['서브+배터리', ['sub','bat']]);
+    }
+    combos.push(['메인+배터리', ['mb','bat']]);
+    combos.push(['메인+후면', ['mb','back']]);
+    combos.push(['배터리+후면', ['bat','back']]);
+    var cuts = combos.map(function(c){
+      return { label: c[0], keys: c[1].slice(), cut: quickCut(m, c[1], cap) };
+    }).filter(function(c){ return c.cut > 0; });
     return {
       model: m.model, name: m.name, series: m.series,
       caps: caps, cap: cap,

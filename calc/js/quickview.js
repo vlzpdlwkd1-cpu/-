@@ -14,6 +14,9 @@
      · 기본 부품(전면 액정·메인보드·배터리·후면커버) 2개 이상이면 02 화면과 같은 규칙으로
        동시 교체 공임 차감액을 빼고 '(동시교체 -20,000원 적용)'을 함께 보여 줍니다(__repairCombo).
      · 기종·용량·삼케플(임직원)을 바꾸면 금액이 달라지므로 선택을 깔끔하게 비웁니다.
+   · v207 — 동시교체 안내 칩은 부품을 고르는 동안에도 계속 남아 있고, 모든 조합(액정+메인·액정+후면·
+     액정+배터리, 폴드는 전면+서브·메인+서브·서브+후면·서브+배터리, 메인+배터리·메인+후면·배터리+후면)을
+     보여 줍니다. 지금 고른 카드 조합과 같은 칩은 파란 테두리·바탕과 [적용]으로 표시됩니다.
    · 값은 02 예상수리비와 같은 단가표(window.__repairIndex · __repairQuick)에서만 옵니다.
      서버로 보내는 것은 없고, 고른 기종은 02 화면과 같은 선택으로 맞춥니다. */
 (function(){
@@ -287,16 +290,24 @@
   function renderCuts(d){
     if(!cutsEl) return;
     var cuts = (d && d.cuts) || [];
-    /* ── v206 — 이 칩들은 '무엇을 함께 하면 공임이 깎이는지' 알려 주는 안내입니다 ──
-       예전에는 무엇을 고르든 늘 떠 있어(배터리+메인보드를 골라도 「전면+서브 -22,000원」)
-       고른 조합에 그 차감이 적용된 줄로 보였습니다(배경오 님 제보).
-       · 아무것도 고르지 않았을 때만 '동시교체하면' 안내로 보여 줍니다.
-       · 하나라도 고르면 실제로 적용된 차감액만 아래 합계 바(qvSumCut)에 나옵니다. */
-    if(!cuts.length || picks.length){ cutsEl.hidden = true; cutsEl.innerHTML = ''; return; }
+    /* ── v207 — 안내 칩은 부품을 고르는 동안에도 계속 남아 있습니다(승규 님 지시 "둘 다 같이").
+       v206 에서는 하나라도 고르면 칩을 숨겼지만, 현장에서 '무엇을 함께 하면 얼마가 깎이는지'를
+       고르는 중에도 보면서 조합을 맞추는 게 낫다고 판단해 상시 표시로 바꿨습니다.
+       · cuts 에는 그 기종의 동시교체 조합이 모두 들어 있습니다(액정+메인·액정+후면·액정+배터리,
+         폴드는 전면+서브, 액정 없이 메인+배터리·메인+후면·배터리+후면).
+       · 지금 고른 카드 조합과 정확히 같은 칩은 .on(파란 테두리·바탕 + [적용])로 표시해,
+         실제로 적용 중인 차감이 어느 조합인지 한눈에 보입니다.
+       · 실제 적용 금액은 아래 합계 바(qvSumCut)에도 그대로 나옵니다. */
+    if(!cuts.length){ cutsEl.hidden = true; cutsEl.innerHTML = ''; return; }
+    var on = {};
+    for(var i = 0; i < picks.length; i++) on[CARD_BASE[picks[i]] || picks[i]] = true;
     cutsEl.hidden = false;
     cutsEl.innerHTML = '<span class="qv-cut-t">동시교체하면</span>' + cuts.map(function(c){
-      return '<span class="qv-cut" title="두 부품을 함께 교체하면 공임이 한 번만 들어갑니다">' +
-        esc(c.label) + ' <b>-' + won(c.cut) + '원</b></span>';
+      var keys = c.keys || [];
+      var live = keys.length > 0 && keys.length === picks.length && keys.every(function(k){ return !!on[k]; });
+      return '<span class="qv-cut' + (live ? ' on' : '') + '"' + (live ? ' aria-current="true"' : '') +
+        ' title="두 부품을 함께 교체하면 공임이 한 번만 들어갑니다">' +
+        esc(c.label) + ' <b>-' + won(c.cut) + '원</b>' + (live ? '<em>적용</em>' : '') + '</span>';
     }).join('');
   }
   function renderCaps(d){
@@ -384,7 +395,7 @@
     picks = [];
     pickOn = {};
     renderCards(lastD);
-    renderCuts(lastD);        /* v206 — 선택을 비우면 동시교체 안내 칩이 다시 보입니다 */
+    renderCuts(lastD);        /* v207 — 칩은 고른 동안에도 남아 있고, 비우면 '적용' 표시만 풀립니다 */
     renderSum();
     if(!silent) toast('선택을 해제했습니다');
   }
@@ -400,7 +411,7 @@
       picks.push(key);
     }
     renderCards(lastD);
-    renderCuts(lastD);        /* v206 — 카드를 고르는 순간 안내 칩은 숨고, 적용된 차감은 합계 바에만 */
+    renderCuts(lastD);        /* v207 — 고른 조합과 같은 칩을 '적용'으로 표시합니다 */
     renderSum(true);
     /* 같은 카드에 초점을 돌려 둡니다(키보드로 연달아 고를 때 길을 잃지 않게) */
     try{
