@@ -8360,7 +8360,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v210';
+  var VER = 'v211';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -8957,7 +8957,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <div class="rp-parts" id="rpParts"></div>
 
     <div class="rp-total" id="rpTotal">
-      <!-- v152 — 삼케플 자기부담 비율(15·20·25%) + 임직원 25% 할인 — 아무것도 안 누른 상태가 원가,
+      <!-- v211 — 삼케플 자기부담 비율(15·20·25·30·35%) + 임직원 25% 할인 — 아무것도 안 누른 상태가 원가,
            누른 버튼을 다시 누르면 해제됩니다(삼케플과 임직원은 서로 배타) -->
       <div class="rp-cp" id="rpCp" role="group" aria-label="삼케플 자기부담 비율 · 임직원 할인">
         <span class="rp-cp-l">삼케플</span>
@@ -8965,6 +8965,8 @@ window.__SB_DATA__ = {"repair-prices":[
           <button class="rp-cpb" type="button" data-cp="15" aria-pressed="false">15%</button>
           <button class="rp-cpb" type="button" data-cp="20" aria-pressed="false">20%</button>
           <button class="rp-cpb" type="button" data-cp="25" aria-pressed="false">25%</button>
+          <button class="rp-cpb" type="button" data-cp="30" aria-pressed="false">30%</button>
+          <button class="rp-cpb" type="button" data-cp="35" aria-pressed="false">35%</button>
           <button class="rp-cpb rp-cpb-emp" type="button" data-cp="emp" aria-pressed="false">임직원 25%</button>
         </div>
       </div>
@@ -11301,12 +11303,14 @@ window.__SB_DATA__ = {"repair-prices":[
           <span class="qva-code" id="qvCode"></span>
           <span class="qv-caps" id="qvCaps" hidden></span>
         </div>
-        <!-- v152 — 퀵 뷰 삼케플·임직원 토글: 누르면 아래 카드 금액이 고객 부담금으로 바뀝니다 -->
+        <!-- v211 — 퀵 뷰 삼케플(15·20·25·30·35%)·임직원 토글: 누르면 아래 카드 금액이 고객 부담금으로 바뀝니다 -->
         <div class="qva-l2" id="qvCp" role="group" aria-label="삼케플 자기부담 비율 · 임직원 할인">
           <span class="qv-cp-l">삼케플</span>
           <button class="qv-cpb" type="button" data-qcp="15" aria-pressed="false">15%</button>
           <button class="qv-cpb" type="button" data-qcp="20" aria-pressed="false">20%</button>
           <button class="qv-cpb" type="button" data-qcp="25" aria-pressed="false">25%</button>
+          <button class="qv-cpb" type="button" data-qcp="30" aria-pressed="false">30%</button>
+          <button class="qv-cpb" type="button" data-qcp="35" aria-pressed="false">35%</button>
           <button class="qv-cpb emp" type="button" data-qcp="emp" aria-pressed="false">임직원</button>
         </div>
       </div>
@@ -11455,7 +11459,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v210</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v211</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -11556,7 +11560,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v210';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v211';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -11567,12 +11571,13 @@ window.__SB_DATA__ = {"repair-prices":[
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.1.0 · 이번 버전에 담긴 것 ──
+  /* ── v2.1.1 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '📐 그 기종에 없는 값은 표에서 아예 빠집니다 — 리퍼·단품이 없는 기종(예: S23 Ultra)은 「기본」 한 줄만, 둘 다 있는 기종(예: 플립5)은 「기본·리퍼·단품」 세 줄로 나옵니다. 「수리비용」 칸도 줄 수에 맞춰 늘어나 표가 어긋나지 않습니다 (박성현 님 제안)',
-    '📋 공식 견적서의 「※ 제품 수리 시 유의사항」을 종이 아래에 그대로 넣었습니다 — 예상 금액이라 실제 수리비와 다를 수 있다는 안내 · 사전 부품예약 1588-3366 · 전국 서비스센터 부품비 정찰제',
-    '✂️ 기준 문구와 유의사항 사이를 정돈하고, 맨 아래 여백 5mm는 그대로 두어 절단선에 잘리지 않습니다'
+    '🛡️ 삼케플 자기부담금에 30% · 35%를 더했습니다 — 02 예상수리비와 ⚡ 현장 퀵 뷰 모두 15 · 20 · 25 · 30 · 35% 다섯 구간에서 고를 수 있습니다 (동료 제보 · 보험 평균 30% 부담 안내)',
+    '🧮 계산 규칙은 그대로입니다 — 자기부담금 = max(3만 원, 합계 × 비율), 합계가 3만 원 미만이면 삼케플 적용 불가. 임직원 25% 할인과는 예전처럼 서로 배타입니다',
+    '🧾 30% · 35%를 켜면 안내 복사와 감열지 영수증에도 「삼케플 30% 자기부담금」처럼 고른 비율 그대로 찍힙니다',
+    '✂️ 감열지 표를 더 짧게 — 리퍼·단품 설명은 표 안의 행에서 빼서 「※ 리퍼: …」「※ 단품: …」 표 아래 주석으로 내렸습니다(동료 제안). 표에는 모델 · 수리비용 · 수리부품만 남습니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -21218,7 +21223,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v210';
+  var PING_VER = 'v211';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -21288,6 +21293,9 @@ window.VisitPing = (function(){
        ③ 여러 부품(또는 액정이 아닌 부품) → 부품별 내역 · 동시교체 할인 · 총 합계
        값이 없는 행은 안내 줄까지 함께 빠지고, '수리비용' 칸 rowspan 도 실제 줄 수에 맞춥니다.
      표 아래에는 공식 견적서의 '※ 제품 수리 시 유의사항' 세 줄을 늘 넣습니다.
+   · v211: 리퍼·단품 설명은 표 안의 행에서 빼서 표 아래 ※ 주석으로 내렸습니다(박성현 님 제안).
+     표에는 모델 · 수리비용(내역 + 리퍼/단품 가격) · 수리부품만 남아 80mm 종이에서 훨씬 짧고,
+     '※ 리퍼: …' '※ 단품: …' 주석이 '※ 제품 수리 시 유의사항' 바로 위에 이어집니다.
    · 서버로 보내는 값은 없습니다. 화면에 보이는 금액만 종이에 옮겨 적습니다. */
 (function(){
   'use strict';
@@ -21387,10 +21395,6 @@ window.VisitPing = (function(){
       '<tr><td class="rc-l rc-mid" rowspan="' + rows.length + '">수리비용</td>' + rowHtml(rows[0]) + '</tr>';
     for(var i = 1; i < rows.length; i++) h += '<tr>' + rowHtml(rows[i]) + '</tr>';
     h += '<tr><td class="rc-l rc-nw">수리부품</td><td class="rc-parts" colspan="2">' + esc(parts) + '</td></tr>';
-    if(cmpRepair && hasRefurb) h += '<tr><td class="rc-l rc-nw">리퍼 안내</td><td class="rc-d" colspan="2">' +
-        '회수부품을 가공해 신품과 동등한 성능·품질로 개선한 부품</td></tr>';
-    if(cmpRepair && hasOcta) h += '<tr><td class="rc-l rc-nw">단품 안내</td><td class="rc-d" colspan="2">' +
-        '디스플레이 파손 시, 디스플레이 패널 등 필요한 부품만 선별 교체하는 방식 (수리시간 상승)</td></tr>';
     h += '</table>';
 
     /* 표 아래 조건 줄 — 반납가/미반납가를 비교하면 그 뜻을 여기서 설명합니다 */
@@ -21400,6 +21404,10 @@ window.VisitPing = (function(){
       basis.push('반납가 기준: 파손 액정 반납 시 적용');
       basis.push('미반납가: 액정을 반납하지 않을 때 적용');
     }
+    /* v211 — 리퍼·단품 설명은 표 안의 행이 아니라 표 아래 ※ 주석으로(박성현 님 제안).
+       표에는 모델 · 수리비용 · 수리부품만 남아 80mm 종이에서 훨씬 짧아집니다. */
+    if(cmpRepair && hasRefurb) basis.push('리퍼: 회수부품을 가공해 신품과 동등한 성능·품질로 개선한 부품');
+    if(cmpRepair && hasOcta) basis.push('단품: 디스플레이 파손 시 필요한 부품만 선별 교체하는 방식 (수리시간 상승)');
     if(basis.length){
       h += '<div class="rc-basis">' + basis.map(function(t){ return '<p>※ ' + esc(t) + '</p>'; }).join('') + '</div>';
     }

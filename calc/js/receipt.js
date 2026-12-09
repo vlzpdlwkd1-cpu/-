@@ -23,6 +23,9 @@
        ③ 여러 부품(또는 액정이 아닌 부품) → 부품별 내역 · 동시교체 할인 · 총 합계
        값이 없는 행은 안내 줄까지 함께 빠지고, '수리비용' 칸 rowspan 도 실제 줄 수에 맞춥니다.
      표 아래에는 공식 견적서의 '※ 제품 수리 시 유의사항' 세 줄을 늘 넣습니다.
+   · v211: 리퍼·단품 설명은 표 안의 행에서 빼서 표 아래 ※ 주석으로 내렸습니다(박성현 님 제안).
+     표에는 모델 · 수리비용(내역 + 리퍼/단품 가격) · 수리부품만 남아 80mm 종이에서 훨씬 짧고,
+     '※ 리퍼: …' '※ 단품: …' 주석이 '※ 제품 수리 시 유의사항' 바로 위에 이어집니다.
    · 서버로 보내는 값은 없습니다. 화면에 보이는 금액만 종이에 옮겨 적습니다. */
 (function(){
   'use strict';
@@ -122,10 +125,6 @@
       '<tr><td class="rc-l rc-mid" rowspan="' + rows.length + '">수리비용</td>' + rowHtml(rows[0]) + '</tr>';
     for(var i = 1; i < rows.length; i++) h += '<tr>' + rowHtml(rows[i]) + '</tr>';
     h += '<tr><td class="rc-l rc-nw">수리부품</td><td class="rc-parts" colspan="2">' + esc(parts) + '</td></tr>';
-    if(cmpRepair && hasRefurb) h += '<tr><td class="rc-l rc-nw">리퍼 안내</td><td class="rc-d" colspan="2">' +
-        '회수부품을 가공해 신품과 동등한 성능·품질로 개선한 부품</td></tr>';
-    if(cmpRepair && hasOcta) h += '<tr><td class="rc-l rc-nw">단품 안내</td><td class="rc-d" colspan="2">' +
-        '디스플레이 파손 시, 디스플레이 패널 등 필요한 부품만 선별 교체하는 방식 (수리시간 상승)</td></tr>';
     h += '</table>';
 
     /* 표 아래 조건 줄 — 반납가/미반납가를 비교하면 그 뜻을 여기서 설명합니다 */
@@ -135,6 +134,10 @@
       basis.push('반납가 기준: 파손 액정 반납 시 적용');
       basis.push('미반납가: 액정을 반납하지 않을 때 적용');
     }
+    /* v211 — 리퍼·단품 설명은 표 안의 행이 아니라 표 아래 ※ 주석으로(박성현 님 제안).
+       표에는 모델 · 수리비용 · 수리부품만 남아 80mm 종이에서 훨씬 짧아집니다. */
+    if(cmpRepair && hasRefurb) basis.push('리퍼: 회수부품을 가공해 신품과 동등한 성능·품질로 개선한 부품');
+    if(cmpRepair && hasOcta) basis.push('단품: 디스플레이 파손 시 필요한 부품만 선별 교체하는 방식 (수리시간 상승)');
     if(basis.length){
       h += '<div class="rc-basis">' + basis.map(function(t){ return '<p>※ ' + esc(t) + '</p>'; }).join('') + '</div>';
     }
