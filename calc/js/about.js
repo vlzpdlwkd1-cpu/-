@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v217';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v218';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,13 +12,13 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.1.7 · 이번 버전에 담긴 것 ──
+  /* ── v2.1.8 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '📱 02 예상수리비에 SM-M 6종 추가 — 점프3 · 버디2 · M20 · 와이드9 · 와이드7 · M12',
-    '💡 액정 반납/미반납 · 배터리 · 후면 · 메인보드 용량별 공식 단가 그대로',
-    '🔢 SM-M 10종을 숫자 내림차순으로 정리 (단가표 전체 124종)',
-    '📋 [변동 내역]에 신규 편입 6종 기록'
+    '📢 홈 맨 위에 실시간 한 줄 공지 배너 — 사무실에서 올린 공지가 5분 안에 표시',
+    '🔔 공지 태그(공지 · 자재 · 긴급 · 안내)와 문구, [×]로 이 기기에서만 닫기',
+    '🔐 공지는 초대코드를 통과한 기기에만 — 회수·잠금되면 배너와 사본도 함께 삭제',
+    '📶 새 소식이 없으면 배너가 보이지 않아 홈 한 화면 구성 그대로'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');

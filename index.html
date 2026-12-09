@@ -677,6 +677,52 @@
   .schip-visit{ cursor: default; }
   .schip-visit b{ color: #2E6B3E; }
 
+  /* ---------- v137 · 📢 실시간 한 줄 공지 입력 패널 ---------- */
+  .nt-sec .m-sec-title em{ font-style:normal; font-weight:700; color:var(--faint); font-size:9.5px; margin-left:3px; }
+  .nt-now{
+    margin-top:6px; padding:8px 10px; border-radius:11px;
+    background:#FBF4E8; border:1px dashed #E7D6BC;
+    font-size:11.5px; font-weight:700; color:#6B563A; line-height:1.45; word-break:keep-all;
+  }
+  .nt-now.off{ color:var(--faint); font-weight:650; }
+  .nt-now .nt-now-tag{
+    display:inline-block; margin-right:5px; padding:1px 7px; border-radius:999px;
+    background:#EAF1FF; color:#2C3F63; font-size:10px; font-weight:850; border:1px solid #D8E4FA;
+  }
+  .nt-now .nt-now-tx{ color:#3F3428; font-weight:800; }
+  .nt-tags{ display:flex; gap:5px; margin-top:9px; flex-wrap:wrap; }
+  .nt-tag{
+    font-size:11.5px; font-weight:800; color:#6B563A;
+    background:#FBF3E4; border:1px solid #F0E2CB; padding:5px 11px; border-radius:999px;
+  }
+  .nt-tag.on{ color:#FFF8EC; background:linear-gradient(150deg,#B79CE8,#9B7FD4); border-color:transparent; }
+  .nt-text{
+    display:block; width:100%; margin-top:8px; padding:9px 11px;
+    border-radius:12px; border:1px solid #EADCC8; background:#FFFDF7; color:#3F3428;
+    font:inherit; font-size:12.5px; line-height:1.5; resize:vertical; min-height:56px;
+  }
+  .nt-text:focus{ outline:2px solid #E4D5BE; outline-offset:0; }
+  .nt-row{ display:flex; align-items:center; gap:8px; margin-top:7px; }
+  .nt-key{
+    flex:1 1 auto; min-width:0; height:34px; padding:0 11px; border-radius:11px;
+    border:1px solid #EADCC8; background:#FFFDF7; color:#3F3428; font:inherit; font-size:12px;
+  }
+  .nt-save{ flex:none; display:flex; align-items:center; gap:4px; font-size:10.5px; font-weight:750; color:var(--muted); white-space:nowrap; }
+  .nt-save input{ width:14px; height:14px; accent-color:#9B7FD4; }
+  .nt-btns{ display:flex; gap:7px; margin-top:8px; }
+  .nt-b{
+    flex:1 1 0; min-height:38px; border-radius:12px; font-size:12px; font-weight:850;
+    color:#FFF8EC; background:linear-gradient(150deg,#B79CE8,#9B7FD4);
+    box-shadow:0 4px 12px rgba(150,122,205,.24); word-break:keep-all;
+  }
+  .nt-b.ghost{ color:#7A6142; background:#FBF3E4; border:1px solid #F0E2CB; box-shadow:none; }
+  .nt-b:active{ transform:scale(.98); }
+  .nt-b[disabled]{ opacity:.55; }
+  .nt-msg{ margin-top:6px; font-size:10.5px; font-weight:750; line-height:1.45; color:var(--faint); word-break:keep-all; }
+  .nt-msg.ok{ color:#2E6B3E; }
+  .nt-msg.bad{ color:#A2603A; }
+  .nt-cnt{ margin-top:3px; text-align:right; font-size:9.5px; font-weight:800; color:var(--faint); font-variant-numeric:tabular-nums; }
+
   /* ---------- v131 · 실사용 추이 · 리텐션 ---------- */
   .visit-panel{
     margin-top: 9px; padding-bottom: 8px;
@@ -2167,8 +2213,160 @@
     });
   })();
 
+  /* ---------- v137 · 📢 실시간 한 줄 공지 (동료 똑똑수첩 홈 배너) ----------
+     · 관리자 키로 Apps Script ?action=setNotice 에 POST → 초대코드를 통과한 동료 기기의
+       00 홈 맨 위 배너에 뜹니다(동료 앱이 5분마다 확인).
+     · 관리자 키는 이 기기 localStorage 에만(사용자가 [이 기기에 저장]을 고를 때) 두고,
+       공개 저장소(index.html·data.json·calc/)에는 키도 공지 문구도 넣지 않습니다. */
+  var NT_TAGS = ["공지", "자재", "긴급", "안내"];
+  var NT = { tag: "공지", text: "", notice: null, busy: false };
+  var NT_KEY_STORE = "sangteol.office.adminKey";
+
+  function ntSavedKey() { try { return localStorage.getItem(NT_KEY_STORE) || ""; } catch (e) { return ""; } }
+  function ntSaveKey(v) { try { if (v) localStorage.setItem(NT_KEY_STORE, v); else localStorage.removeItem(NT_KEY_STORE); } catch (e) {} }
+  function ntMsg(text, kind) {
+    var el = $("ntMsg");
+    if (!el) return;
+    el.textContent = text || "초대코드를 통과한 동료 기기의 홈에만 보입니다 · 5분 안에 반영";
+    el.className = "nt-msg" + (kind ? " " + kind : "");
+  }
+  function ntCount() {
+    var t = $("ntText"), c = $("ntCount");
+    if (c) c.textContent = String(t ? t.value.length : 0);
+  }
+  function ntNow() {
+    var el = $("ntNow");
+    if (!el) return;
+    var n = NT.notice;
+    if (n && n.text) {
+      el.className = "nt-now";
+      el.innerHTML = '<span class="nt-now-tag">' + esc(n.tag || "공지") + '</span>' +
+        '<span class="nt-now-tx">' + esc(n.text) + '</span>';
+    } else {
+      el.className = "nt-now off";
+      el.textContent = "지금 올라간 공지가 없습니다";
+    }
+  }
+  function ntBusy(on) {
+    NT.busy = !!on;
+    var btns = document.querySelectorAll("[data-notice]");
+    for (var i = 0; i < btns.length; i++) btns[i].disabled = !!on;
+  }
+  /* setNotice·noticeStatus 는 관리자 명령이라 POST 본문으로만 보냅니다(주소에 키가 남지 않음) */
+  function ntPost(action, body, cb) {
+    if (typeof fetch !== "function") { cb(new Error("no_fetch")); return; }
+    var url = INVITE_API + "?action=" + encodeURIComponent(action);
+    var payload = JSON.stringify(body || {});
+    fetch(url, { method: "POST", cache: "no-store", redirect: "follow",
+                 headers: { "Content-Type": "text/plain;charset=utf-8" }, body: payload })
+      .then(function (r) { return r.text(); })
+      .then(function (txt) {
+        var t = String(txt).replace(/^\s*\)\]\}'[^\n]*\n/, ""), obj = null;
+        try { obj = JSON.parse(t); } catch (e) {}
+        if (obj && typeof obj === "object") cb(null, obj);
+        else cb(new Error("bad_response"));
+      })
+      .catch(function (e) { cb(e); });
+  }
+  function ntLoad() {
+    var keyEl = $("ntKey");
+    var key = String((keyEl && keyEl.value) || "").trim() || ntSavedKey();
+    if (!key) { ntNow(); ntMsg("관리자 키를 넣으면 지금 올라간 공지를 확인할 수 있어요"); return; }
+    ntPost("noticeStatus", { key: key }, function (err, res) {
+      if (err) { ntMsg("서버에 연결하지 못했어요 · 잠시 뒤 다시 시도해 주세요", "bad"); return; }
+      if (!res.ok) {
+        ntMsg(res.reason === "unauthorized" ? "관리자 키가 맞지 않습니다" : "공지를 읽지 못했어요 (" + (res.reason || "error") + ")", "bad");
+        return;
+      }
+      NT.notice = res.notice || null;
+      ntNow();
+      var t = $("ntText");
+      if (NT.notice && t && !t.value.trim()) {
+        t.value = NT.notice.text;
+        NT.text = NT.notice.text;
+        NT.tag = NT.notice.tag || "공지";
+        ntTagOn(); ntCount();
+      }
+    });
+  }
+  function ntTagOn() {
+    var chips = document.querySelectorAll("[data-nt-tag]");
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle("on", chips[i].getAttribute("data-tag") === NT.tag);
+    }
+  }
+  function ntInit() {
+    var t = $("ntText"), k = $("ntKey"), sv = $("ntSaveKey");
+    if (!t || !k) return;
+    t.value = NT.text || "";
+    if (!k.value) k.value = ntSavedKey();
+    if (sv) sv.checked = !!(k.value && ntSavedKey());
+    ntTagOn(); ntCount(); ntNow();
+    ntMsg("");
+    if (k.value) ntLoad();
+  }
+  function ntSet() {
+    var key = String(($("ntKey") && $("ntKey").value) || "").trim();
+    var text = String(($("ntText") && $("ntText").value) || "").trim();
+    var tag = NT.tag || "공지";
+    if (!key) { ntMsg("관리자 키를 넣어 주세요", "bad"); return; }
+    if (!text) { ntMsg("공지 문구를 적어 주세요", "bad"); return; }
+    NT.text = text;
+    ntBusy(true);
+    ntPost("setNotice", { key: key, text: text, tag: tag }, function (err, res) {
+      ntBusy(false);
+      if (err) { ntMsg("서버에 연결하지 못했어요 · 잠시 뒤 다시 시도해 주세요", "bad"); return; }
+      if (!res.ok) {
+        ntMsg(res.reason === "unauthorized" ? "관리자 키가 맞지 않습니다" : "공지를 올리지 못했어요 (" + (res.reason || "error") + ")", "bad");
+        return;
+      }
+      NT.notice = res.notice || null;
+      if ($("ntSaveKey") && $("ntSaveKey").checked) ntSaveKey(key); else ntSaveKey("");
+      ntNow();
+      ntMsg("공지가 떴어요 · 초대코드를 통과한 동료 홈은 최대 5분 안에 배너로 보여 줍니다", "ok");
+    });
+  }
+  function ntClear() {
+    var key = String(($("ntKey") && $("ntKey").value) || "").trim();
+    if (!key) { ntMsg("관리자 키를 넣어 주세요", "bad"); return; }
+    ntBusy(true);
+    ntPost("setNotice", { key: key, text: "", tag: "" }, function (err, res) {
+      ntBusy(false);
+      if (err) { ntMsg("서버에 연결하지 못했어요 · 잠시 뒤 다시 시도해 주세요", "bad"); return; }
+      if (!res.ok) {
+        ntMsg(res.reason === "unauthorized" ? "관리자 키가 맞지 않습니다" : "공지를 내리지 못했어요 (" + (res.reason || "error") + ")", "bad");
+        return;
+      }
+      NT.notice = null;
+      ntNow();
+      ntMsg("공지를 내렸습니다 · 동료 홈의 배너도 다음 확인 때 사라집니다", "ok");
+    });
+  }
+  function noticeSectionHtml() {
+    var tags = NT_TAGS.map(function (t) {
+      return '<button type="button" class="nt-tag' + (t === NT.tag ? ' on' : '') + '" data-nt-tag data-tag="' + esc(t) + '">' + esc(t) + '</button>';
+    }).join("");
+    return '<div class="m-sec nt-sec">' +
+      '<div class="m-sec-title">📢 실시간 한 줄 공지<em>동료 똑똑수첩 홈 배너</em></div>' +
+      '<div class="nt-now off" id="ntNow">지금 올라간 공지가 없습니다</div>' +
+      '<div class="nt-tags" role="group" aria-label="공지 태그">' + tags + '</div>' +
+      '<textarea class="nt-text" id="ntText" rows="2" maxlength="300" placeholder="동료 똑똑수첩 홈에 뜰 한 줄 공지 (최대 300자)"></textarea>' +
+      '<div class="nt-row">' +
+        '<input class="nt-key" id="ntKey" type="password" autocomplete="off" spellcheck="false" placeholder="관리자 키" aria-label="관리자 키">' +
+        '<label class="nt-save"><input type="checkbox" id="ntSaveKey"> 이 기기에 저장</label>' +
+      '</div>' +
+      '<div class="nt-btns">' +
+        '<button type="button" class="nt-b" data-notice="set">📢 공지 띄우기</button>' +
+        '<button type="button" class="nt-b ghost" data-notice="clear">공지 내리기</button>' +
+      '</div>' +
+      '<div class="nt-msg" id="ntMsg">초대코드를 통과한 동료 기기의 홈에만 보입니다 · 5분 안에 반영</div>' +
+      '<div class="nt-cnt"><span id="ntCount">0</span>/300</div>' +
+    '</div>';
+  }
+
   /* ---------- 모달 ---------- */
   function sectionHtml(s) {
+    if (s.type === "notice") return noticeSectionHtml();
     if (s.type === "reports") {
       /* v135 — 동료 제보 현황(data.json 의 reports) — 유형·대상·요약·날짜만, 이름·기기ID 없음 */
       var rep = (data && data.reports) || {};
@@ -2258,9 +2456,11 @@
     $("modalTitle").textContent = c.title || "";
     $("modalLine").textContent = c.headline || "";
     var secs = (c.sections || []).slice();
-    /* v135 — 똑똑수첩 카드 맨 위에 동료 제보 현황을 붙입니다(data.json 의 reports) */
-    if (c.id === "engibot") secs.unshift({ type: "reports" });
+    /* v135 — 똑똑수첩 카드 맨 위에 동료 제보 현황을 붙입니다(data.json 의 reports)
+       v137 — 그 위에 📢 실시간 한 줄 공지 입력 패널 */
+    if (c.id === "engibot") { secs.unshift({ type: "reports" }); secs.unshift({ type: "notice" }); }
     $("modalBody").innerHTML = secs.map(sectionHtml).join("");
+    if (c.id === "engibot") { try { ntInit(); } catch (e) {} }
     var m = $("modal");
     m.classList.add("is-open");
     document.body.style.overflow = "hidden";
@@ -2310,6 +2510,17 @@
   document.addEventListener("click", function (e) {
     if (e.target.closest("[data-close]")) { closeModal(); return; }
 
+    /* v137 — 📢 공지 패널: 태그 선택 · 띄우기 · 내리기 */
+    var ntag = e.target.closest("[data-nt-tag]");
+    if (ntag) { NT.tag = ntag.getAttribute("data-tag") || "공지"; ntTagOn(); return; }
+    var nact = e.target.closest("[data-notice]");
+    if (nact) {
+      var how = nact.getAttribute("data-notice");
+      if (how === "set") ntSet();
+      else if (how === "clear") ntClear();
+      return;
+    }
+
     /* 칠판 메모 */
     if (e.target.closest("[data-memo-add]")) {
       boardEditing = true; boardDraft = ""; renderBoard(data); return;
@@ -2347,6 +2558,9 @@
     } else if (parts[0] === "view") {
       switchView(parts[1]);
     }
+  });
+  document.addEventListener("input", function (e) {
+    if (e.target && e.target.id === "ntText") { NT.text = e.target.value; ntCount(); }
   });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape") { closeModal(); return; }

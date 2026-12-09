@@ -3689,6 +3689,33 @@
   .home-wrap{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;width:100%}
   .home-head{padding:0 3px 7px}
   .home-head .t b{font-weight:800;color:var(--ink-2)}
+  /* ── v218 · 📢 실시간 한 줄 공지 배너 ──
+     · 자리: 머리(오늘 날짜) 바로 아래 · 카드 그리드 위. 높이 24px 한 줄이라
+       위젯 860×760 에서도 카드가 쓰던 자리를 거의 그대로 지킵니다(fitSched 가 남은 높이로 다시 맞춤).
+     · 색: 소프트 블루 바탕 + 본문 검정/회색(파란 글씨 없음) · 태그만 흰 바탕.
+     · 좁은 창(≤699)은 두 줄까지 접어 보여 주고, 넘치면 … 로 자릅니다. */
+  .home-notice{flex:none;display:flex;align-items:center;gap:6px;min-height:24px;margin:0 1px 6px;
+    padding:2px 5px 2px 8px;border-radius:10px;
+    background:linear-gradient(180deg,#EFF5FF,#E3EDFF);border:1px solid rgba(30,86,196,.20);
+    box-shadow:0 1px 4px rgba(24,52,110,.05);color:var(--ink)}
+  .home-notice[hidden]{display:none}
+  .home-notice .hn-ic{flex:none;font-size:11px;line-height:1}
+  .home-notice .hn-tag{flex:none;padding:1px 6px;border-radius:999px;background:#fff;color:#3A4A66;
+    font-size:9.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;max-width:72px;
+    overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 0 0 1px rgba(30,86,196,.18)}
+  .home-notice .hn-tx{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:700;letter-spacing:-.02em;
+    line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .home-notice .hn-x{flex:none;width:18px;height:18px;padding:0;border:0;border-radius:50%;
+    background:rgba(30,86,196,.10);color:#5C7392;font:inherit;font-size:13px;font-weight:800;line-height:1;
+    display:grid;place-items:center;cursor:pointer}
+  .home-notice .hn-x:hover{background:rgba(30,86,196,.18)}
+  .home-notice .hn-x:active{transform:scale(.94)}
+  .home-notice .hn-x:focus-visible{outline:2px solid var(--accent-line);outline-offset:1px}
+  @media (max-width:699px){
+    .home-notice{align-items:flex-start;min-height:0;padding:4px 5px 4px 8px}
+    .home-notice .hn-ic{margin-top:1px}
+    .home-notice .hn-tx{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  }
   /* v151 — 좁은 창(360 미니창·폰)에서는 카드가 내용 높이만큼 자라고 홈이 스크롤됩니다.
      (예전에는 네 카드가 화면 높이를 똑같이 나누다 보니 좁은 창에서 카드 속이 잘렸습니다.) */
   .home-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:stretch;align-content:start;

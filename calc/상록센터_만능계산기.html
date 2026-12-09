@@ -3699,6 +3699,33 @@
   .home-wrap{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;width:100%}
   .home-head{padding:0 3px 7px}
   .home-head .t b{font-weight:800;color:var(--ink-2)}
+  /* ── v218 · 📢 실시간 한 줄 공지 배너 ──
+     · 자리: 머리(오늘 날짜) 바로 아래 · 카드 그리드 위. 높이 24px 한 줄이라
+       위젯 860×760 에서도 카드가 쓰던 자리를 거의 그대로 지킵니다(fitSched 가 남은 높이로 다시 맞춤).
+     · 색: 소프트 블루 바탕 + 본문 검정/회색(파란 글씨 없음) · 태그만 흰 바탕.
+     · 좁은 창(≤699)은 두 줄까지 접어 보여 주고, 넘치면 … 로 자릅니다. */
+  .home-notice{flex:none;display:flex;align-items:center;gap:6px;min-height:24px;margin:0 1px 6px;
+    padding:2px 5px 2px 8px;border-radius:10px;
+    background:linear-gradient(180deg,#EFF5FF,#E3EDFF);border:1px solid rgba(30,86,196,.20);
+    box-shadow:0 1px 4px rgba(24,52,110,.05);color:var(--ink)}
+  .home-notice[hidden]{display:none}
+  .home-notice .hn-ic{flex:none;font-size:11px;line-height:1}
+  .home-notice .hn-tag{flex:none;padding:1px 6px;border-radius:999px;background:#fff;color:#3A4A66;
+    font-size:9.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;max-width:72px;
+    overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 0 0 1px rgba(30,86,196,.18)}
+  .home-notice .hn-tx{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:700;letter-spacing:-.02em;
+    line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .home-notice .hn-x{flex:none;width:18px;height:18px;padding:0;border:0;border-radius:50%;
+    background:rgba(30,86,196,.10);color:#5C7392;font:inherit;font-size:13px;font-weight:800;line-height:1;
+    display:grid;place-items:center;cursor:pointer}
+  .home-notice .hn-x:hover{background:rgba(30,86,196,.18)}
+  .home-notice .hn-x:active{transform:scale(.94)}
+  .home-notice .hn-x:focus-visible{outline:2px solid var(--accent-line);outline-offset:1px}
+  @media (max-width:699px){
+    .home-notice{align-items:flex-start;min-height:0;padding:4px 5px 4px 8px}
+    .home-notice .hn-ic{margin-top:1px}
+    .home-notice .hn-tx{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  }
   /* v151 — 좁은 창(360 미니창·폰)에서는 카드가 내용 높이만큼 자라고 홈이 스크롤됩니다.
      (예전에는 네 카드가 화면 높이를 똑같이 나누다 보니 좁은 창에서 카드 속이 잘렸습니다.) */
   .home-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:stretch;align-content:start;
@@ -8680,7 +8707,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v217';
+  var VER = 'v218';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -8921,6 +8948,16 @@ window.__SB_DATA__ = {"repair-prices":[
         <span class="hg-em" aria-hidden="true">⌨️</span><span class="hg-tx">단축키 · 보안 안내</span>
       </button>
     </header>
+    <!-- v218 — 📢 실시간 한 줄 공지(서버 action=notice) · 초대코드를 통과한 기기에만 뜹니다.
+         머리(오늘 날짜) 바로 아래 한 줄(좁은 창은 두 줄까지) — 카드 높이를 거의 쓰지 않아
+         위젯 860×760 한 화면이 그대로입니다. [×] 는 이 공지(updatedAt)만 이 기기에서 숨기고,
+         새 공지가 올라오면 다시 보여 줍니다. -->
+    <div class="home-notice" id="homeNotice" role="status" aria-live="polite" hidden>
+      <span class="hn-ic" aria-hidden="true">📢</span>
+      <span class="hn-tag" id="homeNoticeTag">공지</span>
+      <span class="hn-tx" id="homeNoticeText"></span>
+      <button class="hn-x" type="button" id="homeNoticeClose" aria-label="이 공지 닫기" title="이 공지 닫기 — 새 공지가 오면 다시 보여요"><span aria-hidden="true">×</span></button>
+    </div>
     <div class="home-grid">
       <section class="hcard" aria-label="오늘 챙길 일정과 해피콜">
         <div class="hcard-h">
@@ -11830,7 +11867,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v217</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v218</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -11933,7 +11970,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v217';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v218';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -11944,13 +11981,13 @@ window.__SB_DATA__ = {"repair-prices":[
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.1.7 · 이번 버전에 담긴 것 ──
+  /* ── v2.1.8 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '📱 02 예상수리비에 SM-M 6종 추가 — 점프3 · 버디2 · M20 · 와이드9 · 와이드7 · M12',
-    '💡 액정 반납/미반납 · 배터리 · 후면 · 메인보드 용량별 공식 단가 그대로',
-    '🔢 SM-M 10종을 숫자 내림차순으로 정리 (단가표 전체 124종)',
-    '📋 [변동 내역]에 신규 편입 6종 기록'
+    '📢 홈 맨 위에 실시간 한 줄 공지 배너 — 사무실에서 올린 공지가 5분 안에 표시',
+    '🔔 공지 태그(공지 · 자재 · 긴급 · 안내)와 문구, [×]로 이 기기에서만 닫기',
+    '🔐 공지는 초대코드를 통과한 기기에만 — 회수·잠금되면 배너와 사본도 함께 삭제',
+    '📶 새 소식이 없으면 배너가 보이지 않아 홈 한 화면 구성 그대로'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -21431,6 +21468,8 @@ window.Protected = (function(){
     try{ if(window.Protected) window.Protected.refresh(); }catch(e){}
     /* v129 — 이 기기가 오늘 처음 들어왔으면 서버에 '실사용' 1회만 알립니다(조용히) */
     try{ if(window.VisitPing) window.VisitPing.ping(); }catch(e){}
+    /* v218 — 초대코드를 통과했으니 홈의 📢 한 줄 공지를 바로 확인합니다 */
+    try{ if(window.HomeNotice) window.HomeNotice.refresh(); }catch(e){}
     say('확인되었습니다 · 계산기를 엽니다', true);
     setBlockKeys(false);
     gate.classList.add('iv-out');
@@ -21444,6 +21483,8 @@ window.Protected = (function(){
     try{ if(window.SecureData) window.SecureData.clear(); }catch(e){}
     /* v133 — 보호 자료(09 본문·Wi-Fi) 사본도 함께 지웁니다 */
     try{ if(window.Protected) window.Protected.clear(); }catch(e){}
+    /* v218 — 받아 둔 한 줄 공지도 함께 지웁니다(남의 화면에 사내 공지가 남지 않게) */
+    try{ if(window.HomeNotice) window.HomeNotice.clear(); }catch(e){}
     root.className = root.className.replace(/(^|\s)iv-ok(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
     gate.classList.remove('iv-out');
     setBlockKeys(true);
@@ -21601,7 +21642,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v217';
+  var PING_VER = 'v218';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -29084,6 +29125,125 @@ window.VisitPing = (function(){
     var go = b.getAttribute('data-go');
     if(go) goTab(go);
   });
+
+  /* ══════════ v218 · 📢 실시간 한 줄 공지 ══════════
+     · 서버(Apps Script) action=notice 는 초대코드를 통과한 기기(sangrokInviteCode + sangrokDeviceId)에만
+       공지를 돌려줍니다. 화면은 홈 머리 바로 아래 배너 한 줄입니다.
+     · [×] 를 누르면 그 공지의 updatedAt 만 이 기기에 적어 두어 숨깁니다 —
+       나중에 새 공지(updatedAt 변경)가 올라오면 다시 보여 줍니다.
+     · 마지막으로 받은 공지는 오프라인 대비 이 기기에 남기고, 초대코드가 회수·잠금되면 함께 지웁니다.
+     · 앱을 열 때 · 5분마다 · 화면으로 돌아올 때 조용히 확인합니다(실패해도 앱 사용에는 영향 없음). */
+  var NT_CACHE = 'sangteol.notice.v1';         /* { code, notice:{text,tag,updatedAt} } */
+  var NT_HIDE  = 'sangteol.notice.hide.v1';    /* { '<초대코드>': '<닫은 공지의 updatedAt>' } */
+  var NT_GAP   = 5 * 60 * 1000;                /* 새 공지 확인 간격(5분) */
+  var ntBox = document.getElementById('homeNotice');
+  var ntTagEl = document.getElementById('homeNoticeTag');
+  var ntTxEl = document.getElementById('homeNoticeText');
+  var ntX = document.getElementById('homeNoticeClose');
+  var ntBusy = false, ntLast = 0;
+
+  function ntLs(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
+  function ntSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+  function ntDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+  function ntCode(){ return ntLs(window.INVITE_CODE_KEY || 'sangrokInviteCode'); }
+  function ntDev(){ return ntLs(window.INVITE_DEVICE_KEY || 'sangrokDeviceId'); }
+  function ntApi(){ return window.INVITE_API || ''; }
+  function ntJson(k, d){
+    try{ var o = JSON.parse(ntLs(k) || 'null'); return (o && typeof o === 'object') ? o : d; }catch(e){ return d; }
+  }
+  function ntHideMap(){ return ntJson(NT_HIDE, {}); }
+  function ntClean(n){
+    if(!n || typeof n !== 'object') return null;
+    var t = String(n.text == null ? '' : n.text).trim();
+    if(!t) return null;
+    return { text: t, tag: String(n.tag == null ? '' : n.tag).trim() || '공지',
+             updatedAt: String(n.updatedAt || '') };
+  }
+  /* 배너가 나타나거나 사라지면 카드가 쓸 높이가 바뀝니다 — 보이는 화면일 때만 일정 줄 수를 다시 맞춥니다 */
+  function ntHide(){
+    if(!ntBox) return;
+    ntBox.hidden = true;
+    try{ if(page.classList.contains('on')) renderSched(); }catch(e){}
+  }
+  function ntShow(n){
+    n = ntClean(n);
+    if(!n || !ntBox) return ntHide();
+    var map = ntHideMap(), c = ntCode();
+    if(n.updatedAt && map[c] === n.updatedAt) return ntHide();     /* 이 기기에서 닫아 둔 공지 */
+    if(ntTagEl) ntTagEl.textContent = n.tag;
+    if(ntTxEl){ ntTxEl.textContent = n.text; ntTxEl.setAttribute('title', n.text); }
+    var was = ntBox.hidden;
+    ntBox.hidden = false;
+    if(was){ try{ if(page.classList.contains('on')) renderSched(); }catch(e){} }
+  }
+  function ntSave(n){
+    n = ntClean(n);
+    if(!n){ ntDel(NT_CACHE); return; }
+    ntSet(NT_CACHE, JSON.stringify({ code: ntCode(), notice: n }));
+  }
+  function ntFromCache(){
+    var c = ntJson(NT_CACHE, null);
+    if(!c || !c.notice || c.code !== ntCode()) return null;
+    return ntClean(c.notice);
+  }
+  function ntClear(){
+    ntDel(NT_CACHE);
+    ntHide();
+  }
+  function ntFetch(force){
+    var api = ntApi(), code = ntCode(), dev = ntDev();
+    if(!api || !code || !dev || !window.fetch) return;      /* 아직 인증 전 기기 — 조용히 넘어갑니다 */
+    if(ntBusy) return;
+    if(!force && Date.now() - ntLast < 15000) return;       /* 짧은 사이 여러 번 부르지 않습니다 */
+    ntBusy = true; ntLast = Date.now();
+    var url = api + '?action=notice'
+      + '&code=' + encodeURIComponent(code)
+      + '&deviceId=' + encodeURIComponent(dev)
+      + '&_=' + Date.now();
+    var ctrl = null, opts = { method: 'GET', cache: 'no-store', redirect: 'follow' };
+    try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
+    var timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} ntBusy = false; }, 9000);
+    fetch(url, opts)
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        clearTimeout(timer); ntBusy = false;
+        var body = String(txt).replace(/^\s*\)\]\}'[^\n]*\n/, ''), obj = null;
+        try{ obj = JSON.parse(body); }catch(e){}
+        if(!obj || typeof obj !== 'object') return;         /* 응답을 못 읽으면 지금 배너를 그대로 둡니다 */
+        if(obj.ok){ ntSave(obj.notice); ntShow(obj.notice); return; }
+        /* 초대코드가 회수·타 기기·잠김이면 배너와 사본을 함께 지웁니다(초대 잠금과 같은 판정) */
+        if(obj.reason === 'invalid' || obj.reason === 'already_used' || obj.reason === 'locked') ntClear();
+      })
+      .catch(function(){ clearTimeout(timer); ntBusy = false; });   /* 오프라인 — 받아 둔 배너 유지 */
+  }
+
+  /* 다른 화면(초대 잠금·회수)에서도 부를 수 있게 열어 둡니다 */
+  window.HomeNotice = { refresh: function(){ ntFetch(true); }, clear: ntClear };
+
+  if(ntX) ntX.addEventListener('click', function(e){
+    e.preventDefault();
+    var cur = ntJson(NT_CACHE, null), n = cur && cur.notice ? ntClean(cur.notice) : null;
+    if(n && n.updatedAt){
+      var map = ntHideMap();
+      map[ntCode()] = n.updatedAt;
+      ntSet(NT_HIDE, JSON.stringify(map));
+    }
+    ntHide();
+  });
+
+  (function ntBoot(){
+    var cached = ntFromCache();
+    if(cached) ntShow(cached);              /* 오프라인·첫 화면 — 받아 둔 공지를 먼저 그립니다 */
+    ntFetch(true);
+    setInterval(function(){ if(ntCode() && !document.hidden) ntFetch(true); }, NT_GAP);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) ntFetch(false); });
+    window.addEventListener('focus', function(){ ntFetch(false); });
+    try{
+      window.addEventListener('storage', function(e){
+        if(e && e.key === NT_CACHE){ var c = ntFromCache(); if(c) ntShow(c); }
+      });
+    }catch(e){}
+  })();
 
   try{ render(); }catch(e){}
   try{ hqInit(); }catch(e){}

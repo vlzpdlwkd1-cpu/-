@@ -109,6 +109,8 @@
     try{ if(window.Protected) window.Protected.refresh(); }catch(e){}
     /* v129 — 이 기기가 오늘 처음 들어왔으면 서버에 '실사용' 1회만 알립니다(조용히) */
     try{ if(window.VisitPing) window.VisitPing.ping(); }catch(e){}
+    /* v218 — 초대코드를 통과했으니 홈의 📢 한 줄 공지를 바로 확인합니다 */
+    try{ if(window.HomeNotice) window.HomeNotice.refresh(); }catch(e){}
     say('확인되었습니다 · 계산기를 엽니다', true);
     setBlockKeys(false);
     gate.classList.add('iv-out');
@@ -122,6 +124,8 @@
     try{ if(window.SecureData) window.SecureData.clear(); }catch(e){}
     /* v133 — 보호 자료(09 본문·Wi-Fi) 사본도 함께 지웁니다 */
     try{ if(window.Protected) window.Protected.clear(); }catch(e){}
+    /* v218 — 받아 둔 한 줄 공지도 함께 지웁니다(남의 화면에 사내 공지가 남지 않게) */
+    try{ if(window.HomeNotice) window.HomeNotice.clear(); }catch(e){}
     root.className = root.className.replace(/(^|\s)iv-ok(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
     gate.classList.remove('iv-out');
     setBlockKeys(true);

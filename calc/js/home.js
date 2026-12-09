@@ -1052,6 +1052,125 @@
     if(go) goTab(go);
   });
 
+  /* ══════════ v218 · 📢 실시간 한 줄 공지 ══════════
+     · 서버(Apps Script) action=notice 는 초대코드를 통과한 기기(sangrokInviteCode + sangrokDeviceId)에만
+       공지를 돌려줍니다. 화면은 홈 머리 바로 아래 배너 한 줄입니다.
+     · [×] 를 누르면 그 공지의 updatedAt 만 이 기기에 적어 두어 숨깁니다 —
+       나중에 새 공지(updatedAt 변경)가 올라오면 다시 보여 줍니다.
+     · 마지막으로 받은 공지는 오프라인 대비 이 기기에 남기고, 초대코드가 회수·잠금되면 함께 지웁니다.
+     · 앱을 열 때 · 5분마다 · 화면으로 돌아올 때 조용히 확인합니다(실패해도 앱 사용에는 영향 없음). */
+  var NT_CACHE = 'sangteol.notice.v1';         /* { code, notice:{text,tag,updatedAt} } */
+  var NT_HIDE  = 'sangteol.notice.hide.v1';    /* { '<초대코드>': '<닫은 공지의 updatedAt>' } */
+  var NT_GAP   = 5 * 60 * 1000;                /* 새 공지 확인 간격(5분) */
+  var ntBox = document.getElementById('homeNotice');
+  var ntTagEl = document.getElementById('homeNoticeTag');
+  var ntTxEl = document.getElementById('homeNoticeText');
+  var ntX = document.getElementById('homeNoticeClose');
+  var ntBusy = false, ntLast = 0;
+
+  function ntLs(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
+  function ntSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+  function ntDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+  function ntCode(){ return ntLs(window.INVITE_CODE_KEY || 'sangrokInviteCode'); }
+  function ntDev(){ return ntLs(window.INVITE_DEVICE_KEY || 'sangrokDeviceId'); }
+  function ntApi(){ return window.INVITE_API || ''; }
+  function ntJson(k, d){
+    try{ var o = JSON.parse(ntLs(k) || 'null'); return (o && typeof o === 'object') ? o : d; }catch(e){ return d; }
+  }
+  function ntHideMap(){ return ntJson(NT_HIDE, {}); }
+  function ntClean(n){
+    if(!n || typeof n !== 'object') return null;
+    var t = String(n.text == null ? '' : n.text).trim();
+    if(!t) return null;
+    return { text: t, tag: String(n.tag == null ? '' : n.tag).trim() || '공지',
+             updatedAt: String(n.updatedAt || '') };
+  }
+  /* 배너가 나타나거나 사라지면 카드가 쓸 높이가 바뀝니다 — 보이는 화면일 때만 일정 줄 수를 다시 맞춥니다 */
+  function ntHide(){
+    if(!ntBox) return;
+    ntBox.hidden = true;
+    try{ if(page.classList.contains('on')) renderSched(); }catch(e){}
+  }
+  function ntShow(n){
+    n = ntClean(n);
+    if(!n || !ntBox) return ntHide();
+    var map = ntHideMap(), c = ntCode();
+    if(n.updatedAt && map[c] === n.updatedAt) return ntHide();     /* 이 기기에서 닫아 둔 공지 */
+    if(ntTagEl) ntTagEl.textContent = n.tag;
+    if(ntTxEl){ ntTxEl.textContent = n.text; ntTxEl.setAttribute('title', n.text); }
+    var was = ntBox.hidden;
+    ntBox.hidden = false;
+    if(was){ try{ if(page.classList.contains('on')) renderSched(); }catch(e){} }
+  }
+  function ntSave(n){
+    n = ntClean(n);
+    if(!n){ ntDel(NT_CACHE); return; }
+    ntSet(NT_CACHE, JSON.stringify({ code: ntCode(), notice: n }));
+  }
+  function ntFromCache(){
+    var c = ntJson(NT_CACHE, null);
+    if(!c || !c.notice || c.code !== ntCode()) return null;
+    return ntClean(c.notice);
+  }
+  function ntClear(){
+    ntDel(NT_CACHE);
+    ntHide();
+  }
+  function ntFetch(force){
+    var api = ntApi(), code = ntCode(), dev = ntDev();
+    if(!api || !code || !dev || !window.fetch) return;      /* 아직 인증 전 기기 — 조용히 넘어갑니다 */
+    if(ntBusy) return;
+    if(!force && Date.now() - ntLast < 15000) return;       /* 짧은 사이 여러 번 부르지 않습니다 */
+    ntBusy = true; ntLast = Date.now();
+    var url = api + '?action=notice'
+      + '&code=' + encodeURIComponent(code)
+      + '&deviceId=' + encodeURIComponent(dev)
+      + '&_=' + Date.now();
+    var ctrl = null, opts = { method: 'GET', cache: 'no-store', redirect: 'follow' };
+    try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
+    var timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} ntBusy = false; }, 9000);
+    fetch(url, opts)
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        clearTimeout(timer); ntBusy = false;
+        var body = String(txt).replace(/^\s*\)\]\}'[^\n]*\n/, ''), obj = null;
+        try{ obj = JSON.parse(body); }catch(e){}
+        if(!obj || typeof obj !== 'object') return;         /* 응답을 못 읽으면 지금 배너를 그대로 둡니다 */
+        if(obj.ok){ ntSave(obj.notice); ntShow(obj.notice); return; }
+        /* 초대코드가 회수·타 기기·잠김이면 배너와 사본을 함께 지웁니다(초대 잠금과 같은 판정) */
+        if(obj.reason === 'invalid' || obj.reason === 'already_used' || obj.reason === 'locked') ntClear();
+      })
+      .catch(function(){ clearTimeout(timer); ntBusy = false; });   /* 오프라인 — 받아 둔 배너 유지 */
+  }
+
+  /* 다른 화면(초대 잠금·회수)에서도 부를 수 있게 열어 둡니다 */
+  window.HomeNotice = { refresh: function(){ ntFetch(true); }, clear: ntClear };
+
+  if(ntX) ntX.addEventListener('click', function(e){
+    e.preventDefault();
+    var cur = ntJson(NT_CACHE, null), n = cur && cur.notice ? ntClean(cur.notice) : null;
+    if(n && n.updatedAt){
+      var map = ntHideMap();
+      map[ntCode()] = n.updatedAt;
+      ntSet(NT_HIDE, JSON.stringify(map));
+    }
+    ntHide();
+  });
+
+  (function ntBoot(){
+    var cached = ntFromCache();
+    if(cached) ntShow(cached);              /* 오프라인·첫 화면 — 받아 둔 공지를 먼저 그립니다 */
+    ntFetch(true);
+    setInterval(function(){ if(ntCode() && !document.hidden) ntFetch(true); }, NT_GAP);
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) ntFetch(false); });
+    window.addEventListener('focus', function(){ ntFetch(false); });
+    try{
+      window.addEventListener('storage', function(e){
+        if(e && e.key === NT_CACHE){ var c = ntFromCache(); if(c) ntShow(c); }
+      });
+    }catch(e){}
+  })();
+
   try{ render(); }catch(e){}
   try{ hqInit(); }catch(e){}
   /* 단가 변경 내역은 화면을 먼저 그린 뒤 조용히 채웁니다(못 읽어도 기존 문구가 남습니다) */
