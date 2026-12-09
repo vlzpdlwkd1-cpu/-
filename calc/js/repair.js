@@ -692,6 +692,7 @@
     idea:  { lab: '주제',      ph: '예: 02 예상수리비 · 05 유심 안내', msg: '제안할 곳을 주제에 적어 주세요' }
   };
   var repType = 'price';
+  var repOpenPart = '';   /* v219 — 제보 창을 열 때 넘겨받은 부품 key(퀵 뷰 등) */
   var repBtnEl = document.getElementById('rpReport');
   var repModal = document.getElementById('rpRepModal');
   var repTitleEl = document.getElementById('rpRepTitle');
@@ -799,8 +800,10 @@
     }
     repSetMsg('');
   }
-  function repOpen(type){
+  function repOpen(type, fromPart){
     if(!repModal) return;
+    /* v219 — 다른 화면(퀵 뷰)에서 고른 부품을 넘겨받으면 그 부품으로 창을 엽니다 */
+    repOpenPart = String(fromPart || '');
     repSetType(type || 'price');
     if(model){
       repModelEl.textContent = model.name + ' (' + model.model + ')';
@@ -814,8 +817,11 @@
           if(v && keys.indexOf(v) < 0 && priceOf(v)) keys.push(v);
         });
       }
-      /* v171 — 기본값은 '마지막으로 누른 부품'. 아무 부품도 누르지 않았으면 직접 고르게 합니다 */
-      var defKey = (lastPartKey && keys.indexOf(lastPartKey) >= 0) ? lastPartKey : '';
+      /* v171 — 기본값은 '마지막으로 누른 부품'. 아무 부품도 누르지 않았으면 직접 고르게 합니다
+         v219 — 퀵 뷰에서 그 부품을 보고 [제보하기]를 누른 경우는 그 부품이 먼저입니다 */
+      var want = (repOpenPart && keys.indexOf(repOpenPart) >= 0) ? repOpenPart : lastPartKey;
+      var defKey = (want && keys.indexOf(want) >= 0) ? want : '';
+      repOpenPart = '';
       repPartEl.innerHTML = '<option value="">부품 선택 안 함 (직접 선택)</option>' + keys.map(function(k2){
         return '<option value="' + k2 + '">' + labelOf(k2) + ' · ' + won(priceOf(k2)) + '원</option>';
       }).join('');

@@ -664,7 +664,12 @@
     }
     if(act === 'report'){
       closePanel(false);
-      if(window.__priceReport && window.__priceReport.open){ window.__priceReport.open('price'); }
+      /* v219 — 퀵 뷰에서 마지막으로 고른 카드의 부품을 제보 창 기본값으로 넘깁니다
+         (02 화면에서 액정을 보다 왔더라도, 배터리를 보다 제보하면 배터리로 접수되게).
+         카드 key 'screen' 은 02 화면의 'main'(전면 액정)과 같은 부품입니다. */
+      var qp = picks.length ? picks[picks.length - 1] : '';
+      if(qp === 'screen') qp = 'main';
+      if(window.__priceReport && window.__priceReport.open){ window.__priceReport.open('price', qp); }
       return;
     }
   });

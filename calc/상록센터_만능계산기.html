@@ -22620,6 +22620,7 @@ window.VisitPing = (function(){
     idea:  { lab: '주제',      ph: '예: 02 예상수리비 · 05 유심 안내', msg: '제안할 곳을 주제에 적어 주세요' }
   };
   var repType = 'price';
+  var repOpenPart = '';   /* v219 — 제보 창을 열 때 넘겨받은 부품 key(퀵 뷰 등) */
   var repBtnEl = document.getElementById('rpReport');
   var repModal = document.getElementById('rpRepModal');
   var repTitleEl = document.getElementById('rpRepTitle');
@@ -22727,8 +22728,10 @@ window.VisitPing = (function(){
     }
     repSetMsg('');
   }
-  function repOpen(type){
+  function repOpen(type, fromPart){
     if(!repModal) return;
+    /* v219 — 다른 화면(퀵 뷰)에서 고른 부품을 넘겨받으면 그 부품으로 창을 엽니다 */
+    repOpenPart = String(fromPart || '');
     repSetType(type || 'price');
     if(model){
       repModelEl.textContent = model.name + ' (' + model.model + ')';
@@ -22742,8 +22745,11 @@ window.VisitPing = (function(){
           if(v && keys.indexOf(v) < 0 && priceOf(v)) keys.push(v);
         });
       }
-      /* v171 — 기본값은 '마지막으로 누른 부품'. 아무 부품도 누르지 않았으면 직접 고르게 합니다 */
-      var defKey = (lastPartKey && keys.indexOf(lastPartKey) >= 0) ? lastPartKey : '';
+      /* v171 — 기본값은 '마지막으로 누른 부품'. 아무 부품도 누르지 않았으면 직접 고르게 합니다
+         v219 — 퀵 뷰에서 그 부품을 보고 [제보하기]를 누른 경우는 그 부품이 먼저입니다 */
+      var want = (repOpenPart && keys.indexOf(repOpenPart) >= 0) ? repOpenPart : lastPartKey;
+      var defKey = (want && keys.indexOf(want) >= 0) ? want : '';
+      repOpenPart = '';
       repPartEl.innerHTML = '<option value="">부품 선택 안 함 (직접 선택)</option>' + keys.map(function(k2){
         return '<option value="' + k2 + '">' + labelOf(k2) + ' · ' + won(priceOf(k2)) + '원</option>';
       }).join('');
@@ -23964,7 +23970,12 @@ window.VisitPing = (function(){
     }
     if(act === 'report'){
       closePanel(false);
-      if(window.__priceReport && window.__priceReport.open){ window.__priceReport.open('price'); }
+      /* v219 — 퀵 뷰에서 마지막으로 고른 카드의 부품을 제보 창 기본값으로 넘깁니다
+         (02 화면에서 액정을 보다 왔더라도, 배터리를 보다 제보하면 배터리로 접수되게).
+         카드 key 'screen' 은 02 화면의 'main'(전면 액정)과 같은 부품입니다. */
+      var qp = picks.length ? picks[picks.length - 1] : '';
+      if(qp === 'screen') qp = 'main';
+      if(window.__priceReport && window.__priceReport.open){ window.__priceReport.open('price', qp); }
       return;
     }
   });
