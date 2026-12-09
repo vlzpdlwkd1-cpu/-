@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v216';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v217';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,13 +12,13 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.1.6 · 이번 버전에 담긴 것 ──
+  /* ── v2.1.7 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🗓️ 00 홈 일정 카드 — 위젯에서도 목록이 스크롤되지 않습니다',
-    '📅 일정이 많으면 두 줄 + `외 N개 더`로 보여 줍니다',
-    '↕️ 창을 키우면 들어가는 만큼 줄이 늘어납니다',
-    '🎉 발송 마감 · 착하기간 칸과 카드 높이는 그대로'
+    '📱 02 예상수리비에 SM-M 6종 추가 — 점프3 · 버디2 · M20 · 와이드9 · 와이드7 · M12',
+    '💡 액정 반납/미반납 · 배터리 · 후면 · 메인보드 용량별 공식 단가 그대로',
+    '🔢 SM-M 10종을 숫자 내림차순으로 정리 (단가표 전체 124종)',
+    '📋 [변동 내역]에 신규 편입 6종 기록'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');

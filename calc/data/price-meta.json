@@ -1,7 +1,7 @@
 {
   "basis": "2026-12-09",
   "checked": "2026-12-09",
-  "models": 118,
+  "models": 124,
   "source": "삼성전자서비스 AI CS Bot 공개 단가 (chat?channel_id=PCB)",
   "schedule": "매주 월요일 자동 대조",
   "note": "basis=단가 기준일(값을 모은 날) · checked=최근 대조일(공식 공개 단가와 다시 맞춰 본 날)"

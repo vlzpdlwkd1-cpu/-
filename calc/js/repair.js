@@ -144,10 +144,10 @@
   /* 계열별 정렬 — A·갤럭시Tab 은 수집 원본 순서가 뒤섞여 있어 직접 지정 (v75 → v111 → v114 재정렬)
      · A: 모델 코드 접두사 묶음(SM-A → SM-M → SM-G) 안에서 숫자 내림차순
        SM-A826S(퀀텀2) → SM-A716S(A 퀀텀) → 퀀텀6 → 퀀텀5 → 퀀텀4 → A53 5G → … → A10e →
-       SM-M(퀀텀3 · 점프4 · 점프2 · 와이드8) → SM-G(A9 Pro · A8 Star · 엑스커버5)
+       SM-M(퀀텀3 · 점프3·점프4·점프2 · 버디2 · M20 · 와이드9·와이드8·와이드7 · M12) → SM-G(A9 Pro · A8 Star · 엑스커버5)
      · TAB: 탭 S 최신 내림차순(S11 Ultra → S4, 같은 세대는 5G → Wi-Fi) 다음 탭 A(A8 → A6 With S Pen) → data/repair-prices.json 과 같은 순서 */
   var ORDER = {
-    A: ['SM-A826S','SM-A716S','SM-A566S','SM-A556S','SM-A546S','SM-A536N','SM-A528N','SM-A516N','SM-A426N','SM-A366N','SM-A356N','SM-A346N','SM-A336N','SM-A325N','SM-A315N','SM-A256N','SM-A245N','SM-A235N','SM-A217N','SM-A175N','SM-A166L','SM-A165N','SM-A156L','SM-A155N','SM-A125N','SM-A102N','SM-M536S','SM-M366K','SM-M336K','SM-M166S','SM-G887N','SM-G885S','SM-G525N'],
+    A: ['SM-A826S','SM-A716S','SM-A566S','SM-A556S','SM-A546S','SM-A536N','SM-A528N','SM-A516N','SM-A426N','SM-A366N','SM-A356N','SM-A346N','SM-A336N','SM-A325N','SM-A315N','SM-A256N','SM-A245N','SM-A235N','SM-A217N','SM-A175N','SM-A166L','SM-A165N','SM-A156L','SM-A155N','SM-A125N','SM-A102N','SM-M536S','SM-M446K','SM-M366K','SM-M336K','SM-M236L','SM-M205N','SM-M176S','SM-M166S','SM-M156S','SM-M127N','SM-G887N','SM-G885S','SM-G525N'],
     TAB: ['SM-X936N','SM-X930','SM-X736N','SM-X730','SM-X926N','SM-X920N','SM-X826N','SM-X820N','SM-X626N','SM-X620N','SM-X526N','SM-X520N','SM-X406N','SM-X400','SM-X910N','SM-X810N','SM-X710N','SM-X900N','SM-X800N','SM-X700N','SM-T976N','SM-T970N','SM-T870N','SM-T733N','SM-T736N','SM-T865N','SM-T860N','SM-P615N','SM-P610','SM-T725N','SM-T720N','SM-T835N','SM-X210','SM-X200N','SM-X205N','SM-T595N','SM-T515N','SM-T385','SM-P580N']
   };
   function seriesList(ser){
