@@ -325,17 +325,24 @@
   function sumInfo(){
     var d = lastD;
     if(!d || !picks.length) return null;
-    var gross = 0, lines = [], bases = [], i, k, v, line;
+    var gross = 0, lines = [], bases = [], kept = [], i, k, v, line;
     for(i = 0; i < picks.length; i++){
       k = picks[i];
       v = cardAmount(d, k);
-      if(!(v > 0)) continue;
+      if(!(v > 0)) continue;        /* 이 기종에 없는 카드(예: 서브 액정)는 합계에서 뺍니다 */
       gross += v;
+      kept.push(k);
       line = lineOf(d, k);
       if(line) lines.push(line);
       if(CARD_BASE[k]) bases.push(CARD_BASE[k]);
     }
     if(!lines.length) return null;
+    /* 기종을 바꿔 사라진 카드는 선택 목록에서도 정리합니다(개수 표시가 어김이지 않게) */
+    if(kept.length !== picks.length){
+      picks = kept;
+      pickOn = {};
+      for(i = 0; i < kept.length; i++) pickOn[kept[i]] = true;
+    }
     var cut = 0;
     if(bases.length > 1 && window.__repairCombo){
       cut = Number(window.__repairCombo(cur, bases, cap)) || 0;
