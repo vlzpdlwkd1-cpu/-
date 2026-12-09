@@ -308,6 +308,7 @@
     { sub:'dgopt',     label:'개발자 옵션',              keys:'개발자 옵션 디버그 애니메이션 usb' },
     { sub:'secunlock', label:'보안솔루션해제 (수리모드)', keys:'보안솔루션 해제 수리모드 잠금 frp 녹스' },
     { sub:'watch',     label:'워치 번호공유',            keys:'워치 번호공유 원넘버 웨어러블' },
+    { sub:'usimcode',  label:'유심 각인 모델 확인',       keys:'유심트레이 각인 모델코드 4글자 변환 fgca f731 플립5' },
     { sub:'glossary',  label:'서비스 용어집',            keys:'용어집 용어 단어 사전' }
   ];
   function secureTerms(){

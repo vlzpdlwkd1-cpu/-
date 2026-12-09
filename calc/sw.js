@@ -31,6 +31,7 @@ const CORE = [
   './js/receipt.js',
   './js/repair.js',
   './js/quickview.js',
+  './js/usimcode.js',
   './js/plain-copy.js',
   './js/parking.js',
   './js/edu.js',

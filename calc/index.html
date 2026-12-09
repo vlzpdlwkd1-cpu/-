@@ -840,6 +840,7 @@
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="dgopt" title="개발자 옵션 · 안드로이드">개발자 옵션</button>
         <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="secunlock" title="보안솔루션해제 · 수리모드"><span class="nw">보안솔루션해제</span><span class="nw">(수리모드)</span></button>
         <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="watch" title="⌚ 워치 번호공유 · 통신사별 동작 비교"><span class="nw">⌚ 워치</span><span class="nw">번호공유</span></button>
+        <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="usimcode" title="유심트레이 각인 4글자로 기종 확인 (v211)"><span class="nw">유심 각인</span> <span class="nw">모델 확인</span></button>
         <!-- 새 유용한 정보 서브 탭은 이 줄 위에 추가 (서비스 용어집은 항상 맨 마지막 고정) -->
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="glossary">서비스 용어집</button>
       </nav>
@@ -2434,6 +2435,56 @@
         <p class="wn-note"><b>번호공유</b>는 워치가 모바일 기기 번호를 그대로 쓰는 서비스입니다. BT를 끊으면 워치가 자기 모뎀으로 동작하고, 어느 쪽에서 걸었는지는 상대 기기에 보이지 않을 수 있습니다(<b>워치/단말기 확인 안됨</b>). <b>[FW]</b>는 워치 번호로 온 문자를 모바일 기기에서 전달받은 표시입니다.</p>
       </div>
 
+      <!-- v211 — 유심트레이 각인으로 모델 확인 (동료 제보: 각인 4글자를 모델코드로) -->
+      <div class="isub scroll" id="isub-usimcode" role="tabpanel" aria-label="유심트레이 각인으로 기종 확인">
+        <header class="snps-head">
+          <div class="t"><span class="dot"></span>유심트레이 각인 · 모델 확인</div>
+          <span class="side uside">4글자 → 모델코드</span>
+        </header>
+
+        <article class="uc-card">
+          <div class="uc-h">
+            <h3>각인 글자 → 숫자</h3>
+            <span class="uc-tag">첫 글자는 접두어 그대로</span>
+          </div>
+          <div class="uc-map" role="list" aria-label="각인 변환표 A~I = 1~9">
+            <span class="uc-cell" role="listitem"><b>A</b><i>1</i></span>
+            <span class="uc-cell" role="listitem"><b>B</b><i>2</i></span>
+            <span class="uc-cell" role="listitem"><b>C</b><i>3</i></span>
+            <span class="uc-cell" role="listitem"><b>D</b><i>4</i></span>
+            <span class="uc-cell" role="listitem"><b>E</b><i>5</i></span>
+            <span class="uc-cell" role="listitem"><b>F</b><i>6</i></span>
+            <span class="uc-cell" role="listitem"><b>G</b><i>7</i></span>
+            <span class="uc-cell" role="listitem"><b>H</b><i>8</i></span>
+            <span class="uc-cell" role="listitem"><b>I</b><i>9</i></span>
+          </div>
+          <p class="uc-ex">
+            <span class="uc-ex-i">FGCA</span><span class="uc-arrow" aria-hidden="true">→</span><b>F731</b>
+            <em>F + G(7) + C(3) + A(1) · SM-F731N 갤럭시 Z 플립5</em>
+          </p>
+        </article>
+
+        <article class="uc-card uc-live">
+          <div class="uc-h">
+            <h3>각인 넣으면 바로 변환</h3>
+            <span class="uc-tag">숫자 섞여도 그대로</span>
+          </div>
+          <div class="uc-in">
+            <input id="ucQ" class="uc-q" type="text" inputmode="text" maxlength="10" autocomplete="off"
+                   spellcheck="false" placeholder="예: FGCA" aria-label="유심트레이 각인 입력">
+            <button id="ucClear" class="uc-clr" type="button" aria-label="입력 지우기">✕</button>
+          </div>
+          <div class="uc-out">
+            <div class="uc-code" id="ucCode" aria-live="polite">—</div>
+            <div class="uc-model" id="ucModel">각인 4글자를 넣으면 모델을 찾아 드립니다</div>
+            <div class="uc-hits" id="ucHits" hidden></div>
+            <button class="uc-go" id="ucGo" type="button" hidden>02 예상수리비 바로 가기</button>
+          </div>
+        </article>
+
+        <p class="uc-note">※ 첫 글자(F·S·A·M…)는 모델 접두어라 그대로 두고, 뒤 글자만 A=1 … I=9로 바꿉니다. 숫자가 섞여 있으면 그대로 통과합니다(예: <b>F731</b> → F731).</p>
+      </div>
+
       <!-- GLOSSARY-SECURE:START -->
       <!-- [용어집] 서비스 용어집 357개 — 초대코드 인증 기기만 서버(SecureData)에서 받아 표시(v123) -->
       <div class="isub" id="isub-glossary" role="tabpanel" aria-label="서비스 용어집">
@@ -3195,6 +3246,8 @@
     <div class="rcpt-scroll">
       <div class="rcpt-paper" id="rcptPaper"></div>
     </div>
+    <!-- v211 — 흐리게 찍힌다는 현장 피드백: 인쇄 농도 안내 한 줄(종이에는 안 찍힘) -->
+    <p class="rcpt-tip" id="rcptTip">💡 흐리게 나오면: 앱 [업데이트 확인] 후, 프린터 속성에서 인쇄 농도(진하기)를 높여 주세요.</p>
     <div class="rcpt-foot">
       <button class="rcpt-b pri" type="button" id="rcptPrint">🖨️ 바로 인쇄</button>
       <button class="rcpt-b" type="button" id="rcptClose">닫기</button>
@@ -3256,6 +3309,7 @@ if('serviceWorker' in navigator){
 
 <!-- v135 — 모바일 한 손 퀵 뷰 (repair.js 의 단가표를 그대로 읽어 그립니다) -->
 <script src="./js/quickview.js?v=v211"></script>
+<script src="./js/usimcode.js?v=v211"></script>
 
 <script src="./js/plain-copy.js?v=v211"></script>
 

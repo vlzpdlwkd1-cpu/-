@@ -2583,6 +2583,68 @@
     .wn-keys li{font-size:10.8px}
   }
 
+  /* ── v211 · 유용한 정보 > 유심 각인 모델 확인 (각인 4글자 → 모델코드) ── */
+  #isub-usimcode{gap:7px}
+  .uc-card{
+    display:flex;flex-direction:column;gap:7px;padding:9px 10px 10px;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+  }
+  .uc-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .uc-h h3{margin:0;font-size:11.5px;font-weight:800;letter-spacing:-.03em;color:var(--ink);word-break:keep-all}
+  .uc-tag{
+    margin-left:auto;font-size:9px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;color:var(--ink-faint);
+    background:rgba(34,48,73,.05);border:1px solid rgba(34,48,73,.12);border-radius:999px;padding:2px 7px;
+  }
+  .uc-map{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+  .uc-cell{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    padding:4px 0 5px;border-radius:9px;background:rgba(233,241,254,.7);border:1px solid var(--accent-line);
+  }
+  .uc-cell b{font-size:11.5px;font-weight:900;line-height:1;color:var(--ink);letter-spacing:-.02em}
+  .uc-cell i{font-style:normal;font-size:10.5px;font-weight:900;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+  .uc-ex{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;margin:0;padding:7px 9px;border-radius:10px;
+    background:rgba(255,255,255,.86);border:1px dashed var(--accent-line)}
+  .uc-ex-i{font-size:11px;font-weight:900;letter-spacing:.08em;color:var(--ink-dim);font-variant-numeric:tabular-nums}
+  .uc-arrow{font-size:10px;font-weight:900;color:var(--ink-faint)}
+  .uc-ex b{font-size:15px;font-weight:900;letter-spacing:.04em;color:var(--accent);font-variant-numeric:tabular-nums}
+  .uc-ex em{flex:1 0 100%;font-style:normal;font-size:9.5px;font-weight:800;color:var(--ink-faint);letter-spacing:-.02em;line-height:1.4}
+  .uc-in{position:relative;display:flex;align-items:center}
+  .uc-q{
+    width:100%;box-sizing:border-box;font:inherit;font-size:17px;font-weight:900;letter-spacing:.14em;
+    color:var(--ink);background:#fff;border:1.5px solid var(--accent-line);border-radius:12px;
+    padding:9px 38px 9px 12px;text-transform:uppercase;font-variant-numeric:tabular-nums;
+  }
+  .uc-q::placeholder{letter-spacing:.1em;font-weight:800;color:var(--ink-faint);text-transform:none}
+  .uc-q:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(30,86,196,.12)}
+  .uc-clr{
+    position:absolute;right:7px;width:22px;height:22px;border-radius:50%;border:0;padding:0;
+    background:rgba(34,48,73,.08);color:var(--ink-dim);font-size:11px;font-weight:900;line-height:22px;text-align:center;
+  }
+  .uc-clr:active{background:rgba(34,48,73,.16)}
+  .uc-out{display:flex;flex-direction:column;gap:5px;padding:8px 9px 9px;border-radius:11px;
+    background:rgba(233,241,254,.6);border:1px solid var(--accent-line)}
+  .uc-code{font-size:19px;font-weight:900;letter-spacing:.1em;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.15}
+  .uc-model{font-size:11px;font-weight:800;color:var(--ink-2);line-height:1.4;letter-spacing:-.02em;word-break:keep-all}
+  .uc-model b{color:var(--ink);font-weight:900}
+  .uc-model.bad{color:#8A5A12}
+  .uc-hits{display:flex;flex-direction:column;gap:3px}
+  .uc-hits[hidden]{display:none!important}
+  .uc-hit{display:flex;align-items:baseline;gap:6px;font-size:10px;font-weight:800;color:var(--ink-dim);letter-spacing:-.02em}
+  .uc-hit b{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+  .uc-go{
+    margin-top:1px;border:0;border-radius:10px;padding:9px 12px;font:inherit;font-size:11.5px;font-weight:900;color:#fff;
+    background:linear-gradient(180deg,var(--accent-2),var(--accent));box-shadow:0 6px 14px -10px rgba(30,86,196,.95);
+  }
+  .uc-go[hidden]{display:none!important}
+  .uc-go:active{transform:scale(.99)}
+  .uc-note{margin:0;padding:0 2px;font-size:9px;font-weight:700;line-height:1.45;color:var(--ink-faint);letter-spacing:-.01em;word-break:keep-all}
+  .uc-note b{color:var(--ink-dim);font-weight:900}
+  @media (min-width:760px){
+    .uc-code{font-size:22px}
+    .uc-model{font-size:12px}
+    .uc-ex b{font-size:17px}
+  }
+
   /* ===== GLOSSARY-SECURE:START ===== */
   /* ══════════ 서브 탭 10개 · 좌우 폭이 좁으면 5개씩 2줄로 줄바꿈 (폰·미니창 공통) ══════════ */
   @media (max-width:900px){
@@ -5200,6 +5262,9 @@
   .rcpt-paper{width:72mm;max-width:100%;margin:0 auto;background:#fff;
     box-shadow:0 8px 22px -12px rgba(10,24,50,.5)}
   .rcpt-foot{flex:none;display:flex;gap:8px;padding:10px 12px 8px;border-top:1px solid var(--line)}
+  /* v211 — 인쇄 농도 안내 한 줄(미리보기에서만 · 종이에는 안 찍힘) */
+  .rcpt-tip{flex:none;margin:0;padding:8px 12px 0;font-size:9.5px;font-weight:800;line-height:1.35;
+    color:#8A5A12;letter-spacing:-.01em;word-break:keep-all}
   .rcpt-b{flex:1 1 0;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;
     font-size:12.5px;font-weight:900;letter-spacing:-.03em;color:var(--ink);padding:10px 8px}
   .rcpt-b.pri{border-color:transparent;background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff}
@@ -5214,13 +5279,14 @@
      · 맨 아래는 종이 여백 5mm + 인쇄 여백 6mm — 절단선에 기준 문구가 잘리지 않게. */
   .rcpt-paper{color:#000;padding:2mm 0 5mm;
     font-family:'Gulim','굴림','Dotum','돋움','Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif;
-    font-size:12px;font-weight:700;line-height:1.34;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+    font-size:12px;font-weight:800;line-height:1.34;font-variant-numeric:tabular-nums;letter-spacing:-.01em;
+    -webkit-text-stroke:.35px #000}
   .rc-tbl{width:100%;border-collapse:collapse;table-layout:fixed;border:3px solid #000}
   .rc-tbl .rc-c1{width:17mm}
   .rc-tbl .rc-c2{width:28mm}
   .rc-tbl td{border:2px solid #000;padding:1.3mm 1mm;vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere}
-  .rc-tbl .rc-t{text-align:center;font-size:16.5px;font-weight:800;letter-spacing:.1em;padding:2mm 1mm;
-    white-space:nowrap;-webkit-text-stroke:.2px #000}
+  .rc-tbl .rc-t{text-align:center;font-size:16.5px;font-weight:900;letter-spacing:.1em;padding:2mm 1mm;
+    white-space:nowrap;-webkit-text-stroke:.5px #000}
   .rc-tbl .rc-l{font-weight:700;letter-spacing:0;text-align:center}
   .rc-tbl .rc-nw{white-space:nowrap;font-size:11px}
   .rc-tbl .rc-mid{line-height:1.7;font-size:12px}
@@ -5231,11 +5297,11 @@
   /* v210 — 합계 뒤 '비교' 묶음의 작은 머리줄 */
   .rc-tbl .rc-sec{text-align:left;font-size:10.5px;font-weight:700;letter-spacing:-.01em;
     padding:.9mm 1.2mm;line-height:1.25}
-  .rc-tbl .rc-num{text-align:right;font-weight:800;font-size:15px;letter-spacing:0;white-space:nowrap;
-    padding-right:1.6mm;-webkit-text-stroke:.2px #000}
+  .rc-tbl .rc-num{text-align:right;font-weight:900;font-size:15px;letter-spacing:0;white-space:nowrap;
+    padding-right:1.6mm;-webkit-text-stroke:.5px #000}
   .rc-tbl .rc-num.rc-neg{font-size:13.5px}
   /* 총 합계·고객 부담가 — 위선을 굵게 그어 합계임을 보이게 */
-  .rc-tbl .rc-total{border-top:3px solid #000!important;font-weight:800;font-size:11.5px}
+  .rc-tbl .rc-total{border-top:3px solid #000!important;font-weight:900;font-size:11.5px}
   .rc-tbl .rc-sum{border-top:3px solid #000!important}
   .rc-tbl .rc-parts{font-size:12px}
   .rc-tbl .rc-d{font-size:10.5px;font-weight:700;line-height:1.42;letter-spacing:-.01em}
@@ -5258,6 +5324,7 @@
     body.rcpt-print .rcpt-scrim,
     body.rcpt-print .rcpt-head,
     body.rcpt-print .rcpt-foot,
+    body.rcpt-print .rcpt-tip,
     body.rcpt-print .rcpt-note{display:none!important}
     body.rcpt-print .rcpt-box{display:block!important;width:auto!important;max-width:none!important;
       max-height:none!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;background:#fff!important}

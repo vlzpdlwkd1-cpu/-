@@ -15,6 +15,7 @@
     dgopt: document.getElementById('isub-dgopt'),
     secunlock: document.getElementById('isub-secunlock'),
     watch: document.getElementById('isub-watch'),
+    usimcode: document.getElementById('isub-usimcode'),
     glossary: document.getElementById('isub-glossary')
   };
   const SUB_KEY = 'sangrokLastSubtab';

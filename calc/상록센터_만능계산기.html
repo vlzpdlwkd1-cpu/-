@@ -2593,6 +2593,68 @@
     .wn-keys li{font-size:10.8px}
   }
 
+  /* ── v211 · 유용한 정보 > 유심 각인 모델 확인 (각인 4글자 → 모델코드) ── */
+  #isub-usimcode{gap:7px}
+  .uc-card{
+    display:flex;flex-direction:column;gap:7px;padding:9px 10px 10px;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+  }
+  .uc-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .uc-h h3{margin:0;font-size:11.5px;font-weight:800;letter-spacing:-.03em;color:var(--ink);word-break:keep-all}
+  .uc-tag{
+    margin-left:auto;font-size:9px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;color:var(--ink-faint);
+    background:rgba(34,48,73,.05);border:1px solid rgba(34,48,73,.12);border-radius:999px;padding:2px 7px;
+  }
+  .uc-map{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+  .uc-cell{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    padding:4px 0 5px;border-radius:9px;background:rgba(233,241,254,.7);border:1px solid var(--accent-line);
+  }
+  .uc-cell b{font-size:11.5px;font-weight:900;line-height:1;color:var(--ink);letter-spacing:-.02em}
+  .uc-cell i{font-style:normal;font-size:10.5px;font-weight:900;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+  .uc-ex{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;margin:0;padding:7px 9px;border-radius:10px;
+    background:rgba(255,255,255,.86);border:1px dashed var(--accent-line)}
+  .uc-ex-i{font-size:11px;font-weight:900;letter-spacing:.08em;color:var(--ink-dim);font-variant-numeric:tabular-nums}
+  .uc-arrow{font-size:10px;font-weight:900;color:var(--ink-faint)}
+  .uc-ex b{font-size:15px;font-weight:900;letter-spacing:.04em;color:var(--accent);font-variant-numeric:tabular-nums}
+  .uc-ex em{flex:1 0 100%;font-style:normal;font-size:9.5px;font-weight:800;color:var(--ink-faint);letter-spacing:-.02em;line-height:1.4}
+  .uc-in{position:relative;display:flex;align-items:center}
+  .uc-q{
+    width:100%;box-sizing:border-box;font:inherit;font-size:17px;font-weight:900;letter-spacing:.14em;
+    color:var(--ink);background:#fff;border:1.5px solid var(--accent-line);border-radius:12px;
+    padding:9px 38px 9px 12px;text-transform:uppercase;font-variant-numeric:tabular-nums;
+  }
+  .uc-q::placeholder{letter-spacing:.1em;font-weight:800;color:var(--ink-faint);text-transform:none}
+  .uc-q:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(30,86,196,.12)}
+  .uc-clr{
+    position:absolute;right:7px;width:22px;height:22px;border-radius:50%;border:0;padding:0;
+    background:rgba(34,48,73,.08);color:var(--ink-dim);font-size:11px;font-weight:900;line-height:22px;text-align:center;
+  }
+  .uc-clr:active{background:rgba(34,48,73,.16)}
+  .uc-out{display:flex;flex-direction:column;gap:5px;padding:8px 9px 9px;border-radius:11px;
+    background:rgba(233,241,254,.6);border:1px solid var(--accent-line)}
+  .uc-code{font-size:19px;font-weight:900;letter-spacing:.1em;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1.15}
+  .uc-model{font-size:11px;font-weight:800;color:var(--ink-2);line-height:1.4;letter-spacing:-.02em;word-break:keep-all}
+  .uc-model b{color:var(--ink);font-weight:900}
+  .uc-model.bad{color:#8A5A12}
+  .uc-hits{display:flex;flex-direction:column;gap:3px}
+  .uc-hits[hidden]{display:none!important}
+  .uc-hit{display:flex;align-items:baseline;gap:6px;font-size:10px;font-weight:800;color:var(--ink-dim);letter-spacing:-.02em}
+  .uc-hit b{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+  .uc-go{
+    margin-top:1px;border:0;border-radius:10px;padding:9px 12px;font:inherit;font-size:11.5px;font-weight:900;color:#fff;
+    background:linear-gradient(180deg,var(--accent-2),var(--accent));box-shadow:0 6px 14px -10px rgba(30,86,196,.95);
+  }
+  .uc-go[hidden]{display:none!important}
+  .uc-go:active{transform:scale(.99)}
+  .uc-note{margin:0;padding:0 2px;font-size:9px;font-weight:700;line-height:1.45;color:var(--ink-faint);letter-spacing:-.01em;word-break:keep-all}
+  .uc-note b{color:var(--ink-dim);font-weight:900}
+  @media (min-width:760px){
+    .uc-code{font-size:22px}
+    .uc-model{font-size:12px}
+    .uc-ex b{font-size:17px}
+  }
+
   /* ===== GLOSSARY-SECURE:START ===== */
   /* ══════════ 서브 탭 10개 · 좌우 폭이 좁으면 5개씩 2줄로 줄바꿈 (폰·미니창 공통) ══════════ */
   @media (max-width:900px){
@@ -5210,6 +5272,9 @@
   .rcpt-paper{width:72mm;max-width:100%;margin:0 auto;background:#fff;
     box-shadow:0 8px 22px -12px rgba(10,24,50,.5)}
   .rcpt-foot{flex:none;display:flex;gap:8px;padding:10px 12px 8px;border-top:1px solid var(--line)}
+  /* v211 — 인쇄 농도 안내 한 줄(미리보기에서만 · 종이에는 안 찍힘) */
+  .rcpt-tip{flex:none;margin:0;padding:8px 12px 0;font-size:9.5px;font-weight:800;line-height:1.35;
+    color:#8A5A12;letter-spacing:-.01em;word-break:keep-all}
   .rcpt-b{flex:1 1 0;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;
     font-size:12.5px;font-weight:900;letter-spacing:-.03em;color:var(--ink);padding:10px 8px}
   .rcpt-b.pri{border-color:transparent;background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff}
@@ -5224,13 +5289,14 @@
      · 맨 아래는 종이 여백 5mm + 인쇄 여백 6mm — 절단선에 기준 문구가 잘리지 않게. */
   .rcpt-paper{color:#000;padding:2mm 0 5mm;
     font-family:'Gulim','굴림','Dotum','돋움','Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif;
-    font-size:12px;font-weight:700;line-height:1.34;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+    font-size:12px;font-weight:800;line-height:1.34;font-variant-numeric:tabular-nums;letter-spacing:-.01em;
+    -webkit-text-stroke:.35px #000}
   .rc-tbl{width:100%;border-collapse:collapse;table-layout:fixed;border:3px solid #000}
   .rc-tbl .rc-c1{width:17mm}
   .rc-tbl .rc-c2{width:28mm}
   .rc-tbl td{border:2px solid #000;padding:1.3mm 1mm;vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere}
-  .rc-tbl .rc-t{text-align:center;font-size:16.5px;font-weight:800;letter-spacing:.1em;padding:2mm 1mm;
-    white-space:nowrap;-webkit-text-stroke:.2px #000}
+  .rc-tbl .rc-t{text-align:center;font-size:16.5px;font-weight:900;letter-spacing:.1em;padding:2mm 1mm;
+    white-space:nowrap;-webkit-text-stroke:.5px #000}
   .rc-tbl .rc-l{font-weight:700;letter-spacing:0;text-align:center}
   .rc-tbl .rc-nw{white-space:nowrap;font-size:11px}
   .rc-tbl .rc-mid{line-height:1.7;font-size:12px}
@@ -5241,11 +5307,11 @@
   /* v210 — 합계 뒤 '비교' 묶음의 작은 머리줄 */
   .rc-tbl .rc-sec{text-align:left;font-size:10.5px;font-weight:700;letter-spacing:-.01em;
     padding:.9mm 1.2mm;line-height:1.25}
-  .rc-tbl .rc-num{text-align:right;font-weight:800;font-size:15px;letter-spacing:0;white-space:nowrap;
-    padding-right:1.6mm;-webkit-text-stroke:.2px #000}
+  .rc-tbl .rc-num{text-align:right;font-weight:900;font-size:15px;letter-spacing:0;white-space:nowrap;
+    padding-right:1.6mm;-webkit-text-stroke:.5px #000}
   .rc-tbl .rc-num.rc-neg{font-size:13.5px}
   /* 총 합계·고객 부담가 — 위선을 굵게 그어 합계임을 보이게 */
-  .rc-tbl .rc-total{border-top:3px solid #000!important;font-weight:800;font-size:11.5px}
+  .rc-tbl .rc-total{border-top:3px solid #000!important;font-weight:900;font-size:11.5px}
   .rc-tbl .rc-sum{border-top:3px solid #000!important}
   .rc-tbl .rc-parts{font-size:12px}
   .rc-tbl .rc-d{font-size:10.5px;font-weight:700;line-height:1.42;letter-spacing:-.01em}
@@ -5268,6 +5334,7 @@
     body.rcpt-print .rcpt-scrim,
     body.rcpt-print .rcpt-head,
     body.rcpt-print .rcpt-foot,
+    body.rcpt-print .rcpt-tip,
     body.rcpt-print .rcpt-note{display:none!important}
     body.rcpt-print .rcpt-box{display:block!important;width:auto!important;max-width:none!important;
       max-height:none!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;background:#fff!important}
@@ -9193,6 +9260,7 @@ window.__SB_DATA__ = {"repair-prices":[
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="dgopt" title="개발자 옵션 · 안드로이드">개발자 옵션</button>
         <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="secunlock" title="보안솔루션해제 · 수리모드"><span class="nw">보안솔루션해제</span><span class="nw">(수리모드)</span></button>
         <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="watch" title="⌚ 워치 번호공유 · 통신사별 동작 비교"><span class="nw">⌚ 워치</span><span class="nw">번호공유</span></button>
+        <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="usimcode" title="유심트레이 각인 4글자로 기종 확인 (v211)"><span class="nw">유심 각인</span> <span class="nw">모델 확인</span></button>
         <!-- 새 유용한 정보 서브 탭은 이 줄 위에 추가 (서비스 용어집은 항상 맨 마지막 고정) -->
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="glossary">서비스 용어집</button>
       </nav>
@@ -10787,6 +10855,56 @@ window.__SB_DATA__ = {"repair-prices":[
         <p class="wn-note"><b>번호공유</b>는 워치가 모바일 기기 번호를 그대로 쓰는 서비스입니다. BT를 끊으면 워치가 자기 모뎀으로 동작하고, 어느 쪽에서 걸었는지는 상대 기기에 보이지 않을 수 있습니다(<b>워치/단말기 확인 안됨</b>). <b>[FW]</b>는 워치 번호로 온 문자를 모바일 기기에서 전달받은 표시입니다.</p>
       </div>
 
+      <!-- v211 — 유심트레이 각인으로 모델 확인 (동료 제보: 각인 4글자를 모델코드로) -->
+      <div class="isub scroll" id="isub-usimcode" role="tabpanel" aria-label="유심트레이 각인으로 기종 확인">
+        <header class="snps-head">
+          <div class="t"><span class="dot"></span>유심트레이 각인 · 모델 확인</div>
+          <span class="side uside">4글자 → 모델코드</span>
+        </header>
+
+        <article class="uc-card">
+          <div class="uc-h">
+            <h3>각인 글자 → 숫자</h3>
+            <span class="uc-tag">첫 글자는 접두어 그대로</span>
+          </div>
+          <div class="uc-map" role="list" aria-label="각인 변환표 A~I = 1~9">
+            <span class="uc-cell" role="listitem"><b>A</b><i>1</i></span>
+            <span class="uc-cell" role="listitem"><b>B</b><i>2</i></span>
+            <span class="uc-cell" role="listitem"><b>C</b><i>3</i></span>
+            <span class="uc-cell" role="listitem"><b>D</b><i>4</i></span>
+            <span class="uc-cell" role="listitem"><b>E</b><i>5</i></span>
+            <span class="uc-cell" role="listitem"><b>F</b><i>6</i></span>
+            <span class="uc-cell" role="listitem"><b>G</b><i>7</i></span>
+            <span class="uc-cell" role="listitem"><b>H</b><i>8</i></span>
+            <span class="uc-cell" role="listitem"><b>I</b><i>9</i></span>
+          </div>
+          <p class="uc-ex">
+            <span class="uc-ex-i">FGCA</span><span class="uc-arrow" aria-hidden="true">→</span><b>F731</b>
+            <em>F + G(7) + C(3) + A(1) · SM-F731N 갤럭시 Z 플립5</em>
+          </p>
+        </article>
+
+        <article class="uc-card uc-live">
+          <div class="uc-h">
+            <h3>각인 넣으면 바로 변환</h3>
+            <span class="uc-tag">숫자 섞여도 그대로</span>
+          </div>
+          <div class="uc-in">
+            <input id="ucQ" class="uc-q" type="text" inputmode="text" maxlength="10" autocomplete="off"
+                   spellcheck="false" placeholder="예: FGCA" aria-label="유심트레이 각인 입력">
+            <button id="ucClear" class="uc-clr" type="button" aria-label="입력 지우기">✕</button>
+          </div>
+          <div class="uc-out">
+            <div class="uc-code" id="ucCode" aria-live="polite">—</div>
+            <div class="uc-model" id="ucModel">각인 4글자를 넣으면 모델을 찾아 드립니다</div>
+            <div class="uc-hits" id="ucHits" hidden></div>
+            <button class="uc-go" id="ucGo" type="button" hidden>02 예상수리비 바로 가기</button>
+          </div>
+        </article>
+
+        <p class="uc-note">※ 첫 글자(F·S·A·M…)는 모델 접두어라 그대로 두고, 뒤 글자만 A=1 … I=9로 바꿉니다. 숫자가 섞여 있으면 그대로 통과합니다(예: <b>F731</b> → F731).</p>
+      </div>
+
       <!-- GLOSSARY-SECURE:START -->
       <!-- [용어집] 서비스 용어집 357개 — 초대코드 인증 기기만 서버(SecureData)에서 받아 표시(v123) -->
       <div class="isub" id="isub-glossary" role="tabpanel" aria-label="서비스 용어집">
@@ -11548,6 +11666,8 @@ window.__SB_DATA__ = {"repair-prices":[
     <div class="rcpt-scroll">
       <div class="rcpt-paper" id="rcptPaper"></div>
     </div>
+    <!-- v211 — 흐리게 찍힌다는 현장 피드백: 인쇄 농도 안내 한 줄(종이에는 안 찍힘) -->
+    <p class="rcpt-tip" id="rcptTip">💡 흐리게 나오면: 앱 [업데이트 확인] 후, 프린터 속성에서 인쇄 농도(진하기)를 높여 주세요.</p>
     <div class="rcpt-foot">
       <button class="rcpt-b pri" type="button" id="rcptPrint">🖨️ 바로 인쇄</button>
       <button class="rcpt-b" type="button" id="rcptClose">닫기</button>
@@ -11577,7 +11697,9 @@ window.__SB_DATA__ = {"repair-prices":[
     '🛡️ 삼케플 자기부담금에 30% · 35%를 더했습니다 — 02 예상수리비와 ⚡ 현장 퀵 뷰 모두 15 · 20 · 25 · 30 · 35% 다섯 구간에서 고를 수 있습니다 (동료 제보 · 보험 평균 30% 부담 안내)',
     '🧮 계산 규칙은 그대로입니다 — 자기부담금 = max(3만 원, 합계 × 비율), 합계가 3만 원 미만이면 삼케플 적용 불가. 임직원 25% 할인과는 예전처럼 서로 배타입니다',
     '🧾 30% · 35%를 켜면 안내 복사와 감열지 영수증에도 「삼케플 30% 자기부담금」처럼 고른 비율 그대로 찍힙니다',
-    '✂️ 감열지 표를 더 짧게 — 리퍼·단품 설명은 표 안의 행에서 빼서 「※ 리퍼: …」「※ 단품: …」 표 아래 주석으로 내렸습니다(동료 제안). 표에는 모델 · 수리비용 · 수리부품만 남습니다'
+    '✂️ 감열지 표를 더 짧게 — 리퍼·단품 설명은 표 안의 행에서 빼서 「※ 리퍼: …」「※ 단품: …」 표 아래 주석으로 내렸습니다(동료 제안). 표에는 모델 · 수리비용 · 수리부품만 남습니다',
+    '🔢 05 유용한 정보에 「유심 각인 · 모델 확인」을 넣었습니다 — 유심트레이 각인 4글자만 넣으면 모델코드로 바꿔 기종을 찾아 줍니다(예: FGCA → F731 · SM-F731N 갤럭시 Z 플립5). [02 예상수리비 바로 가기]로 그 기종을 바로 올립니다',
+    '🖨️ 감열지 글자를 한 단계 더 진하게 — 글자 굵기 800 · 획 보강 0.35px(제목·금액은 900 + 0.5px)로 바꿔 흐리게 찍히던 PC에서도 진하게 나옵니다. 미리보기 버튼 위에 「흐리게 나오면: 앱 [업데이트 확인] 후, 프린터 속성에서 인쇄 농도(진하기)를 높여 주세요」 안내도 넣었습니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -16138,6 +16260,7 @@ var qrcode = function() {
     dgopt: document.getElementById('isub-dgopt'),
     secunlock: document.getElementById('isub-secunlock'),
     watch: document.getElementById('isub-watch'),
+    usimcode: document.getElementById('isub-usimcode'),
     glossary: document.getElementById('isub-glossary')
   };
   const SUB_KEY = 'sangrokLastSubtab';
@@ -23520,6 +23643,160 @@ window.VisitPing = (function(){
   renderQr();
 })();
 </script>
+<script>
+/* ══════════════════ v211 · 유용한 정보 > 유심 각인 모델 확인 ══════════════════
+   05 유용한 정보의 '유심 각인' 서브 탭입니다(동료 제보).
+   · 유심트레이에 찍힌 4글자는 모델코드입니다 — 첫 글자는 접두어(F·S·A·M…) 그대로,
+     뒤 글자는 A=1 · B=2 … I=9 로 바꾸면 숫자 3자리가 나옵니다.
+       FGCA → F + G(7) + C(3) + A(1) = F731 → SM-F731N (갤럭시 Z 플립5)
+   · 숫자가 섞여 들어와도 그대로 통과합니다(F731 → F731).
+   · 바꾼 코드로 단가표(data/repair-prices.json · window.__repairIndex)에서 기종을 찾아
+     이름을 보여 주고, [02 예상수리비 바로 가기]로 그 기종을 02 화면에 올립니다.
+   · 화면 밖으로 보내는 값은 없습니다(입력은 이 기기 안에서만 쓰입니다). */
+(function(){
+  'use strict';
+  var q = document.getElementById('ucQ');
+  if(!q) return;
+  var codeEl = document.getElementById('ucCode');
+  var modelEl = document.getElementById('ucModel');
+  var hitsEl = document.getElementById('ucHits');
+  var goEl = document.getElementById('ucGo');
+  var clrEl = document.getElementById('ucClear');
+
+  var MAP = { A:'1', B:'2', C:'3', D:'4', E:'5', F:'6', G:'7', H:'8', I:'9' };
+  var picked = '';      /* [바로 가기]가 가리키는 모델코드 */
+
+  function norm(raw){ return String(raw == null ? '' : raw).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+
+  /* 첫 글자는 그대로, 뒤 글자는 A~I → 1~9 (숫자는 그대로, A~I 밖 글자는 그대로 둡니다) */
+  function conv(raw){
+    var s = norm(raw);
+    if(!s) return '';
+    var out = s.charAt(0);
+    for(var i = 1; i < s.length; i++){
+      var c = s.charAt(i);
+      out += (/[0-9]/.test(c) ? c : (MAP[c] || c));
+    }
+    return out;
+  }
+
+  function models(){ return (window.__repairIndex && window.__repairIndex()) || []; }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+
+  /* 바꾼 코드로 기종 찾기 — 모델코드의 'SM-' 뒤가 코드로 시작하면 그 기종입니다.
+     네 글자보다 길게 넣었는데 없으면 네 글자(접두어 + 숫자 3자리)로 한 번 더 찾습니다. */
+  function find(code){
+    if(!code) return [];
+    var list = models(), out = [], i, c;
+    for(i = 0; i < list.length; i++){
+      c = String(list[i].model || '').replace(/^SM-/, '');
+      if(c.indexOf(code) === 0) out.push(list[i]);
+    }
+    if(!out.length && code.length > 4){
+      var k = code.slice(0, 4);
+      for(i = 0; i < list.length; i++){
+        c = String(list[i].model || '').replace(/^SM-/, '');
+        if(c.indexOf(k) === 0) out.push(list[i]);
+      }
+    }
+    return out;
+  }
+
+  function setGo(code){
+    picked = code || '';
+    if(goEl) goEl.hidden = !picked;
+  }
+
+  function render(){
+    var raw = q.value;
+    var code = conv(raw);
+    if(codeEl) codeEl.textContent = code || '—';
+    if(hitsEl){ hitsEl.hidden = true; hitsEl.innerHTML = ''; }
+    setGo('');
+    if(modelEl) modelEl.classList.remove('bad');
+
+    if(!code){
+      if(modelEl) modelEl.textContent = '각인 4글자를 넣으면 모델을 찾아 드립니다';
+      return;
+    }
+    if(!models().length){
+      if(modelEl) modelEl.textContent = '단가표를 불러오는 중… 잠시 뒤 다시 확인해 주세요';
+      return;
+    }
+    var hits = find(code);
+    if(hits.length === 1){
+      if(modelEl) modelEl.innerHTML = '<b>' + esc(hits[0].model) + '</b> · ' + esc(hits[0].name);
+      setGo(hits[0].model);
+      return;
+    }
+    if(hits.length > 1){
+      if(modelEl) modelEl.innerHTML = '<b>' + hits.length + '종</b>이 맞습니다 — 아래에서 고르세요';
+      if(hitsEl){
+        hitsEl.hidden = false;
+        hitsEl.innerHTML = hits.slice(0, 6).map(function(m){
+          return '<button class="uc-hit" type="button" data-code="' + esc(m.model) + '">' +
+            '<b>' + esc(m.model) + '</b> ' + esc(m.name) + '</button>';
+        }).join('');
+      }
+      setGo(hits[0].model);
+      return;
+    }
+    if(modelEl){
+      modelEl.textContent = '일치하는 기종이 없습니다 — 각인을 다시 확인해 주세요';
+      modelEl.classList.add('bad');
+    }
+  }
+
+  q.addEventListener('input', render);
+  q.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter') return;
+    e.preventDefault();
+    if(picked) goTo();
+  });
+  if(clrEl) clrEl.addEventListener('click', function(){
+    q.value = '';
+    render();
+    try{ q.focus(); }catch(e){}
+  });
+  if(hitsEl) hitsEl.addEventListener('click', function(e){
+    var b = e.target.closest('[data-code]'); if(!b) return;
+    setGo(b.getAttribute('data-code'));
+    if(modelEl) modelEl.innerHTML = '<b>' + esc(picked) + '</b> 선택됨 — [02 예상수리비 바로 가기]를 누르세요';
+  });
+
+  function goTo(){
+    if(!picked) return;
+    var code = picked;
+    if(window.__repairPins && window.__repairPins.pick){ try{ window.__repairPins.pick(code); }catch(e){} }
+    var t = document.querySelector('.tab[data-tab="repair"]');
+    if(t){ try{ t.click(); }catch(e){} }
+    setGo(code);
+  }
+  if(goEl) goEl.addEventListener('click', goTo);
+
+  /* 단가표가 늦게 준비되면(앱을 막 켰거나 오프라인 복원) 그때 다시 찾습니다 */
+  document.addEventListener('repair:ready', function(){ if(q.value) render(); });
+
+  /* 자동 점검용 */
+  window.__usimCode = {
+    conv: conv,
+    set: function(v){ q.value = v; render(); },
+    find: function(v){ return find(conv(v)).map(function(m){ return m.model; }); },
+    state: function(){
+      return { input: q.value, code: conv(q.value), picked: picked,
+               model: modelEl ? modelEl.textContent.trim() : '',
+               goHidden: !!goEl && goEl.hidden,
+               hits: hitsEl && !hitsEl.hidden ? hitsEl.querySelectorAll('[data-code]').length : 0 };
+    }
+  };
+
+  render();
+})();
+</script>
 
 <script>
 
@@ -28654,6 +28931,7 @@ window.VisitPing = (function(){
     { sub:'dgopt',     label:'개발자 옵션',              keys:'개발자 옵션 디버그 애니메이션 usb' },
     { sub:'secunlock', label:'보안솔루션해제 (수리모드)', keys:'보안솔루션 해제 수리모드 잠금 frp 녹스' },
     { sub:'watch',     label:'워치 번호공유',            keys:'워치 번호공유 원넘버 웨어러블' },
+    { sub:'usimcode',  label:'유심 각인 모델 확인',       keys:'유심트레이 각인 모델코드 4글자 변환 fgca f731 플립5' },
     { sub:'glossary',  label:'서비스 용어집',            keys:'용어집 용어 단어 사전' }
   ];
   function secureTerms(){
