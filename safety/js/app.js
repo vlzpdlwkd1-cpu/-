@@ -812,7 +812,7 @@
       var raw = (d.v[m.id] != null) ? d.v[m.id] : '';
       return '<label class="hl-f"><span class="hl-l">' + esc(m.name) + ' <em>' + esc(m.unit) + '</em></span>'
         + '<input id="hlv-' + m.id + '" type="number" inputmode="decimal" step="' + m.step + '"'
-        + ' placeholder="' + m.ph + '" value="' + esc(raw) + '" aria-label="' + esc(m.name) + '"></label>';
+        + ' placeholder="예: ' + m.ph + '" value="' + esc(raw) + '" aria-label="' + esc(m.name) + '"></label>';
     }).join('');
     HM.forEach(function(m){
       var inp = $('hlv-' + m.id);
