@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v221';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v222';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,10 +12,10 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.1 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.2 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🧾 액정과 옥타 단품수리 동시 합산 방지 (둘 중 하나만)'
+    '🔋 워치 무선 충전 호환성 — 충전기 17종 × 워치 5기종 (05 유용한 정보)'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');

@@ -33,8 +33,9 @@
     /* v221 — 같은 이유로 v219 제보 줄을 내리고 액정·단품 줄을 올렸습니다(줄 수 6개 그대로). */
     /* v221 — 전면 액정과 옥타 단품수리는 대체 수리: 동시 합산 방지 (배포 노트) */
     { tag: '수정', cls: '', text: '액정과 옥타 단품수리 동시 합산 방지', tab: 'repair' },
-    /* v220 — 예상수리비·감열지에서 리퍼 비용 제외 (단품만 유지) */
-    { tag: '변경', cls: '', text: '예상수리비·감열지에서 리퍼 비용 제외 (단품만 유지)', tab: 'repair' }
+    /* v222 — 줄 수 5개 유지: 가장 오래된 v220 리퍼 줄을 내리고 이번 판(워치 충전) 줄을 올립니다.
+       (줄이 6개가 되면 홈 카드(위젯 860×760)가 한 화면을 넘겨 스크롤이 생깁니다) */
+    { tag: '추가', cls: 'doc', text: '워치 무선 충전 호환성 17종 × 5기종', tab: 'info', name: '유용한 정보', sub: 'wcharge' }
   ];
 
   /* ── v144 · 단가 변경 내역 (data/price-changes.json) ──
@@ -723,6 +724,7 @@
       html += u.tab
         ? '<button class="hrow" type="button" data-go="' + esc(u.tab) + '"' +
           (u.sub === 'ment' ? ' data-ment-open="1"' : '') +
+          (u.sub === 'wcharge' ? ' data-wc-open="1"' : '') +
           ' title="' + esc(u.text + (u.name ? ' — ' + num + ' ' + u.name + '에서 열기' : ' — 바로 보기')) + '">' + inner + '</button>'
         : '<div class="hrow static">' + inner + '</div>';
     }

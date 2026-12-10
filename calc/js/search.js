@@ -309,6 +309,7 @@
     { sub:'secunlock', label:'보안솔루션해제 (수리모드)', keys:'보안솔루션 해제 수리모드 잠금 frp 녹스' },
     { sub:'watch',     label:'워치 번호공유',            keys:'워치 번호공유 원넘버 웨어러블' },
     { sub:'usimcode',  label:'유심 각인 모델 확인',       keys:'유심트레이 각인 모델코드 4글자 변환 fgca f731 플립5' },
+    { sub:'wcharge',   label:'워치 충전 호환성',           keys:'워치 무선 충전기 호환성 고속 일반 저속 미지원 ep-ol715 ep-or900 ep-p5400 ep-p6300 or825 magnet 배터리팩 eb-u2510 d2w smapp' },
     { sub:'glossary',  label:'서비스 용어집',            keys:'용어집 용어 단어 사전' }
   ];
   function secureTerms(){
