@@ -9195,7 +9195,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v228';
+  var VER = 'v229';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -12424,7 +12424,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v228</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v229</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -12616,7 +12616,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v228';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v229';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12627,11 +12627,11 @@ window.__SB_DATA__ = {"repair-prices":[
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.7 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.9 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🖨️ 원불 출력 종이를 조금 줄임 — 예상수리비 안내보다는 큰 약 125mm(글씨 크기·선명도는 그대로)',
-    '📏 칸마다 위아래 여백을 조여 서명·증상 칸은 쓸 만하게 남기고 한 장이 더 짧아짐'
+    '🧾 동시 교체 금액을 한눈에 — \'공임 통합 -36,000원\' 대신 \'부품 합계 1,401,000원 + 통합 공임 +48,000원\'으로 표시',
+    '📋 안내 복사·퀵 뷰 합계도 같은 기준(+통합 공임)으로 통일 — 금액은 하나도 바뀌지 않음'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -22429,7 +22429,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v228';
+  var PING_VER = 'v229';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -23378,12 +23378,18 @@ window.VisitPing = (function(){
     if(isFold(m) && hasSubPair(m)) parts.push('sub');
     return parts;
   }
-  function comboCut(m){
-    if(!m) return 0;
+  /* ── v229 — 동시 교체 공임을 '차감액'이 아니라 '적용 공임'으로도 돌려줍니다 ──
+     계산은 v228 과 100% 같습니다: cut = (부품별 공임 합) - (적용 통합 공임).
+     화면·복사·퀵 뷰는 cut 대신 appliedLabor 를 +금액으로 보여 줍니다
+     (예: 액정+메인보드 → 부품 합계 1,401,000원 + 통합 공임 +48,000원 = 1,449,000원).
+     반환: { cut: 실제 차감액, appliedLabor: 적용된 통합 공임, laborSum: 부품별 공임 합 } */
+  function comboDetail(m){
+    var none = { cut: 0, appliedLabor: 0, laborSum: 0 };
+    if(!m) return none;
     var t = LABOR[m.series];
-    if(!t) return 0;
+    if(!t) return none;
     var sel = comboNames(m).filter(function(k){ return picked[k] && priceOf(k) > 0; });
-    if(sel.length < 2) return 0;
+    if(sel.length < 2) return none;
     var laborSum = 0, maxLabor = 0;
     sel.forEach(function(k){
       var l = t[k] || 0;
@@ -23399,8 +23405,9 @@ window.VisitPing = (function(){
         : maxLabor;
     }
     var cut = laborSum - appliedLabor;
-    return cut > 0 ? cut : 0;
+    return { cut: cut > 0 ? cut : 0, appliedLabor: appliedLabor, laborSum: laborSum };
   }
+  function comboCut(m){ return comboDetail(m).cut; }
 
   /* ── v152 — 삼케플 자기부담금(최소 3만 원) · 임직원 25% 할인 ──
      · 삼케플 : 자기부담금 = max(3만 원, 합계 x 비율) / 할인 적용가 = 합계 - 자기부담금
@@ -23440,8 +23447,9 @@ window.VisitPing = (function(){
       var p = priceOf(k); if(!p){ return; }
       total += p; names.push(labelOf(k));
     });
-    /* 동시 교체 공임 통합 차감 */
-    var cut = comboCut(model);
+    /* 동시 교체 공임 통합 — 금액은 v228 과 같고, 표시만 '적용 통합 공임 +' 로 (v229) */
+    var cd = comboDetail(model);
+    var cut = cd.cut;
     var base = Math.max(0, total - cut);
     /* v152 — 삼케플(최소 3만 원) · 임직원 25% */
     var cp = cpCalc(base);
@@ -23454,7 +23462,10 @@ window.VisitPing = (function(){
     if(elNet) elNet.textContent = won(cp.net);
     if(elCpNote){ elCpNote.hidden = !cp.note; elCpNote.textContent = cp.note || ''; }
     if(elCombo){
-      if(cut > 0){
+      if(cut > 0 && cd.appliedLabor > 0){
+        elCombo.hidden = false;
+        elCombo.innerHTML = '<span>부품 합계 '+won(base - cd.appliedLabor)+'원 + 통합 공임 <b>+'+won(cd.appliedLabor)+'원</b></span>';
+      } else if(cut > 0){
         elCombo.hidden = false;
         elCombo.innerHTML = '동시 교체 공임 통합 <b>-'+won(cut)+'원</b>';
       } else {
@@ -23570,9 +23581,13 @@ window.VisitPing = (function(){
       lines.push('· '+labelOf(k)+' '+won(p)+'원'+
         (ex && (ex.labor||ex.part) ? ' (공임비 '+won(ex.labor||0)+'원 + 부품 '+won(ex.part)+'원)' : ''));
     });
-    var cut = comboCut(model);
+    var cd = comboDetail(model);
+    var cut = cd.cut;
     var base = Math.max(0, total - cut);
-    if(cut > 0) lines.push('· 동시 교체 공임 할인: -'+won(cut)+'원');
+    /* v229 — 차감액(-)이 아니라 적용 통합 공임(+)으로 적습니다. 뒤의 합계(원가)와 이어져 읽힙니다. */
+    if(cut > 0 && cd.appliedLabor > 0){
+      lines.push('· 동시 교체 통합 공임 +'+won(cd.appliedLabor)+'원 적용 (부품 '+won(base - cd.appliedLabor)+'원 + 공임 '+won(cd.appliedLabor)+'원)');
+    } else if(cut > 0) lines.push('· 동시 교체 공임 할인: -'+won(cut)+'원');
     var cp = cpCalc(base);
     if(!total){ lines.push('· 선택된 부품 없음'); }
     else if(cp.emp){
@@ -24279,11 +24294,12 @@ window.VisitPing = (function(){
     if(k === 'deco') return m.deco || 0;
     return 0;
   }
-  function quickCut(m, keys, cap){
+  function quickDetail(m, keys, cap){
+    var none = { cut: 0, appliedLabor: 0, laborSum: 0 };
     var t = LABOR[m.series];
-    if(!t) return 0;
+    if(!t) return none;
     var sel = keys.filter(function(k){ return quickPrice(m, k, cap) > 0 && (t[k] || 0) > 0; });
-    if(sel.length < 2) return 0;
+    if(sel.length < 2) return none;
     var laborSum = 0, maxLabor = 0;
     sel.forEach(function(k){ var l = t[k] || 0; laborSum += l; if(l > maxLabor) maxLabor = l; });
     var applied;
@@ -24295,22 +24311,27 @@ window.VisitPing = (function(){
         ? (LABOR_MAIN_MB[m.series] || maxLabor) : maxLabor;
     }
     var cut = laborSum - applied;
-    return cut > 0 ? cut : 0;
+    return { cut: cut > 0 ? cut : 0, appliedLabor: applied, laborSum: laborSum };
   }
+  function quickCut(m, keys, cap){ return quickDetail(m, keys, cap).cut; }
   /* ── v204 — 퀵 뷰 다중 선택 합계의 동시 교체 차감 ──────────────────
      퀵 뷰(js/quickview.js)는 카드 2~4개를 함께 고를 수 있습니다. 그 조합의 공임 통합 차감액을
      02 화면과 같은 규칙(quickCut · LABOR)으로 계산해 돌려줍니다 — 단가표를 따로 두지 않습니다.
      기본 부품(main·mb·bat·back)만 대상이고, 옥타 등 추가 부품은 02 와 같이 제외합니다.
      v207 — 폴더블은 서브(커버) 액정까지 조합에 들어가고, 통합 공임도 폴더블 칸을 씁니다. */
-  window.__repairCombo = function(code, keys, capWanted){
+  /* v229 — 같은 계산을 '적용 통합 공임'까지 함께 돌려주는 판(퀵 뷰가 +금액 표시에 씁니다) */
+  window.__repairComboDetail = function(code, keys, capWanted){
     var m = REPAIR_PRICES.filter(function(x){ return x.model === code; })[0];
-    if(!m) return 0;
+    if(!m) return { cut: 0, appliedLabor: 0, laborSum: 0 };
     var caps = capsOf(m);
     var cap = (capWanted && caps.indexOf(capWanted) >= 0) ? capWanted : (caps[0] || null);
     var all = keys || [];
     var base = all.filter(function(k){ return BASE_PARTS.indexOf(k) >= 0; });
     if(isFold(m) && hasSubPair(m) && all.indexOf('sub') >= 0) base.push('sub');
-    return quickCut(m, base, cap);
+    return quickDetail(m, base, cap);
+  };
+  window.__repairCombo = function(code, keys, capWanted){
+    return window.__repairComboDetail(code, keys, capWanted).cut;
   };
   window.__repairQuick = function(code, capWanted){    var m = REPAIR_PRICES.filter(function(x){ return x.model === code; })[0];
     if(!m) return null;
@@ -24783,12 +24804,17 @@ window.VisitPing = (function(){
       pickOn = {};
       for(i = 0; i < kept.length; i++) pickOn[kept[i]] = true;
     }
-    var cut = 0;
-    if(bases.length > 1 && window.__repairCombo){
+    var cut = 0, labor = 0;
+    if(bases.length > 1 && window.__repairComboDetail){
+      var det = window.__repairComboDetail(cur, bases, cap) || {};
+      cut = Number(det.cut) || 0;
+      labor = Number(det.appliedLabor) || 0;
+    } else if(bases.length > 1 && window.__repairCombo){
       cut = Number(window.__repairCombo(cur, bases, cap)) || 0;
     }
     if(cut > gross) cut = gross;
-    return { n: picks.length, gross: gross, cut: cut, total: Math.max(0, gross - cut), lines: lines };
+    if(labor > gross - cut) labor = Math.max(0, gross - cut);
+    return { n: picks.length, gross: gross, cut: cut, labor: labor, total: Math.max(0, gross - cut), lines: lines };
   }
   function renderSum(reveal){
     if(!sumEl) return;
@@ -24799,7 +24825,11 @@ window.VisitPing = (function(){
     if(sumNEl) sumNEl.textContent = '선택 ' + info.n + '개 ·';
     if(sumTotEl) sumTotEl.innerHTML = won(info.total) + '<i>원</i>';
     if(sumCutEl){
-      if(info.cut > 0){
+      if(info.cut > 0 && info.labor > 0){
+        /* v229 — '동시교체 -36,000원' 대신 '통합 공임 +48,000원 적용' */
+        sumCutEl.hidden = false;
+        sumCutEl.innerHTML = '통합 공임 <b>+' + won(info.labor) + '원</b> 적용';
+      } else if(info.cut > 0){
         sumCutEl.hidden = false;
         sumCutEl.innerHTML = '동시교체 <b>-' + won(info.cut) + '원</b> 적용';
       } else {
@@ -24853,7 +24883,9 @@ window.VisitPing = (function(){
     var head = '[똑똑수첩 퀵 뷰] ' + (d.name || '') + (d.model ? ' (' + d.model + ')' : '');
     if(tagOn()) head += ' · ' + (cpEmp ? '임직원 25%' : ('삼케플 ' + cpRate + '%')) + ' 기준';
     var body = info.lines.map(function(t){ return '· ' + t; });
-    if(info.cut > 0) body.push('· 동시 교체 공임 차감 -' + won(info.cut) + '원');
+    /* v229 — 차감액(-)이 아니라 적용 통합 공임(+)으로 적어 합계와 이어지게 */
+    if(info.cut > 0 && info.labor > 0) body.push('· 동시 교체 통합 공임 +' + won(info.labor) + '원 적용');
+    else if(info.cut > 0) body.push('· 동시 교체 공임 차감 -' + won(info.cut) + '원');
     body.push('= ' + won(info.total) + '원');
     return head + '\n' + body.join('\n');
   }
@@ -24941,7 +24973,7 @@ window.VisitPing = (function(){
     cp: function(){ return { rate: cpRate, emp: cpEmp }; },
     /* v204 — 선택한 카드·합계(자동 점검용) */
     picks: function(){ return picks.slice(); },
-    sum: function(){ var i = sumInfo(); return i ? { n: i.n, gross: i.gross, cut: i.cut, total: i.total, lines: i.lines.slice(), text: sumText() } : null; },
+    sum: function(){ var i = sumInfo(); return i ? { n: i.n, gross: i.gross, cut: i.cut, labor: i.labor, total: i.total, lines: i.lines.slice(), text: sumText() } : null; },
     pick: togglePick, clear: function(){ clearPicks(true); } };
 
   if(input){

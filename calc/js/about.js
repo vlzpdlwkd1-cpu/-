@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v228';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v229';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,11 +12,11 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.7 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.9 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🖨️ 원불 출력 종이를 조금 줄임 — 예상수리비 안내보다는 큰 약 125mm(글씨 크기·선명도는 그대로)',
-    '📏 칸마다 위아래 여백을 조여 서명·증상 칸은 쓸 만하게 남기고 한 장이 더 짧아짐'
+    '🧾 동시 교체 금액을 한눈에 — \'공임 통합 -36,000원\' 대신 \'부품 합계 1,401,000원 + 통합 공임 +48,000원\'으로 표시',
+    '📋 안내 복사·퀵 뷰 합계도 같은 기준(+통합 공임)으로 통일 — 금액은 하나도 바뀌지 않음'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');

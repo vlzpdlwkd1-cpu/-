@@ -364,12 +364,17 @@
       pickOn = {};
       for(i = 0; i < kept.length; i++) pickOn[kept[i]] = true;
     }
-    var cut = 0;
-    if(bases.length > 1 && window.__repairCombo){
+    var cut = 0, labor = 0;
+    if(bases.length > 1 && window.__repairComboDetail){
+      var det = window.__repairComboDetail(cur, bases, cap) || {};
+      cut = Number(det.cut) || 0;
+      labor = Number(det.appliedLabor) || 0;
+    } else if(bases.length > 1 && window.__repairCombo){
       cut = Number(window.__repairCombo(cur, bases, cap)) || 0;
     }
     if(cut > gross) cut = gross;
-    return { n: picks.length, gross: gross, cut: cut, total: Math.max(0, gross - cut), lines: lines };
+    if(labor > gross - cut) labor = Math.max(0, gross - cut);
+    return { n: picks.length, gross: gross, cut: cut, labor: labor, total: Math.max(0, gross - cut), lines: lines };
   }
   function renderSum(reveal){
     if(!sumEl) return;
@@ -380,7 +385,11 @@
     if(sumNEl) sumNEl.textContent = '선택 ' + info.n + '개 ·';
     if(sumTotEl) sumTotEl.innerHTML = won(info.total) + '<i>원</i>';
     if(sumCutEl){
-      if(info.cut > 0){
+      if(info.cut > 0 && info.labor > 0){
+        /* v229 — '동시교체 -36,000원' 대신 '통합 공임 +48,000원 적용' */
+        sumCutEl.hidden = false;
+        sumCutEl.innerHTML = '통합 공임 <b>+' + won(info.labor) + '원</b> 적용';
+      } else if(info.cut > 0){
         sumCutEl.hidden = false;
         sumCutEl.innerHTML = '동시교체 <b>-' + won(info.cut) + '원</b> 적용';
       } else {
@@ -434,7 +443,9 @@
     var head = '[똑똑수첩 퀵 뷰] ' + (d.name || '') + (d.model ? ' (' + d.model + ')' : '');
     if(tagOn()) head += ' · ' + (cpEmp ? '임직원 25%' : ('삼케플 ' + cpRate + '%')) + ' 기준';
     var body = info.lines.map(function(t){ return '· ' + t; });
-    if(info.cut > 0) body.push('· 동시 교체 공임 차감 -' + won(info.cut) + '원');
+    /* v229 — 차감액(-)이 아니라 적용 통합 공임(+)으로 적어 합계와 이어지게 */
+    if(info.cut > 0 && info.labor > 0) body.push('· 동시 교체 통합 공임 +' + won(info.labor) + '원 적용');
+    else if(info.cut > 0) body.push('· 동시 교체 공임 차감 -' + won(info.cut) + '원');
     body.push('= ' + won(info.total) + '원');
     return head + '\n' + body.join('\n');
   }
@@ -522,7 +533,7 @@
     cp: function(){ return { rate: cpRate, emp: cpEmp }; },
     /* v204 — 선택한 카드·합계(자동 점검용) */
     picks: function(){ return picks.slice(); },
-    sum: function(){ var i = sumInfo(); return i ? { n: i.n, gross: i.gross, cut: i.cut, total: i.total, lines: i.lines.slice(), text: sumText() } : null; },
+    sum: function(){ var i = sumInfo(); return i ? { n: i.n, gross: i.gross, cut: i.cut, labor: i.labor, total: i.total, lines: i.lines.slice(), text: sumText() } : null; },
     pick: togglePick, clear: function(){ clearPicks(true); } };
 
   if(input){
