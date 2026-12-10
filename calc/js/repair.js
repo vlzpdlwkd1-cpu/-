@@ -18,7 +18,9 @@
   var cpEmp = false;       /* v152 — 임직원 25% 할인(삼케플 비율과 서로 배타) */
   var CP_MIN = 30000;      /* v152 — 삼케플 최소 자기부담금 3만 원 */
   var EMP_FACTOR = 0.75;   /* v152 — 임직원 25% 할인 */
-  var picked = { main:false, sub:false, deco:false, octa:false, refurb:false, back:false, bat:false, mb:false };
+  /* v220 — 리퍼(리퍼 단품·리퍼 액정)는 화면·합계·감열지 어디에서도 다루지 않습니다.
+     단가 데이터(refurbD·refurbDMain)는 주간·월간 대조 호환을 위해 그대로 두고 표시만 하지 않습니다. */
+  var picked = { main:false, sub:false, deco:false, octa:false, back:false, bat:false, mb:false };
   /* v171 — 마지막으로 누른 부품 행. 제보 창의 부품 칸은 '지금 보고 있던 부품'을 기본으로 엽니다.
      (v170까지는 늘 전면 액정이 기본이라 배터리를 보다가 제보하면 전면 액정으로 잘못 접수됐습니다) */
   var lastPartKey = null;
@@ -177,7 +179,7 @@
   function pickModel(m){
     model = m; capKey = capsOf(m)[0] || null;
     /* v82 — 기본 체크는 전면(메인) 액정만. 서브(커버) 액정·옥타 단품은 사용자가 눌러 추가 */
-    picked = { main:true, sub:false, deco:false, octa:false, refurb:false, back:false, bat:false, mb:false };
+    picked = { main:true, sub:false, deco:false, octa:false, back:false, bat:false, mb:false };
     lastPartKey = null;   /* v171 — 기종을 바꾸면 부품도 새로 고르게 합니다 */
     doReturn = true;
     if(m.series !== selSeries) selSeries = m.series;
@@ -216,9 +218,9 @@
     else if(m.subSingle) html += part('sub','서브(커버) 액정', m.subSingle, '');
     /* DECO — 폴드·플립 6종에만 값이 있어 그 기종에만 한 칸 나옵니다 (v205) */
     if(m.deco) html += part('deco','DECO', m.deco, '');
+    /* v220 — 단품(octa)은 값이 있는 기종에만 지금처럼 한 칸 나옵니다.
+       리퍼 단품·리퍼 액정(MAIN) 카드는 그리지 않습니다(승규 님 지시 "리퍼비용 아예빼자"). */
     if(m.octa) html += part('octa','옥타 단품수리', m.octa, '');
-    if(m.refurbD) html += part('refurb','리퍼 단품', m.refurbD, '');
-    if(m.refurbDMain) html += part('refurb','리퍼 액정(MAIN)', m.refurbDMain, '');
     if(m.back) html += part('back','후면커버', m.back, '');
     if(m.bat) html += part('bat','배터리', m.bat, '');
     if(m.mb && capKey && m.mb[capKey]!=null) html += part('mb','메인보드 '+(caps.length>1?capKey:''), m.mb[capKey], '');
@@ -272,7 +274,6 @@
     if(key==='octa') return m.octa||0;
     /* v205 — DECO (폴드·플립 낱개 부품 단가표의 DECO 칸) */
     if(key==='deco') return m.deco||0;
-    if(key==='refurb') return m.refurbD || m.refurbDMain || 0;
     if(key==='back') return m.back||0;
     if(key==='bat') return m.bat||0;
     if(key==='mb') return (m.mb && capKey) ? (m.mb[capKey]||0) : 0;
@@ -286,7 +287,6 @@
     if(key==='sub') return '서브(커버) 액정'+retTag(m.sub);
     if(key==='octa') return '옥타 단품수리';
     if(key==='deco') return 'DECO';
-    if(key==='refurb') return m.refurbDMain ? '리퍼 액정(MAIN)' : '리퍼 단품';
     if(key==='back') return '후면커버';
     if(key==='bat') return '배터리';
     if(key==='mb') return '메인보드 '+(capKey||'');
@@ -584,24 +584,23 @@
 
   /* ── v208 — 80mm 감열지 예상수리비 출력 ──────────────────────────────
      현장 감열지 표 양식(예상 수리비용 안내 / 모델 / 수리비용 / 수리부품 /
-     리퍼 안내 · 단품 안내) 그대로 종이에 찍습니다. 표를 그리는 일은 js/receipt.js 가 하고,
+     단품 안내) 그대로 종이에 찍습니다. 표를 그리는 일은 js/receipt.js 가 하고,
      여기서는 지금 화면의 금액만 넘깁니다.
      · 기본 = 선택한 부품의 고객 부담액(동시 교체 공임 차감 뒤 삼케플/임직원 할인 적용가)
-     · 리퍼 = 이 기종에 refurbD(리퍼자재) 값이 있으면 같은 할인 기준 금액, 없으면 0(표에서 빠짐)
      · 단품 = 이 기종에 octa(옥타 단품수리) 값이 있으면 같은 할인 기준 금액, 없으면 0(표에서 빠짐)
+     · v220 — 리퍼 비용은 빼었습니다. 화면·합계·감열지 어디에도 리퍼 금액을 넘기지 않습니다(refurb: 0).
      · 부품을 하나도 안 골랐으면 빈 종이를 찍지 않고 [부품을 먼저 선택하세요]로 안내합니다.
      · v210 — 표를 상황에 맞게 넘깁니다: items(부품별 금액 → 2개 이상이면 내역 줄),
        discount(동시교체 할인) · adj(삼케플/임직원) · screen(액정을 골랐을 때 반납가/미반납가 비교) ·
-       refurb·octa(리퍼/단품 비교) */
+       octa(단품 비교) */
   function receiptParts(){
     var lab = {
       main:'전면(메인) 액정', sub:'서브(커버) 액정', deco:'DECO', octa:'옥타 단품수리',
-      refurb: (model && model.refurbDMain) ? '리퍼 액정(MAIN)' : '리퍼 단품',
       back:'후면커버', bat:'배터리',
       mb:'메인보드' + (capKey ? ' ' + capKey : '')
     };
     var out = [];
-    ['main','sub','deco','octa','refurb','back','bat','mb'].forEach(function(k){
+    ['main','sub','deco','octa','back','bat','mb'].forEach(function(k){
       if(picked[k] && priceOf(k) > 0) out.push(lab[k]);
     });
     /* 모델 전용 추가 부품(extras)은 고른 순서대로 뒤에 붙입니다 */
@@ -617,7 +616,7 @@
     if(!window.__receipt){ rpToastMsg('감열 출력을 열 수 없습니다'); return; }
     if(!model){ rpToastMsg('기종을 먼저 고르세요'); return; }
     /* 고른 부품을 화면과 같은 순서로 — 내역 줄·합계가 화면 금액과 같게 */
-    var keys = ['main','sub','deco','octa','refurb','back','bat','mb'];
+    var keys = ['main','sub','deco','octa','back','bat','mb'];
     Object.keys(picked).forEach(function(k){ if(k.indexOf('x:') === 0) keys.push(k); });
     var total = 0, items = [];
     keys.forEach(function(k){
@@ -631,7 +630,7 @@
     var cut = comboCut(model);
     var baseRaw = Math.max(0, total - cut);
     var cp = cpCalc(baseRaw);
-    /* 리퍼·단품도 같은 할인(삼케플 자기부담 / 임직원 25%) 기준으로 적습니다 */
+    /* 단품도 같은 할인(삼케플 자기부담 / 임직원 25%) 기준으로 적습니다 */
     function cust(v){ var n = Number(v) || 0; return n > 0 ? cpCalc(n).net : 0; }
     var basis = [];
     if(cp.emp) basis.push('임직원 25% 할인가 기준');
@@ -639,7 +638,7 @@
     if(cp.note && !cp.emp) basis.push(cp.note);   /* 임직원은 위 줄과 같은 말이라 한 번만 */
     if(picked.main && hasPair(model.d)) basis.push(doReturn ? '전면(메인) 액정 반납가 기준' : '전면(메인) 액정 미반납가 기준');
     if(picked.sub && hasPair(model.sub)) basis.push(doReturn ? '서브(커버) 액정 반납가 기준' : '서브(커버) 액정 미반납가 기준');
-    /* 액정을 골랐으면 — 리퍼·단품이 없는 기종은 반납가/미반납가를 나란히 보여 줍니다 */
+    /* 액정을 골랐으면 — 단품이 없는 기종은 반납가/미반납가를 나란히 보여 줍니다 */
     var screen = null;
     if(picked.main && model.d && (model.d[0] || model.d[1])){
       screen = { two: hasPair(model.d), ret: cust(model.d[0] || model.d[1]), keep: cust(model.d[1] || model.d[0]) };
@@ -648,7 +647,6 @@
     } else if(picked.main || picked.sub){
       screen = { two:false };
     }
-    var refurb = model.refurbD || model.refurbDMain || 0;
     window.__receipt.open({
       model: model.model,
       name: model.name,
@@ -658,7 +656,7 @@
       adj: cp.applied ? { label: (cp.emp ? '임직원 25% 할인' : '삼케플 ' + cpRate + '% 자기부담금'), amount: cp.left } : null,
       screen: screen,
       useRet: doReturn,
-      refurb: cust(refurb),
+      refurb: 0,            /* v220 — 리퍼 비용은 감열지에 넘기지 않습니다 */
       octa: cust(model.octa),
       parts: receiptParts(),
       basis: basis
@@ -1305,8 +1303,7 @@
       sub: pair(m.sub) || (m.subSingle ? { single: m.subSingle, two: false } : null),
       octa: m.octa || 0,
       deco: m.deco || 0,
-      /* v208 — 퀵 뷰 [🖨️ 감열 출력]의 리 칸 (리퍼자재 없으면 0 → 종이에 X) */
-      refurb: m.refurbD || m.refurbDMain || 0,
+      /* v220 — 리퍼 금액은 퀵 뷰에 넘기지 않습니다(리퍼 카드·감열지 모두 없음) */
       bat: m.bat || 0, back: m.back || 0, mb: quickPrice(m, 'mb', cap),
       cuts: cuts
     };
