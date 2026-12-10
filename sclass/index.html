@@ -4,217 +4,226 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>S급직장인</title>
-<meta name="description" content="회사 PC 바탕화면을 삭제 없이 정리하는 도구. 미리보기로 확인하고, 옮긴 내역은 기록해 두었다가 100% 되돌립니다.">
-<meta name="theme-color" content="#0f172a">
-<meta name="color-scheme" content="light">
+<meta name="description" content="바탕화면 3초 컷. 복사해서 붙여넣으면 끝. 지우지 않고 옮기기만, 언제든 원위치.">
+<meta name="theme-color" content="#070b16">
+<meta name="color-scheme" content="dark">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="stylesheet" href="./css/app.css?v=1.0.5">
-<script src="./js/rules.js?v=1.0.5" defer></script>
-<script src="./js/psgen.js?v=1.0.5" defer></script>
-<script src="./js/sim.js?v=1.0.5" defer></script>
-<script src="./js/app.js?v=1.0.5" defer></script>
+<link rel="icon" href="./icon.svg?v=1.1.0" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png?v=1.1.0">
+<link rel="stylesheet" href="./css/app.css?v=1.1.0">
+<script src="./js/rules.js?v=1.1.0" defer></script>
+<script src="./js/psgen.js?v=1.1.0" defer></script>
+<script src="./js/sim.js?v=1.1.0" defer></script>
+<script src="./js/app.js?v=1.1.0" defer></script>
 </head>
 <body>
 
-<header class="topbar">
-  <div class="topbar-in">
+<div class="bgfx" aria-hidden="true"></div>
+
+<header class="hud">
+  <div class="hud-in">
     <div class="brand">
-      <span class="logo" aria-hidden="true">S</span>
-      <div>
-        <h1>S급직장인</h1>
-        <p>회사 PC 바탕화면 정리 · 삭제 없이 이동만</p>
-      </div>
+      <span class="emblem" aria-hidden="true">
+        <svg viewBox="0 0 48 48" role="img">
+          <defs>
+            <linearGradient id="emGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffeec2"/>
+              <stop offset=".5" stop-color="#f7c04a"/>
+              <stop offset="1" stop-color="#c07c11"/>
+            </linearGradient>
+            <linearGradient id="emCyan" x1="0" y1="0" x2=".4" y2="1">
+              <stop offset="0" stop-color="#e4fdff"/>
+              <stop offset=".45" stop-color="#5fe4ff"/>
+              <stop offset="1" stop-color="#1f9bff"/>
+            </linearGradient>
+          </defs>
+          <path d="M24 2.9 41.8 11.6v14.2c0 9.3-7.1 16-17.8 18.9-10.7-2.9-17.8-9.6-17.8-18.9V11.6Z"
+                fill="#0a1224" stroke="url(#emGold)" stroke-width="1.5"/>
+          <path d="M24 6.6 38.4 13.4v12.4c0 7.4-5.9 12.9-14.4 15.4-8.5-2.5-14.4-8-14.4-15.4V13.4Z"
+                fill="none" stroke="rgba(95,228,255,.30)" stroke-width="1"/>
+          <path d="M24.4 10.2 15 25.8h5.3l-1.6 10.6 9.5-15.5h-5.4Z" fill="url(#emCyan)"/>
+          <path d="M18.4 8.2h11.2M24 5.2v0" stroke="rgba(255,238,194,.35)" stroke-width="1.1" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-txt">
+        <span class="brand-line">
+          <h1>S급직장인</h1>
+          <em class="rank">S-RANK</em>
+        </span>
+        <span class="brand-sub">바탕화면 정리 시스템</span>
+      </span>
     </div>
-    <div class="topbar-right">
-      <span class="ver" id="ver">v1.0.5</span>
-      <button class="btn ghost sm" id="btn-refresh" title="최신 화면으로 새로고침" aria-label="새로고침">↻</button>
+
+    <div class="hud-right">
+      <span class="stat"><i class="dot" aria-hidden="true"></i>SYSTEM ONLINE</span>
+      <span class="ver" id="ver">v1.1.0</span>
+      <button class="icon-btn" id="btn-refresh" type="button" title="새로고침" aria-label="새로고침">↻</button>
     </div>
   </div>
-  <nav class="tabs" role="tablist" aria-label="메뉴">
-    <button class="tab" data-tab="rules" role="tab" aria-selected="true"><span>01</span> 규칙 설정</button>
-    <button class="tab" data-tab="sim" role="tab" aria-selected="false"><span>02</span> 미리보기</button>
-    <button class="tab" data-tab="run" role="tab" aria-selected="false"><span>03</span> 실행 센터</button>
-    <button class="tab" data-tab="folder" role="tab" aria-selected="false"><span>04</span> 폴더 정리</button>
-  </nav>
 </header>
 
-<main>
+<main class="stage">
 
-  <!-- 01 규칙 설정 -->
-  <section class="panel on" id="panel-rules">
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <h2>분류 규칙</h2>
-          <p class="desc">형식별로 어느 폴더로 보낼지 정합니다. <b>켜 둔 형식만 옮기고, 끄면 바탕화면에 그대로 둡니다.</b> 폴더 이름은 직접 바꿀 수 있습니다.</p>
-        </div>
+  <!-- 메인 : 실행 -->
+  <section class="win main" id="main-card">
+    <i class="brk tl" aria-hidden="true"></i><i class="brk tr" aria-hidden="true"></i>
+    <i class="brk bl" aria-hidden="true"></i><i class="brk br" aria-hidden="true"></i>
+    <div class="sweep" aria-hidden="true"></div>
+
+    <div class="win-top">
+      <span class="sys-tag">SYSTEM · S-RANK</span>
+      <span class="sys-state"><i class="dot" aria-hidden="true"></i>삭제 0% · 언제든 원위치</span>
+    </div>
+
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M24 2.9 41.8 11.6v14.2c0 9.3-7.1 16-17.8 18.9-10.7-2.9-17.8-9.6-17.8-18.9V11.6Z" fill="none" stroke="#f7c04a" stroke-width="1"/>
+      <path d="M24 6.6 38.4 13.4v12.4c0 7.4-5.9 12.9-14.4 15.4-8.5-2.5-14.4-8-14.4-15.4V13.4Z" fill="none" stroke="#5fe4ff" stroke-width=".7"/>
+      <path d="M24.4 10.2 15 25.8h5.3l-1.6 10.6 9.5-15.5h-5.4Z" fill="#5fe4ff"/>
+    </svg>
+
+    <div class="quest">
+      <span class="quest-k">QUEST</span>
+      <h2>바탕화면 3초 컷</h2>
+      <p>복사 → 붙여넣기 → 끝. 파일은 <b>지우지 않고</b> 옮기기만 합니다.</p>
+    </div>
+
+    <div class="acts">
+      <button class="big gold" id="btn-copy-org" type="button">
+        <b><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 2.6 6.2 13.6h4.3L9.4 21.4l7.4-11.2h-4.5z" fill="currentColor"/></svg>정리 실행 복사</b>
+        <small>스크립트를 클립보드로</small>
+      </button>
+      <button class="big ghost" id="btn-copy-undo" type="button">
+        <b><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 7 4.2 11.4l4.4 4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.4 11.4h9.2a5.1 5.1 0 0 1 0 10.2H9.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>되돌리기 복사</b>
+        <small>원래 자리로 전부 복구</small>
+      </button>
+    </div>
+
+    <div class="foot-row">
+      <label class="tg" for="autoConfirm">
+        <input type="checkbox" class="switch" id="autoConfirm">
+        <span>확인(Y) 없이 바로 정리</span>
+      </label>
+      <span class="hint" id="autohint">켜짐 · 목록 보여 준 뒤 바로 이동</span>
+    </div>
+
+    <p class="keys">Win+X → 터미널(PowerShell) → Ctrl+V → Enter</p>
+  </section>
+
+  <!-- 규칙 -->
+  <section class="win rules">
+    <div class="win-top">
+      <span class="sys-tag cyan">BUFF · 분류 규칙</span>
+      <span class="sys-state">
+        <span id="rule-summary">—</span>
         <span class="saved" id="saved">✓ 저장됨</span>
-      </div>
-      <div id="cats"></div>
+      </span>
     </div>
 
-    <div class="card">
-      <div class="card-head">
-        <div>
-          <h2>99_미사용_보관함</h2>
-          <p class="desc">위에서 켠 형식 가운데 <b>마지막으로 저장한 지 오래된 파일</b>만 따로 빼 둡니다. 바탕화면이 넓어지는 건 최근 것만 남길 때입니다.</p>
-        </div>
-        <input type="checkbox" class="switch" id="oldOn" aria-label="미사용 보관함 사용">
-      </div>
-      <div class="cat-top oldrow">
-        <div class="seg" id="days" role="group" aria-label="보관함 기준 일수">
-          <button type="button" data-d="14">14일</button>
-          <button type="button" data-d="30">30일</button>
-          <button type="button" data-d="60">60일</button>
-          <button type="button" data-d="90">90일</button>
-        </div>
-        <input class="folder-in" id="oldFolder" aria-label="보관함 폴더 이름" maxlength="60">
-      </div>
-      <p class="desc" style="margin-top:12px;">예: 45일 전에 마지막으로 저장한 엑셀 → <b>99_미사용_보관함</b>. 지우는 게 아니라 옮기는 것이라 필요할 때 다시 꺼내면 됩니다.</p>
-    </div>
+    <div class="rulebar" id="cats"></div>
 
-    <div class="card">
-      <h2>건드리지 않을 키워드</h2>
-      <p class="desc">이름에 이 단어가 들어간 파일은 규칙과 상관없이 <b>바탕화면에 그대로 둡니다.</b> (지금 쓰는 업무 파일·프로그램 바로가기 보호용)</p>
-      <div class="chips" id="exchips"></div>
-      <div class="addrow">
-        <input class="text" id="exinput" placeholder="예: 결재, 급여, eZone" maxlength="40" aria-label="제외 키워드">
-        <button class="btn" id="exadd" type="button">추가</button>
+    <div class="rulebar2">
+      <div class="oldwrap">
+        <button type="button" class="cc slim" id="oldchip" aria-pressed="true">
+          <span class="ci" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3.2" y="4.2" width="17.6" height="4.8" rx="1.2"/>
+              <path d="M5.3 9V18a1.7 1.7 0 0 0 1.7 1.7h10a1.7 1.7 0 0 0 1.7-1.7V9"/>
+              <path d="M9.8 13h4.4"/>
+            </svg>
+          </span>
+          <span class="ct"><b>묵은 파일</b><small>99_미사용_보관함</small></span>
+        </button>
+        <select class="sel" id="days" aria-label="묵은 파일 기준 일수">
+          <option value="14">14일</option>
+          <option value="30">30일</option>
+          <option value="60">60일</option>
+          <option value="90">90일</option>
+        </select>
       </div>
-    </div>
 
-    <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
-      <div>
-        <h3>처음 설정으로 되돌리기</h3>
-        <p class="desc">폴더 이름·제외 키워드를 기본값으로 돌립니다.</p>
+      <span class="leader" aria-hidden="true"></span>
+
+      <div class="exwrap">
+        <span class="lbl">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 19 6.2v5.3c0 4.3-2.9 7.6-7 9.2-4.1-1.6-7-4.9-7-9.2V6.2z"/><path d="M9.3 12.1l2 2 3.5-3.9"/></svg>
+          건드리지 않기
+        </span>
+        <div class="exchips" id="exchips"></div>
+        <input class="exin" id="exinput" placeholder="+ 키워드" maxlength="40" aria-label="제외 키워드 추가">
       </div>
-      <button class="btn" id="btn-reset" type="button">기본값으로</button>
     </div>
   </section>
 
-  <!-- 02 미리보기 -->
-  <section class="panel" id="panel-sim">
-    <div class="card">
-      <h2>내 파일로 미리 보기</h2>
-      <p class="desc">한 줄에 파일명 하나씩. 오래된 파일은 <b>이름 | 45</b> 처럼 마지막 저장 후 지난 일수를 적으면 보관함 판단까지 해 봅니다. 바탕화면을 건드리지 않고 결과만 계산합니다.</p>
-    </div>
-    <div class="sim-grid">
-      <div class="card">
-        <div class="card-head">
-          <h3>바탕화면 파일 목록</h3>
-          <div style="display:flex;gap:6px;">
-            <button class="btn sm" id="btn-sample" type="button">샘플</button>
-            <button class="btn sm" id="btn-clear" type="button">지우기</button>
-          </div>
+  <!-- 상태 줄 -->
+  <div class="statbar" aria-hidden="true">
+    <span class="sb"><em>MODE</em><b id="st-mode">자동 정리</b></span>
+    <span class="sb"><em>FORMAT</em><b id="st-format">5개</b></span>
+    <span class="sb"><em>DELETE</em><b class="cy">0%</b></span>
+    <span class="sb"><em>UNDO</em><b class="gd">100%</b></span>
+    <span class="sb last"><em>LAST</em><b id="st-last">—</b></span>
+  </div>
+
+  <!-- 고급 (접힘) -->
+  <details class="win adv" id="adv">
+    <summary>
+      <span class="sum-l">고급 도구</span>
+      <span class="sum-r">.ps1 파일 · 폴더명 · 미리보기 · 폴더 정리</span>
+      <span class="caret" aria-hidden="true">▾</span>
+    </summary>
+
+    <div class="adv-grid">
+
+      <div class="sub">
+        <h3>실행 파일</h3>
+        <div class="btnrow">
+          <button class="btn sm" id="btn-dl-org" type="button">정리 .ps1 받기</button>
+          <button class="btn sm" id="btn-dl-undo" type="button">되돌리기 .ps1 받기</button>
+          <button class="btn sm" id="btn-copy-line" type="button">한 줄 명령 복사</button>
         </div>
-        <textarea class="files" id="simtext" spellcheck="false" aria-label="파일 목록"></textarea>
+        <pre class="cmd">powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\S급직장인_바탕화면정리.ps1"</pre>
+        <p class="mini">사내 보안이 스크립트 파일 실행을 막으면 위의 <b>정리 실행 복사</b>가 확실합니다. 파일은 보통 Downloads 폴더에 저장됩니다.</p>
       </div>
-      <div class="card">
-        <div class="card-head">
-          <h3>적용 결과</h3>
-          <span class="chip" id="simrules">규칙</span>
+
+      <div class="sub">
+        <h3>폴더 이름</h3>
+        <div class="folders" id="folders"></div>
+        <div class="btnrow">
+          <button class="btn sm" id="btn-reset" type="button">기본값으로</button>
+        </div>
+      </div>
+
+      <div class="sub">
+        <h3>미리보기 시뮬레이터</h3>
+        <p class="mini">파일명을 한 줄씩. 오래된 파일은 <b>이름 | 45</b> 처럼 지난 일수를 붙이면 보관함 판단까지 계산합니다. 바탕화면은 건드리지 않습니다.</p>
+        <textarea class="files" id="simtext" spellcheck="false" aria-label="파일 목록"></textarea>
+        <div class="btnrow">
+          <button class="btn sm" id="btn-sample" type="button">샘플</button>
+          <button class="btn sm" id="btn-clear" type="button">지우기</button>
         </div>
         <div id="simout"></div>
       </div>
-    </div>
-  </section>
 
-  <!-- 03 실행 센터 -->
-  <section class="panel" id="panel-run">
-    <div class="card">
-      <h2>회사 PC 실행 센터</h2>
-      <p class="desc">여기서 정한 규칙이 그대로 들어간 스크립트를 만듭니다. 실행 파일(.exe·.bat)을 쓰지 않고 PowerShell 스크립트로만 도니 사내 보안 경고를 피할 수 있습니다.</p>
-      <div class="ruleline" id="runrules"></div>
-    </div>
-
-    <div class="card">
-      <div class="step on">
-        <div class="step-no">1</div>
-        <div>
-          <h3>정리 스크립트</h3>
-          <p class="desc">복사해서 PowerShell 창에 붙여넣으면 바로 실행됩니다. 실행하면 <b>먼저 미리보기</b>가 나오고, Y 를 눌러야 실제로 옮깁니다.</p>
-          <div class="btnrow">
-            <button class="btn primary" id="btn-copy-org" type="button">정리 스크립트 복사</button>
-            <button class="btn" id="btn-dl-org" type="button">.ps1 파일 받기</button>
-          </div>
-          <ol class="ol">
-            <li><b>Win + X</b> → <b>터미널</b>(또는 Windows PowerShell)을 엽니다.</li>
-            <li>창을 한 번 클릭하고 <span class="kbd">Ctrl</span> + <span class="kbd">V</span> 로 붙여넣고 <span class="kbd">Enter</span>.</li>
-            <li>목록을 확인한 뒤 <b>Y</b> 를 입력하면 이동합니다. (Enter 는 취소)</li>
-          </ol>
-          <p class="desc" style="margin-top:12px;">파일로 받으면 보통 <b>Downloads 폴더</b>에 저장됩니다. 받은 파일을 <b>우클릭 → PowerShell에서 실행</b> 하거나, 아래 한 줄을 붙여넣으세요. 사내 보안 정책이 스크립트 파일 실행을 막는 PC라면 위의 <b>[정리 스크립트 복사]</b> 방식이 확실합니다.</p>
-          <pre class="cmd">powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\Downloads\S급직장인_바탕화면정리.ps1"</pre>
-          <div class="btnrow">
-            <button class="btn sm" id="btn-copy-line" type="button">한 줄 명령 복사</button>
-          </div>
+      <div class="sub">
+        <h3>다른 폴더 정리</h3>
+        <p class="mini">브라우저에는 이동 기능이 없어 <b>복사 → 크기 확인 → 원본 정리</b>로 옮깁니다. 크기가 맞지 않으면 원본을 지우지 않습니다.</p>
+        <div class="btnrow">
+          <button class="btn sm" id="fs-pick" type="button">폴더 선택</button>
+          <button class="btn sm" id="fs-run" type="button" disabled>정리 실행</button>
+          <button class="btn sm" id="fs-undo" type="button">되돌리기</button>
         </div>
+        <div id="fs-msg"></div>
+        <p class="mini" id="fs-empty">바탕화면은 브라우저가 열 수 없습니다. 위 PowerShell 방식을 쓰세요.</p>
+        <div id="fs-list"></div>
       </div>
 
-      <div class="step">
-        <div class="step-no">2</div>
-        <div>
-          <h3>되돌리기 스크립트</h3>
-          <p class="desc">정리할 때 남긴 기록(<b>_S급직장인_이동로그.json</b>)을 읽어 모든 파일을 원래 자리로 돌려놓습니다. 되돌린 뒤에는 빈 <b>_정리함</b> 폴더도 정리합니다.</p>
-          <div class="btnrow">
-            <button class="btn" id="btn-copy-undo" type="button">되돌리기 복사</button>
-            <button class="btn" id="btn-dl-undo" type="button">.ps1 파일 받기</button>
-          </div>
-        </div>
-      </div>
     </div>
-
-    <div class="card">
-      <h2>안전장치</h2>
-      <div class="safe" style="margin-top:14px;">
-        <div class="safe-item">
-          <span class="ico" aria-hidden="true">🗂️</span>
-          <b>삭제 0%</b>
-          <small>지우지 않습니다. 바탕화면 안 _정리함 폴더로 옮기기만 합니다.</small>
-        </div>
-        <div class="safe-item">
-          <span class="ico" aria-hidden="true">👀</span>
-          <b>먼저 보여 주기</b>
-          <small>무엇이 어디로 몇 개 가는지 먼저 보여 주고, Y 를 눌러야 옮깁니다.</small>
-        </div>
-        <div class="safe-item">
-          <span class="ico" aria-hidden="true">↩️</span>
-          <b>100% 되돌리기</b>
-          <small>모든 이동을 기록해 두었다가, 되돌리기 한 번이면 원래 자리로 돌아갑니다.</small>
-        </div>
-      </div>
-      <div class="notice blue">같은 이름이 이미 있으면 덮어쓰지 않고 <b>이름 (1).확장자</b> 로 비켜 갑니다. 공용 바탕화면(C:\Users\Public\Desktop)은 건드리지 않고, 사용자 바탕화면만 정리합니다.</div>
-    </div>
-  </section>
-
-  <!-- 04 폴더 정리 -->
-  <section class="panel" id="panel-folder">
-    <div class="card">
-      <h2>다른 폴더 정리 <span style="font-size:13px;color:#64748b;font-weight:600;">(선택)</span></h2>
-      <p class="desc">다운로드·문서처럼 다른 폴더도 같은 규칙으로 미리 보고 옮길 수 있습니다.</p>
-      <div class="notice">브라우저 보안 정책 때문에 <b>바탕화면은 이 방식으로 열 수 없습니다.</b> 바탕화면은 <b>03 실행 센터</b>의 PowerShell 방식을 써 주세요.</div>
-      <div class="btnrow">
-        <button class="btn primary" id="fs-pick" type="button">폴더 선택</button>
-        <button class="btn" id="fs-run" type="button" disabled>정리 실행</button>
-        <button class="btn" id="fs-undo" type="button">되돌리기</button>
-      </div>
-      <div id="fs-msg"></div>
-      <p class="empty" id="fs-empty">[폴더 선택]을 누르면 그 폴더의 파일과 옮길 곳을 먼저 보여 줍니다. 확인한 뒤 [정리 실행]을 누르세요.</p>
-      <div id="fs-list"></div>
-    </div>
-
-    <div class="card">
-      <h3>이 방식의 동작</h3>
-      <p class="desc">브라우저에는 '이동' 기능이 없어 <b>복사 → 크기 확인 → 원본 제거</b> 순서로 옮깁니다. 크기가 맞지 않으면 원본을 지우지 않습니다. 기록은 이 브라우저에 저장되고, [되돌리기]는 같은 폴더를 다시 골라 주셔야 합니다.</p>
-    </div>
-  </section>
+  </details>
 
 </main>
 
 <footer>
   <span>제작 · 상록센터 백승규</span>
-  <span>파일을 지우지 않습니다 · 이동과 기록만</span>
+  <span>파일 삭제 없음 · 이동과 기록만</span>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

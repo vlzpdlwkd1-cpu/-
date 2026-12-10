@@ -56,6 +56,7 @@
     oldOn: true,
     oldFolder: '99_미사용_보관함',
     staleDays: 30,
+    autoConfirm: true,
     exclude: ['똑똑수첩', 'eZone', 'S급직장인']
   };
 
@@ -92,6 +93,8 @@
 
     var d = parseInt(input.staleDays, 10);
     base.staleDays = [14, 30, 60, 90].indexOf(d) >= 0 ? d : 30;
+
+    base.autoConfirm = input.autoConfirm !== undefined ? !!input.autoConfirm : base.autoConfirm;
 
     if (Array.isArray(input.exclude)) {
       var seen = {};
