@@ -21,6 +21,13 @@
   /* v220 — 리퍼(리퍼 단품·리퍼 액정)는 화면·합계·감열지 어디에서도 다루지 않습니다.
      단가 데이터(refurbD·refurbDMain)는 주간·월간 대조 호환을 위해 그대로 두고 표시만 하지 않습니다. */
   var picked = { main:false, sub:false, deco:false, octa:false, back:false, bat:false, mb:false };
+  /* ── v221 — 전면(메인) 액정(main)과 옥타 단품수리(octa)는 **대체 수리**입니다.
+     단품은 액정을 통째로 바꾸지 않고 파손된 부품만 선별 교체하는 방식이라,
+     둘을 함께 수리하는 일은 없습니다(승규 님 지시 "두개가 애초에 합쳐서 수리가안돼").
+     · 한쪽을 켜면 다른 쪽은 자동으로 꺼집니다(끌 때는 그대로).
+     · 그래도 새는 곳이 없게 합계·복사·감열지·부품 목록에서는 main 이 켜져 있으면
+       octa 를 한 번 더 걸러 냅니다(skipPart). */
+  function skipPart(k){ return k === 'octa' && !!picked.main; }
   /* v171 — 마지막으로 누른 부품 행. 제보 창의 부품 칸은 '지금 보고 있던 부품'을 기본으로 엽니다.
      (v170까지는 늘 전면 액정이 기본이라 배터리를 보다가 제보하면 전면 액정으로 잘못 접수됐습니다) */
   var lastPartKey = null;
@@ -419,6 +426,7 @@
     var total = 0, names = [];
     Object.keys(picked).forEach(function(k){
       if(!picked[k]) return;
+      if(skipPart(k)) return;   /* v221 — 전면 액정과 단품은 함께 합산하지 않습니다 */
       var p = priceOf(k); if(!p){ return; }
       total += p; names.push(labelOf(k));
     });
@@ -493,9 +501,12 @@
     /* v171 — 동료가 마지막으로 누른 부품을 기억해 두었다가 제보 창의 기본 부품으로 씁니다 */
     if(k) lastPartKey = k;
     picked[k] = !picked[k];
+    /* v221 — 전면(메인) 액정 ↔ 옥타 단품수리는 대체 수리: 하나를 켜면 다른 하나는 자동으로 꺼집니다 */
+    if(k === 'main' && picked.main) picked.octa = false;
+    if(k === 'octa' && picked.octa) picked.main = false;
     /* v152 — 전면(메인) 액정을 끄면 액정 반납도 함께 해제(미반납가)되고,
        다시 켜면 기본값인 반납가 적용으로 돌아옵니다. */
-    if(k === 'main'){ doReturn = !!picked.main; render(); return; }
+    if(k === 'main' || k === 'octa'){ doReturn = !!picked.main; render(); return; }
     p.classList.toggle('on', picked[k]);
     updateTotal();
   });
@@ -542,6 +553,7 @@
     var total = 0;
     Object.keys(picked).forEach(function(k){
       if(!picked[k]) return;
+      if(skipPart(k)) return;   /* v221 — 복사 문구에도 전면 액정과 단품이 같이 들어가지 않게 */
       var p = priceOf(k); if(!p) return;
       total += p;
       var ex = extraOf(k);
@@ -592,7 +604,9 @@
      · 부품을 하나도 안 골랐으면 빈 종이를 찍지 않고 [부품을 먼저 선택하세요]로 안내합니다.
      · v210 — 표를 상황에 맞게 넘깁니다: items(부품별 금액 → 2개 이상이면 내역 줄),
        discount(동시교체 할인) · adj(삼케플/임직원) · screen(액정을 골랐을 때 반납가/미반납가 비교) ·
-       octa(단품 비교) */
+       octa(단품 비교)
+     · v221 — 액정과 옥타 단품수리는 대체 수리라 표에 함께 들어가지 않습니다. 전면 액정을 골랐으면
+       표에는 그 금액만 나오고, 단품 금액은 표 아래 ※ 주석에서만 보여 줍니다. */
   function receiptParts(){
     var lab = {
       main:'전면(메인) 액정', sub:'서브(커버) 액정', deco:'DECO', octa:'옥타 단품수리',
@@ -601,6 +615,7 @@
     };
     var out = [];
     ['main','sub','deco','octa','back','bat','mb'].forEach(function(k){
+      if(skipPart(k)) return;   /* v221 — 감열지 수리부품 칸에도 액정과 단품을 같이 적지 않습니다 */
       if(picked[k] && priceOf(k) > 0) out.push(lab[k]);
     });
     /* 모델 전용 추가 부품(extras)은 고른 순서대로 뒤에 붙입니다 */
@@ -621,6 +636,7 @@
     var total = 0, items = [];
     keys.forEach(function(k){
       if(!picked[k]) return;
+      if(skipPart(k)) return;   /* v221 — 감열지 표(테두리 안)에 액정과 단품이 함께 들어가지 않게 */
       var p = priceOf(k);
       if(!(p > 0)) return;
       total += p;
@@ -1183,6 +1199,7 @@
          합계가 '그 부품' 금액으로 나오게 합니다. */
       Object.keys(picked).forEach(function(k){ picked[k] = false; });
       parts.forEach(function(k){ if(k in picked) picked[k] = true; });
+      if(picked.main && picked.octa) picked.octa = false;   /* v221 — 대체 수리라 함께 고를 수 없습니다 */
       /* v171 — 검색에서 고른 부품을 제보 창도 기본으로 골라 둡니다 */
       lastPartKey = parts[0] || null;
       render(); updateTotal();

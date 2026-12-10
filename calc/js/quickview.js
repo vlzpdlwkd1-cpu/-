@@ -407,6 +407,14 @@
       i = picks.indexOf(key);
       if(i >= 0) picks.splice(i, 1);
     } else {
+      /* v221 — 전면 액정(screen)과 옥타 단품수리(octa)는 대체 수리라 함께 고를 수 없습니다.
+         하나를 고르면 다른 하나는 선택에서 빠집니다(02 화면과 같은 규칙). */
+      var mate = (key === 'screen') ? 'octa' : (key === 'octa' ? 'screen' : '');
+      if(mate && pickOn[mate]){
+        delete pickOn[mate];
+        i = picks.indexOf(mate);
+        if(i >= 0) picks.splice(i, 1);
+      }
       pickOn[key] = true;
       picks.push(key);
     }
@@ -592,6 +600,8 @@
     if(!info){ toast('카드를 먼저 선택해 주세요'); return; }
     var order = ['screen','sub','deco','octa','back','bat','mb'];
     var pickedKeys = order.filter(function(k){ return picks.indexOf(k) >= 0 && cardAmount(lastD, k) > 0; });
+    /* v221 — 전면 액정과 단품이 함께 넘어가면 표에서 빠지도록 여기서도 걸러 냅니다(대체 수리) */
+    if(pickedKeys.indexOf('screen') >= 0) pickedKeys = pickedKeys.filter(function(k){ return k !== 'octa'; });
     var items = pickedKeys.map(function(k){ return { label: rcpLabel(lastD, k), amount: cardAmount(lastD, k) }; });
     var parts = pickedKeys.map(function(k){ return rcpLabel(lastD, k); });
     var basis = [];

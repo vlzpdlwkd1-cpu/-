@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v220';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v221';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,10 +12,10 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.0 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.1 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🧾 예상수리비·감열지에서 리퍼 비용 제외 (단품만 유지)'
+    '🧾 액정과 옥타 단품수리 동시 합산 방지 (둘 중 하나만)'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
