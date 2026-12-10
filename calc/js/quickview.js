@@ -572,9 +572,10 @@
   /* ── v208 — 고른 카드로 80mm 감열지 예상수리비 출력 ──────────────────
      · 표는 js/receipt.js 가 그립니다. 여기서는 02 와 같은 금액(카드에 보이는 고객 부담액)만 넘깁니다.
      · 카드를 하나도 안 골랐으면 빈 종이 대신 [카드를 먼저 선택해 주세요]로 안내합니다.
-     · 리퍼·단품은 이 기종에 값이 있으면 같은 할인(삼케플/임직원) 기준 금액, 없으면 0(표에서 빠짐).
+     · 단품은 이 기종에 값이 있으면 같은 할인(삼케플/임직원) 기준 금액, 없으면 0(표에서 빠짐).
+     · v220 — 리퍼 금액은 넘기지 않습니다(표·주석 어디에도 나오지 않음).
      · v210 — 카드 2개 이상은 부품별 내역 · 동시교체 할인 · 총 합계로, 액정을 골랐을 때만
-       리퍼/단품 비교(없는 기종은 반납가/미반납가 비교)를 함께 넘깁니다. */
+       단품 비교(없는 기종은 반납가/미반납가 비교)를 함께 넘깁니다. */
   var printEl = document.getElementById('qvPrint');
   var RCPT_LABEL = { screen:'전면(메인) 액정', sub:'서브(커버) 액정', deco:'DECO', octa:'옥타 단품수리',
                      back:'후면커버', bat:'배터리', mb:'메인보드' };
@@ -597,7 +598,7 @@
     if(cpEmp) basis.push('임직원 25% 할인가 기준');
     else if(cpRate > 0) basis.push('삼케플 ' + cpRate + '% 자기부담금 기준');
     if(picks.indexOf('screen') >= 0 && lastD.screen) basis.push('전면(메인) 액정 반납가 기준');
-    /* 액정을 골랐을 때만 — 리퍼·단품이 없으면 반납가/미반납가로 비교합니다 */
+    /* 액정을 골랐을 때만 — 단품이 없으면 반납가/미반납가로 비교합니다 */
     var screen = null;
     if(picks.indexOf('screen') >= 0 && lastD.screen){
       screen = { two: !!lastD.screen.two, ret: applyFor(lastD.screen.ret).v,
@@ -615,7 +616,7 @@
       adj: null,            /* 카드 금액이 이미 삼케플·임직원 적용가입니다 */
       screen: screen,
       useRet: true,
-      refurb: lastD.refurb ? applyFor(lastD.refurb).v : 0,
+      refurb: 0,            /* v220 — 리퍼 비용 제외(감열지에 넘기지 않음) */
       octa: lastD.octa ? applyFor(lastD.octa).v : 0,
       parts: parts,
       basis: basis
