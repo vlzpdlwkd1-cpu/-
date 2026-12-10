@@ -22,6 +22,29 @@
   var FSLOG = 'sclass.fslog.v1';
   var CMD_LINE = 'powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\\Downloads\\S급직장인_바탕화면정리.ps1"';
 
+  var SVG = function (inner) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+  };
+
+  var ICONS = {
+    doc: SVG('<path d="M14 3H7.5A1.5 1.5 0 0 0 6 4.5v15A1.5 1.5 0 0 0 7.5 21h9a1.5 1.5 0 0 0 1.5-1.5V7z"/><path d="M14 3v4h4"/><path d="M9.2 12.6h5.6M9.2 16.2h3.6"/>'),
+    sheet: SVG('<rect x="3.6" y="4.6" width="16.8" height="14.8" rx="1.6"/><path d="M3.6 9.4h16.8M3.6 14.2h16.8M9.2 9.4v10M14.8 9.4v10"/>'),
+    slide: SVG('<rect x="3.2" y="4.4" width="17.6" height="12" rx="1.6"/><path d="M12 16.4v3.4M8.8 19.8h6.4"/><path d="M10.4 8.9l4.2 2.1-4.2 2.1z"/>'),
+    media: SVG('<rect x="3.2" y="5" width="17.6" height="14" rx="1.8"/><circle cx="8.4" cy="10.1" r="1.5"/><path d="M4.2 16.6l4.5-4.2 3 2.9 2.6-2.4 5.5 5"/>'),
+    pack: SVG('<path d="M12 3.2 20.4 7v10L12 20.8 3.6 17V7z"/><path d="M3.8 7.1 12 11l8.2-3.9M12 11v9.6"/>'),
+    link: SVG('<path d="M10.2 13.8a3.7 3.7 0 0 0 5.2 0l2.5-2.5a3.7 3.7 0 0 0-5.2-5.2l-1.1 1.1"/><path d="M13.8 10.2a3.7 3.7 0 0 0-5.2 0l-2.5 2.5a3.7 3.7 0 0 0 5.2 5.2l1.1-1.1"/>')
+  };
+
+  var SHORT = {
+    doc: '문서',
+    sheet: '엑셀',
+    slide: '발표·PDF',
+    media: '이미지',
+    pack: '압축·설치',
+    link: '바로가기'
+  };
+
   /* ---------------- 공통 ---------------- */
   var toastTimer = 0;
   function toast(msg) {
@@ -29,7 +52,7 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
   }
 
   var savedTimer = 0;
@@ -44,7 +67,7 @@
   function persist() {
     SC.saveRules(state.rules);
     savedFlash();
-    renderRun();
+    renderSummary();
   }
 
   function copyText(text, okMsg) {
@@ -58,7 +81,7 @@
       var ok = false;
       try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
       document.body.removeChild(ta);
-      toast(ok ? okMsg : '복사하지 못했습니다. 파일로 받아 주세요.');
+      toast(ok ? okMsg : '복사하지 못했습니다. .ps1 파일로 받아 주세요.');
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, fallback);
@@ -82,117 +105,123 @@
       }, 1500);
       toast(name + ' 내려받았습니다');
     } catch (e) {
-      toast('파일을 만들지 못했습니다. 스크립트 복사를 이용해 주세요.');
+      toast('파일을 만들지 못했습니다. 정리 실행 복사를 이용해 주세요.');
     }
   }
 
-  /* ---------------- 01 규칙 ---------------- */
-  function catRow(key) {
+  /* ---------------- 분류 칩 ---------------- */
+  function catChip(key) {
     var c = state.rules.cats[key];
-    var note = key === 'link' ? ' · 기본은 꺼 둠' : '';
     return '' +
-      '<div class="cat' + (c.on ? ' on' : '') + '" data-key="' + key + '">' +
-        '<div class="cat-top">' +
-          '<input type="checkbox" class="switch" data-act="toggle" ' + (c.on ? 'checked' : '') + ' aria-label="' + esc(c.label) + ' 분류 사용">' +
-          '<div class="cat-title">' +
-            '<div class="cat-name"><b>' + esc(c.label) + '</b><small>' + esc(c.hint) + note + '</small></div>' +
-            '<div class="chips">' + c.exts.map(function (e) { return '<span class="chip">' + esc(e) + '</span>'; }).join('') + '</div>' +
-          '</div>' +
-          '<input class="folder-in" data-act="folder" value="' + esc(c.folder) + '" aria-label="' + esc(c.label) + ' 폴더 이름" maxlength="60">' +
-        '</div>' +
-      '</div>';
+      '<button type="button" class="cc' + (c.on ? ' on' : '') + '" data-key="' + key + '" aria-pressed="' + (c.on ? 'true' : 'false') + '">' +
+        '<span class="ci" aria-hidden="true">' + ICONS[key] + '</span>' +
+        '<span class="ct"><b>' + esc(SHORT[key]) + '</b><small>' + (c.on ? esc(c.folder) : '꺼짐') + '</small></span>' +
+      '</button>';
   }
 
   function renderCats() {
-    $('#cats').innerHTML = SC.ORDER.map(catRow).join('');
+    $('#cats').innerHTML = SC.ORDER.map(catChip).join('');
   }
 
   function renderOld() {
-    $('#oldOn').checked = state.rules.oldOn;
-    $('#oldFolder').value = state.rules.oldFolder;
-    $$('#days button').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(parseInt(b.dataset.d, 10) === state.rules.staleDays));
-    });
-    $('#oldFolder').disabled = !state.rules.oldOn;
-    $$('#days button').forEach(function (b) { b.disabled = !state.rules.oldOn; });
-    var card = $('#oldOn').closest('.card');
-    card.style.opacity = state.rules.oldOn ? '1' : '0.72';
+    var r = state.rules;
+    var chip = $('#oldchip');
+    chip.classList.toggle('on', r.oldOn);
+    chip.setAttribute('aria-pressed', r.oldOn ? 'true' : 'false');
+    chip.querySelector('small').textContent = r.oldOn ? r.oldFolder : '꺼짐';
+    var sel = $('#days');
+    sel.value = String(r.staleDays);
+    sel.disabled = !r.oldOn;
   }
 
   function renderExclude() {
     var box = $('#exchips');
     if (!state.rules.exclude.length) {
-      box.innerHTML = '<span class="chip ex" style="color:#94a3b8;">없음 · 모든 파일이 규칙을 따릅니다</span>';
+      box.innerHTML = '<span class="exchip empty">없음 · 모든 파일이 규칙대로</span>';
       return;
     }
     box.innerHTML = state.rules.exclude.map(function (kw) {
-      return '<span class="chip ex">' + esc(kw) + '<button type="button" data-kw="' + esc(kw) + '" aria-label="' + esc(kw) + ' 제거">×</button></span>';
+      return '<span class="exchip">' + esc(kw) +
+        '<button type="button" data-kw="' + esc(kw) + '" aria-label="' + esc(kw) + ' 빼기">×</button></span>';
     }).join('');
   }
 
+  function renderFolders() {
+    var rows = SC.ORDER.map(function (k) {
+      return '<label class="frow"><span>' + esc(SHORT[k]) + '</span>' +
+        '<input data-key="' + k + '" value="' + esc(state.rules.cats[k].folder) + '" maxlength="60" aria-label="' + esc(SHORT[k]) + ' 폴더 이름"></label>';
+    });
+    rows.push('<label class="frow"><span>묵은 파일</span>' +
+      '<input data-key="old" value="' + esc(state.rules.oldFolder) + '" maxlength="60" aria-label="묵은 파일 폴더 이름"></label>');
+    $('#folders').innerHTML = rows.join('');
+  }
+
+  function renderSummary() {
+    var r = state.rules;
+    var n = SC.ORDER.filter(function (k) { return r.cats[k].on; }).length;
+    var txt = n + '개 형식';
+    if (r.oldOn) txt += ' · 묵은 파일 ' + r.staleDays + '일';
+    if (r.exclude.length) txt += ' · 보호 ' + r.exclude.length;
+    $('#rule-summary').textContent = txt;
+    var m = $('#st-mode');
+    if (m) m.textContent = r.autoConfirm ? '자동 정리' : '확인 후 정리';
+    var f = $('#st-format');
+    if (f) f.textContent = n + '개 형식';
+  }
+
+  var LASTKEY = 'sclass.lastcopy.v1';
+
+  function stampCopy() {
+    var d = new Date();
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    var s = p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    try { localStorage.setItem(LASTKEY, s); } catch (e) {}
+    if ($('#st-last')) $('#st-last').textContent = s;
+  }
+
+  function renderMain() {
+    var on = !!state.rules.autoConfirm;
+    $('#autoConfirm').checked = on;
+    $('#autohint').textContent = on
+      ? '켜짐 · 목록 보여 준 뒤 바로 이동'
+      : '꺼짐 · 목록 먼저 보고 Y 입력';
+  }
+
+  /* ---------------- 바인딩 ---------------- */
   function bindRules() {
-    $('#cats').addEventListener('change', function (ev) {
-      var row = ev.target.closest('.cat');
-      if (!row) return;
-      var key = row.dataset.key;
-      if (ev.target.dataset.act === 'toggle') {
-        state.rules.cats[key].on = ev.target.checked;
-        row.classList.toggle('on', ev.target.checked);
-        persist();
-      } else if (ev.target.dataset.act === 'folder') {
-        var v = SC.safeFolder(ev.target.value, SC.DEFAULT.cats[key].folder);
-        state.rules.cats[key].folder = v;
-        ev.target.value = v;
-        persist();
-      }
-    });
-
-    $('#cats').addEventListener('input', function (ev) {
-      if (ev.target.dataset.act !== 'folder') return;
-      var row = ev.target.closest('.cat');
-      if (!row) return;
-      state.rules.cats[row.dataset.key].folder = ev.target.value;
-    });
-
-    $('#cats').addEventListener('blur', function (ev) {
-      if (ev.target.dataset && ev.target.dataset.act === 'folder') {
-        var row = ev.target.closest('.cat');
-        var v = SC.safeFolder(ev.target.value, SC.DEFAULT.cats[row.dataset.key].folder);
-        state.rules.cats[row.dataset.key].folder = v;
-        ev.target.value = v;
-        persist();
-      }
-    }, true);
-
-    $('#oldOn').addEventListener('change', function (ev) {
-      state.rules.oldOn = ev.target.checked;
-      renderOld();
+    $('#cats').addEventListener('click', function (ev) {
+      var chip = ev.target.closest('.cc[data-key]');
+      if (!chip) return;
+      var key = chip.dataset.key;
+      var c = state.rules.cats[key];
+      c.on = !c.on;
+      chip.classList.toggle('on', c.on);
+      chip.setAttribute('aria-pressed', c.on ? 'true' : 'false');
+      chip.querySelector('small').textContent = c.on ? c.folder : '꺼짐';
       persist();
+      renderSim();
     });
 
-    $('#oldFolder').addEventListener('change', function (ev) {
-      var v = SC.safeFolder(ev.target.value, SC.DEFAULT.oldFolder);
-      state.rules.oldFolder = v;
-      ev.target.value = v;
-      persist();
-    });
-
-    $('#days').addEventListener('click', function (ev) {
-      var b = ev.target.closest('button[data-d]');
-      if (!b || !state.rules.oldOn) return;
-      state.rules.staleDays = parseInt(b.dataset.d, 10);
+    $('#oldchip').addEventListener('click', function () {
+      state.rules.oldOn = !state.rules.oldOn;
       renderOld();
       persist();
       renderSim();
     });
 
-    $('#exadd').addEventListener('click', addKeyword);
+    $('#days').addEventListener('change', function (ev) {
+      state.rules.staleDays = parseInt(ev.target.value, 10);
+      persist();
+      renderSim();
+    });
+
     $('#exinput').addEventListener('keydown', function (ev) {
       if (ev.key === 'Enter') {
         ev.preventDefault();
-        addKeyword();
+        addKeyword(true);
       }
     });
+    $('#exinput').addEventListener('blur', function () { addKeyword(false); });
 
     $('#exchips').addEventListener('click', function (ev) {
       var b = ev.target.closest('button[data-kw]');
@@ -201,23 +230,48 @@
       state.rules.exclude = state.rules.exclude.filter(function (x) { return x !== kw; });
       renderExclude();
       persist();
+      renderSim();
+    });
+
+    $('#folders').addEventListener('change', function (ev) {
+      var i = ev.target;
+      if (!i.dataset || !i.dataset.key) return;
+      var key = i.dataset.key;
+      var fb = key === 'old' ? SC.DEFAULT.oldFolder : SC.DEFAULT.cats[key].folder;
+      var v = SC.safeFolder(i.value, fb);
+      i.value = v;
+      if (key === 'old') state.rules.oldFolder = v;
+      else state.rules.cats[key].folder = v;
+      persist();
+      renderCats();
+      renderOld();
+      renderSim();
+    });
+
+    $('#autoConfirm').addEventListener('change', function (ev) {
+      state.rules.autoConfirm = ev.target.checked;
+      renderMain();
+      persist();
+      toast(ev.target.checked
+        ? '확인 없이 바로 정리 — 되돌리기로 언제든 원위치'
+        : '이제 목록을 확인하고 Y 를 눌러야 옮깁니다');
     });
 
     $('#btn-reset').addEventListener('click', function () {
-      if (!window.confirm('폴더 이름과 제외 키워드를 기본값으로 되돌릴까요?')) return;
+      if (!window.confirm('폴더 이름과 보호 키워드를 기본값으로 되돌릴까요?')) return;
       state.rules = SC.resetRules();
       renderAll();
       toast('기본값으로 되돌렸습니다');
     });
   }
 
-  function addKeyword() {
+  function addKeyword(fromKey) {
     var input = $('#exinput');
     var v = input.value.trim();
     if (!v) return;
     if (state.rules.exclude.some(function (k) { return k.toLowerCase() === v.toLowerCase(); })) {
-      toast('이미 들어 있는 키워드입니다');
       input.value = '';
+      if (fromKey) toast('이미 들어 있는 키워드입니다');
       return;
     }
     if (state.rules.exclude.length >= 30) {
@@ -228,24 +282,26 @@
     input.value = '';
     renderExclude();
     persist();
+    renderSim();
   }
 
-  /* ---------------- 02 미리보기 ---------------- */
+  /* ---------------- 미리보기 ---------------- */
   function renderSim() {
+    var box = $('#simout');
+    if (!box) return;
     var text = $('#simtext').value;
     var p = SC.plan(text, state.rules);
     var out = [];
 
     out.push('<div class="sum">' +
       '<div class="kpi blue"><b>' + p.moveCount + '</b><small>옮길 파일</small></div>' +
-      '<div class="kpi gray"><b>' + p.keep.length + '</b><small>그대로 두기</small></div>' +
+      '<div class="kpi"><b>' + p.keep.length + '</b><small>그대로 두기</small></div>' +
       '<div class="kpi"><b>' + p.groups.length + '</b><small>폴더</small></div>' +
       '</div>');
 
     if (!p.total) {
-      out.push('<p class="empty">위 칸에 파일명을 넣으면 결과가 나옵니다.</p>');
-      $('#simout').innerHTML = out.join('');
-      $('#simrules').textContent = ruleChipText();
+      out.push('<p class="empty">파일명을 넣으면 결과가 나옵니다.</p>');
+      box.innerHTML = out.join('');
       return;
     }
 
@@ -254,65 +310,55 @@
     }
 
     p.groups.forEach(function (g) {
-      var list = g.files.slice(0, 8).map(function (f) {
+      var list = g.files.slice(0, 6).map(function (f) {
         return '<li>' + esc(f.name) + (f.old && f.ago !== null ? ' <code>' + f.ago + '일</code>' : '') + '</li>';
       }).join('');
-      if (g.files.length > 8) list += '<li><code>... 외 ' + (g.files.length - 8) + '개</code></li>';
+      if (g.files.length > 6) list += '<li><code>... 외 ' + (g.files.length - 6) + '개</code></li>';
       out.push('<div class="group">' +
         '<div class="group-head"><span>' + esc(g.folder) + '</span><em>' + g.files.length + '개</em></div>' +
         '<ul>' + list + '</ul></div>');
     });
 
     if (p.keep.length) {
-      var keepList = p.keep.slice(0, 6).map(function (k) {
+      var keepList = p.keep.slice(0, 5).map(function (k) {
         return '<li>' + esc(k.name) + ' <code>' + esc(k.reason) + (k.detail ? ' · ' + esc(k.detail) : '') + '</code></li>';
       }).join('');
-      if (p.keep.length > 6) keepList += '<li><code>... 외 ' + (p.keep.length - 6) + '개</code></li>';
+      if (p.keep.length > 5) keepList += '<li><code>... 외 ' + (p.keep.length - 5) + '개</code></li>';
       out.push('<div class="group hold">' +
         '<div class="group-head"><span>그대로 두는 파일</span><em>' + p.keep.length + '개</em></div>' +
         '<ul>' + keepList + '</ul></div>');
     }
 
-    out.push('<p class="desc" style="margin-top:12px;">이 결과는 계산일 뿐입니다. 바탕화면은 아직 아무것도 바뀌지 않았습니다.</p>');
-
-    $('#simout').innerHTML = out.join('');
-    $('#simrules').textContent = ruleChipText();
+    out.push('<p class="mini">계산 결과일 뿐입니다. 바탕화면은 아직 아무것도 바뀌지 않았습니다.</p>');
+    box.innerHTML = out.join('');
   }
 
-  function ruleChipText() {
-    var n = SC.ORDER.filter(function (k) { return state.rules.cats[k].on; }).length;
-    return n + '개 형식 · 보관함 ' + (state.rules.oldOn ? state.rules.staleDays + '일' : '꺼짐');
-  }
-
-  /* ---------------- 03 실행 센터 ---------------- */
-  function renderRun() {
-    var tags = SC.ORDER.map(function (k) {
-      var c = state.rules.cats[k];
-      return '<span class="tag' + (c.on ? '' : ' off') + '">' + esc(c.label) + (c.on ? ' → ' + esc(c.folder) : ' 꺼짐') + '</span>';
-    });
-    tags.push('<span class="tag' + (state.rules.oldOn ? '' : ' off') + '">' + esc(state.rules.oldFolder) +
-      (state.rules.oldOn ? ' · ' + state.rules.staleDays + '일' : ' 꺼짐') + '</span>');
-    if (state.rules.exclude.length) {
-      tags.push('<span class="tag">제외: ' + esc(state.rules.exclude.join(', ')) + '</span>');
-    }
-    $('#runrules').innerHTML = tags.join('');
-  }
-
+  /* ---------------- 실행 ---------------- */
   function bindRun() {
     $('#btn-copy-org').addEventListener('click', function () {
-      copyText(SC.buildOrganizeScript(state.rules), '정리 스크립트를 복사했습니다. PowerShell 창에 붙여넣으세요.');
+      var rule = state.rules;
+      var msg = rule.autoConfirm
+        ? '정리 스크립트 복사 완료 · 붙여넣고 Enter 하면 목록 확인 후 바로 정리합니다'
+        : '정리 스크립트 복사 완료 · 붙여넣고 Y 를 눌러야 옮깁니다';
+      copyText(SC.buildOrganizeScript(rule), msg);
+      stampCopy();
     });
+
+    $('#btn-copy-undo').addEventListener('click', function () {
+      copyText(SC.buildRestoreScript(), '되돌리기 복사 완료 · 붙여넣고 Y 를 누르면 원래 자리로 돌아갑니다');
+      stampCopy();
+    });
+
     $('#btn-dl-org').addEventListener('click', function () {
       download('S급직장인_바탕화면정리.ps1', SC.psToFileText(SC.buildOrganizeScript(state.rules)));
     });
-    $('#btn-copy-undo').addEventListener('click', function () {
-      copyText(SC.buildRestoreScript(), '되돌리기 스크립트를 복사했습니다.');
-    });
+
     $('#btn-dl-undo').addEventListener('click', function () {
       download('S급직장인_되돌리기.ps1', SC.psToFileText(SC.buildRestoreScript()));
     });
+
     $('#btn-copy-line').addEventListener('click', function () {
-      copyText(CMD_LINE, '한 줄 명령을 복사했습니다. 파일을 Downloads 에 받아 두고 실행하세요.');
+      copyText(CMD_LINE, '한 줄 명령 복사 완료 · .ps1 파일을 Downloads 에 받아 두고 실행하세요');
     });
   }
 
@@ -424,7 +470,7 @@
       return;
     }
     var move = items.filter(function (i) { return i.check; }).length;
-    var head = '<p class="desc" style="margin-top:14px;"><b>' + esc(state.fs.dir.name) + '</b> · 파일 ' + items.length +
+    var head = '<p class="mini"><b>' + esc(state.fs.dir.name) + '</b> · 파일 ' + items.length +
       '개 · 옮길 파일 <b>' + move + '</b>개</p>';
     var rows = items.map(function (it, idx) {
       var keep = !it.hit.key;
@@ -570,16 +616,10 @@
     renderCats();
     renderOld();
     renderExclude();
-    renderRun();
+    renderFolders();
+    renderMain();
+    renderSummary();
     renderSim();
-  }
-
-  function showTab(name) {
-    $$('.tab').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === name)); });
-    $$('.panel').forEach(function (p) { p.classList.toggle('on', p.id === 'panel-' + name); });
-    if (name === 'sim') renderSim();
-    if (name === 'run') renderRun();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function init() {
@@ -592,10 +632,6 @@
 
     bindRules();
     bindRun();
-
-    $$('.tab').forEach(function (b) {
-      b.addEventListener('click', function () { showTab(b.dataset.tab); });
-    });
 
     $('#simtext').addEventListener('input', function () {
       clearTimeout(state.simTimer);
@@ -617,6 +653,17 @@
       $('#simtext').focus();
     });
 
+    $('#adv').addEventListener('toggle', function () {
+      var open = $('#adv').open;
+      document.body.classList.toggle('adv-open', open);
+      if (open) renderSim();
+    });
+
+    try {
+      var last = localStorage.getItem(LASTKEY);
+      if (last && $('#st-last')) $('#st-last').textContent = last;
+    } catch (e) {}
+
     $('#btn-refresh').addEventListener('click', function () {
       location.reload();
     });
@@ -632,10 +679,6 @@
       it.check = ev.target.checked;
       renderFs();
     });
-
-    if (!fsSupported()) {
-      $('#fs-pick').disabled = false;
-    }
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {

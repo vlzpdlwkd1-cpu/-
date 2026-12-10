@@ -49,6 +49,7 @@ const base = SC.loadRules();
 eq(base.exclude, ['똑똑수첩', 'eZone', 'S급직장인'], '기본 제외 키워드 3개');
 eq(base.cats.link.on, false, '바로가기는 기본 OFF');
 eq(base.staleDays, 30, '보관함 기본 30일');
+eq(base.autoConfirm, true, '확인 없이 바로 정리가 기본 ON');
 eq(base.cats.doc.folder, '01_문서', '문서 기본 폴더명');
 
 // ---- 2. 분류 ----
@@ -108,6 +109,9 @@ ok(org.indexOf("$excludeKeywords = @('똑똑수첩', 'eZone', 'S급직장인')")
 ok(org.indexOf("$folderName = @{") >= 0 && org.indexOf("'old' = '99_미사용_보관함'") >= 0, '폴더 이름 주입');
 ok(org.indexOf("'docx' = 'doc'") >= 0, '확장자 맵 주입');
 ok(org.indexOf('$staleDays = 30') >= 0, '보관함 일수 주입');
+ok(org.indexOf('$autoConfirm = $true') >= 0, '기본은 확인 없이 바로 정리(true)');
+ok(org.indexOf('if ($autoConfirm)') >= 0, '확인 생략 분기');
+ok(org.indexOf("' · 확인 생략'") < 0, '요약 문구는 주석에만 들어간다');
 ok(org.indexOf('Get-DesktopPath') >= 0, '바탕화면 탐지 함수');
 ok(org.indexOf('Get-FileCategory') >= 0, '분류 함수');
 ok(org.indexOf('Get-FreePath') >= 0, '이름 충돌 회피 함수');
@@ -180,6 +184,14 @@ ok(org2.indexOf("'doc' = $true") >= 0, 'doc 켜짐');
 // 작은따옴표가 든 폴더 이름은 PowerShell 에서 두 번 써서 이스케이프
 const quote = SC.normalize({ cats: { doc: { on: true, folder: "팀's 자료" } } });
 ok(SC.buildOrganizeScript(quote).indexOf("'팀''s 자료'") >= 0, '작은따옴표 이스케이프');
+
+// 확인(Y)을 다시 켠 규칙
+const wait = SC.normalize(Object.assign({}, base, { autoConfirm: false }));
+ok(SC.buildOrganizeScript(wait).indexOf('$autoConfirm = $false') >= 0, '토글을 끄면 Y 확인(false)');
+ok(SC.buildOrganizeScript(wait).indexOf('(Y 입력 = 이동 / Enter = 취소)') >= 0, 'Y 확인 안내 문구');
+ok(SC.buildOrganizeScript(Object.assign({}, base, { autoConfirm: true })).indexOf('(Y 입력 = 이동 / Enter = 취소)') >= 0,
+   '확인을 생략해도 대기 코드 자체는 남는다(토글 끄면 바로 사용)');
+ok(SC.normalize({ autoConfirm: 'yes' }).autoConfirm === true, '문자열이 와도 불리언으로 정리');
 
 // ---- 6. 파일 저장 형식 ----
 const fileText = SC.psToFileText(org);

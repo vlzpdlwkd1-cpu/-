@@ -1,6 +1,6 @@
 /* S급직장인 · 서비스워커
    네트워크 우선, 끊기면 받아 둔 사본으로 */
-const CACHE = 'sclass-v1.0.5';
+const CACHE = 'sclass-v1.1.0';
 const CORE = [
   './',
   './index.html',
@@ -10,7 +10,9 @@ const CORE = [
   './js/sim.js',
   './js/app.js',
   './manifest.json',
-  './icon.svg'
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {

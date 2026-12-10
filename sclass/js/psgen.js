@@ -24,6 +24,7 @@
     var s = on.length ? on.join(' · ') : '분류 없음(바로가기만)';
     if (rules.oldOn) s += ' · ' + rules.staleDays + '일 지난 파일 → ' + rules.oldFolder;
     if (rules.exclude.length) s += ' · 제외: ' + rules.exclude.join(', ');
+    s += rules.autoConfirm ? ' · 확인 생략' : ' · Y 확인';
     return s;
   }
 
@@ -32,6 +33,7 @@
     L.push('$excludeKeywords = @(' + rules.exclude.map(q).join(', ') + ')');
     L.push('$staleOn   = $' + (rules.oldOn ? 'true' : 'false'));
     L.push('$staleDays = ' + Number(rules.staleDays));
+    L.push('$autoConfirm = $' + (rules.autoConfirm ? 'true' : 'false'));
     L.push('');
     L.push('$catOn = @{');
     SC.ORDER.forEach(function (k) {
@@ -151,7 +153,7 @@ function Test-LogPath {
 #  제작 · 상록센터 백승규
 #
 #  · 파일을 지우지 않습니다. 바탕화면 안 '_정리함' 폴더로 옮기기만 합니다.
-#  · 무엇이 어디로 갈지 먼저 보여 주고, Y 를 입력해야 실제로 옮깁니다.
+#  · 무엇이 어디로 갈지 먼저 보여 주고, ${rules.autoConfirm ? 'Y 확인 없이 바로 옮깁니다(앱에서 [확인 없이 바로 정리]를 끄면 Y 를 물어봅니다).' : 'Y 를 입력해야 실제로 옮깁니다.'}
 #  · 옮긴 내역은 _정리함\_S급직장인_이동로그.json 에 남습니다.
 #  · [되돌리기] 스크립트를 실행하면 원래 자리로 돌아갑니다.
 #
@@ -255,9 +257,13 @@ if ($keep.Count -gt 0) {
 
 # ---------- 확인 ----------
 Write-Host ''
-if (-not (Read-OneKey '  이대로 정리할까요?  (Y 입력 = 이동 / Enter = 취소)')) {
-  Write-Host '  취소했습니다. 아무 파일도 바뀌지 않았습니다.' -ForegroundColor Yellow
-  return
+if ($autoConfirm) {
+  Write-Host '  확인 생략 · 바로 옮깁니다. (마음에 안 들면 되돌리기 한 번으로 원위치)' -ForegroundColor Yellow
+} else {
+  if (-not (Read-OneKey '  이대로 정리할까요?  (Y 입력 = 이동 / Enter = 취소)')) {
+    Write-Host '  취소했습니다. 아무 파일도 바뀌지 않았습니다.' -ForegroundColor Yellow
+    return
+  }
 }
 
 # ---------- 이동 ----------
@@ -338,7 +344,7 @@ Write-Host ''
 Write-Host '  --------------------------------------------------'
 Write-Host ('  완료   이동 ' + $moved.Count + '개 · 실패 ' + $failed.Count + '개 · 삭제 0개') -ForegroundColor Cyan
 if ($moved.Count -gt 0) {
-  Write-Host '  되돌리기: S급직장인 앱의 [되돌리기 스크립트]를 실행하면 원래 자리로 돌아갑니다.' -ForegroundColor Gray
+  Write-Host '  되돌리기: S급직장인 앱의 [되돌리기 복사]를 실행하면 원래 자리로 돌아갑니다.' -ForegroundColor Gray
   Write-Host ('  기록 파일: ' + $logPath) -ForegroundColor DarkGray
 }
 Write-Host ''

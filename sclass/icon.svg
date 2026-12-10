@@ -1,15 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="S급직장인">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#1e293b"/>
-      <stop offset="1" stop-color="#1d4ed8"/>
+    <linearGradient id="bg" x1="0" y1="0" x2=".7" y2="1">
+      <stop offset="0" stop-color="#0d1830"/>
+      <stop offset=".55" stop-color="#080e1d"/>
+      <stop offset="1" stop-color="#05080f"/>
+    </linearGradient>
+    <radialGradient id="glowC" cx=".5" cy=".42" r=".55">
+      <stop offset="0" stop-color="#5fe4ff" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#5fe4ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowG" cx=".5" cy="1" r=".6">
+      <stop offset="0" stop-color="#f7c04a" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#f7c04a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffeec2"/>
+      <stop offset=".45" stop-color="#f7c04a"/>
+      <stop offset="1" stop-color="#b9770f"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1=".2" y1="0" x2=".6" y2="1">
+      <stop offset="0" stop-color="#e8feff"/>
+      <stop offset=".4" stop-color="#5fe4ff"/>
+      <stop offset="1" stop-color="#1f9bff"/>
     </linearGradient>
   </defs>
+
   <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <path d="M108 196h96l30 34h170" fill="none" stroke="#93c5fd" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-  <rect x="108" y="196" width="296" height="196" rx="20" fill="#ffffff" opacity="0.12"/>
-  <path d="M196 268h120M196 300h120M196 332h64" stroke="#ffffff" stroke-width="14" stroke-linecap="round" opacity="0.9"/>
-  <circle cx="356" cy="330" r="44" fill="#3b82f6"/>
-  <path d="M336 330l14 15 26-29" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="150" y="432" font-family="Segoe UI, Arial, sans-serif" font-size="86" font-weight="700" fill="#ffffff" opacity="0.92">S</text>
+  <rect width="512" height="512" rx="112" fill="url(#glowC)"/>
+  <rect width="512" height="512" rx="112" fill="url(#glowG)"/>
+
+  <!-- 모서리 꺾쇠 -->
+  <path d="M56 104V72a16 16 0 0 1 16-16h32" fill="none" stroke="#f7c04a" stroke-opacity=".45" stroke-width="6" stroke-linecap="round"/>
+  <path d="M456 104V72a16 16 0 0 0-16-16h-32" fill="none" stroke="#f7c04a" stroke-opacity=".45" stroke-width="6" stroke-linecap="round"/>
+  <path d="M56 408v32a16 16 0 0 0 16 16h32" fill="none" stroke="#f7c04a" stroke-opacity=".45" stroke-width="6" stroke-linecap="round"/>
+  <path d="M456 408v32a16 16 0 0 1-16 16h-32" fill="none" stroke="#f7c04a" stroke-opacity=".45" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- 방패 -->
+  <path d="M256 88 L406 155 V296 C406 374 337 436 256 462 C175 436 106 374 106 296 V155 Z"
+        fill="#0a1322" stroke="url(#gold)" stroke-width="11" stroke-linejoin="round"/>
+  <path d="M256 118 L379 174 V294 C379 356 322 408 256 430 C190 408 133 356 133 294 V174 Z"
+        fill="none" stroke="#5fe4ff" stroke-opacity=".30" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- 번개 -->
+  <path d="M268 150 L172 300 H240 L216 414 L326 262 H262 Z" fill="url(#cyan)"/>
+
 </svg>
