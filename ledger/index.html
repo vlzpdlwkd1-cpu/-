@@ -14,13 +14,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="가계부">
-<link rel="stylesheet" href="./css/app.css?v=1.0.0">
+<link rel="stylesheet" href="./css/app.css?v=1.1.0">
 </head>
 <body>
 
 <div class="app" id="app">
 
-  <!-- 상단 -->
+  <!-- 상단: 앱 이름 · 월 이동 · 설정 (1줄) -->
   <header class="topbar">
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">
@@ -29,8 +29,21 @@
           <path d="M8.9 8.2h6.2M8.9 12h4.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
         </svg>
       </span>
-      <span class="brand-name">나만의 가계부</span>
+      <span class="brand-name">가계부</span>
     </div>
+
+    <div class="monthnav">
+      <button class="mnav" id="mPrev" type="button" aria-label="이전 달">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 6.5 9 12l5.5 5.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="month-label" id="mNow" type="button" aria-label="이번 달로">
+        <span id="mLabel">2026.12</span><i class="now-dot" id="mNowDot" hidden></i>
+      </button>
+      <button class="mnav" id="mNext" type="button" aria-label="다음 달">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 6.5 15 12l-5.5 5.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
     <button class="icon-btn" id="btnSettings" type="button" aria-label="설정">
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M4 7.5h9M17 7.5h3M4 16.5h3M11 16.5h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
@@ -40,41 +53,17 @@
     </button>
   </header>
 
-  <main class="view" id="viewHome">
+  <!-- 가계부 (한 화면 고정) -->
+  <main class="view view-home" id="viewHome">
 
-    <div class="monthbar">
-      <button class="mnav" id="mPrev" type="button" aria-label="이전 달">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 6.5 9 12l5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <div class="month-title">
-        <strong id="mLabel">2026년 12월</strong>
-        <button class="month-now" id="mNow" type="button" hidden>이번 달</button>
-      </div>
-      <button class="mnav" id="mNext" type="button" aria-label="다음 달">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 6.5 15 12l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-    </div>
-
-    <!-- 요약 -->
+    <!-- 요약: 남은 돈 한 줄 -->
     <section class="summary" aria-label="이번 달 요약">
-      <div class="summary-top">
-        <span class="summary-label">남은 돈</span>
+      <div class="sum-top">
+        <span class="sum-label">남은 돈</span>
+        <div class="net" id="sumNet">0<span class="won">원</span></div>
         <span class="badge" id="sumBadge">저축률 0%</span>
       </div>
-      <div class="net" id="sumNet">0<span class="won">원</span></div>
-      <div class="split">
-        <div class="split-item">
-          <span class="dot inc"></span>
-          <span class="k">수익</span>
-          <b id="sumInc">0원</b>
-        </div>
-        <div class="split-item">
-          <span class="dot exp"></span>
-          <span class="k">지출</span>
-          <b id="sumExp">0원</b>
-        </div>
-      </div>
-      <div class="summary-foot" id="sumFoot">하루 평균 지출 0원</div>
+      <div class="sum-sub" id="sumFoot">하루 평균 지출 0원</div>
     </section>
 
     <!-- 좌 지출 · 우 수익 -->
@@ -83,30 +72,30 @@
         <div class="col-head">
           <span class="col-title">지출</span>
           <button class="col-plus" type="button" data-add="expense" aria-label="지출 추가">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           </button>
         </div>
         <div class="col-total exp" id="expTotal">0원</div>
         <ul class="entries" id="expList"></ul>
         <div class="col-empty" id="expEmpty">
           <p>아직 지출이 없어요</p>
+          <span>위 ＋ 로 기록</span>
         </div>
-        <button class="col-add exp" type="button" data-add="expense">+ 지출</button>
       </div>
 
       <div class="col" data-type="income">
         <div class="col-head">
           <span class="col-title">수익</span>
           <button class="col-plus" type="button" data-add="income" aria-label="수익 추가">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           </button>
         </div>
         <div class="col-total inc" id="incTotal">0원</div>
         <ul class="entries" id="incList"></ul>
         <div class="col-empty" id="incEmpty">
           <p>아직 수익이 없어요</p>
+          <span>위 ＋ 로 기록</span>
         </div>
-        <button class="col-add inc" type="button" data-add="income">+ 수익</button>
       </div>
     </section>
 
@@ -114,14 +103,16 @@
     <section class="memo" aria-label="메모장">
       <div class="memo-head">
         <h2 class="memo-title">메모장</h2>
+        <span class="saved" id="memoBadge" aria-live="polite"></span>
         <div class="seg-mini" role="tablist" aria-label="메모 보기 방식">
           <button type="button" role="tab" data-memo-mode="memo" aria-selected="true">메모</button>
-          <button type="button" role="tab" data-memo-mode="todo" aria-selected="false">체크리스트</button>
+          <button type="button" role="tab" data-memo-mode="todo" aria-selected="false">체크</button>
         </div>
+        <button class="memo-clear" id="memoClear" type="button" aria-label="메모 지우기">지우기</button>
       </div>
 
       <div class="memo-body" id="memoMemo">
-        <textarea id="memoText" rows="4" placeholder="이번 달 기억할 것, 살 것, 낼 돈…" spellcheck="false" aria-label="메모장"></textarea>
+        <textarea id="memoText" placeholder="이번 달 기억할 것, 살 것, 낼 돈…" spellcheck="false" aria-label="메모장"></textarea>
       </div>
 
       <div class="memo-body" id="memoTodo" hidden>
@@ -134,34 +125,12 @@
           </button>
         </form>
       </div>
-
-      <div class="memo-foot">
-        <span class="memo-meta" id="memoMeta">0자</span>
-        <span class="saved" id="memoBadge" aria-live="polite">저장됨</span>
-        <div class="memo-actions">
-          <button type="button" id="memoTodoAdd">할 일 줄 추가</button>
-          <button type="button" id="memoClear">지우기</button>
-        </div>
-      </div>
     </section>
 
   </main>
 
   <!-- 달력 -->
-  <main class="view" id="viewCal" hidden>
-    <div class="monthbar">
-      <button class="mnav" id="calPrev" type="button" aria-label="이전 달">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 6.5 9 12l5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <div class="month-title">
-        <strong id="calLabel">2026년 12월</strong>
-        <button class="month-now" id="calNow" type="button" hidden>이번 달</button>
-      </div>
-      <button class="mnav" id="calNext" type="button" aria-label="다음 달">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 6.5 15 12l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-    </div>
-
+  <main class="view view-scroll" id="viewCal" hidden>
     <section class="cal-card">
       <div class="cal-dow" aria-hidden="true">
         <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
@@ -173,7 +142,7 @@
   </main>
 
   <!-- 통계 -->
-  <main class="view" id="viewStat" hidden>
+  <main class="view view-scroll" id="viewStat" hidden>
     <div class="section-head">
       <h2 id="statTitle">12월 통계</h2>
       <span class="section-sub" id="statSub">카테고리별 지출·수익</span>
@@ -308,7 +277,7 @@
 
     <p class="settings-note">
       기록은 이 기기 브라우저에만 저장됩니다. 로그인도, 서버 전송도 없습니다.<br>
-      <span id="versionText">버전 1.0.0</span>
+      <span id="versionText">버전 1.1.0</span>
     </p>
   </div>
 </section>
@@ -318,6 +287,6 @@
   <button type="button" id="toastAction" hidden>되돌리기</button>
 </div>
 
-<script src="./js/app.js?v=1.0.0"></script>
+<script src="./js/app.js?v=1.1.0"></script>
 </body>
 </html>
