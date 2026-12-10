@@ -674,13 +674,21 @@
       return;
     }
     if(act === 'report'){
+      /* v224 — 단가표가 아직(또는 오류로) 준비되지 않아 제보 창을 열 수 없으면
+         패널을 닫지 않고 안내만 띄웁니다(누르면 아무 일도 없던 자리). */
+      if(!(window.__priceReport && window.__priceReport.open)){
+        toast('단가표를 불러오는 중입니다 · 잠시 뒤 다시 눌러 주세요');
+        return;
+      }
       closePanel(false);
       /* v219 — 퀵 뷰에서 마지막으로 고른 카드의 부품을 제보 창 기본값으로 넘깁니다
          (02 화면에서 액정을 보다 왔더라도, 배터리를 보다 제보하면 배터리로 접수되게).
-         카드 key 'screen' 은 02 화면의 'main'(전면 액정)과 같은 부품입니다. */
+         카드 key 'screen' 은 02 화면의 'main'(전면 액정)과 같은 부품입니다.
+         v224 — 지금 보고 있는 기종(cur)·용량(cap)도 함께 넘깁니다. 02 화면에서 다른 기종을
+         고른 뒤 퀵 뷰를 열어 둔 경우에도 제보 창이 퀵 뷰의 기종으로 열립니다. */
       var qp = picks.length ? picks[picks.length - 1] : '';
       if(qp === 'screen') qp = 'main';
-      if(window.__priceReport && window.__priceReport.open){ window.__priceReport.open('price', qp); }
+      window.__priceReport.open('price', qp, cur, cap);
       return;
     }
   });
