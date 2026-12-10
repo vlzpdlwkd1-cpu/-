@@ -392,7 +392,7 @@ input.text:focus {
 
 textarea.files {
   width: 100%;
-  min-height: 330px;
+  min-height: 420px;
   font-family: var(--mono);
   font-size: 13.5px;
   line-height: 1.75;

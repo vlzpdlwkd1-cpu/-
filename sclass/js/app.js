@@ -414,8 +414,10 @@
     if (!state.fs.dir) {
       list.innerHTML = '';
       $('#fs-run').disabled = true;
+      if ($('#fs-empty')) $('#fs-empty').style.display = '';
       return;
     }
+    if ($('#fs-empty')) $('#fs-empty').style.display = 'none';
     if (!items.length) {
       list.innerHTML = '<p class="empty">이 폴더에는 정리할 파일이 없습니다.</p>';
       $('#fs-run').disabled = true;
