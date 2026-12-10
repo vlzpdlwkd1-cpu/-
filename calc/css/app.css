@@ -2421,10 +2421,12 @@
     .dgo-fig figcaption{font-size:10px}
   }
 
-  /* ── v98: 서브 탭 11개 — 520px 아래는 4개, 그 위는 6개씩 (수리모드는 두 줄 허용) ── */
+  /* ── v98: 서브 탭 — 520px 아래는 4개, 그 위는 5개씩 (수리모드는 두 줄 허용) ──
+     v223 — 서브 탭이 15개가 되면서 PC 창모드도 5열 × 3줄이면 한눈에 들어옵니다.
+     두 줄 탭(.nav-2l)의 글씨 크기를 따로 줄이지 않습니다 — 다른 탭과 같은 크기·굵기로 통일. */
   @media (max-width:520px){ #page-info .itabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))} }
-  @media (min-width:521px){ #page-info .itabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))} }
-  #page-info .itab.nav-2l{white-space:normal;line-height:1.12;font-size:9px;letter-spacing:-.06em;padding:5px 1px}
+  @media (min-width:521px){ #page-info .itabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))} }
+  #page-info .itab.nav-2l{white-space:normal;line-height:1.16;letter-spacing:-.03em;padding:5px 1px}
   #page-info .itab .nw{display:inline-block}
 
   /* ── v98: 사진 대신 One UI 목업(SVG) — 누르면 라이트박스에서 크게 ── */
@@ -4730,16 +4732,26 @@
     .mn-add{padding:0 8px;font-size:10px}
   }
 
-  /* 창이 아주 낮을 때(미니창 360×560 · 작은 팝업) — 하위 탭 4줄이 화면 절반을 먹지 않게
-     한 줄 가로 스크롤로 바꾸고, 안내줄을 접어 카드 자리를 넓힙니다. */
+  /* 창이 아주 낮을 때 — 안내줄을 접어 카드 자리를 넓힙니다. */
   @media (max-height:660px){
     .mn-sub{display:none}
+  }
+  /* v223 — 가로 스크롤로 줄이는 건 '좁은 미니창'(폭 520 이하)에서만.
+     PC 창모드(폭 521 이상)에서 이 규칙이 걸리면 15개 탭이 한 줄에 늘어서며
+     오른쪽 5개(보안솔루션해제·워치번호공유·유심 각인·워치충전·용어집)가 잘려 안 보였습니다. */
+  @media (max-height:660px) and (max-width:520px){
     #page-info .itabs{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
       scrollbar-width:none;-webkit-overflow-scrolling:touch}
     #page-info .itabs::-webkit-scrollbar{display:none}
     #page-info .itab{flex:0 0 auto;min-width:52px;white-space:nowrap;font-size:10px;padding:6px 8px}
     #page-info .itab.nav-2l{white-space:nowrap;line-height:1.1}
     #page-info .itab .nw{display:inline}
+  }
+  /* v223 — PC 창모드에서 창 높이가 낮아도 15개 탭이 한눈에: 5열 × 3줄, 여백만 살짝 컴팩트하게 */
+  @media (max-height:660px) and (min-width:521px){
+    #page-info .itabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:3px}
+    #page-info .itab{padding:4px 2px}
+    #page-info .itab.nav-2l{padding:3px 1px;line-height:1.1}
   }
   /* 현장 퀵 뷰 바(폭 600px 이하)가 마지막 카드를 가리지 않게 */
   @media (max-width:600px){
@@ -5634,3 +5646,62 @@
     #isub-wcharge .wc-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
     #isub-wcharge .wc-nm{font-size:8.6px}
   }
+
+  /* ══════════ v223 — 워치 충전: PC에서도 기종 칩 + 큰 카드 + 충전기 확대 팝업 ══════════
+     · PC(폭 700 이상)도 기종 칩을 숨기지 않습니다. 기본은 [전체 표], 칩을 누르면 큰 카드.
+     · [전체 표] 매트릭스에서 충전기 사진·이름을 누르면 큰 사진 + 기종별 등급 팝업이 열립니다. */
+  #isub-wcharge.wc-cards .wc-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+  #isub-wcharge.wc-cards .wc-nm{font-size:10px}
+  #isub-wcharge.wc-cards .wc-tg{font-size:7.6px;padding:0 4px}
+  #isub-wcharge.wc-cards .wc-ph{max-width:172px;margin:0 auto}
+  #isub-wcharge.wc-cards .wc-group{padding:9px 10px 10px}
+
+  /* 누를 수 있는 충전기 머리(전체 표) */
+  #isub-wcharge .wc-tbl thead th[data-wcm],
+  #isub-wcharge .wc-mtbl thead th[data-wcm]{cursor:zoom-in}
+  #isub-wcharge .wc-tbl thead th[data-wcm]:hover,
+  #isub-wcharge .wc-tbl thead th[data-wcm]:focus-visible{background:#E4EFFF}
+  #isub-wcharge .wc-tbl thead th[data-wcm]:focus-visible{
+    outline:2px solid rgba(30,86,196,.55);outline-offset:-2px}
+
+  /* ── 충전기 크게 보기 팝업 (화면 전체를 덮는 모달 · 바탕/닫기 클릭으로 닫힘) ──
+     다른 모달과 같은 방식으로 #page-info 밖(문서 끝)에 두어 화면 위에 뜹니다. */
+  .wc-modal{position:fixed;inset:0;z-index:9993;display:flex;align-items:center;justify-content:center;padding:16px}
+  .wc-modal[hidden]{display:none!important}
+  .wc-modal-bg{position:absolute;inset:0;background:rgba(9,14,24,.62)}
+  .wc-modal-in{
+    position:relative;width:min(440px,100%);max-height:min(92vh,720px);overflow:auto;overscroll-behavior:contain;
+    background:#fff;border-radius:18px;box-shadow:0 28px 66px -22px rgba(9,20,45,.72);
+    padding:14px 15px 16px;scrollbar-width:thin;
+  }
+  .wc-modal-x{
+    position:absolute;top:10px;right:10px;z-index:2;height:28px;padding:0 12px;border-radius:999px;
+    border:1px solid rgba(30,86,196,.22);background:rgba(255,255,255,.94);color:var(--ink-dim);
+    font:inherit;font-size:11px;font-weight:900;letter-spacing:-.02em;cursor:pointer;
+  }
+  .wc-modal-x:active{background:#EAF1FE}
+  .wc-modal-x:focus-visible{outline:2px solid rgba(30,86,196,.55);outline-offset:2px}
+  .wc-mfig{margin:4px auto 9px;display:flex;align-items:center;justify-content:center}
+  .wc-mfig img{display:block;width:200px;height:200px;max-width:100%;object-fit:contain}
+  .wc-mfig .wc-noimg{
+    display:flex;align-items:center;justify-content:center;width:200px;height:200px;max-width:100%;
+    border:1px dashed #C9D3E3;border-radius:14px;color:#8B97AA;
+    font-size:11px;font-weight:900;line-height:1.3;letter-spacing:-.03em;text-align:center;
+  }
+  .wc-mhd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 2px 8px;border-bottom:1px dashed rgba(30,86,196,.2)}
+  .wc-mhd b{font-size:15px;font-weight:900;color:var(--ink);letter-spacing:-.03em}
+  .wc-mkd{font-size:10px;font-weight:800;color:var(--ink-faint);letter-spacing:-.02em}
+  .wc-mhd .wc-tg{font-size:8.4px;padding:1px 4px}
+  .wc-mlist{display:flex;flex-direction:column;gap:4px;padding-top:8px}
+  .wc-mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;
+    padding:6px 8px;border-radius:10px;background:#F7FAFF;border:1px solid rgba(30,86,196,.10)}
+  .wc-mrow b{font-size:11.5px;font-weight:900;color:var(--ink);letter-spacing:-.03em}
+  .wc-mrow b i{display:block;margin-top:1px;font-style:normal;font-size:9px;font-weight:700;
+    color:var(--ink-faint);letter-spacing:-.02em}
+  .wc-mrow .wc-b{font-size:9.4px;padding:2px 7px}
+  .wc-mnote{grid-column:1 / -1;font-style:normal;font-size:9.2px;font-weight:700;color:var(--ink-dim);
+    letter-spacing:-.02em;line-height:1.4;word-break:keep-all}
+  .wc-mrow.g-f{background:#F3FBF6;border-color:#C6E4D2}
+  .wc-mrow.g-n{background:#F4F8FF;border-color:#C9D8F2}
+  .wc-mrow.g-s{background:#FFFAEA;border-color:#EEDDA6}
+  .wc-mrow.g-x{background:#FEF4F6;border-color:#F3C7D1}
