@@ -40,11 +40,22 @@
 
   /* ── v127 — 전역 통합검색(Ctrl+K): 하위 탭으로 바로 이동 ──
      서버 자료(규정·용어집)는 이미 받아 둔 화면이 있을 때만 그 화면을 열어 줍니다. */
-  window.__infoJump = function(sub, q){
+  window.__infoJump = function(sub, q, anchor){
     pick(sub || 'water');
     if(q != null && sub === 'water'){
       const w = document.getElementById('infQ');
       if(w){ w.value = q; try{ w.dispatchEvent(new Event('input')); }catch(e){} }
+    }
+    /* v225 — 통합검색에서 알뜰폰 사업자를 찾았으면 그 카드(10번)로 바로 내립니다 */
+    if(anchor){
+      setTimeout(function(){
+        const el = document.getElementById(anchor);
+        const pane = panels[sub || 'water'] || null;
+        if(!el) return;
+        try{
+          if(pane) pane.scrollTop += el.getBoundingClientRect().top - pane.getBoundingClientRect().top - 6;
+        }catch(e){}
+      }, 60);
     }
   };
   /* 옛 '#tel' 링크로 들어오면 통신사 비교 탭을 펼칩니다 */
@@ -294,6 +305,137 @@
     });
   }
   chips.forEach(c => c.addEventListener('click', () => filter(c.dataset.opf)));
+})();
+
+/* ══════════════════ v225 · 알뜰폰(MVNO) 고객센터 — 카드 안 검색 · 번호 탭하면 복사 ══════════════════
+   · 목록은 index.html 의 #opMvnoCard 가 원본입니다(사업자명·번호·fonts).
+   · 검색어를 넣으면 맞는 사업자 줄만 남고, 지우면 전체로 돌아옵니다.
+     위 SKT/KT/LG U+ 칩은 각 망 덩어리(.op-op[data-op])를 숨기므로 둘이 같이 동작합니다. */
+(function(){
+  const root = document.getElementById('isub-ops');
+  const card = document.getElementById('opMvnoCard');
+  if(!root || !card) return;
+  const q = document.getElementById('mvnoFilter');
+  const clr = document.getElementById('mvnoClear');
+  const hit = document.getElementById('mvnoHit');
+  const empty = document.getElementById('mvnoEmpty');
+  const items = Array.prototype.slice.call(card.querySelectorAll('.mv-it'));
+  if(!items.length) return;
+  const TOTAL = items.length;
+  const toastEl = document.getElementById('toast');
+
+  function norm(s){
+    return String(s == null ? '' : s).toLowerCase().replace(/[\s\-·(),./+]/g, '');
+  }
+  items.forEach(function(it){
+    const nums = Array.prototype.map.call(it.querySelectorAll('.mv-num'), function(n){
+      return (n.getAttribute('data-no') || '') + ' ' + n.textContent;
+    }).join(' ');
+    it.__hay = norm((it.getAttribute('data-k') || '') + ' ' + it.textContent + ' ' + nums);
+  });
+  function opOf(it){
+    const g = it.closest ? it.closest('.op-op') : null;
+    return g ? (g.getAttribute('data-op') || '') : '';
+  }
+  function chipOn(){
+    const on = root.querySelector('.op-chip.on');
+    return on ? (on.dataset.opf || 'all') : 'all';
+  }
+  function matches(it, toks){
+    for(let i = 0; i < toks.length; i++){ if(it.__hay.indexOf(toks[i]) < 0) return false; }
+    return true;
+  }
+  /* 검색어만 적용합니다. 망 숨감은 위 칩 필터가 하고, 여기서는 그 상태를 읽어 개수만 셁니다. */
+  function apply(){
+    const raw = q ? String(q.value || '') : '';
+    const toks = raw.trim().split(/\s+/).filter(Boolean).map(norm).filter(Boolean);
+    const opf = chipOn();
+    let shown = 0;
+    items.forEach(function(it){
+      const ok = matches(it, toks);
+      it.hidden = !ok;
+      if(ok && (opf === 'all' || opOf(it) === opf)) shown++;
+    });
+    /* PC 3기동 배치 — 남는 줄이 없는 망은 통째로 숨깁니다(빈 'KT' 배지만 덩그러니 남지 않게). */
+    Array.prototype.forEach.call(card.querySelectorAll('.op-op'), function(g){
+      const onChip = (opf === 'all' || g.getAttribute('data-op') === opf);
+      const any = Array.prototype.some.call(g.querySelectorAll('.mv-it'), function(it){ return !it.hidden; });
+      g.hidden = !(onChip && any);
+    });
+    if(clr) clr.hidden = !raw.trim();
+    if(hit){
+      hit.textContent = toks.length
+        ? ('‘' + raw.trim() + '’ ' + shown + '개 사업자')
+        : (TOTAL + '개 사업자 · 번호를 탭하면 복사됩니다');
+    }
+    if(empty){
+      empty.hidden = !(toks.length && !items.some(function(it){ return !it.hidden; }));
+      if(!empty.hidden) empty.textContent = '‘' + raw.trim() + '’에 맞는 사업자가 없습니다 — \'아이즈\'·\'1522\'처럼 짧게 넣어 보세요.';
+    }
+  }
+  if(q){
+    q.addEventListener('input', apply);
+    q.addEventListener('keydown', function(e){
+      if(e.key === 'Escape' && q.value){ e.stopPropagation(); q.value = ''; apply(); }
+    });
+  }
+  if(clr) clr.addEventListener('click', function(){
+    if(q){ q.value = ''; apply(); try{ q.focus(); }catch(e){} }
+  });
+  /* 위 칩(SKT/KT/LG U+)을 누르면 개수 표시도 다시 — 칩의 필터가 먼저 돌고 나서 이어서 샐니다 */
+  Array.prototype.forEach.call(root.querySelectorAll('.op-chip'), function(c){
+    c.addEventListener('click', function(){ setTimeout(apply, 0); });
+  });
+
+  /* ── 번호 복사 ── */
+  function toast(msg, ms){
+    if(!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(window.__mvToastTimer);
+    window.__mvToastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, ms || 1900);
+  }
+  function fallbackCopy(t){
+    let ok = false;
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = t;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, t.length);
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    }catch(e){ ok = false; }
+    return ok;
+  }
+  function doCopy(no, from){
+    if(!no) return;
+    const done = function(ok){
+      if(!ok){ toast('복사할 수 없습니다 · 길게 눌러 복사해 주세요'); return; }
+      toast('복사됨: ' + no);
+      const it = from && from.closest ? from.closest('.mv-it') : null;
+      if(it){
+        it.classList.add('copied');
+        clearTimeout(it.__copyTimer);
+        it.__copyTimer = setTimeout(function(){ it.classList.remove('copied'); }, 900);
+      }
+      try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){}
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(no).then(function(){ done(true); }, function(){ done(fallbackCopy(no)); });
+    } else {
+      done(fallbackCopy(no));
+    }
+  }
+  card.addEventListener('click', function(e){
+    const t = e.target && e.target.closest ? e.target.closest('[data-no]') : null;
+    if(!t) return;
+    doCopy(t.getAttribute('data-no'), t);
+  });
+
+  apply();
 })();
 
 /* ══════════════════ ⌚ 워치 번호공유 · 통신사·증상 필터 (v109) ══════════════════ */

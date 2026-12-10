@@ -2946,6 +2946,75 @@
     .op-v p{font-size:11.5px}
     .op-x,.op-d{font-size:10px}
   }
+
+  /* ══════════════════ v225 · 10) 알뜰폰(MVNO) 고객센터 ══════════════════
+     · 카드 안 검색창(mv-q)으로 사업자명·번호를 바로 걸러 봅니다(위 SKT/KT/LG U+ 칩과 같이 동작).
+     · 번호 줄(mv-it)을 태포하면 클립보드에 복사되고 토스트가 뜨고, 잠깐 색으로 알려 줍니다. */
+  .mv-bar{position:relative;margin:6px 0 0}
+  .mv-q{
+    width:100%;height:31px;border-radius:10px;border:1px solid rgba(30,86,196,.28);background:#fff;
+    padding:0 30px 0 9px;font:inherit;font-size:11px;font-weight:700;color:var(--ink);
+    letter-spacing:-.01em;outline:none;transition:border-color .15s,box-shadow .15s;
+  }
+  .mv-q::placeholder{color:rgba(110,126,150,.72);font-weight:600;letter-spacing:-.01em}
+  .mv-q::-webkit-search-cancel-button,.mv-q::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+  .mv-q:focus{border-color:var(--accent-2);box-shadow:0 0 0 3px rgba(30,86,196,.12)}
+  .mv-clr{
+    position:absolute;right:4px;top:50%;transform:translateY(-50%);width:23px;height:23px;
+    border:0;border-radius:7px;background:rgba(34,48,73,.09);color:var(--ink-dim);
+    font:inherit;font-size:10px;font-weight:900;line-height:1;cursor:pointer;
+  }
+  .mv-clr[hidden]{display:none!important}
+  .mv-hit{margin:5px 0 0;font-size:9px;font-weight:700;color:var(--ink-faint);letter-spacing:-.01em;word-break:keep-all}
+  .mv-list{display:flex;flex-direction:column;gap:3px;width:100%}
+  .mv-it{
+    display:flex;align-items:center;gap:6px;width:100%;text-align:left;
+    padding:5px 7px;border-radius:9px;font:inherit;color:var(--ink);
+    background:rgba(255,255,255,.74);border:1px solid rgba(34,48,73,.10);
+    transition:background .15s,border-color .15s,transform .07s;
+  }
+  .mv-it:active{transform:scale(.99);background:var(--op-bg,rgba(30,86,196,.09))}
+  .mv-it:focus{outline:none}
+  .mv-it:focus-visible{outline:2px solid rgba(30,86,196,.45);outline-offset:-2px}
+  .mv-it[hidden]{display:none!important}
+  .mv-n{
+    flex:1 1 auto;min-width:0;font-size:10.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .mv-n em{margin-left:4px;font-style:normal;font-size:8.5px;font-weight:700;color:var(--ink-faint);letter-spacing:-.01em}
+  .mv-nums{flex:none;display:flex;align-items:center;gap:3px}
+  .mv-num{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;font-weight:800;
+    letter-spacing:-.02em;color:var(--op,var(--accent));background:var(--op-bg,rgba(30,86,196,.07));
+    border:1px solid var(--op-ln,rgba(30,86,196,.18));border-radius:6px;padding:2px 5px;
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .mv-it.copied{background:var(--op-bg,rgba(30,86,196,.1));border-color:var(--op-ln,rgba(30,86,196,.3))}
+  .mv-it.copied .mv-num{background:var(--accent);border-color:transparent;color:#fff}
+  .mv-empty{
+    margin:6px 0 0;padding:6px 8px;border-radius:9px;background:rgba(255,247,236,.92);
+    border:1px solid rgba(196,132,29,.28);font-size:9.5px;font-weight:700;line-height:1.45;
+    color:#7A5212;letter-spacing:-.01em;word-break:keep-all;
+  }
+  .mv-empty[hidden]{display:none!important}
+  @media (max-width:360px){
+    .mv-n{font-size:10px}
+    .mv-n em{display:none}
+    .mv-num{font-size:9.5px;padding:2px 4px}
+    .mv-q{font-size:10.5px}
+  }
+  @media (min-width:760px){
+    .mv-q{height:33px;font-size:11.5px}
+    .mv-hit{font-size:10px}
+    .mv-n{font-size:11.5px}
+    .mv-n em{font-size:9px}
+    .mv-num{font-size:11px;padding:2px 6px}
+    /* PC 위젯 — 36줄짜리 카드가 한 칸을 통째로 차지하면 옆 칸이 비어 보여서,
+       이 카드는 두 칸을 다 쓰고 망(SKT·KT·LG U+)을 세 기둥으로 나란히 놓습니다. */
+    #opMvnoCard{grid-column:1 / -1}
+    #opMvnoCard .op-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:6px}
+    #opMvnoCard .op-op{border-top:0;padding:0}
+  }
   /* ══════════════════ v65 · 전체 글씨 한 단계 확대 (가독성) ══════════════════
      · 정보 카드(02·03·04·05) 본문을 13~14px 수준으로 키웁니다.
      · 01 계산기는 "360×560 한 화면" 원칙을 깨지 않는 선에서만 아주 살짝 키웁니다.
@@ -8978,7 +9047,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v224';
+  var VER = 'v225';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -9782,7 +9851,7 @@ window.__SB_DATA__ = {"repair-prices":[
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="imei"><span class="short">IMEI FAIL</span><span class="long">IMEI CLOUD FAIL</span></button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="qual">기술자격</button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="auth">할인 · 승인 기준</button>
-        <button class="itab" type="button" role="tab" aria-selected="false" data-isub="ops"><span class="short">통신사 비교</span><span class="long">통신사 비교 (SKT·KT·LG·5G)</span></button>
+        <button class="itab" type="button" role="tab" aria-selected="false" data-isub="ops"><span class="short">통신사 비교</span><span class="long">통신사 비교 (SKT·KT·LG·알뜰폰)</span></button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="usim"><span class="short">유심 인식불가</span><span class="long">유심 인식불가 · 리젝코드</span></button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="pc" title="신규 PC변경 및 포멧"><span class="short">신규PC·포멧</span><span class="long">신규 PC변경 및 포멧</span></button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="dgopt" title="개발자 옵션 · 안드로이드">개발자 옵션</button>
@@ -10013,8 +10082,8 @@ window.__SB_DATA__ = {"repair-prices":[
       <!-- [통신사 비교] — 사내 공유 표 정리(실명 제외) -->
       <div class="isub scroll" id="isub-ops" role="tabpanel" aria-label="통신사 비교">
         <header class="snps-head">
-          <div class="t"><span class="dot"></span>통신사 비교 · 문자·부재중·증빙·SKU·주파수</div>
-          <span class="side uside">9개 항목</span>
+          <div class="t"><span class="dot"></span>통신사 비교 · 문자·부재중·증빙·SKU·주파수·알뜰폰</div>
+          <span class="side uside">10개 항목</span>
         </header>
 
         <div class="op-chips" role="tablist" aria-label="통신사 필터">
@@ -10175,6 +10244,66 @@ window.__SB_DATA__ = {"repair-prices":[
               <div class="op-op" data-op="kt"><b>KT</b><div class="op-v"><p>설정 &gt; 올레 특화 서비스 &gt; <b>GiGA LTE</b> &gt; 사용 안 함</p></div></div>
               <div class="op-op" data-op="lgu"><b>LG</b><div class="op-v"><p>설정 &gt; 연결 &gt; 기타 연결설정 &gt; <b>기가멀티패스</b> &gt; 사용 안 함</p></div></div>
             </div>
+          </article>
+          <!-- 10) 알뜰폰(MVNO) 고객센터 — 동료 공유 목록(2026-12-10). 번호를 탭하면 복사됩니다. -->
+          <article class="op-card" id="opMvnoCard">
+            <div class="op-h"><span class="op-no">10</span><h3>알뜰폰(MVNO) 고객센터</h3><span class="op-tag">망별 번호 · 탭해서 복사</span></div>
+            <div class="mv-bar">
+              <input class="mv-q" type="search" id="mvnoFilter" placeholder="통신사·번호 검색 (예: 아이즈, 1522)" aria-label="알뜰폰 고객센터 검색" autocomplete="off">
+              <button class="mv-clr" type="button" id="mvnoClear" aria-label="검색어 지우기" hidden>✕</button>
+            </div>
+            <p class="mv-hit" id="mvnoHit">36개 사업자 · 번호를 탭하면 복사됩니다</p>
+            <div class="op-rows">
+              <div class="op-op" data-op="skt"><b>SKT</b><div class="op-v">
+                <div class="mv-list">
+                  <button class="mv-it" type="button" data-k="아이즈모바일 eyesmobile 아이즈 SKT" data-no="1800-6100"><span class="mv-n">아이즈모바일<em>eyesmobile</em></span><span class="mv-nums"><span class="mv-num">1800-6100</span></span></button>
+                  <button class="mv-it" type="button" data-k="프리티 freet 프리티모바일 SKT" data-no="1661-2207"><span class="mv-n">프리티<em>freet.</em></span><span class="mv-nums"><span class="mv-num">1661-2207</span></span></button>
+                  <button class="mv-it" type="button" data-k="리브모바일 liiv m KB리브모바일 SKT" data-no="1522-9999"><span class="mv-n">리브모바일<em>Liiv M</em></span><span class="mv-nums"><span class="mv-num">1522-9999</span></span></button>
+                  <button class="mv-it" type="button" data-k="스마텔 smt 스마텔 SKT" data-no="1566-0212"><span class="mv-n">스마텔<em>SMT</em></span><span class="mv-nums"><span class="mv-num">1566-0212</span></span></button>
+                  <button class="mv-it" type="button" data-k="이야기모바일 ourman 이야기 SKT" data-no="1877-9316"><span class="mv-n">이야기모바일<em>ourman</em></span><span class="mv-nums"><span class="mv-num">1877-9316</span></span></button>
+                  <button class="mv-it" type="button" data-k="티플러스 tplus 티플러스 SKT" data-no="1877-9114"><span class="mv-n">티플러스<em>tplus</em></span><span class="mv-nums"><span class="mv-num">1877-9114</span></span></button>
+                  <button class="mv-it" type="button" data-k="모빙 mobing 모빙 SKT" data-no="1899-3633"><span class="mv-n">모빙<em>mobing</em></span><span class="mv-nums"><span class="mv-num">1899-3633</span></span></button>
+                  <button class="mv-it" type="button" data-k="SK 7mobile 세븐모바일 7mobile SKT" data-no="1599-0999"><span class="mv-n">SK 7mobile<em>SK 세븐모바일</em></span><span class="mv-nums"><span class="mv-num">1599-0999</span></span></button>
+                  <button class="mv-it" type="button" data-k="헬로모바일 hello mobile 헬로 SKT" data-no="1855-2114"><span class="mv-n">헬로모바일<em>Hello mobile</em></span><span class="mv-nums"><span class="mv-num">1855-2114</span></span></button>
+                </div>
+              </div></div>
+              <div class="op-op" data-op="kt"><b>KT</b><div class="op-v">
+                <div class="mv-list">
+                  <button class="mv-it" type="button" data-k="KT M모바일 kt m mobile 엠모바일 KT" data-no="1899-5000"><span class="mv-n">KT M모바일<em>kt M mobile</em></span><span class="mv-nums"><span class="mv-num">1899-5000</span></span></button>
+                  <button class="mv-it" type="button" data-k="EG모바일 eg mobile 이지모바일 KT" data-no="1899-6120"><span class="mv-n">EG모바일<em>EG Mobile</em></span><span class="mv-nums"><span class="mv-num" data-no="1899-6120">1899-6120</span><span class="mv-num" data-no="1588-6220">1588-6220</span></span></button>
+                  <button class="mv-it" type="button" data-k="에이모바일 a mobile 에이모바일 KT" data-no="1588-1635"><span class="mv-n">에이모바일<em>A mobile</em></span><span class="mv-nums"><span class="mv-num">1588-1635</span></span></button>
+                  <button class="mv-it" type="button" data-k="아이즈모바일 아이즈 KT" data-no="1800-6200"><span class="mv-n">아이즈모바일</span><span class="mv-nums"><span class="mv-num">1800-6200</span></span></button>
+                  <button class="mv-it" type="button" data-k="웰 well 웰모바일 KT" data-no="1688-8466"><span class="mv-n">웰<em>Well</em></span><span class="mv-nums"><span class="mv-num">1688-8466</span></span></button>
+                  <button class="mv-it" type="button" data-k="리브모바일 liiv m KB리브모바일 KT" data-no="1522-9999"><span class="mv-n">리브모바일<em>Liiv M</em></span><span class="mv-nums"><span class="mv-num">1522-9999</span></span></button>
+                  <button class="mv-it" type="button" data-k="SMT 에스엠텔레콤 smt KT" data-no="1566-0212"><span class="mv-n">SMT</span><span class="mv-nums"><span class="mv-num">1566-0212</span></span></button>
+                  <button class="mv-it" type="button" data-k="KT스카이라이프 스카이라이프 skylife kt skylife KT" data-no="1588-3002"><span class="mv-n">KT스카이라이프<em>kt skylife</em></span><span class="mv-nums"><span class="mv-num">1588-3002</span></span></button>
+                  <button class="mv-it" type="button" data-k="이야기모바일 ourman 이야기 KT" data-no="1877-5281"><span class="mv-n">이야기모바일<em>ourman</em></span><span class="mv-nums"><span class="mv-num">1877-5281</span></span></button>
+                  <button class="mv-it" type="button" data-k="모빙 mobing 모빙 KT" data-no="1666-9970"><span class="mv-n">모빙<em>Mobing</em></span><span class="mv-nums"><span class="mv-num">1666-9970</span></span></button>
+                  <button class="mv-it" type="button" data-k="스노우맨 snowman 스노우맨 KT" data-no="1688-9300"><span class="mv-n">스노우맨<em>snowman</em></span><span class="mv-nums"><span class="mv-num">1688-9300</span></span></button>
+                  <button class="mv-it" type="button" data-k="프리티 freet 프리티모바일 KT" data-no="1577-4551"><span class="mv-n">프리티<em>freet.</em></span><span class="mv-nums"><span class="mv-num">1577-4551</span></span></button>
+                  <button class="mv-it" type="button" data-k="티플러스 tplus 티플러스 KT" data-no="1811-1141"><span class="mv-n">티플러스<em>tplus</em></span><span class="mv-nums"><span class="mv-num">1811-1141</span></span></button>
+                  <button class="mv-it" type="button" data-k="헬로모바일 hello mobile 헬로 KT" data-no="1855-1144"><span class="mv-n">헬로모바일<em>Hello mobile</em></span><span class="mv-nums"><span class="mv-num">1855-1144</span></span></button>
+                </div>
+              </div></div>
+              <div class="op-op" data-op="lgu"><b>LG U+</b><div class="op-v">
+                <div class="mv-list">
+                  <button class="mv-it" type="button" data-k="스노우맨 세종텔레콤 snowman LG U+ 유플러스" data-no="1688-0045"><span class="mv-n">스노우맨<em>세종텔레콤</em></span><span class="mv-nums"><span class="mv-num">1688-0045</span></span></button>
+                  <button class="mv-it" type="button" data-k="U+모바일 미디어로그 유플러스모바일 LG U+ 유플러스" data-no="1644-5353"><span class="mv-n">U+모바일<em>미디어로그</em></span><span class="mv-nums"><span class="mv-num">1644-5353</span></span></button>
+                  <button class="mv-it" type="button" data-k="헬로모바일 LG헬로비전 헬로비전 LG U+ 유플러스" data-no="1855-1140"><span class="mv-n">헬로모바일<em>LG헬로비전</em></span><span class="mv-nums"><span class="mv-num">1855-1140</span></span></button>
+                  <button class="mv-it" type="button" data-k="모빙 니즈텔레콤 mobing LG U+ 유플러스" data-no="1688-2906"><span class="mv-n">모빙<em>니즈텔레콤</em></span><span class="mv-nums"><span class="mv-num">1688-2906</span></span></button>
+                  <button class="mv-it" type="button" data-k="이야기모바일 큰사람커넥트 LG U+ 유플러스" data-no="1600-5281"><span class="mv-n">이야기모바일<em>큰사람커넥트</em></span><span class="mv-nums"><span class="mv-num">1600-5281</span></span></button>
+                  <button class="mv-it" type="button" data-k="아이즈모바일 아이즈비전 아이즈 LG U+ 유플러스" data-no="1800-4100"><span class="mv-n">아이즈모바일<em>아이즈비전</em></span><span class="mv-nums"><span class="mv-num">1800-4100</span></span></button>
+                  <button class="mv-it" type="button" data-k="A모바일 에넥스텔레콤 에이모바일 LG U+ 유플러스" data-no="1644-2140"><span class="mv-n">A모바일<em>에넥스텔레콤</em></span><span class="mv-nums"><span class="mv-num">1644-2140</span></span></button>
+                  <button class="mv-it" type="button" data-k="프리티 프리텔레콤 freet LG U+ 유플러스" data-no="1588-3615"><span class="mv-n">프리티<em>프리텔레콤</em></span><span class="mv-nums"><span class="mv-num">1588-3615</span></span></button>
+                  <button class="mv-it" type="button" data-k="리브모바일 KB국민은행 liiv m LG U+ 유플러스" data-no="1522-9999"><span class="mv-n">리브모바일<em>KB국민은행</em></span><span class="mv-nums"><span class="mv-num">1522-9999</span></span></button>
+                  <button class="mv-it" type="button" data-k="Well 웰 웰컴텔레콤 웰컴 LG U+ 유플러스" data-no="1688-8466"><span class="mv-n">Well<em>웰컴 등</em></span><span class="mv-nums"><span class="mv-num">1688-8466</span></span></button>
+                  <button class="mv-it" type="button" data-k="SMT SM텔레콤 smt LG U+ 유플러스" data-no="1566-0212"><span class="mv-n">SMT<em>SM텔레콤 등</em></span><span class="mv-nums"><span class="mv-num">1566-0212</span></span></button>
+                  <button class="mv-it" type="button" data-k="티플러스 예스원 tplus LG U+ 유플러스" data-no="1533-7114"><span class="mv-n">티플러스<em>예스원</em></span><span class="mv-nums"><span class="mv-num">1533-7114</span></span></button>
+                  <button class="mv-it" type="button" data-k="EG Mobile 에이지모바일 eg모바일 LG U+ 유플러스" data-no="1833-6886"><span class="mv-n">EG Mobile<em>에이지모바일</em></span><span class="mv-nums"><span class="mv-num">1833-6886</span></span></button>
+                </div>
+              </div></div>
+            </div>
+            <p class="mv-empty" id="mvnoEmpty" hidden>맞는 사업자가 없습니다 — '아이즈'·'1522'처럼 짧게 넣어 보세요.</p>
           </article>
         </div>
 
@@ -12145,7 +12274,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v224</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v225</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -12286,7 +12415,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v224';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v225';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12297,12 +12426,11 @@ window.__SB_DATA__ = {"repair-prices":[
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.4 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.5 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '✍️ 퀵 뷰 [제보하기] — 홈·메모장 등 다른 탭에서 눌러도 제보 창이 뜹니다',
-    '🎯 퀵 뷰에서 보던 기종·용량 그대로 제보 창이 열립니다(02 선택도 같이 맞춤)',
-    '🔢 유심 각인 — J도 0으로 (SIJH → S908 · 동료 제보 반영)'
+    '📞 05 유용한 정보 → 통신사 비교에 「알뜰폰(MVNO) 고객센터」 10번 카드 — 망별 36개 번호',
+    '👆 번호를 탭하면 복사 · 검색창에 아이즈·1522 · 상단 통합검색도 10번 카드로'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -16888,11 +17016,22 @@ var qrcode = function() {
 
   /* ── v127 — 전역 통합검색(Ctrl+K): 하위 탭으로 바로 이동 ──
      서버 자료(규정·용어집)는 이미 받아 둔 화면이 있을 때만 그 화면을 열어 줍니다. */
-  window.__infoJump = function(sub, q){
+  window.__infoJump = function(sub, q, anchor){
     pick(sub || 'water');
     if(q != null && sub === 'water'){
       const w = document.getElementById('infQ');
       if(w){ w.value = q; try{ w.dispatchEvent(new Event('input')); }catch(e){} }
+    }
+    /* v225 — 통합검색에서 알뜰폰 사업자를 찾았으면 그 카드(10번)로 바로 내립니다 */
+    if(anchor){
+      setTimeout(function(){
+        const el = document.getElementById(anchor);
+        const pane = panels[sub || 'water'] || null;
+        if(!el) return;
+        try{
+          if(pane) pane.scrollTop += el.getBoundingClientRect().top - pane.getBoundingClientRect().top - 6;
+        }catch(e){}
+      }, 60);
     }
   };
   /* 옛 '#tel' 링크로 들어오면 통신사 비교 탭을 펼칩니다 */
@@ -17142,6 +17281,137 @@ var qrcode = function() {
     });
   }
   chips.forEach(c => c.addEventListener('click', () => filter(c.dataset.opf)));
+})();
+
+/* ══════════════════ v225 · 알뜰폰(MVNO) 고객센터 — 카드 안 검색 · 번호 탭하면 복사 ══════════════════
+   · 목록은 index.html 의 #opMvnoCard 가 원본입니다(사업자명·번호·fonts).
+   · 검색어를 넣으면 맞는 사업자 줄만 남고, 지우면 전체로 돌아옵니다.
+     위 SKT/KT/LG U+ 칩은 각 망 덩어리(.op-op[data-op])를 숨기므로 둘이 같이 동작합니다. */
+(function(){
+  const root = document.getElementById('isub-ops');
+  const card = document.getElementById('opMvnoCard');
+  if(!root || !card) return;
+  const q = document.getElementById('mvnoFilter');
+  const clr = document.getElementById('mvnoClear');
+  const hit = document.getElementById('mvnoHit');
+  const empty = document.getElementById('mvnoEmpty');
+  const items = Array.prototype.slice.call(card.querySelectorAll('.mv-it'));
+  if(!items.length) return;
+  const TOTAL = items.length;
+  const toastEl = document.getElementById('toast');
+
+  function norm(s){
+    return String(s == null ? '' : s).toLowerCase().replace(/[\s\-·(),./+]/g, '');
+  }
+  items.forEach(function(it){
+    const nums = Array.prototype.map.call(it.querySelectorAll('.mv-num'), function(n){
+      return (n.getAttribute('data-no') || '') + ' ' + n.textContent;
+    }).join(' ');
+    it.__hay = norm((it.getAttribute('data-k') || '') + ' ' + it.textContent + ' ' + nums);
+  });
+  function opOf(it){
+    const g = it.closest ? it.closest('.op-op') : null;
+    return g ? (g.getAttribute('data-op') || '') : '';
+  }
+  function chipOn(){
+    const on = root.querySelector('.op-chip.on');
+    return on ? (on.dataset.opf || 'all') : 'all';
+  }
+  function matches(it, toks){
+    for(let i = 0; i < toks.length; i++){ if(it.__hay.indexOf(toks[i]) < 0) return false; }
+    return true;
+  }
+  /* 검색어만 적용합니다. 망 숨감은 위 칩 필터가 하고, 여기서는 그 상태를 읽어 개수만 셁니다. */
+  function apply(){
+    const raw = q ? String(q.value || '') : '';
+    const toks = raw.trim().split(/\s+/).filter(Boolean).map(norm).filter(Boolean);
+    const opf = chipOn();
+    let shown = 0;
+    items.forEach(function(it){
+      const ok = matches(it, toks);
+      it.hidden = !ok;
+      if(ok && (opf === 'all' || opOf(it) === opf)) shown++;
+    });
+    /* PC 3기동 배치 — 남는 줄이 없는 망은 통째로 숨깁니다(빈 'KT' 배지만 덩그러니 남지 않게). */
+    Array.prototype.forEach.call(card.querySelectorAll('.op-op'), function(g){
+      const onChip = (opf === 'all' || g.getAttribute('data-op') === opf);
+      const any = Array.prototype.some.call(g.querySelectorAll('.mv-it'), function(it){ return !it.hidden; });
+      g.hidden = !(onChip && any);
+    });
+    if(clr) clr.hidden = !raw.trim();
+    if(hit){
+      hit.textContent = toks.length
+        ? ('‘' + raw.trim() + '’ ' + shown + '개 사업자')
+        : (TOTAL + '개 사업자 · 번호를 탭하면 복사됩니다');
+    }
+    if(empty){
+      empty.hidden = !(toks.length && !items.some(function(it){ return !it.hidden; }));
+      if(!empty.hidden) empty.textContent = '‘' + raw.trim() + '’에 맞는 사업자가 없습니다 — \'아이즈\'·\'1522\'처럼 짧게 넣어 보세요.';
+    }
+  }
+  if(q){
+    q.addEventListener('input', apply);
+    q.addEventListener('keydown', function(e){
+      if(e.key === 'Escape' && q.value){ e.stopPropagation(); q.value = ''; apply(); }
+    });
+  }
+  if(clr) clr.addEventListener('click', function(){
+    if(q){ q.value = ''; apply(); try{ q.focus(); }catch(e){} }
+  });
+  /* 위 칩(SKT/KT/LG U+)을 누르면 개수 표시도 다시 — 칩의 필터가 먼저 돌고 나서 이어서 샐니다 */
+  Array.prototype.forEach.call(root.querySelectorAll('.op-chip'), function(c){
+    c.addEventListener('click', function(){ setTimeout(apply, 0); });
+  });
+
+  /* ── 번호 복사 ── */
+  function toast(msg, ms){
+    if(!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(window.__mvToastTimer);
+    window.__mvToastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, ms || 1900);
+  }
+  function fallbackCopy(t){
+    let ok = false;
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = t;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, t.length);
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    }catch(e){ ok = false; }
+    return ok;
+  }
+  function doCopy(no, from){
+    if(!no) return;
+    const done = function(ok){
+      if(!ok){ toast('복사할 수 없습니다 · 길게 눌러 복사해 주세요'); return; }
+      toast('복사됨: ' + no);
+      const it = from && from.closest ? from.closest('.mv-it') : null;
+      if(it){
+        it.classList.add('copied');
+        clearTimeout(it.__copyTimer);
+        it.__copyTimer = setTimeout(function(){ it.classList.remove('copied'); }, 900);
+      }
+      try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){}
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(no).then(function(){ done(true); }, function(){ done(fallbackCopy(no)); });
+    } else {
+      done(fallbackCopy(no));
+    }
+  }
+  card.addEventListener('click', function(e){
+    const t = e.target && e.target.closest ? e.target.closest('[data-no]') : null;
+    if(!t) return;
+    doCopy(t.getAttribute('data-no'), t);
+  });
+
+  apply();
 })();
 
 /* ══════════════════ ⌚ 워치 번호공유 · 통신사·증상 필터 (v109) ══════════════════ */
@@ -21958,7 +22228,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v224';
+  var PING_VER = 'v225';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -28951,6 +29221,8 @@ window.VisitPing = (function(){
     { tag: '수정', cls: '', text: '창모드 탭 15개 한눈에 · 충전기 크게 보기', tab: 'info', name: '유용한 정보', sub: 'wcharge' },
     /* v224 — 줄 수 5개 유지: v221 '액정·옥타' 줄을 이번 판(퀵 뷰 제보)으로 교체해 올립니다.
        (줄이 6개가 되면 홈 카드(위젯 860×760)가 한 화면을 넘겨 스크롤이 생깁니다) */
+    /* v225 — 알뜰폰 고객센터는 홈 카드 줄을 늘리지 않습니다(줄이 6개가 되면 위젯 한 화면을 넘김).
+       이번 판 내용은 앱 정보 카드 '이번 버전에 담긴 것'에 적었습니다. */
     { tag: '수정', cls: '', text: '퀵 뷰 제보 수정 · 유심 각인 J=0', tab: 'repair' }
   ];
 
@@ -30143,7 +30415,7 @@ window.VisitPing = (function(){
    · 찾는 곳
        예상수리비 : 모델명·모델코드·부품(배터리·액정·후면·메인보드·서브·옥타·데코) → 02 탭에서 그 모델·부품
        업무교육자료 : 휴대폰 기초 묶음 · 진단툴 · 로그분석 · 디버그 · 충전·급방전 → 그 자료로
-       유용한 정보 : 방수·달성률·IMEI·기술자격·할인·통신사·유심·PC·개발자 옵션·수리모드·워치
+       유용한 정보 : 방수·달성률·IMEI·기술자격·할인·통신사·알뜰폰·유심·PC·개발자 옵션·수리모드·워치
                     + 서버에서 받아 둔 서비스 용어집(초대코드를 통과한 기기에서만)
        내 메모     : 제목·본문 → 그 메모를 바로 열기
        탭 이동     : 홈·계산기·타이머·발송 스케줄·SNPS·개인 MBO·주차 …
@@ -30441,7 +30713,7 @@ window.VisitPing = (function(){
     { sub:'imei',      label:'IMEI CLOUD FAIL',         keys:'imei fail 클라우드 widevine mipi em token nfc preconfig' },
     { sub:'qual',      label:'기술자격',                 keys:'기술자격 1급 2급 3급 종합' },
     { sub:'auth',      label:'할인 · 승인 기준',         keys:'할인 승인 특별처리 임직원 금액 권한' },
-    { sub:'ops',       label:'통신사 비교',              keys:'통신사 skt kt lg 유플러스 5g 문자 부재중 증빙 sku 주파수' },
+    { sub:'ops',       label:'통신사 비교',              keys:'통신사 skt kt lg 유플러스 5g 문자 부재중 증빙 sku 주파수 알뜰폰 mvno 고객센터 아이즈 프리티 리브모바일 스마텔 smt 이야기모바일 티플러스 모빙 세븐모바일 7mobile 헬로모바일 스노우맨 u+모바일 미디어로그 a모바일 에이모바일 웰 예스원 eg모바일 kt m모바일 스카이라이프' },
     { sub:'usim',      label:'유심 인식불가 · 리젝코드', keys:'유심 인식불가 리젝 코드 sim' },
     { sub:'pc',        label:'신규 PC변경 및 포멧',      keys:'pc 변경 포멧 포맷 신규 설치' },
     { sub:'dgopt',     label:'개발자 옵션',              keys:'개발자 옵션 디버그 애니메이션 usb' },
@@ -30503,6 +30775,40 @@ window.VisitPing = (function(){
         out.push({ kind:'info', sub:'glossary', key:'g-' + hits[i].i, q:hits[i].t,
                    label:hits[i].t, stext:'서비스 용어집 · ' + snippet(hits[i].d, q), act:'용어 보기' });
       }
+    }
+  }
+
+  /* ── 05 유용한 정보 > 통신사 비교 · 알뜰폰(MVNO) 고객센터 (v225) ──
+     사업자 목록은 화면(#opMvnoCard)이 원본입니다 — 여기서는 그 줄을 읽어 이름·번호로 찾습니다.
+     결과를 누르면 05 > 통신사 비교로 가서 10번 카드까지 내립니다. */
+  var MVNO_OP = { skt:'SKT망', kt:'KT망', lgu:'LG U+망' };
+  function buildMvno(q, out){
+    var card = document.getElementById('opMvnoCard');
+    if(!card) return;
+    var list = qsa('#opMvnoCard .mv-it', card), hits = [], i;
+    for(i = 0; i < list.length; i++){
+      var it = list[i];
+      var nameEl = it.querySelector('.mv-n');
+      /* em 은 영문 표기(tplus·EG Mobile)라 결과 줄에서는 뺍니다 — '티플러스tplus' → '티플러스' */
+      var name = clean(nameEl
+        ? ((nameEl.firstChild && nameEl.firstChild.nodeType === 3) ? nameEl.firstChild.textContent : nameEl.textContent)
+        : '');
+      if(!name) continue;
+      var nos = qsa('.mv-num', it).map(function(n){ return n.getAttribute('data-no') || clean(n.textContent); });
+      var grp = it.closest ? it.closest('.op-op') : null;
+      var opName = grp ? (MVNO_OP[grp.getAttribute('data-op')] || '') : '';
+      var hay = name + ' ' + (it.getAttribute('data-k') || '') + ' ' + nos.join(' ') + ' ' + opName;
+      var s = matchScore(name, hay, q);
+      if(s < 0) continue;
+      hits.push({ s:s, i:i, name:name, opName:opName, nos:nos });
+    }
+    hits.sort(function(a, b){ return a.s - b.s || a.i - b.i; });
+    for(i = 0; i < hits.length && i < 4; i++){
+      var h = hits[i];
+      out.push({ kind:'info', sub:'ops', key:'i-ops', anchor:'opMvnoCard',
+                 label: h.name + ' · 알뜰폰 고객센터',
+                 stext: (h.opName ? h.opName + ' · ' : '') + h.nos.join(' / ') + ' · 탭하면 복사',
+                 act:'번호 보기' });
     }
   }
 
@@ -30575,6 +30881,15 @@ window.VisitPing = (function(){
     buildRepair(qq, part, out);
     buildEdu(qq, out);
     buildInfo(qq, out);
+    /* v225 — 알뜰폰 사업자를 찾았으면 '통신사 비교' 한 줄은 빼고(중복), 사업자 줄만 봅니다. */
+    var mv = [];
+    buildMvno(qq, mv);
+    if(mv.length){
+      for(var j = out.length - 1; j >= 0; j--){
+        if(out[j].kind === 'info' && out[j].sub === 'ops' && !out[j].anchor) out.splice(j, 1);
+      }
+      for(var k = 0; k < mv.length; k++) out.push(mv[k]);
+    }
     buildMemo(qq, out);
     buildTabs(qq, out);
     return out.slice(0, 18);
@@ -30602,6 +30917,7 @@ window.VisitPing = (function(){
       return !(x.kind === it.kind && x.key === it.key && (x.sub || '') === (it.sub || ''));
     });
     rec.unshift({ kind:it.kind, key:it.key || '', q:it.q || '', sub:it.sub || '',
+                  anchor:it.anchor || '',
                   parts: it.parts || null, label:it.label || '', stext:it.stext || '',
                   act: it.act || '', bcls:b.cls, btext:b.text, at:Date.now() });
     try{ localStorage.setItem(RECENT_KEY, JSON.stringify(rec.slice(0, 6))); }catch(e){}
@@ -30621,6 +30937,7 @@ window.VisitPing = (function(){
     var rec = readRecent(), items = [], i;
     for(i = 0; i < rec.length && items.length < 3; i++){
       items.push({ kind:rec[i].kind, key:rec[i].key, q:rec[i].q, sub:rec[i].sub, parts:rec[i].parts,
+                   anchor:rec[i].anchor || '',
                    label:rec[i].label, stext:rec[i].stext, act:rec[i].act,
                    bcls:rec[i].bcls, btext:rec[i].btext });
     }
@@ -30703,7 +31020,7 @@ window.VisitPing = (function(){
           var g = document.getElementById('glQ');
           if(g){ g.value = it.q; try{ g.dispatchEvent(new Event('input')); }catch(e){} }
         }, 40);
-      } else if(window.__infoJump){ try{ window.__infoJump(it.sub || 'water'); }catch(e){} }
+      } else if(window.__infoJump){ try{ window.__infoJump(it.sub || 'water', null, it.anchor || ''); }catch(e){} }
       return;
     }
     if(it.kind === 'memo'){
