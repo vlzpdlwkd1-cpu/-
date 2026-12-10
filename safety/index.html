@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>안전수첩</title>
+<meta name="theme-color" content="#F2F8F5">
+<meta name="description" content="안전수첩 — 현장 안전 119 대처 수칙, 위험성평가·아차사고 보고서, 10초 안전점검(TBM), 물질·보관 요약">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/favicon.ico" sizes="any">
+<link rel="icon" href="./icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="./icons/favicon-64.png" sizes="64x64" type="image/png">
+<link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="안전수첩">
+<link rel="stylesheet" href="./css/app.css?v=v100">
+<script src="./js/invite-head.js?v=v100"></script>
+</head>
+<body>
+
+<!-- 초대코드 잠금 -->
+<div id="inviteGate" role="dialog" aria-modal="true" aria-labelledby="ivTitle">
+  <div class="iv-card">
+    <div class="iv-badge" aria-hidden="true"><img src="./icons/icon-192.png" alt=""></div>
+    <div class="iv-chiprow"><span class="iv-chip">🛡️ SAFETY</span><span class="iv-chip amber">현장 안전</span></div>
+    <h1 class="iv-title" id="ivTitle">안전수첩 · 초대코드 입력</h1>
+    <p class="iv-desc">담당자에게 받은 초대코드를 넣어 주세요. 새 코드는 8자리(예: ABCD-2345)입니다.<br>한 번 넣으면 이 기기에서는 다시 묻지 않으며,<br>코드는 처음 넣은 기기에만 연결됩니다.</p>
+    <p class="iv-hint">똑똑수첩에서 쓰던 초대코드도 그대로 됩니다(하이픈·공백·소문자 자동 정리).<br>브라우저 캐시·기록을 지우면 새 기기로 인식되어 기존 코드가 막힙니다.<br>그럴 때는 관리자에게 초기화(재인증)를 요청해 주세요.</p>
+    <form class="iv-form" id="ivForm" autocomplete="off" novalidate>
+      <input class="iv-input" id="ivCode" type="text" inputmode="text" enterkeyhint="go"
+             autocomplete="off" autocapitalize="characters" spellcheck="false"
+             maxlength="20" placeholder="ABCD-2345" aria-label="초대코드">
+      <button class="iv-go" type="submit" id="ivGo">입장하기</button>
+    </form>
+    <div class="iv-msg" id="ivMsg" role="status" aria-live="polite"></div>
+    <div class="iv-foot">안전수첩 · 초대코드가 없으면 담당자에게 문의해 주세요.</div>
+  </div>
+</div>
+
+<div class="shell">
+  <div class="hazard" aria-hidden="true"></div>
+
+  <div class="utilbar" id="utilbar">
+    <button class="brand" id="brandBtn" type="button" aria-haspopup="dialog" aria-controls="aModal"
+            aria-label="안전수첩 앱 정보 · 버전">
+      <span class="bem" aria-hidden="true">🛡️</span><span>안전수첩</span><span class="btag">SAFETY</span>
+    </button>
+    <div class="util">
+      <button class="ub reload" type="button" id="reloadBtn" aria-label="새로고침 · 최신 버전 반영">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M21 3.5V9h-5.5"/></svg>
+        <span>새로고침</span>
+      </button>
+      <button class="ub primary" type="button" id="installBtn" aria-label="앱 설치">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11"/><path d="M8 10l4 4 4-4"/><path d="M5 19h14"/></svg>
+        앱 설치
+      </button>
+    </div>
+  </div>
+
+  <nav class="tabs" id="tabsNav" role="tablist" aria-label="안전수첩 탭">
+    <button class="tab on" type="button" data-tab="home" role="tab" aria-selected="true">홈</button>
+    <button class="tab" type="button" data-tab="em" role="tab" aria-selected="false"><span class="tnum">01</span>안전 119</button>
+    <button class="tab" type="button" data-tab="risk" role="tab" aria-selected="false"><span class="tnum">02</span>위험성평가</button>
+    <button class="tab" type="button" data-tab="tbm" role="tab" aria-selected="false"><span class="tnum">03</span>10초 점검</button>
+    <button class="tab" type="button" data-tab="msds" role="tab" aria-selected="false"><span class="tnum">04</span>물질 보관</button>
+    <button class="tab" type="button" data-tab="health" role="tab" aria-selected="false"><span class="tnum">05</span>내 건강</button>
+  </nav>
+
+  <main class="main">
+    <!-- ══════════ 홈 ══════════ -->
+    <section class="pane" id="pane-home" role="tabpanel" aria-label="홈">
+      <div class="home-head">
+        <div>
+          <h2 class="hh-t">오늘의 안전</h2>
+          <p class="hh-d" id="homeDate">—</p>
+        </div>
+      </div>
+
+      <div class="home-wrap">
+        <!-- 임원용 핵심 지표 -->
+        <div class="span2 kpi" id="kpiCard">
+          <div class="kpi-top">
+            <span class="ksh" aria-hidden="true">🛡️</span>
+            <span class="klab">SAFETY KPI</span>
+            <span class="kdate" id="kpiDate">—</span>
+          </div>
+          <div class="kpi-main">
+            <div class="ring">
+              <svg viewBox="0 0 84 84" aria-hidden="true">
+                <defs>
+                  <linearGradient id="rgGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#34D399"/>
+                    <stop offset="100%" stop-color="#059669"/>
+                  </linearGradient>
+                </defs>
+                <circle class="rc" cx="42" cy="42" r="35"/>
+                <circle class="rp" id="kpiRing" cx="42" cy="42" r="35" stroke-dasharray="219.91" stroke-dashoffset="219.91"/>
+              </svg>
+              <div class="ring-num">
+                <b id="kpiPct">0<small>%</small></b>
+                <span id="kpiFrac">0 / 5</span>
+              </div>
+            </div>
+            <div class="kpi-stats">
+              <div class="kstat amber">
+                <span class="km" aria-hidden="true">🔥</span>
+                <span class="kt">연속 안전점검</span>
+                <span class="kv" id="kpiStreak">0<em>일</em></span>
+              </div>
+              <div class="kstat em">
+                <span class="km" aria-hidden="true">📝</span>
+                <span class="kt">위험성평가 · 아차사고</span>
+                <span class="kv" id="kpiReports">0<em>건</em></span>
+              </div>
+              <div class="kstat em">
+                <span class="km" aria-hidden="true">💚</span>
+                <span class="kt">오늘 건강 루틴</span>
+                <span class="kv" id="kpiHealth">0<em>/4</em></span>
+              </div>
+            </div>
+          </div>
+          <div class="kpi-cta">
+            <button class="kpi-btn" type="button" id="kpiGoTbm">10초 점검 시작</button>
+            <button class="kpi-btn ghost" type="button" id="kpiGoRisk">위험성평가</button>
+          </div>
+          <p class="kpi-slogan"><b>현장 3초 대응</b><span class="dot" aria-hidden="true"></span><b>작업 전 10초 예방</b></p>
+        </div>
+
+        <!-- 통합검색 -->
+        <button class="span2 searchbar" type="button" id="homeSearch" aria-label="통합검색 열기">
+          <span class="sic" aria-hidden="true">🔍</span>
+          <span class="stx">수칙 · 점검 · 물질 · 위험요인 한 번에 찾기</span>
+          <kbd>Ctrl+K</kbd>
+        </button>
+
+        <!-- 긴급 119 -->
+        <div class="card">
+          <div class="card-h"><h3><span class="cico" aria-hidden="true">🚨</span>긴급 119 바로가기</h3><span class="csub">3초 컷</span></div>
+          <div class="em3">
+            <button class="em-btn" type="button" data-em="e-smoke">
+              <span class="em-i" aria-hidden="true">🔥</span>
+              <span class="em-t"><b>배터리 발화 · 연기</b><span>전원 차단 · 대피 · 신고</span></span>
+              <span class="em-go" aria-hidden="true">›</span>
+            </button>
+            <button class="em-btn" type="button" data-em="e-eye">
+              <span class="em-i" aria-hidden="true">🧪</span>
+              <span class="em-t"><b>알코올 · 약품 튐</b><span>흐르는 물 15분</span></span>
+              <span class="em-go" aria-hidden="true">›</span>
+            </button>
+            <button class="em-btn" type="button" data-em="e-burn">
+              <span class="em-i" aria-hidden="true">⚡</span>
+              <span class="em-t"><b>화상 · 감전</b><span>전원 차단 · 식히기</span></span>
+              <span class="em-go" aria-hidden="true">›</span>
+            </button>
+          </div>
+          <p class="card-note">누르면 <b>01 현장 안전 119</b>의 해당 카드가 바로 열립니다. 사람이 다쳤거나 불이 났으면 먼저 119에 신고하세요.</p>
+        </div>
+
+        <!-- 오늘의 10초 점검 -->
+        <div class="card">
+          <div class="card-h"><h3><span class="cico" aria-hidden="true">✅</span>오늘의 10초 안전점검</h3><span class="cver" id="homeTbmBadge">0/5</span></div>
+          <div class="prog">
+            <div class="prog-bar"><i id="homeTbmBar"></i></div>
+            <div class="prog-num" id="homeTbmNum">0<small>/5</small></div>
+          </div>
+          <div class="week" id="homeWeek" aria-hidden="true"></div>
+          <div class="btns"><button class="btn primary" type="button" id="homeGoTbm">바로 체크하기</button></div>
+        </div>
+
+        <!-- 빠른 작업 -->
+        <div class="span2 card">
+          <div class="card-h"><h3><span class="cico" aria-hidden="true">⚡</span>빠른 작업</h3><span class="csub">1~2번 누르면 끝</span></div>
+          <div class="qa">
+            <button type="button" data-go="risk" data-risk="risk"><span class="qem" aria-hidden="true">📝</span>위험성평가<br>보고서</button>
+            <button type="button" data-go="risk" data-risk="near"><span class="qem" aria-hidden="true">⚠️</span>아차사고<br>기록</button>
+            <button type="button" data-go="msds"><span class="qem" aria-hidden="true">🧪</span>물질 · 보관<br>MSDS</button>
+            <button type="button" data-go="health"><span class="qem" aria-hidden="true">💚</span>내 건강<br>루틴</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 01 현장 안전 119 ══════════ -->
+    <section class="pane" id="pane-em" role="tabpanel" aria-label="현장 안전 119" hidden>
+      <div class="phead">
+        <div class="pt">
+          <h2>01 현장 안전 119</h2>
+          <p class="ps">상황을 고르면 3초 안에 할 일과 절대 금지가 나옵니다</p>
+        </div>
+        <a class="pgo" href="tel:119" aria-label="119 전화 연결">☎ 119</a>
+      </div>
+      <div id="emList"></div>
+      <p class="card-note" style="padding:0 4px">사람이 다쳤거나 불이 났으면 <b>119 신고가 가장 먼저</b>입니다. 이 화면은 신고 후 현장에서 할 일을 정리한 것입니다.</p>
+    </section>
+
+    <!-- ══════════ 02 위험성평가 · 아차사고 ══════════ -->
+    <section class="pane" id="pane-risk" role="tabpanel" aria-label="위험성평가 · 아차사고" hidden>
+      <div class="phead">
+        <div class="pt">
+          <h2>02 위험성평가 · 아차사고</h2>
+          <p class="ps">공정과 위험요인만 고르면 보고서 문구가 완성됩니다</p>
+        </div>
+        <span class="pgo" id="riskCount" style="cursor:default">0개 선택</span>
+      </div>
+
+      <div class="seg" role="tablist" aria-label="작성 종류">
+        <button class="on" type="button" data-mode="risk" role="tab" aria-selected="true">위험성평가</button>
+        <button type="button" data-mode="near" role="tab" aria-selected="false">아차사고</button>
+      </div>
+
+      <!-- 위험성평가 -->
+      <div id="riskForm">
+        <div class="card">
+          <div class="card-h"><h3><span class="cico" aria-hidden="true">🔧</span>평가 조건</h3></div>
+          <label class="field"><span class="fl">공정 · 상황</span>
+            <select class="sel" id="riskProcess"></select>
+          </label>
+          <div class="row2">
+            <label class="field"><span class="fl">작업 장소</span>
+              <input class="inp" id="riskPlace" value="상록센터 수리 작업대" autocomplete="off">
+            </label>
+            <label class="field"><span class="fl">작성자</span>
+              <input class="inp" id="riskAuthor" placeholder="이름 (선택)" autocomplete="off">
+            </label>
+          </div>
+          <div class="field"><span class="fl">위험요인 (복수 선택)</span>
+            <div class="fac-grid" id="riskFacs"></div>
+          </div>
+          <div class="btns">
+            <button class="btn primary" type="button" id="riskMake">보고서 만들기</button>
+            <button class="btn ghost" type="button" id="riskReset">초기화</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 아차사고 -->
+      <div id="nearForm" hidden>
+        <div class="card">
+          <div class="card-h"><h3><span class="cico" aria-hidden="true">⚠️</span>아차사고 기록</h3><span class="cver">재발방지</span></div>
+          <div class="row2">
+            <label class="field"><span class="fl">발생 일시</span>
+              <input class="inp" id="nearDate" type="date">
+            </label>
+            <label class="field"><span class="fl">작업 장소</span>
+              <input class="inp" id="nearPlace" value="상록센터 수리 작업대" autocomplete="off">
+            </label>
+          </div>
+          <label class="field"><span class="fl">어떤 상황이었나요?</span>
+            <textarea class="ta" id="nearWhat" placeholder="예) 배터리 분리 중 공구가 미끄러져 셀 옆을 스쳤고 잠깐 연기 냄새가 났습니다. 다친 사람은 없습니다."></textarea>
+          </label>
+          <label class="field"><span class="fl">원인</span>
+            <select class="sel" id="nearCause"></select>
+          </label>
+          <label class="field"><span class="fl">재발방지 대책 (자동 제안 · 수정 가능)</span>
+            <textarea class="ta" id="nearAction"></textarea>
+          </label>
+          <div class="btns"><button class="btn primary" type="button" id="nearMake">기록 만들기</button></div>
+        </div>
+      </div>
+
+      <!-- 결과 -->
+      <div class="card" id="outCard">
+        <div class="card-h"><h3><span class="cico" aria-hidden="true">📄</span><span id="outTitle">보고서</span></h3><span class="cver" id="outMeta">대기</span></div>
+        <p class="empty" id="outEmpty">공정과 위험요인을 고르고 <b>보고서 만들기</b>를 누르면 현황 · 위험요인 · 개선대책 · 기대효과가 완성됩니다. 만들어진 문구는 직접 고쳐도 됩니다.</p>
+        <div class="out" id="outBox" hidden>
+          <div class="out-h"><b id="outName">현장 문구</b><span class="oh">직접 수정 가능</span></div>
+          <textarea class="ta" id="outText" spellcheck="false" aria-label="보고서 문구"></textarea>
+          <div class="btns">
+            <button class="btn primary" type="button" id="outCopy">📋 복사</button>
+            <button class="btn" type="button" id="outPrint">🖨 인쇄</button>
+            <button class="btn ghost" type="button" id="outClear">지우기</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 03 10초 안전점검 ══════════ -->
+    <section class="pane" id="pane-tbm" role="tabpanel" aria-label="10초 안전점검" hidden>
+      <div class="phead">
+        <div class="pt">
+          <h2>03 10초 안전점검 (TBM)</h2>
+          <p class="ps">출근 · 작업 전 5가지만 확인하세요</p>
+        </div>
+        <button class="pgo" type="button" id="tbmCopyTop">📋 결과 복사</button>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3><span class="cico" aria-hidden="true">📅</span><span id="tbmDateTx">오늘</span></h3><span class="cver" id="tbmBadge">0/5</span></div>
+        <div class="prog">
+          <div class="prog-bar"><i id="tbmBar"></i></div>
+          <div class="prog-num" id="tbmNum">0<small>/5</small></div>
+        </div>
+        <ul class="tbm-list" id="tbmList"></ul>
+        <label class="field"><span class="fl">특이사항 · 공유할 내용 (선택)</span>
+          <textarea class="ta tbm-memo" id="tbmMemo" placeholder="예) 3번 작업대 인두기 팁 교체 필요"></textarea>
+        </label>
+        <div class="btns">
+          <button class="btn primary" type="button" id="tbmCopy">📋 점검 결과 복사</button>
+          <button class="btn ghost" type="button" id="tbmAll">전체 체크</button>
+        </div>
+        <p class="card-note">체크 상태는 이 기기에 날짜별로 자동 저장됩니다. 앱을 껐다 켜도 그대로 남습니다.</p>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3><span class="cico" aria-hidden="true">🗓</span>최근 7일 점검 이력</h3><span class="csub">연속 점검</span></div>
+        <div class="hist" id="tbmHist"></div>
+        <p class="card-note" id="tbmStreakTx">—</p>
+      </div>
+    </section>
+
+    <!-- ══════════ 04 물질 · 보관 ══════════ -->
+    <section class="pane" id="pane-msds" role="tabpanel" aria-label="물질 · 보관" hidden>
+      <div class="phead">
+        <div class="pt">
+          <h2>04 물질 · 보관 (MSDS 요약)</h2>
+          <p class="ps">보관 · 취급 · 폐기 · 응급조치 핵심 기준</p>
+        </div>
+      </div>
+      <input class="inp" id="msSearch" type="search" placeholder="🔍 물질 · 키워드 검색 (예: 알코올, 팽창, 눈)" autocomplete="off" aria-label="물질 검색">
+      <div class="ms-list" id="msList" style="margin-top:9px"></div>
+      <p class="card-note" style="padding:0 4px">현장 요약입니다. 정확한 기준은 제품 라벨과 사내 MSDS 원본을 확인하세요.</p>
+    </section>
+
+    <!-- ══════════ 05 내 건강 (어떠케어) ══════════ -->
+    <section class="pane" id="pane-health" role="tabpanel" aria-label="내 건강" hidden>
+      <div class="phead">
+        <div class="pt">
+          <h2>05 내 건강 (어떠케어)</h2>
+          <p class="ps">내 기록은 이 기기에만 저장됩니다 · 서버 전송 없음</p>
+        </div>
+        <span class="pgo" style="cursor:default">🔒 로컬</span>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h3><span class="cico" aria-hidden="true">💚</span>오늘의 건강 루틴</h3><span class="cver" id="hlBadge">0/4</span></div>
+        <div class="prog">
+          <div class="prog-bar"><i id="hlBar"></i></div>
+          <div class="prog-num" id="hlNum">0<small>/4</small></div>
+        </div>
+        <ul class="tbm-list" id="hlList"></ul>
+        <div class="hist" id="hlHist"></div>
+        <p class="card-note" id="hlStreak">—</p>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h3><span class="cico" aria-hidden="true">🩺</span>내 검진 수치</h3><span class="csub" id="hlSaved">자동 저장</span></div>
+        <div class="hl-grid" id="hlInputs"></div>
+        <div class="hl-sex">
+          <span>γ-GTP 기준</span>
+          <button type="button" data-sex="m" class="on">남성</button>
+          <button type="button" data-sex="f">여성</button>
+        </div>
+        <div class="btns">
+          <button class="btn" type="button" id="hlSample">샘플 체험</button>
+          <button class="btn ghost" type="button" id="hlClear">기록 지우기</button>
+        </div>
+        <p class="card-note">공용 PC에서는 사용 후 <b>기록 지우기</b>로 남은 수치를 지워 주세요.</p>
+      </div>
+
+      <div class="card" id="hlResultCard">
+        <div class="card-h"><h3><span class="cico" aria-hidden="true">📊</span>판정 · 생활 관리</h3><span class="cver" id="hlSummary">—</span></div>
+        <p class="empty" id="hlEmpty">수치를 입력하면 <b>정상 · 주의 · 위험</b>을 자동으로 판정하고 생활 관리 팁을 보여 줍니다. 검진 결과를 그대로 옮겨 적어 보세요.</p>
+        <div id="hlResults" hidden></div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h3><span class="cico" aria-hidden="true">📤</span>내보내기 · 캡처 연동</h3><span class="csub">기기 안에서만</span></div>
+        <div class="btns"><button class="btn primary" type="button" id="hlCopy">📋 건강 요약 복사</button></div>
+        <p class="card-note">검진 결과 화면을 캡처해 두고, 수치만 이 화면에 옮겨 적으면 됩니다. 캡처 이미지와 이 기록은 기기에만 보관하고 외부에 공유하지 마세요.</p>
+      </div>
+      <p class="card-note" id="hlNote" style="padding:0 4px">—</p>
+    </section>
+  </main>
+
+  <div class="madeby">제작 · 상록센터 <b>백승규</b></div>
+</div>
+
+<!-- 통합검색 -->
+<div class="smodal" id="sModal" hidden role="dialog" aria-modal="true" aria-label="통합검색">
+  <div class="s-box">
+    <div class="s-top">
+      <span class="sic" aria-hidden="true">🔍</span>
+      <input id="sInput" type="search" placeholder="수칙 · 점검 · 물질 · 위험요인 검색" autocomplete="off" aria-label="검색어">
+      <button class="s-x" type="button" id="sClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="s-body" id="sBody"></div>
+  </div>
+</div>
+
+<!-- 앱 정보 -->
+<div class="amodal" id="aModal" hidden role="dialog" aria-modal="true" aria-labelledby="aName">
+  <div class="am-box">
+    <button class="am-x" type="button" id="aClose" aria-label="닫기">✕</button>
+    <img class="am-ico" src="./icons/icon-192.png" alt="">
+    <h3 class="am-name" id="aName">🛡️ 안전수첩</h3>
+    <p class="am-sub">현장 안전 · 위험성평가 · 10초 점검</p>
+    <dl class="am-rows">
+      <div class="am-row"><dt>버전</dt><dd>v1.0.0</dd></div>
+      <div class="am-row"><dt>구분</dt><dd class="gold">현장 안전</dd></div>
+      <div class="am-row"><dt>수록</dt><dd>수칙 12 · 물질 4</dd></div>
+      <div class="am-row"><dt>건강 지표</dt><dd>6종 · 기기 저장</dd></div>
+    </dl>
+    <div class="am-new">
+      <div class="am-new-h">이번 버전에 담긴 것</div>
+      <ul class="am-new-l">
+        <li>현장 안전 119 — 상황별 3초 대처 12종</li>
+        <li>위험성평가 · 아차사고 보고서 자동 작성</li>
+        <li>10초 안전점검(TBM) · 날짜별 자동 저장</li>
+        <li>물질 · 보관(MSDS) 핵심 요약과 검색</li>
+        <li>내 건강 — 검진 수치 판정 · 건강 루틴</li>
+        <li>통합검색 · 앱 설치(PWA)</li>
+      </ul>
+    </div>
+    <p class="am-maker">제작 · 상록센터 백승규</p>
+    <button class="am-ok" type="button" id="aOk">확인</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printArea" aria-hidden="true"><pre id="printText"></pre></div>
+
+<script src="./js/data.js?v=v100"></script>
+<script src="./js/app.js?v=v100"></script>
+<script src="./js/invite-gate.js?v=v100"></script>
+</body>
+</html>
