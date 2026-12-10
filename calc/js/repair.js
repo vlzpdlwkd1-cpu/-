@@ -1348,9 +1348,12 @@
     combos.push(['메인+배터리', ['mb','bat']]);
     combos.push(['메인+후면', ['mb','back']]);
     combos.push(['배터리+후면', ['bat','back']]);
+    /* v2210 — 칩 금액도 '차감액(-)'이 아니라 '적용되는 통합 공임(+)'으로 넘깁니다(합계 바·02 화면과 같은 기준).
+       계산은 그대로: cut = 부품별 공임 합(laborSum) - 적용 통합 공임(labor). */
     var cuts = combos.map(function(c){
-      return { label: c[0], keys: c[1].slice(), cut: quickCut(m, c[1], cap) };
-    }).filter(function(c){ return c.cut > 0; });
+      var det = quickDetail(m, c[1], cap);
+      return { label: c[0], keys: c[1].slice(), cut: det.cut, labor: det.appliedLabor, laborSum: det.laborSum };
+    }).filter(function(c){ return c.cut > 0 && c.labor > 0; });
     return {
       model: m.model, name: m.name, series: m.series,
       caps: caps, cap: cap,

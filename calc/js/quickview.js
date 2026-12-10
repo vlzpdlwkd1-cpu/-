@@ -296,18 +296,21 @@
        · cuts 에는 그 기종의 동시교체 조합이 모두 들어 있습니다(액정+메인·액정+후면·액정+배터리,
          폴드는 전면+서브, 액정 없이 메인+배터리·메인+후면·배터리+후면).
        · 지금 고른 카드 조합과 정확히 같은 칩은 .on(파란 테두리·바탕 + [적용])로 표시해,
-         실제로 적용 중인 차감이 어느 조합인지 한눈에 보입니다.
-       · 실제 적용 금액은 아래 합계 바(qvSumCut)에도 그대로 나옵니다. */
+         실제로 적용 중인 통합 공임이 어느 조합인지 한눈에 보입니다.
+       · 실제 적용 금액은 아래 합계 바(qvSumCut)에도 그대로 나옵니다.
+       v2210 — 칩 금액도 '동시교체하면 -36,000원' 대신 '동시교체 공임 +48,000원'으로 통일했습니다.
+         (v2.2.9 에서 02 화면·합계 바·안내 복사만 바뀌고 이 칩 줄이 남아 있었습니다. 계산 금액은 그대로) */
     if(!cuts.length){ cutsEl.hidden = true; cutsEl.innerHTML = ''; return; }
     var on = {};
     for(var i = 0; i < picks.length; i++) on[CARD_BASE[picks[i]] || picks[i]] = true;
     cutsEl.hidden = false;
-    cutsEl.innerHTML = '<span class="qv-cut-t">동시교체하면</span>' + cuts.map(function(c){
+    cutsEl.innerHTML = '<span class="qv-cut-t">동시교체 공임</span>' + cuts.map(function(c){
       var keys = c.keys || [];
+      var lab = Number(c.labor) || 0;
       var live = keys.length > 0 && keys.length === picks.length && keys.every(function(k){ return !!on[k]; });
       return '<span class="qv-cut' + (live ? ' on' : '') + '"' + (live ? ' aria-current="true"' : '') +
-        ' title="두 부품을 함께 교체하면 공임이 한 번만 들어갑니다">' +
-        esc(c.label) + ' <b>-' + won(c.cut) + '원</b>' + (live ? '<em>적용</em>' : '') + '</span>';
+        ' title="두 부품을 함께 교체하면 통합 공임이 적용됩니다">' +
+        esc(c.label) + ' <b>' + (lab > 0 ? '+' + won(lab) + '원' : '-' + won(c.cut) + '원') + '</b>' + (live ? '<em>적용</em>' : '') + '</span>';
     }).join('');
   }
   function renderCaps(d){
