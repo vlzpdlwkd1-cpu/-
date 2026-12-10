@@ -401,6 +401,18 @@
     }
   }
 
+  /* ── 원불 출력 (v226) — 원자재불량 육안검사 확인서 ──
+     '원불'·'원자재불량'·'육안검사'·'반품' 같은 말로 찾으면 이 창을 바로 엽니다.
+     인증·단가표와 무관한 출력 도구라 초대코드 전에도 결과가 보입니다. */
+  function buildWonbul(q, out){
+    var hay = '원불 출력 원불출력 원자재불량 육안검사 확인서 반품 자재불량 불량증상 80mm 감열 인쇄';
+    var s = matchScore('원불 출력', hay, q);
+    if(s < 0) return;
+    out.push({ kind:'wonbul', key:'wonbul', label:'원불 출력 · 원자재불량 육안검사 확인서',
+               stext:'02 예상수리비 옆 [🧾 원불 출력] — 접수번호·자재코드·불량증상을 적어 80mm 감열지로',
+               act:'열기' });
+  }
+
   /* ── 00 메모장 ── */
   function firstLine(s){
     var lines = String(s || '').split('\n'), i;
@@ -470,6 +482,7 @@
     buildRepair(qq, part, out);
     buildEdu(qq, out);
     buildInfo(qq, out);
+    buildWonbul(qq, out);
     /* v225 — 알뜰폰 사업자를 찾았으면 '통신사 비교' 한 줄은 빼고(중복), 사업자 줄만 봅니다. */
     var mv = [];
     buildMvno(qq, mv);
@@ -489,6 +502,7 @@
     if(it.kind === 'edu') return { cls:'k-edu', text:(tabNo('edu') || '09') + ' 교육자료' };
     if(it.kind === 'info') return { cls:'k-info', text:(tabNo('info') || '05') + ' 유용정보' };
     if(it.kind === 'memo') return { cls:'k-memo', text:(tabNo('memo') || '00') + ' 메모장' };
+    if(it.kind === 'wonbul') return { cls:'k-repair', text:'원불 출력' };
     return { cls:'k-tab', text:'탭 이동' };
   }
 
@@ -617,6 +631,10 @@
       setTimeout(function(){
         if(window.__memoJump){ try{ window.__memoJump(it.key, false); }catch(e){} }
       }, 20);
+      return;
+    }
+    if(it.kind === 'wonbul'){
+      if(window.__wonbul){ try{ window.__wonbul.open(); }catch(e){} }
       return;
     }
     if(it.kind === 'tab' && it.key) clickTab(it.key);
