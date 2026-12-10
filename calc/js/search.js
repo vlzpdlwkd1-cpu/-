@@ -4,7 +4,7 @@
    · 찾는 곳
        예상수리비 : 모델명·모델코드·부품(배터리·액정·후면·메인보드·서브·옥타·데코) → 02 탭에서 그 모델·부품
        업무교육자료 : 휴대폰 기초 묶음 · 진단툴 · 로그분석 · 디버그 · 충전·급방전 → 그 자료로
-       유용한 정보 : 방수·달성률·IMEI·기술자격·할인·통신사·유심·PC·개발자 옵션·수리모드·워치
+       유용한 정보 : 방수·달성률·IMEI·기술자격·할인·통신사·알뜰폰·유심·PC·개발자 옵션·수리모드·워치
                     + 서버에서 받아 둔 서비스 용어집(초대코드를 통과한 기기에서만)
        내 메모     : 제목·본문 → 그 메모를 바로 열기
        탭 이동     : 홈·계산기·타이머·발송 스케줄·SNPS·개인 MBO·주차 …
@@ -302,7 +302,7 @@
     { sub:'imei',      label:'IMEI CLOUD FAIL',         keys:'imei fail 클라우드 widevine mipi em token nfc preconfig' },
     { sub:'qual',      label:'기술자격',                 keys:'기술자격 1급 2급 3급 종합' },
     { sub:'auth',      label:'할인 · 승인 기준',         keys:'할인 승인 특별처리 임직원 금액 권한' },
-    { sub:'ops',       label:'통신사 비교',              keys:'통신사 skt kt lg 유플러스 5g 문자 부재중 증빙 sku 주파수' },
+    { sub:'ops',       label:'통신사 비교',              keys:'통신사 skt kt lg 유플러스 5g 문자 부재중 증빙 sku 주파수 알뜰폰 mvno 고객센터 아이즈 프리티 리브모바일 스마텔 smt 이야기모바일 티플러스 모빙 세븐모바일 7mobile 헬로모바일 스노우맨 u+모바일 미디어로그 a모바일 에이모바일 웰 예스원 eg모바일 kt m모바일 스카이라이프' },
     { sub:'usim',      label:'유심 인식불가 · 리젝코드', keys:'유심 인식불가 리젝 코드 sim' },
     { sub:'pc',        label:'신규 PC변경 및 포멧',      keys:'pc 변경 포멧 포맷 신규 설치' },
     { sub:'dgopt',     label:'개발자 옵션',              keys:'개발자 옵션 디버그 애니메이션 usb' },
@@ -364,6 +364,40 @@
         out.push({ kind:'info', sub:'glossary', key:'g-' + hits[i].i, q:hits[i].t,
                    label:hits[i].t, stext:'서비스 용어집 · ' + snippet(hits[i].d, q), act:'용어 보기' });
       }
+    }
+  }
+
+  /* ── 05 유용한 정보 > 통신사 비교 · 알뜰폰(MVNO) 고객센터 (v225) ──
+     사업자 목록은 화면(#opMvnoCard)이 원본입니다 — 여기서는 그 줄을 읽어 이름·번호로 찾습니다.
+     결과를 누르면 05 > 통신사 비교로 가서 10번 카드까지 내립니다. */
+  var MVNO_OP = { skt:'SKT망', kt:'KT망', lgu:'LG U+망' };
+  function buildMvno(q, out){
+    var card = document.getElementById('opMvnoCard');
+    if(!card) return;
+    var list = qsa('#opMvnoCard .mv-it', card), hits = [], i;
+    for(i = 0; i < list.length; i++){
+      var it = list[i];
+      var nameEl = it.querySelector('.mv-n');
+      /* em 은 영문 표기(tplus·EG Mobile)라 결과 줄에서는 뺍니다 — '티플러스tplus' → '티플러스' */
+      var name = clean(nameEl
+        ? ((nameEl.firstChild && nameEl.firstChild.nodeType === 3) ? nameEl.firstChild.textContent : nameEl.textContent)
+        : '');
+      if(!name) continue;
+      var nos = qsa('.mv-num', it).map(function(n){ return n.getAttribute('data-no') || clean(n.textContent); });
+      var grp = it.closest ? it.closest('.op-op') : null;
+      var opName = grp ? (MVNO_OP[grp.getAttribute('data-op')] || '') : '';
+      var hay = name + ' ' + (it.getAttribute('data-k') || '') + ' ' + nos.join(' ') + ' ' + opName;
+      var s = matchScore(name, hay, q);
+      if(s < 0) continue;
+      hits.push({ s:s, i:i, name:name, opName:opName, nos:nos });
+    }
+    hits.sort(function(a, b){ return a.s - b.s || a.i - b.i; });
+    for(i = 0; i < hits.length && i < 4; i++){
+      var h = hits[i];
+      out.push({ kind:'info', sub:'ops', key:'i-ops', anchor:'opMvnoCard',
+                 label: h.name + ' · 알뜰폰 고객센터',
+                 stext: (h.opName ? h.opName + ' · ' : '') + h.nos.join(' / ') + ' · 탭하면 복사',
+                 act:'번호 보기' });
     }
   }
 
@@ -436,6 +470,15 @@
     buildRepair(qq, part, out);
     buildEdu(qq, out);
     buildInfo(qq, out);
+    /* v225 — 알뜰폰 사업자를 찾았으면 '통신사 비교' 한 줄은 빼고(중복), 사업자 줄만 봅니다. */
+    var mv = [];
+    buildMvno(qq, mv);
+    if(mv.length){
+      for(var j = out.length - 1; j >= 0; j--){
+        if(out[j].kind === 'info' && out[j].sub === 'ops' && !out[j].anchor) out.splice(j, 1);
+      }
+      for(var k = 0; k < mv.length; k++) out.push(mv[k]);
+    }
     buildMemo(qq, out);
     buildTabs(qq, out);
     return out.slice(0, 18);
@@ -463,6 +506,7 @@
       return !(x.kind === it.kind && x.key === it.key && (x.sub || '') === (it.sub || ''));
     });
     rec.unshift({ kind:it.kind, key:it.key || '', q:it.q || '', sub:it.sub || '',
+                  anchor:it.anchor || '',
                   parts: it.parts || null, label:it.label || '', stext:it.stext || '',
                   act: it.act || '', bcls:b.cls, btext:b.text, at:Date.now() });
     try{ localStorage.setItem(RECENT_KEY, JSON.stringify(rec.slice(0, 6))); }catch(e){}
@@ -482,6 +526,7 @@
     var rec = readRecent(), items = [], i;
     for(i = 0; i < rec.length && items.length < 3; i++){
       items.push({ kind:rec[i].kind, key:rec[i].key, q:rec[i].q, sub:rec[i].sub, parts:rec[i].parts,
+                   anchor:rec[i].anchor || '',
                    label:rec[i].label, stext:rec[i].stext, act:rec[i].act,
                    bcls:rec[i].bcls, btext:rec[i].btext });
     }
@@ -564,7 +609,7 @@
           var g = document.getElementById('glQ');
           if(g){ g.value = it.q; try{ g.dispatchEvent(new Event('input')); }catch(e){} }
         }, 40);
-      } else if(window.__infoJump){ try{ window.__infoJump(it.sub || 'water'); }catch(e){} }
+      } else if(window.__infoJump){ try{ window.__infoJump(it.sub || 'water', null, it.anchor || ''); }catch(e){} }
       return;
     }
     if(it.kind === 'memo'){

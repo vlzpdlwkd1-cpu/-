@@ -17,20 +17,20 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="똑똑수첩">
-<link rel="stylesheet" href="./css/app.css?v=v224">
+<link rel="stylesheet" href="./css/app.css?v=v225">
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
-<link rel="stylesheet" href="./css/v2.css?v=v224">
+<link rel="stylesheet" href="./css/v2.css?v=v225">
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
-<script src="./js/invite-head.js?v=v224"></script>
+<script src="./js/invite-head.js?v=v225"></script>
 <!-- INVITE-GATE:HEAD:END -->
 <!-- BRIDGE-TOKEN:HEAD:START — v122 · 런처가 넘긴 이번 설치의 로컬 브릿지(127.0.0.1:47391) 토큰 -->
-<script src="./js/bridge.js?v=v224"></script>
+<script src="./js/bridge.js?v=v225"></script>
 <!-- BRIDGE-TOKEN:HEAD:END -->
 </head>
 <body>
 
-<script src="./js/data.js?v=v224"></script>
+<script src="./js/data.js?v=v225"></script>
 
 <!-- INVITE-GATE:START — 첫 화면 초대코드 잠금 (통과하면 html.iv-ok 로 숨겨집니다) -->
 <div id="inviteGate" role="dialog" aria-modal="true" aria-labelledby="ivTitle">
@@ -811,7 +811,7 @@
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="imei"><span class="short">IMEI FAIL</span><span class="long">IMEI CLOUD FAIL</span></button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="qual">기술자격</button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="auth">할인 · 승인 기준</button>
-        <button class="itab" type="button" role="tab" aria-selected="false" data-isub="ops"><span class="short">통신사 비교</span><span class="long">통신사 비교 (SKT·KT·LG·5G)</span></button>
+        <button class="itab" type="button" role="tab" aria-selected="false" data-isub="ops"><span class="short">통신사 비교</span><span class="long">통신사 비교 (SKT·KT·LG·알뜰폰)</span></button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="usim"><span class="short">유심 인식불가</span><span class="long">유심 인식불가 · 리젝코드</span></button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="pc" title="신규 PC변경 및 포멧"><span class="short">신규PC·포멧</span><span class="long">신규 PC변경 및 포멧</span></button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="dgopt" title="개발자 옵션 · 안드로이드">개발자 옵션</button>
@@ -1042,8 +1042,8 @@
       <!-- [통신사 비교] — 사내 공유 표 정리(실명 제외) -->
       <div class="isub scroll" id="isub-ops" role="tabpanel" aria-label="통신사 비교">
         <header class="snps-head">
-          <div class="t"><span class="dot"></span>통신사 비교 · 문자·부재중·증빙·SKU·주파수</div>
-          <span class="side uside">9개 항목</span>
+          <div class="t"><span class="dot"></span>통신사 비교 · 문자·부재중·증빙·SKU·주파수·알뜰폰</div>
+          <span class="side uside">10개 항목</span>
         </header>
 
         <div class="op-chips" role="tablist" aria-label="통신사 필터">
@@ -1204,6 +1204,66 @@
               <div class="op-op" data-op="kt"><b>KT</b><div class="op-v"><p>설정 &gt; 올레 특화 서비스 &gt; <b>GiGA LTE</b> &gt; 사용 안 함</p></div></div>
               <div class="op-op" data-op="lgu"><b>LG</b><div class="op-v"><p>설정 &gt; 연결 &gt; 기타 연결설정 &gt; <b>기가멀티패스</b> &gt; 사용 안 함</p></div></div>
             </div>
+          </article>
+          <!-- 10) 알뜰폰(MVNO) 고객센터 — 동료 공유 목록(2026-12-10). 번호를 탭하면 복사됩니다. -->
+          <article class="op-card" id="opMvnoCard">
+            <div class="op-h"><span class="op-no">10</span><h3>알뜰폰(MVNO) 고객센터</h3><span class="op-tag">망별 번호 · 탭해서 복사</span></div>
+            <div class="mv-bar">
+              <input class="mv-q" type="search" id="mvnoFilter" placeholder="통신사·번호 검색 (예: 아이즈, 1522)" aria-label="알뜰폰 고객센터 검색" autocomplete="off">
+              <button class="mv-clr" type="button" id="mvnoClear" aria-label="검색어 지우기" hidden>✕</button>
+            </div>
+            <p class="mv-hit" id="mvnoHit">36개 사업자 · 번호를 탭하면 복사됩니다</p>
+            <div class="op-rows">
+              <div class="op-op" data-op="skt"><b>SKT</b><div class="op-v">
+                <div class="mv-list">
+                  <button class="mv-it" type="button" data-k="아이즈모바일 eyesmobile 아이즈 SKT" data-no="1800-6100"><span class="mv-n">아이즈모바일<em>eyesmobile</em></span><span class="mv-nums"><span class="mv-num">1800-6100</span></span></button>
+                  <button class="mv-it" type="button" data-k="프리티 freet 프리티모바일 SKT" data-no="1661-2207"><span class="mv-n">프리티<em>freet.</em></span><span class="mv-nums"><span class="mv-num">1661-2207</span></span></button>
+                  <button class="mv-it" type="button" data-k="리브모바일 liiv m KB리브모바일 SKT" data-no="1522-9999"><span class="mv-n">리브모바일<em>Liiv M</em></span><span class="mv-nums"><span class="mv-num">1522-9999</span></span></button>
+                  <button class="mv-it" type="button" data-k="스마텔 smt 스마텔 SKT" data-no="1566-0212"><span class="mv-n">스마텔<em>SMT</em></span><span class="mv-nums"><span class="mv-num">1566-0212</span></span></button>
+                  <button class="mv-it" type="button" data-k="이야기모바일 ourman 이야기 SKT" data-no="1877-9316"><span class="mv-n">이야기모바일<em>ourman</em></span><span class="mv-nums"><span class="mv-num">1877-9316</span></span></button>
+                  <button class="mv-it" type="button" data-k="티플러스 tplus 티플러스 SKT" data-no="1877-9114"><span class="mv-n">티플러스<em>tplus</em></span><span class="mv-nums"><span class="mv-num">1877-9114</span></span></button>
+                  <button class="mv-it" type="button" data-k="모빙 mobing 모빙 SKT" data-no="1899-3633"><span class="mv-n">모빙<em>mobing</em></span><span class="mv-nums"><span class="mv-num">1899-3633</span></span></button>
+                  <button class="mv-it" type="button" data-k="SK 7mobile 세븐모바일 7mobile SKT" data-no="1599-0999"><span class="mv-n">SK 7mobile<em>SK 세븐모바일</em></span><span class="mv-nums"><span class="mv-num">1599-0999</span></span></button>
+                  <button class="mv-it" type="button" data-k="헬로모바일 hello mobile 헬로 SKT" data-no="1855-2114"><span class="mv-n">헬로모바일<em>Hello mobile</em></span><span class="mv-nums"><span class="mv-num">1855-2114</span></span></button>
+                </div>
+              </div></div>
+              <div class="op-op" data-op="kt"><b>KT</b><div class="op-v">
+                <div class="mv-list">
+                  <button class="mv-it" type="button" data-k="KT M모바일 kt m mobile 엠모바일 KT" data-no="1899-5000"><span class="mv-n">KT M모바일<em>kt M mobile</em></span><span class="mv-nums"><span class="mv-num">1899-5000</span></span></button>
+                  <button class="mv-it" type="button" data-k="EG모바일 eg mobile 이지모바일 KT" data-no="1899-6120"><span class="mv-n">EG모바일<em>EG Mobile</em></span><span class="mv-nums"><span class="mv-num" data-no="1899-6120">1899-6120</span><span class="mv-num" data-no="1588-6220">1588-6220</span></span></button>
+                  <button class="mv-it" type="button" data-k="에이모바일 a mobile 에이모바일 KT" data-no="1588-1635"><span class="mv-n">에이모바일<em>A mobile</em></span><span class="mv-nums"><span class="mv-num">1588-1635</span></span></button>
+                  <button class="mv-it" type="button" data-k="아이즈모바일 아이즈 KT" data-no="1800-6200"><span class="mv-n">아이즈모바일</span><span class="mv-nums"><span class="mv-num">1800-6200</span></span></button>
+                  <button class="mv-it" type="button" data-k="웰 well 웰모바일 KT" data-no="1688-8466"><span class="mv-n">웰<em>Well</em></span><span class="mv-nums"><span class="mv-num">1688-8466</span></span></button>
+                  <button class="mv-it" type="button" data-k="리브모바일 liiv m KB리브모바일 KT" data-no="1522-9999"><span class="mv-n">리브모바일<em>Liiv M</em></span><span class="mv-nums"><span class="mv-num">1522-9999</span></span></button>
+                  <button class="mv-it" type="button" data-k="SMT 에스엠텔레콤 smt KT" data-no="1566-0212"><span class="mv-n">SMT</span><span class="mv-nums"><span class="mv-num">1566-0212</span></span></button>
+                  <button class="mv-it" type="button" data-k="KT스카이라이프 스카이라이프 skylife kt skylife KT" data-no="1588-3002"><span class="mv-n">KT스카이라이프<em>kt skylife</em></span><span class="mv-nums"><span class="mv-num">1588-3002</span></span></button>
+                  <button class="mv-it" type="button" data-k="이야기모바일 ourman 이야기 KT" data-no="1877-5281"><span class="mv-n">이야기모바일<em>ourman</em></span><span class="mv-nums"><span class="mv-num">1877-5281</span></span></button>
+                  <button class="mv-it" type="button" data-k="모빙 mobing 모빙 KT" data-no="1666-9970"><span class="mv-n">모빙<em>Mobing</em></span><span class="mv-nums"><span class="mv-num">1666-9970</span></span></button>
+                  <button class="mv-it" type="button" data-k="스노우맨 snowman 스노우맨 KT" data-no="1688-9300"><span class="mv-n">스노우맨<em>snowman</em></span><span class="mv-nums"><span class="mv-num">1688-9300</span></span></button>
+                  <button class="mv-it" type="button" data-k="프리티 freet 프리티모바일 KT" data-no="1577-4551"><span class="mv-n">프리티<em>freet.</em></span><span class="mv-nums"><span class="mv-num">1577-4551</span></span></button>
+                  <button class="mv-it" type="button" data-k="티플러스 tplus 티플러스 KT" data-no="1811-1141"><span class="mv-n">티플러스<em>tplus</em></span><span class="mv-nums"><span class="mv-num">1811-1141</span></span></button>
+                  <button class="mv-it" type="button" data-k="헬로모바일 hello mobile 헬로 KT" data-no="1855-1144"><span class="mv-n">헬로모바일<em>Hello mobile</em></span><span class="mv-nums"><span class="mv-num">1855-1144</span></span></button>
+                </div>
+              </div></div>
+              <div class="op-op" data-op="lgu"><b>LG U+</b><div class="op-v">
+                <div class="mv-list">
+                  <button class="mv-it" type="button" data-k="스노우맨 세종텔레콤 snowman LG U+ 유플러스" data-no="1688-0045"><span class="mv-n">스노우맨<em>세종텔레콤</em></span><span class="mv-nums"><span class="mv-num">1688-0045</span></span></button>
+                  <button class="mv-it" type="button" data-k="U+모바일 미디어로그 유플러스모바일 LG U+ 유플러스" data-no="1644-5353"><span class="mv-n">U+모바일<em>미디어로그</em></span><span class="mv-nums"><span class="mv-num">1644-5353</span></span></button>
+                  <button class="mv-it" type="button" data-k="헬로모바일 LG헬로비전 헬로비전 LG U+ 유플러스" data-no="1855-1140"><span class="mv-n">헬로모바일<em>LG헬로비전</em></span><span class="mv-nums"><span class="mv-num">1855-1140</span></span></button>
+                  <button class="mv-it" type="button" data-k="모빙 니즈텔레콤 mobing LG U+ 유플러스" data-no="1688-2906"><span class="mv-n">모빙<em>니즈텔레콤</em></span><span class="mv-nums"><span class="mv-num">1688-2906</span></span></button>
+                  <button class="mv-it" type="button" data-k="이야기모바일 큰사람커넥트 LG U+ 유플러스" data-no="1600-5281"><span class="mv-n">이야기모바일<em>큰사람커넥트</em></span><span class="mv-nums"><span class="mv-num">1600-5281</span></span></button>
+                  <button class="mv-it" type="button" data-k="아이즈모바일 아이즈비전 아이즈 LG U+ 유플러스" data-no="1800-4100"><span class="mv-n">아이즈모바일<em>아이즈비전</em></span><span class="mv-nums"><span class="mv-num">1800-4100</span></span></button>
+                  <button class="mv-it" type="button" data-k="A모바일 에넥스텔레콤 에이모바일 LG U+ 유플러스" data-no="1644-2140"><span class="mv-n">A모바일<em>에넥스텔레콤</em></span><span class="mv-nums"><span class="mv-num">1644-2140</span></span></button>
+                  <button class="mv-it" type="button" data-k="프리티 프리텔레콤 freet LG U+ 유플러스" data-no="1588-3615"><span class="mv-n">프리티<em>프리텔레콤</em></span><span class="mv-nums"><span class="mv-num">1588-3615</span></span></button>
+                  <button class="mv-it" type="button" data-k="리브모바일 KB국민은행 liiv m LG U+ 유플러스" data-no="1522-9999"><span class="mv-n">리브모바일<em>KB국민은행</em></span><span class="mv-nums"><span class="mv-num">1522-9999</span></span></button>
+                  <button class="mv-it" type="button" data-k="Well 웰 웰컴텔레콤 웰컴 LG U+ 유플러스" data-no="1688-8466"><span class="mv-n">Well<em>웰컴 등</em></span><span class="mv-nums"><span class="mv-num">1688-8466</span></span></button>
+                  <button class="mv-it" type="button" data-k="SMT SM텔레콤 smt LG U+ 유플러스" data-no="1566-0212"><span class="mv-n">SMT<em>SM텔레콤 등</em></span><span class="mv-nums"><span class="mv-num">1566-0212</span></span></button>
+                  <button class="mv-it" type="button" data-k="티플러스 예스원 tplus LG U+ 유플러스" data-no="1533-7114"><span class="mv-n">티플러스<em>예스원</em></span><span class="mv-nums"><span class="mv-num">1533-7114</span></span></button>
+                  <button class="mv-it" type="button" data-k="EG Mobile 에이지모바일 eg모바일 LG U+ 유플러스" data-no="1833-6886"><span class="mv-n">EG Mobile<em>에이지모바일</em></span><span class="mv-nums"><span class="mv-num">1833-6886</span></span></button>
+                </div>
+              </div></div>
+            </div>
+            <p class="mv-empty" id="mvnoEmpty" hidden>맞는 사업자가 없습니다 — '아이즈'·'1522'처럼 짧게 넣어 보세요.</p>
           </article>
         </div>
 
@@ -3174,7 +3234,7 @@
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v224</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v225</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -3311,32 +3371,32 @@
   </div>
 </div>
 
-<script src="./js/about.js?v=v224"></script>
+<script src="./js/about.js?v=v225"></script>
 
 <div class="toast" id="toast" role="status"></div>
 <!-- v117 — 현장 타이머 종료 알림(화면 위쪽). 어느 탭에 있든 이 자리에 뜽니다. -->
 <div class="tm-toast" id="tmrToast" role="status" aria-live="assertive"><span class="tm-toast-tx" id="tmrToastTx"></span></div>
 
-<script src="./js/vendor-qrcode.js?v=v224"></script>
+<script src="./js/vendor-qrcode.js?v=v225"></script>
 
 <!-- UI-MOCK:START -->
-<script src="./js/ui-mock.js?v=v224"></script>
+<script src="./js/ui-mock.js?v=v225"></script>
 <!-- UI-MOCK:END -->
 
-<script src="./js/tab-order.js?v=v224"></script>
+<script src="./js/tab-order.js?v=v225"></script>
 
-<script src="./js/core.js?v=v224"></script>
-<script src="./js/mbo.js?v=v224"></script>
-<script src="./js/info.js?v=v224"></script>
+<script src="./js/core.js?v=v225"></script>
+<script src="./js/mbo.js?v=v225"></script>
+<script src="./js/info.js?v=v225"></script>
 <!-- v149 — 05 유용한 정보 · 상황별 고객 응대 멘트 자판기 -->
-<script src="./js/ment.js?v=v224"></script>
-<script src="./js/calc.js?v=v224"></script>
-<script src="./js/snps.js?v=v224"></script>
-<script src="./js/schedule.js?v=v224"></script>
-<script src="./js/info-data.js?v=v224"></script>
-<script src="./js/qr.js?v=v224"></script>
-<script src="./js/wifi.js?v=v224"></script>
-<script src="./js/util.js?v=v224"></script>
+<script src="./js/ment.js?v=v225"></script>
+<script src="./js/calc.js?v=v225"></script>
+<script src="./js/snps.js?v=v225"></script>
+<script src="./js/schedule.js?v=v225"></script>
+<script src="./js/info-data.js?v=v225"></script>
+<script src="./js/qr.js?v=v225"></script>
+<script src="./js/wifi.js?v=v225"></script>
+<script src="./js/util.js?v=v225"></script>
 <script>
 /* PWA */
 if('serviceWorker' in navigator){
@@ -3348,50 +3408,50 @@ if('serviceWorker' in navigator){
 
 
 
-<script src="./js/secure-data.js?v=v224"></script>
-<script src="./js/protected.js?v=v224"></script>
+<script src="./js/secure-data.js?v=v225"></script>
+<script src="./js/protected.js?v=v225"></script>
 
-<script src="./js/glossary.js?v=v224"></script>
+<script src="./js/glossary.js?v=v225"></script>
 
 <!-- INVITE-GATE:START — 초대코드 확인 · 잠금 해제 (서버 판정 · 파일로 열어도 동작) -->
-<script src="./js/invite-gate.js?v=v224"></script>
+<script src="./js/invite-gate.js?v=v225"></script>
 <!-- INVITE-GATE:END -->
 
-<script src="./js/visit-ping.js?v=v224"></script>
+<script src="./js/visit-ping.js?v=v225"></script>
 
-<script src="./js/receipt.js?v=v224"></script>
-<script src="./js/repair.js?v=v224"></script>
+<script src="./js/receipt.js?v=v225"></script>
+<script src="./js/repair.js?v=v225"></script>
 
 <!-- v135 — 모바일 한 손 퀵 뷰 (repair.js 의 단가표를 그대로 읽어 그립니다) -->
-<script src="./js/quickview.js?v=v224"></script>
-<script src="./js/usimcode.js?v=v224"></script>
-<script src="./js/wcharge.js?v=v224"></script>
+<script src="./js/quickview.js?v=v225"></script>
+<script src="./js/usimcode.js?v=v225"></script>
+<script src="./js/wcharge.js?v=v225"></script>
 
-<script src="./js/plain-copy.js?v=v224"></script>
-
-
-<script src="./js/parking.js?v=v224"></script>
+<script src="./js/plain-copy.js?v=v225"></script>
 
 
-<script src="./js/edu.js?v=v224"></script>
-<script src="./js/memo.js?v=v224"></script>
-<script src="./js/home.js?v=v224"></script>
+<script src="./js/parking.js?v=v225"></script>
 
-<script src="./js/search.js?v=v224"></script>
+
+<script src="./js/edu.js?v=v225"></script>
+<script src="./js/memo.js?v=v225"></script>
+<script src="./js/home.js?v=v225"></script>
+
+<script src="./js/search.js?v=v225"></script>
 
 <!-- v139 — 통합검색 카드 안의 [📁 내 PC 폴더 검색] -->
-<script src="./js/pcfolder.js?v=v224"></script>
+<script src="./js/pcfolder.js?v=v225"></script>
 
 
-<script src="./js/keys.js?v=v224"></script>
+<script src="./js/keys.js?v=v225"></script>
 
 <!-- v138 — 위쪽 [접기] 버튼으로 탭 목록을 접고 펴기 · 홈/앱 정보의 [단축키 · 보안 안내] 카드 -->
-<script src="./js/fold.js?v=v224"></script>
-<script src="./js/guide.js?v=v224"></script>
-<script src="./js/newwin.js?v=v224"></script>
+<script src="./js/fold.js?v=v225"></script>
+<script src="./js/guide.js?v=v225"></script>
+<script src="./js/newwin.js?v=v225"></script>
 
 <!-- v177 — 내 데이터 동기화 (앱 정보 카드의 [⬆ 올리기]/[⬇ 내려받기]) -->
-<script src="./js/sync.js?v=v224"></script>
+<script src="./js/sync.js?v=v225"></script>
 
 </body>
 </html>

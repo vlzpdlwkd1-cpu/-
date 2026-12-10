@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v224';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v225';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,12 +12,11 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.4 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.5 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '✍️ 퀵 뷰 [제보하기] — 홈·메모장 등 다른 탭에서 눌러도 제보 창이 뜹니다',
-    '🎯 퀵 뷰에서 보던 기종·용량 그대로 제보 창이 열립니다(02 선택도 같이 맞춤)',
-    '🔢 유심 각인 — J도 0으로 (SIJH → S908 · 동료 제보 반영)'
+    '📞 05 유용한 정보 → 통신사 비교에 「알뜰폰(MVNO) 고객센터」 10번 카드 — 망별 36개 번호',
+    '👆 번호를 탭하면 복사 · 검색창에 아이즈·1522 · 상단 통합검색도 10번 카드로'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
