@@ -368,12 +368,18 @@
     if(isFold(m) && hasSubPair(m)) parts.push('sub');
     return parts;
   }
-  function comboCut(m){
-    if(!m) return 0;
+  /* ── v229 — 동시 교체 공임을 '차감액'이 아니라 '적용 공임'으로도 돌려줍니다 ──
+     계산은 v228 과 100% 같습니다: cut = (부품별 공임 합) - (적용 통합 공임).
+     화면·복사·퀵 뷰는 cut 대신 appliedLabor 를 +금액으로 보여 줍니다
+     (예: 액정+메인보드 → 부품 합계 1,401,000원 + 통합 공임 +48,000원 = 1,449,000원).
+     반환: { cut: 실제 차감액, appliedLabor: 적용된 통합 공임, laborSum: 부품별 공임 합 } */
+  function comboDetail(m){
+    var none = { cut: 0, appliedLabor: 0, laborSum: 0 };
+    if(!m) return none;
     var t = LABOR[m.series];
-    if(!t) return 0;
+    if(!t) return none;
     var sel = comboNames(m).filter(function(k){ return picked[k] && priceOf(k) > 0; });
-    if(sel.length < 2) return 0;
+    if(sel.length < 2) return none;
     var laborSum = 0, maxLabor = 0;
     sel.forEach(function(k){
       var l = t[k] || 0;
@@ -389,8 +395,9 @@
         : maxLabor;
     }
     var cut = laborSum - appliedLabor;
-    return cut > 0 ? cut : 0;
+    return { cut: cut > 0 ? cut : 0, appliedLabor: appliedLabor, laborSum: laborSum };
   }
+  function comboCut(m){ return comboDetail(m).cut; }
 
   /* ── v152 — 삼케플 자기부담금(최소 3만 원) · 임직원 25% 할인 ──
      · 삼케플 : 자기부담금 = max(3만 원, 합계 x 비율) / 할인 적용가 = 합계 - 자기부담금
@@ -430,8 +437,9 @@
       var p = priceOf(k); if(!p){ return; }
       total += p; names.push(labelOf(k));
     });
-    /* 동시 교체 공임 통합 차감 */
-    var cut = comboCut(model);
+    /* 동시 교체 공임 통합 — 금액은 v228 과 같고, 표시만 '적용 통합 공임 +' 로 (v229) */
+    var cd = comboDetail(model);
+    var cut = cd.cut;
     var base = Math.max(0, total - cut);
     /* v152 — 삼케플(최소 3만 원) · 임직원 25% */
     var cp = cpCalc(base);
@@ -444,7 +452,10 @@
     if(elNet) elNet.textContent = won(cp.net);
     if(elCpNote){ elCpNote.hidden = !cp.note; elCpNote.textContent = cp.note || ''; }
     if(elCombo){
-      if(cut > 0){
+      if(cut > 0 && cd.appliedLabor > 0){
+        elCombo.hidden = false;
+        elCombo.innerHTML = '<span>부품 합계 '+won(base - cd.appliedLabor)+'원 + 통합 공임 <b>+'+won(cd.appliedLabor)+'원</b></span>';
+      } else if(cut > 0){
         elCombo.hidden = false;
         elCombo.innerHTML = '동시 교체 공임 통합 <b>-'+won(cut)+'원</b>';
       } else {
@@ -560,9 +571,13 @@
       lines.push('· '+labelOf(k)+' '+won(p)+'원'+
         (ex && (ex.labor||ex.part) ? ' (공임비 '+won(ex.labor||0)+'원 + 부품 '+won(ex.part)+'원)' : ''));
     });
-    var cut = comboCut(model);
+    var cd = comboDetail(model);
+    var cut = cd.cut;
     var base = Math.max(0, total - cut);
-    if(cut > 0) lines.push('· 동시 교체 공임 할인: -'+won(cut)+'원');
+    /* v229 — 차감액(-)이 아니라 적용 통합 공임(+)으로 적습니다. 뒤의 합계(원가)와 이어져 읽힙니다. */
+    if(cut > 0 && cd.appliedLabor > 0){
+      lines.push('· 동시 교체 통합 공임 +'+won(cd.appliedLabor)+'원 적용 (부품 '+won(base - cd.appliedLabor)+'원 + 공임 '+won(cd.appliedLabor)+'원)');
+    } else if(cut > 0) lines.push('· 동시 교체 공임 할인: -'+won(cut)+'원');
     var cp = cpCalc(base);
     if(!total){ lines.push('· 선택된 부품 없음'); }
     else if(cp.emp){
@@ -1269,11 +1284,12 @@
     if(k === 'deco') return m.deco || 0;
     return 0;
   }
-  function quickCut(m, keys, cap){
+  function quickDetail(m, keys, cap){
+    var none = { cut: 0, appliedLabor: 0, laborSum: 0 };
     var t = LABOR[m.series];
-    if(!t) return 0;
+    if(!t) return none;
     var sel = keys.filter(function(k){ return quickPrice(m, k, cap) > 0 && (t[k] || 0) > 0; });
-    if(sel.length < 2) return 0;
+    if(sel.length < 2) return none;
     var laborSum = 0, maxLabor = 0;
     sel.forEach(function(k){ var l = t[k] || 0; laborSum += l; if(l > maxLabor) maxLabor = l; });
     var applied;
@@ -1285,22 +1301,27 @@
         ? (LABOR_MAIN_MB[m.series] || maxLabor) : maxLabor;
     }
     var cut = laborSum - applied;
-    return cut > 0 ? cut : 0;
+    return { cut: cut > 0 ? cut : 0, appliedLabor: applied, laborSum: laborSum };
   }
+  function quickCut(m, keys, cap){ return quickDetail(m, keys, cap).cut; }
   /* ── v204 — 퀵 뷰 다중 선택 합계의 동시 교체 차감 ──────────────────
      퀵 뷰(js/quickview.js)는 카드 2~4개를 함께 고를 수 있습니다. 그 조합의 공임 통합 차감액을
      02 화면과 같은 규칙(quickCut · LABOR)으로 계산해 돌려줍니다 — 단가표를 따로 두지 않습니다.
      기본 부품(main·mb·bat·back)만 대상이고, 옥타 등 추가 부품은 02 와 같이 제외합니다.
      v207 — 폴더블은 서브(커버) 액정까지 조합에 들어가고, 통합 공임도 폴더블 칸을 씁니다. */
-  window.__repairCombo = function(code, keys, capWanted){
+  /* v229 — 같은 계산을 '적용 통합 공임'까지 함께 돌려주는 판(퀵 뷰가 +금액 표시에 씁니다) */
+  window.__repairComboDetail = function(code, keys, capWanted){
     var m = REPAIR_PRICES.filter(function(x){ return x.model === code; })[0];
-    if(!m) return 0;
+    if(!m) return { cut: 0, appliedLabor: 0, laborSum: 0 };
     var caps = capsOf(m);
     var cap = (capWanted && caps.indexOf(capWanted) >= 0) ? capWanted : (caps[0] || null);
     var all = keys || [];
     var base = all.filter(function(k){ return BASE_PARTS.indexOf(k) >= 0; });
     if(isFold(m) && hasSubPair(m) && all.indexOf('sub') >= 0) base.push('sub');
-    return quickCut(m, base, cap);
+    return quickDetail(m, base, cap);
+  };
+  window.__repairCombo = function(code, keys, capWanted){
+    return window.__repairComboDetail(code, keys, capWanted).cut;
   };
   window.__repairQuick = function(code, capWanted){    var m = REPAIR_PRICES.filter(function(x){ return x.model === code; })[0];
     if(!m) return null;
