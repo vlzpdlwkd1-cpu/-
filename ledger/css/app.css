@@ -172,7 +172,9 @@ b{font-weight:700}
 }
 .col-plus::before{content:"";position:absolute;inset:-7px}
 .col-plus svg{width:14px;height:14px}
-.col-plus:active{background:#E6E9EE}
+.col[data-type="expense"] .col-plus{color:var(--exp);background:var(--exp-soft)}
+.col[data-type="income"] .col-plus{color:var(--inc);background:var(--inc-soft)}
+.col-plus:active{filter:brightness(.96)}
 .col-total{
   flex:none;
   font-size:16px;font-weight:800;letter-spacing:-.03em;
