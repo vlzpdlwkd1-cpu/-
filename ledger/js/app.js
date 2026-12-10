@@ -1,9 +1,9 @@
-/* 나만의 가계부 — v1.1.0
-   이 기기 브라우저(localStorage)에만 저장합니다. 서버·로그인·공유 없음. */
+/* 나만의 가계부 — v1.2.0
+   v1.0.0 레이아웃 복원 + 앱 설치(PWA). 이 기기 브라우저(localStorage)에만 저장합니다. 서버·로그인·공유 없음. */
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.1.0';
+  var APP_VERSION = '1.2.0';
   var KEY_ENTRIES = 'ledger_v1_entries';
   var KEY_MEMO = 'ledger_v1_memo';
   var KEY_UI = 'ledger_v1_ui';
@@ -213,14 +213,12 @@
   });
 
   /* ── 요약 ── */
-  function monthShort(ym) {
-    var p = ym.split('-');
-    return p[0] + '.' + p[1];
-  }
-
   function renderMonths() {
-    $('#mLabel').textContent = monthShort(view.month);
-    $('#mNowDot').hidden = view.month === todayMonth();
+    var label = monthLabel(view.month);
+    $('#mLabel').textContent = label;
+    $('#calLabel').textContent = label;
+    $('#mNow').hidden = view.month === todayMonth();
+    $('#calNow').hidden = view.month === todayMonth();
   }
 
   function renderSummary() {
@@ -232,6 +230,9 @@
     var netEl = $('#sumNet');
     netEl.classList.toggle('neg', net < 0);
     netEl.innerHTML = (net < 0 ? '−' : '') + fmt(Math.abs(net)) + '<span class="won">원</span>';
+
+    $('#sumInc').textContent = won(inc);
+    $('#sumExp').textContent = won(exp);
 
     var badge = $('#sumBadge');
     if (inc > 0) {
@@ -251,7 +252,6 @@
       var p = view.month.split('-');
       var head = (view.month === todayMonth()) ? (Number(p[1]) + '월 ' + base + '일까지') : (Number(p[1]) + '월');
       foot.textContent = head + ' 하루 평균 지출 ' + won(Math.round(exp / base));
-      foot.title = foot.textContent;
     } else if (exp > 0) {
       foot.textContent = '하루 평균 지출 —';
     } else {
@@ -303,8 +303,9 @@
   function memoLen() { return memoText.length; }
 
   function updateMemoMeta() {
-    var t = $('#memoText');
-    if (t) t.title = memoLen() + '자' + (ui.memoSavedAt ? ' · ' + hhmm(ui.memoSavedAt) + ' 저장됨' : '');
+    var t = memoLen() + '자';
+    if (ui.memoSavedAt) t += ' · ' + hhmm(ui.memoSavedAt);
+    $('#memoMeta').textContent = t;
   }
 
   function flashSaved() {
@@ -329,6 +330,13 @@
     updateMemoMeta();
     clearTimeout(memoTimer);
     memoTimer = setTimeout(flushMemo, 400);
+  }
+
+  function autosizeMemo() {
+    var t = $('#memoText');
+    t.style.height = 'auto';
+    var max = Math.round(window.innerHeight * 0.4);
+    t.style.height = Math.max(92, Math.min(t.scrollHeight, max)) + 'px';
   }
 
   function memoLines() { return memoText.split('\n'); }
@@ -382,10 +390,12 @@
     });
     $('#memoMemo').hidden = memoMode !== 'memo';
     $('#memoTodo').hidden = memoMode !== 'todo';
+    $('#memoTodoAdd').hidden = memoMode === 'todo';
 
     if (memoMode === 'memo') {
       var ta = $('#memoText');
       if (document.activeElement !== ta && ta.value !== memoText) ta.value = memoText;
+      if (document.activeElement !== ta) autosizeMemo();
     } else {
       renderTodoView();
     }
@@ -783,7 +793,7 @@
         pendingImport = null;
         saveEntries();
         try { localStorage.setItem(KEY_MEMO, memoText); } catch (err) { /* 무시 */ }
-        renderMemo();
+        renderMemo(); autosizeMemo();
         renderAll();
         hideSheet($('#settingsSheet'));
         toast('불러왔어요');
@@ -816,6 +826,7 @@
     } catch (err) { /* 무시 */ }
     view.selDay = todayStr();
     $('#memoText').value = '';
+    autosizeMemo();
     renderAll();
     hideSheet($('#settingsSheet'));
     toast('모두 지웠어요');
@@ -840,11 +851,10 @@
 
     $('#mPrev').addEventListener('click', function () { setMonth(addMonths(view.month, -1)); });
     $('#mNext').addEventListener('click', function () { setMonth(addMonths(view.month, 1)); });
-    $('#mNow').addEventListener('click', function () {
-      if (view.month === todayMonth()) return;
-      setMonth(todayMonth());
-      toast(monthLabel(view.month));
-    });
+    $('#mNow').addEventListener('click', function () { setMonth(todayMonth()); });
+    $('#calPrev').addEventListener('click', function () { setMonth(addMonths(view.month, -1)); });
+    $('#calNext').addEventListener('click', function () { setMonth(addMonths(view.month, 1)); });
+    $('#calNow').addEventListener('click', function () { setMonth(todayMonth()); });
 
     document.addEventListener('click', function (ev) {
       var add = ev.target.closest('[data-add]');
@@ -936,6 +946,7 @@
     ta.addEventListener('input', function () {
       memoText = ta.value;
       scheduleMemoSave();
+      autosizeMemo();
     });
     ta.addEventListener('blur', flushMemo);
     document.addEventListener('visibilitychange', function () {
@@ -943,17 +954,26 @@
     });
     window.addEventListener('pagehide', flushMemo);
 
+    $('#memoTodoAdd').addEventListener('click', function () {
+      memoMode = 'todo';
+      flushMemo();
+      renderMemo();
+      window.setTimeout(function () { $('#todoInput').focus(); }, 60);
+    });
+
     $('#memoClear').addEventListener('click', function () {
       if (!memoText) { toast('지울 내용이 없어요'); return; }
       var before = memoText;
       memoText = '';
       $('#memoText').value = '';
       flushMemo(true);
+      autosizeMemo();
       renderMemo();
       toast('메모를 지웠어요', '되돌리기', function () {
         memoText = before;
         $('#memoText').value = memoText;
         flushMemo(true);
+        autosizeMemo();
         renderMemo();
       }, 5000);
     });
@@ -985,8 +1005,154 @@
       if (ev.key === 'Escape') {
         if (!$('#entrySheet').hidden) hideSheet($('#entrySheet'));
         else if (!$('#settingsSheet').hidden) hideSheet($('#settingsSheet'));
+        else if (!$('#installSheet').hidden) hideSheet($('#installSheet'));
       }
     });
+  }
+
+  /* ── 앱 설치(PWA) ── */
+  var deferredPrompt = null;
+
+  function isStandalone() {
+    try {
+      var mq = window.matchMedia;
+      if (mq && (mq('(display-mode: standalone)').matches ||
+                 mq('(display-mode: fullscreen)').matches ||
+                 mq('(display-mode: minimal-ui)').matches)) return true;
+    } catch (e) { /* 구형 브라우저 */ }
+    return !!(window.navigator && window.navigator.standalone);
+  }
+
+  function paintInstallButton() {
+    var b = $('#btnInstall');
+    if (!b) return;
+    if (isStandalone()) {
+      b.classList.add('installed');
+      b.innerHTML = '✓ <span class="inst-lbl">설치됨</span>';
+      b.title = '이미 앱처럼 설치되어 열려 있어요';
+    } else {
+      b.classList.remove('installed');
+      b.innerHTML = '<span class="inst-ico" aria-hidden="true">📲</span><span class="inst-lbl">앱 설치</span>';
+      b.title = '이 앱을 폰 홈 화면에 설치';
+    }
+  }
+
+  var INSTALL_ENVS = {
+    inapp: {
+      name: '카카오톡·인앱 브라우저', ico: '💬',
+      steps: [
+        '지금은 앱 안의 간이 브라우저라서 설치가 안 돼요.',
+        '오른쪽 위 <kbd>⋯</kbd> → <b>다른 브라우저로 열기</b>(크롬·사파리)를 눌러 주세요.',
+        '브라우저로 열린 뒤 다시 <b>📲 앱 설치</b>를 누르면 돼요.'
+      ]
+    },
+    ios: {
+      name: '아이폰·아이패드 (사파리)', ico: '🍎',
+      steps: [
+        '사파리 하단의 <b>공유</b> 버튼(<kbd>□↑</kbd>)을 눌러요.',
+        '목록을 내려 <b>홈 화면에 추가</b>를 눌러요.',
+        '오른쪽 위 <b>추가</b>를 누르면 홈 화면에 <b>가계부</b> 아이콘이 생겨요.'
+      ]
+    },
+    samsung: {
+      name: '삼성 인터넷', ico: '🌐',
+      steps: [
+        '오른쪽 아래 <kbd>≡</kbd> 메뉴를 눌러요.',
+        '<b>현재 페이지 추가</b> → <b>홈 화면</b>을 눌러요.',
+        '이름은 <b>가계부</b>로 저장돼요.'
+      ]
+    },
+    android: {
+      name: '안드로이드 크롬', ico: '🤖',
+      steps: [
+        '주소창 오른쪽 <kbd>⋮</kbd> 메뉴를 눌러요.',
+        '<b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)를 눌러요.',
+        '확인을 누르면 홈 화면에 아이콘이 생기고, 주소창 없는 앱으로 열려요.'
+      ]
+    },
+    pc: {
+      name: 'PC 크롬·엣지', ico: '💻',
+      steps: [
+        '주소창 오른쪽의 <b>설치 아이콘</b>(모니터에 ↓ 표시)을 눌러요.',
+        '안 보이면 <kbd>⋮</kbd> 메뉴 → <b>앱 설치</b>(또는 <b>이 사이트 설치</b>)를 눌러요.',
+        '바탕화면·작업표시줄에 아이콘이 생기고, 주소창 없이 열려요.'
+      ]
+    }
+  };
+
+  function detectInstallEnv() {
+    var ua = navigator.userAgent || '';
+    var iOS = /iPad|iPhone|iPod/.test(ua) ||
+              (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps/i.test(ua)) return 'inapp';
+    if (iOS) return 'ios';
+    if (/SamsungBrowser/i.test(ua)) return 'samsung';
+    if (/Android/i.test(ua)) return 'android';
+    return 'pc';
+  }
+
+  function instCard(key, isNow) {
+    var env = INSTALL_ENVS[key];
+    if (!env) return '';
+    var lis = env.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('');
+    return '<div class="inst-box' + (isNow ? ' now' : '') + '">' +
+      '<span class="inst-emoji" aria-hidden="true">' + env.ico + '</span>' +
+      '<div class="inst-main">' +
+        '<div class="inst-name">' + env.name +
+          (isNow ? '<span class="inst-nowtag">지금 여기</span>' : '') +
+        '</div>' +
+        '<ol class="inst-steps">' + lis + '</ol>' +
+      '</div></div>';
+  }
+
+  function openInstallGuide() {
+    var now = detectInstallEnv();
+    $('#installNow').innerHTML = instCard(now, true);
+    var others = Object.keys(INSTALL_ENVS).filter(function (k) { return k !== now; });
+    $('#installOthers').innerHTML = others.map(function (k) { return instCard(k, false); }).join('');
+    showSheet($('#installSheet'));
+  }
+
+  function initInstall() {
+    paintInstallButton();
+
+    $('#btnInstall').addEventListener('click', function () {
+      if (isStandalone()) { toast('이미 앱처럼 설치되어 열려 있어요.'); return; }
+      if (deferredPrompt) {
+        var p = deferredPrompt;
+        deferredPrompt = null;
+        try { p.prompt(); } catch (e) { openInstallGuide(); return; }
+        p.userChoice.then(function (choice) {
+          if (choice && choice.outcome === 'accepted') {
+            toast('앱을 설치했어요! 홈 화면에서 여세요.');
+            paintInstallButton();
+          } else {
+            openInstallGuide();
+          }
+        }).catch(function () { openInstallGuide(); });
+        return;
+      }
+      openInstallGuide();
+    });
+
+    $('#installClose').addEventListener('click', function () { hideSheet($('#installSheet')); });
+    $('#installDone').addEventListener('click', function () { hideSheet($('#installSheet')); });
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    window.addEventListener('appinstalled', function () {
+      deferredPrompt = null;
+      paintInstallButton();
+      toast('앱을 설치했어요! 홈 화면에서 여세요.');
+    });
+
+    try {
+      var mq = window.matchMedia('(display-mode: standalone)');
+      if (mq && mq.addEventListener) mq.addEventListener('change', paintInstallButton);
+    } catch (e) { /* noop */ }
   }
 
   /* ── 시작 ── */
@@ -995,8 +1161,10 @@
     if (view.month !== todayMonth()) view.month = todayMonth();
     $('#versionText').textContent = '버전 ' + APP_VERSION;
     bind();
+    initInstall();
     setTab('home');
     renderAll();
+    autosizeMemo();
 
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       window.addEventListener('load', function () {
