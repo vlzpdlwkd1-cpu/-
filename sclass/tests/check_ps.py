@@ -74,9 +74,24 @@ def main():
     ok("if ($ans -match '^(y|Y|ㅛ)$')" in org or "(y|Y|ㅛ)" in org, "정리: Y/ㅛ 확인")
 
     ok("Remove-Item -LiteralPath $logPath -Force" in und, "되돌리기: 로그 정리")
-    ok("Move-Item -LiteralPath $r.moved -Destination $dst" in und, "되돌리기: 원래 자리로")
+    ok("Move-Item -LiteralPath $movedPath -Destination $dst" in und, "되돌리기: 원래 자리로")
     ok("$remain.Count -eq 0" in und, "되돌리기: 남 leftover 판정")
     ok("Remove-Item" in und and "Move-Item" in und, "되돌리기: 이동+폴더정리")
+
+    # 이동 로그 읽기 (Windows PowerShell 5.1 배열 중첩 버그 재발 방지)
+    ok("function Read-LogRecords" in org and "function Read-LogRecords" in und,
+       "두 스크립트: 로그 읽기 함수")
+    ok("@(Get-Content" not in org and "@(Get-Content" not in und,
+       "@(Get-Content … | ConvertFrom-Json) 패턴 없음")
+    ok(org.count("| ConvertFrom-Json") == 1 and und.count("| ConvertFrom-Json") == 1,
+       "ConvertFrom-Json 호출은 헬퍼 한 곳",
+       f"org={org.count('| ConvertFrom-Json')} und={und.count('| ConvertFrom-Json')}")
+    ok("Add-FlatRecord -Item $raw -List $list" in org and "Add-FlatRecord -Item $raw -List $list" in und,
+       "평탄화 헬퍼 호출")
+    ok("$records = Read-LogRecords -Path $logPath" in und, "되돌리기: 로그를 목록으로 받기")
+    ok("$movedPath = [string]$r.moved" in und and "Test-LogPath $movedPath" in und,
+       "되돌리기: 레코드 경로 문자열 고정·검사")
+    ok("Copy-Item -LiteralPath $logPath" in org, "읽지 못한 로그는 사본으로 남김")
 
     # BOM 파일
     ok(bom.startswith("\ufeff"), "BOM: 첫 글자가 U+FEFF")

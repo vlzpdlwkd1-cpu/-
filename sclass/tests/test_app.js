@@ -126,11 +126,32 @@ ok(org.indexOf('제작 · 상록센터 백승규') >= 0, '제작 표기');
 ok(org.toLowerCase().indexOf('gpt') < 0 && org.toLowerCase().indexOf('claude') < 0 && org.indexOf('피클') < 0, 'AI 흔적 없음(스크립트)');
 
 ok(und.indexOf('_S급직장인_이동로그.json') >= 0, '되돌리기: 로그 경로');
-ok(und.indexOf('Move-Item -LiteralPath $r.moved -Destination $dst') >= 0, '되돌리기: 원래 자리로 이동');
+ok(und.indexOf('Move-Item -LiteralPath $movedPath -Destination $dst') >= 0, '되돌리기: 원래 자리로 이동');
 ok(und.indexOf('Remove-Item -LiteralPath $logPath') >= 0, '되돌리기: 다 되돌린 뒤 로그 정리');
 ok(und.indexOf('Get-ChildItem -LiteralPath $d.FullName -Force') >= 0, '되돌리기: 빈 폴더만 정리');
 ok(und.indexOf('Remove-Item -LiteralPath $d.FullName -Force') >= 0, '되돌리기: 빈 하위 폴더 제거');
-ok(und.indexOf('Test-Path -LiteralPath $r.moved') >= 0, '되돌리기: 사라진 파일은 건너뜀');
+ok(und.indexOf('Test-Path -LiteralPath $movedPath') >= 0, '되돌리기: 사라진 파일은 건너뜀');
+
+// ---- 5-1. 이동 로그 읽기 (PS 5.1 배열 중첩 버그 재발 방지) ----
+const nested = /@\(\s*Get-Content[^)]*ConvertFrom-Json/;
+ok(!nested.test(org), '정리: @(Get-Content … | ConvertFrom-Json) 패턴 없음');
+ok(!nested.test(und), '되돌리기: @(Get-Content … | ConvertFrom-Json) 패턴 없음');
+ok((org.match(/\| ConvertFrom-Json/g) || []).length === 1, '정리: ConvertFrom-Json 호출은 헬퍼 한 곳', String((org.match(/\| ConvertFrom-Json/g) || []).length));
+ok((und.match(/\| ConvertFrom-Json/g) || []).length === 1, '되돌리기: ConvertFrom-Json 호출은 헬퍼 한 곳', String((und.match(/\| ConvertFrom-Json/g) || []).length));
+ok(org.indexOf('function Read-LogRecords') >= 0 && und.indexOf('function Read-LogRecords') >= 0, '두 스크립트가 같은 로그 읽기 함수를 쓴다');
+ok(org.indexOf('function Add-FlatRecord') >= 0 && und.indexOf('function Add-FlatRecord') >= 0, '두 스크립트가 같은 평탄화 함수를 쓴다');
+ok(org.indexOf('Add-FlatRecord -Item $raw -List $list') >= 0, '정리: 읽은 값을 편다');
+ok(und.indexOf('Add-FlatRecord -Item $raw -List $list') >= 0, '되돌리기: 읽은 값을 편다');
+ok(und.indexOf('$Item -is [System.Array]') >= 0, '배열 판별 후 한 겹씩');
+ok(und.indexOf('return ,$list') >= 0, '목록을 한 덩어리로 돌려준다(파이프라인 펼침 방지)');
+ok(org.indexOf('$prev = Read-LogRecords -Path $logPath') >= 0, '정리: 기존 기록 누적 읽기');
+ok(und.indexOf('$records = Read-LogRecords -Path $logPath') >= 0, '되돌리기: 레코드 목록 받기');
+ok(und.indexOf('$movedPath = [string]$r.moved') >= 0, '되돌리기: moved 를 문자열로 고정');
+ok(und.indexOf('$origPath  = [string]$r.original') >= 0, '되돌리기: original 을 문자열로 고정');
+ok(und.indexOf('Test-LogPath $movedPath') >= 0, '되돌리기: 경로 유효성 검사');
+ok(und.indexOf('Path]::IsPathRooted') >= 0, '절대 경로만 통과');
+ok(und.indexOf('$s.Length -gt 250') >= 0, '너무 긴 경로는 거른다(260자 한계)');
+ok(org.indexOf('Copy-Item -LiteralPath $logPath') >= 0, '읽지 못한 기존 로그는 사본으로 남긴다');
 
 // 폴더 이름을 바꾸고 · 형식을 끄고 · 일수를 바꾼 규칙
 const custom = SC.normalize({
