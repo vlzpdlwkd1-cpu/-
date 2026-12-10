@@ -659,6 +659,35 @@
       if (open) renderSim();
     });
 
+    // 하단 '고급 도구 접기' — 펼침이 길어져도 바로 닫을 수 있게
+    $('#btn-adv-close').addEventListener('click', function () {
+      var adv = $('#adv');
+      adv.open = false;
+      document.body.classList.remove('adv-open');
+
+      var reduce = false;
+      try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+      var target = document.getElementById('main-card') || adv;
+      var top = 0;
+      try {
+        var r = target.getBoundingClientRect();
+        top = Math.max(0, r.top + (window.pageYOffset || 0) - 12);
+      } catch (e) {}
+
+      try {
+        window.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' });
+      } catch (e) {
+        window.scrollTo(0, top);
+      }
+
+      // 키보드로도 바로 다시 펼칠 수 있게 요약줄로 초점을 돌린다
+      var sum = adv.querySelector('summary');
+      if (sum) {
+        try { sum.focus({ preventScroll: true }); } catch (e) { try { sum.focus(); } catch (e2) {} }
+      }
+    });
+
     try {
       var last = localStorage.getItem(LASTKEY);
       if (last && $('#st-last')) $('#st-last').textContent = last;

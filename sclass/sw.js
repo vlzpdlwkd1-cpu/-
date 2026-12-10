@@ -1,6 +1,6 @@
 /* S급직장인 · 서비스워커
    네트워크 우선, 끊기면 받아 둔 사본으로 */
-const CACHE = 'sclass-v1.1.0';
+const CACHE = 'sclass-v1.1.1';
 const CORE = [
   './',
   './index.html',

@@ -208,6 +208,47 @@ fs.writeFileSync(path.join(outDir, 'organize-custom.ps1'), org2, 'utf8');
 fs.writeFileSync(path.join(outDir, 'organize.bom.ps1'), fileText, 'utf8');
 fs.writeFileSync(path.join(outDir, 'rules.json'), JSON.stringify({ base, custom }, null, 2), 'utf8');
 
+// ---- 8. v1.1.1 화면 요소 (고급 도구 접기) ----
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'css', 'app.css'), 'utf8');
+const appjs = fs.readFileSync(path.join(root, 'js', 'app.js'), 'utf8');
+const swjs = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+const man = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
+
+ok(html.indexOf('id="ver">v1.1.1<') >= 0, '버전 배지 v1.1.1');
+ok(swjs.indexOf("const CACHE = 'sclass-v1.1.1';") >= 0, '서비스워커 캐시 이름 v1.1.1');
+ok(swjs.indexOf('sclass-v1.1.0') < 0, '예전 캐시 이름이 남아 있지 않다');
+ok(html.indexOf('css/app.css?v=1.1.1') >= 0, 'CSS 주소에 v1.1.1');
+ok(html.indexOf('js/app.js?v=1.1.1') >= 0, 'JS 주소에 v1.1.1');
+
+// 요약줄: 열기 / 접기 배지
+const sumStart = html.indexOf('<summary>');
+const sumEnd = html.indexOf('</summary>');
+const sumHTML = sumStart >= 0 && sumEnd > sumStart ? html.slice(sumStart, sumEnd) : '';
+ok(sumHTML.indexOf('class="adv-toggle"') >= 0, '요약줄에 접기/열기 배지');
+ok(sumHTML.indexOf('tg-open">열기<') >= 0, '닫혀 있을 때 문구는 열기');
+ok(sumHTML.indexOf('tg-close">접기<') >= 0, '펼쳐 있을 때 문구는 접기');
+ok(css.indexOf('.adv[open] .adv-toggle .tg-close { display: inline; }') >= 0, '펼치면 접기 문구가 보인다');
+ok(css.indexOf('.adv-toggle .tg-close { display: none; }') >= 0, '기본은 접기 문구 숨김');
+
+// 하단 접기 버튼
+const advOpenAt = html.indexOf('<details class="win adv" id="adv">');
+const advCloseAt = html.indexOf('</details>');
+const advHTML = advOpenAt >= 0 && advCloseAt > advOpenAt ? html.slice(advOpenAt, advCloseAt) : '';
+ok(advHTML.indexOf('id="btn-adv-close"') >= 0, '고급 도구 안에 하단 접기 버튼');
+ok(advHTML.indexOf('고급 도구 접기') >= 0, '버튼 문구는 고급 도구 접기');
+ok(advHTML.indexOf('id="btn-adv-close"') > advHTML.indexOf('class="adv-grid"'), '접기 버튼은 adv-grid 아래');
+ok(advHTML.indexOf('class="adv-foot"') > advHTML.indexOf('class="adv-grid"'), '접기 바는 내용 아래');
+ok(css.indexOf('.adv-foot {') >= 0 && css.indexOf('.btn.adv-close {') >= 0, '접기 바·버튼 스타일');
+ok(appjs.indexOf("$('#btn-adv-close').addEventListener('click'") >= 0, '접기 버튼 클릭 처리');
+ok(appjs.indexOf('adv.open = false') >= 0, '접기 버튼은 details 를 닫는다');
+ok(appjs.indexOf("window.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' })") >= 0, '닫은 뒤 부드럽게 위로');
+ok(appjs.indexOf("document.getElementById('main-card')") >= 0, '메인 카드로 되돌아온다');
+
+// 매니페스트는 손대지 않는다(Edge 업데이트 배너 방지)
+ok(JSON.stringify(man).indexOf('1.1.1') < 0, 'manifest.json 은 v1.1.1 로 바꾸지 않는다');
+ok(man.icons && man.icons.length === 3, '매니페스트 아이콘 3종 그대로');
+
 console.log('통과 ' + pass + '건');
 if (fails.length) {
   console.log('실패 ' + fails.length + '건');

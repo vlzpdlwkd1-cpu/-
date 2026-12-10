@@ -10,11 +10,11 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon.svg?v=1.1.0" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-192.png?v=1.1.0">
-<link rel="stylesheet" href="./css/app.css?v=1.1.0">
-<script src="./js/rules.js?v=1.1.0" defer></script>
-<script src="./js/psgen.js?v=1.1.0" defer></script>
-<script src="./js/sim.js?v=1.1.0" defer></script>
-<script src="./js/app.js?v=1.1.0" defer></script>
+<link rel="stylesheet" href="./css/app.css?v=1.1.1">
+<script src="./js/rules.js?v=1.1.1" defer></script>
+<script src="./js/psgen.js?v=1.1.1" defer></script>
+<script src="./js/sim.js?v=1.1.1" defer></script>
+<script src="./js/app.js?v=1.1.1" defer></script>
 </head>
 <body>
 
@@ -56,7 +56,7 @@
 
     <div class="hud-right">
       <span class="stat"><i class="dot" aria-hidden="true"></i>SYSTEM ONLINE</span>
-      <span class="ver" id="ver">v1.1.0</span>
+      <span class="ver" id="ver">v1.1.1</span>
       <button class="icon-btn" id="btn-refresh" type="button" title="새로고침" aria-label="새로고침">↻</button>
     </div>
   </div>
@@ -168,7 +168,11 @@
     <summary>
       <span class="sum-l">고급 도구</span>
       <span class="sum-r">.ps1 파일 · 폴더명 · 미리보기 · 폴더 정리</span>
-      <span class="caret" aria-hidden="true">▾</span>
+      <span class="adv-toggle" aria-hidden="true">
+        <span class="tg-open">열기</span>
+        <span class="tg-close">접기</span>
+        <span class="caret">▾</span>
+      </span>
     </summary>
 
     <div class="adv-grid">
@@ -216,6 +220,12 @@
         <div id="fs-list"></div>
       </div>
 
+    </div>
+
+    <div class="adv-foot">
+      <button class="btn adv-close" id="btn-adv-close" type="button">
+        <b class="ar" aria-hidden="true">▲</b> 고급 도구 접기
+      </button>
     </div>
   </details>
 
