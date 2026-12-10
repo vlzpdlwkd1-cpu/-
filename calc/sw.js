@@ -1,8 +1,7 @@
 /* 똑똑수첩 — 오프라인 캐시 */
-/* 2026-12-10 09:40 — v2.2.0(v220): 예상수리비·감열지에서 리퍼 비용을 빼었습니다.
-   리퍼 카드·퀵 뷰·감열지 ※ 주석 어디에도 리퍼 금액이 나오지 않고, 단품(옥타)은 값이 있는
-   기종에서만 지금처럼 나옵니다. 이 주석이 바뀌어 서비스워커가 새로 설치되면 오프라인 사본도 다시 받습니다. */
-const CACHE = 'sangrok-calc-v221';
+/* 2026-12-10 — v2.2.2(v222): 05 유용한 정보 > 🔋 워치 충전(무선 충전 호환성) 탭이 붙었습니다.
+   충전기 17종 × 워치 5기종 표와 함께 충전기 썸네일(img/wcharge/ 15장)도 오프라인 사본에 담습니다. */
+const CACHE = 'sangrok-calc-v222';
 /* v133 — 화면 코드를 역할별 모듈로 나눴습니다. 아래 CORE 가 하나라도 빠지면
    오프라인에서 그 화면만 비어 보입니다. index.html 의 <link>/<script> 순서와 같습니다. */
 const CORE = [
@@ -35,6 +34,7 @@ const CORE = [
   './js/repair.js',
   './js/quickview.js',
   './js/usimcode.js',
+  './js/wcharge.js',
   './js/plain-copy.js',
   './js/parking.js',
   './js/edu.js',
@@ -55,6 +55,25 @@ const DATA = [
   './data/price-meta.json',
   './data/price-changes.json'
 ];
+/* v222 — 05 유용한 정보 > 🔋 워치 충전의 충전기 썸네일(200×200 정규화 15장).
+   사진이 없는 SMAPP·D2W 는 '이미지 없음' 칸으로 그립니다. */
+const WCHARGE_IMG = [
+  './img/wcharge/ol715.png',
+  './img/wcharge/ol300.png',
+  './img/wcharge/or900.png',
+  './img/wcharge/or825.png',
+  './img/wcharge/magnet.png',
+  './img/wcharge/p5400.png',
+  './img/wcharge/p6300.png',
+  './img/wcharge/p4300.png',
+  './img/wcharge/p3105.png',
+  './img/wcharge/p5200.png',
+  './img/wcharge/p3100.png',
+  './img/wcharge/n6100.png',
+  './img/wcharge/u2510.png',
+  './img/wcharge/u3300.png',
+  './img/wcharge/u1200.png'
+];
 const ASSETS = [
   './',
   './index.html',
@@ -70,6 +89,7 @@ const ASSETS = [
   './download.html',
   './guide/secunlock.html',
   './상록센터_만능계산기.html',
+  ...WCHARGE_IMG,
   ...CORE,
   ...DATA
 ];
