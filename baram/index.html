@@ -501,14 +501,57 @@
   ul.loglist li.logday ul.logrows{list-style:none;margin:3px 0 1px;padding:0 0 0 5px;display:flex;flex-direction:column;gap:3px}
   ul.loglist li.logday:not(.open) ul.logrows{display:none}
   .logall{
-    margin-left:auto;font-family:inherit;font-size:9px;line-height:1;padding:3px 7px;border-radius:9px;cursor:pointer;
+    margin-left:0;font-family:inherit;font-size:9px;line-height:1;padding:3px 7px;border-radius:9px;cursor:pointer;
     color:#7a3b2a;background:#fff8e7;border:1px solid #d5bd8e;
   }
   .logall:hover{background:#fff3d0}
   .logall[hidden]{display:none}
+  .logsum .sp{margin-left:auto}
   @keyframes pop{from{transform:scale(.96);background:#e6c97955}to{transform:none}}
+
+  /* ───────── 사냥 기록 합치기 (v12) ───────── */
+  .logall.merge{color:#6b3416;background:linear-gradient(#f6e4bd,#e5cb9c);border-color:#c4ab7b}
+  .logall.merge:hover{background:linear-gradient(#fff2d4,#eed7ad)}
+  .logall.merge.on{color:#ffe9b0;background:linear-gradient(#7a3b2a,#4d2117);border-color:#c9a24a}
+  .logall:disabled{opacity:.4;cursor:default}
+  .mergebar{
+    display:flex;align-items:center;gap:5px;padding:4px 6px;border-radius:3px;font-size:10px;line-height:1.4;
+    color:#6b3416;background:linear-gradient(#fff3d0,#f0dca8);border:1px solid #c9a24a;
+  }
+  .mergebar[hidden]{display:none}
+  .mergebar .t{flex:1;min-width:0}
+  .mergebar .t b{color:#7a3b2a}
+  .mergebar .btn{flex:0 0 auto;font-size:10px;padding:4px 8px}
+  .mergebar .btn:disabled{opacity:.45;cursor:default}
+  ul.loglist li.logrow{position:relative;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+  ul.loglist li.logrow .e .mg{
+    font-size:8px;line-height:1.5;margin-left:3px;padding:0 3px;border-radius:6px;
+    color:#7a3b2a;background:#e6c97966;border:1px solid #d5bd8e;vertical-align:1px;
+  }
+  ul.loglist li.logrow.dragging{opacity:.4;border-style:dashed;background:#fff8e7}
+  ul.loglist li.logrow.dropok{border-color:#a83232;background:#ffeccc;box-shadow:inset 0 0 0 2px #e0a24a66}
+  ul.loglist li.logrow .dhint{
+    position:absolute;inset:0;z-index:2;pointer-events:none;
+    display:flex;align-items:center;justify-content:center;gap:2px;
+    border-radius:3px;border:1px dashed #a8823f;background:#fff3d0ee;
+    font-size:10px;color:#6b3416;white-space:nowrap;overflow:hidden;
+  }
+  ul.loglist li.logrow .dhint b{font-size:11px;color:#7a3b2a}
+  body.dragging-log{cursor:grabbing}
+  body.dragging-log ul.loglist li.logrow{cursor:grabbing}
+  .dragchip{
+    position:fixed;z-index:120;pointer-events:none;transform:translate(-50%,-150%);
+    font-size:10.5px;padding:4px 9px;border-radius:11px;white-space:nowrap;
+    color:#ffe9b0;background:#4d2117e6;border:1px solid #c9a24a;box-shadow:0 3px 8px #0005;
+  }
+  ul.loglist.mergemode li.logrow{grid-template-columns:15px 46px minmax(0,1fr);cursor:pointer}
+  ul.loglist.mergemode li.logrow .mv,ul.loglist.mergemode li.logrow .x{display:none}
+  ul.loglist.mergemode li.logrow .ck{margin:0;width:13px;height:13px;accent-color:#7a3b2a}
+  ul.loglist.mergemode li.logrow.picked{background:#ffe9b0;border-color:#c9a24a;box-shadow:inset 0 0 0 1px #e0c07a}
   .logempty{font-size:11px;color:#8a6a3f;text-align:center;padding:18px 4px;border:1px dashed #c4ab7b;border-radius:4px;background:#00000006}
   .logfoot{display:flex;gap:5px;margin-top:auto;flex-wrap:wrap}
+  .lognote{margin:4px 0 0;font-size:9px;line-height:1.4;color:#8a6a3f;text-align:center}
+  .lognote[hidden]{display:none}
   .logfoot .btn{flex:1}
   .logfoot .btn.move{flex:1 1 100%;color:#6b3416;background:linear-gradient(#f6e4bd,#e5cb9c)}
   .logfoot .btn.move:hover{background:linear-gradient(#fff2d4,#eed7ad)}
@@ -759,8 +802,10 @@
     position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
     display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:4px;font-size:12px;
     background:#241708f2;color:#ffe9b0;border:1px solid #c9a24a;box-shadow:0 6px 18px #0008;
-    transition:opacity .2s, transform .2s;z-index:99;max-width:92vw;
+    transition:opacity .2s, transform .2s;z-index:99;width:max-content;max-width:92vw;
   }
+  .toast span{flex:1 1 auto;min-width:0;line-height:1.45}
+  .toast button{flex:0 0 auto}
   .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
   .toast button{font-family:inherit;font-size:11px;padding:3px 7px;border-radius:3px;border:1px solid #c9a24a;background:#00000040;color:#ffe9b0;cursor:pointer}
   .toast.bad{border-color:#c05a4a;color:#ffd9cf}
@@ -775,7 +820,7 @@
     <div class="brand">
       <div class="crest">⚔️</div>
       <h1>체마 계산기 · 경험치 수첩<small>바람의나라 옛날 감성 계산기</small></h1>
-      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v11</span>
+      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v12</span>
       <button id="btnRefresh" class="btn sm refresh" title="새 버전을 확인해서 바로 적용"><i class="ico">🔄</i> <span class="lbl">새로고침</span></button>
     </div>
     <div class="spacer"></div>
@@ -992,7 +1037,14 @@
       <div class="logsum">
         <span>총 누적 <b id="logSum">0억</b></span>
         <span>기록 <b id="logCnt">0</b>건</span>
+        <span class="sp"></span>
+        <button type="button" class="logall merge" id="btnMergeMode" title="사냥 기록을 2건 이상 골라 한 줄로 합치기">⇄ 합치기</button>
         <button type="button" class="logall" id="btnLogAll" hidden>모두 펼치기</button>
+      </div>
+      <div class="mergebar" id="mergeBar" hidden>
+        <span class="t" id="mergeInfo">합칠 기록을 2개 이상 골라 주세요</span>
+        <button type="button" class="btn sm dark" id="btnMergeGo" disabled>합치기</button>
+        <button type="button" class="btn sm" id="btnMergeCancel">취소</button>
       </div>
       <ul class="loglist scroll" id="logList"></ul>
       <div class="logempty" id="logEmpty">아직 사냥 기록이 없어요.<br>오늘 사냥한 경험치를 더해 보세요.</div>
@@ -1002,6 +1054,7 @@
         <button class="btn sm" id="btnUndo">↶ 되돌리기</button>
         <button class="btn sm" id="btnClearLog">전체 삭제</button>
       </div>
+      <p class="lognote" id="logNote">줄을 꾹 눌러 다른 줄로 끌어다 놓으면 한 줄로 합쳐져요 · 자잘한 기록은 [⇄ 합치기]로 한 번에</p>
 
       <!-- 월간 경험치 달력: 날짜별로 직접 적는 표 (위 사냥 기록과 별도 저장) -->
       <div class="cal" id="calendar" aria-label="월간 경험치 달력">
@@ -1083,11 +1136,11 @@
 (function () {
   'use strict';
   var E = window.BaramEngine;
-  var APP_VER = 'v11';
+  var APP_VER = 'v12';
 
   var LSKEY = 'baram.chema.v1';
   var $ = function (id) { return document.getElementById(id); };
-  var state, ui = { tab: 'calc', promo: 'chal', tableTab: 'promo', calY: 0, calM: 0, dayMergeMode: null, openDays: {} };
+  var state, ui = { tab: 'calc', promo: 'chal', tableTab: 'promo', calY: 0, calM: 0, dayMergeMode: null, openDays: {}, mergeMode: false, picked: {}, dragOn: false };
 
   /* ───────── 저장/불러오기 ───────── */
   function uid() { return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -1125,7 +1178,12 @@
         perRound: Math.max(0, num(p.calc && p.calc.perRound))
       },
       logs: Array.isArray(p.logs) ? p.logs.filter(function (l) { return l && isFinite(num(l.eok)) && num(l.eok) > 0; }).map(function (l) {
-        return { id: l.id || uid(), ts: num(l.ts) || Date.now(), eok: num(l.eok) };
+        var o = { id: l.id || uid(), ts: num(l.ts) || Date.now(), eok: num(l.eok) };
+        var n = Math.round(num(l.n));                     // v12 — 합쳐진 기록이면 몇 건인지
+        if (n > 1) o.n = n;
+        var t0 = num(l.t0);                               // v12 — 합쳐진 범위의 첫 시각
+        if (t0 > 0 && t0 !== o.ts) o.t0 = t0;
+        return o;
       }).slice(-500) : [],
       calendar: normCalendar(p.calendar)
     };
@@ -1409,19 +1467,44 @@
       li.appendChild(head);
 
       var rows = document.createElement('ul');
-      rows.className = 'logrows';
+      rows.className = 'logrows' + (ui.mergeMode ? ' mergemode' : '');
       rows.id = 'logRows_' + g.key;
       rows.hidden = !open;
       if (open) {
         g.logs.forEach(function (l, idx) {
           var li2 = document.createElement('li');
-          li2.className = 'logrow' + (idx === 0 && ui.lastAdded === l.id ? ' new' : '');
+          var picked = !!(ui.mergeMode && ui.picked[l.id]);
+          li2.className = 'logrow' + (idx === 0 && ui.lastAdded === l.id ? ' new' : '') + (picked ? ' picked' : '');
+          li2.setAttribute('data-id', l.id);
           var d = new Date(l.ts);
           var key = g.key;
           var hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+          var cnt = logCountOf(l);
           var when = lab.full + ' ' + hm;
-          li2.innerHTML = '<span class="t">' + hm + '</span>' +
-            '<span class="e">＋' + E.formatExp(l.eok) + '</span>';
+          var mgTitle = cnt > 1 ? (' · ' + cnt + '건을 합친 기록' + (l.t0 ? ' (' + hmOf(l.t0) + '부터)' : '')) : '';
+          li2.innerHTML = '<span class="t" title="' + when + mgTitle + '">' + hm + '</span>' +
+            '<span class="e" title="' + when + ' ＋' + E.formatExp(l.eok) + mgTitle + '">＋' + E.formatExp(l.eok) +
+            (cnt > 1 ? '<span class="mg">' + cnt + '건</span>' : '') + '</span>';
+
+          /* ⇄ 합치기 모드(v12) — 줄을 누르면 고르기/풀기, 여러 줄을 한 번에 한 줄로 */
+          if (ui.mergeMode) {
+            var ck = document.createElement('input');
+            ck.type = 'checkbox';
+            ck.className = 'ck';
+            ck.checked = picked;
+            ck.setAttribute('aria-label', when + ' ' + E.formatExp(l.eok) + ' 고르기');
+            ck.addEventListener('click', function (e) {
+              if (e && e.stopPropagation) e.stopPropagation();
+              togglePick(l.id);
+            });
+            li2.insertBefore(ck, li2.firstChild);
+            li2.addEventListener('click', function (e) {
+              if (e && e.target && e.target.closest && e.target.closest('input,button')) return;
+              togglePick(l.id);
+            });
+            rows.appendChild(li2);
+            return;
+          }
 
           /* ↤ 하루 전 · ↦ 하루 뒤 — 모든 기록에 양방향. 오늘 기록의 ↦는 미래로 못 가서 잠금. */
           var prev = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1);
@@ -1463,6 +1546,9 @@
       allBtn.textContent = allOpen ? '모두 접기' : '모두 펼치기';
       allBtn.title = allOpen ? '모든 날짜 기록을 접어요' : '모든 날짜 기록을 펼쳐요';
     }
+    var ulEl = $('logList');
+    if (ulEl) ulEl.classList.toggle('mergemode', !!ui.mergeMode);
+    renderMergeBar();
     $('logEmpty').style.display = p.logs.length ? 'none' : 'block';
     ul.style.display = p.logs.length ? 'flex' : 'none';
     $('logSum').textContent = E.formatExp(c.cum);
@@ -1488,6 +1574,287 @@
     $('logCount').textContent = p.logs.length;
     $('btnUndo').disabled = !p.logs.length;
     $('btnClearLog').disabled = !p.logs.length;
+    if ($('btnMergeMode')) $('btnMergeMode').disabled = p.logs.length < 2;
+    var note = $('logNote');
+    if (note) {
+      note.hidden = p.logs.length < 2;
+      note.innerHTML = ui.mergeMode
+        ? '합칠 줄을 눌러 고르고 [합치기]를 누르세요 · [✕ 합치기 끝]으로 그만둘 수 있어요'
+        : '줄을 꾹 눌러 다른 줄로 끌어다 놓으면 한 줄로 합쳐져요 · 자잘한 기록은 [⇄ 합치기]로 한 번에';
+    }
+  }
+
+  /* ── v12 사냥 기록 합치기 — 테스트가 이 블록만 떼어 실행합니다 ──
+     두 줄 이상을 한 줄로: 금액(eok)은 그대로 더하고, 남는 줄은 '기준' 한 줄입니다.
+     기준 줄 = 끌어다 놓은 자리(드롭 대상), 여러 개를 골랐을 때는 그중 가장 최근 기록.
+     날짜가 다르면 기준 날짜로 모이고, 달력은 출발 날짜 칸에서 빼고 기준 날짜 칸에 더합니다.
+     총 누적 = 모든 기록 eok 의 합 → 합치기 전후로 1억도 바뀌지 않습니다(남은 경험치 그대로). */
+  function logCountOf(l) {
+    var n = Math.round(num(l && l.n));
+    return n > 1 ? n : 1;
+  }
+  function hmOf(ts) {
+    var d = new Date(num(ts));
+    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  function logTotalOf(p) {
+    return Math.round((p.logs || []).reduce(function (s, l) { return s + num(l.eok); }, 0) * 10000) / 10000;
+  }
+  /* 되돌리기용 — 기록 배열과 달력 칸을 통째로 복사 */
+  function snapshotLogs(p) {
+    return {
+      logs: (p.logs || []).map(function (l) { return { id: l.id, ts: l.ts, eok: l.eok, n: l.n, t0: l.t0 }; }),
+      calendar: JSON.parse(JSON.stringify(p.calendar || {}))
+    };
+  }
+  function restoreLogs(p, snap) {
+    if (!p || !snap) return false;
+    p.logs = (snap.logs || []).map(function (l) { return { id: l.id, ts: l.ts, eok: l.eok, n: l.n, t0: l.t0 }; });
+    sortLogs(p);
+    p.calendar = JSON.parse(JSON.stringify(snap.calendar || {}));
+    trimCalendar(p);
+    return true;
+  }
+  /* ids 여러 줄을 targetId 한 줄로 합침 — 반환: 합쳐진 금액(억), 못 하면 0
+     targetId 가 없거나 목록에 없으면 그중 가장 최근(ts 가 큰) 기록을 기준으로 씁니다. */
+  function mergeLogs(ids, targetId) {
+    if (!Array.isArray(ids)) ids = [ids];
+    var p = P();
+    var picked = (p.logs || []).filter(function (l) { return ids.indexOf(l.id) >= 0; });
+    if (picked.length < 2) return 0;
+    if (!targetId || !picked.some(function (l) { return l.id === targetId; })) {
+      targetId = picked.reduce(function (a, b) { return b.ts >= a.ts ? b : a; }).id;
+    }
+    var target = null, sources = [];
+    picked.forEach(function (l) { if (l.id === targetId) target = l; else sources.push(l); });
+    if (!target || !sources.length) return 0;
+
+    var snap = snapshotLogs(p);
+    var before = logTotalOf(p);
+    var add = sources.reduce(function (s, l) { return s + num(l.eok); }, 0);
+    var total = Math.round((num(target.eok) + add) * 10000) / 10000;
+    var n = logCountOf(target);
+    var t0 = num(target.t0) || target.ts;
+    var targetKey = calKey(new Date(target.ts));
+    var moved = {};
+    sources.forEach(function (l) {
+      n += logCountOf(l);
+      var s0 = num(l.t0) || l.ts;
+      if (s0 < t0) t0 = s0;
+      var sk = calKey(new Date(l.ts));
+      if (sk !== targetKey) moved[sk] = true;
+      calAdd(p, sk, -l.eok);                  // v12 — 출발 날짜 달력 칸에서 빼고
+      calAdd(p, targetKey, l.eok);            //        기준 날짜 달력 칸에 더함
+    });
+    target.eok = total;
+    target.n = n;
+    if (t0 !== target.ts) target.t0 = t0;
+    var kill = {};
+    sources.forEach(function (l) { kill[l.id] = true; });
+    p.logs = p.logs.filter(function (l) { return !kill[l.id]; });
+    sortLogs(p);
+    trimCalendar(p);
+
+    ui.picked = {};
+    ui.mergeMode = false;
+    ui.lastAdded = target.id;
+    ui.openDays = ui.openDays || {};
+    ui.openDays[targetKey] = true;
+    save();
+    renderAll();
+
+    var after = logTotalOf(P());
+    var t = new Date(target.ts);
+    var dayTxt = (t.getMonth() + 1) + '/' + t.getDate();
+    var moveTxt = Object.keys(moved).length ? ' · ' + Object.keys(moved).map(mmdd).join('·') + '→' + mmdd(targetKey) : '';
+    toast((sources.length + 1) + '건을 ＋' + E.formatExp(total) + ' 한 줄로 합쳤어요' + moveTxt + ' · 총 누적 ' +
+      E.formatExp(after) + (Math.abs(after - before) < 0.0001 ? ' 그대로' : '') + ' · ' + dayTxt + ' ' + hmOf(target.ts), function () {
+      var q = P();
+      restoreLogs(q, snap);
+      save(); renderAll();
+    }, false, '↩️ 합치기 취소');
+    return total;
+  }
+  /* ── v12 사냥 기록 합치기 끝 ── */
+
+  /* ───────── v12 합치기 모드 — 여러 줄 골라 한 번에 ───────── */
+  function pickedLogs() {
+    var p = P();
+    return (p.logs || []).filter(function (l) { return !!(ui.picked && ui.picked[l.id]); });
+  }
+  function renderMergeBar() {
+    var bar = $('mergeBar'), go = $('btnMergeGo'), info = $('mergeInfo'), btn = $('btnMergeMode');
+    if (btn) {
+      btn.classList.toggle('on', !!ui.mergeMode);
+      btn.setAttribute('aria-pressed', ui.mergeMode ? 'true' : 'false');
+      btn.innerHTML = ui.mergeMode ? '✕ 합치기 끝' : '⇄ 합치기';
+      btn.title = ui.mergeMode
+        ? '합치기를 그만두고 원래대로 돌아가기'
+        : '사냥 기록을 2건 이상 골라 한 줄로 합치기 · 한 줄을 다른 줄로 끌어다 놓아도 돼요';
+    }
+    if (!bar) return;
+    bar.hidden = !ui.mergeMode;
+    if (!ui.mergeMode) return;
+    var list = pickedLogs();
+    var sum = list.reduce(function (s, l) { return s + num(l.eok); }, 0);
+    if (info) {
+      info.innerHTML = list.length
+        ? '고른 <b>' + list.length + '건</b> · <b>' + E.formatExp(sum) + '</b> → 한 줄로'
+        : '합칠 기록을 <b>2개 이상</b> 골라 주세요';
+    }
+    if (go) go.disabled = list.length < 2;
+  }
+  function setMergeMode(on) {
+    ui.mergeMode = !!on;
+    ui.picked = {};
+    if (ui.mergeMode) {
+      var groups = logDayGroups(P());
+      groups.forEach(function (g) { ui.openDays[g.key] = true; });   // 골라야 하니 전부 펼쳐 둠
+    }
+    renderLogs(compute(P()));
+  }
+  function togglePick(id) {
+    if (!ui.mergeMode) return;
+    ui.picked = ui.picked || {};
+    if (ui.picked[id]) delete ui.picked[id]; else ui.picked[id] = true;
+    renderLogs(compute(P()));
+  }
+  /* 고른 줄들을 한 번에 — 기준은 그중 가장 최근 기록 */
+  function mergePicked() {
+    var list = pickedLogs();
+    if (list.length < 2) {
+      toast('합칠 기록을 2개 이상 골라 주세요.', null, true);
+      return 0;
+    }
+    var target = list.reduce(function (a, b) { return b.ts >= a.ts ? b : a; });
+    return mergeLogs(list.map(function (l) { return l.id; }), target.id);
+  }
+
+  /* ───────── v12 끌어다 합치기 (PC 마우스 · 폰 터치) ─────────
+     · PC: 줄을 6px 넘게 끌면 바로 시작
+     · 폰: 줄을 0.3초 꾹 누르면 집힘(그 전에 손가락이 움직이면 스크롤로 보고 포기)
+     · 끌고 있는 줄을 다른 줄 위에 놓으면 그 줄이 '기준'이 되고, 위에 결과 금액을 미리 보여 줍니다. */
+  var drag = { pending: false, active: false, srcId: null, srcEl: null, targetEl: null, ghost: null, sx: 0, sy: 0, timer: null, pid: null };
+  var PASSIVE_NO = { passive: false };
+  function blockScroll(e) { if (drag.active && e.cancelable) e.preventDefault(); }
+  function logById(id) {
+    var list = (P() && P().logs) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function clearDropTarget() {
+    var el = drag.targetEl;
+    drag.targetEl = null;
+    if (!el) return;
+    el.classList.remove('dropok');
+    var h = el.querySelector ? el.querySelector('.dhint') : null;
+    if (h && h.parentNode) h.parentNode.removeChild(h);
+  }
+  function endDrag(commit) {
+    var active = drag.active, srcId = drag.srcId, targetId = null;
+    if (active && drag.targetEl && drag.targetEl.getAttribute) targetId = drag.targetEl.getAttribute('data-id');
+    drag.pending = false;
+    drag.active = false;
+    clearTimeout(drag.timer);
+    drag.timer = null;
+    clearDropTarget();
+    if (drag.srcEl) drag.srcEl.classList.remove('dragging');
+    if (drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
+    drag.ghost = null;
+    drag.srcEl = null;
+    drag.srcId = null;
+    drag.pid = null;
+    document.body.classList.remove('dragging-log');
+    try { document.removeEventListener('touchmove', blockScroll, PASSIVE_NO); } catch (e) { /* 무시 */ }
+    if (active && commit && srcId && targetId && srcId !== targetId) {
+      mergeLogs([srcId, targetId], targetId);   // 놓은 자리(대상 줄)가 기준
+    }
+  }
+  function startDragVisual(x, y) {
+    if (drag.active || !drag.srcEl) return;
+    var l = logById(drag.srcId);
+    if (!l) { endDrag(false); return; }
+    drag.active = true;
+    drag.pending = false;
+    drag.srcEl.classList.add('dragging');
+    document.body.classList.add('dragging-log');
+    var g = document.createElement('div');
+    g.className = 'dragchip';
+    g.textContent = '＋' + E.formatExp(l.eok) + ' 끌어서 합치기';
+    g.style.left = x + 'px';
+    g.style.top = y + 'px';
+    document.body.appendChild(g);
+    drag.ghost = g;
+    document.addEventListener('touchmove', blockScroll, PASSIVE_NO);
+    if (navigator && typeof navigator.vibrate === 'function') { try { navigator.vibrate(12); } catch (e) { /* 무시 */ } }
+  }
+  function highlightUnder(x, y) {
+    var under = (document.elementFromPoint ? document.elementFromPoint(x, y) : null);
+    var row = under && under.closest ? under.closest('.logrow') : null;
+    if (!row || row === drag.srcEl || row.getAttribute('data-id') === drag.srcId) row = null;
+    if (row === drag.targetEl) return;
+    clearDropTarget();
+    if (!row) return;
+    var src = logById(drag.srcId), tgt = logById(row.getAttribute('data-id'));
+    if (!src || !tgt) return;
+    var sk = calKey(new Date(src.ts)), tk = calKey(new Date(tgt.ts));
+    var hint = document.createElement('span');
+    hint.className = 'dhint';
+    hint.innerHTML = '여기에 놓으면 <b>' + E.formatExp(num(src.eok) + num(tgt.eok)) + '</b>' +
+      (sk === tk ? '' : ' · ' + mmdd(sk) + '→' + mmdd(tk));
+    row.appendChild(hint);
+    row.classList.add('dropok');
+    drag.targetEl = row;
+  }
+  function onRowPointerDown(e) {
+    if (ui.mergeMode) return;
+    if (e.button != null && e.button !== 0) return;
+    var t = e.target;
+    if (t && t.closest && t.closest('button,input,label')) return;   // ↤·↦·× 와 체크박스는 그대로
+    var row = t && t.closest ? t.closest('.logrow') : null;
+    if (!row || !row.getAttribute('data-id')) return;
+    drag.pending = true;
+    drag.active = false;
+    drag.srcEl = row;
+    drag.srcId = row.getAttribute('data-id');
+    drag.sx = e.clientX;
+    drag.sy = e.clientY;
+    drag.pid = e.pointerId;
+    clearTimeout(drag.timer);
+    if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+      /* 폰: 꾹 눌러 집기 — 그 전에 움직이면 스크롤이므로 포기 */
+      drag.timer = setTimeout(function () {
+        if (drag.pending && !drag.active) startDragVisual(drag.sx, drag.sy);
+      }, 300);
+    }
+  }
+  function onRowPointerMove(e) {
+    if (!drag.pending && !drag.active) return;
+    if (!drag.active) {
+      var dist = Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy);
+      if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+        if (dist > 10) { endDrag(false); }      // 스크롤하려는 손가락 — 끌기 취소
+        return;
+      }
+      if (dist < 6) return;
+      startDragVisual(e.clientX, e.clientY);
+      if (!drag.active) return;
+    }
+    if (e.cancelable && e.preventDefault) e.preventDefault();
+    if (drag.ghost) {
+      drag.ghost.style.left = e.clientX + 'px';
+      drag.ghost.style.top = e.clientY + 'px';
+    }
+    highlightUnder(e.clientX, e.clientY);
+  }
+  function onRowPointerUp(e) {
+    if (!drag.pending && !drag.active) return;
+    if (drag.active) {
+      if (e && e.cancelable && e.preventDefault) e.preventDefault();
+      endDrag(true);
+    } else {
+      endDrag(false);
+    }
   }
 
   /* ───────── 월간 경험치 달력 (날짜별 직접 기록) ───────── */
@@ -1942,6 +2309,8 @@
     // 프로필
     $('profileSelect').addEventListener('change', function (e) {
       state.activeId = e.target.value;
+      ui.mergeMode = false; ui.picked = {};   // v12 — 다른 캐릭터로 바뀌면 합치기 모드 종료
+      endDrag(false);
       fillTodayCell(P());          // v11 — 프로필을 바꾸면 그 프로필의 오늘 달력 칸도 맞춰 둠
       save(); clearEntry(); renderAll();
     });
@@ -2053,6 +2422,17 @@
     $('perRound').addEventListener('blur', function () { $('perRound').value = P().calc.perRound ? String(P().calc.perRound) : ''; });
 
     // 기록
+    $('btnMergeMode').addEventListener('click', function () {
+      setMergeMode(!ui.mergeMode);
+      if (ui.mergeMode) toast('합칠 기록을 눌러 고르세요 · 끌어다 놓아도 돼요');
+    });
+    $('btnMergeGo').addEventListener('click', function () { mergePicked(); });
+    $('btnMergeCancel').addEventListener('click', function () { setMergeMode(false); });
+    /* v12 끌어다 합치기 — 행 목록은 다시 그려지므로 목록에 한 번만 위임 */
+    $('logList').addEventListener('pointerdown', onRowPointerDown);
+    document.addEventListener('pointermove', onRowPointerMove, false);
+    document.addEventListener('pointerup', onRowPointerUp, false);
+    document.addEventListener('pointercancel', function () { endDrag(false); }, false);
     $('btnMoveYesterday').addEventListener('click', function () {
       if (!todayLogSum(P())) return;
       var n = new Date();
