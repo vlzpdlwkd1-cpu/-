@@ -1,12 +1,16 @@
 
 /* ══════════════════ v226 · 원불 출력 (원자재불량 육안검사 확인서) ══════════════════
+   · v227 — 실물 감열지가 "원래(엑셀)보다 많이 작다"는 현장 피드백으로 종이를 72mm → 76mm 로 넓히고
+     글자·칸 높이를 1.4배 이상 키웠습니다(제목 18.5px · 라벨/값 12.5~13.5px · 불량증상 34mm).
+     서명란 이름도 `자재팀장` → `지원팀장` 으로 바꿨습니다(현장에서 부르는 이름).
    · 02 예상수리비 [🖨️ 감열 출력] 옆의 [🧾 원불 출력]이 이 창을 엽니다.
      (어느 화면에서든 `data-wb-open` 이 붙은 버튼이면 이 창을 엽니다 — 자리를 옮겨도 코드는 그대로)
    · 동료가 "원불 출력 해주세요"로 제보한 엑셀 양식을 그대로 옮겼습니다:
        원자재불량 육안검사 확인서 / 센터·CSP 명 / 접수번호 / 자재코드 / 반품일자
        / 휴대폰 개통일·제조라벨 확인(월·일 · Y/N) / 불량증상 / 하단 두 줄 문구
+     · v227 — 서명란은 `내근팀장 | 지원팀장`, Y/N 아래 작은 글씨는 `지원팀장 작성`.
    · 본인이 적는 칸은 왼쪽(폰·미니창은 위), 종이 미리보기는 그 옆(아래)에 두고 적는 대로 바로 그립니다.
-   · 종이는 80mm 감열지(인쇄 폭 72mm) 기준입니다. 글자·표 선은 순수 검정(#000), 굵게 —
+   · 종이는 80mm 감열지(인쇄 폭 76mm — 80mm 용지에서 여백 1.5mm 씩) 기준입니다. 글자·표 선은 순수 검정(#000), 굵게 —
      감열 프린터에서 회색·가는 선이 흐리게 찍히지 않게 js/receipt.js(예상수리비 감열지)와 같은 규칙입니다.
    · A4 로도 찍을 수 있습니다([📄 A4 인쇄]) — @page 만 A4 로 바꾸고 종이 폭·글자를 함께 키웁니다.
    · 센터명·CSP 명만 이 기기에 남깁니다(localStorage sangteol.wonbul.v1) — 접수번호·자재코드는 남기지 않습니다.
@@ -100,12 +104,12 @@
     var h = '<table class="wbt" aria-label="원자재불량 육안검사 확인서">' +
       '<colgroup><col class="wb-q1"><col class="wb-q1"><col class="wb-q2"><col class="wb-q2"><col class="wb-q2">' +
       '<col class="wb-q3"><col class="wb-q1"><col class="wb-q1"></colgroup>' +
-      /* 1~2행 — 제목 · 서명 · 내근팀장 · 자재팀장 */
+      /* 1~2행 — 제목 · 서명 · 내근팀장 · 지원팀장 (v227 — 자재팀장 → 지원팀장) */
       '<tr>' +
         '<td class="wb-t" colspan="5" rowspan="2">원자재불량<br>육안검사 확인서</td>' +
         '<td class="wb-vs" rowspan="2">서<br>명</td>' +
         '<td class="wb-hd">내근<br>팀장</td>' +
-        '<td class="wb-hd">자재<br>팀장</td>' +
+        '<td class="wb-hd">지원<br>팀장</td>' +
       '</tr>' +
       '<tr><td class="wb-sign"></td><td class="wb-sign"></td></tr>' +
       /* 4행 — 센터 / CSP 명 */
@@ -116,12 +120,12 @@
       '<tr><td class="wb-l" colspan="2">자재코드</td><td class="wb-v wb-code" colspan="6">' + (part ? esc(part) : '&nbsp;') + '</td></tr>' +
       /* 7행 — 반품일자 */
       '<tr><td class="wb-l" colspan="2">반품일자</td><td class="wb-v" colspan="6">' + dateText() + '</td></tr>' +
-      /* 8행 — 휴대폰 개통일 / 제조라벨 확인 (왼쪽 CSP 작성 · 오른쪽 자재팀장 작성) */
+      /* 8행 — 휴대폰 개통일 / 제조라벨 확인 (왼쪽 CSP 작성 · 오른쪽 지원팀장 작성) */
       '<tr>' +
         '<td class="wb-l wb-l2" colspan="2">휴대폰 개통일<br>제조라벨 확인</td>' +
         '<td class="wb-v wb-half" colspan="3">' + openDateText() +
           '<i class="wb-sub">CSP 작성</i></td>' +
-        '<td class="wb-v wb-half" colspan="3">Y&nbsp; / &nbsp;N<i class="wb-sub">자재팀장 작성</i></td>' +
+        '<td class="wb-v wb-half" colspan="3">Y&nbsp; / &nbsp;N<i class="wb-sub">지원팀장 작성</i></td>' +
       '</tr>' +
       /* 9행 — 불량증상 (넉넉한 높이 · 적은 그대로 줄바꿈) */
       '<tr><td class="wb-l" colspan="2">불량증상</td>' +
@@ -160,7 +164,8 @@
   }
 
   /* ── 인쇄 ──
-     · 80mm: @page size:80mm auto · 여백 위 2mm / 아래 6mm (감열지 절단선에 마지막 줄이 잘리지 않게)
+     · 80mm: @page size:80mm auto · 여백 1.5mm 좌우 / 위 1.5mm / 아래 6mm
+       (v227 — 80mm 용지 폭을 남기지 않고 76mm 를 꽉 채웁니다. 아래 6mm 는 절단선 여유)
      · A4  : @page size:A4 · 여백 12mm — 종이와 글자를 함께 키워 한 장에 깔끔하게 (js/app.css 의 body.wb-print-a4)
      · body.wb-print 가 붙은 동안에는 이 창의 종이만 찍힙니다. afterprint 로 되돌립니다. */
   function doPrint(a4){
@@ -176,7 +181,7 @@
     }
     pageStyle.textContent = a4
       ? '@page{size:A4;margin:12mm}@media print{html,body{width:auto}}'
-      : '@page{size:80mm auto;margin:2mm 2mm 6mm}@media print{html,body{width:76mm}}';
+      : '@page{size:80mm auto;margin:1.5mm 1.5mm 6mm}@media print{html,body{width:77mm}}';
     var off = function(){
       document.body.classList.remove('wb-print');
       document.body.classList.remove('wb-print-a4');

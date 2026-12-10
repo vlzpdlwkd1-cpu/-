@@ -465,6 +465,8 @@
   }
   function wtMD(d){ return (d.getMonth() + 1) + '/' + pad2(d.getDate()); }
   function wtMDW(d){ return wtMD(d) + '(' + WD[d.getDay()] + ')'; }
+  /* v227 — 복사 문구용 날짜: 2026.12.25(금) */
+  function wtDotW(d){ return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + '(' + WD[d.getDay()] + ')'; }
 
   /* 한 건 계산 · purchase 가 없으면 '오늘 기준 가장 이른 개통일'만 구합니다 */
   function wtCalc(purchase){
@@ -511,18 +513,78 @@
           '<input class="hs-wt-in" type="date" aria-label="개통일(구입일) 선택">' +
           '<button class="hs-wt-x" type="button" aria-label="개통일 지우기" hidden>✕</button>' +
         '</span>' +
+        '<button class="hs-wt-cp" type="button" id="homeWarrantyCopy" aria-label="착하기간 복사">📋 복사</button>' +
       '</div>' +
       '<div class="hs-wt-main" aria-live="polite"></div>' +
       '<div class="hs-wt-foot"><span class="hs-wt-f1"></span><span class="hs-wt-f2"></span></div>';
     card.appendChild(wtBox);        /* 일정 목록(#homeSched) 바로 아래 = 카드 맨 아래 */
     var inp = wtBox.querySelector('.hs-wt-in');
     var x = wtBox.querySelector('.hs-wt-x');
+    var cp = wtBox.querySelector('.hs-wt-cp');
     if(inp){
       inp.addEventListener('change', renderWarranty);
       inp.addEventListener('input', renderWarranty);
     }
     if(x) x.addEventListener('click', function(){ if(inp) inp.value = ''; renderWarranty(); });
+    if(cp) cp.addEventListener('click', function(){ wtCopy(); });
     return wtBox;
+  }
+
+  /* ══════════ v227 · [📋 복사] — 현장·전산에 바로 붙여넣는 한 줄 ══════════
+     · 개통일을 골랐으면 막날·D-day·이월까지, 고르지 않았으면 '오늘 기준 어느 날 이후 개통건까지'.
+     · 클립보드가 막히면(구형 브라우저) 글자를 임시 칸에 넣어 복사합니다 — schedule.js 와 같은 방식.
+     · 복사한 글자는 토스트로 한 번만 알려 줍니다(카드 높이는 그대로). */
+  var wtToastEl = document.getElementById('toast'), wtToastTimer = 0;
+  function wtToast(msg, ms){
+    if(!wtToastEl) return;
+    wtToastEl.textContent = msg;
+    wtToastEl.classList.add('show');
+    clearTimeout(wtToastTimer);
+    wtToastTimer = setTimeout(function(){ wtToastEl.classList.remove('show'); }, ms || 1800);
+  }
+  function wtFallbackCopy(t, done){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = t; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, ta.value.length);
+      document.execCommand('copy'); document.body.removeChild(ta); done();
+    }catch(e){ wtToast('복사가 막혔어요 — 길게 눌러 복사하세요', 2600); }
+  }
+  function wtCopyText(){
+    var box = document.getElementById('homeWarranty');
+    if(!box) return '';
+    var inp = box.querySelector('.hs-wt-in');
+    var pick = inp ? wtParse(inp.value) : null;
+    var r = wtCalc(pick), p = wtPill(r), s;
+    if(pick){
+      s = '[착하기간] ' + wtDotW(r.exp) + (r.over ? '까지였음' : '까지') +
+          ' (개통일 ' + wtDotW(pick) + ' 기준 · 개통 +14일';
+      if(r.rolled) s += ' · 휴일 이월(원래 ' + wtDotW(r.raw) + ' 마감)';
+      if(p.txt) s += ' · ' + p.txt;
+      if(r.unknown) s += ' · 2028년 공휴일 미반영';
+      s += ')';
+    } else {
+      s = '[착하기간] 오늘 기준 ' + wtDotW(r.first) + ' 이후 개통건까지 가능' +
+          ' (개통 +14일 · 막날이 일·공휴일이면 다음 영업일)';
+    }
+    return s;
+  }
+  function wtCopy(){
+    var t = wtCopyText();
+    if(!t) return;
+    var done = function(){
+      wtToast('착하기간을 복사했습니다');
+      try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){}
+      var b = document.getElementById('homeWarrantyCopy');
+      if(b){
+        b.classList.add('cp-on');
+        setTimeout(function(){ b.classList.remove('cp-on'); }, 900);
+      }
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(done, function(){ wtFallbackCopy(t, done); });
+    } else wtFallbackCopy(t, done);
   }
 
   function renderWarranty(){
@@ -589,8 +651,12 @@
                pill: pill && !pill.hidden ? (pill.textContent || '') : '',
                pillCls: pill ? String(pill.className || '').replace('hs-wt-pill', '').trim() : '',
                xHidden: !!box.querySelector('.hs-wt-x') && box.querySelector('.hs-wt-x').hidden,
+               copyShown: !!box.querySelector('.hs-wt-cp') && getComputedStyle(box.querySelector('.hs-wt-cp')).display !== 'none',
                aria: box.getAttribute('aria-label') || '' };
-    }
+    },
+    /* v227 — [📋 복사] 가 실제로 넣을 글자 (확인·디버그용) */
+    copyText: function(){ return wtCopyText(); },
+    copy: function(){ wtCopy(); return wtCopyText(); }
   };
 
   /* ══════════ v168 · 발송 마감 띠 ══════════

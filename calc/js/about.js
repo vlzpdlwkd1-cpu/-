@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v226';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v227';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,12 +12,13 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.6 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.7 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🧾 02 예상수리비 [🖨️ 감열 출력] 옆에 「원불 출력」 — 원자재불량 육안검사 확인서',
-    '✍️ 접수번호·자재코드·불량증상을 적으면 종이 미리보기가 바로 · 80mm 감열지 / A4 인쇄',
-    '💾 센터명·CSP 명은 이 기기에 저장 · 상단 통합검색에서 “원불”로 바로 열기'
+    '🖨️ 원불 출력 — 80mm 감열지를 76mm 로 꽉 채우고 글자·칸을 1.4배 크게(제목·서명·증상칸)',
+    '✒️ 감열지 선명도 — 모든 글자 순수 검정에 획을 두껍게(흐리게 찍히던 증상)',
+    '🧾 서명란 이름을 「지원팀장」으로 — 내근팀장 | 지원팀장 · Y/N 아래 「지원팀장 작성」',
+    '📋 00 홈 착하기간에 [복사] — 누르면 "[착하기간] 12.25(금)까지 …" 한 줄이 클립보드로'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
