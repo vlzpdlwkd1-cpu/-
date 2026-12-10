@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.0.0';
+  var APP_VERSION = '1.1.0';
   var KEY_ENTRIES = 'ledger_v1_entries';
   var KEY_MEMO = 'ledger_v1_memo';
   var KEY_UI = 'ledger_v1_ui';
@@ -213,12 +213,14 @@
   });
 
   /* ── 요약 ── */
+  function monthShort(ym) {
+    var p = ym.split('-');
+    return p[0] + '.' + p[1];
+  }
+
   function renderMonths() {
-    var label = monthLabel(view.month);
-    $('#mLabel').textContent = label;
-    $('#calLabel').textContent = label;
-    $('#mNow').hidden = view.month === todayMonth();
-    $('#calNow').hidden = view.month === todayMonth();
+    $('#mLabel').textContent = monthShort(view.month);
+    $('#mNowDot').hidden = view.month === todayMonth();
   }
 
   function renderSummary() {
@@ -230,9 +232,6 @@
     var netEl = $('#sumNet');
     netEl.classList.toggle('neg', net < 0);
     netEl.innerHTML = (net < 0 ? '−' : '') + fmt(Math.abs(net)) + '<span class="won">원</span>';
-
-    $('#sumInc').textContent = won(inc);
-    $('#sumExp').textContent = won(exp);
 
     var badge = $('#sumBadge');
     if (inc > 0) {
@@ -252,6 +251,7 @@
       var p = view.month.split('-');
       var head = (view.month === todayMonth()) ? (Number(p[1]) + '월 ' + base + '일까지') : (Number(p[1]) + '월');
       foot.textContent = head + ' 하루 평균 지출 ' + won(Math.round(exp / base));
+      foot.title = foot.textContent;
     } else if (exp > 0) {
       foot.textContent = '하루 평균 지출 —';
     } else {
@@ -303,9 +303,8 @@
   function memoLen() { return memoText.length; }
 
   function updateMemoMeta() {
-    var t = memoLen() + '자';
-    if (ui.memoSavedAt) t += ' · ' + hhmm(ui.memoSavedAt);
-    $('#memoMeta').textContent = t;
+    var t = $('#memoText');
+    if (t) t.title = memoLen() + '자' + (ui.memoSavedAt ? ' · ' + hhmm(ui.memoSavedAt) + ' 저장됨' : '');
   }
 
   function flashSaved() {
@@ -330,13 +329,6 @@
     updateMemoMeta();
     clearTimeout(memoTimer);
     memoTimer = setTimeout(flushMemo, 400);
-  }
-
-  function autosizeMemo() {
-    var t = $('#memoText');
-    t.style.height = 'auto';
-    var max = Math.round(window.innerHeight * 0.4);
-    t.style.height = Math.max(92, Math.min(t.scrollHeight, max)) + 'px';
   }
 
   function memoLines() { return memoText.split('\n'); }
@@ -390,12 +382,10 @@
     });
     $('#memoMemo').hidden = memoMode !== 'memo';
     $('#memoTodo').hidden = memoMode !== 'todo';
-    $('#memoTodoAdd').hidden = memoMode === 'todo';
 
     if (memoMode === 'memo') {
       var ta = $('#memoText');
       if (document.activeElement !== ta && ta.value !== memoText) ta.value = memoText;
-      if (document.activeElement !== ta) autosizeMemo();
     } else {
       renderTodoView();
     }
@@ -793,7 +783,7 @@
         pendingImport = null;
         saveEntries();
         try { localStorage.setItem(KEY_MEMO, memoText); } catch (err) { /* 무시 */ }
-        renderMemo(); autosizeMemo();
+        renderMemo();
         renderAll();
         hideSheet($('#settingsSheet'));
         toast('불러왔어요');
@@ -826,7 +816,6 @@
     } catch (err) { /* 무시 */ }
     view.selDay = todayStr();
     $('#memoText').value = '';
-    autosizeMemo();
     renderAll();
     hideSheet($('#settingsSheet'));
     toast('모두 지웠어요');
@@ -851,10 +840,11 @@
 
     $('#mPrev').addEventListener('click', function () { setMonth(addMonths(view.month, -1)); });
     $('#mNext').addEventListener('click', function () { setMonth(addMonths(view.month, 1)); });
-    $('#mNow').addEventListener('click', function () { setMonth(todayMonth()); });
-    $('#calPrev').addEventListener('click', function () { setMonth(addMonths(view.month, -1)); });
-    $('#calNext').addEventListener('click', function () { setMonth(addMonths(view.month, 1)); });
-    $('#calNow').addEventListener('click', function () { setMonth(todayMonth()); });
+    $('#mNow').addEventListener('click', function () {
+      if (view.month === todayMonth()) return;
+      setMonth(todayMonth());
+      toast(monthLabel(view.month));
+    });
 
     document.addEventListener('click', function (ev) {
       var add = ev.target.closest('[data-add]');
@@ -946,7 +936,6 @@
     ta.addEventListener('input', function () {
       memoText = ta.value;
       scheduleMemoSave();
-      autosizeMemo();
     });
     ta.addEventListener('blur', flushMemo);
     document.addEventListener('visibilitychange', function () {
@@ -954,26 +943,17 @@
     });
     window.addEventListener('pagehide', flushMemo);
 
-    $('#memoTodoAdd').addEventListener('click', function () {
-      memoMode = 'todo';
-      flushMemo();
-      renderMemo();
-      window.setTimeout(function () { $('#todoInput').focus(); }, 60);
-    });
-
     $('#memoClear').addEventListener('click', function () {
       if (!memoText) { toast('지울 내용이 없어요'); return; }
       var before = memoText;
       memoText = '';
       $('#memoText').value = '';
       flushMemo(true);
-      autosizeMemo();
       renderMemo();
       toast('메모를 지웠어요', '되돌리기', function () {
         memoText = before;
         $('#memoText').value = memoText;
         flushMemo(true);
-        autosizeMemo();
         renderMemo();
       }, 5000);
     });
@@ -1017,7 +997,6 @@
     bind();
     setTab('home');
     renderAll();
-    autosizeMemo();
 
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       window.addEventListener('load', function () {
