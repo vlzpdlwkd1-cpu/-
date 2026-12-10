@@ -108,6 +108,41 @@ function Read-OneKey {
   $ans = Read-Host $Guide
   if ($ans -match '^(y|Y|ㅛ)$') { return $true }
   return $false
+}
+
+function Add-FlatRecord {
+  # ConvertFrom-Json 이 돌려준 값이 단일 객체든 배열이든 중첩 배열이든
+  # 레코드를 하나씩만 목록에 넣는다.
+  param($Item, [System.Collections.ArrayList]$List)
+  if ($null -eq $Item) { return }
+  if ($Item -is [System.Array]) {
+    foreach ($i in $Item) { Add-FlatRecord -Item $i -List $List }
+    return
+  }
+  [void]$List.Add($Item)
+}
+
+function Read-LogRecords {
+  # 이동로그 JSON 을 항상 1차원 레코드 목록으로 읽는다.
+  # Windows PowerShell 5.1 의 ConvertFrom-Json 은 JSON 배열을 배열 하나(한 덩어리)로
+  # 내보내므로 그 결과를 @( ) 로 한 번 더 감싸면 목록이 한 겹 더 겹친다.
+  # 그 상태로 foreach 를 돌면 레코드 자리에 배열이 와서 경로가 수백 자로 붙어 버린다.
+  param([string]$Path)
+  $list = New-Object System.Collections.ArrayList
+  $raw = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 | ConvertFrom-Json
+  Add-FlatRecord -Item $raw -List $list
+  return ,$list
+}
+
+function Test-LogPath {
+  # 로그에 적힌 경로를 그대로 써도 되는지 본다. (배열로 붙은 값 · 빈 값 · 너무 긴 값을 거른다)
+  param($Value)
+  if ($null -eq $Value) { return $false }
+  $s = [string]$Value
+  if (-not $s) { return $false }
+  if ($s.Length -gt 250) { return $false }
+  if ($s.IndexOfAny([char[]]@(0, 10, 13)) -ge 0) { return $false }
+  try { return [System.IO.Path]::IsPathRooted($s) } catch { return $false }
 }`;
 
   function buildOrganize(rules) {
@@ -271,9 +306,18 @@ if ($moved.Count -gt 0) {
   $all = New-Object System.Collections.ArrayList
   if (Test-Path -LiteralPath $logPath) {
     try {
-      $prev = Get-Content -LiteralPath $logPath -Raw -Encoding UTF8 | ConvertFrom-Json
-      foreach ($r in @($prev)) { if ($r) { [void]$all.Add($r) } }
-    } catch { }
+      $prev = Read-LogRecords -Path $logPath
+      foreach ($r in $prev) { if ($r) { [void]$all.Add($r) } }
+    } catch {
+      # 기존 기록을 읽지 못해도 지우지 않는다. 덮어쓰기 전에 옆에 사본을 남긴다.
+      $bak = Join-Path $boxPath ('_S급직장인_이동로그.백업-' + (Get-Date).ToString('yyyyMMdd-HHmmss') + '.json')
+      try {
+        Copy-Item -LiteralPath $logPath -Destination $bak -Force -ErrorAction Stop
+        Write-Host ('  기존 기록을 읽지 못해 사본을 남겼습니다: ' + $bak) -ForegroundColor Yellow
+      } catch {
+        Write-Host '  기존 기록을 읽지 못했습니다. 새 기록만 저장합니다.' -ForegroundColor Yellow
+      }
+    }
   }
   foreach ($m in $moved) { [void]$all.Add($m) }
   try {
@@ -334,9 +378,9 @@ if (-not (Test-Path -LiteralPath $logPath)) {
   return
 }
 
-$records = @()
+$records = New-Object System.Collections.ArrayList
 try {
-  $records = @(Get-Content -LiteralPath $logPath -Raw -Encoding UTF8 | ConvertFrom-Json)
+  $records = Read-LogRecords -Path $logPath
 } catch {
   Write-Host ''
   Write-Host '  기록 파일을 읽지 못했습니다. 파일이 손상되지 않았는지 확인해 주세요.' -ForegroundColor Red
@@ -346,15 +390,21 @@ try {
 
 $todo = New-Object System.Collections.ArrayList
 $gone = 0
+$bad = 0
 foreach ($r in $records) {
-  if (-not $r) { continue }
-  if (-not $r.original -or -not $r.moved) { continue }
-  if (Test-Path -LiteralPath $r.moved) { [void]$todo.Add($r) } else { $gone = $gone + 1 }
+  if ($null -eq $r) { continue }
+  $movedPath = [string]$r.moved
+  $origPath = [string]$r.original
+  if (-not (Test-LogPath $movedPath) -or -not (Test-LogPath $origPath)) { $bad = $bad + 1; continue }
+  if (Test-Path -LiteralPath $movedPath -PathType Leaf) { [void]$todo.Add($r) } else { $gone = $gone + 1 }
 }
 
 Write-Host ('  기록 ' + $records.Count + '건 · 되돌릴 파일 ' + $todo.Count + '개')
 if ($gone -gt 0) {
   Write-Host ('  이미 자리를 옮긴 파일 ' + $gone + '개는 건너뜁니다.') -ForegroundColor DarkGray
+}
+if ($bad -gt 0) {
+  Write-Host ('  읽을 수 없는 기록 ' + $bad + '건은 건너뜁니다.') -ForegroundColor DarkGray
 }
 
 if ($todo.Count -eq 0) {
@@ -364,8 +414,10 @@ if ($todo.Count -eq 0) {
 }
 
 foreach ($t in $todo) {
-  $toDir = Split-Path -Parent $t.original
-  Write-Host ('   ' + (Split-Path -Leaf $t.moved) + '   ->   ' + $toDir) -ForegroundColor Gray
+  $origPath = [string]$t.original
+  if (-not (Test-LogPath $origPath)) { continue }
+  $toDir = Split-Path -Parent $origPath
+  Write-Host ('   ' + (Split-Path -Leaf ([string]$t.moved)) + '   ->   ' + $toDir) -ForegroundColor Gray
 }
 
 Write-Host ''
@@ -377,8 +429,15 @@ if (-not (Read-OneKey '  원래 자리로 되돌릴까요?  (Y 입력 = 되돌�
 $ok = 0
 $fail = 0
 foreach ($r in $todo) {
-  $origDir = Split-Path -Parent $r.original
-  $origName = Split-Path -Leaf $r.original
+  $movedPath = [string]$r.moved
+  $origPath  = [string]$r.original
+  if (-not (Test-LogPath $movedPath) -or -not (Test-LogPath $origPath)) {
+    $fail = $fail + 1
+    Write-Host ('   실패   ' + $movedPath + '   기록된 경로가 올바르지 않습니다.') -ForegroundColor Red
+    continue
+  }
+  $origDir = Split-Path -Parent $origPath
+  $origName = Split-Path -Leaf $origPath
   if (-not (Test-Path -LiteralPath $origDir -PathType Container)) {
     try { New-Item -ItemType Directory -Path $origDir -Force | Out-Null } catch { }
   }
@@ -394,8 +453,8 @@ foreach ($r in $todo) {
     continue
   }
   try {
-    Move-Item -LiteralPath $r.moved -Destination $dst -ErrorAction Stop
-    if ($dst -ne $r.original) {
+    Move-Item -LiteralPath $movedPath -Destination $dst -ErrorAction Stop
+    if ($dst -ne $origPath) {
       Write-Host ('   복원   ' + $origName + '   (같은 이름이 있어 ' + (Split-Path -Leaf $dst) + ' 로 저장)') -ForegroundColor Yellow
     } else {
       Write-Host ('   복원   ' + $origName) -ForegroundColor Green
@@ -410,8 +469,15 @@ foreach ($r in $todo) {
 # ---------- 남은 기록 정리 · 빈 _정리함 폴더 정리 ----------
 $remain = New-Object System.Collections.ArrayList
 foreach ($r in $records) {
-  if (-not $r) { continue }
-  if ($r.moved -and (Test-Path -LiteralPath $r.moved)) { [void]$remain.Add($r) }
+  if ($null -eq $r) { continue }
+  $movedPath = [string]$r.moved
+  if (-not $movedPath) { continue }
+  if (-not (Test-LogPath $movedPath)) {
+    # 확인할 수 없는 기록은 지우지 않고 그대로 남긴다.
+    [void]$remain.Add($r)
+    continue
+  }
+  if (Test-Path -LiteralPath $movedPath) { [void]$remain.Add($r) }
 }
 
 if ($remain.Count -eq 0) {
