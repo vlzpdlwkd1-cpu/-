@@ -2431,10 +2431,12 @@
     .dgo-fig figcaption{font-size:10px}
   }
 
-  /* ── v98: 서브 탭 11개 — 520px 아래는 4개, 그 위는 6개씩 (수리모드는 두 줄 허용) ── */
+  /* ── v98: 서브 탭 — 520px 아래는 4개, 그 위는 5개씩 (수리모드는 두 줄 허용) ──
+     v223 — 서브 탭이 15개가 되면서 PC 창모드도 5열 × 3줄이면 한눈에 들어옵니다.
+     두 줄 탭(.nav-2l)의 글씨 크기를 따로 줄이지 않습니다 — 다른 탭과 같은 크기·굵기로 통일. */
   @media (max-width:520px){ #page-info .itabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))} }
-  @media (min-width:521px){ #page-info .itabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))} }
-  #page-info .itab.nav-2l{white-space:normal;line-height:1.12;font-size:9px;letter-spacing:-.06em;padding:5px 1px}
+  @media (min-width:521px){ #page-info .itabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))} }
+  #page-info .itab.nav-2l{white-space:normal;line-height:1.16;letter-spacing:-.03em;padding:5px 1px}
   #page-info .itab .nw{display:inline-block}
 
   /* ── v98: 사진 대신 One UI 목업(SVG) — 누르면 라이트박스에서 크게 ── */
@@ -4740,16 +4742,26 @@
     .mn-add{padding:0 8px;font-size:10px}
   }
 
-  /* 창이 아주 낮을 때(미니창 360×560 · 작은 팝업) — 하위 탭 4줄이 화면 절반을 먹지 않게
-     한 줄 가로 스크롤로 바꾸고, 안내줄을 접어 카드 자리를 넓힙니다. */
+  /* 창이 아주 낮을 때 — 안내줄을 접어 카드 자리를 넓힙니다. */
   @media (max-height:660px){
     .mn-sub{display:none}
+  }
+  /* v223 — 가로 스크롤로 줄이는 건 '좁은 미니창'(폭 520 이하)에서만.
+     PC 창모드(폭 521 이상)에서 이 규칙이 걸리면 15개 탭이 한 줄에 늘어서며
+     오른쪽 5개(보안솔루션해제·워치번호공유·유심 각인·워치충전·용어집)가 잘려 안 보였습니다. */
+  @media (max-height:660px) and (max-width:520px){
     #page-info .itabs{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
       scrollbar-width:none;-webkit-overflow-scrolling:touch}
     #page-info .itabs::-webkit-scrollbar{display:none}
     #page-info .itab{flex:0 0 auto;min-width:52px;white-space:nowrap;font-size:10px;padding:6px 8px}
     #page-info .itab.nav-2l{white-space:nowrap;line-height:1.1}
     #page-info .itab .nw{display:inline}
+  }
+  /* v223 — PC 창모드에서 창 높이가 낮아도 15개 탭이 한눈에: 5열 × 3줄, 여백만 살짝 컴팩트하게 */
+  @media (max-height:660px) and (min-width:521px){
+    #page-info .itabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:3px}
+    #page-info .itab{padding:4px 2px}
+    #page-info .itab.nav-2l{padding:3px 1px;line-height:1.1}
   }
   /* 현장 퀵 뷰 바(폭 600px 이하)가 마지막 카드를 가리지 않게 */
   @media (max-width:600px){
@@ -5644,6 +5656,65 @@
     #isub-wcharge .wc-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
     #isub-wcharge .wc-nm{font-size:8.6px}
   }
+
+  /* ══════════ v223 — 워치 충전: PC에서도 기종 칩 + 큰 카드 + 충전기 확대 팝업 ══════════
+     · PC(폭 700 이상)도 기종 칩을 숨기지 않습니다. 기본은 [전체 표], 칩을 누르면 큰 카드.
+     · [전체 표] 매트릭스에서 충전기 사진·이름을 누르면 큰 사진 + 기종별 등급 팝업이 열립니다. */
+  #isub-wcharge.wc-cards .wc-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+  #isub-wcharge.wc-cards .wc-nm{font-size:10px}
+  #isub-wcharge.wc-cards .wc-tg{font-size:7.6px;padding:0 4px}
+  #isub-wcharge.wc-cards .wc-ph{max-width:172px;margin:0 auto}
+  #isub-wcharge.wc-cards .wc-group{padding:9px 10px 10px}
+
+  /* 누를 수 있는 충전기 머리(전체 표) */
+  #isub-wcharge .wc-tbl thead th[data-wcm],
+  #isub-wcharge .wc-mtbl thead th[data-wcm]{cursor:zoom-in}
+  #isub-wcharge .wc-tbl thead th[data-wcm]:hover,
+  #isub-wcharge .wc-tbl thead th[data-wcm]:focus-visible{background:#E4EFFF}
+  #isub-wcharge .wc-tbl thead th[data-wcm]:focus-visible{
+    outline:2px solid rgba(30,86,196,.55);outline-offset:-2px}
+
+  /* ── 충전기 크게 보기 팝업 (화면 전체를 덮는 모달 · 바탕/닫기 클릭으로 닫힘) ──
+     다른 모달과 같은 방식으로 #page-info 밖(문서 끝)에 두어 화면 위에 뜹니다. */
+  .wc-modal{position:fixed;inset:0;z-index:9993;display:flex;align-items:center;justify-content:center;padding:16px}
+  .wc-modal[hidden]{display:none!important}
+  .wc-modal-bg{position:absolute;inset:0;background:rgba(9,14,24,.62)}
+  .wc-modal-in{
+    position:relative;width:min(440px,100%);max-height:min(92vh,720px);overflow:auto;overscroll-behavior:contain;
+    background:#fff;border-radius:18px;box-shadow:0 28px 66px -22px rgba(9,20,45,.72);
+    padding:14px 15px 16px;scrollbar-width:thin;
+  }
+  .wc-modal-x{
+    position:absolute;top:10px;right:10px;z-index:2;height:28px;padding:0 12px;border-radius:999px;
+    border:1px solid rgba(30,86,196,.22);background:rgba(255,255,255,.94);color:var(--ink-dim);
+    font:inherit;font-size:11px;font-weight:900;letter-spacing:-.02em;cursor:pointer;
+  }
+  .wc-modal-x:active{background:#EAF1FE}
+  .wc-modal-x:focus-visible{outline:2px solid rgba(30,86,196,.55);outline-offset:2px}
+  .wc-mfig{margin:4px auto 9px;display:flex;align-items:center;justify-content:center}
+  .wc-mfig img{display:block;width:200px;height:200px;max-width:100%;object-fit:contain}
+  .wc-mfig .wc-noimg{
+    display:flex;align-items:center;justify-content:center;width:200px;height:200px;max-width:100%;
+    border:1px dashed #C9D3E3;border-radius:14px;color:#8B97AA;
+    font-size:11px;font-weight:900;line-height:1.3;letter-spacing:-.03em;text-align:center;
+  }
+  .wc-mhd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 2px 8px;border-bottom:1px dashed rgba(30,86,196,.2)}
+  .wc-mhd b{font-size:15px;font-weight:900;color:var(--ink);letter-spacing:-.03em}
+  .wc-mkd{font-size:10px;font-weight:800;color:var(--ink-faint);letter-spacing:-.02em}
+  .wc-mhd .wc-tg{font-size:8.4px;padding:1px 4px}
+  .wc-mlist{display:flex;flex-direction:column;gap:4px;padding-top:8px}
+  .wc-mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px;
+    padding:6px 8px;border-radius:10px;background:#F7FAFF;border:1px solid rgba(30,86,196,.10)}
+  .wc-mrow b{font-size:11.5px;font-weight:900;color:var(--ink);letter-spacing:-.03em}
+  .wc-mrow b i{display:block;margin-top:1px;font-style:normal;font-size:9px;font-weight:700;
+    color:var(--ink-faint);letter-spacing:-.02em}
+  .wc-mrow .wc-b{font-size:9.4px;padding:2px 7px}
+  .wc-mnote{grid-column:1 / -1;font-style:normal;font-size:9.2px;font-weight:700;color:var(--ink-dim);
+    letter-spacing:-.02em;line-height:1.4;word-break:keep-all}
+  .wc-mrow.g-f{background:#F3FBF6;border-color:#C6E4D2}
+  .wc-mrow.g-n{background:#F4F8FF;border-color:#C9D8F2}
+  .wc-mrow.g-s{background:#FFFAEA;border-color:#EEDDA6}
+  .wc-mrow.g-x{background:#FEF4F6;border-color:#F3C7D1}
 </style>
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
 <style>
@@ -8904,7 +8975,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v222';
+  var VER = 'v223';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -12087,6 +12158,15 @@ window.__SB_DATA__ = {"repair-prices":[
   <button class="dgo-lb-x" type="button" id="dgoLbX">닫기</button>
 </div>
 
+<!-- 05 워치 충전 · 충전기 크게 보기 (v223 — 매트릭스에서 사진·이름을 누르면 큰 사진 + 기종별 등급) -->
+<div class="wc-modal" id="wcModal" hidden role="dialog" aria-modal="true" aria-labelledby="wcModalName">
+  <div class="wc-modal-bg" data-wcm-close></div>
+  <div class="wc-modal-in" role="document">
+    <button class="wc-modal-x" type="button" id="wcModalX" data-wcm-close aria-label="닫기">✕ 닫기</button>
+    <div id="wcModalBody"></div>
+  </div>
+</div>
+
 <!-- 앱 정보 카드 — 초대코드를 통과한 메인 화면에서 좌측 상단 '똑똑수첩'을 누르면 뜹니다 -->
 <div class="amodal" id="aboutModal" hidden>
   <div class="am-box" role="dialog" aria-modal="true" aria-labelledby="amName">
@@ -12095,7 +12175,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v222</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v223</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -12198,7 +12278,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v222';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v223';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12209,10 +12289,12 @@ window.__SB_DATA__ = {"repair-prices":[
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.2 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.3 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🔋 워치 무선 충전 호환성 — 충전기 17종 × 워치 5기종 (05 유용한 정보)'
+    '🪟 창모드에서 05 서브 탭 15개가 한눈에 (보안솔루션해제 ~ 서비스 용어집)',
+    '🔤 두 줄 탭(보안솔루션해제·워치번호공유·유심 각인·워치충전) 글씨를 다른 탭과 같게',
+    '🔋 워치 충전 — PC에서도 기종 칩 · 충전기를 누르면 큰 사진 + 기종별 등급'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -21868,7 +21950,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v222';
+  var PING_VER = 'v223';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -24414,6 +24496,9 @@ window.VisitPing = (function(){
      행 순서: Ultra2 / Watch9 / Watch7,8 / Watch5,6 / Watch4
    · 폰·미니창(폭 700 미만): 기종 칩 → 배지별 결과 카드. [전체 표] 는 가로 스크롤 매트릭스
    · PC 위젯·큰 창(폭 700 이상): 충전기 17열 × 워치 5행 매트릭스 한 판
+   · v223 — PC에서도 기종 칩을 숨기지 않습니다. PC 기본은 [전체 표](17열 매트릭스)이고,
+     칩을 누르면 모바일과 같은 큰 썸네일 카드로 바뀝니다. 매트릭스에서는 충전기 사진·이름을
+     누르면 큰 사진 + 기종별 등급 팝업(#wcModal)이 열립니다(바탕·닫기 클릭으로 닫힘).
    · 충전기 사진은 img/wcharge/ 의 200×200 정규화 썸네일입니다(SMAPP·D2W 는 사진 없음).
    · 이 화면은 읽기 전용입니다 — 입력·선택은 이 기기 안에서만 쓰고 어디로도 보내지 않습니다. */
 (function(){
@@ -24467,9 +24552,13 @@ window.VisitPing = (function(){
   var bodyEl = document.getElementById('wcBody');
   var legendEl = document.getElementById('wcLegend');
   var coverEl = document.getElementById('wcCover');
+  var modalEl = document.getElementById('wcModal');
+  var modalBody = document.getElementById('wcModalBody');
 
-  /* 기본은 폰에서 가장 많이 보는 Watch7,8 — 칩을 누르면 그 기종만 봅니다. */
+  /* 기본은 폰에서 가장 많이 보는 Watch7,8 — 칩을 누르면 그 기종만 봅니다.
+     PC(폭 700 이상)는 기본이 [전체 표] 이고, 칩을 한 번 누르면 그 선택을 지킵니다(v223). */
   var state = { watch:'w78', q:'' };
+  var picked = false;         /* 사용자가 칩을 직접 눌렀는지 */
 
   function esc(s){
     return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
@@ -24541,18 +24630,19 @@ window.VisitPing = (function(){
     return hay.indexOf(q) >= 0;
   }
 
-  /* ── 폰: 배지별 결과 카드 ── */
-  function renderMobile(){
+  /* ── [전체 표] (폰·미니창): 워치 5행 × 충전기 17열 가로 스크롤 매트릭스 ── */
+  function renderAll(){
+    sumEl.innerHTML = '<span class="wc-sumk">전체 호환성 표</span>' +
+      '<span class="wc-sumn">' + MODELS.length + '종 × ' + WATCHES.length + '기종 · 옆으로 넘겨 보세요' +
+      ' · 사진을 누르면 크게</span>';
+    bodyEl.innerHTML = mobileMatrix(norm(state.q));
+  }
+
+  /* ── 기종 하나: 배지별 결과 카드(폰·PC 모두 같은 카드, PC는 폭이 넓어 사진이 큼) ── */
+  function renderCards(){
     var idx = -1, i;
     for(i = 0; i < WATCHES.length; i++) if(WATCHES[i].id === state.watch) idx = i;
     var q = norm(state.q);
-
-    if(state.watch === 'all'){                 /* 전체 표(가로 스크롤 매트릭스) */
-      sumEl.innerHTML = '<span class="wc-sumk">전체 호환성 표</span>' +
-        '<span class="wc-sumn">' + MODELS.length + '종 × ' + WATCHES.length + '기종 · 옆으로 넘겨 보세요</span>';
-      bodyEl.innerHTML = mobileMatrix(q);
-      return;
-    }
 
     var list = MODELS.map(function(m, n){ return { m:m, v:m.r[idx], ord:n }; })
       .filter(function(x){ return hit(x.m, q); });
@@ -24596,7 +24686,9 @@ window.VisitPing = (function(){
     return '<div class="wc-mwrap"><table class="wc-mtbl">' +
       '<thead><tr><th class="m-rowh">구분</th>' +
         head.map(function(m){
-          return '<th>' + (m.img ? imgHTML(m, 'm-thimg') : '<span class="m-thimg"></span>') +
+          return '<th class="wc-mh" data-wcm="' + m.id + '" role="button" tabindex="0" title="' +
+            esc(m.name) + ' 크게 보기">' +
+            (m.img ? imgHTML(m, 'm-thimg') : '<span class="m-thimg"></span>') +
             '<span class="m-mn">' + esc(m.name) + '</span></th>';
         }).join('') +
       '</tr></thead><tbody>' +
@@ -24614,7 +24706,7 @@ window.VisitPing = (function(){
     var q = norm(state.q);
     var head = MODELS.filter(function(m){ return hit(m, q); });
     sumEl.innerHTML = '<span class="wc-sumk">전체 호환성 표</span>' +
-      '<span class="wc-sumn">' + MODELS.length + '종 충전기 × ' + WATCHES.length + '기종 · 칸 색으로 바로 판단</span>';
+      '<span class="wc-sumn">' + MODELS.length + '종 충전기 × ' + WATCHES.length + '기종 · 사진·이름을 누르면 크게</span>';
 
     if(!head.length){
       bodyEl.innerHTML = '<div class="wc-empty"><b>검색 결과가 없습니다</b><br>다른 모델명으로 찾아보세요 — 예: EP-P5400, OR825, 배터리</div>';
@@ -24625,7 +24717,8 @@ window.VisitPing = (function(){
       '<colgroup><col class="c0">' + head.map(function(){ return '<col>'; }).join('') + '</colgroup>' +
       '<thead><tr><th class="c0">구분</th>' +
         head.map(function(m){
-          return '<th scope="col">' +
+          return '<th scope="col" class="wc-mh" data-wcm="' + m.id + '" role="button" tabindex="0" title="' +
+            esc(m.name) + ' 크게 보기">' +
             '<span class="th-ph">' + (m.img ? imgHTML(m) : '<span class="wc-noimg">이미지<br>없음</span>') + '</span>' +
             '<span class="th-nm">' + esc(m.name) + '</span>' +
             '<span class="th-kd">' + esc(m.kind) + '</span>' +
@@ -24644,10 +24737,61 @@ window.VisitPing = (function(){
 
   function render(){
     var wide = isWide();
-    root.classList.toggle('wc-wide', wide);
-    if(chipsEl) chipsEl.style.display = wide ? 'none' : '';
-    if(legendEl) legendEl.className = 'wc-legend' + (wide ? ' wide' : '');
-    if(wide) renderWidget(); else renderMobile();
+    if(!picked) state.watch = wide ? 'all' : 'w78';     /* PC 기본 = 전체 표, 폰 기본 = Watch7,8 */
+    var matrix = (state.watch === 'all');
+    root.classList.toggle('wc-wide', wide && matrix);
+    root.classList.toggle('wc-cards', !matrix);
+    if(chipsEl){
+      chipsEl.style.display = '';                       /* v223 — PC에서도 기종 칩은 늘 보입니다 */
+      chipsEl.innerHTML = chipsHTML();                  /* 기본 선택(폰 Watch7,8 · PC 전체 표)도 칩에 반영 */
+    }
+    if(legendEl) legendEl.className = 'wc-legend' + (wide && matrix ? ' wide' : '');
+    if(!matrix) renderCards();
+    else if(wide) renderWidget();
+    else renderAll();
+  }
+
+  /* ── 충전기 크게 보기 팝업 ── */
+  function modelById(id){
+    var hitM = null;
+    MODELS.forEach(function(m){ if(m.id === id) hitM = m; });
+    return hitM;
+  }
+  function modalHTML(m){
+    var rows = WATCHES.map(function(w, i){
+      var v = V[m.r[i]];
+      return '<div class="wc-mrow g-' + v.cls + '">' +
+        '<b>' + esc(w.name) + '<i>' + esc(w.full) + '</i></b>' +
+        '<span class="wc-b ' + v.cls + '"><i>' + v.g + '</i>' + v.t + '</span>' +
+        '<em class="wc-mnote">' + esc(v.note) + '</em>' +
+      '</div>';
+    }).join('');
+    return '<figure class="wc-mfig">' +
+        (m.img ? '<img src="' + m.img + '" alt="' + esc(m.name) + '" decoding="async" ' +
+          'onerror="window.__wcImgErr&&window.__wcImgErr(this)">'
+          : '<span class="wc-noimg">이미지 없음</span>') +
+      '</figure>' +
+      '<div class="wc-mhd"><b id="wcModalName">' + esc(m.name) + '</b>' +
+        '<span class="wc-mkd">' + esc(m.kind) + ' · ' + esc(m.note) + '</span>' + tagHTML(m) +
+      '</div>' +
+      '<div class="wc-mlist">' + rows + '</div>';
+  }
+  function openModal(id){
+    var m = modelById(id);
+    if(!m || !modalEl || !modalBody) return;
+    modalBody.innerHTML = modalHTML(m);
+    modalEl.hidden = false;
+    modalEl.setAttribute('data-model', m.id);
+    root.classList.add('wc-mopen');
+    var x = document.getElementById('wcModalX');
+    if(x && x.focus){ try{ x.focus(); }catch(e){} }
+  }
+  function closeModal(){
+    if(!modalEl || modalEl.hidden) return;
+    modalEl.hidden = true;
+    modalEl.removeAttribute('data-model');
+    if(modalBody) modalBody.innerHTML = '';
+    root.classList.remove('wc-mopen');
   }
 
   function bind(){
@@ -24655,8 +24799,25 @@ window.VisitPing = (function(){
       var b = e.target.closest ? e.target.closest('.wc-chip') : null;
       if(!b) return;
       state.watch = b.getAttribute('data-w');
-      chipsEl.innerHTML = chipsHTML();
+      picked = true;
       render();
+    });
+    /* 충전기 머리(사진·이름)를 누르면 크게 보기 / 바탕·닫기 버튼을 누르면 닫기 */
+    if(modalEl) modalEl.addEventListener('click', function(e){
+      if(e.target && e.target.closest && e.target.closest('[data-wcm-close]')) closeModal();
+    });
+    document.addEventListener('click', function(e){
+      var h = e.target && e.target.closest ? e.target.closest('[data-wcm]') : null;
+      if(!h) return;
+      openModal(h.getAttribute('data-wcm'));
+    });
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Escape'){ closeModal(); return; }
+      var a = document.activeElement;
+      if((e.key === 'Enter' || e.key === ' ') && a && a.getAttribute && a.getAttribute('data-wcm')){
+        e.preventDefault();
+        openModal(a.getAttribute('data-wcm'));
+      }
     });
     if(qEl){
       qEl.value = state.q;
@@ -24686,7 +24847,6 @@ window.VisitPing = (function(){
   });
 
   if(coverEl) coverEl.textContent = '충전기 ' + MODELS.length + '종 · 워치 ' + WATCHES.length + '기종';
-  if(chipsEl) chipsEl.innerHTML = chipsHTML();
   if(legendEl) legendEl.innerHTML = legendHTML();
   bind();
   render();
@@ -24694,7 +24854,22 @@ window.VisitPing = (function(){
   /* 자동 점검용 — 화면을 읽기만 합니다 */
   window.__wcharge = {
     state: function(){ return { watch:state.watch, q:state.q, wide:isWide() }; },
-    setWatch: function(w){ state.watch = w; if(chipsEl) chipsEl.innerHTML = chipsHTML(); render(); },
+    setWatch: function(w){ state.watch = w; picked = true; render(); },
+    openModel: function(id){ openModal(id); },
+    closeModal: function(){ closeModal(); },
+    modal: function(){
+      if(!modalEl) return null;
+      return {
+        open: !modalEl.hidden,
+        model: modalEl.getAttribute('data-model') || '',
+        title: (document.getElementById('wcModalName') || {}).innerText || '',
+        rows: Array.prototype.map.call(modalBody.querySelectorAll('.wc-mrow'), function(r){
+          return (r.innerText || '').replace(/\s+/g, ' ').trim();
+        }),
+        imgW: (function(){ var i = modalBody.querySelector('img');
+          return i ? Math.round(i.getBoundingClientRect().width) : 0; })()
+      };
+    },
     setQ: function(v){ state.q = String(v == null ? '' : v); if(qEl) qEl.value = state.q; render(); },
     counts: function(w){ return countFor(w || state.watch); },
     total: function(){ return { models:MODELS.length, watches:WATCHES.length }; },
@@ -28736,9 +28911,9 @@ window.VisitPing = (function(){
     /* v221 — 같은 이유로 v219 제보 줄을 내리고 액정·단품 줄을 올렸습니다(줄 수 6개 그대로). */
     /* v221 — 전면 액정과 옥타 단품수리는 대체 수리: 동시 합산 방지 (배포 노트) */
     { tag: '수정', cls: '', text: '액정과 옥타 단품수리 동시 합산 방지', tab: 'repair' },
-    /* v222 — 줄 수 5개 유지: 가장 오래된 v220 리퍼 줄을 내리고 이번 판(워치 충전) 줄을 올립니다.
+    /* v223 — 줄 수 5개 유지: v222 워치 충전 줄을 이번 판(창모드 탭·충전기 크게 보기)으로 바꿔 올립니다.
        (줄이 6개가 되면 홈 카드(위젯 860×760)가 한 화면을 넘겨 스크롤이 생깁니다) */
-    { tag: '추가', cls: 'doc', text: '워치 무선 충전 호환성 17종 × 5기종', tab: 'info', name: '유용한 정보', sub: 'wcharge' }
+    { tag: '수정', cls: '', text: '창모드 탭 15개 한눈에 · 충전기 크게 보기', tab: 'info', name: '유용한 정보', sub: 'wcharge' }
   ];
 
   /* ── v144 · 단가 변경 내역 (data/price-changes.json) ──
