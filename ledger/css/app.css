@@ -156,9 +156,11 @@ b{font-weight:700}
 .col-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .col-title{font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:.01em}
 .col-plus{
+  position:relative;
   width:30px;height:30px;margin:-4px -4px -4px 0;border-radius:10px;
   display:grid;place-items:center;color:var(--ink-3);background:var(--line-2);
 }
+.col-plus::before{content:"";position:absolute;inset:-7px}
 .col-plus svg{width:16px;height:16px}
 .col-plus:active{background:#E6E9EE}
 .col-total{
@@ -249,7 +251,7 @@ b{font-weight:700}
 .memo-actions{margin-left:auto;display:flex;gap:4px}
 .memo-actions button{
   font-size:11.5px;font-weight:600;color:var(--ink-2);
-  padding:6px 8px;border-radius:8px;min-height:30px;
+  padding:7px 9px;border-radius:8px;min-height:32px;
 }
 .memo-actions button:active{background:var(--line-2)}
 
