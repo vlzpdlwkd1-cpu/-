@@ -135,7 +135,10 @@
     SB.get('price-changes').then(function(d){
       PC_META = (d && typeof d === 'object') ? d : {};
       var raw = Array.isArray(PC_META.changes) ? PC_META.changes : [];
-      PC_LIST = raw.filter(function(c){ return c && (c.model || c.name); });
+      PC_LIST = raw.filter(function(c){ return c && (c.model || c.name); })
+        /* v220 — 리퍼 비용을 화면에서 빼었으므로 홈 '단가 변동' 펼치기에도 리퍼 행은 넣지 않습니다.
+           (기록 자체는 data/price-changes.json 에 그대로 남습니다) */
+        .filter(function(c){ return String(c.part || '').indexOf('리퍼') < 0; });
       PC_STATE = 'ok';
       renderUpd();
     }).catch(function(){
