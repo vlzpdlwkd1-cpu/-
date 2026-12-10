@@ -6,6 +6,10 @@
    · v228 — "쪼끔만 더 작게, 예상수리비용안내보단 크게": 가로 76mm·글씨 크기·선명도는 그대로 두고
      세로만 155.3mm → 약 125mm 로 줄였습니다(불량증상 34→22mm · 서명 16→12.5mm · 라벨 줄 10.5→8.6mm ·
      아래 절단 여백 6→3.5mm · 칸 상하 패딩).
+   · v2210 — 80mm 실물 감열지에서 왼쪽 외곽 테두리(3px)가 잘려 나온다는 현장 제보(실물 감열지 사진):
+     80mm 프린터의 실제 인쇄 가능 폭은 좌우 hardware 여백 약 4mm 씩을 뺀 72mm 입니다.
+     종이를 76mm → 72mm 로 줄이고 @page 여백을 위 2mm · 좌우 4mm · 아래 6mm 로 바꿨습니다
+     (js/receipt.js 예상수리비 감열지와 같은 안전 여백). 글씨 크기는 한 자리도 바꾸지 않았습니다.
    · 02 예상수리비 [🖨️ 감열 출력] 옆의 [🧾 원불 출력]이 이 창을 엽니다.
      (어느 화면에서든 `data-wb-open` 이 붙은 버튼이면 이 창을 엽니다 — 자리를 옮겨도 코드는 그대로)
    · 동료가 "원불 출력 해주세요"로 제보한 엑셀 양식을 그대로 옮겼습니다:
@@ -13,7 +17,8 @@
        / 휴대폰 개통일·제조라벨 확인(월·일 · Y/N) / 불량증상 / 하단 두 줄 문구
      · v227 — 서명란은 `내근팀장 | 지원팀장`, Y/N 아래 작은 글씨는 `지원팀장 작성`.
    · 본인이 적는 칸은 왼쪽(폰·미니창은 위), 종이 미리보기는 그 옆(아래)에 두고 적는 대로 바로 그립니다.
-   · 종이는 80mm 감열지(인쇄 폭 76mm — 80mm 용지에서 여백 1.5mm 씩) 기준입니다. 글자·표 선은 순수 검정(#000), 굵게 —
+   · 종이는 80mm 감열지(인쇄 폭 72mm — 80mm 용지에서 좌우 여백 4mm 씩, 프린터가 실제로 찍는 폭) 기준입니다.
+     글자·표 선은 순수 검정(#000), 굵게 —
      감열 프린터에서 회색·가는 선이 흐리게 찍히지 않게 js/receipt.js(예상수리비 감열지)와 같은 규칙입니다.
    · A4 로도 찍을 수 있습니다([📄 A4 인쇄]) — @page 만 A4 로 바꾸고 종이 폭·글자를 함께 키웁니다.
    · 센터명·CSP 명만 이 기기에 남깁니다(localStorage sangteol.wonbul.v1) — 접수번호·자재코드는 남기지 않습니다.
@@ -167,8 +172,9 @@
   }
 
   /* ── 인쇄 ──
-     · 80mm: @page size:80mm auto · 여백 1.5mm 좌우 / 위 1.5mm / 아래 6mm
-       (v227 — 80mm 용지 폭을 남기지 않고 76mm 를 꽉 채웁니다. 아래 6mm 는 절단선 여유)
+     · 80mm: @page size:80mm auto · 여백 좌우 4mm / 위 2mm / 아래 6mm
+       (v2210 — 80mm 프린터의 인쇄 가능 폭 72mm 에 맞춰 종이를 72mm 로. 좌우 4mm 는 hardware 여백이라
+        외곽 3px 테두리가 잘리지 않습니다. 아래 6mm 는 절단선 여유)
      · A4  : @page size:A4 · 여백 12mm — 종이와 글자를 함께 키워 한 장에 깔끔하게 (js/app.css 의 body.wb-print-a4)
      · body.wb-print 가 붙은 동안에는 이 창의 종이만 찍힙니다. afterprint 로 되돌립니다. */
   function doPrint(a4){
@@ -184,7 +190,7 @@
     }
     pageStyle.textContent = a4
       ? '@page{size:A4;margin:12mm}@media print{html,body{width:auto}}'
-      : '@page{size:80mm auto;margin:1.5mm 1.5mm 6mm}@media print{html,body{width:77mm}}';
+      : '@page{size:80mm auto;margin:2mm 4mm 6mm}@media print{html,body{width:72mm}}';
     var off = function(){
       document.body.classList.remove('wb-print');
       document.body.classList.remove('wb-print-a4');

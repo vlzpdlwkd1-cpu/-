@@ -5859,8 +5859,11 @@
      (-webkit-text-stroke) · 고딕(Malgun Gothic) · 자간/줄간격을 조여 빽빽하게 하지 않고 또렷하게.
      v228 — "원불출력 쪼끔만 더 작게, 예상수리비용안내보단 크게": 가로 폭·글씨 크기·선명도는 v227 그대로 두고
      세로만 155.3mm → 약 122mm 로 줄였습니다(불량증상 34→21mm · 서명 16→12.5mm · 라벨 줄 10.5→8.6mm ·
-     아래 절단 여백 6→4mm · 각 칸 상하 패딩). 글씨는 한 자리도 줄이지 않았습니다. */
-  .wb-paper{width:76mm;max-width:100%;margin:0 auto;background:#fff;padding:1.5mm 0 3.5mm;color:#000!important;
+     아래 절단 여백 6→4mm · 각 칸 상하 패딩). 글씨는 한 자리도 줄이지 않았습니다.
+     v2210 — 80mm 실물 프린터에서 왼쪽 외곽 테두리가 잘리는 제보: 프린터의 실제 인쇄 가능 폭이 72mm 라서
+     종이를 76mm → 72mm 로 줄이고 좌우 1mm 안쪽 여유(padding)를 두었습니다(box-sizing:border-box).
+     글씨 크기·칸 높이는 그대로이고, 라벨 '휴대폰 개통일/제조라벨 확인' 만 .78em 으로 줄였습니다. */
+  .wb-paper{width:72mm;max-width:100%;margin:0 auto;background:#fff;padding:1.5mm 1mm 3.5mm;box-sizing:border-box;color:#000!important;
     font-family:'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR',sans-serif;
     font-size:13.5px;font-weight:800;line-height:1.4;font-variant-numeric:tabular-nums;letter-spacing:0;
     -webkit-print-color-adjust:exact;print-color-adjust:exact;
@@ -5880,7 +5883,7 @@
   .wbt .wb-hd{text-align:center;font-size:.86em;font-weight:800;line-height:1.24;letter-spacing:-.02em;padding:.9mm .25mm}
   .wbt .wb-sign{height:12.5mm}
   .wbt .wb-l{text-align:center;font-size:.94em;font-weight:800;letter-spacing:-.03em;line-height:1.24;height:8.6mm}
-  .wbt .wb-l2{font-size:.9em;line-height:1.26;height:auto}
+  .wbt .wb-l2{font-size:.78em;line-height:1.25;letter-spacing:-.06em;height:auto;padding:.9mm .25mm}
   .wbt .wb-v{text-align:center;font-size:1em;font-weight:800;letter-spacing:0}
   .wbt .wb-code{letter-spacing:0;font-variant-numeric:tabular-nums}
   .wbt .wb-half{line-height:1.32;padding:1.4mm .6mm 1.7mm;height:12.5mm}
@@ -5914,7 +5917,8 @@
     body.wb-print .wb-scroll{display:block!important;overflow:visible!important;max-height:none!important;
       padding:0!important;background:#fff!important}
     body.wb-print .wb-prev{margin:0!important}
-    /* v227 — 80mm 용지에서 좌우 여백 1.5mm 씩만 두고 76mm 를 꽉 채웁니다 */
+    /* v2210 — 80mm 용지의 실제 인쇄 가능 폭 72mm 에 맞춰 종이를 72mm 로 (좌우 4mm 는 프린터 여백).
+       좌우 1mm padding 안쪽 여유를 두어 외곽 3px 테두리가 잘리지 않습니다. */
     /* v227 보완 — 감열지 선명도: 모든 글자 순수 검정 · 색 보정 끔 · 획을 조금 두껍게 · 칸 선 굵게 */
     body.wb-print .wb-paper,
     body.wb-print .wb-paper *{color:#000!important;-webkit-print-color-adjust:exact!important;
@@ -5930,8 +5934,10 @@
     body.wb-print .wb-hd,
     body.wb-print .wb-vs{-webkit-text-stroke:.45px #000!important}
     body.wb-print .wb-sub{-webkit-text-stroke:.35px #000!important}
-    body.wb-print .wb-paper{width:76mm!important;max-width:none!important;margin:0 auto!important;
-      padding:1.5mm 0 3.5mm!important;box-shadow:none!important}
+    /* v2210 — 좁은 라벨('휴대폰 개통일 / 제조라벨 확인')은 글씨가 작아지므로 획을 얇게 */
+    body.wb-print .wb-l2{-webkit-text-stroke:.28px #000!important}
+    body.wb-print .wb-paper{width:72mm!important;max-width:none!important;margin:0 auto!important;
+      padding:1.5mm 1mm 3.5mm!important;box-sizing:border-box!important;box-shadow:none!important}
     /* A4 — 종이 폭을 150mm 로 넓히고 글자도 함께 키움(칸 높이는 em 이라 같이 커집니다) */
     body.wb-print-a4 .wb-paper{width:150mm!important;font-size:18.5px!important}
   }
@@ -9195,7 +9201,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v229';
+  var VER = 'v2210';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -12424,7 +12430,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v229</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2210</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -12599,7 +12605,7 @@ window.__SB_DATA__ = {"repair-prices":[
         <p class="wb-fnote">CSP 명은 이 기기에 저장됩니다 — 다음에 열면 자동으로 채워집니다. 개통일을 비워 두면 종이에 빈칸으로 나와 손으로 적을 수 있습니다.</p>
       </div>
       <div class="wb-prev">
-        <div class="wb-ph"><b>출력 미리보기</b><em>80mm 감열지 · 인쇄 폭 76mm</em></div>
+        <div class="wb-ph"><b>출력 미리보기</b><em>80mm 감열지 · 인쇄 폭 72mm(좌우 4mm 여백)</em></div>
         <div class="wb-paper" id="wbPaper"></div>
       </div>
     </div>
@@ -12608,7 +12614,7 @@ window.__SB_DATA__ = {"repair-prices":[
       <button class="wb-b" type="button" id="wbPrintA4">📄 A4 인쇄</button>
       <button class="wb-b" type="button" id="wbClose">닫기</button>
     </div>
-    <p class="wb-tip">💡 흐리게 나오면 프린터 [속성]에서 인쇄 농도(진하기)를 높여 주세요 · 용지는 80mm 감열지(좌우 여백 1.5mm 씩), 없으면 A4 로도 찍힙니다.</p>
+    <p class="wb-tip">💡 흐리게 나오면 프린터 [속성]에서 인쇄 농도(진하기)를 높여 주세요 · 용지는 80mm 감열지(좌우 여백 4mm 씩 · 인쇄 폭 72mm), 없으면 A4 로도 찍힙니다.</p>
   </div>
 </div>
 
@@ -12616,7 +12622,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v229';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2210';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12627,11 +12633,12 @@ window.__SB_DATA__ = {"repair-prices":[
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.9 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.10 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🧾 동시 교체 금액을 한눈에 — \'공임 통합 -36,000원\' 대신 \'부품 합계 1,401,000원 + 통합 공임 +48,000원\'으로 표시',
-    '📋 안내 복사·퀵 뷰 합계도 같은 기준(+통합 공임)으로 통일 — 금액은 하나도 바뀌지 않음'
+    '⚡ 퀵 뷰 동시 교체 칩도 \'동시교체하면 -36,000원\' 대신 \'동시교체 공임 +48,000원\'으로 통일 — 02·합계 바와 같은 기준(금액은 그대로)',
+    '🖨️ 80mm 원불 출력 — 종이가 인쇄 폭을 넘어 왼쪽 테두리가 잘리던 문제를 고쳤습니다(종이 76mm → 72mm · 좌우 4mm 여백)',
+    '🏷️ 원불 확인서 \'휴대폰 개통일 / 제조라벨 확인\' 라벨 글씨를 줄여 칸 안에 깔끔하게'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -22429,7 +22436,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v229';
+  var PING_VER = 'v2210';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -22731,6 +22738,10 @@ window.VisitPing = (function(){
    · v228 — "쪼끔만 더 작게, 예상수리비용안내보단 크게": 가로 76mm·글씨 크기·선명도는 그대로 두고
      세로만 155.3mm → 약 125mm 로 줄였습니다(불량증상 34→22mm · 서명 16→12.5mm · 라벨 줄 10.5→8.6mm ·
      아래 절단 여백 6→3.5mm · 칸 상하 패딩).
+   · v2210 — 80mm 실물 감열지에서 왼쪽 외곽 테두리(3px)가 잘려 나온다는 현장 제보(실물 감열지 사진):
+     80mm 프린터의 실제 인쇄 가능 폭은 좌우 hardware 여백 약 4mm 씩을 뺀 72mm 입니다.
+     종이를 76mm → 72mm 로 줄이고 @page 여백을 위 2mm · 좌우 4mm · 아래 6mm 로 바꿨습니다
+     (js/receipt.js 예상수리비 감열지와 같은 안전 여백). 글씨 크기는 한 자리도 바꾸지 않았습니다.
    · 02 예상수리비 [🖨️ 감열 출력] 옆의 [🧾 원불 출력]이 이 창을 엽니다.
      (어느 화면에서든 `data-wb-open` 이 붙은 버튼이면 이 창을 엽니다 — 자리를 옮겨도 코드는 그대로)
    · 동료가 "원불 출력 해주세요"로 제보한 엑셀 양식을 그대로 옮겼습니다:
@@ -22738,7 +22749,8 @@ window.VisitPing = (function(){
        / 휴대폰 개통일·제조라벨 확인(월·일 · Y/N) / 불량증상 / 하단 두 줄 문구
      · v227 — 서명란은 `내근팀장 | 지원팀장`, Y/N 아래 작은 글씨는 `지원팀장 작성`.
    · 본인이 적는 칸은 왼쪽(폰·미니창은 위), 종이 미리보기는 그 옆(아래)에 두고 적는 대로 바로 그립니다.
-   · 종이는 80mm 감열지(인쇄 폭 76mm — 80mm 용지에서 여백 1.5mm 씩) 기준입니다. 글자·표 선은 순수 검정(#000), 굵게 —
+   · 종이는 80mm 감열지(인쇄 폭 72mm — 80mm 용지에서 좌우 여백 4mm 씩, 프린터가 실제로 찍는 폭) 기준입니다.
+     글자·표 선은 순수 검정(#000), 굵게 —
      감열 프린터에서 회색·가는 선이 흐리게 찍히지 않게 js/receipt.js(예상수리비 감열지)와 같은 규칙입니다.
    · A4 로도 찍을 수 있습니다([📄 A4 인쇄]) — @page 만 A4 로 바꾸고 종이 폭·글자를 함께 키웁니다.
    · 센터명·CSP 명만 이 기기에 남깁니다(localStorage sangteol.wonbul.v1) — 접수번호·자재코드는 남기지 않습니다.
@@ -22892,8 +22904,9 @@ window.VisitPing = (function(){
   }
 
   /* ── 인쇄 ──
-     · 80mm: @page size:80mm auto · 여백 1.5mm 좌우 / 위 1.5mm / 아래 6mm
-       (v227 — 80mm 용지 폭을 남기지 않고 76mm 를 꽉 채웁니다. 아래 6mm 는 절단선 여유)
+     · 80mm: @page size:80mm auto · 여백 좌우 4mm / 위 2mm / 아래 6mm
+       (v2210 — 80mm 프린터의 인쇄 가능 폭 72mm 에 맞춰 종이를 72mm 로. 좌우 4mm 는 hardware 여백이라
+        외곽 3px 테두리가 잘리지 않습니다. 아래 6mm 는 절단선 여유)
      · A4  : @page size:A4 · 여백 12mm — 종이와 글자를 함께 키워 한 장에 깔끔하게 (js/app.css 의 body.wb-print-a4)
      · body.wb-print 가 붙은 동안에는 이 창의 종이만 찍힙니다. afterprint 로 되돌립니다. */
   function doPrint(a4){
@@ -22909,7 +22922,7 @@ window.VisitPing = (function(){
     }
     pageStyle.textContent = a4
       ? '@page{size:A4;margin:12mm}@media print{html,body{width:auto}}'
-      : '@page{size:80mm auto;margin:1.5mm 1.5mm 6mm}@media print{html,body{width:77mm}}';
+      : '@page{size:80mm auto;margin:2mm 4mm 6mm}@media print{html,body{width:72mm}}';
     var off = function(){
       document.body.classList.remove('wb-print');
       document.body.classList.remove('wb-print-a4');
@@ -24358,9 +24371,12 @@ window.VisitPing = (function(){
     combos.push(['메인+배터리', ['mb','bat']]);
     combos.push(['메인+후면', ['mb','back']]);
     combos.push(['배터리+후면', ['bat','back']]);
+    /* v2210 — 칩 금액도 '차감액(-)'이 아니라 '적용되는 통합 공임(+)'으로 넘깁니다(합계 바·02 화면과 같은 기준).
+       계산은 그대로: cut = 부품별 공임 합(laborSum) - 적용 통합 공임(labor). */
     var cuts = combos.map(function(c){
-      return { label: c[0], keys: c[1].slice(), cut: quickCut(m, c[1], cap) };
-    }).filter(function(c){ return c.cut > 0; });
+      var det = quickDetail(m, c[1], cap);
+      return { label: c[0], keys: c[1].slice(), cut: det.cut, labor: det.appliedLabor, laborSum: det.laborSum };
+    }).filter(function(c){ return c.cut > 0 && c.labor > 0; });
     return {
       model: m.model, name: m.name, series: m.series,
       caps: caps, cap: cap,
@@ -24736,18 +24752,21 @@ window.VisitPing = (function(){
        · cuts 에는 그 기종의 동시교체 조합이 모두 들어 있습니다(액정+메인·액정+후면·액정+배터리,
          폴드는 전면+서브, 액정 없이 메인+배터리·메인+후면·배터리+후면).
        · 지금 고른 카드 조합과 정확히 같은 칩은 .on(파란 테두리·바탕 + [적용])로 표시해,
-         실제로 적용 중인 차감이 어느 조합인지 한눈에 보입니다.
-       · 실제 적용 금액은 아래 합계 바(qvSumCut)에도 그대로 나옵니다. */
+         실제로 적용 중인 통합 공임이 어느 조합인지 한눈에 보입니다.
+       · 실제 적용 금액은 아래 합계 바(qvSumCut)에도 그대로 나옵니다.
+       v2210 — 칩 금액도 '동시교체하면 -36,000원' 대신 '동시교체 공임 +48,000원'으로 통일했습니다.
+         (v2.2.9 에서 02 화면·합계 바·안내 복사만 바뀌고 이 칩 줄이 남아 있었습니다. 계산 금액은 그대로) */
     if(!cuts.length){ cutsEl.hidden = true; cutsEl.innerHTML = ''; return; }
     var on = {};
     for(var i = 0; i < picks.length; i++) on[CARD_BASE[picks[i]] || picks[i]] = true;
     cutsEl.hidden = false;
-    cutsEl.innerHTML = '<span class="qv-cut-t">동시교체하면</span>' + cuts.map(function(c){
+    cutsEl.innerHTML = '<span class="qv-cut-t">동시교체 공임</span>' + cuts.map(function(c){
       var keys = c.keys || [];
+      var lab = Number(c.labor) || 0;
       var live = keys.length > 0 && keys.length === picks.length && keys.every(function(k){ return !!on[k]; });
       return '<span class="qv-cut' + (live ? ' on' : '') + '"' + (live ? ' aria-current="true"' : '') +
-        ' title="두 부품을 함께 교체하면 공임이 한 번만 들어갑니다">' +
-        esc(c.label) + ' <b>-' + won(c.cut) + '원</b>' + (live ? '<em>적용</em>' : '') + '</span>';
+        ' title="두 부품을 함께 교체하면 통합 공임이 적용됩니다">' +
+        esc(c.label) + ' <b>' + (lab > 0 ? '+' + won(lab) + '원' : '-' + won(c.cut) + '원') + '</b>' + (live ? '<em>적용</em>' : '') + '</span>';
     }).join('');
   }
   function renderCaps(d){

@@ -5849,8 +5849,11 @@
      (-webkit-text-stroke) · 고딕(Malgun Gothic) · 자간/줄간격을 조여 빽빽하게 하지 않고 또렷하게.
      v228 — "원불출력 쪼끔만 더 작게, 예상수리비용안내보단 크게": 가로 폭·글씨 크기·선명도는 v227 그대로 두고
      세로만 155.3mm → 약 122mm 로 줄였습니다(불량증상 34→21mm · 서명 16→12.5mm · 라벨 줄 10.5→8.6mm ·
-     아래 절단 여백 6→4mm · 각 칸 상하 패딩). 글씨는 한 자리도 줄이지 않았습니다. */
-  .wb-paper{width:76mm;max-width:100%;margin:0 auto;background:#fff;padding:1.5mm 0 3.5mm;color:#000!important;
+     아래 절단 여백 6→4mm · 각 칸 상하 패딩). 글씨는 한 자리도 줄이지 않았습니다.
+     v2210 — 80mm 실물 프린터에서 왼쪽 외곽 테두리가 잘리는 제보: 프린터의 실제 인쇄 가능 폭이 72mm 라서
+     종이를 76mm → 72mm 로 줄이고 좌우 1mm 안쪽 여유(padding)를 두었습니다(box-sizing:border-box).
+     글씨 크기·칸 높이는 그대로이고, 라벨 '휴대폰 개통일/제조라벨 확인' 만 .78em 으로 줄였습니다. */
+  .wb-paper{width:72mm;max-width:100%;margin:0 auto;background:#fff;padding:1.5mm 1mm 3.5mm;box-sizing:border-box;color:#000!important;
     font-family:'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR',sans-serif;
     font-size:13.5px;font-weight:800;line-height:1.4;font-variant-numeric:tabular-nums;letter-spacing:0;
     -webkit-print-color-adjust:exact;print-color-adjust:exact;
@@ -5870,7 +5873,7 @@
   .wbt .wb-hd{text-align:center;font-size:.86em;font-weight:800;line-height:1.24;letter-spacing:-.02em;padding:.9mm .25mm}
   .wbt .wb-sign{height:12.5mm}
   .wbt .wb-l{text-align:center;font-size:.94em;font-weight:800;letter-spacing:-.03em;line-height:1.24;height:8.6mm}
-  .wbt .wb-l2{font-size:.9em;line-height:1.26;height:auto}
+  .wbt .wb-l2{font-size:.78em;line-height:1.25;letter-spacing:-.06em;height:auto;padding:.9mm .25mm}
   .wbt .wb-v{text-align:center;font-size:1em;font-weight:800;letter-spacing:0}
   .wbt .wb-code{letter-spacing:0;font-variant-numeric:tabular-nums}
   .wbt .wb-half{line-height:1.32;padding:1.4mm .6mm 1.7mm;height:12.5mm}
@@ -5904,7 +5907,8 @@
     body.wb-print .wb-scroll{display:block!important;overflow:visible!important;max-height:none!important;
       padding:0!important;background:#fff!important}
     body.wb-print .wb-prev{margin:0!important}
-    /* v227 — 80mm 용지에서 좌우 여백 1.5mm 씩만 두고 76mm 를 꽉 채웁니다 */
+    /* v2210 — 80mm 용지의 실제 인쇄 가능 폭 72mm 에 맞춰 종이를 72mm 로 (좌우 4mm 는 프린터 여백).
+       좌우 1mm padding 안쪽 여유를 두어 외곽 3px 테두리가 잘리지 않습니다. */
     /* v227 보완 — 감열지 선명도: 모든 글자 순수 검정 · 색 보정 끔 · 획을 조금 두껍게 · 칸 선 굵게 */
     body.wb-print .wb-paper,
     body.wb-print .wb-paper *{color:#000!important;-webkit-print-color-adjust:exact!important;
@@ -5920,8 +5924,10 @@
     body.wb-print .wb-hd,
     body.wb-print .wb-vs{-webkit-text-stroke:.45px #000!important}
     body.wb-print .wb-sub{-webkit-text-stroke:.35px #000!important}
-    body.wb-print .wb-paper{width:76mm!important;max-width:none!important;margin:0 auto!important;
-      padding:1.5mm 0 3.5mm!important;box-shadow:none!important}
+    /* v2210 — 좁은 라벨('휴대폰 개통일 / 제조라벨 확인')은 글씨가 작아지므로 획을 얇게 */
+    body.wb-print .wb-l2{-webkit-text-stroke:.28px #000!important}
+    body.wb-print .wb-paper{width:72mm!important;max-width:none!important;margin:0 auto!important;
+      padding:1.5mm 1mm 3.5mm!important;box-sizing:border-box!important;box-shadow:none!important}
     /* A4 — 종이 폭을 150mm 로 넓히고 글자도 함께 키움(칸 높이는 em 이라 같이 커집니다) */
     body.wb-print-a4 .wb-paper{width:150mm!important;font-size:18.5px!important}
   }
