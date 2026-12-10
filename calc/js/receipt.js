@@ -38,6 +38,9 @@
      리퍼 금액을 완전히 빼었습니다. 표 아래 '※ 리퍼: …' 주석은 사라지고,
      '※ 단품: <strong>261,000원</strong>' 줄은 octa 값이 있는 기종에서만 지금처럼 남습니다.
      액정 단독 + 단품이 없는 기종의 반납가/미반납가 비교도 예전 그대로입니다.
+   · v221: 전면(메인) 액정과 옥타 단품수리는 대체 수리라 한 표에 같이 들어가지 않습니다.
+     (표 안에 둘 다 들어가던 것을 승규 님이 지적 — "밑에 주석에되어있잖아") 액정을 골랐으면
+     액정 금액만 표에, 단품 금액은 표 아래 ※ 주석으로만 나가고, 넘어온 항목에서도 한 번 더 거릅니다.
    · 서버로 보내는 값은 없습니다. 화면에 보이는 금액만 종이에 옮겨 적습니다. */
 (function(){
   'use strict';
@@ -92,6 +95,13 @@
     var items = (d.items || []).filter(function(it){ return it && Number(it.amount) > 0; });
     var screenSel = !!d.screen;
     var hasOcta = Number(d.octa) > 0;       /* 이 기종에 옥타 단품수리(octa) 값이 있을 때만 */
+    /* ── v221 — 전면(메인) 액정과 옥타 단품수리는 대체 수리입니다(둘을 합쳐 수리하는 일이 없음).
+       액정을 골랐는데 단품 항목이 함께 넘어오면 표(테두리 안)에서는 빼고, 표 아래
+       ※ 단품 주석으로만 적습니다. 반대로 단품만 골랐으면 표에 그 금액이 그대로 나오고
+       액정 비교가 아니라서 ※ 단품 주석은 겹치지 않습니다. */
+    if(screenSel && hasOcta){
+      items = items.filter(function(it){ return String(it.label || '').indexOf('옥타') < 0; });
+    }
     /* v220 — 리퍼 금액은 받지 않습니다. 액정을 골랐으면 단품값이 있는 기종에서만 단품 안내 */
     var cmpRepair = screenSel && hasOcta;      /* 단품 비교 */
     var cmpReturn = screenSel && !cmpRepair && d.screen && d.screen.two
