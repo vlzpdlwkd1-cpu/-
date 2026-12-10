@@ -5650,11 +5650,14 @@
   /* ══════════ v223 — 워치 충전: PC에서도 기종 칩 + 큰 카드 + 충전기 확대 팝업 ══════════
      · PC(폭 700 이상)도 기종 칩을 숨기지 않습니다. 기본은 [전체 표], 칩을 누르면 큰 카드.
      · [전체 표] 매트릭스에서 충전기 사진·이름을 누르면 큰 사진 + 기종별 등급 팝업이 열립니다. */
-  #isub-wcharge.wc-cards .wc-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
-  #isub-wcharge.wc-cards .wc-nm{font-size:10px}
-  #isub-wcharge.wc-cards .wc-tg{font-size:7.6px;padding:0 4px}
-  #isub-wcharge.wc-cards .wc-ph{max-width:172px;margin:0 auto}
   #isub-wcharge.wc-cards .wc-group{padding:9px 10px 10px}
+  /* 카드 한 칸을 크게 키우는 건 PC(폭 700 이상)에서만 — 폰은 지금처럼 4~5칸 그대로 */
+  @media (min-width:700px){
+    #isub-wcharge.wc-cards .wc-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+    #isub-wcharge.wc-cards .wc-nm{font-size:10px}
+    #isub-wcharge.wc-cards .wc-tg{font-size:7.6px;padding:0 4px}
+    #isub-wcharge.wc-cards .wc-ph{max-width:172px;margin:0 auto}
+  }
 
   /* 누를 수 있는 충전기 머리(전체 표) */
   #isub-wcharge .wc-tbl thead th[data-wcm],
