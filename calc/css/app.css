@@ -5259,6 +5259,14 @@
     font:inherit;font-size:9.5px;font-weight:800;line-height:1}
   #page-home .hs-wt-x[hidden]{display:none}
   #page-home .hs-wt-x:active{background:#EEF4FE;color:#1E56C4}
+  /* v227 — 착하기간 [📋 복사] : 머리 줄 맨 끝(날짜 칸 오른쪽)에 붙어 한 줄을 유지합니다 */
+  #page-home .hs-wt-cp{flex:none;display:flex;align-items:center;justify-content:center;gap:2px;
+    height:21px;padding:0 6px;border-radius:7px;border:1px solid rgba(30,86,196,.22);
+    background:linear-gradient(180deg,#fff,#F3F8FF);color:var(--ink-2);font:inherit;
+    font-size:10px;font-weight:800;letter-spacing:-.02em;line-height:1;white-space:nowrap;
+    transition:background .12s,border-color .12s}
+  #page-home .hs-wt-cp:active{background:#E7EFFC;border-color:rgba(30,86,196,.45)}
+  #page-home .hs-wt-cp.cp-on{background:#E7F6ED;border-color:rgba(31,122,77,.4);color:#1F7A4D}
   #page-home .hs-wt-main{margin-top:2px;font-size:12.5px;font-weight:800;letter-spacing:-.03em;
     color:var(--ink-2);line-height:1.2}
   #page-home .hs-wt-main b{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -5275,11 +5283,13 @@
     #page-home .hs-wt-foot .hs-wt-f2:not(:empty)::before{content:' · '}
     #page-home .hs-wt-main{font-size:12px}
     #page-home .hs-wt-in{width:100px;font-size:10px}
+    #page-home .hs-wt-cp{height:20px;padding:0 5px;font-size:9.5px}
   }
   @media (min-width:700px){
     #page-home .hs-wt{padding:2px 9px 3px;margin-top:3px}
     #page-home .hs-wt-main{margin-top:1px;font-size:12px;line-height:1.15}
     #page-home .hs-wt-in{width:112px;height:19px;font-size:10.5px}
+    #page-home .hs-wt-cp{height:20px;font-size:9.8px}
   }
 
   /* 일정 줄 — 한 줄 높이·간격만 살짝 조임 + 안내줄은 카드 아래에 고정 */
@@ -5781,7 +5791,7 @@
 /* ══════════════════ v226 · 원불 출력 — 원자재불량 육안검사 확인서 ══════════════════
    · 02 예상수리비 [🧾 원불 출력](data-wb-open)이 여는 창입니다.
      폰·미니창(폭 700 미만): 적는 칸 아래에 종이 미리보기 / PC·큰 창: 왼쪽 칸 · 오른쪽 종이 나란히.
-   · 종이는 80mm 감열지(인쇄 폭 72mm). 감열지는 검정 한 색이라 글자·표 선을 모두 순수 검정(#000)으로,
+   · 종이는 80mm 감열지(인쇄 폭 76mm — v227 에서 72mm 를 넓혔습니다). 감열지는 검정 한 색이라 글자·표 선을 모두 순수 검정(#000)으로,
      굵게(700~900) · 칸 선 2px · 외곽 3px — 예상수리비 감열지(v208~)와 같은 규칙입니다.
    · 인쇄는 body.wb-print 일 때 이 종이만 찍힙니다(@page 는 js/wonbul.js 가 그때만 넣습니다).
      A4 는 body.wb-print-a4 — 종이 폭(150mm)과 글자를 함께 키워 한 장에 깔끔하게. */
@@ -5833,33 +5843,40 @@
   .wb-ph{display:flex;align-items:baseline;gap:6px;padding:0 2px 6px}
   .wb-ph b{font-size:11px;font-weight:900;letter-spacing:-.03em;color:var(--ink)}
   .wb-ph em{font-style:normal;font-size:9.5px;font-weight:700;color:var(--ink-faint);letter-spacing:-.02em}
-  .wb-paper{width:72mm;max-width:100%;margin:0 auto;background:#fff;padding:2mm 0 5mm;color:#000;
-    font-family:'Gulim','굴림','Dotum','돋움','Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif;
-    font-size:11px;font-weight:800;line-height:1.34;font-variant-numeric:tabular-nums;letter-spacing:-.01em;
-    -webkit-text-stroke:.35px #000;box-shadow:0 8px 22px -12px rgba(10,24,50,.5)}
+  /* v227 — 현장 실물 감열지가 "원래(엑셀)보다 많이 작다" → 종이 72mm → 76mm(80mm 용지 여백 1.5mm 씩),
+     기본 글자 11px → 13.5px, 칸 높이도 1.4배 이상. 미리보기·인쇄가 같은 값을 씁니다.
+     v227 보완 — "글씨 좀 더 선명하게": 순수 검정(#000) 고정 · print-color-adjust:exact · 획을 조금 두껍게
+     (-webkit-text-stroke) · 고딕(Malgun Gothic) · 자간/줄간격을 조여 빽빽하게 하지 않고 또렷하게. */
+  .wb-paper{width:76mm;max-width:100%;margin:0 auto;background:#fff;padding:1.5mm 0 6mm;color:#000!important;
+    font-family:'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR',sans-serif;
+    font-size:13.5px;font-weight:800;line-height:1.4;font-variant-numeric:tabular-nums;letter-spacing:0;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    -webkit-text-stroke:.45px #000;box-shadow:0 8px 22px -12px rgba(10,24,50,.5)}
+  .wb-paper *{color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
-  /* ── 종이 위 표 — 엑셀 양식(사진 2장) 그대로 ── */
+  /* ── 종이 위 표 — 엑셀 양식(사진 2장) 그대로 · v227 에서 칸마다 키움 ── */
   .wbt{width:100%;border-collapse:collapse;table-layout:fixed;border:3px solid #000;background:#fff}
-  .wbt td{border:2px solid #000;padding:1.1mm .8mm;vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere}
+  .wbt td{border:2px solid #000;padding:1.8mm 1mm;vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere;
+    color:#000;line-height:1.4}
   .wb-q1{width:12.5%}
   .wb-q2{width:13.9%}
   .wb-q3{width:8.3%}
-  .wbt .wb-t{text-align:center;font-size:1.55em;font-weight:900;line-height:1.22;letter-spacing:-.02em;
-    padding:1.8mm .5mm;-webkit-text-stroke:.5px #000}
-  .wbt .wb-vs{text-align:center;font-size:.95em;font-weight:800;line-height:1.18;letter-spacing:.04em}
-  .wbt .wb-hd{text-align:center;font-size:.78em;font-weight:800;line-height:1.2;letter-spacing:-.04em;padding:.7mm .2mm}
-  .wbt .wb-sign{height:11mm}
-  .wbt .wb-l{text-align:center;font-size:.83em;font-weight:800;letter-spacing:-.05em;line-height:1.25}
-  .wbt .wb-l2{font-size:.76em;line-height:1.32}
-  .wbt .wb-v{text-align:center;font-size:1em;font-weight:800;letter-spacing:-.02em}
+  .wbt .wb-t{text-align:center;font-size:1.37em;font-weight:900;line-height:1.26;letter-spacing:0;
+    padding:2.2mm .4mm;-webkit-text-stroke:.65px #000}
+  .wbt .wb-vs{text-align:center;font-size:.94em;font-weight:800;line-height:1.2;letter-spacing:.05em}
+  .wbt .wb-hd{text-align:center;font-size:.86em;font-weight:800;line-height:1.24;letter-spacing:-.02em;padding:1.1mm .2mm}
+  .wbt .wb-sign{height:16mm}
+  .wbt .wb-l{text-align:center;font-size:.94em;font-weight:800;letter-spacing:-.03em;line-height:1.32;height:10.5mm}
+  .wbt .wb-l2{font-size:.9em;line-height:1.34;height:auto}
+  .wbt .wb-v{text-align:center;font-size:1em;font-weight:800;letter-spacing:0}
   .wbt .wb-code{letter-spacing:0;font-variant-numeric:tabular-nums}
-  .wbt .wb-half{line-height:1.4;padding:1.2mm .6mm 2mm}
-  .wbt .wb-sub{display:block;margin-top:.5mm;font-style:normal;font-size:.64em;font-weight:700;
-    letter-spacing:-.03em;line-height:1.1;color:#000}
-  .wbt .wb-sym{text-align:left;vertical-align:top;height:22mm;line-height:1.45;white-space:pre-wrap;
-    letter-spacing:-.02em;padding:1.4mm 1.2mm;font-size:.95em}
-  .wbt .wb-fin{text-align:center;font-size:.82em;font-weight:800;line-height:1.5;letter-spacing:-.03em;padding:1.6mm 1mm}
-  .wb-blank{display:inline-block;width:4.5mm;border-bottom:1px solid #000;vertical-align:-.12em}
+  .wbt .wb-half{line-height:1.45;padding:2mm .6mm 2.6mm;height:15mm}
+  .wbt .wb-sub{display:block;margin-top:.7mm;font-style:normal;font-size:.82em;font-weight:800;
+    letter-spacing:0;line-height:1.15;color:#000}
+  .wbt .wb-sym{text-align:left;vertical-align:top;height:34mm;line-height:1.5;white-space:pre-wrap;
+    letter-spacing:0;padding:2mm 1.4mm;font-size:1em}
+  .wbt .wb-fin{text-align:center;font-size:.94em;font-weight:800;line-height:1.55;letter-spacing:-.01em;padding:2.2mm 1mm;height:17mm}
+  .wb-blank{display:inline-block;width:6mm;border-bottom:1px solid #000;vertical-align:-.12em}
 
   /* ── PC·큰 창: 적는 칸과 종이를 나란히 ── */
   @media (min-width:700px){
@@ -5884,8 +5901,24 @@
     body.wb-print .wb-scroll{display:block!important;overflow:visible!important;max-height:none!important;
       padding:0!important;background:#fff!important}
     body.wb-print .wb-prev{margin:0!important}
-    body.wb-print .wb-paper{width:72mm!important;max-width:none!important;margin:0 auto!important;
-      padding:2mm 0 5mm!important;box-shadow:none!important}
-    /* A4 — 종이 폭을 150mm 로 넓히고 글자도 함께 키움 */
-    body.wb-print-a4 .wb-paper{width:150mm!important;font-size:15px!important}
+    /* v227 — 80mm 용지에서 좌우 여백 1.5mm 씩만 두고 76mm 를 꽉 채웁니다 */
+    /* v227 보완 — 감열지 선명도: 모든 글자 순수 검정 · 색 보정 끔 · 획을 조금 두껍게 · 칸 선 굵게 */
+    body.wb-print .wb-paper,
+    body.wb-print .wb-paper *{color:#000!important;-webkit-print-color-adjust:exact!important;
+      print-color-adjust:exact!important;text-shadow:none!important;background-image:none!important}
+    body.wb-print .wbt{border:3px solid #000!important}
+    body.wb-print .wbt td{border:2px solid #000!important}
+    body.wb-print .wb-t{-webkit-text-stroke:.8px #000!important}
+    body.wb-print .wb-l,
+    body.wb-print .wb-v,
+    body.wb-print .wb-half,
+    body.wb-print .wb-sym,
+    body.wb-print .wb-fin,
+    body.wb-print .wb-hd,
+    body.wb-print .wb-vs{-webkit-text-stroke:.45px #000!important}
+    body.wb-print .wb-sub{-webkit-text-stroke:.35px #000!important}
+    body.wb-print .wb-paper{width:76mm!important;max-width:none!important;margin:0 auto!important;
+      padding:1.5mm 0 6mm!important;box-shadow:none!important}
+    /* A4 — 종이 폭을 150mm 로 넓히고 글자도 함께 키움(칸 높이는 em 이라 같이 커집니다) */
+    body.wb-print-a4 .wb-paper{width:150mm!important;font-size:18.5px!important}
   }
