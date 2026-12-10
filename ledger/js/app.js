@@ -542,6 +542,7 @@
   /* ── 시트 공통 ── */
   function showSheet(el) {
     hideToast();
+    if (el._hideTimer) { clearTimeout(el._hideTimer); el._hideTimer = null; }
     el.hidden = false;
     $('#backdrop').hidden = false;
     window.requestAnimationFrame(function () {
@@ -554,7 +555,9 @@
   function hideSheet(el) {
     el.classList.remove('on');
     $('#backdrop').classList.remove('on');
-    window.setTimeout(function () {
+    if (el._hideTimer) clearTimeout(el._hideTimer);
+    el._hideTimer = window.setTimeout(function () {
+      el._hideTimer = null;
       el.hidden = true;
       var anyOpen = $$('.sheet').some(function (s) { return !s.hidden; });
       if (!anyOpen) $('#backdrop').hidden = true;
