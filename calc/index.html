@@ -17,20 +17,20 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="똑똑수첩">
-<link rel="stylesheet" href="./css/app.css?v=v223">
+<link rel="stylesheet" href="./css/app.css?v=v224">
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
-<link rel="stylesheet" href="./css/v2.css?v=v223">
+<link rel="stylesheet" href="./css/v2.css?v=v224">
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
-<script src="./js/invite-head.js?v=v223"></script>
+<script src="./js/invite-head.js?v=v224"></script>
 <!-- INVITE-GATE:HEAD:END -->
 <!-- BRIDGE-TOKEN:HEAD:START — v122 · 런처가 넘긴 이번 설치의 로컬 브릿지(127.0.0.1:47391) 토큰 -->
-<script src="./js/bridge.js?v=v223"></script>
+<script src="./js/bridge.js?v=v224"></script>
 <!-- BRIDGE-TOKEN:HEAD:END -->
 </head>
 <body>
 
-<script src="./js/data.js?v=v223"></script>
+<script src="./js/data.js?v=v224"></script>
 
 <!-- INVITE-GATE:START — 첫 화면 초대코드 잠금 (통과하면 html.iv-ok 로 숨겨집니다) -->
 <div id="inviteGate" role="dialog" aria-modal="true" aria-labelledby="ivTitle">
@@ -652,41 +652,6 @@
     <!-- v131 — 단가 기준일 / 최근 대조일 (data/price-meta.json) -->
     <p class="rp-basis" id="rpBasisFull"></p>
     <div class="rp-toast" id="rpToast" hidden>복사됨</div>
-
-    <div class="rpr" id="rpRepModal" hidden role="dialog" aria-modal="true" aria-labelledby="rpRepTitle">
-      <div class="rpr-box">
-        <div class="rpr-head">
-          <h3 id="rpRepTitle">동료 제보</h3>
-          <button class="rpr-x" type="button" id="rpRepClose" aria-label="제보 창 닫기">닫기</button>
-        </div>
-        <p class="rpr-sub" id="rpRepSub">기종·부품을 고르지 않아도 됩니다. 지금 화면의 모델·부품은 그대로 채워지고, 메모 한 줄만 적으면 바로 보냅니다.</p>
-        <div class="rpr-types" id="rpRepTypes" role="group" aria-label="제보 유형">
-          <button class="rpr-type on" type="button" data-rt="price" aria-pressed="true">단가 오류 제보</button>
-          <button class="rpr-type" type="button" data-rt="model" aria-pressed="false">모델 누락</button>
-          <button class="rpr-type" type="button" data-rt="idea" aria-pressed="false">정보·기능 제안</button>
-        </div>
-        <!-- v219 — 지금 어느 부품을 제보하는지 한 줄로 보여 줍니다(단가 오류 제보일 때만) -->
-        <div class="rpr-pick" id="rpRepPick" data-rp="price">–</div>
-        <div class="rpr-row" data-rp="price"><span class="rpr-lab">모델</span><b id="rpRepModel">–</b></div>
-        <div class="rpr-row" data-rp="price"><span class="rpr-lab">부품</span><select class="rpr-sel" id="rpRepPart" aria-label="제보할 부품"></select></div>
-        <div class="rpr-row" data-rp="price"><span class="rpr-lab">지금 단가</span><b id="rpRepShown">–</b></div>
-        <div class="rpr-amt-wrap" id="rpRepAmountRow" data-rp="price">
-          <label class="rpr-lab" for="rpRepAmount" id="rpRepAmountLab">올바른 금액</label>
-          <div class="rpr-amt"><input class="rpr-in" id="rpRepAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 71500"><span>원</span></div>
-        </div>
-        <div class="rpr-subj" id="rpRepSubjectRow" hidden>
-          <label class="rpr-lab" for="rpRepSubject" id="rpRepSubjectLab">기종 이름</label>
-          <input class="rpr-in" id="rpRepSubject" type="text" maxlength="40" autocomplete="off" placeholder="예: 갤럭시 S26 기본형 (SM-S942N)">
-        </div>
-        <label class="rpr-lab" for="rpRepMemo">메모</label>
-        <textarea class="rpr-ta" id="rpRepMemo" rows="3" maxlength="1000" placeholder="예: S26 울트라 배터리값 틀림 69000이 아니라 71000임"></textarea>
-        <div class="rpr-msg" id="rpRepMsg" role="status" aria-live="polite"></div>
-        <div class="rpr-foot">
-          <button class="rpr-cancel" type="button" id="rpRepCancel">취소</button>
-          <button class="rpr-send" type="button" id="rpRepSend">보내기</button>
-        </div>
-      </div>
-    </div>
 
     <!-- v134 — 최근 단가 변동 내역 모달 (data/price-changes.json 을 그대로 그립니다) -->
     <div class="rpc" id="rpChgModal" hidden role="dialog" aria-modal="true" aria-labelledby="rpChgTitle">
@@ -2496,7 +2461,7 @@
           </div>
         </article>
 
-        <p class="uc-note">※ 첫 글자(F·S·A·M…)는 모델 접두어라 그대로 두고, 뒤 글자만 A=1 … I=9로 바꿉니다. 숫자가 섞여 있으면 그대로 통과합니다(예: <b>F731</b> → F731).</p>
+        <p class="uc-note">※ 첫 글자(F·S·A·M…)는 모델 접두어라 그대로 두고, 뒤 글자만 A=1 … I=9, J=0으로 바꿉니다. 숫자가 섞여 있으면 그대로 통과합니다(예: <b>F731</b> → F731 · <b>SIJH</b> → S908).</p>
       </div>
 
       <!-- v222 — 워치 무선 충전 호환성 (충전기 17종 × 워치 5기종)
@@ -3207,7 +3172,7 @@
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v223</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v224</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -3281,6 +3246,44 @@
   </div>
 </div>
 
+<!-- v224 — 동료 제보 창은 #page-repair 밖(문서 끝 모달 영역)에 둡니다.
+     02 탭이 아닌 화면(홈·메모장 등)에서 ⚡ 퀵 뷰로 [✍️ 제보하기]를 눌러도 창이 뜨게 하려면
+     display:none 인 섹션 안에 갇혀 있으면 안 됩니다(승규 님 제보: 눌러도 무반응). -->
+<div class="rpr" id="rpRepModal" hidden role="dialog" aria-modal="true" aria-labelledby="rpRepTitle">
+  <div class="rpr-box">
+    <div class="rpr-head">
+      <h3 id="rpRepTitle">동료 제보</h3>
+      <button class="rpr-x" type="button" id="rpRepClose" aria-label="제보 창 닫기">닫기</button>
+    </div>
+    <p class="rpr-sub" id="rpRepSub">기종·부품을 고르지 않아도 됩니다. 지금 화면의 모델·부품은 그대로 채워지고, 메모 한 줄만 적으면 바로 보냅니다.</p>
+    <div class="rpr-types" id="rpRepTypes" role="group" aria-label="제보 유형">
+      <button class="rpr-type on" type="button" data-rt="price" aria-pressed="true">단가 오류 제보</button>
+      <button class="rpr-type" type="button" data-rt="model" aria-pressed="false">모델 누락</button>
+      <button class="rpr-type" type="button" data-rt="idea" aria-pressed="false">정보·기능 제안</button>
+    </div>
+    <!-- v219 — 지금 어느 부품을 제보하는지 한 줄로 보여 줍니다(단가 오류 제보일 때만) -->
+    <div class="rpr-pick" id="rpRepPick" data-rp="price">–</div>
+    <div class="rpr-row" data-rp="price"><span class="rpr-lab">모델</span><b id="rpRepModel">–</b></div>
+    <div class="rpr-row" data-rp="price"><span class="rpr-lab">부품</span><select class="rpr-sel" id="rpRepPart" aria-label="제보할 부품"></select></div>
+    <div class="rpr-row" data-rp="price"><span class="rpr-lab">지금 단가</span><b id="rpRepShown">–</b></div>
+    <div class="rpr-amt-wrap" id="rpRepAmountRow" data-rp="price">
+      <label class="rpr-lab" for="rpRepAmount" id="rpRepAmountLab">올바른 금액</label>
+      <div class="rpr-amt"><input class="rpr-in" id="rpRepAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 71500"><span>원</span></div>
+    </div>
+    <div class="rpr-subj" id="rpRepSubjectRow" hidden>
+      <label class="rpr-lab" for="rpRepSubject" id="rpRepSubjectLab">기종 이름</label>
+      <input class="rpr-in" id="rpRepSubject" type="text" maxlength="40" autocomplete="off" placeholder="예: 갤럭시 S26 기본형 (SM-S942N)">
+    </div>
+    <label class="rpr-lab" for="rpRepMemo">메모</label>
+    <textarea class="rpr-ta" id="rpRepMemo" rows="3" maxlength="1000" placeholder="예: S26 울트라 배터리값 틀림 69000이 아니라 71000임"></textarea>
+    <div class="rpr-msg" id="rpRepMsg" role="status" aria-live="polite"></div>
+    <div class="rpr-foot">
+      <button class="rpr-cancel" type="button" id="rpRepCancel">취소</button>
+      <button class="rpr-send" type="button" id="rpRepSend">보내기</button>
+    </div>
+  </div>
+</div>
+
 <!-- v208 — 80mm 감열지 예상수리비 출력 (미리보기 + 바로 인쇄)
      · 02 예상수리비·⚡ 현장 퀵 뷰의 [🖨️ 감열 출력]이 이 창을 엽니다.
      · 화면에서는 실제 인쇄 폭(72mm) 그대로 보여 주고, [🖨️ 바로 인쇄]가 window.print() 를 부릅니다.
@@ -3306,32 +3309,32 @@
   </div>
 </div>
 
-<script src="./js/about.js?v=v223"></script>
+<script src="./js/about.js?v=v224"></script>
 
 <div class="toast" id="toast" role="status"></div>
 <!-- v117 — 현장 타이머 종료 알림(화면 위쪽). 어느 탭에 있든 이 자리에 뜽니다. -->
 <div class="tm-toast" id="tmrToast" role="status" aria-live="assertive"><span class="tm-toast-tx" id="tmrToastTx"></span></div>
 
-<script src="./js/vendor-qrcode.js?v=v223"></script>
+<script src="./js/vendor-qrcode.js?v=v224"></script>
 
 <!-- UI-MOCK:START -->
-<script src="./js/ui-mock.js?v=v223"></script>
+<script src="./js/ui-mock.js?v=v224"></script>
 <!-- UI-MOCK:END -->
 
-<script src="./js/tab-order.js?v=v223"></script>
+<script src="./js/tab-order.js?v=v224"></script>
 
-<script src="./js/core.js?v=v223"></script>
-<script src="./js/mbo.js?v=v223"></script>
-<script src="./js/info.js?v=v223"></script>
+<script src="./js/core.js?v=v224"></script>
+<script src="./js/mbo.js?v=v224"></script>
+<script src="./js/info.js?v=v224"></script>
 <!-- v149 — 05 유용한 정보 · 상황별 고객 응대 멘트 자판기 -->
-<script src="./js/ment.js?v=v223"></script>
-<script src="./js/calc.js?v=v223"></script>
-<script src="./js/snps.js?v=v223"></script>
-<script src="./js/schedule.js?v=v223"></script>
-<script src="./js/info-data.js?v=v223"></script>
-<script src="./js/qr.js?v=v223"></script>
-<script src="./js/wifi.js?v=v223"></script>
-<script src="./js/util.js?v=v223"></script>
+<script src="./js/ment.js?v=v224"></script>
+<script src="./js/calc.js?v=v224"></script>
+<script src="./js/snps.js?v=v224"></script>
+<script src="./js/schedule.js?v=v224"></script>
+<script src="./js/info-data.js?v=v224"></script>
+<script src="./js/qr.js?v=v224"></script>
+<script src="./js/wifi.js?v=v224"></script>
+<script src="./js/util.js?v=v224"></script>
 <script>
 /* PWA */
 if('serviceWorker' in navigator){
@@ -3343,50 +3346,50 @@ if('serviceWorker' in navigator){
 
 
 
-<script src="./js/secure-data.js?v=v223"></script>
-<script src="./js/protected.js?v=v223"></script>
+<script src="./js/secure-data.js?v=v224"></script>
+<script src="./js/protected.js?v=v224"></script>
 
-<script src="./js/glossary.js?v=v223"></script>
+<script src="./js/glossary.js?v=v224"></script>
 
 <!-- INVITE-GATE:START — 초대코드 확인 · 잠금 해제 (서버 판정 · 파일로 열어도 동작) -->
-<script src="./js/invite-gate.js?v=v223"></script>
+<script src="./js/invite-gate.js?v=v224"></script>
 <!-- INVITE-GATE:END -->
 
-<script src="./js/visit-ping.js?v=v223"></script>
+<script src="./js/visit-ping.js?v=v224"></script>
 
-<script src="./js/receipt.js?v=v223"></script>
-<script src="./js/repair.js?v=v223"></script>
+<script src="./js/receipt.js?v=v224"></script>
+<script src="./js/repair.js?v=v224"></script>
 
 <!-- v135 — 모바일 한 손 퀵 뷰 (repair.js 의 단가표를 그대로 읽어 그립니다) -->
-<script src="./js/quickview.js?v=v223"></script>
-<script src="./js/usimcode.js?v=v223"></script>
-<script src="./js/wcharge.js?v=v223"></script>
+<script src="./js/quickview.js?v=v224"></script>
+<script src="./js/usimcode.js?v=v224"></script>
+<script src="./js/wcharge.js?v=v224"></script>
 
-<script src="./js/plain-copy.js?v=v223"></script>
-
-
-<script src="./js/parking.js?v=v223"></script>
+<script src="./js/plain-copy.js?v=v224"></script>
 
 
-<script src="./js/edu.js?v=v223"></script>
-<script src="./js/memo.js?v=v223"></script>
-<script src="./js/home.js?v=v223"></script>
+<script src="./js/parking.js?v=v224"></script>
 
-<script src="./js/search.js?v=v223"></script>
+
+<script src="./js/edu.js?v=v224"></script>
+<script src="./js/memo.js?v=v224"></script>
+<script src="./js/home.js?v=v224"></script>
+
+<script src="./js/search.js?v=v224"></script>
 
 <!-- v139 — 통합검색 카드 안의 [📁 내 PC 폴더 검색] -->
-<script src="./js/pcfolder.js?v=v223"></script>
+<script src="./js/pcfolder.js?v=v224"></script>
 
 
-<script src="./js/keys.js?v=v223"></script>
+<script src="./js/keys.js?v=v224"></script>
 
 <!-- v138 — 위쪽 [접기] 버튼으로 탭 목록을 접고 펴기 · 홈/앱 정보의 [단축키 · 보안 안내] 카드 -->
-<script src="./js/fold.js?v=v223"></script>
-<script src="./js/guide.js?v=v223"></script>
-<script src="./js/newwin.js?v=v223"></script>
+<script src="./js/fold.js?v=v224"></script>
+<script src="./js/guide.js?v=v224"></script>
+<script src="./js/newwin.js?v=v224"></script>
 
 <!-- v177 — 내 데이터 동기화 (앱 정보 카드의 [⬆ 올리기]/[⬇ 내려받기]) -->
-<script src="./js/sync.js?v=v223"></script>
+<script src="./js/sync.js?v=v224"></script>
 
 </body>
 </html>

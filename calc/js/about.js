@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v223';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v224';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,12 +12,12 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.3 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.4 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🪟 창모드에서 05 서브 탭 15개가 한눈에 (보안솔루션해제 ~ 서비스 용어집)',
-    '🔤 두 줄 탭(보안솔루션해제·워치번호공유·유심 각인·워치충전) 글씨를 다른 탭과 같게',
-    '🔋 워치 충전 — PC에서도 기종 칩 · 충전기를 누르면 큰 사진 + 기종별 등급'
+    '✍️ 퀵 뷰 [제보하기] — 홈·메모장 등 다른 탭에서 눌러도 제보 창이 뜹니다',
+    '🎯 퀵 뷰에서 보던 기종·용량 그대로 제보 창이 열립니다(02 선택도 같이 맞춤)',
+    '🔢 유심 각인 — J도 0으로 (SIJH → S908 · 동료 제보 반영)'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');

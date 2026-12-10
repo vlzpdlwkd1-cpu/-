@@ -8978,7 +8978,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v223';
+  var VER = 'v224';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -9623,41 +9623,6 @@ window.__SB_DATA__ = {"repair-prices":[
     <!-- v131 — 단가 기준일 / 최근 대조일 (data/price-meta.json) -->
     <p class="rp-basis" id="rpBasisFull"></p>
     <div class="rp-toast" id="rpToast" hidden>복사됨</div>
-
-    <div class="rpr" id="rpRepModal" hidden role="dialog" aria-modal="true" aria-labelledby="rpRepTitle">
-      <div class="rpr-box">
-        <div class="rpr-head">
-          <h3 id="rpRepTitle">동료 제보</h3>
-          <button class="rpr-x" type="button" id="rpRepClose" aria-label="제보 창 닫기">닫기</button>
-        </div>
-        <p class="rpr-sub" id="rpRepSub">기종·부품을 고르지 않아도 됩니다. 지금 화면의 모델·부품은 그대로 채워지고, 메모 한 줄만 적으면 바로 보냅니다.</p>
-        <div class="rpr-types" id="rpRepTypes" role="group" aria-label="제보 유형">
-          <button class="rpr-type on" type="button" data-rt="price" aria-pressed="true">단가 오류 제보</button>
-          <button class="rpr-type" type="button" data-rt="model" aria-pressed="false">모델 누락</button>
-          <button class="rpr-type" type="button" data-rt="idea" aria-pressed="false">정보·기능 제안</button>
-        </div>
-        <!-- v219 — 지금 어느 부품을 제보하는지 한 줄로 보여 줍니다(단가 오류 제보일 때만) -->
-        <div class="rpr-pick" id="rpRepPick" data-rp="price">–</div>
-        <div class="rpr-row" data-rp="price"><span class="rpr-lab">모델</span><b id="rpRepModel">–</b></div>
-        <div class="rpr-row" data-rp="price"><span class="rpr-lab">부품</span><select class="rpr-sel" id="rpRepPart" aria-label="제보할 부품"></select></div>
-        <div class="rpr-row" data-rp="price"><span class="rpr-lab">지금 단가</span><b id="rpRepShown">–</b></div>
-        <div class="rpr-amt-wrap" id="rpRepAmountRow" data-rp="price">
-          <label class="rpr-lab" for="rpRepAmount" id="rpRepAmountLab">올바른 금액</label>
-          <div class="rpr-amt"><input class="rpr-in" id="rpRepAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 71500"><span>원</span></div>
-        </div>
-        <div class="rpr-subj" id="rpRepSubjectRow" hidden>
-          <label class="rpr-lab" for="rpRepSubject" id="rpRepSubjectLab">기종 이름</label>
-          <input class="rpr-in" id="rpRepSubject" type="text" maxlength="40" autocomplete="off" placeholder="예: 갤럭시 S26 기본형 (SM-S942N)">
-        </div>
-        <label class="rpr-lab" for="rpRepMemo">메모</label>
-        <textarea class="rpr-ta" id="rpRepMemo" rows="3" maxlength="1000" placeholder="예: S26 울트라 배터리값 틀림 69000이 아니라 71000임"></textarea>
-        <div class="rpr-msg" id="rpRepMsg" role="status" aria-live="polite"></div>
-        <div class="rpr-foot">
-          <button class="rpr-cancel" type="button" id="rpRepCancel">취소</button>
-          <button class="rpr-send" type="button" id="rpRepSend">보내기</button>
-        </div>
-      </div>
-    </div>
 
     <!-- v134 — 최근 단가 변동 내역 모달 (data/price-changes.json 을 그대로 그립니다) -->
     <div class="rpc" id="rpChgModal" hidden role="dialog" aria-modal="true" aria-labelledby="rpChgTitle">
@@ -11467,7 +11432,7 @@ window.__SB_DATA__ = {"repair-prices":[
           </div>
         </article>
 
-        <p class="uc-note">※ 첫 글자(F·S·A·M…)는 모델 접두어라 그대로 두고, 뒤 글자만 A=1 … I=9로 바꿉니다. 숫자가 섞여 있으면 그대로 통과합니다(예: <b>F731</b> → F731).</p>
+        <p class="uc-note">※ 첫 글자(F·S·A·M…)는 모델 접두어라 그대로 두고, 뒤 글자만 A=1 … I=9, J=0으로 바꿉니다. 숫자가 섞여 있으면 그대로 통과합니다(예: <b>F731</b> → F731 · <b>SIJH</b> → S908).</p>
       </div>
 
       <!-- v222 — 워치 무선 충전 호환성 (충전기 17종 × 워치 5기종)
@@ -12178,7 +12143,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v223</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v224</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -12252,6 +12217,44 @@ window.__SB_DATA__ = {"repair-prices":[
   </div>
 </div>
 
+<!-- v224 — 동료 제보 창은 #page-repair 밖(문서 끝 모달 영역)에 둡니다.
+     02 탭이 아닌 화면(홈·메모장 등)에서 ⚡ 퀵 뷰로 [✍️ 제보하기]를 눌러도 창이 뜨게 하려면
+     display:none 인 섹션 안에 갇혀 있으면 안 됩니다(승규 님 제보: 눌러도 무반응). -->
+<div class="rpr" id="rpRepModal" hidden role="dialog" aria-modal="true" aria-labelledby="rpRepTitle">
+  <div class="rpr-box">
+    <div class="rpr-head">
+      <h3 id="rpRepTitle">동료 제보</h3>
+      <button class="rpr-x" type="button" id="rpRepClose" aria-label="제보 창 닫기">닫기</button>
+    </div>
+    <p class="rpr-sub" id="rpRepSub">기종·부품을 고르지 않아도 됩니다. 지금 화면의 모델·부품은 그대로 채워지고, 메모 한 줄만 적으면 바로 보냅니다.</p>
+    <div class="rpr-types" id="rpRepTypes" role="group" aria-label="제보 유형">
+      <button class="rpr-type on" type="button" data-rt="price" aria-pressed="true">단가 오류 제보</button>
+      <button class="rpr-type" type="button" data-rt="model" aria-pressed="false">모델 누락</button>
+      <button class="rpr-type" type="button" data-rt="idea" aria-pressed="false">정보·기능 제안</button>
+    </div>
+    <!-- v219 — 지금 어느 부품을 제보하는지 한 줄로 보여 줍니다(단가 오류 제보일 때만) -->
+    <div class="rpr-pick" id="rpRepPick" data-rp="price">–</div>
+    <div class="rpr-row" data-rp="price"><span class="rpr-lab">모델</span><b id="rpRepModel">–</b></div>
+    <div class="rpr-row" data-rp="price"><span class="rpr-lab">부품</span><select class="rpr-sel" id="rpRepPart" aria-label="제보할 부품"></select></div>
+    <div class="rpr-row" data-rp="price"><span class="rpr-lab">지금 단가</span><b id="rpRepShown">–</b></div>
+    <div class="rpr-amt-wrap" id="rpRepAmountRow" data-rp="price">
+      <label class="rpr-lab" for="rpRepAmount" id="rpRepAmountLab">올바른 금액</label>
+      <div class="rpr-amt"><input class="rpr-in" id="rpRepAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 71500"><span>원</span></div>
+    </div>
+    <div class="rpr-subj" id="rpRepSubjectRow" hidden>
+      <label class="rpr-lab" for="rpRepSubject" id="rpRepSubjectLab">기종 이름</label>
+      <input class="rpr-in" id="rpRepSubject" type="text" maxlength="40" autocomplete="off" placeholder="예: 갤럭시 S26 기본형 (SM-S942N)">
+    </div>
+    <label class="rpr-lab" for="rpRepMemo">메모</label>
+    <textarea class="rpr-ta" id="rpRepMemo" rows="3" maxlength="1000" placeholder="예: S26 울트라 배터리값 틀림 69000이 아니라 71000임"></textarea>
+    <div class="rpr-msg" id="rpRepMsg" role="status" aria-live="polite"></div>
+    <div class="rpr-foot">
+      <button class="rpr-cancel" type="button" id="rpRepCancel">취소</button>
+      <button class="rpr-send" type="button" id="rpRepSend">보내기</button>
+    </div>
+  </div>
+</div>
+
 <!-- v208 — 80mm 감열지 예상수리비 출력 (미리보기 + 바로 인쇄)
      · 02 예상수리비·⚡ 현장 퀵 뷰의 [🖨️ 감열 출력]이 이 창을 엽니다.
      · 화면에서는 실제 인쇄 폭(72mm) 그대로 보여 주고, [🖨️ 바로 인쇄]가 window.print() 를 부릅니다.
@@ -12281,7 +12284,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v223';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v224';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12292,12 +12295,12 @@ window.__SB_DATA__ = {"repair-prices":[
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.3 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.4 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🪟 창모드에서 05 서브 탭 15개가 한눈에 (보안솔루션해제 ~ 서비스 용어집)',
-    '🔤 두 줄 탭(보안솔루션해제·워치번호공유·유심 각인·워치충전) 글씨를 다른 탭과 같게',
-    '🔋 워치 충전 — PC에서도 기종 칩 · 충전기를 누르면 큰 사진 + 기종별 등급'
+    '✍️ 퀵 뷰 [제보하기] — 홈·메모장 등 다른 탭에서 눌러도 제보 창이 뜹니다',
+    '🎯 퀵 뷰에서 보던 기종·용량 그대로 제보 창이 열립니다(02 선택도 같이 맞춤)',
+    '🔢 유심 각인 — J도 0으로 (SIJH → S908 · 동료 제보 반영)'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -21953,7 +21956,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v223';
+  var PING_VER = 'v224';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -23062,8 +23065,25 @@ window.VisitPing = (function(){
     }
     repSetMsg('');
   }
-  function repOpen(type, fromPart){
+  function repOpen(type, fromPart, fromModel, fromCap){
     if(!repModal) return;
+    /* v224 — 퀵 뷰에서 보고 있던 기종·용량을 그대로 넘겨받아 그 기준으로 엽니다.
+       02 화면에서 고른 기종과 다른 기종을 퀵 뷰에서 보다가 [✍️ 제보하기]를 누르면
+       엉뚱한 기종(또는 자유 제보)으로 열리던 것을 맞춥니다.
+       · 단가표에 없는 코드가 넘어오면 지금 02 화면 기종 그대로 — 창은 언제나 열립니다.
+       · 퀵 뷰의 기종 선택은 원래 02 선택과 같은 규칙(__repairJump)으로 맞춰 두므로,
+         여기서도 pickModel 로 맞춥니다(02 화면과 어긋나지 않게).
+       · 메인보드 금액은 용량별로 달라서, 넘어온 용량도 '지금 단가'에 함께 씁니다. */
+    var fc = String(fromModel || '');
+    if(fc && (!model || model.model !== fc)){
+      var fm = modelByCode(fc);
+      if(fm) pickModel(fm);
+    }
+    var fcap = String(fromCap || '');
+    if(fcap && model && fcap !== capKey && capsOf(model).indexOf(fcap) >= 0){
+      capKey = fcap;
+      render();
+    }
     /* v219 — 다른 화면(퀵 뷰)에서 고른 부품을 넘겨받으면 그 부품으로 창을 엽니다 */
     repOpenPart = String(fromPart || '');
     repSetType(type || 'price');
@@ -24314,13 +24334,21 @@ window.VisitPing = (function(){
       return;
     }
     if(act === 'report'){
+      /* v224 — 단가표가 아직(또는 오류로) 준비되지 않아 제보 창을 열 수 없으면
+         패널을 닫지 않고 안내만 띄웁니다(누르면 아무 일도 없던 자리). */
+      if(!(window.__priceReport && window.__priceReport.open)){
+        toast('단가표를 불러오는 중입니다 · 잠시 뒤 다시 눌러 주세요');
+        return;
+      }
       closePanel(false);
       /* v219 — 퀵 뷰에서 마지막으로 고른 카드의 부품을 제보 창 기본값으로 넘깁니다
          (02 화면에서 액정을 보다 왔더라도, 배터리를 보다 제보하면 배터리로 접수되게).
-         카드 key 'screen' 은 02 화면의 'main'(전면 액정)과 같은 부품입니다. */
+         카드 key 'screen' 은 02 화면의 'main'(전면 액정)과 같은 부품입니다.
+         v224 — 지금 보고 있는 기종(cur)·용량(cap)도 함께 넘깁니다. 02 화면에서 다른 기종을
+         고른 뒤 퀵 뷰를 열어 둔 경우에도 제보 창이 퀵 뷰의 기종으로 열립니다. */
       var qp = picks.length ? picks[picks.length - 1] : '';
       if(qp === 'screen') qp = 'main';
-      if(window.__priceReport && window.__priceReport.open){ window.__priceReport.open('price', qp); }
+      window.__priceReport.open('price', qp, cur, cap);
       return;
     }
   });
@@ -24342,8 +24370,11 @@ window.VisitPing = (function(){
 /* ══════════════════ v211 · 유용한 정보 > 유심 각인 모델 확인 ══════════════════
    05 유용한 정보의 '유심 각인' 서브 탭입니다(동료 제보).
    · 유심트레이에 찍힌 4글자는 모델코드입니다 — 첫 글자는 접두어(F·S·A·M…) 그대로,
-     뒤 글자는 A=1 · B=2 … I=9 로 바꾸면 숫자 3자리가 나옵니다.
+     뒤 글자는 A=1 · B=2 … I=9 · J=0 으로 바꾸면 숫자 3자리가 나옵니다.
        FGCA → F + G(7) + C(3) + A(1) = F731 → SM-F731N (갤럭시 Z 플립5)
+       SIJH → S + I(9) + J(0) + H(8) = S908 → SM-S908N (갤럭시 S22 Ultra)
+     v224 — 동료 제보로 J=0 매핑을 넣었습니다(J가 들어간 각인이 숫자로 안 바뀌어
+     '일치하는 기종이 없습니다'로 끝나던 자리).
    · 숫자가 섞여 들어와도 그대로 통과합니다(F731 → F731).
    · 바꾼 코드로 단가표(data/repair-prices.json · window.__repairIndex)에서 기종을 찾아
      이름을 보여 주고, [02 예상수리비 바로 가기]로 그 기종을 02 화면에 올립니다.
@@ -24358,12 +24389,14 @@ window.VisitPing = (function(){
   var goEl = document.getElementById('ucGo');
   var clrEl = document.getElementById('ucClear');
 
-  var MAP = { A:'1', B:'2', C:'3', D:'4', E:'5', F:'6', G:'7', H:'8', I:'9' };
+  /* v224 — J=0 (동료 제보): 예전에는 J 가 MAP 에 없어 그대로 남아 'SIJH' → 'S9JH' 처럼
+     숫자가 되지 않았습니다. 각인은 A~J 열 글자로 숫자 0~9 를 나타냅니다. */
+  var MAP = { A:'1', B:'2', C:'3', D:'4', E:'5', F:'6', G:'7', H:'8', I:'9', J:'0' };
   var picked = '';      /* [바로 가기]가 가리키는 모델코드 */
 
   function norm(raw){ return String(raw == null ? '' : raw).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 
-  /* 첫 글자는 그대로, 뒤 글자는 A~I → 1~9 (숫자는 그대로, A~I 밖 글자는 그대로 둡니다) */
+  /* 첫 글자는 그대로, 뒤 글자는 A~I → 1~9 · J → 0 (숫자는 그대로, 그 밖 글자는 그대로 둡니다) */
   function conv(raw){
     var s = norm(raw);
     if(!s) return '';
@@ -28912,11 +28945,11 @@ window.VisitPing = (function(){
     /* v220 — 줄이 6개가 되면 홈 카드(위젯 860×760)가 한 화면을 넘겨 스크롤이 생깁니다.
        가장 오래된 '보안' 줄(v125 초대코드 5회 잠금)을 내리고 최근 두 판(수정·변경)을 남깁니다. */
     /* v221 — 같은 이유로 v219 제보 줄을 내리고 액정·단품 줄을 올렸습니다(줄 수 6개 그대로). */
-    /* v221 — 전면 액정과 옥타 단품수리는 대체 수리: 동시 합산 방지 (배포 노트) */
-    { tag: '수정', cls: '', text: '액정과 옥타 단품수리 동시 합산 방지', tab: 'repair' },
-    /* v223 — 줄 수 5개 유지: v222 워치 충전 줄을 이번 판(창모드 탭·충전기 크게 보기)으로 바꿔 올립니다.
+    /* v223 — 줄 수 5개 유지: v222 워치 충전 줄을 창모드 탭·충전기 크게 보기로 바꿔 올렸습니다. */
+    { tag: '수정', cls: '', text: '창모드 탭 15개 한눈에 · 충전기 크게 보기', tab: 'info', name: '유용한 정보', sub: 'wcharge' },
+    /* v224 — 줄 수 5개 유지: v221 '액정·옥타' 줄을 이번 판(퀵 뷰 제보)으로 교체해 올립니다.
        (줄이 6개가 되면 홈 카드(위젯 860×760)가 한 화면을 넘겨 스크롤이 생깁니다) */
-    { tag: '수정', cls: '', text: '창모드 탭 15개 한눈에 · 충전기 크게 보기', tab: 'info', name: '유용한 정보', sub: 'wcharge' }
+    { tag: '수정', cls: '', text: '퀵 뷰 제보 수정 · 유심 각인 J=0', tab: 'repair' }
   ];
 
   /* ── v144 · 단가 변경 내역 (data/price-changes.json) ──

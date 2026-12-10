@@ -814,8 +814,25 @@
     }
     repSetMsg('');
   }
-  function repOpen(type, fromPart){
+  function repOpen(type, fromPart, fromModel, fromCap){
     if(!repModal) return;
+    /* v224 — 퀵 뷰에서 보고 있던 기종·용량을 그대로 넘겨받아 그 기준으로 엽니다.
+       02 화면에서 고른 기종과 다른 기종을 퀵 뷰에서 보다가 [✍️ 제보하기]를 누르면
+       엉뚱한 기종(또는 자유 제보)으로 열리던 것을 맞춥니다.
+       · 단가표에 없는 코드가 넘어오면 지금 02 화면 기종 그대로 — 창은 언제나 열립니다.
+       · 퀵 뷰의 기종 선택은 원래 02 선택과 같은 규칙(__repairJump)으로 맞춰 두므로,
+         여기서도 pickModel 로 맞춥니다(02 화면과 어긋나지 않게).
+       · 메인보드 금액은 용량별로 달라서, 넘어온 용량도 '지금 단가'에 함께 씁니다. */
+    var fc = String(fromModel || '');
+    if(fc && (!model || model.model !== fc)){
+      var fm = modelByCode(fc);
+      if(fm) pickModel(fm);
+    }
+    var fcap = String(fromCap || '');
+    if(fcap && model && fcap !== capKey && capsOf(model).indexOf(fcap) >= 0){
+      capKey = fcap;
+      render();
+    }
     /* v219 — 다른 화면(퀵 뷰)에서 고른 부품을 넘겨받으면 그 부품으로 창을 엽니다 */
     repOpenPart = String(fromPart || '');
     repSetType(type || 'price');
