@@ -5787,6 +5787,118 @@
   .wc-mrow.g-n{background:#F4F8FF;border-color:#C9D8F2}
   .wc-mrow.g-s{background:#FFFAEA;border-color:#EEDDA6}
   .wc-mrow.g-x{background:#FEF4F6;border-color:#F3C7D1}
+
+/* ══════════════════ v226 · 원불 출력 — 원자재불량 육안검사 확인서 ══════════════════
+   · 02 예상수리비 [🧾 원불 출력](data-wb-open)이 여는 창입니다.
+     폰·미니창(폭 700 미만): 적는 칸 아래에 종이 미리보기 / PC·큰 창: 왼쪽 칸 · 오른쪽 종이 나란히.
+   · 종이는 80mm 감열지(인쇄 폭 72mm). 감열지는 검정 한 색이라 글자·표 선을 모두 순수 검정(#000)으로,
+     굵게(700~900) · 칸 선 2px · 외곽 3px — 예상수리비 감열지(v208~)와 같은 규칙입니다.
+   · 인쇄는 body.wb-print 일 때 이 종이만 찍힙니다(@page 는 js/wonbul.js 가 그때만 넣습니다).
+     A4 는 body.wb-print-a4 — 종이 폭(150mm)과 글자를 함께 키워 한 장에 깔끔하게. */
+  .rp-act2 .rp-wb{background:linear-gradient(180deg,#8E7BE8,#5B45C6)}
+
+  /* ── 창 ── */
+  .wb{position:fixed;inset:0;z-index:145;display:flex;align-items:center;justify-content:center;padding:10px}
+  .wb[hidden]{display:none!important}
+  .wb-scrim{position:absolute;inset:0;background:rgba(12,22,42,.52)}
+  .wb-box{position:relative;display:flex;flex-direction:column;width:min(430px,100%);max-height:94vh;
+    background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 26px 70px -28px rgba(8,18,40,.75)}
+  .wb-head{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .wb-head b{flex:none;font-size:13px;font-weight:900;letter-spacing:-.03em;color:var(--ink)}
+  .wb-head span{flex:1 1 auto;min-width:0;font-size:10px;font-weight:700;color:var(--ink-faint);
+    text-align:right;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wb-x{flex:none;border:0;background:transparent;font:inherit;font-size:11.5px;font-weight:800;
+    color:var(--ink-dim);padding:4px 6px;border-radius:8px}
+  .wb-scroll{flex:1 1 auto;min-height:0;overflow:auto;padding:12px;background:#EDF2F9;-webkit-overflow-scrolling:touch}
+  .wb-foot{flex:none;display:flex;gap:8px;padding:10px 12px 8px;border-top:1px solid var(--line)}
+  .wb-b{flex:1 1 0;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;
+    font-size:12px;font-weight:900;letter-spacing:-.03em;color:var(--ink);padding:10px 6px;white-space:nowrap}
+  .wb-b.pri{border-color:transparent;background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff}
+  .wb-tip{flex:none;margin:0;padding:0 12px 10px;font-size:9.5px;font-weight:700;line-height:1.35;color:var(--ink-faint)}
+
+  /* ── 적는 칸 ── */
+  .wb-form{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:var(--shadow)}
+  .wb-fh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .wb-fh b{font-size:11.5px;font-weight:900;letter-spacing:-.03em;color:var(--ink)}
+  .wb-clr{border:1px solid var(--line);border-radius:8px;background:#F6F9FE;font:inherit;
+    font-size:10px;font-weight:900;letter-spacing:-.03em;color:var(--ink-dim);padding:4px 9px}
+  .wb-clr:active{background:#E7EFFC}
+  .wb-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .wb-fd{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .wb-fd.w2{grid-column:1/-1}
+  .wb-fd>span{font-size:10px;font-weight:800;letter-spacing:-.03em;color:var(--ink-dim)}
+  .wb-opt{font-style:normal;font-size:9px;font-weight:700;color:var(--ink-faint)}
+  .wb-in,.wb-ta{width:100%;border:1px solid var(--accent-line);border-radius:9px;background:#fff;
+    font:inherit;font-size:12px;font-weight:700;letter-spacing:-.02em;color:var(--ink);padding:7px 8px}
+  .wb-in::placeholder,.wb-ta::placeholder{font-weight:600;color:#9AA9BF}
+  .wb-in:focus,.wb-ta:focus{outline:2px solid rgba(30,86,196,.45);outline-offset:1px;border-color:var(--accent)}
+  .wb-ta{resize:vertical;min-height:44px;line-height:1.35}
+  .wb-wd{display:flex;align-items:center;gap:4px}
+  .wb-wd .wb-num{width:100%;text-align:center;font-variant-numeric:tabular-nums}
+  .wb-wd i{font-style:normal;flex:none;font-size:10.5px;font-weight:800;color:var(--ink-dim)}
+  .wb-fnote{margin:9px 0 0;font-size:9.5px;font-weight:700;line-height:1.4;color:var(--ink-faint);word-break:keep-all}
+
+  /* ── 미리보기 ── */
+  .wb-prev{margin-top:10px}
+  .wb-ph{display:flex;align-items:baseline;gap:6px;padding:0 2px 6px}
+  .wb-ph b{font-size:11px;font-weight:900;letter-spacing:-.03em;color:var(--ink)}
+  .wb-ph em{font-style:normal;font-size:9.5px;font-weight:700;color:var(--ink-faint);letter-spacing:-.02em}
+  .wb-paper{width:72mm;max-width:100%;margin:0 auto;background:#fff;padding:2mm 0 5mm;color:#000;
+    font-family:'Gulim','굴림','Dotum','돋움','Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif;
+    font-size:11px;font-weight:800;line-height:1.34;font-variant-numeric:tabular-nums;letter-spacing:-.01em;
+    -webkit-text-stroke:.35px #000;box-shadow:0 8px 22px -12px rgba(10,24,50,.5)}
+
+  /* ── 종이 위 표 — 엑셀 양식(사진 2장) 그대로 ── */
+  .wbt{width:100%;border-collapse:collapse;table-layout:fixed;border:3px solid #000;background:#fff}
+  .wbt td{border:2px solid #000;padding:1.1mm .8mm;vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere}
+  .wb-q1{width:12.5%}
+  .wb-q2{width:13.9%}
+  .wb-q3{width:8.3%}
+  .wbt .wb-t{text-align:center;font-size:1.55em;font-weight:900;line-height:1.22;letter-spacing:-.02em;
+    padding:1.8mm .5mm;-webkit-text-stroke:.5px #000}
+  .wbt .wb-vs{text-align:center;font-size:.95em;font-weight:800;line-height:1.18;letter-spacing:.04em}
+  .wbt .wb-hd{text-align:center;font-size:.78em;font-weight:800;line-height:1.2;letter-spacing:-.04em;padding:.7mm .2mm}
+  .wbt .wb-sign{height:11mm}
+  .wbt .wb-l{text-align:center;font-size:.83em;font-weight:800;letter-spacing:-.05em;line-height:1.25}
+  .wbt .wb-l2{font-size:.76em;line-height:1.32}
+  .wbt .wb-v{text-align:center;font-size:1em;font-weight:800;letter-spacing:-.02em}
+  .wbt .wb-code{letter-spacing:0;font-variant-numeric:tabular-nums}
+  .wbt .wb-half{line-height:1.4;padding:1.2mm .6mm 2mm}
+  .wbt .wb-sub{display:block;margin-top:.5mm;font-style:normal;font-size:.64em;font-weight:700;
+    letter-spacing:-.03em;line-height:1.1;color:#000}
+  .wbt .wb-sym{text-align:left;vertical-align:top;height:22mm;line-height:1.45;white-space:pre-wrap;
+    letter-spacing:-.02em;padding:1.4mm 1.2mm;font-size:.95em}
+  .wbt .wb-fin{text-align:center;font-size:.82em;font-weight:800;line-height:1.5;letter-spacing:-.03em;padding:1.6mm 1mm}
+  .wb-blank{display:inline-block;width:4.5mm;border-bottom:1px solid #000;vertical-align:-.12em}
+
+  /* ── PC·큰 창: 적는 칸과 종이를 나란히 ── */
+  @media (min-width:700px){
+    .wb-box{width:min(780px,100%)}
+    .wb-scroll{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}
+    .wb-prev{margin-top:0}
+  }
+
+  /* ── 인쇄: 이 종이만 남깁니다(body.wb-print 는 js/wonbul.js 가 붙였다 뗍니다) ── */
+  @media print{
+    body.wb-print > *:not(#wbModal){display:none!important}
+    body.wb-print #wbModal{position:static!important;display:block!important;inset:auto!important;
+      padding:0!important;background:#fff!important;z-index:auto!important}
+    body.wb-print .wb-scrim,
+    body.wb-print .wb-head,
+    body.wb-print .wb-foot,
+    body.wb-print .wb-tip,
+    body.wb-print .wb-form,
+    body.wb-print .wb-ph{display:none!important}
+    body.wb-print .wb-box{display:block!important;width:auto!important;max-width:none!important;
+      max-height:none!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;background:#fff!important}
+    body.wb-print .wb-scroll{display:block!important;overflow:visible!important;max-height:none!important;
+      padding:0!important;background:#fff!important}
+    body.wb-print .wb-prev{margin:0!important}
+    body.wb-print .wb-paper{width:72mm!important;max-width:none!important;margin:0 auto!important;
+      padding:2mm 0 5mm!important;box-shadow:none!important}
+    /* A4 — 종이 폭을 150mm 로 넓히고 글자도 함께 키움 */
+    body.wb-print-a4 .wb-paper{width:150mm!important;font-size:15px!important}
+  }
 </style>
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
 <style>
@@ -9047,7 +9159,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v225';
+  var VER = 'v226';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -9675,6 +9787,8 @@ window.__SB_DATA__ = {"repair-prices":[
         <button class="rp-copy" id="rpCopy" type="button">안내 복사</button>
         <!-- v208 — 80mm 감열지 예상수리비 출력 (동료가 쓰던 표 양식) -->
         <button class="rp-copy rp-print" id="rpPrint" type="button" aria-haspopup="dialog" aria-controls="rcptWrap" title="80mm 감열지로 예상수리비를 인쇄합니다">🖨️ 감열 출력</button>
+        <!-- v226 — 원자재불량 육안검사 확인서(원불 출력). 자리를 옮겨도 data-wb-open 만 있으면 열립니다 -->
+        <button class="rp-copy rp-wb" id="wbOpen" type="button" data-wb-open aria-haspopup="dialog" aria-controls="wbModal" title="원자재불량 육안검사 확인서를 적어 80mm 감열지로 인쇄합니다">🧾 원불 출력</button>
       </div>
       <div class="rp-duo" id="rpDuo" hidden>
         <div class="rp-duo-c own"><span id="rpOwnLab">자기부담금</span><b id="rpOwn">0</b><i>원</i></div>
@@ -12274,7 +12388,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v225</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v226</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -12411,11 +12525,62 @@ window.__SB_DATA__ = {"repair-prices":[
   </div>
 </div>
 
+<!-- v226 — 원불 출력 · 원자재불량 육안검사 확인서 (동료 제보: "원불 출력 해주세요")
+     · 02 예상수리비 [🧾 원불 출력](data-wb-open)이 이 창을 엽니다 — 다른 자리로 옮겨도 같은 속성만 붙이면 됩니다.
+     · 왼쪽(폰은 위)에 본인이 적는 칸, 오른쪽(아래)에 80mm 종이 미리보기 — 적는 대로 바로 바뀝니다.
+     · 인쇄는 이 종이만(body.wb-print · js/wonbul.js) · 80mm 감열지 / A4. -->
+<div class="wb" id="wbModal" hidden>
+  <div class="wb-scrim" id="wbScrim" aria-hidden="true"></div>
+  <div class="wb-box" role="dialog" aria-modal="true" aria-labelledby="wbTitle">
+    <div class="wb-head">
+      <b id="wbTitle">🧾 원불 출력</b>
+      <span>원자재불량 육안검사 확인서</span>
+      <button class="wb-x" type="button" id="wbX" aria-label="원불 출력 창 닫기">닫기</button>
+    </div>
+    <div class="wb-scroll">
+      <div class="wb-form">
+        <div class="wb-fh"><b>적는 칸</b><button class="wb-clr" type="button" id="wbClear">초기화</button></div>
+        <div class="wb-f">
+          <label class="wb-fd"><span>센터명</span>
+            <input class="wb-in" id="wbCenter" type="text" maxlength="20" autocomplete="off" value="상록센터"></label>
+          <label class="wb-fd"><span>CSP 명</span>
+            <input class="wb-in" id="wbCsp" type="text" maxlength="20" autocomplete="off" placeholder="예: 홍길동"></label>
+          <label class="wb-fd w2"><span>접수번호</span>
+            <input class="wb-in" id="wbReceipt" type="text" maxlength="30" autocomplete="off" spellcheck="false" placeholder="예: 202612100920D63AA1"></label>
+          <label class="wb-fd w2"><span>자재코드</span>
+            <input class="wb-in" id="wbPart" type="text" maxlength="30" autocomplete="off" spellcheck="false" placeholder="예: GH82-12345A"></label>
+          <label class="wb-fd"><span>반품일자</span>
+            <input class="wb-in" id="wbDate" type="date"></label>
+          <div class="wb-fd"><span>휴대폰 개통일 <i class="wb-opt">선택</i></span>
+            <div class="wb-wd">
+              <input class="wb-in wb-num" id="wbMon" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="월" aria-label="개통 월"><i>월</i>
+              <input class="wb-in wb-num" id="wbDay" type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="일" aria-label="개통 일"><i>일</i>
+            </div>
+          </div>
+          <label class="wb-fd w2"><span>불량증상</span>
+            <textarea class="wb-ta" id="wbSymptom" rows="2" maxlength="200" placeholder="예: 화면 떨림"></textarea></label>
+        </div>
+        <p class="wb-fnote">CSP 명은 이 기기에 저장됩니다 — 다음에 열면 자동으로 채워집니다. 개통일을 비워 두면 종이에 빈칸으로 나와 손으로 적을 수 있습니다.</p>
+      </div>
+      <div class="wb-prev">
+        <div class="wb-ph"><b>출력 미리보기</b><em>80mm 감열지 · 인쇄 폭 72mm</em></div>
+        <div class="wb-paper" id="wbPaper"></div>
+      </div>
+    </div>
+    <div class="wb-foot">
+      <button class="wb-b pri" type="button" id="wbPrint">🖨️ 80mm 인쇄</button>
+      <button class="wb-b" type="button" id="wbPrintA4">📄 A4 인쇄</button>
+      <button class="wb-b" type="button" id="wbClose">닫기</button>
+    </div>
+    <p class="wb-tip">💡 흐리게 나오면 프린터 [속성]에서 인쇄 농도(진하기)를 높여 주세요 · 용지는 80mm 감열지, 없으면 A4 로도 찍힙니다.</p>
+  </div>
+</div>
+
 <script>
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v225';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v226';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12426,11 +12591,12 @@ window.__SB_DATA__ = {"repair-prices":[
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.5 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.6 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '📞 05 유용한 정보 → 통신사 비교에 「알뜰폰(MVNO) 고객센터」 10번 카드 — 망별 36개 번호',
-    '👆 번호를 탭하면 복사 · 검색창에 아이즈·1522 · 상단 통합검색도 10번 카드로'
+    '🧾 02 예상수리비 [🖨️ 감열 출력] 옆에 「원불 출력」 — 원자재불량 육안검사 확인서',
+    '✍️ 접수번호·자재코드·불량증상을 적으면 종이 미리보기가 바로 · 80mm 감열지 / A4 인쇄',
+    '💾 센터명·CSP 명은 이 기기에 저장 · 상단 통합검색에서 “원불”로 바로 열기'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -22228,7 +22394,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v225';
+  var PING_VER = 'v226';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -22517,6 +22683,284 @@ window.VisitPing = (function(){
     paper: function(){ return paperEl ? (paperEl.innerText || '').trim() : ''; },
     html: function(){ return paperEl ? paperEl.innerHTML : ''; },
     last: function(){ return last; }
+  };
+})();
+</script>
+<!-- v226 — 원불 출력(원자재불량 육안검사 확인서) -->
+<script>
+
+/* ══════════════════ v226 · 원불 출력 (원자재불량 육안검사 확인서) ══════════════════
+   · 02 예상수리비 [🖨️ 감열 출력] 옆의 [🧾 원불 출력]이 이 창을 엽니다.
+     (어느 화면에서든 `data-wb-open` 이 붙은 버튼이면 이 창을 엽니다 — 자리를 옮겨도 코드는 그대로)
+   · 동료가 "원불 출력 해주세요"로 제보한 엑셀 양식을 그대로 옮겼습니다:
+       원자재불량 육안검사 확인서 / 센터·CSP 명 / 접수번호 / 자재코드 / 반품일자
+       / 휴대폰 개통일·제조라벨 확인(월·일 · Y/N) / 불량증상 / 하단 두 줄 문구
+   · 본인이 적는 칸은 왼쪽(폰·미니창은 위), 종이 미리보기는 그 옆(아래)에 두고 적는 대로 바로 그립니다.
+   · 종이는 80mm 감열지(인쇄 폭 72mm) 기준입니다. 글자·표 선은 순수 검정(#000), 굵게 —
+     감열 프린터에서 회색·가는 선이 흐리게 찍히지 않게 js/receipt.js(예상수리비 감열지)와 같은 규칙입니다.
+   · A4 로도 찍을 수 있습니다([📄 A4 인쇄]) — @page 만 A4 로 바꾸고 종이 폭·글자를 함께 키웁니다.
+   · 센터명·CSP 명만 이 기기에 남깁니다(localStorage sangteol.wonbul.v1) — 접수번호·자재코드는 남기지 않습니다.
+     서버로 보내는 값은 없습니다. */
+(function(){
+  'use strict';
+  var wrap = document.getElementById('wbModal');
+  if(!wrap) return;
+
+  var box      = wrap.querySelector('.wb-box');
+  var scrimEl  = document.getElementById('wbScrim');
+  var paperEl  = document.getElementById('wbPaper');
+  var centerEl = document.getElementById('wbCenter');
+  var cspEl    = document.getElementById('wbCsp');
+  var rcptEl   = document.getElementById('wbReceipt');
+  var partEl   = document.getElementById('wbPart');
+  var dateEl   = document.getElementById('wbDate');
+  var monEl    = document.getElementById('wbMon');
+  var dayEl    = document.getElementById('wbDay');
+  var symEl    = document.getElementById('wbSymptom');
+  var printEl  = document.getElementById('wbPrint');
+  var a4El     = document.getElementById('wbPrintA4');
+  var clearEl  = document.getElementById('wbClear');
+  var closeEl  = document.getElementById('wbClose');
+  var xEl      = document.getElementById('wbX');
+
+  var STORE = 'sangteol.wonbul.v1';
+  var prevFocus = null, offTimer = 0;
+  var DEFAULT_CENTER = '상록센터';
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+  function val(el){ return el ? String(el.value == null ? '' : el.value) : ''; }
+  function trim(el){ return val(el).replace(/\s+$/, '').replace(/^\s+/, ''); }
+  function digits(s){ return String(s || '').replace(/[^0-9]/g, ''); }
+
+  /* ── 이 기기에 남기는 값: 센터명 · CSP 명 (매번 자기 이름을 치지 않게) ── */
+  function loadStore(){
+    try{
+      var d = JSON.parse(localStorage.getItem(STORE) || 'null');
+      return (d && typeof d === 'object') ? d : {};
+    }catch(e){ return {}; }
+  }
+  function saveStore(){
+    try{
+      localStorage.setItem(STORE, JSON.stringify({
+        center: trim(centerEl), csp: trim(cspEl)
+      }));
+    }catch(e){}
+  }
+
+  /* ── 날짜 ── */
+  function todayISO(){
+    var d = new Date(), p = function(n){ return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  /* '2026-12-10' → { y:2026, m:12, d:10 } (없으면 null) */
+  function parseISO(s){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '').trim());
+    if(!m) return null;
+    return { y: +m[1], m: +m[2], d: +m[3] };
+  }
+  function dateText(){
+    var d = parseISO(val(dateEl));
+    if(!d) return '<span class="wb-blank"></span>년 <span class="wb-blank"></span>월 <span class="wb-blank"></span>일';
+    return d.y + '년 ' + d.m + '월 ' + d.d + '일';
+  }
+  /* 개통일 — 비우면 손으로 적을 수 있게 빈칸(밑줄)을 남깁니다.
+     좁은 종이에서 '월/일'이 다음 줄로 넘어가지 않게 칸 사이는 &nbsp; 로 붙입니다. */
+  function openDateText(){
+    var m = digits(val(monEl)).slice(0, 2), d = digits(val(dayEl)).slice(0, 2);
+    var mi = m ? Math.min(12, Math.max(1, +m)) : 0;
+    var di = d ? Math.min(31, Math.max(1, +d)) : 0;
+    return (mi ? String(mi) : '<span class="wb-blank"></span>') + '월&nbsp;'
+         + (di ? String(di) : '<span class="wb-blank"></span>') + '일';
+  }
+
+  /* ── 종이 한 장 ── */
+  function build(){
+    var center = trim(centerEl) || DEFAULT_CENTER;
+    var csp = trim(cspEl);
+    var rcpt = trim(rcptEl);
+    var part = trim(partEl);
+    var sym = val(symEl).replace(/\r\n?/g, '\n');
+
+    var centerLine = esc(center) + ' / ' + (csp ? esc(csp) : '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;') + ' (인)';
+
+    var h = '<table class="wbt" aria-label="원자재불량 육안검사 확인서">' +
+      '<colgroup><col class="wb-q1"><col class="wb-q1"><col class="wb-q2"><col class="wb-q2"><col class="wb-q2">' +
+      '<col class="wb-q3"><col class="wb-q1"><col class="wb-q1"></colgroup>' +
+      /* 1~2행 — 제목 · 서명 · 내근팀장 · 자재팀장 */
+      '<tr>' +
+        '<td class="wb-t" colspan="5" rowspan="2">원자재불량<br>육안검사 확인서</td>' +
+        '<td class="wb-vs" rowspan="2">서<br>명</td>' +
+        '<td class="wb-hd">내근<br>팀장</td>' +
+        '<td class="wb-hd">자재<br>팀장</td>' +
+      '</tr>' +
+      '<tr><td class="wb-sign"></td><td class="wb-sign"></td></tr>' +
+      /* 4행 — 센터 / CSP 명 */
+      '<tr><td class="wb-l" colspan="2">센터/CSP 명</td><td class="wb-v" colspan="6">' + centerLine + '</td></tr>' +
+      /* 5행 — 접수번호 */
+      '<tr><td class="wb-l" colspan="2">접수번호</td><td class="wb-v wb-code" colspan="6">' + (rcpt ? esc(rcpt) : '&nbsp;') + '</td></tr>' +
+      /* 6행 — 자재코드 */
+      '<tr><td class="wb-l" colspan="2">자재코드</td><td class="wb-v wb-code" colspan="6">' + (part ? esc(part) : '&nbsp;') + '</td></tr>' +
+      /* 7행 — 반품일자 */
+      '<tr><td class="wb-l" colspan="2">반품일자</td><td class="wb-v" colspan="6">' + dateText() + '</td></tr>' +
+      /* 8행 — 휴대폰 개통일 / 제조라벨 확인 (왼쪽 CSP 작성 · 오른쪽 자재팀장 작성) */
+      '<tr>' +
+        '<td class="wb-l wb-l2" colspan="2">휴대폰 개통일<br>제조라벨 확인</td>' +
+        '<td class="wb-v wb-half" colspan="3">' + openDateText() +
+          '<i class="wb-sub">CSP 작성</i></td>' +
+        '<td class="wb-v wb-half" colspan="3">Y&nbsp; / &nbsp;N<i class="wb-sub">자재팀장 작성</i></td>' +
+      '</tr>' +
+      /* 9행 — 불량증상 (넉넉한 높이 · 적은 그대로 줄바꿈) */
+      '<tr><td class="wb-l" colspan="2">불량증상</td>' +
+        '<td class="wb-v wb-sym" colspan="6">' + (sym ? esc(sym) : '&nbsp;') + '</td></tr>' +
+      /* 10행 — 하단 두 줄 문구 */
+      '<tr><td class="wb-fin" colspan="8">상기 자재는 입고시 원형상태를 보존하여 반품함을 확인합니다.<br>' +
+        '(실물상이, 사용흔적 등은 센터 리턴대상)</td></tr>' +
+      '</table>';
+    return h;
+  }
+
+  function paint(){
+    if(!paperEl) return;
+    paperEl.innerHTML = build();
+  }
+
+  /* ── 열기 · 닫기 ── */
+  function open(){
+    if(!wrap.hidden) { paint(); return; }
+    prevFocus = document.activeElement;
+    paint();
+    wrap.hidden = false;
+    try{ document.body.classList.add('wb-open'); }catch(e){}
+    var sc = wrap.querySelector('.wb-scroll');
+    if(sc) sc.scrollTop = 0;
+    /* 폰·미니창에서는 CSP 명부터 (이미 적어 둔 값이면 접수번호부터) — 한 손으로 바로 적게 */
+    var first = (trim(cspEl) ? rcptEl : cspEl) || rcptEl;
+    if(first && first.focus){ try{ first.focus({ preventScroll:true }); }catch(e){ try{ first.focus(); }catch(e2){} } }
+  }
+  function close(){
+    if(wrap.hidden) return;
+    wrap.hidden = true;
+    try{ document.body.classList.remove('wb-open'); }catch(e){}
+    if(prevFocus && prevFocus.focus){ try{ prevFocus.focus({ preventScroll:true }); }catch(e){} }
+    prevFocus = null;
+  }
+
+  /* ── 인쇄 ──
+     · 80mm: @page size:80mm auto · 여백 위 2mm / 아래 6mm (감열지 절단선에 마지막 줄이 잘리지 않게)
+     · A4  : @page size:A4 · 여백 12mm — 종이와 글자를 함께 키워 한 장에 깔끔하게 (js/app.css 의 body.wb-print-a4)
+     · body.wb-print 가 붙은 동안에는 이 창의 종이만 찍힙니다. afterprint 로 되돌립니다. */
+  function doPrint(a4){
+    if(wrap.hidden) return;
+    document.body.classList.add('wb-print');
+    if(a4) document.body.classList.add('wb-print-a4');
+    else document.body.classList.remove('wb-print-a4');
+    var pageStyle = document.getElementById('wbPageStyle');
+    if(!pageStyle){
+      pageStyle = document.createElement('style');
+      pageStyle.id = 'wbPageStyle';
+      document.head.appendChild(pageStyle);
+    }
+    pageStyle.textContent = a4
+      ? '@page{size:A4;margin:12mm}@media print{html,body{width:auto}}'
+      : '@page{size:80mm auto;margin:2mm 2mm 6mm}@media print{html,body{width:76mm}}';
+    var off = function(){
+      document.body.classList.remove('wb-print');
+      document.body.classList.remove('wb-print-a4');
+      var st = document.getElementById('wbPageStyle');
+      if(st && st.parentNode) st.parentNode.removeChild(st);
+      clearTimeout(offTimer);
+      offTimer = 0;
+      window.removeEventListener('afterprint', off);
+    };
+    window.addEventListener('afterprint', off);
+    clearTimeout(offTimer);
+    offTimer = setTimeout(off, 60000);
+    setTimeout(function(){
+      try{ window.print(); }catch(e){ off(); }
+    }, 60);
+  }
+
+  /* ── 초기화 — 센터명·CSP 명(내 이름)은 그대로, 이번 건의 값만 비웁니다 ── */
+  function reset(){
+    if(rcptEl) rcptEl.value = '';
+    if(partEl) partEl.value = '';
+    if(symEl) symEl.value = '';
+    if(monEl) monEl.value = '';
+    if(dayEl) dayEl.value = '';
+    if(dateEl) dateEl.value = todayISO();
+    paint();
+    if(rcptEl && rcptEl.focus){ try{ rcptEl.focus({ preventScroll:true }); }catch(e){} }
+  }
+
+  /* ── 처음 값 ── */
+  (function initFields(){
+    var s = loadStore();
+    if(centerEl) centerEl.value = s.center || DEFAULT_CENTER;
+    if(cspEl) cspEl.value = s.csp || '';
+    if(dateEl) dateEl.value = todayISO();
+    paint();
+  })();
+
+  /* ── 적는 대로 종이를 다시 그림 ── */
+  [centerEl, cspEl, rcptEl, partEl, dateEl, symEl].forEach(function(el){
+    if(!el) return;
+    el.addEventListener('input', function(){
+      if(el === centerEl || el === cspEl) saveStore();
+      paint();
+    });
+    el.addEventListener('change', paint);
+  });
+  /* 월·일은 숫자 두 자리까지 (12월·31일을 넘으면 잘라 냄 · 앞자리 0 은 떼고) */
+  [[monEl, 12], [dayEl, 31]].forEach(function(pair){
+    var el = pair[0];
+    if(!el) return;
+    el.addEventListener('input', function(){
+      var d = digits(val(el)).slice(0, 2);
+      if(d && +d > pair[1]) d = String(pair[1]);
+      if(d.length === 2 && d.charAt(0) === '0') d = d.charAt(1);
+      if(val(el) !== d) el.value = d;
+      paint();
+    });
+  });
+
+  if(printEl) printEl.addEventListener('click', function(){ doPrint(false); });
+  if(a4El) a4El.addEventListener('click', function(){ doPrint(true); });
+  if(clearEl) clearEl.addEventListener('click', reset);
+  if(closeEl) closeEl.addEventListener('click', close);
+  if(xEl) xEl.addEventListener('click', close);
+  if(scrimEl) scrimEl.addEventListener('click', close);
+
+  /* ── 여는 고리 — [data-wb-open] 이면 어디에 두어도 이 창을 엽니다 ── */
+  document.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('[data-wb-open]') : null;
+    if(!t) return;
+    e.preventDefault();
+    open();
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(wrap.hidden) return;
+    if(e.key === 'Escape' || e.key === 'Esc'){
+      /* 아래에 겹쳐 있는 퀵 뷰·감열 미리보기까지 함께 닫히지 않게 여기서 멈춥니다 */
+      e.preventDefault();
+      if(e.stopImmediatePropagation) e.stopImmediatePropagation();
+      close();
+    }
+  });
+
+  window.__wonbul = {
+    open: open,
+    close: close,
+    print: doPrint,
+    reset: reset,
+    isOpen: function(){ return !wrap.hidden; },
+    paper: function(){ return paperEl ? (paperEl.innerText || '').trim() : ''; },
+    html: function(){ return paperEl ? paperEl.innerHTML : ''; },
+    today: todayISO
   };
 })();
 </script>
@@ -30812,6 +31256,18 @@ window.VisitPing = (function(){
     }
   }
 
+  /* ── 원불 출력 (v226) — 원자재불량 육안검사 확인서 ──
+     '원불'·'원자재불량'·'육안검사'·'반품' 같은 말로 찾으면 이 창을 바로 엽니다.
+     인증·단가표와 무관한 출력 도구라 초대코드 전에도 결과가 보입니다. */
+  function buildWonbul(q, out){
+    var hay = '원불 출력 원불출력 원자재불량 육안검사 확인서 반품 자재불량 불량증상 80mm 감열 인쇄';
+    var s = matchScore('원불 출력', hay, q);
+    if(s < 0) return;
+    out.push({ kind:'wonbul', key:'wonbul', label:'원불 출력 · 원자재불량 육안검사 확인서',
+               stext:'02 예상수리비 옆 [🧾 원불 출력] — 접수번호·자재코드·불량증상을 적어 80mm 감열지로',
+               act:'열기' });
+  }
+
   /* ── 00 메모장 ── */
   function firstLine(s){
     var lines = String(s || '').split('\n'), i;
@@ -30881,6 +31337,7 @@ window.VisitPing = (function(){
     buildRepair(qq, part, out);
     buildEdu(qq, out);
     buildInfo(qq, out);
+    buildWonbul(qq, out);
     /* v225 — 알뜰폰 사업자를 찾았으면 '통신사 비교' 한 줄은 빼고(중복), 사업자 줄만 봅니다. */
     var mv = [];
     buildMvno(qq, mv);
@@ -30900,6 +31357,7 @@ window.VisitPing = (function(){
     if(it.kind === 'edu') return { cls:'k-edu', text:(tabNo('edu') || '09') + ' 교육자료' };
     if(it.kind === 'info') return { cls:'k-info', text:(tabNo('info') || '05') + ' 유용정보' };
     if(it.kind === 'memo') return { cls:'k-memo', text:(tabNo('memo') || '00') + ' 메모장' };
+    if(it.kind === 'wonbul') return { cls:'k-repair', text:'원불 출력' };
     return { cls:'k-tab', text:'탭 이동' };
   }
 
@@ -31028,6 +31486,10 @@ window.VisitPing = (function(){
       setTimeout(function(){
         if(window.__memoJump){ try{ window.__memoJump(it.key, false); }catch(e){} }
       }, 20);
+      return;
+    }
+    if(it.kind === 'wonbul'){
+      if(window.__wonbul){ try{ window.__wonbul.open(); }catch(e){} }
       return;
     }
     if(it.kind === 'tab' && it.key) clickTab(it.key);
