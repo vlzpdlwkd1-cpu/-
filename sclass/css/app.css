@@ -305,7 +305,7 @@ input.folder-in:focus {
 }
 
 /* 세그먼트 */
-.seg { display: inline-flex; border: 1px solid var(--line2); border-radius: 10px; overflow: hidden; }
+.seg { display: inline-flex; width: fit-content; border: 1px solid var(--line2); border-radius: 10px; overflow: hidden; }
 
 .seg button {
   appearance: none;
