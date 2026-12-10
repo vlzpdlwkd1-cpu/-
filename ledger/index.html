@@ -121,14 +121,14 @@
       </div>
 
       <div class="memo-body" id="memoMemo">
-        <textarea id="memoText" rows="4" placeholder="이번 달 기억할 것, 살 것, 낼 돈…" spellcheck="false"></textarea>
+        <textarea id="memoText" rows="4" placeholder="이번 달 기억할 것, 살 것, 낼 돈…" spellcheck="false" aria-label="메모장"></textarea>
       </div>
 
       <div class="memo-body" id="memoTodo" hidden>
         <ul class="todos" id="todoList"></ul>
         <p class="todo-empty" id="todoEmpty">체크할 일이 없어요. 아래에 한 줄 적어보세요.</p>
         <form class="todo-add" id="todoForm" autocomplete="off">
-          <input id="todoInput" type="text" maxlength="60" placeholder="할 일 한 줄" enterkeyhint="done">
+          <input id="todoInput" type="text" maxlength="60" placeholder="할 일 한 줄" enterkeyhint="done" aria-label="할 일">
           <button type="submit" aria-label="할 일 줄 추가">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
           </button>
