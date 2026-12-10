@@ -5856,8 +5856,11 @@
   /* v227 — 현장 실물 감열지가 "원래(엑셀)보다 많이 작다" → 종이 72mm → 76mm(80mm 용지 여백 1.5mm 씩),
      기본 글자 11px → 13.5px, 칸 높이도 1.4배 이상. 미리보기·인쇄가 같은 값을 씁니다.
      v227 보완 — "글씨 좀 더 선명하게": 순수 검정(#000) 고정 · print-color-adjust:exact · 획을 조금 두껍게
-     (-webkit-text-stroke) · 고딕(Malgun Gothic) · 자간/줄간격을 조여 빽빽하게 하지 않고 또렷하게. */
-  .wb-paper{width:76mm;max-width:100%;margin:0 auto;background:#fff;padding:1.5mm 0 6mm;color:#000!important;
+     (-webkit-text-stroke) · 고딕(Malgun Gothic) · 자간/줄간격을 조여 빽빽하게 하지 않고 또렷하게.
+     v228 — "원불출력 쪼끔만 더 작게, 예상수리비용안내보단 크게": 가로 폭·글씨 크기·선명도는 v227 그대로 두고
+     세로만 155.3mm → 약 122mm 로 줄였습니다(불량증상 34→21mm · 서명 16→12.5mm · 라벨 줄 10.5→8.6mm ·
+     아래 절단 여백 6→4mm · 각 칸 상하 패딩). 글씨는 한 자리도 줄이지 않았습니다. */
+  .wb-paper{width:76mm;max-width:100%;margin:0 auto;background:#fff;padding:1.5mm 0 3.5mm;color:#000!important;
     font-family:'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR',sans-serif;
     font-size:13.5px;font-weight:800;line-height:1.4;font-variant-numeric:tabular-nums;letter-spacing:0;
     -webkit-print-color-adjust:exact;print-color-adjust:exact;
@@ -5866,7 +5869,7 @@
 
   /* ── 종이 위 표 — 엑셀 양식(사진 2장) 그대로 · v227 에서 칸마다 키움 ── */
   .wbt{width:100%;border-collapse:collapse;table-layout:fixed;border:3px solid #000;background:#fff}
-  .wbt td{border:2px solid #000;padding:1.8mm 1mm;vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere;
+  .wbt td{border:2px solid #000;padding:1.5mm 1mm;vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere;
     color:#000;line-height:1.4}
   .wb-q1{width:12.5%}
   .wb-q2{width:13.9%}
@@ -5874,18 +5877,18 @@
   .wbt .wb-t{text-align:center;font-size:1.37em;font-weight:900;line-height:1.26;letter-spacing:0;
     padding:2.2mm .4mm;-webkit-text-stroke:.65px #000}
   .wbt .wb-vs{text-align:center;font-size:.94em;font-weight:800;line-height:1.2;letter-spacing:.05em}
-  .wbt .wb-hd{text-align:center;font-size:.86em;font-weight:800;line-height:1.24;letter-spacing:-.02em;padding:1.1mm .2mm}
-  .wbt .wb-sign{height:16mm}
-  .wbt .wb-l{text-align:center;font-size:.94em;font-weight:800;letter-spacing:-.03em;line-height:1.32;height:10.5mm}
-  .wbt .wb-l2{font-size:.9em;line-height:1.34;height:auto}
+  .wbt .wb-hd{text-align:center;font-size:.86em;font-weight:800;line-height:1.24;letter-spacing:-.02em;padding:.9mm .25mm}
+  .wbt .wb-sign{height:12.5mm}
+  .wbt .wb-l{text-align:center;font-size:.94em;font-weight:800;letter-spacing:-.03em;line-height:1.24;height:8.6mm}
+  .wbt .wb-l2{font-size:.9em;line-height:1.26;height:auto}
   .wbt .wb-v{text-align:center;font-size:1em;font-weight:800;letter-spacing:0}
   .wbt .wb-code{letter-spacing:0;font-variant-numeric:tabular-nums}
-  .wbt .wb-half{line-height:1.45;padding:2mm .6mm 2.6mm;height:15mm}
-  .wbt .wb-sub{display:block;margin-top:.7mm;font-style:normal;font-size:.82em;font-weight:800;
+  .wbt .wb-half{line-height:1.32;padding:1.4mm .6mm 1.7mm;height:12.5mm}
+  .wbt .wb-sub{display:block;margin-top:.6mm;font-style:normal;font-size:.82em;font-weight:800;
     letter-spacing:0;line-height:1.15;color:#000}
-  .wbt .wb-sym{text-align:left;vertical-align:top;height:34mm;line-height:1.5;white-space:pre-wrap;
-    letter-spacing:0;padding:2mm 1.4mm;font-size:1em}
-  .wbt .wb-fin{text-align:center;font-size:.94em;font-weight:800;line-height:1.55;letter-spacing:-.01em;padding:2.2mm 1mm;height:17mm}
+  .wbt .wb-sym{text-align:left;vertical-align:top;height:22mm;line-height:1.45;white-space:pre-wrap;
+    letter-spacing:0;padding:1.5mm 1.4mm;font-size:1em}
+  .wbt .wb-fin{text-align:center;font-size:.94em;font-weight:800;line-height:1.36;letter-spacing:-.01em;padding:1.4mm 1mm;height:13mm}
   .wb-blank{display:inline-block;width:6mm;border-bottom:1px solid #000;vertical-align:-.12em}
 
   /* ── PC·큰 창: 적는 칸과 종이를 나란히 ── */
@@ -5928,7 +5931,7 @@
     body.wb-print .wb-vs{-webkit-text-stroke:.45px #000!important}
     body.wb-print .wb-sub{-webkit-text-stroke:.35px #000!important}
     body.wb-print .wb-paper{width:76mm!important;max-width:none!important;margin:0 auto!important;
-      padding:1.5mm 0 6mm!important;box-shadow:none!important}
+      padding:1.5mm 0 3.5mm!important;box-shadow:none!important}
     /* A4 — 종이 폭을 150mm 로 넓히고 글자도 함께 키움(칸 높이는 em 이라 같이 커집니다) */
     body.wb-print-a4 .wb-paper{width:150mm!important;font-size:18.5px!important}
   }
@@ -9192,7 +9195,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v227';
+  var VER = 'v228';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -12421,7 +12424,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v227</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v228</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -12613,7 +12616,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v227';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v228';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12627,10 +12630,8 @@ window.__SB_DATA__ = {"repair-prices":[
   /* ── v2.2.7 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🖨️ 원불 출력 — 80mm 감열지를 76mm 로 꽉 채우고 글자·칸을 1.4배 크게(제목·서명·증상칸)',
-    '✒️ 감열지 선명도 — 모든 글자 순수 검정에 획을 두껍게(흐리게 찍히던 증상)',
-    '🧾 서명란 이름을 「지원팀장」으로 — 내근팀장 | 지원팀장 · Y/N 아래 「지원팀장 작성」',
-    '📋 00 홈 착하기간에 [복사] — 누르면 "[착하기간] 12.25(금)까지 …" 한 줄이 클립보드로'
+    '🖨️ 원불 출력 종이를 조금 줄임 — 예상수리비 안내보다는 큰 약 125mm(글씨 크기·선명도는 그대로)',
+    '📏 칸마다 위아래 여백을 조여 서명·증상 칸은 쓸 만하게 남기고 한 장이 더 짧아짐'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -22428,7 +22429,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v227';
+  var PING_VER = 'v228';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -22727,6 +22728,9 @@ window.VisitPing = (function(){
    · v227 — 실물 감열지가 "원래(엑셀)보다 많이 작다"는 현장 피드백으로 종이를 72mm → 76mm 로 넓히고
      글자·칸 높이를 1.4배 이상 키웠습니다(제목 18.5px · 라벨/값 12.5~13.5px · 불량증상 34mm).
      서명란 이름도 `자재팀장` → `지원팀장` 으로 바꿨습니다(현장에서 부르는 이름).
+   · v228 — "쪼끔만 더 작게, 예상수리비용안내보단 크게": 가로 76mm·글씨 크기·선명도는 그대로 두고
+     세로만 155.3mm → 약 125mm 로 줄였습니다(불량증상 34→22mm · 서명 16→12.5mm · 라벨 줄 10.5→8.6mm ·
+     아래 절단 여백 6→3.5mm · 칸 상하 패딩).
    · 02 예상수리비 [🖨️ 감열 출력] 옆의 [🧾 원불 출력]이 이 창을 엽니다.
      (어느 화면에서든 `data-wb-open` 이 붙은 버튼이면 이 창을 엽니다 — 자리를 옮겨도 코드는 그대로)
    · 동료가 "원불 출력 해주세요"로 제보한 엑셀 양식을 그대로 옮겼습니다:
