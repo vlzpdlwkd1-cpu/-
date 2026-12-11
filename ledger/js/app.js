@@ -1,13 +1,16 @@
-/* 나만의 가계부 — v1.2.1
-   v1.2.0에 "이번 달로 돌아가기" 라벨 명확화 + 남은 돈 카드 클릭(시작 잔액 조정) 추가.
+/* 나만의 가계부 — v1.3.0
+   v1.3.0: 월 고정(ledger_v1_fixed) 매달 자동 반영 + 캘린더 하루 마감(ledger_v1_closed)
+           + 설치된 앱이 재실행·복귀할 때 새 버전으로 스스로 업데이트.
    이 기기 브라우저(localStorage)에만 저장합니다. 서버·로그인·공유 없음. */
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.2.1';
+  var APP_VERSION = '1.3.0';
   var KEY_ENTRIES = 'ledger_v1_entries';
   var KEY_MEMO = 'ledger_v1_memo';
   var KEY_UI = 'ledger_v1_ui';
+  var KEY_FIXED = 'ledger_v1_fixed';
+  var KEY_CLOSED = 'ledger_v1_closed';
 
   var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -100,6 +103,8 @@
 
   /* ── 상태 ── */
   var entries = [];
+  var fixedList = [];
+  var closedMap = {};
   var memoText = '';
   var memoMode = 'memo';
   var view = { month: todayMonth(), tab: 'home', selDay: todayStr() };
@@ -121,6 +126,15 @@
   var obNeg = false;
   var targetDigits = '';
 
+  /* 고정지출 시트 상태 */
+  var fxDigits = '';
+  var fxDay = new Date().getDate();
+  var fxCat = '고정비';
+  var fxIncludeThis = true;
+  var editingFixedId = null;
+  var fxAmtId = null;
+  var fxAmtDigits = '';
+
   /* ── 저장 ── */
   function isValidEntry(e) {
     return e && typeof e === 'object' &&
@@ -129,7 +143,7 @@
       typeof e.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date);
   }
   function normalizeEntry(e) {
-    return {
+    var out = {
       id: typeof e.id === 'string' && e.id ? e.id : uid(),
       type: e.type,
       amount: Math.round(Number(e.amount)) || 0,
@@ -138,6 +152,71 @@
       date: e.date,
       ts: Number(e.ts) || Date.now()
     };
+    if (typeof e.fixedId === 'string' && e.fixedId) {
+      out.fixedId = e.fixedId;
+      out.fixedMonth = /^\d{4}-\d{2}$/.test(e.fixedMonth || '') ? e.fixedMonth : monthOf(e.date);
+      var fd = Math.round(Number(e.fixedDay));
+      if (isFinite(fd) && fd >= 1 && fd <= 31) out.fixedDay = fd;
+      var ov = Math.round(Number(e.amountOverride));
+      if (isFinite(ov) && ov > 0) out.amountOverride = ov;
+    }
+    return out;
+  }
+
+  /* ── 고정지출 저장 형식 ── */
+  function isMonthKey(s) { return typeof s === 'string' && /^\d{4}-\d{2}$/.test(s); }
+  function isDateKey(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+
+  function normalizeFixed(f) {
+    if (!f || typeof f !== 'object' || Array.isArray(f)) return null;
+    var name = typeof f.name === 'string' ? f.name.trim().slice(0, 30) : '';
+    if (!name) return null;
+    var amount = Math.round(Number(f.amount));
+    if (!isFinite(amount) || amount <= 0 || amount > 1e12) return null;
+    var day = Math.round(Number(f.day));
+    if (!isFinite(day)) day = 1;
+    day = Math.max(1, Math.min(31, day));
+    var overrides = {};
+    if (f.overrides && typeof f.overrides === 'object' && !Array.isArray(f.overrides)) {
+      Object.keys(f.overrides).forEach(function (k) {
+        if (!isMonthKey(k)) return;
+        var v = Math.round(Number(f.overrides[k]));
+        if (isFinite(v) && v > 0) overrides[k] = v;
+      });
+    }
+    var skips = Array.isArray(f.skips) ? f.skips.filter(isMonthKey) : [];
+    return {
+      id: typeof f.id === 'string' && f.id ? f.id : uid(),
+      name: name,
+      day: day,
+      amount: amount,
+      cat: catName('expense', f.cat),
+      memo: typeof f.memo === 'string' ? f.memo.slice(0, 40) : '',
+      on: f.on !== false,
+      startMonth: isMonthKey(f.startMonth) ? f.startMonth : null,
+      overrides: overrides,
+      skips: skips,
+      createdAt: Number(f.createdAt) || Date.now()
+    };
+  }
+  function normalizeFixedList(raw) {
+    return Array.isArray(raw) ? raw.map(normalizeFixed).filter(Boolean) : [];
+  }
+
+  /* 마감한 날: { 'YYYY-MM-DD': { t: 마감시각, auto: 지난 날 자동 표시 } } — 예전 숫자 형식도 읽습니다 */
+  function normalizeClosed(raw) {
+    var out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    Object.keys(raw).forEach(function (k) {
+      if (!isDateKey(k)) return;
+      var v = raw[k];
+      var t = 0;
+      var auto = false;
+      if (typeof v === 'number') t = v;
+      else if (v && typeof v === 'object') { t = Number(v.t) || 0; auto = !!v.auto; }
+      out[k] = { t: t || Date.now(), auto: auto };
+    });
+    return out;
   }
   function load() {
     try {
@@ -145,6 +224,12 @@
       var arr = raw ? JSON.parse(raw) : [];
       entries = Array.isArray(arr) ? arr.filter(isValidEntry).map(normalizeEntry) : [];
     } catch (err) { entries = []; }
+    try {
+      fixedList = normalizeFixedList(JSON.parse(localStorage.getItem(KEY_FIXED) || '[]'));
+    } catch (err) { fixedList = []; }
+    try {
+      closedMap = normalizeClosed(JSON.parse(localStorage.getItem(KEY_CLOSED) || '{}'));
+    } catch (err) { closedMap = {}; }
     try { memoText = localStorage.getItem(KEY_MEMO) || ''; } catch (err) { memoText = ''; }
     try {
       var u = JSON.parse(localStorage.getItem(KEY_UI) || '{}');
@@ -167,6 +252,96 @@
   }
   function saveUi() {
     try { localStorage.setItem(KEY_UI, JSON.stringify(ui)); } catch (err) { /* 무시 */ }
+  }
+  function saveFixed() {
+    try { localStorage.setItem(KEY_FIXED, JSON.stringify(fixedList)); } catch (err) { toast('저장 공간이 부족해 저장하지 못했어요'); }
+  }
+  function saveClosed() {
+    try { localStorage.setItem(KEY_CLOSED, JSON.stringify(closedMap)); } catch (err) { /* 무시 */ }
+  }
+
+  /* ── 고정지출 계산 ── */
+  function fixedAmountIn(f, ym) {
+    var o = f.overrides ? f.overrides[ym] : 0;
+    return (isFinite(o) && o > 0) ? o : f.amount;
+  }
+  function fixedDayIn(f, ym) { return Math.min(f.day, daysInMonth(ym)); }
+  function fixedDateIn(f, ym) { return ym + '-' + pad(fixedDayIn(f, ym)); }
+  /* 그 달에 실제로 잡히는 고정지출(사용 중 · 등록 달 이후 · 건너뛴 달 아님) */
+  function fixedLive(ym) {
+    return fixedList.filter(function (f) {
+      if (!f.on) return false;
+      if (f.startMonth && ym < f.startMonth) return false;
+      if (f.skips && f.skips.indexOf(ym) >= 0) return false;
+      return true;
+    });
+  }
+  function daysFromToday(dateStr) {
+    var a = new Date(todayStr() + 'T00:00:00');
+    var b = new Date(dateStr + 'T00:00:00');
+    return Math.round((b.getTime() - a.getTime()) / 86400000);
+  }
+  /* 그 달의 고정지출 요약: 나감(오늘까지) / 예정 / 가장 가까운 다음 결제 */
+  function fixedSummary(ym) {
+    var today = todayStr();
+    var out = { items: [], count: 0, total: 0, paid: 0, up: 0, next: null };
+    fixedLive(ym).forEach(function (f) {
+      var amount = fixedAmountIn(f, ym);
+      var date = fixedDateIn(f, ym);
+      var row = { f: f, amount: amount, date: date, day: fixedDayIn(f, ym), paid: date <= today };
+      out.items.push(row);
+      out.total += amount;
+      if (row.paid) out.paid += amount;
+      else {
+        out.up += amount;
+        if (!out.next || date < out.next.date) out.next = row;
+      }
+    });
+    out.count = out.items.length;
+    return out;
+  }
+  /* 그 달 지출로 아직 안 만든 고정지출을 소급해서 만듭니다(같은 달·같은 고정지출은 한 번만) */
+  function ensureFixedEntries(ym) {
+    var today = todayStr();
+    var added = false;
+    fixedLive(ym).forEach(function (f) {
+      var date = fixedDateIn(f, ym);
+      if (date > today) return;
+      var exists = entries.some(function (e) { return e.fixedId === f.id && e.fixedMonth === ym; });
+      if (exists) return;
+      entries.push({
+        id: uid(), type: 'expense', amount: fixedAmountIn(f, ym), cat: f.cat,
+        memo: f.name, date: date, ts: Date.now(),
+        fixedId: f.id, fixedMonth: ym, fixedDay: fixedDayIn(f, ym)
+      });
+      added = true;
+    });
+    return added;
+  }
+  function findFixed(id) {
+    return fixedList.filter(function (f) { return f.id === id; })[0] || null;
+  }
+
+  /* ── 하루 마감 ── */
+  function isClosed(dateStr) { return !!closedMap[dateStr]; }
+  function isLocked(dateStr) { return !!closedMap[dateStr] && !closedMap[dateStr].auto; }
+  function monthNet(ym) {
+    var list = entriesOf(ym);
+    var exp = sum(list.filter(function (e) { return e.type === 'expense'; }));
+    var inc = sum(list.filter(function (e) { return e.type === 'income'; }));
+    return openingOf(ym) + inc - exp;
+  }
+  /* 마감을 안 누른 지난 날은 마감 표시만(자동) 해 둡니다 — 기록은 그대로 고칠 수 있어요 */
+  function autoClosePastDays() {
+    var today = todayStr();
+    var changed = false;
+    entries.forEach(function (e) {
+      if (e.date >= today) return;
+      if (closedMap[e.date]) return;
+      closedMap[e.date] = { t: Date.now(), auto: true };
+      changed = true;
+    });
+    if (changed) saveClosed();
   }
 
   /* ── 월 시작 잔액(기초 잔액) ── */
@@ -317,17 +492,77 @@
 
     var foot = $('#sumFoot');
     var base = avgBase(view.month);
+    var fs = fixedSummary(view.month);
+    var footParts = [];
     if (exp > 0 && base > 0) {
       var p = view.month.split('-');
       var head = (view.month === todayMonth()) ? (Number(p[1]) + '월 ' + base + '일까지') : (Number(p[1]) + '월');
-      foot.textContent = head + ' 하루 평균 지출 ' + won(Math.round(exp / base));
+      footParts.push(head + ' 하루 평균 지출 ' + won(Math.round(exp / base)));
     } else if (exp > 0) {
-      foot.textContent = '하루 평균 지출 —';
-    } else {
+      footParts.push('하루 평균 지출 —');
+    }
+    if (fs.up > 0) footParts.push('고정 예정 빼면 ' + won(net - fs.up));
+    if (!footParts.length) {
       foot.hidden = true;
       return;
     }
+    foot.textContent = footParts.join(' · ');
     foot.hidden = false;
+  }
+
+  /* ── 홈: 이번 달 고정지출 카드 ── */
+  function renderFixedCard() {
+    var card = $('#fxCard');
+    if (!card) return;
+    var fs = fixedSummary(view.month);
+
+    if (!fs.count) {
+      card.hidden = false;
+      card.innerHTML =
+        '<div class="fx-top"><span class="fx-k">고정지출</span>' +
+          '<button class="fx-more" type="button" data-open-fixed aria-label="고정지출 관리">관리' +
+          '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 6.5 15 12l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+          '</button></div>' +
+        '<div class="fx-empty">' +
+          '<p class="fx-desc">월세·통신비·보험처럼 매달 나가는 돈을 한 번 등록해 두면 그 날짜에 자동으로 잡혀요.</p>' +
+          '<button class="fx-add" type="button" data-fixed-add>+ 고정지출 추가</button>' +
+        '</div>';
+      return;
+    }
+
+    var paidPct = fs.total ? Math.round(fs.paid / fs.total * 100) : 0;
+    var upPct = fs.total ? Math.round(fs.up / fs.total * 100) : 0;
+    var next = fs.next;
+    var nextHtml = '';
+    if (next) {
+      var d = daysFromToday(next.date);
+      var isThisMonth = view.month === todayMonth();
+      nextHtml = '<div class="fx-next">' +
+        (isThisMonth && d >= 0
+          ? '<span class="fx-dday' + (d === 0 ? ' today' : '') + '">' + (d === 0 ? '오늘' : 'D-' + d) + '</span>'
+          : '') +
+        '<span>' + dateLabel(next.date) + '</span>' +
+        '<b>' + escapeHtml(next.f.name) + ' ' + won(next.amount) + '</b></div>';
+    }
+
+    card.hidden = false;
+    card.innerHTML =
+      '<div class="fx-top"><span class="fx-k">고정지출</span>' +
+        '<button class="fx-more" type="button" data-open-fixed aria-label="고정지출 관리">관리' +
+        '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 6.5 15 12l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        '</button></div>' +
+      '<div class="fx-main">' +
+        '<b class="fx-total">' + fmt(fs.total) + '<span class="won">원</span></b>' +
+        '<span class="fx-pill">매달 ' + fs.count + '개</span>' +
+      '</div>' +
+      '<div class="fx-bar">' +
+        '<i class="paid" style="width:' + paidPct + '%"></i>' +
+        '<i class="up" style="width:' + upPct + '%"></i>' +
+      '</div>' +
+      '<div class="fx-legend">' +
+        '<span><i class="dot exp"></i>나감 <b>' + won(fs.paid) + '</b></span>' +
+        '<span><i class="dot up"></i>예정 <b>' + won(fs.up) + '</b></span>' +
+      '</div>' + nextHtml;
   }
 
   /* ── 지출 / 수익 컬럼 ── */
@@ -335,16 +570,21 @@
     var title = e.memo ? e.memo : e.cat;
     var sign = e.type === 'expense' ? '−' : '+';
     var cls = e.type === 'income' ? ' inc' : '';
+    var chip = e.fixedId ? '<i class="fx-chip">고정</i>' : '';
     if (full) {
+      var sub = e.fixedId
+        ? '고정지출 · 매월 ' + (e.fixedDay || Number(e.date.slice(8, 10))) + '일'
+        : escapeHtml(e.cat) + (e.memo ? ' · ' : '') + dateShort(e.date);
       return '<button class="detail-row" type="button" data-id="' + e.id + '">' +
         '<i class="cat-dot" style="background:' + catColor(e.type, e.cat) + '"></i>' +
-        '<span class="detail-main"><span class="detail-title">' + escapeHtml(title) + '</span>' +
-        '<span class="detail-sub">' + escapeHtml(e.cat) + (e.memo ? ' · ' : '') + dateShort(e.date) + '</span></span>' +
+        '<span class="detail-main"><span class="detail-title">' + escapeHtml(title) +
+        (e.fixedId ? '<i class="detail-tag">고정</i>' : '') + '</span>' +
+        '<span class="detail-sub">' + sub + '</span></span>' +
         '<span class="detail-amt' + cls + '">' + sign + fmt(e.amount) + '</span>' +
         '</button>';
     }
     return '<li><button class="entry' + cls + '" type="button" data-id="' + e.id + '">' +
-      '<span class="entry-row"><span class="entry-title">' + escapeHtml(title) + '</span>' +
+      '<span class="entry-row"><span class="entry-title">' + escapeHtml(title) + chip + '</span>' +
       '<span class="entry-amt">' + sign + fmt(e.amount) + '</span></span>' +
       '<span class="entry-sub"><i class="cat-dot" style="background:' + catColor(e.type, e.cat) + '"></i>' +
       escapeHtml(e.cat) + '<span class="sep">·</span>' + dateShort(e.date) + '</span>' +
@@ -366,6 +606,19 @@
       empty.hidden = list.length > 0;
       ul.hidden = list.length === 0;
     });
+
+    // 지출 칸 합계 아래: 이번 달에 아직 안 나간 고정지출
+    var colUp = $('#colUp');
+    if (colUp) {
+      var fs = fixedSummary(view.month);
+      if (fs.up > 0) {
+        colUp.hidden = false;
+        colUp.innerHTML = '<i class="dot up"></i>고정 예정 <b>' + won(fs.up) + '</b>';
+      } else {
+        colUp.hidden = true;
+        colUp.innerHTML = '';
+      }
+    }
   }
 
   /* ── 메모장 ── */
@@ -487,6 +740,15 @@
       if (e.type === 'expense') byDay[d].exp += e.amount; else byDay[d].inc += e.amount;
     });
 
+    // 아직 안 나간 고정지출은 그 날짜에 회색 '예정'으로 미리 보여 줍니다
+    var fs = fixedSummary(view.month);
+    var upByDay = {};
+    fs.items.forEach(function (r) {
+      if (r.paid) return;
+      var d = Number(r.date.slice(8, 10));
+      upByDay[d] = (upByDay[d] || 0) + r.amount;
+    });
+
     var html = '';
     for (var i = 0; i < firstDow; i++) html += '<span class="cal-cell" aria-hidden="true"></span>';
 
@@ -499,14 +761,26 @@
       if (dateStr === todayStr()) cls += ' today';
       if (dateStr === view.selDay) cls += ' sel';
       var sums = byDay[d] || { exp: 0, inc: 0 };
+      var up = upByDay[d] || 0;
       var inner = '<span class="d">' + d + '</span>';
       if (sums.exp > 0) inner += '<span class="amt exp">−' + compact(sums.exp) + '</span>';
       if (sums.inc > 0) inner += '<span class="amt inc">+' + compact(sums.inc) + '</span>';
-      if (sums.exp === 0 && sums.inc === 0) inner += '<span class="marks" aria-hidden="true"></span>';
-      html += '<button class="' + cls + '" type="button" data-date="' + dateStr + '" aria-label="' + dateLabel(dateStr) + '">' + inner + '</button>';
+      if (up > 0) inner += '<span class="amt up">예정 ' + compact(up) + '</span>';
+      if (isClosed(dateStr) && (sums.exp > 0 || sums.inc > 0)) {
+        inner += '<span class="ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.8 9.6 17.4 19 8" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+      }
+      if (sums.exp === 0 && sums.inc === 0 && up === 0) inner += '<span class="marks" aria-hidden="true"></span>';
+      html += '<button class="' + cls + '" type="button" data-date="' + dateStr + '" aria-label="' +
+        dateLabel(dateStr) + (isClosed(dateStr) ? ' 마감 완료' : '') + '">' + inner + '</button>';
     }
     grid.innerHTML = html;
     renderDayDetail();
+  }
+
+  function pendingFixedOn(dateStr) {
+    var ym = monthOf(dateStr);
+    if (!isMonthKey(ym)) return [];
+    return fixedSummary(ym).items.filter(function (r) { return !r.paid && r.date === dateStr; });
   }
 
   function renderDayDetail() {
@@ -518,18 +792,56 @@
     var list = sortEntries(entries.filter(function (e) { return e.date === view.selDay; }));
     var exp = sum(list.filter(function (e) { return e.type === 'expense'; }));
     var inc = sum(list.filter(function (e) { return e.type === 'income'; }));
+    var pend = pendingFixedOn(view.selDay);
+    var pendSum = sum(pend);
+    var closed = closedMap[view.selDay] || null;
+
     var parts = [];
     if (exp > 0) parts.push('지출 −' + fmt(exp));
     if (inc > 0) parts.push('수익 +' + fmt(inc));
+    if (pendSum > 0) parts.push('예정 ' + fmt(pendSum));
+    if (!parts.length) parts.push('기록 없음');
+
+    var badge = closed
+      ? '<span class="cal-badge done"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.8 9.6 17.4 19 8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>마감 완료</span>'
+      : '<span class="cal-badge before">마감 전</span>';
 
     var html = '<div class="detail-head"><div class="detail-date">' + dateLabel(view.selDay) +
-      '<span>' + weekday(view.selDay) + '요일</span></div>' +
-      '<div class="detail-sum">' + (parts.length ? parts.join(' · ') : '기록 없음') + '</div></div>';
+      '<span>' + weekday(view.selDay) + '요일</span></div>' + badge + '</div>' +
+      '<div class="detail-line">' + parts.join(' · ') + '</div>';
 
-    if (list.length) {
-      html += '<div class="detail-list">' + list.map(function (e) { return entryRow(e, true); }).join('') + '</div>';
+    if (list.length || pend.length) {
+      html += '<div class="detail-list">' + list.map(function (e) { return entryRow(e, true); }).join('');
+      html += pend.map(function (r) {
+        return '<button class="detail-row pending" type="button" data-fixed-pending="' + view.selDay + '">' +
+          '<i class="cat-dot" style="background:' + catColor('expense', r.f.cat) + '"></i>' +
+          '<span class="detail-main"><span class="detail-title">' + escapeHtml(r.f.name) +
+            '<i class="detail-tag">고정</i></span>' +
+          '<span class="detail-sub">매월 ' + r.day + '일 · 아직 나가지 않았어요</span></span>' +
+          '<span class="detail-amt">예정 −' + fmt(r.amount) + '</span></button>';
+      }).join('') + '</div>';
     } else {
       html += '<p class="detail-empty">이 날은 기록이 없어요.</p>';
+    }
+
+    var dayTotal = inc - exp - pendSum;
+    html += '<div class="day-stats">' +
+      '<div class="ds"><span class="k">' + (closed ? '하루 합계' : '하루 합계 (예정 포함)') + '</span>' +
+        '<b class="v ' + (dayTotal < 0 ? 'neg' : (dayTotal > 0 ? 'inc' : '')) + '">' +
+        (dayTotal < 0 ? '−' : (dayTotal > 0 ? '+' : '')) + fmt(Math.abs(dayTotal)) + '원</b></div>' +
+      '<div class="ds"><span class="k">이달 잔액</span><b class="v">' +
+        (monthNet(view.month) < 0 ? '−' + fmt(Math.abs(monthNet(view.month))) : fmt(monthNet(view.month))) +
+        '원</b></div>' +
+    '</div>';
+
+    if (closed) {
+      html += '<div class="day-actions"><button class="btn-ghost" type="button" data-reopen-day="' + view.selDay + '">다시 열기</button></div>' +
+        '<p class="day-note">' + (closed.auto
+          ? '지난 날은 마감 표시만 해 두었어요. 기록은 그대로 고칠 수 있어요.'
+          : '마감한 날은 기록이 잠겨요. 다시 열면 고칠 수 있어요.') + '</p>';
+    } else {
+      html += '<div class="day-actions"><button class="btn-primary" type="button" data-close-day="' + view.selDay + '">하루 마감하기</button></div>' +
+        '<p class="day-note">고정지출은 그날 지출에 자동으로 들어가요. 금액이 다르면 눌러서 고치면 돼요.</p>';
     }
     box.innerHTML = html;
   }
@@ -578,8 +890,12 @@
 
   /* ── 전체 렌더 ── */
   function renderAll() {
+    var added = ensureFixedEntries(view.month);
+    if (ensureFixedEntries(todayMonth())) added = true;
+    if (added) saveEntries();
     renderMonths();
     renderSummary();
+    renderFixedCard();
     renderColumns();
     renderMemo();
     if (view.tab === 'cal') renderCalendar();
@@ -684,6 +1000,10 @@
   }
 
   function openEntrySheet(entry, type, date) {
+    if (entry && isLocked(entry.date)) {
+      toast('마감한 날이에요. 달력에서 다시 열면 고칠 수 있어요');
+      return;
+    }
     editingId = entry ? entry.id : null;
     formType = entry ? entry.type : (type || 'expense');
     setAmount(entry ? entry.amount : 0);
@@ -720,11 +1040,31 @@
       target.memo = memo;
       target.date = date;
       target.ts = now;
+      // 고정지출에서 자동으로 생긴 항목이면 이번 달만 금액을 바꾸고 원래 금액은 남김
+      if (target.fixedId) {
+        var fxRec = findFixed(target.fixedId);
+        if (fxRec) {
+          if (!fxRec.overrides) fxRec.overrides = {};
+          if (amount === fxRec.amount) {
+            delete fxRec.overrides[target.fixedMonth];
+            delete target.amountOverride;
+          } else {
+            fxRec.overrides[target.fixedMonth] = amount;
+            target.amountOverride = amount;
+          }
+          saveFixed();
+        }
+      }
     } else {
       entries.push({
         id: uid(), type: formType, amount: amount, cat: formCat,
         memo: memo, date: date, ts: now
       });
+    }
+    // 고친 날이 '자동 마감 표시'만 된 지난 날이면 표시를 풀어 둡니다
+    if (closedMap[date] && closedMap[date].auto) {
+      delete closedMap[date];
+      saveClosed();
     }
     ui.lastCat[formType] = formCat;
     saveUi();
@@ -747,12 +1087,23 @@
     if (!target) return;
     entries = entries.filter(function (e) { return e.id !== editingId; });
     if (!saveEntries()) { entries.push(target); return; }
+    // 고정지출에서 생긴 항목을 지우면 그 달은 다시 살아나지 않도록 기억
+    var fixedRec = target.fixedId ? findFixed(target.fixedId) : null;
+    if (fixedRec) {
+      if (!fixedRec.skips) fixedRec.skips = [];
+      if (fixedRec.skips.indexOf(target.fixedMonth) < 0) fixedRec.skips.push(target.fixedMonth);
+      saveFixed();
+    }
     editingId = null;
     hideSheet($('#entrySheet'));
     renderAll();
-    toast('삭제했어요', '되돌리기', function () {
+    toast(fixedRec ? '이번 달 고정지출에서 뺐어요' : '삭제했어요', '되돌리기', function () {
       entries.push(target);
       saveEntries();
+      if (fixedRec) {
+        fixedRec.skips = (fixedRec.skips || []).filter(function (m) { return m !== target.fixedMonth; });
+        saveFixed();
+      }
       renderAll();
     }, 5000);
   }
@@ -856,7 +1207,17 @@
   function openSettings() {
     pendingImport = null;
     updateCopyFixedDesc();
+    updateFixedManageDesc();
     showSheet($('#settingsSheet'));
+  }
+
+  function updateFixedManageDesc() {
+    var el = $('#fixedManageDesc');
+    if (!el) return;
+    var fs = fixedSummary(view.month);
+    el.textContent = fs.count
+      ? '매달 ' + fs.count + '개 · ' + monthLabel(view.month) + ' ' + won(fs.total)
+      : '매달 같은 날짜에 자동으로 잡히는 지출';
   }
 
   function prevMonthFixed() {
@@ -919,6 +1280,326 @@
     }, 5000);
   }
 
+  /* ── 고정지출 관리 시트 ── */
+  function fixedStateOf(f, ym) {
+    if (!f.on) return { cls: '', text: '이번 달 쉼' };
+    if (f.skips && f.skips.indexOf(ym) >= 0) return { cls: '', text: '이번 달 건너뜀' };
+    if (f.startMonth && ym < f.startMonth) return { cls: 'up', text: monthLabel(f.startMonth) + '부터' };
+    var date = fixedDateIn(f, ym);
+    var t = todayStr();
+    if (date < t) return { cls: 'paid', text: '나감 ' + dateShort(date) };
+    if (date === t) return { cls: 'paid', text: '오늘 나감' };
+    return { cls: 'up', text: dateShort(date) + ' 예정' };
+  }
+
+  function fixedRowHtml(f) {
+    var ym = view.month;
+    var st = fixedStateOf(f, ym);
+    var amt = fixedAmountIn(f, ym);
+    return '<li class="fx-row' + (f.on ? '' : ' off') + '">' +
+      '<button class="fx-row-main" type="button" data-fx-row="' + f.id + '" aria-label="' + escapeHtml(f.name) + ' — 이번 달 금액 고치기">' +
+        '<span class="fx-info">' +
+          '<span class="fx-name">' + escapeHtml(f.name) + '</span>' +
+          '<span class="fx-meta"><i class="cat-dot" style="background:' + catColor('expense', f.cat) + '"></i>' +
+            '매월 ' + f.day + '일 · ' + escapeHtml(f.cat) + '</span>' +
+        '</span>' +
+        '<span class="fx-right"><b class="fx-amt">' + won(amt) + '</b>' +
+          '<span class="fx-state ' + st.cls + '">' + st.text + '</span></span>' +
+      '</button>' +
+      '<button class="sw' + (f.on ? ' on' : '') + '" type="button" data-fx-toggle="' + f.id + '" role="switch" aria-checked="' + (f.on ? 'true' : 'false') + '" aria-label="' + escapeHtml(f.name) + ' 사용"></button>' +
+      '</li>';
+  }
+
+  function renderFixedSheet() {
+    var body = $('#fxBody');
+    if (!body) return;
+    $('#fxTitle').textContent = '고정지출 · ' + monthLabel(view.month);
+
+    if (!fixedList.length) {
+      body.innerHTML = '<p class="fx-none">아직 등록한 고정지출이 없어요.<br>월세·통신비·보험처럼 매달 나가는 돈을 등록해 두면 그 날짜에 자동으로 지출로 잡혀요.</p>' +
+        '<button class="fx-add" type="button" data-fixed-add>+ 고정지출 추가</button>';
+      return;
+    }
+
+    var fs = fixedSummary(view.month);
+    var onList = fixedList.filter(function (f) { return f.on; });
+    var offList = fixedList.filter(function (f) { return !f.on; });
+    var paidPct = fs.total ? Math.round(fs.paid / fs.total * 100) : 0;
+    var upPct = fs.total ? Math.round(fs.up / fs.total * 100) : 0;
+
+    var sumHtml = '<div class="fx-sum">' +
+      '<div class="r1"><span class="k">' + monthLabel(view.month) + ' 고정지출</span>' +
+        '<b class="v">' + fmt(fs.total) + '<span>원</span></b></div>';
+    if (fs.total > 0) {
+      sumHtml += '<div class="fx-bar">' +
+        '<i class="paid" style="width:' + paidPct + '%"></i>' +
+        '<i class="up" style="width:' + upPct + '%"></i>' +
+        '</div>' +
+        '<div class="fx-legend">' +
+          '<span><i class="dot exp"></i>나감 <b>' + won(fs.paid) + '</b></span>' +
+          '<span><i class="dot up"></i>예정 <b>' + won(fs.up) + '</b></span>' +
+        '</div>';
+    }
+    sumHtml += '</div>';
+
+    body.innerHTML = sumHtml +
+      '<div class="fs-label">사용 중 ' + onList.length + '개 <span>· 매달 이 날짜에 자동으로 잡혀요</span></div>' +
+      (onList.length
+        ? '<ul class="fx-list">' + onList.map(fixedRowHtml).join('') + '</ul>'
+        : '<p class="fx-none">사용 중인 고정지출이 없어요.</p>') +
+      '<div class="fs-label">쉬는 중 ' + offList.length + '개 <span>· 다시 켜면 그 달부터 잡혀요</span></div>' +
+      (offList.length
+        ? '<ul class="fx-list">' + offList.map(fixedRowHtml).join('') + '</ul>'
+        : '<p class="fx-none">쉬는 중인 항목이 없어요.</p>') +
+      '<button class="fx-add" type="button" data-fixed-add>+ 고정지출 추가</button>' +
+      '<p class="fs-note">한 번 등록해 두면 매달 같은 날짜에 지출로 잡혀요. 항목을 누르면 그 달 것만 고칠 수 있고, 원래 금액은 그대로 남아요.<br>' +
+      '31일이 없는 달은 그 달 마지막 날에 잡혀요.</p>';
+  }
+
+  function openFixedSheet() {
+    renderFixedSheet();
+    showSheet($('#fixedSheet'));
+  }
+
+  function toggleFixed(id) {
+    var f = findFixed(id);
+    if (!f) return;
+    f.on = !f.on;
+    if (f.on && f.skips) f.skips = f.skips.filter(function (m) { return m !== view.month; });
+    saveFixed();
+    if (ensureFixedEntries(view.month)) saveEntries();
+    renderAll();
+    renderFixedSheet();
+    toast(f.on ? f.name + ' 다시 켰어요' : f.name + ' — ' + monthLabel(view.month) + '부터 쉴게요');
+  }
+
+  /* ── 고정지출 추가 시트 ── */
+  function formatFxAmountInput() {
+    var input = $('#fxAmount');
+    input.value = fxDigits ? Number(fxDigits).toLocaleString('ko-KR') : '';
+    $('#fxAmountField').classList.toggle('has-value', !!fxDigits);
+  }
+
+  function renderFxCats() {
+    var box = $('#fxCats');
+    box.innerHTML = CATS.expense.map(function (c) {
+      return '<button type="button" data-fx-cat="' + c.name + '" class="' + (c.name === fxCat ? 'on' : '') + '">' +
+        '<i style="background:' + c.color + '"></i>' + c.name + '</button>';
+    }).join('');
+  }
+
+  function thisMonthLabel() {
+    var ym = view.month;
+    var isNow = ym === todayMonth();
+    return isNow ? '이번 달' : (Number(ym.split('-')[1]) + '월');
+  }
+
+  function paintFxDay() {
+    $('#fxDayVal').textContent = fxDay;
+    $('#fxDayMinus').disabled = fxDay <= 1;
+    $('#fxDayPlus').disabled = fxDay >= 31;
+    $('#fxDayLast').classList.toggle('on', fxDay === 31);
+    $('#fxThisTitle').textContent = thisMonthLabel() + ' 것도 넣기';
+    updateThisMonthRow();
+  }
+
+  function updateThisMonthRow() {
+    var row = $('#fxThisMonth');
+    var sw = $('#fxThisSw');
+    row.classList.toggle('off', !fxIncludeThis);
+    row.setAttribute('aria-pressed', fxIncludeThis ? 'true' : 'false');
+    sw.classList.toggle('on', fxIncludeThis);
+    sw.setAttribute('aria-checked', fxIncludeThis ? 'true' : 'false');
+
+    var dim = daysInMonth(view.month);
+    var day = Math.min(fxDay, dim);
+    var date = view.month + '-' + pad(day);
+    var amount = Number(fxDigits) || 0;
+    if (!fxIncludeThis) {
+      $('#fxThisDesc').textContent = '다음 달(' + monthLabel(addMonths(view.month, 1)) + ')부터 잡혀요';
+      return;
+    }
+    var when = (Number(view.month.split('-')[1])) + '월 ' + day + '일';
+    $('#fxThisDesc').textContent = date <= todayStr()
+      ? when + ' · ' + won(amount) + ' 지출로 기록' + (fxDelayNotice(date))
+      : when + ' · ' + won(amount) + ' 예정으로 홈에 표시';
+  }
+
+  function fxDelayNotice(date) {
+    return date < todayStr() ? ' (지난 날이라 바로 반영)' : '';
+  }
+
+  function openFixedAdd() {
+    editingFixedId = null;
+    fxDigits = '';
+    fxCat = '고정비';
+    fxDay = Math.min(new Date().getDate(), daysInMonth(view.month));
+    fxIncludeThis = view.month >= todayMonth();
+    $('#fxName').value = '';
+    $('#fxAddTitle').textContent = '고정지출 추가';
+    formatFxAmountInput();
+    renderFxCats();
+    paintFxDay();
+    showSheet($('#fixedAddSheet'));
+    var input = $('#fxAmount');
+    window.setTimeout(function () {
+      try { input.focus({ preventScroll: true }); } catch (err) { input.focus(); }
+    }, 330);
+  }
+
+  function saveFixedAdd() {
+    var amount = Number(fxDigits);
+    if (!amount || amount <= 0) {
+      var f = $('#fxAmountField');
+      f.classList.remove('shake');
+      void f.offsetWidth;
+      f.classList.add('shake');
+      window.setTimeout(function () { f.classList.remove('shake'); }, 460);
+      toast('금액을 입력해 주세요');
+      return;
+    }
+    var name = $('#fxName').value.trim().slice(0, 30);
+    if (!name) {
+      toast('이름을 입력해 주세요');
+      $('#fxName').focus();
+      return;
+    }
+    var ym = view.month;
+    var rec = {
+      id: uid(), name: name, day: fxDay, amount: amount, cat: fxCat, memo: '',
+      on: true, startMonth: fxIncludeThis ? ym : addMonths(ym, 1),
+      overrides: {}, skips: [], createdAt: Date.now()
+    };
+    fixedList.push(rec);
+    saveFixed();
+    if (ensureFixedEntries(ym)) saveEntries();
+    hideSheet($('#fixedAddSheet'));
+    renderAll();
+    renderFixedSheet();
+    toast(name + ' 고정지출을 등록했어요 · 매달 ' + fxDay + '일');
+  }
+
+  /* ── 이번 달 금액만 바꾸기 ── */
+  function formatFxAmtInput() {
+    var input = $('#fxAmtInput');
+    input.value = fxAmtDigits ? Number(fxAmtDigits).toLocaleString('ko-KR') : '';
+    $('#fxAmtField').classList.toggle('has-value', !!fxAmtDigits);
+  }
+
+  function paintFxAmtEq() {
+    var f = findFixed(fxAmtId);
+    var box = $('#fxAmtEq');
+    if (!f || !box) return;
+    var n = Number(fxAmtDigits) || 0;
+    var diff = n - f.amount;
+    var row = function (k, v, cls) {
+      return '<div class="r' + (cls ? ' ' + cls : '') + '"><span>' + k + '</span><b>' + v + '</b></div>';
+    };
+    box.innerHTML = row('원래 금액', won(f.amount)) +
+      row('이번 달 금액', won(n)) +
+      '<div class="r sum"><span>차이</span><b class="' + (diff < 0 ? 'neg' : '') + '">' +
+      (diff === 0 ? '그대로' : (diff > 0 ? '+' : '') + fmt(diff) + '원') + '</b></div>';
+  }
+
+  function openFixedAmount(id) {
+    var f = findFixed(id);
+    if (!f) return;
+    fxAmtId = id;
+    fxAmtDigits = String(fixedAmountIn(f, view.month));
+    $('#fxAmtTitle').textContent = '이번 달 금액';
+    $('#fxAmtName').textContent = f.name + ' · ' + monthLabel(view.month);
+    $('#fxAmtOrig').textContent = '원래 ' + won(f.amount);
+    formatFxAmtInput();
+    paintFxAmtEq();
+    showSheet($('#fxAmtSheet'));
+  }
+
+  function applyFixedAmount(f, ym, n) {
+    if (!f.overrides) f.overrides = {};
+    if (n === f.amount) delete f.overrides[ym];
+    else f.overrides[ym] = n;
+    entries.forEach(function (e) {
+      if (e.fixedId !== f.id || e.fixedMonth !== ym) return;
+      e.amount = n;
+      if (n === f.amount) delete e.amountOverride;
+      else e.amountOverride = n;
+    });
+  }
+
+  function saveFixedAmount() {
+    var f = findFixed(fxAmtId);
+    if (!f) { hideSheet($('#fxAmtSheet')); return; }
+    var n = Number(fxAmtDigits);
+    if (!n || n <= 0) { toast('금액을 입력해 주세요'); return; }
+    var before = fixedAmountIn(f, view.month);
+    var beforeEntries = entries.map(function (e) { return { id: e.id, amount: e.amount, ov: e.amountOverride }; });
+    applyFixedAmount(f, view.month, n);
+    saveFixed();
+    saveEntries();
+    hideSheet($('#fxAmtSheet'));
+    renderAll();
+    renderFixedSheet();
+    toast(f.name + ' ' + monthLabel(view.month) + ' 금액을 ' + won(n) + '으로 바꿨어요', '되돌리기', function () {
+      applyFixedAmount(f, view.month, before);
+      beforeEntries.forEach(function (b) {
+        var e = entries.filter(function (x) { return x.id === b.id; })[0];
+        if (!e) return;
+        e.amount = b.amount;
+        if (b.ov) e.amountOverride = b.ov; else delete e.amountOverride;
+      });
+      saveFixed(); saveEntries(); renderAll(); renderFixedSheet();
+    }, 5000);
+  }
+
+  function restoreFixedAmount() {
+    var f = findFixed(fxAmtId);
+    if (!f) return;
+    applyFixedAmount(f, view.month, f.amount);
+    saveFixed();
+    saveEntries();
+    hideSheet($('#fxAmtSheet'));
+    renderAll();
+    renderFixedSheet();
+    toast('원래 금액 ' + won(f.amount) + '으로 되돌렸어요');
+  }
+
+  function deleteFixed() {
+    var f = findFixed(fxAmtId);
+    if (!f) return;
+    var idx = fixedList.indexOf(f);
+    fixedList.splice(idx, 1);
+    saveFixed();
+    hideSheet($('#fxAmtSheet'));
+    renderAll();
+    renderFixedSheet();
+    toast(f.name + ' 고정지출을 지웠어요 · 이미 잡힌 지출은 그대로', '되돌리기', function () {
+      fixedList.splice(idx, 0, f);
+      saveFixed(); renderAll(); renderFixedSheet();
+    }, 5000);
+  }
+
+  /* ── 하루 마감 ── */
+  function closeDay(dateStr) {
+    if (!isDateKey(dateStr)) return;
+    var prev = closedMap[dateStr] || null;
+    closedMap[dateStr] = { t: Date.now(), auto: false };
+    saveClosed();
+    if (monthOf(dateStr) === view.month) renderCalendar();
+    toast(dateLabel(dateStr) + ' 하루 마감했어요', '되돌리기', function () {
+      if (prev) closedMap[dateStr] = prev; else delete closedMap[dateStr];
+      saveClosed();
+      if (monthOf(dateStr) === view.month) renderCalendar();
+    }, 5000);
+  }
+
+  function reopenDay(dateStr) {
+    if (!isDateKey(dateStr)) return;
+    delete closedMap[dateStr];
+    saveClosed();
+    if (monthOf(dateStr) === view.month) renderCalendar();
+    toast(dateLabel(dateStr) + ' 다시 열었어요');
+  }
+
   function exportBackup() {
     var payload = {
       app: 'ledger',
@@ -926,6 +1607,8 @@
       exportedAt: new Date().toISOString(),
       memo: memoText,
       opening: ui.opening,
+      fixed: fixedList,
+      closed: closedMap,
       entries: entries
     };
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -946,20 +1629,28 @@
       var data;
       try { data = JSON.parse(String(reader.result)); } catch (err) { toast('백업 파일을 읽지 못했어요'); return; }
       var arr = data && Array.isArray(data.entries) ? data.entries.filter(isValidEntry) : [];
-      if (!arr.length) { toast('불러올 기록이 없어요'); return; }
+      var fx = normalizeFixedList(data && data.fixed);
+      if (!arr.length && !fx.length) { toast('불러올 기록이 없어요'); return; }
       pendingImport = {
         entries: arr.map(normalizeEntry),
         memo: typeof data.memo === 'string' ? data.memo : '',
-        opening: normalizeOpening(data.opening)
+        opening: normalizeOpening(data.opening),
+        fixed: fx,
+        closed: normalizeClosed(data && data.closed)
       };
-      toast('기록 ' + arr.length + '건을 불러올까요? 지금 기록은 바뀝니다', '불러오기', function () {
+      toast('기록 ' + arr.length + '건' + (fx.length ? ' · 고정지출 ' + fx.length + '개' : '') +
+        '를 불러올까요? 지금 기록은 바뀝니다', '불러오기', function () {
         if (!pendingImport) return;
         entries = pendingImport.entries;
         memoText = pendingImport.memo;
         ui.opening = pendingImport.opening || {};
+        fixedList = pendingImport.fixed || [];
+        closedMap = pendingImport.closed || {};
         pendingImport = null;
         saveEntries();
         saveUi();
+        saveFixed();
+        saveClosed();
         try { localStorage.setItem(KEY_MEMO, memoText); } catch (err) { /* 무시 */ }
         renderMemo(); autosizeMemo();
         renderAll();
@@ -984,6 +1675,8 @@
     clearTimeout(resetTimer);
     disarmReset();
     entries = [];
+    fixedList = [];
+    closedMap = {};
     memoText = '';
     ui.lastCat = { expense: '식비', income: '월급' };
     ui.memoSavedAt = 0;
@@ -992,6 +1685,8 @@
       localStorage.removeItem(KEY_ENTRIES);
       localStorage.removeItem(KEY_MEMO);
       localStorage.removeItem(KEY_UI);
+      localStorage.removeItem(KEY_FIXED);
+      localStorage.removeItem(KEY_CLOSED);
     } catch (err) { /* 무시 */ }
     view.selDay = todayStr();
     $('#memoText').value = '';
@@ -1070,6 +1765,36 @@
     document.addEventListener('click', function (ev) {
       var add = ev.target.closest('[data-add]');
       if (add) { openEntrySheet(null, add.getAttribute('data-add')); return; }
+
+      if (ev.target.closest('[data-open-fixed]')) { openFixedSheet(); return; }
+      if (ev.target.closest('[data-fixed-add]')) { openFixedAdd(); return; }
+
+      var fxToggle = ev.target.closest('[data-fx-toggle]');
+      if (fxToggle) { toggleFixed(fxToggle.getAttribute('data-fx-toggle')); return; }
+
+      var fxRow = ev.target.closest('[data-fx-row]');
+      if (fxRow) { openFixedAmount(fxRow.getAttribute('data-fx-row')); return; }
+
+      var fxCatBtn = ev.target.closest('#fxCats [data-fx-cat]');
+      if (fxCatBtn) {
+        fxCat = fxCatBtn.getAttribute('data-fx-cat');
+        $$('#fxCats [data-fx-cat]').forEach(function (b) {
+          b.classList.toggle('on', b.getAttribute('data-fx-cat') === fxCat);
+        });
+        return;
+      }
+
+      var closeDayBtn = ev.target.closest('[data-close-day]');
+      if (closeDayBtn) { closeDay(closeDayBtn.getAttribute('data-close-day')); return; }
+
+      var reopenBtn = ev.target.closest('[data-reopen-day]');
+      if (reopenBtn) { reopenDay(reopenBtn.getAttribute('data-reopen-day')); return; }
+
+      var pendingBtn = ev.target.closest('[data-fixed-pending]');
+      if (pendingBtn) {
+        toast('아직 나가지 않은 고정지출이에요. 그날이 되면 자동으로 지출에 잡혀요');
+        return;
+      }
 
       var entryBtn = ev.target.closest('.entry, .detail-row');
       if (entryBtn) {
@@ -1212,10 +1937,72 @@
     $('#btnReset').addEventListener('click', armReset);
     $('#btnCopyFixed').addEventListener('click', copyFixed);
 
+    // 고정지출
+    $('#btnFixedManage').addEventListener('click', function () {
+      hideSheet($('#settingsSheet'));
+      openFixedSheet();
+    });
+    $('#fxClose').addEventListener('click', function () { hideSheet($('#fixedSheet')); });
+    $('#fixedDone').addEventListener('click', function () { hideSheet($('#fixedSheet')); });
+    $('#fxAddClose').addEventListener('click', function () { hideSheet($('#fixedAddSheet')); });
+    $('#fxAddCancel').addEventListener('click', function () { hideSheet($('#fixedAddSheet')); });
+    $('#fxAddSave').addEventListener('click', saveFixedAdd);
+    $('#fxAmtClose').addEventListener('click', function () { hideSheet($('#fxAmtSheet')); });
+    $('#fxAmtSave').addEventListener('click', saveFixedAmount);
+    $('#fxAmtDelete').addEventListener('click', deleteFixed);
+
+    $('#fxAmount').addEventListener('input', function (ev) {
+      var digits = ev.target.value.replace(/[^0-9]/g, '').slice(0, 12);
+      fxDigits = digits.replace(/^0+(?=\d)/, '');
+      formatFxAmountInput();
+      updateThisMonthRow();
+    });
+    $('#fxAmount').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); $('#fxName').focus(); }
+    });
+    $('#fxName').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); saveFixedAdd(); }
+    });
+    $$('#fxChips button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var plus = Number(b.getAttribute('data-plus'));
+        if (!plus) fxDigits = '';
+        else fxDigits = String((Number(fxDigits) || 0) + plus);
+        formatFxAmountInput();
+        updateThisMonthRow();
+      });
+    });
+    $('#fxDayMinus').addEventListener('click', function () { fxDay = Math.max(1, fxDay - 1); paintFxDay(); });
+    $('#fxDayPlus').addEventListener('click', function () { fxDay = Math.min(31, fxDay + 1); paintFxDay(); });
+    $('#fxDayLast').addEventListener('click', function () { fxDay = 31; paintFxDay(); });
+    $('#fxThisMonth').addEventListener('click', function () { fxIncludeThis = !fxIncludeThis; updateThisMonthRow(); });
+
+    $('#fxAmtInput').addEventListener('input', function (ev) {
+      var digits = ev.target.value.replace(/[^0-9]/g, '').slice(0, 12);
+      fxAmtDigits = digits.replace(/^0+(?=\d)/, '');
+      formatFxAmtInput();
+      paintFxAmtEq();
+    });
+    $('#fxAmtInput').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); saveFixedAmount(); }
+    });
+    $$('#fxAmtChips button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var plus = Number(b.getAttribute('data-plus'));
+        if (!plus) fxAmtDigits = '';
+        else fxAmtDigits = String((Number(fxAmtDigits) || 0) + plus);
+        formatFxAmtInput();
+        paintFxAmtEq();
+      });
+    });
+
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape') {
         if (!$('#balanceSheet').hidden) hideSheet($('#balanceSheet'));
         else if (!$('#entrySheet').hidden) hideSheet($('#entrySheet'));
+        else if (!$('#fixedAddSheet').hidden) hideSheet($('#fixedAddSheet'));
+        else if (!$('#fxAmtSheet').hidden) hideSheet($('#fxAmtSheet'));
+        else if (!$('#fixedSheet').hidden) hideSheet($('#fixedSheet'));
         else if (!$('#settingsSheet').hidden) hideSheet($('#settingsSheet'));
         else if (!$('#installSheet').hidden) hideSheet($('#installSheet'));
       }
@@ -1367,6 +2154,54 @@
     } catch (e) { /* noop */ }
   }
 
+  /* ── 설치한 앱이 새 버전으로 스스로 업데이트 ── */
+  var swReloading = false;
+  function swReloadOnce() {
+    if (swReloading) return;
+    var KEY = 'ledger_v1_sw_reload';
+    var last = 0;
+    try { last = Number(sessionStorage.getItem(KEY) || 0); } catch (err) { last = 0; }
+    // 무한 새로고침 방지: 20초 안에 이미 한 번 새로고침했다면 다시 하지 않음
+    if (last && Date.now() - last < 20000) return;
+    swReloading = true;
+    try { sessionStorage.setItem(KEY, String(Date.now())); } catch (err) { /* 무시 */ }
+    flushMemo(true);
+    window.location.reload();
+  }
+
+  function initUpdate() {
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    var sw = navigator.serviceWorker;
+    var hadController = !!sw.controller;
+
+    // 새 서비스워커가 제어를 넘겨받으면(이미 앱을 열어 둔 상태) 한 번만 새로고침
+    sw.addEventListener('controllerchange', function () {
+      if (!hadController) { hadController = true; return; }  // 첫 설치: 그냥 새 워커가 이어받음
+      swReloadOnce();
+    });
+
+    function checkVersion(reg) {
+      if (reg) { try { reg.update(); } catch (err) { /* 무시 */ } }
+      fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (j) {
+          if (j && j.version && String(j.version) !== APP_VERSION) swReloadOnce();
+        })
+        .catch(function () { /* 오프라인 */ });
+    }
+
+    window.addEventListener('load', function () {
+      sw.register('./sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        if (reg.waiting) { try { reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } catch (err) { /* 무시 */ } }
+        checkVersion(reg);
+        // 앱으로 돌아올 때(다시 열기·백그라운드 복귀)마다 새 버전을 확인
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) checkVersion(reg);
+        });
+      }).catch(function () { /* 오프라인 미지원 */ });
+    });
+  }
+
   /* ── 시작 ── */
   function init() {
     load();
@@ -1376,13 +2211,9 @@
     initInstall();
     setTab('home');
     renderAll();
+    autoClosePastDays();
     autosizeMemo();
-
-    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () { /* 오프라인 미지원 */ });
-      });
-    }
+    initUpdate();
   }
 
   if (document.readyState === 'loading') {
