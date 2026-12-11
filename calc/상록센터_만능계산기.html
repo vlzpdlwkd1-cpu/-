@@ -5113,6 +5113,193 @@
     #page-memo .memo-imgs{padding:3px 10px 2px}
   }
 
+/* ══════════════════════════════════════════════════════════════════════════
+   01 계산기 · 타이머 — 알뜰폰 고객센터를 '주변 배경'에 깔기 (v2.2.11 · css/mvno-bg.css 에서 옮김)
+   계산기 본체(#csub-calc .calc-main)는 1px도 줄이지 않습니다 — 560px 그대로.
+   번호는 계산기 '주변'에만 삽니다: 창 바깥 여백 · 계산기 좌우 여백 · 폰 시트.
+
+   ① .nw-wall   — 창 전체 뒤에 깔리는 번호 벽지(장식, 탭 불가)
+   ② .nw-panel  — 1240px 이상: 창 바깥 좌우 여백의 '번호판'
+   ③ .nw-gut    — 860~1239px : 계산기 좌우 여백의 '레일'(18 + 18)
+   ④ .nw-sheet  — 859px 이하 : [📞 36] 버튼으로 아래에서 올라오는 시트
+
+   데이터는 js/mvno-data.js 한 곳(36개 · SKT 9 · KT 14 · LG U+ 13)을
+   05 유용한 정보 카드와 함께 씁니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ───────── ① 번호 벽지 (뒤에 깔림 · 계산기 탭이 보일 때만) ───────── */
+.nw-wall{display:none}
+body.nw-on .nw-wall{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  /* 가운데(계산기 자리)는 아주 옅게, 가장자리는 조금 더 — 계산기가 주인공으로 남도록 */
+  -webkit-mask-image:radial-gradient(78% 76% at 50% 50%,rgba(0,0,0,.045) 0,rgba(0,0,0,.32) 46%,rgba(0,0,0,.92) 74%,rgba(0,0,0,0) 100%);
+  mask-image:radial-gradient(78% 76% at 50% 50%,rgba(0,0,0,.045) 0,rgba(0,0,0,.32) 46%,rgba(0,0,0,.92) 74%,rgba(0,0,0,0) 100%)}
+.nw-wall span{position:absolute;white-space:nowrap;
+  font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",monospace;
+  font-size:11px;font-weight:800;letter-spacing:-.01em;color:#1E56C4}
+
+/* ───────── 레일 공통 ───────── */
+.nw-rail{--fs-n:10.5px;--fs-no:11.5px;--rowmin:22px;--rowmax:34px;--gap:2px;
+  position:relative;display:none;flex-direction:column;min-height:0}
+.nw-rh{flex:none;display:flex;align-items:center;gap:7px;padding:2px 2px 8px}
+.nw-rh-ic{flex:none;width:27px;height:27px;border-radius:9px;display:grid;place-items:center;
+  font-size:14px;line-height:1;background:linear-gradient(180deg,#EDF4FF,#E1ECFD);
+  border:1px solid rgba(30,86,196,.16)}
+.nw-rh-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.nw-rh-t b{font-size:12.5px;font-weight:900;letter-spacing:-.04em;color:var(--ink);line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nw-rh-t span{font-size:9px;font-weight:700;color:var(--ink-faint);letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nw-sbtn{flex:none;width:22px;height:22px;border-radius:7px;border:1px solid rgba(30,86,196,.16);
+  background:#fff;color:var(--ink-dim);display:grid;place-items:center;padding:0}
+.nw-sbtn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+.nw-sbtn:hover{color:var(--accent);border-color:rgba(30,86,196,.3)}
+
+.nw-search{position:absolute;left:4px;right:4px;top:4px;z-index:5;display:flex;align-items:center;gap:4px;
+  background:#fff;border:1px solid rgba(30,86,196,.26);border-radius:9px;padding:3px 6px;
+  box-shadow:0 10px 22px -16px rgba(20,45,100,.7)}
+.nw-search[hidden]{display:none}
+.nw-search svg{flex:none;width:12px;height:12px;stroke:var(--ink-faint);fill:none;stroke-width:2.2;stroke-linecap:round}
+.nw-search input{flex:1 1 auto;min-width:0;border:0;background:transparent;font:inherit;
+  font-size:10.5px;font-weight:700;color:var(--ink);letter-spacing:-.02em;padding:1px 0}
+.nw-search input:focus{outline:none}
+.nw-search input::-webkit-search-cancel-button{display:none}
+.nw-x{flex:none;border:0;background:transparent;color:var(--ink-faint);font:inherit;font-size:10px;padding:0 2px}
+
+.nw-rows{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:var(--gap);overflow-y:auto;
+  scrollbar-width:none;overscroll-behavior:contain}
+.nw-rows::-webkit-scrollbar{display:none}
+.nw-sec{flex:none;display:flex;align-items:center;gap:4px;height:16px;padding:2px 6px 0;
+  font-size:8px;font-weight:900;letter-spacing:.04em;color:var(--ink-faint)}
+.nw-sec[hidden]{display:none}
+.nw-sec b{margin-left:auto;font-size:7.5px;font-weight:900;color:rgba(30,86,196,.55)}
+.nw-dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.nw-sec[data-car="skt"]{color:#3B4A85}
+.nw-sec[data-car="kt"]{color:#B04A3E}
+.nw-sec[data-car="lgu"]{color:#8B3F79}
+
+.nw-row{flex:1 1 0;min-height:var(--rowmin);max-height:var(--rowmax);display:flex;align-items:center;gap:5px;
+  width:100%;padding:0 6px;border-radius:8px;border:1px solid transparent;background:transparent;
+  font:inherit;text-align:left;color:var(--ink-2);transition:background .13s,border-color .13s,color .13s}
+.nw-row[hidden]{display:none}
+.nw-nm{flex:1 1 auto;min-width:0;font-size:var(--fs-n);font-weight:800;letter-spacing:-.04em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nw-no{flex:none;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",monospace;
+  font-size:var(--fs-no);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em;
+  color:var(--c,var(--accent));white-space:nowrap}
+.nw-row[data-car="skt"]{--c:#3B4A85}
+.nw-row[data-car="kt"]{--c:#B04A3E}
+.nw-row[data-car="lgu"]{--c:#8B3F79}
+.nw-row:hover{background:rgba(255,255,255,.94);border-color:rgba(30,86,196,.22)}
+.nw-row:active,.nw-row.hit{background:var(--accent);border-color:var(--accent)}
+.nw-row:active .nw-nm,.nw-row.hit .nw-nm,.nw-row:active .nw-no,.nw-row.hit .nw-no{color:#fff}
+.nw-row.hit .nw-no{color:#fff}
+.nw-row:focus-visible{outline:2px solid rgba(30,86,196,.5);outline-offset:-2px}
+.nw-more{font-style:normal;margin-left:2px;font-size:7.5px;font-weight:800;color:var(--ink-faint)}
+.nw-foot{flex:none;margin:7px 4px 0;font-size:8px;font-weight:700;line-height:1.35;
+  color:var(--ink-faint);letter-spacing:-.02em;word-break:keep-all}
+.nw-rail.empty .nw-rows::after{content:"찾는 번호가 없습니다";display:block;padding:10px 6px;
+  font-size:9.5px;font-weight:700;color:var(--ink-faint)}
+
+/* ───────── ② PC 바깥 배경 번호판 (1240px 이상 · 계산기 탭일 때만) ───────── */
+.nw-panel{display:none}
+@media (min-width:1240px){
+  body.nw-on .nw-panel{display:flex;position:fixed;z-index:1;top:60px;bottom:22px;--fs-n:11px;--fs-no:12px;
+    --rowmin:20px;--rowmax:46px;
+    --pw:clamp(150px,calc((100vw - 860px)/2 - 26px),268px);width:var(--pw);
+    padding:9px 8px 7px;border-radius:19px;
+    background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.5));
+    border:1px solid rgba(255,255,255,.95);
+    box-shadow:0 22px 54px -38px rgba(20,45,100,.65),0 1px 0 rgba(255,255,255,.95) inset;
+    -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+  .nw-panel-l{left:calc((100vw - 860px)/2 - var(--pw) - 14px)}
+  .nw-panel-r{right:calc((100vw - 860px)/2 - var(--pw) - 14px)}
+  /* 배경판이라는 표시 — 계산기 뒤 벽지와 이어지도록 살짝 비칩니다 */
+  .nw-panel::before{content:"";position:absolute;inset:0;border-radius:19px;pointer-events:none;
+    background:radial-gradient(120% 60% at 50% 0%,rgba(30,86,196,.05),rgba(30,86,196,0) 70%)}
+}
+
+/* ───────── ③ 중간 폭 — 계산기 좌우 여백 레일 (860~1239px) ───────── */
+@media (min-width:860px) and (max-width:1239px){
+  #csub-calc{position:relative}
+  #page-calc .nw-gut{display:flex;position:absolute;top:0;bottom:0;width:calc((100% - 560px)/2 - 7px);
+    --fs-n:9.5px;--fs-no:10.5px;--rowmin:18px;--rowmax:32px;--gap:1px;z-index:2}
+  #page-calc .nw-gut-l{left:0}
+  #page-calc .nw-gut-r{right:0}
+  #page-calc .nw-gut .nw-rh{padding:0 1px 5px}
+  #page-calc .nw-gut .nw-rh-ic{width:20px;height:20px;border-radius:7px;font-size:11px}
+  #page-calc .nw-gut .nw-rh-sm b{font-size:9.5px;font-weight:900;letter-spacing:-.03em;color:var(--ink)}
+  #page-calc .nw-gut .nw-cnt{font-style:normal;font-size:8px;font-weight:900;color:var(--accent);
+    background:var(--accent-soft);border-radius:999px;padding:0 4px;line-height:1.6}
+  #page-calc .nw-gut .nw-sbtn{width:18px;height:18px;border-radius:6px;margin-left:auto}
+  #page-calc .nw-gut .nw-sbtn svg{width:10px;height:10px}
+  #page-calc .nw-gut .nw-sec{height:13px;padding:1px 5px 0;font-size:7px}
+  #page-calc .nw-gut .nw-sec b{display:none}
+  #page-calc .nw-gut .nw-row{padding:0 5px;border-radius:6px}
+  /* 배경 레일 — 뒤 벽지와 살짝 갈라지도록 가장자리에 흰 베일 */
+  #page-calc .nw-gut-l{background:linear-gradient(90deg,rgba(255,255,255,.62),rgba(255,255,255,0))}
+  #page-calc .nw-gut-r{background:linear-gradient(270deg,rgba(255,255,255,.62),rgba(255,255,255,0))}
+  #page-calc .nw-gut .nw-rows{opacity:.94}
+  #page-calc .nw-gut .nw-row:hover{opacity:1;background:rgba(255,255,255,.95)}
+  #page-calc .nw-gut .nw-row:active,#page-calc .nw-gut .nw-row.hit{background:var(--accent);border-color:var(--accent)}
+  #page-calc .nw-gut .nw-row:active .nw-nm,#page-calc .nw-gut .nw-row.hit .nw-nm,
+  #page-calc .nw-gut .nw-row:active .nw-no,#page-calc .nw-gut .nw-row.hit .nw-no{color:#fff}
+}
+
+/* ───────── ④ 폰 · 미니창 (859px 이하) — [📞 36] 버튼 + 시트 ───────── */
+.nw-cta{display:none}
+@media (max-width:859.98px){
+  .nw-cta{flex:none;display:inline-flex;align-items:center;gap:4px;align-self:stretch;height:auto;
+    padding:0 9px;margin-left:2px;
+    border-radius:10px;border:1px solid rgba(30,86,196,.2);background:#fff;color:var(--accent);
+    font:inherit;font-size:11.5px;font-weight:900;letter-spacing:-.03em;
+    box-shadow:0 2px 6px -4px rgba(24,52,110,.4)}
+  .nw-cta b{font-size:9.5px;font-weight:900;background:var(--accent-soft);border-radius:999px;
+    padding:1px 5px;line-height:1.5}
+  .nw-cta:active{background:var(--accent-soft)}
+}
+.nw-scrim{display:none}
+.nw-sheet{display:none}
+@media (max-width:859.98px){
+  .nw-scrim{display:block;position:fixed;inset:0;z-index:38;background:rgba(16,30,60,.3);
+    opacity:0;pointer-events:none;transition:opacity .22s}
+  .nw-scrim.on{opacity:1;pointer-events:auto}
+  .nw-sheet{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:39;
+    flex-direction:column;max-height:76dvh;padding:9px 11px calc(11px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,#FFF 0%,#FBFDFF 100%);
+    border-radius:22px 22px 0 0;border-top:1px solid rgba(255,255,255,.9);
+    box-shadow:0 -20px 48px -22px rgba(20,45,100,.5);
+    transform:translateY(104%);transition:transform .26s cubic-bezier(.2,.85,.25,1)}
+  .nw-sheet.on{transform:none}
+  .nw-sheet .nw-rh{padding:3px 2px 9px}
+  .nw-sheet .nw-rh-t b{font-size:13px}
+  .nw-sheet .nw-rh-t span{font-size:9.5px}
+  .nw-fold{flex:none;height:26px;padding:0 9px;border-radius:8px;border:1px solid rgba(30,86,196,.16);
+    background:#fff;color:var(--ink-dim);font:inherit;font-size:10px;font-weight:800}
+  .nw-chips{flex:none;display:flex;gap:5px;padding:0 0 7px}
+  .nw-chip{flex:1 1 0;height:30px;border-radius:9px;border:1px solid rgba(30,86,196,.16);background:#fff;
+    color:var(--ink-dim);font:inherit;font-size:11px;font-weight:900;letter-spacing:-.03em;
+    display:inline-flex;align-items:center;justify-content:center;gap:4px}
+  .nw-chip b{font-size:9px;font-weight:900;opacity:.62}
+  .nw-chip.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));border-color:transparent;
+    color:#fff;box-shadow:0 6px 14px -10px rgba(30,86,196,.95)}
+  .nw-chip.on b{opacity:.85}
+  .nw-sr{flex:none;display:flex;align-items:center;gap:6px;height:34px;margin-bottom:7px;
+    border-radius:10px;border:1px solid rgba(30,86,196,.16);background:#F7FAFF;padding:0 9px}
+  .nw-sr svg{width:13px;height:13px;stroke:var(--ink-faint);fill:none;stroke-width:2.2;stroke-linecap:round}
+  .nw-sr input{flex:1 1 auto;min-width:0;border:0;background:transparent;font:inherit;
+    font-size:11.5px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+  .nw-sr input:focus{outline:none}
+  .nw-list{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px;
+    scrollbar-width:none;overscroll-behavior:contain}
+  .nw-list::-webkit-scrollbar{display:none}
+  .nw-list .nw-row{flex:none;height:36px;--fs-n:11.5px;--fs-no:12px;padding:0 9px;
+    background:#F8FBFF;border-color:rgba(34,48,73,.06)}
+  .nw-list .nw-row:hover{background:#EEF5FF}
+  .nw-list .nw-sec{height:20px;font-size:8px;padding:4px 4px 0}
+  .nw-list .nw-sec b{display:none}
+  .nw-list .nw-foot{display:none}
+}
+
   /* ══════════════════════════════════════════════════════════════════════
      v166 · 00 메모장 본문 — 시안 A 「크림 종이 줄노트」를 시안 B 헤더 안쪽에 합체
      · v165 의 네이비 헤더 카드 · 빠른 삽입 칩 4개 · 목록 트레이 · 저장 폴더 안내 바는
@@ -6066,6 +6253,7 @@
   .tab[data-tab="home"]::before{font-size:11px}
 }
 </style>
+
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
 <script>
@@ -9201,7 +9389,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2210';
+  var VER = 'v2211';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -9242,6 +9430,62 @@ window.__SB_DATA__ = {"repair-prices":[
   window.SB = { get: get, clear: clear, ver: VER };
 })();
 </script>
+<!-- v2211 — 알뜰폰 고객센터 36개 공용 데이터(01 계산기 배경 · 05 카드가 함께 씁니다) -->
+<script>
+/* 05 유용한 정보 · 10) 알뜰폰(MVNO) 고객센터 — 공용 데이터 (v2.2.11)
+   ─────────────────────────────────────────────────────────────────────────────
+   · 이 파일 한 곳이 36개 사업자의 원본입니다.
+       - 05 유용한 정보 > 통신사 비교 > 10) 알뜰폰(MVNO) 고객센터 카드 (js/info.js)
+       - 01 계산기 · 타이머 — 계산기 주변 배경 번호판/레일 · 폰 [📞 36] 시트 (js/mvno-bg.js)
+     두 화면이 같은 목록을 쓰므로 사업자를 고치거나 더할 때는 여기만 고치면 됩니다.
+   · c: 망(skt·kt·lgu) / n: 사업자명 / em: 영문·옛 이름 / t: 대표 번호
+     alt: 같은 사업자의 다른 번호(있을 때만) / k: 검색 낱말(사업자·영문·옛 이름·망)
+   · 2026-12-10 동료 공유 표 기준 — SKT 9 · KT 14 · LG U+ 13 = 36개
+   · 안내 전에 한 번 더 확인하세요(요금·정책은 바뀔 수 있습니다). */
+window.MVNO = [
+  /* ── SKT 9 ── */
+  { c:'skt', n:'아이즈모바일', em:'eyesmobile', t:'1800-6100', k:'아이즈모바일 eyesmobile 아이즈 SKT' },
+  { c:'skt', n:'프리티', em:'freet.', t:'1661-2207', k:'프리티 freet 프리티모바일 SKT' },
+  { c:'skt', n:'리브모바일', em:'Liiv M', t:'1522-9999', k:'리브모바일 liiv m KB리브모바일 SKT' },
+  { c:'skt', n:'스마텔', em:'SMT', t:'1566-0212', k:'스마텔 smt 스마텔 SKT' },
+  { c:'skt', n:'이야기모바일', em:'ourman', t:'1877-9316', k:'이야기모바일 ourman 이야기 SKT' },
+  { c:'skt', n:'티플러스', em:'tplus', t:'1877-9114', k:'티플러스 tplus 티플러스 SKT' },
+  { c:'skt', n:'모빙', em:'mobing', t:'1899-3633', k:'모빙 mobing 모빙 SKT' },
+  { c:'skt', n:'SK 7mobile', em:'SK 세븐모바일', t:'1599-0999', k:'SK 7mobile 세븐모바일 7mobile SKT' },
+  { c:'skt', n:'헬로모바일', em:'Hello mobile', t:'1855-2114', k:'헬로모바일 hello mobile 헬로 SKT' },
+  /* ── KT 14 ── */
+  { c:'kt', n:'KT M모바일', em:'kt M mobile', t:'1899-5000', k:'KT M모바일 kt m mobile 엠모바일 KT' },
+  { c:'kt', n:'EG모바일', em:'EG Mobile', t:'1899-6120', alt:['1588-6220'], k:'EG모바일 eg mobile 이지모바일 KT' },
+  { c:'kt', n:'에이모바일', em:'A mobile', t:'1588-1635', k:'에이모바일 a mobile 에이모바일 KT' },
+  { c:'kt', n:'아이즈모바일', em:'', t:'1800-6200', k:'아이즈모바일 아이즈 KT' },
+  { c:'kt', n:'웰', em:'Well', t:'1688-8466', k:'웰 well 웰모바일 KT' },
+  { c:'kt', n:'리브모바일', em:'Liiv M', t:'1522-9999', k:'리브모바일 liiv m KB리브모바일 KT' },
+  { c:'kt', n:'SMT', em:'', t:'1566-0212', k:'SMT 에스엠텔레콤 smt KT' },
+  { c:'kt', n:'KT스카이라이프', em:'kt skylife', t:'1588-3002', k:'KT스카이라이프 스카이라이프 skylife kt skylife KT' },
+  { c:'kt', n:'이야기모바일', em:'ourman', t:'1877-5281', k:'이야기모바일 ourman 이야기 KT' },
+  { c:'kt', n:'모빙', em:'Mobing', t:'1666-9970', k:'모빙 mobing 모빙 KT' },
+  { c:'kt', n:'스노우맨', em:'snowman', t:'1688-9300', k:'스노우맨 snowman 스노우맨 KT' },
+  { c:'kt', n:'프리티', em:'freet.', t:'1577-4551', k:'프리티 freet 프리티모바일 KT' },
+  { c:'kt', n:'티플러스', em:'tplus', t:'1811-1141', k:'티플러스 tplus 티플러스 KT' },
+  { c:'kt', n:'헬로모바일', em:'Hello mobile', t:'1855-1144', k:'헬로모바일 hello mobile 헬로 KT' },
+  /* ── LG U+ 13 ── */
+  { c:'lgu', n:'스노우맨', em:'세종텔레콤', t:'1688-0045', k:'스노우맨 세종텔레콤 snowman LG U+ 유플러스' },
+  { c:'lgu', n:'U+모바일', em:'미디어로그', t:'1644-5353', k:'U+모바일 미디어로그 유플러스모바일 LG U+ 유플러스' },
+  { c:'lgu', n:'헬로모바일', em:'LG헬로비전', t:'1855-1140', k:'헬로모바일 LG헬로비전 헬로비전 LG U+ 유플러스' },
+  { c:'lgu', n:'모빙', em:'니즈텔레콤', t:'1688-2906', k:'모빙 니즈텔레콤 mobing LG U+ 유플러스' },
+  { c:'lgu', n:'이야기모바일', em:'큰사람커넥트', t:'1600-5281', k:'이야기모바일 큰사람커넥트 LG U+ 유플러스' },
+  { c:'lgu', n:'아이즈모바일', em:'아이즈비전', t:'1800-4100', k:'아이즈모바일 아이즈비전 아이즈 LG U+ 유플러스' },
+  { c:'lgu', n:'A모바일', em:'에넥스텔레콤', t:'1644-2140', k:'A모바일 에넥스텔레콤 에이모바일 LG U+ 유플러스' },
+  { c:'lgu', n:'프리티', em:'프리텔레콤', t:'1588-3615', k:'프리티 프리텔레콤 freet LG U+ 유플러스' },
+  { c:'lgu', n:'리브모바일', em:'KB국민은행', t:'1522-9999', k:'리브모바일 KB국민은행 liiv m LG U+ 유플러스' },
+  { c:'lgu', n:'Well', em:'웰컴 등', t:'1688-8466', k:'Well 웰 웰컴텔레콤 웰컴 LG U+ 유플러스' },
+  { c:'lgu', n:'SMT', em:'SM텔레콤 등', t:'1566-0212', k:'SMT SM텔레콤 smt LG U+ 유플러스' },
+  { c:'lgu', n:'티플러스', em:'예스원', t:'1533-7114', k:'티플러스 예스원 tplus LG U+ 유플러스' },
+  { c:'lgu', n:'EG Mobile', em:'에이지모바일', t:'1833-6886', k:'EG Mobile 에이지모바일 eg모바일 LG U+ 유플러스' },
+];
+window.MVNO_LABEL = { skt:'SKT', kt:'KT', lgu:'LG U+' };
+window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
+</script>
 
 <!-- INVITE-GATE:START — 첫 화면 초대코드 잠금 (통과하면 html.iv-ok 로 숨겨집니다) -->
 <div id="inviteGate" role="dialog" aria-modal="true" aria-labelledby="ivTitle">
@@ -9261,6 +9505,10 @@ window.__SB_DATA__ = {"repair-prices":[
 </div>
 <!-- INVITE-GATE:END -->
 
+<!-- v2211 — 01 계산기 · 주변 배경(벽지 · PC 바깥 번호판 2장). 계산기 본체는 손대지 않습니다 -->
+<div class="nw-wall" id="nwWall" aria-hidden="true"></div>
+<aside class="nw-rail nw-panel nw-panel-l" id="panL" aria-label="알뜰폰 고객센터 — 배경 왼쪽"></aside>
+<aside class="nw-rail nw-panel nw-panel-r" id="panR" aria-label="알뜰폰 고객센터 — 배경 오른쪽"></aside>
 <div class="shell">
   <div class="utilbar" id="utilbar">
     <span class="brand" id="brandBtn" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="aboutModal" aria-label="앱 정보 · 버전" data-tip="앱 정보 · 버전" data-tip-align="start"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8.5 3v18"/><path d="M12.5 8.5h4M12.5 12.5h4"/></svg><span class="brand-tx">똑똑수첩</span></span>
@@ -9530,8 +9778,13 @@ window.__SB_DATA__ = {"repair-prices":[
    <nav class="ctabs" role="tablist" aria-label="01 계산기 · 타이머 하위 메뉴">
      <button class="ctab on" type="button" role="tab" aria-selected="true" aria-controls="csub-calc" data-csub="calc"><span class="ctab-ic" aria-hidden="true">🧮</span>계산기</button>
      <button class="ctab" type="button" role="tab" aria-selected="false" aria-controls="csub-timer" data-csub="timer"><span class="ctab-ic" aria-hidden="true">⏱️</span>타이머<span class="ctab-b" id="ctabTimerBadge" hidden></span></button>
+     <!-- v2211 — 폰·미니창에서만: 알뜰폰 고객센터 36개 시트를 아래에서 올립니다 -->
+     <button class="nw-cta" type="button" id="nwCta" aria-haspopup="dialog" aria-controls="nwSheet" aria-expanded="false" aria-label="알뜰폰 고객센터 36개 열기">📞<b>36</b></button>
    </nav>
    <div class="csub on" id="csub-calc" role="tabpanel" aria-label="계산기">
+   <!-- v2211 — 860~1239px: 계산기 좌우 여백 레일 2줄(18 + 18). 계산기 폭은 그대로 -->
+   <aside class="nw-rail nw-gut nw-gut-l" id="gutL" aria-label="알뜰폰 고객센터 — 왼쪽 여백"></aside>
+   <aside class="nw-rail nw-gut nw-gut-r" id="gutR" aria-label="알뜰폰 고객센터 — 오른쪽 여백"></aside>
    <div class="calc-body">
     <div class="calc-main">
     <div class="calc-top">
@@ -12430,7 +12683,7 @@ window.__SB_DATA__ = {"repair-prices":[
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2210</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2211</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -12622,7 +12875,7 @@ window.__SB_DATA__ = {"repair-prices":[
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2210';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2211';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12633,12 +12886,12 @@ window.__SB_DATA__ = {"repair-prices":[
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.10 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.11 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '⚡ 퀵 뷰 동시 교체 칩도 \'동시교체하면 -36,000원\' 대신 \'동시교체 공임 +48,000원\'으로 통일 — 02·합계 바와 같은 기준(금액은 그대로)',
-    '🖨️ 80mm 원불 출력 — 종이가 인쇄 폭을 넘어 왼쪽 테두리가 잘리던 문제를 고쳤습니다(종이 76mm → 72mm · 좌우 4mm 여백)',
-    '🏷️ 원불 확인서 \'휴대폰 개통일 / 제조라벨 확인\' 라벨 글씨를 줄여 칸 안에 깔끔하게'
+    '📞 01 계산기 주변에 알뜰폰 고객센터 36개 — PC는 창 좌우 바깥 번호판 2장, 위젯은 계산기 좌우 레일, 폰은 [📞 36] 시트(탭하면 번호 복사)',
+    '🧮 계산기 본체는 그대로 — 키·결과 숫자 크기를 1px도 줄이지 않고 주변 자리에만 번호를 깔았습니다',
+    '🔗 05 유용한 정보의 36개(SKT 9 · KT 14 · LG U+ 13)와 같은 목록을 씁니다 — 사업자를 고칠 때 한 곳만 고치면 됩니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -17499,6 +17752,35 @@ var qrcode = function() {
   const root = document.getElementById('isub-ops');
   const card = document.getElementById('opMvnoCard');
   if(!root || !card) return;
+  /* v2.2.11 — 36개 목록은 js/mvno-data.js 한 곳이 원본입니다(01 계산기 주변 배경과 같은 데이터).
+     화면에 적어 둔 36줄을 같은 내용으로 다시 그려, 두 화면의 번호가 어긋나지 않게 합니다.
+     (데이터 파일을 못 불러오면 화면에 적힌 목록을 그대로 씁니다) */
+  (function renderFromData(){
+    const D = window.MVNO;
+    if(!Array.isArray(D) || !D.length) return;
+    function escHtml(s){
+      return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+        return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c];
+      });
+    }
+    Array.prototype.forEach.call(card.querySelectorAll('.op-op[data-op]'), function(g){
+      const op = g.getAttribute('data-op');
+      const list = g.querySelector('.mv-list');
+      if(!list) return;
+      const CLS = 'mv-it';      /* 화면(index.html)에 적힌 줄과 같은 모양 */
+      let html = '';
+      D.forEach(function(d){
+        if(d.c !== op) return;
+        html += '<button class="' + CLS + '" type="button" data-k="' + escHtml(d.k) + '" data-no="' + d.t + '">' +
+                '<span class="mv-n">' + escHtml(d.n) + (d.em ? '<em>' + escHtml(d.em) + '</em>' : '') + '</span>' +
+                '<span class="mv-nums">' +
+                  '<span class="mv-num"' + (d.alt && d.alt.length ? ' data-no="' + d.t + '"' : '') + '>' + d.t + '</span>' +
+                  (d.alt || []).map(function(a){ return '<span class="mv-num" data-no="' + a + '">' + a + '</span>'; }).join('') +
+                '</span></button>';
+      });
+      list.innerHTML = html;
+    });
+  })();
   const q = document.getElementById('mvnoFilter');
   const clr = document.getElementById('mvnoClear');
   const hit = document.getElementById('mvnoHit');
@@ -22436,7 +22718,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2210';
+  var PING_VER = 'v2211';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -34006,6 +34288,330 @@ window.Sync = (function(){
     tick: function(cb){ tick(!!cb, false); },
     _internal: { collect: collect, apply: apply, snapshot: snapshot, state: st }
   };
+})();
+</script>
+
+<!-- v2211 — 01 계산기 · 폰 시트(전체/SKT/KT/LG U+ 칩 + 검색 + 탭하면 복사) -->
+<div class="nw-scrim" id="nwScrim"></div>
+<div class="nw-sheet" id="nwSheet" role="dialog" aria-modal="true" aria-labelledby="nwSheetT">
+  <div class="nw-rh">
+    <span class="nw-rh-ic" aria-hidden="true">📞</span>
+    <div class="nw-rh-t">
+      <b id="nwSheetT">알뜰폰 고객센터</b>
+      <span id="nwHit">36개 사업자 · 번호를 탭하면 복사</span>
+    </div>
+    <button class="nw-fold" type="button" id="nwClose">닫기</button>
+  </div>
+  <div class="nw-chips" role="tablist" aria-label="망 선택">
+    <button class="nw-chip on" type="button" role="tab" aria-selected="true" data-c="all">전체<b>36</b></button>
+    <button class="nw-chip" type="button" role="tab" aria-selected="false" data-c="skt">SKT<b>9</b></button>
+    <button class="nw-chip" type="button" role="tab" aria-selected="false" data-c="kt">KT<b>14</b></button>
+    <button class="nw-chip" type="button" role="tab" aria-selected="false" data-c="lgu">LG U+<b>13</b></button>
+  </div>
+  <div class="nw-sr">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <input id="nwQ" type="search" placeholder="사업자·번호 검색 (예: 아이즈, 1522)" aria-label="알뜰폰 고객센터 검색" autocomplete="off">
+  </div>
+  <div class="nw-list" id="nwList" role="list"></div>
+</div>
+<script>
+/* 01 계산기 · 타이머 — 알뜰폰 고객센터를 '주변 배경'에 (v2.2.11)
+   ─────────────────────────────────────────────────────────────────────────────
+   계산기 본체는 그대로(560px · 키 크기 그대로) 두고, 36개 번호만 주변에 깝니다.
+     ① 벽지(nwWall)      — 창 뒤에 옅게 깔리는 번호(장식, 탭 불가)
+     ② PC 번호판         — 1240px 이상, 창 바깥 좌우 여백의 카드 2장
+     ③ 레일(gutL·gutR)   — 860~1239px, 계산기 좌우 여백(18 + 18)
+     ④ 폰 시트           — 859px 이하, [📞 36] → 아래에서 올라오는 목록
+   번호를 탭하면 클립보드로 복사 + 토스트. 검색·칩은 모든 목록에 함께 걸립니다.
+   목록은 js/mvno-data.js 한 곳(05 유용한 정보 카드와 같은 36개)에서 읽습니다. */
+(function () {
+  'use strict';
+  var D = window.MVNO || [];
+  var LB = window.MVNO_LABEL || { skt: 'SKT', kt: 'KT', lgu: 'LG U+' };
+  if (!D.length) return;                  /* 데이터가 없으면 아무것도 그리지 않습니다 */
+  var SPLIT = 18;                         /* 왼쪽 = 앞 18개(SKT 9 + KT 9) */
+  var q = '', car = 'all';
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c];
+    });
+  }
+
+  /* ── ① 벽지 : 화면 뒤에 번호를 깔아 둡니다 ── */
+  function buildWall() {
+    var wall = document.getElementById('nwWall');
+    if (!wall) return;
+    var W = innerWidth, H = innerHeight, colW = 138, rowH = 40, html = '';
+    var cols = Math.ceil(W / colW) + 1, rows = Math.ceil(H / rowH) + 1;
+    for (var c = 0; c < cols; c++) {
+      for (var r = 0; r < rows; r++) {
+        var d = D[(c * 11 + r * 5 + 3) % D.length];
+        var op = (0.042 + ((c + r) % 4) * 0.008).toFixed(3);
+        html += '<span style="left:' + (c * colW + 8 + (r % 3) * 7) + 'px;top:' + (r * rowH + 4) +
+                'px;opacity:' + op + '">' + d.t + '</span>';
+      }
+    }
+    wall.innerHTML = html;
+  }
+
+  /* ── 레일 한 칸 (번호판·여백 레일·폰 시트가 같은 알맹이를 씁니다) ── */
+  function rowsHtml(list) {
+    var out = '', lastCar = '';
+    list.forEach(function (d) {
+      if (d.c !== lastCar) {
+        var n = 0;
+        for (var i = 0; i < D.length; i++) if (D[i].c === d.c) n++;
+        out += '<div class="nw-sec" data-car="' + d.c + '"><i class="nw-dot"></i>' + LB[d.c] +
+               '<b>' + n + '</b></div>';
+        lastCar = d.c;
+      }
+      out += '<button class="nw-row" type="button" data-i="' + D.indexOf(d) + '" data-no="' + d.t +
+             '" data-car="' + d.c + '" data-k="' + esc(d.n + ' ' + d.em + ' ' + d.t + ' ' + LB[d.c]) + '"' +
+             (d.alt ? ' data-alt="' + d.alt.join(' ') + '"' : '') + '>' +
+             '<span class="nw-nm">' + esc(d.n) + '</span>' +
+             '<span class="nw-no">' + d.t + (d.alt ? '<i class="nw-more">+1</i>' : '') + '</span></button>';
+    });
+    return out;
+  }
+
+  function railHtml(list, opt) {
+    opt = opt || {};
+    var head = opt.small
+      ? '<div class="nw-rh nw-rh-sm"><span class="nw-rh-ic" aria-hidden="true">📞</span><b>알뜰폰</b><i class="nw-cnt">' +
+        D.length + '</i><button class="nw-sbtn" type="button" aria-label="번호 검색" data-sbtn>' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></div>'
+      : '<div class="nw-rh"><span class="nw-rh-ic" aria-hidden="true">📞</span>' +
+        '<div class="nw-rh-t"><b>' + (opt.title || '알뜰폰 고객센터') + '</b><span>' +
+        (opt.sub || D.length + '개 · 탭하면 복사') + '</span></div>' +
+        '<button class="nw-sbtn" type="button" aria-label="번호 검색" data-sbtn>' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></div>';
+    return head +
+      '<div class="nw-search" data-search hidden>' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>' +
+        '<input type="search" placeholder="' + (opt.small ? '검색' : '사업자·번호 검색 (예: 아이즈, 1522)') +
+        '" aria-label="알뜰폰 고객센터 검색" autocomplete="off">' +
+        '<button class="nw-x" type="button" aria-label="검색 닫기">✕</button>' +
+      '</div>' +
+      '<div class="nw-rows" data-rows>' + rowsHtml(list) + '</div>' +
+      (opt.small ? '' : '<p class="nw-foot">사내 공유 표 기준 · 안내 전에 한 번 더 확인</p>');
+  }
+
+  var rails = [];
+  function mountRails() {
+    [
+      ['panL', D.slice(0, SPLIT)],
+      ['panR', D.slice(SPLIT)],
+      ['gutL', D.slice(0, SPLIT)],
+      ['gutR', D.slice(SPLIT)]
+    ].forEach(function (m) {
+      var el = document.getElementById(m[0]);
+      if (!el) return;
+      var small = m[0].indexOf('gut') === 0;
+      el.innerHTML = railHtml(m[1], { small: small });
+      rails.push(el);
+      var sb = el.querySelector('[data-sbtn]');
+      if (sb) sb.addEventListener('click', function () { toggleSearch(el); });
+      var x = el.querySelector('.nw-x');
+      if (x) x.addEventListener('click', function () { setQuery(el.querySelector('input'), ''); });
+      var inp = el.querySelector('input');
+      if (inp) inp.addEventListener('input', function () { setQuery(inp, inp.value); });
+    });
+  }
+
+  function toggleSearch(el) {
+    var s = el.querySelector('[data-search]');
+    if (!s) return;
+    var on = s.hasAttribute('hidden');
+    if (on) {
+      s.removeAttribute('hidden');
+      el.classList.add('searching');
+      var i = s.querySelector('input');
+      try { i.focus(); } catch (e) {}
+    } else {
+      s.setAttribute('hidden', '');
+      el.classList.remove('searching');
+      setQuery(s.querySelector('input'), '');
+    }
+  }
+
+  function setQuery(from, v) {
+    q = (v || '').trim().toLowerCase();
+    rails.forEach(function (el) {
+      var inp = el.querySelector('input');
+      if (inp && inp !== from && inp.value !== v) inp.value = v;
+      applyRail(el);
+    });
+    applySheet();
+  }
+
+  function hay(d) {
+    return (d.n + ' ' + d.em + ' ' + (d.k || '') + ' ' + d.t + ' ' + (d.alt || []).join(' ') + ' ' + LB[d.c]).toLowerCase();
+  }
+  function match(d) {
+    if (car !== 'all' && d.c !== car) return false;
+    if (!q) return true;
+    return hay(d).indexOf(q) >= 0;
+  }
+
+  function applyRail(el) {
+    var n = 0;
+    [].forEach.call(el.querySelectorAll('.nw-row'), function (b) {
+      var d = D[+b.getAttribute('data-i')];
+      var ok = d ? match(d) : true;
+      b.hidden = !ok;
+      if (ok) n++;
+    });
+    /* 사업자 이름표는 그 막에 보이는 줄이 있을 때만 */
+    [].forEach.call(el.querySelectorAll('.nw-sec'), function (sec) {
+      var any = false, b = sec.nextElementSibling;
+      while (b && b.classList.contains('nw-row')) { if (!b.hidden) any = true; b = b.nextElementSibling; }
+      sec.hidden = !any;
+    });
+    el.classList.toggle('empty', n === 0);
+    var c = el.querySelector('.nw-cnt');
+    if (c) c.textContent = n;
+    var sub = el.querySelector('.nw-rh-t span');
+    if (sub) sub.textContent = (q || car !== 'all') ? n + '개 찾음' : D.length + '개 · 탭하면 복사';
+  }
+
+  /* ── ④ 폰 시트 ── */
+  function applySheet() {
+    var list = document.getElementById('nwList');
+    if (!list) return;
+    var n = 0;
+    [].forEach.call(list.querySelectorAll('.nw-row'), function (b) {
+      var d = D[+b.getAttribute('data-i')];
+      var ok = d ? match(d) : true;
+      b.hidden = !ok;
+      if (ok) n++;
+    });
+    [].forEach.call(list.querySelectorAll('.nw-sec'), function (sec) {
+      var any = false, b = sec.nextElementSibling;
+      while (b && b.classList.contains('nw-row')) { if (!b.hidden) any = true; b = b.nextElementSibling; }
+      sec.hidden = !any;
+    });
+    var hit = document.getElementById('nwHit');
+    if (hit) hit.textContent = (q || car !== 'all')
+      ? n + '개 사업자 찾음 · 번호를 탭하면 복사'
+      : D.length + '개 사업자 · 번호를 탭하면 복사';
+  }
+
+  function mountSheet() {
+    var list = document.getElementById('nwList');
+    if (!list) return;
+    list.innerHTML = rowsHtml(D);
+    var chips = document.querySelectorAll('.nw-chip');
+    [].forEach.call(chips, function (c) {
+      c.addEventListener('click', function () {
+        [].forEach.call(chips, function (x) { x.classList.remove('on'); x.setAttribute('aria-selected', 'false'); });
+        c.classList.add('on');
+        c.setAttribute('aria-selected', 'true');
+        car = c.getAttribute('data-c');
+        setQuery(null, q);
+      });
+    });
+    var inp = document.getElementById('nwQ');
+    if (inp) inp.addEventListener('input', function () { setQuery(inp, inp.value); });
+    var clr = document.getElementById('nwClr');
+    if (clr) clr.addEventListener('click', function () { setQuery(inp, ''); });
+  }
+
+  function openSheet(on) {
+    var sh = document.getElementById('nwSheet'), sc = document.getElementById('nwScrim');
+    if (!sh) return;
+    sh.classList.toggle('on', on);
+    if (sc) sc.classList.toggle('on', on);
+    var cta = document.getElementById('nwCta');
+    if (cta) cta.setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+
+  /* ── 복사 + 토스트 (05 카드와 같은 토스트를 씁니다) ── */
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window.__mvToastTimer);
+    window.__mvToastTimer = setTimeout(function () { t.classList.remove('show'); }, 1900);
+  }
+  function fallbackCopy(text) {
+    var ok = false;
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (e) { ok = false; }
+    return ok;
+  }
+  function copy(text, row, name) {
+    var done = function (ok) {
+      if (!ok) { toast('복사할 수 없습니다 · 길게 눌러 복사해 주세요'); return; }
+      var alt = row.getAttribute('data-alt');
+      toast('복사됨: ' + text + (alt ? ' (' + name + ' 다른 번호 ' + alt + ')' : ''));
+      row.classList.add('hit');
+      setTimeout(function () { row.classList.remove('hit'); }, 900);
+      try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); },
+        function () { done(fallbackCopy(text)); });
+    } else {
+      done(fallbackCopy(text));
+    }
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('.nw-row') : null;
+    if (!b) return;
+    var no = b.getAttribute('data-no');
+    var nm = b.querySelector('.nw-nm');
+    copy(no, b, nm ? nm.textContent : '');
+  });
+
+  /* ── 계산기 탭이 보일 때만 (다른 탭·타이머 칸에서는 배경 번호를 걷습니다) ── */
+  function syncOn() {
+    var page = document.getElementById('page-calc');
+    var sub = document.getElementById('csub-calc');
+    var on = !!(page && page.classList.contains('on') && (!sub || sub.classList.contains('on')));
+    document.body.classList.toggle('nw-on', on);
+  }
+
+  /* ── 시작 ── */
+  buildWall();
+  mountRails();
+  mountSheet();
+  syncOn();
+  (function watch() {
+    var page = document.getElementById('page-calc');
+    var sub = document.getElementById('csub-calc');
+    if (!window.MutationObserver) return;
+    var mo = new MutationObserver(syncOn);
+    if (page) mo.observe(page, { attributes: true, attributeFilter: ['class'] });
+    if (sub) mo.observe(sub, { attributes: true, attributeFilter: ['class'] });
+  })();
+
+  var cta = document.getElementById('nwCta');
+  if (cta) cta.addEventListener('click', function () { openSheet(true); });
+  var close = document.getElementById('nwClose');
+  if (close) close.addEventListener('click', function () { openSheet(false); });
+  var scrim = document.getElementById('nwScrim');
+  if (scrim) scrim.addEventListener('click', function () { openSheet(false); });
+  /* 시트가 열려 있을 때 Esc 는 시트만 닫습니다(계산기 C 로 새지 않게 캡처 단계에서 잡습니다) */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var sh = document.getElementById('nwSheet');
+    if (sh && sh.classList.contains('on')) { e.stopPropagation(); e.preventDefault(); openSheet(false); }
+  }, true);
+
+  var rT = null;
+  window.addEventListener('resize', function () { clearTimeout(rT); rT = setTimeout(buildWall, 150); });
 })();
 </script>
 

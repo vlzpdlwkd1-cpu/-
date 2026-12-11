@@ -5103,6 +5103,193 @@
     #page-memo .memo-imgs{padding:3px 10px 2px}
   }
 
+/* ══════════════════════════════════════════════════════════════════════════
+   01 계산기 · 타이머 — 알뜰폰 고객센터를 '주변 배경'에 깔기 (v2.2.11 · css/mvno-bg.css 에서 옮김)
+   계산기 본체(#csub-calc .calc-main)는 1px도 줄이지 않습니다 — 560px 그대로.
+   번호는 계산기 '주변'에만 삽니다: 창 바깥 여백 · 계산기 좌우 여백 · 폰 시트.
+
+   ① .nw-wall   — 창 전체 뒤에 깔리는 번호 벽지(장식, 탭 불가)
+   ② .nw-panel  — 1240px 이상: 창 바깥 좌우 여백의 '번호판'
+   ③ .nw-gut    — 860~1239px : 계산기 좌우 여백의 '레일'(18 + 18)
+   ④ .nw-sheet  — 859px 이하 : [📞 36] 버튼으로 아래에서 올라오는 시트
+
+   데이터는 js/mvno-data.js 한 곳(36개 · SKT 9 · KT 14 · LG U+ 13)을
+   05 유용한 정보 카드와 함께 씁니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ───────── ① 번호 벽지 (뒤에 깔림 · 계산기 탭이 보일 때만) ───────── */
+.nw-wall{display:none}
+body.nw-on .nw-wall{display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  /* 가운데(계산기 자리)는 아주 옅게, 가장자리는 조금 더 — 계산기가 주인공으로 남도록 */
+  -webkit-mask-image:radial-gradient(78% 76% at 50% 50%,rgba(0,0,0,.045) 0,rgba(0,0,0,.32) 46%,rgba(0,0,0,.92) 74%,rgba(0,0,0,0) 100%);
+  mask-image:radial-gradient(78% 76% at 50% 50%,rgba(0,0,0,.045) 0,rgba(0,0,0,.32) 46%,rgba(0,0,0,.92) 74%,rgba(0,0,0,0) 100%)}
+.nw-wall span{position:absolute;white-space:nowrap;
+  font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",monospace;
+  font-size:11px;font-weight:800;letter-spacing:-.01em;color:#1E56C4}
+
+/* ───────── 레일 공통 ───────── */
+.nw-rail{--fs-n:10.5px;--fs-no:11.5px;--rowmin:22px;--rowmax:34px;--gap:2px;
+  position:relative;display:none;flex-direction:column;min-height:0}
+.nw-rh{flex:none;display:flex;align-items:center;gap:7px;padding:2px 2px 8px}
+.nw-rh-ic{flex:none;width:27px;height:27px;border-radius:9px;display:grid;place-items:center;
+  font-size:14px;line-height:1;background:linear-gradient(180deg,#EDF4FF,#E1ECFD);
+  border:1px solid rgba(30,86,196,.16)}
+.nw-rh-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.nw-rh-t b{font-size:12.5px;font-weight:900;letter-spacing:-.04em;color:var(--ink);line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nw-rh-t span{font-size:9px;font-weight:700;color:var(--ink-faint);letter-spacing:-.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nw-sbtn{flex:none;width:22px;height:22px;border-radius:7px;border:1px solid rgba(30,86,196,.16);
+  background:#fff;color:var(--ink-dim);display:grid;place-items:center;padding:0}
+.nw-sbtn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+.nw-sbtn:hover{color:var(--accent);border-color:rgba(30,86,196,.3)}
+
+.nw-search{position:absolute;left:4px;right:4px;top:4px;z-index:5;display:flex;align-items:center;gap:4px;
+  background:#fff;border:1px solid rgba(30,86,196,.26);border-radius:9px;padding:3px 6px;
+  box-shadow:0 10px 22px -16px rgba(20,45,100,.7)}
+.nw-search[hidden]{display:none}
+.nw-search svg{flex:none;width:12px;height:12px;stroke:var(--ink-faint);fill:none;stroke-width:2.2;stroke-linecap:round}
+.nw-search input{flex:1 1 auto;min-width:0;border:0;background:transparent;font:inherit;
+  font-size:10.5px;font-weight:700;color:var(--ink);letter-spacing:-.02em;padding:1px 0}
+.nw-search input:focus{outline:none}
+.nw-search input::-webkit-search-cancel-button{display:none}
+.nw-x{flex:none;border:0;background:transparent;color:var(--ink-faint);font:inherit;font-size:10px;padding:0 2px}
+
+.nw-rows{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:var(--gap);overflow-y:auto;
+  scrollbar-width:none;overscroll-behavior:contain}
+.nw-rows::-webkit-scrollbar{display:none}
+.nw-sec{flex:none;display:flex;align-items:center;gap:4px;height:16px;padding:2px 6px 0;
+  font-size:8px;font-weight:900;letter-spacing:.04em;color:var(--ink-faint)}
+.nw-sec[hidden]{display:none}
+.nw-sec b{margin-left:auto;font-size:7.5px;font-weight:900;color:rgba(30,86,196,.55)}
+.nw-dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.nw-sec[data-car="skt"]{color:#3B4A85}
+.nw-sec[data-car="kt"]{color:#B04A3E}
+.nw-sec[data-car="lgu"]{color:#8B3F79}
+
+.nw-row{flex:1 1 0;min-height:var(--rowmin);max-height:var(--rowmax);display:flex;align-items:center;gap:5px;
+  width:100%;padding:0 6px;border-radius:8px;border:1px solid transparent;background:transparent;
+  font:inherit;text-align:left;color:var(--ink-2);transition:background .13s,border-color .13s,color .13s}
+.nw-row[hidden]{display:none}
+.nw-nm{flex:1 1 auto;min-width:0;font-size:var(--fs-n);font-weight:800;letter-spacing:-.04em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nw-no{flex:none;font-family:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",monospace;
+  font-size:var(--fs-no);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em;
+  color:var(--c,var(--accent));white-space:nowrap}
+.nw-row[data-car="skt"]{--c:#3B4A85}
+.nw-row[data-car="kt"]{--c:#B04A3E}
+.nw-row[data-car="lgu"]{--c:#8B3F79}
+.nw-row:hover{background:rgba(255,255,255,.94);border-color:rgba(30,86,196,.22)}
+.nw-row:active,.nw-row.hit{background:var(--accent);border-color:var(--accent)}
+.nw-row:active .nw-nm,.nw-row.hit .nw-nm,.nw-row:active .nw-no,.nw-row.hit .nw-no{color:#fff}
+.nw-row.hit .nw-no{color:#fff}
+.nw-row:focus-visible{outline:2px solid rgba(30,86,196,.5);outline-offset:-2px}
+.nw-more{font-style:normal;margin-left:2px;font-size:7.5px;font-weight:800;color:var(--ink-faint)}
+.nw-foot{flex:none;margin:7px 4px 0;font-size:8px;font-weight:700;line-height:1.35;
+  color:var(--ink-faint);letter-spacing:-.02em;word-break:keep-all}
+.nw-rail.empty .nw-rows::after{content:"찾는 번호가 없습니다";display:block;padding:10px 6px;
+  font-size:9.5px;font-weight:700;color:var(--ink-faint)}
+
+/* ───────── ② PC 바깥 배경 번호판 (1240px 이상 · 계산기 탭일 때만) ───────── */
+.nw-panel{display:none}
+@media (min-width:1240px){
+  body.nw-on .nw-panel{display:flex;position:fixed;z-index:1;top:60px;bottom:22px;--fs-n:11px;--fs-no:12px;
+    --rowmin:20px;--rowmax:46px;
+    --pw:clamp(150px,calc((100vw - 860px)/2 - 26px),268px);width:var(--pw);
+    padding:9px 8px 7px;border-radius:19px;
+    background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.5));
+    border:1px solid rgba(255,255,255,.95);
+    box-shadow:0 22px 54px -38px rgba(20,45,100,.65),0 1px 0 rgba(255,255,255,.95) inset;
+    -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+  .nw-panel-l{left:calc((100vw - 860px)/2 - var(--pw) - 14px)}
+  .nw-panel-r{right:calc((100vw - 860px)/2 - var(--pw) - 14px)}
+  /* 배경판이라는 표시 — 계산기 뒤 벽지와 이어지도록 살짝 비칩니다 */
+  .nw-panel::before{content:"";position:absolute;inset:0;border-radius:19px;pointer-events:none;
+    background:radial-gradient(120% 60% at 50% 0%,rgba(30,86,196,.05),rgba(30,86,196,0) 70%)}
+}
+
+/* ───────── ③ 중간 폭 — 계산기 좌우 여백 레일 (860~1239px) ───────── */
+@media (min-width:860px) and (max-width:1239px){
+  #csub-calc{position:relative}
+  #page-calc .nw-gut{display:flex;position:absolute;top:0;bottom:0;width:calc((100% - 560px)/2 - 7px);
+    --fs-n:9.5px;--fs-no:10.5px;--rowmin:18px;--rowmax:32px;--gap:1px;z-index:2}
+  #page-calc .nw-gut-l{left:0}
+  #page-calc .nw-gut-r{right:0}
+  #page-calc .nw-gut .nw-rh{padding:0 1px 5px}
+  #page-calc .nw-gut .nw-rh-ic{width:20px;height:20px;border-radius:7px;font-size:11px}
+  #page-calc .nw-gut .nw-rh-sm b{font-size:9.5px;font-weight:900;letter-spacing:-.03em;color:var(--ink)}
+  #page-calc .nw-gut .nw-cnt{font-style:normal;font-size:8px;font-weight:900;color:var(--accent);
+    background:var(--accent-soft);border-radius:999px;padding:0 4px;line-height:1.6}
+  #page-calc .nw-gut .nw-sbtn{width:18px;height:18px;border-radius:6px;margin-left:auto}
+  #page-calc .nw-gut .nw-sbtn svg{width:10px;height:10px}
+  #page-calc .nw-gut .nw-sec{height:13px;padding:1px 5px 0;font-size:7px}
+  #page-calc .nw-gut .nw-sec b{display:none}
+  #page-calc .nw-gut .nw-row{padding:0 5px;border-radius:6px}
+  /* 배경 레일 — 뒤 벽지와 살짝 갈라지도록 가장자리에 흰 베일 */
+  #page-calc .nw-gut-l{background:linear-gradient(90deg,rgba(255,255,255,.62),rgba(255,255,255,0))}
+  #page-calc .nw-gut-r{background:linear-gradient(270deg,rgba(255,255,255,.62),rgba(255,255,255,0))}
+  #page-calc .nw-gut .nw-rows{opacity:.94}
+  #page-calc .nw-gut .nw-row:hover{opacity:1;background:rgba(255,255,255,.95)}
+  #page-calc .nw-gut .nw-row:active,#page-calc .nw-gut .nw-row.hit{background:var(--accent);border-color:var(--accent)}
+  #page-calc .nw-gut .nw-row:active .nw-nm,#page-calc .nw-gut .nw-row.hit .nw-nm,
+  #page-calc .nw-gut .nw-row:active .nw-no,#page-calc .nw-gut .nw-row.hit .nw-no{color:#fff}
+}
+
+/* ───────── ④ 폰 · 미니창 (859px 이하) — [📞 36] 버튼 + 시트 ───────── */
+.nw-cta{display:none}
+@media (max-width:859.98px){
+  .nw-cta{flex:none;display:inline-flex;align-items:center;gap:4px;align-self:stretch;height:auto;
+    padding:0 9px;margin-left:2px;
+    border-radius:10px;border:1px solid rgba(30,86,196,.2);background:#fff;color:var(--accent);
+    font:inherit;font-size:11.5px;font-weight:900;letter-spacing:-.03em;
+    box-shadow:0 2px 6px -4px rgba(24,52,110,.4)}
+  .nw-cta b{font-size:9.5px;font-weight:900;background:var(--accent-soft);border-radius:999px;
+    padding:1px 5px;line-height:1.5}
+  .nw-cta:active{background:var(--accent-soft)}
+}
+.nw-scrim{display:none}
+.nw-sheet{display:none}
+@media (max-width:859.98px){
+  .nw-scrim{display:block;position:fixed;inset:0;z-index:38;background:rgba(16,30,60,.3);
+    opacity:0;pointer-events:none;transition:opacity .22s}
+  .nw-scrim.on{opacity:1;pointer-events:auto}
+  .nw-sheet{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:39;
+    flex-direction:column;max-height:76dvh;padding:9px 11px calc(11px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,#FFF 0%,#FBFDFF 100%);
+    border-radius:22px 22px 0 0;border-top:1px solid rgba(255,255,255,.9);
+    box-shadow:0 -20px 48px -22px rgba(20,45,100,.5);
+    transform:translateY(104%);transition:transform .26s cubic-bezier(.2,.85,.25,1)}
+  .nw-sheet.on{transform:none}
+  .nw-sheet .nw-rh{padding:3px 2px 9px}
+  .nw-sheet .nw-rh-t b{font-size:13px}
+  .nw-sheet .nw-rh-t span{font-size:9.5px}
+  .nw-fold{flex:none;height:26px;padding:0 9px;border-radius:8px;border:1px solid rgba(30,86,196,.16);
+    background:#fff;color:var(--ink-dim);font:inherit;font-size:10px;font-weight:800}
+  .nw-chips{flex:none;display:flex;gap:5px;padding:0 0 7px}
+  .nw-chip{flex:1 1 0;height:30px;border-radius:9px;border:1px solid rgba(30,86,196,.16);background:#fff;
+    color:var(--ink-dim);font:inherit;font-size:11px;font-weight:900;letter-spacing:-.03em;
+    display:inline-flex;align-items:center;justify-content:center;gap:4px}
+  .nw-chip b{font-size:9px;font-weight:900;opacity:.62}
+  .nw-chip.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));border-color:transparent;
+    color:#fff;box-shadow:0 6px 14px -10px rgba(30,86,196,.95)}
+  .nw-chip.on b{opacity:.85}
+  .nw-sr{flex:none;display:flex;align-items:center;gap:6px;height:34px;margin-bottom:7px;
+    border-radius:10px;border:1px solid rgba(30,86,196,.16);background:#F7FAFF;padding:0 9px}
+  .nw-sr svg{width:13px;height:13px;stroke:var(--ink-faint);fill:none;stroke-width:2.2;stroke-linecap:round}
+  .nw-sr input{flex:1 1 auto;min-width:0;border:0;background:transparent;font:inherit;
+    font-size:11.5px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+  .nw-sr input:focus{outline:none}
+  .nw-list{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px;
+    scrollbar-width:none;overscroll-behavior:contain}
+  .nw-list::-webkit-scrollbar{display:none}
+  .nw-list .nw-row{flex:none;height:36px;--fs-n:11.5px;--fs-no:12px;padding:0 9px;
+    background:#F8FBFF;border-color:rgba(34,48,73,.06)}
+  .nw-list .nw-row:hover{background:#EEF5FF}
+  .nw-list .nw-sec{height:20px;font-size:8px;padding:4px 4px 0}
+  .nw-list .nw-sec b{display:none}
+  .nw-list .nw-foot{display:none}
+}
+
   /* ══════════════════════════════════════════════════════════════════════
      v166 · 00 메모장 본문 — 시안 A 「크림 종이 줄노트」를 시안 B 헤더 안쪽에 합체
      · v165 의 네이비 헤더 카드 · 빠른 삽입 칩 4개 · 목록 트레이 · 저장 폴더 안내 바는

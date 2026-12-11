@@ -315,6 +315,35 @@
   const root = document.getElementById('isub-ops');
   const card = document.getElementById('opMvnoCard');
   if(!root || !card) return;
+  /* v2.2.11 — 36개 목록은 js/mvno-data.js 한 곳이 원본입니다(01 계산기 주변 배경과 같은 데이터).
+     화면에 적어 둔 36줄을 같은 내용으로 다시 그려, 두 화면의 번호가 어긋나지 않게 합니다.
+     (데이터 파일을 못 불러오면 화면에 적힌 목록을 그대로 씁니다) */
+  (function renderFromData(){
+    const D = window.MVNO;
+    if(!Array.isArray(D) || !D.length) return;
+    function escHtml(s){
+      return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){
+        return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c];
+      });
+    }
+    Array.prototype.forEach.call(card.querySelectorAll('.op-op[data-op]'), function(g){
+      const op = g.getAttribute('data-op');
+      const list = g.querySelector('.mv-list');
+      if(!list) return;
+      const CLS = 'mv-it';      /* 화면(index.html)에 적힌 줄과 같은 모양 */
+      let html = '';
+      D.forEach(function(d){
+        if(d.c !== op) return;
+        html += '<button class="' + CLS + '" type="button" data-k="' + escHtml(d.k) + '" data-no="' + d.t + '">' +
+                '<span class="mv-n">' + escHtml(d.n) + (d.em ? '<em>' + escHtml(d.em) + '</em>' : '') + '</span>' +
+                '<span class="mv-nums">' +
+                  '<span class="mv-num"' + (d.alt && d.alt.length ? ' data-no="' + d.t + '"' : '') + '>' + d.t + '</span>' +
+                  (d.alt || []).map(function(a){ return '<span class="mv-num" data-no="' + a + '">' + a + '</span>'; }).join('') +
+                '</span></button>';
+      });
+      list.innerHTML = html;
+    });
+  })();
   const q = document.getElementById('mvnoFilter');
   const clr = document.getElementById('mvnoClear');
   const hit = document.getElementById('mvnoHit');
