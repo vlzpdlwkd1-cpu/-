@@ -407,13 +407,13 @@
     return true;
   }
   /* v2212 — 서버(09 업무교육자료)가 준 HTML 을 붙이기 전에 위험한 것만 걸러 냅니다.
-     본문은 원래 HTML 문서라 모양(카드·표·강조·링크)은 그대로 두고,
-     script·iframe·object·embed·svg·이벤트 속성(on*)·javascript: 주소만 지웁니다.
+     본문은 원래 HTML 문서라 모양(카드·표·강조·링크·인라인 SVG 그림)은 그대로 두고,
+     스크립트·프레임·개체·폼·이벤트 속성(on*)·javascript:/data: 주소·SVG 실행 요소만 지웁니다.
      (관리자 키로만 바뀌는 자료라 실위험은 낮지만, 키가 샜을 때 저장형 XSS → 키 탈취를 막기 위함입니다.) */
   function safeHtml(html){
     var s = String(html == null ? '' : html);
-    s = s.replace(/<\s*(script|iframe|object|embed|frame|frameset|link|meta|base|form|svg|math)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, '');
-    s = s.replace(/<\s*(script|iframe|object|embed|frame|frameset|link|meta|base|input|form|svg|math)\b[^>]*>/gi, '');
+    s = s.replace(/<\s*(script|iframe|object|embed|frame|frameset|link|meta|base|form|math|foreignobject|animate|animatemotion|animatetransform|set|discard)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, '');
+    s = s.replace(/<\s*(script|iframe|object|embed|frame|frameset|link|meta|base|input|form|math|foreignobject|animate|animatemotion|animatetransform|set|discard)\b[^>]*>/gi, '');
     s = s.replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
     s = s.replace(/(href|src|action|formaction|xlink:href)\s*=\s*("|')?\s*(javascript|vbscript|data)\s*:[^"'>\s]*/gi, '$1="#"');
     return s;

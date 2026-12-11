@@ -20,11 +20,11 @@
 
   /* v2212 — 서버가 준 안내문(NOTE)을 붙이기 전에 위험한 것만 걸러 냅니다.
      (자료는 관리자 키로만 바뀌니 실위험은 낮지만, 키가 샜을 때 저장형 XSS → 키 탈취로 이어지지 않게.
-      강조·줄바꿈 같은 화면 모양은 그대로 두고 script·iframe·이벤트 속성·javascript: 주소만 지웁니다.) */
+      강조 같은 화면 모양(<b>)은 그대로 두고 스크립트·프레임·이벤트 속성·javascript: 주소만 지웁니다.) */
   function safeHtml(html){
     let s = String(html == null ? '' : html);
-    s = s.replace(/<\s*(script|iframe|object|embed|frame|frameset|link|meta|base|form|svg|math)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, '');
-    s = s.replace(/<\s*(script|iframe|object|embed|frame|frameset|link|meta|base|input|form|svg|math)\b[^>]*>/gi, '');
+    s = s.replace(/<\s*(script|iframe|object|embed|frame|frameset|link|meta|base|form|math|foreignobject|animate|animatemotion|animatetransform|set|discard)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, '');
+    s = s.replace(/<\s*(script|iframe|object|embed|frame|frameset|link|meta|base|input|form|math|foreignobject|animate|animatemotion|animatetransform|set|discard)\b[^>]*>/gi, '');
     s = s.replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
     s = s.replace(/(href|src|action|formaction|xlink:href)\s*=\s*("|')?\s*(javascript|vbscript|data)\s*:[^"'>\s]*/gi, '$1="#"');
     return s;
