@@ -943,3 +943,268 @@ b{font-weight:700}
 .day-actions .btn-primary{height:44px;font-size:13.5px;border-radius:12px}
 .day-note{margin-top:10px;font-size:10.5px;line-height:1.65;color:#A3ABB7}
 .entries.scroll{-webkit-mask-image:linear-gradient(#000 88%,rgba(0,0,0,.06));mask-image:linear-gradient(#000 88%,rgba(0,0,0,.06))}
+
+/* ─════════════════════════════════════════════════════════════
+   v1.4.0 — ⚡ 원탭 칩 · 이번 달 지출 한도 바 · 내역 검색
+   (새로 만든 클래스만 여기에 모았습니다)
+   ─════════════════════════════════════════════════════════════ */
+
+/* ── 상단: 돋보기 ── */
+.topbar-right{gap:2px}
+.icon-btn.srch{width:40px;height:40px;margin-right:0}
+.icon-btn.srch svg{width:21px;height:21px}
+.icon-btn.srch:active{background:rgba(25,31,40,.06)}
+
+/* ── 요약 카드 안: 이번 달 지출 한도 ── */
+.budget{
+  display:block;width:100%;text-align:left;
+  margin-top:13px;padding-top:12px;
+  border-top:1px solid var(--line-2);border-radius:0;
+}
+.budget:active{opacity:.74}
+.budget-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.budget-k{
+  display:inline-flex;align-items:center;gap:4px;min-width:0;
+  font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:-.01em;
+  white-space:nowrap;
+}
+.budget-sub{font-style:normal;font-size:10.5px;font-weight:600;color:#AEB6C2;margin-left:1px}
+.budget-k .edit-mark{width:11px;height:11px;margin-left:2px;color:#C2C9D2}
+.budget-k .edit-mark svg{width:11px;height:11px}
+.budget-pct{
+  flex:none;font-size:12px;font-weight:800;letter-spacing:-.02em;
+  color:var(--exp);background:var(--exp-soft);
+  border-radius:999px;padding:3px 8px;
+  font-variant-numeric:tabular-nums;
+}
+.budget-pct.cta{font-size:11px;color:var(--inc);background:var(--inc-soft)}
+.budget-track{
+  position:relative;display:block;height:7px;margin:9px 0 8px;
+  border-radius:999px;background:#F1F3F6;overflow:hidden;
+}
+.budget-fill{
+  display:block;height:100%;width:0;border-radius:999px;
+  background:var(--exp);transition:width .5s cubic-bezier(.2,.8,.2,1);
+}
+.summary-foot{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.summary-foot .foot-r{color:#A3ABB7;white-space:nowrap}
+.budget-foot{
+  display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+  font-variant-numeric:tabular-nums;
+}
+.budget-foot b{
+  font-size:12.5px;font-weight:800;letter-spacing:-.01em;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.budget-foot span{flex:none;font-size:11px;font-weight:600;color:var(--ink-3)}
+.budget.warn .budget-pct{color:#fff;background:var(--exp)}
+.budget.warn .budget-fill{background:#E4586B}
+.budget.warn .budget-foot b{color:var(--exp)}
+.budget.is-empty .budget-track{background:repeating-linear-gradient(90deg,#E6E9EE 0 6px,transparent 6px 10px)}
+.budget.is-empty .budget-foot b{color:var(--ink-2);font-weight:700}
+.budget.is-empty .budget-foot span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.budget + .summary-foot{margin-top:10px}
+
+/* ── 홈: 자주 쓰는 지출 칩 줄 ── */
+.quickadd{margin-top:12px}
+.qa-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 7px}
+.qa-k{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11.5px;font-weight:800;color:var(--ink-3);letter-spacing:-.01em;
+}
+.qa-k i{font-style:normal;font-size:11px;line-height:1}
+.qa-all{font-size:11px;font-weight:700;color:var(--ink-3);padding:4px 2px;border-radius:6px}
+.qa-all:active{background:rgba(25,31,40,.05)}
+.qa-row{
+  display:flex;gap:6px;overflow-x:auto;
+  margin:0 -16px;padding:1px 16px 3px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  -webkit-mask-image:linear-gradient(90deg,#000 90%,rgba(0,0,0,.12));
+  mask-image:linear-gradient(90deg,#000 90%,rgba(0,0,0,.12));
+}
+.qa-row::-webkit-scrollbar{display:none}
+
+/* ── 입력 시트: ⚡ 1초 입력 칩 ── */
+.q1{
+  margin:10px 0 0;padding:9px 10px 8px;
+  border-radius:13px;background:#F7F8FA;border:1px solid var(--line);
+}
+.q1-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.q1-k{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11.5px;font-weight:800;color:var(--ink-2);letter-spacing:-.01em;
+}
+.q1-k i{font-style:normal;font-size:11px;line-height:1}
+.q1-edit{
+  height:26px;padding:0 9px;border-radius:999px;
+  background:#fff;border:1px solid var(--line);
+  font-size:11px;font-weight:700;color:var(--ink-3);
+}
+.q1-edit.on{color:var(--exp);background:var(--exp-soft);border-color:var(--exp-line)}
+.q1-row{
+  display:flex;gap:6px;overflow-x:auto;
+  margin:0 -2px;padding:1px 2px 2px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  -webkit-mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.1));
+  mask-image:linear-gradient(90deg,#000 88%,rgba(0,0,0,.1));
+}
+.q1-row::-webkit-scrollbar{display:none}
+.q1chip{
+  display:inline-flex;align-items:center;gap:5px;flex:none;
+  height:36px;padding:0 12px;border-radius:999px;
+  background:#fff;border:1px solid var(--line);
+  box-shadow:0 1px 2px rgba(17,24,39,.04);
+  white-space:nowrap;transition:background .12s,border-color .12s;
+}
+.q1chip:active{background:#F1F3F6}
+.q1chip.on{background:var(--exp-soft);border-color:var(--exp-line)}
+.q1chip .ico{font-size:13px;line-height:1}
+.q1chip .nm{font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.q1chip .am{font-size:12px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.q1chip.on .am{color:var(--exp)}
+.q1chip.on .nm{color:var(--exp)}
+.q1chip.del{border-style:dashed;border-color:#D8DDE5;background:#fff}
+.q1chip.del .x{
+  width:16px;height:16px;border-radius:50%;flex:none;
+  display:grid;place-items:center;line-height:1;
+  background:#E9ECF1;color:#6B7684;font-size:11px;font-weight:800;
+}
+.q1chip.add{border-style:dashed;color:var(--ink-2);font-size:12px;font-weight:700;background:#fff}
+.q1-empty{display:inline-block;padding:3px 2px;font-size:11.5px;font-weight:600;color:var(--ink-3);white-space:nowrap}
+.q1-hint{margin:6px 2px 0;font-size:10.5px;line-height:1.5;color:var(--ink-3)}
+
+/* 한도 시트: 프리셋 칩은 '더하기'가 아니라 '이 금액으로' */
+.quick-chips.preset button{background:#fff}
+.quick-chips.preset button.on{border-color:var(--exp-line);background:var(--exp-soft);color:var(--exp);font-weight:700}
+#budgetSheet .amount-field{padding:8px 0 2px}
+#budgetSheet .amount-field input{font-size:30px}
+#budgetSheet .bgl{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:3px 0}
+#budgetSheet .bal-eq .r b.neg{color:var(--exp)}
+
+/* ── 내역 검색 ── */
+.searchview{
+  position:fixed;z-index:46;left:50%;top:0;
+  width:100%;max-width:480px;height:100dvh;height:100vh;
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  transform:translate(-50%,10px);opacity:0;
+  transition:transform .24s var(--sheet-ease),opacity .18s ease;
+  pointer-events:none;
+}
+@supports (height:100dvh){ .searchview{height:100dvh} }
+.searchview.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.sv-head{
+  flex:none;display:flex;align-items:center;gap:6px;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 8px;
+}
+.sv-back{
+  width:40px;height:40px;flex:none;border-radius:12px;
+  display:grid;place-items:center;color:var(--ink-2);
+}
+.sv-back svg{width:22px;height:22px}
+.sv-back:active{background:rgba(25,31,40,.06)}
+.sv-field{
+  flex:1;min-width:0;display:flex;align-items:center;gap:7px;
+  height:42px;padding:0 10px;border-radius:12px;
+  background:#fff;border:1px solid var(--line);
+  box-shadow:var(--shadow);
+}
+.sv-field:focus-within{border-color:#CBD3DE}
+.sv-mag{width:17px;height:17px;flex:none;color:var(--ink-3)}
+.sv-field input{
+  flex:1;min-width:0;border:0;outline:0;background:transparent;
+  font-size:14px;font-weight:600;letter-spacing:-.01em;padding:0;
+}
+.sv-field input::-webkit-search-cancel-button{display:none}
+.sv-field input::placeholder{color:#AEB6C2;font-weight:600}
+.sv-clear{
+  width:26px;height:26px;flex:none;border-radius:50%;
+  display:grid;place-items:center;background:#F1F3F6;color:var(--ink-3);
+}
+.sv-clear svg{width:14px;height:14px}
+.sv-filters{flex:none;padding:2px 14px 9px}
+.sv-scope{width:max-content}
+.sv-scope button{height:28px;padding:0 11px;font-size:11.5px;font-weight:700}
+.sv-cats{
+  display:flex;gap:5px;overflow-x:auto;
+  margin:8px -14px 0;padding:0 14px 1px;
+  scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(90deg,#000 90%,rgba(0,0,0,.12));
+  mask-image:linear-gradient(90deg,#000 90%,rgba(0,0,0,.12));
+}
+.sv-cats::-webkit-scrollbar{display:none}
+.sv-cat{
+  flex:none;height:31px;padding:0 11px;border-radius:999px;
+  background:#fff;border:1px solid var(--line);
+  font-size:12px;font-weight:600;color:var(--ink-2);
+  transition:background .12s,color .12s,border-color .12s;
+}
+.sv-cat:active{background:#F1F3F6}
+.sv-cat.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700}
+.sv-body{
+  flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  padding:0 16px calc(26px + env(safe-area-inset-bottom));
+}
+.sv-body::-webkit-scrollbar{width:0}
+.sv-sum{
+  position:sticky;top:0;z-index:2;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 2px 8px;margin:0 0 2px;
+  background:var(--bg);border-bottom:1px solid var(--line);
+}
+.sv-count{font-size:12px;font-weight:800;color:var(--ink-2);letter-spacing:-.01em;white-space:nowrap}
+@media (max-width:370px){
+  .sv-count{font-size:11.5px}
+  .sv-sums{font-size:11.5px;gap:4px}
+  .sv-sums i{margin:0 -1px}
+}
+.sv-sums{
+  display:flex;align-items:baseline;gap:6px;
+  font-size:12.5px;font-weight:800;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
+}
+.sv-sums .exp{color:var(--exp)}
+.sv-sums .inc{color:var(--inc)}
+.sv-sums i{font-style:normal;color:#C6CDD7;font-weight:700}
+.sv-day{margin-top:4px}
+.sv-day-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  padding:11px 2px 5px;font-size:11.5px;font-weight:800;color:var(--ink-3);
+  font-variant-numeric:tabular-nums;letter-spacing:-.01em;
+}
+.sv-day-head .d-sum{font-weight:700;color:var(--ink-3)}
+.sv-day-head .d-dow{font-style:normal;font-weight:600;color:#A3ABB7;margin-left:5px}
+.sv-day-head .d-sum .exp{color:#C96772}
+.sv-day-head .d-sum .inc{color:#6E9BE0}
+.sv-row{
+  display:flex;align-items:center;gap:9px;width:100%;text-align:left;
+  padding:10px 2px;border-top:1px solid var(--line-2);
+}
+.sv-row:first-of-type{border-top:0}
+.sv-row:active{background:#F8F9FB}
+.sv-row .detail-title{font-size:13.5px}
+.sv-empty{
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  padding:54px 10px 20px;text-align:center;
+}
+.sv-empty-ico{font-size:26px;line-height:1;opacity:.55}
+.sv-empty p{font-size:13px;font-weight:600;color:var(--ink-2);line-height:1.55;word-break:keep-all}
+.sv-empty .sub{font-size:11.5px;font-weight:600;color:var(--ink-3);margin-top:-2px}
+.sv-empty .sv-more{
+  margin-top:6px;height:38px;padding:0 15px;border-radius:11px;
+  background:#fff;border:1px solid var(--line);
+  font-size:12.5px;font-weight:700;color:var(--ink-2);
+}
+.sv-empty .sv-more:active{background:#F5F6F8}
+
+/* 좁은 화면(360) 보정 */
+@media (max-width:370px){
+  .budget-k{font-size:11.5px}
+  .budget-sub{display:none}
+  .qa-row{margin:0 -13px;padding-left:13px;padding-right:13px}
+  .sv-head{padding-left:11px;padding-right:11px}
+  .sv-filters{padding-left:11px;padding-right:11px}
+  .sv-cats{margin-left:-11px;margin-right:-11px;padding-left:11px;padding-right:11px}
+  .sv-body{padding-left:13px;padding-right:13px}
+}

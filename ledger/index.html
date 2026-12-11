@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="가계부">
-<link rel="stylesheet" href="./css/app.css?v=1.3.0">
+<link rel="stylesheet" href="./css/app.css?v=1.4.0">
 </head>
 <body>
 
@@ -32,6 +32,12 @@
       <span class="brand-name">나만의 가계부</span>
     </div>
     <div class="topbar-right">
+      <button class="icon-btn srch" id="btnSearch" type="button" aria-label="내역 검색" title="내역 검색">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.2" stroke="currentColor" stroke-width="1.8"/>
+          <path d="m15.7 15.7 3.3 3.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
       <button class="install-btn" id="btnInstall" type="button" title="이 앱을 폰 홈 화면에 설치">
         <span class="inst-ico" aria-hidden="true">📲</span><span class="inst-lbl">앱 설치</span>
       </button>
@@ -84,7 +90,26 @@
           <span class="split-plus" aria-hidden="true">+</span>
         </button>
       </div>
+      <button class="budget" id="budgetTap" type="button" aria-haspopup="dialog" aria-controls="budgetSheet" aria-label="이번 달 지출 한도 수정">
+        <span class="budget-top">
+          <span class="budget-k"><span id="budgetLabel">이번 달 지출 한도</span><i class="budget-sub">고정지출 빼고</i>
+            <i class="edit-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 19.5h4L19 9a2.1 2.1 0 0 0-3-3L5.5 16.5v3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14.6 6.6l2.8 2.8" stroke="currentColor" stroke-width="1.8"/></svg></i>
+          </span>
+          <span class="budget-pct" id="budgetPct">20.5%</span>
+        </span>
+        <span class="budget-track" aria-hidden="true"><i class="budget-fill" id="budgetFill"></i></span>
+        <span class="budget-foot"><b id="budgetLeft">795,000원 남음</b><span id="budgetLimit">한도 1,000,000원</span></span>
+      </button>
       <div class="summary-foot" id="sumFoot">하루 평균 지출 0원</div>
+    </section>
+
+    <!-- 자주 쓰는 지출 원탭 -->
+    <section class="quickadd" id="quickAdd" aria-label="자주 쓰는 지출 바로 입력">
+      <div class="qa-head">
+        <span class="qa-k"><i aria-hidden="true">⚡</i> 자주 쓰는 지출</span>
+        <button class="qa-all" id="qaOpen" type="button">+ 직접 입력</button>
+      </div>
+      <div class="qa-row" id="qaRow"></div>
     </section>
 
     <!-- 이번 달 고정지출 -->
@@ -241,6 +266,15 @@
       <button type="button" data-type="income" role="tab" aria-selected="false">수익</button>
     </div>
 
+    <div class="q1" id="q1Block">
+      <div class="q1-head">
+        <span class="q1-k"><i aria-hidden="true">⚡</i> 1초 입력</span>
+        <button class="q1-edit" id="q1Edit" type="button" aria-pressed="false">편집</button>
+      </div>
+      <div class="q1-row" id="entryChips"></div>
+      <p class="q1-hint" id="q1Hint" hidden>× 를 눌러 칩을 빼고, + 로 지금 입력한 값을 고정해요</p>
+    </div>
+
     <div class="amount-field" id="amountField">
       <input id="fAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="금액" maxlength="15">
       <span class="amount-won">원</span>
@@ -307,21 +341,21 @@
     <button class="row-btn" id="btnExport" type="button">
       <span class="row-main">
         <span class="row-title">파일로 백업</span>
-        <span class="row-desc">JSON 파일로 내보내기</span>
+        <span class="row-desc">기록·기초 잔액·한도·칩까지 JSON 파일로</span>
       </span>
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 6.5 15 12l-5.5 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <button class="row-btn" id="btnImport" type="button">
       <span class="row-main">
         <span class="row-title">백업에서 불러오기</span>
-        <span class="row-desc">이 기기의 기록을 백업 파일로 대체</span>
+        <span class="row-desc">이 기기의 기록을 백업 파일로 대체 (한도·칩 포함)</span>
       </span>
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 6.5 15 12l-5.5 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <button class="row-btn danger" id="btnReset" type="button">
       <span class="row-main">
         <span class="row-title">전체 초기화</span>
-        <span class="row-desc">지출·수익·메모를 모두 지웁니다</span>
+        <span class="row-desc">지출·수익·메모·한도·칩을 모두 지웁니다</span>
       </span>
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 6.5 15 12l-5.5 5.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
@@ -329,7 +363,7 @@
 
     <p class="settings-note">
       기록은 이 기기 브라우저에만 저장됩니다. 로그인도, 서버 전송도 없습니다.<br>
-      <span id="versionText">버전 1.3.0</span>
+      <span id="versionText">버전 1.4.0</span>
     </p>
   </div>
 </section>
@@ -374,6 +408,41 @@
   <footer class="sheet-foot">
     <button class="btn-ghost danger" id="btnOpeningClear" type="button" hidden>기초 잔액 지우기</button>
     <button class="btn-primary" id="btnOpeningSave" type="button">저장</button>
+  </footer>
+</section>
+
+<!-- 이번 달 지출 한도 시트 -->
+<section class="sheet" id="budgetSheet" role="dialog" aria-modal="true" aria-labelledby="budgetTitle" hidden>
+  <div class="sheet-grab" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <h3 id="budgetTitle">이번 달 지출 한도</h3>
+    <button class="sheet-close" id="budgetClose" type="button" aria-label="닫기">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+
+  <div class="sheet-body">
+    <div class="bal-month" id="budgetMonth">2026년 12월</div>
+
+    <div class="field-label" for="bgAmount">한도 금액 <span class="opt">고정지출은 빼고 셈해요</span></div>
+    <div class="amount-field" id="bgField">
+      <input id="bgAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="지출 한도 금액" maxlength="12">
+      <span class="amount-won">원</span>
+    </div>
+    <div class="quick-chips preset" id="bgPresets">
+      <button type="button" data-set="800000">80만</button>
+      <button type="button" data-set="1000000">100만</button>
+      <button type="button" data-set="1500000">150만</button>
+      <button type="button" data-set="2000000">200만</button>
+    </div>
+
+    <div class="bal-eq" id="bgEq" aria-live="polite"></div>
+    <p class="bal-hint" id="bgHint">한도는 매달 같은 금액으로 쓰여요. 그 달 지출에서 고정지출은 빼고 셈합니다.</p>
+  </div>
+
+  <footer class="sheet-foot">
+    <button class="btn-ghost" id="btnBudgetClear" type="button">한도 지우기</button>
+    <button class="btn-primary" id="btnBudgetSave" type="button">저장</button>
   </footer>
 </section>
 
@@ -501,11 +570,37 @@
   </footer>
 </section>
 
+<!-- 내역 검색 (전체 화면) -->
+<section class="searchview" id="searchView" aria-label="내역 검색" hidden>
+  <header class="sv-head">
+    <button class="sv-back" id="svBack" type="button" aria-label="검색 닫기">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 6.5 9 12l5.5 5.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="sv-field">
+      <svg class="sv-mag" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.2" stroke="currentColor" stroke-width="1.8"/><path d="m15.7 15.7 3.3 3.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input id="svInput" type="search" inputmode="search" autocomplete="off" enterkeyhint="search" placeholder="내용·카테고리·금액으로 찾기" aria-label="내역 검색어">
+      <button class="sv-clear" id="svClear" type="button" aria-label="검색어 지우기" hidden>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 8l8 8M16 8l-8 8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sv-filters">
+    <div class="seg-mini sv-scope" id="svScope" role="tablist" aria-label="검색 기간">
+      <button type="button" data-scope="month" class="on" role="tab" aria-selected="true">이번 달</button>
+      <button type="button" data-scope="all" role="tab" aria-selected="false">전체 기간</button>
+    </div>
+    <div class="sv-cats" id="svCats"></div>
+  </div>
+
+  <div class="sv-body" id="svBody"></div>
+</section>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden>
   <span id="toastText"></span>
   <button type="button" id="toastAction" hidden>되돌리기</button>
 </div>
 
-<script src="./js/app.js?v=1.3.0"></script>
+<script src="./js/app.js?v=1.4.0"></script>
 </body>
 </html>
