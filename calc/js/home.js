@@ -1201,14 +1201,14 @@
     if(ntBusy) return;
     if(!force && Date.now() - ntLast < 15000) return;       /* 짧은 사이 여러 번 부르지 않습니다 */
     ntBusy = true; ntLast = Date.now();
-    var url = api + '?action=notice'
-      + '&code=' + encodeURIComponent(code)
-      + '&deviceId=' + encodeURIComponent(dev)
-      + '&_=' + Date.now();
-    var ctrl = null, opts = { method: 'GET', cache: 'no-store', redirect: 'follow' };
+    /* v2212 — 초대코드·기기ID 를 주소(쿼리)가 아니라 POST 본문으로(접속기록에 남지 않게) */
+    var ctrl = null;
+    var opts = { method: 'POST', cache: 'no-store', redirect: 'follow',
+                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                 body: JSON.stringify({ action: 'notice', code: code, deviceId: dev }) };
     try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
     var timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} ntBusy = false; }, 9000);
-    fetch(url, opts)
+    fetch(api, opts)
       .then(function(r){ return r.text(); })
       .then(function(txt){
         clearTimeout(timer); ntBusy = false;

@@ -31,50 +31,33 @@
   }
   var DEV = deviceId();
 
-  /* ── 서버 호출: GET 은 CORS preflight 가 없습니다. fetch 가 막히면 JSONP 로 한 번 더 ── */
+  /* ── 서버 호출 — v2212 부터 POST(JSON 본문 · text/plain 이라 CORS preflight 없음).
+     초대코드·기기ID 가 주소(쿼리)에 실리지 않아 접속기록·프록시 로그·브라우저 기록에 남지 않습니다.
+     서버(15) 는 예전 GET 과 똑같이 판정하고 같은 모양으로 돌려줍니다. */
   function api(params, cb){
     if(!API){ cb(new Error('no_api')); return; }
-    var parts = [], k;
-    for(k in params){ if(Object.prototype.hasOwnProperty.call(params, k)) parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k])); }
-    parts.push('_=' + Date.now());
-    var url = API + '?' + parts.join('&');
+    if(!(window.fetch && window.Promise)){ cb(new Error('no_fetch')); return; }
+    var body = {}, k, act = params.action || '';
+    for(k in params){ if(Object.prototype.hasOwnProperty.call(params, k)) body[k] = params[k]; }
+    delete body.action;
     var settled = false;
     function done(err, obj){ if(settled) return; settled = true; cb(err, obj); }
-
-    function jsonp(){
-      var name = 'ivJp' + Math.floor(Math.random() * 1e9).toString(36);
-      var s = document.createElement('script');
-      var fin = false;
-      var t = setTimeout(function(){ end(new Error('timeout')); }, 6000);
-      function end(err, obj){
-        if(fin) return; fin = true;
-        clearTimeout(t);
-        try{ delete window[name]; }catch(e){ window[name] = void 0; }
-        if(s.parentNode) s.parentNode.removeChild(s);
-        done(err, obj);
-      }
-      window[name] = function(obj){ end(null, obj); };
-      s.onerror = function(){ end(new Error('jsonp')); };
-      s.src = url + '&callback=' + name;
-      document.head.appendChild(s);
-    }
-
-    if(!(window.fetch && window.Promise)){ jsonp(); return; }
     var ctrl = null;
-    var opts = { method: 'GET', cache: 'no-store', redirect: 'follow' };
+    var opts = { method: 'POST', cache: 'no-store', redirect: 'follow',
+                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                 body: JSON.stringify(body) };
     try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
-    var t2 = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} }, 5000);
-    fetch(url, opts)
+    var t2 = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} }, 8000);
+    fetch(API, opts)
       .then(function(r){ return r.text(); })
       .then(function(txt){
         clearTimeout(t2);
-        var body = String(txt).replace(/^\s*\)\]\}'[^\n]*\n/, '');
-        var obj = null;
-        try{ obj = JSON.parse(body); }catch(e){}
-        if(obj && typeof obj === 'object'){ done(null, obj); }
-        else { jsonp(); }
+        var b = String(txt).replace(/^\s*\)\]\}'[^\n]*\n/, ''), obj = null;
+        try{ obj = JSON.parse(b); }catch(e){}
+        if(obj && typeof obj === 'object'){ done(null, obj); return; }
+        done(new Error('bad_response'));
       })
-      .catch(function(){ clearTimeout(t2); jsonp(); });
+      .catch(function(err){ clearTimeout(t2); done(err || new Error('net')); });
   }
 
   /* ── 화면 ── */
@@ -133,8 +116,11 @@
     focusInput();
   }
   function reasonText(r){
-    if(r === 'already_used') return '이미 다른 기기에서 사용된 초대코드입니다 · 캐시·기록을 지웠다면 관리자에게 초기화(재인증)를 요청해 주세요';
-    if(r === 'invalid')      return '유효하지 않거나 만료된 초대코드입니다';
+    /* v2212 — 서버가 실패 사유를 하나로 돌려줍니다(없는 코드·남이 쓰는 코드·회수된 코드 모두 invalid).
+       이미 다른 기기에 등록된 코드라는 안내와 같은 문구를 써서, 밖에서 코드의 존재·사용 여부를 알 수 없게 합니다.
+       (이전 서버가 already_used 로 답해도 같은 문구로 보여 줍니다.) */
+    if(r === 'already_used' || r === 'invalid')
+      return '초대코드가 맞지 않거나 이미 다른 기기에 등록된 코드입니다 · 코드를 확인하고, 캐시·기록을 지운 경우 담당자에게 새 코드를 받아 주세요';
     if(r === 'locked')       return '초대코드를 5회 틀려 잠겼습니다';
     if(r === 'busy')         return '잠시 뒤 다시 시도해 주세요';
     if(r === 'unauthorized') return '서버가 요청을 거부했습니다';

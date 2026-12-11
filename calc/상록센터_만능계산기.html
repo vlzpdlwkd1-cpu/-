@@ -9389,7 +9389,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2211';
+  var VER = 'v2212';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -12683,7 +12683,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2211</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2212</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -12875,7 +12875,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2211';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2212';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12886,12 +12886,12 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.11 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.12 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '📞 01 계산기 주변에 알뜰폰 고객센터 36개 — PC는 창 좌우 바깥 번호판 2장, 위젯은 계산기 좌우 레일, 폰은 [📞 36] 시트(탭하면 번호 복사)',
-    '🧮 계산기 본체는 그대로 — 키·결과 숫자 크기를 1px도 줄이지 않고 주변 자리에만 번호를 깔았습니다',
-    '🔗 05 유용한 정보의 36개(SKT 9 · KT 14 · LG U+ 13)와 같은 목록을 씁니다 — 사업자를 고칠 때 한 곳만 고치면 됩니다'
+    '🔐 초대코드를 서버에 보낼 때 주소(링크) 대신 암호화된 전송(POST)으로 바꿨습니다 — 코드가 접속기록·프록시 로그·브라우저 기록에 남지 않습니다',
+    '🕵️ 틀린 이유를 더 알려 주지 않습니다 — 코드가 없는지·남이 쓰는지 구분해 보여 주지 않아, 마음대로 찍어 보는 시도를 막았습니다(5회 실패 5분 잠금은 그대로)',
+    '🚫 예전 4자리(SR-####) 코드는 새로 만들지 않고, 쓰던 코드도 초기화할 수 없게 했습니다 — 다만 이미 쓰고 계신 4자리 코드는 예전처럼 그대로 열립니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -21572,6 +21572,18 @@ var qrcode = function() {
   const QZ = 4; /* quiet zone(모듈 수) */
   const ESC = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+  /* v2212 — 서버가 준 안내문(NOTE)을 붙이기 전에 위험한 것만 걸러 냅니다.
+     (자료는 관리자 키로만 바뀌니 실위험은 낮지만, 키가 샜을 때 저장형 XSS → 키 탈취로 이어지지 않게.
+      강조·줄바꿈 같은 화면 모양은 그대로 두고 script·iframe·이벤트 속성·javascript: 주소만 지웁니다.) */
+  function safeHtml(html){
+    let s = String(html == null ? '' : html);
+    s = s.replace(/<\s*(script|iframe|object|embed|frame|frameset|link|meta|base|form|svg|math)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, '');
+    s = s.replace(/<\s*(script|iframe|object|embed|frame|frameset|link|meta|base|input|form|svg|math)\b[^>]*>/gi, '');
+    s = s.replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+    s = s.replace(/(href|src|action|formaction|xlink:href)\s*=\s*("|')?\s*(javascript|vbscript|data)\s*:[^"'>\s]*/gi, '$1="#"');
+    return s;
+  }
+
   /* 흑백 고대비 벡터 QR — 화면 배율과 상관없이 모서리가 살아 있습니다 */
   function qrSvg(text){
     if(!hasLib) return '';
@@ -21609,7 +21621,7 @@ var qrcode = function() {
     if(d && d.nets && d.nets.length){
       NET = d.nets;
       NOTE = d.note || '';
-      if(noteEl) noteEl.innerHTML = NOTE;
+      if(noteEl) noteEl.innerHTML = safeHtml(NOTE);   /* v2212 — 붙이기 전 위험한 태그만 걸러 냅니다 */
       if(!modal.hidden) render();
       return true;
     }
@@ -21966,52 +21978,33 @@ window.SecureData = (function(){
     notify();
   }
 
-  /* 서버 호출 — GET(CORS preflight 없음), fetch 가 막히면 JSONP */
+  /* 서버 호출 — v2212 부터 POST(JSON 본문 · text/plain 이라 CORS preflight 없음).
+     초대코드·기기ID 가 주소(쿼리)에 실리지 않아 접속기록·프록시 로그·브라우저 기록에 남지 않습니다.
+     서버(15) 는 예전 GET 과 똑같이 판정하고 같은 모양으로 돌려줍니다. */
   function call(params, cb){
     if(!api()){ cb(new Error('no_api')); return; }
-    var parts = [], k;
-    for(k in params){
-      if(Object.prototype.hasOwnProperty.call(params, k)) parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k]));
-    }
-    parts.push('_=' + Date.now());
-    var url = api() + '?' + parts.join('&');
+    if(!(window.fetch && window.Promise)){ cb(new Error('no_fetch')); return; }
+    var body = {}, k, act = params.action || '';
+    for(k in params){ if(Object.prototype.hasOwnProperty.call(params, k)) body[k] = params[k]; }
+    delete body.action;
     var settled = false;
     function done(err, obj){ if(settled) return; settled = true; cb(err, obj); }
-
-    function jsonp(){
-      var name = 'sdJp' + Math.floor(Math.random() * 1e9).toString(36);
-      var s = document.createElement('script');
-      var fin = false;
-      var t = setTimeout(function(){ end(new Error('timeout')); }, 12000);
-      function end(err, obj){
-        if(fin) return; fin = true;
-        clearTimeout(t);
-        try{ delete window[name]; }catch(e){ window[name] = void 0; }
-        if(s.parentNode) s.parentNode.removeChild(s);
-        done(err, obj);
-      }
-      window[name] = function(obj){ end(null, obj); };
-      s.onerror = function(){ end(new Error('jsonp')); };
-      s.src = url + '&callback=' + name;
-      document.head.appendChild(s);
-    }
-
-    if(!(window.fetch && window.Promise)){ jsonp(); return; }
     var ctrl = null;
-    var opts = { method: 'GET', cache: 'no-store', redirect: 'follow' };
+    var opts = { method: 'POST', cache: 'no-store', redirect: 'follow',
+                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                 body: JSON.stringify(body) };
     try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
     var t2 = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} }, 12000);
-    fetch(url, opts)
+    fetch(api() + '?action=' + encodeURIComponent(act), opts)
       .then(function(r){ return r.text(); })
       .then(function(txt){
         clearTimeout(t2);
-        var body = String(txt).replace(/^\s*\)\]\}'[^\n]*\n/, '');
-        var obj = null;
-        try{ obj = JSON.parse(body); }catch(e){}
-        if(obj && typeof obj === 'object'){ done(null, obj); }
-        else { jsonp(); }
+        var b = String(txt).replace(/^\s*\)\]\}'[^\n]*\n/, ''), obj = null;
+        try{ obj = JSON.parse(b); }catch(e){}
+        if(obj && typeof obj === 'object'){ done(null, obj); return; }
+        done(new Error('bad_response'));
       })
-      .catch(function(){ clearTimeout(t2); jsonp(); });
+      .catch(function(err){ clearTimeout(t2); done(err || new Error('net')); });
   }
 
   /* 서버에서 다시 받아오기 — 실패하면 지금 가진 사본은 그대로 둡니다 */
@@ -22466,50 +22459,33 @@ window.Protected = (function(){
   }
   var DEV = deviceId();
 
-  /* ── 서버 호출: GET 은 CORS preflight 가 없습니다. fetch 가 막히면 JSONP 로 한 번 더 ── */
+  /* ── 서버 호출 — v2212 부터 POST(JSON 본문 · text/plain 이라 CORS preflight 없음).
+     초대코드·기기ID 가 주소(쿼리)에 실리지 않아 접속기록·프록시 로그·브라우저 기록에 남지 않습니다.
+     서버(15) 는 예전 GET 과 똑같이 판정하고 같은 모양으로 돌려줍니다. */
   function api(params, cb){
     if(!API){ cb(new Error('no_api')); return; }
-    var parts = [], k;
-    for(k in params){ if(Object.prototype.hasOwnProperty.call(params, k)) parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k])); }
-    parts.push('_=' + Date.now());
-    var url = API + '?' + parts.join('&');
+    if(!(window.fetch && window.Promise)){ cb(new Error('no_fetch')); return; }
+    var body = {}, k, act = params.action || '';
+    for(k in params){ if(Object.prototype.hasOwnProperty.call(params, k)) body[k] = params[k]; }
+    delete body.action;
     var settled = false;
     function done(err, obj){ if(settled) return; settled = true; cb(err, obj); }
-
-    function jsonp(){
-      var name = 'ivJp' + Math.floor(Math.random() * 1e9).toString(36);
-      var s = document.createElement('script');
-      var fin = false;
-      var t = setTimeout(function(){ end(new Error('timeout')); }, 6000);
-      function end(err, obj){
-        if(fin) return; fin = true;
-        clearTimeout(t);
-        try{ delete window[name]; }catch(e){ window[name] = void 0; }
-        if(s.parentNode) s.parentNode.removeChild(s);
-        done(err, obj);
-      }
-      window[name] = function(obj){ end(null, obj); };
-      s.onerror = function(){ end(new Error('jsonp')); };
-      s.src = url + '&callback=' + name;
-      document.head.appendChild(s);
-    }
-
-    if(!(window.fetch && window.Promise)){ jsonp(); return; }
     var ctrl = null;
-    var opts = { method: 'GET', cache: 'no-store', redirect: 'follow' };
+    var opts = { method: 'POST', cache: 'no-store', redirect: 'follow',
+                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                 body: JSON.stringify(body) };
     try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
-    var t2 = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} }, 5000);
-    fetch(url, opts)
+    var t2 = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} }, 8000);
+    fetch(API, opts)
       .then(function(r){ return r.text(); })
       .then(function(txt){
         clearTimeout(t2);
-        var body = String(txt).replace(/^\s*\)\]\}'[^\n]*\n/, '');
-        var obj = null;
-        try{ obj = JSON.parse(body); }catch(e){}
-        if(obj && typeof obj === 'object'){ done(null, obj); }
-        else { jsonp(); }
+        var b = String(txt).replace(/^\s*\)\]\}'[^\n]*\n/, ''), obj = null;
+        try{ obj = JSON.parse(b); }catch(e){}
+        if(obj && typeof obj === 'object'){ done(null, obj); return; }
+        done(new Error('bad_response'));
       })
-      .catch(function(){ clearTimeout(t2); jsonp(); });
+      .catch(function(err){ clearTimeout(t2); done(err || new Error('net')); });
   }
 
   /* ── 화면 ── */
@@ -22568,8 +22544,11 @@ window.Protected = (function(){
     focusInput();
   }
   function reasonText(r){
-    if(r === 'already_used') return '이미 다른 기기에서 사용된 초대코드입니다 · 캐시·기록을 지웠다면 관리자에게 초기화(재인증)를 요청해 주세요';
-    if(r === 'invalid')      return '유효하지 않거나 만료된 초대코드입니다';
+    /* v2212 — 서버가 실패 사유를 하나로 돌려줍니다(없는 코드·남이 쓰는 코드·회수된 코드 모두 invalid).
+       이미 다른 기기에 등록된 코드라는 안내와 같은 문구를 써서, 밖에서 코드의 존재·사용 여부를 알 수 없게 합니다.
+       (이전 서버가 already_used 로 답해도 같은 문구로 보여 줍니다.) */
+    if(r === 'already_used' || r === 'invalid')
+      return '초대코드가 맞지 않거나 이미 다른 기기에 등록된 코드입니다 · 코드를 확인하고, 캐시·기록을 지운 경우 담당자에게 새 코드를 받아 주세요';
     if(r === 'locked')       return '초대코드를 5회 틀려 잠겼습니다';
     if(r === 'busy')         return '잠시 뒤 다시 시도해 주세요';
     if(r === 'unauthorized') return '서버가 요청을 거부했습니다';
@@ -22711,14 +22690,15 @@ window.Protected = (function(){
 /* ══════════════ [v129] 실사용 접속 카운터 ══════════════
    · 초대코드를 통과한 기기가 앱을 열면, 하루에 한 번만 서버(action=visit)에 '왔습니다'를 알립니다.
      서버는 숫자만 셉니다 — 오늘 접속 기기 수 · 최근 7일 활성 기기 수(비서실 대시보드에 표시).
-   · 보내는 것: 초대코드 · 이 기기 ID · 앱 버전(v129) 뿐입니다.
+   · 보내는 것: 초대코드 · 이 기기 ID · 앱 버전(v2212) 뿐입니다.
+     (v2212 — GET 주소가 아니라 POST 본문으로 보냅니다. 주소에는 아무것도 남지 않습니다.)
      검색어·메모·입력 내용·개인정보는 보내지 않습니다(서버도 받지 않습니다).
    · 보낸 날짜는 이 기기 localStorage(sangteol.visitPing.v1)에 적어 두고, 같은 날에는 다시 부르지 않습니다.
    · 서버가 느리거나 막혀 실패해도 앱 사용에는 아무 영향이 없습니다 — 조용히 넘어갑니다. */
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2211';
+  var PING_VER = 'v2212';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -22737,15 +22717,14 @@ window.VisitPing = (function(){
       if(ls(KEY) === day) return;                       /* 오늘 이미 알렸습니다 */
       if(!(window.fetch && window.Promise)) return;     /* 옛 브라우저 — 조용히 넘어갑니다 */
       busy = true;
-      var url = apiUrl + '?action=visit'
-        + '&code=' + encodeURIComponent(code)
-        + '&deviceId=' + encodeURIComponent(dev)
-        + '&ver=' + encodeURIComponent(PING_VER)
-        + '&_=' + Date.now();
-      var ctrl = null, opts = { method: 'GET', cache: 'no-store', redirect: 'follow' };
+      /* v2212 — 초대코드·기기ID 를 주소(쿼리)가 아니라 POST 본문으로 보냅니다. */
+      var opts = { method: 'POST', cache: 'no-store', redirect: 'follow',
+                   headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                   body: JSON.stringify({ action: 'visit', code: code, deviceId: dev, ver: PING_VER }) };
+      var ctrl = null;
       try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
       var timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} busy = false; }, 8000);
-      fetch(url, opts)
+      fetch(apiUrl, opts)
         .then(function(r){ return r.text(); })
         .then(function(txt){
           clearTimeout(timer); busy = false;
@@ -24232,21 +24211,11 @@ window.VisitPing = (function(){
     var sendAmount = repType === 'price' ? (amount || 0) : 0;
     var sendMemo = memo;
     if(!sendMemo && repType === 'model') sendMemo = '누락 기종: ' + subject;
-    var url = api + '?action=reportPrice'
-      + '&code=' + encodeURIComponent(code)
-      + '&deviceId=' + encodeURIComponent(dev)
-      + '&model=' + encodeURIComponent(sendModel)
-      + '&part=' + encodeURIComponent(sendPart)
-      + '&partKey=' + encodeURIComponent(sendPartKey)
-      + '&shown=' + encodeURIComponent(sendShown)
-      + '&amount=' + encodeURIComponent(sendAmount)
-      + '&memo=' + encodeURIComponent(sendMemo)
-      + '&category=' + encodeURIComponent(repType)
-      + '&ver=' + encodeURIComponent(repVer())
-      + '&_=' + Date.now();
-    /* v203 — 제보 메모 1,000자: 주소(URL)가 너무 길어지지 않게 200자를 넘으면 POST 로 보냅니다.
-       서버(Code.gs v178)는 GET·POST 모두 같은 reportPrice_ 로 받고 메모를 1,000자까지 저장합니다. */
-    var memoLong = sendMemo.length > 200;
+    /* v2212 — 단가 제보도 POST 본문으로만 보냅니다. 초대코드·기기ID·메모가 주소(쿼리)에 남지 않고,
+       Apps Script 실행 로그에도 남지 않습니다. 서버(v15)는 reportprice 를 POST 본문으로 받습니다. */
+    var payload = { action: 'reportprice', code: code, deviceId: dev, model: sendModel,
+                    part: sendPart, partKey: sendPartKey, shown: sendShown, amount: sendAmount,
+                    memo: sendMemo, category: repType, ver: repVer() };
     function done(ok, msg){
       if(repSendEl) repSendEl.disabled = false;
       if(ok){ repSetMsg(msg || '보냈습니다 · 반영해 주셔서 고맙습니다'); setTimeout(repClose, 1200); }
@@ -24255,46 +24224,13 @@ window.VisitPing = (function(){
     if(repSendEl) repSendEl.disabled = true;
     repSetMsg('보내는 중…');
     if(!(window.fetch && window.Promise)){ done(false, '이 브라우저에서는 제보를 보낼 수 없습니다'); return; }
-    var ctrl = null, opts;
-    if(memoLong){
-      url = api + '?action=reportprice';
-      opts = { method: 'POST', cache: 'no-store', redirect: 'follow',
-               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-               body: JSON.stringify({ action: 'reportprice', code: code, deviceId: dev, model: sendModel,
-                 part: sendPart, partKey: sendPartKey, shown: sendShown, amount: sendAmount, memo: sendMemo,
-                 category: repType, ver: repVer() }) };
-    } else {
-      opts = { method: 'GET', cache: 'no-store', redirect: 'follow' };
-    }
+    var ctrl = null;
+    var opts = { method: 'POST', cache: 'no-store', redirect: 'follow',
+                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                 body: JSON.stringify(payload) };
     try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
-    /* 서버가 아직 v178 이전(doPost 에 reportprice 없음)이면 POST 가 bad_action 으로 돌아옵니다.
-       그때는 예전처럼 GET 으로 200자까지만 접수하고, 잘렸다는 사실을 숨기지 않고 알려 줍니다. */
-    function retryOldServer(){
-      var shortUrl = api + '?action=reportPrice'
-        + '&code=' + encodeURIComponent(code)
-        + '&deviceId=' + encodeURIComponent(dev)
-        + '&model=' + encodeURIComponent(sendModel)
-        + '&part=' + encodeURIComponent(sendPart)
-        + '&partKey=' + encodeURIComponent(sendPartKey)
-        + '&shown=' + encodeURIComponent(sendShown)
-        + '&amount=' + encodeURIComponent(sendAmount)
-        + '&memo=' + encodeURIComponent(sendMemo.slice(0, 200))
-        + '&category=' + encodeURIComponent(repType)
-        + '&ver=' + encodeURIComponent(repVer())
-        + '&_=' + Date.now();
-      fetch(shortUrl, { method: 'GET', cache: 'no-store', redirect: 'follow' })
-        .then(function(r){ return r.text(); })
-        .then(function(txt){
-          var body = String(txt).replace(/^\s*\)\]\}'[^\n]*\n/, '');
-          var o2 = null;
-          try{ o2 = JSON.parse(body); }catch(e){}
-          if(o2 && o2.ok){ done(true, '보냈습니다 · 지금은 서버가 예전 버전이라 메모는 200자까지만 접수했습니다'); return; }
-          done(false, (o2 && o2.message) || '보내지 못했습니다 · 잠시 뒤 다시 시도해 주세요', true);
-        })
-        .catch(function(){ done(false, '보내지 못했습니다 · 잠시 뒤 다시 시도해 주세요', true); });
-    }
     var timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} done(false, '서버 응답이 없습니다 · 잠시 뒤 다시 시도해 주세요'); }, 12000);
-    fetch(url, opts)
+    fetch(api, opts)
       .then(function(r){ return r.text(); })
       .then(function(txt){
         clearTimeout(timer);
@@ -24306,7 +24242,10 @@ window.VisitPing = (function(){
         if(obj && (obj.reason === 'invalid' || obj.reason === 'already_used')){
           done(false, '초대코드 인증이 풀렸습니다 · 앱을 새로고침한 뒤 다시 시도해 주세요'); return;
         }
-        if(memoLong && (!obj || obj.reason === 'bad_action')){ retryOldServer(); return; }
+        /* 서버가 아직 예전 버전(doPost 에 reportprice 없음)이면 새로고침을 안내합니다. */
+        if(obj && obj.reason === 'bad_action'){
+          done(false, '서버가 예전 버전입니다 · 잠시 뒤 앱을 새로고침한 뒤 다시 시도해 주세요'); return;
+        }
         done(false);
       })
       .catch(function(){ clearTimeout(timer); done(false); });
@@ -27322,9 +27261,21 @@ window.VisitPing = (function(){
   }
   function fill(el, html){
     if(!el || !html || el.getAttribute('data-v133') === '1') return false;
-    el.innerHTML = html;
+    el.innerHTML = safeHtml(html);          /* v2212 — 붙이기 전 위험한 태그만 걸러 냅니다 */
     el.setAttribute('data-v133', '1');
     return true;
+  }
+  /* v2212 — 서버(09 업무교육자료)가 준 HTML 을 붙이기 전에 위험한 것만 걸러 냅니다.
+     본문은 원래 HTML 문서라 모양(카드·표·강조·링크)은 그대로 두고,
+     script·iframe·object·embed·svg·이벤트 속성(on*)·javascript: 주소만 지웁니다.
+     (관리자 키로만 바뀌는 자료라 실위험은 낮지만, 키가 샜을 때 저장형 XSS → 키 탈취를 막기 위함입니다.) */
+  function safeHtml(html){
+    var s = String(html == null ? '' : html);
+    s = s.replace(/<\s*(script|iframe|object|embed|frame|frameset|link|meta|base|form|svg|math)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, '');
+    s = s.replace(/<\s*(script|iframe|object|embed|frame|frameset|link|meta|base|input|form|svg|math)\b[^>]*>/gi, '');
+    s = s.replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+    s = s.replace(/(href|src|action|formaction|xlink:href)\s*=\s*("|')?\s*(javascript|vbscript|data)\s*:[^"'>\s]*/gi, '$1="#"');
+    return s;
   }
   function mount(payload){
     if(!payload) return false;
@@ -27334,7 +27285,7 @@ window.VisitPing = (function(){
     if(!eduReady){
       if(basicPanel && d.basic && basicPanel.getAttribute('data-v133') !== '1'){
         /* #eduBasic 안에는 빈 결과 안내(#eduEmpty)가 함께 있어, 본문은 맨 앞에 넣습니다 */
-        basicPanel.insertAdjacentHTML('afterbegin', d.basic);
+        basicPanel.insertAdjacentHTML('afterbegin', safeHtml(d.basic));   /* v2212 — 같은 정화를 거칩니다 */
         basicPanel.setAttribute('data-v133', '1');
       }
       fill(rsListEl, d.reset);
@@ -31207,14 +31158,14 @@ window.VisitPing = (function(){
     if(ntBusy) return;
     if(!force && Date.now() - ntLast < 15000) return;       /* 짧은 사이 여러 번 부르지 않습니다 */
     ntBusy = true; ntLast = Date.now();
-    var url = api + '?action=notice'
-      + '&code=' + encodeURIComponent(code)
-      + '&deviceId=' + encodeURIComponent(dev)
-      + '&_=' + Date.now();
-    var ctrl = null, opts = { method: 'GET', cache: 'no-store', redirect: 'follow' };
+    /* v2212 — 초대코드·기기ID 를 주소(쿼리)가 아니라 POST 본문으로(접속기록에 남지 않게) */
+    var ctrl = null;
+    var opts = { method: 'POST', cache: 'no-store', redirect: 'follow',
+                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                 body: JSON.stringify({ action: 'notice', code: code, deviceId: dev }) };
     try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
     var timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} ntBusy = false; }, 9000);
-    fetch(url, opts)
+    fetch(api, opts)
       .then(function(r){ return r.text(); })
       .then(function(txt){
         clearTimeout(timer); ntBusy = false;
@@ -33918,36 +33869,21 @@ window.Sync = (function(){
     }catch(e){}
   }
 
-  /* ── 서버 호출 ── */
+  /* ── 서버 호출 ──
+     v2212 — 상태·내려받기(syncstatus·syncpull)도 POST 본문입니다. 초대코드·기기ID·동기화 키가
+     주소(쿼리)에 남지 않습니다(올리기는 예전부터 POST). 서버(v15)는 예전 GET 과 같게 판정합니다. */
   function get(params, cb){
     var base = apiUrl();
     if(!base || !code() || !device() || !st.key){ cb(new Error('no_auth')); return; }
-    var parts = ['action=' + encodeURIComponent(params.action),
-                 'code=' + encodeURIComponent(code()),
-                 'deviceId=' + encodeURIComponent(device()),
-                 'skey=' + encodeURIComponent(st.key), '_=' + Date.now()];
-    if(params.section) parts.push('section=' + encodeURIComponent(params.section));
-    var url = base + '?' + parts.join('&');
-    function jsonp(){
-      var name = 'syJp' + Math.floor(Math.random() * 1e9).toString(36);
-      var s = document.createElement('script'), done = false;
-      var t = setTimeout(function(){ end(new Error('timeout')); }, 8000);
-      function end(err, obj){
-        if(done) return; done = true;
-        clearTimeout(t);
-        try{ delete window[name]; }catch(e){ window[name] = undefined; }
-        if(s.parentNode) s.parentNode.removeChild(s);
-        cb(err, obj);
-      }
-      window[name] = function(obj){ end(null, obj); };
-      s.onerror = function(){ end(new Error('jsonp')); };
-      s.src = url + '&callback=' + name;
-      document.head.appendChild(s);
-    }
-    var ctrl = null, opts = { method: 'GET', cache: 'no-store', redirect: 'follow' };
+    if(!(window.fetch && window.Promise)){ cb(new Error('no_fetch')); return; }
+    var payload = { action: params.action, code: code(), deviceId: device(), skey: st.key };
+    if(params.section) payload.section = params.section;
+    var ctrl = null, opts = { method: 'POST', cache: 'no-store', redirect: 'follow',
+                              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                              body: JSON.stringify(payload) };
     try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
     var timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} }, 8000);
-    fetch(url, opts)
+    fetch(base, opts)
       .then(function(r){ return r.text(); })
       .then(function(txt){
         clearTimeout(timer);
@@ -33955,9 +33891,9 @@ window.Sync = (function(){
         var obj = null;
         try{ obj = JSON.parse(body); }catch(e){}
         if(obj && typeof obj === 'object') cb(null, obj);
-        else jsonp();
+        else cb(new Error('bad_response'));
       })
-      .catch(function(){ clearTimeout(timer); jsonp(); });
+      .catch(function(err){ clearTimeout(timer); cb(err || new Error('net')); });
   }
   function post(payload, cb){
     var base = apiUrl();
