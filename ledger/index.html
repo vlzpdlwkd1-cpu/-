@@ -14,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="가계부">
-<link rel="stylesheet" href="./css/app.css?v=1.2.0">
+<link rel="stylesheet" href="./css/app.css?v=1.2.1">
 </head>
 <body>
 
@@ -53,7 +53,7 @@
       </button>
       <div class="month-title">
         <strong id="mLabel">2026년 12월</strong>
-        <button class="month-now" id="mNow" type="button" hidden>이번 달</button>
+        <button class="month-now" id="mNow" type="button" hidden aria-label="이번 달로 돌아가기">이번 달로</button>
       </div>
       <button class="mnav" id="mNext" type="button" aria-label="다음 달">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 6.5 15 12l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -62,22 +62,27 @@
 
     <!-- 요약 -->
     <section class="summary" aria-label="이번 달 요약">
-      <div class="summary-top">
-        <span class="summary-label">남은 돈</span>
-        <span class="badge" id="sumBadge">저축률 0%</span>
-      </div>
-      <div class="net" id="sumNet">0<span class="won">원</span></div>
+      <button class="sum-tap" id="sumEdit" type="button" aria-haspopup="dialog" aria-controls="balanceSheet" aria-label="남은 돈 조정 — 시작 잔액 넣기">
+        <span class="summary-top">
+          <span class="summary-label">남은 돈<i class="edit-mark" aria-hidden="true">✎</i></span>
+          <span class="badge" id="sumBadge">저축률 0%</span>
+        </span>
+        <span class="net" id="sumNet">0<span class="won">원</span></span>
+        <span class="basis" id="sumBasis"><i class="edit-mark" aria-hidden="true">✎</i><span id="sumBasisText">시작 잔액 넣기</span></span>
+      </button>
       <div class="split">
-        <div class="split-item">
+        <button class="split-item" type="button" data-add="income" aria-label="수익 추가">
           <span class="dot inc"></span>
           <span class="k">수익</span>
           <b id="sumInc">0원</b>
-        </div>
-        <div class="split-item">
+          <span class="split-plus" aria-hidden="true">+</span>
+        </button>
+        <button class="split-item" type="button" data-add="expense" aria-label="지출 추가">
           <span class="dot exp"></span>
           <span class="k">지출</span>
           <b id="sumExp">0원</b>
-        </div>
+          <span class="split-plus" aria-hidden="true">+</span>
+        </button>
       </div>
       <div class="summary-foot" id="sumFoot">하루 평균 지출 0원</div>
     </section>
@@ -160,7 +165,7 @@
       </button>
       <div class="month-title">
         <strong id="calLabel">2026년 12월</strong>
-        <button class="month-now" id="calNow" type="button" hidden>이번 달</button>
+        <button class="month-now" id="calNow" type="button" hidden aria-label="이번 달로 돌아가기">이번 달로</button>
       </div>
       <button class="mnav" id="calNext" type="button" aria-label="다음 달">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.5 6.5 15 12l-5.5 5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -313,9 +318,52 @@
 
     <p class="settings-note">
       기록은 이 기기 브라우저에만 저장됩니다. 로그인도, 서버 전송도 없습니다.<br>
-      <span id="versionText">버전 1.2.0</span>
+      <span id="versionText">버전 1.2.1</span>
     </p>
   </div>
+</section>
+
+<!-- 남은 돈 조정(시작 잔액) 시트 -->
+<section class="sheet" id="balanceSheet" role="dialog" aria-modal="true" aria-labelledby="balanceTitle" hidden>
+  <div class="sheet-grab" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <h3 id="balanceTitle">남은 돈 조정</h3>
+    <button class="sheet-close" id="balanceClose" type="button" aria-label="닫기">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </header>
+
+  <div class="sheet-body">
+    <div class="bal-month" id="balMonth">2026년 12월</div>
+
+    <div class="field-label" for="obAmount">시작 잔액 <span class="opt">이 달에 가지고 시작한 돈·이월금</span></div>
+    <div class="amount-field" id="obField">
+      <input id="obAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="시작 잔액" maxlength="15">
+      <span class="amount-won">원</span>
+    </div>
+    <div class="quick-chips" id="obChips">
+      <button type="button" data-plus="10000">+1만</button>
+      <button type="button" data-plus="50000">+5만</button>
+      <button type="button" data-plus="100000">+10만</button>
+      <button type="button" data-plus="0" class="quick-reset">0원 초기화</button>
+    </div>
+
+    <div class="bal-eq" id="balEq" aria-live="polite"></div>
+
+    <div class="bal-target">
+      <div class="field-label" for="obTarget">또는 남은 돈을 이 금액으로 맞추기 <span class="opt">선택</span></div>
+      <div class="amount-field sm" id="obTargetField">
+        <input id="obTarget" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="목표 남은 돈" maxlength="15">
+        <span class="amount-won">원</span>
+      </div>
+      <p class="bal-hint" id="obTargetHint">적으면 시작 잔액을 자동으로 계산해요.</p>
+    </div>
+  </div>
+
+  <footer class="sheet-foot">
+    <button class="btn-ghost danger" id="btnOpeningClear" type="button" hidden>기초 잔액 지우기</button>
+    <button class="btn-primary" id="btnOpeningSave" type="button">저장</button>
+  </footer>
 </section>
 
 <!-- 앱 설치 안내 -->
@@ -345,6 +393,6 @@
   <button type="button" id="toastAction" hidden>되돌리기</button>
 </div>
 
-<script src="./js/app.js?v=1.2.0"></script>
+<script src="./js/app.js?v=1.2.1"></script>
 </body>
 </html>

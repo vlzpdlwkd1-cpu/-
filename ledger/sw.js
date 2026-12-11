@@ -1,7 +1,7 @@
-/* 나만의 가계부 v1.2.0 — 오프라인 캐시 / 자동 업데이트
+/* 나만의 가계부 v1.2.1 — 오프라인 캐시 / 자동 업데이트
    범위는 /ledger/ 안으로만 한정하고, 캐시 이름도 ledger- 접두사만 지웁니다.
    화면·스타일·스크립트는 network-first 라서 열 때마다 최신 배포를 먼저 확인합니다. */
-const CACHE = 'ledger-v120';
+const CACHE = 'ledger-v121';
 const CORE = [
   './',
   './index.html',

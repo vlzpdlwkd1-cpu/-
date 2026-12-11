@@ -1,6 +1,6 @@
-/* 나만의 가계부 — v1.2.0
+/* 나만의 가계부 — v1.2.1
    모바일 전용 (max 480px) · 로컬 저장 전용 스타일
-   v1.0.0 레이아웃 복원 + 앱 설치(PWA) 버튼 */
+   v1.2.0 레이아웃 + "N월로" 이동 버튼 · 남은 돈 카드 클릭(기초 잔액) */
 
 :root{
   --bg:#F6F7F9;
@@ -122,12 +122,19 @@ b{font-weight:700}
 }
 .mnav svg{width:22px;height:22px}
 .mnav:active{background:rgba(25,31,40,.06)}
-.month-title{display:flex;align-items:center;gap:8px;flex:1;justify-content:center}
+.month-title{display:flex;align-items:center;gap:8px;flex:1;justify-content:center;flex-wrap:wrap}
 .month-title strong{font-size:16px;font-weight:700;letter-spacing:-.01em}
+/* "오늘이 속한 달로 돌아가기" 버튼 — 뱃지로 보이지 않게, 이동할 달 이름을 그대로 쓴다 */
 .month-now{
-  font-size:11.5px;font-weight:700;color:var(--ink-3);
-  border:1px solid var(--line);border-radius:999px;padding:4px 8px;background:var(--card);
+  display:inline-flex;align-items:center;gap:3px;
+  font-size:11.5px;font-weight:800;letter-spacing:-.01em;
+  color:var(--inc);background:var(--inc-soft);
+  border:1px solid var(--inc-line);border-radius:999px;
+  padding:5px 9px;white-space:nowrap;
+  box-shadow:0 1px 2px rgba(17,24,39,.05);
 }
+.month-now::after{content:"→";font-size:11px;line-height:1;margin-left:1px}
+.month-now:active{background:#E3EEFD;transform:translateY(1px)}
 
 /* 요약 카드 */
 .summary{
@@ -139,6 +146,24 @@ b{font-weight:700}
 }
 .summary-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .summary-label{font-size:13px;font-weight:600;color:var(--ink-3)}
+/* 남은 돈 카드 상단 — 통째로 누를 수 있는 버튼 */
+.sum-tap{
+  display:block;width:100%;text-align:left;
+  padding:0;border-radius:12px;-webkit-tap-highlight-color:transparent;
+}
+.sum-tap:active{opacity:.72}
+.sum-tap .edit-mark{font-style:normal;font-size:11px;color:#B4BCC8;margin-left:4px}
+.sum-tap:active .edit-mark{color:var(--inc)}
+.basis{
+  display:inline-flex;align-items:center;gap:4px;
+  margin-top:9px;padding:3px 9px 3px 8px;border-radius:999px;
+  background:#F7F8FA;border:1px solid var(--line);
+  font-size:11.5px;font-weight:700;color:var(--ink-3);
+  font-variant-numeric:tabular-nums;
+}
+.basis .edit-mark{margin:0;font-size:10px}
+.basis.set{background:var(--inc-soft);border-color:var(--inc-line);color:var(--inc)}
+.basis.set .edit-mark{color:var(--inc)}
 .badge{
   font-size:12px;font-weight:700;color:var(--green);
   background:var(--green-soft);border-radius:999px;padding:5px 9px;
@@ -146,7 +171,7 @@ b{font-weight:700}
 }
 .badge.neg{color:var(--exp);background:var(--exp-soft)}
 .net{
-  margin-top:6px;
+  display:block;margin-top:6px;
   font-size:33px;font-weight:800;letter-spacing:-.035em;line-height:1.15;
   font-variant-numeric:tabular-nums;
   word-break:break-all;
@@ -154,11 +179,29 @@ b{font-weight:700}
 .net .won{font-size:19px;font-weight:700;color:var(--ink-2);margin-left:2px;letter-spacing:-.02em}
 .net.neg{color:var(--exp)}
 .split{
-  display:flex;gap:20px;margin-top:15px;padding-top:14px;
+  display:flex;gap:14px;margin-top:15px;padding-top:14px;
   border-top:1px solid var(--line-2);
 }
-.split-item{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-3);min-width:0}
+.split-item{
+  flex:1;display:flex;align-items:center;gap:7px;min-width:0;
+  font-size:12.5px;color:var(--ink-3);
+  padding:5px 0;border-radius:8px;text-align:left;
+}
+.split-item:active{background:var(--line-2)}
+.split-item .dot{flex:none}
+.split-item .k{flex:none;white-space:nowrap}
 .split-item b{font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.split-plus{
+  flex:none;margin-left:auto;width:16px;height:16px;border-radius:50%;
+  display:grid;place-items:center;font-size:11px;font-weight:800;line-height:1;
+  color:#B4BCC8;background:#F4F6F8;
+}
+@media (max-width:380px){
+  .split{gap:10px}
+  .split-item{gap:5px;font-size:12px}
+  .split-item b{font-size:13px}
+  .split-plus{display:none}
+}
 .dot{width:7px;height:7px;border-radius:50%;flex:none}
 .dot.inc{background:var(--inc)}
 .dot.exp{background:var(--exp)}
@@ -561,6 +604,35 @@ b{font-weight:700}
 }
 .btn-ghost.danger{color:var(--exp);border-color:var(--exp-line);background:var(--exp-soft)}
 .btn-ghost:active{filter:brightness(.97)}
+
+/* 남은 돈 조정 시트 */
+.bal-month{font-size:12.5px;font-weight:700;color:var(--ink-3);margin:2px 0 0}
+#balanceSheet .amount-field{padding:8px 0 2px}
+#balanceSheet .amount-field input{font-size:28px}
+#balanceSheet .quick-chips{gap:5px}
+#balanceSheet .quick-chips .quick-reset{
+  flex:0 0 auto;padding:0 8px;font-size:11.5px;white-space:nowrap;color:var(--ink-2);
+}
+#balanceSheet .amount-field.sm{padding:6px 0 3px}
+#balanceSheet .amount-field.sm input{font-size:22px}
+#balanceSheet .amount-won{bottom:10px}
+#balanceSheet .amount-field.sm .amount-won{bottom:8px;font-size:14px}
+.bal-eq{
+  margin:14px 0 4px;padding:11px 14px;border-radius:12px;
+  background:#F7F8FA;border:1px solid var(--line);
+  font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums;
+}
+.bal-eq .r{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 0}
+.bal-eq .r span{color:var(--ink-3);font-weight:600}
+.bal-eq .r b{font-weight:700;color:var(--ink)}
+.bal-eq .r.sum{margin-top:6px;padding-top:8px;border-top:1px dashed #DDE2EA}
+.bal-eq .r.sum span{color:var(--ink-2);font-weight:700}
+.bal-eq .r.sum b{font-size:15px;font-weight:800}
+.bal-eq .r.sum b.neg{color:var(--exp)}
+.bal-target{margin-top:2px}
+.bal-hint{margin-top:7px;font-size:11.5px;line-height:1.5;color:var(--ink-3)}
+.bal-hint.warn{color:#C4841D}
+#balanceSheet .btn-ghost{flex:0 0 auto;padding:0 14px;font-size:13px}
 
 /* 설정 */
 .group-label{
