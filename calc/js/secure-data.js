@@ -92,52 +92,33 @@ window.SecureData = (function(){
     notify();
   }
 
-  /* 서버 호출 — GET(CORS preflight 없음), fetch 가 막히면 JSONP */
+  /* 서버 호출 — v2212 부터 POST(JSON 본문 · text/plain 이라 CORS preflight 없음).
+     초대코드·기기ID 가 주소(쿼리)에 실리지 않아 접속기록·프록시 로그·브라우저 기록에 남지 않습니다.
+     서버(15) 는 예전 GET 과 똑같이 판정하고 같은 모양으로 돌려줍니다. */
   function call(params, cb){
     if(!api()){ cb(new Error('no_api')); return; }
-    var parts = [], k;
-    for(k in params){
-      if(Object.prototype.hasOwnProperty.call(params, k)) parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k]));
-    }
-    parts.push('_=' + Date.now());
-    var url = api() + '?' + parts.join('&');
+    if(!(window.fetch && window.Promise)){ cb(new Error('no_fetch')); return; }
+    var body = {}, k, act = params.action || '';
+    for(k in params){ if(Object.prototype.hasOwnProperty.call(params, k)) body[k] = params[k]; }
+    delete body.action;
     var settled = false;
     function done(err, obj){ if(settled) return; settled = true; cb(err, obj); }
-
-    function jsonp(){
-      var name = 'sdJp' + Math.floor(Math.random() * 1e9).toString(36);
-      var s = document.createElement('script');
-      var fin = false;
-      var t = setTimeout(function(){ end(new Error('timeout')); }, 12000);
-      function end(err, obj){
-        if(fin) return; fin = true;
-        clearTimeout(t);
-        try{ delete window[name]; }catch(e){ window[name] = void 0; }
-        if(s.parentNode) s.parentNode.removeChild(s);
-        done(err, obj);
-      }
-      window[name] = function(obj){ end(null, obj); };
-      s.onerror = function(){ end(new Error('jsonp')); };
-      s.src = url + '&callback=' + name;
-      document.head.appendChild(s);
-    }
-
-    if(!(window.fetch && window.Promise)){ jsonp(); return; }
     var ctrl = null;
-    var opts = { method: 'GET', cache: 'no-store', redirect: 'follow' };
+    var opts = { method: 'POST', cache: 'no-store', redirect: 'follow',
+                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                 body: JSON.stringify(body) };
     try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
     var t2 = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} }, 12000);
-    fetch(url, opts)
+    fetch(api() + '?action=' + encodeURIComponent(act), opts)
       .then(function(r){ return r.text(); })
       .then(function(txt){
         clearTimeout(t2);
-        var body = String(txt).replace(/^\s*\)\]\}'[^\n]*\n/, '');
-        var obj = null;
-        try{ obj = JSON.parse(body); }catch(e){}
-        if(obj && typeof obj === 'object'){ done(null, obj); }
-        else { jsonp(); }
+        var b = String(txt).replace(/^\s*\)\]\}'[^\n]*\n/, ''), obj = null;
+        try{ obj = JSON.parse(b); }catch(e){}
+        if(obj && typeof obj === 'object'){ done(null, obj); return; }
+        done(new Error('bad_response'));
       })
-      .catch(function(){ clearTimeout(t2); jsonp(); });
+      .catch(function(err){ clearTimeout(t2); done(err || new Error('net')); });
   }
 
   /* 서버에서 다시 받아오기 — 실패하면 지금 가진 사본은 그대로 둡니다 */

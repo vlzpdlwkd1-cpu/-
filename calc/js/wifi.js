@@ -18,6 +18,18 @@
   const QZ = 4; /* quiet zone(모듈 수) */
   const ESC = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+  /* v2212 — 서버가 준 안내문(NOTE)을 붙이기 전에 위험한 것만 걸러 냅니다.
+     (자료는 관리자 키로만 바뀌니 실위험은 낮지만, 키가 샜을 때 저장형 XSS → 키 탈취로 이어지지 않게.
+      강조·줄바꿈 같은 화면 모양은 그대로 두고 script·iframe·이벤트 속성·javascript: 주소만 지웁니다.) */
+  function safeHtml(html){
+    let s = String(html == null ? '' : html);
+    s = s.replace(/<\s*(script|iframe|object|embed|frame|frameset|link|meta|base|form|svg|math)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, '');
+    s = s.replace(/<\s*(script|iframe|object|embed|frame|frameset|link|meta|base|input|form|svg|math)\b[^>]*>/gi, '');
+    s = s.replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+    s = s.replace(/(href|src|action|formaction|xlink:href)\s*=\s*("|')?\s*(javascript|vbscript|data)\s*:[^"'>\s]*/gi, '$1="#"');
+    return s;
+  }
+
   /* 흑백 고대비 벡터 QR — 화면 배율과 상관없이 모서리가 살아 있습니다 */
   function qrSvg(text){
     if(!hasLib) return '';
@@ -55,7 +67,7 @@
     if(d && d.nets && d.nets.length){
       NET = d.nets;
       NOTE = d.note || '';
-      if(noteEl) noteEl.innerHTML = NOTE;
+      if(noteEl) noteEl.innerHTML = safeHtml(NOTE);   /* v2212 — 붙이기 전 위험한 태그만 걸러 냅니다 */
       if(!modal.hidden) render();
       return true;
     }

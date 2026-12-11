@@ -211,36 +211,21 @@ window.Sync = (function(){
     }catch(e){}
   }
 
-  /* ── 서버 호출 ── */
+  /* ── 서버 호출 ──
+     v2212 — 상태·내려받기(syncstatus·syncpull)도 POST 본문입니다. 초대코드·기기ID·동기화 키가
+     주소(쿼리)에 남지 않습니다(올리기는 예전부터 POST). 서버(v15)는 예전 GET 과 같게 판정합니다. */
   function get(params, cb){
     var base = apiUrl();
     if(!base || !code() || !device() || !st.key){ cb(new Error('no_auth')); return; }
-    var parts = ['action=' + encodeURIComponent(params.action),
-                 'code=' + encodeURIComponent(code()),
-                 'deviceId=' + encodeURIComponent(device()),
-                 'skey=' + encodeURIComponent(st.key), '_=' + Date.now()];
-    if(params.section) parts.push('section=' + encodeURIComponent(params.section));
-    var url = base + '?' + parts.join('&');
-    function jsonp(){
-      var name = 'syJp' + Math.floor(Math.random() * 1e9).toString(36);
-      var s = document.createElement('script'), done = false;
-      var t = setTimeout(function(){ end(new Error('timeout')); }, 8000);
-      function end(err, obj){
-        if(done) return; done = true;
-        clearTimeout(t);
-        try{ delete window[name]; }catch(e){ window[name] = undefined; }
-        if(s.parentNode) s.parentNode.removeChild(s);
-        cb(err, obj);
-      }
-      window[name] = function(obj){ end(null, obj); };
-      s.onerror = function(){ end(new Error('jsonp')); };
-      s.src = url + '&callback=' + name;
-      document.head.appendChild(s);
-    }
-    var ctrl = null, opts = { method: 'GET', cache: 'no-store', redirect: 'follow' };
+    if(!(window.fetch && window.Promise)){ cb(new Error('no_fetch')); return; }
+    var payload = { action: params.action, code: code(), deviceId: device(), skey: st.key };
+    if(params.section) payload.section = params.section;
+    var ctrl = null, opts = { method: 'POST', cache: 'no-store', redirect: 'follow',
+                              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                              body: JSON.stringify(payload) };
     try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
     var timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} }, 8000);
-    fetch(url, opts)
+    fetch(base, opts)
       .then(function(r){ return r.text(); })
       .then(function(txt){
         clearTimeout(timer);
@@ -248,9 +233,9 @@ window.Sync = (function(){
         var obj = null;
         try{ obj = JSON.parse(body); }catch(e){}
         if(obj && typeof obj === 'object') cb(null, obj);
-        else jsonp();
+        else cb(new Error('bad_response'));
       })
-      .catch(function(){ clearTimeout(timer); jsonp(); });
+      .catch(function(err){ clearTimeout(timer); cb(err || new Error('net')); });
   }
   function post(payload, cb){
     var base = apiUrl();
