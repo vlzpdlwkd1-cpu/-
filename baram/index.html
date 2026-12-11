@@ -1800,6 +1800,7 @@
       if (!viaHistory) histPushMerge();          // v13 — 뒤로가기로 닫을 수 있게 히스토리 한 칸
     } else if (!on && was) {
       if (!viaHistory) histConsumeMerge();       // v13 — [✕ 합치기 끝]은 히스토리도 함께 정리
+      toast('합치기 모드를 닫았어요.');            // v13 — 뒤로가기·✕ 로 닫아도 알려 주기
     }
     renderLogs(compute(P()));
   }
