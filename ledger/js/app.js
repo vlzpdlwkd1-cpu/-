@@ -1,9 +1,10 @@
-/* 나만의 가계부 — v1.2.0
-   v1.0.0 레이아웃 복원 + 앱 설치(PWA). 이 기기 브라우저(localStorage)에만 저장합니다. 서버·로그인·공유 없음. */
+/* 나만의 가계부 — v1.2.1
+   v1.2.0에 "이번 달로 돌아가기" 라벨 명확화 + 남은 돈 카드 클릭(시작 잔액 조정) 추가.
+   이 기기 브라우저(localStorage)에만 저장합니다. 서버·로그인·공유 없음. */
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.2.0';
+  var APP_VERSION = '1.2.1';
   var KEY_ENTRIES = 'ledger_v1_entries';
   var KEY_MEMO = 'ledger_v1_memo';
   var KEY_UI = 'ledger_v1_ui';
@@ -102,7 +103,7 @@
   var memoText = '';
   var memoMode = 'memo';
   var view = { month: todayMonth(), tab: 'home', selDay: todayStr() };
-  var ui = { lastCat: { expense: '식비', income: '월급' }, memoSavedAt: 0 };
+  var ui = { lastCat: { expense: '식비', income: '월급' }, memoSavedAt: 0, opening: {} };
 
   var editingId = null;
   var formType = 'expense';
@@ -116,6 +117,9 @@
   var savedTimer = null;
   var toastTimer = null;
   var toastAction = null;
+  var obDigits = '';
+  var obNeg = false;
+  var targetDigits = '';
 
   /* ── 저장 ── */
   function isValidEntry(e) {
@@ -148,6 +152,7 @@
         if (u.lastCat && u.lastCat.expense) ui.lastCat.expense = catName('expense', u.lastCat.expense);
         if (u.lastCat && u.lastCat.income) ui.lastCat.income = catName('income', u.lastCat.income);
         if (u.memoSavedAt) ui.memoSavedAt = Number(u.memoSavedAt) || 0;
+        ui.opening = normalizeOpening(u.opening);
       }
     } catch (err) { /* 기본값 유지 */ }
   }
@@ -162,6 +167,32 @@
   }
   function saveUi() {
     try { localStorage.setItem(KEY_UI, JSON.stringify(ui)); } catch (err) { /* 무시 */ }
+  }
+
+  /* ── 월 시작 잔액(기초 잔액) ── */
+  function normalizeOpening(raw) {
+    var out = {};
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    Object.keys(raw).forEach(function (k) {
+      if (!/^\d{4}-\d{2}$/.test(k)) return;
+      var n = Number(raw[k]);
+      if (!isFinite(n) || n === 0) return;
+      n = Math.round(n);
+      if (Math.abs(n) > 1e12) return;
+      out[k] = n;
+    });
+    return out;
+  }
+  function openingOf(ym) {
+    var v = ui.opening ? ui.opening[ym] : 0;
+    return isFinite(v) ? (Number(v) || 0) : 0;
+  }
+  function setOpening(ym, n) {
+    if (!ui.opening) ui.opening = {};
+    n = Math.round(Number(n) || 0);
+    if (n === 0) delete ui.opening[ym];
+    else ui.opening[ym] = n;
+    saveUi();
   }
 
   /* ── 조회 ── */
@@ -217,15 +248,38 @@
     var label = monthLabel(view.month);
     $('#mLabel').textContent = label;
     $('#calLabel').textContent = label;
-    $('#mNow').hidden = view.month === todayMonth();
-    $('#calNow').hidden = view.month === todayMonth();
+
+    // "이번 달" 뱃지처럼 보이던 버튼 → 이동할 목표 달을 이름으로: '12월로 →'
+    var isNow = view.month === todayMonth();
+    var nowLabel = nowButtonText(view.month);
+    ['#mNow', '#calNow'].forEach(function (sel) {
+      var b = $(sel);
+      if (!b) return;
+      b.hidden = isNow;
+      if (isNow) return;
+      b.textContent = nowLabel.text;
+      b.setAttribute('aria-label', nowLabel.aria);
+      b.title = nowLabel.aria;
+    });
+  }
+
+  function nowButtonText(ym) {
+    var t = todayMonth();
+    var tp = t.split('-');
+    var p = ym.split('-');
+    var name = (tp[0] === p[0])
+      ? (Number(tp[1]) + '월')
+      : (Number(tp[0]) + '년 ' + Number(tp[1]) + '월');
+    return { text: name + '로', aria: monthLabel(t) + '(이번 달)로 돌아가기' };
   }
 
   function renderSummary() {
     var list = entriesOf(view.month);
     var exp = sum(list.filter(function (e) { return e.type === 'expense'; }));
     var inc = sum(list.filter(function (e) { return e.type === 'income'; }));
-    var net = inc - exp;
+    var opening = openingOf(view.month);
+    var flow = inc - exp;
+    var net = opening + flow;
 
     var netEl = $('#sumNet');
     netEl.classList.toggle('neg', net < 0);
@@ -234,11 +288,26 @@
     $('#sumInc').textContent = won(inc);
     $('#sumExp').textContent = won(exp);
 
+    var basis = $('#sumBasis');
+    if (opening !== 0) {
+      $('#sumBasisText').textContent = '기초 잔액 ' + won(opening);
+      basis.classList.add('set');
+    } else {
+      $('#sumBasisText').textContent = '시작 잔액 넣기';
+      basis.classList.remove('set');
+    }
+    var editBtn = $('#sumEdit');
+    if (editBtn) {
+      editBtn.setAttribute('aria-label', opening !== 0
+        ? '남은 돈 조정 — 기초 잔액 ' + won(opening)
+        : '남은 돈 조정 — 시작 잔액 넣기');
+    }
+
     var badge = $('#sumBadge');
     if (inc > 0) {
-      var rate = Math.round((net / inc) * 100);
-      if (rate >= 100 && net < inc) rate = 99;
-      if (rate <= -100 && net > -inc) rate = -99;
+      var rate = Math.round((flow / inc) * 100);
+      if (rate >= 100 && flow < inc) rate = 99;
+      if (rate <= -100 && flow > -inc) rate = -99;
       badge.hidden = false;
       badge.classList.toggle('neg', rate < 0);
       badge.textContent = '저축률 ' + rate + '%';
@@ -688,6 +757,101 @@
     }, 5000);
   }
 
+  /* ── 남은 돈 조정(시작 잔액) 시트 ── */
+  function monthFlow(ym) {
+    var list = entriesOf(ym);
+    var exp = sum(list.filter(function (e) { return e.type === 'expense'; }));
+    var inc = sum(list.filter(function (e) { return e.type === 'income'; }));
+    return { exp: exp, inc: inc, flow: inc - exp };
+  }
+
+  function formatObInput() {
+    var input = $('#obAmount');
+    input.value = obDigits ? Number(obDigits).toLocaleString('ko-KR') : '';
+    $('#obField').classList.toggle('has-value', !!obDigits);
+  }
+
+  function paintBalance() {
+    var f = monthFlow(view.month);
+    var start = (Number(obDigits) || 0) * (obNeg ? -1 : 1);
+    var net = start + f.flow;
+    var row = function (k, v) {
+      return '<div class="r"><span>' + k + '</span><b>' + v + '</b></div>';
+    };
+    var html = row('시작 잔액', won(start)) +
+      row('수익', '+ ' + won(f.inc)) +
+      row('지출', '− ' + won(f.exp)) +
+      '<div class="r sum"><span>남은 돈</span><b class="' + (net < 0 ? 'neg' : '') + '">' +
+        (net < 0 ? '−' : '') + won(Math.abs(net)) + '</b></div>';
+    $('#balEq').innerHTML = html;
+    $('#btnOpeningClear').hidden = openingOf(view.month) === 0 && !obDigits;
+  }
+
+  function openBalanceSheet() {
+    var saved = openingOf(view.month);
+    obNeg = saved < 0;
+    obDigits = String(Math.abs(saved) || '');
+    targetDigits = '';
+    $('#balMonth').textContent = monthLabel(view.month);
+    $('#obTarget').value = '';
+    $('#obTargetHint').textContent = '적으면 시작 잔액을 자동으로 계산해요.';
+    $('#obTargetHint').classList.remove('warn');
+    formatObInput();
+    paintBalance();
+    showSheet($('#balanceSheet'));
+    var input = $('#obAmount');
+    window.setTimeout(function () {
+      try { input.focus({ preventScroll: true }); } catch (err) { input.focus(); }
+    }, 330);
+  }
+
+  function applyTarget() {
+    var hint = $('#obTargetHint');
+    if (!targetDigits) {
+      hint.textContent = '적으면 시작 잔액을 자동으로 계산해요.';
+      hint.classList.remove('warn');
+      return;
+    }
+    var target = Number(targetDigits);
+    var start = target - monthFlow(view.month).flow;
+    if (start < 0) {
+      hint.textContent = '남은 돈을 ' + won(target) + '으로 맞추려면 시작 잔액이 −' + fmt(-start) +
+        '원이어야 해요. 수익·지출을 먼저 조정해 주세요.';
+      hint.classList.add('warn');
+      return;
+    }
+    obNeg = false;
+    obDigits = start ? String(start) : '';
+    formatObInput();
+    paintBalance();
+    hint.textContent = '남은 돈 ' + won(target) + ' — 시작 잔액을 ' + won(start) + '으로 계산했어요.';
+    hint.classList.remove('warn');
+  }
+
+  function saveOpening() {
+    var n = (Number(obDigits) || 0) * (obNeg ? -1 : 1);
+    var before = openingOf(view.month);
+    setOpening(view.month, n);
+    hideSheet($('#balanceSheet'));
+    renderSummary();
+    toast(n ? '기초 잔액을 ' + won(n) + '으로 저장했어요' : '기초 잔액을 지웠어요', '되돌리기', function () {
+      setOpening(view.month, before);
+      renderSummary();
+    }, 5000);
+  }
+
+  function clearOpening() {
+    var before = openingOf(view.month);
+    if (!before) { obDigits = ''; formatObInput(); paintBalance(); return; }
+    setOpening(view.month, 0);
+    hideSheet($('#balanceSheet'));
+    renderSummary();
+    toast('기초 잔액을 지웠어요', '되돌리기', function () {
+      setOpening(view.month, before);
+      renderSummary();
+    }, 5000);
+  }
+
   /* ── 설정 ── */
   function openSettings() {
     pendingImport = null;
@@ -761,6 +925,7 @@
       version: APP_VERSION,
       exportedAt: new Date().toISOString(),
       memo: memoText,
+      opening: ui.opening,
       entries: entries
     };
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -784,14 +949,17 @@
       if (!arr.length) { toast('불러올 기록이 없어요'); return; }
       pendingImport = {
         entries: arr.map(normalizeEntry),
-        memo: typeof data.memo === 'string' ? data.memo : ''
+        memo: typeof data.memo === 'string' ? data.memo : '',
+        opening: normalizeOpening(data.opening)
       };
       toast('기록 ' + arr.length + '건을 불러올까요? 지금 기록은 바뀝니다', '불러오기', function () {
         if (!pendingImport) return;
         entries = pendingImport.entries;
         memoText = pendingImport.memo;
+        ui.opening = pendingImport.opening || {};
         pendingImport = null;
         saveEntries();
+        saveUi();
         try { localStorage.setItem(KEY_MEMO, memoText); } catch (err) { /* 무시 */ }
         renderMemo(); autosizeMemo();
         renderAll();
@@ -819,6 +987,7 @@
     memoText = '';
     ui.lastCat = { expense: '식비', income: '월급' };
     ui.memoSavedAt = 0;
+    ui.opening = {};
     try {
       localStorage.removeItem(KEY_ENTRIES);
       localStorage.removeItem(KEY_MEMO);
@@ -855,6 +1024,48 @@
     $('#calPrev').addEventListener('click', function () { setMonth(addMonths(view.month, -1)); });
     $('#calNext').addEventListener('click', function () { setMonth(addMonths(view.month, 1)); });
     $('#calNow').addEventListener('click', function () { setMonth(todayMonth()); });
+
+    // 남은 돈 카드 → 시작 잔액 조정 시트
+    $('#sumEdit').addEventListener('click', openBalanceSheet);
+    $('#balanceClose').addEventListener('click', function () { hideSheet($('#balanceSheet')); });
+    $('#btnOpeningSave').addEventListener('click', saveOpening);
+    $('#btnOpeningClear').addEventListener('click', clearOpening);
+    $('#obAmount').addEventListener('input', function (ev) {
+      var digits = ev.target.value.replace(/[^0-9]/g, '').slice(0, 12);
+      obDigits = digits.replace(/^0+(?=\d)/, '');
+      obNeg = false;
+      formatObInput();
+      $('#obTarget').value = '';
+      targetDigits = '';
+      $('#obTargetHint').textContent = '적으면 시작 잔액을 자동으로 계산해요.';
+      $('#obTargetHint').classList.remove('warn');
+      paintBalance();
+    });
+    $('#obAmount').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); saveOpening(); }
+    });
+    $('#obTarget').addEventListener('input', function (ev) {
+      var digits = ev.target.value.replace(/[^0-9]/g, '').slice(0, 12);
+      targetDigits = digits.replace(/^0+(?=\d)/, '');
+      ev.target.value = targetDigits ? Number(targetDigits).toLocaleString('ko-KR') : '';
+      applyTarget();
+    });
+    $('#obTarget').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); applyTarget(); }
+    });
+    $$('#obChips button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var plus = Number(b.getAttribute('data-plus'));
+        if (!plus) { obDigits = ''; obNeg = false; }
+        else { obDigits = String((Number(obDigits) || 0) + plus); obNeg = false; }
+        formatObInput();
+        $('#obTarget').value = '';
+        targetDigits = '';
+        $('#obTargetHint').textContent = '적으면 시작 잔액을 자동으로 계산해요.';
+        $('#obTargetHint').classList.remove('warn');
+        paintBalance();
+      });
+    });
 
     document.addEventListener('click', function (ev) {
       var add = ev.target.closest('[data-add]');
@@ -1003,7 +1214,8 @@
 
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape') {
-        if (!$('#entrySheet').hidden) hideSheet($('#entrySheet'));
+        if (!$('#balanceSheet').hidden) hideSheet($('#balanceSheet'));
+        else if (!$('#entrySheet').hidden) hideSheet($('#entrySheet'));
         else if (!$('#settingsSheet').hidden) hideSheet($('#settingsSheet'));
         else if (!$('#installSheet').hidden) hideSheet($('#installSheet'));
       }
