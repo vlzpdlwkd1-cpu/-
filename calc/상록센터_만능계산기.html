@@ -22465,9 +22465,8 @@ window.Protected = (function(){
   function api(params, cb){
     if(!API){ cb(new Error('no_api')); return; }
     if(!(window.fetch && window.Promise)){ cb(new Error('no_fetch')); return; }
-    var body = {}, k, act = params.action || '';
+    var body = {}, k;
     for(k in params){ if(Object.prototype.hasOwnProperty.call(params, k)) body[k] = params[k]; }
-    delete body.action;
     var settled = false;
     function done(err, obj){ if(settled) return; settled = true; cb(err, obj); }
     var ctrl = null;
