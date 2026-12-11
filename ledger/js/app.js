@@ -1,11 +1,12 @@
-/* 나만의 가계부 — v1.3.0
+/* 나만의 가계부 — v1.4.0
+   v1.4.0: ⚡ 자주 쓰는 지출 원탭 칩 + 이번 달 지출 한도 바 + 내역 검색.
+           한도·칩 설정은 ledger_v1_ui 안에 함께 저장하고, 백업·복원·초기화에도 함께 넣습니다.
    v1.3.0: 월 고정(ledger_v1_fixed) 매달 자동 반영 + 캘린더 하루 마감(ledger_v1_closed)
-           + 설치된 앱이 재실행·복귀할 때 새 버전으로 스스로 업데이트.
    이 기기 브라우저(localStorage)에만 저장합니다. 서버·로그인·공유 없음. */
 (function () {
   'use strict';
 
-  var APP_VERSION = '1.3.0';
+  var APP_VERSION = '1.4.0';
   var KEY_ENTRIES = 'ledger_v1_entries';
   var KEY_MEMO = 'ledger_v1_memo';
   var KEY_UI = 'ledger_v1_ui';
@@ -108,7 +109,7 @@
   var memoText = '';
   var memoMode = 'memo';
   var view = { month: todayMonth(), tab: 'home', selDay: todayStr() };
-  var ui = { lastCat: { expense: '식비', income: '월급' }, memoSavedAt: 0, opening: {} };
+  var ui = { lastCat: { expense: '식비', income: '월급' }, memoSavedAt: 0, opening: {}, budget: 0, chips: [], chipHidden: [] };
 
   var editingId = null;
   var formType = 'expense';
@@ -238,6 +239,9 @@
         if (u.lastCat && u.lastCat.income) ui.lastCat.income = catName('income', u.lastCat.income);
         if (u.memoSavedAt) ui.memoSavedAt = Number(u.memoSavedAt) || 0;
         ui.opening = normalizeOpening(u.opening);
+        ui.budget = normalizeBudget(u.budget);
+        ui.chips = normalizeChips(u.chips);
+        ui.chipHidden = normalizeChipHidden(u.chipHidden);
       }
     } catch (err) { /* 기본값 유지 */ }
   }
@@ -345,6 +349,36 @@
   }
 
   /* ── 월 시작 잔액(기초 잔액) ── */
+  /* ── v1.4.0: 한도 · 원탭 칩 저장 형식 ── */
+  function normalizeBudget(raw) {
+    var n = Math.round(Number(raw));
+    if (!isFinite(n) || n <= 0 || n > 1e12) return 0;
+    return n;
+  }
+  function normalizeChips(raw) {
+    if (!Array.isArray(raw)) return [];
+    return raw.filter(function (c) {
+      return c && typeof c.name === 'string' && c.name.trim();
+    }).slice(0, 12).map(function (c) {
+      var amount = Math.round(Number(c.amount));
+      return {
+        name: c.name.trim().slice(0, 12),
+        amount: isFinite(amount) && amount > 0 ? amount : 0,
+        cat: catName('expense', c.cat)
+      };
+    });
+  }
+  function normalizeChipHidden(raw) {
+    if (!Array.isArray(raw)) return [];
+    var out = [];
+    raw.forEach(function (n) {
+      if (typeof n !== 'string' || !n.trim()) return;
+      n = n.trim().slice(0, 12);
+      if (out.indexOf(n) < 0) out.push(n);
+    });
+    return out.slice(0, 40);
+  }
+
   function normalizeOpening(raw) {
     var out = {};
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
@@ -495,18 +529,18 @@
     var fs = fixedSummary(view.month);
     var footParts = [];
     if (exp > 0 && base > 0) {
-      var p = view.month.split('-');
-      var head = (view.month === todayMonth()) ? (Number(p[1]) + '월 ' + base + '일까지') : (Number(p[1]) + '월');
-      footParts.push(head + ' 하루 평균 지출 ' + won(Math.round(exp / base)));
+      footParts.push('하루 평균 지출 ' + won(Math.round(exp / base)));
     } else if (exp > 0) {
       footParts.push('하루 평균 지출 —');
     }
-    if (fs.up > 0) footParts.push('고정 예정 빼면 ' + won(net - fs.up));
-    if (!footParts.length) {
+    var footRight = fs.up > 0 ? '예정 빼면 ' + won(net - fs.up) : '';
+    if (!footParts.length && !footRight) {
       foot.hidden = true;
+      foot.innerHTML = '';
       return;
     }
-    foot.textContent = footParts.join(' · ');
+    foot.innerHTML = '<span>' + (footParts.join(' · ') || '') + '</span>' +
+      (footRight ? '<span class="foot-r">' + footRight + '</span>' : '');
     foot.hidden = false;
   }
 
@@ -895,11 +929,14 @@
     if (added) saveEntries();
     renderMonths();
     renderSummary();
+    renderBudget();
+    renderQuickAdd();
     renderFixedCard();
     renderColumns();
     renderMemo();
     if (view.tab === 'cal') renderCalendar();
     if (view.tab === 'stat') renderStats();
+    if (sv.open) renderSearch();
   }
 
   /* ── 화면 전환 ── */
@@ -1011,7 +1048,11 @@
     $('#fMemo').value = entry ? entry.memo : '';
     $('#fDate').value = entry ? entry.date : (date || defaultDate());
     $('#btnDelete').hidden = !editingId;
+    chipsEdit = false;
+    appliedChip = null;
     setTypeUI();
+    renderEntryChips();
+    paintSaveLabel();
     showSheet($('#entrySheet'));
     var input = $('#fAmount');
     window.setTimeout(function () {
@@ -1071,14 +1112,16 @@
     if (!saveEntries()) return;
 
     var wasEdit = !!editingId;
+    var justChip = appliedChip;
     editingId = null;
+    appliedChip = null;
     hideSheet($('#entrySheet'));
     if (monthOf(date) !== view.month) {
       view.month = monthOf(date);
       view.selDay = date;
     }
     renderAll();
-    toast(wasEdit ? '수정했어요' : '기록했어요');
+    toast(wasEdit ? '수정했어요' : (justChip ? justChip.name + ' ' + fmt(amount) + '원 기록했어요' : '기록했어요'));
   }
 
   function deleteEntry() {
@@ -1607,6 +1650,9 @@
       exportedAt: new Date().toISOString(),
       memo: memoText,
       opening: ui.opening,
+      budget: budgetOf(),
+      chips: normalizeChips(ui.chips),
+      chipHidden: normalizeChipHidden(ui.chipHidden),
       fixed: fixedList,
       closed: closedMap,
       entries: entries
@@ -1630,20 +1676,29 @@
       try { data = JSON.parse(String(reader.result)); } catch (err) { toast('백업 파일을 읽지 못했어요'); return; }
       var arr = data && Array.isArray(data.entries) ? data.entries.filter(isValidEntry) : [];
       var fx = normalizeFixedList(data && data.fixed);
-      if (!arr.length && !fx.length) { toast('불러올 기록이 없어요'); return; }
+      var budgetIn = normalizeBudget(data && data.budget);
+      var chipsIn = normalizeChips(data && data.chips);
+      if (!arr.length && !fx.length && !budgetIn && !chipsIn.length) { toast('불러올 기록이 없어요'); return; }
       pendingImport = {
         entries: arr.map(normalizeEntry),
         memo: typeof data.memo === 'string' ? data.memo : '',
         opening: normalizeOpening(data.opening),
+        budget: budgetIn,
+        chips: chipsIn,
+        chipHidden: normalizeChipHidden(data.chipHidden),
         fixed: fx,
         closed: normalizeClosed(data && data.closed)
       };
       toast('기록 ' + arr.length + '건' + (fx.length ? ' · 고정지출 ' + fx.length + '개' : '') +
+        (pendingImport.chips.length ? ' · 칩 ' + pendingImport.chips.length + '개' : '') +
         '를 불러올까요? 지금 기록은 바뀝니다', '불러오기', function () {
         if (!pendingImport) return;
         entries = pendingImport.entries;
         memoText = pendingImport.memo;
         ui.opening = pendingImport.opening || {};
+        ui.budget = pendingImport.budget || 0;
+        ui.chips = pendingImport.chips || [];
+        ui.chipHidden = pendingImport.chipHidden || [];
         fixedList = pendingImport.fixed || [];
         closedMap = pendingImport.closed || {};
         pendingImport = null;
@@ -1681,6 +1736,9 @@
     ui.lastCat = { expense: '식비', income: '월급' };
     ui.memoSavedAt = 0;
     ui.opening = {};
+    ui.budget = 0;
+    ui.chips = [];
+    ui.chipHidden = [];
     try {
       localStorage.removeItem(KEY_ENTRIES);
       localStorage.removeItem(KEY_MEMO);
@@ -1700,6 +1758,439 @@
     var btn = $('#btnReset');
     btn.classList.remove('confirming');
     btn.querySelector('.row-title').textContent = '전체 초기화';
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     v1.4.0 — ① 이번 달 지출 한도 바 ② ⚡ 자주 쓰는 지출 원탭 칩 ③ 내역 검색
+     ════════════════════════════════════════════════════════════ */
+  var CHIP_ICONS = { '식비': '🍚', '카페': '☕', '교통': '🚗', '쇼핑': '🛒', '고정비': '🧾', '의료': '💊', '여가': '🎬', '기타': '✨' };
+  var currentChips = [];
+  var appliedChip = null;
+  var chipsEdit = false;
+  var bgDigits = '';
+  var sv = { open: false, q: '', scope: 'month', cat: '전체' };
+
+  function chipIcon(cat) { return CHIP_ICONS[cat] || '✨'; }
+
+  /* ── ① 이번 달 지출 한도 ── */
+  function budgetOf() { return normalizeBudget(ui.budget); }
+  function variableSpend(ym) {
+    return sum(entriesOf(ym).filter(function (e) { return e.type === 'expense' && !e.fixedId; }));
+  }
+  function daysLeftIn(ym) {
+    var days = daysInMonth(ym);
+    if (ym !== todayMonth()) return days;
+    return Math.max(1, days - new Date().getDate());
+  }
+
+  function renderBudget() {
+    var tap = $('#budgetTap');
+    if (!tap) return;
+    var budget = budgetOf();
+    var used = variableSpend(view.month);
+    var isNow = view.month === todayMonth();
+    var over = budget > 0 && used > budget;
+
+    var label = $('#budgetLabel');
+    if (label) {
+      label.textContent = isNow ? '이번 달 지출 한도'
+        : (Number(view.month.split('-')[1]) + '월 지출 한도');
+    }
+    tap.classList.toggle('warn', over);
+    tap.classList.toggle('is-empty', !budget);
+
+    var pctEl = $('#budgetPct');
+    var fill = $('#budgetFill');
+    var leftEl = $('#budgetLeft');
+    var limitEl = $('#budgetLimit');
+
+    if (!budget) {
+      pctEl.textContent = '한도 정하기';
+      pctEl.classList.add('cta');
+      fill.style.width = '0%';
+      leftEl.textContent = '변동지출 ' + won(used);
+      limitEl.textContent = '목표를 정하면 남은 돈을 세어 드려요';
+      tap.setAttribute('aria-label', '이번 달 지출 한도 정하기');
+      return;
+    }
+    pctEl.classList.remove('cta');
+
+    var pct = used / budget * 100;
+    pctEl.textContent = pct >= 100 ? Math.min(999, Math.round(pct)) + '%'
+      : (Math.round(pct * 10) / 10) + '%';
+    fill.style.width = Math.min(100, pct) + '%';
+
+    var left = budget - used;
+    leftEl.textContent = over ? fmt(-left) + '원 넘었어요' : fmt(left) + '원 남음';
+    limitEl.textContent = '한도 ' + won(budget);
+
+    tap.setAttribute('aria-label', '이번 달 지출 한도 수정 — 한도 ' + won(budget) + ', ' +
+      (over ? fmt(-left) + '원 초과' : fmt(left) + '원 남음'));
+  }
+
+  function bgRow(label, value, opt) {
+    opt = opt || {};
+    return '<div class="r' + (opt.sum ? ' sum' : '') + '">' +
+      '<span>' + label + '</span><b' + (opt.neg ? ' class="neg"' : '') + '>' + value + '</b></div>';
+  }
+
+  function paintBudgetSheet() {
+    var budget = Number(bgDigits) || 0;
+    var used = variableSpend(view.month);
+    var left = budget - used;
+    var days = daysLeftIn(view.month);
+    var rows = [];
+    rows.push(bgRow('이번 달 변동지출', won(used)));
+    rows.push(bgRow('한도', budget ? won(budget) : '—'));
+    if (budget) {
+      if (left >= 0) {
+        rows.push(bgRow('남은 금액', won(left), { sum: true }));
+        rows.push(bgRow('남은 ' + days + '일로 나누면', '하루 ' + won(Math.round(left / days)) + '씩'));
+      } else {
+        rows.push(bgRow('넘은 금액', '−' + won(-left), { sum: true, neg: true }));
+        rows.push(bgRow('남은 ' + days + '일', '이미 한도를 넘었어요'));
+      }
+    }
+    $('#bgEq').innerHTML = rows.join('');
+
+    var hint = $('#bgHint');
+    if (!budget) {
+      hint.textContent = '목표를 정하면 이번 달 남은 돈과 하루에 쓸 수 있는 금액을 계산해 드려요.';
+    } else if (view.month === todayMonth()) {
+      var d = new Date().getDate();
+      var paceAmt = Math.round(budget * d / daysInMonth(view.month));
+      var diff = used - paceAmt;
+      var paceText = diff > 0
+        ? '오늘(' + d + '일) 페이스 ' + won(paceAmt) + '보다 ' + won(diff) + ' 더 썼어요.'
+        : '오늘(' + d + '일) 페이스 ' + won(paceAmt) + '보다 ' + won(-diff) + ' 적게 썼어요.';
+      hint.textContent = paceText + ' 한도는 매달 같은 금액으로 쓰여요.';
+    } else {
+      hint.textContent = '한도는 매달 같은 금액으로 쓰여요. 그 달 지출에서 고정지출은 빼고 셈합니다.';
+    }
+    $$('#bgPresets button').forEach(function (b) {
+      b.classList.toggle('on', String(budget) === b.getAttribute('data-set'));
+    });
+  }
+
+  function openBudgetSheet() {
+    var b = budgetOf();
+    bgDigits = b ? String(b) : '';
+    $('#bgAmount').value = b ? fmt(b) : '';
+    $('#budgetMonth').textContent = monthLabel(view.month) + (view.month === todayMonth() ? ' · 이번 달' : '');
+    paintBudgetSheet();
+    showSheet($('#budgetSheet'));
+  }
+
+  function saveBudget() {
+    var n = Number(bgDigits) || 0;
+    ui.budget = n > 0 ? Math.round(n) : 0;
+    saveUi();
+    hideSheet($('#budgetSheet'));
+    renderBudget();
+    toast(n > 0 ? '이번 달 지출 한도를 ' + won(n) + '로 정했어요' : '지출 한도를 지웠어요');
+  }
+
+  function clearBudget() {
+    bgDigits = '';
+    ui.budget = 0;
+    saveUi();
+    hideSheet($('#budgetSheet'));
+    renderBudget();
+    toast('지출 한도를 지웠어요');
+  }
+
+  /* ── ② ⚡ 자주 쓰는 지출 칩 ── */
+  function chipsList() {
+    var pinned = Array.isArray(ui.chips) ? ui.chips : [];
+    var hidden = Array.isArray(ui.chipHidden) ? ui.chipHidden : [];
+    var out = [];
+    var seen = {};
+    pinned.forEach(function (c) {
+      if (!c || !c.name) return;
+      var name = String(c.name).slice(0, 12);
+      if (seen[name]) return;
+      seen[name] = 1;
+      out.push({ name: name, amount: Math.round(Number(c.amount) || 0), cat: catName('expense', c.cat), pinned: true });
+    });
+
+    var todayMs = new Date(todayStr() + 'T00:00:00').getTime();
+    var map = {};
+    entries.forEach(function (e) {
+      if (e.type !== 'expense' || e.fixedId) return;
+      var t = new Date(e.date + 'T00:00:00').getTime();
+      if (todayMs - t > 59 * 86400000) return;
+      var name = String(e.memo || e.cat).trim().slice(0, 12);
+      if (!name) return;
+      if (!map[name]) map[name] = { name: name, cat: e.cat, count: 0, last: '', amount: e.amount, amounts: {} };
+      map[name].count++;
+      map[name].amounts[e.amount] = (map[name].amounts[e.amount] || 0) + 1;
+      if (e.date >= map[name].last) {
+        map[name].last = e.date;
+        map[name].cat = e.cat;
+        map[name].lastAmount = e.amount;
+      }
+    });
+
+    Object.keys(map).map(function (k) { return map[k]; })
+      .filter(function (c) { return c.count >= 2 && !seen[c.name] && hidden.indexOf(c.name) < 0; })
+      .sort(function (a, b) {
+        if (b.count !== a.count) return b.count - a.count;
+        return a.last < b.last ? 1 : -1;
+      })
+      .slice(0, 3)
+      .forEach(function (c) {
+        var amt = c.lastAmount || c.amount;
+        var best = 0;
+        Object.keys(c.amounts).forEach(function (a) {
+          if (c.amounts[a] > best) { best = c.amounts[a]; amt = Number(a); }
+        });
+        out.push({ name: c.name, amount: amt, cat: catName('expense', c.cat), pinned: false });
+      });
+
+    return out.slice(0, 6);
+  }
+
+  function chipHtml(c, i, mode) {
+    var inner = '<span class="ico" aria-hidden="true">' + chipIcon(c.cat) + '</span>' +
+      '<span class="nm">' + escapeHtml(c.name) + '</span>' +
+      '<span class="am">' + fmt(c.amount) + '</span>';
+    if (mode === 'edit') {
+      return '<button class="q1chip del" type="button" data-chipdel="' + i + '" aria-label="' + escapeHtml(c.name) + ' 칩 빼기">' +
+        '<span class="x" aria-hidden="true">×</span>' + inner + '</button>';
+    }
+    var on = (mode === 'sheet' && appliedChip && appliedChip.name === c.name) ? ' on' : '';
+    return '<button class="q1chip' + on + '" type="button" data-chip="' + i + '" aria-label="' + escapeHtml(c.name) + ' ' + won(c.amount) + '">' + inner + '</button>';
+  }
+
+  function renderQuickAdd() {
+    var row = $('#qaRow');
+    if (!row) return;
+    currentChips = chipsList();
+    row.innerHTML = currentChips.length
+      ? currentChips.map(function (c, i) { return chipHtml(c, i, 'home'); }).join('')
+      : '<span class="q1-empty">지출을 몇 번 기록하면 자주 쓰는 항목이 여기 모여요</span>';
+  }
+
+  function renderEntryChips() {
+    var block = $('#q1Block');
+    var row = $('#entryChips');
+    var editBtn = $('#q1Edit');
+    if (!block || !row) return;
+    block.hidden = formType !== 'expense' || !!editingId; /* 수정할 때는 칩 대신 지금 값만 */
+    if (block.hidden) return;
+
+    currentChips = chipsList();
+    var mode = chipsEdit ? 'edit' : 'sheet';
+    var addHtml = chipsEdit
+      ? '<button class="q1chip add" type="button" data-chipsave="1">+ 지금 값 고정</button>'
+      : '';
+    var html = addHtml + currentChips.map(function (c, i) { return chipHtml(c, i, mode); }).join('');
+    if (!html) html = '<span class="q1-empty">기록이 쌓이면 자주 쓰는 지출이 여기 모여요</span>';
+    row.innerHTML = html;
+
+    editBtn.classList.toggle('on', chipsEdit);
+    editBtn.setAttribute('aria-pressed', chipsEdit ? 'true' : 'false');
+    editBtn.textContent = chipsEdit ? '완료' : '편집';
+    $('#q1Hint').hidden = !chipsEdit;
+  }
+
+  function paintSaveLabel() {
+    var b = $('#btnSave');
+    if (!b) return;
+    if (editingId || !appliedChip) { b.textContent = '저장'; return; }
+    b.textContent = appliedChip.name.slice(0, 6) + ' ' + fmt(appliedChip.amount) + '원 저장';
+  }
+
+  function applyChip(chip) {
+    if (!chip) return;
+    if (formType !== 'expense') { formType = 'expense'; setTypeUI(); }
+    renderCatChips(catName('expense', chip.cat));
+    $('#fMemo').value = chip.name;
+    amountDigits = String(chip.amount || '');
+    formatAmountInput();
+    appliedChip = { name: chip.name, amount: chip.amount };
+    paintSaveLabel();
+    renderEntryChips();
+    var a = document.activeElement;
+    if (a && a.tagName === 'INPUT' && a.blur) a.blur();
+    var body = $('#entrySheet .sheet-body');
+    if (body) body.scrollTop = 0;
+  }
+
+  function openEntryWithChip(i) {
+    var c = currentChips[i];
+    if (!c) return;
+    openEntrySheet(null, 'expense');
+    applyChip(c);
+  }
+
+  function removeChip(i) {
+    var c = currentChips[i];
+    if (!c) return;
+    var beforeChips = (ui.chips || []).slice();
+    var beforeHidden = (ui.chipHidden || []).slice();
+    if (c.pinned) {
+      ui.chips = beforeChips.filter(function (x) { return x.name !== c.name; });
+    } else {
+      ui.chipHidden = beforeHidden.concat([c.name]).filter(function (n, k, arr) { return arr.indexOf(n) === k; });
+    }
+    saveUi();
+    renderQuickAdd();
+    renderEntryChips();
+    toast('‘' + c.name + '’ 칩을 뺐어요', '되돌리기', function () {
+      ui.chips = beforeChips;
+      ui.chipHidden = beforeHidden;
+      saveUi();
+      renderQuickAdd();
+      renderEntryChips();
+    }, 4000);
+  }
+
+  function pinCurrentChip() {
+    var amount = Number(amountDigits) || 0;
+    if (!amount) { shakeAmount(); toast('금액을 먼저 넣어 주세요'); return; }
+    var name = ($('#fMemo').value || '').trim() || formCat;
+    name = name.slice(0, 12);
+    ui.chips = (ui.chips || []).filter(function (c) { return c.name !== name; });
+    ui.chips.unshift({ name: name, amount: amount, cat: formCat });
+    if (ui.chips.length > 8) ui.chips = ui.chips.slice(0, 8);
+    ui.chipHidden = (ui.chipHidden || []).filter(function (n) { return n !== name; });
+    saveUi();
+    renderQuickAdd();
+    renderEntryChips();
+    toast('‘' + name + '’ 칩을 고정했어요');
+  }
+
+  /* ── ③ 내역 검색 ── */
+  function searchList(q) {
+    var base = sv.scope === 'all' ? entries.slice() : entriesOf(view.month);
+    var needle = q.toLowerCase().replace(/\s+/g, '');
+    return base.filter(function (e) {
+      if (sv.cat !== '전체' && e.cat !== sv.cat) return false;
+      if (!needle) return true;
+      var hay = [e.memo, e.cat, String(e.amount), fmt(e.amount), e.type === 'expense' ? '지출' : '수익']
+        .join(' ').toLowerCase().replace(/\s+/g, '');
+      return hay.indexOf(needle) >= 0;
+    }).sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return (b.ts || 0) - (a.ts || 0);
+    });
+  }
+
+  function svDayLabel(dateStr) {
+    var year = dateStr.slice(0, 4);
+    var label = dateLabel(dateStr);
+    return year === todayStr().slice(0, 4) ? label : Number(year) + '년 ' + label;
+  }
+
+  function renderSearch() {
+    var body = $('#svBody');
+    if (!body) return;
+
+    var monthBtn = $('#svScope [data-scope="month"]');
+    var allBtn = $('#svScope [data-scope="all"]');
+    if (monthBtn) {
+      monthBtn.textContent = view.month === todayMonth() ? '이번 달'
+        : (Number(view.month.split('-')[1]) + '월');
+      monthBtn.classList.toggle('on', sv.scope === 'month');
+      monthBtn.setAttribute('aria-selected', sv.scope === 'month' ? 'true' : 'false');
+    }
+    if (allBtn) {
+      allBtn.classList.toggle('on', sv.scope === 'all');
+      allBtn.setAttribute('aria-selected', sv.scope === 'all' ? 'true' : 'false');
+    }
+
+    var cats = ['전체'];
+    CATS.expense.concat(CATS.income).forEach(function (c) {
+      if (cats.indexOf(c.name) < 0) cats.push(c.name);
+    });
+    var catBox = $('#svCats');
+    catBox.innerHTML = cats.map(function (n) {
+      return '<button type="button" class="sv-cat' + (sv.cat === n ? ' on' : '') + '" data-svcat="' + n + '" aria-pressed="' + (sv.cat === n ? 'true' : 'false') + '">' + n + '</button>';
+    }).join('');
+
+    var q = sv.q.trim();
+    var list = searchList(q);
+    var exp = 0, inc = 0;
+    list.forEach(function (e) { if (e.type === 'expense') exp += e.amount; else inc += e.amount; });
+
+    var sums = [];
+    if (exp) sums.push('<span class="exp">지출 −' + fmt(exp) + '원</span>');
+    if (inc) sums.push('<span class="inc">수익 +' + fmt(inc) + '원</span>');
+    var sumHtml = '<div class="sv-sum">' +
+      '<span class="sv-count">총 ' + list.length + '건</span>' +
+      '<span class="sv-sums">' + (sums.length ? sums.join('<i>·</i>') : '<span class="muted">합계 0원</span>') + '</span>' +
+      '</div>';
+
+    if (!list.length) {
+      var empty = '<div class="sv-empty">' +
+        '<div class="sv-empty-ico" aria-hidden="true">🔍</div>' +
+        '<p>' + (q ? '‘' + escapeHtml(q) + '’로 찾은 내역이 없어요' : '이 달에는 내역이 없어요') + '</p>' +
+        (sv.scope === 'month'
+          ? '<button class="sv-more" type="button" data-sv-all="1">전체 기간에서 찾기</button>'
+          : '<p class="sub">다른 말로 찾거나, 위에서 카테고리를 풀어 보세요</p>') +
+        '</div>';
+      body.innerHTML = sumHtml + empty;
+      return;
+    }
+
+    var groups = {}, order = [];
+    list.forEach(function (e) {
+      if (!groups[e.date]) { groups[e.date] = { exp: 0, inc: 0, list: [] }; order.push(e.date); }
+      groups[e.date].list.push(e);
+      if (e.type === 'expense') groups[e.date].exp += e.amount; else groups[e.date].inc += e.amount;
+    });
+
+    var html = order.map(function (d) {
+      var g = groups[d];
+      var parts = [];
+      if (g.exp) parts.push('<span class="exp">−' + fmt(g.exp) + '</span>');
+      if (g.inc) parts.push('<span class="inc">+' + fmt(g.inc) + '</span>');
+      var rows = g.list.map(function (e) {
+        var title = e.memo || e.cat;
+        return '<button class="detail-row sv-row" type="button" data-id="' + e.id + '">' +
+          '<i class="cat-dot" style="background:' + catColor(e.type, e.cat) + '"></i>' +
+          '<span class="detail-main">' +
+            '<span class="detail-title">' + escapeHtml(title) + (e.fixedId ? '<i class="detail-tag">고정</i>' : '') + '</span>' +
+            '<span class="detail-sub">' + escapeHtml(e.cat) + ' · ' + (e.type === 'expense' ? '지출' : '수익') + '</span>' +
+          '</span>' +
+          '<span class="detail-amt' + (e.type === 'income' ? ' inc' : '') + '">' +
+            (e.type === 'expense' ? '−' : '+') + fmt(e.amount) + '</span>' +
+        '</button>';
+      }).join('');
+      return '<div class="sv-day">' +
+        '<div class="sv-day-head"><span class="d-date">' + svDayLabel(d) +
+          '<i class="d-dow">' + weekday(d) + '요일</i></span>' +
+        '<span class="d-sum">' + (g.list.length > 1 ? parts.join(' · ') : '') + '</span></div>' + rows + '</div>';
+    }).join('');
+
+    body.innerHTML = sumHtml + html;
+    body.scrollTop = 0;
+  }
+
+  function openSearch() {
+    sv.open = true;
+    sv.q = '';
+    sv.cat = '전체';
+    sv.scope = 'month';
+    $('#svInput').value = '';
+    $('#svClear').hidden = true;
+    var el = $('#searchView');
+    el.hidden = false;
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () { el.classList.add('on'); });
+    });
+    renderSearch();
+    window.setTimeout(function () {
+      try { $('#svInput').focus({ preventScroll: true }); } catch (err) { $('#svInput').focus(); }
+    }, 260);
+  }
+
+  function closeSearch() {
+    sv.open = false;
+    var el = $('#searchView');
+    el.classList.remove('on');
+    window.setTimeout(function () { if (!sv.open) el.hidden = true; }, 220);
   }
 
   /* ── 이벤트 ── */
@@ -1763,6 +2254,19 @@
     });
 
     document.addEventListener('click', function (ev) {
+      /* v1.4.0: ⚡ 칩 · 내역 검색 필터 */
+      var chipDel = ev.target.closest('#entryChips [data-chipdel]');
+      if (chipDel) { removeChip(Number(chipDel.getAttribute('data-chipdel'))); return; }
+      if (ev.target.closest('[data-chipsave]')) { pinCurrentChip(); return; }
+      var homeChip = ev.target.closest('#qaRow [data-chip]');
+      if (homeChip) { openEntryWithChip(Number(homeChip.getAttribute('data-chip'))); return; }
+      var sheetChip = ev.target.closest('#entryChips [data-chip]');
+      if (sheetChip) { applyChip(currentChips[Number(sheetChip.getAttribute('data-chip'))]); return; }
+
+      var svCat = ev.target.closest('[data-svcat]');
+      if (svCat) { sv.cat = svCat.getAttribute('data-svcat'); renderSearch(); return; }
+      if (ev.target.closest('[data-sv-all]')) { sv.scope = 'all'; renderSearch(); return; }
+
       var add = ev.target.closest('[data-add]');
       if (add) { openEntrySheet(null, add.getAttribute('data-add')); return; }
 
@@ -1816,6 +2320,8 @@
         $$('#catChips [data-cat]').forEach(function (b) {
           b.classList.toggle('on', b.getAttribute('data-cat') === formCat);
         });
+        if (appliedChip) { appliedChip = null; paintSaveLabel(); }
+        if (chipsEdit) renderEntryChips();
         return;
       }
 
@@ -1843,15 +2349,21 @@
       b.addEventListener('click', function () {
         if (b.getAttribute('data-type') === formType) return;
         formType = b.getAttribute('data-type');
+        appliedChip = null;
         setTypeUI();
         renderCatChips(null);
+        renderEntryChips();
+        paintSaveLabel();
       });
     });
 
     $('#fAmount').addEventListener('input', function (ev) {
       var digits = ev.target.value.replace(/[^0-9]/g, '').slice(0, 12);
       amountDigits = digits.replace(/^0+(?=\d)/, '');
+      appliedChip = null;
       formatAmountInput();
+      paintSaveLabel();
+      if (chipsEdit) renderEntryChips();
     });
     $('#fAmount').addEventListener('keydown', function (ev) {
       if (ev.key === 'Enter') { ev.preventDefault(); commitEntry(); }
@@ -1862,8 +2374,16 @@
         var plus = Number(b.getAttribute('data-plus'));
         if (!plus) { amountDigits = ''; }
         else { amountDigits = String((Number(amountDigits) || 0) + plus); }
+        appliedChip = null;
         formatAmountInput();
+        paintSaveLabel();
       });
+    });
+
+    $('#fMemo').addEventListener('input', function () {
+      if (!appliedChip) return;
+      appliedChip = null;
+      paintSaveLabel();
     });
 
     $$('[data-day]').forEach(function (b) {
@@ -1876,6 +2396,58 @@
 
     $('#btnSave').addEventListener('click', commitEntry);
     $('#btnDelete').addEventListener('click', deleteEntry);
+
+    // ── v1.4.0: 한도 · 원탭 칩 · 내역 검색
+    $('#budgetTap').addEventListener('click', openBudgetSheet);
+    $('#budgetClose').addEventListener('click', function () { hideSheet($('#budgetSheet')); });
+    $('#btnBudgetSave').addEventListener('click', saveBudget);
+    $('#btnBudgetClear').addEventListener('click', clearBudget);
+    $('#bgAmount').addEventListener('input', function (ev) {
+      var digits = ev.target.value.replace(/[^0-9]/g, '').slice(0, 12);
+      bgDigits = digits.replace(/^0+(?=\d)/, '');
+      ev.target.value = bgDigits ? Number(bgDigits).toLocaleString('ko-KR') : '';
+      paintBudgetSheet();
+    });
+    $('#bgAmount').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); saveBudget(); }
+    });
+    $$('#bgPresets button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        bgDigits = String(Number(b.getAttribute('data-set')) || '');
+        $('#bgAmount').value = bgDigits ? Number(bgDigits).toLocaleString('ko-KR') : '';
+        paintBudgetSheet();
+      });
+    });
+
+    $('#q1Edit').addEventListener('click', function () {
+      chipsEdit = !chipsEdit;
+      renderEntryChips();
+    });
+    $('#qaOpen').addEventListener('click', function () { openEntrySheet(null, 'expense'); });
+
+    $('#btnSearch').addEventListener('click', openSearch);
+    $('#svBack').addEventListener('click', closeSearch);
+    $('#svInput').addEventListener('input', function (ev) {
+      sv.q = ev.target.value;
+      $('#svClear').hidden = !sv.q;
+      renderSearch();
+    });
+    $('#svInput').addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); ev.target.blur(); }
+    });
+    $('#svClear').addEventListener('click', function () {
+      sv.q = '';
+      $('#svInput').value = '';
+      $('#svClear').hidden = true;
+      renderSearch();
+      $('#svInput').focus();
+    });
+    $$('#svScope button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        sv.scope = b.getAttribute('data-scope');
+        renderSearch();
+      });
+    });
 
     // 메모
     var ta = $('#memoText');
@@ -1998,7 +2570,9 @@
 
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape') {
+        if (sv.open && !$$('.sheet').some(function (s) { return !s.hidden; })) { closeSearch(); return; }
         if (!$('#balanceSheet').hidden) hideSheet($('#balanceSheet'));
+        else if (!$('#budgetSheet').hidden) hideSheet($('#budgetSheet'));
         else if (!$('#entrySheet').hidden) hideSheet($('#entrySheet'));
         else if (!$('#fixedAddSheet').hidden) hideSheet($('#fixedAddSheet'));
         else if (!$('#fxAmtSheet').hidden) hideSheet($('#fxAmtSheet'));
