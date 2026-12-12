@@ -184,6 +184,8 @@
       kind:'repair', key:m.model, parts: part ? [part.key] : null,
       label: m.name + (part ? ' · ' + part.label : ''),
       stext: m.model + ' · ' + (p || note || '예상수리비 단가'),
+      /* v2213 — 모델 줄 아래에 이 기종의 핵심 스펙 한 줄(표에 없는 기종은 빈 값) */
+      spec: (window.__modelSpecLine ? window.__modelSpecLine(m.model) : ''),
       act:'바로 열기'
     };
   }
@@ -522,6 +524,7 @@
     rec.unshift({ kind:it.kind, key:it.key || '', q:it.q || '', sub:it.sub || '',
                   anchor:it.anchor || '',
                   parts: it.parts || null, label:it.label || '', stext:it.stext || '',
+                  spec: it.spec || '',
                   act: it.act || '', bcls:b.cls, btext:b.text, at:Date.now() });
     try{ localStorage.setItem(RECENT_KEY, JSON.stringify(rec.slice(0, 6))); }catch(e){}
   }
@@ -529,10 +532,12 @@
   /* ── 그리기 ── */
   function rowHtml(it, i, toks, prefix){
     var b = it.bcls ? { cls:it.bcls, text:it.btext } : badgeOf(it);
-    return '<button class="gs-row" type="button" role="option" id="' + (prefix || 'gsRow') + i + '" data-i="' + i + '" aria-selected="false">' +
+    var spec = it.spec || '';
+    return '<button class="gs-row' + (spec ? ' has-spec' : '') + '" type="button" role="option" id="' + (prefix || 'gsRow') + i + '" data-i="' + i + '" aria-selected="false">' +
       '<span class="gs-b ' + b.cls + '">' + esc(b.text) + '</span>' +
       '<span class="gs-t">' + hl(it.label, toks) + '</span>' +
       '<span class="gs-s">' + esc(it.stext || '') + '</span>' +
+      (spec ? '<span class="gs-spec">' + spec + '</span>' : '') +
       '<span class="gs-go">' + esc(it.act || '바로 열기') + '</span>' +
     '</button>';
   }
@@ -541,7 +546,7 @@
     for(i = 0; i < rec.length && items.length < 3; i++){
       items.push({ kind:rec[i].kind, key:rec[i].key, q:rec[i].q, sub:rec[i].sub, parts:rec[i].parts,
                    anchor:rec[i].anchor || '',
-                   label:rec[i].label, stext:rec[i].stext, act:rec[i].act,
+                   label:rec[i].label, stext:rec[i].stext, act:rec[i].act, spec:rec[i].spec,
                    bcls:rec[i].bcls, btext:rec[i].btext });
     }
     for(i = 0; i < DEFAULTS.length && items.length < 3; i++){

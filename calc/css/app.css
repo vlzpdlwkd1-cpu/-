@@ -6118,3 +6118,152 @@ body.nw-on .nw-wall{display:block;position:fixed;inset:0;z-index:0;pointer-event
     /* A4 — 종이 폭을 150mm 로 넓히고 글자도 함께 키움(칸 높이는 em 이라 같이 커집니다) */
     body.wb-print-a4 .wb-paper{width:150mm!important;font-size:18.5px!important}
   }
+
+/* ══════════════════════════════════════════════════════════════════
+   v2213 · 새 기능 2종 (2026-12-12 시안 → 앱 반영)
+   · 홈 `S/N · 보증 판별기`(.sg-*) · 02 `모델 핵심 스펙 띠`(.spc-*) · Ctrl+K 스펙 줄(.gs-spec)
+   · 기존 규칙은 덮지 않고 새 이름(.sg-* · .spc-* · .gs-spec)만 씁니다.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ══════════ 시안 1 · 홈 `S/N · 보증 판별기` ══════════
+   기존 착하기간 칸(.hs-wt)의 머리 줄·복사 버튼·색을 그대로 쓰고,
+   그 아래에 S/N 입력 + 제조년월 배지 + 결과 4줄을 이어 붙입니다. */
+#page-home .hs-wt.sg{padding:5px 9px 6px;margin-top:8px}
+#page-home .hs-wt.sg .hs-wt-h{gap:5px}
+#page-home .hs-wt.sg .sg-hint{
+  flex:1 1 auto;min-width:0;margin-left:1px;
+  font-size:9px;font-weight:700;letter-spacing:-.03em;color:var(--ink-faint);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* ── 입력 두 칸 (S/N · 개통일) — 개통일은 390·360 에서도 날짜가 잘리지 않게 150px ── */
+#page-home .sg-in{display:flex;gap:5px;margin-top:5px}
+#page-home .sg-fld{
+  display:flex;align-items:center;gap:4px;min-width:0;height:25px;padding:0 6px;
+  border:1px solid rgba(30,86,196,.22);border-radius:7px;background:#fff;
+  box-shadow:inset 0 1px 2px rgba(24,52,110,.03);
+}
+#page-home .sg-fld.sn{flex:1 1 auto}
+#page-home .sg-fld.dt{flex:0 0 150px}
+#page-home .sg-fld:focus-within{border-color:rgba(30,86,196,.55);box-shadow:0 0 0 3px rgba(30,86,196,.10)}
+#page-home .sg-lb{flex:none;font-size:8.5px;font-weight:900;letter-spacing:.02em;color:#8090A8}
+#page-home .sg-inp{
+  flex:1 1 auto;min-width:0;width:100%;height:23px;padding:0;border:0;background:transparent;
+  color:var(--ink);font:inherit;font-size:11px;font-weight:800;letter-spacing:.01em;
+  font-variant-numeric:tabular-nums;color-scheme:light;
+}
+#page-home .sg-inp:focus{outline:none}
+#page-home .sg-inp::placeholder{font-weight:700;color:#A9B6C9;letter-spacing:-.01em}
+#page-home .sg-fld.dt .sg-inp{font-size:10px;letter-spacing:-.03em;font-weight:800}
+#page-home .sg-fld.dt .sg-inp::-webkit-calendar-picker-indicator{opacity:.5;margin:0;transform:scale(.8)}
+#page-home .sg-clr{
+  flex:none;width:16px;height:16px;padding:0;border:0;border-radius:50%;
+  background:rgba(30,86,196,.09);color:#7087A6;font:inherit;font-size:9px;font-weight:900;line-height:1;
+  display:grid;place-items:center;
+}
+#page-home .sg-clr:active{background:rgba(30,86,196,.18)}
+
+/* ── S/N 해독 결과 배지 + 근거 한 줄 ── */
+#page-home .sg-dec{display:flex;align-items:center;gap:5px;margin-top:5px;min-width:0}
+#page-home .sg-badge{
+  flex:none;padding:1px 7px;border-radius:999px;
+  background:#E8F0FE;color:#1D4ED8;font-size:9.5px;font-weight:900;letter-spacing:-.02em;
+  white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(37,99,235,.20);
+}
+#page-home .sg-badge b{font-weight:900}
+#page-home .sg-legend{
+  flex:1 1 auto;min-width:0;font-size:8.5px;font-weight:700;letter-spacing:-.02em;
+  color:#93A3B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* ── 결과 4줄 ── */
+#page-home .sg-rows{
+  margin-top:3px;padding-top:1px;
+  border-top:1px dashed rgba(30,86,196,.16);
+}
+#page-home .sg-row{
+  display:flex;align-items:center;gap:6px;min-height:19px;padding:0;
+  border-bottom:1px dashed rgba(30,86,196,.09);
+}
+#page-home .sg-row:last-child{border-bottom:0}
+#page-home .sg-k{
+  flex:none;display:flex;align-items:center;gap:3px;
+  font-size:10.5px;font-weight:800;letter-spacing:-.03em;color:var(--ink-2);
+}
+#page-home .sg-k i{
+  font-style:normal;padding:0 4px;border-radius:5px;
+  background:rgba(30,86,196,.09);color:#4E71A8;font-size:8.5px;font-weight:900;letter-spacing:0;
+}
+#page-home .sg-v{
+  margin-left:auto;flex:none;display:flex;align-items:baseline;gap:3px;
+  font-size:11px;font-weight:700;letter-spacing:-.03em;color:var(--ink-2);
+  font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+#page-home .sg-v b{font-weight:900;color:var(--ink)}
+#page-home .sg-v em{font-style:normal;font-weight:700;color:#93A3B8;font-size:9.5px}
+
+/* 기간 지난 줄 — 흐리게, '만료'는 회색 꼬리표 */
+#page-home .sg-row.over .sg-k{color:#7C8AA0}
+#page-home .sg-row.over .sg-v{color:#8D99AB}
+#page-home .sg-row.over .sg-v em{color:#A6B1C2}
+
+/* 삼케플 줄 — 한 카드 안에서 유일하게 강조(크림 바탕 + D-day 배지) */
+#page-home .sg-row.key{
+  margin:2px -5px;padding:1px 5px;border-bottom:0;border-radius:7px;
+  background:linear-gradient(90deg,#FFF6E6,#FFFCF6);
+  box-shadow:inset 0 0 0 1px rgba(196,132,29,.22);
+}
+#page-home .sg-row.key .sg-k{color:#8A5E10}
+#page-home .sg-row.key .sg-k i{background:rgba(196,132,29,.14);color:#8A5E10}
+#page-home .sg-row.key .sg-v{color:#7A5510}
+#page-home .sg-row.key .sg-v b{color:#5C3E06}
+#page-home .sg-row.key u{
+  text-decoration:none;margin-left:2px;padding:1px 5px;border-radius:999px;
+  background:#C4841D;color:#fff;font-size:8.5px;font-weight:900;letter-spacing:0;
+  box-shadow:0 1px 3px -1px rgba(140,92,14,.5);
+}
+
+/* ── 아래 안내 — 한 문장으로 흐르게(keep-all) ── */
+#page-home .sg-foot{
+  margin-top:3px;font-size:9px;font-weight:700;letter-spacing:-.025em;
+  line-height:1.3;color:var(--ink-faint);display:block;word-break:keep-all;
+}
+#page-home .sg-foot b{font-weight:900;color:#6B7C95}
+
+/* S/N만 넣은 상태 — 아직 못 채운 줄은 점선 안내로 */
+#page-home .sg-row.todo .sg-v{color:#8D99AB}
+#page-home .sg-need{
+  margin-top:5px;padding:4px 7px;border-radius:8px;
+  border:1px dashed rgba(30,86,196,.26);background:rgba(30,86,196,.04);
+  font-size:9.5px;font-weight:700;letter-spacing:-.02em;color:#5B6E8B;line-height:1.35;
+  word-break:keep-all;
+}
+#page-home .sg-need b{font-weight:900;color:#1D4ED8}
+
+/* 좁은 창(≤430px) — 앱과 같은 눈금으로 한 단계 줄입니다 */
+@media (max-width:430px){
+  #page-home .sg-hint{display:none}
+  #page-home .sg-inp{font-size:10.5px}
+  #page-home .sg-k{font-size:10px}
+  #page-home .sg-v{font-size:10.5px}
+}
+
+/* ══════════ 시안 2 · 02 예상수리비 `모델 핵심 스펙 한 줄` ══════════
+   모델 선택 줄 바로 아래, 저장용량 칩(.rp-caps) 위에 한 줄로 붙습니다.
+   (탭 id 대신 고유 클래스만 — 새 규칙이 다른 탭으로 새지 않게) */
+.spc{flex:none;display:flex;align-items:center;gap:6px;min-width:0;margin:1px 0 2px;padding:4px 8px;border-radius:10px;
+  background:linear-gradient(180deg,#F8FBFF,#EEF5FE);border:1px solid rgba(30,86,196,.16);box-shadow:inset 0 1px 0 #fff}
+.spc-tag{flex:none;padding:1px 6px;border-radius:6px;background:#1E56C4;color:#fff;font-size:8.5px;font-weight:900;letter-spacing:.02em}
+.spc-line{flex:1 1 auto;min-width:0;display:block;font-size:10.5px;font-weight:700;letter-spacing:-.03em;color:var(--ink-dim);line-height:1.5}
+.spc-line b{font-weight:900;color:var(--ink-2)}
+.spc-line .ok{font-style:normal;font-weight:900;color:#1F7A4D;margin-left:1px}
+.spc-line .no{font-style:normal;font-weight:900;color:#B3453A;margin-left:1px}
+.spc-line .d{color:#B7C3D4;margin:0 5px;font-weight:700}
+
+/* ── Ctrl+K 통합검색 결과 — 모델 줄 아래 스펙 한 줄 ── */
+.gs .gs-row.has-spec{grid-template-areas:"b t go" ". s go" ". p go"}
+.gs .gs-res .gs-spec{grid-area:p;display:block;margin-top:2px;font-size:9.5px;font-weight:700;letter-spacing:-.03em;color:#5F7089;line-height:1.4}
+.gs .gs-res .gs-spec b{font-weight:900;color:#4A5A73}
+.gs .gs-res .gs-spec .ok{font-style:normal;font-weight:900;color:#1F7A4D}
+.gs .gs-res .gs-spec .no{font-style:normal;font-weight:900;color:#B3453A}
+.gs .gs-res .gs-spec .d{color:#C2CBD8;margin:0 4px}
