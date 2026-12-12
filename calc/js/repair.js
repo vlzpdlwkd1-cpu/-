@@ -8,6 +8,7 @@
   var errEl  = document.getElementById('rpError');
   var retryEl = document.getElementById('rpRetry');
   var REPAIR_PRICES = [];      /* data/repair-prices.json (v74) */
+  var MODEL_SPECS = {};        /* data/model-specs.json (v2213) */
 
   function boot(list){
     REPAIR_PRICES = list;
@@ -130,8 +131,44 @@
   var elNet = document.getElementById('rpNet');
   var elCpNote = document.getElementById('rpCpNote');
   var elTotal = document.getElementById('rpTotal');
+  var elSpec = document.getElementById('rpSpec');
   var elCombo = document.getElementById('rpCombo');
   var elToast = document.getElementById('rpToast');
+
+  /* ══════════ v2213 · 모델 핵심 스펙 띠 (data/model-specs.json) ══════════
+     · 모델을 고르면 모델 줄 바로 아래에 한 줄로 붙습니다(시안 2).
+     · 표에 없는 기종은 띠를 아예 그리지 않습니다 — 모르는 값을 지어내지 않습니다.
+     · 스펙 한 줄 만드는 함수는 Ctrl+K 통합검색(js/search.js)과 함께 씁니다(window.__modelSpecLine). */
+  function specOf(code){ return (code && MODEL_SPECS[code]) || null; }
+  function specWatt(w){
+    w = Number(w) || 0;
+    if(w >= 45) return '초고속 <b>' + w + 'W</b>';
+    if(w >= 25) return '고속 ' + w + 'W';
+    return w ? (w + 'W') : '';
+  }
+  function specLineHtml(s){
+    if(!s) return '';
+    var parts = [];
+    if(s.year) parts.push('<b>' + s.year + '년</b> 출시');
+    parts.push('eSIM ' + (s.esim ? '<span class="ok">○</span>' : '<span class="no">✕</span>'));
+    parts.push((!s.water || s.water === '미지원') ? '방수 <span class="no">✕</span>'
+                                                  : '<b>' + tx(s.water) + '</b> 방수');
+    parts.push('무선충전 ' + (s.wireless ? '<span class="ok">○</span>' : '<span class="no">✕</span>'));
+    var watt = specWatt(s.watt);
+    if(watt) parts.push(watt);
+    (s.feat || []).forEach(function(f){ parts.push('<b>' + tx(f) + '</b>'); });
+    return parts.join('<span class="d">·</span>');
+  }
+  function renderSpec(){
+    if(!elSpec) return;
+    var s = specOf(model && model.model);
+    if(!s){ elSpec.hidden = true; elSpec.innerHTML = ''; return; }
+    elSpec.hidden = false;
+    elSpec.innerHTML = '<div class="spc" role="group" aria-label="모델 핵심 스펙"' +
+      ' title="삼성전자 공식 제원 기준 · eSIM 은 국내 모델 기준">' +
+      '<span class="spc-tag">스펙</span>' +
+      '<span class="spc-line">' + specLineHtml(s) + '</span></div>';
+  }
 
   function won(n){ return (n||0).toLocaleString('ko-KR'); }
   function mbKeys(m){ return Object.keys(m.mb || {}); }
@@ -200,6 +237,7 @@
     /* 계열 */
     [].forEach.call(elSer.children, function(b){ b.classList.toggle('on', b.dataset.ser===selSeries); });
     renderPins();
+    renderSpec();
 
     /* 용량 칩 */
     var caps = model ? capsOf(model) : [];
@@ -1326,6 +1364,17 @@
       cuts: cuts
     };
   };
+
+  /* v2213 — 모델 스펙 표는 단가표와 따로 받아 옵니다(느려도 수리비 화면을 막지 않음).
+     Ctrl+K 검색(js/search.js)은 이 고리로 스펙 한 줄을 함께 보여 줍니다. */
+  window.__modelSpecLine = function(code){ return specLineHtml(specOf(code)); };
+  window.__modelSpec = function(code){ return specOf(code); };
+  if(window.SB && SB.get){
+    SB.get('model-specs').then(function(d){
+      MODEL_SPECS = (d && d.models) || (d && !d.meta ? d : {}) || {};
+      renderSpec();
+    }).catch(function(){ /* 스펙 표가 없으면 띠만 빠집니다 */ });
+  }
 
   /* 단가표가 준비됐다고 알립니다 — 모바일 퀵 뷰(js/quickview.js)가 이때 처음 금액을 그립니다. */
   try{ document.dispatchEvent(new Event('repair:ready')); }catch(e){}

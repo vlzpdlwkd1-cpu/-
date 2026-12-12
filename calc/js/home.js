@@ -500,34 +500,163 @@
     var card = page.querySelector('.hcard[aria-label="오늘 챙길 일정과 해피콜"]');
     if(!card || !schedBox) return null;
     wtBox = document.createElement('div');
-    wtBox.className = 'hs-wt';
+    wtBox.className = 'hs-wt sg';
     wtBox.id = 'homeWarranty';
     wtBox.setAttribute('role', 'group');
+    wtBox.setAttribute('aria-label', 'S/N 제조년월 · 보증 · 삼케플 판별기');
+    /* v2213 — 시안(2026-12-12) 그대로: 머리 줄 + S/N·개통일 두 칸 + 해독 배지 + 결과 4줄.
+       기존 착하기간 계산(wtCalc · wtEnd · 공휴일)은 그대로 쓰고, 그 아래에 삼케플 60일 ·
+       배터리·액세서리 1년 · 본체 2년을 더합니다. */
     wtBox.innerHTML =
       '<div class="hs-wt-h">' +
         '<span class="hs-wt-ic">' + WT_IC + '</span>' +
-        '<span class="hs-wt-lb">착하기간</span>' +
-        '<span class="hs-wt-pill" hidden></span>' +
-        '<span class="hs-wt-cap"></span>' +
-        '<span class="hs-wt-in-b">' +
-          '<input class="hs-wt-in" type="date" aria-label="개통일(구입일) 선택">' +
-          '<button class="hs-wt-x" type="button" aria-label="개통일 지우기" hidden>✕</button>' +
-        '</span>' +
-        '<button class="hs-wt-cp" type="button" id="homeWarrantyCopy" aria-label="착하기간 복사">📋 복사</button>' +
+        '<span class="hs-wt-lb">S/N · 보증 판별기</span>' +
+        '<span class="sg-hint">제조년월 → 착하기간 · 삼케플 · 무상보증</span>' +
+        '<button class="hs-wt-cp" type="button" id="homeWarrantyCopy" aria-label="판별 결과 복사">📋 복사</button>' +
       '</div>' +
-      '<div class="hs-wt-main" aria-live="polite"></div>' +
-      '<div class="hs-wt-foot"><span class="hs-wt-f1"></span><span class="hs-wt-f2"></span></div>';
+      '<div class="sg-in">' +
+        '<label class="sg-fld sn">' +
+          '<span class="sg-lb">S/N</span>' +
+          '<input class="sg-inp" id="snInput" type="text" spellcheck="false" autocomplete="off" ' +
+            'inputmode="text" maxlength="20" placeholder="S/N 11자리" aria-label="제품 시리얼 번호(11자리)">' +
+          '<button class="sg-clr" type="button" id="snClear" aria-label="S/N 지우기" hidden>✕</button>' +
+        '</label>' +
+        '<label class="sg-fld dt">' +
+          '<span class="sg-lb">개통일</span>' +
+          '<input class="sg-inp" id="actDateInput" type="date" aria-label="개통일(구입일)">' +
+        '</label>' +
+      '</div>' +
+      '<div class="sg-dec" id="snDecode" hidden><span class="sg-badge"></span><span class="sg-legend"></span></div>' +
+      '<div class="sg-rows" id="wtRows"></div>' +
+      '<div class="sg-foot" id="wtFoot"><b>개통일을 비우면</b> S/N 제조일 기준으로 판별해요 · 막날이 일·공휴일이면 다음 영업일</div>' +
+      '<div class="sg-need" id="wtNeed" hidden></div>';
     card.appendChild(wtBox);        /* 일정 목록(#homeSched) 바로 아래 = 카드 맨 아래 */
-    var inp = wtBox.querySelector('.hs-wt-in');
-    var x = wtBox.querySelector('.hs-wt-x');
-    var cp = wtBox.querySelector('.hs-wt-cp');
-    if(inp){
-      inp.addEventListener('change', renderWarranty);
-      inp.addEventListener('input', renderWarranty);
+
+    var snIn = document.getElementById('snInput');
+    var dtIn = document.getElementById('actDateInput');
+    var clr = document.getElementById('snClear');
+    var cp = document.getElementById('homeWarrantyCopy');
+    if(snIn){
+      snIn.value = snLs(SN_KEY);
+      snIn.addEventListener('input', function(){ snSave(SN_KEY, snIn.value); renderWarranty(); });
+      snIn.addEventListener('change', function(){ snSave(SN_KEY, snIn.value); renderWarranty(); });
     }
-    if(x) x.addEventListener('click', function(){ if(inp) inp.value = ''; renderWarranty(); });
+    if(dtIn){
+      dtIn.value = snLs(ACT_KEY);
+      dtIn.addEventListener('input', function(){ snSave(ACT_KEY, dtIn.value); renderWarranty(); });
+      dtIn.addEventListener('change', function(){ snSave(ACT_KEY, dtIn.value); renderWarranty(); });
+    }
+    if(clr) clr.addEventListener('click', function(){
+      if(snIn){ snIn.value = ''; snSave(SN_KEY, ''); }
+      renderWarranty();
+      if(snIn) snIn.focus();
+    });
     if(cp) cp.addEventListener('click', function(){ wtCopy(); });
     return wtBox;
+  }
+
+  /* ══════════ v2213 · S/N 해독 ══════════
+     · 11자리 S/N: 4번째 = 제조연도(W 2023 … Z 2026), 5번째 = 제조월(1~9, A 10, B 11, C 12),
+       2~3번째 = 제조공장(3C · 37 · 58 한국 / 5C · FC 베트남 / Z8 인도).
+     · 뒤 두 글자(연도·월)만 넣어도 같은 규칙으로 읽습니다.
+     · 표에 없는 글자는 지어내지 않고 '생산지 미확인'으로 둡니다. */
+  var SN_YEAR = { W:2023, X:2024, Y:2025, Z:2026, T:2022, R:2021, N:2020, M:2019, K:2018 };
+  var SN_PLANT = { '3C':'한국', '37':'한국', '58':'한국', '5C':'베트남', 'FC':'베트남', 'Z8':'인도' };
+  var SN_KEY = 'sangteol.home.sn.v1', ACT_KEY = 'sangteol.home.act.v1';
+  function snMonth(ch){
+    if(!ch) return null;
+    if(ch >= '1' && ch <= '9') return +ch;
+    if(ch === 'A') return 10;
+    if(ch === 'B') return 11;
+    if(ch === 'C') return 12;
+    return null;
+  }
+  function snParse(raw){
+    var s = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    var o = { raw:s, len:s.length, year:null, month:null, plant:'', plantName:'',
+              yearCh:'', monthCh:'', ok:false };
+    if(s.length >= 5){
+      o.yearCh = s.charAt(3); o.monthCh = s.charAt(4); o.plant = s.substr(1, 2);
+      o.year = SN_YEAR[o.yearCh] || null;
+      o.month = snMonth(o.monthCh);
+    } else if(s.length === 2){
+      o.yearCh = s.charAt(0); o.monthCh = s.charAt(1);
+      o.year = SN_YEAR[o.yearCh] || null;
+      o.month = snMonth(o.monthCh);
+    }
+    if(o.plant) o.plantName = SN_PLANT[o.plant] || '';
+    o.ok = !!(o.year && o.month);
+    return o;
+  }
+  function snLs(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
+  function snSave(k, v){ try{ if(v) localStorage.setItem(k, v); else localStorage.removeItem(k); }catch(e){} }
+
+  /* 날짜 더하기 — 월·연 단위는 달력 그대로, 만료일은 하루 앞으로 당깁니다 */
+  function addDays(d, n){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+  function addYears(d, n){ return new Date(d.getFullYear() + n, d.getMonth(), d.getDate()); }
+  function minusDay(d){ return addDays(d, -1); }
+
+  /* 한 번에 계산 — 개통일이 있으면 개통일 기준, 없으면 S/N 제조월 말일 기준 */
+  function wtSpan(pick, sn){
+    var r = { pick: pick || null, sn: sn, fromSn: false, base: null,
+              wt: null, care: null, bat: null, body: null };
+    if(pick){
+      r.wt = wtCalc(pick);
+      r.care = addDays(pick, 59);            /* 개통일 = 1일째 → 60일째 되는 날 마감 */
+      r.bat = minusDay(addYears(pick, 1));   /* 배터리·액세서리 1년 */
+      r.body = minusDay(addYears(pick, 2));  /* 본체 무상보증 2년 */
+    } else if(sn && sn.ok){
+      r.fromSn = true;
+      r.base = new Date(sn.year, sn.month, 0);   /* 제조월 말일 */
+      r.bat = minusDay(addYears(r.base, 1));
+      r.body = minusDay(addYears(r.base, 2));
+    }
+    return r;
+  }
+  function wtLeft(d){ return dayNum(d) - dayNum(startOfDay(new Date())); }
+  function wtYMD(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function wtYM(d){ return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월'; }
+
+  /* 결과 4줄 — 시안 1 그대로(삼케플 줄만 크림 바탕 + D-day 배지) */
+  function wtPeriodRow(k, tag, d, fromSn){
+    if(!d) return '<div class="sg-row todo"><span class="sg-k">' + k + ' <i>' + tag + '</i></span>' +
+                  '<span class="sg-v">S/N 필요</span></div>';
+    var left = wtLeft(d);
+    var val = fromSn ? ('~' + wtYM(d)) : ('~' + wtYMD(d));
+    var tail = left < 0 ? '<em>만료</em>' : (fromSn ? '<em>제조일 기준</em>' : '<em>' + left + '일 남음</em>');
+    return '<div class="sg-row' + (left < 0 ? ' over' : '') + '"><span class="sg-k">' + k + ' <i>' + tag + '</i></span>' +
+           '<span class="sg-v">' + val + ' ' + tail + '</span></div>';
+  }
+  function wtRowsHtml(pick, sn){
+    var R = wtSpan(pick, sn), h = '', careLeft;
+    if(pick){
+      var w = R.wt;
+      if(w.over) h += '<div class="sg-row over"><span class="sg-k">착하기간 <i>14일</i></span>' +
+                      '<span class="sg-v">만료 <em>' + wtMD(w.exp) + ' 종료</em></span></div>';
+      else h += '<div class="sg-row"><span class="sg-k">착하기간 <i>14일</i></span>' +
+                '<span class="sg-v"><b>' + wtMD(w.exp) + '</b>까지 <em>' +
+                (w.left === 0 ? '오늘 마감' : 'D-' + w.left) + '</em></span></div>';
+    } else {
+      h += '<div class="sg-row todo"><span class="sg-k">착하기간 <i>14일</i></span>' +
+           '<span class="sg-v">개통일 필요</span></div>';
+    }
+    if(pick){
+      careLeft = wtLeft(R.care);
+      if(careLeft < 0){
+        h += '<div class="sg-row over"><span class="sg-k">삼케플 가입 <i>60일</i></span>' +
+             '<span class="sg-v">' + wtMD(R.care) + ' 마감 <em>가입 종료</em></span></div>';
+      } else {
+        h += '<div class="sg-row key"><span class="sg-k">삼케플 가입 <i>60일</i></span>' +
+             '<span class="sg-v"><b>' + wtMD(R.care) + '</b> 마감 <u>' +
+             (careLeft === 0 ? 'D-DAY' : 'D-' + careLeft) + '</u></span></div>';
+      }
+    } else {
+      h += '<div class="sg-row todo"><span class="sg-k">삼케플 가입 <i>60일</i></span>' +
+           '<span class="sg-v">개통일 필요</span></div>';
+    }
+    h += wtPeriodRow('배터리·액세서리', '1년', R.bat, R.fromSn);
+    h += wtPeriodRow('본체 무상보증', '2년', R.body, R.fromSn);
+    return h;
   }
 
   /* ══════════ v227 · [📋 복사] — 현장·전산에 바로 붙여넣는 한 줄 ══════════
@@ -551,12 +680,19 @@
       document.execCommand('copy'); document.body.removeChild(ta); done();
     }catch(e){ wtToast('복사가 막혔어요 — 길게 눌러 복사하세요', 2600); }
   }
+  /* v2213 — 복사 문구: S/N 해독 · 착하기간 · 삼케플 60일 · 배터리 1년 · 본체 2년 */
   function wtCopyText(){
     var box = document.getElementById('homeWarranty');
     if(!box) return '';
-    var inp = box.querySelector('.hs-wt-in');
-    var pick = inp ? wtParse(inp.value) : null;
-    var r = wtCalc(pick), p = wtPill(r), s;
+    var snIn = box.querySelector('#snInput'), dtIn = box.querySelector('#actDateInput');
+    var sn = snParse(snIn ? snIn.value : '');
+    var pick = dtIn ? wtParse(dtIn.value) : null;
+    var r = wtCalc(pick), p = wtPill(r), s, out = [];
+    var R = wtSpan(pick, sn);
+    if(sn.ok){
+      out.push('[S/N] ' + sn.raw + ' · ' + sn.year + '년 ' + sn.month + '월' +
+               (sn.plantName ? ' ' + sn.plantName + '(' + sn.plant + ') 생산' : ''));
+    }
     if(pick){
       s = '[착하기간] ' + wtDotW(r.exp) + (r.over ? '까지였음' : '까지') +
           ' (개통일 ' + wtDotW(pick) + ' 기준 · 개통 +14일';
@@ -568,7 +704,21 @@
       s = '[착하기간] 오늘 기준 ' + wtDotW(r.first) + ' 이후 개통건까지 가능' +
           ' (개통 +14일 · 막날이 일·공휴일이면 다음 영업일)';
     }
-    return s;
+    out.push(s);
+    if(pick){
+      out.push('[삼케플] ' + wtDotW(R.care) + ' 마감 (개통일 포함 60일 · ' +
+               (wtLeft(R.care) < 0 ? '가입 기간 지남' : 'D-' + wtLeft(R.care)) + ')');
+      out.push('[배터리·액세서리] ~' + wtDotW(R.bat) + ' (' +
+               (wtLeft(R.bat) < 0 ? '기간 지남' : wtLeft(R.bat) + '일 남음') + ')');
+      out.push('[본체 무상보증] ~' + wtDotW(R.body) + ' (' +
+               (wtLeft(R.body) < 0 ? '기간 지남' : wtLeft(R.body) + '일 남음') + ')');
+    } else if(sn.ok){
+      out.push('[배터리·액세서리] ~' + wtYM(R.bat) + ' (S/N 제조월 말일 기준 · ' +
+               (wtLeft(R.bat) < 0 ? '기간 지남' : '대략 ' + wtLeft(R.bat) + '일 남음') + ')');
+      out.push('[본체 무상보증] ~' + wtYM(R.body) + ' (S/N 제조월 말일 기준 · ' +
+               (wtLeft(R.body) < 0 ? '기간 지남' : '대략 ' + wtLeft(R.body) + '일 남음') + ')');
+    }
+    return out.join('\n');
   }
   function wtCopy(){
     var t = wtCopyText();
@@ -590,42 +740,46 @@
   function renderWarranty(){
     var box = wtBoxEl();
     if(!box) return;
-    var inp = box.querySelector('.hs-wt-in');
-    var pillEl = box.querySelector('.hs-wt-pill');
-    var mainEl = box.querySelector('.hs-wt-main');
-    var footEl = box.querySelector('.hs-wt-foot');
-    var xEl = box.querySelector('.hs-wt-x');
-    var pick = inp ? wtParse(inp.value) : null;
-    if(xEl) xEl.hidden = !pick;
-    var r = wtCalc(pick), p = wtPill(r), main, cap, capLong, note = '';
-    if(pick){
-      /* 고른 날짜는 입력칸에 그대로 보이므로 머리 설명에는 기준만 적습니다 */
-      main = '<b>' + esc(wtMDW(r.exp)) + '</b>' + (r.over ? '까지였음' : '까지 가능');
-      cap = r.rolled ? '휴일 이월' : '개통 +14일';
-      capLong = r.rolled ? ('휴일 이월 — 원래 ' + wtMDW(r.raw) + ' 마감') : '개통 +14일';
-      if(r.future) note = '오늘보다 뒤 날짜예요';
-      if(r.unknown) note += (note ? ' · ' : '') + '2028년 공휴일 미반영';
-    } else {
-      main = '오늘 기준 <b>' + esc(wtMDW(r.first)) + '</b> 이후 개통건까지 가능';
-      cap = '개통 +14일 · 휴일 이월';
-      capLong = '개통 +14일 · 휴일이면 다음 영업일';
+    var snIn = box.querySelector('#snInput'), dtIn = box.querySelector('#actDateInput');
+    var sn = snParse(snIn ? snIn.value : '');
+    var pick = dtIn ? wtParse(dtIn.value) : null;
+    var clr = box.querySelector('#snClear');
+    if(clr) clr.hidden = !(snIn && snIn.value);
+
+    /* 해독 배지 — 예) 2025년 10월 · 한국(3C) 생산 / 4자리 Y=2025 · 5자리 A=10월 · 2·3자리 3C=한국 */
+    var dec = box.querySelector('#snDecode');
+    var badge = box.querySelector('.sg-badge'), legend = box.querySelector('.sg-legend');
+    if(dec) dec.hidden = !sn.ok;
+    if(sn.ok){
+      var bTxt = '<b>' + sn.year + '년 ' + sn.month + '월</b>';
+      if(sn.plant) bTxt += ' · ' + (sn.plantName ? (esc(sn.plantName) + '(' + esc(sn.plant) + ') 생산')
+                                                : ('생산지 ' + esc(sn.plant)));
+      if(badge) badge.innerHTML = bTxt;
+      var lTxt = '4자리 ' + esc(sn.yearCh) + '=' + sn.year + ' · 5자리 ' + esc(sn.monthCh) + '=' + sn.month + '월';
+      if(sn.plantName) lTxt += ' · 2·3자리 ' + esc(sn.plant) + '=' + esc(sn.plantName);
+      if(legend) legend.textContent = lTxt;
     }
-    if(mainEl) mainEl.innerHTML = main;
-    var capEl = box.querySelector('.hs-wt-cap');
-    if(capEl) capEl.textContent = cap;
-    var f1 = box.querySelector('.hs-wt-f1'), f2 = box.querySelector('.hs-wt-f2');
-    if(f1) f1.textContent = capLong;
-    if(f2) f2.textContent = note;
-    if(footEl) footEl.setAttribute('data-note', note ? '1' : '0');
-    if(pillEl){
-      pillEl.className = 'hs-wt-pill' + p.cls;
-      pillEl.textContent = p.txt;
-      pillEl.hidden = !p.txt;
+
+    var rowsEl = box.querySelector('#wtRows');
+    if(rowsEl) rowsEl.innerHTML = wtRowsHtml(pick, sn);
+
+    /* 개통일이 비어 있으면 '개통일을 넣으면 …' 안내로 바꿉니다(시안 1b) */
+    var need = box.querySelector('#wtNeed'), foot = box.querySelector('#wtFoot');
+    if(need){
+      need.hidden = !!pick;
+      if(!pick) need.innerHTML = sn.ok
+        ? '개통일을 넣으면 <b>착하기간·삼케플</b>까지 한 번에 나와요'
+        : 'S/N과 <b>개통일</b>을 넣으면 착하기간·삼케플·무상보증을 한 번에 판별해요';
     }
-    box.setAttribute('aria-label', '착하기간 — ' + (main + ' · ' + cap + (note ? ' · ' + note : '')).replace(/<[^>]+>/g, ''));
+    if(foot) foot.hidden = !!pick ? false : true;
+
+    var R = wtSpan(pick, sn);
+    var aria = 'S/N · 보증 판별기 — ' + (sn.ok ? (sn.year + '년 ' + sn.month + '월 생산') : 'S/N 미입력') +
+               (pick ? (' · 개통일 ' + wtKey(pick) + ' · 착하기간 ' + wtMD(R.wt.exp) + '까지') : ' · 개통일 미입력');
+    box.setAttribute('aria-label', aria);
   }
 
-  /* 검증·디버그용 (v215) — 화면 없이도 같은 계산을 부를 수 있게 둡니다 */
+  /* 검증·디버그용 (v215 · v2213) — 화면 없이도 같은 계산을 부를 수 있게 둡니다 */
   window.__homeWarranty = {
     calc: function(key){
       var pick = key ? wtParse(key) : null;
@@ -637,20 +791,38 @@
                left: r.left, over: r.over, future: r.future, unknown: r.unknown, rolled: r.rolled,
                pill: p.txt, pillCls: p.cls };
     },
+    /* v2213 — S/N 해독 · 삼케플/배터리/본체 만료일(검증용) */
+    sn: function(v){
+      var s = snParse(v);
+      return { raw: s.raw, year: s.year, month: s.month, plant: s.plant, plantName: s.plantName,
+               yearCh: s.yearCh, monthCh: s.monthCh, ok: s.ok };
+    },
+    span: function(key, snRaw){
+      var pick = key ? wtParse(key) : null;
+      var R = wtSpan(pick, snParse(snRaw || ''));
+      var o = { fromSn: R.fromSn, base: R.base ? wtKey(R.base) : null };
+      ['care', 'bat', 'body'].forEach(function(k){
+        o[k] = R[k] ? wtKey(R[k]) : null;
+        o[k + 'Left'] = R[k] ? wtLeft(R[k]) : null;
+      });
+      return o;
+    },
     state: function(){
       var box = document.getElementById('homeWarranty');
       if(!box) return null;
-      var inp = box.querySelector('.hs-wt-in'), pill = box.querySelector('.hs-wt-pill');
-      var capEl = box.querySelector('.hs-wt-cap');
-      return { value: inp ? inp.value : '', main: (box.querySelector('.hs-wt-main') || {}).textContent || '',
-               cap: capEl ? capEl.textContent : '',
-               note: (box.querySelector('.hs-wt-f2') || {}).textContent || '',
-               foot1: (box.querySelector('.hs-wt-f1') || {}).textContent || '',
-               footShown: !!box.querySelector('.hs-wt-foot') && getComputedStyle(box.querySelector('.hs-wt-foot')).display !== 'none',
-               capShown: !!capEl && getComputedStyle(capEl).display !== 'none',
-               pill: pill && !pill.hidden ? (pill.textContent || '') : '',
-               pillCls: pill ? String(pill.className || '').replace('hs-wt-pill', '').trim() : '',
-               xHidden: !!box.querySelector('.hs-wt-x') && box.querySelector('.hs-wt-x').hidden,
+      var snIn = box.querySelector('#snInput'), dtIn = box.querySelector('#actDateInput');
+      var dec = box.querySelector('#snDecode'), need = box.querySelector('#wtNeed');
+      var rows = [].map.call(box.querySelectorAll('#wtRows .sg-row'), function(r){
+        return { k: (r.querySelector('.sg-k') || {}).textContent || '',
+                 v: (r.querySelector('.sg-v') || {}).textContent || '',
+                 cls: String(r.className || '').replace('sg-row', '').trim() };
+      });
+      return { sn: snIn ? snIn.value : '', act: dtIn ? dtIn.value : '',
+               decode: dec && !dec.hidden ? (box.querySelector('.sg-badge') || {}).textContent || '' : '',
+               legend: dec && !dec.hidden ? (box.querySelector('.sg-legend') || {}).textContent || '' : '',
+               rows: rows,
+               need: need && !need.hidden ? (need.textContent || '') : '',
+               brand: (box.querySelector('.hs-wt-lb') || {}).textContent || '',
                copyShown: !!box.querySelector('.hs-wt-cp') && getComputedStyle(box.querySelector('.hs-wt-cp')).display !== 'none',
                aria: box.getAttribute('aria-label') || '' };
     },
