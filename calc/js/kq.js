@@ -11,9 +11,11 @@
 
   var elOpenC = document.getElementById('kqCharge');
   var elOpenM = document.getElementById('kqModel');
+  var elOpenW = document.getElementById('kqWater');
   var boxC = document.getElementById('kqCM');
   var boxM = document.getElementById('kqMM');
-  if(!elOpenC || !elOpenM || !boxC || !boxM) return;
+  var boxW = document.getElementById('kqWM');
+  if(!elOpenC || !elOpenM || !elOpenW || !boxC || !boxM || !boxW) return;
 
   /* ══════════ 공통 ══════════ */
   function esc(s){
@@ -69,13 +71,14 @@
   function closeBox(box){
     box.hidden = true;
     if(opened === box) opened = null;
-    [elOpenC, elOpenM].forEach(function(b){ if(b) b.setAttribute('aria-expanded', 'false'); });
-    if(box === boxC && elOpenC.focus){ try{ elOpenC.focus(); }catch(e){} }
-    if(box === boxM && elOpenM.focus){ try{ elOpenM.focus(); }catch(e){} }
+    [elOpenC, elOpenM, elOpenW].forEach(function(b){ if(b) b.setAttribute('aria-expanded', 'false'); });
+    var back = (box === boxC) ? elOpenC : (box === boxM ? elOpenM : elOpenW);
+    if(back && back.focus){ try{ back.focus(); }catch(e){} }
   }
   elOpenC.addEventListener('click', function(){ openBox(boxC, elOpenC); });
   elOpenM.addEventListener('click', function(){ openBox(boxM, elOpenM); });
-  [boxC, boxM].forEach(function(box){
+  elOpenW.addEventListener('click', function(){ openBox(boxW, elOpenW); });
+  [boxC, boxM, boxW].forEach(function(box){
     box.addEventListener('click', function(e){
       if(e.target === box) closeBox(box);
       var x = e.target.closest ? e.target.closest('[data-kq-close]') : null;
@@ -593,8 +596,110 @@
     renderM();
   });
 
+
+  /* ══════════════════════════════════════════════════════════════
+     💧 침수 · 방수(IP68) 응대
+     상황을 고르면 배지 · 기준 띠 · 지금 할 일 · 안내 멘트가 바뀝니다.
+     가능/제외/노후 3줄과 접수 1-2-3, 절대 금지 3가지는 늘 보이는 기준입니다.
+     ══════════════════════════════════════════════════════════════ */
+  var SIT = {
+    sensor: {
+      label:'수분감지 · 충전 불가',
+      badge:['건조 후 점검', 'cool'],
+      strip:['물기 감지 중에는 충전이 막히는 게 정상 동작입니다', ''],
+      todo:['충전기 · 케이블 빼기', '전원 끄기', '통풍이 잘 되는 곳에서 물기 말리기 (드라이기 금지)'],
+      ment:'충전 단자에 물기나 습기가 감지되면 안전을 위해 충전을 잠시 막는 <b>정상 동작</b>입니다. 충전기를 뽑고 통풍이 잘 되는 곳에서 물기를 말린 뒤(드라이기 금지) 다시 꽂아 보세요. 같은 안내가 계속 뜨면 충전 단자 점검이 필요합니다.'
+    },
+    fresh: {
+      label:'민물 침수',
+      badge:['담수 · 점검 가능', ''],
+      strip:['담수라도 수압이 센 곳 · 장시간 침수 · 오래 쓴 기기는 보증 제외입니다', 'blue'],
+      todo:['전원 끄기', '충전기 꽂지 않기', '물기 말린 뒤 가져오기 (드라이기 금지)'],
+      ment:'민물에 빠진 경우라면 IP68 기준(담수 1.5m · 30분) 안에서는 세척·건조 후 상태를 확인해 드립니다. 지금은 전원을 끄고 충전기를 꽂지 마세요. 물기만 잘 말려도 대부분 정상으로 돌아오지만, 침수 라벨이 변색되면 유상 수리로 안내됩니다.'
+    },
+    salt: {
+      label:'바닷물 · 음료 · 수영장',
+      badge:['보증 제외 · 유상', 'warn'],
+      strip:['염분 · 당분은 마르면 부식이 빨라집니다 · 접수 즉시 세척', 'bad'],
+      todo:['충전기 · 케이블 빼기', '전원 끄기', '마른 천으로 겉면만 닦아 바로 가져오기 (쌀·소금에 넣지 않기)'],
+      ment:'바닷물 · 음료 · 수영장 물은 IP68 보증 대상이 아닙니다. 염분과 당분이 마르면 충전 단자와 메인보드를 부식시키니 <b>충전기를 꽂지 말고</b> 전원을 끈 채로 가져와 주세요. 세척·건조 후 상태를 확인해 드리고, 침수 라벨이 변색됐으면 유상 수리로 안내됩니다.'
+    },
+    sauna: {
+      label:'온천 · 사우나 · 김서림',
+      badge:['보증 제외 · 유상', 'warn'],
+      strip:['수증기는 방수 등급과 상관없이 내부로 스며듭니다', ''],
+      todo:['전원 끄기', '충전구 · 렌즈의 물방울 닦기', '물기 말린 뒤 점검받기 (드라이기 금지)'],
+      ment:'온천 · 사우나의 수증기와 김서림은 방수 등급과 상관없이 내부에 습기가 스며듭니다. 충전구와 카메라 렌즈에 물방울이 맺혔으면 전원을 끄고 물기를 말린 뒤 가져와 주세요. 증기로 인한 부식은 보증 대상이 아니어서 점검 후 유상 여부를 안내해 드립니다.'
+    }
+  };
+  var GRADE = {
+    ip68: { ok:'IP68 <b>담수 1.5m · 30분</b> (실험실 조건 기준 — 실제 사용 보증 아님)' },
+    ip48: { ok:'IP48 <b>담수 1.5m · 30분</b> (폴드·플립 — 힌지와 먼지 쪽이 약합니다)' },
+    low:  { ok:'IP67 이하 <b>생활방수</b> — 물에 담그면 안 됩니다 (빗물 · 손 씻음 정도)' }
+  };
+  var stW = { sit:'', grade:'ip68' };
+
+  function renderW(){
+    if(!boxW) return;
+    var I = function(id){ return document.getElementById(id); };
+    [].forEach.call(boxW.querySelectorAll('[data-kq-sit]'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-kq-sit') === stW.sit);
+    });
+    [].forEach.call(boxW.querySelectorAll('[data-kq-grade]'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-kq-grade') === stW.grade);
+    });
+    var g = GRADE[stW.grade] || GRADE.ip68;
+    var s = stW.sit ? SIT[stW.sit] : null;
+    var res = I('kqWRes'), ment = I('kqWMent'), todo = I('kqWTodo'), todoList = I('kqWTodoList');
+    var cp = boxW.querySelector('[data-kq-copy]');
+
+    if(res){
+      res.classList.toggle('blank', !s);
+      var badge = s
+        ? '<span class="wt-b ' + s.badge[1] + '">' + s.badge[0] + '</span>'
+        : '<span class="wt-b none">상황 선택</span>';
+      res.innerHTML =
+        '<div class="wt-top"><span class="wt-ttl">지금 판정</span>' + badge + '</div>' +
+        (s ? '<div class="wt-strip ' + s.strip[1] + '">' + s.strip[0] + '</div>' : '') +
+        '<div class="cg-row ok"><b>가능</b><div>' + g.ok + '</div></div>' +
+        '<div class="cg-row bad"><b>제외</b><div>바닷물 · 수영장 염소 · 비눗물 · 음료 · 온천 증기 → <b>보증 제외</b></div></div>' +
+        '<div class="cg-row care"><b>노후</b><div>오래 쓴 기기는 방수 테이프 · 실링이 약해져 담수도 위험합니다</div></div>' +
+        '<div class="wt-steps">' +
+          '<div class="wt-st"><b>1</b><span>전원을 끄고 마른 천으로 물기 제거 (충전구 · 스피커)</span></div>' +
+          '<div class="wt-st"><b>2</b><span>세척 · 건조 후 충전 · 카메라 · 스피커 점검</span></div>' +
+          '<div class="wt-st"><b>3</b><span>유심 트레이의 <em>침수 라벨 색 변화</em> 확인</span></div>' +
+        '</div>';
+    }
+    if(todo && todoList){
+      if(s){
+        todo.hidden = false;
+        todoList.innerHTML = s.todo.map(function(t, i){
+          return '<div class="wt-tr"><i>' + (i + 1) + '</i>' + esc(t) + '</div>';
+        }).join('');
+      } else {
+        todo.hidden = true;
+        todoList.innerHTML = '';
+      }
+    }
+    if(ment){
+      if(s) ment.innerHTML = s.ment;
+      else ment.textContent = '상황을 고르면 안내 멘트가 나옵니다.';
+    }
+    if(cp) cp.disabled = !s;
+  }
+
+  boxW.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-kq-sit],[data-kq-grade]') : null;
+    if(!b) return;
+    var sit = b.getAttribute('data-kq-sit');
+    if(sit != null){ stW.sit = (stW.sit === sit) ? '' : sit; renderW(); return; }
+    var gr = b.getAttribute('data-kq-grade');
+    if(gr != null){ stW.grade = gr; renderW(); return; }
+  });
+
   /* ══════════ 시작 ══════════ */
   loadDevices();
   renderC();
   renderM();
+  renderW();
 })();
