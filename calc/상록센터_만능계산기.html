@@ -10281,7 +10281,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2220';
+  var VER = 'v2221';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -13825,7 +13825,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2220</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2221</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -14017,7 +14017,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2220';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2221';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -14028,14 +14028,13 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.20 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.21 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🎯 「SNPS 목표」를 메인 탭에서 뺐습니다 — 이제 07 개인 MBO 안의 하위 탭 [📊 SNPS 목표] 로 들어갑니다',
-    '🗂️ 07 개인 MBO 위에 [🎯 개인 MBO] [📊 SNPS 목표] 두 칸이 생겼습니다 — 앱을 열면 늘 🎯 개인 MBO 부터 보이고, 칸을 눌러 오갑니다',
-    '🔢 SNPS 칸은 예전 03 페이지 그대로입니다 — 응답 건수 입력 · 목표 점수 시뮬레이션 · 결과 복사 · 전체 초기화 모두 그 자리에 있고, 초대코드 인증 뒤 서버 기준값으로 계산합니다',
-    '🔎 메인 탭 번호를 00~08 로 다시 매겼습니다(03 발송 스케줄 · 04 유용한 정보 · 05 QR 안내 · 06 주차할인 · 07 개인 MBO · 08 업무교육자료). 옛 링크(#snps) · 옛 시작 탭 · 통합검색(Ctrl+K)의 SNPS 결과는 개인 MBO > SNPS 목표 칸으로 바로 열립니다',
-    '01 계산기 · 02 예상수리비 · 04 발송 스케줄 · 05 유용한 정보는 v2.2.19 그대로입니다'
+    '📅 홈 「S/N · 보증 판별기」의 착하기간 14일 줄이 개통일 없이도 바로 보입니다 — 앱을 열면 그 자리에 오늘 기준 MM/DD(요일) 이후 개통건 가능이 적혀 있습니다',
+    '🧮 그 날짜는 예전 착하기간 계산 그대로입니다 — 오늘 기준으로 막날(개통 +14일, 일·공휴일이면 다음 영업일)이 오늘이나 그 뒤가 되는 가장 이른 개통일을 역산합니다',
+    '✍️ 개통일을 넣으면 예전처럼 MM/DD까지 D-n · 기간이 지났으면 만료 MM/DD 종료로 바뀝니다. 삼케플 60일 줄은 개통일이 있어야 계산되므로 그대로 개통일이 필요합니다',
+    '01 계산기 · 02 예상수리비 · 07 개인 MBO(🎯 개인 MBO · 📊 SNPS 목표) · 05 유용한 정보는 v2.2.20 그대로입니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -24619,7 +24618,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2220';
+  var PING_VER = 'v2221';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -33272,8 +33271,11 @@ window.VisitPing = (function(){
                 '<span class="sg-v"><b>' + wtMD(w.exp) + '</b>까지 <em>' +
                 (w.left === 0 ? '오늘 마감' : 'D-' + w.left) + '</em></span></div>';
     } else {
-      h += '<div class="sg-row todo"><span class="sg-k">착하기간 <i>14일</i></span>' +
-           '<span class="sg-v">개통일 필요</span></div>';
+      /* v2221 — 개통일을 비워도 착하기간 줄은 늘 보입니다: 오늘 기준 가장 이른 개통일(wtFirst)을
+         역산해 'MM/DD(요일) 이후 개통건 가능'으로 적습니다(예전 v215 머리 줄과 같은 문장). */
+      var w0 = wtCalc(null);
+      h += '<div class="sg-row"><span class="sg-k">착하기간 <i>14일</i></span>' +
+           '<span class="sg-v"><b>' + wtMDW(w0.first) + '</b> 이후 개통건 <em>가능</em></span></div>';
     }
     if(pick){
       careLeft = wtLeft(R.care);
