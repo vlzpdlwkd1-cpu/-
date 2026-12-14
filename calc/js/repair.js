@@ -348,7 +348,8 @@
      · SUB+FPCB 등 추가 부품은 계산에서 제외(폴더블의 서브 액정은 v207부터 포함)
      · v205 — Z 폴드(series FOLD)는 전면(메인) 액정 + 서브 액정을 함께 교체하면
        공임이 한 번만 들어가 22,000원을 뺍니다(전면메인액정 + 서브액정 공임 포함 금액 기준).
-       예) 폴드6 전면 739,000 + 서브 123,000 = 862,000 → 840,000
+       예) 폴드6 전면 739,000 + 서브 123,000 = 862,000 − 22,000 = 840,000
+           v2224 — 여기에 그 기종 `mainSubKit`(폴드6 2,000원)까지 빼서 838,000원
      · v207 — Z 폴드·Z 플립도 같은 규칙 대상입니다(공임 기준표의 폴더블 칸).
        단품 공임: 전면(메인) 액정 40,000 · 서브 액정 22,000 · 메인보드 40,000 ·
        배터리 37,000 · 후면커버(메인부 백글라스) 14,500 (폴드·플립 같음)
@@ -414,18 +415,34 @@
        (지금은 SM-F711N 4,000원 하나 — 현장에서 확인된 조합·금액만 넣습니다.)
      · 예) SM-F711N 전면 457,000 + 서브 111,000 + 후면커버 40,500 = 608,500
           공임 통합 36,500 차감 · KIT 4,000 제외 → 합계 568,000원 */
+  /* ── v2224 — 메인(전면) 액정 + 서브(커버) 액정을 함께 갈 때도 같은 방식으로 KIT 를 뺍니다 ──
+     · 현장 확인(김정우 님 제보, 2026-12-14): SM-F956N(갤럭시 Z 폴드6) 메인+서브를 함께
+       반납 수리하면 전산은 838,000원인데 앱은 840,000원이었습니다. 2,000원 차이는 공임이
+       아니라 부품값 — 그 기종 `mainSubKit` 값이 있을 때만 메인+서브 조합에서 뺍니다.
+       값이 있는 기종은 지금 SM-F956N 2,000원 하나이고, 다른 124종은 1원도 바뀌지 않습니다.
+     · 예) 폴드6 전면 739,000 + 서브 123,000 = 862,000 − 공임 통합 22,000 − KIT 2,000 = 838,000원 */
   function kitCut(m, sel){
-    if(!m || !(m.backKit > 0)) return 0;
-    if(sel.indexOf('back') < 0 || sel.indexOf('sub') < 0) return 0;
-    return m.backKit;
+    var none = { amt: 0, label: '', note: '' };
+    if(!m) return none;
+    var hasBack = sel.indexOf('back') >= 0;
+    var hasSub  = sel.indexOf('sub') >= 0;
+    var hasMain = sel.indexOf('main') >= 0;
+    if(hasBack && hasSub && m.backKit > 0){
+      return { amt: m.backKit, label: '후면커버 KIT', note: '백글라스 동시 교체' };
+    }
+    if(hasMain && hasSub && m.mainSubKit > 0){
+      return { amt: m.mainSubKit, label: '메인+서브 KIT', note: '메인·서브 동시 교체' };
+    }
+    return none;
   }
   /* ── v229 — 동시 교체 공임을 '차감액'이 아니라 '적용 공임'으로도 돌려줍니다 ──
      계산은 v228 과 100% 같습니다: cut = (부품별 공임 합) - (적용 통합 공임).
      화면·복사·퀵 뷰는 cut 대신 appliedLabor 를 +금액으로 보여 줍니다
      (예: 액정+메인보드 → 부품 합계 1,401,000원 + 통합 공임 +48,000원 = 1,449,000원).
-     반환: { cut: 실제 차감액, appliedLabor: 적용된 통합 공임, laborSum: 부품별 공임 합, kit: KIT 제외액(v2222) } */
+     반환: { cut: 실제 차감액, appliedLabor: 적용된 통합 공임, laborSum: 부품별 공임 합,
+             kit: KIT 제외액 · kitLabel/kitNote: 그 KIT 를 화면·감열지에 쓸 이름(v2222·v2224) } */
   function comboDetail(m){
-    var none = { cut: 0, appliedLabor: 0, laborSum: 0, kit: 0 };
+    var none = { cut: 0, appliedLabor: 0, laborSum: 0, kit: 0, kitLabel: '', kitNote: '' };
     if(!m) return none;
     var t = LABOR[m.series];
     if(!t) return none;
@@ -446,8 +463,9 @@
         : maxLabor;
     }
     var cut = laborSum - appliedLabor;
-    var kit = kitCut(m, sel);
-    return { cut: cut > 0 ? cut : 0, appliedLabor: appliedLabor, laborSum: laborSum, kit: kit };
+    var kk = kitCut(m, sel);
+    return { cut: cut > 0 ? cut : 0, appliedLabor: appliedLabor, laborSum: laborSum,
+             kit: kk.amt, kitLabel: kk.label, kitNote: kk.note };
   }
   function comboCut(m){ return comboDetail(m).cut; }
 
@@ -510,13 +528,13 @@
         elCombo.hidden = false;
         elCombo.innerHTML = '<span>부품 합계 '+won(base - cd.appliedLabor)+'원 + 통합 공임 <b>+'+won(cd.appliedLabor)+'원</b></span>' +
           /* v2222 — 부품 합계는 KIT 를 뺀 금액이라 그 이유를 옆에 적습니다 */
-          (kit > 0 ? '<span class="rp-kit">· 후면커버 KIT <b>−'+won(kit)+'원</b> 제외</span>' : '');
+          (kit > 0 ? '<span class="rp-kit">· '+(cd.kitLabel||'KIT')+' <b>−'+won(kit)+'원</b> 제외</span>' : '');
       } else if(cut > 0){
         elCombo.hidden = false;
         elCombo.innerHTML = '동시 교체 공임 통합 <b>-'+won(cut)+'원</b>';
       } else if(kit > 0){
         elCombo.hidden = false;
-        elCombo.innerHTML = '<span class="rp-kit">후면커버 KIT <b>−'+won(kit)+'원</b> 제외</span>';
+        elCombo.innerHTML = '<span class="rp-kit">'+(cd.kitLabel||'KIT')+' <b>−'+won(kit)+'원</b> 제외</span>';
       } else {
         elCombo.hidden = true;
         elCombo.innerHTML = '';
@@ -638,8 +656,8 @@
     if(cut > 0 && cd.appliedLabor > 0){
       lines.push('· 동시 교체 통합 공임 +'+won(cd.appliedLabor)+'원 적용 (부품 '+won(base - cd.appliedLabor)+'원 + 공임 '+won(cd.appliedLabor)+'원)');
     } else if(cut > 0) lines.push('· 동시 교체 공임 할인: -'+won(cut)+'원');
-    /* v2222 — 후면커버 + 서브 액정일 때 백글라스 테이프 KIT 값은 부품값에서 뺀 김입니다 */
-    if(kit > 0) lines.push('· 후면커버 KIT -'+won(kit)+'원 제외 (백글라스 동시 교체)');
+    /* v2222·v2224 — 동시 교체로 필요 없어진 KIT 값은 부품값에서 뺀 김입니다 */
+    if(kit > 0) lines.push('· '+(cd.kitLabel||'KIT')+' -'+won(kit)+'원 제외 ('+(cd.kitNote||'동시 교체')+')');
     var cp = cpCalc(base);
     if(!total){ lines.push('· 선택된 부품 없음'); }
     else if(cp.emp){
@@ -720,9 +738,10 @@
       items.push({ label: labelOf(k), amount: p });
     });
     if(!(total > 0)){ rpToastMsg('부품을 먼저 선택하세요'); return; }
-    var cut = comboCut(model);
-    /* v2222 — 후면커버 + 서브 액정일 때 백글라스 테이프 KIT 값도 빼야 표의 합계가 화면과 같습니다 */
-    var kit = comboDetail(model).kit || 0;
+    var cd = comboDetail(model);
+    var cut = cd.cut;
+    /* v2222·v2224 — 동시 교체로 빠지는 KIT 값도 빼야 표의 합계가 화면과 같습니다 */
+    var kit = cd.kit || 0;
     var baseRaw = Math.max(0, total - cut - kit);
     var cp = cpCalc(baseRaw);
     /* 단품도 같은 할인(삼케플 자기부담 / 임직원 25%) 기준으로 적습니다 */
@@ -748,8 +767,8 @@
       total: cp.net,
       items: items,
       discount: cut > 0 ? { label:'동시교체 할인', amount: cut } : null,
-      /* v2222 — KIT 제외도 표에 한 줄로 (금액 줄과 총 합계가 맞아떨어지게) */
-      deduct: kit > 0 ? [{ label:'후면커버 KIT 제외', amount: kit }] : null,
+      /* v2222·v2224 — KIT 제외도 표에 한 줄로 (금액 줄과 총 합계가 맞아떨어지게) */
+      deduct: kit > 0 ? [{ label:(cd.kitLabel||'KIT') + ' 제외', amount: kit }] : null,
       adj: cp.applied ? { label: (cp.emp ? '임직원 25% 할인' : '삼케플 ' + cpRate + '% 자기부담금'), amount: cp.left } : null,
       screen: screen,
       useRet: doReturn,
@@ -1311,7 +1330,7 @@
     return 0;
   }
   function quickDetail(m, keys, cap){
-    var none = { cut: 0, appliedLabor: 0, laborSum: 0, kit: 0 };
+    var none = { cut: 0, appliedLabor: 0, laborSum: 0, kit: 0, kitLabel: '', kitNote: '' };
     var t = LABOR[m.series];
     if(!t) return none;
     var sel = keys.filter(function(k){ return quickPrice(m, k, cap) > 0 && (t[k] || 0) > 0; });
@@ -1327,9 +1346,10 @@
         ? (LABOR_MAIN_MB[m.series] || maxLabor) : maxLabor;
     }
     var cut = laborSum - applied;
-    /* v2222 — 퀵 뷰도 02 화면과 같은 규칙(후면커버 + 서브 액정 → 백글라스 테이프 KIT 제외) */
-    var kit = kitCut(m, sel);
-    return { cut: cut > 0 ? cut : 0, appliedLabor: applied, laborSum: laborSum, kit: kit };
+    /* v2222·v2224 — 퀵 뷰도 02 화면과 같은 규칙(동시 교체로 필요 없어진 KIT 제외) */
+    var kk = kitCut(m, sel);
+    return { cut: cut > 0 ? cut : 0, appliedLabor: applied, laborSum: laborSum,
+             kit: kk.amt, kitLabel: kk.label, kitNote: kk.note };
   }
   function quickCut(m, keys, cap){ return quickDetail(m, keys, cap).cut; }
   /* ── v204 — 퀵 뷰 다중 선택 합계의 동시 교체 차감 ──────────────────
@@ -1340,7 +1360,7 @@
   /* v229 — 같은 계산을 '적용 통합 공임'까지 함께 돌려주는 판(퀵 뷰가 +금액 표시에 씁니다) */
   window.__repairComboDetail = function(code, keys, capWanted){
     var m = REPAIR_PRICES.filter(function(x){ return x.model === code; })[0];
-    if(!m) return { cut: 0, appliedLabor: 0, laborSum: 0, kit: 0 };
+    if(!m) return { cut: 0, appliedLabor: 0, laborSum: 0, kit: 0, kitLabel: '', kitNote: '' };
     var caps = capsOf(m);
     var cap = (capWanted && caps.indexOf(capWanted) >= 0) ? capWanted : (caps[0] || null);
     var all = keys || [];
