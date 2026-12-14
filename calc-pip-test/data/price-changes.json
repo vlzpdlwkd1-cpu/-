@@ -1,0 +1,691 @@
+{
+  "basis": "2026-12-14",
+  "checked": "2026-12-14",
+  "summary": "2026.12.14 주간 대조(40종) · 신규 1종(SM-F968N 갤럭시 Z 트라이폴드, AI CS Bot 공개 단가) · 2026.12.09 SM-M 시리즈 6종 신규 편입(SM-M446K 점프3 · SM-M236L 버디2 · SM-M205N M20 · SM-M176S 와이드9 · SM-M156S 와이드7 · SM-M127N M12) · 변동 17건(폴드·플립 6종 UB·리퍼 R UB · DECO 6건) · SM-A156L 갤럭시 A15 5G 신설 · SM-A165N 액정 82,000/135,000 · SM-A546S 배터리 79,000(모두 사용자 확정)",
+  "changes": [
+    {
+      "model": "SM-F776N",
+      "name": "갤럭시 Z 플립8",
+      "part": "옥타 단품수리",
+      "type": "new",
+      "before": null,
+      "after": 264000,
+      "diff": null
+    },
+    {
+      "model": "SM-T736N",
+      "name": "갤럭시 탭 S7 FE 5G",
+      "part": "신규 모델 편입",
+      "type": "new",
+      "before": null,
+      "after": 222000,
+      "diff": null
+    },
+    {
+      "model": "SM-X210",
+      "name": "갤럭시 탭 A9+ Wi-Fi",
+      "part": "신규 모델 편입",
+      "type": "new",
+      "before": null,
+      "after": 153000,
+      "diff": null
+    },
+    {
+      "model": "SM-X205N",
+      "name": "갤럭시 탭 A8 LTE",
+      "part": "신규 모델 편입",
+      "type": "new",
+      "before": null,
+      "after": 139500,
+      "diff": null
+    },
+    {
+      "model": "SM-A155N",
+      "name": "갤럭시 A15 LTE",
+      "part": "배터리",
+      "type": "up",
+      "before": 59000,
+      "after": 61500,
+      "diff": 2500
+    },
+    {
+      "model": "SM-N986N",
+      "name": "갤럭시 노트20 Ultra",
+      "part": "배터리",
+      "type": "up",
+      "before": 76500,
+      "after": 79500,
+      "diff": 3000
+    },
+    {
+      "model": "SM-X936N",
+      "name": "갤럭시 탭 S11 Ultra 5G",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 1091000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X936N",
+      "name": "갤럭시 탭 S11 Ultra 5G",
+      "part": "메인보드 512GB",
+      "type": "new",
+      "before": null,
+      "after": 750000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X930",
+      "name": "갤럭시 탭 S11 Ultra Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 660000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X930",
+      "name": "갤럭시 탭 S11 Ultra Wi-Fi",
+      "part": "메인보드 512GB",
+      "type": "new",
+      "before": null,
+      "after": 690000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X736N",
+      "name": "갤럭시 탭 S11 5G",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 787000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X736N",
+      "name": "갤럭시 탭 S11 5G",
+      "part": "메인보드 512GB",
+      "type": "new",
+      "before": null,
+      "after": 770000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X730",
+      "name": "갤럭시 탭 S11 Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 933000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X730",
+      "name": "갤럭시 탭 S11 Wi-Fi",
+      "part": "메인보드 512GB",
+      "type": "new",
+      "before": null,
+      "after": 690000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X406N",
+      "name": "갤럭시 탭 S10 Lite 5G",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 497000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X400",
+      "name": "갤럭시 탭 S10 Lite Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 221000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X910N",
+      "name": "갤럭시 탭 S9 Ultra Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 594000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X910N",
+      "name": "갤럭시 탭 S9 Ultra Wi-Fi",
+      "part": "메인보드 512GB",
+      "type": "new",
+      "before": null,
+      "after": 633000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X810N",
+      "name": "갤럭시 탭 S9+ Wi-Fi",
+      "part": "메인보드 512GB",
+      "type": "new",
+      "before": null,
+      "after": 632000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X710N",
+      "name": "갤럭시 탭 S9 Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 712000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X900N",
+      "name": "갤럭시 탭 S8 Ultra Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 507000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X900N",
+      "name": "갤럭시 탭 S8 Ultra Wi-Fi",
+      "part": "메인보드 512GB",
+      "type": "new",
+      "before": null,
+      "after": 585000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X800N",
+      "name": "갤럭시 탭 S8+ Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 472000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X700N",
+      "name": "갤럭시 탭 S8 Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 514000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T976N",
+      "name": "갤럭시 탭 S7+ 5G",
+      "part": "메인보드 512GB",
+      "type": "new",
+      "before": null,
+      "after": 640000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T970N",
+      "name": "갤럭시 탭 S7+ Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 372000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T970N",
+      "name": "갤럭시 탭 S7+ Wi-Fi",
+      "part": "메인보드 512GB",
+      "type": "new",
+      "before": null,
+      "after": 434000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T870N",
+      "name": "갤럭시 탭 S7 Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 389000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T870N",
+      "name": "갤럭시 탭 S7 Wi-Fi",
+      "part": "메인보드 512GB",
+      "type": "new",
+      "before": null,
+      "after": 452000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T733N",
+      "name": "갤럭시 탭 S7 FE Wi-Fi",
+      "part": "메인보드 64GB",
+      "type": "new",
+      "before": null,
+      "after": 358000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T865N",
+      "name": "갤럭시 탭 S6 LTE",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 390000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T860N",
+      "name": "갤럭시 탭 S6 Wi-Fi",
+      "part": "메인보드 256GB",
+      "type": "new",
+      "before": null,
+      "after": 355000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-P615N",
+      "name": "갤럭시 탭 S6 Lite LTE",
+      "part": "메인보드 64GB",
+      "type": "new",
+      "before": null,
+      "after": 150000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T725N",
+      "name": "갤럭시 탭 S5e LTE",
+      "part": "메인보드 64GB",
+      "type": "new",
+      "before": null,
+      "after": 193000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T720N",
+      "name": "갤럭시 탭 S5e Wi-Fi",
+      "part": "메인보드 64GB",
+      "type": "new",
+      "before": null,
+      "after": 197000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-T835N",
+      "name": "갤럭시 탭 S4 LTE",
+      "part": "메인보드 64GB",
+      "type": "new",
+      "before": null,
+      "after": 386000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-X200N",
+      "name": "갤럭시 탭 A8 Wi-Fi",
+      "part": "메인보드 64GB",
+      "type": "new",
+      "before": null,
+      "after": 308000,
+      "diff": null,
+      "note": "공식 봇 용량별 단가 추가"
+    },
+    {
+      "model": "SM-F731N",
+      "name": "갤럭시 Z 플립5",
+      "part": "배터리",
+      "type": "up",
+      "before": 118500,
+      "after": 120500,
+      "diff": 2000,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F761N",
+      "name": "갤럭시 Z 플립7 FE",
+      "part": "후면커버",
+      "type": "down",
+      "before": 31500,
+      "after": 17000,
+      "diff": -14500,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-S921N",
+      "name": "갤럭시 S24",
+      "part": "배터리",
+      "type": "up",
+      "before": 76000,
+      "after": 78000,
+      "diff": 2000,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-S931N",
+      "name": "갤럭시 S25",
+      "part": "배터리",
+      "type": "up",
+      "before": 76000,
+      "after": 78000,
+      "diff": 2000,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F731N",
+      "name": "갤럭시 Z 플립5",
+      "part": "옥타 단품수리",
+      "type": "up",
+      "before": 259000,
+      "after": 261000,
+      "diff": 2000,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F731N",
+      "name": "갤럭시 Z 플립5",
+      "part": "리퍼 단품",
+      "type": "new",
+      "before": null,
+      "after": 203000,
+      "diff": null,
+      "note": "동료 제보 반영 · 리퍼자재(R UB) 단가 신규 반영"
+    },
+    {
+      "model": "SM-F741N",
+      "name": "갤럭시 Z 플립6",
+      "part": "옥타 단품수리",
+      "type": "up",
+      "before": 259000,
+      "after": 261000,
+      "diff": 2000,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F741N",
+      "name": "갤럭시 Z 플립6",
+      "part": "리퍼 단품",
+      "type": "up",
+      "before": 201000,
+      "after": 203000,
+      "diff": 2000,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F766N",
+      "name": "갤럭시 Z 플립7",
+      "part": "옥타 단품수리",
+      "type": "up",
+      "before": 264000,
+      "after": 265000,
+      "diff": 1000,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F766N",
+      "name": "갤럭시 Z 플립7",
+      "part": "리퍼 단품",
+      "type": "new",
+      "before": null,
+      "after": 207000,
+      "diff": null,
+      "note": "동료 제보 반영 · 리퍼자재(R UB) 단가 신규 반영"
+    },
+    {
+      "model": "SM-F946N",
+      "name": "갤럭시 Z 폴드5",
+      "part": "리퍼 단품",
+      "type": "up",
+      "before": 408000,
+      "after": 412000,
+      "diff": 4000,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F956N",
+      "name": "갤럭시 Z 폴드6",
+      "part": "옥타 단품수리",
+      "type": "up",
+      "before": 566000,
+      "after": 571000,
+      "diff": 5000,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F956N",
+      "name": "갤럭시 Z 폴드6",
+      "part": "리퍼 단품",
+      "type": "up",
+      "before": 422000,
+      "after": 427000,
+      "diff": 5000,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F966N",
+      "name": "갤럭시 Z 폴드7",
+      "part": "옥타 단품수리",
+      "type": "up",
+      "before": 622000,
+      "after": 624000,
+      "diff": 2000,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F966N",
+      "name": "갤럭시 Z 폴드7",
+      "part": "리퍼 단품",
+      "type": "up",
+      "before": 463000,
+      "after": 465000,
+      "diff": 2000,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F731N",
+      "name": "갤럭시 Z 플립5",
+      "part": "DECO",
+      "type": "new",
+      "before": null,
+      "after": 35500,
+      "diff": null,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F741N",
+      "name": "갤럭시 Z 플립6",
+      "part": "DECO",
+      "type": "new",
+      "before": null,
+      "after": 35500,
+      "diff": null,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F766N",
+      "name": "갤럭시 Z 플립7",
+      "part": "DECO",
+      "type": "new",
+      "before": null,
+      "after": 39500,
+      "diff": null,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F946N",
+      "name": "갤럭시 Z 폴드5",
+      "part": "DECO",
+      "type": "new",
+      "before": null,
+      "after": 43500,
+      "diff": null,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F956N",
+      "name": "갤럭시 Z 폴드6",
+      "part": "DECO",
+      "type": "new",
+      "before": null,
+      "after": 43500,
+      "diff": null,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-F966N",
+      "name": "갤럭시 Z 폴드7",
+      "part": "DECO",
+      "type": "new",
+      "before": null,
+      "after": 48500,
+      "diff": null,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-A156L",
+      "name": "갤럭시 A15 5G",
+      "part": "신규 모델 편입",
+      "type": "new",
+      "before": null,
+      "after": 90500,
+      "diff": null,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-A165N",
+      "name": "갤럭시 A16 LTE",
+      "part": "전면 액정 반납가",
+      "type": "down",
+      "before": 121500,
+      "after": 82000,
+      "diff": -39500,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-A165N",
+      "name": "갤럭시 A16 LTE",
+      "part": "전면 액정 미반납가",
+      "type": "up",
+      "before": 121500,
+      "after": 135000,
+      "diff": 13500,
+      "note": "동료 제보 반영"
+    },
+    {
+      "model": "SM-A546S",
+      "name": "갤럭시 퀀텀4",
+      "part": "배터리",
+      "type": "up",
+      "before": 76000,
+      "after": 79000,
+      "diff": 3000,
+      "note": "현장 확정"
+    },
+    {
+      "model": "SM-M446K",
+      "name": "갤럭시 점프3",
+      "part": "신규 모델 편입",
+      "type": "new",
+      "before": null,
+      "after": 118500,
+      "diff": null,
+      "note": "AI CS Bot 공식 단가"
+    },
+    {
+      "model": "SM-M236L",
+      "name": "갤럭시 버디2",
+      "part": "신규 모델 편입",
+      "type": "new",
+      "before": null,
+      "after": 103500,
+      "diff": null,
+      "note": "AI CS Bot 공식 단가"
+    },
+    {
+      "model": "SM-M205N",
+      "name": "갤럭시 M20",
+      "part": "신규 모델 편입",
+      "type": "new",
+      "before": null,
+      "after": 98000,
+      "diff": null,
+      "note": "AI CS Bot 공식 단가"
+    },
+    {
+      "model": "SM-M176S",
+      "name": "갤럭시 와이드9",
+      "part": "신규 모델 편입",
+      "type": "new",
+      "before": null,
+      "after": 96500,
+      "diff": null,
+      "note": "AI CS Bot 공식 단가"
+    },
+    {
+      "model": "SM-M156S",
+      "name": "갤럭시 와이드7",
+      "part": "신규 모델 편입",
+      "type": "new",
+      "before": null,
+      "after": 98500,
+      "diff": null,
+      "note": "AI CS Bot 공식 단가"
+    },
+    {
+      "model": "SM-M127N",
+      "name": "갤럭시 M12",
+      "part": "신규 모델 편입",
+      "type": "new",
+      "before": null,
+      "after": 121500,
+      "diff": null,
+      "note": "AI CS Bot 공식 단가"
+    },
+    {
+      "model": "SM-F968N",
+      "name": "갤럭시 Z 트라이폴드",
+      "part": "신규 모델 편입",
+      "type": "new",
+      "before": null,
+      "after": 1738500,
+      "diff": null,
+      "note": "AI CS Bot 공식 단가"
+    }
+  ]
+}
