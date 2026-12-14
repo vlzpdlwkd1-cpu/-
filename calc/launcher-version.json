@@ -4,5 +4,5 @@
   "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=102",
   "note": "런처 v102 · 웹 v2224(v2.2.24) — .bat 런처를 사내 보안에 걸리지 않게 투명하게 바꿨습니다. ① Base64 암호문과 숨김 실행 명령(-EncodedCommand)을 0바이트로 걷어내고, 윈도우 기본 curl.exe 로 launcher/mini.ps1 을 받아 그대로 실행하는 평문 .bat 이 됐습니다(오프라인이면 %TEMP% 에 받아 둔 사본으로 실행). ② 위젯·항상 위·스티커메모 사용감은 그대로이고, 위젯을 켜 둔 동안 30분마다 스스로 새 버전을 확인하며 우클릭 [업데이트 확인]으로도 바로 확인합니다. 자동 업데이트는 새 매니페스트(ps1 · ps1sha256)로 .bat 과 mini.ps1 을 함께 검증해 갈아탑니다. 이미 예전 .bat 을 쓰던 PC 는 이번에 한 번만 새로 받아 더블클릭하면 됩니다(설정·메모는 그대로). ③ 화면·단가표·탭은 v2.2.24 그대로입니다. Excel COM 없이 동작합니다.",
   "sha256": "42958c4b012938f127af63e1bbbb90edabb13bdab1fbe6108133553dc0feefd4",
-  "ps1sha256": "9e5918502924da52d60d9e8476799f843ea9f34dac24a49f27664152ecb80582"
+  "ps1sha256": "163fecd83eb406663ea4efb532db41c66ab6dc5c36c33cb247b16e1f122ecd79"
 }
