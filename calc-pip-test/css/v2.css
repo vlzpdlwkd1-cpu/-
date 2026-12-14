@@ -1,0 +1,164 @@
+/* ══════════════════════════════════════════════════════════════════
+   똑똑수첩 · 상단 머리 v2 (v164 — 상단만 유지 · 본문은 v1.6.2 그대로)
+   · app.css 를 덮어쓰는 두 번째 스타일 장입니다(index.html 에서 app.css 뒤에 부름).
+   · v164: 상단 머리(#utilbar · 🏠 홈 캡슐 줄 · #tabsNav 탭 칩 줄)만 남겼습니다.
+     본문(00~09 · ⚡퀵뷰)은 app.css 의 v1.6.2 화면이 그대로 나옵니다 —
+     페이지 여백·카드·표·계산기 숫자판 규칙은 여기서 건드리지 않습니다.
+   · :root 는 v2 이름표(--v2-*)만 둡니다. app.css 변수(--ink·--line·--card·--accent …)는
+     건드리지 않으므로 본문 색·톤은 v1.6.2 그대로입니다.
+   · sw.js CORE 에 등록되어 오프라인에서도 함께 열립니다.
+   · 360×560 미니창에서는 app.css 의 v153(계산기 한 화면) 규칙을 그대로 따릅니다.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ───────── 1. 상단 전용 토큰 ───────── */
+:root{
+  --v2-ink2:#33445C;
+  --v2-muted2:#93A3B8;
+  --v2-blue:#2563EB;
+  --v2-blue-d:#1D4ED8;
+  --v2-blue-soft:#EAF1FE;
+  --v2-blue-line:#C9DBFB;
+  --v2-line:#E3EAF4;
+}
+
+/* ───────── 2. 상단 유틸바 — 슬림 · 아이콘 중심 ───────── */
+.utilbar{
+  height:32px;margin:0;padding:0 8px 0 5px;gap:3px;
+  background:#FBFCFE;border-bottom:1px solid var(--v2-line);
+}
+.utilbar .brand{height:26px;padding:0 4px;border-radius:8px}
+.utilbar .brand svg{width:16px;height:16px;stroke-width:1.6}
+.utilbar .brand:hover{background:transparent}
+.brand-tx{display:none}
+.utilbar .wg{padding:0;border:0;background:none;gap:2px;border-radius:0}
+.ub{
+  height:24px;min-width:24px;padding:0 4px;border:0;border-radius:7px;
+  background:transparent;color:#3F5271;font-size:11.5px;font-weight:700;box-shadow:none;
+}
+.ub svg{width:15px;height:15px;stroke-width:1.7}
+.ub:hover{background:#EFF3F9}
+.ub:active{background:#E7EEF8;transform:none}
+.utilbar .wg .ub{padding:0 4px;height:24px;border-radius:7px;font-size:11.5px}
+.ub .lbl-mini,.ub .lbl-wifi,.ub .lbl-new,.ub .lbl-tabedit,.ub .lbl-fold,
+.ub .lbl-qv,.ub .lbl-gs,.ub .lbl-reload,.ub .lbl-save{display:none}
+.gs-kbd{display:none}
+.ub.gs-btn{margin-left:0;background:transparent;border:0;box-shadow:none;color:#3F5271}
+.ub.qv-top{
+  margin-left:auto;height:24px;padding:0 6px;gap:3px;
+  background:var(--v2-blue-soft);color:var(--v2-blue-d);
+  box-shadow:inset 0 0 0 1px var(--v2-blue-line);
+}
+.ub.qv-top .lbl-qv{display:inline;font-size:11px;font-weight:800}
+.ub.primary{
+  height:24px;padding:0 7px;border:0;border-radius:7px;background:var(--v2-blue);color:#fff;
+  box-shadow:0 2px 6px -3px rgba(37,99,235,.9);
+}
+.ub.primary .lbl-save{display:none}
+/* 앱 설치 버튼 — util.js 가 모바일(터치)에서만 보이게 정합니다(PC 는 미니창 사용). */
+#installBtn{height:24px;min-width:24px;padding:0 4px}
+.ub.reload{color:#3F5271}
+
+/* ───────── 2-1. [⋯ 더보기] — 보조 도구 다섯을 접은 메뉴 (v2219) ─────────
+   · 상단 바에는 앱 정보 · 미니창 · ⚡퀵뷰 · 검색 · 새로고침만 남기고,
+     📶 센터 Wi-Fi QR · 🗔 새 창 · ⇄ 탭 순서 · ⌃ 상단 메뉴 접기 · 💾 파일 저장은
+     이 메뉴 안으로 옮겼습니다(각자 원래 id·클릭 처리 그대로).
+   · 메뉴는 [⋯] 버튼 바로 아래에 오른쪽 맞춤으로 떠고, 바깥을 누르거나 Esc 로 닫힙니다. */
+.utilbar .util{margin-left:0}
+.umore{position:relative;display:inline-flex;flex:none}
+.ub.umore-b{padding:0 5px}
+.ub.umore-b svg{width:16px;height:16px;fill:currentColor;stroke:none}
+.ub.umore-b[aria-expanded="true"]{background:#E3EDFB;color:var(--v2-blue-d)}
+.umore-menu{
+  position:absolute;top:calc(100% + 6px);right:0;z-index:70;
+  display:flex;flex-direction:column;gap:1px;min-width:188px;padding:5px;
+  background:#FFFFFF;border:1px solid var(--v2-line);border-radius:12px;
+  box-shadow:0 16px 34px -16px rgba(16,35,70,.5),0 2px 6px -3px rgba(16,35,70,.16);
+}
+.umore-menu[hidden]{display:none!important}
+/* 메뉴 안에서는 긴 이름(.umore-tx)만 보입니다 — 상단 바의 짧은 이름은 숨김 */
+.umore-menu .ub{
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;
+  width:100%;height:32px;padding:0 9px;border-radius:8px;
+  background:transparent;box-shadow:none;color:#33445C;
+  font-size:12px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;text-align:left;
+}
+.umore-menu .ub:hover{background:#EFF3F9}
+.umore-menu .ub:active{background:#E7EEF8;transform:none}
+.umore-menu .ub svg{width:16px;height:16px;stroke:currentColor;fill:none}
+.umore-menu .ub .wf-em{font-size:13px;line-height:1}
+.umore-menu .ub .lbl-wifi,.umore-menu .ub .lbl-new,.umore-menu .ub .lbl-tabedit,
+.umore-menu .ub .lbl-fold,.umore-menu .ub .lbl-save{display:none!important}
+.umore-tx{display:inline-block;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* [파일 저장]은 배포 화면에서만 파란 단추 — 메뉴 안에서는 글자 항목과 같은 모양 */
+.umore-menu .ub.primary{background:transparent;color:#33445C;box-shadow:none}
+.umore-menu .ub.primary:hover{background:#EFF3F9}
+/* 메뉴 항목에는 떠 있는 툴팁을 쓰지 않습니다(이름이 이미 글자로 보입니다) */
+.umore-menu .ub::after{content:none!important}
+@media (min-width:760px){
+  .ub.umore-b{padding:0 7px}
+  .ub.umore-b svg{width:17px;height:17px}
+  .umore-menu{min-width:212px;padding:6px}
+  .umore-menu .ub{height:34px;font-size:12.5px;padding:0 10px}
+}
+
+/* ───────── 3. 홈 캡슐 + 탭 칩 ───────── */
+.tabs{
+  margin:0;padding:5px 7px 6px;gap:2px;
+  background:#FFFFFF;border:0;border-bottom:1px solid var(--v2-line);
+  border-radius:0;box-shadow:none;
+}
+.tab{
+  flex-direction:column;justify-content:center;gap:0;
+  height:28px;padding:0 2px;border:0;border-radius:7px;
+  background:#F7F9FC;box-shadow:inset 0 0 0 1px #EFF3FA;
+  color:var(--v2-ink2);font-size:10.6px;font-weight:700;letter-spacing:-.045em;
+}
+.tab .tnum{
+  width:auto;font-size:8px;line-height:1;font-weight:800;text-align:center;
+  color:var(--v2-muted2);background:transparent;letter-spacing:.03em;margin-bottom:1px;
+}
+.tab.t-long{font-size:10.1px;letter-spacing:-.07em}
+.tab.on{
+  background:var(--v2-blue);color:#fff;
+  box-shadow:0 3px 9px -4px rgba(37,99,235,.8);
+}
+.tab.on .tnum{color:rgba(255,255,255,.72);opacity:1}
+.tab.on:active{background:var(--v2-blue)}
+.tab:active{background:#EFF3F9}
+/* 맨 앞 홈 — 흰 바탕 위 연한 파랑 캡슐 한 줄 */
+.tab[data-tab="home"]{
+  flex-direction:row;justify-content:flex-start;align-items:center;gap:4px;
+  height:21px;margin-bottom:4px;padding:0 6px;border-radius:6px;
+  background:var(--v2-blue-soft);color:var(--v2-blue-d);
+  box-shadow:inset 0 0 0 1px var(--v2-blue-line);
+  font-size:10.5px;font-weight:700;letter-spacing:-.02em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.tab[data-tab="home"]::before{content:"🏠";font-size:9.5px;line-height:1;flex:none}
+.tab[data-tab="home"]::after{
+  content:"›";margin-left:auto;flex:none;font-size:12px;font-weight:800;opacity:.7;
+}
+
+/* ══════════════ 큰 창 (1280×800) — 상단만 ══════════════ */
+@media (min-width:760px){
+  /* 유틸바 */
+  .utilbar{height:46px;padding:0 22px;gap:5px}
+  .utilbar .brand{height:32px;padding:0 8px;gap:6px}
+  .utilbar .brand svg{width:18px;height:18px}
+  .brand-tx{display:inline;font-size:13px;font-weight:800;letter-spacing:-.02em}
+  .ub{height:30px;padding:0 9px;border-radius:9px;font-size:12.5px;gap:5px}
+  .ub svg{width:16px;height:16px}
+  .ub .lbl-mini,.ub .lbl-wifi,.ub .lbl-new,.ub .lbl-tabedit,.ub .lbl-fold,
+  .ub .lbl-qv,.ub .lbl-gs,.ub .lbl-reload,.ub .lbl-save{display:inline}
+  .ub.qv-top{padding:0 12px;height:30px}
+  .ub.primary{padding:0 13px;height:30px;border-radius:9px}
+  .ub.primary .lbl-save{display:inline}
+
+  /* 홈 캡슐 + 탭 */
+  .tabs{padding:9px 22px 11px;gap:7px;width:auto!important;max-width:none!important;align-self:stretch!important}
+  .tab{height:40px;border-radius:11px;flex-direction:column;gap:1px;font-size:12.5px;letter-spacing:-.03em}
+  .tab .tnum{font-size:9.5px}
+  .tab.t-long{font-size:12.5px;letter-spacing:-.045em}
+  .tab[data-tab="home"]{height:28px;padding:0 11px;border-radius:8px;font-size:12.5px;margin-bottom:6px}
+  .tab[data-tab="home"]::before{font-size:11px}
+}
