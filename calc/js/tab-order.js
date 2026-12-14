@@ -1,7 +1,12 @@
 
-/* ══════════════════ 탭 순서 · 시작 탭 설정 (v104 → v105 드래그 → v106 대충 놓기·번호 재매김) ══════════════════
+/* ══════════ 탭 순서 · 시작 탭 설정 (v104 → v105 드래그 → v106 번호 재매김 → v2.2.23 N-ERP 2단) ══════════
    · 사용자마다 자주 쓰는 탭이 달라서, 10개 탭의 순서·숨김과 '앱을 켤 때 열 탭'을
      이 브라우저(localStorage.sangrokTabOrder.v1)에 저장합니다. 서버로 보내지 않습니다.
+   · v2.2.23 — 설정 창을 1번 시안(N-ERP 2단 분리형)으로 바꿨습니다.
+     위 칸 「화면에 표시할 탭」 = prefs.order (번호·⌃⌄·✕, 행 전체 끌기)
+     아래 칸 「숨긴 탭」       = prefs.hidden (점선 칩 → 누르면 표시 탭 맨 아래로)
+     저장 모양은 그대로 { order, hidden, start } 입니다 — 숨긴 탭은 order 에서 빼고 hidden 에만 둡니다
+     (옛 저장본에 숨긴 탭이 order 에 남아 있어도 load() 가 한 번 정리합니다).
    · 저장 모양: { order:['memo','calc',...], hidden:['edu'], start:'last'|'first'|'tab:calc' }
    · 화면의 탭 버튼을 그대로 옮기고(appendChild) 숨기므로, 탭 전환 코드는 손대지 않습니다.
    · v106 — 앞 번호(tnum)는 보이는 탭 순서대로 00부터 다시 매깁니다(순서를 옮겨도 안 뒤죽박죽). */
@@ -76,6 +81,16 @@
         if(META[sid]) start = 'tab:' + sid;
       }
     }
+    /* v2.2.23 — 숨긴 탭은 순서 목록에서 빼고 「숨긴 탭」 칸에만 둡니다(옛 저장본도 이 모양으로 정리).
+       홈은 ★ 맨 앞 고정 — 뒤로 가 있으면 맨 앞으로 당기고, 숨김 목록에서는 빼냅니다. */
+    hidden = hidden.filter(function(id){ return id !== 'home'; });
+    hidden.forEach(function(id){
+      var k = order.indexOf(id);
+      if(k >= 0) order.splice(k, 1);
+    });
+    var hi = order.indexOf('home');
+    if(hi > 0){ order.splice(hi, 1); order.unshift('home'); }
+    else if(hi < 0){ order.unshift('home'); }
     prefs = { order: order, hidden: hidden, start: start };
   }
   function save(){
@@ -83,10 +98,17 @@
   }
   /* 탭 버튼을 저장된 순서대로 다시 늘어놓고, 숨김은 hidden 속성으로 */
   function apply(){
+    /* v2.2.23 — 순서 목록(보이는 탭)대로 늘어놓고, 숨긴 탭은 hidden 속성만 켭니다 */
     prefs.order.forEach(function(id){
       var m = META[id];
       if(!m || !m.el) return;
-      m.el.hidden = prefs.hidden.indexOf(id) >= 0;
+      m.el.hidden = false;
+      nav.appendChild(m.el);
+    });
+    prefs.hidden.forEach(function(id){
+      var m = META[id];
+      if(!m || !m.el) return;
+      m.el.hidden = true;
       nav.appendChild(m.el);
     });
     renumber();
@@ -144,6 +166,9 @@
   /* ── 설정 카드 ── */
   var modal = document.getElementById('tabModal');
   var listEl = document.getElementById('tmList');
+  var holdEl = document.getElementById('tmHold');
+  var countShownEl = document.getElementById('tmShownN');
+  var countHiddenEl = document.getElementById('tmHiddenN');
   var startEl = document.getElementById('tmStart');
   var btn = document.getElementById('tabEditBtn');
   var closeBtn = document.getElementById('tmClose');
@@ -156,25 +181,45 @@
     if(text != null) n.textContent = text;
     return n;
   }
+  /* v2.2.23 — 시작 탭 목록: 화면에 보이는 탭을 순서대로, 번호를 붙여 보여 줍니다.
+     저장된 시작 탭이 숨긴 탭을 가리키면 그 항목도 넣고 '(숨김)'으로 알려 줍니다. */
   function fillStart(){
     if(!startEl) return;
     var n = numbers();
+    var keep = prefs.start;
     startEl.innerHTML = '';
     var opts = [
       ['last', '마지막에 보던 탭 (기본)'],
       ['first', '맨 앞 탭']
     ];
-    DEFS.forEach(function(d){
-      if(!META[d[0]].el) return;
-      opts.push(['tab:' + d[0], '고정 · ' + (n[d[0]] ? n[d[0]] + ' ' : '') + d[2]]);
+    prefs.order.forEach(function(id){
+      var m = META[id];
+      if(!m || !m.el) return;
+      opts.push(['tab:' + id, '고정 · ' + (n[id] ? n[id] + ' ' : '') + m.label]);
     });
+    if(keep.indexOf('tab:') === 0 && prefs.hidden.indexOf(keep.slice(4)) >= 0 && META[keep.slice(4)]){
+      opts.push([keep, '고정 · ' + META[keep.slice(4)].label + ' (숨김)']);
+    }
     opts.forEach(function(o){
       var op = el('option', '', o[1]);
       op.value = o[0];
       startEl.appendChild(op);
     });
-    startEl.value = prefs.start;
+    startEl.value = keep;
+    if(startEl.value !== keep) startEl.value = 'last';
   }
+  /* 시안과 같이 화살표는 글자 대신 SVG 셰브론 — 폰트에 따라 크기가 들쭉날쭉하지 않게 */
+  var CH_UP = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 7.6L6 4.2l3.4 3.4"/></svg>';
+  var CH_DN = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 4.4L6 7.8l3.4-3.4"/></svg>';
+  function actionBtn(cls, html, act, label){
+    var b = el('button', cls);
+    b.type = 'button';
+    b.innerHTML = html;
+    if(act) b.setAttribute('data-act', act);
+    if(label) b.setAttribute('aria-label', label);
+    return b;
+  }
+  /* 위 칸 — 화면에 표시할 탭. 행 전체를 잡아 끌어도 옮겨집니다(손잡이 없음). */
   function render(){
     if(!listEl) return;
     listEl.innerHTML = '';
@@ -182,69 +227,109 @@
     prefs.order.forEach(function(id, i){
       var m = META[id];
       if(!m || !m.el) return;
-      var off = isHidden(id);
-      var row = el('div', 'tm-row' + (off ? ' off' : ''));
+      var fixed = (id === 'home');                  /* v2.2.23 — 홈은 ★ 맨 앞 고정 */
+      var row = el('div', 'tm-row' + (fixed ? ' fixed' : ''));
       row.setAttribute('role', 'listitem');
       row.setAttribute('data-id', id);
-      row.setAttribute('tabindex', '0');           /* 마우스가 없으면 포커스 후 ↑ ↓ 키로 */
+      if(fixed) row.setAttribute('data-fixed', '1');
+      row.setAttribute('tabindex', '0');            /* 마우스가 없으면 포커스 후 ↑ ↓ 키로 */
       row.setAttribute('aria-label', m.label + ' · ' + (i + 1) + '번째');
       row.addEventListener('keydown', function(e){
+        if(fixed) return;
         if(e.key === 'ArrowUp' || e.key === 'ArrowDown'){
           e.preventDefault();
           moveRow(id, e.key === 'ArrowUp' ? -1 : 1);
         }
       });
-      var grip = el('button', 'tm-handle', '⋮⋮');
-      grip.type = 'button';
-      grip.setAttribute('aria-label', m.label + ' 끌어서 옮기기');
-      grip.setAttribute('title', '잡아서 위아래로 끌면 순서가 바뀝니다');
-      row.appendChild(grip);
-      /* v137 — 홈은 번호 대신 ★(늘 맨 앞) — 숨긴 탭의 '–' 와 헷갈리지 않게 */
-      row.appendChild(el('span', 'tm-no', num[id] || (id === 'home' ? '★' : '–')));
-      row.appendChild(el('span', 'tm-name', m.label));
+      /* v137 — 홈은 번호 대신 ★(늘 맨 앞) */
+      row.appendChild(el('span', 'tm-no', fixed ? '★' : (num[id] || '–')));
+      var nm = el('span', 'tm-name');
+      nm.appendChild(el('span', '', m.label));
+      if(fixed) nm.appendChild(el('i', 'tm-tag', '맨 앞 고정'));
+      row.appendChild(nm);
 
-      var up = el('button', 'tm-mv', '↑');
-      up.type = 'button';
-      up.disabled = (i === 0);
-      up.setAttribute('aria-label', m.label + ' 위로');
+      var acts = el('span', 'tm-acts');
+      var up = actionBtn('tm-b', CH_UP, 'up', m.label + ' 위로');
+      up.disabled = (i <= 1 || fixed);              /* 홈 바로 뒤 행은 더 올릴 곳이 없습니다 */
       up.addEventListener('click', function(){ move(i, -1); });
-      row.appendChild(up);
+      acts.appendChild(up);
 
-      var dn = el('button', 'tm-mv', '↓');
-      dn.type = 'button';
-      dn.disabled = (i === prefs.order.length - 1);
-      dn.setAttribute('aria-label', m.label + ' 아래로');
+      var dn = actionBtn('tm-b', CH_DN, 'down', m.label + ' 아래로');
+      dn.disabled = (i === prefs.order.length - 1 || fixed);
       dn.addEventListener('click', function(){ move(i, 1); });
-      row.appendChild(dn);
+      acts.appendChild(dn);
 
-      var eye = el('button', 'tm-eye', off ? '표시' : '숨기기');
-      eye.type = 'button';
-      eye.setAttribute('aria-label', m.label + (off ? ' 다시 표시' : ' 숨기기'));
-      eye.addEventListener('click', function(){
-        var at = prefs.hidden.indexOf(id);
-        if(at >= 0) prefs.hidden.splice(at, 1);
-        else prefs.hidden.push(id);
-        save(); apply(); render();
-      });
-      row.appendChild(eye);
+      if(!fixed){
+        var eye = actionBtn('tm-b hide', '✕', 'hide', m.label + ' 숨기기');
+        eye.title = m.label + ' — 상단 메뉴에서 숨깁니다';
+        eye.addEventListener('click', function(){ hideTab(id); });
+        acts.appendChild(eye);
+      }
+      row.appendChild(acts);
       listEl.appendChild(row);
     });
+    renderHold();
     fillStart();
   }
-  function move(i, dir){
+  /* 아래 칸 — 숨긴 탭 보관함. 칩을 누르면 표시 탭 맨 아래로 돌아옵니다. */
+  function renderHold(){
+    if(holdEl) holdEl.innerHTML = '';
+    if(holdEl){
+      if(!prefs.hidden.length){
+        holdEl.appendChild(el('span', 'empty', '숨긴 탭이 없습니다 — 모든 탭이 상단 메뉴에 보입니다.'));
+      }
+      prefs.hidden.forEach(function(id){
+        var m = META[id];
+        if(!m) return;
+        var chip = el('button', 'tm-chip');
+        chip.type = 'button';
+        chip.setAttribute('data-id', id);
+        chip.setAttribute('role', 'listitem');
+        chip.setAttribute('aria-label', m.label + ' 다시 화면에 추가');
+        chip.title = m.label + ' — 눌러서 화면에 다시 추가';
+        chip.appendChild(el('span', 'nm', m.label));
+        chip.appendChild(el('span', 'add', '＋ 화면에 추가'));
+        chip.addEventListener('click', function(){ showTab(id); });
+        holdEl.appendChild(chip);
+      });
+    }
+    if(countShownEl) countShownEl.textContent = String(prefs.order.length);
+    if(countHiddenEl) countHiddenEl.textContent = String(prefs.hidden.length);
+  }
+  function hideTab(id){
+    if(id === 'home') return;                        /* 홈은 늘 맨 앞 고정 — 숨기지 않습니다 */
+    var i = prefs.order.indexOf(id);
+    if(i >= 0) prefs.order.splice(i, 1);
+    if(prefs.hidden.indexOf(id) < 0) prefs.hidden.push(id);
+    save(); apply(); render();
+  }
+  function showTab(id){
+    var i = prefs.hidden.indexOf(id);
+    if(i < 0) return;
+    prefs.hidden.splice(i, 1);
+    if(prefs.order.indexOf(id) < 0) prefs.order.push(id);   /* 표시 탭 맨 아래로 복귀 */
+    save(); apply(); render();
+  }
+  function move(i, dir, keepRow){
     var j = i + dir;
     if(j < 0 || j >= prefs.order.length) return;
     var t = prefs.order[i];
     prefs.order[i] = prefs.order[j];
     prefs.order[j] = t;
     save(); apply(); render();
+    /* 단추로 옮겼으면 그 단추에, 키보드로 옮겼으면 줄에 초점을 남겨 ↑ ↓ 를 이어서 쓸 수 있게 */
+    focusRow(t, keepRow ? null : (dir < 0 ? 'up' : 'down'));
   }
   function moveRow(id, dir){
     var i = prefs.order.indexOf(id);
     if(i < 0) return;
-    move(i, dir);
-    var again = listEl ? listEl.querySelector('.tm-row[data-id="' + id + '"]') : null;
-    try{ if(again) again.focus(); }catch(e){}
+    move(i, dir, true);
+  }
+  function focusRow(id, act){
+    var row = listEl ? listEl.querySelector('.tm-row[data-id="' + id + '"]') : null;
+    if(!row) return;
+    var b = act ? row.querySelector('.tm-b[data-act="' + act + '"]') : null;
+    try{ if(b && !b.disabled) b.focus(); else row.focus(); }catch(e){}
   }
 
   /* ── v105 → v106 · 마우스로 잡아 끌어 순서 바꾸기 (상단 탭 바 · 설정 카드) ──
@@ -348,6 +433,9 @@
       if(isHidden(order[i])) continue;
       order[i] = visIds[k++];
     }
+    /* ★ 홈은 맨 앞 고정 — 탭 바에서 끌어도 첫 칸은 홈입니다 */
+    var hk = order.indexOf('home');
+    if(hk > 0){ order.splice(hk, 1); order.unshift('home'); }
     var same = order.join('|') === prefs.order.join('|');
     prefs.order = order;
     return !same;
@@ -365,8 +453,8 @@
     }
     var row = tgt && tgt.closest ? tgt.closest('.tm-row') : null;
     if(row && listEl && listEl.contains(row)){
-      var btn = tgt.closest('button');
-      if(btn && !btn.classList.contains('tm-handle')) return;   /* ↑ ↓ 숨기기 버튼은 그대로 누르게 */
+      if(row.getAttribute('data-fixed')) return;              /* ★ 홈은 맨 앞 고정 — 끌지 않습니다 */
+      if(tgt.closest('button')) return;                        /* ⌃ ⌄ ✕ 단추는 그대로 누르게 */
       drag = { kind: 'rows', host: row, id: row.getAttribute('data-id'),
                x: e.clientX, y: e.clientY, active: false, slot: null };
     }
@@ -410,6 +498,9 @@
     if(d.kind === 'tabs'){
       changed = applyVisibleOrder(arr);
     } else if(arr.join('|') !== prefs.order.join('|')){
+      /* ★ 홈은 맨 앞 고정 — 어디에 놓아도 첫 칸은 홈입니다 */
+      var hk = arr.indexOf('home');
+      if(hk > 0){ arr.splice(hk, 1); arr.unshift('home'); }
       prefs.order = arr;
       changed = true;
     }

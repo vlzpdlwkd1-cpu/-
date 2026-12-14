@@ -270,65 +270,145 @@
   .tab.drop-on .tnum{color:#0C2B6B;opacity:1}
   .tab.drop-on:active{transform:none}
 
-  /* ══════════ v104 · 탭 순서 · 시작 탭 설정 카드 ══════════ */
+  /* ══════════ v104 → v2.2.23 · 탭 순서 · 시작 탭 설정 카드 (1번 시안 · N-ERP 2단 분리형) ══════════
+     위 칸 「화면에 표시할 탭」 — 번호 + 이름 + ⌃ ⌄ ✕, 행 전체를 잡아 끌어도 순서가 바뀝니다.
+     아래 칸 「숨긴 탭」 — 점선 칩 [이름 ＋ 화면에 추가], 누르면 표시 탭 맨 아래로 돌아옵니다.
+     색·글꼴은 app.css 의 토큰만 씁니다. */
   .tm{position:fixed;inset:0;z-index:78;display:flex;align-items:center;justify-content:center;padding:16px;
-    background:rgba(12,28,56,.42);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+    background:rgba(12,28,56,.46);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
   .tm[hidden]{display:none}
-  .tm-box{width:100%;max-width:430px;max-height:calc(100dvh - 24px);display:flex;flex-direction:column;
-    padding:16px 16px 13px;border-radius:18px;background:linear-gradient(180deg,#FFFFFF,#F4F8FE);
-    border:1px solid rgba(255,255,255,.94);box-shadow:0 24px 50px -22px rgba(10,26,58,.6);
+  .tm-box{position:relative;display:flex;flex-direction:column;width:100%;max-width:640px;
+    max-height:calc(100dvh - 32px);border-radius:20px;overflow:hidden;
+    background:linear-gradient(180deg,#FFFFFF,#F4F8FE);
+    border:1px solid rgba(255,255,255,.94);
+    box-shadow:0 30px 60px -26px rgba(10,26,58,.62),0 1px 2px rgba(24,52,110,.08);
     animation:amIn .16s ease-out}
-  .tm-head{display:flex;align-items:flex-start;gap:8px;flex:none}
-  .tm-head h3{margin:0;font-size:14.5px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
-  .tm-head p{margin:4px 0 0;font-size:10.5px;font-weight:700;line-height:1.45;color:var(--ink-faint);word-break:keep-all}
-  .tm-x{flex:none;height:28px;padding:0 10px;border-radius:9px;border:1px solid var(--line);
-    background:rgba(30,86,196,.06);color:var(--ink-dim);font:inherit;font-size:11px;font-weight:800}
-  .tm-list{margin-top:11px;flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:5px;
-    padding:2px 2px 4px;scrollbar-width:thin}
-  .tm-row{display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:11px;
-    border:1px solid var(--line);background:rgba(255,255,255,.92);cursor:grab}
-  .tm-row.off{background:rgba(240,245,253,.7)}
-  /* v105 — 잡는 손잡이 · 끌고 있는 행 · 놓일 자리 */
-  .tm-handle{flex:none;width:16px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;
-    font:inherit;font-size:12px;line-height:1;letter-spacing:-1.5px;text-align:center;cursor:grab;
-    color:var(--ink-faint);opacity:.8;-webkit-user-select:none;user-select:none}
-  .tm-handle:active{background:rgba(30,86,196,.10);cursor:grabbing}
-  .tm-handle:focus-visible{outline:2px solid rgba(30,86,196,.55);outline-offset:-1px}
+  .tm-head{flex:none;display:flex;align-items:flex-start;gap:10px;padding:14px 16px 10px}
+  .tm-ico{flex:none;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;
+    background:linear-gradient(180deg,#EAF1FD,#DCE9FB);border:1px solid var(--accent-line);color:var(--accent)}
+  .tm-ico svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;
+    stroke-linecap:round;stroke-linejoin:round}
+  .tm-tt{flex:1;min-width:0}
+  .tm-tt h3{margin:0;font-size:15px;font-weight:900;letter-spacing:-.035em;color:var(--ink)}
+  .tm-tt p{margin:3px 0 0;font-size:11px;font-weight:700;line-height:1.45;color:var(--ink-faint);
+    letter-spacing:-.02em;word-break:keep-all}
+  .tm-x{flex:none;height:28px;min-width:30px;padding:0 9px;border-radius:9px;border:1px solid var(--line);
+    background:rgba(255,255,255,.9);color:var(--ink-dim);font:inherit;font-size:11px;font-weight:800;
+    letter-spacing:-.02em;cursor:pointer}
+  .tm-x:hover{background:#fff;color:var(--accent);border-color:var(--accent-line)}
+  .tm-x:active{background:var(--accent-soft)}
+  .tm-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 16px 2px;
+    display:flex;flex-direction:column;gap:9px;scrollbar-width:thin}
+  /* ── 위 칸 · 화면에 표시할 탭 ── */
+  .tm-sec{flex:none;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+  .tm-sec-h{display:flex;align-items:center;gap:7px;padding:8px 11px;
+    background:linear-gradient(180deg,rgba(30,86,196,.075),rgba(30,86,196,.035));
+    border-bottom:1px solid var(--line)}
+  .tm-sec-h.dim{background:linear-gradient(180deg,rgba(90,110,140,.075),rgba(90,110,140,.03))}
+  .tm-sec-h b{font-size:12px;font-weight:900;letter-spacing:-.03em;color:var(--ink)}
+  .tm-n{flex:none;min-width:22px;padding:1px 6px;border-radius:999px;background:rgba(30,86,196,.14);
+    border:1px solid rgba(30,86,196,.2);color:var(--accent);font-size:10px;font-weight:900;text-align:center;
+    font-variant-numeric:tabular-nums}
+  .tm-sec-h.dim .tm-n{background:rgba(90,110,140,.12);border-color:rgba(90,110,140,.18);color:#5F6E82}
+  .tm-hint{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--ink-faint);letter-spacing:-.02em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tm-list{display:flex;flex-direction:column}
   .tm-list.dragging{-webkit-user-select:none;user-select:none}
   .tm-list.dragging .tm-row{cursor:grabbing}
-  .tm-row.dragging{opacity:.9;background:#EEF4FF;outline:2px dashed #1D4ED8;outline-offset:-2px;
-    box-shadow:0 8px 18px -14px rgba(29,78,216,.75)}
+  .tm-row{display:flex;align-items:center;gap:8px;height:39px;padding:0 8px 0 10px;background:#fff;
+    border-top:1px solid var(--line-soft);cursor:grab}
+  .tm-row:first-child{border-top:0}
+  .tm-row:hover{background:rgba(30,86,196,.045)}
+  .tm-row.fixed{background:linear-gradient(90deg,rgba(30,86,196,.05),rgba(30,86,196,.015));cursor:default}
   .tm-row:focus{outline:none}
-  .tm-row:focus-visible{outline:2px solid rgba(30,86,196,.55);outline-offset:1px}
+  .tm-row:focus-visible{outline:2px solid rgba(30,86,196,.55);outline-offset:-2px}
+  .tm-row.dragging{opacity:.9;background:#EEF4FF;outline:2px dashed #1D4ED8;outline-offset:-2px;
+    border-radius:9px;box-shadow:0 8px 18px -14px rgba(29,78,216,.75)}
   .tm-row.drop-on{background:rgba(37,99,235,.22);outline:2.5px solid #1D4ED8;outline-offset:-1px;
     box-shadow:0 0 0 4px rgba(37,99,235,.18)}
-  .tm-row.off .tm-name{color:var(--ink-faint)}
-  .tm-no{flex:none;min-width:20px;padding:1px 4px;border-radius:5px;font-size:8.5px;font-weight:800;text-align:center;
-    color:var(--ink-faint);background:rgba(30,86,196,.06)}
-  .tm-name{flex:1;min-width:0;font-size:12px;font-weight:800;color:var(--ink);letter-spacing:-.02em;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tm-mv{flex:none;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:#fff;
-    color:var(--accent);font:inherit;font-size:12px;font-weight:800;line-height:1;padding:0}
-  .tm-mv:active{background:var(--mint-key)}
-  .tm-mv:disabled{opacity:.3;color:var(--ink-faint)}
-  .tm-eye{flex:none;height:26px;padding:0 8px;border-radius:8px;border:1px solid rgba(30,86,196,.22);
-    background:rgba(30,86,196,.08);color:var(--accent);font:inherit;font-size:10px;font-weight:800}
-  .tm-row.off .tm-eye{background:#fff;color:var(--ink-faint);border-color:var(--line)}
-  .tm-start{flex:none;display:flex;align-items:center;gap:8px;margin-top:11px;padding-top:11px;border-top:1px solid var(--line)}
-  .tm-start label{flex:none;font-size:11px;font-weight:800;color:var(--ink-dim)}
-  .tm-start select{flex:1;min-width:0;height:32px;border-radius:9px;border:1px solid rgba(30,86,196,.22);
-    background:#fff;color:var(--ink);font:inherit;font-size:11.5px;font-weight:700;padding:0 8px}
-  .tm-foot{flex:none;display:flex;gap:7px;margin-top:11px}
-  .tm-reset{flex:none;height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#fff;
-    color:var(--ink-dim);font:inherit;font-size:11.5px;font-weight:800}
-  .tm-reset:active{background:var(--mint-key)}
-  .tm-save{flex:1;height:36px;border-radius:10px;border:1px solid rgba(30,86,196,.5);
-    background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;font:inherit;font-size:12px;font-weight:800}
-  /* v130 — 단축키 안내(D6) */
-  .tm-keys{flex:none;margin-top:11px;padding:8px 10px;border-radius:9px;background:var(--accent-soft);
-    border:1px solid var(--accent-line);font-size:10.5px;line-height:1.55;font-weight:600;color:var(--ink-dim)}
+  .tm-no{flex:none;width:30px;height:23px;border-radius:8px;display:grid;place-items:center;
+    background:rgba(30,86,196,.09);border:1px solid rgba(30,86,196,.14);color:var(--accent);
+    font-size:10.5px;font-weight:900;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .tm-row.fixed .tm-no{background:rgba(196,132,29,.11);border-color:rgba(196,132,29,.22);color:var(--gold)}
+  .tm-name{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;
+    letter-spacing:-.03em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tm-name span{overflow:hidden;text-overflow:ellipsis}
+  .tm-tag{flex:none;padding:1px 6px;border-radius:6px;background:rgba(90,110,140,.1);
+    border:1px solid rgba(90,110,140,.16);color:#5F6E82;font-size:9.5px;font-weight:900;letter-spacing:-.02em}
+  .tm-acts{flex:none;display:flex;align-items:center;gap:4px}
+  .tm-b{width:28px;height:26px;padding:0;border-radius:8px;border:1px solid var(--line);background:#fff;
+    color:var(--accent);font:inherit;font-size:12px;font-weight:900;line-height:1;cursor:pointer;
+    display:grid;place-items:center}
+  .tm-b svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.3;
+    stroke-linecap:round;stroke-linejoin:round}
+  .tm-b:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent-line)}
+  .tm-b:active:not(:disabled){background:rgba(30,86,196,.2)}
+  .tm-b:disabled{opacity:.28;cursor:default;color:var(--ink-faint)}
+  .tm-b.hide{width:30px;color:#8A97A8;border-color:rgba(90,110,140,.16)}
+  .tm-b.hide:hover{color:var(--danger);border-color:rgba(192,80,63,.3);background:rgba(192,80,63,.07)}
+  .tm-x:focus-visible,.tm-b:focus-visible,.tm-chip:focus-visible,.tm-reset:focus-visible,
+  .tm-save:focus-visible{outline:2px solid rgba(30,86,196,.55);outline-offset:1px}
+  /* ── 아래 칸 · 숨긴 탭 보관함 ── */
+  .tm-hold{display:flex;flex-wrap:wrap;gap:6px;padding:9px 10px;background:#F4F8FD}
+  .tm-chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 5px 0 9px;border-radius:9px;
+    background:#fff;border:1px dashed rgba(90,110,140,.34);font:inherit;cursor:pointer;
+    transition:background .12s,border-color .12s}
+  .tm-chip .nm{font-size:11.5px;font-weight:800;color:var(--ink-dim);letter-spacing:-.03em}
+  .tm-chip .add{height:22px;padding:0 7px;border-radius:7px;border:1px solid rgba(30,86,196,.26);
+    background:rgba(30,86,196,.07);color:var(--accent);font:inherit;font-size:10.5px;font-weight:900;
+    letter-spacing:-.02em;white-space:nowrap}
+  .tm-chip:hover{background:#F7FAFF;border-color:rgba(30,86,196,.34)}
+  .tm-chip:hover .add{background:rgba(30,86,196,.16)}
+  .tm-chip:active{background:var(--accent-soft)}
+  .tm-hold .empty{font-size:11px;font-weight:700;color:var(--ink-faint);padding:3px 2px}
+  /* ── 시작 탭 · 저장 안내 ── */
+  .tm-start{flex:none;display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:13px;
+    border:1px solid var(--line);background:rgba(255,255,255,.85)}
+  .tm-start label{flex:none;font-size:11.5px;font-weight:900;color:var(--ink-dim);letter-spacing:-.02em}
+  .tm-start select{flex:0 1 320px;min-width:0;height:32px;padding:0 9px;border-radius:9px;
+    border:1px solid rgba(30,86,196,.22);background:#fff;color:var(--ink);font:inherit;
+    font-size:12px;font-weight:700;letter-spacing:-.02em;cursor:pointer}
+  .tm-tip{flex:1;min-width:0;font-size:10px;font-weight:700;color:var(--ink-faint);letter-spacing:-.02em}
+  /* v130 — 단축키 안내(D6), v2.2.23 — 한 줄로 압축 */
+  .tm-keys{flex:none;padding:6px 10px;border-radius:10px;background:var(--accent-soft);
+    border:1px solid var(--accent-line);font-size:10.5px;line-height:1.55;font-weight:600;color:var(--ink-dim);
+    word-break:keep-all}
   .tm-keys b{font-weight:900;color:var(--accent)}
-
+  .tm-foot{flex:none;display:flex;align-items:center;gap:8px;padding:10px 16px 12px;
+    border-top:1px solid var(--line-soft);background:rgba(255,255,255,.55)}
+  .tm-save-tx{flex:1;min-width:0;font-size:10.5px;font-weight:700;color:var(--ink-faint);letter-spacing:-.02em;
+    line-height:1.4;word-break:keep-all}
+  .tm-reset{flex:none;height:36px;padding:0 15px;border-radius:11px;border:1px solid var(--line);background:#fff;
+    color:var(--ink-dim);font:inherit;font-size:12px;font-weight:800;letter-spacing:-.02em;cursor:pointer}
+  .tm-reset:hover{border-color:var(--accent-line);color:var(--accent)}
+  .tm-reset:active{background:var(--mint-key)}
+  .tm-save{flex:none;min-width:120px;height:36px;padding:0 16px;border-radius:11px;
+    border:1px solid rgba(30,86,196,.55);background:linear-gradient(180deg,var(--accent-2),var(--accent));
+    color:#fff;font:inherit;font-size:12px;font-weight:800;letter-spacing:-.02em;cursor:pointer;
+    box-shadow:0 8px 16px -12px rgba(30,86,196,.95)}
+  .tm-save:hover{background:linear-gradient(180deg,#2E6CF0,#1B50BA)}
+  .tm-save:active{transform:translateY(1px)}
+  /* 폰(390)·미니창 — 좁으면 안내 글자를 접고 단추만 남깁니다 */
+  @media (max-width:560px){
+    .tm{padding:10px}
+    .tm-box{max-height:calc(100dvh - 20px);border-radius:17px}
+    .tm-head{padding:13px 12px 10px;gap:8px}
+    .tm-tt p{font-size:10.5px}
+    .tm-body{padding:0 12px 2px;gap:9px}
+    .tm-row{height:38px;gap:6px;padding:0 6px 0 8px}
+    .tm-no{width:27px;height:22px;font-size:10px}
+    .tm-name{font-size:12px}
+    .tm-b{width:26px;height:25px}
+    .tm-b.hide{width:28px}
+    .tm-hint{display:none}
+    .tm-tip{display:none}
+    .tm-start{padding:9px 10px;gap:7px}
+    .tm-start select{flex:1}
+    .tm-keys{font-size:9.5px;padding:6px 8px}
+    .tm-foot{padding:10px 12px 12px;gap:6px}
+    .tm-save-tx{font-size:9.5px;line-height:1.35}
+    .tm-save{min-width:88px;padding:0 12px}
+  }
   .page{display:none;flex:1;min-height:0}
   .page.on{display:flex;flex-direction:column}
 
@@ -10285,7 +10365,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2222';
+  var VER = 'v2223';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -10469,23 +10549,47 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <button class="tab" type="button" data-tab="edu" role="tab" aria-selected="false"><span class="tnum">08</span>업무교육자료</button>
   </nav>
 
-  <!-- v104 · 탭 순서 · 시작 탭 설정 (이 기기에만 저장) -->
+  <!-- v104 · 탭 순서 · 시작 탭 설정 (이 기기에만 저장)
+       v2.2.23 — 1번 시안(N-ERP 2단 분리형): 위 칸 「화면에 표시할 탭」 · 아래 칸 「숨긴 탭」 보관함.
+       행 오른쪽 끝은 ⌃ ⌄ ✕ 세 단추이고, 행 전체를 잡아 끌어도 순서가 바뀝니다(손잡이 없음). -->
   <div class="tm" id="tabModal" hidden role="dialog" aria-modal="true" aria-labelledby="tmTitle">
     <div class="tm-box">
       <div class="tm-head">
-        <div>
+        <span class="tm-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M7 4v16M3.5 7.5L7 4l3.5 3.5"/><path d="M17 20V4M13.5 16.5L17 20l3.5-3.5"/></svg>
+        </span>
+        <div class="tm-tt">
           <h3 id="tmTitle">탭 순서 · 시작 탭</h3>
-          <p>탭을 마우스로 잡아 끔 채로 놓으면 그 자리로 옮겨집니다. 탭 사이 빈틈이나 살짝 옆에 놓아도 가장 가까운 자리로 들어갑니다. 옮기면 앞 번호(00·01·02…)도 순서대로 다시 매겨집니다(홈(이번 한 주도 화이팅😍)은 늘 맨 앞 고정). 마우스가 없으면 ↑ ↓ 로도 바꿀 수 있고, 안 쓰는 탭은 숨길 수 있습니다. 바꾸는 즉시 이 기기에 저장됩니다.</p>
+          <p>위에서부터 상단 메뉴에 보이는 순서입니다. 안 쓰는 탭은 <b>숨긴 탭</b>으로 옮겨 두세요.</p>
         </div>
         <button class="tm-x" type="button" id="tmClose" aria-label="설정 닫기">닫기</button>
       </div>
-      <div class="tm-list" id="tmList" role="list"></div>
-      <div class="tm-start">
-        <label for="tmStart">앱을 켜면</label>
-        <select id="tmStart"></select>
+      <div class="tm-body">
+        <section class="tm-sec">
+          <div class="tm-sec-h">
+            <b>화면에 표시할 탭</b>
+            <span class="tm-n" id="tmShownN">0</span>
+            <span class="tm-hint">화살표로 옮기기 · 잡아서 끌어도 됩니다</span>
+          </div>
+          <div class="tm-list" id="tmList" role="list"></div>
+        </section>
+        <section class="tm-sec">
+          <div class="tm-sec-h dim">
+            <b>숨긴 탭</b>
+            <span class="tm-n" id="tmHiddenN">0</span>
+            <span class="tm-hint">상단 메뉴에 보이지 않습니다</span>
+          </div>
+          <div class="tm-hold" id="tmHold" role="list"></div>
+        </section>
+        <div class="tm-start">
+          <label for="tmStart">앱을 켜면</label>
+          <select id="tmStart"></select>
+          <span class="tm-tip">다음에 열 때 이 탭으로 시작합니다</span>
+        </div>
+        <div class="tm-keys" title="브라우저가 Ctrl+1~9 를 탭 전환으로 가로채는 곳이 있어 Alt 를 먼저 씁니다. Ctrl+1~9 도 함께 걸어 두었습니다.">⌨️ <b>Alt+1~9</b> 탭 이동 · <b>Alt+0</b> 메모장 · <b>Alt+H</b> 홈 · <b>Ctrl+K</b> 통합검색 · <b>Esc</b> 닫기</div>
       </div>
-      <div class="tm-keys">⌨️ 단축키 — <b>Alt+1~9</b> 탭 번호로 바로 이동 · <b>Alt+0</b> 메모장 · <b>Alt+H</b> 홈 · <b>Ctrl+K</b> 통합검색 · <b>Esc</b> 열린 창 닫기<br>(브라우저가 Ctrl+1~9 를 탭 전환으로 가로채는 곳이 있어 Alt 를 먼저 씁니다. Ctrl+1~9 도 함께 걸어 두었습니다.)</div>
       <div class="tm-foot">
+        <span class="tm-save-tx">바꾸는 즉시 이 기기에 저장됩니다 · 서버로 보내지 않습니다</span>
         <button class="tm-reset" type="button" id="tmReset">초기화</button>
         <button class="tm-save" type="button" id="tmDone">완료</button>
       </div>
@@ -13829,7 +13933,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2222</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2223</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -14021,7 +14125,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2222';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2223';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -14032,13 +14136,13 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.22 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.23 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🔧 02 예상수리비 · Z 플립3(SM-F711N)에서 전면+서브 액정에 후면커버까지 함께 고르면 백글라스 테이프(KIT) 4,000원이 부품값에서 빠집니다',
-    '👀 후면커버를 새 부품으로 갈면 테이프가 붙어 나와 KIT 를 다시 사지 않습니다 — 전면 457,000 + 서브 111,000 + 후면 40,500 에 공임 통합 36,500 · KIT 4,000 을 빼서 합계 568,000원입니다',
-    '📋 KIT 값은 기종마다 달라서 현장에서 확인된 기종에만 적용합니다 — 값이 없는 다른 기종은 금액이 하나도 바뀌지 않습니다',
-    '합계 아래 줄 · 안내 복사 · 감열지 · 퀵 뷰 합계에도 후면커버 KIT 제외가 함께 적힙니다. 01 계산기 · 07 개인 MBO · 05 유용한 정보는 v2.2.21 그대로입니다'
+    '🎛️ ⋯ 더보기 > [탭 순서 · 숨기기] 설정 창을 N-ERP 2단 분리형으로 새로 그렸습니다 — 위 칸 「화면에 표시할 탭」 · 아래 칸 「숨긴 탭」',
+    '⌃ ⌄ ✕ — 줄 오른쪽 끝에서 바로 올리고 · 내리고 · 숨깁니다. 홈은 ★ 맨 앞 고정이라 실수로 옮겨지지 않습니다',
+    '📦 숨긴 탭은 점선 칩 [＋ 화면에 추가]로 모아 두고, 누르면 표시 탭 맨 아래로 돌아옵니다 — 숨긴 탭이 없으면 빈 자리 안내가 뜹니다',
+    '🔄 저장 방식과 번호 재매김 · 줄 잡아 끌기 · 키보드 이동은 예전 그대로입니다(바꾸는 즉시 이 기기에만 저장)'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -17676,9 +17780,14 @@ var qrcode = function() {
 
 <script>
 
-/* ══════════════════ 탭 순서 · 시작 탭 설정 (v104 → v105 드래그 → v106 대충 놓기·번호 재매김) ══════════════════
+/* ══════════ 탭 순서 · 시작 탭 설정 (v104 → v105 드래그 → v106 번호 재매김 → v2.2.23 N-ERP 2단) ══════════
    · 사용자마다 자주 쓰는 탭이 달라서, 10개 탭의 순서·숨김과 '앱을 켤 때 열 탭'을
      이 브라우저(localStorage.sangrokTabOrder.v1)에 저장합니다. 서버로 보내지 않습니다.
+   · v2.2.23 — 설정 창을 1번 시안(N-ERP 2단 분리형)으로 바꿨습니다.
+     위 칸 「화면에 표시할 탭」 = prefs.order (번호·⌃⌄·✕, 행 전체 끌기)
+     아래 칸 「숨긴 탭」       = prefs.hidden (점선 칩 → 누르면 표시 탭 맨 아래로)
+     저장 모양은 그대로 { order, hidden, start } 입니다 — 숨긴 탭은 order 에서 빼고 hidden 에만 둡니다
+     (옛 저장본에 숨긴 탭이 order 에 남아 있어도 load() 가 한 번 정리합니다).
    · 저장 모양: { order:['memo','calc',...], hidden:['edu'], start:'last'|'first'|'tab:calc' }
    · 화면의 탭 버튼을 그대로 옮기고(appendChild) 숨기므로, 탭 전환 코드는 손대지 않습니다.
    · v106 — 앞 번호(tnum)는 보이는 탭 순서대로 00부터 다시 매깁니다(순서를 옮겨도 안 뒤죽박죽). */
@@ -17753,6 +17862,16 @@ var qrcode = function() {
         if(META[sid]) start = 'tab:' + sid;
       }
     }
+    /* v2.2.23 — 숨긴 탭은 순서 목록에서 빼고 「숨긴 탭」 칸에만 둡니다(옛 저장본도 이 모양으로 정리).
+       홈은 ★ 맨 앞 고정 — 뒤로 가 있으면 맨 앞으로 당기고, 숨김 목록에서는 빼냅니다. */
+    hidden = hidden.filter(function(id){ return id !== 'home'; });
+    hidden.forEach(function(id){
+      var k = order.indexOf(id);
+      if(k >= 0) order.splice(k, 1);
+    });
+    var hi = order.indexOf('home');
+    if(hi > 0){ order.splice(hi, 1); order.unshift('home'); }
+    else if(hi < 0){ order.unshift('home'); }
     prefs = { order: order, hidden: hidden, start: start };
   }
   function save(){
@@ -17760,10 +17879,17 @@ var qrcode = function() {
   }
   /* 탭 버튼을 저장된 순서대로 다시 늘어놓고, 숨김은 hidden 속성으로 */
   function apply(){
+    /* v2.2.23 — 순서 목록(보이는 탭)대로 늘어놓고, 숨긴 탭은 hidden 속성만 켭니다 */
     prefs.order.forEach(function(id){
       var m = META[id];
       if(!m || !m.el) return;
-      m.el.hidden = prefs.hidden.indexOf(id) >= 0;
+      m.el.hidden = false;
+      nav.appendChild(m.el);
+    });
+    prefs.hidden.forEach(function(id){
+      var m = META[id];
+      if(!m || !m.el) return;
+      m.el.hidden = true;
       nav.appendChild(m.el);
     });
     renumber();
@@ -17821,6 +17947,9 @@ var qrcode = function() {
   /* ── 설정 카드 ── */
   var modal = document.getElementById('tabModal');
   var listEl = document.getElementById('tmList');
+  var holdEl = document.getElementById('tmHold');
+  var countShownEl = document.getElementById('tmShownN');
+  var countHiddenEl = document.getElementById('tmHiddenN');
   var startEl = document.getElementById('tmStart');
   var btn = document.getElementById('tabEditBtn');
   var closeBtn = document.getElementById('tmClose');
@@ -17833,25 +17962,45 @@ var qrcode = function() {
     if(text != null) n.textContent = text;
     return n;
   }
+  /* v2.2.23 — 시작 탭 목록: 화면에 보이는 탭을 순서대로, 번호를 붙여 보여 줍니다.
+     저장된 시작 탭이 숨긴 탭을 가리키면 그 항목도 넣고 '(숨김)'으로 알려 줍니다. */
   function fillStart(){
     if(!startEl) return;
     var n = numbers();
+    var keep = prefs.start;
     startEl.innerHTML = '';
     var opts = [
       ['last', '마지막에 보던 탭 (기본)'],
       ['first', '맨 앞 탭']
     ];
-    DEFS.forEach(function(d){
-      if(!META[d[0]].el) return;
-      opts.push(['tab:' + d[0], '고정 · ' + (n[d[0]] ? n[d[0]] + ' ' : '') + d[2]]);
+    prefs.order.forEach(function(id){
+      var m = META[id];
+      if(!m || !m.el) return;
+      opts.push(['tab:' + id, '고정 · ' + (n[id] ? n[id] + ' ' : '') + m.label]);
     });
+    if(keep.indexOf('tab:') === 0 && prefs.hidden.indexOf(keep.slice(4)) >= 0 && META[keep.slice(4)]){
+      opts.push([keep, '고정 · ' + META[keep.slice(4)].label + ' (숨김)']);
+    }
     opts.forEach(function(o){
       var op = el('option', '', o[1]);
       op.value = o[0];
       startEl.appendChild(op);
     });
-    startEl.value = prefs.start;
+    startEl.value = keep;
+    if(startEl.value !== keep) startEl.value = 'last';
   }
+  /* 시안과 같이 화살표는 글자 대신 SVG 셰브론 — 폰트에 따라 크기가 들쭉날쭉하지 않게 */
+  var CH_UP = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 7.6L6 4.2l3.4 3.4"/></svg>';
+  var CH_DN = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 4.4L6 7.8l3.4-3.4"/></svg>';
+  function actionBtn(cls, html, act, label){
+    var b = el('button', cls);
+    b.type = 'button';
+    b.innerHTML = html;
+    if(act) b.setAttribute('data-act', act);
+    if(label) b.setAttribute('aria-label', label);
+    return b;
+  }
+  /* 위 칸 — 화면에 표시할 탭. 행 전체를 잡아 끌어도 옮겨집니다(손잡이 없음). */
   function render(){
     if(!listEl) return;
     listEl.innerHTML = '';
@@ -17859,69 +18008,109 @@ var qrcode = function() {
     prefs.order.forEach(function(id, i){
       var m = META[id];
       if(!m || !m.el) return;
-      var off = isHidden(id);
-      var row = el('div', 'tm-row' + (off ? ' off' : ''));
+      var fixed = (id === 'home');                  /* v2.2.23 — 홈은 ★ 맨 앞 고정 */
+      var row = el('div', 'tm-row' + (fixed ? ' fixed' : ''));
       row.setAttribute('role', 'listitem');
       row.setAttribute('data-id', id);
-      row.setAttribute('tabindex', '0');           /* 마우스가 없으면 포커스 후 ↑ ↓ 키로 */
+      if(fixed) row.setAttribute('data-fixed', '1');
+      row.setAttribute('tabindex', '0');            /* 마우스가 없으면 포커스 후 ↑ ↓ 키로 */
       row.setAttribute('aria-label', m.label + ' · ' + (i + 1) + '번째');
       row.addEventListener('keydown', function(e){
+        if(fixed) return;
         if(e.key === 'ArrowUp' || e.key === 'ArrowDown'){
           e.preventDefault();
           moveRow(id, e.key === 'ArrowUp' ? -1 : 1);
         }
       });
-      var grip = el('button', 'tm-handle', '⋮⋮');
-      grip.type = 'button';
-      grip.setAttribute('aria-label', m.label + ' 끌어서 옮기기');
-      grip.setAttribute('title', '잡아서 위아래로 끌면 순서가 바뀝니다');
-      row.appendChild(grip);
-      /* v137 — 홈은 번호 대신 ★(늘 맨 앞) — 숨긴 탭의 '–' 와 헷갈리지 않게 */
-      row.appendChild(el('span', 'tm-no', num[id] || (id === 'home' ? '★' : '–')));
-      row.appendChild(el('span', 'tm-name', m.label));
+      /* v137 — 홈은 번호 대신 ★(늘 맨 앞) */
+      row.appendChild(el('span', 'tm-no', fixed ? '★' : (num[id] || '–')));
+      var nm = el('span', 'tm-name');
+      nm.appendChild(el('span', '', m.label));
+      if(fixed) nm.appendChild(el('i', 'tm-tag', '맨 앞 고정'));
+      row.appendChild(nm);
 
-      var up = el('button', 'tm-mv', '↑');
-      up.type = 'button';
-      up.disabled = (i === 0);
-      up.setAttribute('aria-label', m.label + ' 위로');
+      var acts = el('span', 'tm-acts');
+      var up = actionBtn('tm-b', CH_UP, 'up', m.label + ' 위로');
+      up.disabled = (i <= 1 || fixed);              /* 홈 바로 뒤 행은 더 올릴 곳이 없습니다 */
       up.addEventListener('click', function(){ move(i, -1); });
-      row.appendChild(up);
+      acts.appendChild(up);
 
-      var dn = el('button', 'tm-mv', '↓');
-      dn.type = 'button';
-      dn.disabled = (i === prefs.order.length - 1);
-      dn.setAttribute('aria-label', m.label + ' 아래로');
+      var dn = actionBtn('tm-b', CH_DN, 'down', m.label + ' 아래로');
+      dn.disabled = (i === prefs.order.length - 1 || fixed);
       dn.addEventListener('click', function(){ move(i, 1); });
-      row.appendChild(dn);
+      acts.appendChild(dn);
 
-      var eye = el('button', 'tm-eye', off ? '표시' : '숨기기');
-      eye.type = 'button';
-      eye.setAttribute('aria-label', m.label + (off ? ' 다시 표시' : ' 숨기기'));
-      eye.addEventListener('click', function(){
-        var at = prefs.hidden.indexOf(id);
-        if(at >= 0) prefs.hidden.splice(at, 1);
-        else prefs.hidden.push(id);
-        save(); apply(); render();
-      });
-      row.appendChild(eye);
+      if(!fixed){
+        var eye = actionBtn('tm-b hide', '✕', 'hide', m.label + ' 숨기기');
+        eye.title = m.label + ' — 상단 메뉴에서 숨깁니다';
+        eye.addEventListener('click', function(){ hideTab(id); });
+        acts.appendChild(eye);
+      }
+      row.appendChild(acts);
       listEl.appendChild(row);
     });
+    renderHold();
     fillStart();
   }
-  function move(i, dir){
+  /* 아래 칸 — 숨긴 탭 보관함. 칩을 누르면 표시 탭 맨 아래로 돌아옵니다. */
+  function renderHold(){
+    if(holdEl) holdEl.innerHTML = '';
+    if(holdEl){
+      if(!prefs.hidden.length){
+        holdEl.appendChild(el('span', 'empty', '숨긴 탭이 없습니다 — 모든 탭이 상단 메뉴에 보입니다.'));
+      }
+      prefs.hidden.forEach(function(id){
+        var m = META[id];
+        if(!m) return;
+        var chip = el('button', 'tm-chip');
+        chip.type = 'button';
+        chip.setAttribute('data-id', id);
+        chip.setAttribute('role', 'listitem');
+        chip.setAttribute('aria-label', m.label + ' 다시 화면에 추가');
+        chip.title = m.label + ' — 눌러서 화면에 다시 추가';
+        chip.appendChild(el('span', 'nm', m.label));
+        chip.appendChild(el('span', 'add', '＋ 화면에 추가'));
+        chip.addEventListener('click', function(){ showTab(id); });
+        holdEl.appendChild(chip);
+      });
+    }
+    if(countShownEl) countShownEl.textContent = String(prefs.order.length);
+    if(countHiddenEl) countHiddenEl.textContent = String(prefs.hidden.length);
+  }
+  function hideTab(id){
+    if(id === 'home') return;                        /* 홈은 늘 맨 앞 고정 — 숨기지 않습니다 */
+    var i = prefs.order.indexOf(id);
+    if(i >= 0) prefs.order.splice(i, 1);
+    if(prefs.hidden.indexOf(id) < 0) prefs.hidden.push(id);
+    save(); apply(); render();
+  }
+  function showTab(id){
+    var i = prefs.hidden.indexOf(id);
+    if(i < 0) return;
+    prefs.hidden.splice(i, 1);
+    if(prefs.order.indexOf(id) < 0) prefs.order.push(id);   /* 표시 탭 맨 아래로 복귀 */
+    save(); apply(); render();
+  }
+  function move(i, dir, keepRow){
     var j = i + dir;
     if(j < 0 || j >= prefs.order.length) return;
     var t = prefs.order[i];
     prefs.order[i] = prefs.order[j];
     prefs.order[j] = t;
     save(); apply(); render();
+    /* 단추로 옮겼으면 그 단추에, 키보드로 옮겼으면 줄에 초점을 남겨 ↑ ↓ 를 이어서 쓸 수 있게 */
+    focusRow(t, keepRow ? null : (dir < 0 ? 'up' : 'down'));
   }
   function moveRow(id, dir){
     var i = prefs.order.indexOf(id);
     if(i < 0) return;
-    move(i, dir);
-    var again = listEl ? listEl.querySelector('.tm-row[data-id="' + id + '"]') : null;
-    try{ if(again) again.focus(); }catch(e){}
+    move(i, dir, true);
+  }
+  function focusRow(id, act){
+    var row = listEl ? listEl.querySelector('.tm-row[data-id="' + id + '"]') : null;
+    if(!row) return;
+    var b = act ? row.querySelector('.tm-b[data-act="' + act + '"]') : null;
+    try{ if(b && !b.disabled) b.focus(); else row.focus(); }catch(e){}
   }
 
   /* ── v105 → v106 · 마우스로 잡아 끌어 순서 바꾸기 (상단 탭 바 · 설정 카드) ──
@@ -18025,6 +18214,9 @@ var qrcode = function() {
       if(isHidden(order[i])) continue;
       order[i] = visIds[k++];
     }
+    /* ★ 홈은 맨 앞 고정 — 탭 바에서 끌어도 첫 칸은 홈입니다 */
+    var hk = order.indexOf('home');
+    if(hk > 0){ order.splice(hk, 1); order.unshift('home'); }
     var same = order.join('|') === prefs.order.join('|');
     prefs.order = order;
     return !same;
@@ -18042,8 +18234,8 @@ var qrcode = function() {
     }
     var row = tgt && tgt.closest ? tgt.closest('.tm-row') : null;
     if(row && listEl && listEl.contains(row)){
-      var btn = tgt.closest('button');
-      if(btn && !btn.classList.contains('tm-handle')) return;   /* ↑ ↓ 숨기기 버튼은 그대로 누르게 */
+      if(row.getAttribute('data-fixed')) return;              /* ★ 홈은 맨 앞 고정 — 끌지 않습니다 */
+      if(tgt.closest('button')) return;                        /* ⌃ ⌄ ✕ 단추는 그대로 누르게 */
       drag = { kind: 'rows', host: row, id: row.getAttribute('data-id'),
                x: e.clientX, y: e.clientY, active: false, slot: null };
     }
@@ -18087,6 +18279,9 @@ var qrcode = function() {
     if(d.kind === 'tabs'){
       changed = applyVisibleOrder(arr);
     } else if(arr.join('|') !== prefs.order.join('|')){
+      /* ★ 홈은 맨 앞 고정 — 어디에 놓아도 첫 칸은 홈입니다 */
+      var hk = arr.indexOf('home');
+      if(hk > 0){ arr.splice(hk, 1); arr.unshift('home'); }
       prefs.order = arr;
       changed = true;
     }
@@ -24622,7 +24817,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2222';
+  var PING_VER = 'v2223';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
