@@ -6,7 +6,7 @@
    · 두 칸 머리에 개수 배지 · 아래에 「앱을 켜면」 시작 탭 · 「바꾸는 즉시 이 기기에 저장됩니다 · 서버로 보내지 않습니다」.
    · 저장 모양(localStorage sangrokTabOrder.v1 의 order·hidden·start)과 드래그·번호 재매김·키보드는 그대로입니다.
    · 그 밖의 화면(홈·계산기·예상수리비·MBO·단가표)은 v2.2.22 그대로입니다 */
-const CACHE = 'sangrok-calc-v2223';
+const CACHE = 'sangrok-calc-v2224';
 /* v133 — 화면 코드를 역할별 모듈로 나눴습니다. 아래 CORE 가 하나라도 빠지면
    오프라인에서 그 화면만 비어 보입니다. index.html 의 <link>/<script> 순서와 같습니다. */
 const CORE = [
