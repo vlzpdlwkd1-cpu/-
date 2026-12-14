@@ -367,17 +367,21 @@
       pickOn = {};
       for(i = 0; i < kept.length; i++) pickOn[kept[i]] = true;
     }
-    var cut = 0, labor = 0;
+    var cut = 0, labor = 0, kit = 0;
     if(bases.length > 1 && window.__repairComboDetail){
       var det = window.__repairComboDetail(cur, bases, cap) || {};
       cut = Number(det.cut) || 0;
       labor = Number(det.appliedLabor) || 0;
+      /* v2222 — 후면커버 + 서브 액정 조합이면 백글라스 테이프 KIT 값도 빼기(02 화면과 같은 규칙) */
+      kit = Number(det.kit) || 0;
     } else if(bases.length > 1 && window.__repairCombo){
       cut = Number(window.__repairCombo(cur, bases, cap)) || 0;
     }
     if(cut > gross) cut = gross;
-    if(labor > gross - cut) labor = Math.max(0, gross - cut);
-    return { n: picks.length, gross: gross, cut: cut, labor: labor, total: Math.max(0, gross - cut), lines: lines };
+    if(kit > gross - cut) kit = Math.max(0, gross - cut);
+    if(labor > gross - cut - kit) labor = Math.max(0, gross - cut - kit);
+    return { n: picks.length, gross: gross, cut: cut, labor: labor, kit: kit,
+             total: Math.max(0, gross - cut - kit), lines: lines };
   }
   function renderSum(reveal){
     if(!sumEl) return;
@@ -388,13 +392,18 @@
     if(sumNEl) sumNEl.textContent = '선택 ' + info.n + '개 ·';
     if(sumTotEl) sumTotEl.innerHTML = won(info.total) + '<i>원</i>';
     if(sumCutEl){
+      var kitTx = (info.kit > 0) ? ' · KIT <b>−' + won(info.kit) + '원</b>' : '';
       if(info.cut > 0 && info.labor > 0){
-        /* v229 — '동시교체 -36,000원' 대신 '통합 공임 +48,000원 적용' */
+        /* v229 — '동시교체 -36,000원' 대신 '통합 공임 +48,000원 적용'
+           v2222 — KIT 제외가 있으면 뒤에 함께 */
         sumCutEl.hidden = false;
-        sumCutEl.innerHTML = '통합 공임 <b>+' + won(info.labor) + '원</b> 적용';
+        sumCutEl.innerHTML = '통합 공임 <b>+' + won(info.labor) + '원</b> 적용' + kitTx;
       } else if(info.cut > 0){
         sumCutEl.hidden = false;
-        sumCutEl.innerHTML = '동시교체 <b>-' + won(info.cut) + '원</b> 적용';
+        sumCutEl.innerHTML = '동시교체 <b>-' + won(info.cut) + '원</b> 적용' + kitTx;
+      } else if(info.kit > 0){
+        sumCutEl.hidden = false;
+        sumCutEl.innerHTML = '후면커버 KIT <b>−' + won(info.kit) + '원</b> 제외';
       } else {
         sumCutEl.hidden = true;
         sumCutEl.innerHTML = '';
@@ -449,6 +458,7 @@
     /* v229 — 차감액(-)이 아니라 적용 통합 공임(+)으로 적어 합계와 이어지게 */
     if(info.cut > 0 && info.labor > 0) body.push('· 동시 교체 통합 공임 +' + won(info.labor) + '원 적용');
     else if(info.cut > 0) body.push('· 동시 교체 공임 차감 -' + won(info.cut) + '원');
+    if(info.kit > 0) body.push('· 후면커버 KIT -' + won(info.kit) + '원 제외 (백글라스 동시 교체)');
     body.push('= ' + won(info.total) + '원');
     return head + '\n' + body.join('\n');
   }
@@ -536,7 +546,7 @@
     cp: function(){ return { rate: cpRate, emp: cpEmp }; },
     /* v204 — 선택한 카드·합계(자동 점검용) */
     picks: function(){ return picks.slice(); },
-    sum: function(){ var i = sumInfo(); return i ? { n: i.n, gross: i.gross, cut: i.cut, labor: i.labor, total: i.total, lines: i.lines.slice(), text: sumText() } : null; },
+    sum: function(){ var i = sumInfo(); return i ? { n: i.n, gross: i.gross, cut: i.cut, labor: i.labor, kit: i.kit, total: i.total, lines: i.lines.slice(), text: sumText() } : null; },
     pick: togglePick, clear: function(){ clearPicks(true); } };
 
   if(input){
@@ -637,6 +647,7 @@
       total: info.total,
       items: items,
       discount: info.cut > 0 ? { label:'동시교체 할인', amount: info.cut } : null,
+      deduct: info.kit > 0 ? [{ label:'후면커버 KIT 제외', amount: info.kit }] : null,   /* v2222 */
       adj: null,            /* 카드 금액이 이미 삼케플·임직원 적용가입니다 */
       screen: screen,
       useRet: true,

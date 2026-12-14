@@ -406,13 +406,26 @@
     if(isFold(m) && hasSubPair(m)) parts.push('sub');
     return parts;
   }
+  /* ── v2222 — 후면커버 + 서브 액정을 함께 갈면 백글라스 테이프(KIT) 값은 빼 줍니다 ──
+     · 서브(커버) 액정 교체에는 백글라스 테이프 KIT 가 붙습니다. 그런데 후면커버(백글라스)까지
+       새 부품으로 갈면 테이프가 이미 붙어 나오므로 KIT 를 다시 사지 않습니다 — 부품값에서 뺍니다.
+     · KIT 값은 기종마다 달라서 data/repair-prices.json 의 그 기종 `backKit` 에 값이 있을 때만
+       적용합니다. 값이 없는 기종은 예전 그대로라 다른 모델 금액은 1원도 바뀌지 않습니다.
+       (지금은 SM-F711N 4,000원 하나 — 현장에서 확인된 조합·금액만 넣습니다.)
+     · 예) SM-F711N 전면 457,000 + 서브 111,000 + 후면커버 40,500 = 608,500
+          공임 통합 36,500 차감 · KIT 4,000 제외 → 합계 568,000원 */
+  function kitCut(m, sel){
+    if(!m || !(m.backKit > 0)) return 0;
+    if(sel.indexOf('back') < 0 || sel.indexOf('sub') < 0) return 0;
+    return m.backKit;
+  }
   /* ── v229 — 동시 교체 공임을 '차감액'이 아니라 '적용 공임'으로도 돌려줍니다 ──
      계산은 v228 과 100% 같습니다: cut = (부품별 공임 합) - (적용 통합 공임).
      화면·복사·퀵 뷰는 cut 대신 appliedLabor 를 +금액으로 보여 줍니다
      (예: 액정+메인보드 → 부품 합계 1,401,000원 + 통합 공임 +48,000원 = 1,449,000원).
-     반환: { cut: 실제 차감액, appliedLabor: 적용된 통합 공임, laborSum: 부품별 공임 합 } */
+     반환: { cut: 실제 차감액, appliedLabor: 적용된 통합 공임, laborSum: 부품별 공임 합, kit: KIT 제외액(v2222) } */
   function comboDetail(m){
-    var none = { cut: 0, appliedLabor: 0, laborSum: 0 };
+    var none = { cut: 0, appliedLabor: 0, laborSum: 0, kit: 0 };
     if(!m) return none;
     var t = LABOR[m.series];
     if(!t) return none;
@@ -433,7 +446,8 @@
         : maxLabor;
     }
     var cut = laborSum - appliedLabor;
-    return { cut: cut > 0 ? cut : 0, appliedLabor: appliedLabor, laborSum: laborSum };
+    var kit = kitCut(m, sel);
+    return { cut: cut > 0 ? cut : 0, appliedLabor: appliedLabor, laborSum: laborSum, kit: kit };
   }
   function comboCut(m){ return comboDetail(m).cut; }
 
@@ -475,10 +489,12 @@
       var p = priceOf(k); if(!p){ return; }
       total += p; names.push(labelOf(k));
     });
-    /* 동시 교체 공임 통합 — 금액은 v228 과 같고, 표시만 '적용 통합 공임 +' 로 (v229) */
+    /* 동시 교체 공임 통합 — 금액은 v228 과 같고, 표시만 '적용 통합 공임 +' 로 (v229)
+       v2222 — 후면커버+서브 액정일 때 백글라스 테이프 KIT 값(cd.kit)도 부품값에서 뺍니다 */
     var cd = comboDetail(model);
     var cut = cd.cut;
-    var base = Math.max(0, total - cut);
+    var kit = cd.kit || 0;
+    var base = Math.max(0, total - cut - kit);
     /* v152 — 삼케플(최소 3만 원) · 임직원 25% */
     var cp = cpCalc(base);
     elAmt.textContent = won(base);
@@ -492,10 +508,15 @@
     if(elCombo){
       if(cut > 0 && cd.appliedLabor > 0){
         elCombo.hidden = false;
-        elCombo.innerHTML = '<span>부품 합계 '+won(base - cd.appliedLabor)+'원 + 통합 공임 <b>+'+won(cd.appliedLabor)+'원</b></span>';
+        elCombo.innerHTML = '<span>부품 합계 '+won(base - cd.appliedLabor)+'원 + 통합 공임 <b>+'+won(cd.appliedLabor)+'원</b></span>' +
+          /* v2222 — 부품 합계는 KIT 를 뺀 금액이라 그 이유를 옆에 적습니다 */
+          (kit > 0 ? '<span class="rp-kit">· 후면커버 KIT <b>−'+won(kit)+'원</b> 제외</span>' : '');
       } else if(cut > 0){
         elCombo.hidden = false;
         elCombo.innerHTML = '동시 교체 공임 통합 <b>-'+won(cut)+'원</b>';
+      } else if(kit > 0){
+        elCombo.hidden = false;
+        elCombo.innerHTML = '<span class="rp-kit">후면커버 KIT <b>−'+won(kit)+'원</b> 제외</span>';
       } else {
         elCombo.hidden = true;
         elCombo.innerHTML = '';
@@ -611,11 +632,14 @@
     });
     var cd = comboDetail(model);
     var cut = cd.cut;
-    var base = Math.max(0, total - cut);
+    var kit = cd.kit || 0;
+    var base = Math.max(0, total - cut - kit);
     /* v229 — 차감액(-)이 아니라 적용 통합 공임(+)으로 적습니다. 뒤의 합계(원가)와 이어져 읽힙니다. */
     if(cut > 0 && cd.appliedLabor > 0){
       lines.push('· 동시 교체 통합 공임 +'+won(cd.appliedLabor)+'원 적용 (부품 '+won(base - cd.appliedLabor)+'원 + 공임 '+won(cd.appliedLabor)+'원)');
     } else if(cut > 0) lines.push('· 동시 교체 공임 할인: -'+won(cut)+'원');
+    /* v2222 — 후면커버 + 서브 액정일 때 백글라스 테이프 KIT 값은 부품값에서 뺀 김입니다 */
+    if(kit > 0) lines.push('· 후면커버 KIT -'+won(kit)+'원 제외 (백글라스 동시 교체)');
     var cp = cpCalc(base);
     if(!total){ lines.push('· 선택된 부품 없음'); }
     else if(cp.emp){
@@ -697,7 +721,9 @@
     });
     if(!(total > 0)){ rpToastMsg('부품을 먼저 선택하세요'); return; }
     var cut = comboCut(model);
-    var baseRaw = Math.max(0, total - cut);
+    /* v2222 — 후면커버 + 서브 액정일 때 백글라스 테이프 KIT 값도 빼야 표의 합계가 화면과 같습니다 */
+    var kit = comboDetail(model).kit || 0;
+    var baseRaw = Math.max(0, total - cut - kit);
     var cp = cpCalc(baseRaw);
     /* 단품도 같은 할인(삼케플 자기부담 / 임직원 25%) 기준으로 적습니다 */
     function cust(v){ var n = Number(v) || 0; return n > 0 ? cpCalc(n).net : 0; }
@@ -722,6 +748,8 @@
       total: cp.net,
       items: items,
       discount: cut > 0 ? { label:'동시교체 할인', amount: cut } : null,
+      /* v2222 — KIT 제외도 표에 한 줄로 (금액 줄과 총 합계가 맞아떨어지게) */
+      deduct: kit > 0 ? [{ label:'후면커버 KIT 제외', amount: kit }] : null,
       adj: cp.applied ? { label: (cp.emp ? '임직원 25% 할인' : '삼케플 ' + cpRate + '% 자기부담금'), amount: cp.left } : null,
       screen: screen,
       useRet: doReturn,
@@ -1283,7 +1311,7 @@
     return 0;
   }
   function quickDetail(m, keys, cap){
-    var none = { cut: 0, appliedLabor: 0, laborSum: 0 };
+    var none = { cut: 0, appliedLabor: 0, laborSum: 0, kit: 0 };
     var t = LABOR[m.series];
     if(!t) return none;
     var sel = keys.filter(function(k){ return quickPrice(m, k, cap) > 0 && (t[k] || 0) > 0; });
@@ -1299,7 +1327,9 @@
         ? (LABOR_MAIN_MB[m.series] || maxLabor) : maxLabor;
     }
     var cut = laborSum - applied;
-    return { cut: cut > 0 ? cut : 0, appliedLabor: applied, laborSum: laborSum };
+    /* v2222 — 퀵 뷰도 02 화면과 같은 규칙(후면커버 + 서브 액정 → 백글라스 테이프 KIT 제외) */
+    var kit = kitCut(m, sel);
+    return { cut: cut > 0 ? cut : 0, appliedLabor: applied, laborSum: laborSum, kit: kit };
   }
   function quickCut(m, keys, cap){ return quickDetail(m, keys, cap).cut; }
   /* ── v204 — 퀵 뷰 다중 선택 합계의 동시 교체 차감 ──────────────────
@@ -1310,7 +1340,7 @@
   /* v229 — 같은 계산을 '적용 통합 공임'까지 함께 돌려주는 판(퀵 뷰가 +금액 표시에 씁니다) */
   window.__repairComboDetail = function(code, keys, capWanted){
     var m = REPAIR_PRICES.filter(function(x){ return x.model === code; })[0];
-    if(!m) return { cut: 0, appliedLabor: 0, laborSum: 0 };
+    if(!m) return { cut: 0, appliedLabor: 0, laborSum: 0, kit: 0 };
     var caps = capsOf(m);
     var cap = (capWanted && caps.indexOf(capWanted) >= 0) ? capWanted : (caps[0] || null);
     var all = keys || [];
