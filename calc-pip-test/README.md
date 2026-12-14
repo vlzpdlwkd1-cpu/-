@@ -22,8 +22,15 @@
 
 ## 검증
 
-`python3 ../../tmp_work/verify_pip_test.py --live` (워크스페이스 기준) — 21항목 · 콘솔 오류 0건.
-결과는 `downloads/pip-test-live-evidence/result.json`.
+```
+# LD_LIBRARY_PATH=/workspace/.local/browserlibs/usr/lib/x86_64-linux-gnu
+python3 tools/verify_pip.py            # 로컬 calc-pip-test/
+python3 tools/verify_pip.py --live      # 라이브 .../calc-pip-test/
+```
+
+2026-12-14 라이브 검사 결과 — **21항목 전부 통과 · 콘솔 오류 0건**
+(`downloads/pip-test-live-evidence/result.json`, 대표 스크린샷 `downloads/pip-test-live.png`).
+검사기는 저장소에 올리지 않습니다(`.gitignore`: `*.py` · `tools/`).
 
 > 본 앱(`calc/`)을 고칠 때는 이 폴더를 함께 맞춰 주세요. 반대로 이 폴더의 실험은 `calc/` 로 옮기기 전까지
 > 라이브 앱에 영향을 주지 않습니다.
