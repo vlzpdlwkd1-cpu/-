@@ -9,6 +9,7 @@
        total           지금 화면의 고객 부담액(할인·동시교체 차감 반영)
        items           [{label, amount}] 선택한 부품별 금액 — 2개 이상이면 표에 내역으로 폅니다
        discount        {label, amount} 동시교체 공임 통합 차감(없으면 null)
+       deduct          [{label, amount}] 부품값에서 빠지는 항목 — 후면커버 KIT 제외 등(v2222, 없으면 null)
        adj             {label, amount} 삼케플 자기부담금·임직원 할인 차감(02 화면용, 없으면 null)
        screen          액정을 골랐을 때만 {two, ret, keep} — two 면 반납가/미반납가 비교
        useRet          액정 반납 조건을 쓰고 있는지(반납가/미반납가 줄에 '적용' 표시)
@@ -117,6 +118,11 @@
       items.forEach(function(it){ rows.push({ lb: it.label, v: Number(it.amount), cls:'rc-nm' }); });
       if(d.discount && Number(d.discount.amount) > 0)
         rows.push({ lb: d.discount.label || '동시교체 할인', v: -Math.abs(Number(d.discount.amount)), cls:'rc-nm' });
+      /* v2222 — 부품값에서 빠지는 항목(백글라스 테이프 KIT 제외 등)을 한 줄씩 */
+      (d.deduct || []).forEach(function(x){
+        if(x && Number(x.amount) > 0)
+          rows.push({ lb: x.label || '부품 제외', v: -Math.abs(Number(x.amount)), cls:'rc-nm' });
+      });
       if(adj)
         rows.push({ lb: adj.label, v: -Math.abs(Number(adj.amount)), cls:'rc-nm' });
       rows.push({ lb: adj ? '고객 부담가' : '총 합계', v: total, cls:'rc-nm', total:true });

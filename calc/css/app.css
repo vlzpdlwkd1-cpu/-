@@ -3491,8 +3491,11 @@
   .rp-duo-c.own b{color:var(--coral)}
   .rp-duo-c.net b{color:var(--accent)}
   .rp-combo{grid-column:1/-1;display:flex;align-items:center;gap:4px;min-width:0;font-size:10px;font-weight:800;
-    letter-spacing:-.03em;color:var(--accent);line-height:1.3}
+    flex-wrap:wrap;letter-spacing:-.03em;color:var(--accent);line-height:1.3}
   .rp-combo b{font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+  /* v2222 — 후면커버 + 서브 액정일 때 뺀 백글라스 테이프 KIT 줄 */
+  .rp-combo .rp-kit{color:var(--ink-dim);font-weight:700}
+  .rp-combo .rp-kit b{color:var(--coral)}
   .rp-combo[hidden]{display:none!important}
   /* v74 · 데이터 로딩·오류 표시 */
   .rp-load{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:10px 12px;border-radius:12px;
