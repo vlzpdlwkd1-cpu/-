@@ -637,8 +637,11 @@
                 '<span class="sg-v"><b>' + wtMD(w.exp) + '</b>까지 <em>' +
                 (w.left === 0 ? '오늘 마감' : 'D-' + w.left) + '</em></span></div>';
     } else {
-      h += '<div class="sg-row todo"><span class="sg-k">착하기간 <i>14일</i></span>' +
-           '<span class="sg-v">개통일 필요</span></div>';
+      /* v2221 — 개통일을 비워도 착하기간 줄은 늘 보입니다: 오늘 기준 가장 이른 개통일(wtFirst)을
+         역산해 'MM/DD(요일) 이후 개통건 가능'으로 적습니다(예전 v215 머리 줄과 같은 문장). */
+      var w0 = wtCalc(null);
+      h += '<div class="sg-row"><span class="sg-k">착하기간 <i>14일</i></span>' +
+           '<span class="sg-v"><b>' + wtMDW(w0.first) + '</b> 이후 개통건 <em>가능</em></span></div>';
     }
     if(pick){
       careLeft = wtLeft(R.care);
