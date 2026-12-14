@@ -31,6 +31,9 @@
       btn.setAttribute('data-tip', folded ? '상단 메뉴 펼치기' : '상단 메뉴 접기');
       var lbl = btn.querySelector('.lbl-fold');
       if(lbl) lbl.textContent = folded ? '메뉴' : '접기';
+      /* v2219 — [⋯ 더보기] 메뉴 안의 긴 이름도 상태를 따라갑니다 */
+      var tx = btn.querySelector('.umore-tx');
+      if(tx) tx.textContent = folded ? '상단 메뉴 펼치기' : '상단 메뉴 접기';
     }
     if(persist) save(folded);
   }

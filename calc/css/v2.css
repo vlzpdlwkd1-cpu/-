@@ -58,6 +58,49 @@
 #installBtn{height:24px;min-width:24px;padding:0 4px}
 .ub.reload{color:#3F5271}
 
+/* ───────── 2-1. [⋯ 더보기] — 보조 도구 다섯을 접은 메뉴 (v2219) ─────────
+   · 상단 바에는 앱 정보 · 미니창 · ⚡퀵뷰 · 검색 · 새로고침만 남기고,
+     📶 센터 Wi-Fi QR · 🗔 새 창 · ⇄ 탭 순서 · ⌃ 상단 메뉴 접기 · 💾 파일 저장은
+     이 메뉴 안으로 옮겼습니다(각자 원래 id·클릭 처리 그대로).
+   · 메뉴는 [⋯] 버튼 바로 아래에 오른쪽 맞춤으로 떠고, 바깥을 누르거나 Esc 로 닫힙니다. */
+.utilbar .util{margin-left:0}
+.umore{position:relative;display:inline-flex;flex:none}
+.ub.umore-b{padding:0 5px}
+.ub.umore-b svg{width:16px;height:16px;fill:currentColor;stroke:none}
+.ub.umore-b[aria-expanded="true"]{background:#E3EDFB;color:var(--v2-blue-d)}
+.umore-menu{
+  position:absolute;top:calc(100% + 6px);right:0;z-index:70;
+  display:flex;flex-direction:column;gap:1px;min-width:188px;padding:5px;
+  background:#FFFFFF;border:1px solid var(--v2-line);border-radius:12px;
+  box-shadow:0 16px 34px -16px rgba(16,35,70,.5),0 2px 6px -3px rgba(16,35,70,.16);
+}
+.umore-menu[hidden]{display:none!important}
+/* 메뉴 안에서는 긴 이름(.umore-tx)만 보입니다 — 상단 바의 짧은 이름은 숨김 */
+.umore-menu .ub{
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;
+  width:100%;height:32px;padding:0 9px;border-radius:8px;
+  background:transparent;box-shadow:none;color:#33445C;
+  font-size:12px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;text-align:left;
+}
+.umore-menu .ub:hover{background:#EFF3F9}
+.umore-menu .ub:active{background:#E7EEF8;transform:none}
+.umore-menu .ub svg{width:16px;height:16px;stroke:currentColor;fill:none}
+.umore-menu .ub .wf-em{font-size:13px;line-height:1}
+.umore-menu .ub .lbl-wifi,.umore-menu .ub .lbl-new,.umore-menu .ub .lbl-tabedit,
+.umore-menu .ub .lbl-fold,.umore-menu .ub .lbl-save{display:none!important}
+.umore-tx{display:inline-block;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* [파일 저장]은 배포 화면에서만 파란 단추 — 메뉴 안에서는 글자 항목과 같은 모양 */
+.umore-menu .ub.primary{background:transparent;color:#33445C;box-shadow:none}
+.umore-menu .ub.primary:hover{background:#EFF3F9}
+/* 메뉴 항목에는 떠 있는 툴팁을 쓰지 않습니다(이름이 이미 글자로 보입니다) */
+.umore-menu .ub::after{content:none!important}
+@media (min-width:760px){
+  .ub.umore-b{padding:0 7px}
+  .ub.umore-b svg{width:17px;height:17px}
+  .umore-menu{min-width:212px;padding:6px}
+  .umore-menu .ub{height:34px;font-size:12.5px;padding:0 10px}
+}
+
 /* ───────── 3. 홈 캡슐 + 탭 칩 ───────── */
 .tabs{
   margin:0;padding:5px 7px 6px;gap:2px;

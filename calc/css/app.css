@@ -961,6 +961,17 @@
   .itab.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;box-shadow:0 4px 12px -9px rgba(30,86,196,.95)}
   .itab:active{background:rgba(30,86,196,.12)}
   .itab .long{display:none}
+  /* v2219 — 05 하위 메뉴 안의 현장 즉답 도구 칩 3개([⚡ 충전 판별] [🌐 모델코드] [💧 침수·방수]).
+     v2.2.18까지 위쪽에 따로 떠 있던 알약 바를 없애고 같은 그리드·같은 높이로 합쳤습니다.
+     누르면 kq.js 가 그대로 판별기 창을 엽니다(서브 탭이 아니므로 .on 은 쓰지 않습니다). */
+  .itab.kq-t{
+    color:#1D4ED8;background:rgba(37,99,235,.07);
+    box-shadow:inset 0 0 0 1px rgba(37,99,235,.20);
+  }
+  .itab.kq-t .kq-t-em{margin-right:1px;font-style:normal;letter-spacing:0;font-size:9px;line-height:1}
+  .itab.kq-t:hover{background:rgba(37,99,235,.13)}
+  .itab.kq-t:active{background:rgba(37,99,235,.21)}
+  .itab.kq-t[aria-expanded="true"]{background:rgba(37,99,235,.15);box-shadow:inset 0 0 0 1px rgba(37,99,235,.36)}
   .isub{flex:1 1 auto;min-height:0;display:none;flex-direction:column;gap:7px}
   .isub.on{display:flex}
   .isub.scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-right:1px}
@@ -6269,37 +6280,13 @@ body.nw-on .nw-wall{display:block;position:fixed;inset:0;z-index:0;pointer-event
 .gs .gs-res .gs-spec .d{color:#C2CBD8;margin:0 4px}
 
 /* ══════════════════════════════════════════════════════════════════
-   v2214 · 05 유용한 정보 — 현장 즉답 도구 2종
-   · 05 위쪽 [⚡ 충전 판별] [🌐 모델코드] 버튼 (.kq-*)
-   · ⚡ 초고속 충전(25W·45W) 판별 창 (.mk-* · .cg-*)
-   · 🌐 모델코드·해외판·통신사 1초 판별 창 (.mk-* · .mc-*)
-   기존 클래스는 하나도 덮지 않습니다 — 새 이름(.kq · .mk · .cg · .mc)만 씁니다.
+   v2214 → v2219 · 05 유용한 정보 — 현장 즉답 도구 3종
+   · v2.2.18까지 05 위쪽에 따로 떠 있던 [⚡ 충전 판별] [🌐 모델코드] [💧 침수·방수]
+     알약 바(.kq · .kq-b)를 없애고, 하위 메뉴 칩(.itab.kq-t)으로 합쳤습니다(칩 스타일은
+     위 '.itab' 규칙 바로 아래에 있습니다).
+   · 판별기 창(.mk-* · .cg-* · .mc-* · .wt-*)은 v2.2.18 그대로입니다 — 위쪽 버튼 줄의
+     스타일만 걷어냈습니다.
    ══════════════════════════════════════════════════════════════════ */
-
-/* ── 05 위쪽 버튼 2개 ── */
-.kq{flex:none;display:flex;gap:5px}
-.kq-b{flex:1 1 0;max-width:200px;min-width:0;display:flex;align-items:center;gap:6px;height:32px;padding:0 8px;
-  border:1px solid rgba(30,86,196,.22);border-radius:11px;
-  background:linear-gradient(180deg,#FFFFFF,#EDF4FF);color:var(--ink);
-  box-shadow:0 2px 8px -6px rgba(30,86,196,.75);font:inherit;letter-spacing:-.03em;
-  transition:background .15s,border-color .15s}
-.kq-b:active{background:#E4EEFD;border-color:rgba(30,86,196,.4)}
-.kq-ic{flex:none;font-size:13px;line-height:1}
-.kq-tx{min-width:0;display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
-.kq-tx b{font-size:11px;font-weight:900;color:#12325F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.kq-tx span{font-size:8.5px;font-weight:800;color:#7E8FA8;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.kq-hint{display:none;margin-left:auto;align-self:center;font-size:9.5px;font-weight:700;
-  letter-spacing:-.02em;color:#9AA8BC;white-space:nowrap}
-@media (min-width:760px){ .kq-hint{display:block} }
-/* 좁은 폭 — 버튼 3개가 한 줄에 서도록 설명줄을 접고 이름만 가운데로 */
-@media (max-width:560px){
-  .kq-b{min-width:0;justify-content:center;gap:5px;padding:0 6px}
-  .kq-tx{align-items:center}
-  .kq-tx span{display:none}
-}
-@media (max-width:380px){
-  .kq-b{height:30px}
-}
 
 /* ══════════ 공통 — 창 틀 (앱의 .rpc · .gs 와 같은 결) ══════════ */
 .mk{position:fixed;inset:0;z-index:92;display:flex;align-items:center;justify-content:center;
