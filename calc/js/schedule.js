@@ -1140,7 +1140,10 @@
       const p = plan(keyOf(d));
       const wd = d.getDay();
       const gold = wd === 5 || wd === 6 || wd === 0;
-      const sel = keyOf(p.send) === sendKey;
+      /* v2218 — 주간 표의 파란 테두리는 '오늘 발송 줄'입니다.
+         전에는 위 발송일(sendKey, 기본값 내일)을 따라가서 화면을 열면 늘 내일 줄에 테두리가 쳤습니다.
+         (발송일 기본값 자체는 그대로 내일 — 01 해피콜 계산 기준입니다.) */
+      const sel = keyOf(p.send) === keyOf(TODAY);
       const hn = HMAP.get(keyOf(d)) || '';
       html += '<div class="wrow' + (gold ? ' gold' : '') + (sel ? ' sel' : '') + '">' +
         '<span class="wc"><b>' + md(d) + '</b><em>' + WD[wd] + '</em>' + (hn ? '<span class="hh">' + hn + '</span>' : '') + '</span>' +
