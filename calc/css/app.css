@@ -3755,6 +3755,18 @@
     #page-mbo .mb-snps{grid-row:span 2}
   }
 
+  /* ── v2.2.20 — 08 개인 MBO 안의 하위 탭 (🎯 개인 MBO · 📊 SNPS 목표) ──────────────
+     · 01 계산기·타이머와 같은 알약형 하위 탭(.ctabs/.ctab)을 그대로 씁니다.
+     · 두 칸은 #page-mbo 의 스크롤 안에서 위아래로 이어지고, 고른 칸만 보입니다.
+     · SNPS 칸은 예전 03 페이지의 내용 그대로라 자체 스크롤·바깥 여백을 두지 않습니다
+       (스크롤은 #page-mbo 하나만). */
+  #page-mbo .ctabs{margin:0}
+  #page-mbo .mbsub{flex:0 0 auto;display:none;flex-direction:column;gap:8px}
+  #page-mbo .mbsub.on{display:flex}
+  #page-mbo .mbsub-snps{flex:0 0 auto;display:none}
+  #page-mbo .mbsub-snps.on{display:block}
+  #page-mbo .mbsub-snps > .snps-head{padding:0 3px 7px}
+
   /* ══════════ v104 · 전체 결 정돈 ══════════
      페이지마다 조금씩 다르던 모서리(13~14px)·테두리 색·그림자를 한 값으로 맞춥니다.
      색이 있는 배너·강조 카드(.ibanner · .acard.on 등)는 그대로 둡니다. */

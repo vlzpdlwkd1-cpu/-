@@ -106,6 +106,7 @@
     return clean(t.textContent);
   }
   function clickTab(id){
+    if(window.goTab){ try{ if(window.goTab(id)) return true; }catch(e){} }
     var b = document.querySelector('.tab[data-tab="' + id + '"]');
     if(b){ b.click(); return true; }
     return false;
@@ -459,11 +460,17 @@
   /* ── 탭·메뉴 이동 ── */
   var TAB_KEYS = {
     home:'홈 오늘 대시보드 일정', memo:'메모 메모장 기록', calc:'계산기 타이머',
-    repair:'예상수리비 수리비 단가 견적', snps:'snps 점수 목표',
+    repair:'예상수리비 수리비 단가 견적',
     sch:'발송 스케줄 해피콜 완결일 재서비스', info:'유용한 정보 자료',
     qr:'qr 코드 안내', park:'주차 할인 주차할인', mbo:'mbo 개인 목표 실적',
     edu:'업무교육자료 교육 자료'
   };
+  /* v2.2.20 — 03 SNPS 목표 탭이 08 개인 MBO 안의 하위 탭으로 들어갔습니다.
+     'SNPS'·'점수'·'기술교류회' 같은 말로 찾으면 [개인 MBO › SNPS 목표] 칸을 바로 열립니다. */
+  var SUB_KEYS = [
+    { key:'mbo-snps', tab:'mbo', sub:'snps', name:'개인 MBO › SNPS 목표',
+      words:'snps snps점수 snps목표 종합점수 종합 svc 기술교류회 엔지니어 서비스 재구매 10점 8점 6점 응답건수 목표점수 가중치' }
+  ];
   function buildTabs(q, out){
     var ids = Object.keys(TAB_KEYS), i;
     for(i = 0; i < ids.length; i++){
@@ -473,6 +480,14 @@
       if(s < 0) continue;
       out.push({ kind:'tab', key:id, label:name + ' 탭으로 이동',
                  stext:(tabNo(id) || '—') + ' 탭 · 화면 바로 열기', act:'이동' });
+    }
+    /* v2.2.20 — 하위 탭(개인 MBO › SNPS 목표) */
+    for(i = 0; i < SUB_KEYS.length; i++){
+      var d = SUB_KEYS[i];
+      var sc = matchScore(d.name, d.name + ' ' + d.words, q);
+      if(sc < 0) continue;
+      out.push({ kind:'subtab', key:d.key, tab:d.tab, sub:d.sub, label:d.name,
+                 stext:(tabNo(d.tab) || '07') + ' 개인 MBO · SNPS 목표 화면 바로 열기', act:'이동' });
     }
   }
 
@@ -501,10 +516,11 @@
 
   function badgeOf(it){
     if(it.kind === 'repair') return { cls:'k-repair', text:(tabNo('repair') || '02') + ' 예상수리비' };
-    if(it.kind === 'edu') return { cls:'k-edu', text:(tabNo('edu') || '09') + ' 교육자료' };
-    if(it.kind === 'info') return { cls:'k-info', text:(tabNo('info') || '05') + ' 유용정보' };
+    if(it.kind === 'edu') return { cls:'k-edu', text:(tabNo('edu') || '08') + ' 교육자료' };
+    if(it.kind === 'info') return { cls:'k-info', text:(tabNo('info') || '04') + ' 유용정보' };
     if(it.kind === 'memo') return { cls:'k-memo', text:(tabNo('memo') || '00') + ' 메모장' };
     if(it.kind === 'wonbul') return { cls:'k-repair', text:'원불 출력' };
+    if(it.kind === 'subtab') return { cls:'k-tab', text:(tabNo(it.tab || 'mbo') || '07') + ' 개인 MBO' };
     return { cls:'k-tab', text:'탭 이동' };
   }
 
@@ -643,6 +659,17 @@
       return;
     }
     if(it.kind === 'tab' && it.key) clickTab(it.key);
+    /* v2.2.20 — 개인 MBO 안의 하위 탭(SNPS 목표)으로 */
+    if(it.kind === 'subtab'){
+      var d = null;
+      for(var si = 0; si < SUB_KEYS.length; si++){
+        if(SUB_KEYS[si].key === it.key) d = SUB_KEYS[si];
+      }
+      var tab = it.tab || (d && d.tab) || 'mbo';
+      clickTab(tab);
+      var sub = it.sub || (d && d.sub) || '';
+      if(sub && window.__mboSubPick){ try{ window.__mboSubPick(sub); }catch(e){} }
+    }
   }
   function openItem(it){
     if(!it) return;

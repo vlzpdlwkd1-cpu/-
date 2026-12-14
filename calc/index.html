@@ -17,23 +17,23 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="똑똑수첩">
-<link rel="stylesheet" href="./css/app.css?v=v2219">
+<link rel="stylesheet" href="./css/app.css?v=v2220">
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
-<link rel="stylesheet" href="./css/v2.css?v=v2219">
+<link rel="stylesheet" href="./css/v2.css?v=v2220">
 
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
-<script src="./js/invite-head.js?v=v2219"></script>
+<script src="./js/invite-head.js?v=v2220"></script>
 <!-- INVITE-GATE:HEAD:END -->
 <!-- BRIDGE-TOKEN:HEAD:START — v122 · 런처가 넘긴 이번 설치의 로컬 브릿지(127.0.0.1:47391) 토큰 -->
-<script src="./js/bridge.js?v=v2219"></script>
+<script src="./js/bridge.js?v=v2220"></script>
 <!-- BRIDGE-TOKEN:HEAD:END -->
 </head>
 <body>
 
-<script src="./js/data.js?v=v2219"></script>
+<script src="./js/data.js?v=v2220"></script>
 <!-- v2211 — 알뜰폰 고객센터 36개 공용 데이터(01 계산기 배경 · 05 카드가 함께 씁니다) -->
-<script src="./js/mvno-data.js?v=v2219"></script>
+<script src="./js/mvno-data.js?v=v2220"></script>
 
 <!-- INVITE-GATE:START — 첫 화면 초대코드 잠금 (통과하면 html.iv-ok 로 숨겨집니다) -->
 <div id="inviteGate" role="dialog" aria-modal="true" aria-labelledby="ivTitle">
@@ -128,13 +128,12 @@
     <button class="tab" type="button" data-tab="memo" role="tab" aria-selected="false"><span class="tnum">00</span>메모장</button>
     <button class="tab on t-long" type="button" data-tab="calc" role="tab" aria-selected="true"><span class="tnum">01</span>계산기·타이머</button>
     <button class="tab" type="button" data-tab="repair" role="tab" aria-selected="false"><span class="tnum">02</span>예상수리비</button>
-    <button class="tab" type="button" data-tab="snps" role="tab" aria-selected="false"><span class="tnum">03</span>SNPS 목표</button>
-    <button class="tab" type="button" data-tab="sch" role="tab" aria-selected="false"><span class="tnum">04</span>발송 스케줄</button>
-    <button class="tab" type="button" data-tab="info" role="tab" aria-selected="false"><span class="tnum">05</span>유용한 정보</button>
-    <button class="tab" type="button" data-tab="qr" role="tab" aria-selected="false" aria-label="06 QR 안내"><span class="tnum">06</span>QR 안내</button>
-    <button class="tab" type="button" data-tab="park" role="tab" aria-selected="false"><span class="tnum">07</span>주차할인</button>
-    <button class="tab" type="button" data-tab="mbo" role="tab" aria-selected="false"><span class="tnum">08</span>개인 MBO</button>
-    <button class="tab" type="button" data-tab="edu" role="tab" aria-selected="false"><span class="tnum">09</span>업무교육자료</button>
+    <button class="tab" type="button" data-tab="sch" role="tab" aria-selected="false"><span class="tnum">03</span>발송 스케줄</button>
+    <button class="tab" type="button" data-tab="info" role="tab" aria-selected="false"><span class="tnum">04</span>유용한 정보</button>
+    <button class="tab" type="button" data-tab="qr" role="tab" aria-selected="false" aria-label="05 QR 안내"><span class="tnum">05</span>QR 안내</button>
+    <button class="tab" type="button" data-tab="park" role="tab" aria-selected="false"><span class="tnum">06</span>주차할인</button>
+    <button class="tab" type="button" data-tab="mbo" role="tab" aria-selected="false"><span class="tnum">07</span>개인 MBO</button>
+    <button class="tab" type="button" data-tab="edu" role="tab" aria-selected="false"><span class="tnum">08</span>업무교육자료</button>
   </nav>
 
   <!-- v104 · 탭 순서 · 시작 탭 설정 (이 기기에만 저장) -->
@@ -700,59 +699,7 @@
     </div>
   </section>
 
-  <!-- ══════════ 3페이지 · SNPS 목표 (콤팩트 1화면) ══════════ -->
-  <section class="page snps" id="page-snps" role="tabpanel">
-    <header class="snps-head">
-      <div class="t"><span class="dot"></span>SNPS 계산기 · SVC 기술교류회</div>
-    </header>
-
-    <div class="grid">
-      <div class="col">
-        <section class="panel">
-          <div class="phead"><span class="no">01</span><h2>응답 건수 입력</h2><span class="side">건 단위</span></div>
-          <div class="tbl" id="tbl">
-            <div class="trow head"><span class="cname"></span><span class="sc s10">10점</span><span class="sc s8">8점</span><span class="sc s6">6점</span></div>
-          </div>
-        </section>
-
-        <section class="panel">
-          <div class="phead"><span class="no">02</span><h2>목표 점수 시뮬레이션</h2></div>
-          <div class="goal-row">
-            <div class="tgt-box">
-              <label for="target">목표 SNPS</label>
-              <input class="tgt" id="target" type="number" inputmode="decimal" min="0" max="100" step="0.05" value="" placeholder="목표">
-              <span class="unit">점</span>
-            </div>
-            <p class="goal-out" id="goalLine">응답 건수를 입력하면<br>예상 점수를 계산합니다.</p>
-          </div>
-        </section>
-
-        <div class="btns">
-          <button class="btn primary" type="button" id="copyBtn">
-            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
-            결과 복사
-          </button>
-          <button class="btn" type="button" id="resetBtn">전체 초기화</button>
-        </div>
-
-        <details class="formula">
-          <summary>계산식 보기 · 입력값은 저장·전송되지 않습니다</summary>
-          <p>총 응답 = 10점 + 8점 + 6점</p>
-          <p>항목 점수 = <code>(10점 건수 − 6점 건수) ÷ 총 응답 × 100</code></p>
-          <p id="snpsWLine">종합 SNPS 가중치 — 초대코드 인증 후 표시됩니다.</p>
-          <p>목표 계산 = 세 항목에 같은 수의 10점 응답이 추가된다고 보고, 표시 반올림 전 원점수로 목표 이상이 되는 최소 추가 건수 k를 찾습니다.</p>
-        </details>
-      </div>
-
-      <aside class="res" aria-live="polite">
-        <div class="res-lab">종합 SNPS <span class="chip" id="tgtChip">목표 -</span></div>
-        <div class="res-val empty" id="resTotal">-<small>점</small></div>
-        <div class="res-rows" id="resRows"></div>
-        <div class="res-goal" id="resGoal">응답 건수를 입력해 주세요.</div>
-      </aside>
-    </div>
-  </section>
-
+  <!-- v2.2.20 — 03 SNPS 목표 탭은 08 개인 MBO 안의 하위 탭으로 옮겼습니다. -->
   <!-- ══════════ 4페이지 · SNPS 발송 스케줄 ══════════ -->
   <section class="page sch" id="page-sch" role="tabpanel">
     <header class="snps-head">
@@ -2918,131 +2865,194 @@
     </div>
   </section>
 
-  <!-- ══════════ 8페이지 · 개인 MBO (MBO 관리 시트.xlsx 수식 기반 · v100) ══════════ -->
+  <!-- ══════════ 8페이지 · 개인 MBO (MBO 관리 시트.xlsx 수식 기반 · v100) ══════════
+       v2.2.20 — 「SNPS 목표」를 메인 탭에서 빼고 이 화면 안의 하위 탭으로 옮겼습니다.
+       · 하위 탭 두 칸: [🎯 개인 MBO] [📊 SNPS 목표] — 기본은 🎯 개인 MBO
+       · SNPS 칸은 예전 03 페이지의 입력칸·계산·복사·초기화 그대로입니다(저장 키도 그대로) -->
   <section class="page mbo" id="page-mbo" role="tabpanel">
-    <header class="snps-head">
-      <div class="t"><span class="dot"></span>개인 MBO · SNPS · 재서비스 · 신속수리율</div>
-      <span class="side" id="mboSaved">이 브라우저에 자동 저장</span>
-    </header>
+    <nav class="ctabs" id="mboTabs" role="tablist" aria-label="08 개인 MBO 하위 메뉴 · 개인 MBO / SNPS 목표">
+      <button class="ctab on" type="button" role="tab" aria-selected="true" aria-controls="mbsub-mbo" data-mbsub="mbo"><span class="ctab-ic" aria-hidden="true">🎯</span>개인 MBO</button>
+      <button class="ctab" type="button" role="tab" aria-selected="false" aria-controls="page-snps" data-mbsub="snps"><span class="ctab-ic" aria-hidden="true">📊</span>SNPS 목표</button>
+    </nav>
 
-    <div class="mb-grid" id="mboGrid">
-      <!-- 01 SNPS -->
-      <section class="panel mb-card mb-snps">
-        <div class="phead"><span class="no">01</span><h2>SNPS</h2><span class="side">엔지니어 25 · 서비스 25 · 재구매 50</span></div>
-        <div class="mb-tbl" id="mbSnps">
-          <div class="mb-row head"><span class="mb-lab">구분</span><span>엔지니어</span><span>서비스</span><span>재구매</span></div>
-          <div class="mb-row"><span class="mb-lab">9~10점</span>
-            <input class="cnt" type="number" inputmode="numeric" min="0" max="99999" step="1" value="0" data-mb="eng.n910" aria-label="엔지니어 평가 9~10점 건수">
-            <input class="cnt" type="number" inputmode="numeric" min="0" max="99999" step="1" value="0" data-mb="svc.n910" aria-label="서비스 추천 9~10점 건수">
-            <input class="cnt" type="number" inputmode="numeric" min="0" max="99999" step="1" value="0" data-mb="rep.n910" aria-label="제품 재구매 9~10점 건수">
+    <div class="mbsub on" id="mbsub-mbo" role="tabpanel" aria-label="개인 MBO">
+      <header class="snps-head">
+        <div class="t"><span class="dot"></span>개인 MBO · SNPS · 재서비스 · 신속수리율</div>
+        <span class="side" id="mboSaved">이 브라우저에 자동 저장</span>
+      </header>
+
+      <div class="mb-grid" id="mboGrid">
+        <!-- 01 SNPS -->
+        <section class="panel mb-card mb-snps">
+          <div class="phead"><span class="no">01</span><h2>SNPS</h2><span class="side">엔지니어 25 · 서비스 25 · 재구매 50</span></div>
+          <div class="mb-tbl" id="mbSnps">
+            <div class="mb-row head"><span class="mb-lab">구분</span><span>엔지니어</span><span>서비스</span><span>재구매</span></div>
+            <div class="mb-row"><span class="mb-lab">9~10점</span>
+              <input class="cnt" type="number" inputmode="numeric" min="0" max="99999" step="1" value="0" data-mb="eng.n910" aria-label="엔지니어 평가 9~10점 건수">
+              <input class="cnt" type="number" inputmode="numeric" min="0" max="99999" step="1" value="0" data-mb="svc.n910" aria-label="서비스 추천 9~10점 건수">
+              <input class="cnt" type="number" inputmode="numeric" min="0" max="99999" step="1" value="0" data-mb="rep.n910" aria-label="제품 재구매 9~10점 건수">
+            </div>
+            <div class="mb-row"><span class="mb-lab">7~8점</span>
+              <input class="cnt" type="number" inputmode="numeric" min="0" max="99999" step="1" value="0" data-mb="eng.n78" aria-label="엔지니어 평가 7~8점 건수">
+              <input class="cnt" type="number" inputmode="numeric" min="0" max="99999" step="1" value="0" data-mb="svc.n78" aria-label="서비스 추천 7~8점 건수">
+              <input class="cnt" type="number" inputmode="numeric" min="0" max="99999" step="1" value="0" data-mb="rep.n78" aria-label="제품 재구매 7~8점 건수">
+            </div>
+            <div class="mb-row"><span class="mb-lab">0~6점</span>
+              <input class="cnt" type="number" inputmode="numeric" min="0" max="99999" step="1" value="0" data-mb="eng.n06" aria-label="엔지니어 평가 0~6점 건수">
+              <input class="cnt" type="number" inputmode="numeric" min="0" max="99999" step="1" value="0" data-mb="svc.n06" aria-label="서비스 추천 0~6점 건수">
+              <input class="cnt" type="number" inputmode="numeric" min="0" max="99999" step="1" value="0" data-mb="rep.n06" aria-label="제품 재구매 0~6점 건수">
+            </div>
+            <div class="mb-row res"><span class="mb-lab">점수</span><b id="mbScEng">0.00</b><b id="mbScSvc">0.00</b><b id="mbScRep">0.00</b></div>
           </div>
-          <div class="mb-row"><span class="mb-lab">7~8점</span>
-            <input class="cnt" type="number" inputmode="numeric" min="0" max="99999" step="1" value="0" data-mb="eng.n78" aria-label="엔지니어 평가 7~8점 건수">
-            <input class="cnt" type="number" inputmode="numeric" min="0" max="99999" step="1" value="0" data-mb="svc.n78" aria-label="서비스 추천 7~8점 건수">
-            <input class="cnt" type="number" inputmode="numeric" min="0" max="99999" step="1" value="0" data-mb="rep.n78" aria-label="제품 재구매 7~8점 건수">
+          <div class="mb-line" id="mbSnpsLine"><s>총점</s><b id="mbSnpsTotal">0.00</b><i>점</i></div>
+          <div class="mb-goal">
+            <label for="mbSnpsTarget">목표점수</label>
+            <input class="tgt" id="mbSnpsTarget" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="" data-tgt="tSnps" aria-label="SNPS 목표 점수">
+            <span class="mb-unit">점</span>
+            <p class="goal-out" id="mbSnpsGoal">목표를 바꾸면 필요한 9~10점 건수를 계산합니다.</p>
           </div>
-          <div class="mb-row"><span class="mb-lab">0~6점</span>
-            <input class="cnt" type="number" inputmode="numeric" min="0" max="99999" step="1" value="0" data-mb="eng.n06" aria-label="엔지니어 평가 0~6점 건수">
-            <input class="cnt" type="number" inputmode="numeric" min="0" max="99999" step="1" value="0" data-mb="svc.n06" aria-label="서비스 추천 0~6점 건수">
-            <input class="cnt" type="number" inputmode="numeric" min="0" max="99999" step="1" value="0" data-mb="rep.n06" aria-label="제품 재구매 0~6점 건수">
+          <div class="mb-sim">
+            <div class="mb-row"><span class="mb-lab">필요 건수</span><b class="need" id="mbNeedEng">-</b><b class="need" id="mbNeedSvc">-</b><b class="need" id="mbNeedRep">-</b></div>
+            <div class="mb-row"><span class="mb-lab">예상 점수</span><b id="mbExpEng">-</b><b id="mbExpSvc">-</b><b id="mbExpRep">-</b></div>
+            <div class="mb-row"><span class="mb-lab">예상 총점</span><b class="span3" id="mbExpTotal">-</b></div>
           </div>
-          <div class="mb-row res"><span class="mb-lab">점수</span><b id="mbScEng">0.00</b><b id="mbScSvc">0.00</b><b id="mbScRep">0.00</b></div>
-        </div>
-        <div class="mb-line" id="mbSnpsLine"><s>총점</s><b id="mbSnpsTotal">0.00</b><i>점</i></div>
-        <div class="mb-goal">
-          <label for="mbSnpsTarget">목표점수</label>
-          <input class="tgt" id="mbSnpsTarget" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="" data-tgt="tSnps" aria-label="SNPS 목표 점수">
-          <span class="mb-unit">점</span>
-          <p class="goal-out" id="mbSnpsGoal">목표를 바꾸면 필요한 9~10점 건수를 계산합니다.</p>
-        </div>
-        <div class="mb-sim">
-          <div class="mb-row"><span class="mb-lab">필요 건수</span><b class="need" id="mbNeedEng">-</b><b class="need" id="mbNeedSvc">-</b><b class="need" id="mbNeedRep">-</b></div>
-          <div class="mb-row"><span class="mb-lab">예상 점수</span><b id="mbExpEng">-</b><b id="mbExpSvc">-</b><b id="mbExpRep">-</b></div>
-          <div class="mb-row"><span class="mb-lab">예상 총점</span><b class="span3" id="mbExpTotal">-</b></div>
-        </div>
-      </section>
+        </section>
 
-      <!-- 02 재서비스 -->
-      <section class="panel mb-card">
-        <div class="phead"><span class="no">02</span><h2>재서비스</h2><span class="side">목표 이하</span></div>
-        <div class="mb-goal">
-          <label for="mbRejTarget">목표</label>
-          <input class="tgt" id="mbRejTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tRej" aria-label="재서비스 목표 비율">
-          <span class="mb-unit">%</span>
-        </div>
-        <div class="mb-in2">
-          <label for="mbRejTotal">총건<input class="cnt" id="mbRejTotal" type="number" inputmode="numeric" min="0" max="999999" step="1" value="0" data-mb="rej.total"></label>
-          <label for="mbRejCount">재서비스<input class="cnt" id="mbRejCount" type="number" inputmode="numeric" min="0" max="999999" step="1" value="0" data-mb="rej.re"></label>
-        </div>
-        <div class="mb-res">
-          <div class="now" id="mbRejNowBox"><span>현재</span><b id="mbRejNow">0.00%</b></div>
-          <div class="need"><span>필요</span><b id="mbRejNeed">0건</b></div>
-          <div class="exp"><span>예상</span><b id="mbRejExp">0.00%</b></div>
-        </div>
-      </section>
+        <!-- 02 재서비스 -->
+        <section class="panel mb-card">
+          <div class="phead"><span class="no">02</span><h2>재서비스</h2><span class="side">목표 이하</span></div>
+          <div class="mb-goal">
+            <label for="mbRejTarget">목표</label>
+            <input class="tgt" id="mbRejTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tRej" aria-label="재서비스 목표 비율">
+            <span class="mb-unit">%</span>
+          </div>
+          <div class="mb-in2">
+            <label for="mbRejTotal">총건<input class="cnt" id="mbRejTotal" type="number" inputmode="numeric" min="0" max="999999" step="1" value="0" data-mb="rej.total"></label>
+            <label for="mbRejCount">재서비스<input class="cnt" id="mbRejCount" type="number" inputmode="numeric" min="0" max="999999" step="1" value="0" data-mb="rej.re"></label>
+          </div>
+          <div class="mb-res">
+            <div class="now" id="mbRejNowBox"><span>현재</span><b id="mbRejNow">0.00%</b></div>
+            <div class="need"><span>필요</span><b id="mbRejNeed">0건</b></div>
+            <div class="exp"><span>예상</span><b id="mbRejExp">0.00%</b></div>
+          </div>
+        </section>
 
-      <!-- 03 신속수리율 · 일반 -->
-      <section class="panel mb-card">
-        <div class="phead"><span class="no">03</span><h2>신속수리율 일반</h2><span class="side">목표 이상</span></div>
-        <div class="mb-goal">
-          <label for="mbGenTarget">목표</label>
-          <input class="tgt" id="mbGenTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tGen" aria-label="신속수리율 일반 목표">
-          <span class="mb-unit">%</span>
-        </div>
-        <div class="mb-in2">
-          <label for="mbGenTotal">총건<input class="cnt" id="mbGenTotal" type="number" inputmode="numeric" min="0" max="999999" step="1" value="0" data-mb="gen.total"></label>
-          <label for="mbGenOk">성공<input class="cnt" id="mbGenOk" type="number" inputmode="numeric" min="0" max="999999" step="1" value="0" data-mb="gen.ok"></label>
-        </div>
-        <div class="mb-res">
-          <div class="now" id="mbGenNowBox"><span>현재</span><b id="mbGenNow">0.00%</b></div>
-          <div class="need"><span>필요</span><b id="mbGenNeed">0건</b></div>
-          <div class="exp"><span>예상</span><b id="mbGenExp">0.00%</b></div>
-        </div>
-      </section>
+        <!-- 03 신속수리율 · 일반 -->
+        <section class="panel mb-card">
+          <div class="phead"><span class="no">03</span><h2>신속수리율 일반</h2><span class="side">목표 이상</span></div>
+          <div class="mb-goal">
+            <label for="mbGenTarget">목표</label>
+            <input class="tgt" id="mbGenTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tGen" aria-label="신속수리율 일반 목표">
+            <span class="mb-unit">%</span>
+          </div>
+          <div class="mb-in2">
+            <label for="mbGenTotal">총건<input class="cnt" id="mbGenTotal" type="number" inputmode="numeric" min="0" max="999999" step="1" value="0" data-mb="gen.total"></label>
+            <label for="mbGenOk">성공<input class="cnt" id="mbGenOk" type="number" inputmode="numeric" min="0" max="999999" step="1" value="0" data-mb="gen.ok"></label>
+          </div>
+          <div class="mb-res">
+            <div class="now" id="mbGenNowBox"><span>현재</span><b id="mbGenNow">0.00%</b></div>
+            <div class="need"><span>필요</span><b id="mbGenNeed">0건</b></div>
+            <div class="exp"><span>예상</span><b id="mbGenExp">0.00%</b></div>
+          </div>
+        </section>
 
-      <!-- 04 신속수리율 · 단품 -->
-      <section class="panel mb-card">
-        <div class="phead"><span class="no">04</span><h2>신속수리율 단품</h2><span class="side">목표 이상</span></div>
-        <div class="mb-goal">
-          <label for="mbSglTarget">목표</label>
-          <input class="tgt" id="mbSglTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tSgl" aria-label="신속수리율 단품 목표">
-          <span class="mb-unit">%</span>
-        </div>
-        <div class="mb-in2">
-          <label for="mbSglTotal">총건<input class="cnt" id="mbSglTotal" type="number" inputmode="numeric" min="0" max="999999" step="1" value="0" data-mb="sgl.total"></label>
-          <label for="mbSglOk">성공<input class="cnt" id="mbSglOk" type="number" inputmode="numeric" min="0" max="999999" step="1" value="0" data-mb="sgl.ok"></label>
-        </div>
-        <div class="mb-res">
-          <div class="now" id="mbSglNowBox"><span>현재</span><b id="mbSglNow">0.00%</b></div>
-          <div class="need"><span>필요</span><b id="mbSglNeed">0건</b></div>
-          <div class="exp"><span>예상</span><b id="mbSglExp">0.00%</b></div>
-        </div>
-      </section>
+        <!-- 04 신속수리율 · 단품 -->
+        <section class="panel mb-card">
+          <div class="phead"><span class="no">04</span><h2>신속수리율 단품</h2><span class="side">목표 이상</span></div>
+          <div class="mb-goal">
+            <label for="mbSglTarget">목표</label>
+            <input class="tgt" id="mbSglTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tSgl" aria-label="신속수리율 단품 목표">
+            <span class="mb-unit">%</span>
+          </div>
+          <div class="mb-in2">
+            <label for="mbSglTotal">총건<input class="cnt" id="mbSglTotal" type="number" inputmode="numeric" min="0" max="999999" step="1" value="0" data-mb="sgl.total"></label>
+            <label for="mbSglOk">성공<input class="cnt" id="mbSglOk" type="number" inputmode="numeric" min="0" max="999999" step="1" value="0" data-mb="sgl.ok"></label>
+          </div>
+          <div class="mb-res">
+            <div class="now" id="mbSglNowBox"><span>현재</span><b id="mbSglNow">0.00%</b></div>
+            <div class="need"><span>필요</span><b id="mbSglNeed">0건</b></div>
+            <div class="exp"><span>예상</span><b id="mbSglExp">0.00%</b></div>
+          </div>
+        </section>
 
-      <!-- 05 신속수리율 · 총건 -->
-      <section class="panel mb-card">
-        <div class="phead"><span class="no">05</span><h2>신속수리율 총건</h2><span class="side">일반 + 단품</span></div>
-        <div class="mb-goal">
-          <label for="mbAllTarget">목표</label>
-          <input class="tgt" id="mbAllTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tAll" aria-label="신속수리율 총건 목표">
-          <span class="mb-unit">%</span>
-        </div>
-        <div class="mb-in2">
-          <label for="mbAllTotal">현재 총건<input class="cnt" id="mbAllTotal" type="number" value="0" readonly tabindex="-1" aria-label="현재 총건(일반 + 단품)"></label>
-          <label for="mbAllOk">현재 성공<input class="cnt" id="mbAllOk" type="number" value="0" readonly tabindex="-1" aria-label="현재 성공(일반 + 단품)"></label>
-        </div>
-        <div class="mb-res">
-          <div class="now" id="mbAllNowBox"><span>현재</span><b id="mbAllNow">0.00%</b></div>
-          <div class="need"><span>필요</span><b id="mbAllNeed">0건</b></div>
-          <div class="exp"><span>예상</span><b id="mbAllExp">0.00%</b></div>
-        </div>
-      </section>
+        <!-- 05 신속수리율 · 총건 -->
+        <section class="panel mb-card">
+          <div class="phead"><span class="no">05</span><h2>신속수리율 총건</h2><span class="side">일반 + 단품</span></div>
+          <div class="mb-goal">
+            <label for="mbAllTarget">목표</label>
+            <input class="tgt" id="mbAllTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tAll" aria-label="신속수리율 총건 목표">
+            <span class="mb-unit">%</span>
+          </div>
+          <div class="mb-in2">
+            <label for="mbAllTotal">현재 총건<input class="cnt" id="mbAllTotal" type="number" value="0" readonly tabindex="-1" aria-label="현재 총건(일반 + 단품)"></label>
+            <label for="mbAllOk">현재 성공<input class="cnt" id="mbAllOk" type="number" value="0" readonly tabindex="-1" aria-label="현재 성공(일반 + 단품)"></label>
+          </div>
+          <div class="mb-res">
+            <div class="now" id="mbAllNowBox"><span>현재</span><b id="mbAllNow">0.00%</b></div>
+            <div class="need"><span>필요</span><b id="mbAllNeed">0건</b></div>
+            <div class="exp"><span>예상</span><b id="mbAllExp">0.00%</b></div>
+          </div>
+        </section>
+      </div>
+
+      <p class="mb-note">※ 엑셀 「MBO 관리 시트.xlsx」 수식 그대로 · 목표치는 센터·개인마다 달라 직접 수정하면 이 브라우저에 저장됩니다.</p>
+      <div class="mb-acts">
+        <button class="btn" type="button" id="mbResetCounts">건수만 초기화</button>
+        <button class="btn" type="button" id="mbResetTargets">목표치 초기화</button>
+      </div>
     </div>
 
-    <p class="mb-note">※ 엑셀 「MBO 관리 시트.xlsx」 수식 그대로 · 목표치는 센터·개인마다 달라 직접 수정하면 이 브라우저에 저장됩니다.</p>
-    <div class="mb-acts">
-      <button class="btn" type="button" id="mbResetCounts">건수만 초기화</button>
-      <button class="btn" type="button" id="mbResetTargets">목표치 초기화</button>
+    <!-- v2.2.20 — 예전 03 SNPS 목표 페이지. 안쪽 요소·ID 는 하나도 바꾸지 않았습니다. -->
+    <div class="mbsub-snps" id="page-snps" role="tabpanel" aria-label="SNPS 목표">
+      <header class="snps-head">
+        <div class="t"><span class="dot"></span>SNPS 계산기 · SVC 기술교류회</div>
+      </header>
+
+      <div class="grid">
+        <div class="col">
+          <section class="panel">
+            <div class="phead"><span class="no">01</span><h2>응답 건수 입력</h2><span class="side">건 단위</span></div>
+            <div class="tbl" id="tbl">
+              <div class="trow head"><span class="cname"></span><span class="sc s10">10점</span><span class="sc s8">8점</span><span class="sc s6">6점</span></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="phead"><span class="no">02</span><h2>목표 점수 시뮬레이션</h2></div>
+            <div class="goal-row">
+              <div class="tgt-box">
+                <label for="target">목표 SNPS</label>
+                <input class="tgt" id="target" type="number" inputmode="decimal" min="0" max="100" step="0.05" value="" placeholder="목표">
+                <span class="unit">점</span>
+              </div>
+              <p class="goal-out" id="goalLine">응답 건수를 입력하면<br>예상 점수를 계산합니다.</p>
+            </div>
+          </section>
+
+          <div class="btns">
+            <button class="btn primary" type="button" id="copyBtn">
+              <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
+              결과 복사
+            </button>
+            <button class="btn" type="button" id="resetBtn">전체 초기화</button>
+          </div>
+
+          <details class="formula">
+            <summary>계산식 보기 · 입력값은 저장·전송되지 않습니다</summary>
+            <p>총 응답 = 10점 + 8점 + 6점</p>
+            <p>항목 점수 = <code>(10점 건수 − 6점 건수) ÷ 총 응답 × 100</code></p>
+            <p id="snpsWLine">종합 SNPS 가중치 — 초대코드 인증 후 표시됩니다.</p>
+            <p>목표 계산 = 세 항목에 같은 수의 10점 응답이 추가된다고 보고, 표시 반올림 전 원점수로 목표 이상이 되는 최소 추가 건수 k를 찾습니다.</p>
+          </details>
+        </div>
+
+        <aside class="res" aria-live="polite">
+          <div class="res-lab">종합 SNPS <span class="chip" id="tgtChip">목표 -</span></div>
+          <div class="res-val empty" id="resTotal">-<small>점</small></div>
+          <div class="res-rows" id="resRows"></div>
+          <div class="res-goal" id="resGoal">응답 건수를 입력해 주세요.</div>
+        </aside>
+      </div>
     </div>
   </section>
 
@@ -3486,7 +3496,7 @@
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2219</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2220</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -3674,36 +3684,38 @@
   </div>
 </div>
 
-<script src="./js/about.js?v=v2219"></script>
+<script src="./js/about.js?v=v2220"></script>
 
 <div class="toast" id="toast" role="status"></div>
 <!-- v117 — 현장 타이머 종료 알림(화면 위쪽). 어느 탭에 있든 이 자리에 뜽니다. -->
 <div class="tm-toast" id="tmrToast" role="status" aria-live="assertive"><span class="tm-toast-tx" id="tmrToastTx"></span></div>
 
-<script src="./js/vendor-qrcode.js?v=v2219"></script>
+<script src="./js/vendor-qrcode.js?v=v2220"></script>
 
 <!-- UI-MOCK:START -->
-<script src="./js/ui-mock.js?v=v2219"></script>
+<script src="./js/ui-mock.js?v=v2220"></script>
 <!-- UI-MOCK:END -->
 
-<script src="./js/tab-order.js?v=v2219"></script>
+<script src="./js/tab-order.js?v=v2220"></script>
+<!-- v2.2.20 — 08 개인 MBO 안의 하위 탭 (🎯 개인 MBO · 📊 SNPS 목표) -->
+<script src="./js/mbo-sub.js?v=v2220"></script>
 
-<script src="./js/core.js?v=v2219"></script>
-<script src="./js/mbo.js?v=v2219"></script>
-<script src="./js/info.js?v=v2219"></script>
+<script src="./js/core.js?v=v2220"></script>
+<script src="./js/mbo.js?v=v2220"></script>
+<script src="./js/info.js?v=v2220"></script>
 <!-- v149 — 05 유용한 정보 · 상황별 고객 응대 멘트 자판기 -->
-<script src="./js/ment.js?v=v2219"></script>
+<script src="./js/ment.js?v=v2220"></script>
 <!-- v2216 — 05 응대 멘트 위 · 상황별 멘트 1초 조립기 (태그 → 옆 창 멘트) -->
-<script src="./js/csment.js?v=v2219"></script>
-<script src="./js/calc.js?v=v2219"></script>
-<script src="./js/snps.js?v=v2219"></script>
-<script src="./js/schedule.js?v=v2219"></script>
-<script src="./js/info-data.js?v=v2219"></script>
-<script src="./js/qr.js?v=v2219"></script>
-<script src="./js/wifi.js?v=v2219"></script>
-<script src="./js/util.js?v=v2219"></script>
+<script src="./js/csment.js?v=v2220"></script>
+<script src="./js/calc.js?v=v2220"></script>
+<script src="./js/snps.js?v=v2220"></script>
+<script src="./js/schedule.js?v=v2220"></script>
+<script src="./js/info-data.js?v=v2220"></script>
+<script src="./js/qr.js?v=v2220"></script>
+<script src="./js/wifi.js?v=v2220"></script>
+<script src="./js/util.js?v=v2220"></script>
 <!-- v2.2.19 — 머리 [⋯ 더보기] 메뉴 여닫기(항목 버튼은 각자 원래 파일이 처리) -->
-<script src="./js/more.js?v=v2219"></script>
+<script src="./js/more.js?v=v2220"></script>
 <script>
 /* PWA */
 if('serviceWorker' in navigator){
@@ -3715,54 +3727,54 @@ if('serviceWorker' in navigator){
 
 
 
-<script src="./js/secure-data.js?v=v2219"></script>
-<script src="./js/protected.js?v=v2219"></script>
+<script src="./js/secure-data.js?v=v2220"></script>
+<script src="./js/protected.js?v=v2220"></script>
 
-<script src="./js/glossary.js?v=v2219"></script>
+<script src="./js/glossary.js?v=v2220"></script>
 
 <!-- INVITE-GATE:START — 초대코드 확인 · 잠금 해제 (서버 판정 · 파일로 열어도 동작) -->
-<script src="./js/invite-gate.js?v=v2219"></script>
+<script src="./js/invite-gate.js?v=v2220"></script>
 <!-- INVITE-GATE:END -->
 
-<script src="./js/visit-ping.js?v=v2219"></script>
+<script src="./js/visit-ping.js?v=v2220"></script>
 
-<script src="./js/receipt.js?v=v2219"></script>
+<script src="./js/receipt.js?v=v2220"></script>
 <!-- v226 — 원불 출력(원자재불량 육안검사 확인서) -->
-<script src="./js/wonbul.js?v=v2219"></script>
-<script src="./js/repair.js?v=v2219"></script>
+<script src="./js/wonbul.js?v=v2220"></script>
+<script src="./js/repair.js?v=v2220"></script>
 
 <!-- v135 — 모바일 한 손 퀵 뷰 (repair.js 의 단가표를 그대로 읽어 그립니다) -->
-<script src="./js/quickview.js?v=v2219"></script>
-<script src="./js/usimcode.js?v=v2219"></script>
-<script src="./js/wcharge.js?v=v2219"></script>
+<script src="./js/quickview.js?v=v2220"></script>
+<script src="./js/usimcode.js?v=v2220"></script>
+<script src="./js/wcharge.js?v=v2220"></script>
 <!-- v2214 — 05 위쪽 현장 즉답 도구: ⚡ 충전 판별 · 🌐 모델코드 판별 -->
-<script src="./js/kq.js?v=v2219"></script>
+<script src="./js/kq.js?v=v2220"></script>
 
-<script src="./js/plain-copy.js?v=v2219"></script>
-
-
-<script src="./js/parking.js?v=v2219"></script>
+<script src="./js/plain-copy.js?v=v2220"></script>
 
 
-<script src="./js/edu.js?v=v2219"></script>
-<script src="./js/memo.js?v=v2219"></script>
-<script src="./js/home.js?v=v2219"></script>
+<script src="./js/parking.js?v=v2220"></script>
 
-<script src="./js/search.js?v=v2219"></script>
+
+<script src="./js/edu.js?v=v2220"></script>
+<script src="./js/memo.js?v=v2220"></script>
+<script src="./js/home.js?v=v2220"></script>
+
+<script src="./js/search.js?v=v2220"></script>
 
 <!-- v139 — 통합검색 카드 안의 [📁 내 PC 폴더 검색] -->
-<script src="./js/pcfolder.js?v=v2219"></script>
+<script src="./js/pcfolder.js?v=v2220"></script>
 
 
-<script src="./js/keys.js?v=v2219"></script>
+<script src="./js/keys.js?v=v2220"></script>
 
 <!-- v138 — 위쪽 [접기] 버튼으로 탭 목록을 접고 펴기 · 홈/앱 정보의 [단축키 · 보안 안내] 카드 -->
-<script src="./js/fold.js?v=v2219"></script>
-<script src="./js/guide.js?v=v2219"></script>
-<script src="./js/newwin.js?v=v2219"></script>
+<script src="./js/fold.js?v=v2220"></script>
+<script src="./js/guide.js?v=v2220"></script>
+<script src="./js/newwin.js?v=v2220"></script>
 
 <!-- v177 — 내 데이터 동기화 (앱 정보 카드의 [⬆ 올리기]/[⬇ 내려받기]) -->
-<script src="./js/sync.js?v=v2219"></script>
+<script src="./js/sync.js?v=v2220"></script>
 
 <!-- v2211 — 01 계산기 · 폰 시트(전체/SKT/KT/LG U+ 칩 + 검색 + 탭하면 복사) -->
 <div class="nw-scrim" id="nwScrim"></div>
@@ -3787,7 +3799,7 @@ if('serviceWorker' in navigator){
   </div>
   <div class="nw-list" id="nwList" role="list"></div>
 </div>
-<script src="./js/mvno-bg.js?v=v2219"></script>
+<script src="./js/mvno-bg.js?v=v2220"></script>
 
 </body>
 </html>

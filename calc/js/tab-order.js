@@ -8,18 +8,19 @@
 (function(){
   'use strict';
   var KEY = 'sangrokTabOrder.v1';
+  /* v2.2.20 — 「SNPS 목표」는 메인 탭에서 빠져 08 개인 MBO 안의 하위 탭이 됐습니다.
+     남은 탭 번호를 00~08 로 다시 매겼습니다. */
   var DEFS = [
     ['home', '', '홈(이번 한 주도 화이팅😍)'],
     ['memo', '00', '메모장'],
     ['calc', '01', '계산기·타이머'],
     ['repair', '02', '예상수리비'],
-    ['snps', '03', 'SNPS 목표'],
-    ['sch', '04', '발송 스케줄'],
-    ['info', '05', '유용한 정보'],
-    ['qr', '06', 'QR 안내'],
-    ['park', '07', '주차할인'],
-    ['mbo', '08', '개인 MBO'],
-    ['edu', '09', '업무교육자료']
+    ['sch', '03', '발송 스케줄'],
+    ['info', '04', '유용한 정보'],
+    ['qr', '05', 'QR 안내'],
+    ['park', '06', '주차할인'],
+    ['mbo', '07', '개인 MBO'],
+    ['edu', '08', '업무교육자료']
   ];
   var META = {};
   var DEFAULT_ORDER = [];
@@ -32,6 +33,7 @@
   });
 
   var prefs = null;
+  var migrated = false;        /* v2.2.20 — 옛 'tab:snps' 시작 탭을 옮겼으면 저장본도 고칩니다 */
 
   function defaultPrefs(){
     return { order: DEFAULT_ORDER.slice(), hidden: [], start: 'last' };
@@ -65,7 +67,14 @@
     var start = 'last';
     if(p && typeof p.start === 'string'){
       if(p.start === 'first' || p.start === 'last') start = p.start;
-      else if(p.start.indexOf('tab:') === 0 && META[p.start.slice(4)]) start = p.start;
+      else if(p.start.indexOf('tab:') === 0){
+        var sid = p.start.slice(4);
+        /* v2.2.20 — 03 SNPS 목표는 08 개인 MBO 안의 하위 탭으로 들어갔습니다.
+           예전에 '앱을 켜면 SNPS 목표'로 저장해 둔 브라우저는 개인 MBO 로 옮기고,
+           그 안의 📊 SNPS 목표 칸을 바로 열어 줍니다(저장본도 새 값으로 고쳐 둡니다). */
+        if(sid === 'snps'){ sid = 'mbo'; window.__mboSubWant = 'snps'; migrated = true; }
+        if(META[sid]) start = 'tab:' + sid;
+      }
     }
     prefs = { order: order, hidden: hidden, start: start };
   }
@@ -459,6 +468,7 @@
   });
 
   load();
+  if(migrated) save();          /* v2.2.20 — 옛 시작 탭(tab:snps)을 tab:mbo 로 한 번 고쳐 둡니다 */
   apply();
   window.__tabPrefs = {
     startTabId: startTabId,

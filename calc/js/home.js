@@ -359,7 +359,7 @@
     if(!shown.length){
       html = '<div class="hempty">메모장에 날짜나 <b>\'해피콜 12/09\'</b>처럼 적어두면 여기에 자동으로 떠요.</div>' +
         '<div class="hbtns">' +
-          '<button type="button" data-go="sch">' + esc(no('sch') || '04') + ' 발송 스케줄</button>' +
+          '<button type="button" data-go="sch">' + esc(no('sch') || '03') + ' 발송 스케줄</button>' +
           '<button type="button" data-go="memo">' + esc(no('memo') || '00') + ' 메모장</button>' +
         '</div>';
     } else if(list.length > rows){
@@ -367,7 +367,7 @@
         esc(no('memo') || '00') + ' 메모장에 있어요</div>';
     } else {
       html += '<div class="hfoot">눌러서 그 메모를 바로 엽니다 · 해피콜 역산은 ' +
-        esc(no('sch') || '04') + ' 발송 스케줄</div>';
+        esc(no('sch') || '03') + ' 발송 스케줄</div>';
     }
     return html;
   }
@@ -398,7 +398,7 @@
     if(schedGo){
       schedGo.innerHTML = '전체 <span class="arw" aria-hidden="true">↗</span>';
       schedGo.removeAttribute('title');
-      schedGo.setAttribute('aria-label', (no('sch') || '04') + ' 발송 스케줄 전체 보기');
+      schedGo.setAttribute('aria-label', (no('sch') || '03') + ' 발송 스케줄 전체 보기');
     }
     var list = scanSched();
     schedBox.innerHTML = schedHtml(list, MAX_ROWS);
