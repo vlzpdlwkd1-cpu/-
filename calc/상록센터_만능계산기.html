@@ -971,6 +971,17 @@
   .itab.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;box-shadow:0 4px 12px -9px rgba(30,86,196,.95)}
   .itab:active{background:rgba(30,86,196,.12)}
   .itab .long{display:none}
+  /* v2219 — 05 하위 메뉴 안의 현장 즉답 도구 칩 3개([⚡ 충전 판별] [🌐 모델코드] [💧 침수·방수]).
+     v2.2.18까지 위쪽에 따로 떠 있던 알약 바를 없애고 같은 그리드·같은 높이로 합쳤습니다.
+     누르면 kq.js 가 그대로 판별기 창을 엽니다(서브 탭이 아니므로 .on 은 쓰지 않습니다). */
+  .itab.kq-t{
+    color:#1D4ED8;background:rgba(37,99,235,.07);
+    box-shadow:inset 0 0 0 1px rgba(37,99,235,.20);
+  }
+  .itab.kq-t .kq-t-em{margin-right:1px;font-style:normal;letter-spacing:0;font-size:9px;line-height:1}
+  .itab.kq-t:hover{background:rgba(37,99,235,.13)}
+  .itab.kq-t:active{background:rgba(37,99,235,.21)}
+  .itab.kq-t[aria-expanded="true"]{background:rgba(37,99,235,.15);box-shadow:inset 0 0 0 1px rgba(37,99,235,.36)}
   .isub{flex:1 1 auto;min-height:0;display:none;flex-direction:column;gap:7px}
   .isub.on{display:flex}
   .isub.scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-right:1px}
@@ -6279,37 +6290,13 @@ body.nw-on .nw-wall{display:block;position:fixed;inset:0;z-index:0;pointer-event
 .gs .gs-res .gs-spec .d{color:#C2CBD8;margin:0 4px}
 
 /* ══════════════════════════════════════════════════════════════════
-   v2214 · 05 유용한 정보 — 현장 즉답 도구 2종
-   · 05 위쪽 [⚡ 충전 판별] [🌐 모델코드] 버튼 (.kq-*)
-   · ⚡ 초고속 충전(25W·45W) 판별 창 (.mk-* · .cg-*)
-   · 🌐 모델코드·해외판·통신사 1초 판별 창 (.mk-* · .mc-*)
-   기존 클래스는 하나도 덮지 않습니다 — 새 이름(.kq · .mk · .cg · .mc)만 씁니다.
+   v2214 → v2219 · 05 유용한 정보 — 현장 즉답 도구 3종
+   · v2.2.18까지 05 위쪽에 따로 떠 있던 [⚡ 충전 판별] [🌐 모델코드] [💧 침수·방수]
+     알약 바(.kq · .kq-b)를 없애고, 하위 메뉴 칩(.itab.kq-t)으로 합쳤습니다(칩 스타일은
+     위 '.itab' 규칙 바로 아래에 있습니다).
+   · 판별기 창(.mk-* · .cg-* · .mc-* · .wt-*)은 v2.2.18 그대로입니다 — 위쪽 버튼 줄의
+     스타일만 걷어냈습니다.
    ══════════════════════════════════════════════════════════════════ */
-
-/* ── 05 위쪽 버튼 2개 ── */
-.kq{flex:none;display:flex;gap:5px}
-.kq-b{flex:1 1 0;max-width:200px;min-width:0;display:flex;align-items:center;gap:6px;height:32px;padding:0 8px;
-  border:1px solid rgba(30,86,196,.22);border-radius:11px;
-  background:linear-gradient(180deg,#FFFFFF,#EDF4FF);color:var(--ink);
-  box-shadow:0 2px 8px -6px rgba(30,86,196,.75);font:inherit;letter-spacing:-.03em;
-  transition:background .15s,border-color .15s}
-.kq-b:active{background:#E4EEFD;border-color:rgba(30,86,196,.4)}
-.kq-ic{flex:none;font-size:13px;line-height:1}
-.kq-tx{min-width:0;display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
-.kq-tx b{font-size:11px;font-weight:900;color:#12325F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.kq-tx span{font-size:8.5px;font-weight:800;color:#7E8FA8;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.kq-hint{display:none;margin-left:auto;align-self:center;font-size:9.5px;font-weight:700;
-  letter-spacing:-.02em;color:#9AA8BC;white-space:nowrap}
-@media (min-width:760px){ .kq-hint{display:block} }
-/* 좁은 폭 — 버튼 3개가 한 줄에 서도록 설명줄을 접고 이름만 가운데로 */
-@media (max-width:560px){
-  .kq-b{min-width:0;justify-content:center;gap:5px;padding:0 6px}
-  .kq-tx{align-items:center}
-  .kq-tx span{display:none}
-}
-@media (max-width:380px){
-  .kq-b{height:30px}
-}
 
 /* ══════════ 공통 — 창 틀 (앱의 .rpc · .gs 와 같은 결) ══════════ */
 .mk{position:fixed;inset:0;z-index:92;display:flex;align-items:center;justify-content:center;
@@ -6866,6 +6853,49 @@ button.mk-chip{font:inherit}
 /* 앱 설치 버튼 — util.js 가 모바일(터치)에서만 보이게 정합니다(PC 는 미니창 사용). */
 #installBtn{height:24px;min-width:24px;padding:0 4px}
 .ub.reload{color:#3F5271}
+
+/* ───────── 2-1. [⋯ 더보기] — 보조 도구 다섯을 접은 메뉴 (v2219) ─────────
+   · 상단 바에는 앱 정보 · 미니창 · ⚡퀵뷰 · 검색 · 새로고침만 남기고,
+     📶 센터 Wi-Fi QR · 🗔 새 창 · ⇄ 탭 순서 · ⌃ 상단 메뉴 접기 · 💾 파일 저장은
+     이 메뉴 안으로 옮겼습니다(각자 원래 id·클릭 처리 그대로).
+   · 메뉴는 [⋯] 버튼 바로 아래에 오른쪽 맞춤으로 떠고, 바깥을 누르거나 Esc 로 닫힙니다. */
+.utilbar .util{margin-left:0}
+.umore{position:relative;display:inline-flex;flex:none}
+.ub.umore-b{padding:0 5px}
+.ub.umore-b svg{width:16px;height:16px;fill:currentColor;stroke:none}
+.ub.umore-b[aria-expanded="true"]{background:#E3EDFB;color:var(--v2-blue-d)}
+.umore-menu{
+  position:absolute;top:calc(100% + 6px);right:0;z-index:70;
+  display:flex;flex-direction:column;gap:1px;min-width:188px;padding:5px;
+  background:#FFFFFF;border:1px solid var(--v2-line);border-radius:12px;
+  box-shadow:0 16px 34px -16px rgba(16,35,70,.5),0 2px 6px -3px rgba(16,35,70,.16);
+}
+.umore-menu[hidden]{display:none!important}
+/* 메뉴 안에서는 긴 이름(.umore-tx)만 보입니다 — 상단 바의 짧은 이름은 숨김 */
+.umore-menu .ub{
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;
+  width:100%;height:32px;padding:0 9px;border-radius:8px;
+  background:transparent;box-shadow:none;color:#33445C;
+  font-size:12px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;text-align:left;
+}
+.umore-menu .ub:hover{background:#EFF3F9}
+.umore-menu .ub:active{background:#E7EEF8;transform:none}
+.umore-menu .ub svg{width:16px;height:16px;stroke:currentColor;fill:none}
+.umore-menu .ub .wf-em{font-size:13px;line-height:1}
+.umore-menu .ub .lbl-wifi,.umore-menu .ub .lbl-new,.umore-menu .ub .lbl-tabedit,
+.umore-menu .ub .lbl-fold,.umore-menu .ub .lbl-save{display:none!important}
+.umore-tx{display:inline-block;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* [파일 저장]은 배포 화면에서만 파란 단추 — 메뉴 안에서는 글자 항목과 같은 모양 */
+.umore-menu .ub.primary{background:transparent;color:#33445C;box-shadow:none}
+.umore-menu .ub.primary:hover{background:#EFF3F9}
+/* 메뉴 항목에는 떠 있는 툴팁을 쓰지 않습니다(이름이 이미 글자로 보입니다) */
+.umore-menu .ub::after{content:none!important}
+@media (min-width:760px){
+  .ub.umore-b{padding:0 7px}
+  .ub.umore-b svg{width:17px;height:17px}
+  .umore-menu{min-width:212px;padding:6px}
+  .umore-menu .ub{height:34px;font-size:12.5px;padding:0 10px}
+}
 
 /* ───────── 3. 홈 캡슐 + 탭 칩 ───────── */
 .tabs{
@@ -10239,7 +10269,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2218';
+  var VER = 'v2219';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -10360,6 +10390,9 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 <aside class="nw-rail nw-panel nw-panel-l" id="panL" aria-label="알뜰폰 고객센터 — 배경 왼쪽"></aside>
 <aside class="nw-rail nw-panel nw-panel-r" id="panR" aria-label="알뜰폰 고객센터 — 배경 오른쪽"></aside>
 <div class="shell">
+  <!-- v2219 — 머리는 핵심만 남기고(앱 정보 · 미니창 · ⚡퀵뷰 · 검색 · 새로고침)
+       보조 도구 5종(Wi-Fi QR · 새 창 · 탭 순서 · 접기 · 파일 저장)은 [⋯ 더보기] 안으로 접었습니다.
+       버튼 id·클릭 처리는 v2.2.18 그대로라 쓰던 자리에서 그대로 동작합니다. -->
   <div class="utilbar" id="utilbar">
     <span class="brand" id="brandBtn" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="aboutModal" aria-label="앱 정보 · 버전" data-tip="앱 정보 · 버전" data-tip-align="start"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8.5 3v18"/><path d="M12.5 8.5h4M12.5 12.5h4"/></svg><span class="brand-tx">똑똑수첩</span></span>
     <div class="wg" role="group" aria-label="창 · 안내 도구">
@@ -10367,24 +10400,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M6.5 7.5h.01M9.5 7.5h.01"/></svg>
         <span class="lbl-mini">미니창</span>
       </button>
-      <button class="ub wifi" type="button" id="wifiBtn" aria-label="센터 Wi-Fi QR 바로 보기" data-tip="센터 Wi-Fi QR 보기" data-tip-align="start" aria-haspopup="dialog" aria-controls="wifiModal">
-        <span class="wf-em" aria-hidden="true">📶</span><span class="lbl-wifi">Wi-Fi</span>
-      </button>
-      <!-- v138 — 새 창 하나 더: 지금 창은 그대로 두고 독립된 팝업을 하나 더 엽니다(큰 창 + 작은 창 함께 쓰기) -->
-      <button class="ub newwin" type="button" id="newWinBtn" aria-label="새 창 하나 더 열기" data-tip="새 창 하나 더 열기" data-tip-align="start">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="12" height="12" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v11"/></svg>
-        <span class="lbl-new">새 창</span>
-      </button>
     </div>
-    <button class="ub" type="button" id="tabEditBtn" aria-label="탭 순서 · 시작 탭 설정" aria-haspopup="dialog" aria-controls="tabModal" data-tip="탭 순서 · 시작 탭">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
-      <span class="lbl-tabedit">순서</span>
-    </button>
-    <!-- v138 · 상단 메뉴(탭 목록)를 접고 펴는 버튼 — 접힘 상태는 이 기기에 저장됩니다 -->
-    <button class="ub fold-btn" type="button" id="foldBtn" aria-controls="tabsNav" aria-expanded="true" aria-label="상단 메뉴 접기" data-tip="상단 메뉴 접기">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg>
-      <span class="lbl-fold">접기</span>
-    </button>
     <!-- v157 · 전역 [⚡ 퀵뷰] — 어느 탭에서든 머리에서 한 번에 현장 퀵 뷰를 엽니다(검색 버튼 바로 왼쪽) -->
     <button class="ub qv-top" type="button" id="qvTopBtn" aria-label="현장 퀵 뷰 열기" data-tip="현장 퀵 뷰" aria-haspopup="dialog" aria-controls="qvPanel" aria-expanded="false">
       <span class="qv-top-em" aria-hidden="true">⚡</span><span class="lbl-qv">퀵뷰</span>
@@ -10393,6 +10409,35 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
       <span class="lbl-gs">검색</span><kbd class="gs-kbd">Ctrl+K</kbd>
     </button>
+    <div class="util">
+      <!-- v2219 — [⋯ 더보기] 한 단추 뒤로 보조 도구 다섯을 접었습니다.
+           · 메뉴는 span 으로만 짭니다(단일 파일 빌드가 .util 묶음을 정리할 때 div 중첩에 걸리지 않게).
+           · 항목은 각자 원래 id(#wifiBtn · #newWinBtn · #tabEditBtn · #foldBtn · #saveBtn)를 그대로 씁니다. -->
+      <span class="umore">
+        <button class="ub umore-b" type="button" id="moreBtn" aria-label="더보기 메뉴" aria-haspopup="menu" aria-controls="moreMenu" aria-expanded="false" data-tip="더보기" data-tip-align="end">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.4" cy="12" r="1.65"/><circle cx="12" cy="12" r="1.65"/><circle cx="18.6" cy="12" r="1.65"/></svg>
+        </button>
+        <span class="umore-menu" id="moreMenu" role="menu" aria-label="보조 도구" hidden>
+          <button class="ub wifi" type="button" id="wifiBtn" role="menuitem" aria-label="센터 Wi-Fi QR 바로 보기" data-tip="센터 Wi-Fi QR 보기" data-tip-align="start" aria-haspopup="dialog" aria-controls="wifiModal">
+            <span class="wf-em" aria-hidden="true">📶</span><span class="lbl-wifi">Wi-Fi</span><span class="umore-tx">센터 Wi-Fi QR</span>
+          </button>
+          <!-- v138 — 새 창 하나 더: 지금 창은 그대로 두고 독립된 팝업을 하나 더 엽니다(큰 창 + 작은 창 함께 쓰기) -->
+          <button class="ub newwin" type="button" id="newWinBtn" role="menuitem" aria-label="새 창 하나 더 열기" data-tip="새 창 하나 더 열기" data-tip-align="start">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="12" height="12" rx="2"/><path d="M8 4h11a2 2 0 0 1 2 2v11"/></svg>
+            <span class="lbl-new">새 창</span><span class="umore-tx">새 창 하나 더</span>
+          </button>
+          <button class="ub" type="button" id="tabEditBtn" role="menuitem" aria-label="탭 순서 · 시작 탭 설정" aria-haspopup="dialog" aria-controls="tabModal" data-tip="탭 순서 · 시작 탭" data-tip-align="start">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+            <span class="lbl-tabedit">순서</span><span class="umore-tx">탭 순서 · 숨기기</span>
+          </button>
+          <!-- v138 · 상단 메뉴(탭 목록)를 접고 펴는 버튼 — 접힘 상태는 이 기기에 저장됩니다 -->
+          <button class="ub fold-btn" type="button" id="foldBtn" role="menuitem" aria-controls="tabsNav" aria-expanded="true" aria-label="상단 메뉴 접기" data-tip="상단 메뉴 접기" data-tip-align="start">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg>
+            <span class="lbl-fold">접기</span><span class="umore-tx">상단 메뉴 접기</span>
+          </button>
+        </span>
+      </span>
+    </div>
   </div>
 
   <nav class="tabs" id="tabsNav" role="tablist">
@@ -11105,23 +11150,12 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   <!-- ══════════ 4페이지 · 유용한 정보 ══════════ -->
   <section class="page" id="page-info" role="tabpanel">
     <div class="info">
-      <!-- v2214 — 05 위쪽 현장 즉답 도구 2종 (누르면 창이 열립니다) -->
-      <div class="kq" role="group" aria-label="현장 즉답 도구">
-        <button class="kq-b" type="button" id="kqCharge" aria-haspopup="dialog" aria-controls="kqCM" aria-expanded="false">
-          <span class="kq-ic" aria-hidden="true">⚡</span>
-          <span class="kq-tx"><b>충전 판별</b><span>25W · 45W</span></span>
-        </button>
-        <button class="kq-b" type="button" id="kqModel" aria-haspopup="dialog" aria-controls="kqMM" aria-expanded="false">
-          <span class="kq-ic" aria-hidden="true">🌐</span>
-          <span class="kq-tx"><b>모델코드</b><span>해외판 · 통신사</span></span>
-        </button>
-        <button class="kq-b" type="button" id="kqWater" aria-haspopup="dialog" aria-controls="kqWM" aria-expanded="false">
-          <span class="kq-ic" aria-hidden="true">💧</span>
-          <span class="kq-tx"><b>침수·방수</b><span>IP68 응대</span></span>
-        </button>
-        <span class="kq-hint">충전 · 모델코드 · 침수 응대를 그 자리에서 판별</span>
-      </div>
+      <!-- v2219 — 위에 따로 떠 있던 [⚡ 충전 판별 · 🌐 모델코드 · 💧 침수·방수] 알약 바를 없애고
+           아래 하위 메뉴 칩으로 합쳤습니다(같은 그리드 · 같은 크기). 누르면 v2.2.18과 똑같이 창이 열립니다. -->
       <nav class="itabs" role="tablist" aria-label="유용한 정보 하위 메뉴">
+        <button class="itab kq-t" type="button" id="kqCharge" aria-haspopup="dialog" aria-controls="kqCM" aria-expanded="false" title="초고속 충전 판별 — 25W · 45W"><span class="kq-t-em" aria-hidden="true">⚡</span>충전 판별</button>
+        <button class="itab kq-t" type="button" id="kqModel" aria-haspopup="dialog" aria-controls="kqMM" aria-expanded="false" title="모델코드 — 해외판 · 통신사 판별"><span class="kq-t-em" aria-hidden="true">🌐</span>모델코드</button>
+        <button class="itab kq-t" type="button" id="kqWater" aria-haspopup="dialog" aria-controls="kqWM" aria-expanded="false" title="침수 · 방수 — IP68 응대"><span class="kq-t-em" aria-hidden="true">💧</span>침수·방수</button>
         <!-- v149 — 상황별 고객 응대 멘트 자판기 (05 탭을 열면 맨 먼저 보입니다) -->
         <button class="itab on" type="button" role="tab" aria-selected="true" data-isub="ment" title="응대 멘트 — 상황별 멘트 1초 조립기 · 고정 멘트 목록">응대 멘트</button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="water">방수 포인트</button>
@@ -13769,7 +13803,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2218</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2219</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -13961,7 +13995,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2218';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2219';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -13972,16 +14006,14 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.17 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.19 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '✅ 응대 멘트에 [완료 후 멘트]를 넣었습니다 — 수리·점검을 마치고 기기를 드릴 때 건네는 말로, 말로 안내 · 카톡·문자와 함께 세 번째 칸입니다',
-    '💬 응대 멘트 조립기에 ‘고객과실 없음(유상)’을 넣었습니다 — 흠집·침수 흔적은 없는데 보증 기간만 지나 유상으로 가는 경우를 그대로 설명하고, 꼭 필요한 부분만 최소 비용으로 고쳐 드린다고 안내합니다',
-    '📱 방문·증상에 ‘폴더블 CTC 증상’을 넣었습니다 — 힌지·폴딩 라인을 CTC 판정 기준으로 짚어 드리고, 출고 때 접힘부·힌지 동작까지 정상 확인했다고 안내합니다',
-    '⭐ 세트 ‘증상재현·과실없음 유상’을 넣었습니다 — 증상 재현 · 과실 없음(유상) · 데이터 백업 세 가지가 1클릭으로 잡힙니다',
-    '🗣️ 말로 안내 · 💬 카톡·문자 · ✅ 완료 후 세 벌 — 1 현재 상태 · 2 필수 사전 안내 · 3 진행 안내 문단으로 조립하고, 완료 후에는 [수리 결과 → 인도 시 안내 → 마무리 안내]로 바뀝니다',
-    '🪟 옆 창 미리보기 — 📌 위에 고정(다른 탭을 봐도 남습니다) · 🖥️ 큰 글씨(고객께 화면을 보여 줄 때) · 문단별 📋 · 📋 멘트 복사 · 🔄 지우기',
-    '⭐ 자주 쓰는 상황 세트 5개와 ➕ 한 줄 추가 — 마지막에 고른 조합은 이 기기에만 남고 서버로 보내지 않습니다'
+    '🧹 화면을 정돈했습니다 — 05 유용한 정보 위에 따로 떠 있던 [⚡ 충전 판별 · 🌐 모델코드 · 💧 침수·방수] 세 단추를 아래 메뉴 칩 안으로 합쳤습니다(15개 → 18개 · 같은 크기, 누르면 예전과 똑같이 창이 열립니다)',
+    '📔 상단 머리는 핵심만 남겼습니다 — 앱 정보 · 미니창 · ⚡퀵뷰 · 검색 · 새로고침 + [⋯ 더보기]',
+    '⋯ 더보기 안에 📶 센터 Wi-Fi QR · 🗔 새 창 하나 더 · ⇄ 탭 순서 · 숨기기 · ⌃ 상단 메뉴 접기/펼치기 · 💾 오프라인 파일 저장 — 쓰던 자리 그대로 동작합니다(바깥을 누르거나 Esc 로 닫힘)',
+    '📥 내려받기 화면 — 접속하자마자 .bat 이 저절로 받아지던 동작을 없앴습니다. 사내 보안(EDR)에 걸리지 않는 [Edge 앱으로 설치]를 1순위로 올렸고, .bat 은 화면 위 캐릭터 위젯이 필요한 분만 아래에서 받습니다',
+    '01 계산기 · 02 예상수리비 · 04 주간 발송표 · 05 응대 멘트 조립기는 v2.2.18 그대로입니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -18054,7 +18086,12 @@ var qrcode = function() {
   }
   function close(){
     if(modal) modal.hidden = true;
-    if(btn) btn.focus();
+    /* v2219 — [탭 순서]가 [⋯ 더보기] 메뉴 안으로 들어와, 메뉴가 닫혀 있으면
+       버튼이 화면에 없습니다. 그때는 메뉴 단추(⋯)로 초점을 돌려줍니다. */
+    if(btn){
+      var back = (window.__moreMenu && window.__moreMenu.focusOwner) ? window.__moreMenu.focusOwner(btn) : false;
+      if(!back){ try{ btn.focus(); }catch(e){} }
+    }
   }
 
   if(btn) btn.addEventListener('click', open);
@@ -18527,7 +18564,10 @@ var qrcode = function() {
 <script>
 /* ══════════════════ 4페이지 · 유용한 정보 서브 탭 (방수 포인트·달성률·IMEI·기술자격·할인 승인 기준·용어집) ══════════════════ */
 (function(){
-  const tabs = document.querySelectorAll('#page-info .itab');
+  /* v2219 — 하위 메뉴 칩(.itab) 중 data-isub 가 있는 것만 서브 탭입니다.
+     [⚡ 충전 판별] [🌐 모델코드] [💧 침수·방수] 칩은 창을 여는 도구라 data-isub 가 없어
+     여기서 빠집니다(누르면 kq.js 가 그대로 창을 엽니다). */
+  const tabs = document.querySelectorAll('#page-info .itab[data-isub]');
   if(!tabs.length) return;
   const panels = {
     ment: document.getElementById('isub-ment'),
@@ -23509,6 +23549,113 @@ var qrcode = function() {
 })();
 /* mini:end */
 </script>
+<!-- v2.2.19 — 머리 [⋯ 더보기] 메뉴 여닫기(항목 버튼은 각자 원래 파일이 처리) -->
+<script>
+
+/* ══════════════ v2219 · 상단 머리 [⋯ 더보기] 메뉴 ══════════════
+   · 머리에 다 펼쳐 두던 보조 도구 다섯(📶 센터 Wi-Fi QR · 🗔 새 창 하나 더 ·
+     ⇄ 탭 순서 · ⌃ 상단 메뉴 접기 · 💾 오프라인 파일 저장)을 이 메뉴 안으로 접었습니다.
+   · 메뉴 항목은 각자 원래 id(#wifiBtn · #newWinBtn · #tabEditBtn · #foldBtn · #saveBtn)를
+     그대로 쓰므로 wifi.js · newwin.js · tab-order.js · fold.js · util.js 의 클릭 처리가
+     v2.2.18 과 똑같이 동작합니다. 이 파일은 '여닫는 일'만 합니다.
+   · 바깥을 누르거나 Esc 를 누르면 닫힙니다. 항목을 누르면 그 일을 시킨 뒤 닫힙니다.
+   · 서버로 보내는 값은 없습니다(화면 안에서만). */
+(function(){
+  'use strict';
+  var btn = document.getElementById('moreBtn');
+  var menu = document.getElementById('moreMenu');
+  if(!btn || !menu) return;
+  var wrap = btn.closest ? btn.closest('.umore') : null;
+
+  function isOpen(){ return !menu.hidden; }
+  function items(){
+    return Array.prototype.slice.call(menu.querySelectorAll('button'));
+  }
+  function open(){
+    if(isOpen()) return;
+    menu.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    if(wrap) wrap.classList.add('on');
+  }
+  function close(back){
+    if(!isOpen()) return;
+    menu.hidden = true;
+    btn.setAttribute('aria-expanded', 'false');
+    if(wrap) wrap.classList.remove('on');
+    if(back && btn.focus){ try{ btn.focus({preventScroll:true}); }catch(e){ btn.focus(); } }
+  }
+  function toggle(){ isOpen() ? close(true) : open(); }
+
+  /* 메뉴가 닫혀 있을 때 그 안의 단추로 초점을 돌려주려 하면, 화면에 없는 단추 대신
+     [⋯] 로 돌려줍니다(창을 닫은 뒤 키보드 초점이 사라지지 않게). 돌려줬으면 true. */
+  function focusOwner(el){
+    if(!el || !menu.contains(el) || !menu.hidden) return false;
+    try{ btn.focus({preventScroll:true}); }catch(e){ try{ btn.focus(); }catch(e2){} }
+    return true;
+  }
+
+  btn.addEventListener('click', function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    toggle();
+  });
+
+  /* 메뉴 항목 — 각 버튼의 원래 클릭 처리를 그대로 두고, 누른 뒤에만 메뉴를 닫습니다.
+     (창을 여는 항목은 창이 뜬 다음에 닫아야 포커스가 창으로 넘어갑니다) */
+  menu.addEventListener('click', function(e){
+    var it = e.target && e.target.closest ? e.target.closest('button') : null;
+    if(!it) return;
+    setTimeout(function(){ close(false); }, 0);
+  });
+
+  /* 바깥 누르기 — 메뉴·버튼 밖이면 닫습니다. capture 로 먼저 받아 다른 화면의
+     클릭 처리(탭 이동 등)가 그대로 이어지게 합니다. */
+  document.addEventListener('click', function(e){
+    if(!isOpen()) return;
+    var t = e.target;
+    if((btn.contains && btn.contains(t)) || t === btn || menu.contains(t)) return;
+    close(false);
+  }, true);
+
+  /* Esc — 열려 있을 때만 닫고, 다른 화면(퀵뷰·판별기 창·계산기 지우기)에 Esc 를 넘기지 않습니다.
+     초대코드 화면·판별기 창처럼 window capture 로 keydown 을 먼저 받는 코드가 있어(v2215)
+     여기서도 window capture 로 받습니다 — 메뉴는 어느 화면에서나 같은 방식으로 닫힙니다. */
+  window.addEventListener('keydown', function(e){
+    if(!isOpen()) return;
+    if(e.key === 'Escape' || e.key === 'Esc'){
+      e.preventDefault();
+      e.stopPropagation();
+      close(true);
+    }
+  }, true);
+
+  /* ↑ ↓ ← → · Home · End — 메뉴 안에서 항목 사이를 옮겨 다님 */
+  menu.addEventListener('keydown', function(e){
+    var list = items();
+    if(!list.length) return;
+    var i = list.indexOf(document.activeElement);
+    var k = e.key;
+    if(k === 'ArrowDown' || k === 'ArrowUp'){
+      e.preventDefault();
+      var d = (k === 'ArrowDown') ? 1 : -1;
+      var next = (i < 0) ? (d > 0 ? 0 : list.length - 1) : (i + d + list.length) % list.length;
+      list[next].focus();
+    } else if(k === 'Home' || k === 'End'){
+      e.preventDefault();
+      list[k === 'Home' ? 0 : list.length - 1].focus();
+    } else if(k === 'Tab'){
+      /* Tab 은 메뉴를 닫고 다음 요소로 — 메뉴가 열린 채 남지 않게 */
+      close(false);
+    }
+  });
+
+  /* 창 크기가 바뀌면(미니창 전환 등) 자리가 어긋나므로 닫습니다 */
+  window.addEventListener('resize', function(){ if(isOpen()) close(false); });
+
+  /* 메뉴 항목 중 하나가 숨겨지면(단일 파일 배포본의 [파일 저장] 등) 빈 줄을 남기지 않음 */
+  window.__moreMenu = { open: open, close: close, toggle: toggle, isOpen: isOpen, focusOwner: focusOwner };
+})();
+</script>
 <script>
 </script>
 
@@ -24328,7 +24475,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2218';
+  var PING_VER = 'v2219';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -36075,6 +36222,9 @@ window.VisitPing = (function(){
       btn.setAttribute('data-tip', folded ? '상단 메뉴 펼치기' : '상단 메뉴 접기');
       var lbl = btn.querySelector('.lbl-fold');
       if(lbl) lbl.textContent = folded ? '메뉴' : '접기';
+      /* v2219 — [⋯ 더보기] 메뉴 안의 긴 이름도 상태를 따라갑니다 */
+      var tx = btn.querySelector('.umore-tx');
+      if(tx) tx.textContent = folded ? '상단 메뉴 펼치기' : '상단 메뉴 접기';
     }
     if(persist) save(folded);
   }

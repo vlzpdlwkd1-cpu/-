@@ -434,7 +434,12 @@
   }
   function close(){
     if(modal) modal.hidden = true;
-    if(btn) btn.focus();
+    /* v2219 — [탭 순서]가 [⋯ 더보기] 메뉴 안으로 들어와, 메뉴가 닫혀 있으면
+       버튼이 화면에 없습니다. 그때는 메뉴 단추(⋯)로 초점을 돌려줍니다. */
+    if(btn){
+      var back = (window.__moreMenu && window.__moreMenu.focusOwner) ? window.__moreMenu.focusOwner(btn) : false;
+      if(!back){ try{ btn.focus(); }catch(e){} }
+    }
   }
 
   if(btn) btn.addEventListener('click', open);

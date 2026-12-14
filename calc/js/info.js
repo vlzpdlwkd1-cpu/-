@@ -1,6 +1,9 @@
 /* ══════════════════ 4페이지 · 유용한 정보 서브 탭 (방수 포인트·달성률·IMEI·기술자격·할인 승인 기준·용어집) ══════════════════ */
 (function(){
-  const tabs = document.querySelectorAll('#page-info .itab');
+  /* v2219 — 하위 메뉴 칩(.itab) 중 data-isub 가 있는 것만 서브 탭입니다.
+     [⚡ 충전 판별] [🌐 모델코드] [💧 침수·방수] 칩은 창을 여는 도구라 data-isub 가 없어
+     여기서 빠집니다(누르면 kq.js 가 그대로 창을 엽니다). */
+  const tabs = document.querySelectorAll('#page-info .itab[data-isub]');
   if(!tabs.length) return;
   const panels = {
     ment: document.getElementById('isub-ment'),
