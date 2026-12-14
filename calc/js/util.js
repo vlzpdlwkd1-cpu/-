@@ -179,11 +179,13 @@
 /* mini:start ══════════ 미니창 — 360×560 ⇄ 마지막 큰 창 (v104 · 모드별 위치·크기 기억) ══════════ */
 (function(){
   const MINI_W = 360, MINI_H = 560;      // 미니 크기
-  /* v204 — '미니 크기' 판정을 넉넉하게(520 이하). 예전 400 은 Windows 창 테두리·화면 배율(125% 등)을
-     더한 outerWidth 가 400 을 살짝 넘으면 큰 창을 미니창으로 오해해, 버튼을 눌러도 '미니창'만
-     반복 요청되어 큰 창으로 돌아가지 못했습니다(승규 님 제보). innerWidth 를 우선 보되,
-     바깥 폭이 더 작게 보고되는 환경도 있어 둘 중 작은 값을 씁니다. */
-  const MINI_MAX_W = 520;                // 이 폭 이하면 '미니 크기'로 봅니다
+  /* v2.2.20 — '미니 크기' 판정을 다시 손봤습니다(승규 님 제보: 미니창에서 [원래크기]를 눌러도
+     큰 창으로 돌아온 뒤 버튼이 계속 [원래크기]로 남아 다시 줄일 수 없었습니다).
+     · 미니창은 360px 이라 440 이면 넉넉합니다. 예전 520 은 Windows 배율(125%)에서
+       큰 창(640px 물리 ÷ 1.25 = 512px)을 아직 '미니'로 오해하는 폭이었습니다.
+     · 창 테두리·DPI 오차를 빼려고 바깥 폭(outerWidth)보다 안쪽 폭(innerWidth)을 먼저 봅니다. */
+  const MINI_MAX_W = 440;                // 이 폭 이하면 '미니 크기'로 봅니다
+  const FULL_MIN_W = 640, FULL_MIN_H = 480;   // 이보다 작은 '큰 창'은 기억하지 않습니다
   const BACK_W = 860, BACK_H = 760;      // v104 — 런처 기본 창과 같은 크기(기억한 값이 없을 때)
   /* v104 — PC 위젯(런처)이 켜져 있으면 창 이동·크기는 런처가 합니다.
      런처는 일반창(winpos-full.txt)과 미니창(winpos-mini.txt)의 위치·크기를 따로 기억하고,
@@ -213,13 +215,30 @@
     miniBtn.setAttribute('data-tip', txt === '원래크기' ? '원래 크기로 되돌리기' : '미니창으로 줄이기');
   }
   function isMini(){
+    /* v2.2.20 — 안쪽 폭(innerWidth)이 있으면 그것만 믿습니다. outerWidth 는 창 테두리·화면 배율이
+       더해져 미니창(360×560)도 400 안팎으로 보이고, 반대로 큰 창이 작게 보이기도 했습니다. */
     const iw = window.innerWidth || 0;
+    if(iw > 0) return iw <= MINI_MAX_W;
     const ow = window.outerWidth || 0;
-    const w = Math.min(iw > 0 ? iw : 9999, ow > 0 ? ow : 9999);
-    return w > 0 && w <= MINI_MAX_W;
+    return ow > 0 && ow <= MINI_MAX_W;
   }
-  /* 창이 밖에서(런처·드래그) 바뀌어도 버튼 글씨가 실제 모드를 따라갑니다 */
-  function syncLabel(){ setLabel(isMini() ? '원래크기' : '미니창'); }
+  /* v2.2.20 — 런처가 방금 모드를 바꿔 놓았는데 창 폭이 아직 그대로 보고되는 동안(배율·테두리·
+     MoveWindow 직후) resize 이벤트가 라벨을 반대로 되돌려 버리지 않게 잠깐 붙잡습니다.
+     · '큰 창'으로 바꾼 직후 → [미니창] 유지 · '미니창'으로 바꾼 직후 → [원래크기] 유지 */
+  let fullAt = 0, miniAt = 0;
+  const FULL_HOLD_MS = 2500;
+  function syncLabel(){
+    const iw = window.innerWidth || 0;
+    if(fullAt && Date.now() - fullAt < FULL_HOLD_MS){
+      if(iw > MINI_MAX_W) fullAt = 0;        // 실제로 큰 창이 됐으면 잠금 해제
+      else { setLabel('미니창'); return; }     // 아직 좁게 보고돼도 방금 큰 창으로 바꿨음
+    }
+    if(miniAt && Date.now() - miniAt < FULL_HOLD_MS){
+      if(iw > 0 && iw <= MINI_MAX_W) miniAt = 0;   // 실제로 미니창이 됐으면 잠금 해제
+      else { setLabel('원래크기'); return; }
+    }
+    setLabel(isMini() ? '원래크기' : '미니창');
+  }
   window.addEventListener('resize', () => { if(!busy) syncLabel(); });
 
   /* ── 브라우저용: 모드별 위치·크기 기억 ── */
@@ -249,12 +268,19 @@
     y = Math.max(0, Math.min(y, ah - h));
     return { w: w, h: h, x: x, y: y };
   }
-  /* 지금 모드의 자리를 저장하고, 반대 모드의 마지막 자리를 돌려줍니다 */
+  /* 지금 모드의 자리를 저장하고, 반대 모드의 마지막 자리를 돌려줍니다.
+     v2.2.20 — '큰 창'은 640×480 이상일 때만 기억합니다. 배율·테두리 때문에 큰 창이 작게
+     저장되거나, 런처가 최대화를 풀면서 줄어든 크기가 큰 창 자리로 덮이던 것을 막습니다. */
   function rememberAndPick(target){
     const box = readPos();
     const cur = currentRect();
-    if(cur.w > 0 && cur.h > 0) box[isMini() ? 'mini' : 'full'] = cur;
-    const saved = box[target] || null;
+    if(cur.w > 0 && cur.h > 0){
+      if(isMini()) box.mini = cur;
+      else if(cur.w >= FULL_MIN_W && cur.h >= FULL_MIN_H) box.full = cur;
+    }
+    let saved = box[target] || null;
+    /* 불러온 '큰 창' 자리가 미니창 수준이면 버리고 기본 큰 창 크기로 */
+    if(target === 'full' && saved && !(saved.w >= FULL_MIN_W && saved.h >= FULL_MIN_H)) saved = null;
     writePos(box);
     return saved;
   }
@@ -358,6 +384,11 @@
     askLauncher(target).then(j => {
       if(j){
         /* 런처가 방금 그 모드의 마지막 자리로 옮겼습니다 */
+        /* v2.2.20 — 옮겨진 모드의 라벨을 바로 반영합니다. '큰 창'으로 바꿨는데
+           잠시 뒤 syncLabel 이 폭만 보고 [원래크기]로 되돌려 다시 못 줄이던 문제(승규 님 제보). */
+        setLabel(target === 'mini' ? '원래크기' : '미니창');
+        fullAt = (target === 'full') ? Date.now() : 0;
+        miniAt = (target === 'mini') ? Date.now() : 0;
         setTimeout(() => { busy = false; syncLabel(); }, 320);
         toast(target === 'mini'
           ? '미니창 · 마지막 미니 위치로'
