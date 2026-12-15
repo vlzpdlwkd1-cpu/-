@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>비서실 잠금 키 설정 (1회용)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<style>
+  :root{ --b:#1E3E63; --m:#6A85A3; --l:#D9E6F6; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; padding:28px 18px 60px; background:#F2F7FD; color:var(--b);
+        font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; }
+  .wrap{ max-width:520px; margin:0 auto; }
+  h1{ font-size:18px; margin:0 0 6px; }
+  p.sub{ margin:0 0 20px; font-size:12.5px; line-height:1.6; color:var(--m); }
+  .box{ background:#fff; border:1px solid var(--l); border-radius:16px; padding:18px; margin:0 0 14px;
+        box-shadow:0 8px 22px rgba(38,74,122,.07); }
+  label{ display:block; font-size:11.5px; font-weight:800; color:var(--m); margin:0 0 6px; }
+  input{ width:100%; height:44px; padding:0 12px; font-size:15px; color:var(--b);
+         background:#F7FAFE; border:1.5px solid var(--l); border-radius:12px; outline:none; margin:0 0 14px; }
+  input:focus{ border-color:#7FB0E8; background:#fff; }
+  button{ width:100%; height:46px; border:0; border-radius:12px; color:#fff; font-size:14px; font-weight:800;
+          background:linear-gradient(180deg,#6FA6E4,#4F87CE); cursor:pointer; }
+  button:disabled{ opacity:.6; }
+  textarea{ width:100%; min-height:110px; padding:10px 12px; font-family:ui-monospace,Menlo,monospace;
+            font-size:12px; line-height:1.5; color:#1E3E63; background:#F7FAFE;
+            border:1.5px solid var(--l); border-radius:12px; word-break:break-all; }
+  .msg{ min-height:18px; font-size:12.5px; font-weight:700; color:#C0504D; margin:10px 0 0; }
+  .ok{ color:#2F7A50; }
+  ol{ margin:0; padding-left:18px; font-size:12px; line-height:1.7; color:var(--m); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔐 비서실 잠금 키 설정 (1회용)</h1>
+  <p class="sub">비서실 data.json 의 내용 키를 비밀번호로 감싸는 페이지입니다.
+    <b>입력한 값은 서버로 보내지 않습니다.</b> 이 브라우저 안에서만 계산하고, 결과(암호문)만 화면에 보여줍니다.</p>
+
+  <div class="box">
+    <label for="pin">비서실 비밀번호 (PIN)</label>
+    <input id="pin" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="off" />
+    <label for="dkey">데이터 키 (OFFICE_DATA_KEY)</label>
+    <input id="dkey" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="off" />
+    <button id="go" type="button">키 묶기</button>
+    <p class="msg" id="msg"></p>
+  </div>
+
+  <div class="box" id="outBox" hidden>
+    <label for="out">결과 (notes/office-kw.json 으로 저장)</label>
+    <textarea id="out" readonly></textarea>
+    <p class="msg ok" style="margin-top:8px">위 JSON 전체를 복사해 주세요.</p>
+  </div>
+
+  <div class="box">
+    <ol>
+      <li>PIN 과 데이터 키를 넣고 [키 묶기]를 누릅니다.</li>
+      <li>나온 JSON 을 <code>notes/office-kw.json</code> 으로 저장합니다.</li>
+      <li><code>python3 notes/encrypt_office_data.py --wrap-file notes/office-kw.json</code></li>
+      <li>이 페이지는 쓰임이 끝나면 배포에서 지웁니다.</li>
+    </ol>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var ITER = 200000;
+
+  function b64(bytes) {
+    var a = new Uint8Array(bytes), s = "";
+    for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]);
+    return btoa(s);
+  }
+  function msg(t, ok) {
+    var el = document.getElementById("msg");
+    el.textContent = t || "";
+    el.className = "msg" + (ok ? " ok" : "");
+  }
+
+  function run() {
+    var pin = document.getElementById("pin").value;
+    var dkey = document.getElementById("dkey").value;
+    var btn = document.getElementById("go");
+    if (!pin || !dkey) { msg("비밀번호와 데이터 키를 모두 넣어 주세요."); return; }
+    if (!(window.crypto && crypto.subtle)) { msg("이 브라우저에서는 계산할 수 없습니다(https 필요)."); return; }
+    btn.disabled = true;
+    msg("계산 중…", true);
+
+    var enc = new TextEncoder();
+    var salt = new Uint8Array(16);
+    crypto.getRandomValues(salt);
+    var iv = new Uint8Array(12);
+    crypto.getRandomValues(iv);
+
+    crypto.subtle.digest("SHA-256", enc.encode(dkey)).then(function (dk) {
+      return crypto.subtle.importKey("raw", enc.encode(pin), { name: "PBKDF2" }, false, ["deriveKey"])
+        .then(function (base) {
+          return crypto.subtle.deriveKey(
+            { name: "PBKDF2", salt: salt, iterations: ITER, hash: "SHA-256" },
+            base, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+        })
+        .then(function (wrapKey) {
+          return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv, tagLength: 128 }, wrapKey, dk);
+        })
+        .then(function (ct) {
+          var out = {
+            salt: b64(salt),
+            kw: { iv: b64(iv), ct: b64(ct) }
+          };
+          document.getElementById("out").value = JSON.stringify(out);
+          document.getElementById("outBox").hidden = false;
+          msg("완료 — 아래 JSON 을 복사하세요.", true);
+        });
+    }).catch(function (e) {
+      msg("실패: " + (e && e.message ? e.message : e));
+    }).then(function () { btn.disabled = false; });
+  }
+
+  document.getElementById("go").addEventListener("click", run);
+})();
+</script>
+</body>
+</html>
