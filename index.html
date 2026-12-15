@@ -842,9 +842,82 @@
   @media (min-width: 1200px){
     .app{ max-width: 1160px; }
   }
+  /* ---------- 잠금 화면 (2026-12-15 · 소프트 블루) ---------- */
+  body.is-locked{ overflow: hidden; }
+  .lock{
+    position: fixed; inset: 0; z-index: 900;
+    display: none; align-items: center; justify-content: center;
+    padding: 24px 18px calc(24px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(120% 80% at 50% -12%, #F6FAFF 0%, #E7F1FC 44%, #D7E6F7 100%);
+    font-family: var(--sans);
+    -webkit-overflow-scrolling: touch;
+  }
+  .lock.is-on{ display: flex; }
+  .lock-box{
+    width: 100%; max-width: 356px; margin: auto;
+    background: #FFFFFF; border: 1px solid #D9E6F6; border-radius: 22px;
+    box-shadow: 0 18px 44px rgba(38, 74, 122, .16), 0 2px 8px rgba(38, 74, 122, .06);
+    padding: 30px 24px 22px; text-align: center;
+  }
+  .lock-ico{
+    width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 18px;
+    display: grid; place-items: center; font-size: 25px;
+    background: #EDF4FD; border: 1px solid #DCE9F8;
+  }
+  .lock-title{ margin: 0; font-size: 19px; font-weight: 800; color: #1E3E63; letter-spacing: -.01em; }
+  .lock-sub{ margin: 7px 0 20px; font-size: 12.5px; line-height: 1.55; color: #6A85A3; }
+  .lock-field{ display: block; text-align: left; }
+  .lock-label{ display: block; margin: 0 0 6px 4px; font-size: 11px; font-weight: 800; color: #7E97B4; letter-spacing: .06em; }
+  .lock-input{
+    width: 100%; height: 48px; padding: 0 14px;
+    font-family: var(--sans); font-size: 16px; color: #1E3E63;
+    background: #F7FAFE; border: 1.5px solid #D9E6F6; border-radius: 14px; outline: none;
+  }
+  .lock-input:focus{ border-color: #7FB0E8; background: #fff; box-shadow: 0 0 0 4px rgba(127, 176, 232, .16); }
+  .lock-msg{ min-height: 18px; margin: 8px 2px 5px; font-size: 12px; font-weight: 700; color: #C0504D; text-align: left; }
+  .lock-msg.is-info{ color: #6A85A3; font-weight: 600; }
+  .lock-go{
+    width: 100%; height: 48px; border: 0; border-radius: 14px; cursor: pointer;
+    font-family: var(--sans); font-size: 14.5px; font-weight: 800; color: #fff; letter-spacing: .01em;
+    background: linear-gradient(180deg, #6FA6E4 0%, #4F87CE 100%);
+    box-shadow: 0 8px 18px rgba(79, 135, 206, .28);
+  }
+  .lock-go:active{ transform: translateY(1px); }
+  .lock-go:disabled{ opacity: .62; cursor: default; box-shadow: none; }
+  .lock-keep{ display: flex; align-items: center; justify-content: center; gap: 7px; margin: 14px 0 0; font-size: 12px; font-weight: 700; color: #6A85A3; cursor: pointer; }
+  .lock-keep input{ width: 15px; height: 15px; accent-color: #4F87CE; }
+  .lock-foot{ margin: 14px 0 0; font-size: 10.5px; color: #9BB0C7; }
+  .topbar-right{ display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+  .lockbtn{
+    display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto;
+    padding: 6px 9px; border-radius: 999px; cursor: pointer;
+    background: var(--paper); border: 1px solid var(--line);
+    font-family: var(--sans); font-size: 10.5px; font-weight: 800; color: var(--ink-2);
+    letter-spacing: .02em; white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(107, 80, 48, .07);
+  }
+  .lockbtn:active{ transform: translateY(1px); }
 </style>
 </head>
 <body>
+<!-- 2026-12-15 · 잠금 게이트: data.json 복호화 전에는 내용을 그리지 않습니다 -->
+<div class="lock is-on" id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+  <form class="lock-box" id="lockForm" novalidate>
+    <div class="lock-ico" aria-hidden="true">🔒</div>
+    <h1 class="lock-title" id="lockTitle">상털이 비서실</h1>
+    <p class="lock-sub">비서실 문을 열려면 비밀번호가 필요합니다.</p>
+    <label class="lock-field" for="lockPin">
+      <span class="lock-label">비밀번호</span>
+      <input id="lockPin" class="lock-input" type="password" autocomplete="current-password"
+             spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="비밀번호 입력" />
+    </label>
+    <p class="lock-msg" id="lockMsg" role="alert" aria-live="polite"></p>
+    <button class="lock-go" id="lockSubmit" type="submit">열기</button>
+    <label class="lock-keep"><input id="lockKeep" type="checkbox" /> 이 기기에서 로그인 유지</label>
+    <p class="lock-foot">화면 데이터는 암호화되어 내려받습니다.</p>
+  </form>
+</div>
 <div class="app">
   <header class="topbar">
     <div class="brand">
@@ -854,7 +927,10 @@
         <p id="brandSub">상털이 비서실</p>
       </div>
     </div>
-    <div class="live" id="liveBadge"><span class="dot"></span><span id="liveText">LIVE · 12.02</span></div>
+    <div class="topbar-right">
+      <div class="live" id="liveBadge"><span class="dot"></span><span id="liveText">LIVE · 12.02</span></div>
+      <button class="lockbtn" id="lockBtn" type="button" title="지금 잠그기" aria-label="지금 잠그기">🔒 잠금</button>
+    </div>
   </header>
 
   <main>
@@ -997,843 +1073,18 @@
   "use strict";
 
   /* fetch 실패(오프라인·file://) 시 사용할 내장 데이터 */
+  /* 2026-12-15 — 평문 폴백을 비웠습니다. 실제 값은 암호화된 data.json에서만 옵니다. */
   var FALLBACK = {
-  "version": 2,
-  "updatedAt": "2026-12-15T09:03:00+09:00",
-  "updatedLabel": "12.15 09:03 기준",
-  "brand": {
-    "badge": "ㅇ",
-    "title": "Sangteol Office",
-    "subtitle": "상털이 비서실",
-    "live": "LIVE",
-    "liveDate": "12.15"
-  },
-  "hero": {
-    "name": "ㅇ 상털이",
-    "bubble": "똑똑수첩 투명 클린 .bat(런처 v102) 배포와 지메일 용량 확인을 마쳤고, 오늘 신한 대출 재신청 안내 및 공공기관 설문 발표·지원금 알림이 예정돼 있습니다."
-  },
-  "kpis": [
-    {
-      "icon": "⚙️",
-      "label": "가동 루틴",
-      "value": "15",
-      "unit": "개",
-      "action": "modal:routines"
-    },
-    {
-      "icon": "💚",
-      "label": "N페이 포인트",
-      "value": "17",
-      "unit": "원",
-      "delta": "무인 적립 중단 · 12/10 잔액 유지",
-      "action": "modal:points"
-    },
-    {
-      "icon": "🎁",
-      "label": "발표 대기",
-      "value": "13",
-      "unit": "건",
-      "action": "view:schedule"
-    },
-    {
-      "icon": "🙋",
-      "label": "대기 결정",
-      "value": "3",
-      "unit": "건",
-      "action": "view:check"
-    }
-  ],
-  "cards": [
-    {
-      "id": "radar",
-      "icon": "🖥️",
-      "title": "데스크테리어 레이더",
-      "status": "종료",
-      "headline": "급매 감시 종료 · 그동안 263회 점검",
-      "short": "12/06 감시 종료 · 마지막 260차 어고트론 Tall Pole 10만 원",
-      "sections": [
-        {
-          "type": "chips",
-          "title": "마지막 감시 품목 (종료)",
-          "items": [
-            "벤큐 스크린바",
-            "필립스 휴",
-            "아르떼미데",
-            "루이스폴센",
-            "어고트론",
-            "원목 쉘프"
-          ]
-        },
-        {
-          "type": "rows",
-          "title": "마지막 포착 이력",
-          "rows": [
-            {
-              "main": "어고트론 LX 데스크 모니터암 Tall Pole",
-              "sub": "12/06 260차 마지막 포착 · 세트당 10만 원(2세트)",
-              "value": "100,000원"
-            },
-            {
-              "main": "어고트론 LX 모니터암 실버",
-              "sub": "11/27 안내 건 10,000원 인하 · 거래 가능(종료 시점)",
-              "value": "40,000원"
-            },
-            {
-              "main": "벤큐 모니터 스크린바 조명",
-              "sub": "정품 · 244차 후순위 기록",
-              "value": "80,000원"
-            },
-            {
-              "main": "아르테미데 네시노 오렌지",
-              "sub": "231차 기록 · 거래 종료 추정",
-              "value": "100,000원"
-            }
-          ]
-        },
-        {
-          "type": "note",
-          "text": "동네·판매자 정보는 표시하지 않습니다. 가품·파손·단품은 레이더가 걸러냅니다."
-        },
-        {
-          "type": "note",
-          "text": "12/06 요청으로 2시간마다 돌던 중고 급매 레이더를 정리했습니다(마지막 점검 263차 · 12/06 07:25). 남긴 기록은 그때까지 포착한 이력이고, 다시 필요해지면 언제든 새로 켤 수 있습니다."
-        }
-      ]
-    },
-    {
-      "id": "points",
-      "icon": "🎁",
-      "title": "포인트 & 이벤트",
-      "status": "중단",
-      "headline": "네이버페이 17원",
-      "short": "오늘 +17원 · 무인 적립 중단 · 발표 대기 13건",
-      "sections": [
-        {
-          "type": "stat",
-          "label": "네이버페이 포인트",
-          "value": "17원",
-          "delta": "오늘 +17원 · 12/10 08:38 확인 잔액"
-        },
-        {
-          "type": "rows",
-          "title": "발표 대기 13건",
-          "rows": [
-            {
-              "main": "광산구 SNS 채널 만족도 조사",
-              "sub": "12/08 대리 응모 완료 · 배달앱 1만 원 100명",
-              "value": "12/15"
-            },
-            {
-              "main": "국무총리실 소통채널 만족도 조사",
-              "sub": "12/07 대리 응모 완료 · 네이버페이 1만 원 550명",
-              "value": "12/15"
-            },
-            {
-              "main": "쌀력고사 이벤트",
-              "sub": "당첨 확인 · 네이버페이 5,000원 1,000명",
-              "value": "12/17"
-            },
-            {
-              "main": "문체부 디지털 소통 활동 조사",
-              "sub": "12/07 대리 응모 완료 · 온누리상품권 3만 원(12/23 지급)",
-              "value": "12/17"
-            },
-            {
-              "main": "경기도뉴스포털 만족도조사",
-              "sub": "당첨 확인",
-              "value": "12/18"
-            },
-            {
-              "main": "소방청 SNS 채널 만족도 조사",
-              "sub": "12/07 대리 응모 완료 · 경품 휴대전화 발송",
-              "value": "12/21"
-            },
-            {
-              "main": "인천 계양구 관광 설문·퀴즈",
-              "sub": "12/08 대리 응모 완료 · 네이버페이 1만 원 100명 + 투썸 200명",
-              "value": "12/21"
-            },
-            {
-              "main": "복지부·장애인개발원 챗코디 조사",
-              "sub": "12/08 대리 응모 완료 · CU 상품권 200명",
-              "value": "12/22"
-            },
-            {
-              "main": "방송통계포털 12월 방송통계 OX 퀴즈",
-              "sub": "12/14 대리 응모 완료 · 상품권·치킨·커피 총 204명",
-              "value": "12/23"
-            },
-            {
-              "main": "행안부×다음 사회연대경제 캠페인",
-              "sub": "12/08 3회 응모 완료 · 치킨·피자·커피 총 360명",
-              "value": "12/24"
-            },
-            {
-              "main": "성평등가족부 대표 누리집 만족도 조사",
-              "sub": "12/14 대리 응모 완료 · 커피·제과상품권 1만 원 300명",
-              "value": "12/24"
-            },
-            {
-              "main": "조세심판원 우수심판례 대국민 투표",
-              "sub": "12/14 대리 응모 완료 · 네이버페이 1만 원·교보문고 5만 원 등",
-              "value": "12/24"
-            },
-            {
-              "main": "경기도 핫 이벤트",
-              "sub": "1~3주차 응모분 · 주차별 5,000원 50명",
-              "value": "12/30"
-            }
-          ]
-        },
-        {
-          "type": "note",
-          "text": "네이버페이는 오늘 +17원을 모아 잔액 17원입니다(어제까지 모은 845원은 12/09 주문 결제에 사용). 포인트 탭에 자동화 참여 금지 공지가 있어 오늘 요청대로 매일 무인 적립 루틴을 멈췄습니다. 12/09 주문은 구매확정·리뷰를 하면 182원이 더 붙습니다(되돌릴 수 없는 결정이라 직접 골라 주세요). 발표 대기 11건은 날짜가 되면 결과만 확인해 전해드리고, 폼에 발표일이 없는 이벤트는 목록에서 뺐습니다."
-        }
-      ]
-    },
-    {
-      "id": "calendar",
-      "icon": "📅",
-      "title": "12월 일정 & 리마인더",
-      "status": "10건",
-      "headline": "12월에 챙길 일 10가지",
-      "short": "12/15 대출·발표 → 12/16 캐시 → 12/17·12/18 → 12/21~12/24 → 12/26 항공권 → 12/30",
-      "sections": [
-        {
-          "type": "rows",
-          "title": "12월 주요 일정",
-          "rows": [
-            {
-              "main": "비대면 신용대출 재신청 · 국무총리실·광산구 SNS 발표",
-              "sub": "08:55 한도 초기화 · 네이버페이 1만 원 · 배달앱 1만 원 · 보상안 확인 · 정부지원금",
-              "value": "12/15"
-            },
-            {
-              "main": "GitHub 캐시 삭제 티켓 재확인",
-              "sub": "14:00 지원팀 회신·옛 커밋 주소 404 전환 여부 확인",
-              "value": "12/16"
-            },
-            {
-              "main": "쌀력고사 · 문체부 조사 발표",
-              "sub": "당첨 확인 · 온누리상품권은 12/23 지급",
-              "value": "12/17"
-            },
-            {
-              "main": "경기도뉴스포털 만족도조사 발표",
-              "sub": "당첨 여부 확인 · 개인정보 유출 보상안 확인",
-              "value": "12/18"
-            },
-            {
-              "main": "소방청 경품 · 계양구 관광 설문 · 자동차 종합검사",
-              "sub": "경품 발송 확인 · 네이버페이 1만 원 100명 · 만료 전 검사 예약",
-              "value": "12/21"
-            },
-            {
-              "main": "장애인개발원 챗코디 조사 발표",
-              "sub": "CU 상품권 200명",
-              "value": "12/22"
-            },
-            {
-              "main": "방송통계포털 OX 퀴즈 발표",
-              "sub": "상품권·치킨·커피 총 204명",
-              "value": "12/23"
-            },
-            {
-              "main": "행안부×다음 · 성평등·조세심판원 · 연말정산 마감",
-              "sub": "11:00 캠페인 게시 · 만족도·투표 발표 · 연금저축 납입 마감",
-              "value": "12/24"
-            },
-            {
-              "main": "신혼여행 항공권 브리핑",
-              "sub": "가격·좌석 상황 정리",
-              "value": "12/26"
-            },
-            {
-              "main": "경기도 핫 이벤트 발표 · 연말정산 연금저축 마감",
-              "sub": "1~3주차 응모분 당첨 확인 · 마지막 날 납입분 점검",
-              "value": "12/30"
-            }
-          ]
-        },
-        {
-          "type": "note",
-          "text": "예약·탑승 상세는 이 화면에 담지 않습니다."
-        }
-      ]
-    },
-    {
-      "id": "routines",
-      "icon": "🤖",
-      "title": "가동 중인 루틴",
-      "status": "15개",
-      "headline": "매일 5 · 매주 6 · 매달 3 · 5분마다 1",
-      "short": "브리핑·대시보드·체험단·오픈런·야간점검·단가대조·이벤트·공모전·연금로또·안산·지출·결혼·지원금·수리비·제보알림",
-      "sections": [
-        {
-          "type": "list",
-          "title": "매일 도는 일",
-          "items": [
-            {
-              "icon": "☀️",
-              "title": "아침 브리핑",
-              "when": "매일 07:10",
-              "desc": "밤사이 들어온 메일·소식과 오늘 일정을 읽고, 챙길 일·제가 대신 할 일·답을 기다리는 일을 나눠 아침에 한 번에 정리해 전해드립니다. 오늘의 운세와 타로도 같이 봅니다."
-            },
-            {
-              "icon": "📊",
-              "title": "비서실 대시보드 자동 업데이트",
-              "when": "매일 09:00 · 21:00",
-              "desc": "이 화면의 숫자(포인트·다음 일정·대기 결정)를 실제 기록에서 다시 계산해 반영합니다. 앱을 열 때마다 언제나 오늘 기준 숫자가 보이게 하는 일입니다."
-            },
-            {
-              "icon": "🍽️",
-              "title": "체험단 매일 탐색",
-              "when": "매일 10:00",
-              "desc": "안산·수원·서울/경기권 맛집·카페·숙박·제품 체험단을 매일 훑어 보드에 올리고, 마감·방문·후기 기한이 가까운 건을 챙겨 알려드립니다. 지원은 확인받고 진행합니다."
-            },
-            {
-              "icon": "🎟️",
-              "title": "핫한 오픈런·시즌 이벤트 레이더",
-              "when": "매일 12:30",
-              "desc": "시즌 예약, 인기 팝업·전시 얼리버드, 연말 마켓처럼 미리 잡아야 하는 이벤트를 매일 훑어 D-14 안에 열리는 것만 골라 알려드립니다. 원하시면 오픈 첫 타임 예약까지 대신 잡아 드립니다."
-            },
-            {
-              "icon": "🛠️",
-              "title": "똑똑수첩 야간 점검·개선 제안",
-              "when": "매일 22:00",
-              "desc": "밤 10시 이후 남은 한도로 똑똑수첩과 이 대시보드의 배포·서버 상태를 점검하고, 개선점과 새 실무 아이디어를 2~3가지 추려 제안합니다. 채택하시면 바로 구현해 배포합니다."
-            }
-          ]
-        },
-        {
-          "type": "list",
-          "title": "매주 도는 일",
-          "items": [
-            {
-              "icon": "🔧",
-              "title": "똑똑수첩 주간 단가 대조",
-              "when": "월 08:30",
-              "desc": "02 예상수리비 114종 단가를 삼성전자서비스 공식 공개 채널과 매주 월요일 아침에 대조해, 달라진 항목만 반영해 배포하고 알려드립니다. 동료가 보낸 단가 오류 제보가 있으면 그 모델부터 확인합니다."
-            },
-            {
-              "icon": "🎁",
-              "title": "공공기관 상품권 이벤트 알리미",
-              "when": "월 10:30",
-              "desc": "안산시·경기도·공기업의 상품권·기프티콘 이벤트를 찾아 마감일과 정답까지 정리해 먼저 제안하고, 원하실 때 대신 응모합니다. 새 이벤트가 없으면 알리지 않습니다."
-            },
-            {
-              "icon": "🏆",
-              "title": "공모전·이벤트 보드 주간 갱신",
-              "when": "월 11:00",
-              "desc": "공모전·이벤트 현황판을 주 1회 정리하며, 발표일이 지난 응모 건의 당첨·낙첨을 확인해 갱신하고 아직 보드에 없는 무인 참여 이벤트를 찾아 올립니다."
-            },
-            {
-              "icon": "🍀",
-              "title": "연금·로또 정기 구매 및 당첨 확인",
-              "when": "수 12:00 · 일 10:00",
-              "desc": "연금복권과 로또를 정해진 요일에 대신 구매하고, 추첨 뒤 당첨 여부를 확인해 알려드립니다. 당첨금이 있으면 수령 방법까지 챙깁니다."
-            },
-            {
-              "icon": "🎪",
-              "title": "안산 축제·행사·할인 소식",
-              "when": "목 10:00",
-              "desc": "안산 축제·문화행사와 지역화폐 다온 할인·캐시백을 훑어 새로 열린 것만 골라 일시·장소·혜택을 알려드립니다. 지난번에 알린 소식은 다시 보내지 않습니다."
-            },
-            {
-              "icon": "💸",
-              "title": "주간 변동지출 점검",
-              "when": "금 20:00",
-              "desc": "이번 주 결제·주문 메일을 모아 변동지출 누적을 계산하고, 월 목표 대비 남은 한도와 하루 권장액을 알려드립니다. 초과 위험이 없으면 조용히 넘어갑니다."
-            }
-          ]
-        },
-        {
-          "type": "list",
-          "title": "매달 도는 일",
-          "items": [
-            {
-              "icon": "🔧",
-              "title": "예상수리비 월간 자동 업데이트",
-              "when": "매월 1일 08:00",
-              "desc": "똑똑수첩의 예상수리비 조회 데이터를 삼성전자서비스 공식 공개 채널 기준으로 매달 다시 확인하고, 바뀐 모델·부품 금액이 있으면 앱에 바로 반영해 배포합니다."
-            },
-            {
-              "icon": "🤵",
-              "title": "결혼준비 맞춤정장·사회자 소식",
-              "when": "매월 1일 10:30",
-              "desc": "안산 예복점의 시즌 프로모션과 15~20만 원대 전문 사회자 섭외 소식을 비교해, 새로 나온 혜택만 골라 정리합니다. 2027년 10월 예식 준비에 맞춰 가봉 시기도 짚어 드립니다."
-            },
-            {
-              "icon": "🏛️",
-              "title": "정부지원금·주택 혜택",
-              "when": "매월 15일 10:30",
-              "desc": "연소득·신혼부부·생애최초 조건에 맞는 매매 대출, 취득세 감면, 분양 특별공급, 경기도·안산 혜택을 매달 다시 확인해 신청 기한이 있는 것만 알려드립니다."
-            }
-          ]
-        },
-        {
-          "type": "list",
-          "title": "자주 도는 일",
-          "items": [
-            {
-              "icon": "🔔",
-              "title": "똑똑수첩 동료 제보 실시간 알림",
-              "when": "5분마다",
-              "desc": "동료가 02 예상수리비 화면의 [제보하기]로 보낸 단가 오류·누락·제안을 5분마다 확인해, 새 제보가 들어오면 바로 알려드립니다. 제보자 이름은 제 기기에만 있는 메모로 맞춰 알리고, 공개 화면에는 남기지 않습니다."
-            }
-          ]
-        },
-        {
-          "type": "note",
-          "text": "지금 도는 정기 루틴 15개입니다(매일 5 · 매주 6 · 매달 3 · 5분마다 1). 네이버페이 무인 적립은 오늘 요청으로 멈춰 목록에서 빠졌습니다. 날짜가 정해진 일회성 알림(피팅·검사·당첨 발표·연말정산)은 '일정' 탭에, 답만 주시면 되는 일은 '체크' 탭에 있습니다."
-        }
-      ]
-    },
-    {
-      "id": "engibot",
-      "icon": "💙",
-      "title": "똑똑수첩 · 초대코드 관리",
-      "status": "가동 중",
-      "headline": "총 39명(기기) 사용 중 · 미사용 0건",
-      "short": "사용중 39명 · 회수 4건 · 미사용 0건 · 발급 43건",
-      "sections": [
-        {
-          "type": "stat",
-          "label": "초대코드 발급 현황",
-          "value": "39명",
-          "delta": "총 43건 · 사용중 39 · 회수 4 · 미사용 0"
-        },
-        {
-          "type": "note",
-          "text": "초대코드: 총 43건 · 사용중 39건 · 회수 4건 · 미사용 0건 (세부 내역은 비서에게 문의)"
-        },
-        {
-          "type": "note",
-          "text": "똑똑수첩 v2.2.24(런처 v102) · 바람 체마 v13 · 나만의 가계부 v1.4.0 · 안전수첩 v1.0.0"
-        },
-        {
-          "type": "links",
-          "title": "바로가기",
-          "links": [
-            {
-              "label": "똑똑수첩 열기",
-              "href": "./calc/"
-            },
-            {
-              "label": "Windows 위젯 받기",
-              "href": "./calc/download.html"
-            }
-          ]
-        },
-        {
-          "type": "note",
-          "text": "코드 번호와 받은 사람은 공개 주소에 남기지 않습니다. 코드 발급·회수·등록 상태는 비서에게 물어보면 바로 알려드립니다."
-        }
-      ]
-    }
-  ],
-  "reports": {
-    "updatedAt": "2026-12-14T21:03:00+09:00",
-    "count": 21,
-    "max": 100,
-    "items": [
-      {
-        "type": "단가 오류",
-        "typeKey": "price",
-        "target": "SM-F956N · 부품 미선택",
-        "summary": "— → 838,000원 · 메인액정 + 서브액정 수리비 838,000인데 840,000 으로나옴!",
-        "date": "2026-12-14",
-        "at": "12-14 16:26"
-      },
-      {
-        "type": "단가 오류",
-        "typeKey": "price",
-        "target": "SM-F711N · 서브(커버) 액정(반납가)",
-        "summary": "111,000원 → — · 액정, 서브액정, 백글라스 반납시 총 수리비 568,000원\n똑똑이는 572,000원",
-        "date": "2026-12-14",
-        "at": "12-14 14:52"
-      },
-      {
-        "type": "정보·기능 제안",
-        "typeKey": "idea",
-        "target": "기능 제안",
-        "summary": "승규는 멋있어",
-        "date": "2026-12-12",
-        "at": "12-12 10:07"
-      },
-      {
-        "type": "단가 오류",
-        "typeKey": "price",
-        "target": "SM-S948N · 메인보드 256GB",
-        "summary": "1,133,000원 → — · 공임비 틀려요 ~",
-        "date": "2026-12-10",
-        "at": "12-10 17:34"
-      },
-      {
-        "type": "정보·기능 제안",
-        "typeKey": "idea",
-        "target": "원불 출력",
-        "summary": "해주세요",
-        "date": "2026-12-10",
-        "at": "12-10 15:04"
-      },
-      {
-        "type": "정보·기능 제안",
-        "typeKey": "idea",
-        "target": "02 유용한정보",
-        "summary": "유심각인모델확인에서 ' J 0 ' 추가 필요함",
-        "date": "2026-12-10",
-        "at": "12-10 12:50"
-      },
-      {
-        "type": "단가 오류",
-        "typeKey": "price",
-        "target": "SM-F731N · 단가 제보",
-        "summary": "M계열은 없습니다",
-        "date": "2026-12-09",
-        "at": "12-09 16:57"
-      },
-      {
-        "type": "단가 오류",
-        "typeKey": "price",
-        "target": "SM-A165N · 단가 제보",
-        "summary": "A165N 액정 수리비 이상",
-        "date": "2026-12-09",
-        "at": "12-09 14:38"
-      },
-      {
-        "type": "단가 오류",
-        "typeKey": "price",
-        "target": "SM-F731N · 단가 제보",
-        "summary": "유심트레이 각인으로 모델 구분\nA\tB\tC\tD\tE\n1\t2\t3\t4\t5\nF\tG\tH\tI\t\n6\t7\t8\t9",
-        "date": "2026-12-09",
-        "at": "12-09 13:17"
-      },
-      {
-        "type": "단가 오류",
-        "typeKey": "price",
-        "target": "SM-F731N · 단가 제보",
-        "summary": "케어플러스 30%, 35% 까지 있어서 같이 해주시면 좋을거 같습니다.\n또 보험 평균적으로 30% 부담 한다 안내 하기에 30%까지는 넣어주셔야 할 것 같습니다^",
-        "date": "2026-12-09",
-        "at": "12-09 13:14"
-      },
-      {
-        "type": "단가 오류",
-        "typeKey": "price",
-        "target": "SM-F766N · 단가 제보",
-        "summary": "ub 단품의 경우 리퍼자재 수리비도 추가 되었으면 합니다.\n\t UB \t DECO \t  R UB \nF731 UB\t 261,000 \t 35,500 \t 203,000 ",
-        "date": "2026-12-09",
-        "at": "12-09 09:26"
-      },
-      {
-        "type": "단가 오류",
-        "typeKey": "price",
-        "target": "SM-A125N · 단가 제보",
-        "summary": "퀵뷰 사용 시 퀵뷰창과 똑똑수첩 창 중간 여유부분이 남는데 요것도 맞춰서 창이 되면 이쁠거 같음",
-        "date": "2026-12-09",
-        "at": "12-09 09:05"
-      },
-      {
-        "type": "단가 오류",
-        "typeKey": "price",
-        "target": "SM-S931N · 전면(메인) 액정(반납가)",
-        "summary": "201,000원 → — · 25  S931도 76으로 나오는데 78",
-        "date": "2026-12-08",
-        "at": "12-08 16:27"
-      },
-      {
-        "type": "단가 오류",
-        "typeKey": "price",
-        "target": "SM-S908N · 전면(메인) 액정(반납가)",
-        "summary": "371,000원 → 328,000원 · 액정값 442000원 반납가 328000원 백커버 공임비 14500?? 40000원 수정요청 ㅎ",
-        "date": "2026-12-08",
-        "at": "12-08 13:02"
-      },
-      {
-        "type": "단가 오류",
-        "typeKey": "price",
-        "target": "SM-S921N · 전면(메인) 액정(반납가)",
-        "summary": "200,000원 → 76,000원 · S24 S921 배터리 교체 76000원으로 나오는데 78000",
-        "date": "2026-12-08",
-        "at": "12-08 12:53"
-      },
-      {
-        "type": "단가 오류",
-        "typeKey": "price",
-        "target": "SM-F761N · 후면커버",
-        "summary": "31,500원 → 17,000원 · 백글라스 후면커버 17000원 수정",
-        "date": "2026-12-08",
-        "at": "12-08 11:23"
-      },
-      {
-        "type": "단가 오류",
-        "typeKey": "price",
-        "target": "SM-F731N · 배터리",
-        "summary": "118,500원 → 120,500원 · 플립5 배터리 가격 118500원이 아닌 120500원입니다!",
-        "date": "2026-12-07",
-        "at": "12-07 16:51"
-      },
-      {
-        "type": "단가 오류",
-        "typeKey": "price",
-        "target": "SM-N986N · 배터리",
-        "summary": "76,500원 → 79,500원",
-        "date": "2026-12-07",
-        "at": "12-07 13:39"
-      },
-      {
-        "type": "단가 오류",
-        "typeKey": "price",
-        "target": "SM-N986N · 전면(메인) 액정(반납가)",
-        "summary": "409,000원 → 79,500원",
-        "date": "2026-12-07",
-        "at": "12-07 13:38"
-      },
-      {
-        "type": "단가 오류",
-        "typeKey": "price",
-        "target": "SM-A155N · 배터리",
-        "summary": "59,000원 → — · 배터리값 61500임",
-        "date": "2026-12-07",
-        "at": "12-07 11:23"
-      },
-      {
-        "type": "단가 오류",
-        "typeKey": "price",
-        "target": "SM-F976N · 전면(메인) 액정(반납가)",
-        "summary": "864,000원 → 864,000원 · 테스트",
-        "date": "2026-12-07",
-        "at": "12-07 08:21"
-      }
-    ],
-    "note": "동료 기기의 02 예상수리비 [제보하기]에서 보낸 단가 오류·누락·제안입니다. 이름·기기ID는 받지 않습니다."
-  },
-  "schedule": [
-    {
-      "date": "2026-12-15",
-      "time": "08:55",
-      "title": "비대면 신용대출 재신청",
-      "note": "1일 신청 한도 초기화 · 이어서 진행",
-      "tone": "check"
-    },
-    {
-      "date": "2026-12-15",
-      "time": "10:00",
-      "title": "광산구 SNS 채널 만족도 조사 발표",
-      "note": "배달앱 1만 원 100명 · 당첨 확인",
-      "tone": "gift"
-    },
-    {
-      "date": "2026-12-15",
-      "time": "10:30",
-      "title": "정부지원금·주택 혜택 알림",
-      "note": "신청 기한 있는 혜택만 정리",
-      "tone": "routine"
-    },
-    {
-      "date": "2026-12-15",
-      "time": "12:00",
-      "title": "국무총리실 설문 발표 확인",
-      "note": "네이버페이 1만 원 550명 · 당첨 확인",
-      "tone": "gift"
-    },
-    {
-      "date": "2026-12-15",
-      "time": "14:00",
-      "title": "개인정보 유출 보상안 확인",
-      "note": "추가 피해 보상·공지 여부 확인",
-      "tone": "check"
-    },
-    {
-      "date": "2026-12-16",
-      "time": "14:00",
-      "title": "GitHub 캐시 삭제 티켓 확인",
-      "note": "지원팀 회신·옛 커밋 주소 404 전환 여부 확인",
-      "tone": "check"
-    },
-    {
-      "date": "2026-12-17",
-      "time": "10:00",
-      "title": "문체부 디지털 소통 활동 조사 발표",
-      "note": "온누리상품권·커피 교환권 · 12/23 지급",
-      "tone": "gift"
-    },
-    {
-      "date": "2026-12-17",
-      "time": "10:00",
-      "title": "쌀력고사 이벤트 발표 확인",
-      "note": "당첨 여부 확인",
-      "tone": "gift"
-    },
-    {
-      "date": "2026-12-18",
-      "time": "14:00",
-      "title": "경기도뉴스포털 만족도조사 발표",
-      "note": "당첨 여부 확인",
-      "tone": "gift"
-    },
-    {
-      "date": "2026-12-18",
-      "time": "14:00",
-      "title": "개인정보 유출 보상안 확인 (2차)",
-      "note": "추가 공지·보상안 재확인",
-      "tone": "check"
-    },
-    {
-      "date": "2026-12-18",
-      "time": "20:00",
-      "title": "주간 변동지출 점검",
-      "note": "이번 주 결제 집계 · 월 목표 대비 한도",
-      "tone": "routine"
-    },
-    {
-      "date": "2026-12-21",
-      "time": "10:00",
-      "title": "계양구 관광 설문 발표",
-      "note": "네이버페이 1만 원 100명 + 투썸 200명",
-      "tone": "gift"
-    },
-    {
-      "date": "2026-12-21",
-      "time": "10:00",
-      "title": "소방청 경품 발송 확인",
-      "note": "당첨 시 휴대전화로 경품 발송",
-      "tone": "gift"
-    },
-    {
-      "date": "2026-12-21",
-      "time": "10:00",
-      "title": "자동차 종합검사 리마인더",
-      "note": "만료 전 검사 예약",
-      "tone": "check"
-    },
-    {
-      "date": "2026-12-22",
-      "time": "10:00",
-      "title": "장애인개발원 챗코디 조사 발표",
-      "note": "CU 상품권 200명 · 당첨 확인",
-      "tone": "gift"
-    },
-    {
-      "date": "2026-12-23",
-      "time": "10:00",
-      "title": "방송통계포털 OX 퀴즈 발표",
-      "note": "공식 사이트 당첨자 확인 · 총 204명",
-      "tone": "gift"
-    },
-    {
-      "date": "2026-12-24",
-      "time": "10:00",
-      "title": "연말정산 연금저축 마감 알림",
-      "note": "연금저축·IRP 납입 마감 · 세액공제 한도 점검",
-      "tone": "check"
-    },
-    {
-      "date": "2026-12-24",
-      "time": "10:00",
-      "title": "성평등가족부·조세심판원 발표 확인",
-      "note": "만족도 조사·우수심판례 투표 당첨 확인",
-      "tone": "gift"
-    },
-    {
-      "date": "2026-12-24",
-      "time": "11:00",
-      "title": "행안부×다음 사회연대경제 발표",
-      "note": "캠페인 페이지 게시 · 3회 응모분 확인",
-      "tone": "gift"
-    },
-    {
-      "date": "2026-12-26",
-      "time": "10:00",
-      "title": "신혼여행 항공권 브리핑",
-      "note": "가격·좌석 상황 정리",
-      "tone": "trip"
-    },
-    {
-      "date": "2026-12-30",
-      "time": "10:00",
-      "title": "경기도 핫 이벤트 발표",
-      "note": "1~3주차 응모분 당첨 확인",
-      "tone": "gift"
-    },
-    {
-      "date": "2026-12-30",
-      "time": "10:00",
-      "title": "연말정산 연금저축 마감 알림 (2차)",
-      "note": "마지막 날 · 납입분 점검",
-      "tone": "check"
-    },
-    {
-      "date": "2027-01-01",
-      "time": "08:00",
-      "title": "예상수리비 월간 자동 업데이트",
-      "note": "공식 공개 데이터 재점검 · 변동 시 배포",
-      "tone": "routine"
-    },
-    {
-      "date": "2027-01-01",
-      "time": "10:30",
-      "title": "결혼준비 맞춤정장·사회자 소식",
-      "note": "신년 시즌 프로모션 점검",
-      "tone": "routine"
-    },
-    {
-      "date": "2027-01-15",
-      "time": "10:00",
-      "title": "연말정산 1월 확정 점검",
-      "note": "회사 정산 반영 확인 · 2월 급여 정산 대비",
-      "tone": "check"
-    },
-    {
-      "date": "2027-01-16",
-      "time": "09:30",
-      "title": "자동차세 연납 할인 신청",
-      "note": "위택스 연납 신청 · 할인 적용",
-      "tone": "check"
-    },
-    {
-      "date": "2027-05-01",
-      "time": "10:00",
-      "title": "U+ 선택약정 25% 재가입",
-      "note": "만료 전 재가입 예약",
-      "tone": "check"
-    }
-  ],
-  "checks": [
-    {
-      "id": "uplus-care",
-      "icon": "📱",
-      "title": "U+ 장기고객 무료 안심서비스",
-      "question": "무료로 받을 수 있는 안심서비스, 신청할까요?",
-      "options": [
-        "신청",
-        "이번엔 보류"
-      ],
-      "note": "요금 영향 없는 무료 혜택입니다."
-    },
-    {
-      "id": "november-budget",
-      "icon": "💸",
-      "title": "12월 변동지출 목표",
-      "question": "지난달과 같은 목표로 갈까요?",
-      "options": [
-        "지난달과 동일",
-        "다시 정하기"
-      ],
-      "note": "정하면 매주 금요일 점검에 반영합니다."
-    },
-    {
-      "id": "openrouter-credit",
-      "icon": "💳",
-      "title": "AI 토론방 크레딧 결제",
-      "question": "12월 변동지출에 넣어 둘까요?",
-      "options": [
-        "변동지출에 포함",
-        "이번엔 빼기"
-      ],
-      "note": "약 8,700원(네이버페이) 결제분입니다. 정하면 12/11 주간 점검에 반영합니다."
-    }
-  ]
+  "version": 0,
+  "updatedAt": "",
+  "updatedLabel": "",
+  "brand": {},
+  "hero": {},
+  "kpis": [],
+  "cards": [],
+  "reports": null,
+  "schedule": [],
+  "checks": []
 };
 
   var STORE_CHECKS = "sangteol.office.checks.v1";
@@ -2586,15 +1837,194 @@
     renderUpdated(d);
   }
 
-  function loadData() {
-    if (typeof fetch !== "function") { render(data); return; }
-    fetch("./data.json", { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (json) {
-        if (json && json.kpis && json.cards) { data = json; }
-        render(data);
+  /* data.json(암호문)을 그대로 가져옵니다. 복호화는 잠금 게이트가 합니다. */
+  function fetchData() {
+    if (typeof fetch !== "function") {
+      var e0 = new Error("nofetch"); e0.code = "net"; return Promise.reject(e0);
+    }
+    return fetch("./data.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) { var e = new Error("HTTP " + r.status); e.code = "net"; throw e; } return r.json(); });
+  }
+
+  /* ---------- 잠금 게이트 (2026-12-15) ----------
+     data.json 은 PBKDF2(SHA-256 · 200000회) + AES-256-GCM 암호문입니다.
+     비밀번호로 복호화에 성공해야만 화면을 그립니다. (평문 폴백 없음) */
+  var LOCK_KEY = "sangteol.office.key.v1";     /* '이 기기에서 로그인 유지' → localStorage */
+  var LOCK_KEEP = "sangteol.office.keep.v1";   /* 체크박스 마지막 선택만 기억 */
+  var LOCK_ITER = 200000;
+  var PAYLOAD = null;   /* 내려받은 암호문(키 없이도 꺼내 올 수 있는 값) */
+
+  function b64ToBytes(b64) {
+    var bin = atob(String(b64 || "")), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64(buf) {
+    var arr = new Uint8Array(buf), s = "";
+    for (var i = 0; i < arr.length; i++) s += String.fromCharCode(arr[i]);
+    return btoa(s);
+  }
+  function lockStore(keyB64, keep) {
+    lockClear();
+    try { (keep ? localStorage : sessionStorage).setItem(LOCK_KEY, keyB64); } catch (e) {}
+  }
+  function lockStored() {
+    try { return localStorage.getItem(LOCK_KEY) || sessionStorage.getItem(LOCK_KEY) || ""; } catch (e) { return ""; }
+  }
+  function lockClear() {
+    try { localStorage.removeItem(LOCK_KEY); } catch (e) {}
+    try { sessionStorage.removeItem(LOCK_KEY); } catch (e) {}
+  }
+  function lockMsg(text, info) {
+    var el = $("lockMsg");
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "lock-msg" + (text && info ? " is-info" : "");
+  }
+  function lockBusy(on) {
+    var b = $("lockSubmit");
+    if (!b) return;
+    b.disabled = !!on;
+    b.textContent = on ? "확인 중…" : "열기";
+  }
+  function lockShow() {
+    var el = $("lockScreen");
+    if (el) el.classList.add("is-on");
+    document.body.classList.add("is-locked");
+  }
+  function lockHide() {
+    var el = $("lockScreen");
+    if (el) el.classList.remove("is-on");
+    document.body.classList.remove("is-locked");
+  }
+  function lockDeriveBits(pin, saltB64, iter) {
+    return crypto.subtle.importKey("raw", new TextEncoder().encode(pin), { name: "PBKDF2" }, false, ["deriveBits"])
+      .then(function (base) {
+        return crypto.subtle.deriveBits(
+          { name: "PBKDF2", salt: b64ToBytes(saltB64), iterations: iter, hash: "SHA-256" }, base, 256);
       })
-      .catch(function () { render(data); });
+      .then(function (bits) { return new Uint8Array(bits); });
+  }
+  function lockImport(raw) {
+    return crypto.subtle.importKey("raw", raw, { name: "AES-GCM" }, true, ["decrypt"]);
+  }
+  function lockDecryptRaw(blob, key) {
+    return crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: b64ToBytes(blob.iv), tagLength: 128 }, key, b64ToBytes(blob.ct)
+    ).then(function (buf) { return new Uint8Array(buf); });
+  }
+  function lockDecrypt(payload, key) {
+    return lockDecryptRaw(payload, key)
+      .then(function (bytes) { return JSON.parse(new TextDecoder().decode(bytes)); });
+  }
+  /* PIN → (kw 가 있으면 데이터 키를 풀고) 내용 키로 복호화 */
+  function lockUnlock(payload, pin) {
+    var iter = Number(payload.iter) || LOCK_ITER;
+    var raw = (payload.kw && payload.kw.ct)
+      ? lockDeriveBits(pin, payload.salt, iter).then(function (bits) {
+          return lockImport(bits).then(function (wrapKey) { return lockDecryptRaw(payload.kw, wrapKey); });
+        })
+      : lockDeriveBits(pin, payload.salt, iter);
+    return raw.then(function (dataKey) {
+      return lockImport(dataKey).then(function (key) {
+        return lockDecrypt(payload, key).then(function (d) { return { raw: dataKey, d: d }; });
+      });
+    });
+  }
+
+  function lockOpen(d) {
+    if (d && d.kpis && d.cards) data = d;
+    render(data);
+    try { renderVisitTrend(); } catch (e) {}
+    lockHide();
+    lockMsg("");
+    var pinEl = $("lockPin");
+    if (pinEl) pinEl.value = "";
+  }
+
+  /* 🔒 잠금 버튼 — 저장한 키를 지우고 화면 내용도 비웁니다 */
+  function lockNow() {
+    lockClear();
+    PAYLOAD = null;
+    data = FALLBACK;
+    try { closeModal(); } catch (e) {}
+    render(data);
+    lockMsg("잠갔습니다.", true);
+    lockShow();
+    var pinEl = $("lockPin");
+    if (pinEl) { pinEl.value = ""; try { pinEl.focus(); } catch (e) {} }
+  }
+
+  function lockSubmitPin() {
+    var pinEl = $("lockPin");
+    var pin = pinEl ? pinEl.value : "";
+    if (!pin) { lockMsg("비밀번호를 입력해 주세요."); if (pinEl) pinEl.focus(); return; }
+    lockBusy(true);
+    lockMsg("");
+    var ready = PAYLOAD ? Promise.resolve(PAYLOAD) : fetchData();
+    ready.then(function (json) {
+      if (!json || json.v !== 1 || !json.ct) {
+        var ef = new Error("format"); ef.code = "format"; throw ef;
+      }
+      PAYLOAD = json;
+      return lockUnlock(json, pin);
+    }).then(function (res) {
+      var keepEl = $("lockKeep");
+      lockStore(bytesToB64(res.raw), !!(keepEl && keepEl.checked));
+      lockBusy(false);
+      lockOpen(res.d);
+    }).catch(function (err) {
+      lockBusy(false);
+      var code = err && err.code;
+      if (code === "format") lockMsg("화면 데이터를 읽지 못했습니다. 잠시 뒤 새로고침해 주세요.");
+      else if (code === "net") lockMsg("데이터를 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요.");
+      else {
+        lockMsg("비밀번호가 맞지 않습니다");
+        if (pinEl) { pinEl.value = ""; try { pinEl.focus(); } catch (e) {} }
+      }
+    });
+  }
+
+  function lockInit() {
+    var keepEl = $("lockKeep");
+    if (keepEl) {
+      var keep = "";
+      try { keep = localStorage.getItem(LOCK_KEEP) || ""; } catch (e) {}
+      keepEl.checked = keep === "1";
+      keepEl.addEventListener("change", function () {
+        try { localStorage.setItem(LOCK_KEEP, keepEl.checked ? "1" : "0"); } catch (e) {}
+      });
+    }
+    var form = $("lockForm");
+    if (form) {
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if ($("lockSubmit") && $("lockSubmit").disabled) return;
+        lockSubmitPin();
+      });
+    }
+    var lb = $("lockBtn");
+    if (lb) lb.addEventListener("click", lockNow);
+
+    lockShow();
+    if (!(window.crypto && crypto.subtle)) {
+      lockMsg("이 브라우저에서는 잠금 화면을 열 수 없습니다. https 주소로 열어 주세요.", true);
+      return;
+    }
+    var stored = lockStored();
+    fetchData().then(function (json) {
+      if (!json || json.v !== 1 || !json.ct) {
+        lockMsg("화면 데이터를 읽지 못했습니다. 잠시 뒤 새로고침해 주세요.");
+        return;
+      }
+      PAYLOAD = json;
+      if (!stored) return;
+      return lockImport(b64ToBytes(stored)).then(function (key) {
+        return lockDecrypt(PAYLOAD, key).then(function (d) { lockOpen(d); });
+      }).catch(function () { lockClear(); });
+    }).catch(function () {
+      lockMsg("데이터를 불러오지 못했습니다. 연결을 확인하고 새로고침해 주세요.", true);
+    });
   }
 
   document.addEventListener("click", function (e) {
@@ -2659,8 +2089,7 @@
     t.addEventListener("click", function () { switchView(t.getAttribute("data-view")); });
   });
 
-  render(data);   // 내장 데이터로 즉시 표시
-  loadData();     // 최신 data.json으로 갱신
+  lockInit();         // 2026-12-15 — 암호문을 풀어야 그립니다(평문 폴백 없음)
   loadVisitStats();   // v129 — 서버의 오늘·7일 실사용 접속 수(실패하면 '–')
 
   /* ---------- 앱 설치(PWA) ---------- */
