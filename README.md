@@ -8,15 +8,24 @@
 
 모바일(390px)에서는 한 줄, PC(900px 이상)에서는 사무실·칠판 2단 + 카드 2열로 보입니다.
 
+## 잠금 (2026-12-15)
+
+화면은 **비밀번호 잠금** 뒤에 있고, 공개되는 `data.json`은 **암호문**입니다.
+
+- 형식: `{"v":1,"alg":"PBKDF2-SHA256-AES256GCM","iter":200000,"salt":…,"iv":…,"ct":…,"kw":{…}}`
+- 내용(`ct`)은 데이터 키(AES-256-GCM)로, 그 데이터 키는 잠금 비밀번호에서 유도한 키(PBKDF2 20만 회)로 감싼 값이 `kw`입니다. 브라우저는 비밀번호로 `kw`를 풀어 내용을 복호화합니다(Web Crypto API).
+- `index.html`의 `FALLBACK`은 **빈 껍데기**입니다. 평문을 다시 넣으면 잠금이 무의미해집니다.
+- 화면 상단 `🔒 잠금` 버튼을 누르면 저장된 키를 지우고 즉시 잠깁니다. `이 기기에서 로그인 유지`를 체크하면 데이터 키를 `localStorage`(미체크 시 `sessionStorage`)에 둡니다.
+
 ## 데이터 갱신
 
-모든 내용은 `data.json`에서 읽어옵니다. `index.html`은 `./data.json`을 fetch해서 그리고,
-실패하면 내장 기본값(`FALLBACK`)을 보여줍니다. 현황이 바뀌면 **`data.json`만 갱신해 커밋·푸시**하면 됩니다.
+평문 원본은 **저장소 밖** `notes/office-data-plain.json`에 두고, 그것을 암호화해 `data.json`으로 커밋합니다.
 
 ```bash
 # 예시: 갱신 후 배포
+OFFICE_DATA_KEY="$OFFICE_DATA_KEY" python3 notes/encrypt_office_data.py
 git add data.json && git commit -m "chore: update dashboard data" && git push origin main
-git push origin main:gh-pages
+git push origin main:gh-pages   # 갈라졌으면 worktree cherry-pick
 ```
 
 `data.json` 구조
