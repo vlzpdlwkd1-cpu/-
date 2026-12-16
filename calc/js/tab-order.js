@@ -39,6 +39,7 @@
 
   var prefs = null;
   var migrated = false;        /* v2.2.20 — 옛 'tab:snps' 시작 탭을 옮겼으면 저장본도 고칩니다 */
+  var cleaned = false;         /* v2.2.27 — 저장본에 남은 모르는 탭 ID(예: 제거된 서비스 용어집)를 버렸으면 저장본도 정리 */
 
   function defaultPrefs(){
     return { order: DEFAULT_ORDER.slice(), hidden: [], start: 'last' };
@@ -49,7 +50,8 @@
     var order = [];
     if(p && Object.prototype.toString.call(p.order) === '[object Array]'){
       p.order.forEach(function(id){
-        if(META[id] && order.indexOf(id) < 0) order.push(id);
+        if(META[id]){ if(order.indexOf(id) < 0) order.push(id); }
+        else cleaned = true;
       });
     }
     /* v126 — 저장된 순서에 없던 새 탭(홈)은 기본 자리(맨 앞)에 끼워 넣습니다.
@@ -66,7 +68,8 @@
     var hidden = [];
     if(p && Object.prototype.toString.call(p.hidden) === '[object Array]'){
       p.hidden.forEach(function(id){
-        if(META[id] && hidden.indexOf(id) < 0) hidden.push(id);
+        if(META[id]){ if(hidden.indexOf(id) < 0) hidden.push(id); }
+        else cleaned = true;
       });
     }
     var start = 'last';
@@ -79,6 +82,7 @@
            그 안의 📊 SNPS 목표 칸을 바로 열어 줍니다(저장본도 새 값으로 고쳐 둡니다). */
         if(sid === 'snps'){ sid = 'mbo'; window.__mboSubWant = 'snps'; migrated = true; }
         if(META[sid]) start = 'tab:' + sid;
+        else cleaned = true;
       }
     }
     /* v2.2.23 — 숨긴 탭은 순서 목록에서 빼고 「숨긴 탭」 칸에만 둡니다(옛 저장본도 이 모양으로 정리).
@@ -559,7 +563,7 @@
   });
 
   load();
-  if(migrated) save();          /* v2.2.20 — 옛 시작 탭(tab:snps)을 tab:mbo 로 한 번 고쳐 둡니다 */
+  if(migrated || cleaned) save();   /* v2.2.20 옛 시작 탭 · v2.2.27 모르는 탭 ID 를 한 번 고쳐 둡니다 */
   apply();
   window.__tabPrefs = {
     startTabId: startTabId,

@@ -2738,8 +2738,8 @@
     .uc-ex b{font-size:17px}
   }
 
-  /* ===== GLOSSARY-SECURE:START ===== */
-  /* ══════════ 서브 탭 10개 · 좌우 폭이 좁으면 5개씩 2줄로 줄바꿈 (폰·미니창 공통) ══════════ */
+  /* ══════════ 서브 탭 14개 · 좌우 폭이 좁으면 5개씩 2줄로 줄바꿈 (폰·미니창 공통) ══════════ */
+
   @media (max-width:900px){
     .itabs{flex-wrap:wrap;gap:3px}
     .itab{flex:1 1 calc(20% - 3px);font-size:9.5px;padding:7px 2px}
@@ -2755,124 +2755,6 @@
     .itab{font-size:9px;letter-spacing:-.05em;padding:7px 1px}
   }
 
-  /* ══════════ [용어집] 잠금 화면 ══════════ */
-  #isub-glossary{gap:7px}
-  #isub-glossary .snps-head{padding:3px 2px 0}
-  .gl-lock{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 2px calc(20px + env(safe-area-inset-bottom))}
-  .gl-lock[hidden]{display:none!important}
-  .gl-lock-card{
-    width:100%;max-width:340px;text-align:center;
-    border:1px solid var(--line);background:var(--card);border-radius:18px;
-    padding:22px 18px 18px;
-    box-shadow:0 16px 36px -26px rgba(20,45,100,.6),var(--shadow);
-    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  }
-  .gl-lock-ic{font-size:25px;line-height:1;filter:drop-shadow(0 3px 6px rgba(30,86,196,.22))}
-  .gl-lock-t{margin-top:9px;font-size:13.5px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
-  .gl-lock-d{margin:6px 0 0;font-size:10.5px;line-height:1.6;font-weight:600;color:var(--ink-faint);word-break:keep-all}
-  .gl-form{margin-top:14px;display:flex;gap:6px}
-  .gl-pw{
-    flex:1 1 auto;min-width:0;height:44px;border-radius:12px;padding:0 10px;
-    text-align:center;letter-spacing:.42em;text-indent:.42em;
-    border:1px solid rgba(30,86,196,.24);background:#fff;color:var(--ink);
-    font:inherit;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;
-    -webkit-appearance:none;appearance:none;box-shadow:inset 0 1px 2px rgba(24,52,110,.05);
-  }
-  .gl-pw::placeholder{letter-spacing:.18em;text-indent:.18em;font-size:13px;font-weight:700;color:var(--ink-faint)}
-  .gl-pw:focus{outline:none;border-color:rgba(30,86,196,.7);box-shadow:0 0 0 3px rgba(30,86,196,.12)}
-  .gl-go{
-    flex:none;height:44px;padding:0 15px;border-radius:12px;border:0;cursor:pointer;
-    background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;
-    font:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.01em;
-    box-shadow:0 7px 16px -11px rgba(30,86,196,.95);
-  }
-  .gl-go:active{transform:translateY(1px)}
-  .gl-msg{min-height:15px;margin-top:8px;font-size:10.5px;font-weight:800;letter-spacing:-.01em;color:var(--danger)}
-  .gl-msg.ok{color:var(--accent)}
-  .gl-msg .dots{display:inline-block;animation:gldots .9s infinite steps(1)}
-  @keyframes gldots{0%{opacity:.25}50%{opacity:1}100%{opacity:.25}}
-  .gl-lock.shake .gl-lock-card{animation:glshake .3s}
-  @keyframes glshake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-
-  /* ══════════ [용어집] 잠금 해제 후 · 검색·칩·카드/표·복사 ══════════ */
-  .gl-wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px}
-  .gl-wrap[hidden]{display:none!important}
-  .gl-lockbtn{
-    flex:none;height:23px;padding:0 9px;border-radius:8px;cursor:pointer;
-    border:1px solid rgba(30,86,196,.22);background:rgba(255,255,255,.9);color:var(--accent);
-    font:inherit;font-size:9.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;
-  }
-  .gl-hr{flex:none;display:flex;align-items:center;gap:6px}
-  .gl-hr .side{font-size:10px;font-weight:700;color:var(--ink-faint);white-space:nowrap}
-  .gl-lockbtn:active{background:rgba(30,86,196,.12)}
-  #glQ{
-    width:100%;height:38px;border-radius:11px;padding:0 32px 0 30px;
-    border:1px solid rgba(30,86,196,.22);background:rgba(255,255,255,.94);color:var(--ink);
-    font:inherit;font-size:12.5px;font-weight:700;letter-spacing:-.01em;
-    -webkit-appearance:none;appearance:none;box-shadow:inset 0 1px 2px rgba(24,52,110,.05);
-  }
-  #glQ::-webkit-search-cancel-button{display:none}
-  #glQ::placeholder{color:var(--ink-faint);font-weight:600;font-size:11px;letter-spacing:-.02em}
-  #glQ:focus{outline:none;border-color:rgba(30,86,196,.65);background:#fff;box-shadow:0 0 0 3px rgba(30,86,196,.12)}
-  .gl-bar{flex:none;display:flex;align-items:center;gap:6px}
-  .gl-bar .gl-hit{font-size:10px;font-weight:800;color:var(--ink-dim);letter-spacing:-.02em;white-space:nowrap}
-  .gl-view{
-    margin-left:auto;flex:none;height:24px;padding:0 9px;border-radius:8px;cursor:pointer;
-    border:1px solid rgba(30,86,196,.22);background:rgba(255,255,255,.9);color:var(--accent);
-    font:inherit;font-size:9.5px;font-weight:800;letter-spacing:-.02em;
-  }
-  .gl-view.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;border-color:transparent}
-  .gl-chips{flex:none;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 1px 1px}
-  .gl-chips::-webkit-scrollbar{display:none}
-  .gl-chip{
-    flex:none;height:23px;padding:0 8px;border-radius:999px;cursor:pointer;
-    border:1px solid rgba(30,86,196,.18);background:rgba(255,255,255,.82);color:var(--ink-dim);
-    font:inherit;font-size:9.5px;font-weight:800;letter-spacing:-.02em;
-  }
-  .gl-chip.on{background:rgba(30,86,196,.12);border-color:rgba(30,86,196,.45);color:var(--accent)}
-
-  .gl-list{display:flex;flex-direction:column;gap:6px}
-  .gl-group{
-    position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;
-    padding:5px 2px 3px;margin-top:1px;font-size:10px;font-weight:800;letter-spacing:.03em;
-    color:var(--accent);background:linear-gradient(180deg,rgba(247,250,254,.99),rgba(247,250,254,.9));
-  }
-  .gl-group::after{content:'';flex:1;height:1px;background:rgba(30,86,196,.16)}
-  .gl-group b{font-size:10.5px}
-  .gl-group span{color:var(--ink-faint);font-weight:700}
-
-  .gl-card{
-    display:block;width:100%;text-align:left;cursor:pointer;
-    border:1px solid var(--line);background:var(--card);border-radius:13px;
-    padding:8px 11px 9px;box-shadow:var(--shadow);color:var(--ink);font:inherit;
-    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-    transition:border-color .16s,transform .12s,background .16s;
-  }
-  .gl-card:active{transform:scale(.994);border-color:var(--accent-line);background:#fff}
-  .gl-h{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
-  .gl-t{font-size:13px;font-weight:800;letter-spacing:-.025em;word-break:keep-all}
-  .gl-t mark{background:rgba(255,214,102,.55);color:inherit;border-radius:3px;padding:0 1px}
-  .gl-d{margin-top:3px;font-size:11.5px;line-height:1.5;color:var(--ink-dim);white-space:pre-line;word-break:keep-all}
-  .gl-d mark{background:rgba(255,214,102,.55);color:inherit;border-radius:3px;padding:0 1px}
-  .gl-empty{padding:26px 10px;text-align:center;font-size:11.5px;font-weight:700;color:var(--ink-faint)}
-
-  .gl-list.table .gl-card{display:grid;grid-template-columns:minmax(0,.4fr) minmax(0,.6fr);gap:9px;border-radius:10px;padding:6px 9px 7px}
-  .gl-list.table .gl-h{align-items:flex-start}
-  .gl-list.table .gl-t{font-size:11.5px}
-  .gl-list.table .gl-d{margin-top:0;font-size:10.5px;line-height:1.42}
-
-  .gl-toast{
-    position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);
-    padding:8px 14px;border-radius:999px;background:rgba(16,32,64,.94);color:#fff;
-    font-size:11px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
-    opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:99;
-    box-shadow:0 10px 26px -14px rgba(0,0,0,.7);
-  }
-  .gl-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-  @media (min-width:760px){
-    #glQ{height:44px;font-size:13.5px}
-  }
-  /* ===== GLOSSARY-SECURE:END ===== */
 
   /* ===== INVITE-GATE:START ===== */
   /* 초대코드 잠금 — 잠긴 동안에는 계산기 본문(.shell)을 아예 그리지 않습니다 */
@@ -3102,7 +2984,7 @@
      · 카드 안 글씨는 keep-all + anywhere 로 360px에서도 잘리지·넘치지 않게 감쌉니다. */
   .isub, .isub *, .info, .info *, .qrp, .qrp *, .sch, .sch *, .snps, .snps *{min-width:0}
   .op-v p, .op-d, .op-x, .op-tag, .if-t, .us-v, .us-cv, .us-d, .us-note,
-  .q-v, .q-note, .ae-v, .ae-x, .aq-t, .anote, .gl-d, .gl-t,
+  .q-v, .q-note, .ae-v, .ae-x, .aq-t, .anote,
   .ic-name, .pit, .gc-f > span, .gc-k, .gv, .gnote, .hnote, .rvnote,
   .qc-t, .qc-d, .qm-desc, .res-note, .res-goal, details.formula p{
     word-break:keep-all;overflow-wrap:anywhere;
@@ -3328,26 +3210,6 @@
   .us-ck{font-size:11.5px;padding-top:2px;white-space:normal;line-height:1.35}
   .us-cv{font-size:13px;line-height:1.55}
   .us-x{font-size:12px;line-height:1.5;padding:6px 8px}
-
-  /* ── 04 서비스 용어집 ── */
-  .gl-hr .side{font-size:11px}
-  .gl-hit{font-size:11px}
-  #glQ{font-size:13.5px}
-  #glQ::placeholder{font-size:12px}
-  .gl-lockbtn,.gl-view{font-size:11px;height:26px}
-  .gl-chip{font-size:11px;height:27px;padding:0 9px}
-  .gl-group{font-size:11.5px}
-  .gl-group b{font-size:12.5px}
-  .gl-card{padding:9px 11px 10px}
-  .gl-t{font-size:14.5px}
-  .gl-d{font-size:13.5px;line-height:1.6;margin-top:4px}
-  .gl-empty{font-size:13px}
-  .gl-list.table .gl-card{padding:7px 9px 8px}
-  .gl-list.table .gl-t{font-size:12.5px}
-  .gl-list.table .gl-d{font-size:12.5px;line-height:1.5}
-  .gl-lock-t{font-size:15px}
-  .gl-lock-d{font-size:12.5px;line-height:1.65}
-  .gl-toast{font-size:12px}
 
   /* ── 05 유용한정보(QR) ── */
   .qr-sec b{font-size:12px}
@@ -3853,9 +3715,9 @@
   /* ══════════ v104 · 전체 결 정돈 ══════════
      페이지마다 조금씩 다르던 모서리(13~14px)·테두리 색·그림자를 한 값으로 맞춥니다.
      색이 있는 배너·강조 카드(.ibanner · .acard.on 등)는 그대로 둡니다. */
-  .panel,.icard,.qcard,.abox,.us-card,.dgo-sec,.edu-sec,.sec-sec,.op-card,.pc-card,.gl-card,
+  .panel,.icard,.qcard,.abox,.us-card,.dgo-sec,.edu-sec,.sec-sec,.op-card,.pc-card,
   .wm-card,.acard{border-color:var(--line);border-radius:14px}
-  .panel,.icard,.qcard,.abox,.us-card,.dgo-sec,.edu-sec,.sec-sec,.op-card,.pc-card,.gl-card{
+  .panel,.icard,.qcard,.abox,.us-card,.dgo-sec,.edu-sec,.sec-sec,.op-card,.pc-card{
     background:var(--card);box-shadow:var(--shadow)
   }
   /* 카드 제목·소제목 크기를 페이지마다 같은 눈금으로 */
@@ -4912,8 +4774,8 @@
     .mn-sub{display:none}
   }
   /* v223 — 가로 스크롤로 줄이는 건 '좁은 미니창'(폭 520 이하)에서만.
-     PC 창모드(폭 521 이상)에서 이 규칙이 걸리면 15개 탭이 한 줄에 늘어서며
-     오른쪽 5개(보안솔루션해제·워치번호공유·유심 각인·워치충전·용어집)가 잘려 안 보였습니다. */
+     PC 창모드(폭 521 이상)에서 이 규칙이 걸리면 14개 탭이 한 줄에 늘어서며
+     오른쪽 4개(보안솔루션해제·워치번호공유·유심 각인·워치충전)가 잘려 안 보였습니다. */
   @media (max-height:660px) and (max-width:520px){
     #page-info .itabs{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
       scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -4922,7 +4784,7 @@
     #page-info .itab.nav-2l{white-space:nowrap;line-height:1.1}
     #page-info .itab .nw{display:inline}
   }
-  /* v223 — PC 창모드에서 창 높이가 낮아도 15개 탭이 한눈에: 5열 × 3줄, 여백만 살짝 컴팩트하게 */
+  /* v223 — PC 창모드에서 창 높이가 낮아도 14개 탭이 한눈에: 5열 × 3줄, 여백만 살짝 컴팩트하게 */
   @media (max-height:660px) and (min-width:521px){
     #page-info .itabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:3px}
     #page-info .itab{padding:4px 2px}

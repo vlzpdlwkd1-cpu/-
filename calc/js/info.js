@@ -1,4 +1,4 @@
-/* ══════════════════ 4페이지 · 유용한 정보 서브 탭 (방수 포인트·달성률·IMEI·기술자격·할인 승인 기준·용어집) ══════════════════ */
+/* ══════════════════ 4페이지 · 유용한 정보 서브 탭 (방수 포인트·달성률·IMEI·기술자격·할인 승인 기준) ══════════════════ */
 (function(){
   /* v2219 — 하위 메뉴 칩(.itab) 중 data-isub 가 있는 것만 서브 탭입니다.
      [⚡ 충전 판별] [🌐 모델코드] [💧 침수·방수] 칩은 창을 여는 도구라 data-isub 가 없어
@@ -19,12 +19,13 @@
     secunlock: document.getElementById('isub-secunlock'),
     watch: document.getElementById('isub-watch'),
     usimcode: document.getElementById('isub-usimcode'),
-    wcharge: document.getElementById('isub-wcharge'),
-    glossary: document.getElementById('isub-glossary')
+    wcharge: document.getElementById('isub-wcharge')
   };
   const SUB_KEY = 'sangrokLastSubtab';
   function readSub(){ try{ return localStorage.getItem(SUB_KEY) || ''; }catch(e){ return ''; } }
   function pick(name){
+    /* v2.2.27 — 서비스 용어집 탭 제거: 예전 저장본(sangrokLastSubtab='glossary')은
+       아래 기본값(water)으로 안전하게 정리됩니다. panels 에 다시 들어오면 그대로 열립니다. */
     if(!panels[name]) name = 'water';
     try{ localStorage.setItem(SUB_KEY, name); }catch(e){}
     tabs.forEach(t => {
@@ -42,7 +43,7 @@
   tabs.forEach(t => t.addEventListener('click', () => pick(t.dataset.isub)));
 
   /* ── v127 — 전역 통합검색(Ctrl+K): 하위 탭으로 바로 이동 ──
-     서버 자료(규정·용어집)는 이미 받아 둔 화면이 있을 때만 그 화면을 열어 줍니다. */
+     서버 자료(규정)는 이미 받아 둔 화면이 있을 때만 그 화면을 열어 줍니다. */
   window.__infoJump = function(sub, q, anchor){
     pick(sub || 'water');
     if(q != null && sub === 'water'){

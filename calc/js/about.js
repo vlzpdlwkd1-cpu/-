@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2226';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2227';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,12 +12,12 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.26 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.27 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '📱 갤럭시 탭 S8+ (SM-X806N, SM-X808N) 모델을 02 예상수리비에 추가했습니다',
-    '💡 액정 반납 387,000원 · 미반납 486,000원 · 배터리 102,000원 · 메인보드 128GB 660,000원 / 256GB 472,000원',
-    '🛡️ 기존 125종의 단가와 계산은 그대로입니다 — 두 모델 모두 액정·배터리·메인보드 128GB/256GB가 표시됩니다'
+    '🧹 05 유용한 정보의 서비스 용어집 탭을 화면에서 없앴습니다',
+    '💡 다른 탭과 통합검색·계산·단가표는 그대로이고, 예전에 쓰던 하위 탭 설정도 기본 화면으로 안전하게 열립니다',
+    '🔧 필요할 때 다시 되살릴 수 있도록 원래 화면과 기능은 그대로 보관해 두었습니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
