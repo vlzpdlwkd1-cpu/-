@@ -7518,7 +7518,7 @@ window.__SB_DATA__ = {"repair-prices":[
    343000
   ],
   "octa": 197000,
-  "bat": 71500,
+  "bat": 74500,
   "back": 58500,
   "mb": {
    "256GB": 657000
@@ -9527,9 +9527,9 @@ window.__SB_DATA__ = {"repair-prices":[
   "schedule": "매주 월요일 자동 대조",
   "note": "basis=단가 기준일(값을 모은 날) · checked=최근 대조일(공식 공개 단가와 다시 맞춰 본 날)"
 },"price-changes":{
-  "basis": "2026-12-14",
+  "basis": "2026-12-16",
   "checked": "2026-12-14",
-  "summary": "2026.12.14 주간 대조(40종) · 신규 1종(SM-F968N 갤럭시 Z 트라이폴드, AI CS Bot 공개 단가) · 2026.12.09 SM-M 시리즈 6종 신규 편입(SM-M446K 점프3 · SM-M236L 버디2 · SM-M205N M20 · SM-M176S 와이드9 · SM-M156S 와이드7 · SM-M127N M12) · 변동 17건(폴드·플립 6종 UB·리퍼 R UB · DECO 6건) · SM-A156L 갤럭시 A15 5G 신설 · SM-A165N 액정 82,000/135,000 · SM-A546S 배터리 79,000(모두 사용자 확정)",
+  "summary": "2026.12.14 주간 대조(40종) · 신규 1종(SM-F968N 갤럭시 Z 트라이폴드, AI CS Bot 공개 단가) · 2026.12.09 SM-M 시리즈 6종 신규 편입(SM-M446K 점프3 · SM-M236L 버디2 · SM-M205N M20 · SM-M176S 와이드9 · SM-M156S 와이드7 · SM-M127N M12) · 변동 17건(폴드·플립 6종 UB·리퍼 R UB · DECO 6건) · SM-A156L 갤럭시 A15 5G 신설 · SM-A165N 액정 82,000/135,000 · SM-A546S 배터리 79,000(모두 사용자 확정) · 2026.12.16 SM-S901N(갤럭시 S22) 배터리 74,500(현장 확정 · 배터리 KIT 3,000원 포함)",
   "changes": [
     {
       "model": "SM-F776N",
@@ -10214,6 +10214,16 @@ window.__SB_DATA__ = {"repair-prices":[
       "after": 1738500,
       "diff": null,
       "note": "AI CS Bot 공식 단가"
+    },
+    {
+      "model": "SM-S901N",
+      "name": "갤럭시 S22",
+      "part": "배터리",
+      "type": "up",
+      "before": 71500,
+      "after": 74500,
+      "diff": 3000,
+      "note": "동료 제보 반영"
     }
   ]
 },"model-specs":{
@@ -10366,7 +10376,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2224';
+  var VER = 'v2225';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -13934,7 +13944,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2224</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2225</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -14126,7 +14136,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2224';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2225';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -14137,12 +14147,12 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.24 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.25 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🔧 갤럭시 Z 폴드6(SM-F956N) 전면(메인) 액정 + 서브(커버) 액정을 함께 수리할 때 나오는 금액을 840,000원 → 838,000원으로 바로잡았습니다 (현장 전산 기준)',
-    '💡 메인+서브를 한 번에 갈면 필요 없어지는 자재(KIT) 값 2,000원을 부품값에서 빼도록 했습니다 — 합계·복사 문구·감열지·퀵 뷰 모두 같은 금액',
-    '🛡️ 이 값은 SM-F956N 한 기종에만 걸립니다 — 다른 124종과 폴드6의 단독 액정·배터리·후면커버 금액은 그대로입니다'
+    '🔧 갤럭시 S22(SM-S901N) 배터리 교체 금액을 71,500원 → 74,500원으로 바로잡았습니다 (현장 기준 — 배터리 51,500 + KIT 3,000 + 공임 20,000)',
+    '💡 기존 값에 빠져 있던 배터리 KIT 3,000원을 합계에 넣었습니다 — 02 계산·복사 문구·감열지·퀵 뷰 모두 74,500원으로 나옵니다',
+    '🛡️ 배터리 단독 교체 금액만 바뀝니다 — 액정·후면커버·메인보드는 그대로이고, 다른 124종과 삼케플·동시 교체 계산도 전과 같습니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -24817,7 +24827,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2224';
+  var PING_VER = 'v2225';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
