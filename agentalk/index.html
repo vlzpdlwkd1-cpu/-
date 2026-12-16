@@ -1950,8 +1950,8 @@ function insertMention(tag) {
 const MAX_IMAGES = 3;
 const IMG_LONG_SIDE = 1024;      /* API로 보낼 원본: 긴 변 1024px */
 const IMG_QUALITY = 0.8;
-const THUMB_LONG_SIDE = 320;      /* 저장·화면용 썸네일 */
-const THUMB_QUALITY = 0.62;
+const THUMB_LONG_SIDE = 720;      /* 저장·화면용 썸네일 — 상품 캡처 글씨가 읽히는 크기 */
+const THUMB_QUALITY = 0.66;
 const MAX_FILE_MB = 12;
 
 let pendingImages = [];              /* 보낼 사진 {id, thumb, w, h, name} */
