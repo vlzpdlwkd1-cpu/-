@@ -1339,179 +1339,11 @@
     .q-note{font-size:10px}
   }
 
-  /* ── 4페이지 · 할인 · 승인 기준 (특별처리 승인 권한 · 임직원 할인) ── */
-  .agrid{display:flex;flex-direction:column;gap:7px}
-  .abox{
-    display:flex;flex-direction:column;gap:6px;padding:9px 10px 10px;
-    background:var(--card);border:1px solid var(--line);border-radius:14px;
-    box-shadow:var(--shadow);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  }
-  .abox-h{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-  .abox-n{
-    flex:none;width:15px;height:15px;border-radius:50%;background:rgba(30,86,196,.12);color:var(--accent);
-    font-size:8.5px;font-weight:900;line-height:15px;text-align:center;
-  }
-  .abox-h h3{margin:0;font-size:11.5px;font-weight:900;color:var(--ink);letter-spacing:-.03em}
-  .abox-tag{
-    margin-left:auto;flex:none;font-size:8px;font-weight:800;letter-spacing:-.01em;
-    color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);
-    border-radius:999px;padding:1px 6px;white-space:nowrap;
-  }
-  .abox .ibanner{padding:7px 9px;font-size:10px;word-break:keep-all}
-
-  .acalc{display:flex;flex-direction:column;gap:6px}
-  .ac-in{display:flex;align-items:flex-end;gap:6px}
-  .ac-f{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px}
-  .ac-f > span{font-size:9px;font-weight:800;letter-spacing:-.01em;color:var(--ink-faint)}
-  .ac-f input{
-    width:100%;height:36px;border-radius:10px;padding:0 9px;
-    border:1px solid rgba(30,86,196,.22);background:rgba(255,255,255,.94);color:var(--ink);
-    font:inherit;font-size:15px;font-weight:800;letter-spacing:-.01em;text-align:right;
-    font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none;
-    box-shadow:inset 0 1px 2px rgba(24,52,110,.05);
-  }
-  .ac-f input::placeholder{font-size:10.5px;font-weight:700;color:var(--ink-faint);letter-spacing:-.02em}
-  .ac-f input:focus{outline:none;border-color:rgba(30,86,196,.65);background:#fff;box-shadow:0 0 0 3px rgba(30,86,196,.12)}
-  .ac-unit{flex:none;display:flex;gap:2px;padding:2px;border-radius:10px;background:rgba(214,228,248,.8);border:1px solid rgba(30,86,196,.16)}
-  .ac-u{
-    height:32px;padding:0 8px;border:0;border-radius:8px;background:transparent;
-    color:var(--ink-dim);font:inherit;font-size:10.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;
-  }
-  .ac-u.on{background:#fff;color:var(--accent);box-shadow:0 2px 7px -6px rgba(30,86,196,.95),inset 0 0 0 1px rgba(30,86,196,.18)}
-  .ac-u:active{color:var(--accent)}
-  .ac-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-  .ac-q{
-    height:26px;border-radius:9px;border:1px solid rgba(30,86,196,.2);background:rgba(255,255,255,.9);
-    color:var(--accent);font:inherit;font-size:10px;font-weight:800;letter-spacing:-.02em;
-    font-variant-numeric:tabular-nums;
-  }
-  .ac-q:active{background:var(--mint-key);border-color:rgba(30,86,196,.5)}
-  .ac-out{display:flex;align-items:center;gap:6px;padding-top:7px;border-top:1px dashed rgba(30,86,196,.18)}
-  .ac-k{flex:none;font-size:8.5px;font-weight:800;color:var(--ink-faint);letter-spacing:-.01em}
-  .ac-v{
-    flex:none;font-size:14px;font-weight:900;line-height:1.1;letter-spacing:-.035em;
-    color:var(--ink-faint);transition:color .25s;
-  }
-  .ac-out.on .ac-v{color:var(--accent)}
-  .ac-note{
-    margin-left:auto;min-width:0;font-size:8.5px;font-weight:700;line-height:1.35;text-align:right;
-    color:var(--ink-faint);letter-spacing:-.01em;font-variant-numeric:tabular-nums;
-  }
-
-  .acards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-  .acard{
-    position:relative;display:flex;flex-direction:column;gap:1px;padding:6px 8px 7px;
-    background:rgba(255,255,255,.72);border:1px solid rgba(30,86,196,.14);border-radius:11px;
-    transition:background .28s,border-color .28s,box-shadow .28s,transform .25s;
-  }
-  .ac-n{
-    position:absolute;top:6px;right:7px;width:12px;height:12px;border-radius:50%;
-    background:rgba(30,86,196,.1);color:var(--accent);font-size:7.5px;font-weight:900;line-height:12px;
-    text-align:center;font-variant-numeric:tabular-nums;
-  }
-  .ac-role{font-size:10.5px;font-weight:900;color:var(--ink-dim);letter-spacing:-.03em;padding-right:12px;line-height:1.25}
-  .ac-lim{font-size:9.5px;font-weight:800;color:var(--accent);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-  .acard.on{
-    background:linear-gradient(180deg,#E6F1FE,#D5E6FA);border-color:rgba(30,86,196,.52);
-    box-shadow:0 6px 16px -12px rgba(21,68,158,.9),inset 0 0 0 1px rgba(255,255,255,.68);
-    transform:translateY(-1px);
-  }
-  .acard.on .ac-role,.acard.on .ac-lim{color:#1A4AAE}
-  .acard.on .ac-n{background:rgba(30,86,196,.2);color:#1A4AAE}
-
-  .ae-rows{display:flex;flex-direction:column;gap:5px}
-  .ae-row{
-    display:grid;grid-template-columns:50px minmax(0,1fr);column-gap:6px;row-gap:1px;
-    padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.72);
-    border:1px solid rgba(30,86,196,.13);
-  }
-  .ae-k{
-    grid-row:span 2;font-size:9.5px;font-weight:900;color:var(--accent);letter-spacing:-.02em;
-    line-height:1.3;padding-top:1px;white-space:nowrap;
-  }
-  .ae-k em{display:block;font-style:normal;font-size:7.5px;font-weight:700;color:var(--ink-faint);letter-spacing:-.03em}
-  .ae-v{font-size:10px;font-weight:700;color:var(--ink-2);line-height:1.45;letter-spacing:-.015em;word-break:keep-all}
-  .ae-x{font-size:9px;font-weight:700;color:var(--accent);line-height:1.4;letter-spacing:-.015em;word-break:keep-all}
-  .ae-x b{font-weight:900}
-
-  .awarn{
-    display:flex;flex-direction:column;gap:2px;padding:5px 8px;border-radius:10px;
-    background:linear-gradient(180deg,rgba(255,247,236,.96),rgba(254,240,220,.9));
-    border:1px solid rgba(196,132,29,.28);
-    font-size:9px;font-weight:600;line-height:1.45;color:#7A5212;letter-spacing:-.015em;word-break:keep-all;
-  }
-  .awarn .w b{color:#B5641C;font-weight:900}
-
-  .aquote{
-    display:flex;flex-direction:column;gap:3px;padding:7px 9px;border-radius:11px;text-align:left;
-    background:rgba(214,228,248,.62);border:1px dashed rgba(30,86,196,.36);
-    color:var(--ink-2);font:inherit;width:100%;
-  }
-  .aquote:active{background:rgba(205,224,247,.95)}
-  .aq-k{font-size:8.5px;font-weight:900;color:var(--accent);letter-spacing:-.01em}
-  .aq-k em{font-style:normal;font-size:7.5px;font-weight:700;color:var(--ink-faint);margin-left:3px}
-  .aq-t{font-size:9.5px;font-weight:700;line-height:1.45;letter-spacing:-.02em;word-break:keep-all}
-
-  .ayn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-  .ayn span{display:flex;align-items:center;gap:4px;padding:5px 7px;border-radius:9px;font-size:9px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
-  .ayn b{font-size:8px;font-weight:900;padding:1px 5px;border-radius:999px}
-  .ayn-y{background:rgba(37,99,235,.1);border:1px solid rgba(37,99,235,.26);color:#1A4AAE}
-  .ayn-y b{background:rgba(37,99,235,.16);color:#1A4AAE}
-  .ayn-n{background:rgba(196,132,29,.08);border:1px solid rgba(196,132,29,.24);color:#7A5212}
-  .ayn-n b{background:rgba(196,132,29,.16);color:#8A5A0E}
-
-  .afam{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px;font-size:9px;letter-spacing:-.015em}
-  .af-k{font-size:8px;font-weight:900;color:var(--accent);white-space:nowrap}
-  .af-v{font-weight:800;color:var(--ink-2)}
-  .af-x{font-weight:700;color:#B5641C;white-space:nowrap}
-
-  .anote{
-    font-size:8.5px;line-height:1.5;font-weight:600;color:var(--ink-faint);letter-spacing:-.015em;padding:0 2px;
-    word-break:keep-all;
-  }
-  .anote b{color:var(--accent);font-weight:800}
-  .anote span{display:block;margin-top:1px;font-weight:700;font-variant-numeric:tabular-nums}
-
-  /* v125 — 사내 규정은 초대코드 인증 기기만 서버에서 받아옵니다(받기 전 자리) */
-  .alock{
-    display:flex;align-items:center;gap:6px;padding:9px 10px;border-radius:10px;
-    background:rgba(241,245,251,.9);border:1px dashed rgba(30,86,196,.3);
-    font-size:9.5px;font-weight:700;line-height:1.45;color:var(--ink-faint);letter-spacing:-.015em;word-break:keep-all;
-  }
-  .alock[hidden]{display:none}
-
+  /* ── v2.2.28 — 하위 메뉴 칩(.itab) 글씨·여백 (좁은 화면·넓은 화면) ── */
   @media (max-width:360px){
     .itab{font-size:9.5px}
-    .ac-role{font-size:10px}
-    .ac-q{font-size:9.5px}
   }
   @media (min-width:760px){
-    .agrid{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);gap:11px}
-    .abox{gap:8px;padding:11px 13px 12px}
-    .abox-h h3{font-size:12.5px}
-    .abox .ibanner{padding:8px 10px;font-size:10.5px}
-    .acalc{gap:8px}
-    .ac-f > span{font-size:10px}
-    .ac-f input{height:42px;font-size:16px}
-    .ac-u{height:38px;font-size:11.5px;padding:0 10px}
-    .ac-quick{gap:6px}
-    .ac-q{height:29px;font-size:10.5px}
-    .ac-k{font-size:9px}
-    .ac-v{font-size:16px}
-    .ac-note{font-size:9px}
-    .acards{gap:7px}
-    .acard{padding:8px 10px 9px}
-    .ac-role{font-size:11.5px}
-    .ac-lim{font-size:10.5px}
-    .ae-row{grid-template-columns:58px minmax(0,1fr);padding:7px 10px}
-    .ae-k{font-size:10.5px}
-    .ae-v{font-size:10.5px}
-    .ae-x{font-size:9.5px}
-    .awarn{font-size:9.5px;padding:7px 9px}
-    .aq-t{font-size:10px}
-    .ayn span{font-size:9.5px}
-    .afam{font-size:9.5px}
-    .anote{font-size:9.5px}
     .itab{font-size:11.5px;padding:7px 3px}
   }
 
@@ -2748,7 +2580,7 @@
     .uc-ex b{font-size:17px}
   }
 
-  /* ══════════ 서브 탭 14개 · 좌우 폭이 좁으면 5개씩 2줄로 줄바꿈 (폰·미니창 공통) ══════════ */
+  /* ══════════ 서브 탭 13개 · 좌우 폭이 좁으면 5개씩 2줄로 줄바꿈 (폰·미니창 공통) ══════════ */
 
   @media (max-width:900px){
     .itabs{flex-wrap:wrap;gap:3px}
@@ -2994,7 +2826,7 @@
      · 카드 안 글씨는 keep-all + anywhere 로 360px에서도 잘리지·넘치지 않게 감쌉니다. */
   .isub, .isub *, .info, .info *, .qrp, .qrp *, .sch, .sch *, .snps, .snps *{min-width:0}
   .op-v p, .op-d, .op-x, .op-tag, .if-t, .us-v, .us-cv, .us-d, .us-note,
-  .q-v, .q-note, .ae-v, .ae-x, .aq-t, .anote,
+  .q-v, .q-note,
   .ic-name, .pit, .gc-f > span, .gc-k, .gv, .gnote, .hnote, .rvnote,
   .qc-t, .qc-d, .qm-desc, .res-note, .res-goal, details.formula p{
     word-break:keep-all;overflow-wrap:anywhere;
@@ -3142,42 +2974,6 @@
   #isub-qual .q-k{font-size:11.5px;padding-top:2px;white-space:normal;line-height:1.35}
   #isub-qual .q-v{font-size:13px;line-height:1.55}
   #isub-qual .q-note{font-size:11.5px;line-height:1.5}
-
-  /* ── 04 할인 · 승인 기준 ── */
-  .abox{gap:7px;padding:10px 11px 11px}
-  .abox-h h3{font-size:13.5px}
-  .abox-n{font-size:10px}
-  .abox-tag{font-size:10.5px;padding:2px 7px}
-  .abox .ibanner{font-size:12px;line-height:1.55}
-  .ac-f > span{font-size:11px}
-  .ac-f input{font-size:16px}
-  .ac-u{height:34px;font-size:12px}
-  .ac-unit{padding:3px}
-  .ac-quick{gap:6px}
-  .ac-q{height:30px;font-size:12px}
-  .ac-k{font-size:10.5px}
-  .ac-v{font-size:16px}
-  .ac-note{font-size:11px;line-height:1.4}
-  .ac-role{font-size:12.5px}
-  .ac-lim{font-size:11.5px}
-  .ac-n{font-size:9.5px;width:14px;height:14px;line-height:14px;top:7px;right:8px}
-  .acard{padding:7px 9px 8px}
-  .ae-rows{gap:6px}
-  .ae-row{grid-template-columns:64px minmax(0,1fr);column-gap:7px;padding:6px 9px}
-  .ae-k{font-size:11.5px;line-height:1.35;white-space:normal}
-  .ae-k em{font-size:9.5px}
-  .ae-v{font-size:12.5px;line-height:1.55}
-  .ae-x{font-size:11.5px;line-height:1.5}
-  .awarn{font-size:11.5px;line-height:1.55;padding:7px 9px}
-  .aq-k{font-size:10.5px}
-  .aq-k em{font-size:9.5px}
-  .aq-t{font-size:12px;line-height:1.55}
-  .ayn{gap:6px}
-  .ayn span{font-size:11.5px;padding:6px 8px}
-  .ayn b{font-size:10px}
-  .afam{font-size:11.5px;line-height:1.5}
-  .af-k{font-size:10px}
-  .anote{font-size:11px;line-height:1.55}
 
   /* ── 04 통신사 비교 (제목 15 · 본문 13 · 배지 11.5) ── */
   .op-chip{font-size:11px;padding:7px 1px}
@@ -3724,10 +3520,10 @@
 
   /* ══════════ v104 · 전체 결 정돈 ══════════
      페이지마다 조금씩 다르던 모서리(13~14px)·테두리 색·그림자를 한 값으로 맞춥니다.
-     색이 있는 배너·강조 카드(.ibanner · .acard.on 등)는 그대로 둡니다. */
-  .panel,.icard,.qcard,.abox,.us-card,.dgo-sec,.edu-sec,.sec-sec,.op-card,.pc-card,
-  .wm-card,.acard{border-color:var(--line);border-radius:14px}
-  .panel,.icard,.qcard,.abox,.us-card,.dgo-sec,.edu-sec,.sec-sec,.op-card,.pc-card{
+     색이 있는 배너·강조 카드(.ibanner 등)는 그대로 둡니다. */
+  .panel,.icard,.qcard,.us-card,.dgo-sec,.edu-sec,.sec-sec,.op-card,.pc-card,
+  .wm-card{border-color:var(--line);border-radius:14px}
+  .panel,.icard,.qcard,.us-card,.dgo-sec,.edu-sec,.sec-sec,.op-card,.pc-card{
     background:var(--card);box-shadow:var(--shadow)
   }
   /* 카드 제목·소제목 크기를 페이지마다 같은 눈금으로 */
@@ -4784,7 +4580,7 @@
     .mn-sub{display:none}
   }
   /* v223 — 가로 스크롤로 줄이는 건 '좁은 미니창'(폭 520 이하)에서만.
-     PC 창모드(폭 521 이상)에서 이 규칙이 걸리면 14개 탭이 한 줄에 늘어서며
+     PC 창모드(폭 521 이상)에서 이 규칙이 걸리면 13개 탭이 한 줄에 늘어서며
      오른쪽 4개(보안솔루션해제·워치번호공유·유심 각인·워치충전)가 잘려 안 보였습니다. */
   @media (max-height:660px) and (max-width:520px){
     #page-info .itabs{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
@@ -4794,7 +4590,7 @@
     #page-info .itab.nav-2l{white-space:nowrap;line-height:1.1}
     #page-info .itab .nw{display:inline}
   }
-  /* v223 — PC 창모드에서 창 높이가 낮아도 14개 탭이 한눈에: 5열 × 3줄, 여백만 살짝 컴팩트하게 */
+  /* v223 — PC 창모드에서 창 높이가 낮아도 13개 탭이 한눈에: 5열 × 3줄, 여백만 살짝 컴팩트하게 */
   @media (max-height:660px) and (min-width:521px){
     #page-info .itabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:3px}
     #page-info .itab{padding:4px 2px}
@@ -10286,7 +10082,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2227';
+  var VER = 'v2228';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -11149,7 +10945,6 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="grade">달성률 기준</button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="imei"><span class="short">IMEI FAIL</span><span class="long">IMEI CLOUD FAIL</span></button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="qual">기술자격</button>
-        <button class="itab" type="button" role="tab" aria-selected="false" data-isub="auth">할인 · 승인 기준</button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="ops"><span class="short">통신사 비교</span><span class="long">통신사 비교 (SKT·KT·LG·알뜰폰)</span></button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="usim"><span class="short">유심 인식불가</span><span class="long">유심 인식불가 · 리젝코드</span></button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="pc" title="신규 PC변경 및 포멧"><span class="short">신규PC·포멧</span><span class="long">신규 PC변경 및 포멧</span></button>
@@ -11358,86 +11153,6 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
             </div>
             <div class="q-note warn">*상위자격 취득시 기 지급된 금액 차감 후 지급*</div>
           </article>
-        </div>
-      </div>
-
-      <!-- 특별처리 할인 금액별 승인 권한 (v125 — 사내 규정 원문은 초대코드 인증 기기만 서버에서 받습니다) -->
-      <div class="isub scroll" id="isub-auth" role="tabpanel" aria-label="할인 · 승인 기준">
-        <header class="snps-head">
-          <div class="t"><span class="dot"></span>할인 · 승인 기준</div>
-          <span class="side aside">특별처리 · 임직원</span>
-        </header>
-
-        <div class="agrid">
-          <!-- 1) 특별처리 할인 승인 권한 -->
-          <section class="abox">
-            <div class="abox-h">
-              <span class="abox-n">1</span>
-              <h3>특별처리 할인 금액별 승인 권한</h3>
-              <span class="abox-tag" id="authTierTag" hidden></span>
-            </div>
-
-            <div class="ibanner" id="authBanner" hidden></div>
-
-            <div class="acalc">
-              <div class="ac-in">
-                <label class="ac-f" for="authAmt"><span>할인 금액</span>
-                  <input id="authAmt" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" spellcheck="false" placeholder="예: 50,000" aria-label="할인 금액">
-                </label>
-                <div class="ac-unit" role="group" aria-label="금액 단위">
-                  <button class="ac-u on" type="button" data-unit="won" aria-pressed="true">원</button>
-                  <button class="ac-u" type="button" data-unit="man" aria-pressed="false">만원</button>
-                </div>
-              </div>
-
-              <div class="ac-quick" role="group" aria-label="빠른 금액">
-                <button class="ac-q" type="button" data-won="30000">3만</button>
-                <button class="ac-q" type="button" data-won="100000">10만</button>
-                <button class="ac-q" type="button" data-won="500000">50만</button>
-                <button class="ac-q" type="button" data-won="1500000">150만</button>
-              </div>
-
-              <div class="ac-out" id="authOut" aria-live="polite">
-                <span class="ac-k">승인권자</span>
-                <b class="ac-v" id="authWho">-</b>
-                <span class="ac-note" id="authNote">금액을 입력하면 바로 표시됩니다</span>
-              </div>
-            </div>
-
-            <div class="acards" id="authCards" role="table" aria-label="특별처리 할인 금액별 승인 권한표"></div>
-
-            <div class="anote" id="authApplyNote" hidden></div>
-
-            <div class="alock" id="authTierLock">🔒 초대코드 인증 후 표시 — 사내 승인 권한표는 인증된 기기에서만 불러옵니다.</div>
-          </section>
-
-          <!-- 2) 임직원 할인 확인 절차 -->
-          <section class="abox">
-            <div class="abox-h">
-              <span class="abox-n">2</span>
-              <h3>임직원 할인 확인 절차</h3>
-              <span class="abox-tag" id="authEmpTag" hidden></span>
-            </div>
-
-            <div class="alock" id="authEmpLock">🔒 초대코드 인증 후 표시 — 사내 규정 조항·확인 멘트는 인증된 기기에서만 불러옵니다.</div>
-
-            <div id="authEmpBody" hidden>
-              <div class="ae-rows" id="authEmpRows"></div>
-
-              <div class="awarn" id="authEmpWarn"></div>
-
-              <button class="aquote" type="button" id="authQuote" aria-label="표준 응대 화법 복사">
-                <span class="aq-k" id="authQuoteLabel">표준 응대 화법 <em>눌러서 복사</em></span>
-                <span class="aq-t" id="authQuoteText"></span>
-              </button>
-
-              <div class="ayn" id="authYesNo"></div>
-
-              <div class="afam" id="authFam"></div>
-
-              <div class="anote" id="authEmpNote"></div>
-            </div>
-          </section>
         </div>
       </div>
 
@@ -13808,7 +13523,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2227</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2228</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -14000,7 +13715,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2227';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2228';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -14011,12 +13726,12 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.27 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.28 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🧹 05 유용한 정보의 서비스 용어집 탭을 화면에서 없앴습니다',
-    '💡 다른 탭과 통합검색·계산·단가표는 그대로이고, 예전에 쓰던 하위 탭 설정도 기본 화면으로 안전하게 열립니다',
-    '🔧 필요할 때 다시 되살릴 수 있도록 원래 화면과 기능은 그대로 보관해 두었습니다'
+    '🧹 05 유용한 정보의 할인 · 승인 기준 탭을 화면에서 없앴습니다',
+    '💡 금액별 승인 권한 계산기·임직원 할인 확인 안내·통합검색 항목까지 같이 정리했고, 나머지 탭은 그대로입니다',
+    '🔧 예전에 이 탭을 보던 기기도 기본 화면(방수 포인트)으로 안전하게 열리고, 02 예상수리비의 임직원 25% 할인은 그대로입니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -18751,7 +18466,7 @@ var qrcode = function() {
 })();
 </script>
 <script>
-/* ══════════════════ 4페이지 · 유용한 정보 서브 탭 (방수 포인트·달성률·IMEI·기술자격·할인 승인 기준) ══════════════════ */
+/* ══════════════════ 4페이지 · 유용한 정보 서브 탭 (방수 포인트·달성률·IMEI·기술자격) ══════════════════ */
 (function(){
   /* v2219 — 하위 메뉴 칩(.itab) 중 data-isub 가 있는 것만 서브 탭입니다.
      [⚡ 충전 판별] [🌐 모델코드] [💧 침수·방수] 칩은 창을 여는 도구라 data-isub 가 없어
@@ -18764,7 +18479,6 @@ var qrcode = function() {
     grade: document.getElementById('isub-grade'),
     imei: document.getElementById('isub-imei'),
     qual: document.getElementById('isub-qual'),
-    auth: document.getElementById('isub-auth'),
     ops: document.getElementById('isub-ops'),
     usim: document.getElementById('isub-usim'),
     pc: document.getElementById('isub-pc'),
@@ -18777,8 +18491,9 @@ var qrcode = function() {
   const SUB_KEY = 'sangrokLastSubtab';
   function readSub(){ try{ return localStorage.getItem(SUB_KEY) || ''; }catch(e){ return ''; } }
   function pick(name){
-    /* v2.2.27 — 서비스 용어집 탭 제거: 예전 저장본(sangrokLastSubtab='glossary')은
-       아래 기본값(water)으로 안전하게 정리됩니다. panels 에 다시 들어오면 그대로 열립니다. */
+    /* v2.2.27 서비스 용어집 · v2.2.28 할인·승인 기준 탭 제거: 예전 저장본
+       (sangrokLastSubtab='glossary'·'auth')은 아래 기본값(water)으로 안전하게 정리됩니다.
+       panels 에 다시 들어오면 그대로 열립니다. */
     if(!panels[name]) name = 'water';
     try{ localStorage.setItem(SUB_KEY, name); }catch(e){}
     tabs.forEach(t => {
@@ -18796,7 +18511,7 @@ var qrcode = function() {
   tabs.forEach(t => t.addEventListener('click', () => pick(t.dataset.isub)));
 
   /* ── v127 — 전역 통합검색(Ctrl+K): 하위 탭으로 바로 이동 ──
-     서버 자료(규정)는 이미 받아 둔 화면이 있을 때만 그 화면을 열어 줍니다. */
+     서버 자료(방수 포인트)는 이미 받아 둔 화면이 있을 때만 그 화면을 열어 줍니다. */
   window.__infoJump = function(sub, q, anchor){
     pick(sub || 'water');
     if(q != null && sub === 'water'){
@@ -19255,229 +18970,6 @@ var qrcode = function() {
   cChips.forEach(function(c){ c.addEventListener('click', function(){ cSel = c.dataset.wc; paint(); }); });
   iChips.forEach(function(c){ c.addEventListener('click', function(){ iSel = c.dataset.it; paint(); }); });
   paint();
-})();
-
-/* ══════════════════ 4페이지 · 할인 · 승인 기준 (특별처리 승인 권한 · 임직원 할인 확인) ══════════════════
-   v125 — 사내 규정 조항·확인 멘트·승인 권한표는 공개 HTML 에 없습니다.
-   초대코드를 통과한 기기가 서버(secureData)에서 받아 온 rules 로 이 화면을 채웁니다. */
-(function(){
-  'use strict';
-  const sec = document.getElementById('isub-auth');
-  if(!sec) return;
-  const input = document.getElementById('authAmt');
-  const out = document.getElementById('authOut');
-  const who = document.getElementById('authWho');
-  const note = document.getElementById('authNote');
-  const cardsEl = document.getElementById('authCards');
-  const unitBtns = sec.querySelectorAll('.ac-u');
-  const quickBtns = sec.querySelectorAll('.ac-q');
-  const tierTagEl = document.getElementById('authTierTag');
-  const bannerEl = document.getElementById('authBanner');
-  const applyNoteEl = document.getElementById('authApplyNote');
-  const tierLock = document.getElementById('authTierLock');
-  const empTagEl = document.getElementById('authEmpTag');
-  const empLock = document.getElementById('authEmpLock');
-  const empBody = document.getElementById('authEmpBody');
-  const empRowsEl = document.getElementById('authEmpRows');
-  const empWarnEl = document.getElementById('authEmpWarn');
-  const empNoteEl = document.getElementById('authEmpNote');
-  const yesNoEl = document.getElementById('authYesNo');
-  const famEl = document.getElementById('authFam');
-  const quoteBtn = document.getElementById('authQuote');
-  const quoteLabelEl = document.getElementById('authQuoteLabel');
-  const quoteTextEl = document.getElementById('authQuoteText');
-
-  let TIERS = [];          /* 서버에서 받은 승인 권한 계단 */
-  let quoteText = '';
-  let unit = 'won';
-  let cards = [];
-
-  function esc(v){
-    return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
-      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
-    });
-  }
-  function show(el, on){ if(el) el.hidden = !on; }
-
-  /* ── 서버에서 받은 규정으로 화면 채우기 ───────────────────────── */
-  function renderTiers(tiers){
-    TIERS = (tiers || []).map(function(t){
-      const max = (t.max == null) ? Infinity : Number(t.max);
-      return { role: String(t.role || ''), lim: String(t.lim || ''), max: max, range: String(t.range || '') };
-    });
-    cardsEl.innerHTML = TIERS.map(function(t, i){
-      return '<div class="acard" role="cell"><span class="ac-n">' + (i + 1) + '</span>' +
-        '<b class="ac-role">' + esc(t.role) + '</b><span class="ac-lim">' + esc(t.lim) + '</span></div>';
-    }).join('');
-    cards = Array.prototype.slice.call(cardsEl.querySelectorAll('.acard'));
-    show(cardsEl, TIERS.length > 0);
-    show(tierLock, TIERS.length === 0);
-  }
-
-  function applyRules(rules){
-    if(!rules){ return; }
-    if(rules.tiers && rules.tiers.length) renderTiers(rules.tiers);
-
-    if(rules.tierTag){ tierTagEl.textContent = rules.tierTag; show(tierTagEl, true); }
-    if(rules.banner){
-      bannerEl.innerHTML = '<span class="ib-ic" aria-hidden="true">!</span><span>' + rules.banner + '</span>';
-      show(bannerEl, true);
-    }
-    if(rules.applyNote){ applyNoteEl.innerHTML = rules.applyNote; show(applyNoteEl, true); }
-
-    if(rules.empRows && rules.empRows.length){
-      empRowsEl.innerHTML = rules.empRows.map(function(r){
-        return '<div class="ae-row">' +
-          '<span class="ae-k">' + esc(r.k) + (r.em ? '<em>' + esc(r.em) + '</em>' : '') + '</span>' +
-          '<span class="ae-v">' + (r.v || '') + '</span>' +
-          '<span class="ae-x">' + (r.x || '') + '</span></div>';
-      }).join('');
-    }
-    if(rules.empWarn && rules.empWarn.length){
-      empWarnEl.innerHTML = rules.empWarn.map(function(w){
-        return '<span' + (w.w ? ' class="w"' : '') + '>' + (w.t || '') + '</span>';
-      }).join('');
-    }
-    if(rules.quote){
-      quoteText = String(rules.quote);
-      quoteTextEl.textContent = quoteText;
-      if(rules.quoteLabel) quoteLabelEl.innerHTML = esc(rules.quoteLabel) + ' <em>눌러서 복사</em>';
-    }
-    if(rules.yesNo){
-      yesNoEl.innerHTML = '<span class="ayn-y"><b>예</b> ' + (rules.yesNo.y || '') + '</span>' +
-                          '<span class="ayn-n"><b>아니오</b> ' + (rules.yesNo.n || '') + '</span>';
-    }
-    if(rules.fam){
-      famEl.innerHTML = '<span class="af-k">' + esc(rules.fam.k || '') + '</span>' +
-                        '<span class="af-v">' + esc(rules.fam.v || '') + '</span>' +
-                        '<span class="af-x">' + esc(rules.fam.x || '') + '</span>';
-    }
-    if(rules.empNote){ empNoteEl.innerHTML = rules.empNote; }
-
-    if(rules.empTag){ empTagEl.textContent = rules.empTag; show(empTagEl, true); }
-    const got = !!(rules.empRows && rules.empRows.length);
-    show(empBody, got);
-    show(empLock, !got);
-    update();
-  }
-
-  function readFromSecure(){
-    const d = window.SecureData && window.SecureData.data;
-    if(d && d.rules) applyRules(d.rules);
-  }
-
-  /* ── 금액 → 승인권자 ─────────────────────────────────────────── */
-  function parse(){
-    let t = String(input.value || '').replace(/[\s,]/g, '');
-    if(!t) return null;
-    const hasMan = /만/.test(t);
-    t = t.replace(/만원?/g, '').replace(/원/g, '');
-    if(!/^\d+(?:\.\d+)?$/.test(t)) return null;
-    let n = parseFloat(t);
-    if(!isFinite(n)) return null;
-    n = hasMan ? n * 10000 : (unit === 'man' ? n * 10000 : n);
-    return Math.round(n);
-  }
-  function wonText(n){ return n.toLocaleString('ko-KR') + '원'; }
-
-  function update(){
-    const n = parse();
-    cards.forEach(c => c.classList.remove('on'));
-    if(!TIERS.length){
-      who.textContent = '-';
-      out.classList.remove('on');
-      note.textContent = '초대코드 인증 후 표시됩니다';
-      return;
-    }
-    if(n === null){
-      who.textContent = '-';
-      out.classList.remove('on');
-      note.textContent = '금액을 입력하면 바로 표시됩니다';
-      return;
-    }
-    let idx = TIERS.findIndex(t => n <= t.max);
-    if(idx < 0) idx = TIERS.length - 1;
-    const t = TIERS[idx];
-    who.textContent = t.role;
-    out.classList.add('on');
-    if(cards[idx]) cards[idx].classList.add('on');
-    note.textContent = wonText(n) + ' · ' + t.range;
-  }
-
-  input.addEventListener('input', update);
-  input.addEventListener('blur', () => {
-    const n = parse();
-    if(n === null) return;
-    input.value = unit === 'man' ? String(n / 10000) : n.toLocaleString('ko-KR');
-    update();
-  });
-
-  unitBtns.forEach(btn => btn.addEventListener('click', () => {
-    const next = btn.dataset.unit;
-    if(next === unit) return;
-    const n = parse();
-    unit = next;
-    unitBtns.forEach(b => {
-      const on = b.dataset.unit === unit;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    if(n !== null) input.value = unit === 'man' ? String(n / 10000) : n.toLocaleString('ko-KR');
-    update();
-  }));
-
-  quickBtns.forEach(btn => btn.addEventListener('click', () => {
-    const amt = parseInt(btn.dataset.won, 10) || 0;
-    input.value = unit === 'man' ? String(amt / 10000) : amt.toLocaleString('ko-KR');
-    update();
-  }));
-
-  /* 표준 응대 화법 — 눌러서 복사 (문구는 서버에서 받은 규정) */
-  function toast(msg){
-    const t = document.getElementById('toast');
-    if(!t) return;
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(t._t);
-    t._t = setTimeout(() => t.classList.remove('show'), 1600);
-  }
-  if(quoteBtn){
-    quoteBtn.addEventListener('click', () => {
-      if(!quoteText){ toast('초대코드 인증 후 복사할 수 있어요'); return; }
-      const done = () => toast('표준 응대 화법을 복사했어요');
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(quoteText).then(done).catch(() => toast('복사가 막혔어요 — 길게 눌러 복사하세요'));
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = quoteText;
-        ta.setAttribute('readonly','');
-        ta.style.cssText = 'position:fixed;top:-1000px;left:0;opacity:0';
-        document.body.appendChild(ta);
-        ta.select();
-        let ok = false;
-        try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
-        document.body.removeChild(ta);
-        ok ? done() : toast('복사가 막혔어요 — 길게 눌러 복사하세요');
-      }
-    });
-  }
-
-  /* 처음 · 자료가 새로 올 때마다 서버 규정으로 채웁니다.
-     이 화면 스크립트는 사내 자료 로더(SecureData)보다 앞에서 실행되므로, 로더가 준비될 때까지
-     잠깐 기다렸다가 붙습니다(순서가 바뀌어도 규정이 비지 않게). */
-  var sdBound = false;
-  function bindSecure(tries){
-    if(sdBound) return;
-    if(window.SecureData && window.SecureData.onData){
-      sdBound = true;
-      readFromSecure();
-      window.SecureData.onData(readFromSecure);
-      return;
-    }
-    if((tries || 0) < 120) setTimeout(function(){ bindSecure((tries || 0) + 1); }, 50);
-  }
-  bindSecure(0);
-  update();
 })();
 </script>
 <!-- v149 — 05 유용한 정보 · 상황별 고객 응대 멘트 자판기 -->
@@ -24451,7 +23943,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2227';
+  var PING_VER = 'v2228';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -34305,7 +33797,6 @@ window.VisitPing = (function(){
     { sub:'grade',     label:'달성률 기준',              keys:'달성률 등급 ST 확정 표준' },
     { sub:'imei',      label:'IMEI CLOUD FAIL',         keys:'imei fail 클라우드 widevine mipi em token nfc preconfig' },
     { sub:'qual',      label:'기술자격',                 keys:'기술자격 1급 2급 3급 종합' },
-    { sub:'auth',      label:'할인 · 승인 기준',         keys:'할인 승인 특별처리 임직원 금액 권한' },
     { sub:'ops',       label:'통신사 비교',              keys:'통신사 skt kt lg 유플러스 5g 문자 부재중 증빙 sku 주파수 알뜰폰 mvno 고객센터 아이즈 프리티 리브모바일 스마텔 smt 이야기모바일 티플러스 모빙 세븐모바일 7mobile 헬로모바일 스노우맨 u+모바일 미디어로그 a모바일 에이모바일 웰 예스원 eg모바일 kt m모바일 스카이라이프' },
     { sub:'usim',      label:'유심 인식불가 · 리젝코드', keys:'유심 인식불가 리젝 코드 sim' },
     { sub:'pc',        label:'신규 PC변경 및 포멧',      keys:'pc 변경 포멧 포맷 신규 설치' },
@@ -34508,8 +33999,8 @@ window.VisitPing = (function(){
     try{
       var a = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
       if(Object.prototype.toString.call(a) !== '[object Array]') return [];
-      /* v2.2.27 — 서비스 용어집 제거: 예전 검색 기록에 남은 용어집 항목은 버리고 저장본도 정리합니다 */
-      var b = a.filter(function(x){ return !(x && x.kind === 'info' && x.sub === 'glossary'); });
+      /* v2.2.27 용어집 · v2.2.28 할인·승인 기준 제거: 예전 검색 기록에 남은 그 항목은 버리고 저장본도 정리합니다 */
+      var b = a.filter(function(x){ return !(x && x.kind === 'info' && (x.sub === 'glossary' || x.sub === 'auth')); });
       if(b.length !== a.length){ try{ localStorage.setItem(RECENT_KEY, JSON.stringify(b)); }catch(e){} }
       return b;
     }catch(e){ return []; }

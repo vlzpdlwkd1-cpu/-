@@ -303,7 +303,6 @@
     { sub:'grade',     label:'달성률 기준',              keys:'달성률 등급 ST 확정 표준' },
     { sub:'imei',      label:'IMEI CLOUD FAIL',         keys:'imei fail 클라우드 widevine mipi em token nfc preconfig' },
     { sub:'qual',      label:'기술자격',                 keys:'기술자격 1급 2급 3급 종합' },
-    { sub:'auth',      label:'할인 · 승인 기준',         keys:'할인 승인 특별처리 임직원 금액 권한' },
     { sub:'ops',       label:'통신사 비교',              keys:'통신사 skt kt lg 유플러스 5g 문자 부재중 증빙 sku 주파수 알뜰폰 mvno 고객센터 아이즈 프리티 리브모바일 스마텔 smt 이야기모바일 티플러스 모빙 세븐모바일 7mobile 헬로모바일 스노우맨 u+모바일 미디어로그 a모바일 에이모바일 웰 예스원 eg모바일 kt m모바일 스카이라이프' },
     { sub:'usim',      label:'유심 인식불가 · 리젝코드', keys:'유심 인식불가 리젝 코드 sim' },
     { sub:'pc',        label:'신규 PC변경 및 포멧',      keys:'pc 변경 포멧 포맷 신규 설치' },
@@ -506,8 +505,8 @@
     try{
       var a = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
       if(Object.prototype.toString.call(a) !== '[object Array]') return [];
-      /* v2.2.27 — 서비스 용어집 제거: 예전 검색 기록에 남은 용어집 항목은 버리고 저장본도 정리합니다 */
-      var b = a.filter(function(x){ return !(x && x.kind === 'info' && x.sub === 'glossary'); });
+      /* v2.2.27 용어집 · v2.2.28 할인·승인 기준 제거: 예전 검색 기록에 남은 그 항목은 버리고 저장본도 정리합니다 */
+      var b = a.filter(function(x){ return !(x && x.kind === 'info' && (x.sub === 'glossary' || x.sub === 'auth')); });
       if(b.length !== a.length){ try{ localStorage.setItem(RECENT_KEY, JSON.stringify(b)); }catch(e){} }
       return b;
     }catch(e){ return []; }
