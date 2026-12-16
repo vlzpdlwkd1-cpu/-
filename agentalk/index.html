@@ -1660,7 +1660,8 @@ async function callGemini(key, model, system, user, pics) {
   const body = {
     systemInstruction: { parts: [{ text: system }] },
     contents: [{ role: "user", parts: parts }],
-    generationConfig: { temperature: 0.9, topP: 0.95, maxOutputTokens: 1200, thinkingConfig: { thinkingBudget: 0 } }
+    /* 3.5-flash-lite는 thinkingConfig를 거부(400)해 처음부터 빼고 보낼다 — 400 한 번을 줄인다. */
+    generationConfig: { temperature: 0.9, topP: 0.95, maxOutputTokens: 1200 }
   };
   const send = () => fetch(url, {
     method: "POST",
@@ -2508,7 +2509,7 @@ async function runDebate() {
   btn.disabled = true;
   btn.textContent = wsConfig().runBusy;
 
-  appendDebateMsg("", modeName(mode) + "로 " + wsConfig().name + "을 시작해요" + (images.length ? " · 사진 " + images.length + "장" : ""), true);
+  appendDebateMsg("", wsConfig().name + "을 시작해요 · " + modeName(mode) + (images.length ? " · 사진 " + images.length + "장" : ""), true);
 
   const spoken = [];
   const fatalProvider = {};
