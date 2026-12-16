@@ -1329,179 +1329,11 @@
     .q-note{font-size:10px}
   }
 
-  /* ── 4페이지 · 할인 · 승인 기준 (특별처리 승인 권한 · 임직원 할인) ── */
-  .agrid{display:flex;flex-direction:column;gap:7px}
-  .abox{
-    display:flex;flex-direction:column;gap:6px;padding:9px 10px 10px;
-    background:var(--card);border:1px solid var(--line);border-radius:14px;
-    box-shadow:var(--shadow);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  }
-  .abox-h{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-  .abox-n{
-    flex:none;width:15px;height:15px;border-radius:50%;background:rgba(30,86,196,.12);color:var(--accent);
-    font-size:8.5px;font-weight:900;line-height:15px;text-align:center;
-  }
-  .abox-h h3{margin:0;font-size:11.5px;font-weight:900;color:var(--ink);letter-spacing:-.03em}
-  .abox-tag{
-    margin-left:auto;flex:none;font-size:8px;font-weight:800;letter-spacing:-.01em;
-    color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);
-    border-radius:999px;padding:1px 6px;white-space:nowrap;
-  }
-  .abox .ibanner{padding:7px 9px;font-size:10px;word-break:keep-all}
-
-  .acalc{display:flex;flex-direction:column;gap:6px}
-  .ac-in{display:flex;align-items:flex-end;gap:6px}
-  .ac-f{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:4px}
-  .ac-f > span{font-size:9px;font-weight:800;letter-spacing:-.01em;color:var(--ink-faint)}
-  .ac-f input{
-    width:100%;height:36px;border-radius:10px;padding:0 9px;
-    border:1px solid rgba(30,86,196,.22);background:rgba(255,255,255,.94);color:var(--ink);
-    font:inherit;font-size:15px;font-weight:800;letter-spacing:-.01em;text-align:right;
-    font-variant-numeric:tabular-nums;-webkit-appearance:none;appearance:none;
-    box-shadow:inset 0 1px 2px rgba(24,52,110,.05);
-  }
-  .ac-f input::placeholder{font-size:10.5px;font-weight:700;color:var(--ink-faint);letter-spacing:-.02em}
-  .ac-f input:focus{outline:none;border-color:rgba(30,86,196,.65);background:#fff;box-shadow:0 0 0 3px rgba(30,86,196,.12)}
-  .ac-unit{flex:none;display:flex;gap:2px;padding:2px;border-radius:10px;background:rgba(214,228,248,.8);border:1px solid rgba(30,86,196,.16)}
-  .ac-u{
-    height:32px;padding:0 8px;border:0;border-radius:8px;background:transparent;
-    color:var(--ink-dim);font:inherit;font-size:10.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;
-  }
-  .ac-u.on{background:#fff;color:var(--accent);box-shadow:0 2px 7px -6px rgba(30,86,196,.95),inset 0 0 0 1px rgba(30,86,196,.18)}
-  .ac-u:active{color:var(--accent)}
-  .ac-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-  .ac-q{
-    height:26px;border-radius:9px;border:1px solid rgba(30,86,196,.2);background:rgba(255,255,255,.9);
-    color:var(--accent);font:inherit;font-size:10px;font-weight:800;letter-spacing:-.02em;
-    font-variant-numeric:tabular-nums;
-  }
-  .ac-q:active{background:var(--mint-key);border-color:rgba(30,86,196,.5)}
-  .ac-out{display:flex;align-items:center;gap:6px;padding-top:7px;border-top:1px dashed rgba(30,86,196,.18)}
-  .ac-k{flex:none;font-size:8.5px;font-weight:800;color:var(--ink-faint);letter-spacing:-.01em}
-  .ac-v{
-    flex:none;font-size:14px;font-weight:900;line-height:1.1;letter-spacing:-.035em;
-    color:var(--ink-faint);transition:color .25s;
-  }
-  .ac-out.on .ac-v{color:var(--accent)}
-  .ac-note{
-    margin-left:auto;min-width:0;font-size:8.5px;font-weight:700;line-height:1.35;text-align:right;
-    color:var(--ink-faint);letter-spacing:-.01em;font-variant-numeric:tabular-nums;
-  }
-
-  .acards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-  .acard{
-    position:relative;display:flex;flex-direction:column;gap:1px;padding:6px 8px 7px;
-    background:rgba(255,255,255,.72);border:1px solid rgba(30,86,196,.14);border-radius:11px;
-    transition:background .28s,border-color .28s,box-shadow .28s,transform .25s;
-  }
-  .ac-n{
-    position:absolute;top:6px;right:7px;width:12px;height:12px;border-radius:50%;
-    background:rgba(30,86,196,.1);color:var(--accent);font-size:7.5px;font-weight:900;line-height:12px;
-    text-align:center;font-variant-numeric:tabular-nums;
-  }
-  .ac-role{font-size:10.5px;font-weight:900;color:var(--ink-dim);letter-spacing:-.03em;padding-right:12px;line-height:1.25}
-  .ac-lim{font-size:9.5px;font-weight:800;color:var(--accent);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-  .acard.on{
-    background:linear-gradient(180deg,#E6F1FE,#D5E6FA);border-color:rgba(30,86,196,.52);
-    box-shadow:0 6px 16px -12px rgba(21,68,158,.9),inset 0 0 0 1px rgba(255,255,255,.68);
-    transform:translateY(-1px);
-  }
-  .acard.on .ac-role,.acard.on .ac-lim{color:#1A4AAE}
-  .acard.on .ac-n{background:rgba(30,86,196,.2);color:#1A4AAE}
-
-  .ae-rows{display:flex;flex-direction:column;gap:5px}
-  .ae-row{
-    display:grid;grid-template-columns:50px minmax(0,1fr);column-gap:6px;row-gap:1px;
-    padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.72);
-    border:1px solid rgba(30,86,196,.13);
-  }
-  .ae-k{
-    grid-row:span 2;font-size:9.5px;font-weight:900;color:var(--accent);letter-spacing:-.02em;
-    line-height:1.3;padding-top:1px;white-space:nowrap;
-  }
-  .ae-k em{display:block;font-style:normal;font-size:7.5px;font-weight:700;color:var(--ink-faint);letter-spacing:-.03em}
-  .ae-v{font-size:10px;font-weight:700;color:var(--ink-2);line-height:1.45;letter-spacing:-.015em;word-break:keep-all}
-  .ae-x{font-size:9px;font-weight:700;color:var(--accent);line-height:1.4;letter-spacing:-.015em;word-break:keep-all}
-  .ae-x b{font-weight:900}
-
-  .awarn{
-    display:flex;flex-direction:column;gap:2px;padding:5px 8px;border-radius:10px;
-    background:linear-gradient(180deg,rgba(255,247,236,.96),rgba(254,240,220,.9));
-    border:1px solid rgba(196,132,29,.28);
-    font-size:9px;font-weight:600;line-height:1.45;color:#7A5212;letter-spacing:-.015em;word-break:keep-all;
-  }
-  .awarn .w b{color:#B5641C;font-weight:900}
-
-  .aquote{
-    display:flex;flex-direction:column;gap:3px;padding:7px 9px;border-radius:11px;text-align:left;
-    background:rgba(214,228,248,.62);border:1px dashed rgba(30,86,196,.36);
-    color:var(--ink-2);font:inherit;width:100%;
-  }
-  .aquote:active{background:rgba(205,224,247,.95)}
-  .aq-k{font-size:8.5px;font-weight:900;color:var(--accent);letter-spacing:-.01em}
-  .aq-k em{font-style:normal;font-size:7.5px;font-weight:700;color:var(--ink-faint);margin-left:3px}
-  .aq-t{font-size:9.5px;font-weight:700;line-height:1.45;letter-spacing:-.02em;word-break:keep-all}
-
-  .ayn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-  .ayn span{display:flex;align-items:center;gap:4px;padding:5px 7px;border-radius:9px;font-size:9px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
-  .ayn b{font-size:8px;font-weight:900;padding:1px 5px;border-radius:999px}
-  .ayn-y{background:rgba(37,99,235,.1);border:1px solid rgba(37,99,235,.26);color:#1A4AAE}
-  .ayn-y b{background:rgba(37,99,235,.16);color:#1A4AAE}
-  .ayn-n{background:rgba(196,132,29,.08);border:1px solid rgba(196,132,29,.24);color:#7A5212}
-  .ayn-n b{background:rgba(196,132,29,.16);color:#8A5A0E}
-
-  .afam{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px;font-size:9px;letter-spacing:-.015em}
-  .af-k{font-size:8px;font-weight:900;color:var(--accent);white-space:nowrap}
-  .af-v{font-weight:800;color:var(--ink-2)}
-  .af-x{font-weight:700;color:#B5641C;white-space:nowrap}
-
-  .anote{
-    font-size:8.5px;line-height:1.5;font-weight:600;color:var(--ink-faint);letter-spacing:-.015em;padding:0 2px;
-    word-break:keep-all;
-  }
-  .anote b{color:var(--accent);font-weight:800}
-  .anote span{display:block;margin-top:1px;font-weight:700;font-variant-numeric:tabular-nums}
-
-  /* v125 — 사내 규정은 초대코드 인증 기기만 서버에서 받아옵니다(받기 전 자리) */
-  .alock{
-    display:flex;align-items:center;gap:6px;padding:9px 10px;border-radius:10px;
-    background:rgba(241,245,251,.9);border:1px dashed rgba(30,86,196,.3);
-    font-size:9.5px;font-weight:700;line-height:1.45;color:var(--ink-faint);letter-spacing:-.015em;word-break:keep-all;
-  }
-  .alock[hidden]{display:none}
-
+  /* ── v2.2.28 — 하위 메뉴 칩(.itab) 글씨·여백 (좁은 화면·넓은 화면) ── */
   @media (max-width:360px){
     .itab{font-size:9.5px}
-    .ac-role{font-size:10px}
-    .ac-q{font-size:9.5px}
   }
   @media (min-width:760px){
-    .agrid{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);gap:11px}
-    .abox{gap:8px;padding:11px 13px 12px}
-    .abox-h h3{font-size:12.5px}
-    .abox .ibanner{padding:8px 10px;font-size:10.5px}
-    .acalc{gap:8px}
-    .ac-f > span{font-size:10px}
-    .ac-f input{height:42px;font-size:16px}
-    .ac-u{height:38px;font-size:11.5px;padding:0 10px}
-    .ac-quick{gap:6px}
-    .ac-q{height:29px;font-size:10.5px}
-    .ac-k{font-size:9px}
-    .ac-v{font-size:16px}
-    .ac-note{font-size:9px}
-    .acards{gap:7px}
-    .acard{padding:8px 10px 9px}
-    .ac-role{font-size:11.5px}
-    .ac-lim{font-size:10.5px}
-    .ae-row{grid-template-columns:58px minmax(0,1fr);padding:7px 10px}
-    .ae-k{font-size:10.5px}
-    .ae-v{font-size:10.5px}
-    .ae-x{font-size:9.5px}
-    .awarn{font-size:9.5px;padding:7px 9px}
-    .aq-t{font-size:10px}
-    .ayn span{font-size:9.5px}
-    .afam{font-size:9.5px}
-    .anote{font-size:9.5px}
     .itab{font-size:11.5px;padding:7px 3px}
   }
 
@@ -2738,7 +2570,7 @@
     .uc-ex b{font-size:17px}
   }
 
-  /* ══════════ 서브 탭 14개 · 좌우 폭이 좁으면 5개씩 2줄로 줄바꿈 (폰·미니창 공통) ══════════ */
+  /* ══════════ 서브 탭 13개 · 좌우 폭이 좁으면 5개씩 2줄로 줄바꿈 (폰·미니창 공통) ══════════ */
 
   @media (max-width:900px){
     .itabs{flex-wrap:wrap;gap:3px}
@@ -2984,7 +2816,7 @@
      · 카드 안 글씨는 keep-all + anywhere 로 360px에서도 잘리지·넘치지 않게 감쌉니다. */
   .isub, .isub *, .info, .info *, .qrp, .qrp *, .sch, .sch *, .snps, .snps *{min-width:0}
   .op-v p, .op-d, .op-x, .op-tag, .if-t, .us-v, .us-cv, .us-d, .us-note,
-  .q-v, .q-note, .ae-v, .ae-x, .aq-t, .anote,
+  .q-v, .q-note,
   .ic-name, .pit, .gc-f > span, .gc-k, .gv, .gnote, .hnote, .rvnote,
   .qc-t, .qc-d, .qm-desc, .res-note, .res-goal, details.formula p{
     word-break:keep-all;overflow-wrap:anywhere;
@@ -3132,42 +2964,6 @@
   #isub-qual .q-k{font-size:11.5px;padding-top:2px;white-space:normal;line-height:1.35}
   #isub-qual .q-v{font-size:13px;line-height:1.55}
   #isub-qual .q-note{font-size:11.5px;line-height:1.5}
-
-  /* ── 04 할인 · 승인 기준 ── */
-  .abox{gap:7px;padding:10px 11px 11px}
-  .abox-h h3{font-size:13.5px}
-  .abox-n{font-size:10px}
-  .abox-tag{font-size:10.5px;padding:2px 7px}
-  .abox .ibanner{font-size:12px;line-height:1.55}
-  .ac-f > span{font-size:11px}
-  .ac-f input{font-size:16px}
-  .ac-u{height:34px;font-size:12px}
-  .ac-unit{padding:3px}
-  .ac-quick{gap:6px}
-  .ac-q{height:30px;font-size:12px}
-  .ac-k{font-size:10.5px}
-  .ac-v{font-size:16px}
-  .ac-note{font-size:11px;line-height:1.4}
-  .ac-role{font-size:12.5px}
-  .ac-lim{font-size:11.5px}
-  .ac-n{font-size:9.5px;width:14px;height:14px;line-height:14px;top:7px;right:8px}
-  .acard{padding:7px 9px 8px}
-  .ae-rows{gap:6px}
-  .ae-row{grid-template-columns:64px minmax(0,1fr);column-gap:7px;padding:6px 9px}
-  .ae-k{font-size:11.5px;line-height:1.35;white-space:normal}
-  .ae-k em{font-size:9.5px}
-  .ae-v{font-size:12.5px;line-height:1.55}
-  .ae-x{font-size:11.5px;line-height:1.5}
-  .awarn{font-size:11.5px;line-height:1.55;padding:7px 9px}
-  .aq-k{font-size:10.5px}
-  .aq-k em{font-size:9.5px}
-  .aq-t{font-size:12px;line-height:1.55}
-  .ayn{gap:6px}
-  .ayn span{font-size:11.5px;padding:6px 8px}
-  .ayn b{font-size:10px}
-  .afam{font-size:11.5px;line-height:1.5}
-  .af-k{font-size:10px}
-  .anote{font-size:11px;line-height:1.55}
 
   /* ── 04 통신사 비교 (제목 15 · 본문 13 · 배지 11.5) ── */
   .op-chip{font-size:11px;padding:7px 1px}
@@ -3714,10 +3510,10 @@
 
   /* ══════════ v104 · 전체 결 정돈 ══════════
      페이지마다 조금씩 다르던 모서리(13~14px)·테두리 색·그림자를 한 값으로 맞춥니다.
-     색이 있는 배너·강조 카드(.ibanner · .acard.on 등)는 그대로 둡니다. */
-  .panel,.icard,.qcard,.abox,.us-card,.dgo-sec,.edu-sec,.sec-sec,.op-card,.pc-card,
-  .wm-card,.acard{border-color:var(--line);border-radius:14px}
-  .panel,.icard,.qcard,.abox,.us-card,.dgo-sec,.edu-sec,.sec-sec,.op-card,.pc-card{
+     색이 있는 배너·강조 카드(.ibanner 등)는 그대로 둡니다. */
+  .panel,.icard,.qcard,.us-card,.dgo-sec,.edu-sec,.sec-sec,.op-card,.pc-card,
+  .wm-card{border-color:var(--line);border-radius:14px}
+  .panel,.icard,.qcard,.us-card,.dgo-sec,.edu-sec,.sec-sec,.op-card,.pc-card{
     background:var(--card);box-shadow:var(--shadow)
   }
   /* 카드 제목·소제목 크기를 페이지마다 같은 눈금으로 */
@@ -4774,7 +4570,7 @@
     .mn-sub{display:none}
   }
   /* v223 — 가로 스크롤로 줄이는 건 '좁은 미니창'(폭 520 이하)에서만.
-     PC 창모드(폭 521 이상)에서 이 규칙이 걸리면 14개 탭이 한 줄에 늘어서며
+     PC 창모드(폭 521 이상)에서 이 규칙이 걸리면 13개 탭이 한 줄에 늘어서며
      오른쪽 4개(보안솔루션해제·워치번호공유·유심 각인·워치충전)가 잘려 안 보였습니다. */
   @media (max-height:660px) and (max-width:520px){
     #page-info .itabs{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
@@ -4784,7 +4580,7 @@
     #page-info .itab.nav-2l{white-space:nowrap;line-height:1.1}
     #page-info .itab .nw{display:inline}
   }
-  /* v223 — PC 창모드에서 창 높이가 낮아도 14개 탭이 한눈에: 5열 × 3줄, 여백만 살짝 컴팩트하게 */
+  /* v223 — PC 창모드에서 창 높이가 낮아도 13개 탭이 한눈에: 5열 × 3줄, 여백만 살짝 컴팩트하게 */
   @media (max-height:660px) and (min-width:521px){
     #page-info .itabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:3px}
     #page-info .itab{padding:4px 2px}

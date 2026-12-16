@@ -1,4 +1,4 @@
-/* ══════════════════ 4페이지 · 유용한 정보 서브 탭 (방수 포인트·달성률·IMEI·기술자격·할인 승인 기준) ══════════════════ */
+/* ══════════════════ 4페이지 · 유용한 정보 서브 탭 (방수 포인트·달성률·IMEI·기술자격) ══════════════════ */
 (function(){
   /* v2219 — 하위 메뉴 칩(.itab) 중 data-isub 가 있는 것만 서브 탭입니다.
      [⚡ 충전 판별] [🌐 모델코드] [💧 침수·방수] 칩은 창을 여는 도구라 data-isub 가 없어
@@ -11,7 +11,6 @@
     grade: document.getElementById('isub-grade'),
     imei: document.getElementById('isub-imei'),
     qual: document.getElementById('isub-qual'),
-    auth: document.getElementById('isub-auth'),
     ops: document.getElementById('isub-ops'),
     usim: document.getElementById('isub-usim'),
     pc: document.getElementById('isub-pc'),
@@ -24,8 +23,9 @@
   const SUB_KEY = 'sangrokLastSubtab';
   function readSub(){ try{ return localStorage.getItem(SUB_KEY) || ''; }catch(e){ return ''; } }
   function pick(name){
-    /* v2.2.27 — 서비스 용어집 탭 제거: 예전 저장본(sangrokLastSubtab='glossary')은
-       아래 기본값(water)으로 안전하게 정리됩니다. panels 에 다시 들어오면 그대로 열립니다. */
+    /* v2.2.27 서비스 용어집 · v2.2.28 할인·승인 기준 탭 제거: 예전 저장본
+       (sangrokLastSubtab='glossary'·'auth')은 아래 기본값(water)으로 안전하게 정리됩니다.
+       panels 에 다시 들어오면 그대로 열립니다. */
     if(!panels[name]) name = 'water';
     try{ localStorage.setItem(SUB_KEY, name); }catch(e){}
     tabs.forEach(t => {
@@ -43,7 +43,7 @@
   tabs.forEach(t => t.addEventListener('click', () => pick(t.dataset.isub)));
 
   /* ── v127 — 전역 통합검색(Ctrl+K): 하위 탭으로 바로 이동 ──
-     서버 자료(규정)는 이미 받아 둔 화면이 있을 때만 그 화면을 열어 줍니다. */
+     서버 자료(방수 포인트)는 이미 받아 둔 화면이 있을 때만 그 화면을 열어 줍니다. */
   window.__infoJump = function(sub, q, anchor){
     pick(sub || 'water');
     if(q != null && sub === 'water'){
@@ -503,228 +503,3 @@
   iChips.forEach(function(c){ c.addEventListener('click', function(){ iSel = c.dataset.it; paint(); }); });
   paint();
 })();
-
-/* ══════════════════ 4페이지 · 할인 · 승인 기준 (특별처리 승인 권한 · 임직원 할인 확인) ══════════════════
-   v125 — 사내 규정 조항·확인 멘트·승인 권한표는 공개 HTML 에 없습니다.
-   초대코드를 통과한 기기가 서버(secureData)에서 받아 온 rules 로 이 화면을 채웁니다. */
-(function(){
-  'use strict';
-  const sec = document.getElementById('isub-auth');
-  if(!sec) return;
-  const input = document.getElementById('authAmt');
-  const out = document.getElementById('authOut');
-  const who = document.getElementById('authWho');
-  const note = document.getElementById('authNote');
-  const cardsEl = document.getElementById('authCards');
-  const unitBtns = sec.querySelectorAll('.ac-u');
-  const quickBtns = sec.querySelectorAll('.ac-q');
-  const tierTagEl = document.getElementById('authTierTag');
-  const bannerEl = document.getElementById('authBanner');
-  const applyNoteEl = document.getElementById('authApplyNote');
-  const tierLock = document.getElementById('authTierLock');
-  const empTagEl = document.getElementById('authEmpTag');
-  const empLock = document.getElementById('authEmpLock');
-  const empBody = document.getElementById('authEmpBody');
-  const empRowsEl = document.getElementById('authEmpRows');
-  const empWarnEl = document.getElementById('authEmpWarn');
-  const empNoteEl = document.getElementById('authEmpNote');
-  const yesNoEl = document.getElementById('authYesNo');
-  const famEl = document.getElementById('authFam');
-  const quoteBtn = document.getElementById('authQuote');
-  const quoteLabelEl = document.getElementById('authQuoteLabel');
-  const quoteTextEl = document.getElementById('authQuoteText');
-
-  let TIERS = [];          /* 서버에서 받은 승인 권한 계단 */
-  let quoteText = '';
-  let unit = 'won';
-  let cards = [];
-
-  function esc(v){
-    return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){
-      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
-    });
-  }
-  function show(el, on){ if(el) el.hidden = !on; }
-
-  /* ── 서버에서 받은 규정으로 화면 채우기 ───────────────────────── */
-  function renderTiers(tiers){
-    TIERS = (tiers || []).map(function(t){
-      const max = (t.max == null) ? Infinity : Number(t.max);
-      return { role: String(t.role || ''), lim: String(t.lim || ''), max: max, range: String(t.range || '') };
-    });
-    cardsEl.innerHTML = TIERS.map(function(t, i){
-      return '<div class="acard" role="cell"><span class="ac-n">' + (i + 1) + '</span>' +
-        '<b class="ac-role">' + esc(t.role) + '</b><span class="ac-lim">' + esc(t.lim) + '</span></div>';
-    }).join('');
-    cards = Array.prototype.slice.call(cardsEl.querySelectorAll('.acard'));
-    show(cardsEl, TIERS.length > 0);
-    show(tierLock, TIERS.length === 0);
-  }
-
-  function applyRules(rules){
-    if(!rules){ return; }
-    if(rules.tiers && rules.tiers.length) renderTiers(rules.tiers);
-
-    if(rules.tierTag){ tierTagEl.textContent = rules.tierTag; show(tierTagEl, true); }
-    if(rules.banner){
-      bannerEl.innerHTML = '<span class="ib-ic" aria-hidden="true">!</span><span>' + rules.banner + '</span>';
-      show(bannerEl, true);
-    }
-    if(rules.applyNote){ applyNoteEl.innerHTML = rules.applyNote; show(applyNoteEl, true); }
-
-    if(rules.empRows && rules.empRows.length){
-      empRowsEl.innerHTML = rules.empRows.map(function(r){
-        return '<div class="ae-row">' +
-          '<span class="ae-k">' + esc(r.k) + (r.em ? '<em>' + esc(r.em) + '</em>' : '') + '</span>' +
-          '<span class="ae-v">' + (r.v || '') + '</span>' +
-          '<span class="ae-x">' + (r.x || '') + '</span></div>';
-      }).join('');
-    }
-    if(rules.empWarn && rules.empWarn.length){
-      empWarnEl.innerHTML = rules.empWarn.map(function(w){
-        return '<span' + (w.w ? ' class="w"' : '') + '>' + (w.t || '') + '</span>';
-      }).join('');
-    }
-    if(rules.quote){
-      quoteText = String(rules.quote);
-      quoteTextEl.textContent = quoteText;
-      if(rules.quoteLabel) quoteLabelEl.innerHTML = esc(rules.quoteLabel) + ' <em>눌러서 복사</em>';
-    }
-    if(rules.yesNo){
-      yesNoEl.innerHTML = '<span class="ayn-y"><b>예</b> ' + (rules.yesNo.y || '') + '</span>' +
-                          '<span class="ayn-n"><b>아니오</b> ' + (rules.yesNo.n || '') + '</span>';
-    }
-    if(rules.fam){
-      famEl.innerHTML = '<span class="af-k">' + esc(rules.fam.k || '') + '</span>' +
-                        '<span class="af-v">' + esc(rules.fam.v || '') + '</span>' +
-                        '<span class="af-x">' + esc(rules.fam.x || '') + '</span>';
-    }
-    if(rules.empNote){ empNoteEl.innerHTML = rules.empNote; }
-
-    if(rules.empTag){ empTagEl.textContent = rules.empTag; show(empTagEl, true); }
-    const got = !!(rules.empRows && rules.empRows.length);
-    show(empBody, got);
-    show(empLock, !got);
-    update();
-  }
-
-  function readFromSecure(){
-    const d = window.SecureData && window.SecureData.data;
-    if(d && d.rules) applyRules(d.rules);
-  }
-
-  /* ── 금액 → 승인권자 ─────────────────────────────────────────── */
-  function parse(){
-    let t = String(input.value || '').replace(/[\s,]/g, '');
-    if(!t) return null;
-    const hasMan = /만/.test(t);
-    t = t.replace(/만원?/g, '').replace(/원/g, '');
-    if(!/^\d+(?:\.\d+)?$/.test(t)) return null;
-    let n = parseFloat(t);
-    if(!isFinite(n)) return null;
-    n = hasMan ? n * 10000 : (unit === 'man' ? n * 10000 : n);
-    return Math.round(n);
-  }
-  function wonText(n){ return n.toLocaleString('ko-KR') + '원'; }
-
-  function update(){
-    const n = parse();
-    cards.forEach(c => c.classList.remove('on'));
-    if(!TIERS.length){
-      who.textContent = '-';
-      out.classList.remove('on');
-      note.textContent = '초대코드 인증 후 표시됩니다';
-      return;
-    }
-    if(n === null){
-      who.textContent = '-';
-      out.classList.remove('on');
-      note.textContent = '금액을 입력하면 바로 표시됩니다';
-      return;
-    }
-    let idx = TIERS.findIndex(t => n <= t.max);
-    if(idx < 0) idx = TIERS.length - 1;
-    const t = TIERS[idx];
-    who.textContent = t.role;
-    out.classList.add('on');
-    if(cards[idx]) cards[idx].classList.add('on');
-    note.textContent = wonText(n) + ' · ' + t.range;
-  }
-
-  input.addEventListener('input', update);
-  input.addEventListener('blur', () => {
-    const n = parse();
-    if(n === null) return;
-    input.value = unit === 'man' ? String(n / 10000) : n.toLocaleString('ko-KR');
-    update();
-  });
-
-  unitBtns.forEach(btn => btn.addEventListener('click', () => {
-    const next = btn.dataset.unit;
-    if(next === unit) return;
-    const n = parse();
-    unit = next;
-    unitBtns.forEach(b => {
-      const on = b.dataset.unit === unit;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    if(n !== null) input.value = unit === 'man' ? String(n / 10000) : n.toLocaleString('ko-KR');
-    update();
-  }));
-
-  quickBtns.forEach(btn => btn.addEventListener('click', () => {
-    const amt = parseInt(btn.dataset.won, 10) || 0;
-    input.value = unit === 'man' ? String(amt / 10000) : amt.toLocaleString('ko-KR');
-    update();
-  }));
-
-  /* 표준 응대 화법 — 눌러서 복사 (문구는 서버에서 받은 규정) */
-  function toast(msg){
-    const t = document.getElementById('toast');
-    if(!t) return;
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(t._t);
-    t._t = setTimeout(() => t.classList.remove('show'), 1600);
-  }
-  if(quoteBtn){
-    quoteBtn.addEventListener('click', () => {
-      if(!quoteText){ toast('초대코드 인증 후 복사할 수 있어요'); return; }
-      const done = () => toast('표준 응대 화법을 복사했어요');
-      if(navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(quoteText).then(done).catch(() => toast('복사가 막혔어요 — 길게 눌러 복사하세요'));
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = quoteText;
-        ta.setAttribute('readonly','');
-        ta.style.cssText = 'position:fixed;top:-1000px;left:0;opacity:0';
-        document.body.appendChild(ta);
-        ta.select();
-        let ok = false;
-        try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
-        document.body.removeChild(ta);
-        ok ? done() : toast('복사가 막혔어요 — 길게 눌러 복사하세요');
-      }
-    });
-  }
-
-  /* 처음 · 자료가 새로 올 때마다 서버 규정으로 채웁니다.
-     이 화면 스크립트는 사내 자료 로더(SecureData)보다 앞에서 실행되므로, 로더가 준비될 때까지
-     잠깐 기다렸다가 붙습니다(순서가 바뀌어도 규정이 비지 않게). */
-  var sdBound = false;
-  function bindSecure(tries){
-    if(sdBound) return;
-    if(window.SecureData && window.SecureData.onData){
-      sdBound = true;
-      readFromSecure();
-      window.SecureData.onData(readFromSecure);
-      return;
-    }
-    if((tries || 0) < 120) setTimeout(function(){ bindSecure((tries || 0) + 1); }, 50);
-  }
-  bindSecure(0);
-  update();
-})();
-
-

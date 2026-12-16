@@ -17,23 +17,23 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="똑똑수첩">
-<link rel="stylesheet" href="./css/app.css?v=v2227">
+<link rel="stylesheet" href="./css/app.css?v=v2228">
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
-<link rel="stylesheet" href="./css/v2.css?v=v2227">
+<link rel="stylesheet" href="./css/v2.css?v=v2228">
 
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
-<script src="./js/invite-head.js?v=v2227"></script>
+<script src="./js/invite-head.js?v=v2228"></script>
 <!-- INVITE-GATE:HEAD:END -->
 <!-- BRIDGE-TOKEN:HEAD:START — v122 · 런처가 넘긴 이번 설치의 로컬 브릿지(127.0.0.1:47391) 토큰 -->
-<script src="./js/bridge.js?v=v2227"></script>
+<script src="./js/bridge.js?v=v2228"></script>
 <!-- BRIDGE-TOKEN:HEAD:END -->
 </head>
 <body>
 
-<script src="./js/data.js?v=v2227"></script>
+<script src="./js/data.js?v=v2228"></script>
 <!-- v2211 — 알뜰폰 고객센터 36개 공용 데이터(01 계산기 배경 · 05 카드가 함께 씁니다) -->
-<script src="./js/mvno-data.js?v=v2227"></script>
+<script src="./js/mvno-data.js?v=v2228"></script>
 
 <!-- INVITE-GATE:START — 첫 화면 초대코드 잠금 (통과하면 html.iv-ok 로 숨겨집니다) -->
 <div id="inviteGate" role="dialog" aria-modal="true" aria-labelledby="ivTitle">
@@ -815,7 +815,6 @@
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="grade">달성률 기준</button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="imei"><span class="short">IMEI FAIL</span><span class="long">IMEI CLOUD FAIL</span></button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="qual">기술자격</button>
-        <button class="itab" type="button" role="tab" aria-selected="false" data-isub="auth">할인 · 승인 기준</button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="ops"><span class="short">통신사 비교</span><span class="long">통신사 비교 (SKT·KT·LG·알뜰폰)</span></button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="usim"><span class="short">유심 인식불가</span><span class="long">유심 인식불가 · 리젝코드</span></button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="pc" title="신규 PC변경 및 포멧"><span class="short">신규PC·포멧</span><span class="long">신규 PC변경 및 포멧</span></button>
@@ -1024,86 +1023,6 @@
             </div>
             <div class="q-note warn">*상위자격 취득시 기 지급된 금액 차감 후 지급*</div>
           </article>
-        </div>
-      </div>
-
-      <!-- 특별처리 할인 금액별 승인 권한 (v125 — 사내 규정 원문은 초대코드 인증 기기만 서버에서 받습니다) -->
-      <div class="isub scroll" id="isub-auth" role="tabpanel" aria-label="할인 · 승인 기준">
-        <header class="snps-head">
-          <div class="t"><span class="dot"></span>할인 · 승인 기준</div>
-          <span class="side aside">특별처리 · 임직원</span>
-        </header>
-
-        <div class="agrid">
-          <!-- 1) 특별처리 할인 승인 권한 -->
-          <section class="abox">
-            <div class="abox-h">
-              <span class="abox-n">1</span>
-              <h3>특별처리 할인 금액별 승인 권한</h3>
-              <span class="abox-tag" id="authTierTag" hidden></span>
-            </div>
-
-            <div class="ibanner" id="authBanner" hidden></div>
-
-            <div class="acalc">
-              <div class="ac-in">
-                <label class="ac-f" for="authAmt"><span>할인 금액</span>
-                  <input id="authAmt" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" spellcheck="false" placeholder="예: 50,000" aria-label="할인 금액">
-                </label>
-                <div class="ac-unit" role="group" aria-label="금액 단위">
-                  <button class="ac-u on" type="button" data-unit="won" aria-pressed="true">원</button>
-                  <button class="ac-u" type="button" data-unit="man" aria-pressed="false">만원</button>
-                </div>
-              </div>
-
-              <div class="ac-quick" role="group" aria-label="빠른 금액">
-                <button class="ac-q" type="button" data-won="30000">3만</button>
-                <button class="ac-q" type="button" data-won="100000">10만</button>
-                <button class="ac-q" type="button" data-won="500000">50만</button>
-                <button class="ac-q" type="button" data-won="1500000">150만</button>
-              </div>
-
-              <div class="ac-out" id="authOut" aria-live="polite">
-                <span class="ac-k">승인권자</span>
-                <b class="ac-v" id="authWho">-</b>
-                <span class="ac-note" id="authNote">금액을 입력하면 바로 표시됩니다</span>
-              </div>
-            </div>
-
-            <div class="acards" id="authCards" role="table" aria-label="특별처리 할인 금액별 승인 권한표"></div>
-
-            <div class="anote" id="authApplyNote" hidden></div>
-
-            <div class="alock" id="authTierLock">🔒 초대코드 인증 후 표시 — 사내 승인 권한표는 인증된 기기에서만 불러옵니다.</div>
-          </section>
-
-          <!-- 2) 임직원 할인 확인 절차 -->
-          <section class="abox">
-            <div class="abox-h">
-              <span class="abox-n">2</span>
-              <h3>임직원 할인 확인 절차</h3>
-              <span class="abox-tag" id="authEmpTag" hidden></span>
-            </div>
-
-            <div class="alock" id="authEmpLock">🔒 초대코드 인증 후 표시 — 사내 규정 조항·확인 멘트는 인증된 기기에서만 불러옵니다.</div>
-
-            <div id="authEmpBody" hidden>
-              <div class="ae-rows" id="authEmpRows"></div>
-
-              <div class="awarn" id="authEmpWarn"></div>
-
-              <button class="aquote" type="button" id="authQuote" aria-label="표준 응대 화법 복사">
-                <span class="aq-k" id="authQuoteLabel">표준 응대 화법 <em>눌러서 복사</em></span>
-                <span class="aq-t" id="authQuoteText"></span>
-              </button>
-
-              <div class="ayn" id="authYesNo"></div>
-
-              <div class="afam" id="authFam"></div>
-
-              <div class="anote" id="authEmpNote"></div>
-            </div>
-          </section>
         </div>
       </div>
 
@@ -3474,7 +3393,7 @@
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2227</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2228</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -3662,38 +3581,38 @@
   </div>
 </div>
 
-<script src="./js/about.js?v=v2227"></script>
+<script src="./js/about.js?v=v2228"></script>
 
 <div class="toast" id="toast" role="status"></div>
 <!-- v117 — 현장 타이머 종료 알림(화면 위쪽). 어느 탭에 있든 이 자리에 뜽니다. -->
 <div class="tm-toast" id="tmrToast" role="status" aria-live="assertive"><span class="tm-toast-tx" id="tmrToastTx"></span></div>
 
-<script src="./js/vendor-qrcode.js?v=v2227"></script>
+<script src="./js/vendor-qrcode.js?v=v2228"></script>
 
 <!-- UI-MOCK:START -->
-<script src="./js/ui-mock.js?v=v2227"></script>
+<script src="./js/ui-mock.js?v=v2228"></script>
 <!-- UI-MOCK:END -->
 
-<script src="./js/tab-order.js?v=v2227"></script>
+<script src="./js/tab-order.js?v=v2228"></script>
 <!-- v2.2.20 — 08 개인 MBO 안의 하위 탭 (🎯 개인 MBO · 📊 SNPS 목표) -->
-<script src="./js/mbo-sub.js?v=v2227"></script>
+<script src="./js/mbo-sub.js?v=v2228"></script>
 
-<script src="./js/core.js?v=v2227"></script>
-<script src="./js/mbo.js?v=v2227"></script>
-<script src="./js/info.js?v=v2227"></script>
+<script src="./js/core.js?v=v2228"></script>
+<script src="./js/mbo.js?v=v2228"></script>
+<script src="./js/info.js?v=v2228"></script>
 <!-- v149 — 05 유용한 정보 · 상황별 고객 응대 멘트 자판기 -->
-<script src="./js/ment.js?v=v2227"></script>
+<script src="./js/ment.js?v=v2228"></script>
 <!-- v2216 — 05 응대 멘트 위 · 상황별 멘트 1초 조립기 (태그 → 옆 창 멘트) -->
-<script src="./js/csment.js?v=v2227"></script>
-<script src="./js/calc.js?v=v2227"></script>
-<script src="./js/snps.js?v=v2227"></script>
-<script src="./js/schedule.js?v=v2227"></script>
-<script src="./js/info-data.js?v=v2227"></script>
-<script src="./js/qr.js?v=v2227"></script>
-<script src="./js/wifi.js?v=v2227"></script>
-<script src="./js/util.js?v=v2227"></script>
+<script src="./js/csment.js?v=v2228"></script>
+<script src="./js/calc.js?v=v2228"></script>
+<script src="./js/snps.js?v=v2228"></script>
+<script src="./js/schedule.js?v=v2228"></script>
+<script src="./js/info-data.js?v=v2228"></script>
+<script src="./js/qr.js?v=v2228"></script>
+<script src="./js/wifi.js?v=v2228"></script>
+<script src="./js/util.js?v=v2228"></script>
 <!-- v2.2.19 — 머리 [⋯ 더보기] 메뉴 여닫기(항목 버튼은 각자 원래 파일이 처리) -->
-<script src="./js/more.js?v=v2227"></script>
+<script src="./js/more.js?v=v2228"></script>
 <script>
 /* PWA */
 if('serviceWorker' in navigator){
@@ -3705,52 +3624,52 @@ if('serviceWorker' in navigator){
 
 
 
-<script src="./js/secure-data.js?v=v2227"></script>
-<script src="./js/protected.js?v=v2227"></script>
+<script src="./js/secure-data.js?v=v2228"></script>
+<script src="./js/protected.js?v=v2228"></script>
 
 <!-- INVITE-GATE:START — 초대코드 확인 · 잠금 해제 (서버 판정 · 파일로 열어도 동작) -->
-<script src="./js/invite-gate.js?v=v2227"></script>
+<script src="./js/invite-gate.js?v=v2228"></script>
 <!-- INVITE-GATE:END -->
 
-<script src="./js/visit-ping.js?v=v2227"></script>
+<script src="./js/visit-ping.js?v=v2228"></script>
 
-<script src="./js/receipt.js?v=v2227"></script>
+<script src="./js/receipt.js?v=v2228"></script>
 <!-- v226 — 원불 출력(원자재불량 육안검사 확인서) -->
-<script src="./js/wonbul.js?v=v2227"></script>
-<script src="./js/repair.js?v=v2227"></script>
+<script src="./js/wonbul.js?v=v2228"></script>
+<script src="./js/repair.js?v=v2228"></script>
 
 <!-- v135 — 모바일 한 손 퀵 뷰 (repair.js 의 단가표를 그대로 읽어 그립니다) -->
-<script src="./js/quickview.js?v=v2227"></script>
-<script src="./js/usimcode.js?v=v2227"></script>
-<script src="./js/wcharge.js?v=v2227"></script>
+<script src="./js/quickview.js?v=v2228"></script>
+<script src="./js/usimcode.js?v=v2228"></script>
+<script src="./js/wcharge.js?v=v2228"></script>
 <!-- v2214 — 05 위쪽 현장 즉답 도구: ⚡ 충전 판별 · 🌐 모델코드 판별 -->
-<script src="./js/kq.js?v=v2227"></script>
+<script src="./js/kq.js?v=v2228"></script>
 
-<script src="./js/plain-copy.js?v=v2227"></script>
-
-
-<script src="./js/parking.js?v=v2227"></script>
+<script src="./js/plain-copy.js?v=v2228"></script>
 
 
-<script src="./js/edu.js?v=v2227"></script>
-<script src="./js/memo.js?v=v2227"></script>
-<script src="./js/home.js?v=v2227"></script>
+<script src="./js/parking.js?v=v2228"></script>
 
-<script src="./js/search.js?v=v2227"></script>
+
+<script src="./js/edu.js?v=v2228"></script>
+<script src="./js/memo.js?v=v2228"></script>
+<script src="./js/home.js?v=v2228"></script>
+
+<script src="./js/search.js?v=v2228"></script>
 
 <!-- v139 — 통합검색 카드 안의 [📁 내 PC 폴더 검색] -->
-<script src="./js/pcfolder.js?v=v2227"></script>
+<script src="./js/pcfolder.js?v=v2228"></script>
 
 
-<script src="./js/keys.js?v=v2227"></script>
+<script src="./js/keys.js?v=v2228"></script>
 
 <!-- v138 — 위쪽 [접기] 버튼으로 탭 목록을 접고 펴기 · 홈/앱 정보의 [단축키 · 보안 안내] 카드 -->
-<script src="./js/fold.js?v=v2227"></script>
-<script src="./js/guide.js?v=v2227"></script>
-<script src="./js/newwin.js?v=v2227"></script>
+<script src="./js/fold.js?v=v2228"></script>
+<script src="./js/guide.js?v=v2228"></script>
+<script src="./js/newwin.js?v=v2228"></script>
 
 <!-- v177 — 내 데이터 동기화 (앱 정보 카드의 [⬆ 올리기]/[⬇ 내려받기]) -->
-<script src="./js/sync.js?v=v2227"></script>
+<script src="./js/sync.js?v=v2228"></script>
 
 <!-- v2211 — 01 계산기 · 폰 시트(전체/SKT/KT/LG U+ 칩 + 검색 + 탭하면 복사) -->
 <div class="nw-scrim" id="nwScrim"></div>
@@ -3775,7 +3694,7 @@ if('serviceWorker' in navigator){
   </div>
   <div class="nw-list" id="nwList" role="list"></div>
 </div>
-<script src="./js/mvno-bg.js?v=v2227"></script>
+<script src="./js/mvno-bg.js?v=v2228"></script>
 
 </body>
 </html>
