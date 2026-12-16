@@ -1,9 +1,9 @@
 /* 똑똑수첩 — 오프라인 캐시 */
-/* 2026-12-16 — v2.2.26(v2226): 02 예상수리비 갤럭시 탭 S8+(SM-X806N, SM-X808N) 모델 추가.
-   · 액정 반납 387,000 / 미반납 486,000 · 배터리 102,000 · 메인보드 128GB 660,000 / 256GB 472,000.
-   · data/repair-prices.json 에 두 모델을 SM-X800N 아래에 추가했고, 기존 125종 단가는 그대로입니다.
-   · 그 밖의 화면(홈·계산기·MBO·단가표)은 v2.2.25 그대로입니다 */
-const CACHE = 'sangrok-calc-v2226';
+/* 2026-12-17 — v2.2.27(v2227): 05 유용한 정보의 '서비스 용어집' 탭 제거.
+   · 탭 버튼·본문 패널·전용 스크립트(js/glossary.js)·전용 스타일·통합검색 연결을 뺐습니다.
+   · 예전 저장본(sangrokLastSubtab='glossary' 등)은 기본 화면으로 안전하게 정리됩니다.
+   · 다른 탭·검색·계산·단가표는 v2.2.26 그대로입니다 */
+const CACHE = 'sangrok-calc-v2227';
 /* v133 — 화면 코드를 역할별 모듈로 나눴습니다. 아래 CORE 가 하나라도 빠지면
    오프라인에서 그 화면만 비어 보입니다. index.html 의 <link>/<script> 순서와 같습니다. */
 const CORE = [
@@ -33,7 +33,6 @@ const CORE = [
   './js/more.js',
   './js/secure-data.js',
   './js/protected.js',
-  './js/glossary.js',
   './js/invite-gate.js',
   './js/visit-ping.js',
   './js/receipt.js',
@@ -135,7 +134,7 @@ self.addEventListener('message', event => {
   }
 });
 
-/* 데이터(JSON)는 네트워크 우선 — 새 단가·용어가 바로 반영되고, 끊기면 저장된 사본을 씁니다 */
+/* 데이터(JSON)는 네트워크 우선 — 새 단가가 바로 반영되고, 끊기면 저장된 사본을 씁니다 */
 function dataFirst(req) {
   return fetch(req, { cache: 'no-store' })
     .then(res => {

@@ -2748,8 +2748,8 @@
     .uc-ex b{font-size:17px}
   }
 
-  /* ===== GLOSSARY-SECURE:START ===== */
-  /* ══════════ 서브 탭 10개 · 좌우 폭이 좁으면 5개씩 2줄로 줄바꿈 (폰·미니창 공통) ══════════ */
+  /* ══════════ 서브 탭 14개 · 좌우 폭이 좁으면 5개씩 2줄로 줄바꿈 (폰·미니창 공통) ══════════ */
+
   @media (max-width:900px){
     .itabs{flex-wrap:wrap;gap:3px}
     .itab{flex:1 1 calc(20% - 3px);font-size:9.5px;padding:7px 2px}
@@ -2765,124 +2765,6 @@
     .itab{font-size:9px;letter-spacing:-.05em;padding:7px 1px}
   }
 
-  /* ══════════ [용어집] 잠금 화면 ══════════ */
-  #isub-glossary{gap:7px}
-  #isub-glossary .snps-head{padding:3px 2px 0}
-  .gl-lock{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 2px calc(20px + env(safe-area-inset-bottom))}
-  .gl-lock[hidden]{display:none!important}
-  .gl-lock-card{
-    width:100%;max-width:340px;text-align:center;
-    border:1px solid var(--line);background:var(--card);border-radius:18px;
-    padding:22px 18px 18px;
-    box-shadow:0 16px 36px -26px rgba(20,45,100,.6),var(--shadow);
-    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  }
-  .gl-lock-ic{font-size:25px;line-height:1;filter:drop-shadow(0 3px 6px rgba(30,86,196,.22))}
-  .gl-lock-t{margin-top:9px;font-size:13.5px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
-  .gl-lock-d{margin:6px 0 0;font-size:10.5px;line-height:1.6;font-weight:600;color:var(--ink-faint);word-break:keep-all}
-  .gl-form{margin-top:14px;display:flex;gap:6px}
-  .gl-pw{
-    flex:1 1 auto;min-width:0;height:44px;border-radius:12px;padding:0 10px;
-    text-align:center;letter-spacing:.42em;text-indent:.42em;
-    border:1px solid rgba(30,86,196,.24);background:#fff;color:var(--ink);
-    font:inherit;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;
-    -webkit-appearance:none;appearance:none;box-shadow:inset 0 1px 2px rgba(24,52,110,.05);
-  }
-  .gl-pw::placeholder{letter-spacing:.18em;text-indent:.18em;font-size:13px;font-weight:700;color:var(--ink-faint)}
-  .gl-pw:focus{outline:none;border-color:rgba(30,86,196,.7);box-shadow:0 0 0 3px rgba(30,86,196,.12)}
-  .gl-go{
-    flex:none;height:44px;padding:0 15px;border-radius:12px;border:0;cursor:pointer;
-    background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;
-    font:inherit;font-size:12.5px;font-weight:800;letter-spacing:-.01em;
-    box-shadow:0 7px 16px -11px rgba(30,86,196,.95);
-  }
-  .gl-go:active{transform:translateY(1px)}
-  .gl-msg{min-height:15px;margin-top:8px;font-size:10.5px;font-weight:800;letter-spacing:-.01em;color:var(--danger)}
-  .gl-msg.ok{color:var(--accent)}
-  .gl-msg .dots{display:inline-block;animation:gldots .9s infinite steps(1)}
-  @keyframes gldots{0%{opacity:.25}50%{opacity:1}100%{opacity:.25}}
-  .gl-lock.shake .gl-lock-card{animation:glshake .3s}
-  @keyframes glshake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-
-  /* ══════════ [용어집] 잠금 해제 후 · 검색·칩·카드/표·복사 ══════════ */
-  .gl-wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px}
-  .gl-wrap[hidden]{display:none!important}
-  .gl-lockbtn{
-    flex:none;height:23px;padding:0 9px;border-radius:8px;cursor:pointer;
-    border:1px solid rgba(30,86,196,.22);background:rgba(255,255,255,.9);color:var(--accent);
-    font:inherit;font-size:9.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;
-  }
-  .gl-hr{flex:none;display:flex;align-items:center;gap:6px}
-  .gl-hr .side{font-size:10px;font-weight:700;color:var(--ink-faint);white-space:nowrap}
-  .gl-lockbtn:active{background:rgba(30,86,196,.12)}
-  #glQ{
-    width:100%;height:38px;border-radius:11px;padding:0 32px 0 30px;
-    border:1px solid rgba(30,86,196,.22);background:rgba(255,255,255,.94);color:var(--ink);
-    font:inherit;font-size:12.5px;font-weight:700;letter-spacing:-.01em;
-    -webkit-appearance:none;appearance:none;box-shadow:inset 0 1px 2px rgba(24,52,110,.05);
-  }
-  #glQ::-webkit-search-cancel-button{display:none}
-  #glQ::placeholder{color:var(--ink-faint);font-weight:600;font-size:11px;letter-spacing:-.02em}
-  #glQ:focus{outline:none;border-color:rgba(30,86,196,.65);background:#fff;box-shadow:0 0 0 3px rgba(30,86,196,.12)}
-  .gl-bar{flex:none;display:flex;align-items:center;gap:6px}
-  .gl-bar .gl-hit{font-size:10px;font-weight:800;color:var(--ink-dim);letter-spacing:-.02em;white-space:nowrap}
-  .gl-view{
-    margin-left:auto;flex:none;height:24px;padding:0 9px;border-radius:8px;cursor:pointer;
-    border:1px solid rgba(30,86,196,.22);background:rgba(255,255,255,.9);color:var(--accent);
-    font:inherit;font-size:9.5px;font-weight:800;letter-spacing:-.02em;
-  }
-  .gl-view.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;border-color:transparent}
-  .gl-chips{flex:none;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:0 1px 1px}
-  .gl-chips::-webkit-scrollbar{display:none}
-  .gl-chip{
-    flex:none;height:23px;padding:0 8px;border-radius:999px;cursor:pointer;
-    border:1px solid rgba(30,86,196,.18);background:rgba(255,255,255,.82);color:var(--ink-dim);
-    font:inherit;font-size:9.5px;font-weight:800;letter-spacing:-.02em;
-  }
-  .gl-chip.on{background:rgba(30,86,196,.12);border-color:rgba(30,86,196,.45);color:var(--accent)}
-
-  .gl-list{display:flex;flex-direction:column;gap:6px}
-  .gl-group{
-    position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;
-    padding:5px 2px 3px;margin-top:1px;font-size:10px;font-weight:800;letter-spacing:.03em;
-    color:var(--accent);background:linear-gradient(180deg,rgba(247,250,254,.99),rgba(247,250,254,.9));
-  }
-  .gl-group::after{content:'';flex:1;height:1px;background:rgba(30,86,196,.16)}
-  .gl-group b{font-size:10.5px}
-  .gl-group span{color:var(--ink-faint);font-weight:700}
-
-  .gl-card{
-    display:block;width:100%;text-align:left;cursor:pointer;
-    border:1px solid var(--line);background:var(--card);border-radius:13px;
-    padding:8px 11px 9px;box-shadow:var(--shadow);color:var(--ink);font:inherit;
-    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-    transition:border-color .16s,transform .12s,background .16s;
-  }
-  .gl-card:active{transform:scale(.994);border-color:var(--accent-line);background:#fff}
-  .gl-h{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
-  .gl-t{font-size:13px;font-weight:800;letter-spacing:-.025em;word-break:keep-all}
-  .gl-t mark{background:rgba(255,214,102,.55);color:inherit;border-radius:3px;padding:0 1px}
-  .gl-d{margin-top:3px;font-size:11.5px;line-height:1.5;color:var(--ink-dim);white-space:pre-line;word-break:keep-all}
-  .gl-d mark{background:rgba(255,214,102,.55);color:inherit;border-radius:3px;padding:0 1px}
-  .gl-empty{padding:26px 10px;text-align:center;font-size:11.5px;font-weight:700;color:var(--ink-faint)}
-
-  .gl-list.table .gl-card{display:grid;grid-template-columns:minmax(0,.4fr) minmax(0,.6fr);gap:9px;border-radius:10px;padding:6px 9px 7px}
-  .gl-list.table .gl-h{align-items:flex-start}
-  .gl-list.table .gl-t{font-size:11.5px}
-  .gl-list.table .gl-d{margin-top:0;font-size:10.5px;line-height:1.42}
-
-  .gl-toast{
-    position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);
-    padding:8px 14px;border-radius:999px;background:rgba(16,32,64,.94);color:#fff;
-    font-size:11px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
-    opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:99;
-    box-shadow:0 10px 26px -14px rgba(0,0,0,.7);
-  }
-  .gl-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-  @media (min-width:760px){
-    #glQ{height:44px;font-size:13.5px}
-  }
-  /* ===== GLOSSARY-SECURE:END ===== */
 
   /* ===== INVITE-GATE:START ===== */
   /* 초대코드 잠금 — 잠긴 동안에는 계산기 본문(.shell)을 아예 그리지 않습니다 */
@@ -3112,7 +2994,7 @@
      · 카드 안 글씨는 keep-all + anywhere 로 360px에서도 잘리지·넘치지 않게 감쌉니다. */
   .isub, .isub *, .info, .info *, .qrp, .qrp *, .sch, .sch *, .snps, .snps *{min-width:0}
   .op-v p, .op-d, .op-x, .op-tag, .if-t, .us-v, .us-cv, .us-d, .us-note,
-  .q-v, .q-note, .ae-v, .ae-x, .aq-t, .anote, .gl-d, .gl-t,
+  .q-v, .q-note, .ae-v, .ae-x, .aq-t, .anote,
   .ic-name, .pit, .gc-f > span, .gc-k, .gv, .gnote, .hnote, .rvnote,
   .qc-t, .qc-d, .qm-desc, .res-note, .res-goal, details.formula p{
     word-break:keep-all;overflow-wrap:anywhere;
@@ -3338,26 +3220,6 @@
   .us-ck{font-size:11.5px;padding-top:2px;white-space:normal;line-height:1.35}
   .us-cv{font-size:13px;line-height:1.55}
   .us-x{font-size:12px;line-height:1.5;padding:6px 8px}
-
-  /* ── 04 서비스 용어집 ── */
-  .gl-hr .side{font-size:11px}
-  .gl-hit{font-size:11px}
-  #glQ{font-size:13.5px}
-  #glQ::placeholder{font-size:12px}
-  .gl-lockbtn,.gl-view{font-size:11px;height:26px}
-  .gl-chip{font-size:11px;height:27px;padding:0 9px}
-  .gl-group{font-size:11.5px}
-  .gl-group b{font-size:12.5px}
-  .gl-card{padding:9px 11px 10px}
-  .gl-t{font-size:14.5px}
-  .gl-d{font-size:13.5px;line-height:1.6;margin-top:4px}
-  .gl-empty{font-size:13px}
-  .gl-list.table .gl-card{padding:7px 9px 8px}
-  .gl-list.table .gl-t{font-size:12.5px}
-  .gl-list.table .gl-d{font-size:12.5px;line-height:1.5}
-  .gl-lock-t{font-size:15px}
-  .gl-lock-d{font-size:12.5px;line-height:1.65}
-  .gl-toast{font-size:12px}
 
   /* ── 05 유용한정보(QR) ── */
   .qr-sec b{font-size:12px}
@@ -3863,9 +3725,9 @@
   /* ══════════ v104 · 전체 결 정돈 ══════════
      페이지마다 조금씩 다르던 모서리(13~14px)·테두리 색·그림자를 한 값으로 맞춥니다.
      색이 있는 배너·강조 카드(.ibanner · .acard.on 등)는 그대로 둡니다. */
-  .panel,.icard,.qcard,.abox,.us-card,.dgo-sec,.edu-sec,.sec-sec,.op-card,.pc-card,.gl-card,
+  .panel,.icard,.qcard,.abox,.us-card,.dgo-sec,.edu-sec,.sec-sec,.op-card,.pc-card,
   .wm-card,.acard{border-color:var(--line);border-radius:14px}
-  .panel,.icard,.qcard,.abox,.us-card,.dgo-sec,.edu-sec,.sec-sec,.op-card,.pc-card,.gl-card{
+  .panel,.icard,.qcard,.abox,.us-card,.dgo-sec,.edu-sec,.sec-sec,.op-card,.pc-card{
     background:var(--card);box-shadow:var(--shadow)
   }
   /* 카드 제목·소제목 크기를 페이지마다 같은 눈금으로 */
@@ -4922,8 +4784,8 @@
     .mn-sub{display:none}
   }
   /* v223 — 가로 스크롤로 줄이는 건 '좁은 미니창'(폭 520 이하)에서만.
-     PC 창모드(폭 521 이상)에서 이 규칙이 걸리면 15개 탭이 한 줄에 늘어서며
-     오른쪽 5개(보안솔루션해제·워치번호공유·유심 각인·워치충전·용어집)가 잘려 안 보였습니다. */
+     PC 창모드(폭 521 이상)에서 이 규칙이 걸리면 14개 탭이 한 줄에 늘어서며
+     오른쪽 4개(보안솔루션해제·워치번호공유·유심 각인·워치충전)가 잘려 안 보였습니다. */
   @media (max-height:660px) and (max-width:520px){
     #page-info .itabs{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
       scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -4932,7 +4794,7 @@
     #page-info .itab.nav-2l{white-space:nowrap;line-height:1.1}
     #page-info .itab .nw{display:inline}
   }
-  /* v223 — PC 창모드에서 창 높이가 낮아도 15개 탭이 한눈에: 5열 × 3줄, 여백만 살짝 컴팩트하게 */
+  /* v223 — PC 창모드에서 창 높이가 낮아도 14개 탭이 한눈에: 5열 × 3줄, 여백만 살짝 컴팩트하게 */
   @media (max-height:660px) and (min-width:521px){
     #page-info .itabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:3px}
     #page-info .itab{padding:4px 2px}
@@ -10417,14 +10279,14 @@ window.__SB_DATA__ = {"repair-prices":[
 <script>
 
 /* ══════════════════ 데이터 로더 (v74 · v82) ══════════════════
-   큰 정적 데이터(예상수리비 · 방수 포인트)는 data/*.json 에서 불러옵니다. (용어집은 v123부터 서버 인증 내려받기)
+   큰 정적 데이터(예상수리비 · 방수 포인트)는 data/*.json 에서 불러옵니다.
    글자·가격 하나를 고쳐도 앱 전체(index.html)를 다시 받지 않아도 됩니다.
    · 단일 파일 배포본(상록센터_만능계산기.html)은 build_standalone.py 가 같은 내용을
      window.__SB_DATA__ 에 미리 넣어 두므로, 서버 없이 파일로 열어도 그대로 동작합니다.
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2226';
+  var VER = 'v2227';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -10658,7 +10520,6 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   <!-- ══════════ v127 · 전역 통합검색 (Ctrl+K) ══════════
        · 어느 탭에서든 [🔍 검색] 버튼 또는 Ctrl+K(Mac Cmd+K)로 열립니다.
        · 검색 대상: 02 예상수리비(모델·부품) · 09 업무교육자료 · 05 유용한 정보 · 00 내 메모 · 탭 이동
-         (05 서비스 용어집은 초대코드를 통과해 서버 자료를 받은 기기에서만 검색됩니다)
        · 최근 본 항목은 이 기기(localStorage sangteol.searchRecent.v1)에만 남습니다. -->
   <div class="gs" id="gsModal" hidden role="dialog" aria-modal="true" aria-label="통합검색">
     <div class="gs-box">
@@ -10670,7 +10531,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
       <div class="gs-top">
         <svg class="gs-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
         <input class="gs-q" id="gsQ" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search"
-               placeholder="모델명, 부품, 용어, 교육자료, 내 메모를 검색하세요…"
+               placeholder="모델명, 부품, 교육자료, 내 메모를 검색하세요…"
                aria-label="통합검색어" role="combobox" aria-expanded="true" aria-controls="gsRes" aria-autocomplete="list">
         <button class="gs-x" type="button" id="gsClear" aria-label="검색어 지우기">✕</button>
         <span class="gs-hit" id="gsHit">Ctrl+K</span>
@@ -11298,8 +11159,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="usimcode" title="유심트레이 각인 4글자로 기종 확인 (v211)"><span class="nw">유심 각인</span> <span class="nw">모델 확인</span></button>
         <!-- v222 — 워치 무선 충전 호환성 (충전기 17종 × 워치 5기종) -->
         <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="wcharge" title="워치 무선 충전 호환성 · 충전기 17종 × 워치 5기종"><span class="nw">🔋 워치</span><span class="nw">충전</span></button>
-        <!-- 새 유용한 정보 서브 탭은 이 줄 위에 추가 (서비스 용어집은 항상 맨 마지막 고정) -->
-        <button class="itab" type="button" role="tab" aria-selected="false" data-isub="glossary">서비스 용어집</button>
+        <!-- 새 유용한 정보 서브 탭은 이 줄 위에 추가 -->
       </nav>
 
       <!-- ══════════ v149 · 상황별 고객 응대 멘트 자판기 ══════════ -->
@@ -11581,7 +11441,6 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         </div>
       </div>
 
-      <!-- 새 유용한 정보 카드는 서비스 용어집 위에 추가 -->
       <!-- [통신사 비교] — 사내 공유 표 정리(실명 제외) -->
       <div class="isub scroll" id="isub-ops" role="tabpanel" aria-label="통신사 비교">
         <header class="snps-head">
@@ -13096,49 +12955,6 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         <div class="wc-legend" id="wcLegend" aria-label="충전 등급 안내"></div>
       </div>
 
-      <!-- GLOSSARY-SECURE:START -->
-      <!-- [용어집] 서비스 용어집 357개 — 초대코드 인증 기기만 서버(SecureData)에서 받아 표시(v123) -->
-      <div class="isub" id="isub-glossary" role="tabpanel" aria-label="서비스 용어집">
-
-        <!-- ① 초대코드 인증 대기 (v123 — 4자리 암호 없이 인증 기기만 서버에서 받습니다) -->
-        <div class="gl-lock" id="glLock">
-          <div class="gl-lock-card">
-            <div class="gl-lock-ic" aria-hidden="true">🔐</div>
-            <div class="gl-lock-t">사내 전용 · 초대코드 인증 후 자동으로 열립니다</div>
-            <p class="gl-lock-d">서비스 용어집 357개는 <b>초대코드를 통과한 기기</b>만 서버에서 받아 옵니다.<br>인증이 끝나면 잠시 뒤 자동으로 채워지고, 이 기기에는 사본이 남습니다.</p>
-            <button class="gl-go" type="button" id="glRetry">다시 불러오기</button>
-            <div class="gl-msg" id="glMsg" role="status" aria-live="polite"></div>
-          </div>
-        </div>
-
-        <!-- ② 잠금 해제 후 -->
-        <div class="gl-wrap" id="glWrap" hidden>
-          <header class="snps-head">
-            <div class="t"><span class="dot"></span>서비스 용어집 · 사내 전용</div>
-            <div class="gl-hr">
-              <span class="side" id="glCount"></span>
-              <button class="gl-lockbtn" type="button" id="glRelock" aria-label="용어집 잠금">🔒 잠금</button>
-            </div>
-          </header>
-
-          <div class="inf-search">
-            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-            <input id="glQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false"
-                   placeholder="용어 이름·설명으로 검색" aria-label="용어 검색">
-            <button class="inf-clear" type="button" id="glClear" aria-label="검색어 지우기">✕</button>
-          </div>
-
-          <div class="gl-bar">
-            <span class="gl-hit" id="glHit">전체</span>
-            <button class="gl-view" type="button" id="glView">표로 보기</button>
-          </div>
-
-          <div class="gl-chips" id="glChips"></div>
-
-          <div class="inf-list gl-list" id="glList" aria-live="polite"></div>
-        </div>
-      </div>
-      <!-- GLOSSARY-SECURE:END -->
     </div>
 
     <!-- ══ v2214 · ⚡ 초고속 충전(25W·45W) 판별 창 — 05 위쪽 [⚡ 충전 판별] 로 엽니다 ══ -->
@@ -13992,7 +13808,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2226</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2227</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -14041,7 +13857,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
           </div>
           <div class="gd-row">
             <dt><kbd>Ctrl</kbd>+<kbd>K</kbd></dt>
-            <dd><b>통합 검색</b> 열기 (모델·단가·자료·용어·내 메모)</dd>
+            <dd><b>통합 검색</b> 열기 (모델·단가·자료·내 메모)</dd>
           </div>
           <div class="gd-row">
             <dt><kbd>Esc</kbd></dt>
@@ -14184,7 +14000,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2226';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2227';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -14195,12 +14011,12 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.26 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.27 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '📱 갤럭시 탭 S8+ (SM-X806N, SM-X808N) 모델을 02 예상수리비에 추가했습니다',
-    '💡 액정 반납 387,000원 · 미반납 486,000원 · 배터리 102,000원 · 메인보드 128GB 660,000원 / 256GB 472,000원',
-    '🛡️ 기존 125종의 단가와 계산은 그대로입니다 — 두 모델 모두 액정·배터리·메인보드 128GB/256GB가 표시됩니다'
+    '🧹 05 유용한 정보의 서비스 용어집 탭을 화면에서 없앴습니다',
+    '💡 다른 탭과 통합검색·계산·단가표는 그대로이고, 예전에 쓰던 하위 탭 설정도 기본 화면으로 안전하게 열립니다',
+    '🔧 필요할 때 다시 되살릴 수 있도록 원래 화면과 기능은 그대로 보관해 두었습니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -17878,6 +17694,7 @@ var qrcode = function() {
 
   var prefs = null;
   var migrated = false;        /* v2.2.20 — 옛 'tab:snps' 시작 탭을 옮겼으면 저장본도 고칩니다 */
+  var cleaned = false;         /* v2.2.27 — 저장본에 남은 모르는 탭 ID(예: 제거된 서비스 용어집)를 버렸으면 저장본도 정리 */
 
   function defaultPrefs(){
     return { order: DEFAULT_ORDER.slice(), hidden: [], start: 'last' };
@@ -17888,7 +17705,8 @@ var qrcode = function() {
     var order = [];
     if(p && Object.prototype.toString.call(p.order) === '[object Array]'){
       p.order.forEach(function(id){
-        if(META[id] && order.indexOf(id) < 0) order.push(id);
+        if(META[id]){ if(order.indexOf(id) < 0) order.push(id); }
+        else cleaned = true;
       });
     }
     /* v126 — 저장된 순서에 없던 새 탭(홈)은 기본 자리(맨 앞)에 끼워 넣습니다.
@@ -17905,7 +17723,8 @@ var qrcode = function() {
     var hidden = [];
     if(p && Object.prototype.toString.call(p.hidden) === '[object Array]'){
       p.hidden.forEach(function(id){
-        if(META[id] && hidden.indexOf(id) < 0) hidden.push(id);
+        if(META[id]){ if(hidden.indexOf(id) < 0) hidden.push(id); }
+        else cleaned = true;
       });
     }
     var start = 'last';
@@ -17918,6 +17737,7 @@ var qrcode = function() {
            그 안의 📊 SNPS 목표 칸을 바로 열어 줍니다(저장본도 새 값으로 고쳐 둡니다). */
         if(sid === 'snps'){ sid = 'mbo'; window.__mboSubWant = 'snps'; migrated = true; }
         if(META[sid]) start = 'tab:' + sid;
+        else cleaned = true;
       }
     }
     /* v2.2.23 — 숨긴 탭은 순서 목록에서 빼고 「숨긴 탭」 칸에만 둡니다(옛 저장본도 이 모양으로 정리).
@@ -18398,7 +18218,7 @@ var qrcode = function() {
   });
 
   load();
-  if(migrated) save();          /* v2.2.20 — 옛 시작 탭(tab:snps)을 tab:mbo 로 한 번 고쳐 둡니다 */
+  if(migrated || cleaned) save();   /* v2.2.20 옛 시작 탭 · v2.2.27 모르는 탭 ID 를 한 번 고쳐 둡니다 */
   apply();
   window.__tabPrefs = {
     startTabId: startTabId,
@@ -18931,7 +18751,7 @@ var qrcode = function() {
 })();
 </script>
 <script>
-/* ══════════════════ 4페이지 · 유용한 정보 서브 탭 (방수 포인트·달성률·IMEI·기술자격·할인 승인 기준·용어집) ══════════════════ */
+/* ══════════════════ 4페이지 · 유용한 정보 서브 탭 (방수 포인트·달성률·IMEI·기술자격·할인 승인 기준) ══════════════════ */
 (function(){
   /* v2219 — 하위 메뉴 칩(.itab) 중 data-isub 가 있는 것만 서브 탭입니다.
      [⚡ 충전 판별] [🌐 모델코드] [💧 침수·방수] 칩은 창을 여는 도구라 data-isub 가 없어
@@ -18952,12 +18772,13 @@ var qrcode = function() {
     secunlock: document.getElementById('isub-secunlock'),
     watch: document.getElementById('isub-watch'),
     usimcode: document.getElementById('isub-usimcode'),
-    wcharge: document.getElementById('isub-wcharge'),
-    glossary: document.getElementById('isub-glossary')
+    wcharge: document.getElementById('isub-wcharge')
   };
   const SUB_KEY = 'sangrokLastSubtab';
   function readSub(){ try{ return localStorage.getItem(SUB_KEY) || ''; }catch(e){ return ''; } }
   function pick(name){
+    /* v2.2.27 — 서비스 용어집 탭 제거: 예전 저장본(sangrokLastSubtab='glossary')은
+       아래 기본값(water)으로 안전하게 정리됩니다. panels 에 다시 들어오면 그대로 열립니다. */
     if(!panels[name]) name = 'water';
     try{ localStorage.setItem(SUB_KEY, name); }catch(e){}
     tabs.forEach(t => {
@@ -18975,7 +18796,7 @@ var qrcode = function() {
   tabs.forEach(t => t.addEventListener('click', () => pick(t.dataset.isub)));
 
   /* ── v127 — 전역 통합검색(Ctrl+K): 하위 탭으로 바로 이동 ──
-     서버 자료(규정·용어집)는 이미 받아 둔 화면이 있을 때만 그 화면을 열어 줍니다. */
+     서버 자료(규정)는 이미 받아 둔 화면이 있을 때만 그 화면을 열어 줍니다. */
   window.__infoJump = function(sub, q, anchor){
     pick(sub || 'water');
     if(q != null && sub === 'water'){
@@ -24357,251 +24178,6 @@ window.Protected = (function(){
 })();
 </script>
 
-<script>
-
-/* ══════════════════ [용어집 v123] 검색 · 초성 필터 · 복사 ══════════════════
-   · 용어 원본은 이 파일에 없습니다. 초대코드를 통과한 기기만 서버(SecureData)에서 받습니다.
-   · 4자리 암호는 없앴습니다 — 초대코드 인증이 그 자리를 대신합니다(기기 1대 고정). */
-(function(){
-  'use strict';
-  /* ── DOM ── */
-  var lockEl  = document.getElementById('glLock');
-  var msgEl   = document.getElementById('glMsg');
-  var retryEl = document.getElementById('glRetry');
-  var wrapEl  = document.getElementById('glWrap');
-  var relockEl= document.getElementById('glRelock');
-  var listEl  = document.getElementById('glList');
-  var qEl     = document.getElementById('glQ');
-  var clearEl = document.getElementById('glClear');
-  var hitEl   = document.getElementById('glHit');
-  var cntEl   = document.getElementById('glCount');
-  var chipsEl = document.getElementById('glChips');
-  var viewEl  = document.getElementById('glView');
-  if(!lockEl || !listEl) return;
-
-  var DATA = null, activeGroup = null, tableMode = false;
-  var coll = new Intl.Collator('ko', {numeric:true, sensitivity:'base'});
-  var CHO = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
-  var SORTED = [];
-
-  /* ── 가나다/영문/숫자 그룹 ── */
-  function groupOf(term){
-    var c = term.trim().charAt(0);
-    if(/[0-9]/.test(c)) return {key:'0', label:'숫자', order:0};
-    if(/[A-Za-z]/.test(c)){ var L = c.toUpperCase(); return {key:L, label:L, order:2}; }
-    var code = c.charCodeAt(0);
-    if(code >= 0xAC00 && code <= 0xD7A3){
-      return {key:CHO[Math.floor((code - 0xAC00) / 588)], label:CHO[Math.floor((code - 0xAC00) / 588)], order:1};
-    }
-    return {key:'#', label:'기타', order:3};
-  }
-  function norm(s){ return (s || '').toLowerCase().replace(/\s+/g, ''); }
-  function esc(s){ return String(s).replace(/[&<>"]/g, function(m){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]; }); }
-  function hl(text, tokens){
-    var out = esc(text);
-    if(!tokens.length) return out;
-    tokens.forEach(function(tk){
-      if(!tk) return;
-      var re = new RegExp('(' + tk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig');
-      out = out.replace(re, '<mark>$1</mark>');
-    });
-    return out;
-  }
-  function groupCount(key){
-    var n = 0;
-    for(var i = 0; i < SORTED.length; i++) if(SORTED[i].g.key === key) n++;
-    return n;
-  }
-  function matchesGroup(d){
-    if(activeGroup === null) return true;
-    if(activeGroup === '__latin') return d.g.order === 2;
-    return d.g.key === activeGroup;
-  }
-
-  function buildChips(){
-    var counts = {}, latin = 0;
-    SORTED.forEach(function(d){
-      counts[d.g.key] = (counts[d.g.key] || 0) + 1;
-      if(d.g.order === 2) latin++;
-    });
-    var keys = Object.keys(counts).sort(function(a, b){
-      var ga = null, gb = null;
-      for(var i = 0; i < SORTED.length; i++){
-        if(SORTED[i].g.key === a && !ga) ga = SORTED[i].g;
-        if(SORTED[i].g.key === b && !gb) gb = SORTED[i].g;
-      }
-      return (ga.order - gb.order) || coll.compare(ga.label, gb.label);
-    });
-    var html = '<button class="gl-chip' + (activeGroup === null ? ' on' : '') + '" type="button" data-g="">전체 ' + SORTED.length + '</button>';
-    keys.forEach(function(k){
-      var g = null;
-      for(var i = 0; i < SORTED.length; i++) if(SORTED[i].g.key === k){ g = SORTED[i].g; break; }
-      if(g.order === 2) return;                 /* 영문은 A–Z 칩 하나로 묶음 */
-      html += '<button class="gl-chip' + (activeGroup === k ? ' on' : '') + '" type="button" data-g="' + esc(k) + '">'
-            + esc(g.label) + ' ' + counts[k] + '</button>';
-    });
-    html += '<button class="gl-chip' + (activeGroup === '__latin' ? ' on' : '') + '" type="button" data-g="__latin">A–Z ' + latin + '</button>';
-    chipsEl.innerHTML = html;
-  }
-
-  function render(){
-    if(!DATA) return;
-    var q = norm(qEl.value);
-    var tokens = q ? q.split(/\s+/) : [];
-    var rows = SORTED.filter(function(d){
-      if(!matchesGroup(d)) return false;
-      if(!tokens.length) return true;
-      var hay = norm(d.t) + '\u0001' + norm(d.d);
-      return tokens.every(function(tk){ return hay.indexOf(tk) !== -1; });
-    });
-
-    hitEl.textContent = (tokens.length || activeGroup !== null)
-      ? rows.length + '건 / 전체 ' + SORTED.length + '개'
-      : '전체 ' + SORTED.length + '개 용어 · 탭하면 복사';
-    cntEl.textContent = rows.length + '개';
-    clearEl.classList.toggle('on', !!qEl.value);
-
-    if(!rows.length){
-      listEl.innerHTML = '<div class="gl-empty">검색 결과가 없습니다.<br>다른 단어로 찾아보세요.</div>';
-      return;
-    }
-
-    var html = '', lastG = null;
-    rows.forEach(function(d){
-      if(d.g.key !== lastG){
-        lastG = d.g.key;
-        html += '<div class="gl-group"><b>' + esc(d.g.label) + '</b><span>' + groupCount(d.g.key) + '</span></div>';
-      }
-      html += '<button class="gl-card" type="button" data-i="' + SORTED.indexOf(d) + '">'
-            +   '<div class="gl-h"><span class="gl-t">' + hl(d.t, tokens) + '</span></div>'
-            +   '<div class="gl-d">' + hl(d.d, tokens) + '</div>'
-            + '</button>';
-    });
-    listEl.innerHTML = html;
-  }
-
-  /* ── 복사 · 토스트 ── */
-  var toastEl = document.createElement('div');
-  toastEl.className = 'gl-toast';
-  document.body.appendChild(toastEl);
-  var toastTimer = null;
-  function showToast(msg){
-    toastEl.textContent = msg;
-    toastEl.classList.add('on');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 1600);
-  }
-  function copyText(txt){
-    function fallback(){
-      var ta = document.createElement('textarea');
-      ta.value = txt; ta.setAttribute('readonly', '');
-      ta.style.cssText = 'position:fixed;left:-9999px;top:0';
-      document.body.appendChild(ta); ta.select();
-      try{ document.execCommand('copy'); showToast('복사했습니다 · 붙여넣기 하세요'); }catch(e){}
-      document.body.removeChild(ta);
-    }
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(function(){ showToast('복사했습니다 · 붙여넣기 하세요'); }, fallback);
-    } else { fallback(); }
-  }
-  listEl.addEventListener('click', function(e){
-    var card = e.target.closest ? e.target.closest('.gl-card') : null;
-    if(!card) return;
-    var d = SORTED[+card.dataset.i];
-    if(d) copyText(d.t + '\n' + d.d);
-  });
-
-  /* ── 화면 전환 ── */
-  function showLock(text, ok){
-    wrapEl.hidden = true;
-    lockEl.hidden = false;
-    msgEl.textContent = text || '';
-    msgEl.className = 'gl-msg' + (ok ? ' ok' : '');
-  }
-  function openWith(terms){
-    DATA = terms.map(function(p){ return {t: p[0], d: p[1]}; });
-    DATA.forEach(function(d){ d.g = groupOf(d.t); });
-    DATA.sort(function(a, b){
-      if(a.g.order !== b.g.order) return a.g.order - b.g.order;
-      if(a.g.key !== b.g.key) return coll.compare(a.g.label, b.g.label);
-      return coll.compare(a.t, b.t);
-    });
-    SORTED = DATA;
-    activeGroup = null; tableMode = false;
-    listEl.classList.remove('table');
-    viewEl.textContent = '표로 보기';
-    viewEl.classList.remove('on');
-    qEl.value = '';
-    msgEl.textContent = '';
-    msgEl.className = 'gl-msg';
-    lockEl.hidden = true;
-    wrapEl.hidden = false;
-    buildChips();
-    render();
-  }
-  function relock(){
-    DATA = null; SORTED = [];
-    listEl.innerHTML = ''; chipsEl.innerHTML = '';
-    showLock('닫았습니다 · 아래 <b>다시 불러오기</b>로 바로 열 수 있습니다', true);
-  }
-
-  /* ── 불러오기 ── */
-  function reasonText(e){
-    var r = (e && e.message) || '';
-    if(r === 'invalid' || r === 'already_used') return '초대코드가 유효하지 않습니다 · 담당자에게 문의해 주세요';
-    if(r === 'no_code' || r === 'no_api') return '초대코드를 통과하면 자동으로 열립니다';
-    if(r === 'nodata') return '서버에 자료가 아직 올라가지 않았습니다';
-    return '지금은 불러오지 못했습니다 · 잠시 뒤 다시 불러오기';
-  }
-  function useData(d){
-    if(d && d.terms && d.terms.length){ openWith(d.terms); return true; }
-    return false;
-  }
-  function load(manual){
-    if(!window.SecureData){
-      showLock('초대코드를 통과하면 자동으로 열립니다');
-      return;
-    }
-    if(!manual){
-      if(useData(SecureData.data)) return;         /* 이 기기에 받아 둔 사본이 있으면 바로 */
-      showLock('초대코드 인증을 확인하는 중입니다…');
-      SecureData.whenReady(function(d){
-        if(!useData(d)) showLock('아직 사내 자료를 받지 못했습니다 · <b>다시 불러오기</b>');
-      });
-      return;
-    }
-    showLock('서버에서 용어집을 불러오는 중입니다…', true);
-    SecureData.refresh(function(err, d){
-      if(!err && useData(d)){ showToast('용어집 ' + d.terms.length + '개를 불러왔습니다'); return; }
-      if(useData(SecureData.data)) return;          /* 새로 받기만 실패 — 사본이 있으면 그대로 */
-      showLock(reasonText(err));
-    });
-  }
-
-  retryEl.addEventListener('click', function(){ load(true); });
-  relockEl.addEventListener('click', relock);
-
-  qEl.addEventListener('input', render);
-  clearEl.addEventListener('click', function(){ qEl.value = ''; render(); qEl.focus(); });
-  chipsEl.addEventListener('click', function(e){
-    var chip = e.target.closest ? e.target.closest('.gl-chip') : null;
-    if(!chip) return;
-    activeGroup = chip.dataset.g || null;
-    buildChips(); render();
-    listEl.scrollTop = 0;
-  });
-  viewEl.addEventListener('click', function(){
-    tableMode = !tableMode;
-    listEl.classList.toggle('table', tableMode);
-    viewEl.textContent = tableMode ? '카드로 보기' : '표로 보기';
-    viewEl.classList.toggle('on', tableMode);
-  });
-
-  /* 처음 열 때: 사본이 있으면 바로, 없으면 잠금 안내 */
-  load(false);
-})();
-</script>
-
 <!-- INVITE-GATE:START — 초대코드 확인 · 잠금 해제 (서버 판정 · 파일로 열어도 동작) -->
 <script>
 
@@ -24875,7 +24451,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2226';
+  var PING_VER = 'v2227';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -34431,11 +34007,10 @@ window.VisitPing = (function(){
        예상수리비 : 모델명·모델코드·부품(배터리·액정·후면·메인보드·서브·옥타·데코) → 02 탭에서 그 모델·부품
        업무교육자료 : 휴대폰 기초 묶음 · 진단툴 · 로그분석 · 디버그 · 충전·급방전 → 그 자료로
        유용한 정보 : 방수·달성률·IMEI·기술자격·할인·통신사·알뜰폰·유심·PC·개발자 옵션·수리모드·워치
-                    + 서버에서 받아 둔 서비스 용어집(초대코드를 통과한 기기에서만)
        내 메모     : 제목·본문 → 그 메모를 바로 열기
        탭 이동     : 홈·계산기·타이머·발송 스케줄·SNPS·개인 MBO·주차 …
    · 검색은 이 기기 안에서만 돕니다 — 검색어를 서버로 보내지 않습니다.
-     사내 규정·용어집은 이미 받아 둔 기기에서만 검색되고, 인증 전에는 잠금 안내만 보입니다.
+     사내 규정은 이미 받아 둔 기기에서만 검색됩니다.
    · 최근 본 항목은 이 기기에만(localStorage sangteol.searchRecent.v1) 남습니다. */
 (function(){
   'use strict';
@@ -34724,7 +34299,7 @@ window.VisitPing = (function(){
     }
   }
 
-  /* ── 05 유용한 정보 (+ 서버에서 받은 용어집) ── */
+  /* ── 05 유용한 정보 ── */
   var INFO_SECS = [
     { sub:'water',     label:'방수 포인트',              keys:'방수 실링 지그 기밀 IP' },
     { sub:'grade',     label:'달성률 기준',              keys:'달성률 등급 ST 확정 표준' },
@@ -34738,13 +34313,8 @@ window.VisitPing = (function(){
     { sub:'secunlock', label:'보안솔루션해제 (수리모드)', keys:'보안솔루션 해제 수리모드 잠금 frp 녹스' },
     { sub:'watch',     label:'워치 번호공유',            keys:'워치 번호공유 원넘버 웨어러블' },
     { sub:'usimcode',  label:'유심 각인 모델 확인',       keys:'유심트레이 각인 모델코드 4글자 변환 fgca f731 플립5' },
-    { sub:'wcharge',   label:'워치 충전 호환성',           keys:'워치 무선 충전기 호환성 고속 일반 저속 미지원 ep-ol715 ep-or900 ep-p5400 ep-p6300 or825 magnet 배터리팩 eb-u2510 d2w smapp' },
-    { sub:'glossary',  label:'서비스 용어집',            keys:'용어집 용어 단어 사전' }
+    { sub:'wcharge',   label:'워치 충전 호환성',           keys:'워치 무선 충전기 호환성 고속 일반 저속 미지원 ep-ol715 ep-or900 ep-p5400 ep-p6300 or825 magnet 배터리팩 eb-u2510 d2w smapp' }
   ];
-  function secureTerms(){
-    var sd = window.SecureData && window.SecureData.data;
-    return (sd && sd.terms && sd.terms.length) ? sd.terms : null;
-  }
   /* 화면 글자는 한 번만 모아 둡니다(검색할 때마다 05 전체를 다시 읽지 않게).
      서버에서 사내 규정이 새로 오면 비워서 다음 검색에 다시 모읍니다. */
   var infoText = null;
@@ -34753,7 +34323,6 @@ window.VisitPing = (function(){
       infoText = {};
       for(var i = 0; i < INFO_SECS.length; i++){
         var s2 = INFO_SECS[i];
-        if(s2.sub === 'glossary') continue;
         var el2 = document.getElementById('isub-' + s2.sub);
         infoText[s2.sub] = el2 ? clean(el2.textContent).slice(0, 2000) : '';
       }
@@ -34767,7 +34336,6 @@ window.VisitPing = (function(){
     var i;
     for(i = 0; i < INFO_SECS.length; i++){
       var it = INFO_SECS[i];
-      if(it.sub === 'glossary' && !secureTerms()) continue;   /* 인증 전에는 잠금 안내만 */
       var text = infoTextOf(it.sub);
       var hay = it.label + ' ' + it.keys + ' ' + text;
       var s = matchScore(it.label, hay, q);
@@ -34778,21 +34346,6 @@ window.VisitPing = (function(){
                         : (text ? snippet(text, q) : it.keys.split(' ')[0] + ' …')),
                  act:'열기' });
       if(out.length > 60) break;
-    }
-    var terms = secureTerms();
-    if(terms){
-      var hits = [];
-      for(i = 0; i < terms.length; i++){
-        var t = terms[i];
-        var term = String((t && t[0]) || ''), desc = String((t && t[1]) || '');
-        var sc = matchScore(term, term + ' ' + desc, q);
-        if(sc >= 0) hits.push({ s:sc, i:i, t:term, d:desc });
-      }
-      hits.sort(function(a, b){ return a.s - b.s || a.i - b.i; });
-      for(i = 0; i < hits.length && i < 4; i++){
-        out.push({ kind:'info', sub:'glossary', key:'g-' + hits[i].i, q:hits[i].t,
-                   label:hits[i].t, stext:'서비스 용어집 · ' + snippet(hits[i].d, q), act:'용어 보기' });
-      }
     }
   }
 
@@ -34954,7 +34507,11 @@ window.VisitPing = (function(){
   function readRecent(){
     try{
       var a = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
-      return Object.prototype.toString.call(a) === '[object Array]' ? a : [];
+      if(Object.prototype.toString.call(a) !== '[object Array]') return [];
+      /* v2.2.27 — 서비스 용어집 제거: 예전 검색 기록에 남은 용어집 항목은 버리고 저장본도 정리합니다 */
+      var b = a.filter(function(x){ return !(x && x.kind === 'info' && x.sub === 'glossary'); });
+      if(b.length !== a.length){ try{ localStorage.setItem(RECENT_KEY, JSON.stringify(b)); }catch(e){} }
+      return b;
     }catch(e){ return []; }
   }
   function remember(it){
@@ -35012,7 +34569,6 @@ window.VisitPing = (function(){
     if(!rows.length){
       html = '<div class="gs-empty"><b>‘' + esc(clean(q)) + '’에 맞는 항목이 없습니다</b>' +
              '<span>배터리 · 액정 · 충전 · 해피콜 · 수리모드처럼 짧게 넣어 보세요</span></div>';
-      if(!secureTerms()) html += '<div class="gs-lock">서비스 용어집은 초대코드를 통과한 기기에서만 검색됩니다.</div>';
     }
     resEl.innerHTML = html;
     introEl.hidden = true;
@@ -35064,13 +34620,7 @@ window.VisitPing = (function(){
     }
     if(it.kind === 'info'){
       clickTab('info');
-      if(it.sub === 'glossary' && it.q){
-        if(window.__infoJump){ try{ window.__infoJump('glossary'); }catch(e){} }
-        setTimeout(function(){
-          var g = document.getElementById('glQ');
-          if(g){ g.value = it.q; try{ g.dispatchEvent(new Event('input')); }catch(e){} }
-        }, 40);
-      } else if(window.__infoJump){ try{ window.__infoJump(it.sub || 'water', null, it.anchor || ''); }catch(e){} }
+      if(window.__infoJump){ try{ window.__infoJump(it.sub || 'water', null, it.anchor || ''); }catch(e){} }
       return;
     }
     if(it.kind === 'memo'){

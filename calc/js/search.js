@@ -5,11 +5,10 @@
        예상수리비 : 모델명·모델코드·부품(배터리·액정·후면·메인보드·서브·옥타·데코) → 02 탭에서 그 모델·부품
        업무교육자료 : 휴대폰 기초 묶음 · 진단툴 · 로그분석 · 디버그 · 충전·급방전 → 그 자료로
        유용한 정보 : 방수·달성률·IMEI·기술자격·할인·통신사·알뜰폰·유심·PC·개발자 옵션·수리모드·워치
-                    + 서버에서 받아 둔 서비스 용어집(초대코드를 통과한 기기에서만)
        내 메모     : 제목·본문 → 그 메모를 바로 열기
        탭 이동     : 홈·계산기·타이머·발송 스케줄·SNPS·개인 MBO·주차 …
    · 검색은 이 기기 안에서만 돕니다 — 검색어를 서버로 보내지 않습니다.
-     사내 규정·용어집은 이미 받아 둔 기기에서만 검색되고, 인증 전에는 잠금 안내만 보입니다.
+     사내 규정은 이미 받아 둔 기기에서만 검색됩니다.
    · 최근 본 항목은 이 기기에만(localStorage sangteol.searchRecent.v1) 남습니다. */
 (function(){
   'use strict';
@@ -298,7 +297,7 @@
     }
   }
 
-  /* ── 05 유용한 정보 (+ 서버에서 받은 용어집) ── */
+  /* ── 05 유용한 정보 ── */
   var INFO_SECS = [
     { sub:'water',     label:'방수 포인트',              keys:'방수 실링 지그 기밀 IP' },
     { sub:'grade',     label:'달성률 기준',              keys:'달성률 등급 ST 확정 표준' },
@@ -312,13 +311,8 @@
     { sub:'secunlock', label:'보안솔루션해제 (수리모드)', keys:'보안솔루션 해제 수리모드 잠금 frp 녹스' },
     { sub:'watch',     label:'워치 번호공유',            keys:'워치 번호공유 원넘버 웨어러블' },
     { sub:'usimcode',  label:'유심 각인 모델 확인',       keys:'유심트레이 각인 모델코드 4글자 변환 fgca f731 플립5' },
-    { sub:'wcharge',   label:'워치 충전 호환성',           keys:'워치 무선 충전기 호환성 고속 일반 저속 미지원 ep-ol715 ep-or900 ep-p5400 ep-p6300 or825 magnet 배터리팩 eb-u2510 d2w smapp' },
-    { sub:'glossary',  label:'서비스 용어집',            keys:'용어집 용어 단어 사전' }
+    { sub:'wcharge',   label:'워치 충전 호환성',           keys:'워치 무선 충전기 호환성 고속 일반 저속 미지원 ep-ol715 ep-or900 ep-p5400 ep-p6300 or825 magnet 배터리팩 eb-u2510 d2w smapp' }
   ];
-  function secureTerms(){
-    var sd = window.SecureData && window.SecureData.data;
-    return (sd && sd.terms && sd.terms.length) ? sd.terms : null;
-  }
   /* 화면 글자는 한 번만 모아 둡니다(검색할 때마다 05 전체를 다시 읽지 않게).
      서버에서 사내 규정이 새로 오면 비워서 다음 검색에 다시 모읍니다. */
   var infoText = null;
@@ -327,7 +321,6 @@
       infoText = {};
       for(var i = 0; i < INFO_SECS.length; i++){
         var s2 = INFO_SECS[i];
-        if(s2.sub === 'glossary') continue;
         var el2 = document.getElementById('isub-' + s2.sub);
         infoText[s2.sub] = el2 ? clean(el2.textContent).slice(0, 2000) : '';
       }
@@ -341,7 +334,6 @@
     var i;
     for(i = 0; i < INFO_SECS.length; i++){
       var it = INFO_SECS[i];
-      if(it.sub === 'glossary' && !secureTerms()) continue;   /* 인증 전에는 잠금 안내만 */
       var text = infoTextOf(it.sub);
       var hay = it.label + ' ' + it.keys + ' ' + text;
       var s = matchScore(it.label, hay, q);
@@ -352,21 +344,6 @@
                         : (text ? snippet(text, q) : it.keys.split(' ')[0] + ' …')),
                  act:'열기' });
       if(out.length > 60) break;
-    }
-    var terms = secureTerms();
-    if(terms){
-      var hits = [];
-      for(i = 0; i < terms.length; i++){
-        var t = terms[i];
-        var term = String((t && t[0]) || ''), desc = String((t && t[1]) || '');
-        var sc = matchScore(term, term + ' ' + desc, q);
-        if(sc >= 0) hits.push({ s:sc, i:i, t:term, d:desc });
-      }
-      hits.sort(function(a, b){ return a.s - b.s || a.i - b.i; });
-      for(i = 0; i < hits.length && i < 4; i++){
-        out.push({ kind:'info', sub:'glossary', key:'g-' + hits[i].i, q:hits[i].t,
-                   label:hits[i].t, stext:'서비스 용어집 · ' + snippet(hits[i].d, q), act:'용어 보기' });
-      }
     }
   }
 
@@ -528,7 +505,11 @@
   function readRecent(){
     try{
       var a = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
-      return Object.prototype.toString.call(a) === '[object Array]' ? a : [];
+      if(Object.prototype.toString.call(a) !== '[object Array]') return [];
+      /* v2.2.27 — 서비스 용어집 제거: 예전 검색 기록에 남은 용어집 항목은 버리고 저장본도 정리합니다 */
+      var b = a.filter(function(x){ return !(x && x.kind === 'info' && x.sub === 'glossary'); });
+      if(b.length !== a.length){ try{ localStorage.setItem(RECENT_KEY, JSON.stringify(b)); }catch(e){} }
+      return b;
     }catch(e){ return []; }
   }
   function remember(it){
@@ -586,7 +567,6 @@
     if(!rows.length){
       html = '<div class="gs-empty"><b>‘' + esc(clean(q)) + '’에 맞는 항목이 없습니다</b>' +
              '<span>배터리 · 액정 · 충전 · 해피콜 · 수리모드처럼 짧게 넣어 보세요</span></div>';
-      if(!secureTerms()) html += '<div class="gs-lock">서비스 용어집은 초대코드를 통과한 기기에서만 검색됩니다.</div>';
     }
     resEl.innerHTML = html;
     introEl.hidden = true;
@@ -638,13 +618,7 @@
     }
     if(it.kind === 'info'){
       clickTab('info');
-      if(it.sub === 'glossary' && it.q){
-        if(window.__infoJump){ try{ window.__infoJump('glossary'); }catch(e){} }
-        setTimeout(function(){
-          var g = document.getElementById('glQ');
-          if(g){ g.value = it.q; try{ g.dispatchEvent(new Event('input')); }catch(e){} }
-        }, 40);
-      } else if(window.__infoJump){ try{ window.__infoJump(it.sub || 'water', null, it.anchor || ''); }catch(e){} }
+      if(window.__infoJump){ try{ window.__infoJump(it.sub || 'water', null, it.anchor || ''); }catch(e){} }
       return;
     }
     if(it.kind === 'memo'){
