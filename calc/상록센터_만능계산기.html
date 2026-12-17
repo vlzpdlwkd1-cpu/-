@@ -10614,7 +10614,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2244';
+  var VER = 'v2245';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -14262,7 +14262,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2244</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2245</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -14454,7 +14454,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2244';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2245';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -14465,15 +14465,12 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.44 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.45 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🔍 <b>슬림바 검색창에 낱말을 쳐도 큰 창으로 안 튀어나갑니다</b> — 모델명(s928)·유심각인(FGCA) 말고 <b>케어플러스 · 주차 · 방수 · 응대 멘트</b> 같은 말을 넣고 Enter 를 치면, 예전처럼 바가 사라지고 통합검색 창이 펼쳐졌습니다. 이제 [🔍 검색] 단추와 똑같이 <b>바로 아래 패널</b>에 결과가 열립니다',
-    '🪟 <b>바는 그대로, 아래로만 늘어납니다</b> — 통합검색 패널(높이 460)이 한 줄 바 밑에 바로 열리고, 넣은 낱말로 결과를 그 자리에서 보여 줍니다(결과를 누르면 그때만 큰 창에서 엽니다)',
-    '⌨️ <b>패널이 열린 채로 이어 치는 글자도 바로 찾습니다</b> — 바의 찾기 칸에 다음 낱말을 넣으면 패널이 접혔다 다시 열리지 않고 그 자리에서 결과만 바뀝니다',
-    '↩️ <b>Esc 면 내 폭·자리의 32px 한 줄 바로 돌아옵니다</b> — 동시에 커서도 바의 찾기 칸으로 돌아옵니다(사라진 입력칸이 커서를 쥐고 있어 글자가 안 들어가던 문제)',
-    '💰 <b>모델명(s928)은 부품별 수리비 · 유심각인(FGCA)은 변환 결과 그대로</b> — 이번 판은 검색창의 낱말 검색 길만 바꿨습니다',
-    '🪟 <b>바 끝 [—] 최소화 · [□] 큰 창 · [✕] 숨기기 · 끌기 · 폭 960px 은 그대로</b> — 통합검색 패널의 높이(460)도 [🔍 검색] 단추로 열 때와 같습니다'
+    '🧾 <b>04 유용한 정보를 처음 열어도 첫 화면이 바로 보입니다</b> — 새로 설치한 PC·폰, 기기를 바꾼 뒤, 사이트 데이터를 지운 뒤처럼 <b>이 기기에 기억된 서브 탭이 없을 때</b> 하위 메뉴 칸만 보이고 아래가 텅 비어 있던 문제를 고쳤습니다',
+    '💬 <b>처음이면 [응대 멘트]가 열려 있습니다</b> — 칩에서 이미 골라진 것으로 보이던 그 화면입니다. 방수 포인트·달성률 기준 같은 다른 칸은 예전처럼 누르면 열리고, 마지막에 보던 칸은 그대로 기억합니다',
+    '🪟 <b>02·03·05~09 탭과 슬림바·2분할·미니창은 그대로</b> — 바 끝 [—] 최소화 · [□] 큰 창 · [✕] 숨기기, 폭 960 슬림바, 2분할 작업대 모두 예전 그대로입니다. 이번 판은 04 첫 화면 한 곳만 손봤습니다(단가표·금액·동기화·런처 파일 변화 없음)'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -21628,7 +21625,10 @@ var qrcode = function() {
   /* 옛 '#tel' 링크로 들어오면 통신사 비교 탭을 펼칩니다 */
   if(window.__startSubtab) pick(window.__startSubtab);
   else if(/^#(tel|call|tab6|6)$/.test(location.hash)) pick('ops');
-  else { const s = readSub(); if(s) pick(s); }   /* 마지막에 보던 서브 탭 */
+  /* v2.2.45 — 처음 여는 기기(저장값 없음)에는 .on 이 붙은 패널이 하나도 없어,
+     칩은 '응대 멘트'가 골라진 채인데 아래가 텅 비어 있었습니다(새로 설치한 동료·기기 교체·사이트 데이터 삭제).
+     저장값이 없으면 맨 앞 칩(응대 멘트)을 열어 둡니다. */
+  else { const s = readSub(); pick(s || 'ment'); }   /* 마지막에 보던 서브 탭 · 처음이면 응대 멘트 */
 })();
 
 /* ══════════════════ 4페이지 · 개발자 옵션 검색 (v96) — 항목·섹션 즉시 필터 ══════════════════ */
@@ -27046,7 +27046,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2244';
+  var PING_VER = 'v2245';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
