@@ -10614,7 +10614,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2241';
+  var VER = 'v2242';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -14261,7 +14261,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2241</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2242</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -14453,7 +14453,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2241';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2242';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -14464,15 +14464,14 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.41 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.42 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🚀 <b>슬림바를 끌 때 더는 덜덜 떨리지 않습니다</b> — 런처 v111. 마우스를 누른 순간 딱 한 번만 런처에 알리고, 그 뒤로는 런처가 15ms 간격으로 커서를 따라가 창을 옮깁니다(HTTP 왕복 0ms · Windows 창 끄는 느낌)',
-    '📌 <b>[📌 항상 위 고정]</b> — 기본으로 켜져 있어 eZone 을 클릭해도 한 줄 바가 뒤로 숨지 않습니다. 누르면 꺼지고, 고른 상태는 다음에도 그대로입니다',
-    '⚡🔍📝 <b>퀵뷰 · 검색 · 메모도 바 아래에서 바로</b> — 큰 창으로 튕기지 않고 바로 아래에 펼쳐집니다(기종 검색·부품 수리비·삼케플·안내 복사 / 통합검색 결과 / 빠른 메모 작성). Esc 를 누르면 내 폭·자리의 한 줄 바로 돌아옵니다',
-    '🎨 <b>슬림바를 파스텔 톤으로 다듬었습니다</b> — 뒤 eZone 화면이 비쳐 탁해 보이지 않게 불투명 배경으로 바꾸고, 맨 왼쪽 📒 똑똑수첩 배지와 위쪽 흰 여백도 바로잡았습니다',
-    '↔️ <b>기본 폭 960px(최대 1150px)</b> — 오른쪽 긴급메시지 앞까지 넓게 쓰고, 모든 단추가 여유 있게 한 줄에 들어갑니다. 단추에 마우스만 올려도 정확한 이름이 뜹니다',
-    '🧩 바 끝의 <b>[—] 최소화</b> · <b>[□] 큰 창</b> · <b>[✕] 숨기기</b>는 그대로 — 숨김이 다 버리면 바탕화면 아이콘을 다시 더블클릭하면 보던 모드 그대로 돌아옵니다'
+    '🫥 <b>[✕] 숨기면 화면에 하얀 빈 사각형이 남던 문제를 고쳤습니다</b> — 런처 v112. 슬림바 [✕]를 누르면 창은 숨는데 Edge 가 마지막 화면을 계속 그려 흰 사각형이 남았습니다',
+    '🧹 <b>숨길 때 창을 제대로 닫아 둡니다</b> — 창을 잘라내던 영역을 먼저 풀고, Windows 에게 "이 창은 그리지 마라"를 함께 알린 뒤 숨깁니다(멈춘 화면이 남지 않음)',
+    '⏱️ <b>숨은 창은 감시하지 않습니다</b> — 0.8초마다 창 모양을 다시 잡던 감시 타이머가 숨은 동안에는 아무것도 하지 않게 막았습니다(흰 잔상이 다시 살아나던 원인)',
+    '↩️ <b>다시 열면 보던 모드 그대로</b> — 슬림바였으면 한 줄 바 모양과 [📌] 항상 위까지 그대로 되살아납니다. 바탕화면 아이콘을 더블클릭하면 됩니다',
+    '📌 <b>[📌 항상 위]·끌기·폭 960px 은 그대로</b> — v2.2.41 의 슬림바 조작과 바 끝 <b>[—] 최소화</b> · <b>[□] 큰 창</b> · <b>[✕] 숨기기</b> 단추는 그대로이고, 이번 판은 숨기기만 고쳤습니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -26852,7 +26851,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2241';
+  var PING_VER = 'v2242';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
