@@ -2,8 +2,8 @@
    머리의 [▬ 슬림바] 로 켭니다. 켜지면 body.hud-on 이 붙고, .shell 안의 화면(머리·탭·본문)은
    잠시 숨긴 채 한 줄 바(#hudBar)만 남습니다 — eZone 메뉴를 가리지 않는 높이(36px)입니다.
 
-   · PC 위젯(런처 v104)에서는 위젯 창 자체도 '안쪽 화면'이 설정한 폭(520~900, 기본 700)×36 이 되게
-     줄어듭니다 (POST http://127.0.0.1:47391/win/mode {mode:'hud', width:N}).
+   · PC 위젯(런처 v110)에서는 위젯 창 자체도 '안쪽 화면'이 설정한 폭(520~900, 기본 820)×32 이 되게
+     줄어듭니다 (POST http://127.0.0.1:47391/win/mode {mode:'hud', width:N, height:H, innerH, outerH, dpr}).
      브라우저에서는 창 크기는 그대로 두고 화면 안에 한 줄 바만 뜹니다.
    · 되돌리기 세 가지 — [⤢ 원복] · 바 빈 곳 더블클릭 · Esc. 셋 다 즉시 원래 화면으로 돌아갑니다.
    · 바의 바로가기 단추는 먼저 원복(창 크기까지 복원)한 뒤 그 기능을 엽니다.
@@ -14,7 +14,7 @@
    ── v2234 슬림바 커스텀 (바 오른쪽 [⚙] · localStorage 'sangrokHudConfig')
      ① 표시할 정보: 📦 발송 마감 · 📌 메모 수 (각각 켜고 끄기)
      ② 바로가기 단추: 열 가지 중 원하는 것만, 원하는 순서로 (기본 ⚡퀵뷰 · 🔍검색 · 📝메모)
-     ③ 가로 폭: 520~900px (기본 700) — 웹 바와 PC 위젯 창 폭에 함께 반영
+     ③ 가로 폭: 520~900px (기본 820) — 웹 바와 PC 위젯 창 폭에 함께 반영
      ④ 처음부터 슬림바로 시작 (기본 꺼짐)
    · 값은 이 기기의 localStorage 에만 남습니다(서버로 보내지 않음).
    · PC 위젯 없이(폰·브라우저)에서도 그대로 동작합니다 — 창 크기만 그대로일 뿐입니다.
@@ -61,6 +61,17 @@
         · 창 폭이 바뀌면(resize) 그 값을 재서 저장하고, 설정의 '가로 폭'과 따로 기억합니다.
         · 결과 패널을 펼칠 때도 설정 기본값(700)이 아니라 그 폭 그대로 아래로만 늘어납니다.
         · 자리(x·y)는 런처가 바 높이일 때의 자리만 기억합니다(런처 v107).
+   ── v2240 · Edge 앱 창 타이틀바에 가려 한 줄 바가 안 보이던 문제 (런처 v110)
+     ① 승규 님 12-17 사진: 슬림바를 켜면 Edge 가 클라이언트 맨 위에 그리는 자기 타이틀바
+        (『똑똑수첩 — □ ✕』)만 남고, 우리 검색창·단추 줄은 아래로 밀려 전부 잘려 나갔습니다.
+        · 이제 창 모드를 보낼 때 화면이 '내 안쪽 높이(innerH) · 창 바깥 높이(outerH) · 배율(dpr)'을
+          함께 보내고, 런처는 그 차이(Edge 타이틀바 두께)만큼 창을 크게 잡은 뒤 창 영역으로
+          위쪽을 잘라냅니다 — 화면에는 오직 웹 영역(한 줄 바)만 남습니다.
+        · 런처가 창을 바꾼 뒤 '안쪽 높이'가 요청한 값(32·220·420)과 3px 넘게 다르면
+          한 번 더 맞춥니다(화면 배율·확대가 달라도 높이가 정확해집니다).
+     ② 슬림바 기본 가로 폭을 700 → 820 으로 넓혔습니다(승규 님 "긴급메시지까지 와도 되니까").
+        · 이미 700 으로 저장된 기기 중 '한 번도 폭을 만지지 않은 것'(700 그대로)만 820 으로
+          한 번 올립니다(wv 표식) — 580·900 처럼 직접 고른 폭은 그대로 둡니다.
 */
 (function(){
   var bar = document.getElementById('hudBar');
@@ -73,9 +84,9 @@
   var CFG_KEY = 'sangrokHudConfig';       /* v2234 — 슬림바 커스텀 값 */
   var STATE_URL = 'http://127.0.0.1:47391/win/state';   /* v2237 — 런처 연결·버전 진단 */
   var UPD_URL   = 'http://127.0.0.1:47391/win/update';  /* v2237 — 런처 업데이트 확인(POST) */
-  var LVER_MIN  = 109;                    /* v2239 — 이 화면이 기대하는 런처 버전(v109: 실패 이유 표시 · 호환용 런처) */
+  var LVER_MIN  = 110;                    /* v2240 — 이 화면이 기대하는 런처 버전(v110: Edge 타이틀바 잘라내기) */
   var MINI_MAX_W = 440;                   /* 이보다 좁았으면 원복도 미니창으로 */
-  var W_MIN = 520, W_MAX = 900, W_DEF = 700;   /* 바 가로 폭 범위(런처와 같은 값) */
+  var W_MIN = 520, W_MAX = 900, W_DEF = 820;   /* v2240 — 바 가로 폭 범위·기본값(런처와 같은 값) */
   var UW_MIN = 320, UW_MAX = 1600;             /* v2237 — 사용자가 마지막으로 맞춰 둔 바 폭 범위(재는 값) */
 
   /* ── 바로가기 정의 (바에 쓰는 짧은 이름 / 설정 창에 쓰는 이름) ── */
@@ -92,7 +103,9 @@
     { id: 'usimcode', em: '📱',  tx: '유심',   name: '📱 09 유심 각인' }
   ];
   var BTN_BY = {};
-  var DEF = { showDl: false, showMemo: false, btns: ['qv', 'gs', 'memo'], width: W_DEF, userW: 0, start: false };
+  /* v2240 — 폭 기본값 세대 표식. 1 = 700 시절, 2 = 820 시절(지금) */
+  var CFG_WV = 2;
+  var DEF = { showDl: false, showMemo: false, btns: ['qv', 'gs', 'memo'], width: W_DEF, userW: 0, start: false, wv: CFG_WV };
   /* 단추 id — data-hb 값과 마크업 id 의 짝 (BTN_BY 는 설정을 읽기 전에 먼저 채웁니다) */
   var DOM_ID = {
     qv: 'hbQv', gs: 'hbGs', memo: 'hbMemoBtn', calc: 'hbCalc', timer: 'hbTimer',
@@ -151,10 +164,12 @@
       btns: [],
       width: num(o.width, W_MIN, W_MAX),
       userW: num(o.userW, UW_MIN, UW_MAX),
-      start: !!o.start
+      start: !!o.start,
+      wv: num(o.wv, 0, 99)
     };
     if(!isFinite(c.width)) c.width = W_DEF;
     if(!isFinite(c.userW)) c.userW = 0;
+    if(!isFinite(c.wv)) c.wv = 0;
     var arr = (Object.prototype.toString.call(o.btns) === '[object Array]') ? o.btns : null;
     var seen = {};
     if(arr){
@@ -170,7 +185,18 @@
   function readCfg(){
     var raw = null;
     try{ raw = JSON.parse(localStorage.getItem(CFG_KEY) || 'null'); }catch(e){ raw = null; }
-    return normCfg(raw);
+    var c = normCfg(raw);
+    /* v2240 — 기본 폭이 700 → 820 으로 넓어졌습니다(승규 님 "긴급메시지까지 와도 되니까").
+       저장값이 '옛 기본값 700 그대로'면 한 번만 820 으로 올립니다.
+       580·900 처럼 직접 고른 폭은 건드리지 않습니다. */
+    if(raw && typeof raw === 'object' && c.wv < CFG_WV){
+      if(c.width === 700) c.width = W_DEF;
+      if(c.userW === 700) c.userW = W_DEF;
+      c.wv = CFG_WV;
+      try{ localStorage.setItem(CFG_KEY, JSON.stringify(c)); }catch(e){}
+    }
+    c.wv = CFG_WV;
+    return c;
   }
   function saveCfg(){
     try{ localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); }catch(e){}
@@ -316,7 +342,7 @@
   /* ── 런처에 창 모드 전환 요청
         hud → 창 안쪽 설정 폭 × 높이(v2235 height: 결과 패널이면 220·420, 슬림바면 32)
         full·mini → 그 모드의 원래 크기 ── */
-  function askLauncher(mode, h){
+  function askLauncher(mode, h, calib){
     return new Promise(function(resolve){
       if(!window.fetch){ resolve(null); return; }
       var ctrl = null;
@@ -325,20 +351,56 @@
       var hdr = window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' })
                                      : { 'Content-Type': 'application/json' };
       var body = { mode: mode };
+      var wantH = 0;
       if(mode === 'hud'){
         /* v2237 — 설정 기본값이 아니라 '내가 마지막으로 맞춰 둔 폭'. 런처가 받는 범위(520~900)로만 보냅니다 */
         body.width = Math.max(W_MIN, Math.min(W_MAX, hudWidth()));
         var hh = num(h, H_BAR, 640);   /* v2235 — 결과 패널 높이(32 ~ 640, 기본 32) */
-        body.height = isFinite(hh) ? hh : H_BAR;
+        wantH = isFinite(hh) ? hh : H_BAR;
+        body.height = wantH;
+        /* v2240 — Edge 앱 창이 클라이언트 맨 위에 그리는 자기 타이틀바 높이를 재도록
+           지금 화면의 안쪽 높이·바깥 높이·배율을 함께 보냅니다(런처 v110 이 위쪽을 잘라냅니다). */
+        body.innerH = Math.round(window.innerHeight || 0);
+        body.outerH = Math.round(window.outerHeight || 0);
+        body.dpr = Math.round((window.devicePixelRatio || 1) * 100) / 100;
+        if(calib) body.calib = 1;      /* 높이 되맞춤 요청(한 번만) */
         wLockT = Date.now() + 900;     /* 이 요청으로 바뀌는 폭은 '사용자가 맞춘 폭'으로 재지 않습니다 */
       }
       var opt = { method: 'POST', headers: hdr, body: JSON.stringify(body) };
       if(ctrl) opt.signal = ctrl.signal;
       fetch(MODE_URL, opt)
         .then(function(res){ if(timer) clearTimeout(timer); return (res && res.ok) ? res.json() : null; })
-        .then(function(j){ resolve((j && j.ok) ? j : null); })
+        .then(function(j){
+          resolve((j && j.ok) ? j : null);
+          /* v2240 — 창을 바꾼 뒤 '안쪽 높이'가 요청값과 3px 넘게 다르면 한 번 더 맞춥니다.
+             (화면 배율·Edge 확대가 달라도 슬림바 32px·결과 패널 420px 이 정확해집니다) */
+          if(mode === 'hud' && !calib && wantH) refitHudHeight(wantH);
+        })
         .catch(function(){ if(timer) clearTimeout(timer); resolve(null); });
     });
+  }
+
+  /* v2240 — 요청한 높이와 실제 안쪽 높이가 다르면 그 비율만큼 다시 요청합니다(한 번만).
+     · 런처가 창을 옮기고 나서 화면이 다시 그려질 틈을 조금 준 뒤에 잽니다.
+     · 많이 어긋나면(창이 아직 안 바뀌었을 수 있음) 조금 기다렸다 다시 재고, 그래도 이상하면
+       건드리지 않습니다 — 32px 짜리 창에 420px 패널을 요청하는 식으로 크게 튀지 않게. */
+  function refitHudHeight(want, tries){
+    tries = tries || 0;
+    setTimeout(function(){
+      if(!isOn()) return;
+      /* 그 사이에 패널을 열거나 닫았으면 그 요청이 맞습니다 — 지난 값으로는 되맞추지 않습니다 */
+      var curWant = dropOn ? dropH : H_BAR;
+      if(want !== curWant) return;
+      var got = Math.round(window.innerHeight || 0);
+      if(!got || Math.abs(got - want) < 3) return;
+      var ratio = got / want;
+      if((ratio > 1.45 || ratio < 0.7) && tries < 2){ refitHudHeight(want, tries + 1); return; }
+      if(ratio > 1.45 || ratio < 0.7) return;      /* 아직 창이 안 바뀐 것 같습니다 — 그대로 둡니다 */
+      var h2 = Math.round(want / ratio);
+      h2 = Math.max(H_BAR, Math.min(640, h2));
+      if(Math.abs(h2 - want) < 2) return;          /* 이미 충분히 가깝습니다 */
+      askLauncher('hud', h2, true);
+    }, tries ? 350 : 200);
   }
 
   /* ── 켜기 — keepPrev: 잠깐 펼쳤다 돌아올 때는 '들어가기 전 모드'를 그대로 둡니다(v2235) ── */

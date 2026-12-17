@@ -1,10 +1,10 @@
 {
-  "version": 109,
-  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=109",
-  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=109",
-  "note": "런처 v109 · 웹 v2239(v2.2.39) — ① [긴급] PC 위젯이 아무 창도 뜨지 않던 문제를 '조용한 실패'로 두지 않게 고쳤습니다. v108(UTF-8 BOM 복구) 뒤에도 새 .bat 을 더블클릭하면 아무 반응이 없었던 것은, 사내 보안·프록시가 curl.exe 내려받기나 숨김 powershell 실행을 막았거나, 스크립트가 시작 직후 예외로 죽었는데 -WindowStyle Hidden 이라 흔적이 남지 않았기 때문입니다. ② 이제 위젯은 맨 첫 줄에서 %TEMP%\\sangrok-calc-mini.log 에 [boot] 을 남기고(판·PID·인자·경로), 처리되지 않은 오류는 로그와 알림창(MessageBox)으로 보여 줍니다 — 어느 줄에서 멈췄는지도 적습니다. ③ .bat 은 위젯을 띄운 뒤 로그가 자라지 않으면 몇 초 더 기다렸다가 다시 보고, 그래도 그대로면 콘솔에 이유를 보여 주고 pause 합니다(powershell -File mini.ps1 --preflight 진단 — PowerShell 판·UTF-8 BOM·TEMP 권한·화면 라이브러리·실행 정책·최근 로그). ④ 호환용 똑똑수첩_호환용.bat 을 새로 냈습니다 — v88~v101 형식 그대로 위젯 스크립트를 파일 안에 gzip+Base64(#B64#)로 통째로 품고 있어 curl·프록시·내려받기 없이 바로 뜹니다(v88 이 실제로 열렸던 구조). download.html 의 기본 버튼 아래 두 번째 버튼입니다. ⑤ 자동 업데이트는 호환용 .bat 을 클린 .bat 으로 덮지 않습니다 — 덮으면 그 PC 에서 다시 안 열리므로, mini.ps1 사본만 새 판으로 갈아 끼웁니다. ⑥ 위젯이 이미 뜬 뒤의 잠깐 오류(타이머·이벤트)는 로그만 남기고 계속합니다(아이콘이 갑자기 사라지지 않게). ⑦ 화면은 v2.2.38 그대로이고 단가표·동기화·서버는 그대로입니다(Excel COM 없이 동작). ⑧ 위젯은 켜 둔 채 30분마다 새 판을 확인하고, [⚙] 의 [🔄 런처 업데이트 확인] 으로도 바로 확인합니다.",
-  "sha256": "d4f76085bce48bece5ba3eaf8840b87169185254fdbd8e85d2e4454d95fa2a54",
-  "ps1sha256": "9e84c1388717ab22305513356b4defd3166b921373b4f5bd8ffc2bb0995522af",
-  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=109",
-  "compatsha256": "8a818e59359b3ffb9bc13d4d1b0b731a604616ef75c7e23c727e5af47582ea4b"
+  "version": 110,
+  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=110",
+  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=110",
+  "note": "런처 v110 · 웹 v2240(v2.2.40) — ① [긴급] 슬림바를 켜면 화면에 Edge 앱 창의 타이틀바(똑똑수첩 — □ ✕)만 남고 검색창·단추 줄은 보이지 않던 문제를 고쳤습니다. Edge 가 클라이언트 맨 위에 자기 타이틀바를 그리는 것을 확인했고, 이제 화면이 지금 창의 안쪽·바깥 높이와 배율(innerH·outerH·dpr)을 함께 보내면 런처가 그 차이(타이틀바 두께)만큼 창을 크게 잡은 뒤 창 영역(SetWindowRgn)으로 위쪽을 잘라냅니다 — 화면에는 웹이 그리는 한 줄만 남습니다. ② 검색(s928)으로 아래 수리비 창(420px)이 열릴 때도 위쪽은 잘린 채 아래로만 펼쳐지고, Esc 를 누르면 내가 정해 둔 폭·자리의 32px 한 줄로 돌아옵니다. ③ 자리 기억을 창 사각형이 아니라 '화면에 보이는 영역' 기준으로 바꿔, 켤 때마다 타이틀바 두께만큼 위로 밀려 올라가던 것을 없앴습니다. ④ 슬림바 기본 가로 폭을 700 → 820px 로 넓혔습니다(eZone 상단 긴급메시지 앞까지). 이미 직접 고른 폭은 그대로 두고, 옛 기본값 700 그대로인 기기만 한 번 820 으로 올립니다. ⑤ 창을 바꾼 뒤 안쪽 높이가 요청값(32·220·420)과 3px 넘게 다르면 화면이 한 번 더 맞춥니다(125%·150% 배율 PC 대응). ⑥ GET /win/state 에 hudTopCut·hudWebH·hudChrome 을 더해 현장에서 바로 확인할 수 있게 했습니다. ⑦ 런처·단가표는 그대로이고 동기화·서버도 v2.2.39 와 같습니다(Excel COM 없이 동작). 최신 판은 위젯을 켜 둔 채 30분마다, 그리고 [⚙] 의 [🔄 런처 업데이트 확인] 으로도 확인합니다.",
+  "sha256": "052375f3cd950dbd38ff63c5f48ce76940500de033c8167e51f7638d1361bc73",
+  "ps1sha256": "82e5838904b69de209aaa84481e71b3297da07319aadfb3bb96b6b7b51906d24",
+  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=110",
+  "compatsha256": "7dd4449e0b34e95b0daf8ab372ed89e937a6288da953ef96cad5edb96add9956"
 }
