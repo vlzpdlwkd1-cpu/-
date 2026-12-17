@@ -6645,12 +6645,15 @@ body.split-on .pages > .page.sp-pane .sch-grid{grid-template-columns:minmax(0,1f
   body.split-on .sp-x{width:21px;height:21px;border-radius:6px;font-size:10px}
   body.split-on .spbar-msg{font-size:8.6px}
 
-  /* ② 머리 제목 — 한 줄 nowrap 으로 페인 밖까지 밀리던 것을 두 줄까지 접히게 */
+  /* ② 머리 제목 — 한 줄 nowrap 으로 페인 밖까지 밀리던 것을 두 줄까지 접히게.
+        제목은 제 줄(100%)을 쓰고, 오른쪽 칩(공식 단가 · 변동 내역 등)은 다음 줄로 내려
+        172px(35% 비율)까지 좁은 페인에서도 절대 넘치지 않게 합니다. */
   body.split-on .pages > .page.sp-pane > .snps-head{flex-wrap:wrap;row-gap:3px}
-  body.split-on .pages > .page.sp-pane > .snps-head .t{white-space:normal;line-height:1.35;min-width:0;
+  body.split-on .pages > .page.sp-pane > .snps-head .t{flex:1 1 100%;white-space:normal;line-height:1.35;min-width:0;
     align-items:flex-start}
   body.split-on .pages > .page.sp-pane > .snps-head .t .dot{margin-top:4px}
-  body.split-on .pages > .page.sp-pane > .snps-head .rp-head-r{flex:0 1 auto;min-width:0;margin-left:auto}
+  body.split-on .pages > .page.sp-pane > .snps-head .rp-head-r{flex:0 1 auto;min-width:0;margin-left:auto;
+    flex-wrap:wrap;row-gap:3px;justify-content:flex-end}
 
   /* ③ 02 예상수리비 — 부품 카드가 페인 폭에 맞춰 1~2열로 자연히 접히고, 이름은 말줄임 */
   body.split-on .pages > .page.sp-pane .rp-parts{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
@@ -6667,6 +6670,11 @@ body.split-on .pages > .page.sp-pane .sch-grid{grid-template-columns:minmax(0,1f
     font-size:10.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   body.split-on .pages > .page.sp-pane .rp-total{padding:7px 8px 8px;gap:2px 6px}
   body.split-on .pages > .page.sp-pane .rp-amt b{font-size:24px}
+  /* 삼케플 비율 단추 6개 — 172px 페인(35% 비율)에서도 겹치지 않게 두 줄로 접힘 */
+  body.split-on .pages > .page.sp-pane .rp-cp{flex-wrap:wrap;row-gap:3px}
+  body.split-on .pages > .page.sp-pane .rp-cp-btns{flex-wrap:wrap;row-gap:3px;gap:3px}
+  body.split-on .pages > .page.sp-pane .rp-cpb{flex:1 1 30px;padding:4px 0;font-size:9.4px}
+  body.split-on .pages > .page.sp-pane .rp-cpb-emp{flex:1 1 62px}
 
   /* ④ 00 메모장 — 미니창(≤639px)과 같이 목록을 편집칸 '위'에 컴팩트하게(내부 스크롤),
         편집칸은 페인 전체 폭을 쓰게 합니다. 폴더 설명(.mf-note)은 이미 접혀 있습니다. */
@@ -6689,8 +6697,10 @@ body.split-on .pages > .page.sp-pane .sch-grid{grid-template-columns:minmax(0,1f
   body.split-on .pages > .page.sp-pane .mf-btns .memo-btn{padding:0 7px;font-size:9.4px}
   body.split-on .pages > .page.sp-pane .mf-path{font-size:9.4px}
 
-  /* 04 응대 멘트 — 하위 칩 줄은 이미 접혀 있고, 상황 단추는 한 칸 좁게 */
-  body.split-on .pages > .page.sp-pane .csw-tab{padding:0 6px;font-size:9.4px}
+  /* 04 응대 멘트 — 하위 칩 줄은 이미 접혀 있고, 상황 단추·탭은 한 칸 좁게(172px 페인까지) */
+  body.split-on .pages > .page.sp-pane .csw-tabs{flex-wrap:wrap;row-gap:3px}
+  body.split-on .pages > .page.sp-pane .csw-tab{max-width:100%;padding:0 5px;font-size:9.2px;
+    overflow:hidden;text-overflow:ellipsis}
   body.split-on .pages > .page.sp-pane .csw-n{font-size:8px}
 }
 
