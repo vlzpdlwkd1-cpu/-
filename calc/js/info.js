@@ -17,7 +17,8 @@
     dgopt: document.getElementById('isub-dgopt'),
     secunlock: document.getElementById('isub-secunlock'),
     watch: document.getElementById('isub-watch'),
-    usimcode: document.getElementById('isub-usimcode'),
+    /* v2.2.30 — 유심 각인은 메인 탭 09 로 나갔습니다. 옛 저장본(sangrokLastSubtab='usimcode')은
+       아래 pick() 이 기본값(water)으로 안전하게 정리합니다. */
     wcharge: document.getElementById('isub-wcharge')
   };
   const SUB_KEY = 'sangrokLastSubtab';

@@ -181,7 +181,10 @@
         {fail:"Your Device's EM token is expired or wrong",
           causes:['EM token이 확인되지 않거나 삭제되어 발생 (IMEI Check 완료 후 IMEI Check를 재시도하는 경우 해당 FAIL 발생함)'],
           notes:['Esim 모델 IMEI Check 첫 진행 시 해당 FAIL 발생 및 일반 모델 IMEI Write Pass 후 IMEI Check Fail 발생 시 모바일 기술그룹 문의']},
-        {fail:'Samsung Attestation Key Verify****', alias:['Samsung Attestaiton Key Verify****'], act:'단말 재부팅 후 IMEI Check 재실시'}
+        {fail:'Samsung Attestation Key Verify****', alias:['Samsung Attestaiton Key Verify****'], act:'단말 재부팅 후 IMEI Check 재실시'},
+        {fail:'Check eSE Restricted Mode****', alias:['Check eSE Restricted Mode', 'eSE Restricted Mode'],
+          causes:['NFC 칩셋 내장 보안 영역(eSE·embedded Secure Element) 인식·통신 불량'],
+          act:'단말 NFC 안테나·모듈 체결 및 관련 부품 점검 후 재시도'}
       ]
     }
   ];
