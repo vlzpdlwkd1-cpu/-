@@ -6753,12 +6753,14 @@ body.hud-on .shell{max-width:none}
 body.hud-on .shell > *:not(#hudBar):not(#hudDrop){display:none!important}
 /* 계산기 탭의 배경 벽지·바깥 번호판도 바 뒤로 새어 나오지 않게 접습니다 */
 body.hud-on .nw-wall,body.hud-on .nw-panel{display:none!important}
-body.hud-on .hudbar{display:flex;flex:none;align-items:center;gap:7px;
-  width:100%;max-width:700px;height:32px;margin:0 auto;padding:0 8px;
+body.hud-on .hudbar{display:flex;flex:none;align-items:center;gap:6px;
+  width:100%;max-width:1150px;height:32px;margin:0 auto;padding:0 10px;
   border-radius:0;overflow:hidden;
-  background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(240,247,255,.93));
-  border:1px solid rgba(255,255,255,.95);
-  box-shadow:0 2px 10px -8px rgba(24,52,110,.9),inset 0 0 0 1px rgba(30,86,196,.10);
+  /* v2241 — 똑똑수첩 파스텔 톤(불투명). 뒤 eZone 초록 화면이 비쳐 탁해 보이지 않게
+     반투명을 걷어내고, 위/아래를 부드러운 #DCE7FA 테두리로 다듬었습니다. */
+  background:linear-gradient(90deg,#F2F7FF 0%,#F8FAFF 55%,#F4F8FF 100%);
+  border:1px solid #DCE7FA;
+  box-shadow:0 2px 10px -9px rgba(24,52,110,.55),inset 0 1px 0 #FFFFFF;
   font-size:11px;font-weight:800;letter-spacing:-.03em;color:var(--ink);
   -webkit-user-select:none;user-select:none;
 }
@@ -6778,8 +6780,8 @@ body.hud-on .hudbar{display:flex;flex:none;align-items:center;gap:7px;
    잠깐 창을 펼쳐 02 예상수리비 · 09 유심 각인 · 통합검색으로 넘깁니다. */
 .hudbar .hb-find{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:60px;
   height:24px;padding:0 8px;border-radius:8px;cursor:grab;
-  background:rgba(255,255,255,.94);border:1px solid rgba(30,86,196,.18);
-  box-shadow:inset 0 1px 2px rgba(24,52,110,.05);overflow:hidden}
+  background:#FFFFFF;border:1px solid #DCE7FA;
+  box-shadow:inset 0 1px 2px rgba(24,52,110,.04);overflow:hidden}
 .hudbar .hb-find:focus-within{border-color:rgba(30,86,196,.55);box-shadow:0 0 0 2px rgba(30,86,196,.14)}
 .hudbar .hb-find-em{flex:none;font-size:10.5px;line-height:1;opacity:.75}
 .hudbar .hb-find-in{flex:1 1 auto;min-width:0;height:22px;border:0;background:transparent;padding:0;
@@ -6800,12 +6802,17 @@ body.hud-on .hudbar.hb-drag,body.hud-on .hudbar.hb-drag .hb-find{cursor:grabbing
 .hudbar.hb-narrow .hb-b:not(.hb-gear):not(.hb-restore):not(.hb-win){padding:0 6px}
 /* 설정에서 끈 정보·단추는 hidden 속성으로 감춥니다(flex 규칙보다 우선) */
 .hudbar [hidden]{display:none!important}
-/* 창이 36px 뿐인 위젯에서는 꽉 찬 띠, 넓은 브라우저 창에서는 가운데 둥근 띠로 보입니다 */
+/* 창이 32px 뿐인 위젯 모드에서는 위쪽 하얀 여백이 0px 이어야 합니다(승규 님 12-17 사진).
+   · 예전에는 이 자리에서 padding-top:8px 를 주어 바 위에 흰 띠가 남았습니다 — 이제 언제나 0.
+   · 브라우저처럼 창이 넓을 때만 바를 둥근 띠로 보여 줍니다. */
 @media (min-height:200px){
-  body.hud-on .shell{padding-top:8px}
-  body.hud-on .hudbar{border-radius:12px}
+  body.hud-on .shell{padding-top:0}
+  body.hud-on .hudbar{border-radius:0 0 10px 10px;border-top:0}
 }
+/* 위 여백을 없앤 뒤 남는 1~2px 틈도 같은 파스텔로 채워 '흰 줄'이 보이지 않게 */
+body.hud-on{background:linear-gradient(90deg,#F2F7FF,#F8FAFF)}
 .hudbar .hb-brand{display:inline-flex;align-items:center;gap:3px;flex:none;
+  min-width:0;padding:0 2px 0 1px;margin-left:0;
   font-size:11px;font-weight:900;letter-spacing:-.04em;color:var(--accent);white-space:nowrap}
 .hudbar .hb-brand-em{font-size:12px;line-height:1}
 .hudbar .hb-sep{flex:none;width:1px;height:14px;background:rgba(30,86,196,.16)}
@@ -6826,11 +6833,11 @@ body.hud-on .hudbar.hb-drag,body.hud-on .hudbar.hb-drag .hb-find{cursor:grabbing
 .hudbar .hb-memo-em{font-size:11px;line-height:1}
 .hudbar .hb-grow{flex:1 1 auto;min-width:4px;align-self:stretch}
 .hudbar .hb-b{flex:none;height:22px;padding:0 8px;border-radius:8px;cursor:pointer;
-  border:1px solid rgba(30,86,196,.18);background:rgba(255,255,255,.94);color:var(--accent);
+  border:1px solid #DCE7FA;background:#FFFFFF;color:var(--accent);
   font:inherit;font-size:10.6px;font-weight:800;letter-spacing:-.03em;
   display:inline-flex;align-items:center;gap:3px;white-space:nowrap;
   transition:background .14s,transform .06s}
-.hudbar .hb-b:hover{background:var(--accent-soft)}
+.hudbar .hb-b:hover{background:#EAF1FF}
 .hudbar .hb-b:active{background:rgba(30,86,196,.16);transform:scale(.98)}
 .hudbar .hb-b.hb-restore{background:linear-gradient(180deg,var(--accent-2),var(--accent));
   color:#fff;border-color:rgba(30,86,196,.55);box-shadow:0 3px 9px -7px rgba(30,86,196,.95)}
@@ -6849,6 +6856,21 @@ body.hud-on .hudbar.hb-drag,body.hud-on .hudbar.hb-drag .hb-find{cursor:grabbing
 .hudbar .hb-min:hover{color:var(--accent);background:var(--accent-soft)}
 .hudbar .hb-max:hover{color:var(--accent);background:var(--accent-soft)}
 .hudbar .hb-hide:hover{color:#B4472E;background:rgba(217,107,67,.13);border-color:rgba(217,107,67,.32)}
+/* ── v2241 · [📌 항상 위 고정] ───────────────────────────────────────
+   · 기본 켜짐: 파스텔 블루 바탕으로 '고정 중'을 보여 줍니다.
+   · 끄면 연한 회색 — eZone 을 클릭하면 바가 뒤로 갈 수 있다는 뜻입니다. */
+.hudbar .hb-pin{width:23px;padding:0;justify-content:center;font-size:10.5px;line-height:1;
+  color:var(--ink-faint);border-color:#DCE7FA;background:#FFFFFF}
+.hudbar .hb-pin:hover{background:#EAF1FF;color:var(--accent)}
+.hudbar .hb-pin.on{color:#1D4FB6;border-color:#BDD3F3;background:linear-gradient(180deg,#EAF1FF,#DCE9FB);
+  box-shadow:inset 0 1px 0 #FFFFFF}
+.hudbar .hb-pin.on:hover{background:linear-gradient(180deg,#E2EDFF,#D2E2F9)}
+/* ── v2241 · 툴팁 ────────────────────────────────────────────────
+   · 32px 짜리 위젯 창에서는 CSS 말풍선(data-tip)이 창 영역(SetWindowRgn) 밖이라 잘립니다.
+   · 그래서 슬림바에서는 브라우저·OS 가 그리는 진짜 title(툴팁)만 씁니다 — 창 밖에도 뜨고
+     잘리지 않습니다. 넓은 화면(미리보기·브라우저)에서는 지금처럼 말풍선도 함께 보입니다. */
+body.hud-on .hudbar [data-tip]::after,body.hud-on .huddrop [data-tip]::after{display:none}
+body.hud-on .hudbar .hb-b,body.hud-on .hudbar .hb-brand,body.hud-on .hudbar .hb-memo{cursor:pointer}
 
 /* ── v2235 · 슬림바 결과 패널(#hudDrop) ─────────────────────────────────
    · 한 줄 바 바로 아래에 같은 폭으로 붙습니다. 켜질 때 런처가 창을 아래로만 늘리므로
@@ -6858,13 +6880,19 @@ body.hud-on .hudbar.hb-drag,body.hud-on .hudbar.hb-drag .hb-find{cursor:grabbing
 body.hud-on.hud-open .hudbar{border-bottom-color:transparent;border-radius:12px 12px 0 0}
 body.hud-on.hud-open .huddrop{
   display:flex;flex-direction:column;flex:1 1 auto;min-height:0;
-  width:100%;max-width:700px;margin:0 auto;overflow:hidden;
-  background:linear-gradient(180deg,rgba(255,255,255,.99),rgba(246,250,255,.97));
-  border:1px solid rgba(255,255,255,.95);border-top:1px solid rgba(30,86,196,.10);
+  width:100%;max-width:1150px;margin:0 auto;overflow:hidden;
+  /* v2241 — 슬림바와 같은 파스텔 톤(불투명)으로 통일 — 뒤 화면이 비치지 않습니다. */
+  background:linear-gradient(180deg,#F8FAFF 0%,#F2F7FF 100%);
+  border:1px solid #DCE7FA;border-top:1px solid #E6EEFA;
   border-radius:0 0 12px 12px;
-  box-shadow:0 12px 24px -20px rgba(24,52,110,.9),inset 0 0 0 1px rgba(30,86,196,.08);
+  box-shadow:0 14px 26px -20px rgba(24,52,110,.55),inset 0 1px 0 #FFFFFF;
   font-size:11px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
-@media (min-height:200px){ body.hud-on.hud-open .shell{padding-top:8px} }
+/* v2241 — 브라우저처럼 창이 아주 높을 때는 패널이 화면 끝까지 늘어나 빈 공간만 커집니다.
+   위젯은 창 높이가 곧 패널 높이(460)라 그대로 채우고, 넓은 화면에서만 460px 로 멈춥니다. */
+@media (min-height:560px){
+  body.hud-on.hud-open .huddrop{flex:0 0 auto;height:460px}
+}
+@media (min-height:200px){ body.hud-on.hud-open .shell{padding-top:0} }
 .huddrop .hd-head{flex:none;display:flex;align-items:center;gap:6px;height:26px;padding:0 8px;
   border-bottom:1px solid var(--line);background:rgba(255,255,255,.9)}
 .huddrop .hd-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -6930,6 +6958,50 @@ body.hud-on.hud-open .huddrop{
 .huddrop .hd-usim .ar{color:var(--ink-faint);font-weight:900}
 .huddrop .hd-usim b{color:var(--accent)}
 .huddrop .hd-empty{font-size:10.4px;font-weight:800;color:var(--ink-faint);padding:2px 0}
+
+/* ── v2241 · [⚡ 퀵뷰] · [🔍 검색] · [📝 메모] 를 바 아래(#hudDrop) 안에서 ──────
+   · 큰 창·미니창으로 튕기지 않고 이 안에서 바로 씁니다(승규 님 12-17).
+   · 공통 틀: 입력줄(.hd-q) → 결과 목록(.hd-list) → 동작 줄(.hd-foot). */
+.huddrop .hd-q{display:flex;align-items:center;gap:6px;flex:none}
+.huddrop .hd-q-in{flex:1 1 auto;min-width:0;height:28px;padding:0 10px;border-radius:9px;
+  border:1px solid #DCE7FA;background:#FFFFFF;font:inherit;font-size:11.2px;font-weight:800;
+  letter-spacing:-.03em;color:var(--ink);outline:none}
+.huddrop .hd-q-in:focus{border-color:rgba(30,86,196,.55);box-shadow:0 0 0 2px rgba(30,86,196,.12)}
+.huddrop .hd-q-in::placeholder{font-weight:700;color:var(--ink-faint)}
+.huddrop .hd-q-b{flex:none;height:28px;padding:0 10px;border-radius:9px;cursor:pointer;font:inherit;
+  font-size:10.8px;font-weight:900;border:1px solid rgba(30,86,196,.18);background:#FFFFFF;color:var(--accent)}
+.huddrop .hd-q-b:hover{background:#EAF1FF}
+.huddrop .hd-list{display:flex;flex-direction:column;gap:3px;min-height:0;overflow:auto}
+.huddrop .hd-li{display:flex;align-items:center;gap:6px;min-height:26px;padding:3px 8px;border-radius:8px;
+  cursor:pointer;border:1px solid transparent;background:#FFFFFF;color:var(--ink);
+  font:inherit;font-size:10.8px;font-weight:800;letter-spacing:-.03em;text-align:left}
+.huddrop .hd-li:hover{background:#EAF1FF;border-color:#DCE7FA}
+.huddrop .hd-li.on{border-color:rgba(30,86,196,.5);background:rgba(30,86,196,.08)}
+.huddrop .hd-li b{flex:none;font-weight:900;color:var(--accent)}
+.huddrop .hd-li .hd-li-t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.huddrop .hd-li .hd-li-s{flex:none;font-size:9.4px;font-weight:800;color:var(--ink-faint)}
+.huddrop .hd-li .hd-badge{flex:none;height:16px;padding:0 5px;border-radius:5px;font-size:9px;
+  font-weight:900;color:var(--accent);background:#EAF1FF;border:1px solid #DCE7FA}
+/* 퀵뷰·검색의 「지금 고른 기종」 카드 */
+.huddrop .hd-sel{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;font-weight:900}
+.huddrop .hd-sel .hd-sel-t{color:var(--ink)}
+.huddrop .hd-sel .hd-sel-s{font-size:9.6px;font-weight:800;color:var(--ink-faint)}
+/* 메모 쓰기 */
+.huddrop .hd-memo-tx{width:100%;min-height:82px;resize:none;padding:7px 9px;border-radius:9px;
+  border:1px solid #DCE7FA;background:#FFFFFF;font:inherit;font-size:11.4px;font-weight:700;
+  letter-spacing:-.02em;line-height:1.5;color:var(--ink);outline:none}
+.huddrop .hd-memo-tx:focus{border-color:rgba(30,86,196,.55);box-shadow:0 0 0 2px rgba(30,86,196,.12)}
+.huddrop .hd-row-memo{display:flex;flex-direction:column;align-items:stretch;height:auto;padding:4px 8px;gap:1px}
+.huddrop .hd-row-memo .hd-lb{font-weight:900;color:var(--ink)}
+.huddrop .hd-row-memo .hd-sub{font-size:9.4px;font-weight:700;color:var(--ink-faint);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.huddrop .hd-tip{font-size:9.6px;font-weight:800;color:var(--ink-faint);letter-spacing:-.02em}
+/* v2241 — 퀵뷰·검색·메모 패널은 단추 줄을 내용 바로 밑에 붙입니다.
+   (예상수리비 패널처럼 아래 끝에 붙이면 460px 안에 큰 빈 공간이 생깁니다) */
+.huddrop.hd-pane .hd-body{align-content:start}
+.huddrop.hd-pane .hd-foot{margin-top:0}
+.huddrop.hd-pane .hd-list{max-height:220px}
+.huddrop.hd-pane .hd-memo-tx{min-height:70px;max-height:120px}
 
 /* 좁은 폭(브라우저 540px 등) — 이름표를 접어 한 줄에 다 들어가게 */
 @media (max-width:620px){

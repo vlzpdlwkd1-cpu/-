@@ -757,6 +757,19 @@
     try{ input.focus({ preventScroll: true }); }catch(e){ try{ input.focus(); }catch(e2){} }
   };
 
+  /* ── v2241 — 슬림바 인라인 통합검색(바 아래 #hudDrop)이 부르는 문 ──
+     · __gsFind(q) : 지금 탭을 거치지 않고 결과만 돌려줍니다(이 기기 안에서만 도는 같은 검색).
+     · __gsGo(it)  : 큰 창에서 그 항목을 바로 열기 — 기억(최근 본 항목)도 같이 남깁니다. */
+  window.__gsFind = function(q){ return search(q); };
+  window.__gsBadge = function(it){ return badgeOf(it || {}); };
+  window.__gsGo = function(it){
+    if(!it) return false;
+    try{ remember(it); }catch(e){}
+    try{ close(); }catch(e){}
+    jump(it);
+    return true;
+  };
+
   /* v133 — 09 업무교육자료는 인증 기기만 서버에서 받습니다.
      본문이 붙은 뒤 색인을 다시 만들도록 초기화 고리를 내놓습니다(붙기 전 색인은 비어 있습니다). */
   window.__gsEduReset = function(){ eduCache = null; };

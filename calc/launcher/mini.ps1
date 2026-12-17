@@ -418,6 +418,26 @@
 #        자동 업데이트는 호환용 .bat(#B64# 내장)을 클린 .bat 으로 덮지 않습니다 — 덮으면 그 PC 에서
 #        다시 안 열리기 때문입니다(내장 본문 대신 mini.ps1 사본만 새 판으로 갈아 끼웁니다).
 #      · .bat 은 v109(투명 클린 · TT_LAUNCHER_VER=109 · 실패 시 콘솔 pause). 웹 화면 v2239 는 문구만 올렸습니다.
+#  · 런처 v110 (웹 v2240) — Edge 앱 창의 자기 타이틀바를 잘라내고 한 줄 바만 남깁니다
+#      · chrome = (창 바깥 높이 − 웹이 잰 안쪽 높이) 로 Edge 타이틀바 두께를 재고, 창 높이를
+#        'chrome + 웹 높이'로 잡은 뒤 SetWindowRgn 으로 클라이언트의 '아래쪽 웹 높이'만 남깁니다.
+#      · 자리 기억을 '창 사각형'에서 '화면에 보이는 영역'으로 바꿨습니다.
+#  · 런처 v111 (웹 v2241) — 끌기가 네이티브로 · 슬림바 항상 위 · 폭 상한 1150
+#      · [원인] 승규 님 제보(12-17 사진·영상): ① 슬림바를 끌면 창이 덜덜 떨리며 버벅였습니다 —
+#        웹이 pointermove 마다 HTTP(POST /win/move)를 쏘고 런처가 그때마다 MoveWindow+영역 재설정을
+#        했기 때문입니다(왕복 지연 + 33ms 묶음). ② eZone 을 클릭하면 슬림바가 그 뒤로 숨었습니다.
+#        ③ 폭이 820 이어도 오른쪽에 공간이 남아 더 넓게 쓰고 싶었습니다.
+#      · 고침 ① POST /win/drag-start — 바를 누른 순간 HTTP 1번만 보내고, 그때부터는 이 런처가
+#        15ms 타이머로 GetCursorPos + GetAsyncKeyState(VK_LBUTTON) 를 직접 보며
+#        SetWindowPos(SWP_NOSIZE|SWP_NOSIZE|NOACTIVATE) 로 창을 커서에 붙여 옮깁니다.
+#        마우스를 떼면 바로 멈추고, 그 자리를 winpos-hud.txt(보이는 영역)에 저장합니다.
+#        (기존 POST /win/move 는 브라우저·옛 웹용 fallback 으로 그대로 둡니다.)
+#      · 고침 ② POST /win/topmost {on:true|false} + 슬림바 [📌] — 기본 ON. 바에 있는 동안
+#        HWND_TOPMOST 를 걸고 0.8초 감시에서도 NOACTIVATE 로 유지해, eZone 을 눌러도 뒤로 가지 않습니다.
+#        저장값은 icon-pos.txt 의 hudTopMost=1/0(기본 1). 바에서 나가면 HWND_NOTOPMOST 로 되돌립니다.
+#      · 고침 ③ 슬림바 폭 상한 900 → 1150, 기본 820 → 960(웹 v2241 과 같은 값).
+#      · GET /win/state 에 "topmost":true|false 를 더했습니다.
+#      · .bat 은 v109 그대로(투명 클린) — 이 파일과 launcher-version.json 의 ps1sha256 만 바뀝니다.
 #  이 파일(launcher/mini.ps1)이 위젯의 원본입니다. 똑똑수첩.bat(= 똑똑수첩_미니창.bat · 엔지봇_미니창.bat · 만능계산기_미니창.bat)은 이 파일을 내려받아 실행하는 얇은 런처입니다.
 #  (수정 → build_launcher.py 실행 → .bat 다시 생성)
 # ══════════════════════════════════════════════════════════════════════
@@ -480,7 +500,7 @@ trap {
 # ── 자동 업데이트 설정 ────────────────────────────────────────────────
 #  · 런처(이 .bat) 버전입니다. .bat 을 새로 배포할 때마다 1씩 올리고,
 #    calc/launcher-version.json 의 version 과 같은 값으로 맞춥니다.
-$script:LauncherVer = 110
+$script:LauncherVer = 111
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -628,6 +648,8 @@ public class W32 {
   [DllImport("user32.dll")] public static extern bool PostMessageA(IntPtr h, uint msg, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
   [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr hRgn, bool redraw);
+  [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
+  [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int vKey);
   [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int left, int top, int right, int bottom);
   [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr obj);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
@@ -668,7 +690,9 @@ public class W32 {
   #  · v104 — 슬림바는 '제목 없는 창'입니다. 높이 32px. eZone 초록 메뉴를 가리지 않는 두께입니다.
   #  · v110 — 기본 가로 폭을 820 으로 넓혔습니다(승규 님 12-17: "저기 긴급메시지까지 와도 되니까
   #    좀더 넓히고"). 웹이 폭을 보내면 그 값이 우선입니다 — 이 값은 '아무 값도 없을 때'의 기본입니다.
-  $script:HudWBase = 820
+  #  · v111 — 960 으로 더 넓혔습니다(승규 님 12-17 사진: 오른쪽 긴급메시지 앞까지 아직 공간이 많이
+  #    남아 있었음). 웹 설정 슬라이더 상한도 900 → 1150 으로 함께 넓혔습니다.
+  $script:HudWBase = 960
   $script:HudHBase = 32
 
   $HWND_TOPMOST   = [IntPtr]::new(-1)
@@ -682,6 +706,7 @@ public class W32 {
   $SWP_FRAMECHANGED = 0x0020
   $SWP_NOSIZE     = 0x0001
   $SWP_NOMOVE     = 0x0002
+  $SWP_NOZORDER   = 0x0004
   $SWP_NOACTIVATE = 0x0010
   $SW_HIDE        = 0
   $SW_SHOW        = 5
@@ -721,6 +746,13 @@ public class W32 {
   #        저장해도 이 값은 건드리지 않습니다 — Esc·검색어 삭제로 돌아올 때 바가 원래 자리에 그대로 섭니다.
   $script:HudBarRect = $null
   $script:HudBarPhysH = 0
+  # v111 — 슬림바 끌기(네이티브). 웹이 POST /win/drag-start 를 한 번 보내면 이 타이머가 돕니다.
+  $script:dragTimer = $null
+  $script:dragOn = $false
+  $script:dragOffX = 0
+  $script:dragOffY = 0
+  # v111 — 지금 슬림바에 HWND_TOPMOST 가 걸려 있는지(감시·상태 응답용)
+  $script:hudTopApplied = $false
   $script:bridgeRetryLeft = 0
   $script:bridgeSpin = 0
   $script:lastBridgeErr = ''
@@ -1050,6 +1082,10 @@ public class W32 {
   $script:winPos     = $null   # @{ X=..; Y=..; W=..; H=..; Mode='full'|'mini' } — 시작할 때 읽습니다
   $script:winPosSig  = ''      # 방금 저장한 사각형 — 같은 값을 0.8초마다 다시 쓰지 않게
   $script:topMostWindow = $false   # '앱 창 항상 위' 기본값 — 켜면 Edge 앱 창을 HWND_TOPMOST 로 고정
+  # v111 — 슬림바(한 줄 바)를 늘 맨 앞에 고정할지. 기본 켜짐(승규 님 12-17: "eZone 클릭하면 뒤로 숨는다").
+  #   · 바에 있는 동안만 적용하고, 바에서 나가면 HWND_NOTOPMOST 로 돌려높습니다.
+  #   · 웹 바의 [📌] 가 POST /win/topmost 로 켜고 끄며, 선택은 icon-pos.txt 의 hudTopMost=1/0 에 남습니다.
+  $script:hudTopMost     = $true
   $script:topMostIcon   = $true    # '아이콘 항상 위' 기본값 — 켜면 아이콘이 늘 맨 앞
   $script:autoStart     = $true    # '시작 시 자동 실행' 기본값(v61) — 첫 실행이면 Startup 바로가기를 만듭니다
   $script:desktopShortcut     = $true   # '바탕화면 바로가기' 기본값 — 저장된 선택이 없을 때만 묻습니다
@@ -2286,6 +2322,7 @@ if (-not $ok) {
       $v = $t.Substring($eq + 1).Trim()
       $on = ($v -eq '1' -or $v -ieq 'true')
       if ($k -ieq 'topMostWindow') { $script:topMostWindow = $on }
+      elseif ($k -ieq 'hudTopMost') { $script:hudTopMost = $on }   # v111 — 슬림바 [📌]
       elseif ($k -ieq 'topMostIcon') { $script:topMostIcon = $on }
       elseif ($k -ieq 'autoStart') { $script:autoStart = $on }
       elseif ($k -ieq 'desktopShortcut') { $script:desktopShortcut = $on; $script:desktopShortcutSet = $true }
@@ -2321,11 +2358,13 @@ if (-not $ok) {
         }
       }
       $topW = '0'; if ($script:topMostWindow) { $topW = '1' }
+      $topH = '0'; if ($script:hudTopMost) { $topH = '1' }   # v111 — 슬림바 [📌]
       $topI = '0'; if ($script:topMostIcon) { $topI = '1' }
       $auto = '0'; if ($script:autoStart) { $auto = '1' }
       $desk = '0'; if ($script:desktopShortcut) { $desk = '1' }
       $txt = ('{0},{1}' -f $px, $py) + "`r`n" +
              ('topMostWindow={0}' -f $topW) + "`r`n" +
+             ('hudTopMost={0}' -f $topH) + "`r`n" +
              ('topMostIcon={0}' -f $topI) + "`r`n" +
              ('autoStart={0}' -f $auto) + "`r`n" +
              ('desktopShortcut={0}' -f $desk) + "`r`n"
@@ -2840,7 +2879,8 @@ if (-not $ok) {
     param([string]$target, [int]$widthPx = 0, [int]$heightPx = 0,
           [double]$innerCss = 0, [double]$outerCss = 0, [double]$dprIn = 0)
     # v103 — 'hud'(초슬림 한 줄 바)도 하나의 창 모드입니다.
-    # v104 — $widthPx 는 웹 슬림바 설정의 가로 폭(520~900, 0이면 기본 820)입니다.
+    # v104 — 웹 슬림바 설정의 가로 폭(520~1150, 0이면 기본 820)
+    # v111 — 상한을 900 → 1150 으로 넓혔습니다(웹 설정 슬라이더와 같은 값).
     # v105 — $heightPx 는 결과 패널 높이(32~640, 0이면 기본 32)입니다 — 아래로만 늘어납니다.
     # v110 — $innerCss·$outerCss·$dprIn 은 웹이 잰 화면 크기입니다(CSS px). Edge 앱 창이 클라이언트
     #   맨 위에 그리는 자기 타이틀바 두께를 알아내는 데 씁니다 — 그 두께만큼 창을 크게 잡고
@@ -2910,9 +2950,9 @@ if (-not $ok) {
       $sc = [double]$script:ui
       if ($dprIn -ge 0.75 -and $dprIn -le 3.0) { $sc = [double]$dprIn }
       $script:hudDpr = [double]$sc
-      # v104 — 폭은 웹 설정(520~900)을 우선합니다.
+      # v104 — 폭은 웹 설정(520~1150)을 우선합니다. (v111 — 상한 900 → 1150)
       $wantW = [int]$script:HudPhysW
-      if ($widthPx -ge 520 -and $widthPx -le 900) {
+      if ($widthPx -ge 520 -and $widthPx -le 1150) {
         $wantW = [int][Math]::Round($widthPx * $sc)
         $script:HudPhysW = $wantW          # 이후 기본값도 이 폭으로(웹이 폭을 안 보내면 마지막 폭)
       }
@@ -3033,6 +3073,9 @@ if (-not $ok) {
       # v110 — 새 높이(32 바 ↔ 220·420 패널)에 맞춰 '아래쪽 웹 영역'만 남기게 창 영역을 다시 잡습니다.
       #   (MoveWindow 는 영역을 늘려 주지 않으므로 여기서 새 ch 로 다시 잡아야 합니다.)
       [void](Set-CalcWindowRgn -on $true -webH $wantWeb)
+      # v111 — 슬림바 [📌] 항상 위(기본 켜짐) — eZone 을 클릭해도 바가 뒤로 숨지 않게.
+      #  · SWP_NOACTIVATE 라 eZone·전산 창에 커서를 둔 채로도 그대로 쓰입니다.
+      if ($script:hudTopMost) { [void](Apply-HudTopMost -on $true) }
       $now = New-Object 'W32+RECT'
       $got = @{ X = [int]$d.X; Y = [int]$d.Y; W = [int]$d.W; H = [int]$d.H }
       if ([W32]::GetWindowRect($script:hWnd, [ref]$now)) {
@@ -3066,6 +3109,9 @@ if (-not $ok) {
     $script:hudOn = $false
     # v110 — 웹 영역 높이 표식도 지웁니다(다음에 바를 켜면 웹이 새 값으로 보냅니다).
     $script:HudWebPhysH = 0
+    # v111 — 끌던 중이었으면 멈추고, 창을 일반 z 순서로 돌려놓습니다(바에서 나갔으므로).
+    Stop-HudDrag
+    [void](Apply-HudTopMost -on $false)
     # v104 — 제목 표시줄·테두리를 먼저 되돌립니다(그다음 목표 모드 크기로 옮김).
     Set-HudBorderless -on $false
 
@@ -4669,11 +4715,12 @@ if (-not $ok) {
     try {
       $obj = $body | ConvertFrom-Json
       if ($null -ne $obj -and $null -ne $obj.mode) { $mode = ([string]$obj.mode).ToLower() }
-      # v104 — 웹 슬림바가 설정한 가로 폭(520~900). 범위 밖·숫자 아님은 '기본값'으로 봅니다.
+      # v104 — 웹 슬림바가 설정한 가로 폭(520~1150). 범위 밖·숫자 아님은 '기본값'으로 봅니다.
+      # v111 — 상한 900 → 1150.
       if ($null -ne $obj -and $null -ne $obj.width) {
         $cw = 0
         if ([int]::TryParse([string]$obj.width, [ref]$cw)) {
-          if ($cw -ge 520 -and $cw -le 900) { $width = $cw }
+          if ($cw -ge 520 -and $cw -le 1150) { $width = $cw }
         }
       }
       # v105 — 결과 패널 높이(32~640). 범위 밖·숫자 아님은 기본 32px.
@@ -4776,6 +4823,58 @@ if (-not $ok) {
       ',"checking":' + $(if ($started) { 'true' } else { 'false' }) + '}')
   }
 
+  # ── v111 — 슬림바 [📌] 항상 위 (POST /win/topmost {on:true|false}) ──────
+  #  · eZone 을 클릭하면 32px 바가 그 뒤로 숨었습니다(승규 님 12-17). 이제 바에 있는 동안
+  #    HWND_TOPMOST 로 고정하고, 0.8초 감시가 다시 걸어 둡니다.
+  #  · 끄면 HWND_NOTOPMOST. 선택은 icon-pos.txt 의 hudTopMost=1/0 에 남겨 다음에도 그대로입니다.
+  #  · 응답 {ok, topmost, ver} — 웹은 이 값으로 단추 상태를 맞춥니다.
+  function Invoke-WinTopMostRequest([string]$body, $stream) {
+    $on = $true
+    try {
+      $obj = $body | ConvertFrom-Json
+      if ($null -ne $obj -and $null -ne $obj.on) {
+        $on = [bool]$obj.on
+      }
+    } catch { }
+    $script:hudTopMost = [bool]$on
+    $ok = $false
+    if ($script:hudOn) { $ok = [bool](Apply-HudTopMost -on $on) }
+    try { Save-Pos } catch { }
+    Write-Log ('슬림바 항상 위: ' + $script:hudTopMost + ' (적용 ' + $ok + ')')
+    $onTxt = 'false'
+    if ($script:hudTopMost) { $onTxt = 'true' }
+    $okTxt = 'false'
+    if ($ok) { $okTxt = 'true' }
+    Send-BridgeResponse $stream 200 ('{"ok":' + $okTxt + ',"topmost":' + $onTxt +
+      ',"hud":' + $(if ($script:hudOn) { 'true' } else { 'false' }) +
+      ',"w32":' + $(if ($script:hasW32) { 'true' } else { 'false' }) +
+      ',"ver":' + $script:LauncherVer + '}')
+  }
+
+  # ── v111 — 슬림바 끌기 시작 (POST /win/drag-start) ────────────────────────
+  #  · 웹은 이 요청을 '한 번만' 보냅니다. 이후 이동은 이 런처의 15ms 타이머(Step-HudDrag)가 합니다.
+  #  · 그래서 응답을 먼저 돌려 주고(웹이 기다리지 않음) 타이머를 켠 뒤, 마우스를 뗄 때까지
+  #    다른 요청 처리를 막지 않습니다(타이머 안에서 가볍게 한 걸음씩).
+  #  · Win32 를 못 쓰는 PC·바 모드가 아니면 ok:false + reason — 웹은 그때만 옛 /win/move 로 돌아갑니다.
+  function Invoke-WinDragStartRequest([string]$body, $stream) {
+    $ok = $false
+    $why = ''
+    try {
+      if (-not $script:hasW32) { $why = 'no-win32' }
+      elseif (-not $script:hudOn) { $why = 'no-hud' }
+      elseif ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { $why = 'no-window' }
+      else {
+        $ok = [bool](Start-HudDrag)
+        if (-not $ok) { $why = 'start-failed' }
+      }
+    } catch { $why = 'error'; Write-Log ('끌기 시작 오류(무시): ' + $_.Exception.Message) }
+    if ($ok) { Write-Log ('슬림바 끌기 시작 — 15ms 네이티브 이동(HTTP 왕복 0ms)') }
+    $okTxt = 'false'
+    if ($ok) { $okTxt = 'true' }
+    Send-BridgeResponse $stream 200 ('{"ok":' + $okTxt + ',"drag":' + $(if ($ok) { 1 } else { 0 }) +
+      ',"why":"' + $why + '","step":15,"ver":' + $script:LauncherVer + '}')
+  }
+
   function Invoke-WinStateRequest($stream) {
     $mode = Read-WinPosLastMode
     $cur = Get-NativeWinRectJson
@@ -4806,6 +4905,8 @@ if (-not $ok) {
           ',"hudTopCut":' + [int]$script:hudCutPhys + ',"hudWebH":' + [int]$script:HudWebPhysH +
           ',"hudChrome":' + [int]$script:hudChromePhys + ',"hudChromeSrc":"' + [string]$script:HudChromeSrc +
           '","hudDpr":' + ([double]$script:hudDpr).ToString('0.###', [System.Globalization.CultureInfo]::InvariantCulture) +
+          '","topmost":' + $(if ($script:hudTopMost) { 'true' } else { 'false' }) +
+          '","topmostOn":' + $(if ($script:hudTopApplied) { 'true' } else { 'false' }) +
           ',"w32":' + $(if ($script:hasW32) { 'true' } else { 'false' }) +
           ',"scale":' + $script:ui + '}'
     Send-BridgeResponse $stream 200 $js
@@ -4871,6 +4972,9 @@ if (-not $ok) {
       if ($req.Method -eq 'POST' -and $req.Path -match '^/win/hide') { Invoke-WinHideRequest $stream; return }
       # v104 — 슬림바(보더리스) 창 끌어 옮기기
       if ($req.Method -eq 'POST' -and $req.Path -match '^/win/move') { Invoke-WinMoveRequest $req.Body $stream; return }
+      # v111 — 슬림바 끌기(네이티브 · HTTP 1회)와 [📌] 항상 위
+      if ($req.Method -eq 'POST' -and $req.Path -match '^/win/drag') { Invoke-WinDragStartRequest $req.Body $stream; return }
+      if ($req.Method -eq 'POST' -and $req.Path -match '^/win/topmost') { Invoke-WinTopMostRequest $req.Body $stream; return }
       # v87·v90 — 10 메모장(로컬 .txt 폴더 · 자유 슬롯) API 는 GET·POST 둘 다 씁니다 (/ping 다음에서 먼저 받습니다)
       if ($req.Path -match '^/memo/') { Invoke-MemoApi $req.Method $req.Path $req.Body $stream; return }
       if ($req.Method -ne 'POST') { Send-BridgeResponse $stream 404 '{"ok":false,"error":"method"}'; return }
@@ -5285,6 +5389,89 @@ if (-not $ok) {
       if ($script:topMostWindow) { $after = $HWND_TOPMOST }
       [void][W32]::SetWindowPos($script:hWnd, $after, 0, 0, 0, 0, ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE))
     } catch { Write-Log ('앱 창 항상 위 적용 실패: ' + $_.Exception.Message) }
+  }
+
+  # ── v111 — 슬림바 [📌] 항상 위 ──────────────────────────────
+  #  · 승규 님 제보(12-17): "eZone 을 클릭하면 슬림바가 뒤로 숨는다".
+  #  · 바에 있는 동안(HudOn)만 HWND_TOPMOST(-1) 를 걸고, 끄면 HWND_NOTOPMOST(-2).
+  #  · SWP_NOACTIVATE 라서 입력 초점은 뺏지 않습니다 — eZone·전산 창에 그대로 타이핑됩니다.
+  #  · 0.8초 감시가 이 함수를 다시 불러, Edge/DWM 이 z 순서를 다시 잡아도 버티게 합니다.
+  function Apply-HudTopMost {
+    param([bool]$on)
+    if (-not $script:hasW32) { return $false }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return $false }
+    try {
+      $after = $HWND_NOTOPMOST
+      if ($on) { $after = $HWND_TOPMOST }
+      [void][W32]::SetWindowPos($script:hWnd, $after, 0, 0, 0, 0,
+        ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE))
+      $script:hudTopApplied = [bool]$on
+      return $true
+    } catch { Write-Log ('슬림바 항상 위 적용 실패: ' + $_.Exception.Message); return $false }
+  }
+
+  # ── v111 — 슬림바 끌기를 '네이티브'로 (POST /win/drag-start) ────────
+  #  · 예전에는 웹이 pointermove 마다 POST /win/move 를 보냈습니다 — HTTP 왕복 + 33ms 묶음 때문에
+  #    창이 덜덜 떨렸습니다(승규 님 12-17 영상).
+  #  · 이제 웹은 바를 누를 때 딱 한 번만 이 요청을 보내고, 그 뒤로는 이 런처가 15ms 타이머로
+  #    GetCursorPos + GetAsyncKeyState(VK_LBUTTON) 를 직접 보며 SetWindowPos 로 창을 붙여 옮깁니다.
+  #    HTTP 왕복이 0ms 라 Windows 창을 끄는 것처럼 매끄럽습니다.
+  #  · 마우스를 떼면(또는 Win32 를 못 쓰면) 바로 멈추고, 그 자리를 winpos-hud.txt 에 저장합니다.
+  #  · 타이머는 WinForms 타이머(UI 스레드) reso — 한 번에 0.x ms 일이라 아이콘·다른 요청도 멈추지 않습니다.
+  function Stop-HudDrag {
+    try { if ($null -ne $script:dragTimer) { $script:dragTimer.Stop() } } catch { }
+    $script:dragOn = $false
+    $script:dragOffX = 0
+    $script:dragOffY = 0
+  }
+
+  function Step-HudDrag {
+    try {
+      if (-not $script:dragOn) { Stop-HudDrag; return }
+      if (-not $script:hasW32 -or $script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) {
+        Stop-HudDrag; return
+      }
+      $down = [int][W32]::GetAsyncKeyState(1)      # VK_LBUTTON
+      if (($down -band 0x8000) -eq 0) {
+        # 마우스를 뗐습니다 — 자리를 저장하고 끝냅니다.
+        Stop-HudDrag
+        try { Save-WinPos } catch { }
+        Write-Log '슬림바 끌기 끝 — 자리를 저장했습니다'
+        return
+      }
+      $p = New-Object 'W32+POINT'
+      if (-not [W32]::GetCursorPos([ref]$p)) { return }
+      $nx = [int]$p.X + [int]$script:dragOffX
+      $ny = [int]$p.Y + [int]$script:dragOffY
+      $flags = ($SWP_NOSIZE -bor $SWP_NOACTIVATE)
+      $after = [IntPtr]::Zero
+      if ($script:hudTopMost) { $after = $HWND_TOPMOST }
+      else { $flags = $flags -bor $SWP_NOZORDER }   # 항상 위가 꺼져 있으면 z 순서는 건드리지 않습니다
+      [void][W32]::SetWindowPos($script:hWnd, $after, $nx, $ny, 0, 0, $flags)
+    } catch { Write-Log ('슬림바 끌기 중 오류(무시): ' + $_.Exception.Message); Stop-HudDrag }
+  }
+
+  function Start-HudDrag {
+    if (-not $script:hasW32) { return $false }
+    if (-not $script:hudOn) { return $false }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return $false }
+    try {
+      $p = New-Object 'W32+POINT'
+      if (-not [W32]::GetCursorPos([ref]$p)) { return $false }
+      $r = New-Object 'W32+RECT'
+      if (-not [W32]::GetWindowRect($script:hWnd, [ref]$r)) { return $false }
+      # 커서와 창 왼쪽·위 사이의 거리를 고정해 두고, 그 거리를 유지한 채 창을 따라 옮깁니다.
+      $script:dragOffX = [int]$r.Left - [int]$p.X
+      $script:dragOffY = [int]$r.Top - [int]$p.Y
+      $script:dragOn = $true
+      if ($null -eq $script:dragTimer) {
+        $script:dragTimer = New-Object System.Windows.Forms.Timer
+        $script:dragTimer.Interval = 15
+        $script:dragTimer.Add_Tick({ try { Step-HudDrag } catch { } })
+      }
+      $script:dragTimer.Start()
+      return $true
+    } catch { Write-Log ('슬림바 끌기 시작 실패: ' + $_.Exception.Message); return $false }
   }
 
   function Start-CalcWindow {
@@ -7448,6 +7635,18 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         #  · 0.8초 감시 주기마다 화면을 다시 칠하지 않고(redraw=false) 영역만 다시 잡습니다 — 깜빡임 없음.
         if ($script:hudOn -and $script:hasW32) {
           try { [void](Set-CalcWindowRgn -on $true -redraw $false -quiet) } catch { }
+          # v111 — 슬림바 [📌] 가 켜져 있으면 0.8초마다 다시 맨 앞으로 고정합니다.
+          #  · eZone·전산 창을 클릭해 z 순서가 바뀌어도 32px 바는 그대로 위에 있습니다.
+          #  · SWP_NOACTIVATE — 입력 초점은 건드리지 않습니다(전산 창에 그대로 타이핑).
+          if ($script:hudTopMost -and -not $script:dragOn) {
+            if (-not $script:hudTopApplied) { [void](Apply-HudTopMost -on $true) }
+            else {
+              try {
+                [void][W32]::SetWindowPos($script:hWnd, $HWND_TOPMOST, 0, 0, 0, 0,
+                  ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE))
+              } catch { }
+            }
+          }
         }
       } catch {
         Write-Log ('감시 타이머 오류: ' + $_.Exception.Message)
