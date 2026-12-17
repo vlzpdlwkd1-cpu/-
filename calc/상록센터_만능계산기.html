@@ -10799,8 +10799,8 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
          · 00:00: 소리 없이 주황으로 은은하게 깜빡이며 완료 — 누르면 해제
          · 상태는 이 기기에 남겨, 바를 접었다 켜거나 새로고침해도 이어서 돕니다(js/hud.js v2245). -->
     <span class="hb-tm" id="hbTm" hidden>
-      <button class="hb-tm-chip" type="button" data-tm="600" title="10분 타이머 시작 — 누르면 10분 뒤 조용히 알려 줍니다" data-tip="10분 타이머">⏳ 10m</button>
-      <button class="hb-tm-chip hb-tm-20" type="button" data-tm="1200" title="20분 타이머 시작" data-tip="20분 타이머">20m</button>
+      <button class="hb-tm-chip hb-tm-def" type="button" data-tm="600" title="10분 타이머 시작 — 누르면 10분 뒤 조용히 알려 줍니다" data-tip="10분 타이머">⏳ 10m</button>
+      <button class="hb-tm-chip hb-tm-def hb-tm-20" type="button" data-tm="1200" title="20분 타이머 시작" data-tip="20분 타이머">20m</button>
       <button class="hb-tm-chip hb-tm-more" type="button" id="hbTmMore" aria-expanded="false" title="다른 시간 — 5분 · 30분" data-tip="5·30분">⏱</button>
       <span class="hb-tm-pre" id="hbTmPre" hidden>
         <button class="hb-tm-chip" type="button" data-tm="300" title="5분 타이머 시작">5m</button>
@@ -19617,14 +19617,12 @@ var qrcode = function() {
     if(!CFG.timer){ elTm.hidden = true; return; }
     elTm.hidden = false;
     var live = (TMR.state === 'run' || TMR.state === 'pause' || TMR.state === 'done');
-    var chips = elTm.querySelectorAll('.hb-tm-chip:not([data-tm])');
+    /* 기본 칩(10m·20m)과 [⏱] 은 타이머가 돌거나 5m·30m 를 펼친 동안 숨깁니다.
+       펼친 칩(#hbTmPre 안)은 감싸개를 여닫는 것으로 보이고 숨기지 않습니다. */
     var i;
-    for(i = 0; i < chips.length; i++){
-      var isMore = chips[i] === elTmMore;
-      if(isMore) chips[i].hidden = live || tmPre;
-    }
-    var tmChips = elTm.querySelectorAll('.hb-tm-chip[data-tm]');
-    for(i = 0; i < tmChips.length; i++) tmChips[i].hidden = live || tmPre;
+    var defs = elTm.querySelectorAll('.hb-tm-def');
+    for(i = 0; i < defs.length; i++) defs[i].hidden = live || tmPre;
+    if(elTmMore) elTmMore.hidden = live || tmPre;
     if(elTmPre) elTmPre.hidden = (live || !tmPre);
     if(elTmRun) elTmRun.hidden = !live;
     if(elTmX) elTmX.hidden = !live;
