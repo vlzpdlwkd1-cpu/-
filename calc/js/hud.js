@@ -455,14 +455,12 @@
     if(!CFG.timer){ elTm.hidden = true; return; }
     elTm.hidden = false;
     var live = (TMR.state === 'run' || TMR.state === 'pause' || TMR.state === 'done');
-    var chips = elTm.querySelectorAll('.hb-tm-chip:not([data-tm])');
+    /* 기본 칩(10m·20m)과 [⏱] 은 타이머가 돌거나 5m·30m 를 펼친 동안 숨깁니다.
+       펼친 칩(#hbTmPre 안)은 감싸개를 여닫는 것으로 보이고 숨기지 않습니다. */
     var i;
-    for(i = 0; i < chips.length; i++){
-      var isMore = chips[i] === elTmMore;
-      if(isMore) chips[i].hidden = live || tmPre;
-    }
-    var tmChips = elTm.querySelectorAll('.hb-tm-chip[data-tm]');
-    for(i = 0; i < tmChips.length; i++) tmChips[i].hidden = live || tmPre;
+    var defs = elTm.querySelectorAll('.hb-tm-def');
+    for(i = 0; i < defs.length; i++) defs[i].hidden = live || tmPre;
+    if(elTmMore) elTmMore.hidden = live || tmPre;
     if(elTmPre) elTmPre.hidden = (live || !tmPre);
     if(elTmRun) elTmRun.hidden = !live;
     if(elTmX) elTmX.hidden = !live;
