@@ -1,4 +1,9 @@
 /* 똑똑수첩 — 오프라인 캐시 */
+/* 2026-12-18 — v2.2.46(v2246): 운영 배포 전면 점검 판.
+   ① 메모 저장본의 id 검증 보강 — 손으로 고치거나 깨진 저장본으로 목록을 그릴 때
+      data-id 속성이 깨져 다른 태그가 들어갈 수 있던 구멍을 막았습니다(js/memo.js idOk).
+   ② 공개 소스 주석에 남아 있던 동료 이름 표기를 정리했습니다(동작 변화 없음).
+   ③ 화면·기능·금액·런처 파일은 v2245 그대로입니다. */
 /* 2026-12-17 — v2.2.45(v2245): ① 슬림바 ⏳ 초미니 타이머(검색창 오른쪽 · 32px 한 줄 안)
    · index.html 의 #hbTm · css/app.css 의 .hb-tm* · js/hud.js 의 tmBegin/tmPause/tmResume/tmClear.
    · 상태는 이 기기(sangrokHudTimer.v1)에 남겨 바를 접었다 켜거나 새로 열어도 이어서 돕니다.
@@ -15,7 +20,7 @@
      용량 칩이 공간이 부족하면 다음 줄로 내려가게 했습니다(넓을 때는 오른쪽 끝에 그대로).
    · .qva-l1 b 의 overflow-wrap:anywhere 를 break-word 로 바꿔 글자가 1~2자씩 잘리지 않게 했습니다.
    · 화면·기능·금액은 v2.2.28 그대로입니다 */
-const CACHE = 'sangrok-calc-v2245';
+const CACHE = 'sangrok-calc-v2246';
 /* v133 — 화면 코드를 역할별 모듈로 나눴습니다. 아래 CORE 가 하나라도 빠지면
    오프라인에서 그 화면만 비어 보입니다. index.html 의 <link>/<script> 순서와 같습니다. */
 const CORE = [

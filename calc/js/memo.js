@@ -1,5 +1,5 @@
 /* ══════════════════ 10페이지 · 메모장 (v102 · v110 검색 하이라이트·순서 · v112 목록 가시성 · v113 다중 폴더 · v115 자유 폴더 · v119 이미지자료 · v120 폴더 탭 드래그 · v124 백업 저장·복원 · v206 폴더 지정 유지) ══════════════════
-   · v206 — 폴더 지정 유지 보강(배경오 님 제보: "메모가 없는 카테고리는 폴더 지정하고 업데이트하면 폴더 지정이 초기화된다").
+   · v206 — 폴더 지정 유지 보강(동료 제보: "메모가 없는 카테고리는 폴더 지정하고 업데이트하면 폴더 지정이 초기화된다").
             폴더별 PC 경로(dirs)를 이 기기(localStorage sangteol.memo.dirs.v1)에도 사본으로 남겨,
             업데이트로 위젯이 다시 뜨는 동안에도 마지막으로 고른 폴더가 '(미지정)'으로 돌아가지 않습니다.
             런처가 빈 값·모르는 값으로 답해도 사본을 지우지 않고(지우는 것은 폴더 삭제·추가 취소 때뿐),
@@ -149,6 +149,10 @@
   var mfPickedNow = false;  /* 추가를 취소할 때 방금 잡은 PC 연결을 되돌리기 위해 */
 
   function uid(){ return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  /* v2246 — 메모 id 는 이 앱이 만든 짧은 글자(영문·숫자·-·_)만 씁니다.
+     예전 저장본·손으로 고친 JSON 에 `"` · `<` 같은 글자가 섞여 있으면 목록을 그릴 때
+     data-id 속성을 깨뜨려 화면에 다른 태그가 들어갈 수 있었습니다 — 읽을 때 걸러 새 id 로 바꿉니다. */
+  function idOk(v){ return typeof v === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(v); }
   function norm2(s){ return String(s || '').trim().toLowerCase().replace(/\s+/g, ''); }
   function find(id){ for(var i = 0; i < notes.length; i++){ if(notes[i].id === id) return notes[i]; } return null; }
   function isSearching(){ return !!norm2(qEl.value); }
@@ -517,7 +521,7 @@
   }
 
   /* ══════════ v206 — 폴더별 PC 경로를 이 기기에도 기억 ══════════
-     배경오 님 제보: "메모가 없는 카테고리는 폴더 지정하고 업데이트하면 폴더 지정이 초기화된다".
+     동료 제보: "메모가 없는 카테고리는 폴더 지정하고 업데이트하면 폴더 지정이 초기화된다".
      dirs 는 런처(/memo/dir) 응답으로만 채워지는 메모리 값이라, 업데이트로 위젯이 다시 뜨는 동안
      (또는 첫 연결이 늦는 동안) 비어 있어 폴더가 모두 '(미지정)'으로 보였습니다.
      · 지정에 성공하면 이 기기(localStorage sangteol.memo.dirs.v1)에도 바로 사본을 남기고,
@@ -730,14 +734,19 @@
       if(raw){
         var d = JSON.parse(raw);
         if(d && d.notes && d.notes.length){
+          var idSeen = {}, idMap = {};
           notes = d.notes.map(function(n){
-            return { id: n.id || uid(), title: String(n.title || ''), body: String(n.body || ''),
+            var nid = idOk(n.id) ? n.id : uid();
+            if(idSeen[nid]) nid = uid();
+            idSeen[nid] = 1;
+            if(n.id != null && String(n.id) !== nid) idMap[String(n.id)] = nid;
+            return { id: nid, title: String(n.title || ''), body: String(n.body || ''),
                      updated: +n.updated || Date.now(), savedTitle: String(n.savedTitle || ''),
                      slot: String(n.slot || 'default'),
                      rich: String(n.rich || ''), imgs: cleanImgs(n.imgs),
                      pin: !!n.pin };   /* v128 — 예전 JSON(고정 없음)도 그대로 읽힙니다 */
           });
-          cur = d.cur || notes[0].id;
+          cur = idMap[String(d.cur)] || d.cur || notes[0].id;
           savedOrder = d.order || null;
           if(d.tab) tab = String(d.tab);
         }
@@ -849,7 +858,7 @@
       /* v113 — 전체 탭이거나 검색 중이면 어느 폴더 메모인지 색 배지로 보여 줍니다 */
       var badge = (tab === 'all' || key) ? ('<span class="memo-badge" style="' + colorVars(sm.color) + '"><i class="mdot"></i>' + esc(sm.name) + '</span>') : '';
       var pinBadge = pin ? '<span class="memo-pinb" title="목록 맨 위·홈 카드에 계속 보입니다">📌 고정</span>' : '';
-      return '<div class="memo-item' + (on ? ' on' : '') + (pin ? ' pinned' : '') + '" role="button" tabindex="0" data-id="' + n.id + '"' +
+      return '<div class="memo-item' + (on ? ' on' : '') + (pin ? ' pinned' : '') + '" role="button" tabindex="0" data-id="' + esc(n.id) + '"' +
         ' aria-pressed="' + on + '" aria-label="' + esc(t) + ' · ' + (at + 1) + '번째 · ' + esc(sm.name) + '">' +
         '<button class="memo-grip" type="button" tabindex="-1" aria-label="' + esc(t) + ' 끌어서 옮기기"' +
         ' title="' + (key ? '검색 중에는 순서를 바꿀 수 없습니다' : '잡아서 위아래로 끌면 순서가 바뀝니다') + '">⋮⋮</button>' +
@@ -1446,7 +1455,9 @@
     if(a < 0 || b < 0) return;
     var t = notes[a]; notes[a] = notes[b]; notes[b] = t;
     moved();
-    var again = listEl.querySelector('.memo-item[data-id="' + id + '"]');
+    /* v2246 — id 를 CSS 선택자에 그대로 넣지 않고 속성값으로 비교합니다(특수문자 안전) */
+    var again = null, items = listEl ? listEl.querySelectorAll('.memo-item') : [];
+    for(var q = 0; q < items.length; q++){ if(items[q].getAttribute('data-id') === id){ again = items[q]; break; } }
     try{ if(again) again.focus({ preventScroll: true }); }catch(e){}
   }
   function startDrag(e){
