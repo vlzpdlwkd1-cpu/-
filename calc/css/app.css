@@ -6706,3 +6706,82 @@ body.split-on .pages > .page.sp-pane .sch-grid{grid-template-columns:minmax(0,1f
 
 /* 오른쪽 고정 미니 바의 '오른쪽 고정' 이름표 — 660px 이하에서는 자리를 비웁니다 */
 @media (max-width:659.98px){ .spbar-lb{display:none} }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2233 · 초슬림 한 줄 HUD 바 — 머리 [▬ 슬림바]
+   · body.hud-on 이면 .shell 안의 화면(머리·탭·본문)을 모두 숨기고 맨 위 한 줄 바만 남깁니다.
+     바는 높이 36px · 폭 최대 700px — eZone 메뉴를 가리지 않는 크기입니다.
+   · PC 위젯(런처 v103)은 이때 창 '안쪽'을 정확히 700×36 으로 줄이고(타이틀바 높이는 런처가
+     따로 더합니다), 원복하면 보던 창 크기·자리로 돌아옵니다. 브라우저에서는 창 그대로 바만 뜹니다.
+   · 원복은 [⤢ 원복] · 빈 곳 더블클릭 · Esc 셋 다 됩니다(js/hud.js).
+   · 선택자는 모두 .hudbar 클래스로 씁니다(#id 는 body.hud-on 안에서만 씀).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 머리 [▬ 슬림바] 토글 (2분할 바로 옆 · 같은 톤) ── */
+.ub.hud-btn{color:var(--accent);border-color:rgba(30,86,196,.26);
+  background:linear-gradient(180deg,#FFFFFF,#F1F7FF);box-shadow:0 1px 2px rgba(24,52,110,.05)}
+.ub.hud-btn:hover{background:var(--accent-soft)}
+.ub.hud-btn:active{background:rgba(30,86,196,.16)}
+.ub.hud-btn.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;
+  border-color:rgba(30,86,196,.55);box-shadow:0 3px 9px -7px rgba(30,86,196,.95)}
+.ub.hud-btn.on .lbl-hud{color:#fff}
+@media (max-width:499.98px){ .ub.hud-btn{display:none!important} }
+
+/* ── 한 줄 바 본체 ── */
+.hudbar{display:none}
+body.hud-on .shell > *:not(#hudBar){display:none!important}
+/* 계산기 탭의 배경 벽지·바깥 번호판도 바 뒤로 새어 나오지 않게 접습니다 */
+body.hud-on .nw-wall,body.hud-on .nw-panel{display:none!important}
+body.hud-on .hudbar{display:flex;flex:none;align-items:center;gap:7px;
+  width:100%;max-width:700px;height:36px;margin:0 auto;padding:0 9px;
+  border-radius:0;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(240,247,255,.93));
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 2px 10px -8px rgba(24,52,110,.9),inset 0 0 0 1px rgba(30,86,196,.10);
+  font-size:11px;font-weight:800;letter-spacing:-.03em;color:var(--ink);
+  -webkit-user-select:none;user-select:none;
+}
+/* 창이 36px 뿐인 위젯에서는 꽉 찬 띠, 넓은 브라우저 창에서는 가운데 둥근 띠로 보입니다 */
+@media (min-height:200px){
+  body.hud-on .shell{padding-top:8px}
+  body.hud-on .hudbar{border-radius:12px}
+}
+.hudbar .hb-brand{display:inline-flex;align-items:center;gap:3px;flex:none;
+  font-size:11px;font-weight:900;letter-spacing:-.04em;color:var(--accent);white-space:nowrap}
+.hudbar .hb-brand-em{font-size:12px;line-height:1}
+.hudbar .hb-sep{flex:none;width:1px;height:14px;background:rgba(30,86,196,.16)}
+.hudbar .hb-dl{display:inline-flex;align-items:center;gap:4px;flex:0 1 auto;min-width:0;
+  white-space:nowrap;overflow:hidden;color:var(--ink-dim);font-size:10.6px;font-weight:800}
+.hudbar .hb-dl-em{font-size:11px;line-height:1;flex:none}
+.hudbar .hb-dl-tx{flex:none;overflow:hidden;text-overflow:ellipsis}
+.hudbar .hb-left{flex:none;font-size:10.6px;font-weight:900;letter-spacing:-.04em;
+  padding:0 6px;height:19px;line-height:19px;border-radius:6px}
+.hudbar .hb-left.calm{color:var(--ink-dim);background:rgba(30,86,196,.07)}
+.hudbar .hb-left.hot{color:#B4472E;background:rgba(217,107,67,.14)}
+.hudbar .hb-memo{display:inline-flex;align-items:center;gap:3px;flex:none;cursor:pointer;
+  font-size:10.6px;font-weight:800;color:var(--ink-dim);white-space:nowrap;
+  height:22px;padding:0 7px;border-radius:7px;border:1px solid transparent}
+.hudbar .hb-memo:hover{background:var(--accent-soft);color:var(--accent)}
+.hudbar .hb-memo-tx{white-space:nowrap}
+.hudbar .hb-memo b{font-size:11px;font-weight:900;color:var(--accent);padding:0 1px}
+.hudbar .hb-memo-em{font-size:11px;line-height:1}
+.hudbar .hb-grow{flex:1 1 auto;min-width:4px;align-self:stretch}
+.hudbar .hb-b{flex:none;height:23px;padding:0 8px;border-radius:8px;cursor:pointer;
+  border:1px solid rgba(30,86,196,.18);background:rgba(255,255,255,.94);color:var(--accent);
+  font:inherit;font-size:10.6px;font-weight:800;letter-spacing:-.03em;
+  display:inline-flex;align-items:center;gap:3px;white-space:nowrap;
+  transition:background .14s,transform .06s}
+.hudbar .hb-b:hover{background:var(--accent-soft)}
+.hudbar .hb-b:active{background:rgba(30,86,196,.16);transform:scale(.98)}
+.hudbar .hb-b.hb-restore{background:linear-gradient(180deg,var(--accent-2),var(--accent));
+  color:#fff;border-color:rgba(30,86,196,.55);box-shadow:0 3px 9px -7px rgba(30,86,196,.95)}
+.hudbar .hb-b.hb-restore:hover{background:linear-gradient(180deg,#2F6DF0,#1D4FB6)}
+.hudbar .hb-b:focus-visible{outline:2px solid var(--accent-line);outline-offset:1px}
+
+/* 좁은 폭(브라우저 540px 등) — 이름표를 접어 한 줄에 다 들어가게 */
+@media (max-width:620px){
+  body.hud-on .hudbar{gap:5px;padding:0 7px}
+  .hudbar .hb-brand-tx{display:none}
+  .hudbar .hb-b .hb-tx{display:none}
+  .hudbar #hbMemoLb{display:none}
+}

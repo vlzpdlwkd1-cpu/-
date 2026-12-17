@@ -6716,6 +6716,85 @@ body.split-on .pages > .page.sp-pane .sch-grid{grid-template-columns:minmax(0,1f
 
 /* 오른쪽 고정 미니 바의 '오른쪽 고정' 이름표 — 660px 이하에서는 자리를 비웁니다 */
 @media (max-width:659.98px){ .spbar-lb{display:none} }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2233 · 초슬림 한 줄 HUD 바 — 머리 [▬ 슬림바]
+   · body.hud-on 이면 .shell 안의 화면(머리·탭·본문)을 모두 숨기고 맨 위 한 줄 바만 남깁니다.
+     바는 높이 36px · 폭 최대 700px — eZone 메뉴를 가리지 않는 크기입니다.
+   · PC 위젯(런처 v103)은 이때 창 '안쪽'을 정확히 700×36 으로 줄이고(타이틀바 높이는 런처가
+     따로 더합니다), 원복하면 보던 창 크기·자리로 돌아옵니다. 브라우저에서는 창 그대로 바만 뜹니다.
+   · 원복은 [⤢ 원복] · 빈 곳 더블클릭 · Esc 셋 다 됩니다(js/hud.js).
+   · 선택자는 모두 .hudbar 클래스로 씁니다(#id 는 body.hud-on 안에서만 씀).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 머리 [▬ 슬림바] 토글 (2분할 바로 옆 · 같은 톤) ── */
+.ub.hud-btn{color:var(--accent);border-color:rgba(30,86,196,.26);
+  background:linear-gradient(180deg,#FFFFFF,#F1F7FF);box-shadow:0 1px 2px rgba(24,52,110,.05)}
+.ub.hud-btn:hover{background:var(--accent-soft)}
+.ub.hud-btn:active{background:rgba(30,86,196,.16)}
+.ub.hud-btn.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;
+  border-color:rgba(30,86,196,.55);box-shadow:0 3px 9px -7px rgba(30,86,196,.95)}
+.ub.hud-btn.on .lbl-hud{color:#fff}
+@media (max-width:499.98px){ .ub.hud-btn{display:none!important} }
+
+/* ── 한 줄 바 본체 ── */
+.hudbar{display:none}
+body.hud-on .shell > *:not(#hudBar){display:none!important}
+/* 계산기 탭의 배경 벽지·바깥 번호판도 바 뒤로 새어 나오지 않게 접습니다 */
+body.hud-on .nw-wall,body.hud-on .nw-panel{display:none!important}
+body.hud-on .hudbar{display:flex;flex:none;align-items:center;gap:7px;
+  width:100%;max-width:700px;height:36px;margin:0 auto;padding:0 9px;
+  border-radius:0;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(240,247,255,.93));
+  border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 2px 10px -8px rgba(24,52,110,.9),inset 0 0 0 1px rgba(30,86,196,.10);
+  font-size:11px;font-weight:800;letter-spacing:-.03em;color:var(--ink);
+  -webkit-user-select:none;user-select:none;
+}
+/* 창이 36px 뿐인 위젯에서는 꽉 찬 띠, 넓은 브라우저 창에서는 가운데 둥근 띠로 보입니다 */
+@media (min-height:200px){
+  body.hud-on .shell{padding-top:8px}
+  body.hud-on .hudbar{border-radius:12px}
+}
+.hudbar .hb-brand{display:inline-flex;align-items:center;gap:3px;flex:none;
+  font-size:11px;font-weight:900;letter-spacing:-.04em;color:var(--accent);white-space:nowrap}
+.hudbar .hb-brand-em{font-size:12px;line-height:1}
+.hudbar .hb-sep{flex:none;width:1px;height:14px;background:rgba(30,86,196,.16)}
+.hudbar .hb-dl{display:inline-flex;align-items:center;gap:4px;flex:0 1 auto;min-width:0;
+  white-space:nowrap;overflow:hidden;color:var(--ink-dim);font-size:10.6px;font-weight:800}
+.hudbar .hb-dl-em{font-size:11px;line-height:1;flex:none}
+.hudbar .hb-dl-tx{flex:none;overflow:hidden;text-overflow:ellipsis}
+.hudbar .hb-left{flex:none;font-size:10.6px;font-weight:900;letter-spacing:-.04em;
+  padding:0 6px;height:19px;line-height:19px;border-radius:6px}
+.hudbar .hb-left.calm{color:var(--ink-dim);background:rgba(30,86,196,.07)}
+.hudbar .hb-left.hot{color:#B4472E;background:rgba(217,107,67,.14)}
+.hudbar .hb-memo{display:inline-flex;align-items:center;gap:3px;flex:none;cursor:pointer;
+  font-size:10.6px;font-weight:800;color:var(--ink-dim);white-space:nowrap;
+  height:22px;padding:0 7px;border-radius:7px;border:1px solid transparent}
+.hudbar .hb-memo:hover{background:var(--accent-soft);color:var(--accent)}
+.hudbar .hb-memo-tx{white-space:nowrap}
+.hudbar .hb-memo b{font-size:11px;font-weight:900;color:var(--accent);padding:0 1px}
+.hudbar .hb-memo-em{font-size:11px;line-height:1}
+.hudbar .hb-grow{flex:1 1 auto;min-width:4px;align-self:stretch}
+.hudbar .hb-b{flex:none;height:23px;padding:0 8px;border-radius:8px;cursor:pointer;
+  border:1px solid rgba(30,86,196,.18);background:rgba(255,255,255,.94);color:var(--accent);
+  font:inherit;font-size:10.6px;font-weight:800;letter-spacing:-.03em;
+  display:inline-flex;align-items:center;gap:3px;white-space:nowrap;
+  transition:background .14s,transform .06s}
+.hudbar .hb-b:hover{background:var(--accent-soft)}
+.hudbar .hb-b:active{background:rgba(30,86,196,.16);transform:scale(.98)}
+.hudbar .hb-b.hb-restore{background:linear-gradient(180deg,var(--accent-2),var(--accent));
+  color:#fff;border-color:rgba(30,86,196,.55);box-shadow:0 3px 9px -7px rgba(30,86,196,.95)}
+.hudbar .hb-b.hb-restore:hover{background:linear-gradient(180deg,#2F6DF0,#1D4FB6)}
+.hudbar .hb-b:focus-visible{outline:2px solid var(--accent-line);outline-offset:1px}
+
+/* 좁은 폭(브라우저 540px 등) — 이름표를 접어 한 줄에 다 들어가게 */
+@media (max-width:620px){
+  body.hud-on .hudbar{gap:5px;padding:0 7px}
+  .hudbar .hb-brand-tx{display:none}
+  .hudbar .hb-b .hb-tx{display:none}
+  .hudbar #hbMemoLb{display:none}
+}
 </style>
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
 <style>
@@ -10254,7 +10333,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2232';
+  var VER = 'v2233';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -10375,6 +10454,26 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 <aside class="nw-rail nw-panel nw-panel-l" id="panL" aria-label="알뜰폰 고객센터 — 배경 왼쪽"></aside>
 <aside class="nw-rail nw-panel nw-panel-r" id="panR" aria-label="알뜰폰 고객센터 — 배경 오른쪽"></aside>
 <div class="shell">
+  <!-- ══════════ v2233 · 초슬림 한 줄 HUD 바 (body.hud-on 일 때만 보입니다) ══════════
+       · 왼쪽: 📒 똑똑수첩 · 📦 발송 마감(남은 시간) · 📌 메모 수
+       · 오른쪽: [⚡ 퀵뷰] [🔍 검색] [📝 메모] [⤢ 원복] — 앞 셋은 먼저 원복한 뒤 그 기능을 엽니다.
+       · 원복은 [⤢ 원복] · 바 빈 곳 더블클릭 · Esc 셋 중 아무거나. -->
+  <header class="hudbar" id="hudBar" role="group" aria-label="똑똑수첩 초슬림 한 줄 바" aria-hidden="true">
+    <span class="hb-brand" aria-hidden="false"><span class="hb-brand-em" aria-hidden="true">📒</span><span class="hb-brand-tx">똑똑수첩</span></span>
+    <span class="hb-sep" aria-hidden="true"></span>
+    <span class="hb-dl" id="hbDl" role="status" aria-live="off">
+      <span class="hb-dl-em" aria-hidden="true">📦</span>
+      <span class="hb-dl-tx" id="hbDlTx">발송 마감 14:00</span>
+      <b class="hb-left calm" id="hbDlLeft">—</b>
+    </span>
+    <span class="hb-sep" aria-hidden="true"></span>
+    <span class="hb-memo" id="hbMemo"><span class="hb-memo-em" aria-hidden="true">📌</span><span class="hb-memo-tx"><span id="hbMemoLb">메모</span> <b id="hbMemoN">0</b>건</span></span>
+    <span class="hb-grow" aria-hidden="true"></span>
+    <button class="hb-b" type="button" id="hbQv"><span aria-hidden="true">⚡</span><span class="hb-tx">퀵뷰</span></button>
+    <button class="hb-b" type="button" id="hbGs"><span aria-hidden="true">🔍</span><span class="hb-tx">검색</span></button>
+    <button class="hb-b" type="button" id="hbMemoBtn"><span aria-hidden="true">📝</span><span class="hb-tx">메모</span></button>
+    <button class="hb-b hb-restore" type="button" id="hbRestore" aria-label="원래 화면으로 원복 (Esc)" data-tip="원래 화면으로 원복 (Esc)" data-tip-align="end"><span aria-hidden="true">⤢</span><span class="hb-tx">원복</span></button>
+  </header>
   <!-- v2219 — 머리는 핵심만 남기고(앱 정보 · 미니창 · ⚡퀵뷰 · 검색 · 새로고침)
        보조 도구 5종(Wi-Fi QR · 새 창 · 탭 순서 · 접기 · 파일 저장)은 [⋯ 더보기] 안으로 접었습니다.
        버튼 id·클릭 처리는 v2.2.18 그대로라 쓰던 자리에서 그대로 동작합니다. -->
@@ -10394,6 +10493,15 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
             aria-label="PC 2분할 작업대 (왼쪽 메인 + 오른쪽 보조 고정)" data-tip="PC 2분할 작업대" data-tip-align="start">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.4"/><path d="M12 4v16"/></svg>
       <span class="lbl-sp">2분할</span>
+    </button>
+    <!-- v2233 — 초슬림 한 줄 HUD 바: 2분할 바로 옆에서 켜고, [⤢ 원복]·빈 곳 더블클릭·Esc 로
+         언제든 원래 화면(1단·2분할)으로 돌아옵니다. PC 위젯(런처 v103)은 창 안쪽을 700×36 으로
+         줄여 eZone 메뉴를 가리지 않고, 브라우저에서는 창 그대로 한 줄 바만 뜹니다(js/hud.js).
+         · 500px 이상 창에서 보이고(배율 걸린 기본 위젯 ~688px 포함), 폰 폭에서만 CSS 가 숨깁니다. -->
+    <button class="ub hud-btn" type="button" id="hudToggle" aria-pressed="false"
+            aria-label="초슬림 한 줄 바 (700×36 · eZone 메뉴를 가리지 않음)" data-tip="초슬림 한 줄 바" data-tip-align="start">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9.4" width="18" height="5.2" rx="1.8"/><path d="M6.6 12h.01M9.4 12h.01"/></svg>
+      <span class="lbl-hud">슬림바</span>
     </button>
     <!-- v157 · 전역 [⚡ 퀵뷰] — 어느 탭에서든 머리에서 한 번에 현장 퀵 뷰를 엽니다(검색 버튼 바로 왼쪽) -->
     <button class="ub qv-top" type="button" id="qvTopBtn" aria-label="현장 퀵 뷰 열기" data-tip="현장 퀵 뷰" aria-haspopup="dialog" aria-controls="qvPanel" aria-expanded="false">
@@ -13727,7 +13835,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2232</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2233</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -13919,7 +14027,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2232';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2233';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -13930,13 +14038,13 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.32 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.33 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🖥️ [◫ 2분할] — PC에서 왼쪽에 지금 보는 탭, 오른쪽에 00 메모장·04 응대 멘트·03 발송 중 하나를 고정해 나란히 봅니다',
-    '↔️ 가운데 ⋮ 를 끌면 좌우 비율이 35~65% 사이에서 바뀌고, 켜짐·오른쪽 화면·비율은 이 기기에 저장됩니다',
-    '📱 v2.2.32 — 미니창(540~680px)과 배율 걸린 기본 위젯(~688px)에서도 단추가 보이고 2분할이 됩니다. 폰 폭(500px 미만)에서만 숨습니다',
-    '🧰 좁은 창에서는 머리 제목·부품 카드·하단 단추가 두 줄로 자연히 접히고, 00 메모장은 목록을 위에 두고 편집칸을 넓게 씁니다'
+    '📏 [▬ 슬림바] — [◫ 2분할] 바로 옆 단추로, eZone 메뉴를 가리지 않는 초슬림 한 줄 바(700×36)만 남깁니다',
+    '📦 바 한 줄에 오늘 발송 마감 남은 시간 · 📌 메모 수 · [⚡ 퀵뷰] [🔍 검색] [📝 메모] [⤢ 원복]',
+    '⎌ 원복은 [⤢ 원복] · 바 빈 곳 더블클릭 · Esc 셋 중 아무거나 — 보던 화면(1단·2분할)과 창 크기로 그대로 돌아옵니다',
+    '🖥️ PC 위젯(런처 v103)은 창 안쪽을 정확히 700×36 으로 줄이고, 타이틀바를 끌어 둔 자리를 기억합니다. 브라우저는 창 그대로 바만 뜹니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -18558,6 +18666,225 @@ var qrcode = function() {
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+</script>
+<!-- v2233 — 초슬림 한 줄 HUD 바 (머리 [▬ 슬림바] · 원복 3종 · 런처 창 크기 연동) -->
+<script>
+/* ══════════════════ v2233 · 초슬림 한 줄 HUD 바 ══════════════════
+   머리의 [▬ 슬림바] 로 켭니다. 켜지면 body.hud-on 이 붙고, .shell 안의 화면(머리·탭·본문)은
+   잠시 숨긴 채 700×36 짜리 한 줄 바(#hudBar)만 남습니다 — eZone 메뉴를 가리지 않는 크기입니다.
+
+   · PC 위젯(런처 v103)에서는 위젯 창 자체도 '안쪽 화면'이 700×36 이 되게 줄어듭니다
+     (POST http://127.0.0.1:47391/win/mode {mode:'hud'}). 브라우저에서는 창 크기는 그대로 두고
+     화면 안에 한 줄 바만 뜹니다.
+   · 되돌리기 세 가지 — [⤢ 원복] · 바 빈 곳 더블클릭 · Esc. 셋 다 즉시 원래 화면으로 돌아갑니다.
+   · 바의 [⚡ 퀵뷰] · [🔍 검색] · [📝 메모] 는 먼저 원복(창 크기까지 복원)한 뒤 그 기능을 엽니다.
+   · 2분할이 켜져 있어도 그 상태는 건드리지 않습니다 — 원복하면 보던 그대로(1단/2분할) 돌아옵니다.
+   · 켜짐 상태는 저장하지 않습니다(위젯을 껐다 켜면 언제나 평소 화면으로 시작).
+*/
+(function(){
+  var bar = document.getElementById('hudBar');
+  var toggle = document.getElementById('hudToggle');
+  if(!bar || !toggle) return;
+
+  var MIN_W = 500;                       /* 이 폭부터 씁니다(터바 CSS 의 숨김 기준과 같음) */
+  var MODE_URL = 'http://127.0.0.1:47391/win/mode';
+  var DL_KEY = 'sangteol.home.deadline';  /* 홈 발송 마감 띠와 같은 저장값(없으면 14:00) */
+  var MEMO_KEY = 'sangteol.memo.v1';      /* 00 메모장과 같은 저장값 */
+  var MINI_MAX_W = 440;                   /* 이보다 좁았으면 원복도 미니창으로 */
+
+  var on = false, prevMode = 'full', tick = 0, busy = false;
+
+  var elDlTx = document.getElementById('hbDlTx');
+  var elLeft = document.getElementById('hbDlLeft');
+  var elMemoN = document.getElementById('hbMemoN');
+  var elMemoLb = document.getElementById('hbMemoLb');
+  var btnRestore = document.getElementById('hbRestore');
+
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function fits(){ return (window.innerWidth || 0) >= MIN_W; }
+  function isOn(){ return document.body.classList.contains('hud-on'); }
+
+  /* ── 발송 마감 — 홈 카드와 같은 규칙(주말은 발송 없음 · 14:00 기본) ── */
+  function dlHM(){
+    var s = '';
+    try{ s = String(localStorage.getItem(DL_KEY) || ''); }catch(e){}
+    var m = /^(\d{1,2}):(\d{2})$/.exec(s);
+    return m ? { h: Math.min(23, +m[1]), m: Math.min(59, +m[2]) } : { h: 14, m: 0 };
+  }
+  function paintDl(){
+    var now = new Date(), hm = dlHM();
+    var shut = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hm.h, hm.m, 0);
+    var wd = now.getDay(), off = (wd === 0 || wd === 6);
+    var left = Math.round((shut - now) / 60000);
+    var lh = Math.floor(left / 60), lm = left % 60;
+    var leftTxt = lh > 0 ? lh + '시간 ' + (lm ? lm + '분 ' : '') : lm + '분 ';
+    var tx, cls;
+    if(off){ tx = '주말 · 발송 없음'; cls = 'calm'; }
+    else if(left <= 0){ tx = '마감 완료'; cls = 'calm'; }
+    else { tx = leftTxt + '남음'; cls = left <= 120 ? 'hot' : 'calm'; }
+    if(elDlTx) elDlTx.textContent = '발송 마감 ' + pad2(hm.h) + ':' + pad2(hm.m);
+    if(elLeft){ elLeft.textContent = tx; elLeft.className = 'hb-left ' + cls; }
+    return (off ? '오늘은 발송 없는 날' : '발송 마감 ' + pad2(hm.h) + ':' + pad2(hm.m)) + ' · ' + tx;
+  }
+
+  /* ── 메모 수 — 고정(📌) 메모가 있으면 그 수, 없으면 전체 메모 수 ── */
+  function memoInfo(){
+    var notes = [];
+    try{
+      var d = JSON.parse(localStorage.getItem(MEMO_KEY) || 'null');
+      if(d && d.notes && d.notes.length) notes = d.notes;
+    }catch(e){}
+    var pin = 0, i;
+    for(i = 0; i < notes.length; i++){ if(notes[i] && notes[i].pin) pin++; }
+    return { total: notes.length, pin: pin, n: pin || notes.length, pinned: pin > 0 };
+  }
+  function paintMemo(){
+    var m = memoInfo();
+    if(elMemoN) elMemoN.textContent = String(m.n);
+    if(elMemoLb) elMemoLb.textContent = m.pinned ? '고정' : '메모';
+    return (m.pinned ? '고정 메모 ' + m.n + '건' : '메모 ' + m.n + '건') +
+      (m.pinned && m.total > m.pin ? ' (전체 ' + m.total + '건)' : '');
+  }
+
+  function paint(){
+    var d = paintDl(), m = paintMemo();
+    bar.setAttribute('aria-label', '똑똑수첩 초슬림 한 줄 바 · ' + d + ' · ' + m);
+    bar.setAttribute('aria-hidden', isOn() ? 'false' : 'true');
+  }
+
+  function stopTick(){ if(tick){ clearInterval(tick); tick = 0; } }
+  function startTick(){ stopTick(); tick = setInterval(paintDl, 20000); }
+
+  /* ── 런처에 창 모드 전환 요청(hud → 창 안쪽 700×36 / full·mini → 원래대로) ── */
+  function askLauncher(mode){
+    return new Promise(function(resolve){
+      if(!window.fetch){ resolve(null); return; }
+      var ctrl = null;
+      try{ if(window.AbortController) ctrl = new AbortController(); }catch(e){ ctrl = null; }
+      var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 1800) : null;
+      var hdr = window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' })
+                                     : { 'Content-Type': 'application/json' };
+      var opt = { method: 'POST', headers: hdr, body: JSON.stringify({ mode: mode }) };
+      if(ctrl) opt.signal = ctrl.signal;
+      fetch(MODE_URL, opt)
+        .then(function(res){ if(timer) clearTimeout(timer); return (res && res.ok) ? res.json() : null; })
+        .then(function(j){ resolve((j && j.ok) ? j : null); })
+        .catch(function(){ if(timer) clearTimeout(timer); resolve(null); });
+    });
+  }
+
+  /* ── 켜기 ── */
+  function enter(){
+    if(busy || on || !fits()) return;
+    busy = true;
+    on = true;
+    prevMode = (window.innerWidth || 0) <= MINI_MAX_W ? 'mini' : 'full';
+    document.body.classList.add('hud-on');
+    toggle.classList.add('on');
+    toggle.setAttribute('aria-pressed', 'true');
+    paint();
+    startTick();
+    if(btnRestore){ try{ btnRestore.focus({ preventScroll: true }); }catch(e){} }
+    askLauncher('hud').then(function(){ busy = false; });
+    setTimeout(function(){ busy = false; }, 400);
+  }
+
+  /* ── 원복 — then 이 있으면 창이 원래 크기로 돌아온 뒤 그 기능을 엽니다 ── */
+  function exit(then){
+    if(!on){
+      if(then){ try{ then(); }catch(e){} }
+      return;
+    }
+    on = false;
+    document.body.classList.remove('hud-on');
+    toggle.classList.remove('on');
+    toggle.setAttribute('aria-pressed', 'false');
+    stopTick();
+    bar.setAttribute('aria-hidden', 'true');
+    var next = then || null;
+    askLauncher(prevMode).then(function(j){
+      if(!next) return;
+      if(j) setTimeout(next, 340);     /* 창이 줄었다 돌아오는 동안 기다렸다가 엽니다 */
+      else next();
+    });
+  }
+
+  /* ── 바 안의 기능 단추 — 먼저 원복, 그다음 기능 ── */
+  function restoreThen(fn){
+    exit(function(){
+      try{ fn(); }catch(e){}
+    });
+  }
+  function byId(id){ return document.getElementById(id); }
+
+  var qv = byId('hbQv');
+  if(qv) qv.addEventListener('click', function(){
+    restoreThen(function(){ var b = byId('qvTopBtn'); if(b) b.click(); });
+  });
+  var gs = byId('hbGs');
+  if(gs) gs.addEventListener('click', function(){
+    restoreThen(function(){ var b = byId('gsBtn'); if(b) b.click(); });
+  });
+  var mb = byId('hbMemoBtn');
+  if(mb) mb.addEventListener('click', function(){
+    restoreThen(function(){
+      if(typeof window.goTab === 'function' && window.goTab('memo')) return;
+      var t = document.querySelector('.tab[data-tab="memo"]');
+      if(t) t.click();
+    });
+  });
+  var memoBox = byId('hbMemo');
+  if(memoBox) memoBox.addEventListener('click', function(){
+    restoreThen(function(){ var t = document.querySelector('.tab[data-tab="memo"]'); if(t) t.click(); });
+  });
+  if(btnRestore) btnRestore.addEventListener('click', function(){ exit(); });
+
+  /* ── 빈 곳 더블클릭 = 원복 ── */
+  bar.addEventListener('dblclick', function(e){
+    if(!isOn()) return;
+    var t = e.target;
+    if(t && t.closest && t.closest('button')) return;   /* 단추 위 더블클릭은 그 단추 몫 */
+    exit();
+  });
+
+  /* ── Esc = 원복 ── */
+  document.addEventListener('keydown', function(e){
+    if(!isOn()) return;
+    if(e.key === 'Escape' || e.key === 'Esc'){
+      e.preventDefault();
+      e.stopPropagation();
+      exit();
+    }
+  }, true);
+
+  toggle.addEventListener('click', function(e){
+    e.preventDefault();
+    if(on) exit(); else enter();
+  });
+
+  /* 머리 단추는 500px 미만에서 CSS 가 숨깁니다 — 창 폭이 줄어들면 켜 둔 바도 원복합니다 */
+  var rzT = 0;
+  window.addEventListener('resize', function(){
+    clearTimeout(rzT);
+    rzT = setTimeout(function(){ if(on && !fits()) exit(); }, 200);
+  });
+
+  /* 메모·발송 마감이 다른 창에서 바뀌면 바의 숫자도 같이 */
+  window.addEventListener('storage', function(e){
+    if(!on) return;
+    if(!e || !e.key || e.key === MEMO_KEY || e.key === DL_KEY) paint();
+  });
+
+  /* 확인·검증용 (Playwright) · 다른 화면에서 부를 수 있게 */
+  window.__hudBar = {
+    state: function(){ return { on: isOn(), fits: fits(), prev: prevMode, w: Math.round(bar.getBoundingClientRect().width), h: Math.round(bar.getBoundingClientRect().height) }; },
+    enter: enter,
+    exit: exit,
+    paint: paint
+  };
+
+  paint();
 })();
 </script>
 <script>
@@ -24407,7 +24734,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2232';
+  var PING_VER = 'v2233';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }

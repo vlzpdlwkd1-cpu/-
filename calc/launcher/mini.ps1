@@ -342,7 +342,7 @@ $script:LogPath = Join-Path $env:TEMP 'sangrok-calc-mini.log'
 # ── 자동 업데이트 설정 ────────────────────────────────────────────────
 #  · 런처(이 .bat) 버전입니다. .bat 을 새로 배포할 때마다 1씩 올리고,
 #    calc/launcher-version.json 의 version 과 같은 값으로 맞춥니다.
-$script:LauncherVer = 102
+$script:LauncherVer = 103
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 #  · v93 — 로컬 브릿지(127.0.0.1:47391) 잠금용 토큰과, 브릿지를 부를 수 있는 출처 목록
 #    (아래 Get-BridgeToken · Test-BridgeOrigin 에서 채우고 씁니다)
@@ -415,6 +415,7 @@ public class W32 {
   [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
   [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int cx, int cy, bool repaint);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
   [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
@@ -453,6 +454,11 @@ public class W32 {
   #  · v88 — 일반창·미니창의 위치·크기를 따로 기억합니다. 미니창 기본 360×560(웹앱 버튼과 같은 크기)
   $script:MiniWBase = 360
   $script:MiniHBase = 560
+  #  · v103 — 초슬림 한 줄 바(HUD) 목표 크기 = 700×36(논리 px). eZone 메뉴를 가리지 않는 크기로,
+  #    승규 님이 요청한 값입니다. 타이틀바·테두리 두께는 창을 줄일 때 재서 따로 더합니다
+  #    (그래서 '안쪽 화면'이 정확히 700×36 이 됩니다).
+  $script:HudWBase = 700
+  $script:HudHBase = 36
 
   $HWND_TOPMOST   = [IntPtr]::new(-1)
   $HWND_NOTOPMOST = [IntPtr]::new(-2)
@@ -472,6 +478,9 @@ public class W32 {
   $script:calcHidden = $false
   # v89 — 창을 연 뒤 이만큼(0.8초 × N)은 '최대화로 되돌아갔는지'를 지켜보며 적당한 크기로 되돌립니다
   $script:sizeGuardLeft = 0
+  # v103 — 초슬림 한 줄 바(HUD) 모드인지. 켜져 있으면 창 자리는 winpos-hud.txt 에만 적고,
+  #        큰 창·미니창 자리 파일은 건드리지 않습니다.
+  $script:hudOn = $false
   $script:bridgeRetryLeft = 0
   $script:bridgeSpin = 0
   $script:lastBridgeErr = ''
@@ -731,6 +740,11 @@ public class W32 {
   $script:MiniPhysH = [int][Math]::Round($script:MiniHBase * $script:ui)
   if ($script:MiniPhysW -lt 320) { $script:MiniPhysW = 320 }
   if ($script:MiniPhysH -lt 320) { $script:MiniPhysH = 320 }
+  # v103 — 초슬림 바 목표 크기(물리 px). 높이는 36 이라 최소값도 따로 둡니다(320 을 쓰지 않습니다).
+  $script:HudPhysW = [int][Math]::Round($script:HudWBase * $script:ui)
+  $script:HudPhysH = [int][Math]::Round($script:HudHBase * $script:ui)
+  if ($script:HudPhysW -lt 320) { $script:HudPhysW = 320 }
+  if ($script:HudPhysH -lt 24) { $script:HudPhysH = 24 }
   # Edge 에 넘길 논리(DIP) 크기 (물리 목표 ÷ 화면 배율)
   $script:WantW = [int][Math]::Round($script:WantPhysW / $script:ui)
   $script:WantH = [int][Math]::Round($script:WantPhysH / $script:ui)
@@ -751,6 +765,8 @@ public class W32 {
   $script:WinPosFile     = Join-Path $script:StateDir 'window-pos.txt'      # 옛 판(읽기 전용 호환)
   $script:WinPosFullFile = Join-Path $script:StateDir 'winpos-full.txt'
   $script:WinPosMiniFile = Join-Path $script:StateDir 'winpos-mini.txt'
+  #  · v103 — 초슬림 한 줄 바가 마지막에 서 있던 자리(그대로 다시 열어 드래그 없이 쓰게)
+  $script:WinPosHudFile  = Join-Path $script:StateDir 'winpos-hud.txt'
   $script:WinPosLastFile = Join-Path $script:StateDir 'winpos-last.txt'
   $script:winPos     = $null   # @{ X=..; Y=..; W=..; H=..; Mode='full'|'mini' } — 시작할 때 읽습니다
   $script:winPosSig  = ''      # 방금 저장한 사각형 — 같은 값을 0.8초마다 다시 쓰지 않게
@@ -2041,6 +2057,51 @@ if (-not $ok) {
     return @{ X = [int]$X; Y = [int]$Y; W = [int]$W; H = [int]$H }
   }
 
+  # ── v103 — 초슬림 한 줄 바 자리 (높이 36px 전용) ──────────────────────
+  #  · Get-ClampedRect 는 폭·높이를 320 아래로 두지 않습니다(미니창·큰 창용).
+  #    바는 높이가 36px 이라 그 함수를 쓰면 창이 320px 로 부풀어 버립니다.
+  #  · 그래서 바 전용으로 '화면 작업영역 안에만 들어가게' 클램프합니다.
+  function Get-ClampedHudRect {
+    param([int]$X, [int]$Y, [int]$W, [int]$H)
+    if ($W -lt 320) { $W = [int]$script:HudPhysW }
+    if ($H -lt 24) { $H = [int]$script:HudPhysH }
+    $scr = $script:wa
+    try {
+      $pt = New-Object System.Drawing.Point(($X + [int]($W / 2)), ($Y + [int]($H / 2)))
+      $sc = [System.Windows.Forms.Screen]::FromPoint($pt)
+      if ($null -ne $sc) { $scr = $sc.WorkingArea }
+    } catch { }
+    if ($W -gt $scr.Width) { $W = [int]$scr.Width }
+    if ($H -gt $scr.Height) { $H = [int]$scr.Height }
+    if ($X -lt $scr.Left) { $X = [int]$scr.Left }
+    if ($Y -lt $scr.Top) { $Y = [int]$scr.Top }
+    if ($X -gt ($scr.Right - $W)) { $X = [int]($scr.Right - $W) }
+    if ($Y -gt ($scr.Bottom - $H)) { $Y = [int]($scr.Bottom - $H) }
+    return @{ X = [int]$X; Y = [int]$Y; W = [int]$W; H = [int]$H; Mode = 'hud' }
+  }
+
+  # ── v103 — 창 바깥 사각형과 안쪽(화면) 사각형의 차이 = 타이틀바·테두리 두께 ──
+  #  · 초슬림 바는 '안쪽 화면'이 정확히 700×36 이 되도록 창을 줄입니다.
+  #    MoveWindow 는 바깥 사각형을 잡으므로, 그 차이만큼 더해서 옮깁니다.
+  #  · 재지 못했으면 0 으로 두고 진행합니다(창은 조금 작아 보일 뿐 동작은 같습니다).
+  function Get-CalcFrameSize {
+    $fw = 0
+    $fh = 0
+    try {
+      if ($null -ne $script:hWnd -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+        $o = New-Object 'W32+RECT'
+        $c = New-Object 'W32+RECT'
+        if ([W32]::GetWindowRect($script:hWnd, [ref]$o) -and [W32]::GetClientRect($script:hWnd, [ref]$c)) {
+          $fw = ([int]$o.Right - [int]$o.Left) - ([int]$c.Right - [int]$c.Left)
+          $fh = ([int]$o.Bottom - [int]$o.Top) - ([int]$c.Bottom - [int]$c.Top)
+        }
+      }
+    } catch { }
+    if ($fw -lt 0 -or $fw -gt 80) { $fw = 0 }
+    if ($fh -lt 0 -or $fh -gt 160) { $fh = 0 }
+    return @{ W = [int]$fw; H = [int]$fh }
+  }
+
   # ── 창 크기·자리 기본값 · 최대화 흔적 걸러내기 (v89) ────────────────
   #  · '껐다 켜면 풀모드(최대화)'의 두 원인을 함께 다룹니다:
   #    ① Edge 프로필에 저장된 최대화 상태 → 시작 전에 지움(Reset-EdgeWindowState)
@@ -2115,6 +2176,7 @@ if (-not $ok) {
   function Get-WinPosPath {
     param([string]$mode)
     if ($mode -eq 'mini') { return $script:WinPosMiniFile }
+    if ($mode -eq 'hud') { return $script:WinPosHudFile }
     return $script:WinPosFullFile
   }
 
@@ -2159,6 +2221,11 @@ if (-not $ok) {
       if (-not [int]::TryParse([string]$vals['y'], [ref]$y)) { return $null }
       if (-not [int]::TryParse([string]$vals['w'], [ref]$w)) { return $null }
       if (-not [int]::TryParse([string]$vals['h'], [ref]$h)) { return $null }
+      # v103 — 초슬림 바는 높이가 36px 라, 다른 모드의 '200px 미만은 버림' 검사를 건너뜁니다
+      if ($mode -eq 'hud') {
+        if ($w -lt 200 -or $h -lt 24) { return $null }
+        return (Get-ClampedHudRect -X $x -Y $y -W $w -H $h)
+      }
       if ($w -lt 200 -or $h -lt 200) { return $null }
       # v89 — 창 크기 기준(540×820 → 860×760)이 바뀌기 전에 저장한 '일반창' 값은
       #        한 번만 새 기본 크기로 맞춥니다. 자리(x,y)와 미니창 크기는 그대로 존중합니다.
@@ -2214,6 +2281,22 @@ if (-not $ok) {
       if (-not [W32]::GetWindowRect($script:hWnd, [ref]$r)) { return }
       $w = $r.Right - $r.Left
       $h = $r.Bottom - $r.Top
+      # v103 — 초슬림 한 줄 바일 때는 바 자리(winpos-hud.txt)에만 적고, 큰 창·미니창 자리는 건드리지 않습니다.
+      #  · 높이가 36px 라 아래 '200px 미만은 버림' 검사에 걸리므로 그 앞에서 따로 처리합니다.
+      if ($script:hudOn) {
+        if ($w -lt 200 -or $h -lt 24) { return }
+        $hc = Get-ClampedHudRect -X $r.Left -Y $r.Top -W $w -H $h
+        $hsig = ('{0},{1},{2},{3}' -f $hc.X, $hc.Y, $hc.W, $hc.H)
+        if ($hsig -eq $script:winPosSig) { return }
+        Ensure-StateDir
+        $htxt = ('x={0}' -f $hc.X) + "`r`n" + ('y={0}' -f $hc.Y) + "`r`n" +
+                ('w={0}' -f $hc.W) + "`r`n" + ('h={0}' -f $hc.H) + "`r`n" + ('mode=hud') + "`r`n" +
+                ('sizeVer={0}' -f 89) + "`r`n"
+        [IO.File]::WriteAllText((Get-WinPosPath 'hud'), $htxt)
+        $script:winPosSig = $hsig
+        $script:winPos = @{ X = $hc.X; Y = $hc.Y; W = $hc.W; H = $hc.H; Mode = 'hud' }
+        return
+      }
       if ($w -lt 200 -or $h -lt 200) { return }
       $c = Get-ClampedRect -X $r.Left -Y $r.Top -W $w -H $h
       # v88 — 지금 창 폭으로 모드를 정하고, 그 모드의 파일에만 씁니다(다른 모드 값은 그대로 보존)
@@ -2238,6 +2321,17 @@ if (-not $ok) {
   #  · 화면 밖 이탈 방어(Get-ClampedRect) · 최대화 해제 · 옮긴 뒤 실제 사각형 확인까지 합니다.
   function Get-DefaultModeRect {
     param([string]$mode)
+    # v103 — 초슬림 바: 화면 위쪽 가운데(작업영역 위에서 8px)에 처음 놓습니다.
+    #  · 타이틀바를 잡고 eZone 의 빈 자리로 옮기면 그 자리가 winpos-hud.txt 에 기억됩니다.
+    if ($mode -eq 'hud') {
+      $scr = $script:wa
+      $w = [int]$script:HudPhysW
+      $h = [int]$script:HudPhysH
+      if ($w -gt ($scr.Width - 24)) { $w = [int]($scr.Width - 24) }
+      $x = [int]$scr.Left + [int][Math]::Floor(($scr.Width - $w) / 2)
+      $y = [int]$scr.Top + [int][Math]::Round(8 * $script:ui)
+      return @{ X = $x; Y = $y; W = $w; H = $h; Mode = 'hud' }
+    }
     if ($mode -eq 'mini') {
       $scr = $script:wa
       try {
@@ -2260,7 +2354,8 @@ if (-not $ok) {
 
   function Set-CalcWindowMode {
     param([string]$target)
-    if ($target -ne 'mini') { $target = 'full' }
+    # v103 — 'hud'(초슬림 한 줄 바)도 하나의 창 모드입니다.
+    if ($target -ne 'mini' -and $target -ne 'hud') { $target = 'full' }
     $result = @{ ok = $false; mode = $target; reason = 'no-window' }
     if (-not $script:hasW32) { $result.reason = 'no-win32'; return $result }
     if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) {
@@ -2300,6 +2395,54 @@ if (-not $ok) {
         Write-Log ('모드 전환 전 창 자리 저장(' + $curMode + '): ' + $cc.X + ',' + $cc.Y + ' ' + $cc.W + 'x' + $cc.H)
       }
     }
+
+    # ── v103 — ①-2 초슬림 한 줄 바(HUD)로 줄이기 ─────────────────────────
+    #  · 창 '안쪽'이 정확히 700×36(물리 px = 논리 × 화면 배율)이 되게, 타이틀바·테두리 두께를 재서 더합니다.
+    #    (MoveWindow 는 바깥 사각형을 잡습니다. 그래서 안쪽이 36px 이 되게 하려면 테두리만큼 더 키워야 합니다.)
+    #  · 자리는 winpos-hud.txt 에 따로 기억합니다 — 타이틀바를 끌어 eZone 빈 자리에 두면 다음에도 그 자리입니다.
+    #  · 큰 창·미니창 자리 파일은 건드리지 않으므로, [⤢ 원복] 때 보던 크기·자리로 그대로 돌아갑니다.
+    if ($target -eq 'hud') {
+      $fr = Get-CalcFrameSize
+      $savedHud = Read-WinPosFile -path (Get-WinPosPath 'hud') -mode 'hud'
+      if ($null -ne $savedHud) {
+        $d = Get-ClampedHudRect -X ([int]$savedHud.X) -Y ([int]$savedHud.Y) -W ([int]$savedHud.W) -H ([int]$savedHud.H)
+      } else {
+        $dstHud = Get-DefaultModeRect 'hud'
+        $d = Get-ClampedHudRect -X ([int]$dstHud.X) -Y ([int]$dstHud.Y) `
+          -W ([int]$script:HudPhysW + [int]$fr.W) -H ([int]$script:HudPhysH + [int]$fr.H)
+      }
+      try {
+        [void][W32]::MoveWindow($script:hWnd, $d.X, $d.Y, $d.W, $d.H, $true)
+      } catch {
+        $result.reason = 'move-failed'
+        Write-Log ('초슬림 바 MoveWindow 실패: ' + $_.Exception.Message)
+        return $result
+      }
+      $script:hudOn = $true
+      $script:sizeGuardLeft = 0          # 최대화 감시가 바 크기를 되돌리지 않게
+      Start-Sleep -Milliseconds 140
+      $now = New-Object 'W32+RECT'
+      $got = @{ X = [int]$d.X; Y = [int]$d.Y; W = [int]$d.W; H = [int]$d.H }
+      if ([W32]::GetWindowRect($script:hWnd, [ref]$now)) {
+        $got = @{ X = [int]$now.Left; Y = [int]$now.Top; W = [int]($now.Right - $now.Left); H = [int]($now.Bottom - $now.Top) }
+      }
+      try {
+        Ensure-StateDir
+        $htxt = ('x={0}' -f $got.X) + "`r`n" + ('y={0}' -f $got.Y) + "`r`n" +
+                ('w={0}' -f $got.W) + "`r`n" + ('h={0}' -f $got.H) + "`r`n" + ('mode=hud') + "`r`n" +
+                ('sizeVer={0}' -f 89) + "`r`n"
+        [IO.File]::WriteAllText((Get-WinPosPath 'hud'), $htxt)
+      } catch { }
+      $script:calcW = [int]$got.W
+      $script:calcH = [int]$got.H
+      $script:winPos = @{ X = [int]$got.X; Y = [int]$got.Y; W = [int]$got.W; H = [int]$got.H; Mode = 'hud' }
+      $script:winPosSig = ('{0},{1},{2},{3}' -f $got.X, $got.Y, $got.W, $got.H)
+      Write-Log ('초슬림 한 줄 바로 전환: ' + $got.X + ',' + $got.Y + ' ' + $got.W + 'x' + $got.H +
+        ' (테두리 ' + $fr.W + 'x' + $fr.H + ' 포함 · 마지막 모드 파일은 건드리지 않음)')
+      return @{ ok = $true; mode = 'hud'; x = [int]$got.X; y = [int]$got.Y; w = [int]$got.W; h = [int]$got.H }
+    }
+    # 바에서 나가는 길이면 표식만 풀고, 아래 원래 모드(1단·2분할·미니) 복원 길을 그대로 타이트하게 탑니다.
+    $script:hudOn = $false
 
     # ② 목표 모드의 마지막 자리 (없거나 최대화 흔적이면 기본값 — 화면 가운데)
     $dst = Read-WinPosFile -path (Get-WinPosPath $target) -mode $target
@@ -3835,7 +3978,7 @@ if (-not $ok) {
       $obj = $body | ConvertFrom-Json
       if ($null -ne $obj -and $null -ne $obj.mode) { $mode = ([string]$obj.mode).ToLower() }
     } catch { }
-    if ($mode -ne 'mini') { $mode = 'full' }
+    if ($mode -ne 'mini' -and $mode -ne 'hud') { $mode = 'full' }
     $r = Set-CalcWindowMode $mode
     $okTxt = 'false'
     if ($r.ok) { $okTxt = 'true' }
@@ -3858,10 +4001,13 @@ if (-not $ok) {
         }
       } catch { }
     }
+    # v103 — 초슬림 바가 떠 있으면 mode='hud' 로 답합니다(웹이 상태를 확인할 때)
+    if ($script:hudOn) { $mode = 'hud' }
     $full = Format-WinRectJson (Read-WinPosFile -path $script:WinPosFullFile -mode 'full')
     $mini = Format-WinRectJson (Read-WinPosFile -path $script:WinPosMiniFile -mode 'mini')
+    $hud = Format-WinRectJson (Read-WinPosFile -path $script:WinPosHudFile -mode 'hud')
     $js = '{"ok":true,"ver":' + $script:LauncherVer + ',"mode":"' + $mode + '","rect":' + $cur +
-          ',"full":' + $full + ',"mini":' + $mini + ',"scale":' + $script:ui + '}'
+          ',"full":' + $full + ',"mini":' + $mini + ',"hud":' + $hud + ',"scale":' + $script:ui + '}'
     Send-BridgeResponse $stream 200 $js
   }
 
@@ -4276,6 +4422,9 @@ if (-not $ok) {
     if (-not $script:hasW32) { return }
     if ($script:hWnd -eq [IntPtr]::Zero) { return }
     if (-not [W32]::IsWindow($script:hWnd)) { return }
+    # v103 — 창을 새로 열었거나 최대화에서 되돌리는 길이면 바 모드는 이미 끝난 것으로 봅니다
+    #        (화면도 처음부터 평소 화면으로 열립니다 — 바 켜짐 상태는 저장하지 않습니다).
+    $script:hudOn = $false
     # v89 — 최대화(풀모드)면 먼저 풀어야 MoveWindow 로 크기를 바꿀 수 있습니다
     [void](Restore-CalcFromMaximized)
     # 마지막에 쓰던 자리·크기가 있으면 그대로 (v72)
