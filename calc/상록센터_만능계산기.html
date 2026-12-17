@@ -10084,7 +10084,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2229';
+  var VER = 'v2230';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -10266,6 +10266,8 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <button class="tab" type="button" data-tab="park" role="tab" aria-selected="false"><span class="tnum">06</span>주차할인</button>
     <button class="tab" type="button" data-tab="mbo" role="tab" aria-selected="false"><span class="tnum">07</span>개인 MBO</button>
     <button class="tab" type="button" data-tab="edu" role="tab" aria-selected="false"><span class="tnum">08</span>업무교육자료</button>
+    <!-- v2.2.30 — 04 유용한 정보의 '유심 각인 모델 확인' 서브 탭을 메인 탭으로 승격 -->
+    <button class="tab" type="button" data-tab="usimcode" role="tab" aria-selected="false" aria-label="09 유심 각인 · 유심트레이 각인으로 기종 확인"><span class="tnum">09</span>유심 각인</button>
   </nav>
 
   <!-- v104 · 탭 순서 · 시작 탭 설정 (이 기기에만 저장)
@@ -10953,7 +10955,6 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="dgopt" title="개발자 옵션 · 안드로이드">개발자 옵션</button>
         <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="secunlock" title="보안솔루션해제 · 수리모드"><span class="nw">보안솔루션해제</span><span class="nw">(수리모드)</span></button>
         <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="watch" title="⌚ 워치 번호공유 · 통신사별 동작 비교"><span class="nw">⌚ 워치</span><span class="nw">번호공유</span></button>
-        <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="usimcode" title="유심트레이 각인 4글자로 기종 확인 (v211)"><span class="nw">유심 각인</span> <span class="nw">모델 확인</span></button>
         <!-- v222 — 워치 무선 충전 호환성 (충전기 17종 × 워치 5기종) -->
         <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="wcharge" title="워치 무선 충전 호환성 · 충전기 17종 × 워치 5기종"><span class="nw">🔋 워치</span><span class="nw">충전</span></button>
         <!-- 새 유용한 정보 서브 탭은 이 줄 위에 추가 -->
@@ -11094,7 +11095,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         <section class="isec" id="isec">
           <header class="snps-head">
             <div class="t"><span class="dot"></span>IMEI CLOUD FAIL 발생 시 상황별 조치방법</div>
-            <span class="side iside" id="imeiCount">10개 항목</span>
+            <span class="side iside" id="imeiCount">11개 항목</span>
           </header>
 
           <div class="ibanner">
@@ -12593,58 +12594,6 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         <p class="wn-note"><b>번호공유</b>는 워치가 모바일 기기 번호를 그대로 쓰는 서비스입니다. BT를 끊으면 워치가 자기 모뎀으로 동작하고, 어느 쪽에서 걸었는지는 상대 기기에 보이지 않을 수 있습니다(<b>워치/단말기 확인 안됨</b>). <b>[FW]</b>는 워치 번호로 온 문자를 모바일 기기에서 전달받은 표시입니다.</p>
       </div>
 
-      <!-- v211 — 유심트레이 각인으로 모델 확인 (동료 제보: 각인 4글자를 모델코드로) -->
-      <div class="isub scroll" id="isub-usimcode" role="tabpanel" aria-label="유심트레이 각인으로 기종 확인">
-        <header class="snps-head">
-          <div class="t"><span class="dot"></span>유심트레이 각인 · 모델 확인</div>
-          <span class="side uside">4글자 → 모델코드</span>
-        </header>
-
-        <article class="uc-card">
-          <div class="uc-h">
-            <h3>각인 글자 → 숫자</h3>
-            <span class="uc-tag">첫 글자는 접두어 그대로</span>
-          </div>
-          <!-- v224 — J=0 추가(동료 제보): 각인은 A~J 열 글자로 숫자 0~9 를 나타냅니다 -->
-          <div class="uc-map" role="list" aria-label="각인 변환표 A~J = 1~9, 0">
-            <span class="uc-cell" role="listitem"><b>A</b><i>1</i></span>
-            <span class="uc-cell" role="listitem"><b>B</b><i>2</i></span>
-            <span class="uc-cell" role="listitem"><b>C</b><i>3</i></span>
-            <span class="uc-cell" role="listitem"><b>D</b><i>4</i></span>
-            <span class="uc-cell" role="listitem"><b>E</b><i>5</i></span>
-            <span class="uc-cell" role="listitem"><b>F</b><i>6</i></span>
-            <span class="uc-cell" role="listitem"><b>G</b><i>7</i></span>
-            <span class="uc-cell" role="listitem"><b>H</b><i>8</i></span>
-            <span class="uc-cell" role="listitem"><b>I</b><i>9</i></span>
-            <span class="uc-cell" role="listitem"><b>J</b><i>0</i></span>
-          </div>
-          <p class="uc-ex">
-            <span class="uc-ex-i">FGCA</span><span class="uc-arrow" aria-hidden="true">→</span><b>F731</b>
-            <em>F + G(7) + C(3) + A(1) · SM-F731N 갤럭시 Z 플립5</em>
-          </p>
-        </article>
-
-        <article class="uc-card uc-live">
-          <div class="uc-h">
-            <h3>각인 넣으면 바로 변환</h3>
-            <span class="uc-tag">숫자 섞여도 그대로</span>
-          </div>
-          <div class="uc-in">
-            <input id="ucQ" class="uc-q" type="text" inputmode="text" maxlength="10" autocomplete="off"
-                   spellcheck="false" placeholder="예: FGCA" aria-label="유심트레이 각인 입력">
-            <button id="ucClear" class="uc-clr" type="button" aria-label="입력 지우기">✕</button>
-          </div>
-          <div class="uc-out">
-            <div class="uc-code" id="ucCode" aria-live="polite">—</div>
-            <div class="uc-model" id="ucModel">각인 4글자를 넣으면 모델을 찾아 드립니다</div>
-            <div class="uc-hits" id="ucHits" hidden></div>
-            <button class="uc-go" id="ucGo" type="button" hidden>02 예상수리비 바로 가기</button>
-          </div>
-        </article>
-
-        <p class="uc-note">※ 첫 글자(F·S·A·M…)는 모델 접두어라 그대로 두고, 뒤 글자만 A=1 … I=9, J=0으로 바꿉니다. 숫자가 섞여 있으면 그대로 통과합니다(예: <b>F731</b> → F731 · <b>SIJH</b> → S908).</p>
-      </div>
-
       <!-- v222 — 워치 무선 충전 호환성 (충전기 17종 × 워치 5기종)
            · 기종 칩 + 모델명·종류 검색 → 배지(◎고속/○일반/△저속/✕미지원)별 카드
            · [전체 표] 는 가로 스크롤 매트릭스, PC 위젯(폭 700 이상)은 17열 매트릭스 한 판
@@ -13227,6 +13176,64 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     </div>
   </section>
 
+  <!-- ══════════ 09 유심 각인 (v2.2.30 · 04 유용한 정보의 서브 탭에서 메인 탭으로 승격) ══════════
+       · 유심트레이 각인 4글자 → 모델코드 · 바꾼 코드로 단가표에서 기종 찾기 ([02 예상수리비 바로 가기])
+       · 화면 안 요소 id(#ucQ·#ucCode·#ucModel·#ucHits·#ucGo)는 그대로라 js/usimcode.js 를 그대로 씁니다. -->
+  <section class="page" id="page-usimcode" role="tabpanel" aria-label="유심 각인 · 모델 확인">
+    <div class="info">
+      <div class="isub scroll on" id="isub-usimcode" role="tabpanel" aria-label="유심트레이 각인으로 기종 확인">
+        <header class="snps-head">
+          <div class="t"><span class="dot"></span>유심트레이 각인 · 모델 확인</div>
+          <span class="side uside">4글자 → 모델코드</span>
+        </header>
+
+        <article class="uc-card">
+          <div class="uc-h">
+            <h3>각인 글자 → 숫자</h3>
+            <span class="uc-tag">첫 글자는 접두어 그대로</span>
+          </div>
+          <!-- v224 — J=0 추가(동료 제보): 각인은 A~J 열 글자로 숫자 0~9 를 나타냅니다 -->
+          <div class="uc-map" role="list" aria-label="각인 변환표 A~J = 1~9, 0">
+            <span class="uc-cell" role="listitem"><b>A</b><i>1</i></span>
+            <span class="uc-cell" role="listitem"><b>B</b><i>2</i></span>
+            <span class="uc-cell" role="listitem"><b>C</b><i>3</i></span>
+            <span class="uc-cell" role="listitem"><b>D</b><i>4</i></span>
+            <span class="uc-cell" role="listitem"><b>E</b><i>5</i></span>
+            <span class="uc-cell" role="listitem"><b>F</b><i>6</i></span>
+            <span class="uc-cell" role="listitem"><b>G</b><i>7</i></span>
+            <span class="uc-cell" role="listitem"><b>H</b><i>8</i></span>
+            <span class="uc-cell" role="listitem"><b>I</b><i>9</i></span>
+            <span class="uc-cell" role="listitem"><b>J</b><i>0</i></span>
+          </div>
+          <p class="uc-ex">
+            <span class="uc-ex-i">FGCA</span><span class="uc-arrow" aria-hidden="true">→</span><b>F731</b>
+            <em>F + G(7) + C(3) + A(1) · SM-F731N 갤럭시 Z 플립5</em>
+          </p>
+        </article>
+
+        <article class="uc-card uc-live">
+          <div class="uc-h">
+            <h3>각인 넣으면 바로 변환</h3>
+            <span class="uc-tag">숫자 섞여도 그대로</span>
+          </div>
+          <div class="uc-in">
+            <input id="ucQ" class="uc-q" type="text" inputmode="text" maxlength="10" autocomplete="off"
+                   spellcheck="false" placeholder="예: FGCA" aria-label="유심트레이 각인 입력">
+            <button id="ucClear" class="uc-clr" type="button" aria-label="입력 지우기">✕</button>
+          </div>
+          <div class="uc-out">
+            <div class="uc-code" id="ucCode" aria-live="polite">—</div>
+            <div class="uc-model" id="ucModel">각인 4글자를 넣으면 모델을 찾아 드립니다</div>
+            <div class="uc-hits" id="ucHits" hidden></div>
+            <button class="uc-go" id="ucGo" type="button" hidden>02 예상수리비 바로 가기</button>
+          </div>
+        </article>
+
+        <p class="uc-note">※ 첫 글자(F·S·A·M…)는 모델 접두어라 그대로 두고, 뒤 글자만 A=1 … I=9, J=0으로 바꿉니다. 숫자가 섞여 있으면 그대로 통과합니다(예: <b>F731</b> → F731 · <b>SIJH</b> → S908).</p>
+      </div>
+    </div>
+  </section>
+
   <!-- ══════════ 10페이지 · 메모장 (v102 · v113 다중 폴더 · v112 목록 헤더/배치) ══════════ -->
   <section class="page" id="page-memo" role="tabpanel">
     <div class="memo-wrap">
@@ -13525,7 +13532,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2229</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2230</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -13717,7 +13724,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2229';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2230';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -13728,12 +13735,12 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.29 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.30 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '📐 미니창(360px) 현장 퀵 뷰에서 기종명이 모델코드·용량 칩에 밀려 세로로 찌그러지던 것을 고쳤습니다',
-    '🏷️ 기종명과 모델코드가 한 줄을 온전히 쓰고, 용량 칩이 많으면(갤럭시 S25 Ultra 등 4개) 다음 줄로 내려갑니다',
-    '💡 넉넉한 폭에서는 기존처럼 용량 칩이 오른쪽 끝에 붙고, 수리비 금액·다른 화면은 그대로입니다'
+    '📱 [09 유심 각인]이 04 유용한 정보 안에서 상단 메뉴로 나왔습니다 — 유심트레이 각인 4글자(FGCA 등)를 넣으면 모델이 바로 나옵니다',
+    '🧩 IMEI CLOUD FAIL에 Check eSE Restricted Mode**** 항목을 추가했습니다 — 원인은 NFC 안테나·eSE 영역 접촉이고, 조치는 NFC 안테나·모듈 체결 점검 후 재시도입니다',
+    '🔎 Ctrl+K 통합검색에서 유심·각인·FGCA 같은 말로 09 탭을 바로 열 수 있습니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -17386,7 +17393,8 @@ var qrcode = function() {
   'use strict';
   var KEY = 'sangrokTabOrder.v1';
   /* v2.2.20 — 「SNPS 목표」는 메인 탭에서 빠져 08 개인 MBO 안의 하위 탭이 됐습니다.
-     남은 탭 번호를 00~08 로 다시 매겼습니다. */
+     남은 탭 번호를 00~08 로 다시 매겼습니다.
+     v2.2.30 — 04 유용한 정보의 '유심 각인 모델 확인' 서브 탭을 메인 탭 09 로 승격(홈 + 00~09 = 11개). */
   var DEFS = [
     ['home', '', '홈(이번 한 주도 화이팅😍)'],
     ['memo', '00', '메모장'],
@@ -17397,7 +17405,8 @@ var qrcode = function() {
     ['qr', '05', 'QR 안내'],
     ['park', '06', '주차할인'],
     ['mbo', '07', '개인 MBO'],
-    ['edu', '08', '업무교육자료']
+    ['edu', '08', '업무교육자료'],
+    ['usimcode', '09', '유심 각인']
   ];
   var META = {};
   var DEFAULT_ORDER = [];
@@ -18032,9 +18041,10 @@ var qrcode = function() {
     park: document.getElementById('page-park'),
     mbo: document.getElementById('page-mbo'),
     edu: document.getElementById('page-edu'),
+    usimcode: document.getElementById('page-usimcode'),
     memo: document.getElementById('page-memo')
   };
-  const HASH = {home: '#home', repair: '#repair', sch: '#schedule', info: '#info', qr: '#qr', park: '#park', mbo: '#mbo', edu: '#edu', memo: '#memo'};
+  const HASH = {home: '#home', repair: '#repair', sch: '#schedule', info: '#info', qr: '#qr', park: '#park', mbo: '#mbo', edu: '#edu', usimcode: '#usimcode', memo: '#memo'};
   /* 마지막으로 보던 화면 기억 — 해시 없이 다시 열면 그 화면으로 복원합니다 */
   const VIEW_KEY = 'sangrokLastView';
   function readView(){ try{ return localStorage.getItem(VIEW_KEY) || ''; }catch(e){ return ''; } }
@@ -18084,6 +18094,7 @@ var qrcode = function() {
   else if(/^#(park|tab7|7)$/.test(h)) show('park');
   else if(/^#(mbo|tab8|8)$/.test(h)) show('mbo');
   else if(/^#(edu|tab9|9)$/.test(h)) show('edu');
+  else if(/^#(usimcode|tab11|11)$/.test(h)) show('usimcode');   /* v2.2.30 — 09 유심 각인 */
   else if(/^#(memo|tab00|00|tab10|10)$/.test(h)) show('memo');
   else if(/^#(tel|call|tab6|6)$/.test(h)){ window.__startSubtab = 'ops'; show('info'); }   /* 옛 통화 탭 링크는 유용한 정보 > 통신사 비교로 */
   else if(h && h !== '#' && !/^#(calc|tab1|1)$/.test(h)) show('calc');   /* 모르는 해시 → 기본 화면 */
@@ -18487,7 +18498,8 @@ var qrcode = function() {
     dgopt: document.getElementById('isub-dgopt'),
     secunlock: document.getElementById('isub-secunlock'),
     watch: document.getElementById('isub-watch'),
-    usimcode: document.getElementById('isub-usimcode'),
+    /* v2.2.30 — 유심 각인은 메인 탭 09 로 나갔습니다. 옛 저장본(sangrokLastSubtab='usimcode')은
+       아래 pick() 이 기본값(water)으로 안전하게 정리합니다. */
     wcharge: document.getElementById('isub-wcharge')
   };
   const SUB_KEY = 'sangrokLastSubtab';
@@ -22654,7 +22666,10 @@ var qrcode = function() {
         {fail:"Your Device's EM token is expired or wrong",
           causes:['EM token이 확인되지 않거나 삭제되어 발생 (IMEI Check 완료 후 IMEI Check를 재시도하는 경우 해당 FAIL 발생함)'],
           notes:['Esim 모델 IMEI Check 첫 진행 시 해당 FAIL 발생 및 일반 모델 IMEI Write Pass 후 IMEI Check Fail 발생 시 모바일 기술그룹 문의']},
-        {fail:'Samsung Attestation Key Verify****', alias:['Samsung Attestaiton Key Verify****'], act:'단말 재부팅 후 IMEI Check 재실시'}
+        {fail:'Samsung Attestation Key Verify****', alias:['Samsung Attestaiton Key Verify****'], act:'단말 재부팅 후 IMEI Check 재실시'},
+        {fail:'Check eSE Restricted Mode****', alias:['Check eSE Restricted Mode', 'eSE Restricted Mode'],
+          causes:['NFC 칩셋 내장 보안 영역(eSE·embedded Secure Element) 인식·통신 불량'],
+          act:'단말 NFC 안테나·모듈 체결 및 관련 부품 점검 후 재시도'}
       ]
     }
   ];
@@ -23945,7 +23960,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2229';
+  var PING_VER = 'v2230';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -32067,7 +32082,9 @@ window.VisitPing = (function(){
        (줄이 6개가 되면 홈 카드(위젯 860×760)가 한 화면을 넘겨 스크롤이 생깁니다) */
     /* v225 — 알뜰폰 고객센터는 홈 카드 줄을 늘리지 않습니다(줄이 6개가 되면 위젯 한 화면을 넘김).
        이번 판 내용은 앱 정보 카드 '이번 버전에 담긴 것'에 적었습니다. */
-    { tag: '수정', cls: '', text: '퀵 뷰 제보 수정 · 유심 각인 J=0', tab: 'repair' }
+    { tag: '수정', cls: '', text: '퀵 뷰 제보 수정 · 유심 각인 J=0', tab: 'repair' },
+    /* v2.2.30 — 줄 수 5개 유지: v224 '퀵 뷰 제보' 줄을 이번 판으로 바꿔 올립니다(위젯 860×760 한 화면). */
+    { tag: '신설', cls: 'mt', text: '유심 각인 모델 확인 — 상단 09 탭', tab: 'usimcode', name: '유심 각인' }
   ];
 
   /* ── v144 · 단가 변경 내역 (data/price-changes.json) ──
@@ -33805,7 +33822,6 @@ window.VisitPing = (function(){
     { sub:'dgopt',     label:'개발자 옵션',              keys:'개발자 옵션 디버그 애니메이션 usb' },
     { sub:'secunlock', label:'보안솔루션해제 (수리모드)', keys:'보안솔루션 해제 수리모드 잠금 frp 녹스' },
     { sub:'watch',     label:'워치 번호공유',            keys:'워치 번호공유 원넘버 웨어러블' },
-    { sub:'usimcode',  label:'유심 각인 모델 확인',       keys:'유심트레이 각인 모델코드 4글자 변환 fgca f731 플립5' },
     { sub:'wcharge',   label:'워치 충전 호환성',           keys:'워치 무선 충전기 호환성 고속 일반 저속 미지원 ep-ol715 ep-or900 ep-p5400 ep-p6300 or825 magnet 배터리팩 eb-u2510 d2w smapp' }
   ];
   /* 화면 글자는 한 번만 모아 둡니다(검색할 때마다 05 전체를 다시 읽지 않게).
@@ -33935,7 +33951,9 @@ window.VisitPing = (function(){
     repair:'예상수리비 수리비 단가 견적',
     sch:'발송 스케줄 해피콜 완결일 재서비스', info:'유용한 정보 자료',
     qr:'qr 코드 안내', park:'주차 할인 주차할인', mbo:'mbo 개인 목표 실적',
-    edu:'업무교육자료 교육 자료'
+    edu:'업무교육자료 교육 자료',
+    /* v2.2.30 — 04 유용한 정보의 서브 탭이 메인 탭 09 로 승격 */
+    usimcode:'유심 각인 유심각인 유심트레이 각인 모델확인 기종확인 모델코드 4글자 변환 fgca f731 플립5 sijh s908'
   };
   /* v2.2.20 — 03 SNPS 목표 탭이 08 개인 MBO 안의 하위 탭으로 들어갔습니다.
      'SNPS'·'점수'·'기술교류회' 같은 말로 찾으면 [개인 MBO › SNPS 목표] 칸을 바로 열립니다. */

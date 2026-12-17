@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2229';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2230';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,12 +12,12 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.29 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.30 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '📐 미니창(360px) 현장 퀵 뷰에서 기종명이 모델코드·용량 칩에 밀려 세로로 찌그러지던 것을 고쳤습니다',
-    '🏷️ 기종명과 모델코드가 한 줄을 온전히 쓰고, 용량 칩이 많으면(갤럭시 S25 Ultra 등 4개) 다음 줄로 내려갑니다',
-    '💡 넉넉한 폭에서는 기존처럼 용량 칩이 오른쪽 끝에 붙고, 수리비 금액·다른 화면은 그대로입니다'
+    '📱 [09 유심 각인]이 04 유용한 정보 안에서 상단 메뉴로 나왔습니다 — 유심트레이 각인 4글자(FGCA 등)를 넣으면 모델이 바로 나옵니다',
+    '🧩 IMEI CLOUD FAIL에 Check eSE Restricted Mode**** 항목을 추가했습니다 — 원인은 NFC 안테나·eSE 영역 접촉이고, 조치는 NFC 안테나·모듈 체결 점검 후 재시도입니다',
+    '🔎 Ctrl+K 통합검색에서 유심·각인·FGCA 같은 말로 09 탭을 바로 열 수 있습니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
