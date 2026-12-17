@@ -1833,15 +1833,23 @@ if (-not $ok) {
       }
 
       # v74 — 이 PC에서 이미 실패해 롤백된 버전은 다시 시도하지 않습니다(업데이트 무한 반복 방지)
+      #  v107 — 평생 건너뛰지 않고 '2번까지'만 다시 시도합니다. 부트 중 망이 늦어 한 번 실패한 기록이
+      #         남으면 그 버전은 영원히 안 와서, '껍다 켜도 옛 판'에 갇혔습니다(승규 님 12-17).
+      #         (.bat 을 직접 더블클릭하면 이 기록을 먼저 지우므로 거기서는 바로 다시 시도합니다)
       $failedFile = Join-Path $script:StateDir 'update-failed.txt'
       try {
         if (Test-Path -LiteralPath $failedFile) {
           $ft = [IO.File]::ReadAllText($failedFile)
-          if ($ft -match ('(^|\s)version=' + $remoteVer + '(\s|$)')) {
-            Write-Log ('v' + $remoteVer + ' 은(는) 이 PC에서 실패한 기록이 있어 건너뜁니다')
+          $tries = 0
+          foreach ($ln in ($ft -split "`r?`n")) {
+            if ($ln -match ('(^|\s)version=' + [string]$remoteVer + '(\s|$)')) { $tries++ }
+          }
+          if ($tries -ge 2) {
+            Write-Log ('v' + $remoteVer + ' 은(는) 이 PC에서 두 번 실패한 기록이 있어 건너뜁니다')
             try { Remove-Item -LiteralPath $newBat -Force -ErrorAction SilentlyContinue } catch { }
             return $false
           }
+          if ($tries -gt 0) { Write-Log ('v' + $remoteVer + ' 은(는) 한 번 실패했지만 다시 한 번 시도합니다') }
         }
       } catch { }
 
