@@ -332,6 +332,18 @@
 #        내려받아 더블클릭해야 합니다(설정·메모는 그대로 남습니다).
 #      · 롤백 감시도 -EncodedCommand 대신 임시 .ps1 파일을 -File 로 띄웁니다(같은 이유).
 #      · 위젯·항상 위·스티커메모 사용감, 웹 화면·단가표는 그대로입니다.
+#
+#  · 런처 v104 (웹 v2234) — 미니창에서도 슬림바 · 슬림바 폭을 웹 설정대로 · 원복은 보던 모드로
+#      · [원인] 승규 님 제보: "미니창에서도 슬림바는 나오게해" / "슬림바 누르면 이렇게 나와"
+#        — 미니창(360px)에서는 웹 CSS 가 [▬ 슬림바] 단추를 숨겼고, 눌러도 웹이 폭 500px 미만을
+#        막아 켜지지 않았습니다. 웹(v2234)이 그 막이를 풀었고, 이 런처는 그때 창을 바로 줄입니다.
+#      · POST /win/mode {mode:'hud', width:N} — N(520~900, 기본 700) 폭 × 36 높이(안쪽 화면)로
+#        즉시 줄입니다. 타이틀바를 끌어 둔 자리는 지금처럼 winpos-hud.txt 에 기억합니다.
+#      · 바에 들어가기 전 모드(mini|full)를 $script:hudPrevMode 에 기억하고 GET /win/state 로
+#        hudPrev 에 답합니다 — 웹의 [⤢ 원복] 이 보던 모드(미니창이면 미니창)로 돌아가게 맞춥니다.
+#        (웹은 util.js 의 한 가지 기준(isMini)으로 모드를 고르고, 런처는 그 모드의 마지막 자리로 옮깁니다.
+#         바 자체는 winpos-hud.txt 에만 적어 큰 창·미니창 자리를 건드리지 않습니다 — v103 그대로.)
+#      · .bat 은 v102 그대로(투명 클린). 이 파일과 launcher-version.json 의 ps1sha256 만 바뀝니다.
 #  이 파일(launcher/mini.ps1)이 위젯의 원본입니다. 똑똑수첩.bat(= 똑똑수첩_미니창.bat · 엔지봇_미니창.bat · 만능계산기_미니창.bat)은 이 파일을 내려받아 실행하는 얇은 런처입니다.
 #  (수정 → build_launcher.py 실행 → .bat 다시 생성)
 # ══════════════════════════════════════════════════════════════════════
@@ -342,7 +354,7 @@ $script:LogPath = Join-Path $env:TEMP 'sangrok-calc-mini.log'
 # ── 자동 업데이트 설정 ────────────────────────────────────────────────
 #  · 런처(이 .bat) 버전입니다. .bat 을 새로 배포할 때마다 1씩 올리고,
 #    calc/launcher-version.json 의 version 과 같은 값으로 맞춥니다.
-$script:LauncherVer = 103
+$script:LauncherVer = 104
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 #  · v93 — 로컬 브릿지(127.0.0.1:47391) 잠금용 토큰과, 브릿지를 부를 수 있는 출처 목록
 #    (아래 Get-BridgeToken · Test-BridgeOrigin 에서 채우고 씁니다)
@@ -416,6 +428,8 @@ public class W32 {
   [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int cx, int cy, bool repaint);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int index);
+  [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int index, int newStyle);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
   [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
@@ -457,11 +471,17 @@ public class W32 {
   #  · v103 — 초슬림 한 줄 바(HUD) 목표 크기 = 700×36(논리 px). eZone 메뉴를 가리지 않는 크기로,
   #    승규 님이 요청한 값입니다. 타이틀바·테두리 두께는 창을 줄일 때 재서 따로 더합니다
   #    (그래서 '안쪽 화면'이 정확히 700×36 이 됩니다).
+  #  · v104 — 슬림바는 '제목 없는 창'입니다. 높이 32px. eZone 초록 메뉴를 가리지 않는 두께입니다.
   $script:HudWBase = 700
-  $script:HudHBase = 36
+  $script:HudHBase = 32
 
   $HWND_TOPMOST   = [IntPtr]::new(-1)
   $HWND_NOTOPMOST = [IntPtr]::new(-2)
+  # v104 — 슬림바 보더리스(제목 표시줄 제거)에 쓰는 상수
+  $GWL_STYLE        = -16
+  $WS_CAPTION       = 0x00C00000
+  $WS_THICKFRAME    = 0x00040000
+  $SWP_FRAMECHANGED = 0x0020
   $SWP_NOSIZE     = 0x0001
   $SWP_NOMOVE     = 0x0002
   $SWP_NOACTIVATE = 0x0010
@@ -481,6 +501,12 @@ public class W32 {
   # v103 — 초슬림 한 줄 바(HUD) 모드인지. 켜져 있으면 창 자리는 winpos-hud.txt 에만 적고,
   #        큰 창·미니창 자리 파일은 건드리지 않습니다.
   $script:hudOn = $false
+  # v104 — 바에 들어가기 전의 모드(mini|full). [⤢ 원복] 이 미니창으로 돌아갈지 큰 창으로
+  #        돌아갈지 웹과 같은 답을 갖게 하려고 런처도 이 값을 기억합니다(GET /win/state 의 hudPrev).
+  $script:hudPrevMode = 'full'
+  # v104 — 바에 들어가면서 뻬어 둔 제목 표시줄 스타일(나올 때 그대로 되돌립니다).
+  $script:hudStyleSaved = $false
+  $script:hudBaseStyle = 0
   $script:bridgeRetryLeft = 0
   $script:bridgeSpin = 0
   $script:lastBridgeErr = ''
@@ -2080,6 +2106,40 @@ if (-not $ok) {
     return @{ X = [int]$X; Y = [int]$Y; W = [int]$W; H = [int]$H; Mode = 'hud' }
   }
 
+  # ── v104 — 슬림바 보더리스: 제목 표시줄(WS_CAPTION)을 뺐다가 그대로 되돌리기 ──
+  #  · 제목 표시줄이 있으면 창 전체 높이가 약 70px 가 되어 eZone 상단 초록 메뉴를 가립니다.
+  #    (승규 님 제보: "기존에는 타이틀바가 남아 있어서 eZone 메뉴를 가린다")
+  #  · 들어갈 때 현재 스타일을 기억하고 `WS_CAPTION · WS_THICKFRAME` 만 빼고(SWP_FRAMECHANGED),
+  #    나올 때 그 값을 그대로 다시 놓습니다 — 다른 비트(최상위·작업표시줄 등)는 건드리지 않습니다.
+  #  · Win32 를 못 쓰는 PC(사내 보안으로 Add-Type 차단)에서는 그냥 제목 표시줄이 남습니다(동작은 그대로).
+  function Set-HudBorderless {
+    param([bool]$on)
+    if (-not $script:hasW32) { return }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return }
+    try {
+      $st = [int][W32]::GetWindowLong($script:hWnd, $GWL_STYLE)
+      if ($on) {
+        if (-not $script:hudStyleSaved) {
+          $script:hudBaseStyle = $st
+          $script:hudStyleSaved = $true
+        }
+        $new = $st -band (-bnot ($WS_CAPTION -bor $WS_THICKFRAME))
+        [void][W32]::SetWindowLong($script:hWnd, $GWL_STYLE, [int]$new)
+        Write-Log ('슬림바: 제목 표시줄 감추기 (style ' + $st + ' → ' + $new + ')')
+      } else {
+        if (-not $script:hudStyleSaved) { return }
+        [void][W32]::SetWindowLong($script:hWnd, $GWL_STYLE, [int]$script:hudBaseStyle)
+        Write-Log ('슬림바: 제목 표시줄 되돌리기 (style → ' + $script:hudBaseStyle + ')')
+        $script:hudStyleSaved = $false
+      }
+      [void][W32]::SetWindowPos($script:hWnd, [IntPtr]::Zero, 0, 0, 0, 0,
+        ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOZORDER -bor $SWP_NOACTIVATE -bor $SWP_FRAMECHANGED))
+      Start-Sleep -Milliseconds 60
+    } catch {
+      Write-Log ('슬림바 창 스타일 변경 실패(무시): ' + $_.Exception.Message)
+    }
+  }
+
   # ── v103 — 창 바깥 사각형과 안쪽(화면) 사각형의 차이 = 타이틀바·테두리 두께 ──
   #  · 초슬림 바는 '안쪽 화면'이 정확히 700×36 이 되도록 창을 줄입니다.
   #    MoveWindow 는 바깥 사각형을 잡으므로, 그 차이만큼 더해서 옮깁니다.
@@ -2353,8 +2413,9 @@ if (-not $ok) {
   }
 
   function Set-CalcWindowMode {
-    param([string]$target)
+    param([string]$target, [int]$widthPx = 0)
     # v103 — 'hud'(초슬림 한 줄 바)도 하나의 창 모드입니다.
+    # v104 — $widthPx 는 웹 슬림바 설정의 가로 폭(520~900, 0이면 기본 700)입니다.
     if ($target -ne 'mini' -and $target -ne 'hud') { $target = 'full' }
     $result = @{ ok = $false; mode = $target; reason = 'no-window' }
     if (-not $script:hasW32) { $result.reason = 'no-win32'; return $result }
@@ -2380,6 +2441,13 @@ if (-not $ok) {
       if ($cw -ge 200 -and $ch -ge 200) {
         $curMode = 'full'
         if ($cw -le [int](420 * $script:ui)) { $curMode = 'mini' }
+        # v104 — 바에 들어가기 전의 모드를 기억해 둡니다. [⤢ 원복] 이 'mini' 로 돌아올 때
+        #   이 값과 웹이 고른 모드가 엇갈리면 로그에 남기고(상태를 맞추기 위한 단서),
+        #   GET /win/state 의 hudPrev 로 웹·검사가 그대로 볼 수 있게 합니다.
+        if ($target -eq 'hud') {
+          $script:hudPrevMode = $curMode
+          Write-Log ('슬림바로 들어가기 전 모드: ' + $curMode)
+        }
         $cc = Get-ClampedRect -X $cur.Left -Y $cur.Top -W $cw -H $ch
         # v101 — 최대화에서 되돌린 크기는 '큰 창 자리'로 남기지 않습니다(기본 큰 창 크기를 남김)
         if ($wasMax -and $curMode -eq 'full') {
@@ -2402,14 +2470,24 @@ if (-not $ok) {
     #  · 자리는 winpos-hud.txt 에 따로 기억합니다 — 타이틀바를 끌어 eZone 빈 자리에 두면 다음에도 그 자리입니다.
     #  · 큰 창·미니창 자리 파일은 건드리지 않으므로, [⤢ 원복] 때 보던 크기·자리로 그대로 돌아갑니다.
     if ($target -eq 'hud') {
+      # v104 — 먼저 제목 표시줄을 없앱니다(보더리스). 그래야 두께가 32px 로 들어갑니다.
+      Set-HudBorderless -on $true
       $fr = Get-CalcFrameSize
+      # v104 — 폭은 웹 설정(520~900)을 우선합니다 — 높이는 언제나 36px.
+      #   설정을 바꾸면 위젯 창도 그 폭으로 줄어들어 eZone 메뉴를 가리는 범위를 직접 고를 수 있습니다.
+      $wantW = [int]$script:HudPhysW
+      if ($widthPx -ge 520 -and $widthPx -le 900) {
+        $wantW = [int][Math]::Round($widthPx * $script:ui)
+        $script:HudPhysW = $wantW          # 이후 기본값도 이 폭으로(웹이 폭을 안 보내면 마지막 폭)
+      }
       $savedHud = Read-WinPosFile -path (Get-WinPosPath 'hud') -mode 'hud'
       if ($null -ne $savedHud) {
-        $d = Get-ClampedHudRect -X ([int]$savedHud.X) -Y ([int]$savedHud.Y) -W ([int]$savedHud.W) -H ([int]$savedHud.H)
+        $d = Get-ClampedHudRect -X ([int]$savedHud.X) -Y ([int]$savedHud.Y) `
+          -W ($wantW + [int]$fr.W) -H ([int]$script:HudPhysH + [int]$fr.H)
       } else {
         $dstHud = Get-DefaultModeRect 'hud'
         $d = Get-ClampedHudRect -X ([int]$dstHud.X) -Y ([int]$dstHud.Y) `
-          -W ([int]$script:HudPhysW + [int]$fr.W) -H ([int]$script:HudPhysH + [int]$fr.H)
+          -W ($wantW + [int]$fr.W) -H ([int]$script:HudPhysH + [int]$fr.H)
       }
       try {
         [void][W32]::MoveWindow($script:hWnd, $d.X, $d.Y, $d.W, $d.H, $true)
@@ -2443,6 +2521,8 @@ if (-not $ok) {
     }
     # 바에서 나가는 길이면 표식만 풀고, 아래 원래 모드(1단·2분할·미니) 복원 길을 그대로 타이트하게 탑니다.
     $script:hudOn = $false
+    # v104 — 제목 표시줄·테두리를 먼저 되돌립니다(그다음 목표 모드 크기로 옮김).
+    Set-HudBorderless -on $false
 
     # ② 목표 모드의 마지막 자리 (없거나 최대화 흔적이면 기본값 — 화면 가운데)
     $dst = Read-WinPosFile -path (Get-WinPosPath $target) -mode $target
@@ -3972,20 +4052,81 @@ if (-not $ok) {
     } catch { return 'null' }
   }
 
+  # ── v104 — 슬림바 창 끌어 옮기기 (POST /win/move {dx, dy}) ──────────────
+  #  · 제목 표시줄이 없으므로 웹이 바를 마우스로 끌 때 이동 거리(브라우저 CSS px)를 보냅니다.
+  #  · 받은 값을 화면 배율로 곱해 MoveWindow 하고, 자리는 위 0.8초 감시(winpos-hud.txt)가 그대로 저장합니다.
+  #  · 바 모드일 때만 움직입니다(다른 창은 제목 표시줄을 끌면 됩니다). 한 번에 400px 넘게는 안 받습니다.
+  function Invoke-WinMoveRequest([string]$body, $stream) {
+    $dx = 0
+    $dy = 0
+    try {
+      $obj = $body | ConvertFrom-Json
+      if ($null -ne $obj -and $null -ne $obj.dx) { $dx = [int]$obj.dx }
+      if ($null -ne $obj -and $null -ne $obj.dy) { $dy = [int]$obj.dy }
+    } catch { }
+    if ($dx -gt 400) { $dx = 400 }
+    if ($dx -lt -400) { $dx = -400 }
+    if ($dy -gt 400) { $dy = 400 }
+    if ($dy -lt -400) { $dy = -400 }
+    $ok = $false
+    $got = @{ X = 0; Y = 0; W = 0; H = 0 }
+    if ($script:hasW32 -and $script:hudOn -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+      try {
+        $cur = New-Object 'W32+RECT'
+        if ([W32]::GetWindowRect($script:hWnd, [ref]$cur)) {
+          $w = [int]($cur.Right - $cur.Left)
+          $h = [int]($cur.Bottom - $cur.Top)
+          $nx = [int]$cur.Left
+          $ny = [int]$cur.Top
+          if ($dx -ne 0 -or $dy -ne 0) {
+            $px = [int][Math]::Round($dx * $script:ui)
+            $py = [int][Math]::Round($dy * $script:ui)
+            $nx = [int]$cur.Left + $px
+            $ny = [int]$cur.Top + $py
+            [void][W32]::MoveWindow($script:hWnd, $nx, $ny, $w, $h, $true)
+          }
+          $now = New-Object 'W32+RECT'
+          if ([W32]::GetWindowRect($script:hWnd, [ref]$now)) {
+            $got = @{ X = [int]$now.Left; Y = [int]$now.Top; W = [int]($now.Right - $now.Left); H = [int]($now.Bottom - $now.Top) }
+          } else {
+            $got = @{ X = $nx; Y = $ny; W = $w; H = $h }
+          }
+          $ok = $true
+        }
+      } catch { Write-Log ('슬림바 옮기기 실패(무시): ' + $_.Exception.Message) }
+    }
+    $okTxt = 'false'
+    if ($ok) { $okTxt = 'true' }
+    $js = '{"ok":' + $okTxt + ',"x":' + [int]$got.X + ',"y":' + [int]$got.Y +
+          ',"w":' + [int]$got.W + ',"h":' + [int]$got.H + ',"ver":' + $script:LauncherVer + '}'
+    Send-BridgeResponse $stream 200 $js
+  }
+
   function Invoke-WinModeRequest([string]$body, $stream) {
     $mode = 'full'
+    $width = 0
     try {
       $obj = $body | ConvertFrom-Json
       if ($null -ne $obj -and $null -ne $obj.mode) { $mode = ([string]$obj.mode).ToLower() }
+      # v104 — 웹 슬림바가 설정한 가로 폭(520~900). 범위 밖·숫자 아님은 '기본값'으로 봅니다.
+      if ($null -ne $obj -and $null -ne $obj.width) {
+        $cw = 0
+        if ([int]::TryParse([string]$obj.width, [ref]$cw)) {
+          if ($cw -ge 520 -and $cw -le 900) { $width = $cw }
+        }
+      }
     } catch { }
     if ($mode -ne 'mini' -and $mode -ne 'hud') { $mode = 'full' }
-    $r = Set-CalcWindowMode $mode
+    $r = Set-CalcWindowMode -target $mode -widthPx $width
     $okTxt = 'false'
     if ($r.ok) { $okTxt = 'true' }
     $reason = ''
     if ($null -ne $r.reason) { $reason = ([string]$r.reason) -replace '"', ' ' }
-    $js = '{"ok":' + $okTxt + ',"mode":"' + $mode + '","x":' + [int]$r.x + ',"y":' + [int]$r.y +
-          ',"w":' + [int]$r.w + ',"h":' + [int]$r.h + ',"reason":"' + $reason + '","ver":' + $script:LauncherVer + '}'
+    $prev = [string]$script:hudPrevMode
+    $js = '{"ok":' + $okTxt + ',"mode":"' + $mode + '","wantWidth":' + [int]$width +
+          ',"x":' + [int]$r.x + ',"y":' + [int]$r.y +
+          ',"w":' + [int]$r.w + ',"h":' + [int]$r.h + ',"prev":"' + $prev + '","reason":"' + $reason +
+          '","ver":' + $script:LauncherVer + '}'
     if (-not $r.ok) { Write-Log ('웹 미니창 전환 요청을 처리하지 못했습니다: ' + $reason) }
     Send-BridgeResponse $stream 200 $js
   }
@@ -4007,7 +4148,8 @@ if (-not $ok) {
     $mini = Format-WinRectJson (Read-WinPosFile -path $script:WinPosMiniFile -mode 'mini')
     $hud = Format-WinRectJson (Read-WinPosFile -path $script:WinPosHudFile -mode 'hud')
     $js = '{"ok":true,"ver":' + $script:LauncherVer + ',"mode":"' + $mode + '","rect":' + $cur +
-          ',"full":' + $full + ',"mini":' + $mini + ',"hud":' + $hud + ',"scale":' + $script:ui + '}'
+          ',"full":' + $full + ',"mini":' + $mini + ',"hud":' + $hud +
+          ',"hudPrev":"' + $script:hudPrevMode + '","scale":' + $script:ui + '}'
     Send-BridgeResponse $stream 200 $js
   }
 
@@ -4064,6 +4206,8 @@ if (-not $ok) {
         return
       }
       if ($req.Method -eq 'POST' -and $req.Path -match '^/win/mode') { Invoke-WinModeRequest $req.Body $stream; return }
+      # v104 — 슬림바(보더리스) 창 끌어 옮기기
+      if ($req.Method -eq 'POST' -and $req.Path -match '^/win/move') { Invoke-WinMoveRequest $req.Body $stream; return }
       # v87·v90 — 10 메모장(로컬 .txt 폴더 · 자유 슬롯) API 는 GET·POST 둘 다 씁니다 (/ping 다음에서 먼저 받습니다)
       if ($req.Path -match '^/memo/') { Invoke-MemoApi $req.Method $req.Path $req.Body $stream; return }
       if ($req.Method -ne 'POST') { Send-BridgeResponse $stream 404 '{"ok":false,"error":"method"}'; return }
@@ -4424,7 +4568,9 @@ if (-not $ok) {
     if (-not [W32]::IsWindow($script:hWnd)) { return }
     # v103 — 창을 새로 열었거나 최대화에서 되돌리는 길이면 바 모드는 이미 끝난 것으로 봅니다
     #        (화면도 처음부터 평소 화면으로 열립니다 — 바 켜짐 상태는 저장하지 않습니다).
+    # v104 — 바에서 뻬어 둔 제목 표시줄이 남아 있으면 같이 되돌립니다.
     $script:hudOn = $false
+    Set-HudBorderless -on $false
     # v89 — 최대화(풀모드)면 먼저 풀어야 MoveWindow 로 크기를 바꿀 수 있습니다
     [void](Restore-CalcFromMaximized)
     # 마지막에 쓰던 자리·크기가 있으면 그대로 (v72)
