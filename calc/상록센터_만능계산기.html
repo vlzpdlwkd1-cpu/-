@@ -6546,6 +6546,97 @@ button.mk-chip{font:inherit}
   .csa-seg-b{font-size:9.4px}
   .csa-chip{font-size:9.4px;height:23px;padding:0 5px}
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2231 · PC 2분할 작업대 — 왼쪽 메인(지금 보는 탭) + 가운데 구분선 + 오른쪽 고정 패널
+   · 화면 묶음(.pages)은 1단일 때 예전과 똑같은 세로 flex 입니다(구조·높이 계산 그대로).
+   · body.split-on 이 붙으면 그때만 grid 로 바뀌어 두 패널을 나란히 놓습니다.
+   · 오른쪽 패널 페이지에는 JS 가 .sp-right, 왼쪽에는 .sp-left 를 붙입니다(둘 다 .sp-pane).
+   · 720px 미만(폰·미니창)에서는 머리의 [◫ 2분할] 단추가 숨고, 저장된 켜짐 상태도 무시됩니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+.pages{flex:1 1 auto;min-height:0;min-width:0;display:flex;flex-direction:column}
+
+/* ── 머리 [◫ 2분할] 토글 ── */
+.ub.sp-btn{color:var(--accent);border-color:rgba(30,86,196,.26);
+  background:linear-gradient(180deg,#FFFFFF,#F1F7FF);box-shadow:0 1px 2px rgba(24,52,110,.05)}
+.ub.sp-btn:hover{background:var(--accent-soft)}
+.ub.sp-btn:active{background:rgba(30,86,196,.16)}
+.ub.sp-btn.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;
+  border-color:rgba(30,86,196,.55);box-shadow:0 3px 9px -7px rgba(30,86,196,.95)}
+@media (max-width:719.98px){ .ub.sp-btn{display:none!important} }
+
+/* ── 오른쪽 고정 미니 바 · 가운데 구분선 (분할이 켜졌을 때만 보임) ── */
+.spbar{display:none;align-items:center;gap:4px;min-width:0;overflow:hidden;
+  padding:3px;margin:0 0 6px;border-radius:12px;
+  background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.92);box-shadow:var(--shadow)}
+body.split-on .spbar{display:flex;grid-column:3;grid-row:1}
+.spbar-lb{flex:none;padding:0 4px;font-size:9.5px;font-weight:900;color:var(--ink-faint);
+  letter-spacing:-.03em;white-space:nowrap}
+.spb{flex:0 1 auto;min-width:0;height:26px;padding:0 8px;border-radius:8px;border:1px solid transparent;
+  background:transparent;color:var(--ink-dim);font:inherit;font-size:10.5px;font-weight:800;
+  letter-spacing:-.02em;white-space:nowrap;display:inline-flex;align-items:center;gap:3px;
+  overflow:hidden;text-overflow:ellipsis;transition:background .14s,color .14s,transform .06s}
+.spb .spb-no{flex:none;font-size:9px;font-weight:900;color:var(--ink-faint);opacity:.85}
+.spb:hover{background:var(--accent-soft)}
+.spb:active{transform:scale(.98)}
+.spb.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;
+  border-color:rgba(30,86,196,.55);box-shadow:0 5px 12px -9px rgba(30,86,196,.95)}
+.spb.on .spb-no{color:rgba(255,255,255,.78)}
+.spbar-msg{flex:1 1 auto;min-width:0;font-size:9.5px;font-weight:800;color:var(--accent);
+  text-align:right;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  opacity:0;transition:opacity .2s ease}
+.spbar-msg.show{opacity:1}
+.sp-x{flex:none;width:24px;height:24px;padding:0;border:0;border-radius:7px;background:transparent;
+  color:var(--ink-faint);font:inherit;font-size:11px;font-weight:900;line-height:1}
+.sp-x:hover{background:var(--accent-soft);color:var(--accent)}
+.sp-x:active{background:rgba(30,86,196,.16)}
+
+.spgrip{display:none;position:relative;grid-column:2;grid-row:1/span 2;align-self:stretch;
+  align-items:center;justify-content:center;cursor:col-resize;touch-action:none;
+  -webkit-user-select:none;user-select:none}
+.spgrip::before{content:"";position:absolute;top:2px;bottom:2px;left:calc(50% - .5px);width:1px;
+  background:rgba(30,86,196,.18)}
+body.split-on .spgrip{display:flex}
+.spgrip span{display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:42px;border-radius:9px;background:#fff;border:1px solid rgba(30,86,196,.34);
+  box-shadow:0 2px 8px -4px rgba(24,52,110,.6);font-size:13px;font-weight:900;line-height:1;
+  letter-spacing:0;color:var(--accent);transition:background .14s,border-color .14s}
+.spgrip:hover span,.spgrip:focus-visible span{background:#EAF2FC;border-color:rgba(30,86,196,.45)}
+.spgrip:focus-visible{outline:none}
+body.sp-dragging{cursor:col-resize}
+body.sp-dragging .spgrip span{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ── 2분할 격자 — 왼쪽 1fr · 구분선 10px · 오른쪽 1fr (비율은 --sp-a/--sp-b) ── */
+body.split-on .pages{display:grid;
+  grid-template-columns:calc((100% - 10px) * var(--sp-a,.5)) 10px calc((100% - 10px) * var(--sp-b,.5));
+  grid-template-rows:auto minmax(0,1fr);min-height:0;min-width:0;overflow:hidden}
+
+/* 1단에서 쓰던 .on 표시는 그대로 두고, 분할 중에는 두 페인지만 보이게 합니다 */
+body.split-on .pages > .page{display:none!important;grid-column:1;grid-row:1/span 2;
+  min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin}
+body.split-on .pages > .page.on.sp-left,
+body.split-on .pages > .page.on.sp-right{display:flex!important}
+body.split-on .pages > .page.on.sch.sp-left,
+body.split-on .pages > .page.on.sch.sp-right{display:block!important}
+
+/* 오른쪽 고정 패널 — 살짝 도드라지는 판 + 왼쪽 경계 */
+body.split-on .pages > .page.sp-right{grid-column:3;grid-row:2;
+  background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.86);border-radius:14px;
+  padding-top:3px}
+/* 오른쪽 04 응대 멘트는 하위 메뉴 칩 줄을 접어 본문에 자리를 줍니다 */
+body.split-on .pages > .page.sp-right .itabs,
+body.split-on #page-info.sp-right .itabs{display:none!important}
+
+/* 좌우 패널 안에서 좁아지는 만큼만 폭을 줄입니다(창 폭 기준 미디어쿼리는 그대로) */
+body.split-on .pages > .page.sp-pane .memo-wrap > .snps-head{flex-wrap:wrap;row-gap:2px}
+body.split-on .pages > .page.sp-pane .memo-bar{flex-wrap:wrap;row-gap:5px}
+body.split-on .pages > .page.sp-pane .memo-bar .msearch{flex:1 1 150px;min-width:0}
+body.split-on .pages > .page.sp-pane .memo-side{flex:0 0 clamp(150px,38%,240px);width:auto;max-width:none;min-width:0}
+body.split-on .pages > .page.sp-pane .memo-folder .mf-note{display:none}
+body.split-on #page-memo.sp-pane .memo-chips{flex-wrap:wrap;row-gap:4px;overflow-x:hidden}
+/* 03 발송 스케줄 — 창이 넓어도 페인 폭에서는 한 줄로(두 칸이 짜부라지지 않게) */
+body.split-on .pages > .page.sp-pane .sch-grid{grid-template-columns:minmax(0,1fr)}
 </style>
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
 <style>
@@ -10084,7 +10175,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2230';
+  var VER = 'v2231';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -10216,6 +10307,14 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         <span class="lbl-mini">미니창</span>
       </button>
     </div>
+    <!-- v2231 — PC 2분할 작업대: 왼쪽 메인(지금 보는 탭) + 오른쪽 고정(메모장·응대 멘트·발송).
+         · 720px 이상 넓은 창에서만 보이고, 좁은 폰 폭에서는 CSS 가 숨깁니다.
+         · 켜짐/꺼짐 · 오른쪽 탭 · 좌우 비율은 이 기기에 저장됩니다(js/split.js). -->
+    <button class="ub sp-btn" type="button" id="spToggle" aria-pressed="false"
+            aria-label="PC 2분할 작업대 (왼쪽 메인 + 오른쪽 보조 고정)" data-tip="PC 2분할 작업대" data-tip-align="start">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.4"/><path d="M12 4v16"/></svg>
+      <span class="lbl-sp">2분할</span>
+    </button>
     <!-- v157 · 전역 [⚡ 퀵뷰] — 어느 탭에서든 머리에서 한 번에 현장 퀵 뷰를 엽니다(검색 버튼 바로 왼쪽) -->
     <button class="ub qv-top" type="button" id="qvTopBtn" aria-label="현장 퀵 뷰 열기" data-tip="현장 퀵 뷰" aria-haspopup="dialog" aria-controls="qvPanel" aria-expanded="false">
       <span class="qv-top-em" aria-hidden="true">⚡</span><span class="lbl-qv">퀵뷰</span>
@@ -10416,6 +10515,21 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
        스크롤 없이 한 화면에 2×2 카드 — 왼쪽 위 오늘 일정, 오른쪽 위 바뀐 단가·자료,
        왼쪽 아래 빠른 실행, 오른쪽 아래 내 메모 미리보기입니다.
        · 위쪽 머리(유틸바)는 건드리지 않았습니다. -->
+  <!-- v2231 — 화면 묶음(.pages): 1단일 때는 예전과 같은 세로 flex, 2분할일 때는 grid 로
+       왼쪽 메인 · 가운데 구분선 · 오른쪽 고정 패널을 나란히 놓습니다(js/split.js). -->
+  <div class="pages" id="pagesStage">
+  <!-- 2분할 오른쪽 패널 머리(미니 바) — body.split-on 일 때만 보입니다 -->
+  <div class="spbar" id="spBar" role="group" aria-label="오른쪽 고정 패널">
+    <span class="spbar-lb">오른쪽 고정</span>
+    <button class="spb on" type="button" data-sp="memo" title="오른쪽에 00 메모장을 고정"><span class="spb-no">00</span>메모장</button>
+    <button class="spb" type="button" data-sp="ment" title="오른쪽에 04 응대 멘트를 고정"><span class="spb-no">04</span>응대 멘트</button>
+    <button class="spb" type="button" data-sp="send" title="오른쪽에 03 발송 스케줄을 고정"><span class="spb-no">03</span>발송</button>
+    <span class="spbar-msg" id="spMsg" role="status" aria-live="polite"></span>
+    <button class="sp-x" type="button" id="spClose" aria-label="2분할 끄기" title="2분할 끄기 (1단으로)">✕</button>
+  </div>
+  <!-- 가운데 구분선 — 끌어서 좌우 비율을 35%~65% 로 조절합니다 -->
+  <div class="spgrip" id="spGrip" role="separator" aria-orientation="vertical" tabindex="0"
+       aria-label="좌우 비율 조절" title="끌어서 좌우 비율 조절 (35%~65%)"><span aria-hidden="true">⋮</span></div>
   <section class="page home" id="page-home" role="tabpanel" aria-label="홈 이번 한 주도 화이팅">
    <div class="home-wrap">
     <header class="snps-head home-head">
@@ -13330,6 +13444,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
       </div>
     </div>
   </section>
+  </div><!-- /pages (v2231) -->
 
   <!-- v135 — 모바일 한 손 퀵 뷰 바로가기 바 (스마트폰 폭에서만 · 계산기 탭에서는 숨김) -->
   <div class="qvbar" id="qvBar" role="group" aria-label="현장 퀵 뷰">
@@ -13532,7 +13647,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2230</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2231</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -13724,7 +13839,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2230';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2231';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -13735,12 +13850,12 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.30 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.31 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '📱 [09 유심 각인]이 04 유용한 정보 안에서 상단 메뉴로 나왔습니다 — 유심트레이 각인 4글자(FGCA 등)를 넣으면 모델이 바로 나옵니다',
-    '🧩 IMEI CLOUD FAIL에 Check eSE Restricted Mode**** 항목을 추가했습니다 — 원인은 NFC 안테나·eSE 영역 접촉이고, 조치는 NFC 안테나·모듈 체결 점검 후 재시도입니다',
-    '🔎 Ctrl+K 통합검색에서 유심·각인·FGCA 같은 말로 09 탭을 바로 열 수 있습니다'
+    '🖥️ [◫ 2분할] — PC에서 왼쪽에 지금 보는 탭, 오른쪽에 00 메모장·04 응대 멘트·03 발송 중 하나를 고정해 나란히 봅니다',
+    '↔️ 가운데 ⋮ 를 끌면 좌우 비율이 35~65% 사이에서 바뀌고, 켜짐·오른쪽 화면·비율은 이 기기에 저장됩니다',
+    '📱 창 폭 720px 미만(폰·미니창)에서는 단추가 숨고 예전 1단 화면 그대로입니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -18064,7 +18179,9 @@ var qrcode = function() {
       t.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     Object.keys(pages).forEach(k => pages[k].classList.toggle('on', k === name));
-    document.body.classList.toggle('wide', name !== 'calc');
+    document.body.classList.toggle('wide', name !== 'calc' || (window.__spWide ? !!window.__spWide() : false));
+    /* v2231 — PC 2분할 작업대: 왼쪽 탭이 바뀌어도 오른쪽 고정 패널을 유지합니다. */
+    if(window.__spSync){ try{ window.__spSync(name); }catch(e){} }
     /* v2.2.20 — 개인 MBO 로 들어오면서 'SNPS 목표 칸으로' 요청이 있으면 그 칸을 엽니다 */
     if(name === 'mbo' && window.__mboSubWant && window.__mboSubPick){
       const want = window.__mboSubWant;
@@ -18111,6 +18228,253 @@ var qrcode = function() {
     if(target !== 'mbo') window.__mboSubWant = '';
     show(pages[target] ? target : 'calc');
   }
+})();
+</script>
+<!-- v2231 — PC 2분할 작업대 (왼쪽 메인 + 오른쪽 고정) -->
+<script>
+/* ══════════════════ v2231 · PC 2분할 작업대 ══════════════════
+   왼쪽 = 지금 보는 탭(그대로), 오른쪽 = 고정해 둔 보조 화면(00 메모장 / 04 응대 멘트 / 03 발송).
+
+   · 화면을 뜯어내지 않습니다. 페이지 section 은 제자리에 두고, 분할일 때만
+     body.split-on + .sp-left / .sp-right 클래스로 grid 자리를 나눠 줍니다(app.css v2231).
+   · 오른쪽 페이지에도 .on 을 붙여 보이게 하고, 왼쪽 탭을 바꿀 때는
+     core.js 의 show() 가 window.__spSync(name) 로 알려 줍니다.
+   · 왼쪽과 오른쪽이 같은 화면이 되면(예: 왼쪽에서 00 메모장을 누름) 오른쪽을
+     다른 고정 화면으로 자동 전환하고 미니 바에 한 줄로 알려 줍니다.
+   · 저장: 이 기기(localStorage 'sangrokSplitView') — 켜짐/꺼짐 · 오른쪽 화면 · 좌우 비율(35~65%).
+   · 720px 미만(폰·미니창)에서는 머리 단추를 숨기고, 저장된 켜짐 상태도 1단으로 무시합니다. */
+(function(){
+  var KEY = 'sangrokSplitView';
+  var MIN_W = 720;          /* 이 폭부터 2분할을 씁니다 */
+  var R_MIN = 35, R_MAX = 65;   /* 왼쪽 비율 허용 범위(%) */
+  var GAP = 10;             /* 가운데 구분선 폭(px) — app.css 의 grid 와 같아야 합니다 */
+
+  var stage = document.getElementById('pagesStage');
+  var bar = document.getElementById('spBar');
+  var grip = document.getElementById('spGrip');
+  var toggle = document.getElementById('spToggle');
+  var closeB = document.getElementById('spClose');
+  var msgEl = document.getElementById('spMsg');
+  if(!stage || !bar || !grip || !toggle) return;
+
+  /* 오른쪽에 고정할 수 있는 화면 세 가지 (번호 · 이름 · 실제 페이지 id) */
+  var RIGHTS = {
+    memo: { id: 'page-memo', no: '00', nm: '메모장' },
+    ment: { id: 'page-info', no: '04', nm: '응대 멘트' },
+    send: { id: 'page-sch',  no: '03', nm: '발송' }
+  };
+  var ORDER = ['memo', 'ment', 'send'];
+
+  var state = { on: false, right: 'memo', ratio: 50 };
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(raw){
+      var o = JSON.parse(raw) || {};
+      state.on = !!o.on;
+      if(RIGHTS[o.right]) state.right = o.right;
+      var r = Number(o.ratio);
+      if(isFinite(r)) state.ratio = clamp(Math.round(r), R_MIN, R_MAX);
+    }
+  }catch(e){}
+
+  function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+  function pane(k){ return RIGHTS[k] ? document.getElementById(RIGHTS[k].id) : null; }
+  function nameOf(el){ return el && el.id ? el.id.replace(/^page-/, '') : ''; }
+  function isOn(){ return document.body.classList.contains('split-on'); }
+  function fits(){ return (window.innerWidth || 0) >= MIN_W; }
+  function leftEl(){
+    return stage.querySelector('.page.sp-left')
+        || stage.querySelector('.page.on:not(.sp-right)')
+        || stage.querySelector('.page.on');
+  }
+
+  /* 좌우 비율을 CSS 변수로 — grid-template-columns 가 calc() 로 나눠 씁니다 */
+  function paint(){
+    var a = state.ratio / 100;
+    stage.style.setProperty('--sp-a', a.toFixed(4));
+    stage.style.setProperty('--sp-b', (1 - a).toFixed(4));
+  }
+
+  function syncBar(){
+    var bs = bar.querySelectorAll('.spb');
+    for(var i = 0; i < bs.length; i++){
+      var on = bs[i].getAttribute('data-sp') === state.right;
+      bs[i].classList.toggle('on', on);
+      bs[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  var sayT = 0;
+  function say(t){
+    if(!msgEl) return;
+    msgEl.textContent = t;
+    msgEl.classList.add('show');
+    clearTimeout(sayT);
+    sayT = setTimeout(function(){ msgEl.classList.remove('show'); }, 3800);
+  }
+
+  /* 오른쪽 고정 화면이 왼쪽과 겹치지 않게 다른 화면을 고릅니다 */
+  function altFor(lp){
+    for(var i = 0; i < ORDER.length; i++){
+      var e = pane(ORDER[i]);
+      if(e && e !== lp) return ORDER[i];
+    }
+    return '';
+  }
+
+  /* 왼쪽·오른쪽 클래스와 .on 을 다시 칠합니다 (DOM 은 그대로) */
+  function place(quiet, lpOverride){
+    if(!isOn()) return;
+    var lp = lpOverride || leftEl();
+    if(!lp) return;
+    var rp = pane(state.right);
+    if(!rp) return;
+    if(rp === lp){
+      var alt = altFor(lp);
+      if(!alt){ setOn(false, true); return; }
+      state.right = alt; save(); syncBar(); rp = pane(alt);
+      if(!quiet) say('겹쳐서 오른쪽 → ' + RIGHTS[alt].nm);
+    }
+    var pages = stage.querySelectorAll('.page');
+    for(var i = 0; i < pages.length; i++){
+      var p = pages[i];
+      var isL = p === lp, isR = p === rp;
+      p.classList.toggle('sp-left', isL);
+      p.classList.toggle('sp-right', isR);
+      p.classList.toggle('sp-pane', isL || isR);
+      if(isR) p.classList.add('on');
+      else if(!isL) p.classList.remove('on');
+    }
+    /* 04 응대 멘트 — 오른쪽에서는 하위 메뉴 칩(.itabs)을 접고 멘트 칸을 바로 엽니다 */
+    if(state.right === 'ment' && typeof window.__infoJump === 'function'){
+      try{ window.__infoJump('ment'); }catch(e){}
+    }
+    document.body.classList.toggle('wide', true);
+  }
+
+  function clearPanes(){
+    var pages = stage.querySelectorAll('.page');
+    for(var i = 0; i < pages.length; i++){
+      var p = pages[i];
+      if(p.classList.contains('sp-right') && !p.classList.contains('sp-left')) p.classList.remove('on');
+      p.classList.remove('sp-left');
+      p.classList.remove('sp-right');
+      p.classList.remove('sp-pane');
+    }
+  }
+
+  function apply(quiet){
+    var want = state.on && fits();
+    if(want){
+      document.body.classList.add('split-on');
+      paint();
+      place(quiet);
+    }else{
+      document.body.classList.remove('split-on');
+      document.body.classList.remove('sp-dragging');
+      clearPanes();
+      stage.style.removeProperty('--sp-a');
+      stage.style.removeProperty('--sp-b');
+      /* 1단으로 돌아오면 지금 왼쪽 화면 기준으로 wide 를 다시 정합니다 */
+      document.body.classList.toggle('wide', nameOf(leftEl()) !== 'calc');
+    }
+    toggle.classList.toggle('on', want);
+    toggle.setAttribute('aria-pressed', want ? 'true' : 'false');
+  }
+
+  function setOn(v, quiet){
+    state.on = !!v;
+    save();
+    apply(quiet);
+  }
+
+  function setRight(k){
+    if(!RIGHTS[k]) return;
+    if(isOn()){
+      var lp = leftEl();
+      if(pane(k) === lp){ say('왼쪽에 이미 ' + RIGHTS[k].nm + '이(가) 열려 있어요'); return; }
+    }
+    state.right = k;
+    save();
+    syncBar();
+    if(isOn()) place(false);
+  }
+
+  /* ── 머리 [◫ 2분할] · 미니 바 [✕] · 고정 화면 단추 ── */
+  toggle.addEventListener('click', function(){ setOn(!state.on); });
+  if(closeB) closeB.addEventListener('click', function(){ setOn(false, true); });
+  var bs = bar.querySelectorAll('.spb');
+  for(var i = 0; i < bs.length; i++){
+    (function(b){
+      b.addEventListener('click', function(){ setRight(b.getAttribute('data-sp')); });
+    })(bs[i]);
+  }
+
+  /* ── 가운데 구분선 — 끌어서 좌우 비율(35~65%) ── */
+  var drag = false;
+  function ratioAt(x){
+    var r = stage.getBoundingClientRect();
+    var usable = r.width - GAP;
+    if(usable <= 0) return;
+    state.ratio = clamp(Math.round(((x - r.left) / usable) * 100), R_MIN, R_MAX);
+    paint();
+  }
+  grip.addEventListener('pointerdown', function(e){
+    if(!isOn()) return;
+    drag = true;
+    document.body.classList.add('sp-dragging');
+    try{ grip.setPointerCapture(e.pointerId); }catch(err){}
+    if(e.preventDefault) e.preventDefault();
+  });
+  function onMove(e){ if(drag) ratioAt(e.clientX); }
+  function onUp(){ if(!drag) return; drag = false; document.body.classList.remove('sp-dragging'); save(); }
+  grip.addEventListener('pointermove', onMove);
+  window.addEventListener('pointermove', onMove);
+  grip.addEventListener('pointerup', onUp);
+  grip.addEventListener('pointercancel', onUp);
+  window.addEventListener('pointerup', onUp);
+  grip.addEventListener('keydown', function(e){
+    if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    state.ratio = clamp(state.ratio + (e.key === 'ArrowLeft' ? -2 : 2), R_MIN, R_MAX);
+    paint(); save();
+  });
+
+  /* ── 창 폭이 바뀌면 720px 기준으로 다시 판단 ── */
+  var rzT = 0;
+  window.addEventListener('resize', function(){
+    clearTimeout(rzT);
+    rzT = setTimeout(function(){
+      var want = state.on && fits();
+      if(want !== isOn()) apply(true);
+      else if(want) paint();
+    }, 160);
+  });
+
+  /* ── core.js 쪽 연결 ──
+     show() 가 탭을 바꾼 뒤 __spSync(name) 로 알려 주고,
+     wide(1040px 창틀) 판단에 __spWide() 를 함께 봅니다. */
+  window.__spSync = function(name){
+    if(!isOn()) return;
+    place(false, name ? document.getElementById('page-' + name) : null);
+  };
+  window.__spWide = function(){ return isOn(); };
+
+  /* 확인·검증용 (Playwright) */
+  window.__splitView = {
+    state: function(){ return { on: state.on, right: state.right, ratio: state.ratio, active: isOn(), fits: fits() }; },
+    setOn: setOn,
+    setRight: setRight
+  };
+
+  function boot(){
+    syncBar();
+    if(state.on && fits()) apply(true);
+    else { toggle.classList.remove('on'); toggle.setAttribute('aria-pressed', 'false'); }
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
 </script>
 <script>
@@ -23960,7 +24324,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2230';
+  var PING_VER = 'v2231';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
