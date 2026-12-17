@@ -83,6 +83,25 @@
       <input class="hb-find-in" id="hudSearchInput" type="text" autocomplete="off" spellcheck="false"
              enterkeyhint="search" placeholder="모델명(s928) · 유심각인(FGCA) · 낱말(주차)" aria-label="모델명 · 유심 각인 · 낱말 바로 찾기">
     </form>
+    <!-- v2245 · ⏳ 초미니 타이머 — 검색창 바로 오른쪽, 32px 한 줄 안에서만 돕니다(창을 키우지 않음).
+         · 평소: [⏳ 10m] [20m] [⏱] — 누르면 바로 시작 · [⏱] 은 5m·30m 칩을 같은 자리에 펼칩니다
+         · 도는 중: ⏳ 09:59 — 누르면 일시정지/다시 누르면 이어서 · [✕] 또는 우클릭은 취소
+         · 00:00: 소리 없이 주황으로 은은하게 깜빡이며 완료 — 누르면 해제
+         · 상태는 이 기기에 남겨, 바를 접었다 켜거나 새로고침해도 이어서 돕니다(js/hud.js v2245). -->
+    <span class="hb-tm" id="hbTm" hidden>
+      <button class="hb-tm-chip" type="button" data-tm="600" title="10분 타이머 시작 — 누르면 10분 뒤 조용히 알려 줍니다" data-tip="10분 타이머">⏳ 10m</button>
+      <button class="hb-tm-chip hb-tm-20" type="button" data-tm="1200" title="20분 타이머 시작" data-tip="20분 타이머">20m</button>
+      <button class="hb-tm-chip hb-tm-more" type="button" id="hbTmMore" aria-expanded="false" title="다른 시간 — 5분 · 30분" data-tip="5·30분">⏱</button>
+      <span class="hb-tm-pre" id="hbTmPre" hidden>
+        <button class="hb-tm-chip" type="button" data-tm="300" title="5분 타이머 시작">5m</button>
+        <button class="hb-tm-chip" type="button" data-tm="1800" title="30분 타이머 시작">30m</button>
+        <button class="hb-tm-chip hb-tm-back" type="button" id="hbTmBack" aria-label="처음 칩으로" title="처음 칩으로">←</button>
+      </span>
+      <button class="hb-tm-run" type="button" id="hbTmRun" hidden aria-live="off" title="누르면 일시정지 · 다시 누르면 이어서 · 우클릭(또는 ✕)은 취소">
+        <span class="hb-tm-em" id="hbTmEm" aria-hidden="true">⏳</span><b class="hb-tm-t" id="hbTmT">10:00</b>
+      </button>
+      <button class="hb-tm-x" type="button" id="hbTmX" hidden aria-label="타이머 취소" title="타이머 취소">✕</button>
+    </span>
     <!-- v2234 · 바로가기 단추 — [⚙ 슬림바 설정]에서 개수·순서를 고릅니다(기본: ⚡퀵뷰 · 🔍검색 · 📝메모).
          · 열 개를 모두 마크업에 두고 설정에 따라 hidden 과 CSS order 만 바꿉니다(화면 낭독기 이름 유지). -->
     <span class="hb-btns" id="hbBtns">
@@ -305,6 +324,13 @@
               <span class="hc-sw" aria-hidden="true"></span>
               <span class="hc-opt-tx">📌 메모 수</span>
               <span class="hc-opt-sub">고정 메모를 먼저</span>
+            </label>
+            <!-- v2245 — ⏳ 초미니 타이머(검색창 옆 10m·20m) — 기본 켜짐 -->
+            <label class="hc-opt" for="hcTimer">
+              <input type="checkbox" id="hcTimer">
+              <span class="hc-sw" aria-hidden="true"></span>
+              <span class="hc-opt-tx">⏳ 초미니 타이머</span>
+              <span class="hc-opt-sub">검색창 옆 10m·20m</span>
             </label>
           </div>
         </section>

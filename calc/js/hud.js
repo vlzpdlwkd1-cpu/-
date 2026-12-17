@@ -152,7 +152,7 @@
   var BTN_BY = {};
   /* v2241 — 폭 기본값 세대 표식. 1 = 700 시절, 2 = 820 시절, 3 = 960 시절(지금) */
   var CFG_WV = 3;
-  var DEF = { showDl: false, showMemo: false, btns: ['qv', 'gs', 'memo'], width: W_DEF, userW: 0, start: false, top: true, wv: CFG_WV };
+  var DEF = { showDl: false, showMemo: false, timer: true, btns: ['qv', 'gs', 'memo'], width: W_DEF, userW: 0, start: false, top: true, wv: CFG_WV };
   /* 단추 id — data-hb 값과 마크업 id 의 짝 (BTN_BY 는 설정을 읽기 전에 먼저 채웁니다) */
   var DOM_ID = {
     qv: 'hbQv', gs: 'hbGs', memo: 'hbMemoBtn', calc: 'hbCalc', timer: 'hbTimer',
@@ -170,6 +170,15 @@
   var elSepA = document.getElementById('hbSepA');
   var elSepB = document.getElementById('hbSepB');
   var elBtns = document.getElementById('hbBtns');
+  /* v2245 — ⏳ 초미니 타이머(검색창 오른쪽) */
+  var elTm = document.getElementById('hbTm');
+  var elTmRun = document.getElementById('hbTmRun');
+  var elTmT = document.getElementById('hbTmT');
+  var elTmEm = document.getElementById('hbTmEm');
+  var elTmX = document.getElementById('hbTmX');
+  var elTmMore = document.getElementById('hbTmMore');
+  var elTmPre = document.getElementById('hbTmPre');
+  var elTmBack = document.getElementById('hbTmBack');
 
   /* v2235 — 슬림바 바로 아래 결과 패널(#hudDrop)과 창 단추([—] [✕]) */
   var drop = document.getElementById('hudDrop');
@@ -217,6 +226,7 @@
     var c = {
       showDl: o.showDl === true,
       showMemo: o.showMemo === true,
+      timer: (o.timer === false) ? false : true,   /* v2245 — 초미니 타이머(기본 켜짐) */
       btns: [],
       width: num(o.width, W_MIN, W_MAX),
       userW: num(o.userW, UW_MIN, UW_MAX),
@@ -301,6 +311,8 @@
     if(elSepA) elSepA.hidden = !CFG.showDl;
     if(elMemo) elMemo.hidden = !CFG.showMemo;
     if(elSepB) elSepB.hidden = !CFG.showMemo;
+    if(elTm) elTm.hidden = !CFG.timer;
+    paintTm();
     var i, b, ix;
     for(i = 0; i < BTNS.length; i++){
       b = BTNS[i].el || byId(DOM_ID[BTNS[i].id]);
@@ -391,9 +403,126 @@
     var parts = [];
     if(CFG.showDl) parts.push(paintDl());
     if(CFG.showMemo) parts.push(paintMemo());
+    paintTm();
+    var tl = tmLabel();
+    if(tl) parts.push(tl);
     bar.setAttribute('aria-label', '똑똑수첩 초슬림 한 줄 바' + (parts.length ? ' · ' + parts.join(' · ') : ''));
     bar.setAttribute('aria-hidden', isOn() ? 'false' : 'true');
     layout();
+  }
+
+  /* ══════════ v2245 · ⏳ 초미니 타이머 (검색창 오른쪽 · 32px 한 줄 안에서만) ══════════
+     · 창을 키우지 않습니다 — tempGo·런처 창 요청을 부르지 않고 바 안 칩만 바뀝니다.
+     · 00:00 이 되면 소리·토스트 없이 칩이 주황으로 은은하게 깜박입니다(고객 앞에서도 티가 안 나게).
+     · 상태는 이 기기(localStorage)에 남겨, 바를 접었다 켜거나 화면을 새로 열어도 이어서 돕니다. */
+  var TMR_KEY = 'sangrokHudTimer.v1';
+  var TMR = { state: 'idle', endAt: 0, remain: 0, total: 0 };   /* idle · run · pause · done */
+  var tmTick = 0, tmPre = false;
+
+  function tmrRead(){
+    var raw = null;
+    try{ raw = JSON.parse(localStorage.getItem(TMR_KEY) || 'null'); }catch(e){ raw = null; }
+    if(!raw || typeof raw !== 'object') return { state: 'idle', endAt: 0, remain: 0, total: 0 };
+    var st = String(raw.state || 'idle'), total = Number(raw.total) || 0;
+    var remain = Number(raw.remain) || 0, endAt = Number(raw.endAt) || 0;
+    if(st !== 'run' && st !== 'pause' && st !== 'done') st = 'idle';
+    total = Math.max(0, Math.min(3600, total));
+    remain = Math.max(0, Math.min(3600000, remain));
+    endAt = Math.max(0, endAt);
+    if(st === 'run'){
+      if(!endAt) st = 'idle';
+      else if(endAt <= Date.now()){ st = 'done'; remain = 0; }
+    }
+    return { state: st, endAt: endAt, remain: remain, total: total };
+  }
+  function tmrSave(){ try{ localStorage.setItem(TMR_KEY, JSON.stringify(TMR)); }catch(e){} }
+  function tmrLeft(){
+    if(TMR.state === 'run') return Math.max(0, TMR.endAt - Date.now());
+    return Math.max(0, TMR.remain || 0);
+  }
+  function tmrTxt(ms){
+    var s = Math.ceil(Math.max(0, ms) / 1000), m = Math.floor(s / 60), r = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+  }
+  /* 바의 aria-label 에 한 줄로 넣을 말(화면 낭독기) */
+  function tmLabel(){
+    if(!CFG.timer || TMR.state === 'idle') return '';
+    if(TMR.state === 'done') return '타이머 완료(00:00)';
+    return '타이머 ' + tmrTxt(tmrLeft()) + (TMR.state === 'pause' ? ' 남음(일시정지)' : ' 남음');
+  }
+  function paintTm(){
+    if(!elTm) return;
+    if(!CFG.timer){ elTm.hidden = true; return; }
+    elTm.hidden = false;
+    var live = (TMR.state === 'run' || TMR.state === 'pause' || TMR.state === 'done');
+    var chips = elTm.querySelectorAll('.hb-tm-chip:not([data-tm])');
+    var i;
+    for(i = 0; i < chips.length; i++){
+      var isMore = chips[i] === elTmMore;
+      if(isMore) chips[i].hidden = live || tmPre;
+    }
+    var tmChips = elTm.querySelectorAll('.hb-tm-chip[data-tm]');
+    for(i = 0; i < tmChips.length; i++) tmChips[i].hidden = live || tmPre;
+    if(elTmPre) elTmPre.hidden = (live || !tmPre);
+    if(elTmRun) elTmRun.hidden = !live;
+    if(elTmX) elTmX.hidden = !live;
+    if(elTmMore) elTmMore.setAttribute('aria-expanded', (tmPre && !live) ? 'true' : 'false');
+    if(elTmRun){
+      elTmRun.classList.toggle('pause', TMR.state === 'pause');
+      elTmRun.classList.toggle('done', TMR.state === 'done');
+      if(elTmEm) elTmEm.textContent = (TMR.state === 'done') ? '🔔' : (TMR.state === 'pause' ? '⏸' : '⏳');
+      if(elTmT) elTmT.textContent = (TMR.state === 'done') ? '00:00' : tmrTxt(tmrLeft());
+      elTmRun.setAttribute('aria-label',
+        TMR.state === 'done' ? '타이머 완료 — 누르면 해제' :
+        (TMR.state === 'pause' ? '타이머 ' + tmrTxt(tmrLeft()) + ' 일시정지 — 누르면 이어서' :
+          '타이머 ' + tmrTxt(tmrLeft()) + ' 남음 — 누르면 일시정지'));
+      elTmRun.title = (TMR.state === 'done')
+        ? '타이머가 끝났습니다 — 누르면 해제'
+        : (TMR.state === 'pause' ? '일시정지 — 누르면 이어서 · ✕ 는 취소'
+          : '누르면 일시정지 · 우클릭(또는 ✕)은 취소');
+    }
+  }
+  function tmStop(){ if(tmTick){ clearInterval(tmTick); tmTick = 0; } }
+  function tmRun(){
+    tmStop();
+    tmTick = setInterval(function(){
+      if(TMR.state !== 'run'){ tmStop(); return; }
+      if(tmrLeft() <= 0){ finishTm(); return; }
+      if(elTmT) elTmT.textContent = tmrTxt(tmrLeft());
+    }, 250);
+  }
+  function finishTm(){
+    TMR.state = 'done'; TMR.remain = 0; TMR.endAt = 0;
+    tmrSave(); tmStop(); paintTm(); paint();
+  }
+  function tmBegin(sec){
+    sec = parseInt(sec, 10);
+    if(!isFinite(sec)) sec = 600;
+    sec = Math.max(60, Math.min(3600, sec));
+    TMR = { state: 'run', endAt: Date.now() + sec * 1000, remain: sec * 1000, total: sec };
+    tmPre = false; tmrSave(); paintTm(); paint(); tmRun();
+    return tmState();
+  }
+  function tmPause(){
+    if(TMR.state !== 'run') return tmState();
+    TMR.remain = tmrLeft(); TMR.endAt = 0; TMR.state = 'pause';
+    tmrSave(); tmStop(); paintTm(); paint();
+    return tmState();
+  }
+  function tmResume(){
+    if(TMR.state !== 'pause') return tmState();
+    if((TMR.remain || 0) <= 0) return tmClear();
+    TMR.state = 'run'; TMR.endAt = Date.now() + TMR.remain;
+    tmrSave(); paintTm(); paint(); tmRun();
+    return tmState();
+  }
+  function tmClear(){
+    TMR = { state: 'idle', endAt: 0, remain: 0, total: 0 };
+    tmPre = false; tmStop(); tmrSave(); paintTm(); paint();
+    return tmState();
+  }
+  function tmState(){
+    return { state: TMR.state, leftMs: tmrLeft(), total: TMR.total, endAt: TMR.endAt };
   }
 
   function stopTick(){ if(tick){ clearInterval(tick); tick = 0; } }
@@ -1312,6 +1441,7 @@
   var elW = document.getElementById('hcW');
   var elWv = document.getElementById('hcWv');
   var elShowDl = document.getElementById('hcShowDl');
+  var elTimer = document.getElementById('hcTimer');   /* v2245 — ⏳ 초미니 타이머 */
   var elShowMemo = document.getElementById('hcShowMemo');
   var elStart = document.getElementById('hcStart');
   /* v2237 — 'PC 위젯 연결' 칸(런처 버전 · 업데이트 확인) */
@@ -1374,6 +1504,7 @@
   function renderCfg(){
     if(elShowDl) elShowDl.checked = !!CFG.showDl;
     if(elShowMemo) elShowMemo.checked = !!CFG.showMemo;
+    if(elTimer) elTimer.checked = !!CFG.timer;
     if(elStart) elStart.checked = !!CFG.start;
     renderWidth();
     renderList();
@@ -1480,6 +1611,7 @@
   function setCfg(patch){
     if(patch.showDl !== undefined) CFG.showDl = !!patch.showDl;
     if(patch.showMemo !== undefined) CFG.showMemo = !!patch.showMemo;
+    if(patch.timer !== undefined) CFG.timer = !!patch.timer;   /* v2245 — 초미니 타이머 켜기/끄기 */
     if(patch.start !== undefined) CFG.start = !!patch.start;
     if(patch.width !== undefined){
       var w = num(patch.width, W_MIN, W_MAX);
@@ -1538,6 +1670,7 @@
     });
     if(elShowDl) elShowDl.addEventListener('change', function(){ setCfg({ showDl: elShowDl.checked }); });
     if(elShowMemo) elShowMemo.addEventListener('change', function(){ setCfg({ showMemo: elShowMemo.checked }); });
+    if(elTimer) elTimer.addEventListener('change', function(){ setCfg({ timer: elTimer.checked }); });
     if(elStart) elStart.addEventListener('change', function(){ setCfg({ start: elStart.checked }); });
     if(elW) elW.addEventListener('input', function(){ setCfg({ width: elW.value }); renderWidth(); });
     var pres = modal.querySelectorAll('.hc-pre');
@@ -2015,6 +2148,42 @@
   window.addEventListener('pointercancel', endDrag);
 
 
+  /* ══════════ v2245 · ⏳ 초미니 타이머 입력 ══════════
+     · 30px 바 안의 단추라 pointerdown 드래그에는 걸리지 않습니다(bar 리스너가 button 을 먼저 걸러 냄).
+     · 시작·일시정지·취소 모두 창을 건드리지 않습니다 — 32px 한 줄 그대로. */
+  (function bindTimer(){
+    if(!elTm) return;
+    var chips = elTm.querySelectorAll('.hb-tm-chip[data-tm]'), i;
+    for(i = 0; i < chips.length; i++){
+      chips[i].addEventListener('click', function(e){
+        e.preventDefault(); e.stopPropagation();
+        tmBegin(this.getAttribute('data-tm'));
+      });
+    }
+    if(elTmMore) elTmMore.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      tmPre = !tmPre; paintTm(); layout();
+    });
+    if(elTmBack) elTmBack.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      tmPre = false; paintTm(); layout();
+    });
+    if(elTmRun) elTmRun.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      if(TMR.state === 'done') tmClear();
+      else if(TMR.state === 'run') tmPause();
+      else if(TMR.state === 'pause') tmResume();
+      layout();
+    });
+    /* 우클릭 = 취소(짧은 클릭은 일시정지라, 바로 지우고 싶을 때) */
+    if(elTmRun) elTmRun.addEventListener('contextmenu', function(e){
+      e.preventDefault(); e.stopPropagation(); tmClear(); layout();
+    });
+    if(elTmX) elTmX.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation(); tmClear(); layout();
+    });
+  })();
+
   /* 창 폭이 바뀌면 이름표 접기/펴기를 다시 계산(켜 둔 바는 그대로) */
   window.addEventListener('resize', function(){
     clearTimeout(rzT);
@@ -2030,6 +2199,10 @@
       paint();
     }
   });
+
+  /* v2245 — 화면을 새로 열어도 돌던 타이머는 이어서 돕니다(끝난 것은 완료 표시로 남김) */
+  TMR = tmrRead();
+  if(TMR.state === 'run') tmRun();
 
   /* 설정에서 '처음부터 슬림바로 시작' 을 켜 두었으면 앱이 뜬 뒤 바로 한 줄 바 */
   applyCfg();
@@ -2047,7 +2220,7 @@
         on: isOn(), prev: prevMode, temp: tempOn, w: Math.round(bar.getBoundingClientRect().width),
         h: Math.round(bar.getBoundingClientRect().height),
         drop: dropOn, dropKind: dropKind, dropCode: dropCode, dropH: dropH,
-        cfg: { showDl: CFG.showDl, showMemo: CFG.showMemo, btns: CFG.btns.slice(),
+        cfg: { showDl: CFG.showDl, showMemo: CFG.showMemo, timer: CFG.timer, btns: CFG.btns.slice(),
                width: CFG.width, userW: hudWidth(), start: CFG.start, top: topWanted() },
         shown: (function(){
           var out = [], i, b;
@@ -2058,6 +2231,12 @@
     },
     cfg: function(){ return JSON.parse(JSON.stringify(CFG)); },
     setCfg: setCfg,
+    /* v2245 — ⏳ 초미니 타이머 (확인·검증용) */
+    timer: tmState,
+    timerStart: tmBegin,
+    timerPause: tmPause,
+    timerResume: tmResume,
+    timerClear: tmClear,
     openCfg: openCfgFromBar,
     closeCfg: closeCfg,
     apply: applyCfg,
