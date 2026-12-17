@@ -6886,9 +6886,9 @@ body.hud-on.hud-open .huddrop{
   color:var(--ink-dim);letter-spacing:-.02em}
 .huddrop .hd-h .hd-hsub{font-weight:800;color:var(--ink-faint);letter-spacing:-.03em}
 .huddrop .hd-rows{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.huddrop .hd-row{display:flex;align-items:center;gap:4px;min-width:0;height:25px;padding:0 7px;
+.huddrop .hd-row{display:flex;align-items:center;gap:4px;min-width:0;height:27px;padding:0 8px;
   border-radius:7px;cursor:pointer;border:1px solid rgba(30,86,196,.14);background:#fff;color:var(--ink);
-  font:inherit;font-size:10.4px;font-weight:800;letter-spacing:-.03em;text-align:left}
+  font:inherit;font-size:11px;font-weight:800;letter-spacing:-.03em;text-align:left}
 .huddrop .hd-row:hover{background:var(--accent-soft)}
 .huddrop .hd-row.on{border-color:rgba(30,86,196,.55);background:rgba(30,86,196,.09);box-shadow:inset 0 0 0 1px rgba(30,86,196,.12)}
 .huddrop .hd-row .hd-lb{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -6910,9 +6910,13 @@ body.hud-on.hud-open .huddrop{
   font-weight:900;border:1px solid rgba(30,86,196,.16);background:#fff;color:var(--ink-dim)}
 .huddrop .hd-cp.on{color:#fff;border-color:rgba(30,86,196,.55);
   background:linear-gradient(180deg,var(--accent-2),var(--accent))}
-.huddrop .hd-out{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-height:19px;
+.huddrop .hd-output{font-size:10.4px;font-weight:800}
+.huddrop .hd-out{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-height:26px;margin-top:4px;
   font-size:10.4px;font-weight:800;color:var(--ink-dim)}
-.huddrop .hd-out b{font-size:12px;font-weight:900;color:var(--accent);letter-spacing:-.04em}
+.huddrop .hd-obox{display:inline-flex;align-items:baseline;gap:5px;height:26px;padding:0 9px;
+  border-radius:7px;background:rgba(30,86,196,.06);border:1px solid rgba(30,86,196,.12)}
+.huddrop .hd-ok{font-size:9.8px;font-weight:800;color:var(--ink-faint);letter-spacing:-.02em}
+.huddrop .hd-out b{font-size:12.5px;font-weight:900;color:var(--accent);letter-spacing:-.04em}
 .huddrop .hd-out .hd-note{font-size:9.6px;font-weight:800;color:#B4472E}
 .huddrop .hd-foot{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding-top:1px;margin-top:auto}
 .huddrop .hd-b{height:24px;padding:0 9px;border-radius:8px;cursor:pointer;font:inherit;font-size:10.4px;
@@ -14349,13 +14353,13 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.34 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.35 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '📏 미니창(360px)·폰에서도 [▬ 슬림바]가 보입니다 — 누르면 바로 700×36 한 줄 바',
-    '⚙ 슬림바 커스텀 — 보여 줄 정보(발송 마감·메모 수) · 바로가기 단추(열 가지 중 골라 순서대로) · 가로 폭(520~900px)',
-    '🖥️ 고른 폭이 PC 위젯 창에도 그대로 — 런처 v104 가 제목줄 없는 폭×32 바로 줄이고, [⤢ 원복] 은 보던 모드로 · [미니] 는 미니창(360×560)으로 바로',
-    '⏻ 「처음부터 슬림바로 시작」을 켜 두면 앱을 켜자마자 그 폭의 한 줄 바로 시작합니다'
+    '🔎 슬림바에 s928·SM-S928N·플립6 을 넣고 Enter — 바는 그대로, **바로 아래**에 그 기종 부품별 수리비(전면 액정 반납/미반납 · 후면커버 · 배터리 · 메인보드 · 옥타 단품)가 바로 뜨고, 삼케플 계산과 [📋 안내 복사]까지 한 자리에서',
+    '📱 유심 각인 네 글자(FGCA) → FGCA → F731 · SM-F731N · 갤럭시 Z 플립5 와 [예상수리비 바로 보기]',
+    '⤢ 결과가 열린 채 Esc(또는 패널 ✕) → 패널만 닫히고 내가 정한 폭·자리의 32px 한 줄 바로 복귀(큰 창으로 가지 않음) — [⚡ 퀵뷰]·[📝 메모] 잠깐 펼칩도 같게',
+    '🪟 제목 표시줄이 없어도 창을 내릴 수 있게 바 끝에 [—] 최소화 · [✕] 숨기기 (숨긴 창은 바탕화면 아이콘을 다시 더블클릭)'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -19507,7 +19511,9 @@ var qrcode = function() {
     h += '</div>';
     if(!cp) h += '<div class="hd-out">%를 누르면 자기부담금·할인 적용가가 나옵니다</div>';
     else if(!cp.ok) h += '<div class="hd-out"><span class="hd-note">' + esc(cp.note) + '</span></div>';
-    else h += '<div class="hd-out">자기부담금 <b>' + wonF(cp.own) + '원</b>· 할인 적용가 <b>' + wonF(cp.net) + '원</b>' +
+    else h += '<div class="hd-out">' +
+              '<span class="hd-obox"><span class="hd-ok">자기부담금</span><b>' + wonF(cp.own) + '원</b></span>' +
+              '<span class="hd-obox"><span class="hd-ok">할인 적용가</span><b>' + wonF(cp.net) + '원</b></span>' +
               (cp.note ? '<span class="hd-note">' + esc(cp.note) + '</span>' : '') + '</div>';
     h += '</div>';
     /* ③ 복사 · 02 탭 */
