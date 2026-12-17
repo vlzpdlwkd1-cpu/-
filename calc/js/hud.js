@@ -32,9 +32,22 @@
         {mode:'hud', width, height:32} — 내가 정한 폭·자리의 32px 슬림바로 즉시 돌아옵니다.
      ③ [⚡ 퀵뷰]·[📝 메모] 같은 바로가기로 잠깐 펼쳤다가 Esc/[← 슬림바]로 돌아올 때도
         언제나 {mode:'hud', width: cfg.width, height:32} 를 보냅니다(큰 창·기본값으로 안 돌아감).
-     ④ 바 끝에 [—](창 최소화) · [✕](창 숨기기) — 제목 표시줄이 없어도 한 줄 안에서 바로.
-        PC 위젯(런처 v105)에 POST /win/min · /win/hide 로 보냅니다. 숨긴 창은 바탕화면 아이콘을
+     ④ 바 끝에 [—](창 최소화) · [□](큰 창으로) · [✕](창 숨기기) — 제목 표시줄이 없어도 한 줄 안에서 바로.
+        PC 위젯(런처 v105+)에 POST /win/min · /win/hide 로 보냅니다. 숨긴 창은 바탕화면 아이콘을
         다시 더블클릭하면 그대로 돌아옵니다(브라우저에서는 안내만 뜨고 아무 일도 없습니다).
+
+   ── v2236 · '모델명만 쳐도' 바로 아래에 수리비 (Enter 없이)
+     ① 승규 님 제보(12-17 사진): 검색창에 S928 을 쳤지만 Enter 를 누르지 않아 아무 반응이 없었습니다.
+        이제 #hudSearchInput 에 글자를 넣기만 하면(250ms 조용해지면) 스스로 찾아 아래 패널을 펼칩니다.
+        · s928 · S928 · SM-S928N · s24 · 플립6 처럼 **기종으로 확실히 잡힐 때만** 펼칩니다.
+          (s9 · s92 처럼 여러 기종에 걸리는 중간 글자로는 엉뚱한 기종을 띄우지 않고 기다립니다)
+        · 유심 각인 네 글자(FGCA · SIJH)도 치는 순간 변환 결과가 펼쳐집니다.
+        · 자동으로 펼칠 때는 입력한 글자를 지우지 않습니다 — 방금 친 모델명이 그대로 보입니다.
+        · 백스페이스로 다 지우면 패널도 접혀 32px 한 줄 바로 돌아옵니다.
+        · 한글은 IME 조합이 끝난 뒤에만 봅니다(조합 중 글자로 엉뚱한 기종을 띄우지 않음).
+     ② Enter 는 기다리지 않고 바로 실행합니다(그 밖의 말은 예전처럼 통합검색).
+     ③ 바 끝 [□] — 슬림바·결과 패널을 닫고 큰 창(860×760)으로 바로 돌아갑니다([⤢ 원복]은
+        들어오기 전 모드 그대로, [□]는 언제나 큰 창).
 */
 (function(){
   var bar = document.getElementById('hudBar');
@@ -319,6 +332,15 @@
     if(tempOn){ tempOn = false; document.body.classList.remove('hud-temp'); }
     if(dropOn) closeDrop(false);
     leaveBar(null, 'mini');
+  }
+
+  /* ── v2236 — [□]: 바·결과 패널을 닫고 큰 창(전체 화면)으로 바로 ──
+     · [⤢ 원복] 은 '들어오기 전 모드'(미니창일 수 있음) 그대로, [□] 는 언제나 큰 창입니다. */
+  function exitToFull(){
+    if(tempOn){ tempOn = false; document.body.classList.remove('hud-temp'); }
+    if(dropOn) closeDrop(false);
+    prevMode = 'full';
+    leaveBar(null, 'full');
   }
 
   /* ── 잠깐 펼치기 — 바로가기·통합검색. 창만 펼치고, Esc/[← 슬림바]면 이 바 자리로 돌아옴 ── */
@@ -962,8 +984,89 @@
   }
   if(findForm) findForm.addEventListener('submit', function(e){ e.preventDefault(); runFind(); });
   if(findIn) findIn.addEventListener('keydown', function(e){
-    if(e.key === 'Enter'){ e.preventDefault(); runFind(); }
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      if(autoT){ clearTimeout(autoT); autoT = 0; }   /* v2236 — 기다리던 자동 찾기를 접고 바로 */
+      autoLast = '';
+      runFind();
+    }
   });
+
+  /* ══════════ v2236 — 타이핑만 해도 (Enter 없이) 아래 결과 패널이 따라 열립니다 ══════════
+     · 250ms 동안 글이 멈추면(#hudSearchInput 의 input) 그 값을 봅니다. 한글 IME 조합 중에는 기다립니다.
+     · 기종으로 '확실히' 잡힐 때(정확한 모델·이름이 그 글자로 끝남·유일한 앞자리)만 펼칩니다 —
+       s9 · s92 처럼 여러 기종에 걸리는 중간 글자로 엉뚱한 기종을 띄우지 않습니다.
+     · 자동으로 펼칠 때는 입력값을 지우지 않습니다(방금 친 모델명이 그대로 보임).
+     · 다 지우면(백스페이스) 패널도 접혀 32px 한 줄 바로 돌아갑니다. */
+  var autoT = 0, autoLast = '', autoTry = 0, comping = false;
+
+  /* 기종으로 확실히 잡히는 것만 — runFind 의 findModel(느슨함)과 달리 '대표 기종'을 고릅니다 */
+  function autoMatch(q){
+    var list = repairList();
+    if(!list.length) return null;
+    var raw = String(q || '').trim();
+    if(raw.length < 2) return null;
+    var up = raw.toUpperCase().replace(/\s+/g, '');
+    var key = up.replace(/^SM-?/, '').replace(/[^A-Z0-9]/g, '');
+    var plain = raw.replace(/\s+/g, '').toLowerCase();
+    var i, x, suf, nm, pre = [], ends = null, same = null;
+    for(i = 0; i < list.length; i++){
+      x = list[i];
+      suf = String(x.model || '').toUpperCase().replace(/^SM-/, '');
+      nm = String(x.name || '').replace(/\s+/g, '').toLowerCase();
+      if(key && suf === key) return x;                     /* s928 · SM-S928N — 정확히 */
+      if(nm && plain && nm === plain) same = same || x;    /* 이름 그대로 */
+      /* '갤럭시 S24' 처럼 이름이 그 글자로 끝나면 대표 기종(플립6 → 갤럭시 Z 플립6) */
+      if(nm && plain.length >= 2 && nm.slice(-plain.length) === plain) ends = ends || x;
+      if(key.length >= 3 && suf.indexOf(key) === 0) pre.push(x);
+    }
+    if(same) return same;
+    if(ends) return ends;
+    if(pre.length === 1) return pre[0];                    /* 앞자리가 하나뿐이면 그 기종 */
+    if(key.length >= 5 && pre.length) return pre[0];       /* 넉넉히 쳤으면 대표 */
+    return null;
+  }
+
+  function autoRun(){
+    autoT = 0;
+    if(!findIn || !isOn()) return;
+    var q = String(findIn.value || '').trim();
+    if(!q){
+      autoLast = '';
+      if(dropOn) closeDrop();          /* 다 지우면 32px 한 줄 바로 */
+      return;
+    }
+    if(q === autoLast) return;         /* 같은 글자로 다시 그리지 않음(깜빡임 방지) */
+    /* 단가표를 아직 못 읽었으면 잠깐 기다렸다가 다시(앱을 켜자마자 바로 친 경우) */
+    if(!repairList().length && autoTry < 8){ autoTry++; autoT = setTimeout(autoRun, 200); return; }
+    var code = usimCodeOf(q);
+    if(code && openUsimDrop(q)){ autoLast = q; return; }
+    var m = autoMatch(q);
+    if(m && openRepairDrop(m.model)){ autoLast = q; return; }
+    /* 아직 기종·각인으로 안 잡히면: 열려 있던 패널은 접고, 넣던 글자는 그대로 둡니다 */
+    autoLast = '';
+    if(dropOn) closeDrop();
+  }
+  function scheduleAuto(){
+    if(autoT){ clearTimeout(autoT); autoT = 0; }
+    autoT = setTimeout(autoRun, 250);
+  }
+  if(findIn){
+    findIn.addEventListener('compositionstart', function(){
+      comping = true;
+      if(autoT){ clearTimeout(autoT); autoT = 0; }
+    });
+    findIn.addEventListener('compositionend', function(){
+      comping = false;
+      autoTry = 0;
+      scheduleAuto();
+    });
+    findIn.addEventListener('input', function(e){
+      if(comping || (e && e.isComposing)) return;
+      autoTry = 0;
+      scheduleAuto();
+    });
+  }
 
   /* ══════════ v2235 — 바 끝 [— 최소화] · [✕ 숨기기] (PC 위젯 런처 v105 전용) ══════════ */
   function winPost(path, done){
@@ -978,11 +1081,17 @@
     }catch(e){ toast(done || 'PC 위젯(앱)에서만 됩니다'); }
   }
   var btnMin = document.getElementById('hbMin');
+  var btnMax = document.getElementById('hbMax');
   var btnHide = document.getElementById('hbHide');
   /* [—] 창 내리기 — 아이콘을 더블클릭하면 다시 열립니다 */
   if(btnMin) btnMin.addEventListener('click', function(e){
     e.preventDefault();
     winPost('/win/min', '최소화는 PC 위젯(앱)에서만 됩니다');
+  });
+  /* [□] 큰 창으로 — 슬림바·결과 패널을 닫고 전체 화면(860×760)으로 (v2236) */
+  if(btnMax) btnMax.addEventListener('click', function(e){
+    e.preventDefault();
+    exitToFull();
   });
   /* [✕] 창 숟기기 — 바탕화면 아이콘을 더블클릭하면 그대로 돌아웁니다 */
   if(btnHide) btnHide.addEventListener('click', function(e){
@@ -1082,8 +1191,10 @@
     closeCfg: closeCfg,
     apply: applyCfg,
     find: runFind,
+    auto: autoRun,
     back: backToBar,
     mini: exitToMini,
+    full: exitToFull,
     enter: enter,
     exit: exit,
     paint: paint,

@@ -6797,7 +6797,7 @@ body.hud-on .hudbar.hb-drag,body.hud-on .hudbar.hb-drag .hb-find{cursor:grabbing
 .hudbar.hb-compact .hb-b .hb-tx{display:none}
 .hudbar.hb-compact #hbMemoLb{display:none}
 .hudbar.hb-narrow .hb-brand-tx{display:none}
-.hudbar.hb-narrow .hb-b:not(.hb-gear):not(.hb-restore){padding:0 6px}
+.hudbar.hb-narrow .hb-b:not(.hb-gear):not(.hb-restore):not(.hb-win){padding:0 6px}
 /* 설정에서 끈 정보·단추는 hidden 속성으로 감춥니다(flex 규칙보다 우선) */
 .hudbar [hidden]{display:none!important}
 /* 창이 36px 뿐인 위젯에서는 꽉 찬 띠, 넓은 브라우저 창에서는 가운데 둥근 띠로 보입니다 */
@@ -6842,6 +6842,7 @@ body.hud-on .hudbar.hb-drag,body.hud-on .hudbar.hb-drag .hb-find{cursor:grabbing
   color:var(--ink-faint);border-color:rgba(30,86,196,.14);background:rgba(255,255,255,.9)}
 .hudbar .hb-win .hb-tx{display:none}
 .hudbar .hb-min:hover{color:var(--accent);background:var(--accent-soft)}
+.hudbar .hb-max:hover{color:var(--accent);background:var(--accent-soft)}
 .hudbar .hb-hide:hover{color:#B4472E;background:rgba(217,107,67,.13);border-color:rgba(217,107,67,.32)}
 
 /* ── v2235 · 슬림바 결과 패널(#hudDrop) ─────────────────────────────────
