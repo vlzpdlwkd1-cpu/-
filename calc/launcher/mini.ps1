@@ -7107,7 +7107,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         }
         # v107 — 슬림바 창 영역(타이틀바 잘라내기)을 계속 지켜봅니다.
         #  · Edge/DWM 이 프레임을 다시 그리고, 창을 옮기거나 최소화에서 되돌리면 영역이 풀리는 PC 가 있습니다.
-        #  · 0.7초마다 화면을 다시 칠하지 않고(redraw=false) 영역만 다시 잡습니다 — 깜빡임 없음.
+        #  · 0.8초 감시 주기마다 화면을 다시 칠하지 않고(redraw=false) 영역만 다시 잡습니다 — 깜빡임 없음.
         if ($script:hudOn -and $script:hasW32) {
           try { [void](Set-CalcWindowRgn -on $true -redraw $false -quiet) } catch { }
         }
