@@ -6802,6 +6802,40 @@ body.hud-on .hudbar.hb-drag,body.hud-on .hudbar.hb-drag .hb-find{cursor:grabbing
 .hudbar.hb-narrow .hb-b:not(.hb-gear):not(.hb-restore):not(.hb-win){padding:0 6px}
 /* 설정에서 끈 정보·단추는 hidden 속성으로 감춥니다(flex 규칙보다 우선) */
 .hudbar [hidden]{display:none!important}
+/* ══════════ v2245 · ⏳ 초미니 타이머 — 검색창 바로 오른쪽, 32px 한 줄 안에서만 ══════════
+   · 창을 키우지 않고 바 안 칩만 바뀝니다(높이 22px · 바 32px 그대로).
+   · 도는 중에는 ⏳ 09:59 하나 + [✕] 만 남고, 완료되면 소리 없이 주황으로 은은하게 깜박입니다. */
+.hudbar .hb-tm{display:inline-flex;align-items:center;gap:3px;flex:none;min-width:0}
+.hudbar .hb-tm-chip,.hudbar .hb-tm-run,.hudbar .hb-tm-x{
+  display:inline-flex;align-items:center;justify-content:center;gap:2px;flex:none;
+  height:22px;padding:0 6px;border-radius:7px;cursor:pointer;
+  border:1px solid rgba(30,86,196,.18);background:rgba(255,255,255,.94);
+  font:inherit;font-size:10.6px;font-weight:900;letter-spacing:-.03em;color:var(--ink-dim);
+  -webkit-user-select:none;user-select:none}
+.hudbar .hb-tm-chip:hover,.hudbar .hb-tm-more[aria-expanded="true"]{
+  color:var(--accent);background:var(--accent-soft);border-color:rgba(30,86,196,.3)}
+.hudbar .hb-tm-more{width:23px;padding:0;font-size:10.5px}
+.hudbar .hb-tm-pre{display:inline-flex;align-items:center;gap:3px;flex:none}
+.hudbar .hb-tm-back{width:22px;padding:0;color:var(--ink-faint)}
+.hudbar .hb-tm-run{color:#1E56C4;background:#EEF4FF;border-color:rgba(30,86,196,.3);
+  font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.hudbar .hb-tm-run .hb-tm-t{font-size:10.8px;font-weight:900;padding:0}
+.hudbar .hb-tm-run .hb-tm-em{font-size:10.2px;line-height:1}
+.hudbar .hb-tm-run.pause{color:#8A6A12;background:#FFF8E6;border-color:rgba(199,150,20,.36)}
+.hudbar .hb-tm-run.done{color:#8A4A08;background:#FFF1DC;border-color:rgba(222,120,20,.45);
+  animation:hbTmBlink 1.7s ease-in-out infinite}
+@keyframes hbTmBlink{
+  0%,100%{background:#FFF1DC;box-shadow:0 0 0 0 rgba(222,120,20,0)}
+  50%{background:#FFE0AF;box-shadow:0 0 0 3px rgba(222,120,20,.18)}
+}
+.hudbar .hb-tm-x{width:20px;padding:0;color:var(--ink-faint);border-color:rgba(30,86,196,.14);background:rgba(255,255,255,.9)}
+.hudbar .hb-tm-x:hover{color:#B4472E;background:rgba(217,107,67,.12);border-color:rgba(217,107,67,.3)}
+/* 좁은 바(설정 520~680px·브라우저) — 20m·⏱ 을 접고 10m 하나 + 남은 시간만 남깁니다 */
+.hudbar.hb-compact .hb-tm-20,.hudbar.hb-compact .hb-tm-more{display:none}
+.hudbar.hb-narrow .hb-tm-chip,.hudbar.hb-narrow .hb-tm-run{padding:0 5px}
+@media (prefers-reduced-motion:reduce){
+  .hudbar .hb-tm-run.done{animation:none;background:#FFE0AF}
+}
 /* 창이 32px 뿐인 위젯 모드에서는 위쪽 하얀 여백이 0px 이어야 합니다(승규 님 12-17 사진).
    · 예전에는 이 자리에서 padding-top:8px 를 주어 바 위에 흰 띠가 남았습니다 — 이제 언제나 0.
    · 브라우저처럼 창이 넓을 때만 바를 둥근 띠로 보여 줍니다. */
