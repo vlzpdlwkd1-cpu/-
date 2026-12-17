@@ -18,7 +18,7 @@ rem  script is ordinary text on the public site:
 rem    https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1
 rem  A new version replaces this file by itself.
 rem
-rem  TT_LAUNCHER_VER=107
+rem  TT_LAUNCHER_VER=108
 rem ============================================================
 setlocal
 set "TT_SELF=%~f0"
@@ -35,7 +35,7 @@ rem      record so an old widget stuck at v104 can still be brought up to date.
 rem      (an automatic rollback retry only happens when the user starts this file)
 if exist "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" del "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" >nul 2>nul
 rem  1) newest widget script - a failed download keeps the copy we have
-if exist "%TT_CURL%" "%TT_CURL%" -fsSL --connect-timeout 4 --max-time 15 -o "%TT_PS1%.new" "%TT_SRC%?v=107" 2>nul
+if exist "%TT_CURL%" "%TT_CURL%" -fsSL --connect-timeout 4 --max-time 15 -o "%TT_PS1%.new" "%TT_SRC%?v=108" 2>nul
 if errorlevel 1 goto dlfail
 if not exist "%TT_PS1%.new" goto dlfail
 move /y "%TT_PS1%.new" "%TT_PS1%" >nul 2>nul
