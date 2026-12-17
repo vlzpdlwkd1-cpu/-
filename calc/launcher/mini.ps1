@@ -1,4 +1,4 @@
-# ══════════════════════════════════════════════════════════════════════
+﻿# ══════════════════════════════════════════════════════════════════════
 #  똑똑수첩 · Windows 미니 아이콘 위젯
 #
 #  · 만든 사람: 상록센터 백승규
@@ -390,6 +390,17 @@
 #      · 고침 ⑥ /win/min · /win/hide 가 실패하면 이유(no-win32·no-window)를 응답에 담아,
 #        웹이 '구버전/위젯 꺼짐/잠시 뒤 다시'를 구분해 안내합니다.
 #      · .bat 은 v102 그대로(투명 클린). 이 파일과 launcher-version.json 의 ps1sha256 만 바뀝니다.
+#  · 런처 v108 (웹 v2238) — 긴급: 한국어 윈도우에서 "켜자마자 꺼짐" (UTF-8 BOM 복구)
+#      · [원인] 승규 님 제보(12-17): 새로 받은 똑똑수첩.bat 을 실행해도 위젯이 뜨지 않았습니다.
+#        이 파일이 **UTF-8 BOM(EF BB BF) 없이** 저장되어 있었고, 한국어 윈도우(CP949)의
+#        Windows PowerShell 5.1 은 BOM 없는 UTF-8 .ps1 을 CP949 로 읽습니다 — 한글 주석·문자열이
+#        깨져 ParserError 로 시작 0.0x초 만에 죽었습니다. .bat 은 이 파일을 서버에서 받은 그대로
+#        실행하므로 BOM 이 없으면 어느 PC 에서나 똑같이 죽습니다(v88 은 .bat 안에서 BOM 을 붙여 썼음).
+#      · 고침 — 이 파일 맨 앞에 UTF-8 BOM 을 붙여 저장합니다. 자동 업데이트로 받아 오는 사본도
+#        받은 바이트를 그대로 복사하므로 BOM 이 그대로 유지됩니다.
+#      · 다시 빠지지 않게 tools/check_ps1_syntax.py · tools/check_release.py 가 BOM 을 검사하고,
+#        build_launcher.py · bump_version.py 는 이 파일을 utf-8-sig 로 읽고 씁니다.
+#      · .bat 은 v102 그대로(투명 클린 · TT_LAUNCHER_VER=108). 웹 화면 v2238 은 문구만 v2237 그대로입니다.
 #  이 파일(launcher/mini.ps1)이 위젯의 원본입니다. 똑똑수첩.bat(= 똑똑수첩_미니창.bat · 엔지봇_미니창.bat · 만능계산기_미니창.bat)은 이 파일을 내려받아 실행하는 얇은 런처입니다.
 #  (수정 → build_launcher.py 실행 → .bat 다시 생성)
 # ══════════════════════════════════════════════════════════════════════
@@ -400,7 +411,7 @@ $script:LogPath = Join-Path $env:TEMP 'sangrok-calc-mini.log'
 # ── 자동 업데이트 설정 ────────────────────────────────────────────────
 #  · 런처(이 .bat) 버전입니다. .bat 을 새로 배포할 때마다 1씩 올리고,
 #    calc/launcher-version.json 의 version 과 같은 값으로 맞춥니다.
-$script:LauncherVer = 107
+$script:LauncherVer = 108
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 #  · v93 — 로컬 브릿지(127.0.0.1:47391) 잠금용 토큰과, 브릿지를 부를 수 있는 출처 목록
 #    (아래 Get-BridgeToken · Test-BridgeOrigin 에서 채우고 씁니다)
