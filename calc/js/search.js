@@ -745,6 +745,18 @@
   }
   chipsEl.innerHTML = chipHtml;
 
+  /* v2234 — 슬림바(700×32 한 줄 바)의 인라인 검색이 부르는 문.
+     · 창을 그냥 열고, 검색어가 있으면 그말로 바로 찾은 결과를 보여 줍니다.
+     · 화면을 벗어나는 값은 보내지 않습니다(지금까지의 검색과 같습니다). */
+  window.__gsOpen = function(q){
+    open();
+    var s = String(q == null ? '' : q);
+    if(!s) return;
+    input.value = s;
+    syncView();
+    try{ input.focus({ preventScroll: true }); }catch(e){ try{ input.focus(); }catch(e2){} }
+  };
+
   /* v133 — 09 업무교육자료는 인증 기기만 서버에서 받습니다.
      본문이 붙은 뒤 색인을 다시 만들도록 초기화 고리를 내놓습니다(붙기 전 색인은 비어 있습니다). */
   window.__gsEduReset = function(){ eduCache = null; };
