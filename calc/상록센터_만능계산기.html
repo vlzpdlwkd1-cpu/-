@@ -18848,8 +18848,10 @@ var qrcode = function() {
     exit();
   });
 
-  /* ── Esc = 원복 ── */
-  document.addEventListener('keydown', function(e){
+  /* ── Esc = 원복 ──
+     · window 의 캡처 단계에 둡니다. 화면 잠금(invite-gate)처럼 다른 코드가
+       window 캡처에서 stopPropagation 으로 키를 막아도 같은 노드의 이 감시는 그대로 돌니다. */
+  window.addEventListener('keydown', function(e){
     if(!isOn()) return;
     if(e.key === 'Escape' || e.key === 'Esc'){
       e.preventDefault();
