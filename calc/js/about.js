@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2231';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2232';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,12 +12,13 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.31 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.32 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
     '🖥️ [◫ 2분할] — PC에서 왼쪽에 지금 보는 탭, 오른쪽에 00 메모장·04 응대 멘트·03 발송 중 하나를 고정해 나란히 봅니다',
     '↔️ 가운데 ⋮ 를 끌면 좌우 비율이 35~65% 사이에서 바뀌고, 켜짐·오른쪽 화면·비율은 이 기기에 저장됩니다',
-    '📱 창 폭 720px 미만(폰·미니창)에서는 단추가 숨고 예전 1단 화면 그대로입니다'
+    '📱 v2.2.32 — 미니창(540~680px)과 배율 걸린 기본 위젯(~688px)에서도 단추가 보이고 2분할이 됩니다. 폰 폭(500px 미만)에서만 숨습니다',
+    '🧰 좁은 창에서는 머리 제목·부품 카드·하단 단추가 두 줄로 자연히 접히고, 00 메모장은 목록을 위에 두고 편집칸을 넓게 씁니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
