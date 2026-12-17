@@ -72,6 +72,22 @@
      ② 슬림바 기본 가로 폭을 700 → 820 으로 넓혔습니다(승규 님 "긴급메시지까지 와도 되니까").
         · 이미 700 으로 저장된 기기 중 '한 번도 폭을 만지지 않은 것'(700 그대로)만 820 으로
           한 번 올립니다(wv 표식) — 580·900 처럼 직접 고른 폭은 그대로 둡니다.
+   ── v2241 · 런처 v111 — 끌기는 네이티브로 · [📌] 항상 위 · 폭 960/1150 · 인라인 퀵뷰·검색·메모
+     ① 승규 님 12-17 영상: 슬림바를 끌면 덜덜 떨렸습니다 — pointermove 마다 POST /win/move 를
+        보내 HTTP 왕복을 기다렸기 때문입니다. 이제 바 빈 곳을 누르면 POST /win/drag-start 를
+        **딱 한 번** 보내고, 그 뒤 이동은 런처(v111)가 15ms 타이머로 커서를 따라갑니다(왕복 0ms).
+        · 런처가 없거나 옛 판이면(응답 ok:false·404) 예전 /win/move 방식으로 저절로 돌아갑니다.
+     ② [📌 항상 위 고정] — 기본 켜짐. eZone 을 클릭해도 바가 뒤로 숨지 않습니다(POST /win/topmost).
+        선택은 이 기기 localStorage(sangrokHudConfig.top)에 남고, 바에 들어갈 때마다 런처에 알려 줍니다.
+     ③ 기본 가로 폭 820 → 960, 설정 슬라이더 상한 900 → 1150(런처 v111 과 같은 값).
+        저장값이 '옛 기본값(700·820) 그대로'인 기기만 한 번 960 으로 올립니다(wv=3).
+     ④ [⚡ 퀵뷰] · [🔍 검색] · [📝 메모] 도 큰 창·미니창으로 튕기지 않고 바 아래 #hudDrop 안에서
+        바로 씁니다(높이 460). Esc 또는 [✕]면 언제나 내 폭·자리의 32px 한 줄 바로 돌아옵니다.
+        · 퀵뷰: 기종 검색 → 액정/후면/배터리/메인보드 · 삼케플 · 안내 복사
+        · 검색: 통합검색 입력 + 결과 목록(누르면 그 화면을 큰 창에서 엽니다)
+        · 메모: 빠른 작성·저장 + 최근 메모 목록(누르면 00 메모장에서 엽니다)
+     ⑤ 바의 모든 단추에 정확한 한글 title(OS 툴팁) — 32px 창 영역 밖에도 뜨고 잘리지 않습니다.
+     ⑥ 맨 왼쪽 📒 똑똑수첩 배지의 왼쪽 여백 교정 · 바 위 흰 여백 0px · 파스텔 톤(불투명) 배경.
 */
 (function(){
   var bar = document.getElementById('hudBar');
@@ -79,14 +95,19 @@
   if(!bar || !toggle) return;
 
   var MODE_URL = 'http://127.0.0.1:47391/win/mode';
+  var DRAG_URL = 'http://127.0.0.1:47391/win/drag-start';   /* v2241 — 네이티브 끌기(HTTP 1회) */
+  var TOP_URL  = 'http://127.0.0.1:47391/win/topmost';      /* v2241 — [📌] 항상 위 */
   var DL_KEY = 'sangteol.home.deadline';  /* 홈 발송 마감 띠와 같은 저장값(없으면 14:00) */
   var MEMO_KEY = 'sangteol.memo.v1';      /* 00 메모장과 같은 저장값 */
   var CFG_KEY = 'sangrokHudConfig';       /* v2234 — 슬림바 커스텀 값 */
   var STATE_URL = 'http://127.0.0.1:47391/win/state';   /* v2237 — 런처 연결·버전 진단 */
   var UPD_URL   = 'http://127.0.0.1:47391/win/update';  /* v2237 — 런처 업데이트 확인(POST) */
-  var LVER_MIN  = 110;                    /* v2240 — 이 화면이 기대하는 런처 버전(v110: Edge 타이틀바 잘라내기) */
+  var LVER_MIN  = 110;                    /* 슬림바를 켜려면 필요한 런처(v110: Edge 타이틀바 잘라내기) */
+  /* v2241 — 네이티브 끌기·[📌] 항상 위는 런처 v111 부터. 그보다 옛 판이면 끌기는 예전 /win/move 로,
+     [📌] 는 '런처를 올리면 쓸 수 있다'는 안내만 합니다(바 자체는 그대로 동작합니다). */
+  var TOP_MIN   = 111;
   var MINI_MAX_W = 440;                   /* 이보다 좁았으면 원복도 미니창으로 */
-  var W_MIN = 520, W_MAX = 900, W_DEF = 820;   /* v2240 — 바 가로 폭 범위·기본값(런처와 같은 값) */
+  var W_MIN = 520, W_MAX = 1150, W_DEF = 960;   /* v2241 — 바 가로 폭 범위·기본값(런처 v111 과 같은 값) */
   var UW_MIN = 320, UW_MAX = 1600;             /* v2237 — 사용자가 마지막으로 맞춰 둔 바 폭 범위(재는 값) */
 
   /* ── 바로가기 정의 (바에 쓰는 짧은 이름 / 설정 창에 쓰는 이름) ── */
@@ -103,9 +124,9 @@
     { id: 'usimcode', em: '📱',  tx: '유심',   name: '📱 09 유심 각인' }
   ];
   var BTN_BY = {};
-  /* v2240 — 폭 기본값 세대 표식. 1 = 700 시절, 2 = 820 시절(지금) */
-  var CFG_WV = 2;
-  var DEF = { showDl: false, showMemo: false, btns: ['qv', 'gs', 'memo'], width: W_DEF, userW: 0, start: false, wv: CFG_WV };
+  /* v2241 — 폭 기본값 세대 표식. 1 = 700 시절, 2 = 820 시절, 3 = 960 시절(지금) */
+  var CFG_WV = 3;
+  var DEF = { showDl: false, showMemo: false, btns: ['qv', 'gs', 'memo'], width: W_DEF, userW: 0, start: false, top: true, wv: CFG_WV };
   /* 단추 id — data-hb 값과 마크업 id 의 짝 (BTN_BY 는 설정을 읽기 전에 먼저 채웁니다) */
   var DOM_ID = {
     qv: 'hbQv', gs: 'hbGs', memo: 'hbMemoBtn', calc: 'hbCalc', timer: 'hbTimer',
@@ -139,6 +160,8 @@
   var dropOn = false, dropKind = '', dropCode = '', dropCap = '', dropRaw = '';
   var dropBase = 0, dropCp = 0, dropH = 0;
   var H_BAR = 32, H_DROP_REPAIR = 420, H_DROP_USIM = 220;
+  /* v2241 — 퀵뷰·통합검색·메모도 같은 패널을 펼칩니다(아래로만 460px). */
+  var H_DROP_PANE = 460;
   var CFG = readCfg();
   /* v2237 — 사용자가 마지막으로 맞춰 둔 슬림바 안쪽 폭(CSS px). 설정값(CFG.width)과 따로 기억합니다.
      · 창 폭이 바뀌면(런처가 줄이거나 사용자가 맞추면) resize 에서 잼니다.
@@ -167,6 +190,7 @@
       width: num(o.width, W_MIN, W_MAX),
       userW: num(o.userW, UW_MIN, UW_MAX),
       start: !!o.start,
+      top: (o.top === false) ? false : true,   /* v2241 — [📌] 기본 켜짐 */
       wv: num(o.wv, 0, 99)
     };
     if(!isFinite(c.width)) c.width = W_DEF;
@@ -192,8 +216,10 @@
        저장값이 '옛 기본값 700 그대로'면 한 번만 820 으로 올립니다.
        580·900 처럼 직접 고른 폭은 건드리지 않습니다. */
     if(raw && typeof raw === 'object' && c.wv < CFG_WV){
-      if(c.width === 700) c.width = W_DEF;
-      if(c.userW === 700) c.userW = W_DEF;
+      /* v2241 — 820 세대 기본값도 960 으로 한 번 올립니다.
+         580·700 처럼 직접 고른 폭은 그대로 둡니다(옛 기본값 700만 960 으로). */
+      if(c.width === 820 || c.width === 700) c.width = W_DEF;
+      if(c.userW === 820 || c.userW === 700) c.userW = W_DEF;
       c.wv = CFG_WV;
       try{ localStorage.setItem(CFG_KEY, JSON.stringify(c)); }catch(e){}
     }
@@ -252,6 +278,7 @@
       b.hidden = (ix < 0);
       try{ b.style.order = (ix < 0) ? '' : String(ix); }catch(e){}
     }
+    paintTop();      /* v2241 — [📌] 상태 */
     layout();
   }
 
@@ -441,6 +468,7 @@
     startTick();
     if(btnRestore){ try{ btnRestore.focus({ preventScroll: true }); }catch(e){} }
     askLauncher('hud', H_BAR).then(function(){ busy = false; layout(); measureWidth(); });
+    postTopmost(CFG.top !== false);       /* v2241 — [📌] 선택을 런처에 그대로 알립니다 */
     setTimeout(function(){ busy = false; }, 400);
   }
 
@@ -520,11 +548,12 @@
     return clickSel(sel || ('.tab[data-tab="' + id + '"]'));
   }
 
-  /* 바로가기별 동작 — 전부 '잠깐 펼친 뒤' 실행됩니다(끝나면 Esc 로 바 복귀) */
+  /* 바로가기별 동작 — 탭 화면 단추는 '잠깐 펼친 뒤' 실행됩니다(끝나면 Esc 로 바 복귀).
+     v2241 — ⚡퀵뷰 · 🔍검색 · 📝메모 셋은 창을 펼치지 않고 바 아래 #hudDrop 안에서 바로 씁니다. */
   var GO = {
-    qv:       function(){ var b = byId('qvTopBtn'); if(b) b.click(); },
-    gs:       function(){ openGs(''); },
-    memo:     function(){ goTab('memo'); },
+    qv:       function(){ openQuickViewDrop(); },
+    gs:       function(){ openSearchDrop(''); },
+    memo:     function(){ openMemoDrop(); },
     calc:     function(){ goTab('calc'); },
     timer:    function(){ goTab('calc'); setTimeout(function(){ clickSel('.ctab[data-csub=timer]'); }, 70); },
     repair:   function(){ goTab('repair'); },
@@ -533,9 +562,16 @@
     park:     function(){ goTab('park'); },
     usimcode: function(){ goTab('usimcode'); }
   };
-  function wireBtn(id, fn){
+  /* v2241 — pane = true 면 창을 펼치지 않고 아래 패널로(퀵뷰·검색·메모) */
+  var PANE_BTNS = { qv: 1, gs: 1, memo: 1 };
+  function wireBtn(id, fn, pane){
     var b = byId(id);
-    if(b) b.addEventListener('click', function(e){ e.preventDefault(); tempGo(fn); });
+    if(!b) return;
+    b.addEventListener('click', function(e){
+      e.preventDefault();
+      if(pane){ if(!isOn()) return; try{ fn(); }catch(err){} return; }
+      tempGo(fn);
+    });
   }
 
   /* ══════════════════ v2235 · 인라인 바로 찾기 → 바 아래 결과 패널 ══════════════════
@@ -748,7 +784,11 @@
   function showDrop(kind){
     if(!drop) return false;
     dropKind = kind || dropKind;
-    dropH = (dropKind === 'repair') ? H_DROP_REPAIR : H_DROP_USIM;
+    if(dropKind === 'repair') dropH = H_DROP_REPAIR;
+    else if(dropKind === 'usim') dropH = H_DROP_USIM;
+    else dropH = H_DROP_PANE;      /* v2241 — 퀵뷰 · 통합검색 · 메모 */
+    /* v2241 — 아래 패널 안에서 쓰는 화면은 단추 줄을 내용 바로 밑에 붙입니다(허여 빈 공간 방지) */
+    try{ drop.classList.toggle('hd-pane', (dropKind === 'qv' || dropKind === 'search' || dropKind === 'memo')); }catch(e){}
     dropOn = true;
     document.body.classList.add('hud-open');
     if(drop){ drop.setAttribute('aria-hidden', 'false'); try{ drop.scrollTop = 0; }catch(e){} }
@@ -775,10 +815,257 @@
     showDrop('usim');
     return true;
   }
+
+  /* ══════════════════ v2241 · 바 아래 패널 3종 — 퀵뷰 · 통합검색 · 메모 ══════════════════
+     · 예전에는 [⚡ 퀵뷰]·[🔍 검색]·[📝 메모] 를 누르면 큰 창/미니창으로 전환됐습니다.
+       이제 바(#hudBar)는 그대로 두고 바로 아래 #hudDrop(높이 460) 안에서 바로 씁니다.
+     · Esc · [✕] — 언제나 내가 마지막으로 맞춰 둔 폭·자리의 32px 한 줄 바로 돌아갑니다. */
+  var qvModel = '', qvCap = '', qvBase = 0, qvCp = 0;
+  var gsRows = [], gsT = 0, paneT = 0;
+
+  function searchModels(q){
+    var list = repairList(), k = String(q || '').toLowerCase().replace(/\s+/g, ''), out = [], i, x, hay;
+    if(!k) return out;
+    for(i = 0; i < list.length && out.length < 6; i++){
+      x = list[i];
+      hay = (String(x.name || '') + ' ' + String(x.model || '')).toLowerCase().replace(/\s+/g, '');
+      if(hay.indexOf(k) >= 0) out.push(x);
+    }
+    return out;
+  }
+
+  function qvPick(code){
+    var m = modelBy(code) || (repairList()[0] || null);
+    qvModel = m ? String(m.model) : '';
+    qvCap = '';
+    qvBase = 0;
+    qvCp = 0;
+  }
+
+  function renderQuickView(keepQ){
+    dropKind = 'qv';
+    var list = repairList();
+    if(!list.length){
+      if(dropName) dropName.innerHTML = '<b>현장 퀵 뷰</b>';
+      if(dropBody) dropBody.innerHTML = '<div class="hd-empty">단가표를 아직 읽지 못했습니다 — 02 예상수리비를 한 번 열고 다시 눌러 주세요.</div>';
+      return true;
+    }
+    if(!qvModel || !modelBy(qvModel)){
+      var last = '';
+      try{ last = (window.__repairSelected && window.__repairSelected()) || ''; }catch(e){ last = ''; }
+      qvPick(last);
+    }
+    if(qvBase !== dropBase) dropBase = qvBase;
+    dropCp = qvCp;
+    dropCode = qvModel;
+    dropCap = qvCap;
+    var q = quickOf(qvModel, qvCap);
+    var m = modelBy(qvModel);
+    var rows = q ? partRows(q) : [];
+    if(!(qvBase >= 0) || qvBase >= rows.length){ qvBase = 0; dropBase = 0; }
+    if(dropName) dropName.innerHTML = '<b>현장 퀵 뷰</b> <span class="hd-sub">· 기종 검색 → 액정/후면/배터리/메인보드</span>';
+    var h = '<div class="hd-q"><input class="hd-q-in" id="hdQvQ" type="search" autocomplete="off" spellcheck="false"' +
+            ' placeholder="기종 검색 — s928 · 플립6 · S24 울트라" aria-label="기종 검색" value="' +
+            (keepQ ? esc(keepQ) : '') + '"></div>';
+    if(keepQ){
+      var rs = searchModels(keepQ), i2;
+      h += '<div class="hd-list">';
+      if(!rs.length){
+        h += '<div class="hd-tip">일치하는 기종이 없습니다 — 모델 코드(G991)나 이름(S21)으로 적어 보세요</div>';
+      } else {
+        for(i2 = 0; i2 < rs.length; i2++){
+          h += '<button class="hd-li' + (rs[i2].model === qvModel ? ' on' : '') + '" type="button" data-qv="' + esc(rs[i2].model) + '">' +
+               '<b>' + esc(rs[i2].model) + '</b><span class="hd-li-t">' + esc(rs[i2].name) + '</span></button>';
+        }
+      }
+      h += '</div>';
+    }
+    if(q && rows.length){
+      h += '<div class="hd-sel"><span class="hd-sel-t">' + esc(m ? m.name : '') + '</span> <b>' + esc(q.model) + '</b>' +
+           '<span class="hd-sel-s">· 누른 부품으로 삼케플 계산</span></div>';
+      h += '<div class="hd-rows">';
+      for(var r = 0; r < rows.length; r++){
+        h += '<button class="hd-row' + (r === qvBase ? ' on' : '') + '" type="button" data-qh="' + r + '">' +
+             '<span class="hd-lb">' + esc(rows[r].lb) + '</span>' +
+             (rows[r].tag ? '<span class="hd-tag">' + esc(rows[r].tag) + '</span>' : '') +
+             '<b>' + wonF(rows[r].amt) + '원</b></button>';
+      }
+      h += '</div>';
+      if(q.caps && q.caps.length > 1){
+        h += '<div class="hd-caps">';
+        for(var c = 0; c < q.caps.length; c++){
+          h += '<button class="hd-cap' + (q.caps[c] === qvCap ? ' on' : '') + '" type="button" data-qcap="' + esc(q.caps[c]) + '">' + esc(q.caps[c]) + '</button>';
+        }
+        h += '</div>';
+      }
+      var base = rows[qvBase], cp = cpOf(base.amt, qvCp);
+      h += '<div class="hd-h">삼케플 계산<span class="hd-hsub">· ' +
+           esc(base.lb + (base.tag ? ' ' + base.tag : '') + ' ' + wonF(base.amt) + '원') + ' 기준</span></div><div class="hd-cps">';
+      for(var p = 0; p < CP_RATES.length; p++){
+        h += '<button class="hd-cp' + (qvCp === CP_RATES[p] ? ' on' : '') + '" type="button" data-qcp="' + CP_RATES[p] + '">' + CP_RATES[p] + '%</button>';
+      }
+      h += '</div>';
+      if(!cp) h += '<div class="hd-out">%를 누르면 자기부담금·할인 적용가가 나옵니다</div>';
+      else if(!cp.ok) h += '<div class="hd-out"><span class="hd-note">' + esc(cp.note) + '</span></div>';
+      else h += '<div class="hd-out"><span class="hd-obox"><span class="hd-ok">자기부담금</span><b>' + wonF(cp.own) + '원</b></span>' +
+                '<span class="hd-obox"><span class="hd-ok">할인 적용가</span><b>' + wonF(cp.net) + '원</b></span>' +
+                (cp.note ? '<span class="hd-note">' + esc(cp.note) + '</span>' : '') + '</div>';
+      h += '<div class="hd-foot"><button class="hd-b hd-main" type="button" data-qhd="copy">📋 안내 복사</button>' +
+           '<button class="hd-b" type="button" data-qhd="tab">02 탭에서 열기</button>' +
+           '<span class="hd-more">Esc 로 닫기</span></div>';
+    } else {
+      h += '<div class="hd-empty">기종을 검색해 고르면 액정 · 후면 · 배터리 · 메인보드 수리비가 바로 나옵니다.</div>';
+    }
+    if(dropBody) dropBody.innerHTML = h;
+    wirePaneInputs();
+    return true;
+  }
+
+  /* ── 통합검색 (검색엔진은 js/search.js 를 그대로 씀) ── */
+  function renderSearch(q){
+    dropKind = 'search';
+    dropCode = '';
+    var s = String(q || '');
+    if(dropName) dropName.innerHTML = '<b>통합검색</b> <span class="hd-sub">· 수리비 · 교육자료 · 정보 · 메모 · 탭</span>';
+    var h = '<div class="hd-q"><input class="hd-q-in" id="hdGsQ" type="search" autocomplete="off" spellcheck="false"' +
+            ' placeholder="배터리 · 충전 · 주차 · 수리모드 · 메모 …" aria-label="통합검색" value="' + esc(s) + '">' +
+            '<button class="hd-q-b" type="button" data-shd="go">검색</button></div>';
+    gsRows = [];
+    if(s.trim()){
+      try{ gsRows = (window.__gsFind && window.__gsFind(s)) || []; }catch(e){ gsRows = []; }
+    }
+    h += '<div class="hd-list" id="hdGsRes">';
+    if(!s.trim()) h += '<div class="hd-tip">찾고 싶은 말을 넣으세요 — 결과를 누르면 그 화면을 큰 창에서 바로 엽니다.</div>';
+    else if(!gsRows.length) h += '<div class="hd-tip">“' + esc(s) + '” 로는 찾은 것이 없습니다 — 다른 말로 다시 적어 보세요.</div>';
+    else{
+      for(var i = 0; i < gsRows.length && i < 12; i++){
+        var it = gsRows[i];
+        var bd = '';
+        try{ bd = (window.__gsBadge && window.__gsBadge(it).text) || ''; }catch(e){ bd = ''; }
+        h += '<button class="hd-li" type="button" data-gsi="' + i + '">' +
+             (bd ? '<span class="hd-badge">' + esc(bd) + '</span>' : '') +
+             '<span class="hd-li-t">' + esc(it.label || '') + '</span>' +
+             '<span class="hd-li-s">' + esc(it.stext || '') + '</span></button>';
+      }
+    }
+    h += '</div><div class="hd-foot"><span class="hd-more">결과를 누르면 큰 창에서 열립니다 · Esc 로 닫기</span></div>';
+    if(dropBody) dropBody.innerHTML = h;
+    wirePaneInputs();
+    return true;
+  }
+
+  /* ── 메모장 빠른 작성 — 00 메모장과 같은 저장값(sangteol.memo.v1)에 바로 저장 ── */
+  function renderMemo(){
+    dropKind = 'memo';
+    dropCode = '';
+    var notes = [];
+    try{ notes = (window.__memoQuick && window.__memoQuick.list(6)) || []; }catch(e){ notes = []; }
+    if(dropName) dropName.innerHTML = '<b>메모</b> <span class="hd-sub">· 빠른 작성 · 저장 · 최근 메모</span>';
+    var h = '<textarea class="hd-memo-tx" id="hdMemoTx" rows="4" placeholder="여기에 적고 [저장] — 00 메모장의 똑똑수첩 폴더에 바로 저장됩니다" aria-label="빠른 메모"></textarea>' +
+            '<div class="hd-foot"><button class="hd-b hd-main" type="button" data-mhd="add">저장</button>' +
+            '<button class="hd-b" type="button" data-mhd="tab">00 메모장에서 열기</button>' +
+            '<span class="hd-more">Esc 로 닫기</span></div>';
+    h += '<div class="hd-h">최근 메모<span class="hd-hsub">· 누르면 00 메모장에서 엽니다</span></div>';
+    h += '<div class="hd-list" id="hdMemoList">';
+    if(!notes.length) h += '<div class="hd-tip">아직 메모가 없습니다 — 위에 적고 [저장]을 누르세요.</div>';
+    for(var i = 0; i < notes.length; i++){
+      var n = notes[i];
+      var tt = String(n.title || '').trim() || String(n.body || '').trim().split('\n')[0] || '(제목 없음)';
+      var sub = String(n.body || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      h += '<button class="hd-row hd-row-memo" type="button" data-mid="' + esc(n.id) + '">' +
+           '<span class="hd-lb">' + (n.pin ? '📌 ' : '') + esc(tt) + '</span>' +
+           '<span class="hd-sub">' + esc(sub || '—') + '</span></button>';
+    }
+    h += '</div>';
+    if(dropBody) dropBody.innerHTML = h;
+    wirePaneInputs();
+    return true;
+  }
+
+  /* 패널 안 입력창 리스너 — innerHTML 로 매번 새로 그리므로 그릴 때마다 붙입니다 */
+  function wirePaneInputs(){
+    var qv = byId('hdQvQ');
+    if(qv){
+      qv.addEventListener('input', function(){
+        clearTimeout(paneT);
+        var v = String(qv.value || '');
+        paneT = setTimeout(function(){ if(dropKind === 'qv') renderQuickView(v); }, 200);
+      });
+      try{ qv.focus({ preventScroll: true }); }catch(e){}
+      var l = String(qv.value || '').length;
+      try{ qv.setSelectionRange(l, l); }catch(e){}
+    }
+    var gs = byId('hdGsQ');
+    if(gs){
+      gs.addEventListener('input', function(){
+        clearTimeout(paneT);
+        var v = String(gs.value || '');
+        paneT = setTimeout(function(){ if(dropKind === 'search') renderSearch(v); }, 220);
+      });
+      gs.addEventListener('keydown', function(e){
+        if(e.key === 'Enter'){ e.preventDefault(); renderSearch(String(gs.value || '')); }
+      });
+      try{ gs.focus({ preventScroll: true }); }catch(e){}
+      var l2 = String(gs.value || '').length;
+      try{ gs.setSelectionRange(l2, l2); }catch(e){}
+    }
+    var tx = byId('hdMemoTx');
+    if(tx){ try{ tx.focus({ preventScroll: true }); }catch(e){} }
+  }
+
+  function openQuickViewDrop(){
+    if(!isOn()) return false;
+    if(!qvModel) qvPick('');
+    if(!renderQuickView('')) return false;
+    showDrop('qv');
+    return true;
+  }
+  function openSearchDrop(q){
+    if(!isOn()) return false;
+    if(!renderSearch(q || '')) return false;
+    showDrop('search');
+    return true;
+  }
+  function openMemoDrop(){
+    if(!isOn()) return false;
+    if(!renderMemo()) return false;
+    showDrop('memo');
+    return true;
+  }
   function openDropInTab(){
     var code = dropCode, m = code ? modelBy(code) : null;
     closeDrop(false);
     tempGo(function(){ if(m) openRepair(m); else goTab('repair'); });
+  }
+
+  /* v2241 — 통합검색 결과 하나를 큰 창에서 엽니다(같은 통합검색 엔진·같은 이동 규칙).
+     · Esc 나 머리의 [← 슬림바] 를 누르면 내 폭·자리의 32px 바로 돌아옵니다. */
+  function openSearchItem(it){
+    if(!it) return;
+    tempGo(function(){
+      try{ if(window.__gsGo) window.__gsGo(it); }catch(e){}
+    });
+  }
+
+  /* v2241 — 빠른 메모 저장 — 00 메모장과 같은 저장값·같은 폴더(똑똑수첩) */
+  function saveQuickMemo(){
+    var tx = byId('hdMemoTx');
+    var text = tx ? String(tx.value || '').trim() : '';
+    if(!text){ toast('메모에 적을 내용을 먼저 넣어 주세요'); if(tx){ try{ tx.focus(); }catch(e){} } return; }
+    var ok = false;
+    try{ ok = !!(window.__memoQuick && window.__memoQuick.add(text)); }catch(e){ ok = false; }
+    if(ok){
+      toast('메모를 저장했습니다 — 00 메모장에서 그대로 볼 수 있습니다');
+      try{ paintMemo(); paint(); }catch(e){}
+    } else toast('저장하지 못했습니다 — 00 메모장에서 다시 시도해 주세요');
+    renderMemo();
+  }
+
+  function openMemoTab(id){
+    tempGo(function(){
+      goTab('memo');
+      if(id) setTimeout(function(){ try{ if(window.__memoJump) window.__memoJump(id, false); }catch(e){} }, 90);
+    });
   }
   /* [📋 안내 복사] — 지금 패널의 부품별 금액과 삼케플 결과를 그대로 문구로 */
   function copyGuide(){
@@ -837,6 +1124,33 @@
       if(v === 'go'){ if(renderRepair(dropCode, '')) showDrop('repair'); return; }
       if(v === 'tab'){ openDropInTab(); return; }
       if(v === 'close'){ closeDrop(); return; }
+      /* v2241 — 퀵뷰 패널 */
+      v = b.getAttribute('data-qv');
+      if(v != null && v !== ''){ qvPick(v); renderQuickView(''); return; }
+      v = b.getAttribute('data-qh');
+      if(v != null && v !== ''){ qvBase = parseInt(v, 10) || 0; dropBase = qvBase; renderQuickView(''); return; }
+      v = b.getAttribute('data-qcap');
+      if(v != null && v !== ''){ qvCap = v; renderQuickView(''); return; }
+      v = b.getAttribute('data-qcp');
+      if(v != null && v !== ''){ var qr = parseInt(v, 10) || 0; qvCp = (qvCp === qr) ? 0 : qr; renderQuickView(''); return; }
+      v = b.getAttribute('data-qhd');
+      if(v === 'copy'){ copyGuide(); return; }
+      if(v === 'tab'){ openDropInTab(); return; }
+      /* v2241 — 통합검색 결과 — 누르면 그 화면을 큰 창에서 엽니다 */
+      v = b.getAttribute('data-gsi');
+      if(v != null && v !== ''){
+        var gi = parseInt(v, 10) || 0, git = gsRows[gi];
+        if(git){ openSearchItem(git); }
+        return;
+      }
+      v = b.getAttribute('data-shd');
+      if(v === 'go'){ var gq = byId('hdGsQ'); renderSearch(gq ? gq.value : ''); return; }
+      /* v2241 — 메모 패널 */
+      v = b.getAttribute('data-mhd');
+      if(v === 'add'){ saveQuickMemo(); return; }
+      if(v === 'tab'){ openMemoTab(''); return; }
+      v = b.getAttribute('data-mid');
+      if(v != null && v !== ''){ openMemoTab(v); return; }
     });
   }
 
@@ -844,7 +1158,7 @@
     var i;
     for(i = 0; i < BTNS.length; i++){
       BTNS[i].el = byId(DOM_ID[BTNS[i].id]);
-      wireBtn(DOM_ID[BTNS[i].id], GO[BTNS[i].id]);
+      wireBtn(DOM_ID[BTNS[i].id], GO[BTNS[i].id], !!PANE_BTNS[BTNS[i].id]);
     }
   })();
 
@@ -1314,7 +1628,7 @@
         .then(function(j){
           if(j && j.ok){
             LAUNCH = { checked: true, ok: true, ver: parseInt(j.ver, 10) || 0, at: Date.now(),
-                       mode: String(j.mode || ''), rgn: !!j.hudRgn, w32: !!j.w32 };
+                       mode: String(j.mode || ''), rgn: !!j.hudRgn, w32: !!j.w32, top: !!j.topmost };
           } else {
             LAUNCH = { checked: true, ok: false, ver: 0, at: Date.now() };
           }
@@ -1395,9 +1709,52 @@
     winPost('/win/hide', 'hide');
   });
 
-  /* ══════════ 타이틀바 없는 슬림바 창 옮기기 — POST /win/move {dx,dy} ══════════ */
+  /* ══════════ v2241 — [📌] 항상 위 고정 (런처 v111 · POST /win/topmost) ══════════
+     · 기본 켜짐. eZone 을 클릭해도 32px 바가 뒤로 숨지 않습니다.
+     · 선택은 이 기기(sangrokHudConfig.top)에 남고, 바에 들어갈 때마다 런처에 알려 줍니다. */
+  var btnTop = document.getElementById('hbTop');
+  function topWanted(){ return CFG.top !== false; }
+  function paintTop(){
+    if(!btnTop) return;
+    var on = topWanted();
+    btnTop.classList.toggle('on', on);
+    btnTop.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btnTop.title = on
+      ? '항상 위 고정 — 켜짐 (eZone 을 눌러도 슬림바가 뒤로 가지 않습니다 · 눌러서 끄기)'
+      : '항상 위 고정 — 꺼짐 (누르면 eZone 을 눌러도 뒤로 가지 않게 고정합니다)';
+  }
+  function postTopmost(on){
+    if(!window.fetch) return;
+    var hdr = window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' })
+                                   : { 'Content-Type': 'application/json' };
+    try{
+      fetch(TOP_URL, { method: 'POST', headers: hdr, body: JSON.stringify({ on: !!on }) })
+        .then(function(res){ return (res && res.ok) ? res.json() : null; })
+        .then(function(j){ if(j && typeof j.topmost === 'boolean') LAUNCH.top = j.topmost; })
+        .catch(function(){});
+    }catch(e){}
+  }
+  if(btnTop) btnTop.addEventListener('click', function(e){
+    e.preventDefault();
+    /* 옛 런처면 /win/topmost 가 없습니다 — 선택은 저장해 두고, 새 런처로 갈아타면 그대로 적용됩니다 */
+    if(LAUNCH.checked && LAUNCH.ok && LAUNCH.ver && LAUNCH.ver < TOP_MIN){
+      toast('항상 위 고정은 런처 v' + TOP_MIN + ' 부터입니다 — [⚙] → [🔄 런처 업데이트 확인]으로 올려 주세요', 4200);
+    }
+    CFG.top = !topWanted();
+    try{ saveCfg(); }catch(err){}
+    paintTop();
+    postTopmost(CFG.top);
+    if(topWanted()) toast('슬림바를 항상 위에 고정했습니다');
+    else toast('항상 위 고정을 껐습니다');
+  });
+
+  /* ══════════ 타이틀바 없는 슬림바 창 옮기기 ══════════
+     v2241 — 바 빈 곳을 누르면 런처에 POST /win/drag-start 를 **한 번만** 보냅니다.
+     그 뒤 이동은 런처(v111)가 15ms 타이머로 커서를 따라가므로 HTTP 왕복이 0ms 입니다.
+     · 런처가 없거나 옛 판이면(404 · ok:false) 잠시 뒤 예전 /win/move 방식으로 돌아갑니다. */
   var MOVE_URL = 'http://127.0.0.1:47391/win/move';
-  var drag = null, moveTimer = 0, pendX = 0, pendY = 0;
+  var drag = null, moveTimer = 0, pendX = 0, pendY = 0, nativeState = 'idle';
+  /* nativeState — idle | pending(끌기 시작 요청 중) | ok(런처가 옮기는 중) | fail(옛 런처·없음) */
   function moveBy(dx, dy){
     if(!window.fetch) return;
     var hdr = window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' })
@@ -1410,16 +1767,39 @@
   function flushMove(){
     moveTimer = 0;
     if(!pendX && !pendY) return;
+    if(nativeState === 'ok' || nativeState === 'pending') return;  /* 런처 몫 — 실패하면 그때 보냅니다 */
     var dx = pendX, dy = pendY;
     pendX = 0; pendY = 0;
     moveBy(dx, dy);
+  }
+  function startNativeDrag(){
+    if(!window.fetch){ return; }
+    var hdr = window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' })
+                                   : { 'Content-Type': 'application/json' };
+    nativeState = 'pending';           /* 낙관적 — 보통 20ms 안에 응답합니다 */
+    try{
+      fetch(DRAG_URL, { method: 'POST', headers: hdr, body: '{}' })
+        .then(function(res){ return (res && res.ok) ? res.json() : null; })
+        .then(function(j){
+          if(j && j.ok){ nativeState = 'ok'; pendX = 0; pendY = 0; return; }
+          nativeState = 'fail';
+          flushMove();
+        })
+        .catch(function(){
+          nativeState = 'fail';
+          flushMove();
+        });
+    }catch(e){ nativeState = 'fail'; }
   }
   function endDrag(){
     if(!drag) return;
     drag = null;
     bar.classList.remove('hb-drag');
     if(moveTimer){ clearTimeout(moveTimer); moveTimer = 0; }
-    flushMove();
+    if(nativeState === 'ok'){ pendX = 0; pendY = 0; }
+    else if(nativeState === 'fail') flushMove();
+    /* pending 이면 응답이 올 때 스스로 끝냅니다 — 성공하면 버리고, 실패하면 그동안 움직인 만큼 보냅니다 */
+    if(nativeState !== 'pending') nativeState = 'idle';
   }
   bar.addEventListener('pointerdown', function(e){
     if(!isOn()) return;
@@ -1427,14 +1807,17 @@
     var t = e.target;
     if(t && t.closest && (t.closest('button') || t.closest('input'))) return;
     drag = { x: e.screenX, y: e.screenY };
+    pendX = 0; pendY = 0;
     bar.classList.add('hb-drag');
     try{ bar.setPointerCapture(e.pointerId); }catch(err){}
+    startNativeDrag();
   });
   bar.addEventListener('pointermove', function(e){
     if(!drag) return;
     var dx = e.screenX - drag.x, dy = e.screenY - drag.y;
     drag.x = e.screenX; drag.y = e.screenY;
     if(!dx && !dy) return;
+    /* v2241 — 네이티브 끌기 중에는 보내지 않지만, 런처가 못 받았을 때를 대비해 누적은 해 둡니다 */
     pendX += dx; pendY += dy;
     if(!moveTimer) moveTimer = setTimeout(flushMove, 33);
   });
@@ -1473,7 +1856,7 @@
         h: Math.round(bar.getBoundingClientRect().height),
         drop: dropOn, dropKind: dropKind, dropCode: dropCode, dropH: dropH,
         cfg: { showDl: CFG.showDl, showMemo: CFG.showMemo, btns: CFG.btns.slice(),
-               width: CFG.width, userW: hudWidth(), start: CFG.start },
+               width: CFG.width, userW: hudWidth(), start: CFG.start, top: topWanted() },
         shown: (function(){
           var out = [], i, b;
           for(i = 0; i < BTNS.length; i++){ b = BTNS[i].el; if(b && !b.hidden && b.offsetWidth > 0) out.push(BTNS[i].id); }
@@ -1497,6 +1880,11 @@
     /* v2235 — 결과 패널(자동 점검용) */
     dropOpen: function(code){ return openRepairDrop(code); },
     dropUsim: function(raw){ return openUsimDrop(raw); },
+    dropQv: openQuickViewDrop,
+    dropGs: openSearchDrop,
+    dropMemo: openMemoDrop,
+    topmost: function(){ return { want: topWanted(), launcher: (LAUNCH && LAUNCH.top) ? true : false, ver: LAUNCH.ver || 0 }; },
+    setTop: function(on){ CFG.top = !!on; saveCfg(); paintTop(); postTopmost(CFG.top); return topWanted(); },
     dropClose: closeDrop,
     dropState: function(){
       return { on: dropOn, kind: dropKind, code: dropCode, cap: dropCap, base: dropBase, cp: dropCp, h: dropH };

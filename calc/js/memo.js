@@ -2607,6 +2607,40 @@
     if(id && find(id)) pick(id);
   };
 
+  /* v2241 — 슬림바(한 줄 바)의 [📝 메모] 인라인 패널이 부르는 문.
+     · list(n)  : 최근 메모 n개(고정·최신순) — 빠른 목록
+     · add(text): 똑똑수첩 폴더(default)에 바로 저장 — 첫 줄은 제목, 나머지는 본문
+     · 저장값·폴더 규칙·목록·PC 파일 저장은 이 화면 그대로입니다(같은 persist). */
+  window.__memoQuick = {
+    list: function(n){
+      n = n || 6;
+      var list = notes.filter(function(x){
+        return slotOk(x) && (String(x.title || '').trim() || String(x.body || '').trim() || noteImgs(x).length);
+      });
+      list.sort(function(a, b){ return (+b.updated || 0) - (+a.updated || 0); });
+      return list.slice(0, n).map(function(x){
+        return { id:x.id, title:String(x.title || ''), body:String(x.body || ''),
+                 updated:+x.updated || 0, pin:!!x.pin, slot:rawSlot(x) };
+      });
+    },
+    add: function(text){
+      var t = String(text == null ? '' : text).replace(/\r/g, '').trim();
+      if(!t) return null;
+      var lines = t.split('\n');
+      var title = String(lines[0] || '').trim().slice(0, 80);
+      var body = lines.slice(1).join('\n').trim();
+      var nn = newNote('default');
+      nn.title = title;
+      nn.body = body;
+      nn.savedTitle = title;
+      nn.updated = Date.now();
+      notes.unshift(nn);
+      persist();
+      try{ renderList(); }catch(e){}
+      return { id: nn.id, title: title };
+    }
+  };
+
   try{ if(localStorage.getItem(FOLD_KEY) === '1') setFold(true, false); }catch(e){}
 
   loadFolders();
