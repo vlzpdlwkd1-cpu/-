@@ -18,6 +18,23 @@
      ④ 처음부터 슬림바로 시작 (기본 꺼짐)
    · 값은 이 기기의 localStorage 에만 남습니다(서버로 보내지 않음).
    · PC 위젯 없이(폰·브라우저)에서도 그대로 동작합니다 — 창 크기만 그대로일 뿐입니다.
+
+   ── v2235 · 인라인 검색은 '아래 결과 패널'로 (바는 그대로!)
+     ① 예전에는 검색창에 s928 을 넣고 Enter 를 치면 바가 사라지고 전체 큰 창(02 예상수리비)이
+        열렸습니다. 이제는 #hudBar(맨 위 한 줄)는 그대로 있고, 바로 아래 #hudDrop 만 펼쳐집니다.
+        · 모델명(s928 · S924 · 플립6 · SM-S928N) → 그 기종 부품별 수리비(전면 액정 반납/미반납 ·
+          후면커버 · 배터리 · 메인보드 · 옥타 단품) + 삼케플 계산 + [📋 안내 복사] 가 바로 뜹니다.
+          런처에는 {mode:'hud', width:설정폭, height:420} — 슬림바 폭 그대로 아래로만 늘어납니다.
+        · 유심 4글자 각인(FGCA · SIJH) → FGCA → F731 · SM-F731N · 이름과
+          [예상수리비 바로 보기](누르면 같은 패널 안에서 수리비) — height:220.
+        · 그 밖의 말 → 예전처럼 통합검색(창을 잠깐 펼침).
+     ② 결과 패널이 열린 상태에서 Esc(또는 패널 [✕]) → 패널만 닫히고 런처에
+        {mode:'hud', width, height:32} — 내가 정한 폭·자리의 32px 슬림바로 즉시 돌아옵니다.
+     ③ [⚡ 퀵뷰]·[📝 메모] 같은 바로가기로 잠깐 펼쳤다가 Esc/[← 슬림바]로 돌아올 때도
+        언제나 {mode:'hud', width: cfg.width, height:32} 를 보냅니다(큰 창·기본값으로 안 돌아감).
+     ④ 바 끝에 [—](창 최소화) · [✕](창 숨기기) — 제목 표시줄이 없어도 한 줄 안에서 바로.
+        PC 위젯(런처 v105)에 POST /win/min · /win/hide 로 보냅니다. 숨긴 창은 바탕화면 아이콘을
+        다시 더블클릭하면 그대로 돌아옵니다(브라우저에서는 안내만 뜨고 아무 일도 없습니다).
 */
 (function(){
   var bar = document.getElementById('hudBar');
@@ -64,9 +81,21 @@
   var elSepB = document.getElementById('hbSepB');
   var elBtns = document.getElementById('hbBtns');
 
+  /* v2235 — 슬림바 바로 아래 결과 패널(#hudDrop)과 창 단추([—] [✕]) */
+  var drop = document.getElementById('hudDrop');
+  var dropName = document.getElementById('hdName');
+  var dropBody = document.getElementById('hdBody');
+  var btnDropClose = document.getElementById('hdClose');
+  var CP_RATES = [15, 20, 25, 30, 35];      /* 02 예상수리비와 같은 삼케플 자기부담 비율 */
+  var CP_MIN = 30000;                       /* 사내 전산 규정 — 3만 원 미만은 삼케플 불가 */
+
   var on = false, prevMode = 'full', tick = 0, busy = false, rzT = 0;
   /* v2234 — tempOn: 바로가기·검색으로 '잠깐 펼친' 상태. Esc · [← 슬림바]면 이 바 자리로 돌아옵니다. */
   var tempOn = false;
+  /* v2235 — 결과 패널 상태. dropOn 이면 바 아래에 #hudDrop 이 열려 있고 창은 아래로 늘어나 있습니다. */
+  var dropOn = false, dropKind = '', dropCode = '', dropCap = '', dropRaw = '';
+  var dropBase = 0, dropCp = 0, dropH = 0;
+  var H_BAR = 32, H_DROP_REPAIR = 420, H_DROP_USIM = 220;
   var CFG = readCfg();
 
   /* ══════════ 설정 읽기·쓰기 ══════════ */
@@ -110,6 +139,7 @@
   /* ══════════ 바 모양 반영 ══════════ */
   function applyCfg(){
     try{ bar.style.maxWidth = CFG.width + 'px'; }catch(e){}
+    if(drop){ try{ drop.style.maxWidth = CFG.width + 'px'; }catch(e){} }
     if(elDl) elDl.hidden = !CFG.showDl;
     if(elSepA) elSepA.hidden = !CFG.showDl;
     if(elMemo) elMemo.hidden = !CFG.showMemo;
@@ -211,8 +241,10 @@
   function stopTick(){ if(tick){ clearInterval(tick); tick = 0; } }
   function startTick(){ stopTick(); tick = setInterval(paintDl, 20000); }
 
-  /* ── 런처에 창 모드 전환 요청(hud → 창 안쪽 설정 폭×36 / full·mini → 원래대로) ── */
-  function askLauncher(mode){
+  /* ── 런처에 창 모드 전환 요청
+        hud → 창 안쪽 설정 폭 × 높이(v2235 height: 결과 패널이면 220·420, 슬림바면 32)
+        full·mini → 그 모드의 원래 크기 ── */
+  function askLauncher(mode, h){
     return new Promise(function(resolve){
       if(!window.fetch){ resolve(null); return; }
       var ctrl = null;
@@ -221,7 +253,11 @@
       var hdr = window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' })
                                      : { 'Content-Type': 'application/json' };
       var body = { mode: mode };
-      if(mode === 'hud') body.width = CFG.width;   /* v2234 — 설정한 가로 폭까지 함께 */
+      if(mode === 'hud'){
+        body.width = CFG.width;   /* v2234 — 설정한 가로 폭까지 함께 */
+        var hh = num(h, H_BAR, 640);   /* v2235 — 결과 패널 높이(32 ~ 640, 기본 32) */
+        body.height = isFinite(hh) ? hh : H_BAR;
+      }
       var opt = { method: 'POST', headers: hdr, body: JSON.stringify(body) };
       if(ctrl) opt.signal = ctrl.signal;
       fetch(MODE_URL, opt)
@@ -231,14 +267,14 @@
     });
   }
 
-  /* ── 켜기 ── */
-  function enter(){
+  /* ── 켜기 — keepPrev: 잠깐 펼쳤다 돌아올 때는 '들어가기 전 모드'를 그대로 둡니다(v2235) ── */
+  function enter(keepPrev){
     if(busy || on) return;
     busy = true;
     on = true;
     tempOn = false;
     document.body.classList.remove('hud-temp');
-    prevMode = isMiniNow() ? 'mini' : 'full';
+    if(!keepPrev) prevMode = isMiniNow() ? 'mini' : 'full';
     document.body.classList.add('hud-on');
     toggle.classList.add('on');
     toggle.setAttribute('aria-pressed', 'true');
@@ -246,7 +282,7 @@
     paint();
     startTick();
     if(btnRestore){ try{ btnRestore.focus({ preventScroll: true }); }catch(e){} }
-    askLauncher('hud').then(function(){ busy = false; layout(); });
+    askLauncher('hud', H_BAR).then(function(){ busy = false; layout(); });
     setTimeout(function(){ busy = false; }, 400);
   }
 
@@ -274,29 +310,33 @@
   /* ── 영구 원복 — [⤢ 원복] · 바에서 Esc · 머리 [▬ 슬림바] 다시 누르기 ── */
   function exit(){
     if(tempOn){ tempOn = false; document.body.classList.remove('hud-temp'); }
+    if(dropOn) closeDrop(false);          /* v2235 — 결과 패널이 열려 있으면 함께 접습니다 */
     leaveBar(null, prevMode);
   }
 
   /* ── v2234 — [미니]: 바를 닫고 미니창(360×560)으로 바로 ── */
   function exitToMini(){
     if(tempOn){ tempOn = false; document.body.classList.remove('hud-temp'); }
+    if(dropOn) closeDrop(false);
     leaveBar(null, 'mini');
   }
 
-  /* ── 잠깐 펼치기 — 바로가기·인라인 검색. 창만 펼치고, Esc/[← 슬림바]면 이 바 자리로 돌아옴 ── */
+  /* ── 잠깐 펼치기 — 바로가기·통합검색. 창만 펼치고, Esc/[← 슬림바]면 이 바 자리로 돌아옴 ── */
   function tempGo(fn){
+    if(dropOn) closeDrop(false);          /* v2235 — 결과 패널이 열려 있으면 먼저 접습니다 */
     if(!on){ try{ fn(); }catch(e){} return; }
     tempOn = true;
     document.body.classList.add('hud-temp');
     leaveBar(function(){ try{ fn(); }catch(e){} });
   }
 
-  /* ── 본인이 꾸민 바로 그 자리(폭·위치)로 복귀 ── */
+  /* ── 본인이 꾸민 바로 그 자리(폭·위치)로 복귀 — v2235: 들어가기 전 모드를 그대로 유지 ── */
   function backToBar(){
     if(!tempOn) return false;
     tempOn = false;
     document.body.classList.remove('hud-temp');
-    setTimeout(function(){ enter(); }, 80);
+    if(dropOn) closeDrop(false);
+    setTimeout(function(){ enter(true); }, 80);
     return true;
   }
 
@@ -331,20 +371,28 @@
     if(b) b.addEventListener('click', function(e){ e.preventDefault(); tempGo(fn); });
   }
 
-  /* ══════════════════ v2234 · 인라인 바로 찾기 ══════════════════
-     모델명(s928 · SM-S928N · 플립6) → 02 예상수리비에서 그 기종을 올립니다.
-     유심 4글자 각인(FGCA · SIJH · F731) → 09 유심 각인에서 바꿔 결과를 보여 줍니다.
-     그 밖의 말 → 기존 Ctrl+K 통합검색을 그 검색어로 엽니다. */
+  /* ══════════════════ v2235 · 인라인 바로 찾기 → 바 아래 결과 패널 ══════════════════
+     모델명(s928 · SM-S928N · 플립6) → #hudDrop 안에 그 기종 부품별 수리비.
+     유심 4글자 각인(FGCA · SIJH) → #hudDrop 안에 변환 결과 + [예상수리비 바로 보기].
+     그 밖의 말 → 예전처럼 통합검색(창을 잠깐 펼침).
+     · 바(#hudBar)는 그대로 — 검색해도 바가 사라지지 않습니다.
+     · 숫자가 들어간 모델 패턴(s928 · S928 · SM-S928N)은 유심 각인으로 보지 않습니다. */
   function usimCodeOf(q){
     var raw = String(q || '').trim();
     var up = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
     if(up.length !== 4) return '';
-    if(/[A-J]/.test(up.slice(1))) return up;                 /* FGCA · SIJH — 뒤에 각인 글자가 있음 */
-    if(raw === raw.toUpperCase() && /^[A-Z]/.test(raw)) return up;   /* F731 — 대문자로 친 각인 */
-    return '';                                              /* s928 — 모델명 */
+    /* FGCA · SIJH — 첫 글자 접두어 + 뒤 세 글자가 각인 글자(A~J)일 때만 각인입니다.
+       F731 처럼 이미 숫자로 친 값은 단가표에서 기종을 먼저 찾습니다(아래 runFind 순서). */
+    if(!/^[A-Z][A-J]{3}$/.test(up)) return '';
+    return up;
   }
   function repairList(){
     try{ return (window.__repairIndex && window.__repairIndex()) || []; }catch(e){ return []; }
+  }
+  function modelBy(code){
+    var list = repairList(), i;
+    for(i = 0; i < list.length; i++){ if(list[i] && list[i].model === code) return list[i]; }
+    return null;
   }
   function findModel(q){
     var list = repairList();
@@ -371,18 +419,6 @@
       }
     }, 70);
   }
-  function openUsim(q){
-    var code = String(q || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if(!goTab('usimcode')) return false;
-    setTimeout(function(){
-      var el = byId('ucQ');
-      if(!el) return;
-      el.value = code;
-      try{ el.dispatchEvent(new Event('input', { bubbles: true })); }catch(e){}
-      try{ el.focus({ preventScroll: true }); }catch(e){}
-    }, 80);
-    return true;
-  }
   function openGs(q){
     if(typeof window.__gsOpen === 'function'){
       try{ window.__gsOpen(q || ''); return; }catch(e){}
@@ -397,18 +433,244 @@
       try{ el.dispatchEvent(new Event('input', { bubbles: true })); }catch(e){}
     }, 120);
   }
-  function routeFind(q){
-    var code = usimCodeOf(q);
-    if(code){ openUsim(code); return; }
-    var tries = 0;
-    (function step(){
-      var list = repairList();
-      var m = findModel(q);
-      if(m){ openRepair(m); return; }
-      /* 단가표를 아직 못 읽었으면 잠깐 기다리고, 다 읽었는데 없으면 바로 통합검색 */
-      if(!list.length && tries++ < 10){ setTimeout(step, 200); return; }
-      openGs(q);
-    })();
+
+  /* ══════════════════ v2235 · 결과 패널(#hudDrop) 그리기 ══════════════════ */
+  function wonF(n){
+    n = Math.round(Number(n) || 0);
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function quickOf(code, cap){
+    try{ return (window.__repairQuick && window.__repairQuick(code, cap || null)) || null; }catch(e){ return null; }
+  }
+  /* 부품 줄 — 전면 액정(반납/미반납) · 서브 액정 · 후면커버 · 배터리 · 메인보드 · 옥타 단품 */
+  function partRows(q){
+    var rows = [];
+    if(q.screen){
+      if(q.screen.two){
+        rows.push({ lb:'전면 액정', tag:'반납', amt:q.screen.ret });
+        rows.push({ lb:'전면 액정', tag:'미반납', amt:q.screen.keep });
+      } else rows.push({ lb:'전면 액정', tag:'', amt:q.screen.ret });
+    }
+    if(q.sub){
+      if(q.sub.two){
+        rows.push({ lb:'서브 액정', tag:'반납', amt:q.sub.ret });
+        rows.push({ lb:'서브 액정', tag:'미반납', amt:q.sub.keep });
+      } else rows.push({ lb:'서브 액정', tag:'', amt:q.sub.ret || q.sub.single || 0 });
+    }
+    if(q.back > 0) rows.push({ lb:'후면커버', tag:'', amt:q.back });
+    if(q.bat > 0) rows.push({ lb:'배터리', tag:'', amt:q.bat });
+    if(q.mb > 0) rows.push({ lb:'메인보드', tag:q.cap || '', amt:q.mb });
+    if(q.octa > 0) rows.push({ lb:'옥타 단품', tag:'', amt:q.octa });
+    return rows.filter(function(r){ return r.amt > 0; });
+  }
+  /* 삼케플 자기부담금 — 02 예상수리비와 같은 규칙(최소 3만 원, 3만 원 미만은 적용 불가) */
+  function cpOf(base, rate){
+    if(!(base > 0) || !rate) return null;
+    if(base < CP_MIN) return { ok:false, own:0, net:base, note:'3만 원 미만은 삼케플 적용 불가' };
+    var own = Math.max(CP_MIN, Math.round(base * rate / 100));
+    return { ok:true, own:own, net:base - own, note:(base * rate / 100) < CP_MIN ? '최소 자기부담금 30,000원 적용' : '' };
+  }
+
+  function renderRepair(code, cap){
+    var q = quickOf(code, cap);
+    if(!q) return false;
+    var rows = partRows(q);
+    if(!rows.length) return false;
+    dropKind = 'repair'; dropCode = q.model; dropCap = q.cap || '';
+    if(!(dropBase >= 0)) dropBase = 0;
+    if(dropBase >= rows.length) dropBase = 0;
+    if(dropName){
+      dropName.innerHTML = '<b>' + esc(q.model) + '</b> <span class="hd-sub">· ' + esc(q.name) + '</span>';
+    }
+    var h = '', i, r;
+    /* ① 부품별 수리비 */
+    h += '<div><div class="hd-h">부품별 수리비<span class="hd-hsub">· 누르면 아래 삼케플 기준</span></div>' +
+         '<div class="hd-rows">';
+    for(i = 0; i < rows.length; i++){
+      r = rows[i];
+      h += '<button class="hd-row' + (i === dropBase ? ' on' : '') + '" type="button" data-hi="' + i + '"' +
+           ' aria-pressed="' + (i === dropBase ? 'true' : 'false') + '">' +
+           '<span class="hd-lb">' + esc(r.lb) + '</span>' +
+           (r.tag ? '<span class="hd-tag">' + esc(r.tag) + '</span>' : '') +
+           '<b>' + wonF(r.amt) + '원</b></button>';
+    }
+    h += '</div>';
+    if(q.caps && q.caps.length > 1){
+      h += '<div class="hd-caps" style="margin-top:4px">';
+      for(i = 0; i < q.caps.length; i++){
+        h += '<button class="hd-cap' + (q.caps[i] === q.cap ? ' on' : '') + '" type="button" data-hcap="' + esc(q.caps[i]) + '">' + esc(q.caps[i]) + '</button>';
+      }
+      h += '</div>';
+    }
+    /* 함께 교체할 때 적용되는 통합 공임(02 예상수리비와 같은 계산 · 읽기용) */
+    if(q.cuts && q.cuts.length){
+      h += '<div class="hd-cuts"><span class="hd-cuts-lb">함께 교체</span>';
+      for(i = 0; i < q.cuts.length && i < 4; i++){
+        h += '<span class="hd-cut">' + esc(q.cuts[i].label) + ' <b>' + wonF(q.cuts[i].labor) + '</b></span>';
+      }
+      h += '</div>';
+    }
+    h += '</div>';
+    /* ② 삼케플 계산 — 고른 부품 금액 기준 */
+    var base = rows[dropBase];
+    var cp = cpOf(base.amt, dropCp);
+    h += '<div><div class="hd-h">삼케플 계산<span class="hd-hsub">· ' +
+         esc(base.lb + (base.tag ? ' ' + base.tag : '') + ' ' + wonF(base.amt) + '원') + ' 기준</span></div>' +
+         '<div class="hd-cps">';
+    for(i = 0; i < CP_RATES.length; i++){
+      h += '<button class="hd-cp' + (dropCp === CP_RATES[i] ? ' on' : '') + '" type="button" data-hcp="' + CP_RATES[i] + '"' +
+           ' aria-pressed="' + (dropCp === CP_RATES[i] ? 'true' : 'false') + '">' + CP_RATES[i] + '%</button>';
+    }
+    h += '</div>';
+    if(!cp) h += '<div class="hd-out">%를 누르면 자기부담금·할인 적용가가 나옵니다</div>';
+    else if(!cp.ok) h += '<div class="hd-out"><span class="hd-note">' + esc(cp.note) + '</span></div>';
+    else h += '<div class="hd-out">' +
+              '<span class="hd-obox"><span class="hd-ok">자기부담금</span><b>' + wonF(cp.own) + '원</b></span>' +
+              '<span class="hd-obox"><span class="hd-ok">할인 적용가</span><b>' + wonF(cp.net) + '원</b></span>' +
+              (cp.note ? '<span class="hd-note">' + esc(cp.note) + '</span>' : '') + '</div>';
+    h += '</div>';
+    /* ③ 복사 · 02 탭 */
+    h += '<div class="hd-foot">' +
+         '<button class="hd-b hd-main" type="button" data-hd="copy">📋 안내 복사</button>' +
+         '<button class="hd-b" type="button" data-hd="tab">02 탭에서 열기</button>' +
+         '<span class="hd-more">Esc 로 닫기</span></div>';
+    if(dropBody) dropBody.innerHTML = h;
+    return true;
+  }
+
+  function renderUsim(raw, codeWanted){
+    var conv = '', hits = [];
+    try{ conv = (window.__usimCode && window.__usimCode.conv) ? window.__usimCode.conv(raw) : ''; }catch(e){ conv = ''; }
+    if(!conv) return false;
+    try{ hits = (window.__usimCode && window.__usimCode.find) ? window.__usimCode.find(raw) : []; }catch(e){ hits = []; }
+    dropKind = 'usim'; dropRaw = String(raw || '');
+    var code = String(codeWanted || hits[0] || '');
+    if(hits.indexOf(code) < 0) code = hits[0] || '';
+    dropCode = code;
+    var m = code ? modelBy(code) : null;
+    if(dropName){
+      dropName.innerHTML = '<b>' + esc(String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '')) + '</b> → ' +
+        esc(conv) + ' <span class="hd-sub">· 유심 각인</span>' +
+        (hits.length ? '' : ' <span class="hd-sub">· 일치하는 기종 없음</span>');
+    }
+    var h = '';
+    if(!hits.length){
+      h += '<div class="hd-out"><span class="hd-note">' + esc(conv) + ' → 일치하는 기종이 없습니다 — 각인을 다시 확인해 주세요</span></div>';
+    } else {
+      h += '<div class="hd-usim"><span>' + esc(String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '')) + '</span>' +
+           '<span class="ar">→</span><b>' + esc(conv) + '</b><span class="ar">·</span>' +
+           '<span>' + esc(code) + '</span>' + (m ? '<span class="hd-sub">· ' + esc(m.name) + '</span>' : '') + '</div>';
+      if(hits.length > 1){
+        h += '<div class="hd-rows">';
+        for(var i = 0; i < hits.length && i < 4; i++){
+          var mm = modelBy(hits[i]);
+          h += '<button class="hd-row' + (hits[i] === code ? ' on' : '') + '" type="button" data-hus="' + esc(hits[i]) + '">' +
+               '<span class="hd-lb">' + esc(hits[i]) + '</span>' +
+               '<span class="hd-tag">' + esc(mm ? mm.name : '') + '</span></button>';
+        }
+        h += '</div>';
+      }
+      h += '<div class="hd-foot"><button class="hd-b hd-main" type="button" data-hd="go">💰 예상수리비 바로 보기</button>' +
+           '<span class="hd-more">Esc 로 닫기</span></div>';
+    }
+    if(dropBody) dropBody.innerHTML = h;
+    return true;
+  }
+
+  /* 패널 열기 — 런처에 height 를 보내 창을 '아래로만' 늘립니다 */
+  function showDrop(kind){
+    if(!drop) return false;
+    dropKind = kind || dropKind;
+    dropH = (dropKind === 'repair') ? H_DROP_REPAIR : H_DROP_USIM;
+    dropOn = true;
+    document.body.classList.add('hud-open');
+    if(drop){ drop.setAttribute('aria-hidden', 'false'); try{ drop.scrollTop = 0; }catch(e){} }
+    askLauncher('hud', dropH);
+    return true;
+  }
+  function closeDrop(ask){
+    if(!dropOn) return false;
+    dropOn = false;
+    document.body.classList.remove('hud-open');
+    if(drop) drop.setAttribute('aria-hidden', 'true');
+    if(ask !== false) askLauncher('hud', H_BAR);   /* Esc → 내 폭·자리의 32px 슬림바로 */
+    return true;
+  }
+  function openRepairDrop(code){
+    dropBase = 0; dropCp = 0;
+    if(!renderRepair(code, '')) return false;
+    showDrop('repair');
+    return true;
+  }
+  function openUsimDrop(raw){
+    dropBase = 0; dropCp = 0;
+    if(!renderUsim(raw, '')) return false;
+    showDrop('usim');
+    return true;
+  }
+  function openDropInTab(){
+    var code = dropCode, m = code ? modelBy(code) : null;
+    closeDrop(false);
+    tempGo(function(){ if(m) openRepair(m); else goTab('repair'); });
+  }
+  /* [📋 안내 복사] — 지금 패널의 부품별 금액과 삼케플 결과를 그대로 문구로 */
+  function copyGuide(){
+    var q = quickOf(dropCode, dropCap);
+    if(!q) return;
+    var rows = partRows(q);
+    if(!rows.length) return;
+    if(!(dropBase >= 0) || dropBase >= rows.length) dropBase = 0;
+    var base = rows[dropBase];
+    var lines = ['[똑똑수첩 예상수리비]', q.name + ' (' + q.model + ')'];
+    for(var i = 0; i < rows.length; i++){
+      var r = rows[i];
+      lines.push('· ' + r.lb + (r.tag ? ' ' + r.tag : '') + (r.lb === '메인보드' && q.cap ? ' ' + q.cap : '') +
+        ' ' + wonF(r.amt) + '원');
+    }
+    if(dropCp){
+      var cp = cpOf(base.amt, dropCp);
+      if(cp && cp.ok){
+        lines.push('삼케플 ' + dropCp + '% · ' + base.lb + (base.tag ? ' ' + base.tag : '') +
+          ' 자기부담금 ' + wonF(cp.own) + '원 / 할인 적용가 ' + wonF(cp.net) + '원');
+        if(cp.note) lines.push('※ ' + cp.note);
+      } else lines.push('※ 삼케플 ' + dropCp + '% · ' + (cp ? cp.note : '적용 불가'));
+    }
+    lines.push('※ 삼성전자서비스 AI CS Bot 공개 단가 · 실제 수리 시 변동 가능');
+    var text = lines.join('\n');
+    function done(){ toast('안내 문구를 복사했습니다'); }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); }catch(e){}
+      document.body.removeChild(ta); done();
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+  }
+
+  if(drop){
+    if(btnDropClose) btnDropClose.addEventListener('click', function(e){ e.preventDefault(); closeDrop(); });
+    if(dropBody) dropBody.addEventListener('click', function(e){
+      var t = e.target;
+      var b = (t && t.closest) ? t.closest('button') : null;
+      if(!b) return;
+      var v;
+      v = b.getAttribute('data-hi');
+      if(v != null && v !== ''){ dropBase = parseInt(v, 10) || 0; renderRepair(dropCode, dropCap); return; }
+      v = b.getAttribute('data-hcap');
+      if(v != null && v !== ''){ dropCap = v; renderRepair(dropCode, v); return; }
+      v = b.getAttribute('data-hcp');
+      if(v != null && v !== ''){ var r = parseInt(v, 10) || 0; dropCp = (dropCp === r) ? 0 : r; renderRepair(dropCode, dropCap); return; }
+      v = b.getAttribute('data-hus');
+      if(v != null && v !== ''){ renderUsim(dropRaw, v); return; }
+      v = b.getAttribute('data-hd');
+      if(v === 'copy'){ copyGuide(); return; }
+      if(v === 'go'){ if(renderRepair(dropCode, '')) showDrop('repair'); return; }
+      if(v === 'tab'){ openDropInTab(); return; }
+      if(v === 'close'){ closeDrop(); return; }
+    });
   }
 
   (function initBtns(){
@@ -647,6 +909,13 @@
       closeCfg();
       return;
     }
+    /* v2235 — 결과 패널이 열려 있으면 Esc 는 '패널만' 닫고 32px 슬림바로 되돌립니다 */
+    if(dropOn){
+      e.preventDefault();
+      e.stopPropagation();
+      closeDrop();
+      return;
+    }
     if(isOn()){
       e.preventDefault();
       e.stopPropagation();
@@ -670,18 +939,55 @@
   var backBtn = document.getElementById('hudBackBtn');
   if(backBtn) backBtn.addEventListener('click', function(e){ e.preventDefault(); backToBar(); });
 
-  /* ══════════ 인라인 바로 찾기 — Enter 로 실행 ══════════ */
+  /* ══════════ 인라인 바로 찾기 — Enter 로 실행 (v2235: 바는 그대로, 아래 패널만 펼침) ══════════ */
   var findForm = document.getElementById('hbFind');
   var findIn = document.getElementById('hudSearchInput');
   function runFind(){
     var q = findIn ? String(findIn.value || '').trim() : '';
     if(!q) return;
     if(findIn) findIn.value = '';
-    tempGo(function(){ routeFind(q); });
+    /* ① 유심 각인 네 글자(FGCA · SIJH) → 패널에 변환 결과 */
+    var code = usimCodeOf(q);
+    if(code){ if(openUsimDrop(q)) return; }
+    /* ② 모델명·기종 → 패널에 부품별 수리비(단가표를 아직 못 읽었으면 잠깐 기다림) */
+    var tries = 0;
+    (function step(){
+      var m = findModel(q);
+      if(m){ if(openRepairDrop(m.model)) return; }
+      if(!repairList().length && tries++ < 10){ setTimeout(step, 200); return; }
+      /* ③ 그 밖의 말 → 예전처럼 통합검색(창을 잠깐 펼침) */
+      closeDrop(false);
+      tempGo(function(){ openGs(q); });
+    })();
   }
   if(findForm) findForm.addEventListener('submit', function(e){ e.preventDefault(); runFind(); });
   if(findIn) findIn.addEventListener('keydown', function(e){
     if(e.key === 'Enter'){ e.preventDefault(); runFind(); }
+  });
+
+  /* ══════════ v2235 — 바 끝 [— 최소화] · [✕ 숨기기] (PC 위젯 런처 v105 전용) ══════════ */
+  function winPost(path, done){
+    if(!window.fetch){ toast('PC 위젯(앱)에서만 됩니다'); return; }
+    var hdr = window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' })
+                                   : { 'Content-Type': 'application/json' };
+    try{
+      fetch('http://127.0.0.1:47391' + path, { method: 'POST', headers: hdr, body: '{}' })
+        .then(function(res){ return (res && res.ok) ? res.json() : null; })
+        .then(function(j){ if(!(j && j.ok)) toast(done || 'PC 위젯(앱)에서만 됩니다'); })
+        .catch(function(){ toast(done || 'PC 위젯(앱)에서만 됩니다'); });
+    }catch(e){ toast(done || 'PC 위젯(앱)에서만 됩니다'); }
+  }
+  var btnMin = document.getElementById('hbMin');
+  var btnHide = document.getElementById('hbHide');
+  /* [—] 창 내리기 — 아이콘을 더블클릭하면 다시 열립니다 */
+  if(btnMin) btnMin.addEventListener('click', function(e){
+    e.preventDefault();
+    winPost('/win/min', '최소화는 PC 위젯(앱)에서만 됩니다');
+  });
+  /* [✕] 창 숟기기 — 바탕화면 아이콘을 더블클릭하면 그대로 돌아웁니다 */
+  if(btnHide) btnHide.addEventListener('click', function(e){
+    e.preventDefault();
+    winPost('/win/hide', '숨기기는 PC 위젯(앱)에서만 됩니다');
   });
 
   /* ══════════ 타이틀바 없는 슬림바 창 옮기기 — POST /win/move {dx,dy} ══════════ */
@@ -760,6 +1066,7 @@
       return {
         on: isOn(), prev: prevMode, temp: tempOn, w: Math.round(bar.getBoundingClientRect().width),
         h: Math.round(bar.getBoundingClientRect().height),
+        drop: dropOn, dropKind: dropKind, dropCode: dropCode, dropH: dropH,
         cfg: { showDl: CFG.showDl, showMemo: CFG.showMemo, btns: CFG.btns.slice(),
                width: CFG.width, start: CFG.start },
         shown: (function(){
@@ -779,6 +1086,13 @@
     mini: exitToMini,
     enter: enter,
     exit: exit,
-    paint: paint
+    paint: paint,
+    /* v2235 — 결과 패널(자동 점검용) */
+    dropOpen: function(code){ return openRepairDrop(code); },
+    dropUsim: function(raw){ return openUsimDrop(raw); },
+    dropClose: closeDrop,
+    dropState: function(){
+      return { on: dropOn, kind: dropKind, code: dropCode, cap: dropCap, base: dropBase, cp: dropCp, h: dropH };
+    }
   };
 })();

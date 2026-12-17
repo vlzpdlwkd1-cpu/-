@@ -344,6 +344,20 @@
 #        (웹은 util.js 의 한 가지 기준(isMini)으로 모드를 고르고, 런처는 그 모드의 마지막 자리로 옮깁니다.
 #         바 자체는 winpos-hud.txt 에만 적어 큰 창·미니창 자리를 건드리지 않습니다 — v103 그대로.)
 #      · .bat 은 v102 그대로(투명 클린). 이 파일과 launcher-version.json 의 ps1sha256 만 바뀝니다.
+#
+#  · 런처 v105 (웹 v2235) — 결과 패널 높이 · 보더리스 확실히 · [—] 최소화 / [✕] 숨기기
+#      · [원인] 승규 님 제보(12-17): 슬림바 검색창에 s928 을 치고 Enter 를 누르면 바가 사라지고 전체
+#        큰 창으로 커져 버렸고, 결과가 열린 채 Esc 를 눌러도 32px 슬림바로 돌아오지 않았습니다.
+#      · POST /win/mode {mode:'hud', width:N, height:H} — height(32~640, 기본 32)를 새로 받습니다.
+#        웹은 결과 패널이 열릴 때 220(유심)·420(수리비)을, Esc 로 닫을 때 32 를 보냅니다.
+#        창은 폭 그대로 '아래로만' 늘어나고 줄어듭니다(자리는 winpos-hud.txt 그대로).
+#      · 제목 표시줄을 뺀 뒤 두께를 재서(Get-CalcFrameSize) 아직 표시줄이 남아 있으면(h > 4)
+#        WS_POPUP 를 더해 한 번 더 시도합니다 — 사내 Edge/Chromium 창이 스타일을 되돌리는 PC 대비.
+#        나올 때는 들어가기 전 스타일을 그대로 되돌립니다(기존 hudStyleSaved 흐름 그대로).
+#      · POST /win/min (창 최소화 — SW_MINIMIZE) · POST /win/hide (트레이 대신 아이콘만 남기고
+#        창 숨기기 — Hide-Calc, 바탕화면 아이콘 더블클릭으로 원래 모드 그대로 복귀).
+#        웹 바 끝의 작은 [—] [✕] 가 이 두 길로 옵니다(제목 표시줄이 없어도 창을 내릴 수 있게).
+#      · .bat 은 v102 그대로(투명 클린). 이 파일과 launcher-version.json 의 ps1sha256 만 바뀝니다.
 #  이 파일(launcher/mini.ps1)이 위젯의 원본입니다. 똑똑수첩.bat(= 똑똑수첩_미니창.bat · 엔지봇_미니창.bat · 만능계산기_미니창.bat)은 이 파일을 내려받아 실행하는 얇은 런처입니다.
 #  (수정 → build_launcher.py 실행 → .bat 다시 생성)
 # ══════════════════════════════════════════════════════════════════════
@@ -354,7 +368,7 @@ $script:LogPath = Join-Path $env:TEMP 'sangrok-calc-mini.log'
 # ── 자동 업데이트 설정 ────────────────────────────────────────────────
 #  · 런처(이 .bat) 버전입니다. .bat 을 새로 배포할 때마다 1씩 올리고,
 #    calc/launcher-version.json 의 version 과 같은 값으로 맞춥니다.
-$script:LauncherVer = 104
+$script:LauncherVer = 105
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 #  · v93 — 로컬 브릿지(127.0.0.1:47391) 잠금용 토큰과, 브릿지를 부를 수 있는 출처 목록
 #    (아래 Get-BridgeToken · Test-BridgeOrigin 에서 채우고 씁니다)
@@ -481,6 +495,8 @@ public class W32 {
   $GWL_STYLE        = -16
   $WS_CAPTION       = 0x00C00000
   $WS_THICKFRAME    = 0x00040000
+  # v105 — 제목 표시줄을 빼고도 두께가 남는 PC(Edge 앱 창이 프레임을 다시 그리는 경우)를 위한 마지막 수단
+  $WS_POPUP         = -2147483648
   $SWP_FRAMECHANGED = 0x0020
   $SWP_NOSIZE     = 0x0001
   $SWP_NOMOVE     = 0x0002
@@ -2125,16 +2141,31 @@ if (-not $ok) {
         }
         $new = $st -band (-bnot ($WS_CAPTION -bor $WS_THICKFRAME))
         [void][W32]::SetWindowLong($script:hWnd, $GWL_STYLE, [int]$new)
+        [void][W32]::SetWindowPos($script:hWnd, [IntPtr]::Zero, 0, 0, 0, 0,
+          ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOZORDER -bor $SWP_NOACTIVATE -bor $SWP_FRAMECHANGED))
+        Start-Sleep -Milliseconds 60
         Write-Log ('슬림바: 제목 표시줄 감추기 (style ' + $st + ' → ' + $new + ')')
+        # v105 — 그래도 표시줄 두께가 남아 있으면(Chromium/Edge 앱 창이 프레임을 다시 그리는 PC)
+        #   WS_POPUP 을 더해 한 번 더 시도합니다. 실제로 사라졌는지는 두께를 재서 판단합니다.
+        $fr1 = Get-CalcFrameSize
+        if ([int]$fr1.H -gt 4) {
+          $new2 = $new -bor $WS_POPUP
+          [void][W32]::SetWindowLong($script:hWnd, $GWL_STYLE, [int]$new2)
+          [void][W32]::SetWindowPos($script:hWnd, [IntPtr]::Zero, 0, 0, 0, 0,
+            ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOZORDER -bor $SWP_NOACTIVATE -bor $SWP_FRAMECHANGED))
+          Start-Sleep -Milliseconds 60
+          $fr2 = Get-CalcFrameSize
+          Write-Log ('슬림바: 표시줄이 남아 있어 WS_POPUP 로 한 번 더 (두께 ' + $fr1.H + ' → ' + $fr2.H + ')')
+        }
       } else {
         if (-not $script:hudStyleSaved) { return }
         [void][W32]::SetWindowLong($script:hWnd, $GWL_STYLE, [int]$script:hudBaseStyle)
         Write-Log ('슬림바: 제목 표시줄 되돌리기 (style → ' + $script:hudBaseStyle + ')')
         $script:hudStyleSaved = $false
+        [void][W32]::SetWindowPos($script:hWnd, [IntPtr]::Zero, 0, 0, 0, 0,
+          ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOZORDER -bor $SWP_NOACTIVATE -bor $SWP_FRAMECHANGED))
+        Start-Sleep -Milliseconds 60
       }
-      [void][W32]::SetWindowPos($script:hWnd, [IntPtr]::Zero, 0, 0, 0, 0,
-        ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOZORDER -bor $SWP_NOACTIVATE -bor $SWP_FRAMECHANGED))
-      Start-Sleep -Milliseconds 60
     } catch {
       Write-Log ('슬림바 창 스타일 변경 실패(무시): ' + $_.Exception.Message)
     }
@@ -2413,9 +2444,10 @@ if (-not $ok) {
   }
 
   function Set-CalcWindowMode {
-    param([string]$target, [int]$widthPx = 0)
+    param([string]$target, [int]$widthPx = 0, [int]$heightPx = 0)
     # v103 — 'hud'(초슬림 한 줄 바)도 하나의 창 모드입니다.
     # v104 — $widthPx 는 웹 슬림바 설정의 가로 폭(520~900, 0이면 기본 700)입니다.
+    # v105 — $heightPx 는 결과 패널 높이(32~640, 0이면 기본 32)입니다 — 아래로만 늘어납니다.
     if ($target -ne 'mini' -and $target -ne 'hud') { $target = 'full' }
     $result = @{ ok = $false; mode = $target; reason = 'no-window' }
     if (-not $script:hasW32) { $result.reason = 'no-win32'; return $result }
@@ -2434,8 +2466,11 @@ if (-not $ok) {
     [void](Restore-CalcFromMaximized)
 
     # ① 전환 직전 자리를 '지금 모드' 파일에 남깁니다 (그 값이 사라지지 않게)
+    #   v105 — 이미 바(hud) 안에 있을 때의 높이 변경(결과 패널 32↔420)은 '모드 전환'이 아닙니다.
+    #     그 때 지금 사각형을 큰 창·미니창 자리로 저장하면 큰 창 자리가 바 자리로 덮이고,
+    #     hudPrevMode 도 'full' 로 바뀌어 [⤢ 원복] 이 미니창으로 못 돌아갑니다 — 건넌다.
     $cur = New-Object 'W32+RECT'
-    if ([W32]::GetWindowRect($script:hWnd, [ref]$cur)) {
+    if (-not $script:hudOn -and [W32]::GetWindowRect($script:hWnd, [ref]$cur)) {
       $cw = $cur.Right - $cur.Left
       $ch = $cur.Bottom - $cur.Top
       if ($cw -ge 200 -and $ch -ge 200) {
@@ -2480,14 +2515,20 @@ if (-not $ok) {
         $wantW = [int][Math]::Round($widthPx * $script:ui)
         $script:HudPhysW = $wantW          # 이후 기본값도 이 폭으로(웹이 폭을 안 보내면 마지막 폭)
       }
+      # v105 — 높이는 웹이 보낸 값(32~640)을 썌니다. 결과 패널이면 220·420, 닫으면 다시 32.
+      #   폭과 달리 높이는 '마지막 값'을 기억하지 않습니다 — 다음에 바를 켜면 웹이 32 를 보냅니다.
+      $wantH = [int]$script:HudPhysH
+      if ($heightPx -ge 32 -and $heightPx -le 640) {
+        $wantH = [int][Math]::Round($heightPx * $script:ui)
+      }
       $savedHud = Read-WinPosFile -path (Get-WinPosPath 'hud') -mode 'hud'
       if ($null -ne $savedHud) {
         $d = Get-ClampedHudRect -X ([int]$savedHud.X) -Y ([int]$savedHud.Y) `
-          -W ($wantW + [int]$fr.W) -H ([int]$script:HudPhysH + [int]$fr.H)
+          -W ($wantW + [int]$fr.W) -H ($wantH + [int]$fr.H)
       } else {
         $dstHud = Get-DefaultModeRect 'hud'
         $d = Get-ClampedHudRect -X ([int]$dstHud.X) -Y ([int]$dstHud.Y) `
-          -W ($wantW + [int]$fr.W) -H ([int]$script:HudPhysH + [int]$fr.H)
+          -W ($wantW + [int]$fr.W) -H ($wantH + [int]$fr.H)
       }
       try {
         [void][W32]::MoveWindow($script:hWnd, $d.X, $d.Y, $d.W, $d.H, $true)
@@ -2516,7 +2557,7 @@ if (-not $ok) {
       $script:winPos = @{ X = [int]$got.X; Y = [int]$got.Y; W = [int]$got.W; H = [int]$got.H; Mode = 'hud' }
       $script:winPosSig = ('{0},{1},{2},{3}' -f $got.X, $got.Y, $got.W, $got.H)
       Write-Log ('초슬림 한 줄 바로 전환: ' + $got.X + ',' + $got.Y + ' ' + $got.W + 'x' + $got.H +
-        ' (테두리 ' + $fr.W + 'x' + $fr.H + ' 포함 · 마지막 모드 파일은 건드리지 않음)')
+        ' (안쪽 ' + $wantW + 'x' + $wantH + ' · 테두리 ' + $fr.W + 'x' + $fr.H + ' 포함 · 마지막 모드 파일은 건드리지 않음)')
       return @{ ok = $true; mode = 'hud'; x = [int]$got.X; y = [int]$got.Y; w = [int]$got.W; h = [int]$got.H }
     }
     # 바에서 나가는 길이면 표식만 풀고, 아래 원래 모드(1단·2분할·미니) 복원 길을 그대로 타이트하게 탑니다.
@@ -4105,6 +4146,7 @@ if (-not $ok) {
   function Invoke-WinModeRequest([string]$body, $stream) {
     $mode = 'full'
     $width = 0
+    $height = 0
     try {
       $obj = $body | ConvertFrom-Json
       if ($null -ne $obj -and $null -ne $obj.mode) { $mode = ([string]$obj.mode).ToLower() }
@@ -4115,20 +4157,78 @@ if (-not $ok) {
           if ($cw -ge 520 -and $cw -le 900) { $width = $cw }
         }
       }
+      # v105 — 결과 패널 높이(32~640). 범위 밖·숫자 아님은 기본 32px.
+      if ($null -ne $obj -and $null -ne $obj.height) {
+        $ch = 0
+        if ([int]::TryParse([string]$obj.height, [ref]$ch)) {
+          if ($ch -ge 32 -and $ch -le 640) { $height = $ch }
+        }
+      }
     } catch { }
     if ($mode -ne 'mini' -and $mode -ne 'hud') { $mode = 'full' }
-    $r = Set-CalcWindowMode -target $mode -widthPx $width
+    $r = Set-CalcWindowMode -target $mode -widthPx $width -heightPx $height
     $okTxt = 'false'
     if ($r.ok) { $okTxt = 'true' }
     $reason = ''
     if ($null -ne $r.reason) { $reason = ([string]$r.reason) -replace '"', ' ' }
     $prev = [string]$script:hudPrevMode
     $js = '{"ok":' + $okTxt + ',"mode":"' + $mode + '","wantWidth":' + [int]$width +
+          ',"wantHeight":' + [int]$height +
           ',"x":' + [int]$r.x + ',"y":' + [int]$r.y +
           ',"w":' + [int]$r.w + ',"h":' + [int]$r.h + ',"prev":"' + $prev + '","reason":"' + $reason +
           '","ver":' + $script:LauncherVer + '}'
     if (-not $r.ok) { Write-Log ('웹 미니창 전환 요청을 처리하지 못했습니다: ' + $reason) }
     Send-BridgeResponse $stream 200 $js
+  }
+
+  # ── v105 — 바 끝 [—] 창 최소화 · [✕] 창 숟기기 ─────────────────────
+  #  · 슬림바는 제목 표시줄(WS_CAPTION)이 없어 최소화·닫기 단추가 없습니다. 웹 바의 작은 [—] [✕] 가
+  #    POST /win/min · /win/hide 로 이리로 옵니다.
+  #  · [✕] 숟기기는 아이콘 더블클릭과 같은 길(Hide-Calc) — 바탕화면 아이콘은 그대로 남고,
+  #    다시 더블클릭하면 보던 모드 그대로 돌아웁니다(닫는 것이 아니라서 설정·메모도 그대로).
+  function Get-OwnCalcHwnd {
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) {
+      try {
+        $alt = Find-OwnCalcWindow
+        if ($alt -ne [IntPtr]::Zero) { $script:hWnd = $alt }
+      } catch { }
+    }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return [IntPtr]::Zero }
+    return $script:hWnd
+  }
+
+  function Invoke-WinMinRequest($stream) {
+    $ok = $false
+    try {
+      if ($script:hasW32) {
+        $h = Get-OwnCalcHwnd
+        if ($h -ne [IntPtr]::Zero) {
+          [void][W32]::ShowWindow($h, 6)      # 6 = SW_MINIMIZE
+          $ok = $true
+          Write-Log '바 [—]: 창을 최소화했습니다(아이콘 더블클릭으로 다시 열기)'
+        }
+      }
+    } catch { Write-Log ('최소화 실패(무시): ' + $_.Exception.Message) }
+    $okTxt = 'false'
+    if ($ok) { $okTxt = 'true' }
+    Send-BridgeResponse $stream 200 ('{"ok":' + $okTxt + ',"min":1,"ver":' + $script:LauncherVer + '}')
+  }
+
+  function Invoke-WinHideRequest($stream) {
+    $ok = $false
+    try {
+      if ($script:hasW32) {
+        $h = Get-OwnCalcHwnd
+        if ($h -ne [IntPtr]::Zero) {
+          Hide-Calc                       # 아이콘은 그대로, 창만 숨김(calcHidden 표식도 세움)
+          $ok = $true
+          Write-Log '바 [✕]: 창을 숨겼습니다(바탕화면 아이콘 더블클릭으로 다시 열기)'
+        }
+      }
+    } catch { Write-Log ('숨기기 실패(무시): ' + $_.Exception.Message) }
+    $okTxt = 'false'
+    if ($ok) { $okTxt = 'true' }
+    Send-BridgeResponse $stream 200 ('{"ok":' + $okTxt + ',"hide":1,"ver":' + $script:LauncherVer + '}')
   }
 
   function Invoke-WinStateRequest($stream) {
@@ -4206,6 +4306,9 @@ if (-not $ok) {
         return
       }
       if ($req.Method -eq 'POST' -and $req.Path -match '^/win/mode') { Invoke-WinModeRequest $req.Body $stream; return }
+      # v105 — 바 끝 [—] 최소화 · [✕] 숟기기
+      if ($req.Method -eq 'POST' -and $req.Path -match '^/win/min') { Invoke-WinMinRequest $stream; return }
+      if ($req.Method -eq 'POST' -and $req.Path -match '^/win/hide') { Invoke-WinHideRequest $stream; return }
       # v104 — 슬림바(보더리스) 창 끌어 옮기기
       if ($req.Method -eq 'POST' -and $req.Path -match '^/win/move') { Invoke-WinMoveRequest $req.Body $stream; return }
       # v87·v90 — 10 메모장(로컬 .txt 폴더 · 자유 슬롯) API 는 GET·POST 둘 다 씁니다 (/ping 다음에서 먼저 받습니다)
