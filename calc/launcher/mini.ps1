@@ -1942,7 +1942,32 @@ catch {
       if (([string]$env:TT_COMPAT).Trim() -eq '1') { $script:compatRun = $true }
       elseif (Test-CompatBat $script:LauncherBatPath) { $script:compatRun = $true }
     } catch { }
+    if ($script:compatRun) { try { Save-CompatBatPath $script:BatSource } catch { } }
     return [bool]$script:compatRun
+  }
+
+  #  v113 — 호환용 .bat 의 '마지막 자리'를 기억합니다.
+  #   · 업데이트는 `-File mini.ps1 --updated` 로 다시 뜨므로 그때는 실행된 .bat 경로가 없습니다.
+  #     그때도 바탕화면·다운로드 폴더의 호환용 .bat 을 같은 형식으로 갱신하려면 자리를 알아야 합니다.
+  function Save-CompatBatPath([string]$p) {
+    try {
+      if ([string]::IsNullOrEmpty($p)) { return }
+      $full = [IO.Path]::GetFullPath($p)
+      if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { return }
+      if (-not (Test-CompatBat $full)) { return }
+      Ensure-StateDir
+      [IO.File]::WriteAllText((Join-Path $script:StateDir 'compat-bat.txt'), $full)
+    } catch { }
+  }
+  function Get-CompatBatPath {
+    try {
+      $f = Join-Path $script:StateDir 'compat-bat.txt'
+      if (-not (Test-Path -LiteralPath $f)) { return '' }
+      $p = ([IO.File]::ReadAllText($f)).Trim()
+      if ([string]::IsNullOrEmpty($p)) { return '' }
+      if (-not (Test-Path -LiteralPath $p -PathType Leaf)) { return '' }
+      return [IO.Path]::GetFullPath($p)
+    } catch { return '' }
   }
 
   # 방금 업데이트로 다시 뜬 것이면 이번 한 번은 확인을 건너뜁니다 (무한 재실행 방지)
@@ -2164,6 +2189,12 @@ if (-not $ok) {
       $newIsCompat = Test-CompatBat $newBat
       $targets += $script:BatCopy                                  # 바탕화면·시작 메뉴 바로가기의 대상
       if (-not [string]::IsNullOrEmpty($script:LauncherBatPath)) { $targets += $script:LauncherBatPath }  # 실제 실행된 .bat
+      # v113 — 업데이트로 다시 뜬 경우 실행된 .bat 경로가 없습니다. 기억해 둔 호환용 .bat 자리도
+      #   대상에 넣어야 바탕화면의 그 파일이 같은 판으로 갱신됩니다(아니면 다음에 또 옛 판으로 뜸).
+      try {
+        $cpath = Get-CompatBatPath
+        if (-not [string]::IsNullOrEmpty($cpath)) { $targets += $cpath }
+      } catch { }
 
       foreach ($t in $targets) {
         try {
