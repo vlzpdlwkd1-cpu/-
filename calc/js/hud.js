@@ -114,6 +114,19 @@
      ③ Esc 로 패널을 닫으면 커서가 바의 찾기 칸으로 돌아옵니다 — 사라진 입력칸이 커서를
         쥐고 있어 글자가 어디에도 안 들어가던 문제를 막았습니다.
      ④ 모델명·유심각인은 그대로(수리비 420 · 각인 220)입니다.
+   ── v2247 · 부팅 슬림바 타이밍(런처 대기) · [⚙] 설정창 안전 가드
+     ① 승규 님 12-18 아침 실기 사진: '처음부터 슬림바로 시작'을 켜고 위젯을 열었더니 런처(47391)가
+        아직 뜨기 전에 0.9초 만에 enter() 가 돌아, 웹만 한 줄 바로 줄고 창은 380×600 그대로인
+        하얀 빈 사각형이 됐습니다.
+        · 이제 CFG.start 가 켜져 있으면 런처가 응답(GET /win/state ok)할 때까지 600ms 간격으로
+          최대 10초(약 16회) 기다립니다.
+        · 응답한 런처가 v110 미만이면 화면을 줄이지 않고 구버전 안내 + autoLauncherUpdate('boot').
+        · 10초 동안 응답이 없는 폰·브라우저에서만 브라우저 전용 슬림바(doEnter)로 들어갑니다.
+     ② 수동 [▬ 슬림바] 클릭 때 캐시가 '미연결(!ok)'이면 한 번 더 probeLauncher(true) 로 확인해
+        방금 뜬 런처를 놓치지 않습니다(정상 v110+ 캐시 10분은 그대로).
+     ③ [⚙] 설정: 창 복원(leaveBar)이 끝난 뒤에만 설정 창을 열고, 창이 아직 32px(innerHeight<360)로
+        안 커졌거나 옛 런처면 슬림바 모드를 강제 해제(body.classList.remove('hud-on') · on=false)한
+        뒤 설정 창을 무조건 엽니다.
 */
 (function(){
   var bar = document.getElementById('hudBar');
@@ -214,6 +227,9 @@
   var lverWarned = false;
   var entering = false;      /* v2240 — enter() 가 런처 확인 중복으로 두 번 돌지 않게 */
   var lastOldVer = 0;        /* v2240 — 막힌 런처 버전(진단·설정 창 표시용) */
+  /* v2247 — CFG.start 부팅 대기: 600ms 간격 · 최대 10초(약 16회) · [⚙] 설정 창 복원 대기 */
+  var BOOT_GAP_MS = 600, BOOT_WAIT_MS = 10000, BOOT_MAX_TRY = 16;
+  var cfgWaitT = 0;
 
   /* ══════════ 설정 읽기·쓰기 ══════════ */
   function num(v, lo, hi){
@@ -616,10 +632,13 @@
     /* v2243 — 새 세대: 지난 되맞춤·대기 중 요청·이어 열기 타이머를 모두 취소합니다 */
     var gen = cancelHudWork();
     entering = true;
-    probeLauncher().then(function(L){
+    /* v2247 — 캐시가 '미연결(!ok)'이면 방금 뜬 런처를 놓치지 않게 수동 클릭 때 한 번 더 확인합니다.
+       정상(v110+) 캐시는 그대로(10분) 써서 렉이 늘지 않게 합니다. */
+    var force = !!(LAUNCH.checked && !LAUNCH.ok);
+    probeLauncher(force).then(function(L){
       if(gen !== hudGen) return;       /* 확인하는 사이 껐다 켰다 했으면 이 요청은 버립니다 */
       entering = false;
-      if(L.ok && L.ver && L.ver < LVER_MIN){ oldLauncherBlock(L.ver); return; }
+      if(L.ok && ((parseInt(L.ver, 10) || 0) < LVER_MIN)){ oldLauncherBlock(L.ver || 0); return; }
       doEnter(keepPrev, gen);
     });
   }
@@ -666,6 +685,42 @@
     });
     if(busyT) clearTimeout(busyT);
     busyT = setTimeout(function(){ busyT = 0; busy = false; }, 400);
+  }
+
+  /* ══════════ v2247 — '처음부터 슬림바로 시작' 부팅 대기 ══════════
+     승규 님 12-18 아침 사진: 위젯을 열자 0.9초 만에 enter() 가 돌았지만 PC 위젯(런처 47391)이
+     아직 뜨기 전이라 확인이 실패(!ok)했고, 그런데도 doEnter() 가 body.hud-on 을 켜 웹만 한 줄로
+     줄고 창(380×600)과 Windows 타이틀바는 그대로 남은 하얀 사각형이 됐습니다.
+     · CFG.start 가 켜져 있으면 런처가 응답(L.ok)할 때까지 600ms 간격으로 최대 10초(약 16회) 기다립니다.
+     · 응답한 런처가 v110 미만이면 화면을 줄이지 않고 oldLauncherBlock + autoLauncherUpdate('boot').
+     · 10초 동안 전혀 응답이 없을 때(폰·브라우저)만 브라우저 전용 슬림바(doEnter)로 들어갑니다. */
+  function bootStartSlimbar(){
+    if(!CFG.start) return;
+    var started = Date.now(), tries = 0;
+    function step(){
+      if(!CFG.start || isOn() || entering) return;
+      tries++;
+      probeLauncher(true).then(function(L){
+        if(!CFG.start || isOn() || entering) return;
+        if(L.ok){
+          if((parseInt(L.ver, 10) || 0) < LVER_MIN){
+            oldLauncherBlock(L.ver || 0);
+            try{ autoLauncherUpdate('boot'); }catch(e){}
+            return;                       /* 구버전 런처 — 절대 화면을 줄이지 않습니다 */
+          }
+          enter();                        /* 방금 확인한 정상 런처 — 캐시로 바로 진입 */
+          return;
+        }
+        if(tries >= BOOT_MAX_TRY || (Date.now() - started) >= BOOT_WAIT_MS){
+          if(!CFG.start || isOn() || entering) return;
+          var gen = cancelHudWork();
+          doEnter(false, gen);            /* 폰·브라우저 전용 슬림바 */
+          return;
+        }
+        setTimeout(step, BOOT_GAP_MS);
+      });
+    }
+    setTimeout(step, BOOT_GAP_MS);
   }
 
   /* ── 바 화면만 닫기(창은 지정한 모드로 되돌림) — 영구 원복·잠깐 펼침·[미니]가 같은 길을 씀 ── */
@@ -1581,6 +1636,8 @@
 
   function openCfg(back){
     if(!modal) return;
+    /* v2247 — hud-on 이 남아 있으면 .shell 자식 숨김 규칙에 걸려 이 모달도 안 보입니다 — 먼저 벗깁니다 */
+    if(document.body.classList.contains('hud-on')) forceHudOff();
     backToHud = !!back;
     CFG = readCfg();
     if(CFG.userW) userW = CFG.userW;
@@ -1600,11 +1657,61 @@
     backToHud = false;
     if(back && !on){ tempOn = false; document.body.classList.remove('hud-temp'); enter(); }
   }
-  /* [⚙] — 바에서 열면 먼저 창을 펼치고(잠깐) 설정 창. 닫으면 다시 이 바 자리로. */
+  /* v2247 — 슬림바 모드를 즉시 벗깁니다(설정 모달이 .shell 숨김 규칙에 가려지지 않게) */
+  function forceHudOff(){
+    on = false;
+    tempOn = false;
+    if(dropOn){
+      dropOn = false;
+      document.body.classList.remove('hud-open');
+      if(drop){ try{ drop.setAttribute('aria-hidden', 'true'); }catch(e){} }
+    }
+    document.body.classList.remove('hud-on');
+    document.body.classList.remove('hud-temp');
+    document.body.classList.remove('hud-open');
+    try{ toggle.classList.remove('on'); toggle.setAttribute('aria-pressed', 'false'); }catch(e){}
+    stopTick();
+    try{ bar.setAttribute('aria-hidden', 'true'); }catch(e){}
+  }
+  function hudLauncherOld(){
+    return !!(LAUNCH.checked && LAUNCH.ok && ((parseInt(LAUNCH.ver, 10) || 0) < LVER_MIN));
+  }
+  /* v2247 — [⚙] 설정 창 안전 통로.
+     · leaveBar 가 끝난 뒤(window 가 복원될 시간을 준 뒤) 창 안쪽 높이가 360px 이상이면 연다.
+     · 런처가 구버전이거나 700ms 가 지나도 창이 안 커졌으면(innerHeight<360) 슬림바 모드를 강제로
+       벗기고(body.classList.remove('hud-on') · on=false) 한 번 더 창 복원을 부탁한 뒤 연다.
+     · 그래도 모달은 무조건 열립니다(설정을 못 여는 일이 없게). */
+  function openCfgSafe(back){
+    if(cfgOpen()) return;
+    if(cfgWaitT){ clearTimeout(cfgWaitT); cfgWaitT = 0; }
+    var started = Date.now(), tries = 0;
+    function go(){
+      cfgWaitT = 0;
+      if(cfgOpen()) return;
+      var ih = Math.round(window.innerHeight || 0);
+      var hudOn = document.body.classList.contains('hud-on');
+      if(ih >= 360 && !hudOn){ openCfg(back); return; }
+      var waited = Date.now() - started;
+      if(hudLauncherOld() || ih >= 360 || waited >= 700 || tries >= 8){
+        forceHudOff();
+        try{ askLauncher(prevMode || 'full'); }catch(e){}
+        openCfg(back);
+        return;
+      }
+      tries++;
+      cfgWaitT = setTimeout(go, 90);
+    }
+    go();
+  }
+  /* [⚙] — 바에서 열면 먼저 창을 펼치고(잠깐) 설정 창. 닫으면 다시 이 바 자리로.
+     v2247 — on 또는 tempOn 이면 반드시 창 복원(leaveBar)이 실제로 끝난 다음에 연다. */
   function openCfgFromBar(){
     if(cfgOpen()) return;
-    if(on) tempGo(function(){ openCfg(true); });
-    else openCfg(false);
+    if(on || tempOn || document.body.classList.contains('hud-on')){
+      tempGo(function(){ openCfgSafe(true); });
+      return;
+    }
+    openCfg(false);
   }
   function setCfg(patch){
     if(patch.showDl !== undefined) CFG.showDl = !!patch.showDl;
@@ -2202,12 +2309,10 @@
   TMR = tmrRead();
   if(TMR.state === 'run') tmRun();
 
-  /* 설정에서 '처음부터 슬림바로 시작' 을 켜 두었으면 앱이 뜬 뒤 바로 한 줄 바 */
+  /* 설정에서 '처음부터 슬림바로 시작' 을 켜 두었으면 런처가 응답할 때까지 기다렸다가 한 줄 바(v2247) */
   applyCfg();
   paint();
-  if(CFG.start){
-    setTimeout(function(){ if(!on) enter(); }, 900);
-  }
+  if(CFG.start) bootStartSlimbar();
   /* v2243 — 화면을 열면 한 번, 런처가 뒤처져 있으면 웹과 함께 조용히 올립니다(세션 1회 · 10분 쿨다운) */
   setTimeout(function(){ try{ autoLauncherUpdate('boot'); }catch(e){} }, 2600);
 
