@@ -20923,6 +20923,9 @@ var qrcode = function() {
   });
   bar.addEventListener('pointerup', endDrag);
   bar.addEventListener('pointercancel', endDrag);
+  /* 창 밖에서 손을 떼도 끌기 상태가 남지 않게 (포인터 캡처가 풀리는 경우 대비) */
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
 
 
   /* 창 폭이 바뀌면 이름표 접기/펴기를 다시 계산(켜 둔 바는 그대로) */
