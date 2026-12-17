@@ -65,15 +65,22 @@
       ]);
       const skipWaiting = (w) => { try{ if(w) w.postMessage({ type: 'SKIP_WAITING' }); }catch(e){} };
 
-      /* 0) PC 위젯(런처 v98+)이 켜져 있으면 그 런처도 새 버전인지 백그라운드로 확인시킵니다.
-            · 위젯 브릿지(127.0.0.1:47391)의 GET /update-check — 런처만 별도로 확인하고 바로 응답합니다.
-            · 새 런처가 있으면 위젯이 스스로 갈아타며 계산기 창도 이어집니다(화면은 멈추지 않음).
-            · 브릿지가 없는 폰·다른 PC·옛 런처에서는 그냥 실패할 뿐이라, 기다리지 않고 보내기만 합니다. */
+      /* 0) PC 위젯(런처 v98+)이 켜져 있으면 그 런처도 함께 올립니다.
+            v2243 — 승규 님(12-17): "새로고침하면 껍데기만 되는 게 아니라 런처까지 같이 업데이트돼야지".
+            · hud.js 가 launcher-version.json 과 지금 런처 버전을 비교해, 뒤처져 있으면
+              POST http://127.0.0.1:47391/win/update 로 런처도 백그라운드로 올립니다(화면은 그대로).
+            · 새 런처가 있으면 위젯이 스스로 갈아타며 계산기 창도 이어집니다.
+            · 폰·다른 PC·옛 런처에서는 조용히 넘어갑니다(화면 움직임에 영향 없음) — 그래서 3초만 기다립니다.
+            · 무한 반복 방지: hud.js 쪽에서 세션 1회 · 10분 쿨다운 가드를 둠. */
       try{
-        fetch('http://127.0.0.1:47391/update-check', {
-          cache: 'no-store',
-          headers: (window.bridgeHeaders ? window.bridgeHeaders({}) : {})
-        }).catch(function(){ return null; });
+        if(window.__hudBar && window.__hudBar.autoUpdate){
+          await waitFor(window.__hudBar.autoUpdate('reload'), 3000);
+        } else {
+          fetch('http://127.0.0.1:47391/win/update', {
+            method: 'POST', cache: 'no-store', body: '{}',
+            headers: (window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' })
+          }).catch(function(){ return null; });
+        }
       }catch(e){}
 
       /* 1) 서비스워커 업데이트 확인 → 새 버전이 있으면 바로 활성화 */

@@ -514,7 +514,7 @@ trap {
 # ── 자동 업데이트 설정 ────────────────────────────────────────────────
 #  · 런처(이 .bat) 버전입니다. .bat 을 새로 배포할 때마다 1씩 올리고,
 #    calc/launcher-version.json 의 version 과 같은 값으로 맞춥니다.
-$script:LauncherVer = 112
+$script:LauncherVer = 113
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -589,6 +589,9 @@ $script:BridgeAllowedOrigins = @('https://vlzpdlwkd1-cpu.github.io')
 $script:UpdateTempBat = Join-Path $env:TEMP '똑똑수첩_update.bat'
 $script:UpdateTempPs1 = Join-Path $env:TEMP '똑똑수첩_update.ps1'   # v102 — 새 mini.ps1 을 받아 둘 자리(ps1·ps1sha256)
 $script:UpdateSkipEnv = 'SANGROK_CALC_UPDATED'
+#  v113 — 호환용 .bat 으로 떴는지(한 번만 확인해 기억 — Test-RunningCompatBat)
+$script:compatKnown = $false
+$script:compatRun = $false
 #  · 지금 실행된 .bat 경로(아래에서 채웁니다) · 실행 인자 사본
 $script:LauncherBatPath = ''
 $script:LauncherArgs = @($args)
@@ -1613,7 +1616,7 @@ public class W32 {
   #  · 어느 단계든 실패하면 조용히 로그만 남기고 지금 버전 그대로 씁니다.
   # ══════════════════════════════════════════════════════════════════
   $script:UpdateCheckScript = @'
-param([int]$CurrentVer, [string]$ManifestUrl, [string]$TempBat, [string]$TempPs1)
+param([int]$CurrentVer, [string]$ManifestUrl, [string]$TempBat, [string]$TempPs1, [int]$CompatMode = 0)
 
 $ErrorActionPreference = 'Stop'
 
@@ -1666,7 +1669,25 @@ try {
   $dl = [string]$obj.url
   if ([string]::IsNullOrEmpty($dl)) { return 'NONE|manifest-url' }
   if ($dl -notmatch '^https://') { return 'NONE|manifest-url-scheme' }
-  U-Log ('새 버전 발견: 현재 v' + $CurrentVer + ' → 원격 v' + $remote)
+
+  # ── v113 — 호환용 .bat(#B64# 내장)으로 실행 중이면 '호환용 .bat'을 받습니다 ────────
+  #  · 승규 님(12-17): "새로고침하면 껍데기만 되는 게 아니라 런처까지 같이 업데이트돼야지".
+  #  · 호환용으로 돌고 있는 PC 에 클린 .bat 을 덮으면 Trellix 가 또 막아 아예 안 열릴 수
+  #    있습니다. 그래서 매니페스트의 compat 주소(같은 호환용 형식)를 받아 그 파일을 갈아 끼웁니다.
+  $usingCompatUrl = $false
+  if ($CompatMode -eq 1) {
+    $cp = ''
+    try { if ($null -ne $obj.compat) { $cp = ([string]$obj.compat).Trim() } } catch { $cp = '' }
+    if (-not [string]::IsNullOrEmpty($cp)) {
+      if ($cp -notmatch '^https://') { return 'NONE|compat-url-scheme' }
+      $dl = $cp
+      $usingCompatUrl = $true
+      U-Log ('호환용 .bat 으로 실행 중 — 클린 .bat 대신 호환용 .bat 을 받습니다: ' + $cp)
+    } else {
+      U-Log '호환용 .bat 으로 실행 중인데 매니페스트에 compat 주소가 없습니다 — mini.ps1 만 갈아 끼웁니다'
+    }
+  }
+  U-Log ('새 버전 발견: 현재 v' + $CurrentVer + ' → 원격 v' + $remote + ' (호환용 받기: ' + $usingCompatUrl + ')')
 
   # ── 2) 새 .bat 내려받기 (최대 8MB · 읽기 제한 20초) ──
   $req2 = [Net.HttpWebRequest]::Create($dl)
@@ -1708,6 +1729,13 @@ try {
   #  · sha256 필드가 없는 옛 매니페스트·해시 계산이 막힌 환경은 크기·구조 검사만 하고 진행합니다.
   $wantSha = ''
   try { if ($null -ne $obj.sha256) { $wantSha = ([string]$obj.sha256).Trim().ToLower() } } catch { $wantSha = '' }
+  # v113 — 호환용 .bat 을 받았으면 매니페스트의 compatsha256 과 대조합니다.
+  if ($usingCompatUrl) {
+    $wantCompatSha = ''
+    try { if ($null -ne $obj.compatsha256) { $wantCompatSha = ([string]$obj.compatsha256).Trim().ToLower() } } catch { $wantCompatSha = '' }
+    if (-not [string]::IsNullOrEmpty($wantCompatSha)) { $wantSha = $wantCompatSha }
+    else { U-Log '매니페스트에 compatsha256 이 없습니다 — 크기·구조 검사만 하고 진행합니다' }
+  }
   if (-not [string]::IsNullOrEmpty($wantSha)) {
     if ($wantSha -notmatch '^[0-9a-f]{64}$') { throw ('sha256-bad-format ' + $wantSha) }
     $gotSha = ''
@@ -1730,6 +1758,8 @@ try {
   $mk = '#' + 'PS1#'
   $ps1File = ''            # v102 — 클린 .bat 이면 여기에 새 mini.ps1 경로가 들어갑니다
   if ($text.IndexOf($mk) -lt 0) {
+    # 호환용 파일을 받아 왔는데 본문이 없으면(서버 매니페스트가 섮인 경우) 교체하지 않습니다.
+    if ($usingCompatUrl) { throw 'compat-expected-embedded' }
     # ── v102 — 클린 .bat : PowerShell 코드 대신 curl.exe 로 launcher/mini.ps1 을 받아 실행합니다 ──
     if ($text.IndexOf('curl.exe') -lt 0) { throw 'no-launcher-signature' }
     if ($text.IndexOf('launcher/mini.ps1') -lt 0) { throw 'no-launcher-signature' }
@@ -1831,6 +1861,16 @@ try {
       [void][int]::TryParse($mv.Groups[1].Value, [ref]$found)
       if ($found -ne $remote) { throw ('version-mismatch file-v' + $found + ' manifest-v' + $remote) }
     }
+    # v113 — 호환용 .bat 은 머리말의 TT_COMPAT_VER 도 맞아야 합니다(다음에 더블클릭했을 때
+    #   같은 판으로 풀립니다). mini.ps1 만 새 판이고 .bat 은 옛 판이면 또 '새 판'으로 보입니다.
+    if ($usingCompatUrl) {
+      $mcc = [regex]::Match($text, '(?m)^rem  TT_COMPAT_VER=(\d+)[ \t\r]*$')
+      if (-not $mcc.Success) { throw 'compat-no-version' }
+      $fcv = 0
+      [void][int]::TryParse($mcc.Groups[1].Value, [ref]$fcv)
+      if ($fcv -ne $remote) { throw ('compat-version-mismatch file-v' + $fcv + ' manifest-v' + $remote) }
+      U-Log ('호환용 .bat 검증 통과: v' + $fcv + ' · ' + $total + ' bytes (본문 내장)')
+    }
   }
 
   U-Log ('새 .bat 검증 통과: ' + $total + ' bytes → ' + $TempBat)
@@ -1890,6 +1930,21 @@ catch {
     } catch { return $false }
   }
 
+  #  v113 — 지금 이 위젯이 '호환용 .bat(#B64# 내장)'으로 떴는지 한 번만 확인해 기억합니다.
+  #   · 호환용 PC 에는 클린 .bat 을 받아 주면 안 됩니다(Trellix 가 숨김 powershell/내려받기를 막는 PC 라,
+  #     덮어쓴 순간 다음 실행부터 다시 안 열립니다).
+  #   · TT_COMPAT=1(호환용 .bat 이 직접 넘기는 표식) 또는 실행된 .bat 에 #B64# 본문이 있으면 호환용입니다.
+  function Test-RunningCompatBat {
+    if ($script:compatKnown) { return [bool]$script:compatRun }
+    $script:compatKnown = $true
+    $script:compatRun = $false
+    try {
+      if (([string]$env:TT_COMPAT).Trim() -eq '1') { $script:compatRun = $true }
+      elseif (Test-CompatBat $script:LauncherBatPath) { $script:compatRun = $true }
+    } catch { }
+    return [bool]$script:compatRun
+  }
+
   # 방금 업데이트로 다시 뜬 것이면 이번 한 번은 확인을 건너뜁니다 (무한 재실행 방지)
   function Test-UpdateSkipped {
     try {
@@ -1932,10 +1987,14 @@ catch {
       $ps = $ps.AddParameter('ManifestUrl', [string]$script:LauncherVerUrl)
       $ps = $ps.AddParameter('TempBat', [string]$script:UpdateTempBat)
       $ps = $ps.AddParameter('TempPs1', [string]$script:UpdateTempPs1)
+      # v113 — 호환용 .bat 으로 떴으면 그 형식(compat URL)을 받아 갈아 끼웁니다.
+      $cmode = 0
+      try { if (Test-RunningCompatBat) { $cmode = 1 } } catch { $cmode = 0 }
+      $ps = $ps.AddParameter('CompatMode', $cmode)
       $script:updHandle = $ps.BeginInvoke()
       $script:updPs = $ps
       $script:updBusy = $true
-      Write-Log ('자동 업데이트 확인 시작 (현재 런처 v' + $script:LauncherVer + ')')
+      Write-Log ('자동 업데이트 확인 시작 (현재 런처 v' + $script:LauncherVer + ' · 호환용 ' + $cmode + ')')
       try { $script:updLastState = '' } catch { }
       if ($null -ne $script:updPoll) { $script:updPoll.Start() }
       return $true
@@ -2101,6 +2160,8 @@ if (-not $ok) {
       $launchTarget = ''
       $targets = @()
       try { Ensure-StateDir } catch { }
+      # v113 — 받아 온 파일이 호환용(#B64# 내장)인지 먼저 가립니다.
+      $newIsCompat = Test-CompatBat $newBat
       $targets += $script:BatCopy                                  # 바탕화면·시작 메뉴 바로가기의 대상
       if (-not [string]::IsNullOrEmpty($script:LauncherBatPath)) { $targets += $script:LauncherBatPath }  # 실제 실행된 .bat
 
@@ -2108,17 +2169,33 @@ if (-not $ok) {
         try {
           if ([string]::IsNullOrEmpty($t)) { continue }
           $tf = [IO.Path]::GetFullPath($t)
-          # v109 — 호환용 .bat 은 그대로 둡니다(내장 본문 유지). 클린 .bat 으로 덮으면
-          #   curl·숨김 실행이 막힌 PC 에서 마지막 수단이 사라집니다.
-          if (Test-CompatBat $tf) {
-            Write-Log ('호환용 .bat 은 그대로 둡니다(내장 본문 유지): ' + $tf)
+          # v109·v113 — 호환용 .bat 자리는 '호환용 .bat'으로만 갈아 끼웁니다.
+          #   · 클린 .bat 으로 덮으면 curl·숨김 실행이 막힌 PC 에서 마지막 수단이 사라집니다.
+          #   · 반대로 호환용 .bat 이 있던 PC 에 옛 호환용을 그대로 두면 매번 '옛 판 → 업데이트'를
+          #     반복합니다. 그래서 매니페스트의 compat URL 로 받은 같은 형식이면 그 자리를 교체합니다.
+          if ((Test-CompatBat $tf) -and -not $newIsCompat) {
+            Write-Log ('호환용 .bat 은 그대로 둡니다(내장 본문 유지·클린 .bat 으로 덮지 않음): ' + $tf)
             # 교체만 건너뛰고 '새 버전을 띄울 자리'로는 기억합니다 — 그래야 mini.ps1 사본은 새 판으로
             # 갈아 끼우고 그 사본으로 다시 뜰 수 있습니다(호환용 PC 가 옛 판에 갈히지 않게).
             if ([string]::IsNullOrEmpty($launchTarget)) { $launchTarget = $tf }
             continue
           }
+          if ((Test-CompatBat $newBat) -and -not (Test-CompatBat $tf)) {
+            # 호환용 → 클린 자리: 클린 .bat 은 실행할 때마다 새 mini.ps1 을 스스로 받아 오므로
+            #   굳이 호환용(숨김 EncodedCommand)으로 바꾸지 않습니다(Trellix 가 잡는 모양을 키우지 않게).
+            Write-Log ('클린 .bat 자리는 그대로 둡니다(다음 실행에 새 mini.ps1 을 스스로 받습니다): ' + $tf)
+            if ([string]::IsNullOrEmpty($launchTarget)) { $launchTarget = $tf }
+            continue
+          }
           $parent = [IO.Path]::GetDirectoryName($tf)
           if (-not [string]::IsNullOrEmpty($parent) -and -not (Test-Path -LiteralPath $parent)) { continue }
+          # 호환용 → 호환용 교체는 되돌릴 수 있게 직전 파일을 StateDir 에 남깁니다(바탕화면은 건드리지 않음).
+          if ($newIsCompat -and (Test-CompatBat $tf)) {
+            try {
+              $cbak = Join-Path $script:StateDir '똑똑수첩_호환용.bat.bak'
+              [IO.File]::Copy($tf, $cbak, $true)
+            } catch { Write-Log ('호환용 .bat 백업 실패(교체는 계속): ' + $_.Exception.Message) }
+          }
           $tmp = $tf + '.upd'
           [IO.File]::Copy($newBat, $tmp, $true)
           $ok = $false
@@ -2219,6 +2296,10 @@ if (-not $ok) {
       try { Save-Pos } catch { Write-Log ('업데이트 전 아이콘 자리 저장 실패(무시): ' + $_.Exception.Message) }
       try { Stop-RtfBridge } catch { }
       Release-SingleInstance
+
+      # v113 — 호환용으로 돌던 PC 는 다시 뜬 위젯도 '호환용'임을 잃지 않게 환경변수로 넘깁니다.
+      #   (그래야 다음 자동 업데이트도 클린 .bat 이 아니라 compat URL 을 받아 갈아 끼웁니다)
+      try { if (Test-RunningCompatBat) { [Environment]::SetEnvironmentVariable('TT_COMPAT', '1') } } catch { }
 
       $carry = ''
       if ($script:IconOnly) { $carry = ' --icon-only' }
@@ -2896,7 +2977,8 @@ if (-not $ok) {
 
   function Set-CalcWindowMode {
     param([string]$target, [int]$widthPx = 0, [int]$heightPx = 0,
-          [double]$innerCss = 0, [double]$outerCss = 0, [double]$dprIn = 0)
+          [double]$innerCss = 0, [double]$outerCss = 0, [double]$dprIn = 0,
+          [int]$topMostMode = -1)
     # v103 — 'hud'(초슬림 한 줄 바)도 하나의 창 모드입니다.
     # v104 — 웹 슬림바 설정의 가로 폭(520~1150, 0이면 기본 820)
     # v111 — 상한을 900 → 1150 으로 넓혔습니다(웹 설정 슬라이더와 같은 값).
@@ -2905,6 +2987,8 @@ if (-not $ok) {
     #   맨 위에 그리는 자기 타이틀바 두께를 알아내는 데 씁니다 — 그 두께만큼 창을 크게 잡고
     #   창 영역으로 위쪽을 잘라내야 우리 한 줄 바가 화면에 남습니다.
     if ($target -ne 'mini' -and $target -ne 'hud') { $target = 'full' }
+    # v113 — [📌] 항상 위 선택을 mode 요청과 함께 받습니다(웹이 따로 /win/topmost 를 쏘지 않음).
+    if ($topMostMode -ge 0) { $script:hudTopMost = [bool]$topMostMode }
     $result = @{ ok = $false; mode = $target; reason = 'no-window' }
     if (-not $script:hasW32) { $result.reason = 'no-win32'; return $result }
     if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) {
@@ -2961,8 +3045,13 @@ if (-not $ok) {
     #  · 자리는 winpos-hud.txt 에 따로 기억합니다 — 타이틀바를 끌어 eZone 빈 자리에 두면 다음에도 그 자리입니다.
     #  · 큰 창·미니창 자리 파일은 건드리지 않으므로, [⤢ 원복] 때 보던 크기·자리로 그대로 돌아갑니다.
     if ($target -eq 'hud') {
-      # v104 — 먼저 제목 표시줄을 없앱니다(보더리스).
-      Set-HudBorderless -on $true
+      # v113 — 이미 바 안이면(hud → hud: 결과 패널을 열고 닫거나 폭만 바꾸는 경우) 제목 표시줄·창 영역을
+      #   다시 만들지 않습니다. 예전에는 SetWindowLong + SetWindowPos(FRAMECHANGED) + Sleep 60~120ms +
+      #   SetWindowRgn 을 매번 불러, 껐다 켜기를 빠르게 반복하면 UI 스레드가 그동안 멈춰 창이 출렁였습니다.
+      if (-not $script:hudStyleSaved) {
+        # v104 — 처음 들어갈 때만 제목 표시줄을 없앱니다(보더리스).
+        Set-HudBorderless -on $true
+      }
       $fr = Get-CalcFrameSize
       # v110 — 화면 배율: 웹이 보낸 devicePixelRatio(CSS px → 물리 px)를 먼저 믿습니다.
       #   Edge 확대/축소까지 반영된 값이라, 32px 바가 어느 PC 에서나 32px 로 보입니다.
@@ -3039,6 +3128,9 @@ if (-not $ok) {
       $winW = $wantW + [int]$fr.W
       $winH = $wantWeb + $chrome
       $d = @{ X = [int]($visX - $oxNow); Y = [int]($visY - $cutFirst); W = [int]$winW; H = [int]$winH }
+      # v113 — 크기가 그대로면(패널을 열었다 닫은 게 아니라 같은 모양을 다시 요청) 창 영역·항상 위를
+      #   다시 걸지 않습니다. 그 호출들이 UI 스레드를 멈추게 하던 나머지 절반이었습니다.
+      $sizeSame = [bool]($script:hudOn -and [int]$script:calcW -eq [int]$winW -and [int]$script:calcH -eq [int]$winH)
       try {
         [void][W32]::MoveWindow($script:hWnd, $d.X, $d.Y, $d.W, $d.H, $true)
       } catch {
@@ -3048,7 +3140,9 @@ if (-not $ok) {
       }
       $script:hudOn = $true
       $script:sizeGuardLeft = 0          # 최대화 감시가 바 크기를 되돌리지 않게
-      Start-Sleep -Milliseconds 150
+      # v113 — 150ms → 25ms. MoveWindow 는 창 사각형을 그 자리에서 바꾸므로, 긴 대기는
+      #   화면을 멈추게만 했습니다(껐다 켜기 렉). 크게 어긋나면 아래에서 한 번 더 맞춥니다.
+      Start-Sleep -Milliseconds 25
       # v110 — 옮긴 뒤 실제로 재서, 크기·자리를 한 번 더 맞춥니다.
       #  · 최대화·DWM 때문에 MoveWindow 가 먹히지 않은 PC 가 있습니다(승규 님 12-17 사진: 창 폭이
       #    화면 전체로 남아 있었음). 크기가 크게 어긋나면 한 번 더 옮깁니다.
@@ -3064,7 +3158,6 @@ if (-not $ok) {
             Write-Log ('초슬림 바 크기가 안 먹혀 한 번 더: ' + $gw + 'x' + $gh + ' → ' + $winW + 'x' + $winH)
             try {
               [void][W32]::MoveWindow($script:hWnd, ($visX - $oxNow), ($visY - $cutFirst), $winW, $winH, $true)
-              Start-Sleep -Milliseconds 120
             } catch { }
             $rr2 = New-Object 'W32+RECT'
             $cc2 = New-Object 'W32+RECT'
@@ -3086,15 +3179,22 @@ if (-not $ok) {
       if (([Math]::Abs($cutReal - $cutFirst) -gt 2 -and $cutReal -gt 0) -or ([Math]::Abs($oxReal - $oxNow) -gt 2)) {
         try {
           [void][W32]::MoveWindow($script:hWnd, ($visX - $oxReal), ($visY - $cutReal), $winW, $winH, $true)
-          Start-Sleep -Milliseconds 70
         } catch { }
       }
       # v110 — 새 높이(32 바 ↔ 220·420 패널)에 맞춰 '아래쪽 웹 영역'만 남기게 창 영역을 다시 잡습니다.
       #   (MoveWindow 는 영역을 늘려 주지 않으므로 여기서 새 ch 로 다시 잡아야 합니다.)
-      [void](Set-CalcWindowRgn -on $true -webH $wantWeb)
+      # v113 — 크기도 높이도 그대로인 다시 켜기면 이미 맞는 영역을 또 걸지 않습니다.
+      if (-not ($sizeSame -and $script:hudRgnOn)) {
+        [void](Set-CalcWindowRgn -on $true -webH $wantWeb)
+      }
       # v111 — 슬림바 [📌] 항상 위(기본 켜짐) — eZone 을 클릭해도 바가 뒤로 숨지 않게.
       #  · SWP_NOACTIVATE 라 eZone·전산 창에 커서를 둔 채로도 그대로 쓰입니다.
-      if ($script:hudTopMost) { [void](Apply-HudTopMost -on $true) }
+      # v113 — 이미 그 상태면 SetWindowPos 를 또 부르지 않습니다(0.8초 감시가 이어서 지켜 줍니다).
+      if ($script:hudTopMost) {
+        if (-not $script:hudTopApplied) { [void](Apply-HudTopMost -on $true) }
+      } elseif ($script:hudTopApplied) {
+        [void](Apply-HudTopMost -on $false)
+      }
       $now = New-Object 'W32+RECT'
       $got = @{ X = [int]$d.X; Y = [int]$d.Y; W = [int]$d.W; H = [int]$d.H }
       if ([W32]::GetWindowRect($script:hWnd, [ref]$now)) {
@@ -3102,13 +3202,17 @@ if (-not $ok) {
       }
       # v110 — 파일·기억에는 '보이는 영역'의 자리를 적습니다(창 사각형을 적으면 타이틀바 두께만큼 흘러갑니다).
       $vis = Convert-ToHudVisibleRect $got
-      try {
-        Ensure-StateDir
-        $htxt = ('x={0}' -f $vis.X) + "`r`n" + ('y={0}' -f $vis.Y) + "`r`n" +
-                ('w={0}' -f $vis.W) + "`r`n" + ('h={0}' -f $vis.H) + "`r`n" + ('mode=hud') + "`r`n" +
-                ('sizeVer={0}' -f 89) + "`r`n"
-        [IO.File]::WriteAllText((Get-WinPosPath 'hud'), $htxt)
-      } catch { }
+      $visSig = ('{0},{1},{2},{3}' -f $vis.X, $vis.Y, $vis.W, $vis.H)
+      # v113 — 자리가 그대로면 파일을 다시 쓰지 않습니다(껐다 켜기마다 디스크를 건드리지 않게).
+      if ($visSig -ne [string]$script:winPosSig) {
+        try {
+          Ensure-StateDir
+          $htxt = ('x={0}' -f $vis.X) + "`r`n" + ('y={0}' -f $vis.Y) + "`r`n" +
+                  ('w={0}' -f $vis.W) + "`r`n" + ('h={0}' -f $vis.H) + "`r`n" + ('mode=hud') + "`r`n" +
+                  ('sizeVer={0}' -f 89) + "`r`n"
+          [IO.File]::WriteAllText((Get-WinPosPath 'hud'), $htxt)
+        } catch { }
+      }
       $script:calcW = [int]$got.W
       $script:calcH = [int]$got.H
       $script:winPos = @{ X = [int]$vis.X; Y = [int]$vis.Y; W = [int]$vis.W; H = [int]$vis.H; Mode = 'hud' }
@@ -3130,7 +3234,7 @@ if (-not $ok) {
     $script:HudWebPhysH = 0
     # v111 — 끌던 중이었으면 멈추고, 창을 일반 z 순서로 돌려놓습니다(바에서 나갔으므로).
     Stop-HudDrag
-    [void](Apply-HudTopMost -on $false)
+    if ($script:hudTopApplied) { [void](Apply-HudTopMost -on $false) }   # v113 — 이미 내려갔으면 생략
     # v104 — 제목 표시줄·테두리를 먼저 되돌립니다(그다음 목표 모드 크기로 옮김).
     Set-HudBorderless -on $false
 
@@ -3164,7 +3268,8 @@ if (-not $ok) {
     $script:calcH = [int]$d.H
 
     # ③ 실제로 그 크기가 됐는지 확인 — 안 됐으면 한 번 더
-    Start-Sleep -Milliseconds 140
+    # v113 — 140ms → 20ms. MoveWindow 는 사각형을 그 자리에서 바꾸므로 긴 대기는 화면만 멈췄습니다.
+    Start-Sleep -Milliseconds 20
     $now = New-Object 'W32+RECT'
     $got = @{ X = [int]$d.X; Y = [int]$d.Y; W = [int]$d.W; H = [int]$d.H }
     if ([W32]::GetWindowRect($script:hWnd, [ref]$now)) {
@@ -3172,7 +3277,6 @@ if (-not $ok) {
       $ah = $now.Bottom - $now.Top
       if ([Math]::Abs($aw - $d.W) -gt 12 -or [Math]::Abs($ah - $d.H) -gt 12) {
         try { [void][W32]::MoveWindow($script:hWnd, $d.X, $d.Y, $d.W, $d.H, $true) } catch { }
-        Start-Sleep -Milliseconds 80
         if ([W32]::GetWindowRect($script:hWnd, [ref]$now)) {
           $aw = $now.Right - $now.Left
           $ah = $now.Bottom - $now.Top
@@ -4731,6 +4835,8 @@ if (-not $ok) {
     $innerH = 0.0
     $outerH = 0.0
     $dprV = 0.0
+    # v113 — [📌] 항상 위(0/1). 웹이 mode 요청에 함께 실어 보내면 따로 요청하지 않습니다.
+    $topMost = -1
     try {
       $obj = $body | ConvertFrom-Json
       if ($null -ne $obj -and $null -ne $obj.mode) { $mode = ([string]$obj.mode).ToLower() }
@@ -4753,10 +4859,27 @@ if (-not $ok) {
       if ($null -ne $obj -and $null -ne $obj.innerH) { [void][double]::TryParse([string]$obj.innerH, [ref]$innerH) }
       if ($null -ne $obj -and $null -ne $obj.outerH) { [void][double]::TryParse([string]$obj.outerH, [ref]$outerH) }
       if ($null -ne $obj -and $null -ne $obj.dpr) { [void][double]::TryParse([string]$obj.dpr, [ref]$dprV) }
+      # v113 — topMost 는 true/false 또는 0/1 로 옵니다.
+      if ($null -ne $obj -and $null -ne $obj.topMost) {
+        $tm = $obj.topMost
+        if ($tm -is [bool]) { $topMost = 1; if (-not $tm) { $topMost = 0 } }
+        else {
+          $ti = 0
+          if ([int]::TryParse([string]$tm, [ref]$ti)) {
+            if ($ti -ne 0) { $topMost = 1 } else { $topMost = 0 }
+          }
+        }
+      }
     } catch { }
     if ($mode -ne 'mini' -and $mode -ne 'hud') { $mode = 'full' }
+    $topBefore = [bool]$script:hudTopMost
     $r = Set-CalcWindowMode -target $mode -widthPx $width -heightPx $height `
-      -innerCss $innerH -outerCss $outerH -dprIn $dprV
+      -innerCss $innerH -outerCss $outerH -dprIn $dprV -topMostMode $topMost
+    # v113 — [📌] 선택이 바뀌었을 때만 설정을 적어 둡니다(바꿀 때마다 디스크를 건드리지 않게).
+    if ($topMost -ge 0 -and [bool]$script:hudTopMost -ne $topBefore) {
+      try { Save-Pos } catch { }
+      Write-Log ('슬림바 항상 위를 요청과 함께 반영: ' + $script:hudTopMost)
+    }
     $okTxt = 'false'
     if ($r.ok) { $okTxt = 'true' }
     $reason = ''
@@ -4768,7 +4891,8 @@ if (-not $ok) {
           ',"w":' + [int]$r.w + ',"h":' + [int]$r.h + ',"prev":"' + $prev + '","reason":"' + $reason +
           '","ver":' + $script:LauncherVer +
           ',"webH":' + [int]$script:HudWebPhysH + ',"topCut":' + [int]$script:hudCutPhys +
-          ',"chrome":' + [int]$script:hudChromePhys + ',"dpr":' + ([double]$script:hudDpr).ToString('0.###', [System.Globalization.CultureInfo]::InvariantCulture) + '}'
+          ',"chrome":' + [int]$script:hudChromePhys + ',"dpr":' + ([double]$script:hudDpr).ToString('0.###', [System.Globalization.CultureInfo]::InvariantCulture) +
+          ',"topmost":' + $(if ($script:hudTopMost) { 'true' } else { 'false' }) + '}'
     if (-not $r.ok) { Write-Log ('웹 미니창 전환 요청을 처리하지 못했습니다: ' + $reason) }
     Send-BridgeResponse $stream 200 $js
   }
