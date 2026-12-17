@@ -6841,6 +6841,11 @@ body.hud-on .hudbar.hb-drag,body.hud-on .hudbar.hb-drag .hb-find{cursor:grabbing
 .hudbar .hb-win{width:20px;padding:0;justify-content:center;font-size:11px;font-weight:900;
   color:var(--ink-faint);border-color:rgba(30,86,196,.14);background:rgba(255,255,255,.9)}
 .hudbar .hb-win .hb-tx{display:none}
+/* v2237 — [—] [□] [✕] 세 단추의 아이콘을 같은 12×12 선형 SVG 로 통일합니다.
+   · 예전엔 글자(— □ ✕)라 맑은 고딕의 '□'(U+25A1)만 개미만하게 작아 보였습니다.
+   · viewBox 12×12 · stroke-width 1.6 · 같은 여백(2.7~9.3)이라 세 아이콘의 크기·굵기·위치가 똑같습니다. */
+.hudbar .hb-win svg{width:11px;height:11px;flex:none;display:block;fill:none;stroke:currentColor;
+  stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .hudbar .hb-min:hover{color:var(--accent);background:var(--accent-soft)}
 .hudbar .hb-max:hover{color:var(--accent);background:var(--accent-soft)}
 .hudbar .hb-hide:hover{color:#B4472E;background:rgba(217,107,67,.13);border-color:rgba(217,107,67,.32)}
@@ -6978,3 +6983,14 @@ body.hud-on.hud-open .huddrop{
 .hc-pre.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;
   border-color:rgba(30,86,196,.55)}
 .hc-pre:focus-visible,.hc-opt input:focus-visible + .hc-sw{outline:2px solid var(--accent-line);outline-offset:1px}
+/* v2237 — 설정 창 'PC 위젯 연결' 칸 — 지금 런처 버전과 [🔄 런처 업데이트 확인] */
+.hc-lv{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:11px;
+  background:rgba(30,86,196,.05);border:1px solid rgba(30,86,196,.14)}
+.hc-lv-tx{flex:1 1 auto;min-width:0;font-size:10.8px;line-height:1.4;font-weight:700;
+  letter-spacing:-.02em;color:var(--ink-dim);word-break:keep-all}
+.hc-lv-b{flex:none;height:28px;padding:0 10px;border-radius:9px;border:1px solid var(--line);
+  background:#fff;color:var(--accent);font:inherit;font-size:10.8px;font-weight:800;letter-spacing:-.03em;
+  white-space:nowrap;cursor:pointer;transition:background .14s,color .14s,border-color .14s}
+.hc-lv-b:hover{background:var(--accent-soft);border-color:var(--accent-line)}
+.hc-lv-b:active{background:rgba(30,86,196,.16)}
+.hc-lv-b:disabled{opacity:.6;cursor:default}

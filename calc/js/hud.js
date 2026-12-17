@@ -46,8 +46,21 @@
         · 백스페이스로 다 지우면 패널도 접혀 32px 한 줄 바로 돌아옵니다.
         · 한글은 IME 조합이 끝난 뒤에만 봅니다(조합 중 글자로 엉뚱한 기종을 띄우지 않음).
      ② Enter 는 기다리지 않고 바로 실행합니다(그 밖의 말은 예전처럼 통합검색).
-     ③ 바 끝 [□] — 슬림바·결과 패널을 닫고 큰 창(860×760)으로 바로 돌아갑니다([⤢ 원복]은
-        들어오기 전 모드 그대로, [□]는 언제나 큰 창).
+   ── v2237 · 세 단추 아이콘 통일 · [✕]/[—] 진단 · Esc 뒤 '내 폭·자리' 원복
+     ① [—] [□] [✕] 세 단추를 같은 12×12 선형 SVG 로 바꿨습니다(맑은 고딕의 '□' 가 개미만하게
+        작아 보이던 문제 — 세 아이콘의 크기·굵기·수직 정렬이 똑같습니다).
+     ② [✕]·[—] 가 실패하면 이제 이유를 가려 안내합니다(승규 님 12-17: "새로고침도 하고 껐다 켜고
+        다 해봤는데도 '숨기기는 PC 위젯(앱)에서만 됩니다' 가 뜬다").
+        · GET /win/state 로 런처가 살아 있는지·버전(ver)을 먼저 확인합니다.
+        · 런처가 살아 있는데 구버전(107 미만)이면 "런처가 구버전(v104)입니다 — [⚙] → [런처 업데이트
+          확인]" 으로 알려 줍니다(브릿지가 없어서가 아니라 런처가 옛 판이었던 경우).
+        · 런처가 아예 응답하지 않으면 "PC 위젯(똑똑수첩.bat) 창에서만 됩니다" 로 알려 줍니다.
+     ③ [⚙] 슬림바 설정 아래 'PC 위젯 연결' 칸 — 지금 연결된 런처 버전(또는 미연결)과
+        [🔄 런처 업데이트 확인](POST /win/update, 옛 런처면 GET /update-check) 단추.
+     ④ Esc·검색어 삭제로 결과 패널을 닫을 때 '내가 마지막으로 맞춰 둔 바 폭'(userWidth)으로 돌아갑니다.
+        · 창 폭이 바뀌면(resize) 그 값을 재서 저장하고, 설정의 '가로 폭'과 따로 기억합니다.
+        · 결과 패널을 펼칠 때도 설정 기본값(700)이 아니라 그 폭 그대로 아래로만 늘어납니다.
+        · 자리(x·y)는 런처가 바 높이일 때의 자리만 기억합니다(런처 v107).
 */
 (function(){
   var bar = document.getElementById('hudBar');
@@ -58,8 +71,12 @@
   var DL_KEY = 'sangteol.home.deadline';  /* 홈 발송 마감 띠와 같은 저장값(없으면 14:00) */
   var MEMO_KEY = 'sangteol.memo.v1';      /* 00 메모장과 같은 저장값 */
   var CFG_KEY = 'sangrokHudConfig';       /* v2234 — 슬림바 커스텀 값 */
+  var STATE_URL = 'http://127.0.0.1:47391/win/state';   /* v2237 — 런처 연결·버전 진단 */
+  var UPD_URL   = 'http://127.0.0.1:47391/win/update';  /* v2237 — 런처 업데이트 확인(POST) */
+  var LVER_MIN  = 107;                    /* v2237 — 이 화면이 기대하는 런처 버전 */
   var MINI_MAX_W = 440;                   /* 이보다 좁았으면 원복도 미니창으로 */
   var W_MIN = 520, W_MAX = 900, W_DEF = 700;   /* 바 가로 폭 범위(런처와 같은 값) */
+  var UW_MIN = 320, UW_MAX = 1600;             /* v2237 — 사용자가 마지막으로 맞춰 둔 바 폭 범위(재는 값) */
 
   /* ── 바로가기 정의 (바에 쓰는 짧은 이름 / 설정 창에 쓰는 이름) ── */
   var BTNS = [
@@ -75,7 +92,7 @@
     { id: 'usimcode', em: '📱',  tx: '유심',   name: '📱 09 유심 각인' }
   ];
   var BTN_BY = {};
-  var DEF = { showDl: false, showMemo: false, btns: ['qv', 'gs', 'memo'], width: W_DEF, start: false };
+  var DEF = { showDl: false, showMemo: false, btns: ['qv', 'gs', 'memo'], width: W_DEF, userW: 0, start: false };
   /* 단추 id — data-hb 값과 마크업 id 의 짝 (BTN_BY 는 설정을 읽기 전에 먼저 채웁니다) */
   var DOM_ID = {
     qv: 'hbQv', gs: 'hbGs', memo: 'hbMemoBtn', calc: 'hbCalc', timer: 'hbTimer',
@@ -110,6 +127,15 @@
   var dropBase = 0, dropCp = 0, dropH = 0;
   var H_BAR = 32, H_DROP_REPAIR = 420, H_DROP_USIM = 220;
   var CFG = readCfg();
+  /* v2237 — 사용자가 마지막으로 맞춰 둔 슬림바 안쪽 폭(CSS px). 설정값(CFG.width)과 따로 기억합니다.
+     · 창 폭이 바뀌면(런처가 줄이거나 사용자가 맞추면) resize 에서 잼니다.
+     · 결과 패널을 펼치거나 Esc 로 닫을 때 이 폭을 그대로 보내, 700 같은 기본값으로 튀지 않게 합니다. */
+  var userW = CFG.userW || 0;
+  var wLockT = 0;          /* 방금 우리가 창을 바꿨을 때의 되튀는 폭은 재지 않습니다 */
+  var wLockRetry = 0;
+  /* v2237 — 런처 상태(진단·설정 창 표시용) */
+  var LAUNCH = { checked: false, ok: false, ver: 0, at: 0, mode: '', rgn: false, w32: false };
+  var lverWarned = false;
 
   /* ══════════ 설정 읽기·쓰기 ══════════ */
   function num(v, lo, hi){
@@ -124,9 +150,11 @@
       showMemo: o.showMemo === true,
       btns: [],
       width: num(o.width, W_MIN, W_MAX),
+      userW: num(o.userW, UW_MIN, UW_MAX),
       start: !!o.start
     };
     if(!isFinite(c.width)) c.width = W_DEF;
+    if(!isFinite(c.userW)) c.userW = 0;
     var arr = (Object.prototype.toString.call(o.btns) === '[object Array]') ? o.btns : null;
     var seen = {};
     if(arr){
@@ -149,10 +177,41 @@
     return CFG;
   }
 
+  /* ══════════ v2237 — 바 폭: '내가 마지막으로 맞춰 둔 폭' ══════════ */
+  function hudWidth(){
+    var w = Math.round(Number(userW) || 0);
+    if(w >= UW_MIN && w <= UW_MAX) return w;
+    return CFG.width;
+  }
+  function applyCfgWidth(){
+    var w = hudWidth() + 'px';
+    try{ bar.style.maxWidth = w; }catch(e){}
+    if(drop){ try{ drop.style.maxWidth = w; }catch(e){} }
+  }
+  /* 지금 창의 안쪽 폭을 재서 '내 폭'으로 기억 — 설정의 가로 폭과 별도로 저장합니다 */
+  function measureWidth(){
+    if(!isOn()) return;
+    if(wLockT && Date.now() < wLockT){
+      /* 우리가 방금 창을 바꿔서 그 되튀는 폭일 수 있음 — 잠금이 끝나면 한 번만 다시 잽니다 */
+      if(!wLockRetry){
+        wLockRetry = 1;
+        setTimeout(function(){ wLockRetry = 0; measureWidth(); }, Math.max(60, wLockT - Date.now() + 40));
+      }
+      return;
+    }
+    var w = Math.round(window.innerWidth || 0);
+    if(w < UW_MIN || w > UW_MAX) return;
+    if(Math.abs(w - hudWidth()) < 2) return;
+    userW = w;
+    CFG.userW = w;
+    try{ saveCfg(); }catch(e){}
+    applyCfgWidth();
+    layout();
+  }
+
   /* ══════════ 바 모양 반영 ══════════ */
   function applyCfg(){
-    try{ bar.style.maxWidth = CFG.width + 'px'; }catch(e){}
-    if(drop){ try{ drop.style.maxWidth = CFG.width + 'px'; }catch(e){} }
+    applyCfgWidth();
     if(elDl) elDl.hidden = !CFG.showDl;
     if(elSepA) elSepA.hidden = !CFG.showDl;
     if(elMemo) elMemo.hidden = !CFG.showMemo;
@@ -173,7 +232,7 @@
     if(!bar.classList) return;
     bar.classList.remove('hb-compact');
     bar.classList.remove('hb-narrow');
-    var w = isOn() ? Math.round(bar.getBoundingClientRect().width || 0) : CFG.width;
+    var w = isOn() ? Math.round(bar.getBoundingClientRect().width || 0) : hudWidth();
     if(!w || w < 680) bar.classList.add('hb-compact');
     if(!w || w < 560) bar.classList.add('hb-narrow');
     /* 실제로 넘치면 더 접습니다 — [⚙]·[⤢ 원복]은 언제나 보이게 */
@@ -267,9 +326,10 @@
                                      : { 'Content-Type': 'application/json' };
       var body = { mode: mode };
       if(mode === 'hud'){
-        body.width = CFG.width;   /* v2234 — 설정한 가로 폭까지 함께 */
+        body.width = hudWidth();   /* v2237 — 설정 기본값이 아니라 '내가 마지막으로 맞춰 둔 폭' */
         var hh = num(h, H_BAR, 640);   /* v2235 — 결과 패널 높이(32 ~ 640, 기본 32) */
         body.height = isFinite(hh) ? hh : H_BAR;
+        wLockT = Date.now() + 900;     /* 이 요청으로 바뀌는 폭은 '사용자가 맞춘 폭'으로 재지 않습니다 */
       }
       var opt = { method: 'POST', headers: hdr, body: JSON.stringify(body) };
       if(ctrl) opt.signal = ctrl.signal;
@@ -295,8 +355,14 @@
     paint();
     startTick();
     if(btnRestore){ try{ btnRestore.focus({ preventScroll: true }); }catch(e){} }
-    askLauncher('hud', H_BAR).then(function(){ busy = false; layout(); });
+    askLauncher('hud', H_BAR).then(function(){ busy = false; layout(); measureWidth(); });
     setTimeout(function(){ busy = false; }, 400);
+    /* v2237 — 처음 한 줄 바를 켜면 런처 버전을 한 번 확인해, 구버전이면 곷 알려 줍니다 */
+    probeLauncher().then(function(L){
+      if(!L.ok || !L.ver || L.ver >= LVER_MIN || lverWarned) return;
+      lverWarned = true;
+      toast('위젯 런처가 구버전(v' + L.ver + ')입니다 — [⚙] → [🔄 런처 업데이트 확인]', 4400);
+    });
   }
 
   /* ── 바 화면만 닫기(창은 지정한 모드로 되돌림) — 영구 원복·잠깐 펼침·[미니]가 같은 길을 씀 ── */
@@ -726,6 +792,10 @@
   var elShowDl = document.getElementById('hcShowDl');
   var elShowMemo = document.getElementById('hcShowMemo');
   var elStart = document.getElementById('hcStart');
+  /* v2237 — 'PC 위젯 연결' 칸(런처 버전 · 업데이트 확인) */
+  var elLv = document.getElementById('hcLv');
+  var elLvTx = document.getElementById('hcLvTx');
+  var elLvBtn = document.getElementById('hcLvBtn');
   var backToHud = false;
 
   function cfgOpen(){ return !!(modal && !modal.hidden); }
@@ -788,15 +858,89 @@
     renderHold();
   }
 
+  /* ── v2237 — 설정 창의 'PC 위젯 연결' 칸 ── */
+  function renderLauncher(L){
+    L = L || LAUNCH;
+    if(!elLvTx) return;
+    if(!L.checked){
+      if(elLv) elLv.textContent = '확인 중';
+      elLvTx.textContent = '런처 연결을 확인하는 중…';
+      return;
+    }
+    if(!L.ok){
+      if(elLv) elLv.textContent = '미연결';
+      elLvTx.textContent = 'PC 위젯(똑똑수첩.bat)이 꺼져 있습니다 — 지금 창은 Edge 앱·브라우저라 창 최소화/숨기기는 안 됩니다';
+      return;
+    }
+    if(L.ver && L.ver < LVER_MIN){
+      if(elLv) elLv.textContent = 'v' + L.ver + ' 구버전';
+      elLvTx.textContent = '위젯 런처 v' + L.ver + ' (구버전) — [런처 업데이트 확인]을 누르면 새 판으로 갈아탑니다';
+      return;
+    }
+    if(elLv) elLv.textContent = 'v' + L.ver + ' 연결';
+    elLvTx.textContent = '런처 v' + L.ver + ' 연결됨 · 창 최소화·숨기기 사용 가능' +
+      (L.rgn ? ' · 타이틀바 잘라내기 적용' : '');
+  }
+
+  /* [🔄 런처 업데이트 확인] — 새 판이 있으면 위젯이 스스로 갈아탑니다 */
+  function refreshLauncher(){
+    if(!elLvBtn) return;
+    if(elLvBtn.disabled) return;
+    elLvBtn.disabled = true;
+    elLvBtn.textContent = '확인 중…';
+    function done(){
+      elLvBtn.disabled = false;
+      elLvBtn.textContent = '🔄 런처 업데이트 확인';
+    }
+    probeLauncher().then(function(L){
+      renderLauncher(L);
+      if(!L.ok){
+        toast('PC 위젯(똑똑수첩.bat)이 켜져 있어야 런처를 업데이트할 수 있습니다', 3400);
+        done();
+        return;
+      }
+      var before = L.ver;
+      postUpdateCheck().then(function(j){
+        if(!j || !j.ok){
+          toast('업데이트 확인을 보내지 못했습니다 — 트레이 아이콘 우클릭 → [업데이트 확인]', 3600);
+          done();
+          return;
+        }
+        /* 새 판이 있으면 위젯이 곷 새 런처로 다시 뜨며 창을 이어받습니다 — 최대 8초 지켜봅니다 */
+        var tries = 0;
+        (function step(){
+          tries++;
+          probeLauncher().then(function(L2){
+            if(L2.ok && L2.ver > before){
+              renderLauncher(L2);
+              toast('새 런처 v' + L2.ver + ' 로 갈아탔습니다', 3200);
+              done();
+              return;
+            }
+            if(tries < 8){ setTimeout(step, 1000); return; }
+            if(L.ver >= LVER_MIN) toast('이미 최신 런처(v' + L.ver + ')입니다', 2600);
+            else if(j.checking) toast('새 판을 받는 중입니다 — 잠시 뒤 다시 확인해 주세요', 3400);
+            else toast('새 판을 아직 찾지 못했습니다 — 트레이 아이콘 우클릭 → [업데이트 확인]', 3600);
+            done();
+          });
+        })();
+      });
+    });
+  }
+
   function openCfg(back){
     if(!modal) return;
     backToHud = !!back;
     CFG = readCfg();
+    if(CFG.userW) userW = CFG.userW;
     applyCfg();
     renderCfg();
+    renderLauncher(LAUNCH);
     modal.hidden = false;
     var first = modal.querySelector('#hcClose');
     if(first){ try{ first.focus({ preventScroll: true }); }catch(e){} }
+    /* v2237 — 설정을 열 때마다 런처 연결·버전을 새로 확인합니다(현장 진단) */
+    probeLauncher().then(function(L){ renderLauncher(L); });
   }
   function closeCfg(){
     if(!modal || modal.hidden) return;
@@ -817,7 +961,11 @@
     if(patch.start !== undefined) CFG.start = !!patch.start;
     if(patch.width !== undefined){
       var w = num(patch.width, W_MIN, W_MAX);
-      if(isFinite(w)) CFG.width = w;
+      if(isFinite(w)){
+        CFG.width = w;
+        CFG.userW = w;        /* v2237 — 설정에서 고른 폭이 곷 '내 폭'입니다 */
+        userW = w;
+      }
     }
     saveCfg();
     applyCfg();
@@ -883,8 +1031,10 @@
     var bReset = document.getElementById('hcReset');
     if(bClose) bClose.addEventListener('click', closeCfg);
     if(bDone) bDone.addEventListener('click', closeCfg);
+    if(elLvBtn) elLvBtn.addEventListener('click', function(e){ e.preventDefault(); refreshLauncher(); });
     if(bReset) bReset.addEventListener('click', function(){
       CFG = normCfg(DEF);
+      userW = 0;
       saveCfg(); applyCfg(); renderCfg(); paint();
       toast('슬림바를 기본값으로 되돌렸습니다');
     });
@@ -1068,17 +1218,84 @@
     });
   }
 
+  /* ══════════ v2237 — 런처가 살아 있는지·버전이 얼마인지 먼저 묻습니다 ══════════
+     · GET /win/state 는 런처 v88 부터 있는 길이고, 응답의 ver 가 지금 돌고 있는 런처 버전입니다.
+     · 이걸 보면 '브릿지가 없다(위젯·Edge 앱이 아니라 브라우저)' 와 '런처가 구버전'을 가릘 수 있습니다. */
+  function probeLauncher(){
+    return new Promise(function(resolve){
+      if(!window.fetch){ LAUNCH = { checked: true, ok: false, ver: 0, at: Date.now() }; resolve(LAUNCH); return; }
+      var ctrl = null;
+      try{ if(window.AbortController) ctrl = new AbortController(); }catch(e){ ctrl = null; }
+      var t = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 1400) : null;
+      var hdr = window.bridgeHeaders ? window.bridgeHeaders({}) : {};
+      var opt = { method: 'GET', headers: hdr, cache: 'no-store' };
+      if(ctrl) opt.signal = ctrl.signal;
+      fetch(STATE_URL, opt)
+        .then(function(res){ if(t) clearTimeout(t); return (res && res.ok) ? res.json() : null; })
+        .then(function(j){
+          if(j && j.ok){
+            LAUNCH = { checked: true, ok: true, ver: parseInt(j.ver, 10) || 0, at: Date.now(),
+                       mode: String(j.mode || ''), rgn: !!j.hudRgn, w32: !!j.w32 };
+          } else {
+            LAUNCH = { checked: true, ok: false, ver: 0, at: Date.now() };
+          }
+          resolve(LAUNCH);
+        })
+        .catch(function(){ if(t) clearTimeout(t); LAUNCH = { checked: true, ok: false, ver: 0, at: Date.now() }; resolve(LAUNCH); });
+    });
+  }
+
+  /* [🔄 런처 업데이트 확인] — 새 런처가 있으면 위젯이 스스로 갈아탑니다(화면은 그대로).
+     · v107+ : POST /win/update
+     · v98~v106 : GET /update-check  (같습니다 — 옛 런처도 이 길은 있습니다) */
+  function postUpdateCheck(){
+    if(!window.fetch) return Promise.resolve(null);
+    var hdr = window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' };
+    function once(url, opt){
+      return fetch(url, opt).then(function(res){
+        if(res && res.status === 404) return 'fallback';
+        if(!res || !res.ok) return null;
+        return res.json();
+      }).catch(function(){ return null; });
+    }
+    return once(UPD_URL, { method: 'POST', headers: hdr, body: '{}' }).then(function(j){
+      if(j === 'fallback') return once('http://127.0.0.1:47391' + '/update-check', { method: 'GET', headers: window.bridgeHeaders ? window.bridgeHeaders({}) : {} });
+      return j;
+    });
+  }
+
+  /* [—]·[✕] 가 실패한 이유를 가려 안내 — 거짓 '위젯에서만 됩니다' 를 없앱니다 */
+  function winFail(kind, why){
+    probeLauncher().then(function(L){
+      if(!L.ok){
+        toast('PC 위젯(똑똑수첩.bat) 창에서만 됩니다 — 지금 창은 Edge 앱/브라우저로 열려 있습니다', 3600);
+        return;
+      }
+      if(L.ver && L.ver < LVER_MIN){
+        toast('위젯 런처가 구버전(v' + L.ver + ')입니다 — [⚙] → [🔄 런처 업데이트 확인]을 눌러 주세요', 4400);
+        return;
+      }
+      var what = (kind === 'hide') ? '숨기기' : '최소화';
+      if(why === 'no-win32') toast('이 PC 는 보안 정책으로 창 제어가 막혀 ' + what + '를 할 수 없습니다', 3400);
+      else if(why === 'no-window') toast('위젯이 창을 다시 찾는 중입니다 — 잠시 뒤 다시 눌러 주소', 3000);
+      else toast('위젯이 ' + what + ' 요청을 받지 못했습니다 — 잠시 뒤 다시 눌러 주세요', 3000);
+    });
+  }
+
   /* ══════════ v2235 — 바 끝 [— 최소화] · [✕ 숨기기] (PC 위젯 런처 v105 전용) ══════════ */
-  function winPost(path, done){
-    if(!window.fetch){ toast('PC 위젯(앱)에서만 됩니다'); return; }
+  function winPost(path, kind){
+    if(!window.fetch){ winFail(kind); return; }
     var hdr = window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' })
                                    : { 'Content-Type': 'application/json' };
     try{
       fetch('http://127.0.0.1:47391' + path, { method: 'POST', headers: hdr, body: '{}' })
         .then(function(res){ return (res && res.ok) ? res.json() : null; })
-        .then(function(j){ if(!(j && j.ok)) toast(done || 'PC 위젯(앱)에서만 됩니다'); })
-        .catch(function(){ toast(done || 'PC 위젯(앱)에서만 됩니다'); });
-    }catch(e){ toast(done || 'PC 위젯(앱)에서만 됩니다'); }
+        .then(function(j){
+          if(j && j.ok){ if(j.ver) LAUNCH.ver = parseInt(j.ver, 10) || LAUNCH.ver; return; }
+          winFail(kind, (j && j.why) ? String(j.why) : '');
+        })
+        .catch(function(){ winFail(kind); });
+    }catch(e){ winFail(kind); }
   }
   var btnMin = document.getElementById('hbMin');
   var btnMax = document.getElementById('hbMax');
@@ -1086,7 +1303,7 @@
   /* [—] 창 내리기 — 아이콘을 더블클릭하면 다시 열립니다 */
   if(btnMin) btnMin.addEventListener('click', function(e){
     e.preventDefault();
-    winPost('/win/min', '최소화는 PC 위젯(앱)에서만 됩니다');
+    winPost('/win/min', 'min');
   });
   /* [□] 큰 창으로 — 슬림바·결과 패널을 닫고 전체 화면(860×760)으로 (v2236) */
   if(btnMax) btnMax.addEventListener('click', function(e){
@@ -1096,7 +1313,7 @@
   /* [✕] 창 숟기기 — 바탕화면 아이콘을 더블클릭하면 그대로 돌아웁니다 */
   if(btnHide) btnHide.addEventListener('click', function(e){
     e.preventDefault();
-    winPost('/win/hide', '숨기기는 PC 위젯(앱)에서만 됩니다');
+    winPost('/win/hide', 'hide');
   });
 
   /* ══════════ 타이틀바 없는 슬림바 창 옮기기 — POST /win/move {dx,dy} ══════════ */
@@ -1149,14 +1366,14 @@
   /* 창 폭이 바뀌면 이름표 접기/펴기를 다시 계산(켜 둔 바는 그대로) */
   window.addEventListener('resize', function(){
     clearTimeout(rzT);
-    rzT = setTimeout(function(){ if(on) layout(); }, 150);
+    rzT = setTimeout(function(){ if(on){ measureWidth(); layout(); } }, 150);
   });
 
   /* 메모·발송 마감이 다른 창에서 바뀌면 바의 숫자도 같이 */
   window.addEventListener('storage', function(e){
     if(!on) return;
     if(!e || !e.key || e.key === MEMO_KEY || e.key === DL_KEY || e.key === CFG_KEY){
-      if(e && e.key === CFG_KEY) CFG = readCfg();
+      if(e && e.key === CFG_KEY){ CFG = readCfg(); if(CFG.userW) userW = CFG.userW; }
       applyCfg();
       paint();
     }
@@ -1177,7 +1394,7 @@
         h: Math.round(bar.getBoundingClientRect().height),
         drop: dropOn, dropKind: dropKind, dropCode: dropCode, dropH: dropH,
         cfg: { showDl: CFG.showDl, showMemo: CFG.showMemo, btns: CFG.btns.slice(),
-               width: CFG.width, start: CFG.start },
+               width: CFG.width, userW: hudWidth(), start: CFG.start },
         shown: (function(){
           var out = [], i, b;
           for(i = 0; i < BTNS.length; i++){ b = BTNS[i].el; if(b && !b.hidden && b.offsetWidth > 0) out.push(BTNS[i].id); }
@@ -1204,6 +1421,11 @@
     dropClose: closeDrop,
     dropState: function(){
       return { on: dropOn, kind: dropKind, code: dropCode, cap: dropCap, base: dropBase, cp: dropCp, h: dropH };
-    }
+    },
+    /* v2237 — 런처 진단(Playwright·현장 확인용) */
+    launcher: function(L){ if(L) renderLauncher(L); return LAUNCH; },
+    probe: probeLauncher,
+    refresh: refreshLauncher,
+    userW: function(){ return hudWidth(); }
   };
 })();
