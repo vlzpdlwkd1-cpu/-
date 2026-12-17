@@ -438,6 +438,20 @@
 #      · 고침 ③ 슬림바 폭 상한 900 → 1150, 기본 820 → 960(웹 v2241 과 같은 값).
 #      · GET /win/state 에 "topmost":true|false 를 더했습니다.
 #      · .bat 은 v109 그대로(투명 클린) — 이 파일과 launcher-version.json 의 ps1sha256 만 바뀝니다.
+#  · 런처 v112 (웹 v2242) — [✕] 숨기기에 남던 하얀 빈 사각형을 없앱니다
+#      · 승규 님 12-17 사진: 슬림바 [✕](POST /win/hide)를 누르면 창이 완전히 사라지지 않고
+#        화면에 하얀 빈 사각형 잔상이 남았습니다(창은 숨어 있는데 Edge/DWM 이 마지막 프레임을 계속 그림).
+#      · 원인: Hide-Calc 가 창 영역(SetWindowRgn 으로 위쪽을 잘라낸 상태)과 HWND_TOPMOST 를
+#        그대로 둔 채 ShowWindow(SW_HIDE) 만 불렀고, 0.8초 감시 타이머가 숨은 창에 다시
+#        SetWindowRgn · SetWindowPos(TOPMOST) 를 걸어 그 표면을 계속 되살렸습니다.
+#      · 고침 ① Hide-Calc 순서 — ① 숨김 표식을 먼저 ② 자리 저장 ③ Set-CalcWindowRgn -on $false
+#        ④ SetWindowPos(HWND_NOTOPMOST + SWP_HIDEWINDOW) ⑤ ShowWindow(SW_HIDE) + DwmFlush.
+#      · 고침 ② 감시 타이머 가드 — $script:calcHidden 이거나 IsWindowVisible 이 false 인 동안에는
+#        Set-CalcWindowRgn 도 SetWindowPos(HWND_TOPMOST) 도 부르지 않습니다.
+#      · 고침 ③ 다시 열 때(Show-Calc · 아이콘 더블클릭) — 바 모드였으면 창 영역과 [📌] 항상 위를 복원.
+#      · 웹 v2242 는 판 번호(서비스워커 캐시)만 올렸습니다 — 화면은 v2241 과 같고, 앱 정보 카드의
+#        '이번 버전에 담긴 것'만 이번 고침으로 갈아 끼우고 숨기기가 실제로 동작하는 런처 v112 를 받도록 합니다.
+#        .bat 은 v109 그대로입니다.
 #  이 파일(launcher/mini.ps1)이 위젯의 원본입니다. 똑똑수첩.bat(= 똑똑수첩_미니창.bat · 엔지봇_미니창.bat · 만능계산기_미니창.bat)은 이 파일을 내려받아 실행하는 얇은 런처입니다.
 #  (수정 → build_launcher.py 실행 → .bat 다시 생성)
 # ══════════════════════════════════════════════════════════════════════
@@ -500,7 +514,7 @@ trap {
 # ── 자동 업데이트 설정 ────────────────────────────────────────────────
 #  · 런처(이 .bat) 버전입니다. .bat 을 새로 배포할 때마다 1씩 올리고,
 #    calc/launcher-version.json 의 version 과 같은 값으로 맞춥니다.
-$script:LauncherVer = 111
+$script:LauncherVer = 112
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -650,6 +664,7 @@ public class W32 {
   [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr hRgn, bool redraw);
   [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
   [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int vKey);
+  [DllImport("dwmapi.dll")] public static extern int DwmFlush();
   [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int left, int top, int right, int bottom);
   [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr obj);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
@@ -708,6 +723,8 @@ public class W32 {
   $SWP_NOMOVE     = 0x0002
   $SWP_NOZORDER   = 0x0004
   $SWP_NOACTIVATE = 0x0010
+  # v112 — 숨길 때 '이 창은 그리지 마라'를 DWM 에게 함께 알립니다(SWP_HIDEWINDOW)
+  $SWP_HIDEWINDOW = 0x0080
   $SW_HIDE        = 0
   $SW_SHOW        = 5
   $SW_RESTORE     = 9
@@ -753,6 +770,8 @@ public class W32 {
   $script:dragOffY = 0
   # v111 — 지금 슬림바에 HWND_TOPMOST 가 걸려 있는지(감시·상태 응답용)
   $script:hudTopApplied = $false
+  # v112 — 감시 타이머가 '숨은 창'을 건너뛰고 있는지(다시 떴을 때 한 번만 알기 위한 표식)
+  $script:hudWatchSkip = $false
   $script:bridgeRetryLeft = 0
   $script:bridgeSpin = 0
   $script:lastBridgeErr = ''
@@ -5685,7 +5704,8 @@ if (-not $ok) {
   function Show-Calc {
     # 이미 열려 있는 창은 위치를 건드리지 않고 보이기만 합니다.
     #  (새 창을 여는 Start-CalcWindow 안에서만 초기 위치를 잡습니다)
-    if (-not (Test-OwnCalcAlive)) {
+    $reused = [bool](Test-OwnCalcAlive)     # v112 — 숨겼던 그 창을 다시 쓰는지(새로 여는지)
+    if (-not $reused) {
       $script:hWnd = [IntPtr]::Zero
       $script:calcOpen = $false
       $ok = $false
@@ -5700,6 +5720,16 @@ if (-not $ok) {
     Bring-CalcFront
     $script:calcHidden = $false     # v96 — 다시 열었으니 '숨김' 표식을 풉니다
     $script:shown = $true
+    # ── v112 — 숨길 때 풀어 둔 슬림바 상태를 그대로 되살립니다 ──────────────────────
+    #  · Hide-Calc 이 창 영역(SetWindowRgn)을 풀고 HWND_NOTOPMOST 로 내려 두었습니다.
+    #    바 모드(hud)였던 창을 다시 열면 '아래쪽 웹 영역만' 남기게 영역을 다시 잡고,
+    #    [📌] 항상 위가 켜져 있었으면 그 상태도 그대로 걸어 둡니다.
+    #  · 새로 연 창(Start-CalcWindow)에는 적용하지 않습니다 — 그 창은 자기 크기로 새로 뜹니다.
+    if ($reused -and $script:hudOn -and $script:hasW32) {
+      try { [void](Set-CalcWindowRgn -on $true) } catch { }
+      if ($script:hudTopMost) { try { [void](Apply-HudTopMost -on $true) } catch { } }
+      else { try { [void](Apply-HudTopMost -on $false) } catch { } }
+    }
     Write-Log ('계산기 창 표시 handle=' + $script:hWnd)
   }
 
@@ -5711,17 +5741,33 @@ if (-not $ok) {
       Write-Log '숨기기는 Win32 없이 지원하지 않습니다(창 유지)'
       return
     }
-    if ($script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
-      Save-WinPos          # 숨기기 전에 지금 자리·크기를 남깁니다(v72)
-      try { [void][W32]::ShowWindow($script:hWnd, $SW_HIDE) } catch { }        # SW_HIDE
-    }
-    # v96 — '내가 숨겼다'를 남깁니다. 이 표식이 없으면 감시 타이머가 숨김을 'X 로 닫음'으로
-    #        오해하고 1.6초 뒤 Close-All(아이콘·Edge까지 종료)을 불러 아이콘이 사라졌습니다.
-    $script:calcHidden = $true
+    $alive = ($script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd))
+    # ── v112 — [✕] 숨기기에 하얀 빈 사각형이 남던 문제(승규 님 12-17 사진) ───────────
+    #  · 예전: 창 영역(SetWindowRgn 으로 위쪽을 잘라낸 상태)과 HWND_TOPMOST 를 그대로 둔 채
+    #    ShowWindow(SW_HIDE) 만 불렀습니다. 그러면 Edge(DWM)가 마지막으로 합성해 둔 '창 전체'
+    #    표면이 화면에 하얀 사각형으로 남고, 0.8초 감시 타이머가 숨은 창에 다시 SetWindowRgn ·
+    #    SetWindowPos(TOPMOST) 를 걸어 그 표면을 계속 되살렸습니다.
+    #  · 지금은 순서를 지킵니다 — ① 표식을 먼저(감시 경쟁 방지) ② 자리 저장 ③ 영역 해제
+    #    ④ SWP_HIDEWINDOW + HWND_NOTOPMOST ⑤ SW_HIDE + DwmFlush(남은 합성 표면 비우기).
+    #  · v96 — '내가 숨겼다'를 남깁니다. 이 표식이 없으면 감시 타이머가 숨김을 'X 로 닫음'으로
+    #    오해하고 1.6초 뒤 Close-All(아이콘·Edge까지 종료)을 불러 아이콘이 사라졌습니다.
+    $script:calcHidden = $true          # ① 감시 타이머가 먼저 '숨김'을 보게 표식을 먼저 세웁니다
     $script:shown = $false
+    try { Stop-HudDrag } catch { }      # 끌던 중이었으면 멈춥니다(숨은 창을 끌지 않음)
+    if ($alive) {
+      try { Save-WinPos } catch { }                                    # ② 숨기기 전에 지금 자리·크기
+      try { [void](Set-CalcWindowRgn -on $false) } catch { }            # ③ 잘라내기 영역을 풉니다
+      try {                                                             # ④ DWM 에게 '안 그린다'를 알림
+        [void][W32]::SetWindowPos($script:hWnd, $HWND_NOTOPMOST, 0, 0, 0, 0,
+          ($SWP_HIDEWINDOW -bor $SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE))
+        $script:hudTopApplied = $false
+      } catch { }
+      try { [void][W32]::ShowWindow($script:hWnd, $SW_HIDE) } catch { }  # ⑤ SW_HIDE
+      try { [void][W32]::DwmFlush() } catch { }
+    }
     try { $script:note.TopMost = $script:topMostIcon } catch { }
     Assert-IconAlive -Why '숨기기'
-    Write-Log '계산기 창 숨김(아이콘만 남김)'
+    Write-Log '계산기 창 숨김(아이콘만 남김 · 창 영역 원복 · NOTOPMOST)'
     # 진단 — 숨긴 직후 창 핸들이 무효가 되는 PC 가 있습니다(그래도 아이콘은 유지합니다)
     try {
       if ($script:hWnd -ne [IntPtr]::Zero -and -not [W32]::IsWindow($script:hWnd)) {
@@ -7633,18 +7679,28 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         # v107 — 슬림바 창 영역(타이틀바 잘라내기)을 계속 지켜봅니다.
         #  · Edge/DWM 이 프레임을 다시 그리고, 창을 옮기거나 최소화에서 되돌리면 영역이 풀리는 PC 가 있습니다.
         #  · 0.8초 감시 주기마다 화면을 다시 칠하지 않고(redraw=false) 영역만 다시 잡습니다 — 깜빡임 없음.
-        if ($script:hudOn -and $script:hasW32) {
-          try { [void](Set-CalcWindowRgn -on $true -redraw $false -quiet) } catch { }
-          # v111 — 슬림바 [📌] 가 켜져 있으면 0.8초마다 다시 맨 앞으로 고정합니다.
-          #  · eZone·전산 창을 클릭해 z 순서가 바뀌어도 32px 바는 그대로 위에 있습니다.
-          #  · SWP_NOACTIVATE — 입력 초점은 건드리지 않습니다(전산 창에 그대로 타이핑).
-          if ($script:hudTopMost -and -not $script:dragOn) {
-            if (-not $script:hudTopApplied) { [void](Apply-HudTopMost -on $true) }
-            else {
-              try {
-                [void][W32]::SetWindowPos($script:hWnd, $HWND_TOPMOST, 0, 0, 0, 0,
-                  ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE))
-              } catch { }
+        # v112 — 숨긴 창(calcHidden)이나 화면에 없는 창(IsWindowVisible=false)에는 절대 손대지 않습니다.
+        #  · 숨은 창에 SetWindowRgn · SetWindowPos(TOPMOST) 를 걸면 DWM 이 마지막 프레임을 다시 합성해
+        #    하얀 빈 사각형이 화면에 남았습니다(승규 님 12-17 사진). 그동안은 그냥 건너뜁니다.
+        if ($script:hudOn -and $script:hasW32 -and -not $script:calcHidden -and -not $script:closing
+            -and $script:hWnd -ne [IntPtr]::Zero) {
+          $hudVisible = $false
+          try { $hudVisible = [bool][W32]::IsWindowVisible($script:hWnd) } catch { $hudVisible = $false }
+          if (-not $hudVisible) { $script:hudWatchSkip = $true }
+          if ($hudVisible) {
+            if ($script:hudWatchSkip) { $script:hudWatchSkip = $false }   # 다시 떴습니다 — 감시 재개
+            try { [void](Set-CalcWindowRgn -on $true -redraw $false -quiet) } catch { }
+            # v111 — 슬림바 [📌] 가 켜져 있으면 0.8초마다 다시 맨 앞으로 고정합니다.
+            #  · eZone·전산 창을 클릭해 z 순서가 바뀌어도 32px 바는 그대로 위에 있습니다.
+            #  · SWP_NOACTIVATE — 입력 초점은 건드리지 않습니다(전산 창에 그대로 타이핑).
+            if ($script:hudTopMost -and -not $script:dragOn) {
+              if (-not $script:hudTopApplied) { [void](Apply-HudTopMost -on $true) }
+              else {
+                try {
+                  [void][W32]::SetWindowPos($script:hWnd, $HWND_TOPMOST, 0, 0, 0, 0,
+                    ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE))
+                } catch { }
+              }
             }
           }
         }
