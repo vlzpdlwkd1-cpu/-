@@ -39,7 +39,9 @@
       t.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     Object.keys(pages).forEach(k => pages[k].classList.toggle('on', k === name));
-    document.body.classList.toggle('wide', name !== 'calc');
+    document.body.classList.toggle('wide', name !== 'calc' || (window.__spWide ? !!window.__spWide() : false));
+    /* v2231 — PC 2분할 작업대: 왼쪽 탭이 바뀌어도 오른쪽 고정 패널을 유지합니다. */
+    if(window.__spSync){ try{ window.__spSync(name); }catch(e){} }
     /* v2.2.20 — 개인 MBO 로 들어오면서 'SNPS 목표 칸으로' 요청이 있으면 그 칸을 엽니다 */
     if(name === 'mbo' && window.__mboSubWant && window.__mboSubPick){
       const want = window.__mboSubWant;

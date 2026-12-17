@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2230';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2231';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,12 +12,12 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.30 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.31 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '📱 [09 유심 각인]이 04 유용한 정보 안에서 상단 메뉴로 나왔습니다 — 유심트레이 각인 4글자(FGCA 등)를 넣으면 모델이 바로 나옵니다',
-    '🧩 IMEI CLOUD FAIL에 Check eSE Restricted Mode**** 항목을 추가했습니다 — 원인은 NFC 안테나·eSE 영역 접촉이고, 조치는 NFC 안테나·모듈 체결 점검 후 재시도입니다',
-    '🔎 Ctrl+K 통합검색에서 유심·각인·FGCA 같은 말로 09 탭을 바로 열 수 있습니다'
+    '🖥️ [◫ 2분할] — PC에서 왼쪽에 지금 보는 탭, 오른쪽에 00 메모장·04 응대 멘트·03 발송 중 하나를 고정해 나란히 봅니다',
+    '↔️ 가운데 ⋮ 를 끌면 좌우 비율이 35~65% 사이에서 바뀌고, 켜짐·오른쪽 화면·비율은 이 기기에 저장됩니다',
+    '📱 창 폭 720px 미만(폰·미니창)에서는 단추가 숨고 예전 1단 화면 그대로입니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');

@@ -6536,3 +6536,94 @@ button.mk-chip{font:inherit}
   .csa-seg-b{font-size:9.4px}
   .csa-chip{font-size:9.4px;height:23px;padding:0 5px}
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2231 · PC 2분할 작업대 — 왼쪽 메인(지금 보는 탭) + 가운데 구분선 + 오른쪽 고정 패널
+   · 화면 묶음(.pages)은 1단일 때 예전과 똑같은 세로 flex 입니다(구조·높이 계산 그대로).
+   · body.split-on 이 붙으면 그때만 grid 로 바뀌어 두 패널을 나란히 놓습니다.
+   · 오른쪽 패널 페이지에는 JS 가 .sp-right, 왼쪽에는 .sp-left 를 붙입니다(둘 다 .sp-pane).
+   · 720px 미만(폰·미니창)에서는 머리의 [◫ 2분할] 단추가 숨고, 저장된 켜짐 상태도 무시됩니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+.pages{flex:1 1 auto;min-height:0;min-width:0;display:flex;flex-direction:column}
+
+/* ── 머리 [◫ 2분할] 토글 ── */
+.ub.sp-btn{color:var(--accent);border-color:rgba(30,86,196,.26);
+  background:linear-gradient(180deg,#FFFFFF,#F1F7FF);box-shadow:0 1px 2px rgba(24,52,110,.05)}
+.ub.sp-btn:hover{background:var(--accent-soft)}
+.ub.sp-btn:active{background:rgba(30,86,196,.16)}
+.ub.sp-btn.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;
+  border-color:rgba(30,86,196,.55);box-shadow:0 3px 9px -7px rgba(30,86,196,.95)}
+@media (max-width:719.98px){ .ub.sp-btn{display:none!important} }
+
+/* ── 오른쪽 고정 미니 바 · 가운데 구분선 (분할이 켜졌을 때만 보임) ── */
+.spbar{display:none;align-items:center;gap:4px;min-width:0;overflow:hidden;
+  padding:3px;margin:0 0 6px;border-radius:12px;
+  background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.92);box-shadow:var(--shadow)}
+body.split-on .spbar{display:flex;grid-column:3;grid-row:1}
+.spbar-lb{flex:none;padding:0 4px;font-size:9.5px;font-weight:900;color:var(--ink-faint);
+  letter-spacing:-.03em;white-space:nowrap}
+.spb{flex:0 1 auto;min-width:0;height:26px;padding:0 8px;border-radius:8px;border:1px solid transparent;
+  background:transparent;color:var(--ink-dim);font:inherit;font-size:10.5px;font-weight:800;
+  letter-spacing:-.02em;white-space:nowrap;display:inline-flex;align-items:center;gap:3px;
+  overflow:hidden;text-overflow:ellipsis;transition:background .14s,color .14s,transform .06s}
+.spb .spb-no{flex:none;font-size:9px;font-weight:900;color:var(--ink-faint);opacity:.85}
+.spb:hover{background:var(--accent-soft)}
+.spb:active{transform:scale(.98)}
+.spb.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;
+  border-color:rgba(30,86,196,.55);box-shadow:0 5px 12px -9px rgba(30,86,196,.95)}
+.spb.on .spb-no{color:rgba(255,255,255,.78)}
+.spbar-msg{flex:1 1 auto;min-width:0;font-size:9.5px;font-weight:800;color:var(--accent);
+  text-align:right;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  opacity:0;transition:opacity .2s ease}
+.spbar-msg.show{opacity:1}
+.sp-x{flex:none;width:24px;height:24px;padding:0;border:0;border-radius:7px;background:transparent;
+  color:var(--ink-faint);font:inherit;font-size:11px;font-weight:900;line-height:1}
+.sp-x:hover{background:var(--accent-soft);color:var(--accent)}
+.sp-x:active{background:rgba(30,86,196,.16)}
+
+.spgrip{display:none;position:relative;grid-column:2;grid-row:1/span 2;align-self:stretch;
+  align-items:center;justify-content:center;cursor:col-resize;touch-action:none;
+  -webkit-user-select:none;user-select:none}
+.spgrip::before{content:"";position:absolute;top:2px;bottom:2px;left:calc(50% - .5px);width:1px;
+  background:rgba(30,86,196,.18)}
+body.split-on .spgrip{display:flex}
+.spgrip span{display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:42px;border-radius:9px;background:#fff;border:1px solid rgba(30,86,196,.34);
+  box-shadow:0 2px 8px -4px rgba(24,52,110,.6);font-size:13px;font-weight:900;line-height:1;
+  letter-spacing:0;color:var(--accent);transition:background .14s,border-color .14s}
+.spgrip:hover span,.spgrip:focus-visible span{background:#EAF2FC;border-color:rgba(30,86,196,.45)}
+.spgrip:focus-visible{outline:none}
+body.sp-dragging{cursor:col-resize}
+body.sp-dragging .spgrip span{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ── 2분할 격자 — 왼쪽 1fr · 구분선 10px · 오른쪽 1fr (비율은 --sp-a/--sp-b) ── */
+body.split-on .pages{display:grid;
+  grid-template-columns:calc((100% - 10px) * var(--sp-a,.5)) 10px calc((100% - 10px) * var(--sp-b,.5));
+  grid-template-rows:auto minmax(0,1fr);min-height:0;min-width:0;overflow:hidden}
+
+/* 1단에서 쓰던 .on 표시는 그대로 두고, 분할 중에는 두 페인지만 보이게 합니다 */
+body.split-on .pages > .page{display:none!important;grid-column:1;grid-row:1/span 2;
+  min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin}
+body.split-on .pages > .page.on.sp-left,
+body.split-on .pages > .page.on.sp-right{display:flex!important}
+body.split-on .pages > .page.on.sch.sp-left,
+body.split-on .pages > .page.on.sch.sp-right{display:block!important}
+
+/* 오른쪽 고정 패널 — 살짝 도드라지는 판 + 왼쪽 경계 */
+body.split-on .pages > .page.sp-right{grid-column:3;grid-row:2;
+  background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.86);border-radius:14px;
+  padding-top:3px}
+/* 오른쪽 04 응대 멘트는 하위 메뉴 칩 줄을 접어 본문에 자리를 줍니다 */
+body.split-on .pages > .page.sp-right .itabs,
+body.split-on #page-info.sp-right .itabs{display:none!important}
+
+/* 좌우 패널 안에서 좁아지는 만큼만 폭을 줄입니다(창 폭 기준 미디어쿼리는 그대로) */
+body.split-on .pages > .page.sp-pane .memo-wrap > .snps-head{flex-wrap:wrap;row-gap:2px}
+body.split-on .pages > .page.sp-pane .memo-bar{flex-wrap:wrap;row-gap:5px}
+body.split-on .pages > .page.sp-pane .memo-bar .msearch{flex:1 1 150px;min-width:0}
+body.split-on .pages > .page.sp-pane .memo-side{flex:0 0 clamp(150px,38%,240px);width:auto;max-width:none;min-width:0}
+body.split-on .pages > .page.sp-pane .memo-folder .mf-note{display:none}
+body.split-on #page-memo.sp-pane .memo-chips{flex-wrap:wrap;row-gap:4px;overflow-x:hidden}
+/* 03 발송 스케줄 — 창이 넓어도 페인 폭에서는 한 줄로(두 칸이 짜부라지지 않게) */
+body.split-on .pages > .page.sp-pane .sch-grid{grid-template-columns:minmax(0,1fr)}
