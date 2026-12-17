@@ -371,6 +371,25 @@
 #      · GET /win/state 에 "hudRgn":true|false 를 더했습니다(현장에서 영역이 잡혔는지 바로 확인).
 #      · 웹(v2236): 검색창에 모델명을 '치는 순간'(Enter 없이) 결과 패널 · 바 끝 [—] [□] [✕] 세 단추.
 #      · .bat 은 v102 그대로(투명 클린). 이 파일과 launcher-version.json 의 ps1sha256 만 바뀝니다.
+#  · 런처 v107 (웹 v2237) — '껐다 켜면 바로 새 판' · 창 영역이 풀리지 않게 · 바 자리 기억
+#      · [원인] 승규 님 제보(12-17): "새로고침도 하고 껐다 켜고 다 해봤는데도" ① 바의 [✕] 를 누르면
+#        '숨기기는 PC 위젯(앱)에서만 됩니다' 가 뜨고 ② 위 타이틀바가 두 줄로 남아 eZone 메뉴를 가립니다.
+#        — 위젯은 켜져 있고 화면(웹)도 최신인데, 돌고 있는 런처가 v104 이하(=/win/hide·SetWindowRgn 없음)였습니다.
+#        그런데 바탕화면 아이콘을 다시 눌러도 옛 위젯이 트레이에 살아 Mutex 를 쥐고 있어
+#        새 .bat 이 아무리 최신 mini.ps1 을 받아 와도 '이미 실행 중'으로 끝나 버렸습니다.
+#      · 고침 ① '구버전 위젯 갈아타기' — 새로 실행한 런처가 GET /ping 으로 떠 있는 위젯의 버전을 읽어,
+#        그 값이 내 버전보다 낮으면(양성 확인) 옛 위젯 프로세스만 정리하고 Mutex 를 이어받습니다.
+#        이제 위젯을 껐다 켜면(아이콘·.bat 더블클릭) 곧바로 최신 런처로 뜹니다.
+#      · 고침 ② 첫 자동 업데이트 확인을 1.2초 → 0.7초로 앞당기고, 남아 있던 '방금 업데이트' 표시가
+#        지금 버전보다 높을 때는 건너뛰지 않습니다(옛 판이 표시만 물고 30분을 기다리던 길 차단).
+#      · 고침 ③ POST /win/update — 웹 [⚙] 안의 [🔄 런처 업데이트 확인] 단추가 부릅니다(강제 확인).
+#      · 고침 ④ 창 영역(SetWindowRgn)을 0.8초 감시 때마다 다시 잡습니다(깜빡임 없는 redraw=false).
+#        창을 끌거나 크기가 바뀐 직후에도 다시 잡습니다 — Edge/DWM 이 프레임을 다시 그려도 한 줄 유지.
+#      · 고침 ⑤ 결과 패널(높이 220·420)이 열린 채 저장된 자리로 돌아와 바가 위로 밀리던 문제 —
+#        이제 '바 높이일 때의 자리'만 winpos-hud.txt 에 남기고, 바는 늘 그 자리로 돌아옵니다.
+#      · 고침 ⑥ /win/min · /win/hide 가 실패하면 이유(no-win32·no-window)를 응답에 담아,
+#        웹이 '구버전/위젯 꺼짐/잠시 뒤 다시'를 구분해 안내합니다.
+#      · .bat 은 v102 그대로(투명 클린). 이 파일과 launcher-version.json 의 ps1sha256 만 바뀝니다.
 #  이 파일(launcher/mini.ps1)이 위젯의 원본입니다. 똑똑수첩.bat(= 똑똑수첩_미니창.bat · 엔지봇_미니창.bat · 만능계산기_미니창.bat)은 이 파일을 내려받아 실행하는 얇은 런처입니다.
 #  (수정 → build_launcher.py 실행 → .bat 다시 생성)
 # ══════════════════════════════════════════════════════════════════════
@@ -381,7 +400,7 @@ $script:LogPath = Join-Path $env:TEMP 'sangrok-calc-mini.log'
 # ── 자동 업데이트 설정 ────────────────────────────────────────────────
 #  · 런처(이 .bat) 버전입니다. .bat 을 새로 배포할 때마다 1씩 올리고,
 #    calc/launcher-version.json 의 version 과 같은 값으로 맞춥니다.
-$script:LauncherVer = 106
+$script:LauncherVer = 107
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 #  · v93 — 로컬 브릿지(127.0.0.1:47391) 잠금용 토큰과, 브릿지를 부를 수 있는 출처 목록
 #    (아래 Get-BridgeToken · Test-BridgeOrigin 에서 채우고 씁니다)
@@ -543,6 +562,10 @@ public class W32 {
   $script:hudBaseStyle = 0
   # v106 — 창 영역(SetWindowRgn)을 '화면만' 으로 잠가 두었는지(나올 때 전체로 되돌립니다).
   $script:hudRgnOn = $false
+  # v107 — '바 높이일 때'의 창 자리. 결과 패널(높이 220·420)이 열린 채 창을 옮기거나 감시 타이머가
+  #        저장해도 이 값은 건드리지 않습니다 — Esc·검색어 삭제로 돌아올 때 바가 원래 자리에 그대로 섭니다.
+  $script:HudBarRect = $null
+  $script:HudBarPhysH = 0
   $script:bridgeRetryLeft = 0
   $script:bridgeSpin = 0
   $script:lastBridgeErr = ''
@@ -703,6 +726,30 @@ public class W32 {
     return $killed.Count
   }
 
+  # ── v107 — 떠 있는 위젯의 '런처 버전' 읽기 (GET /ping — 토큰 필요 없음) ──────
+  #  · 위젯이 이미 돌고 있으면 우리 브릿지(127.0.0.1:47391)가 버전을 답합니다.
+  #  · 새로 실행한 런처가 이 값보다 새 버전일 때만 옛 위젯을 정리하고 갈아탑니다(양성 확인).
+  #  · 응답이 없으면 0 — 이때는 절대 건드리지 않습니다(정상 동작 중인 위젯을 끄지 않게).
+  function Get-RunningWidgetVer {
+    try {
+      $req = [Net.HttpWebRequest]::Create('http://127.0.0.1:47391/ping')
+      $req.Method = 'GET'
+      $req.Timeout = 900
+      $req.ReadWriteTimeout = 900
+      $req.UserAgent = 'ToktokSucheopLauncher'
+      try { $req.Proxy = $null } catch { }        # 127.0.0.1 은 프록시를 타지 않습니다
+      $resp = $req.GetResponse()
+      $json = ''
+      try {
+        $sr = New-Object IO.StreamReader($resp.GetResponseStream(), [Text.Encoding]::UTF8)
+        try { $json = $sr.ReadToEnd() } finally { $sr.Close() }
+      } finally { $resp.Close() }
+      $m = [regex]::Match([string]$json, '"ver"\s*:\s*(\d+)')
+      if ($m.Success) { return [int]$m.Groups[1].Value }
+    } catch { }
+    return 0
+  }
+
   # ── 중복 실행 판정 — 위젯을 그리기 전에 한 번 ─────────────────────
   $script:duplicateRun = $false
   try {
@@ -715,6 +762,21 @@ public class W32 {
         [void](Stop-OtherWidgetProcess)
         Start-Sleep -Milliseconds 400
         if (Get-SingleInstanceMutex -TimeoutMs 2000) { $script:restartRun = $true }
+      }
+    }
+    # v107 — '껏다 켜도 옛 화면'의 원인: 트레이에 살아 있는 옛 위젯이 Mutex 를 쥐고 있으면 새 .bat 이
+    #   아무리 최신 mini.ps1 을 받아 와도 '이미 실행 중'으로 끝나 버렸습니다(승규 님 12-17 제보).
+    #   → 지금 실행한 런처가 떠 있는 위젯보다 새 버전일 때만(양성 확인) 옛 위젯만 정리하고 이어받습니다.
+    if (-not $script:MutexHeld -and -not $script:restartRun) {
+      $runningVer = 0
+      try { $runningVer = [int](Get-RunningWidgetVer) } catch { $runningVer = 0 }
+      if ($runningVer -gt 0 -and $runningVer -lt [int]$script:LauncherVer) {
+        Write-Log ('떠 있는 위젯이 구버전(v' + $runningVer + ')입니다 — 새 런처(v' + $script:LauncherVer + ')로 갈아탑니다')
+        try { [void](Stop-OtherWidgetProcess) } catch { }
+        Start-Sleep -Milliseconds 600
+        if (Get-SingleInstanceMutex -TimeoutMs 3000) { $script:restartRun = $true }
+      } elseif ($runningVer -gt 0) {
+        Write-Log ('떠 있는 위젯 v' + $runningVer + ' 은(는) 지금 런처 v' + $script:LauncherVer + ' 과 같거나 새 판입니다 — 그대로 둡니다')
       }
     }
     if (-not $script:MutexHeld) {
@@ -1597,9 +1659,18 @@ catch {
     try {
       $flag = [string]([Environment]::GetEnvironmentVariable($script:UpdateSkipEnv))
       if (-not [string]::IsNullOrEmpty($flag)) {
-        Write-Log ('방금 업데이트로 다시 시작했습니다(표시: ' + $flag + ') — 이번에는 확인을 건너뜁니다')
+        # v107 — 이 표시는 '방금 이 버전으로 갈아탔다'는 증거입니다. 지금 버전이 그 값보다 낮다면
+        #   표시만 남고 실제 업데이트는 안 된 것입니다(옛 위젯이 롤백되었거나 표시가 지워지지 않은 경우) —
+        #   그때는 건너뛰지 않고 바로 확인합니다. 이게 '껐다 켜도 30분을 기다리는' 길막이었습니다.
+        $fv = 0
+        [void][int]::TryParse($flag, [ref]$fv)
+        if ($fv -le [int]$script:LauncherVer) {
+          Write-Log ('방금 업데이트로 다시 시작했습니다(표시: ' + $flag + ') — 이번에는 확인을 건너뜁니다')
+          try { [Environment]::SetEnvironmentVariable($script:UpdateSkipEnv, '') } catch { }
+          return $true
+        }
+        Write-Log ('남아 있던 업데이트 표시(' + $flag + ')가 지금 v' + $script:LauncherVer + ' 보다 높습니다 — 바로 확인합니다')
         try { [Environment]::SetEnvironmentVariable($script:UpdateSkipEnv, '') } catch { }
-        return $true
       }
     } catch { }
     try {
@@ -2230,8 +2301,10 @@ if (-not $ok) {
   #  · 높이가 바뀌면(결과 패널 32 ↔ 220·420) MoveWindow 직후 다시 불러 새 높이로 갱신합니다.
   #  · -on $false 는 영역을 0(창 전체)으로 되돌립니다 — 나갈 때 창 모양이 100% 원래대로.
   #  · Win32 를 못 쓰는 PC(사내 보안으로 Add-Type 차단)에서는 그냥 넘어갑니다(동작은 그대로).
+  #  v107 — $redraw=$false 는 화면을 다시 칠하지 않고 영역만 다시 잡는 길입니다(0.8초 감시용 — 깜빡임 없음).
+  #         $quiet=$true 는 같은 성공을 매번 로그에 남기지 않습니다(감시 타이머 소음 방지).
   function Set-CalcWindowRgn {
-    param([bool]$on)
+    param([bool]$on, [bool]$redraw = $true, [bool]$quiet = $false)
     if (-not $script:hasW32) { return $false }
     if ($null -eq $script:hWnd -or $script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return $false }
     try {
@@ -2257,7 +2330,8 @@ if (-not $ok) {
       if ($ox -lt 0 -or $oy -lt 0 -or $ox -gt 240 -or $oy -gt 240) { return $false }
       $hRgn = [W32]::CreateRectRgn($ox, $oy, ($ox + $cw), ($oy + $ch))
       if ([IntPtr]::Zero.Equals($hRgn)) { return $false }
-      $set = [W32]::SetWindowRgn($script:hWnd, $hRgn, $true)
+      if ($redraw) { $set = [W32]::SetWindowRgn($script:hWnd, $hRgn, $true) }
+      else { $set = [W32]::SetWindowRgn($script:hWnd, $hRgn, $false) }
       if ([int]$set -eq 0) {
         # 실패하면 그 영역은 우리 것이니 지웁니다(성공하면 Windows 가 가져갑니다).
         [void][W32]::DeleteObject($hRgn)
@@ -2265,7 +2339,9 @@ if (-not $ok) {
         return $false
       }
       $script:hudRgnOn = $true
-      Write-Log ('슬림바: 창 영역 = 화면만 (안쪽 ' + $cw + 'x' + $ch + ' · 표시줄·테두리 ' + $ox + 'x' + $oy + ' 잘라냄)')
+      if (-not $quiet) {
+        Write-Log ('슬림바: 창 영역 = 화면만 (안쪽 ' + $cw + 'x' + $ch + ' · 표시줄·테두리 ' + $ox + 'x' + $oy + ' 잘라냄)')
+      }
       return $true
     } catch {
       Write-Log ('슬림바 창 영역 처리 실패(무시): ' + $_.Exception.Message)
@@ -2456,6 +2532,11 @@ if (-not $ok) {
       #  · 높이가 36px 라 아래 '200px 미만은 버림' 검사에 걸리므로 그 앞에서 따로 처리합니다.
       if ($script:hudOn) {
         if ($w -lt 200 -or $h -lt 24) { return }
+        # v107 — 결과 패널(220·420)이 열려 있는 동안의 사각형은 '바 자리'가 아닙니다.
+        #   여기서 저장하면 Esc 로 돌아올 때 바가 패널 높이에 밀린 자리(위로 올라간 Y)로 갑니다.
+        if ($script:HudBarPhysH -gt 0 -and $h -gt ($script:HudBarPhysH + 6)) { return }
+        $script:HudBarRect = @{ X = [int]$r.Left; Y = [int]$r.Top; W = [int]$w; H = [int]$h }
+        $script:HudBarPhysH = [int]$h
         $hc = Get-ClampedHudRect -X $r.Left -Y $r.Top -W $w -H $h
         $hsig = ('{0},{1},{2},{3}' -f $hc.X, $hc.Y, $hc.W, $hc.H)
         if ($hsig -eq $script:winPosSig) { return }
@@ -2601,9 +2682,16 @@ if (-not $ok) {
       if ($heightPx -ge 32 -and $heightPx -le 640) {
         $wantH = [int][Math]::Round($heightPx * $script:ui)
       }
+      # v107 — '바 높이'인지 '결과 패널 높이'인지 먼저 가릅니다(32 + 테두리 ≈ bar, 220·420 ≈ panel).
+      $isBar = ($wantH -le [int][Math]::Round(72 * $script:ui))
       $savedHud = Read-WinPosFile -path (Get-WinPosPath 'hud') -mode 'hud'
-      if ($null -ne $savedHud) {
-        $d = Get-ClampedHudRect -X ([int]$savedHud.X) -Y ([int]$savedHud.Y) `
+      # v107 — 되돌아갈 x·y 는 '바 높이일 때의 자리'를 먼저 믿습니다.
+      #   결과 패널이 열린 채 저장된 자리(높이 420)로 되돌아가면 바가 화면 위로 밀려 보였습니다.
+      $bx = $null; $by = $null
+      if ($isBar -and $null -ne $script:HudBarRect) { $bx = [int]$script:HudBarRect.X; $by = [int]$script:HudBarRect.Y }
+      elseif ($null -ne $savedHud) { $bx = [int]$savedHud.X; $by = [int]$savedHud.Y }
+      if ($null -ne $bx -and $null -ne $by) {
+        $d = Get-ClampedHudRect -X $bx -Y $by `
           -W ($wantW + [int]$fr.W) -H ($wantH + [int]$fr.H)
       } else {
         $dstHud = Get-DefaultModeRect 'hud'
@@ -2639,6 +2727,11 @@ if (-not $ok) {
       $script:calcH = [int]$got.H
       $script:winPos = @{ X = [int]$got.X; Y = [int]$got.Y; W = [int]$got.W; H = [int]$got.H; Mode = 'hud' }
       $script:winPosSig = ('{0},{1},{2},{3}' -f $got.X, $got.Y, $got.W, $got.H)
+      # v107 — 바 높이로 돌아왔으면 그 자리를 '바 자리'로 기억합니다(다음 패널·원복도 여기로).
+      if ($isBar) {
+        $script:HudBarRect = @{ X = [int]$got.X; Y = [int]$got.Y; W = [int]$got.W; H = [int]$got.H }
+        $script:HudBarPhysH = [int]$got.H
+      }
       Write-Log ('초슬림 한 줄 바로 전환: ' + $got.X + ',' + $got.Y + ' ' + $got.W + 'x' + $got.H +
         ' (안쪽 ' + $wantW + 'x' + $wantH + ' · 테두리 ' + $fr.W + 'x' + $fr.H + ' 포함 · 마지막 모드 파일은 건드리지 않음)')
       return @{ ok = $true; mode = 'hud'; x = [int]$got.X; y = [int]$got.Y; w = [int]$got.W; h = [int]$got.H }
@@ -4215,6 +4308,13 @@ if (-not $ok) {
           } else {
             $got = @{ X = $nx; Y = $ny; W = $w; H = $h }
           }
+          # v107 — 옮긴 뒤에도 창 영역(타이틀바 잘라내기)을 다시 잡습니다(깜빡임 없이).
+          [void](Set-CalcWindowRgn -on $true -redraw $false -quiet)
+          # v107 — 옮긴 자리를 '바 자리'로 기억(Esc·패널 복귀가 같은 자리로)
+          if ($got.H -le ([int][Math]::Round(72 * $script:ui))) {
+            $script:HudBarRect = @{ X = [int]$got.X; Y = [int]$got.Y; W = [int]$got.W; H = [int]$got.H }
+            $script:HudBarPhysH = [int]$got.H
+          }
           $ok = $true
         }
       } catch { Write-Log ('슬림바 옮기기 실패(무시): ' + $_.Exception.Message) }
@@ -4282,36 +4382,55 @@ if (-not $ok) {
 
   function Invoke-WinMinRequest($stream) {
     $ok = $false
+    $why = ''
     try {
-      if ($script:hasW32) {
+      if (-not $script:hasW32) { $why = 'no-win32' }
+      elseif ($script:hasW32) {
         $h = Get-OwnCalcHwnd
         if ($h -ne [IntPtr]::Zero) {
           [void][W32]::ShowWindow($h, 6)      # 6 = SW_MINIMIZE
           $ok = $true
           Write-Log '바 [—]: 창을 최소화했습니다(아이콘 더블클릭으로 다시 열기)'
-        }
+        } else { $why = 'no-window' }
       }
-    } catch { Write-Log ('최소화 실패(무시): ' + $_.Exception.Message) }
+    } catch { $why = 'error'; Write-Log ('최소화 실패(무시): ' + $_.Exception.Message) }
     $okTxt = 'false'
     if ($ok) { $okTxt = 'true' }
-    Send-BridgeResponse $stream 200 ('{"ok":' + $okTxt + ',"min":1,"ver":' + $script:LauncherVer + '}')
+    Send-BridgeResponse $stream 200 ('{"ok":' + $okTxt + ',"min":' + $(if ($ok) { 1 } else { 0 }) +
+      ',"why":"' + $why + '","ver":' + $script:LauncherVer + '}')
   }
 
   function Invoke-WinHideRequest($stream) {
     $ok = $false
+    $why = ''
     try {
-      if ($script:hasW32) {
+      if (-not $script:hasW32) { $why = 'no-win32' }
+      elseif ($script:hasW32) {
         $h = Get-OwnCalcHwnd
         if ($h -ne [IntPtr]::Zero) {
           Hide-Calc                       # 아이콘은 그대로, 창만 숨김(calcHidden 표식도 세움)
           $ok = $true
           Write-Log '바 [✕]: 창을 숨겼습니다(바탕화면 아이콘 더블클릭으로 다시 열기)'
-        }
+        } else { $why = 'no-window' }
       }
-    } catch { Write-Log ('숨기기 실패(무시): ' + $_.Exception.Message) }
+    } catch { $why = 'error'; Write-Log ('숨기기 실패(무시): ' + $_.Exception.Message) }
     $okTxt = 'false'
     if ($ok) { $okTxt = 'true' }
-    Send-BridgeResponse $stream 200 ('{"ok":' + $okTxt + ',"hide":1,"ver":' + $script:LauncherVer + '}')
+    Send-BridgeResponse $stream 200 ('{"ok":' + $okTxt + ',"hide":' + $(if ($ok) { 1 } else { 0 }) +
+      ',"why":"' + $why + '","ver":' + $script:LauncherVer + '}')
+  }
+
+  # ── v107 — 웹 [⚙] 안의 [🔄 런처 업데이트 확인] (POST /win/update) ──
+  #  · 화면은 그대로 두고 백그라운드로 새 런처를 찾습니다(있으면 새 판으로 다시 뜨고 창도 이어집니다).
+  #  · /update-check(v98 GET)와 같은 일을 합니다 — 웹이 POST 로 일관되게 부를 수 있게 길을 더했습니다.
+  function Invoke-WinUpdateRequest($stream) {
+    $started = $false
+    try {
+      if (-not $script:updating -and -not $script:updBusy) { $started = [bool](Start-LauncherUpdate) }
+    } catch { Write-Log ('/win/update 시작 오류: ' + $_.Exception.Message) }
+    Write-Log ('웹 [⚙] 런처 업데이트 확인: 시작=' + $started + ' (지금 v' + $script:LauncherVer + ')')
+    Send-BridgeResponse $stream 200 ('{"ok":true,"ver":' + $script:LauncherVer +
+      ',"checking":' + $(if ($started) { 'true' } else { 'false' }) + '}')
   }
 
   function Invoke-WinStateRequest($stream) {
@@ -4330,9 +4449,18 @@ if (-not $ok) {
     $full = Format-WinRectJson (Read-WinPosFile -path $script:WinPosFullFile -mode 'full')
     $mini = Format-WinRectJson (Read-WinPosFile -path $script:WinPosMiniFile -mode 'mini')
     $hud = Format-WinRectJson (Read-WinPosFile -path $script:WinPosHudFile -mode 'hud')
+    # v107 — 현장 진단: 바의 안쪽 폭·높이와 '마지막으로 기억한 바 자리'까지 함께 풀어 줍니다.
+    $barW = 0
+    $barH = 0
+    try {
+      if ($null -ne $script:HudBarRect) { $barW = [int]$script:HudBarRect.W; $barH = [int]$script:HudBarRect.H }
+    } catch { }
     $js = '{"ok":true,"ver":' + $script:LauncherVer + ',"mode":"' + $mode + '","rect":' + $cur +
           ',"full":' + $full + ',"mini":' + $mini + ',"hud":' + $hud +
           ',"hudPrev":"' + $script:hudPrevMode + '","hudRgn":' + $(if ($script:hudRgnOn) { 'true' } else { 'false' }) +
+          ',"hudOn":' + $(if ($script:hudOn) { 'true' } else { 'false' }) +
+          ',"barW":' + [int]$barW + ',"barH":' + [int]$barH +
+          ',"w32":' + $(if ($script:hasW32) { 'true' } else { 'false' }) +
           ',"scale":' + $script:ui + '}'
     Send-BridgeResponse $stream 200 $js
   }
@@ -4390,6 +4518,8 @@ if (-not $ok) {
         return
       }
       if ($req.Method -eq 'POST' -and $req.Path -match '^/win/mode') { Invoke-WinModeRequest $req.Body $stream; return }
+      # v107 — 웹 [⚙] 안의 [🔄 런처 업데이트 확인](강제 확인)
+      if ($req.Method -eq 'POST' -and $req.Path -match '^/win/update') { Invoke-WinUpdateRequest $stream; return }
       # v105 — 바 끝 [—] 최소화 · [✕] 숟기기
       if ($req.Method -eq 'POST' -and $req.Path -match '^/win/min') { Invoke-WinMinRequest $stream; return }
       if ($req.Method -eq 'POST' -and $req.Path -match '^/win/hide') { Invoke-WinHideRequest $stream; return }
@@ -6967,6 +7097,12 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
             Save-WinPos
           }
         }
+        # v107 — 슬림바 창 영역(타이틀바 잘라내기)을 계속 지켜봅니다.
+        #  · Edge/DWM 이 프레임을 다시 그리고, 창을 옮기거나 최소화에서 되돌리면 영역이 풀리는 PC 가 있습니다.
+        #  · 0.7초마다 화면을 다시 칠하지 않고(redraw=false) 영역만 다시 잡습니다 — 깜빡임 없음.
+        if ($script:hudOn -and $script:hasW32) {
+          try { [void](Set-CalcWindowRgn -on $true -redraw $false -quiet) } catch { }
+        }
       } catch {
         Write-Log ('감시 타이머 오류: ' + $_.Exception.Message)
       }
@@ -6983,6 +7119,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
   $script:updPs = $null
   $script:updHandle = $null
   $script:updRepeat = $null
+  $script:updRetry = $null      # v107 — 켜자마자 확인이 실패했을 때 1분 간격 재시도(최대 3번)
   # v98 — 마지막 확인 결과('latest' = 지금이 최신). 메뉴를 다시 열어도 '· 최신' 표시가 유지됩니다
   $script:updLastState = ''
   try {
@@ -7011,9 +7148,26 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       })
     $script:updRepeat.Start()
 
+    # v107 — 켜자마자의 확인이 망·프록시·TLS 로 실패해도 1분 간격으로 세 번 더 봅니다.
+    #  · 부팅식에 네트워크가 아직 안 올라와 확인이 실패하고, 그 뒤로 30분을 기다리던 길을 막습니다.
+    #  · '지금이 최신' 이라는 답을 받으면 바로 멈춥니다(쓸데없는 요청 없음).
+    $script:updRetryLeft = 3
+    $script:updRetry = New-Object System.Windows.Forms.Timer
+    $script:updRetry.Interval = 60000
+    $script:updRetry.Add_Tick({
+        try {
+          if ($script:updating) { $script:updRetry.Stop(); return }
+          if ([string]$script:updLastState -eq 'latest' -or [int]$script:updRetryLeft -le 0) { $script:updRetry.Stop(); return }
+          $script:updRetryLeft = [int]$script:updRetryLeft - 1
+          Write-Log ('업데이트 확인 재시도(남은 ' + $script:updRetryLeft + '번)')
+          [void](Start-LauncherUpdate)
+        } catch { Write-Log ('업데이트 재시도 오류: ' + $_.Exception.Message) }
+      })
+    $script:updRetry.Start()
+
     if (-not (Test-UpdateSkipped)) {
       $script:updTimer = New-Object System.Windows.Forms.Timer
-      $script:updTimer.Interval = 1200
+      $script:updTimer.Interval = 700      # v107 — 1200 → 700ms (든든 껐다 켜면 바로 새 판)
       $script:updTimer.Add_Tick({
           try {
             $script:updTimer.Stop()
@@ -7050,6 +7204,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
   try { if ($null -ne $script:openEvent) { $script:openEvent.Dispose() } } catch { }
   try { if ($null -ne $script:updTimer) { $script:updTimer.Stop() } } catch { }
   try { if ($null -ne $script:updRepeat) { $script:updRepeat.Stop() } } catch { }
+  try { if ($null -ne $script:updRetry) { $script:updRetry.Stop() } } catch { }
   try { if ($null -ne $script:updPoll) { $script:updPoll.Stop() } } catch { }
   Save-WinPos
   Save-Pos
