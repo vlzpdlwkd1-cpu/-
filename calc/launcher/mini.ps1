@@ -401,18 +401,150 @@
 #      · 다시 빠지지 않게 tools/check_ps1_syntax.py · tools/check_release.py 가 BOM 을 검사하고,
 #        build_launcher.py · bump_version.py 는 이 파일을 utf-8-sig 로 읽고 씁니다.
 #      · .bat 은 v102 그대로(투명 클린 · TT_LAUNCHER_VER=108). 웹 화면 v2238 은 문구만 v2237 그대로입니다.
+#  · 런처 v109 (웹 v2239) — '아무 창도 안 뜨는' 실패를 더는 조용히 두지 않습니다
+#      · 승규 님 제보(12-17): v108(BOM 복구) 뒤에도 새 .bat 을 더블클릭하면 아무 창도 뜨지 않았습니다.
+#        원인 후보 둘 — ① 사내 보안/프록시가 .bat 의 curl.exe 다운로드나 숨김 powershell 실행을 막음,
+#        ② 이 스크립트가 시작 직후 예외로 죽었는데 -WindowStyle Hidden 이라 아무것도 보이지 않음.
+#        두 경우 모두 '왜'를 볼 수 있어야 고칠 수 있으므로, 보이는 장치를 세 겹으로 넣었습니다.
+#      · ① 맨 첫 줄에서 %TEMP%\sangrok-calc-mini.log 에 [boot] 을 남깁니다(판·PID·인자·스크립트 경로).
+#        이 줄이 없으면 PowerShell 이 이 파일을 아예 읽지 못한 것(문법·인코딩·차단)입니다.
+#      · ② 처리되지 않은 오류는 trap 이 잡아 로그 + 알림창(MessageBox)으로 보여 줍니다 —
+#        숨김 창으로 떠도 알림창은 화면에 뜹니다. 마지막 catch 도 '어느 줄에서 멈췄는지'를 함께 적습니다.
+#      · ③ `-File mini.ps1 --preflight` 진단 모드 — .bat 이 숨김 실행 전에 콘솔에서 한 번 돌립니다.
+#        PowerShell 판·UTF-8 BOM·TEMP 쓰기·화면 라이브러리(WinForms/GDI+)·실행 정책·최근 로그를 보여 주고,
+#        실패하면 3~9 를 돌려줍니다(.bat 이 errorlevel 로 받아 콘솔에 이유를 남기고 pause 합니다).
+#      · 호환용 .bat(똑똑수첩_호환용.bat = v88~v101 형식 · 본문 내장 · curl 없음)을 새로 냅니다.
+#        v88 이 승규 님 PC 에서 실제로 열렸던 구조라, curl·숨김 실행이 막힌 PC 의 마지막 수단입니다.
+#        자동 업데이트는 호환용 .bat(#B64# 내장)을 클린 .bat 으로 덮지 않습니다 — 덮으면 그 PC 에서
+#        다시 안 열리기 때문입니다(내장 본문 대신 mini.ps1 사본만 새 판으로 갈아 끼웁니다).
+#      · .bat 은 v109(투명 클린 · TT_LAUNCHER_VER=109 · 실패 시 콘솔 pause). 웹 화면 v2239 는 문구만 올렸습니다.
 #  이 파일(launcher/mini.ps1)이 위젯의 원본입니다. 똑똑수첩.bat(= 똑똑수첩_미니창.bat · 엔지봇_미니창.bat · 만능계산기_미니창.bat)은 이 파일을 내려받아 실행하는 얇은 런처입니다.
 #  (수정 → build_launcher.py 실행 → .bat 다시 생성)
 # ══════════════════════════════════════════════════════════════════════
 
 $ErrorActionPreference = 'Stop'
-$script:LogPath = Join-Path $env:TEMP 'sangrok-calc-mini.log'
+
+# ══════════════════════════════════════════════════════════════════════
+#  v109 — 어떤 줄에서 죽어도 '조용히' 사라지지 않게 (맨 먼저 하는 일)
+#   ① 첫 줄에서 %TEMP%\sangrok-calc-mini.log 에 [boot] 을 남깁니다 —
+#      이 줄이 없으면 PowerShell 이 이 파일을 아예 읽지 못한 것입니다(문법·인코딩·차단).
+#   ② 처리되지 않은 오류는 아래 trap 이 잡아 로그 + 알림창으로 보여 줍니다.
+#   ③ '-File ... --preflight' 진단 모드 — .bat 이 숨김 실행 전에 콘솔에서 한 번 돌립니다.
+# ══════════════════════════════════════════════════════════════════════
+$script:LogPath = ''
+try { $script:LogPath = Join-Path ([string]$env:TEMP) 'sangrok-calc-mini.log' } catch { $script:LogPath = '' }
+
+function Write-BootLog([string]$msg) {
+  # 로그를 못 써도(권한·차단) 위젯은 계속 갑니다 — 기록 실패로 멈추지 않습니다.
+  if ([string]::IsNullOrEmpty($script:LogPath)) { return }
+  try {
+    Add-Content -LiteralPath $script:LogPath -Value ('[{0}] {1}' -f (Get-Date -Format 'HH:mm:ss'), $msg) -Encoding UTF8
+  } catch { }
+}
+
+function Show-BootError([string]$head, [string]$detail) {
+  # -WindowStyle Hidden 으로 떠도 보이도록 윈도우 알림창으로 알립니다.
+  #  · 알림창조차 못 띄우는 환경(사내 보안이 WinForms 를 막는 경우)이면 로그만 남습니다.
+  $body = $head
+  if (-not [string]::IsNullOrEmpty($detail)) { $body = $body + "`n`n" + $detail }
+  if (-not [string]::IsNullOrEmpty($script:LogPath)) { $body = $body + "`n`n로그: " + $script:LogPath }
+  try { Write-Host $body } catch { }
+  try {
+    Add-Type -AssemblyName System.Windows.Forms
+    [void][System.Windows.Forms.MessageBox]::Show($body, '똑똑수첩 미니창', 'OK', 'Error')
+  } catch { }
+}
+
+# ① 시작 표시 — 이 줄이 로그에 없으면 이 파일은 첫 줄도 실행되지 않았습니다.
+$script:ScriptPath = ''
+try { $script:ScriptPath = [string]$PSCommandPath } catch { $script:ScriptPath = '' }
+if ([string]::IsNullOrEmpty($script:ScriptPath)) { try { $script:ScriptPath = [string]$env:TT_PS1_HINT } catch { } }
+try {
+  Write-BootLog ('[boot] v109 pid=' + [string]$PID + ' ps=' + [string]$PSVersionTable.PSVersion +
+    ' args="' + ((@($args) | ForEach-Object { [string]$_ }) -join ' ') + '" script="' + $script:ScriptPath + '"')
+} catch { }
+
+# ② 처리되지 않은 오류가 어느 줄에서 나든 로그 + 알림창 (조용히 꺼지는 일 방지)
+#   · 단, 위젯이 이미 떠 있는 뒤의 잠깐 오류(타이머·이벤트)는 로그만 남기고 계속합니다 —
+#     화면에서 아이콘이 갑자기 사라지는 것이 더 나쁘기 때문입니다.
+$script:GuiUp = $false
+trap {
+  $ln = 0
+  try { $ln = [int]$_.InvocationInfo.ScriptLineNumber } catch { $ln = 0 }
+  Write-BootLog ('[trap] line ' + [string]$ln + ': ' + $_.Exception.Message)
+  if ($script:GuiUp) { continue }
+  Show-BootError '똑똑수첩 위젯이 시작하지 못했습니다.' ($_.Exception.Message + "`n(줄 " + [string]$ln + ')')
+  exit 1
+}
 
 # ── 자동 업데이트 설정 ────────────────────────────────────────────────
 #  · 런처(이 .bat) 버전입니다. .bat 을 새로 배포할 때마다 1씩 올리고,
 #    calc/launcher-version.json 의 version 과 같은 값으로 맞춥니다.
-$script:LauncherVer = 108
+$script:LauncherVer = 109
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
+
+# ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
+#  · .bat 이 위젯을 숨김 창으로 띄우기 전에 콘솔에서 한 번 돌립니다.
+#    그러면 문법·실행정책·화면 라이브러리·TEMP 권한이 막혔는지가 그 자리에서 보입니다
+#    (숨김 실행이면 같은 실패가 아무 흔적도 남기지 않습니다 — 승규 님 12-17 제보의 핵심).
+#  · 실패하면 3~9 를 돌려주고 .bat 이 errorlevel 로 받아 이유를 콘솔에 남깁니다.
+$script:Preflight = $false
+foreach ($pfArg in @($args)) {
+  try { if (([string]$pfArg).Trim().Trim('"') -ieq '--preflight') { $script:Preflight = $true; break } } catch { }
+}
+if ($script:Preflight) {
+  $pfFail = 0
+  function PF-Line([string]$tag, [string]$msg) { Write-Host ('  [' + $tag + '] ' + $msg) }
+  Write-Host ''
+  Write-Host '  똑똑수첩 위젯 - 실행 진단 (--preflight)'
+  Write-Host '  ----------------------------------------'
+  #  ① PowerShell 판 — 3.0 이상이어야 합니다(윈도우 7 의 기본 2.0 은 지원하지 않음)
+  try {
+    $pfMaj = [int]$PSVersionTable.PSVersion.Major
+    if ($pfMaj -lt 3) { $pfFail = 3; PF-Line 'FAIL' ('PowerShell ' + [string]$PSVersionTable.PSVersion + ' - 3.0 이상이 필요합니다'); $pfMaj = 0 }
+    else { PF-Line 'OK  ' ('PowerShell ' + [string]$PSVersionTable.PSVersion + ' · ' + [string]$PSVersionTable.PSEdition) }
+  } catch { $pfFail = 3; PF-Line 'FAIL' 'PowerShell 판을 읽지 못했습니다' }
+  #  ② 이 파일 읽기 + UTF-8 BOM — 없으면 한국어 윈도우 5.1 이 CP949 로 읽어 시작 전에 죽습니다
+  try {
+    $pfRaw = [IO.File]::ReadAllBytes($script:ScriptPath)
+    $pfBom = 'no'
+    if ($pfRaw.Length -ge 3 -and $pfRaw[0] -eq 0xEF -and $pfRaw[1] -eq 0xBB -and $pfRaw[2] -eq 0xBF) { $pfBom = 'yes' }
+    PF-Line 'OK  ' ('스크립트 ' + [string]$pfRaw.Length + ' bytes · UTF-8 BOM ' + $pfBom)
+    PF-Line 'INFO' ('경로 ' + $script:ScriptPath)
+  } catch { PF-Line 'WARN' ('스크립트 파일을 다시 읽지 못했습니다: ' + $_.Exception.Message) }
+  #  ③ TEMP 쓰기 — 위젯은 %TEMP% 에 자기 사본·로그를 씁니다
+  try {
+    $pfProbe = Join-Path ([string]$env:TEMP) ('sangrok-probe-' + [string]$PID + '.tmp')
+    [IO.File]::WriteAllText($pfProbe, 'ok')
+    Remove-Item -LiteralPath $pfProbe -Force -ErrorAction SilentlyContinue
+    PF-Line 'OK  ' ('TEMP 쓰기 가능 ' + [string]$env:TEMP)
+  } catch { if ($pfFail -eq 0) { $pfFail = 4 }; PF-Line 'FAIL' ('TEMP 에 쓸 수 없습니다: ' + $_.Exception.Message) }
+  #  ④ 화면 라이브러리 — 아이콘·창은 WinForms + GDI+ 로 그립니다(사내 보안이 막는 경우가 있습니다)
+  $pfWf = 'no'; $pfGdi = 'no'
+  try { Add-Type -AssemblyName System.Windows.Forms; $pfWf = 'yes' } catch { $pfWf = 'no' }
+  try { Add-Type -AssemblyName System.Drawing; $pfGdi = 'yes' } catch { $pfGdi = 'no' }
+  if ($pfWf -eq 'yes' -and $pfGdi -eq 'yes') {
+    PF-Line 'OK  ' '화면 라이브러리 로드 (WinForms · GDI+)'
+  } else {
+    if ($pfFail -eq 0) { $pfFail = 5 }
+    PF-Line 'FAIL' ('화면 라이브러리 로드 실패 - WinForms ' + $pfWf + ' · GDI+ ' + $pfGdi)
+  }
+  #  ⑤ 실행 정책(참고) — 사내 그룹정책이 AllSigned 등이면 -ExecutionPolicy Bypass 로도 막힐 수 있습니다
+  try { $pfEp = ''; try { $pfEp = [string](Get-ExecutionPolicy) } catch { $pfEp = '?' }; PF-Line 'INFO' ('실행 정책 ' + $pfEp) } catch { }
+  PF-Line 'INFO' ('런처 v' + [string]$script:LauncherVer + ' · 로그 ' + $script:LogPath)
+  #  ⑥ 최근 로그 — 위젯이 남긴 마지막 기록(어디서 멈췄는지)
+  if (-not [string]::IsNullOrEmpty($script:LogPath) -and (Test-Path -LiteralPath $script:LogPath -PathType Leaf)) {
+    Write-Host '  ---- 최근 로그 ----'
+    try { foreach ($pfLn in @(Get-Content -LiteralPath $script:LogPath -Encoding UTF8 -Tail 12)) { Write-Host ('  ' + [string]$pfLn) } } catch { Write-Host '  (로그를 읽지 못했습니다)' }
+  }
+  Write-Host ''
+  if ($pfFail -ne 0) {
+    Write-Host ('  진단 실패 (코드 ' + [string]$pfFail + ') - 위젯을 띄우지 않습니다')
+    exit $pfFail
+  }
+  Write-Host '  진단 통과 - 위젯을 띄웁니다'
+  exit 0
+}
 #  · v93 — 로컬 브릿지(127.0.0.1:47391) 잠금용 토큰과, 브릿지를 부를 수 있는 출처 목록
 #    (아래 Get-BridgeToken · Test-BridgeOrigin 에서 채우고 씁니다)
 $script:BridgeToken = ''
@@ -974,6 +1106,11 @@ public class W32 {
       }
     }
   } catch { Write-Log ('실행 파일 경로 확인 실패: ' + $_.Exception.Message) }
+
+  #  v109 — 호환용 .bat 은 쓰지 않고 두는 대상이므로, 그 사실을 로그에 남깁니다.
+  try {
+    if (([string]$env:TT_COMPAT).Trim() -eq '1') { Write-Log '호환용 .bat(#B64# 내장)으로 실행되었습니다' }
+  } catch { }
 
   #  v102 — 클린 .bat 은 실행 자리를 환경변수 TT_SELF 로도 넘깁니다(인자 없이 실행).
   if ([string]::IsNullOrEmpty($script:BatSource)) {
@@ -1665,6 +1802,27 @@ catch {
     return ($text.Substring($ix1 + $m1.Length) -replace '^\r?\n', '')
   }
 
+  # v109 — 호환용 .bat(#B64# 내장 · v88~v101 형식)인지 확인합니다.
+  #  · curl.exe 나 숨김 powershell 실행이 막힌 PC 에서 쓰는 마지막 수단입니다.
+  #    자동 업데이트가 이 파일을 클린 .bat 으로 덮어 버리면 그 PC 에서는 다시 안 열리므로,
+  #    호환용 .bat 은 교체 대상에서 빼고 mini.ps1 사본만 새 판으로 갈아 끼웁니다.
+  #  · 클린 .bat 은 3KB 안팎이라 크기로 먼저 걸러 냅니다(B64 표식이 우연히 들어갈 일도 없습니다).
+  function Test-CompatBat([string]$path) {
+    try {
+      if ([string]::IsNullOrEmpty($path)) { return $false }
+      if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return $false }
+      $len = (Get-Item -LiteralPath $path).Length
+      if ($len -lt 2048 -or $len -gt (8 * 1024 * 1024)) { return $false }
+      $fs = [IO.File]::Open($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+      try {
+        $rd = New-Object IO.StreamReader($fs, [Text.Encoding]::UTF8)
+        try { $all = $rd.ReadToEnd() } finally { $rd.Close() }
+      } finally { try { $fs.Close() } catch { } }
+      $mkB = '#' + 'B64' + '#'
+      return ($all.IndexOf($mkB) -ge 0)
+    } catch { return $false }
+  }
+
   # 방금 업데이트로 다시 뜬 것이면 이번 한 번은 확인을 건너뜁니다 (무한 재실행 방지)
   function Test-UpdateSkipped {
     try {
@@ -1883,6 +2041,15 @@ if (-not $ok) {
         try {
           if ([string]::IsNullOrEmpty($t)) { continue }
           $tf = [IO.Path]::GetFullPath($t)
+          # v109 — 호환용 .bat 은 그대로 둡니다(내장 본문 유지). 클린 .bat 으로 덮으면
+          #   curl·숨김 실행이 막힌 PC 에서 마지막 수단이 사라집니다.
+          if (Test-CompatBat $tf) {
+            Write-Log ('호환용 .bat 은 그대로 둡니다(내장 본문 유지): ' + $tf)
+            # 교체만 건너뛰고 '새 버전을 띄울 자리'로는 기억합니다 — 그래야 mini.ps1 사본은 새 판으로
+            # 갈아 끼우고 그 사본으로 다시 뜰 수 있습니다(호환용 PC 가 옛 판에 갈히지 않게).
+            if ([string]::IsNullOrEmpty($launchTarget)) { $launchTarget = $tf }
+            continue
+          }
           $parent = [IO.Path]::GetDirectoryName($tf)
           if (-not [string]::IsNullOrEmpty($parent) -and -not (Test-Path -LiteralPath $parent)) { continue }
           $tmp = $tf + '.upd'
@@ -7215,6 +7382,8 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     }
   } catch { Write-Log ('RTF 브릿지 준비 실패(위젯은 그대로): ' + $_.Exception.Message) }
 
+  # v109 — 여기부터는 '앱이 떠 있는 상태'입니다. 이후의 잠깐 오류는 trap 이 로그만 남기고 계속합니다.
+  $script:GuiUp = $true
   [void][System.Windows.Forms.Application]::Run($note)
   Stop-RtfBridge
   $script:watch.Stop()
@@ -7233,12 +7402,10 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 }
 catch {
   $msg = $_.Exception.Message
-  Write-Log ('오류: ' + $msg)
+  $ln = 0
+  try { $ln = [int]$_.InvocationInfo.ScriptLineNumber } catch { $ln = 0 }
+  Write-Log ('오류(줄 ' + [string]$ln + '): ' + $msg)
   try { Release-SingleInstance } catch { }
-  try {
-    Add-Type -AssemblyName System.Windows.Forms
-    [void][System.Windows.Forms.MessageBox]::Show(
-      "미니 아이콘 위젯을 열지 못했습니다.`n`n" + $msg + "`n`n로그: " + $script:LogPath,
-      '똑똑수첩 미니창', 'OK', 'Error')
-  } catch { }
+  # v109 — 어느 줄에서 멈췄는지까지 알림창에 적습니다(예전엔 메시지만 있었다).
+  Show-BootError '미니 아이콘 위젯을 열지 못했습니다.' ($msg + "`n(줄 " + [string]$ln + ')')
 }
