@@ -19348,7 +19348,8 @@ var qrcode = function() {
                                      : { 'Content-Type': 'application/json' };
       var body = { mode: mode };
       if(mode === 'hud'){
-        body.width = hudWidth();   /* v2237 — 설정 기본값이 아니라 '내가 마지막으로 맞춰 둔 폭' */
+        /* v2237 — 설정 기본값이 아니라 '내가 마지막으로 맞춰 둔 폭'. 런처가 받는 범위(520~900)로만 보냅니다 */
+        body.width = Math.max(W_MIN, Math.min(W_MAX, hudWidth()));
         var hh = num(h, H_BAR, 640);   /* v2235 — 결과 패널 높이(32 ~ 640, 기본 32) */
         body.height = isFinite(hh) ? hh : H_BAR;
         wLockT = Date.now() + 900;     /* 이 요청으로 바뀌는 폭은 '사용자가 맞춘 폭'으로 재지 않습니다 */
