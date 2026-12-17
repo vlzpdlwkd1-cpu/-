@@ -6807,7 +6807,7 @@ body.hud-on .hudbar.hb-drag,body.hud-on .hudbar.hb-drag .hb-find{cursor:grabbing
 .hudbar.hb-compact .hb-b .hb-tx{display:none}
 .hudbar.hb-compact #hbMemoLb{display:none}
 .hudbar.hb-narrow .hb-brand-tx{display:none}
-.hudbar.hb-narrow .hb-b:not(.hb-gear):not(.hb-restore){padding:0 6px}
+.hudbar.hb-narrow .hb-b:not(.hb-gear):not(.hb-restore):not(.hb-win){padding:0 6px}
 /* 설정에서 끈 정보·단추는 hidden 속성으로 감춥니다(flex 규칙보다 우선) */
 .hudbar [hidden]{display:none!important}
 /* 창이 36px 뿐인 위젯에서는 꽉 찬 띠, 넓은 브라우저 창에서는 가운데 둥근 띠로 보입니다 */
@@ -6852,6 +6852,7 @@ body.hud-on .hudbar.hb-drag,body.hud-on .hudbar.hb-drag .hb-find{cursor:grabbing
   color:var(--ink-faint);border-color:rgba(30,86,196,.14);background:rgba(255,255,255,.9)}
 .hudbar .hb-win .hb-tx{display:none}
 .hudbar .hb-min:hover{color:var(--accent);background:var(--accent-soft)}
+.hudbar .hb-max:hover{color:var(--accent);background:var(--accent-soft)}
 .hudbar .hb-hide:hover{color:#B4472E;background:rgba(217,107,67,.13);border-color:rgba(217,107,67,.32)}
 
 /* ── v2235 · 슬림바 결과 패널(#hudDrop) ─────────────────────────────────
@@ -10525,7 +10526,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2235';
+  var VER = 'v2236';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -10687,10 +10688,11 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <button class="hb-b hb-gear" type="button" id="hbCfg" aria-label="슬림바 설정" data-tip="슬림바 설정" data-tip-align="end"><span aria-hidden="true">⚙</span></button>
     <button class="hb-b hb-mini" type="button" id="hbMini" aria-label="미니창으로 바로 돌아가기 (360×560)" data-tip="미니창으로 돌아가기" data-tip-align="end"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="10" rx="2"/></svg><span class="hb-tx">미니</span></button>
     <button class="hb-b hb-restore" type="button" id="hbRestore" aria-label="원래 화면으로 원복 (Esc)" data-tip="원래 화면으로 원복 (Esc)" data-tip-align="end"><span aria-hidden="true">⤢</span><span class="hb-tx">원복</span></button>
-    <!-- v2235 — 제목 표시줄이 없어도 바로 창을 내리거나 숨길 수 있게 바 끝에 작은 [—] [✕].
-         · [—] 창 최소화 · [✕] 창 숨기기(바탕화면 아이콘을 다시 더블클릭하면 열립니다).
-         · 둘 다 PC 위젯(런처 v105)에만 요청을 보냅니다 — 브라우저에서는 안내만 뜹니다. -->
+    <!-- v2235 — 제목 표시줄이 없어도 바로 창을 내리거나 숨길 수 있게 바 끝에 작은 [—] [□] [✕].
+         · [—] 창 최소화 · [□] 큰 창으로(슬림바·패널을 닫고 860×760) · [✕] 창 숨기기(바탕화면 아이콘을 다시 더블클릭하면 열립니다).
+         · [—] [✕] 는 PC 위젯(런처 v105+)에만 요청을 보냅니다 — 브라우저에서는 [□] 만 화면 전환입니다. -->
     <button class="hb-b hb-win hb-min" type="button" id="hbMin" aria-label="창 최소화" data-tip="창 최소화" data-tip-align="end"><span aria-hidden="true">—</span></button>
+    <button class="hb-b hb-win hb-max" type="button" id="hbMax" aria-label="큰 창으로" data-tip="큰 창으로 (860×760)" data-tip-align="end"><span aria-hidden="true">□</span></button>
     <button class="hb-b hb-win hb-hide" type="button" id="hbHide" aria-label="창 숨기기" data-tip="창 숨기기 (바탕화면 아이콘으로 다시 열기)" data-tip-align="end"><span aria-hidden="true">✕</span></button>
   </header>
   <!-- v2235 · 슬림바 결과 패널(#hudDrop) — 한 줄 바는 그대로 두고 **바로 아래에만** 펼쳐집니다.
@@ -14150,7 +14152,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2235</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2236</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -14342,7 +14344,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2235';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2236';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -14353,13 +14355,14 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.35 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.36 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🔎 슬림바에 s928·SM-S928N·플립6 을 넣고 Enter — 바는 그대로, **바로 아래**에 그 기종 부품별 수리비(전면 액정 반납/미반납 · 후면커버 · 배터리 · 메인보드 · 옥타 단품)가 바로 뜨고, 삼케플 계산과 [📋 안내 복사]까지 한 자리에서',
-    '📱 유심 각인 네 글자(FGCA) → FGCA → F731 · SM-F731N · 갤럭시 Z 플립5 와 [예상수리비 바로 보기]',
-    '⤢ 결과가 열린 채 Esc(또는 패널 ✕) → 패널만 닫히고 내가 정한 폭·자리의 32px 한 줄 바로 복귀(큰 창으로 가지 않음) — [⚡ 퀵뷰]·[📝 메모] 잠깐 펼칩도 같게',
-    '🪟 제목 표시줄이 없어도 창을 내릴 수 있게 바 끝에 [—] 최소화 · [✕] 숨기기 (숨긴 창은 바탕화면 아이콘을 다시 더블클릭)'
+    '⌨️ 이제 **모델명만 쳐도** 바로 아래에 수리비가 나옵니다 — s928 · SM-S928N · s24 · 플립6 을 넣으면 Enter 없이(250ms) 그 기종 부품별 수리비 · 삼케플 계산이 펼쳐지고, 백스페이스로 지우면 32px 한 줄 바로 돌아옵니다',
+    '📱 유심 각인 네 글자(FGCA)도 치는 순간 변환 결과가 펼쳐집니다(한글 조합 중에는 기다렸다가)',
+    '🪟 바 끝 창 단추가 **[—] 최소화 · [□] 큰 창으로 · [✕] 숨기기** 세 개 — 제목 표시줄이 없어도 한 줄에서 바로',
+    '🧹 PC 위젯의 위 타이틀바를 **화면에서 100% 잘라냅니다** — 창 높이는 32px, 보이는 것은 한 줄 바뿐(런처 v106)',
+    '🔄 새 판이 올라오면 화면이 **스스로 한 번 새로 열립니다** — Edge 위젯 창에서 Ctrl+F5 가 안 먹어도 옛 화면이 남지 않습니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -19019,9 +19022,22 @@ var qrcode = function() {
         {mode:'hud', width, height:32} — 내가 정한 폭·자리의 32px 슬림바로 즉시 돌아옵니다.
      ③ [⚡ 퀵뷰]·[📝 메모] 같은 바로가기로 잠깐 펼쳤다가 Esc/[← 슬림바]로 돌아올 때도
         언제나 {mode:'hud', width: cfg.width, height:32} 를 보냅니다(큰 창·기본값으로 안 돌아감).
-     ④ 바 끝에 [—](창 최소화) · [✕](창 숨기기) — 제목 표시줄이 없어도 한 줄 안에서 바로.
-        PC 위젯(런처 v105)에 POST /win/min · /win/hide 로 보냅니다. 숨긴 창은 바탕화면 아이콘을
+     ④ 바 끝에 [—](창 최소화) · [□](큰 창으로) · [✕](창 숨기기) — 제목 표시줄이 없어도 한 줄 안에서 바로.
+        PC 위젯(런처 v105+)에 POST /win/min · /win/hide 로 보냅니다. 숨긴 창은 바탕화면 아이콘을
         다시 더블클릭하면 그대로 돌아옵니다(브라우저에서는 안내만 뜨고 아무 일도 없습니다).
+
+   ── v2236 · '모델명만 쳐도' 바로 아래에 수리비 (Enter 없이)
+     ① 승규 님 제보(12-17 사진): 검색창에 S928 을 쳤지만 Enter 를 누르지 않아 아무 반응이 없었습니다.
+        이제 #hudSearchInput 에 글자를 넣기만 하면(250ms 조용해지면) 스스로 찾아 아래 패널을 펼칩니다.
+        · s928 · S928 · SM-S928N · s24 · 플립6 처럼 **기종으로 확실히 잡힐 때만** 펼칩니다.
+          (s9 · s92 처럼 여러 기종에 걸리는 중간 글자로는 엉뚱한 기종을 띄우지 않고 기다립니다)
+        · 유심 각인 네 글자(FGCA · SIJH)도 치는 순간 변환 결과가 펼쳐집니다.
+        · 자동으로 펼칠 때는 입력한 글자를 지우지 않습니다 — 방금 친 모델명이 그대로 보입니다.
+        · 백스페이스로 다 지우면 패널도 접혀 32px 한 줄 바로 돌아옵니다.
+        · 한글은 IME 조합이 끝난 뒤에만 봅니다(조합 중 글자로 엉뚱한 기종을 띄우지 않음).
+     ② Enter 는 기다리지 않고 바로 실행합니다(그 밖의 말은 예전처럼 통합검색).
+     ③ 바 끝 [□] — 슬림바·결과 패널을 닫고 큰 창(860×760)으로 바로 돌아갑니다([⤢ 원복]은
+        들어오기 전 모드 그대로, [□]는 언제나 큰 창).
 */
 (function(){
   var bar = document.getElementById('hudBar');
@@ -19306,6 +19322,15 @@ var qrcode = function() {
     if(tempOn){ tempOn = false; document.body.classList.remove('hud-temp'); }
     if(dropOn) closeDrop(false);
     leaveBar(null, 'mini');
+  }
+
+  /* ── v2236 — [□]: 바·결과 패널을 닫고 큰 창(전체 화면)으로 바로 ──
+     · [⤢ 원복] 은 '들어오기 전 모드'(미니창일 수 있음) 그대로, [□] 는 언제나 큰 창입니다. */
+  function exitToFull(){
+    if(tempOn){ tempOn = false; document.body.classList.remove('hud-temp'); }
+    if(dropOn) closeDrop(false);
+    prevMode = 'full';
+    leaveBar(null, 'full');
   }
 
   /* ── 잠깐 펼치기 — 바로가기·통합검색. 창만 펼치고, Esc/[← 슬림바]면 이 바 자리로 돌아옴 ── */
@@ -19949,8 +19974,89 @@ var qrcode = function() {
   }
   if(findForm) findForm.addEventListener('submit', function(e){ e.preventDefault(); runFind(); });
   if(findIn) findIn.addEventListener('keydown', function(e){
-    if(e.key === 'Enter'){ e.preventDefault(); runFind(); }
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      if(autoT){ clearTimeout(autoT); autoT = 0; }   /* v2236 — 기다리던 자동 찾기를 접고 바로 */
+      autoLast = '';
+      runFind();
+    }
   });
+
+  /* ══════════ v2236 — 타이핑만 해도 (Enter 없이) 아래 결과 패널이 따라 열립니다 ══════════
+     · 250ms 동안 글이 멈추면(#hudSearchInput 의 input) 그 값을 봅니다. 한글 IME 조합 중에는 기다립니다.
+     · 기종으로 '확실히' 잡힐 때(정확한 모델·이름이 그 글자로 끝남·유일한 앞자리)만 펼칩니다 —
+       s9 · s92 처럼 여러 기종에 걸리는 중간 글자로 엉뚱한 기종을 띄우지 않습니다.
+     · 자동으로 펼칠 때는 입력값을 지우지 않습니다(방금 친 모델명이 그대로 보임).
+     · 다 지우면(백스페이스) 패널도 접혀 32px 한 줄 바로 돌아갑니다. */
+  var autoT = 0, autoLast = '', autoTry = 0, comping = false;
+
+  /* 기종으로 확실히 잡히는 것만 — runFind 의 findModel(느슨함)과 달리 '대표 기종'을 고릅니다 */
+  function autoMatch(q){
+    var list = repairList();
+    if(!list.length) return null;
+    var raw = String(q || '').trim();
+    if(raw.length < 2) return null;
+    var up = raw.toUpperCase().replace(/\s+/g, '');
+    var key = up.replace(/^SM-?/, '').replace(/[^A-Z0-9]/g, '');
+    var plain = raw.replace(/\s+/g, '').toLowerCase();
+    var i, x, suf, nm, pre = [], ends = null, same = null;
+    for(i = 0; i < list.length; i++){
+      x = list[i];
+      suf = String(x.model || '').toUpperCase().replace(/^SM-/, '');
+      nm = String(x.name || '').replace(/\s+/g, '').toLowerCase();
+      if(key && suf === key) return x;                     /* s928 · SM-S928N — 정확히 */
+      if(nm && plain && nm === plain) same = same || x;    /* 이름 그대로 */
+      /* '갤럭시 S24' 처럼 이름이 그 글자로 끝나면 대표 기종(플립6 → 갤럭시 Z 플립6) */
+      if(nm && plain.length >= 2 && nm.slice(-plain.length) === plain) ends = ends || x;
+      if(key.length >= 3 && suf.indexOf(key) === 0) pre.push(x);
+    }
+    if(same) return same;
+    if(ends) return ends;
+    if(pre.length === 1) return pre[0];                    /* 앞자리가 하나뿐이면 그 기종 */
+    if(key.length >= 5 && pre.length) return pre[0];       /* 넉넉히 쳤으면 대표 */
+    return null;
+  }
+
+  function autoRun(){
+    autoT = 0;
+    if(!findIn || !isOn()) return;
+    var q = String(findIn.value || '').trim();
+    if(!q){
+      autoLast = '';
+      if(dropOn) closeDrop();          /* 다 지우면 32px 한 줄 바로 */
+      return;
+    }
+    if(q === autoLast) return;         /* 같은 글자로 다시 그리지 않음(깜빡임 방지) */
+    /* 단가표를 아직 못 읽었으면 잠깐 기다렸다가 다시(앱을 켜자마자 바로 친 경우) */
+    if(!repairList().length && autoTry < 8){ autoTry++; autoT = setTimeout(autoRun, 200); return; }
+    var code = usimCodeOf(q);
+    if(code && openUsimDrop(q)){ autoLast = q; return; }
+    var m = autoMatch(q);
+    if(m && openRepairDrop(m.model)){ autoLast = q; return; }
+    /* 아직 기종·각인으로 안 잡히면: 열려 있던 패널은 접고, 넣던 글자는 그대로 둡니다 */
+    autoLast = '';
+    if(dropOn) closeDrop();
+  }
+  function scheduleAuto(){
+    if(autoT){ clearTimeout(autoT); autoT = 0; }
+    autoT = setTimeout(autoRun, 250);
+  }
+  if(findIn){
+    findIn.addEventListener('compositionstart', function(){
+      comping = true;
+      if(autoT){ clearTimeout(autoT); autoT = 0; }
+    });
+    findIn.addEventListener('compositionend', function(){
+      comping = false;
+      autoTry = 0;
+      scheduleAuto();
+    });
+    findIn.addEventListener('input', function(e){
+      if(comping || (e && e.isComposing)) return;
+      autoTry = 0;
+      scheduleAuto();
+    });
+  }
 
   /* ══════════ v2235 — 바 끝 [— 최소화] · [✕ 숨기기] (PC 위젯 런처 v105 전용) ══════════ */
   function winPost(path, done){
@@ -19965,11 +20071,17 @@ var qrcode = function() {
     }catch(e){ toast(done || 'PC 위젯(앱)에서만 됩니다'); }
   }
   var btnMin = document.getElementById('hbMin');
+  var btnMax = document.getElementById('hbMax');
   var btnHide = document.getElementById('hbHide');
   /* [—] 창 내리기 — 아이콘을 더블클릭하면 다시 열립니다 */
   if(btnMin) btnMin.addEventListener('click', function(e){
     e.preventDefault();
     winPost('/win/min', '최소화는 PC 위젯(앱)에서만 됩니다');
+  });
+  /* [□] 큰 창으로 — 슬림바·결과 패널을 닫고 전체 화면(860×760)으로 (v2236) */
+  if(btnMax) btnMax.addEventListener('click', function(e){
+    e.preventDefault();
+    exitToFull();
   });
   /* [✕] 창 숟기기 — 바탕화면 아이콘을 더블클릭하면 그대로 돌아웁니다 */
   if(btnHide) btnHide.addEventListener('click', function(e){
@@ -20069,8 +20181,10 @@ var qrcode = function() {
     closeCfg: closeCfg,
     apply: applyCfg,
     find: runFind,
+    auto: autoRun,
     back: backToBar,
     mini: exitToMini,
+    full: exitToFull,
     enter: enter,
     exit: exit,
     paint: paint,
@@ -25936,7 +26050,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2235';
+  var PING_VER = 'v2236';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }

@@ -18,7 +18,7 @@ rem  script is ordinary text on the public site:
 rem    https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1
 rem  A new version replaces this file by itself.
 rem
-rem  TT_LAUNCHER_VER=105
+rem  TT_LAUNCHER_VER=106
 rem ============================================================
 setlocal
 set "TT_SELF=%~f0"
@@ -31,7 +31,7 @@ if not exist "%TT_CURL%" set "TT_CURL=curl.exe"
 set "TT_PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 if not exist "%TT_PS%" set "TT_PS=powershell.exe"
 rem  1) newest widget script - a failed download keeps the copy we have
-if exist "%TT_CURL%" "%TT_CURL%" -fsSL --connect-timeout 4 --max-time 15 -o "%TT_PS1%.new" "%TT_SRC%?v=105" 2>nul
+if exist "%TT_CURL%" "%TT_CURL%" -fsSL --connect-timeout 4 --max-time 15 -o "%TT_PS1%.new" "%TT_SRC%?v=106" 2>nul
 if errorlevel 1 goto dlfail
 if not exist "%TT_PS1%.new" goto dlfail
 move /y "%TT_PS1%.new" "%TT_PS1%" >nul 2>nul

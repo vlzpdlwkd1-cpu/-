@@ -1,10 +1,15 @@
 /* 똑똑수첩 — 오프라인 캐시 */
+/* 2026-12-17 — v2.2.36(v2236): 새 판이 활성화되면 화면이 스스로 한 번 새로 열립니다.
+   · 이 파일의 CACHE 이름이 바뀌면 브라우저가 새 서비스워커를 설치하고(install → skipWaiting),
+     활성화(activate → clients.claim) 직후 페이지의 controllerchange 가 떠서
+     index.html 이 location.replace 로 새 화면을 한 번 엽니다(입력 중이면 손을 뗀 뒤).
+   · 덕분에 Edge 위젯 창에서 Ctrl+F5 가 안 먹어도 옛 화면(v2234 등)이 남지 않습니다. */
 /* 2026-12-17 — v2.2.29(v2229): 미니창(360px) 현장 퀵 뷰 기종명 찌그러짐 수정.
    · .qva-l1 을 flex-wrap:wrap 으로 바꿔 기종명+모델코드가 먼저 한 줄을 쓰고,
      용량 칩이 공간이 부족하면 다음 줄로 내려가게 했습니다(넓을 때는 오른쪽 끝에 그대로).
    · .qva-l1 b 의 overflow-wrap:anywhere 를 break-word 로 바꿔 글자가 1~2자씩 잘리지 않게 했습니다.
    · 화면·기능·금액은 v2.2.28 그대로입니다 */
-const CACHE = 'sangrok-calc-v2235';
+const CACHE = 'sangrok-calc-v2236';
 /* v133 — 화면 코드를 역할별 모듈로 나눴습니다. 아래 CORE 가 하나라도 빠지면
    오프라인에서 그 화면만 비어 보입니다. index.html 의 <link>/<script> 순서와 같습니다. */
 const CORE = [

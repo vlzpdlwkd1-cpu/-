@@ -17,23 +17,23 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="똑똑수첩">
-<link rel="stylesheet" href="./css/app.css?v=v2235">
+<link rel="stylesheet" href="./css/app.css?v=v2236">
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
-<link rel="stylesheet" href="./css/v2.css?v=v2235">
+<link rel="stylesheet" href="./css/v2.css?v=v2236">
 
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
-<script src="./js/invite-head.js?v=v2235"></script>
+<script src="./js/invite-head.js?v=v2236"></script>
 <!-- INVITE-GATE:HEAD:END -->
 <!-- BRIDGE-TOKEN:HEAD:START — v122 · 런처가 넘긴 이번 설치의 로컬 브릿지(127.0.0.1:47391) 토큰 -->
-<script src="./js/bridge.js?v=v2235"></script>
+<script src="./js/bridge.js?v=v2236"></script>
 <!-- BRIDGE-TOKEN:HEAD:END -->
 </head>
 <body>
 
-<script src="./js/data.js?v=v2235"></script>
+<script src="./js/data.js?v=v2236"></script>
 <!-- v2211 — 알뜰폰 고객센터 36개 공용 데이터(01 계산기 배경 · 05 카드가 함께 씁니다) -->
-<script src="./js/mvno-data.js?v=v2235"></script>
+<script src="./js/mvno-data.js?v=v2236"></script>
 
 <!-- INVITE-GATE:START — 첫 화면 초대코드 잠금 (통과하면 html.iv-ok 로 숨겨집니다) -->
 <div id="inviteGate" role="dialog" aria-modal="true" aria-labelledby="ivTitle">
@@ -100,10 +100,11 @@
     <button class="hb-b hb-gear" type="button" id="hbCfg" aria-label="슬림바 설정" data-tip="슬림바 설정" data-tip-align="end"><span aria-hidden="true">⚙</span></button>
     <button class="hb-b hb-mini" type="button" id="hbMini" aria-label="미니창으로 바로 돌아가기 (360×560)" data-tip="미니창으로 돌아가기" data-tip-align="end"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="10" rx="2"/></svg><span class="hb-tx">미니</span></button>
     <button class="hb-b hb-restore" type="button" id="hbRestore" aria-label="원래 화면으로 원복 (Esc)" data-tip="원래 화면으로 원복 (Esc)" data-tip-align="end"><span aria-hidden="true">⤢</span><span class="hb-tx">원복</span></button>
-    <!-- v2235 — 제목 표시줄이 없어도 바로 창을 내리거나 숨길 수 있게 바 끝에 작은 [—] [✕].
-         · [—] 창 최소화 · [✕] 창 숨기기(바탕화면 아이콘을 다시 더블클릭하면 열립니다).
-         · 둘 다 PC 위젯(런처 v105)에만 요청을 보냅니다 — 브라우저에서는 안내만 뜹니다. -->
+    <!-- v2235 — 제목 표시줄이 없어도 바로 창을 내리거나 숨길 수 있게 바 끝에 작은 [—] [□] [✕].
+         · [—] 창 최소화 · [□] 큰 창으로(슬림바·패널을 닫고 860×760) · [✕] 창 숨기기(바탕화면 아이콘을 다시 더블클릭하면 열립니다).
+         · [—] [✕] 는 PC 위젯(런처 v105+)에만 요청을 보냅니다 — 브라우저에서는 [□] 만 화면 전환입니다. -->
     <button class="hb-b hb-win hb-min" type="button" id="hbMin" aria-label="창 최소화" data-tip="창 최소화" data-tip-align="end"><span aria-hidden="true">—</span></button>
+    <button class="hb-b hb-win hb-max" type="button" id="hbMax" aria-label="큰 창으로" data-tip="큰 창으로 (860×760)" data-tip-align="end"><span aria-hidden="true">□</span></button>
     <button class="hb-b hb-win hb-hide" type="button" id="hbHide" aria-label="창 숨기기" data-tip="창 숨기기 (바탕화면 아이콘으로 다시 열기)" data-tip-align="end"><span aria-hidden="true">✕</span></button>
   </header>
   <!-- v2235 · 슬림바 결과 패널(#hudDrop) — 한 줄 바는 그대로 두고 **바로 아래에만** 펼쳐집니다.
@@ -3577,7 +3578,7 @@
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2235</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2236</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -3765,99 +3766,147 @@
   </div>
 </div>
 
-<script src="./js/about.js?v=v2235"></script>
+<script src="./js/about.js?v=v2236"></script>
 
 <div class="toast" id="toast" role="status"></div>
 <!-- v117 — 현장 타이머 종료 알림(화면 위쪽). 어느 탭에 있든 이 자리에 뜽니다. -->
 <div class="tm-toast" id="tmrToast" role="status" aria-live="assertive"><span class="tm-toast-tx" id="tmrToastTx"></span></div>
 
-<script src="./js/vendor-qrcode.js?v=v2235"></script>
+<script src="./js/vendor-qrcode.js?v=v2236"></script>
 
 <!-- UI-MOCK:START -->
-<script src="./js/ui-mock.js?v=v2235"></script>
+<script src="./js/ui-mock.js?v=v2236"></script>
 <!-- UI-MOCK:END -->
 
-<script src="./js/tab-order.js?v=v2235"></script>
+<script src="./js/tab-order.js?v=v2236"></script>
 <!-- v2.2.20 — 08 개인 MBO 안의 하위 탭 (🎯 개인 MBO · 📊 SNPS 목표) -->
-<script src="./js/mbo-sub.js?v=v2235"></script>
+<script src="./js/mbo-sub.js?v=v2236"></script>
 
-<script src="./js/core.js?v=v2235"></script>
+<script src="./js/core.js?v=v2236"></script>
 <!-- v2231 — PC 2분할 작업대 (왼쪽 메인 + 오른쪽 고정) -->
-<script src="./js/split.js?v=v2235"></script>
+<script src="./js/split.js?v=v2236"></script>
 <!-- v2233 — 초슬림 한 줄 HUD 바 (머리 [▬ 슬림바] · 원복 3종 · 런처 창 크기 연동) -->
-<script src="./js/hud.js?v=v2235"></script>
-<script src="./js/mbo.js?v=v2235"></script>
-<script src="./js/info.js?v=v2235"></script>
+<script src="./js/hud.js?v=v2236"></script>
+<script src="./js/mbo.js?v=v2236"></script>
+<script src="./js/info.js?v=v2236"></script>
 <!-- v149 — 05 유용한 정보 · 상황별 고객 응대 멘트 자판기 -->
-<script src="./js/ment.js?v=v2235"></script>
+<script src="./js/ment.js?v=v2236"></script>
 <!-- v2216 — 05 응대 멘트 위 · 상황별 멘트 1초 조립기 (태그 → 옆 창 멘트) -->
-<script src="./js/csment.js?v=v2235"></script>
-<script src="./js/calc.js?v=v2235"></script>
-<script src="./js/snps.js?v=v2235"></script>
-<script src="./js/schedule.js?v=v2235"></script>
-<script src="./js/info-data.js?v=v2235"></script>
-<script src="./js/qr.js?v=v2235"></script>
-<script src="./js/wifi.js?v=v2235"></script>
-<script src="./js/util.js?v=v2235"></script>
+<script src="./js/csment.js?v=v2236"></script>
+<script src="./js/calc.js?v=v2236"></script>
+<script src="./js/snps.js?v=v2236"></script>
+<script src="./js/schedule.js?v=v2236"></script>
+<script src="./js/info-data.js?v=v2236"></script>
+<script src="./js/qr.js?v=v2236"></script>
+<script src="./js/wifi.js?v=v2236"></script>
+<script src="./js/util.js?v=v2236"></script>
 <!-- v2.2.19 — 머리 [⋯ 더보기] 메뉴 여닫기(항목 버튼은 각자 원래 파일이 처리) -->
-<script src="./js/more.js?v=v2235"></script>
+<script src="./js/more.js?v=v2236"></script>
 <script>
 /* PWA */
 if('serviceWorker' in navigator){
   /* updateViaCache:'none' — sw.js 를 HTTP 캐시(10분)가 아니라 서버에서 바로 비교합니다.
      그래야 새 버전을 올렸을 때 '새로고침'이 즉시 새 sw.js 를 찾습니다. */
   window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {}); });
+
+  /* v2236 — 새 버전이 활성화되면(controllerchange) 화면을 한 번 스스로 새로 엽니다.
+     · Edge 위젯 창에서는 Ctrl+F5 가 먹지 않아 늘 옛 화면이 남아 있던 문제를 없앱니다.
+     · 첫 설치(제어자 없음)일 때는 새로고침하지 않습니다.
+     · 사람이 글자를 넣는 중이면 칸에서 손을 뗄 때까지 기다렸다가(최대 8초) 새로 엽니다.
+     · 슬림바가 켜져 있으면 먼저 원래 창으로 돌아간 뒤 새로 엽니다(32px 창에 큰 화면이 갇히지 않게).
+     · 초대코드 인증(localStorage)은 그대로 남습니다.
+     · 켜 둔 채로도 새 판을 찾도록 10분마다 sw.js 를 다시 조회합니다(화면이 보일 때만). */
+  (function(){
+    var hadCtl = !!navigator.serviceWorker.controller;   /* 이미 이전 버전이 돌고 있었는지(첫 설치 구분) */
+    var did = false;
+    function typing(){
+      var a = document.activeElement;
+      if(!a || !a.tagName) return false;
+      var t = a.tagName.toLowerCase();
+      return t === 'input' || t === 'textarea' || t === 'select' || a.isContentEditable === true;
+    }
+    function reopen(){
+      if(did) return;
+      did = true;
+      try{ if(window.__hudBar && window.__hudBar.state && window.__hudBar.state().on) window.__hudBar.exit(); }catch(e){}
+      setTimeout(function(){
+        try{
+          var u = new URL(location.href);
+          u.searchParams.set('t', String(Date.now()));
+          location.replace(u.toString());
+        }catch(e){ try{ location.reload(); }catch(err){} }
+      }, 600);
+    }
+    function whenIdle(cb){
+      if(!typing()){ cb(); return; }
+      var a = document.activeElement, done = false;
+      function go(){ if(done) return; done = true; cb(); }
+      try{ a.addEventListener('blur', go, { once: true }); }catch(e){}
+      setTimeout(go, 8000);
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      if(!hadCtl || did) return;
+      whenIdle(reopen);
+    });
+    /* 새 판 확인 — 화면이 보이고 손이 비어 있을 때만, 10분마다 */
+    try{
+      setInterval(function(){
+        if(did || document.hidden || typing()) return;
+        try{ navigator.serviceWorker.getRegistration().then(function(r){ if(r && r.update) r.update().catch(function(){}); }).catch(function(){}); }catch(e){}
+      }, 600000);
+    }catch(e){}
+  })();
 }
 </script>
 
 
 
-<script src="./js/secure-data.js?v=v2235"></script>
-<script src="./js/protected.js?v=v2235"></script>
+<script src="./js/secure-data.js?v=v2236"></script>
+<script src="./js/protected.js?v=v2236"></script>
 
 <!-- INVITE-GATE:START — 초대코드 확인 · 잠금 해제 (서버 판정 · 파일로 열어도 동작) -->
-<script src="./js/invite-gate.js?v=v2235"></script>
+<script src="./js/invite-gate.js?v=v2236"></script>
 <!-- INVITE-GATE:END -->
 
-<script src="./js/visit-ping.js?v=v2235"></script>
+<script src="./js/visit-ping.js?v=v2236"></script>
 
-<script src="./js/receipt.js?v=v2235"></script>
+<script src="./js/receipt.js?v=v2236"></script>
 <!-- v226 — 원불 출력(원자재불량 육안검사 확인서) -->
-<script src="./js/wonbul.js?v=v2235"></script>
-<script src="./js/repair.js?v=v2235"></script>
+<script src="./js/wonbul.js?v=v2236"></script>
+<script src="./js/repair.js?v=v2236"></script>
 
 <!-- v135 — 모바일 한 손 퀵 뷰 (repair.js 의 단가표를 그대로 읽어 그립니다) -->
-<script src="./js/quickview.js?v=v2235"></script>
-<script src="./js/usimcode.js?v=v2235"></script>
-<script src="./js/wcharge.js?v=v2235"></script>
+<script src="./js/quickview.js?v=v2236"></script>
+<script src="./js/usimcode.js?v=v2236"></script>
+<script src="./js/wcharge.js?v=v2236"></script>
 <!-- v2214 — 05 위쪽 현장 즉답 도구: ⚡ 충전 판별 · 🌐 모델코드 판별 -->
-<script src="./js/kq.js?v=v2235"></script>
+<script src="./js/kq.js?v=v2236"></script>
 
-<script src="./js/plain-copy.js?v=v2235"></script>
-
-
-<script src="./js/parking.js?v=v2235"></script>
+<script src="./js/plain-copy.js?v=v2236"></script>
 
 
-<script src="./js/edu.js?v=v2235"></script>
-<script src="./js/memo.js?v=v2235"></script>
-<script src="./js/home.js?v=v2235"></script>
+<script src="./js/parking.js?v=v2236"></script>
 
-<script src="./js/search.js?v=v2235"></script>
+
+<script src="./js/edu.js?v=v2236"></script>
+<script src="./js/memo.js?v=v2236"></script>
+<script src="./js/home.js?v=v2236"></script>
+
+<script src="./js/search.js?v=v2236"></script>
 
 <!-- v139 — 통합검색 카드 안의 [📁 내 PC 폴더 검색] -->
-<script src="./js/pcfolder.js?v=v2235"></script>
+<script src="./js/pcfolder.js?v=v2236"></script>
 
 
-<script src="./js/keys.js?v=v2235"></script>
+<script src="./js/keys.js?v=v2236"></script>
 
 <!-- v138 — 위쪽 [접기] 버튼으로 탭 목록을 접고 펴기 · 홈/앱 정보의 [단축키 · 보안 안내] 카드 -->
-<script src="./js/fold.js?v=v2235"></script>
-<script src="./js/guide.js?v=v2235"></script>
-<script src="./js/newwin.js?v=v2235"></script>
+<script src="./js/fold.js?v=v2236"></script>
+<script src="./js/guide.js?v=v2236"></script>
+<script src="./js/newwin.js?v=v2236"></script>
 
 <!-- v177 — 내 데이터 동기화 (앱 정보 카드의 [⬆ 올리기]/[⬇ 내려받기]) -->
-<script src="./js/sync.js?v=v2235"></script>
+<script src="./js/sync.js?v=v2236"></script>
 
 <!-- v2211 — 01 계산기 · 폰 시트(전체/SKT/KT/LG U+ 칩 + 검색 + 탭하면 복사) -->
 <div class="nw-scrim" id="nwScrim"></div>
@@ -3882,7 +3931,7 @@ if('serviceWorker' in navigator){
   </div>
   <div class="nw-list" id="nwList" role="list"></div>
 </div>
-<script src="./js/mvno-bg.js?v=v2235"></script>
+<script src="./js/mvno-bg.js?v=v2236"></script>
 
 </body>
 </html>

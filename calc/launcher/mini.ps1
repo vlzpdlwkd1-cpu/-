@@ -358,6 +358,19 @@
 #        창 숨기기 — Hide-Calc, 바탕화면 아이콘 더블클릭으로 원래 모드 그대로 복귀).
 #        웹 바 끝의 작은 [—] [✕] 가 이 두 길로 옵니다(제목 표시줄이 없어도 창을 내릴 수 있게).
 #      · .bat 은 v102 그대로(투명 클린). 이 파일과 launcher-version.json 의 ps1sha256 만 바뀝니다.
+#  · 런처 v106 (웹 v2236) — 타이틀바 100% 잘라내기(SetWindowRgn) · 타이핑만으로 결과 패널
+#      · [원인] 승규 님 제보(12-17 사진): 창 높이는 줄었는데 Edge 앱 창 상단에 '똑똑수첩 — □ ✕'
+#        타이틀바가 남아 두 줄로 보였고, 검색창에 S928 을 쳐도 Enter 를 안 누르면 아무 반응이 없었습니다.
+#      · Set-CalcWindowRgn — W32 에 ClientToScreen · CreateRectRgn · SetWindowRgn · DeleteObject 를 더하고,
+#        Set-HudBorderless -on $true 끝에서 '화면(클라이언트) 영역만' 남기는 사각 영역을 창에 잡습니다.
+#        ClientToScreen(hWnd,(0,0)) - GetWindowRect 로 표시줄·테두리 두께를 정확히 재서,
+#        CreateRectRgn(ox, oy, ox+cw, oy+ch) → SetWindowRgn(hWnd, rgn, $true).
+#        WS_CAPTION 을 뺐는데도 Edge/Chromium 이 프레임을 다시 그리는 PC에서도 화면에는 한 줄 바만 남습니다.
+#      · MoveWindow 직후(높이 32 ↔ 220·420)마다 Set-CalcWindowRgn 을 다시 불러 새 ch 로 갱신하고,
+#        바에서 나갈 때(-on $false)는 SetWindowRgn(hWnd, 0, $true) 로 창 영역을 100% 되돌립니다.
+#      · GET /win/state 에 "hudRgn":true|false 를 더했습니다(현장에서 영역이 잡혔는지 바로 확인).
+#      · 웹(v2236): 검색창에 모델명을 '치는 순간'(Enter 없이) 결과 패널 · 바 끝 [—] [□] [✕] 세 단추.
+#      · .bat 은 v102 그대로(투명 클린). 이 파일과 launcher-version.json 의 ps1sha256 만 바뀝니다.
 #  이 파일(launcher/mini.ps1)이 위젯의 원본입니다. 똑똑수첩.bat(= 똑똑수첩_미니창.bat · 엔지봇_미니창.bat · 만능계산기_미니창.bat)은 이 파일을 내려받아 실행하는 얇은 런처입니다.
 #  (수정 → build_launcher.py 실행 → .bat 다시 생성)
 # ══════════════════════════════════════════════════════════════════════
@@ -368,7 +381,7 @@ $script:LogPath = Join-Path $env:TEMP 'sangrok-calc-mini.log'
 # ── 자동 업데이트 설정 ────────────────────────────────────────────────
 #  · 런처(이 .bat) 버전입니다. .bat 을 새로 배포할 때마다 1씩 올리고,
 #    calc/launcher-version.json 의 version 과 같은 값으로 맞춥니다.
-$script:LauncherVer = 105
+$script:LauncherVer = 106
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 #  · v93 — 로컬 브릿지(127.0.0.1:47391) 잠금용 토큰과, 브릿지를 부를 수 있는 출처 목록
 #    (아래 Get-BridgeToken · Test-BridgeOrigin 에서 채우고 씁니다)
@@ -451,7 +464,12 @@ public class W32 {
   [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern bool PostMessageA(IntPtr h, uint msg, IntPtr w, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
+  [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr hRgn, bool redraw);
+  [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int left, int top, int right, int bottom);
+  [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr obj);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
+  [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X; public int Y; }
 }
 '@
     }
@@ -523,6 +541,8 @@ public class W32 {
   # v104 — 바에 들어가면서 뻬어 둔 제목 표시줄 스타일(나올 때 그대로 되돌립니다).
   $script:hudStyleSaved = $false
   $script:hudBaseStyle = 0
+  # v106 — 창 영역(SetWindowRgn)을 '화면만' 으로 잠가 두었는지(나올 때 전체로 되돌립니다).
+  $script:hudRgnOn = $false
   $script:bridgeRetryLeft = 0
   $script:bridgeSpin = 0
   $script:lastBridgeErr = ''
@@ -2157,7 +2177,13 @@ if (-not $ok) {
           $fr2 = Get-CalcFrameSize
           Write-Log ('슬림바: 표시줄이 남아 있어 WS_POPUP 로 한 번 더 (두께 ' + $fr1.H + ' → ' + $fr2.H + ')')
         }
+        # v106 — 스타일로도 안 사라지는 PC(Edge 앱 창이 위 프레임을 자체적으로 그리는 경우)를 위해
+        #   마지막에 '화면(클라이언트) 영역만 보이게' 창 영역을 잘라 둡니다. 그러면 타이틀바가
+        #   그려지더라도 화면에는 한 줄 바만 보입니다.
+        [void](Set-CalcWindowRgn -on $true)
       } else {
+        # v106 — 창 영역부터 전체로 되돌립니다(그다음 제목 표시줄 스타일 원복).
+        [void](Set-CalcWindowRgn -on $false)
         if (-not $script:hudStyleSaved) { return }
         [void][W32]::SetWindowLong($script:hWnd, $GWL_STYLE, [int]$script:hudBaseStyle)
         Write-Log ('슬림바: 제목 표시줄 되돌리기 (style → ' + $script:hudBaseStyle + ')')
@@ -2191,6 +2217,60 @@ if (-not $ok) {
     if ($fw -lt 0 -or $fw -gt 80) { $fw = 0 }
     if ($fh -lt 0 -or $fh -gt 160) { $fh = 0 }
     return @{ W = [int]$fw; H = [int]$fh }
+  }
+
+  # ── v106 — 창 영역(SetWindowRgn): '화면(클라이언트) 영역만' 남기기 ───────────────
+  #  · 승규 님 12-17 사진: 창 높이는 줄었는데 Edge 앱 창 상단에 '똑똑수첩 — □ ✕' 타이틀바가
+  #    그대로 남아 두 줄로 보였습니다. WS_CAPTION 을 빼고 WS_POPUP 까지 더해도
+  #    Edge(Chromium)가 자기 프레임을 다시 그리는 PC가 있습니다.
+  #  · 그래서 Windows 에게 '이 창은 이 사각형만 그린다'고 알려 줍니다. 화면 영역만 남기면
+  #    타이틀바·테두리가 그려져도 화면에는 나오지 않습니다(마우스도 그 부분은 안 잡힙니다).
+  #  · 좌표는 창 기준입니다 — ClientToScreen(0,0) 에서 창 좌상단을 뺀 값이라
+  #    테두리·표시줄 두께가 얼마든, Windows 배율이 어떻든 그대로 맞습니다.
+  #  · 높이가 바뀌면(결과 패널 32 ↔ 220·420) MoveWindow 직후 다시 불러 새 높이로 갱신합니다.
+  #  · -on $false 는 영역을 0(창 전체)으로 되돌립니다 — 나갈 때 창 모양이 100% 원래대로.
+  #  · Win32 를 못 쓰는 PC(사내 보안으로 Add-Type 차단)에서는 그냥 넘어갑니다(동작은 그대로).
+  function Set-CalcWindowRgn {
+    param([bool]$on)
+    if (-not $script:hasW32) { return $false }
+    if ($null -eq $script:hWnd -or $script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return $false }
+    try {
+      if (-not $on) {
+        if (-not $script:hudRgnOn) { return $true }
+        [void][W32]::SetWindowRgn($script:hWnd, [IntPtr]::Zero, $true)
+        $script:hudRgnOn = $false
+        Write-Log '슬림바: 창 영역 원복(창 전체)'
+        return $true
+      }
+      $o = New-Object 'W32+RECT'
+      $c = New-Object 'W32+RECT'
+      if (-not ([W32]::GetWindowRect($script:hWnd, [ref]$o) -and [W32]::GetClientRect($script:hWnd, [ref]$c))) { return $false }
+      $cw = [int]$c.Right - [int]$c.Left
+      $ch = [int]$c.Bottom - [int]$c.Top
+      if ($cw -lt 80 -or $ch -lt 16) { return $false }
+      $pt = New-Object 'W32+POINT'
+      $pt.X = 0
+      $pt.Y = 0
+      if (-not [W32]::ClientToScreen($script:hWnd, [ref]$pt)) { return $false }
+      $ox = [int]$pt.X - [int]$o.Left
+      $oy = [int]$pt.Y - [int]$o.Top
+      if ($ox -lt 0 -or $oy -lt 0 -or $ox -gt 240 -or $oy -gt 240) { return $false }
+      $hRgn = [W32]::CreateRectRgn($ox, $oy, ($ox + $cw), ($oy + $ch))
+      if ([IntPtr]::Zero.Equals($hRgn)) { return $false }
+      $set = [W32]::SetWindowRgn($script:hWnd, $hRgn, $true)
+      if ([int]$set -eq 0) {
+        # 실패하면 그 영역은 우리 것이니 지웁니다(성공하면 Windows 가 가져갑니다).
+        [void][W32]::DeleteObject($hRgn)
+        Write-Log '슬림바: 창 영역 설정 실패(SetWindowRgn 0) — 표시줄이 남을 수 있습니다'
+        return $false
+      }
+      $script:hudRgnOn = $true
+      Write-Log ('슬림바: 창 영역 = 화면만 (안쪽 ' + $cw + 'x' + $ch + ' · 표시줄·테두리 ' + $ox + 'x' + $oy + ' 잘라냄)')
+      return $true
+    } catch {
+      Write-Log ('슬림바 창 영역 처리 실패(무시): ' + $_.Exception.Message)
+      return $false
+    }
   }
 
   # ── 창 크기·자리 기본값 · 최대화 흔적 걸러내기 (v89) ────────────────
@@ -2540,6 +2620,9 @@ if (-not $ok) {
       $script:hudOn = $true
       $script:sizeGuardLeft = 0          # 최대화 감시가 바 크기를 되돌리지 않게
       Start-Sleep -Milliseconds 140
+      # v106 — 새 높이(결과 패널 32↔420)에 맞춰 창 영역도 다시 잘라 줍니다.
+      #   (MoveWindow 는 영역을 늘려 주지 않으므로 여기서 새 ch 로 다시 잡아야 합니다.)
+      [void](Set-CalcWindowRgn -on $true)
       $now = New-Object 'W32+RECT'
       $got = @{ X = [int]$d.X; Y = [int]$d.Y; W = [int]$d.W; H = [int]$d.H }
       if ([W32]::GetWindowRect($script:hWnd, [ref]$now)) {
@@ -4249,7 +4332,8 @@ if (-not $ok) {
     $hud = Format-WinRectJson (Read-WinPosFile -path $script:WinPosHudFile -mode 'hud')
     $js = '{"ok":true,"ver":' + $script:LauncherVer + ',"mode":"' + $mode + '","rect":' + $cur +
           ',"full":' + $full + ',"mini":' + $mini + ',"hud":' + $hud +
-          ',"hudPrev":"' + $script:hudPrevMode + '","scale":' + $script:ui + '}'
+          ',"hudPrev":"' + $script:hudPrevMode + '","hudRgn":' + $(if ($script:hudRgnOn) { 'true' } else { 'false' }) +
+          ',"scale":' + $script:ui + '}'
     Send-BridgeResponse $stream 200 $js
   }
 
