@@ -10614,7 +10614,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2243';
+  var VER = 'v2244';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -10750,14 +10750,14 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     </span>
     <span class="hb-sep" id="hbSepB" aria-hidden="true" hidden></span>
     <span class="hb-memo" id="hbMemo" hidden><span class="hb-memo-em" aria-hidden="true">📌</span><span class="hb-memo-tx"><span id="hbMemoLb">메모</span> <b id="hbMemoN">0</b>건</span></span>
-    <!-- v2234 · 인라인 바로 찾기 — 모델명(s928) · 유심 4글자 각인(FGCA)을 넣고 Enter.
-         · 모델이면 02 예상수리비, 각인이면 09 유심 각인, 그 밖이면 통합검색 —
-           먼저 창을 잠깐 펼치고, Esc/[← 슬림바]로 이 자리로 바로 돌아옵니다.
+    <!-- v2234 · 인라인 바로 찾기 — 모델명(s928) · 유심 4글자 각인(FGCA) · 그 밖의 낱말(주차)을 넣고 Enter.
+         · 모델이면 부품별 수리비, 각인이면 유심 각인, 그 밖이면 통합검색 — 셋 다 바는 그대로 두고
+           바로 아래 #hudDrop 안에서 보여 줍니다(v2244). Esc/[← 슬림바]로 이 자리로 바로 돌아옵니다.
          · 바 빈 곳·이 칸을 잡아 끌면 창을 옮길 수 있습니다(타이틀바 없는 슬림바). -->
     <form class="hb-find" id="hbFind" role="search">
       <span class="hb-find-em" aria-hidden="true">🔎</span>
       <input class="hb-find-in" id="hudSearchInput" type="text" autocomplete="off" spellcheck="false"
-             enterkeyhint="search" placeholder="모델명(s928) · 유심각인(FGCA)" aria-label="모델명·유심 각인 바로 찾기">
+             enterkeyhint="search" placeholder="모델명(s928) · 유심각인(FGCA) · 낱말(주차)" aria-label="모델명 · 유심 각인 · 낱말 바로 찾기">
     </form>
     <!-- v2234 · 바로가기 단추 — [⚙ 슬림바 설정]에서 개수·순서를 고릅니다(기본: ⚡퀵뷰 · 🔍검색 · 📝메모).
          · 열 개를 모두 마크업에 두고 설정에 따라 hidden 과 CSS order 만 바꿉니다(화면 낭독기 이름 유지). -->
@@ -10791,6 +10791,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   <!-- v2235 · 슬림바 결과 패널(#hudDrop) — 한 줄 바는 그대로 두고 **바로 아래에만** 펼쳐집니다.
        · 모델명(s928)을 넣고 Enter → 이 안에 그 기종의 부품별 수리비가 바로 뜹니다(창은 아래로만 늘어남).
        · 유심 4글자 각인(FGCA) → 변환 결과와 [예상수리비 바로 보기].
+       · 그 밖의 낱말(주차·방수) → v2244 부터 같은 패널 안에 통합검색 결과(큰 창으로 안 감).
        · Esc · [✕] → 패널만 닫히고 슬림바 높이(32px)로 되돌아갑니다(큰 창으로 가지 않음).
        · 내용은 js/hud.js 가 그립니다(단가표는 02 예상수리비와 같은 window.__repairQuick). -->
   <section class="huddrop" id="hudDrop" aria-live="polite" aria-hidden="true">
@@ -14261,7 +14262,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2243</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2244</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -14453,7 +14454,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2243';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2244';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -14464,16 +14465,15 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.43 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.44 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '⚡ <b>슬림바를 껐다 켜도 버벅이지 않습니다</b> — 런처 v113. 켤 때마다 따로 보내던 창 요청 세 갈래를 <b>한 번</b>으로 합치고, 지난 요청·되맞춤 타이머는 새로 켜는 순간 즉시 취소합니다',
-    '🧠 <b>런처 확인은 한 번만</b> — 두 번 켜기부터는 런처에 다시 묻지 않고 바로 전환합니다(예전엔 켤 때마다 1.4초를 기다렸습니다)',
-    '📌 <b>[📌 항상 위]도 같은 요청에 실어 보냅니다</b> — 창 모드를 바꾸는 요청 하나로 크기·자리·항상 위를 함께 처리합니다',
-    '🪟 <b>런처가 창을 바꾸는 시간을 줄였습니다</b> — 크기가 그대로면 창 영역(타이틀바 잘라내기)과 항상 위를 다시 걸지 않고, 맞춰 보느라 멈춰 있던 대기(150·140ms)를 짧게 줄였습니다',
-    '🔄 <b>[새로고침] 한 번이면 런처까지 같이 올라갑니다</b> — 화면이 launcher-version.json 과 지금 런처 판을 비교해, 뒤처져 있으면 런처도 백그라운드로 업데이트합니다(세션 1회 · 10분 쿨다운, 화면은 그대로)',
-    '🧩 <b>호환용 .bat 으로 쓰는 PC도 업데이트가 막히지 않습니다</b> — 호환용 .bat 은 호환용 .bat 으로만 갈아 끼웁니다(클린 .bat 으로 덮으면 사내 보안이 막는 PC에서 다시 안 열립니다)',
-    '🪟 <b>바 끝 [—] 최소화 · [□] 큰 창 · [✕] 숨기기 · 끌기 · 폭 960px 은 그대로</b> — 이번 판은 껐다 켜기와 업데이트 길만 손봤습니다'
+    '🔍 <b>슬림바 검색창에 낱말을 쳐도 큰 창으로 안 튀어나갑니다</b> — 모델명(s928)·유심각인(FGCA) 말고 <b>케어플러스 · 주차 · 방수 · 응대 멘트</b> 같은 말을 넣고 Enter 를 치면, 예전처럼 바가 사라지고 통합검색 창이 펼쳐졌습니다. 이제 [🔍 검색] 단추와 똑같이 <b>바로 아래 패널</b>에 결과가 열립니다',
+    '🪟 <b>바는 그대로, 아래로만 늘어납니다</b> — 통합검색 패널(높이 460)이 한 줄 바 밑에 바로 열리고, 넣은 낱말로 결과를 그 자리에서 보여 줍니다(결과를 누르면 그때만 큰 창에서 엽니다)',
+    '⌨️ <b>패널이 열린 채로 이어 치는 글자도 바로 찾습니다</b> — 바의 찾기 칸에 다음 낱말을 넣으면 패널이 접혔다 다시 열리지 않고 그 자리에서 결과만 바뀝니다',
+    '↩️ <b>Esc 면 내 폭·자리의 32px 한 줄 바로 돌아옵니다</b> — 동시에 커서도 바의 찾기 칸으로 돌아옵니다(사라진 입력칸이 커서를 쥐고 있어 글자가 안 들어가던 문제)',
+    '💰 <b>모델명(s928)은 부품별 수리비 · 유심각인(FGCA)은 변환 결과 그대로</b> — 이번 판은 검색창의 낱말 검색 길만 바꿨습니다',
+    '🪟 <b>바 끝 [—] 최소화 · [□] 큰 창 · [✕] 숨기기 · 끌기 · 폭 960px 은 그대로</b> — 통합검색 패널의 높이(460)도 [🔍 검색] 단추로 열 때와 같습니다'
   ];
   (function fillNew(){
     var box = document.getElementById('amNew');
@@ -19204,6 +19204,17 @@ var qrcode = function() {
         · launcher-version.json 과 지금 런처 판을 비교해 뒤처져 있으면 POST /win/update.
         · 화면을 열 때 한 번(boot) + [새로고침] 때, 세션 1회 · 10분 쿨다운(sessionStorage).
      ③ 호환용 .bat 자동 업데이트는 런처 쪽에서 그 형식(compat URL)으로 교체합니다(mini.ps1 v113).
+   ── v2244 · 슬림바 검색창의 '일반 검색어'도 바 아래 패널에서 (큰 창으로 안 감)
+     ① 승규 님 12-17: 검색창에 모델명(s928)·유심각인(FGCA) 말고 케어플러스·주차·방수·응대 멘트
+        같은 낱말을 넣고 Enter 를 치면 바가 사라지고 큰 창(통합검색)이 펼쳐졌습니다.
+        · 이제 [🔍 검색] 단추와 같은 인라인 패널(kind=search · 높이 460)이 바로 아래에 열리고,
+          넣은 낱말로 결과를 그 자리에서 보여 줍니다(바·창 폭·자리는 그대로, 아래로만 늘어남).
+        · Esc(또는 패널 [✕]) → 내가 맞춰 둔 폭·자리의 32px 한 줄 바로 돌아옵니다.
+     ② 패널이 열린 채로 바의 찾기 칸에 이어 치는 글자도 그 패널 안에서 다시 찾습니다
+        (예전엔 패널이 접혔다가 Enter 를 눌러야 다시 열렸습니다).
+     ③ Esc 로 패널을 닫으면 커서가 바의 찾기 칸으로 돌아옵니다 — 사라진 입력칸이 커서를
+        쥐고 있어 글자가 어디에도 안 들어가던 문제를 막았습니다.
+     ④ 모델명·유심각인은 그대로(수리비 420 · 각인 220)입니다.
 */
 (function(){
   var bar = document.getElementById('hudBar');
@@ -19748,7 +19759,7 @@ var qrcode = function() {
   /* ══════════════════ v2235 · 인라인 바로 찾기 → 바 아래 결과 패널 ══════════════════
      모델명(s928 · SM-S928N · 플립6) → #hudDrop 안에 그 기종 부품별 수리비.
      유심 4글자 각인(FGCA · SIJH) → #hudDrop 안에 변환 결과 + [예상수리비 바로 보기].
-     그 밖의 말 → 예전처럼 통합검색(창을 잠깐 펼침).
+     그 밖의 말 → v2244 부터 같은 패널(kind=search) 안에 통합검색 결과(창을 펼치지 않음).
      · 바(#hudBar)는 그대로 — 검색해도 바가 사라지지 않습니다.
      · 숫자가 들어간 모델 패턴(s928 · S928 · SM-S928N)은 유심 각인으로 보지 않습니다. */
   function usimCodeOf(q){
@@ -19963,6 +19974,18 @@ var qrcode = function() {
     dropOn = true;
     document.body.classList.add('hud-open');
     if(drop){ drop.setAttribute('aria-hidden', 'false'); try{ drop.scrollTop = 0; }catch(e){} }
+    /* v2244 — 패널 안 입력칸에 커서를 넣습니다. 그리는 순간(#hudDrop 이 아직 숨은 상태)에
+       넣으면 display:none 이라 무시되므로, 패널이 화면에 붙은 뒤 여기서 넣습니다.
+       (검색 패널이 열리면 바로 이어 칠 수 있고, 그 상태에서 Esc 도 그대로 32px 로 돌아갑니다) */
+    var firstIn = { qv: 'hdQvQ', search: 'hdGsQ', memo: 'hdMemoTx' }[dropKind];
+    if(firstIn){
+      var f = document.getElementById(firstIn);
+      if(f){
+        try{ f.focus({ preventScroll: true }); }catch(e){}
+        var fl = String(f.value || '').length;
+        try{ f.setSelectionRange(fl, fl); }catch(e){}
+      }
+    }
     askLauncher('hud', dropH);
     return true;
   }
@@ -19970,7 +19993,20 @@ var qrcode = function() {
     if(!dropOn) return false;
     dropOn = false;
     document.body.classList.remove('hud-open');
-    if(drop) drop.setAttribute('aria-hidden', 'true');
+    if(drop){
+      /* v2244 — 패널 안 입력칸(#hdGsQ · #hdQvQ · 메모)에 커서가 있던 채로 닫으면
+         사라진 칸이 커서를 쥐고 있어 이어 치는 글자가 어디에도 안 들어갑니다.
+         커서를 바의 찾기 칸으로 돌려 놓습니다(Esc 한 번으로 그대로 다시 칠 수 있게). */
+      var ae = null;
+      try{ ae = document.activeElement; }catch(e){ ae = null; }
+      var inDrop = false;
+      try{ inDrop = !!(ae && drop.contains(ae)); }catch(e){ inDrop = false; }
+      drop.setAttribute('aria-hidden', 'true');
+      if(inDrop){
+        try{ if(ae.blur) ae.blur(); }catch(e){}
+        if(findIn){ try{ findIn.focus({ preventScroll: true }); }catch(e){} }
+      }
+    }
     if(ask !== false) askLauncher('hud', H_BAR);   /* Esc → 내 폭·자리의 32px 슬림바로 */
     return true;
   }
@@ -20093,21 +20129,17 @@ var qrcode = function() {
   }
 
   /* ── 통합검색 (검색엔진은 js/search.js 를 그대로 씀) ── */
-  function renderSearch(q){
-    dropKind = 'search';
-    dropCode = '';
-    var s = String(q || '');
-    if(dropName) dropName.innerHTML = '<b>통합검색</b> <span class="hd-sub">· 수리비 · 교육자료 · 정보 · 메모 · 탭</span>';
-    var h = '<div class="hd-q"><input class="hd-q-in" id="hdGsQ" type="search" autocomplete="off" spellcheck="false"' +
-            ' placeholder="배터리 · 충전 · 주차 · 수리모드 · 메모 …" aria-label="통합검색" value="' + esc(s) + '">' +
-            '<button class="hd-q-b" type="button" data-shd="go">검색</button></div>';
+  /* v2244 — 결과 목록 HTML 만 따로 만듭니다. 입력칸을 통째로 다시 그리면
+     한글을 조합하던 중에 칸이 사라져 글자·커서가 끊깁니다. */
+  function searchRowsHtml(s){
+    var q = String(s || '');
     gsRows = [];
-    if(s.trim()){
-      try{ gsRows = (window.__gsFind && window.__gsFind(s)) || []; }catch(e){ gsRows = []; }
+    if(q.trim()){
+      try{ gsRows = (window.__gsFind && window.__gsFind(q)) || []; }catch(e){ gsRows = []; }
     }
-    h += '<div class="hd-list" id="hdGsRes">';
-    if(!s.trim()) h += '<div class="hd-tip">찾고 싶은 말을 넣으세요 — 결과를 누르면 그 화면을 큰 창에서 바로 엽니다.</div>';
-    else if(!gsRows.length) h += '<div class="hd-tip">“' + esc(s) + '” 로는 찾은 것이 없습니다 — 다른 말로 다시 적어 보세요.</div>';
+    var h = '';
+    if(!q.trim()) h += '<div class="hd-tip">찾고 싶은 말을 넣으세요 — 결과를 누르면 그 화면을 큰 창에서 바로 엽니다.</div>';
+    else if(!gsRows.length) h += '<div class="hd-tip">“' + esc(q) + '” 로는 찾은 것이 없습니다 — 다른 말로 다시 적어 보세요.</div>';
     else{
       for(var i = 0; i < gsRows.length && i < 12; i++){
         var it = gsRows[i];
@@ -20119,7 +20151,27 @@ var qrcode = function() {
              '<span class="hd-li-s">' + esc(it.stext || '') + '</span></button>';
       }
     }
-    h += '</div><div class="hd-foot"><span class="hd-more">결과를 누르면 큰 창에서 열립니다 · Esc 로 닫기</span></div>';
+    return h;
+  }
+  function renderSearch(q){
+    var s = String(q || '');
+    /* v2244 — 이미 검색 패널이 열려 있으면 결과 목록만 새로 그립니다(입력칸은 그대로) */
+    var live = !!(dropOn && dropKind === 'search' && byId('hdGsQ') && byId('hdGsRes'));
+    dropKind = 'search';
+    dropCode = '';
+    if(dropName) dropName.innerHTML = '<b>통합검색</b> <span class="hd-sub">· 수리비 · 교육자료 · 정보 · 메모 · 탭</span>';
+    if(live){
+      var in0 = byId('hdGsQ'), res0 = byId('hdGsRes');
+      /* 바의 찾기 칸에서 이어 친 경우 — 패널 검색칸에도 같은 낱말을 보여 줍니다(칸은 그대로 둡니다) */
+      if(in0 && String(in0.value || '') !== s) in0.value = s;
+      if(res0) res0.innerHTML = searchRowsHtml(s);
+      return true;
+    }
+    var h = '<div class="hd-q"><input class="hd-q-in" id="hdGsQ" type="search" autocomplete="off" spellcheck="false"' +
+            ' placeholder="배터리 · 충전 · 주차 · 수리모드 · 메모 …" aria-label="통합검색" value="' + esc(s) + '">' +
+            '<button class="hd-q-b" type="button" data-shd="go">검색</button></div>';
+    h += '<div class="hd-list" id="hdGsRes">' + searchRowsHtml(s) + '</div>' +
+         '<div class="hd-foot"><span class="hd-more">결과를 누르면 큰 창에서 열립니다 · Esc 로 닫기</span></div>';
     if(dropBody) dropBody.innerHTML = h;
     wirePaneInputs();
     return true;
@@ -20168,10 +20220,17 @@ var qrcode = function() {
     }
     var gs = byId('hdGsQ');
     if(gs){
-      gs.addEventListener('input', function(){
+      gs.addEventListener('input', function(e){
+        /* v2244 — 한글 조합 중에는 그리지 않고, 결과 목록(#hdGsRes)만 새로 그립니다
+           (입력칸을 다시 그리면 조합 중인 글자가 끊깁니다) */
+        if(e && e.isComposing) return;
         clearTimeout(paneT);
         var v = String(gs.value || '');
-        paneT = setTimeout(function(){ if(dropKind === 'search') renderSearch(v); }, 220);
+        paneT = setTimeout(function(){
+          if(dropKind !== 'search') return;
+          var res = byId('hdGsRes');
+          if(res) res.innerHTML = searchRowsHtml(v);
+        }, 220);
       });
       gs.addEventListener('keydown', function(e){
         if(e.key === 'Enter'){ e.preventDefault(); renderSearch(String(gs.value || '')); }
@@ -20691,7 +20750,11 @@ var qrcode = function() {
       var m = findModel(q);
       if(m){ if(openRepairDrop(m.model)) return; }
       if(!repairList().length && tries++ < 10){ setTimeout(step, 200); return; }
-      /* ③ 그 밖의 말 → 예전처럼 통합검색(창을 잠깐 펼침) */
+      /* ③ 그 밖의 말 → 바는 그대로 두고 아래 패널에 통합검색 결과 (v2244)
+         · 예전(v2243까지)에는 큰 창을 잠깐 펼쳤습니다(openGs) — 승규 님 12-17: "일반 검색어도
+           슬림바 그대로 아래에서 보고 싶다". 이제 [🔍 검색] 단추와 같은 인라인 검색 패널을 씁니다.
+         · 바에 켜져 있지 않으면(폰·브라우저의 다른 길) 예전처럼 통합검색 창을 펼칩니다. */
+      if(openSearchDrop(q)) return;
       closeDrop(false);
       tempGo(function(){ openGs(q); });
     })();
@@ -20757,6 +20820,9 @@ var qrcode = function() {
     if(code && openUsimDrop(q)){ autoLast = q; return; }
     var m = autoMatch(q);
     if(m && openRepairDrop(m.model)){ autoLast = q; return; }
+    /* v2244 — 통합검색 패널이 열려 있으면 바에 이어 치는 글자도 그 패널 안에서 다시 찾습니다
+       (예전에는 패널이 접혀 32px 로 줄었다가 Enter 를 눌러야 다시 열렸습니다) */
+    if(dropOn && dropKind === 'search'){ autoLast = q; renderSearch(q); return; }
     /* 아직 기종·각인으로 안 잡히면: 열려 있던 패널은 접고, 넣던 글자는 그대로 둡니다 */
     autoLast = '';
     if(dropOn) closeDrop();
@@ -26980,7 +27046,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2243';
+  var PING_VER = 'v2244';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
