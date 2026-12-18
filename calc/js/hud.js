@@ -160,6 +160,19 @@
           창 전환 없이 이 자리에서(parking.js 의 window.__parkQuick).
      ④ `[#63435] 드래그해서 잡고 움직일곳이 애매해` — 바 맨 왼쪽에 `⋮⋮` 이동 손잡이(점 6개 · grab/
         grabbing · title `여기를 끌어 슬림바 이동`)를 두고, 예전처럼 빈 곳 어디를 잡아도 그대로 끌립니다.
+   ── v2255 · 런처 v121 — 700×22px 초슬림 파스텔 블루 · 타이머 누적 · 패널 토글
+     ① 승규 님 12-18 `[#63563]` — 타이머 최대 3600 → **10800초(180분)**. 도는 중·일시정지 중에
+        `#hbTm` 안에 `+5m` · `+10m` 칩이 나와 누를 때마다 남은 시간에 바로 더해집니다(09:50 → +10m → 19:50).
+        계산기 인라인 패널 아래 타이머 줄에도 `+5m` · `+10m` 단추를 두었습니다.
+     ② 인라인 패널을 여는 단추(🧮 계산기 · 🅿 주차 · ⚡ 퀵뷰 · 🔍 검색 · 📝 메모 · 📱 유심)는
+        같은 패널이 이미 열려 있으면 다시 누를 때 `closeDrop()` 으로 1줄 바로 접습니다(토글).
+     ③ 기본 폭 840 → **700**(`min(700, max(620, 화면폭−40))`). 저장값 740 초과·600 미만은 한 번만
+        700 으로 맞추고(wm700), 그 뒤 손잡이로 고른 폭은 지킵니다. 더블클릭 700 · 프리셋 640/700/840/1200.
+        이름표 접기 기준 720 → 580 이하. 700 한 줄에서 기본 6개 단추 이름표가 잘리지 않게 조입니다.
+     ④ 바 높이 26 → **22px** (단추·칩 16~17px · 상하 padding/margin 0). 런처 v121 은 띠 하한을
+        16 CSS px 로 낮추고 아래 안전 여백을 +1px 만 둬 실제 창이 22~23px 급으로 얇습니다.
+     ⑤ 배경은 똑똑수첩 아이콘의 **파스텔 블루**(`#E3F0FF → #CBE2FF` · 테두리 `#96C2F8`).
+        검색창·타이머·단추·핀/원복/창 버튼의 대비를 파스텔 바탕에 맞춰 다시 맞췄습니다.
 */
 (function(){
   var bar = document.getElementById('hudBar');
@@ -179,15 +192,15 @@
      [📌] 는 '런처를 올리면 쓸 수 있다'는 안내만 합니다(바 자체는 그대로 동작합니다). */
   var TOP_MIN   = 111;
   var MINI_MAX_W = 440;                   /* 이보다 좁았으면 원복도 미니창으로 */
-  /* v2254 — 기본 폭 1100 → 840(승규 님 `주차정도 선에서 폭 맞춰줘`) · 상한 1600 그대로 */
-  var W_MIN = 520, W_MAX = 1600, W_DEF = 840;
+  /* v2255 — 기본 폭 840 → 700(승규 님 `[#63563] eZone 긴급메시지 안 가리게`) · 상한 1600 그대로 */
+  var W_MIN = 520, W_MAX = 1600, W_DEF = 700;
   var UW_MIN = 320, UW_MAX = 1600;             /* v2237 — 사용자가 마지막으로 맞춰 둔 바 폭 범위(재는 값) */
-  /* v2254 — 기본 폭은 화면을 보고 정합니다: 840 을 넘지 않게, 좁은 화면에서는 720 까지 줄입니다. */
+  /* v2255 — 기본 폭은 화면을 보고 정합니다: 700 을 넘지 않게, 좁은 화면에서는 620 까지 줄입니다. */
   function defWidth(){
     var aw = 0;
     try{ aw = Math.round(Number(window.screen && window.screen.availWidth) || 0); }catch(e){ aw = 0; }
     if(!aw) aw = 1280;
-    return Math.round(Math.min(W_DEF, Math.max(720, aw - 40)));
+    return Math.round(Math.min(W_DEF, Math.max(620, aw - 40)));
   }
   W_DEF = defWidth();
 
@@ -208,7 +221,8 @@
   /* v2241 — 폭 기본값 세대 표식. 1 = 700 시절, 2 = 820 시절, 3 = 960 시절 */
   var CFG_WV = 3;
   /* v2254 — wm840: '1100 시절' 저장값을 한 번 840 으로 맞췄다는 표식(그 뒤에는 사용자가 고른 폭을 그대로) */
-  var DEF = { showDl: false, showMemo: false, timer: true, btns: ['qv', 'gs', 'memo'], width: W_DEF, userW: 0, start: false, top: true, wv: CFG_WV, wm: true, wm840: true };
+  /* v2255 — wm700: '840 시절' 저장값을 한 번 700 으로 맞췄다는 표식(그 뒤에는 사용자가 고른 폭을 그대로) */
+  var DEF = { showDl: false, showMemo: false, timer: true, btns: ['qv', 'gs', 'memo'], width: W_DEF, userW: 0, start: false, top: true, wv: CFG_WV, wm: true, wm840: true, wm700: true };
   /* 단추 id — data-hb 값과 마크업 id 의 짝 (BTN_BY 는 설정을 읽기 전에 먼저 채웁니다) */
   var DOM_ID = {
     qv: 'hbQv', gs: 'hbGs', memo: 'hbMemoBtn', calc: 'hbCalc', timer: 'hbTimer',
@@ -235,6 +249,9 @@
   var elTmMore = document.getElementById('hbTmMore');
   var elTmPre = document.getElementById('hbTmPre');
   var elTmBack = document.getElementById('hbTmBack');
+  /* v2255 — ⏳ 도는 중·일시정지 중에 시간을 더하는 컴팩트 칩(+5m · +10m) */
+  var elTmAdd = null;
+  try{ elTmAdd = elTm ? elTm.querySelectorAll('.hb-tm-add') : null; }catch(e){ elTmAdd = null; }
 
   /* v2235 — 슬림바 바로 아래 결과 패널(#hudDrop)과 창 단추([—] [✕]) */
   var drop = document.getElementById('hudDrop');
@@ -250,7 +267,7 @@
   /* v2235 — 결과 패널 상태. dropOn 이면 바 아래에 #hudDrop 이 열려 있고 창은 아래로 늘어나 있습니다. */
   var dropOn = false, dropKind = '', dropCode = '', dropCap = '', dropRaw = '';
   var dropBase = 0, dropCp = 0, dropH = 0;
-  var H_BAR = 26, H_DROP_REPAIR = 420, H_DROP_USIM = 220;
+  var H_BAR = 22, H_DROP_REPAIR = 420, H_DROP_USIM = 220;   /* v2255 — 26 → 22px 초슬림 */
   /* v2241 — 퀵뷰·통합검색·메모도 같은 패널을 펼칩니다(아래로만 460px). */
   var H_DROP_PANE = 460;
   /* v2254 — 🧮 계산기(320) · 🅿 주차(360) 인라인 패널 */
@@ -304,7 +321,9 @@
          사용자가 그 뒤에 직접 줄인 폭은 그대로 존중합니다. */
       wm: (o.wm === true),
       /* v2254 — 840 세대 표식. 저장값이 950 초과이거나 700 미만이면 한 번 840 으로 맞춥니다. */
-      wm840: (o.wm840 === true)
+      wm840: (o.wm840 === true),
+      /* v2255 — 700 세대 표식. 저장값이 740 초과이거나 600 미만이면 한 번 700 으로 맞춥니다. */
+      wm700: (o.wm700 === true)
     };
     if(!isFinite(c.width)) c.width = W_DEF;
     if(!isFinite(c.userW)) c.userW = 0;
@@ -354,8 +373,23 @@
         console.info('[hud] 슬림바 폭을 840px 로 한 번 맞췄습니다(1100 세대 저장값)');
       }
     }
+    /* v2255 — 기본 폭이 840 → 700 으로 좁아졌습니다(승규 님 `[#63563] 긴급메시지 안 가리게`).
+       · 저장폭이 740 초과(840·1100·1200 등) 또는 600 미만이면 **한 번만** 700 으로 맞춥니다(wm700).
+       · 600~740 사이에서 손으로 맞춰 둔 폭은 그 선택을 그대로 지킵니다.
+       · wm700 이 선 뒤에 일부러 늘리거나 줄인 폭은 두 번 다시 건드리지 않습니다. */
+    if(raw && typeof raw === 'object' && !c.wm700){
+      var b70 = false;
+      if(isFinite(c.width) && (c.width > 740 || c.width < 600)){ c.width = W_DEF; b70 = true; }
+      if(isFinite(c.userW) && c.userW > 0 && (c.userW > 740 || c.userW < 600)){ c.userW = W_DEF; b70 = true; }
+      c.wm700 = true;
+      try{ localStorage.setItem(CFG_KEY, JSON.stringify(c)); }catch(e){}
+      if(b70 && window.console && console.info){
+        console.info('[hud] 슬림바 폭을 700px 로 한 번 맞췄습니다(840 세대 저장값)');
+      }
+    }
     c.wm = true;
     c.wm840 = true;
+    c.wm700 = true;
     c.wv = CFG_WV;
     return c;
   }
@@ -424,11 +458,11 @@
     bar.classList.remove('hb-narrow');
     bar.classList.remove('hb-tight');
     var w = isOn() ? Math.round(bar.getBoundingClientRect().width || 0) : hudWidth();
-    /* v2254 — 이름표를 접는 기준을 900 → 720 으로 내렸습니다. 기본 폭이 840 으로 좁아졌지만
-       6단추(퀵뷰·검색·메모·계산기·주차·유심)까지 올려도 840 한 줄에 이름표가 다 들어갑니다.
+    /* v2255 — 이름표를 접는 기준을 720 → 580 으로 내렸습니다. 기본 폭이 700 으로 좁아졌지만
+       6단추(퀵뷰·검색·메모·계산기·주차·유심)까지 올려도 700 한 줄에 이름표가 다 들어갑니다.
        정말 넘칠 때만(아래 scrollWidth 검사) 아이콘만 남깁니다. */
-    if(!w || w < 720) bar.classList.add('hb-compact');
-    if(!w || w < 600) bar.classList.add('hb-narrow');
+    if(!w || w < 580) bar.classList.add('hb-compact');
+    if(!w || w < 560) bar.classList.add('hb-narrow');
     /* v2252 — 좁은 바에서는 검색창 최소 폭을 줄여 오른쪽 단추가 밀리지 않게(app.css) */
     if(!w || w < 860) bar.classList.add('hb-tight');
     /* 실제로 넘치면 더 접습니다 — [⚙]·[⤢ 원복]은 언제나 보이게 */
@@ -522,6 +556,7 @@
      · 00:00 이 되면 소리·토스트 없이 칩이 주황으로 은은하게 깜박입니다(고객 앞에서도 티가 안 나게).
      · 상태는 이 기기(localStorage)에 남겨, 바를 접었다 켜거나 화면을 새로 열어도 이어서 돕니다. */
   var TMR_KEY = 'sangrokHudTimer.v1';
+  var TM_MAX = 10800;   /* v2255 — 타이머 최대 180분(10800초) · 예전 3600(60분) 제한 해제 */
   var TMR = { state: 'idle', endAt: 0, remain: 0, total: 0 };   /* idle · run · pause · done */
   var tmTick = 0, tmPre = false;
 
@@ -532,8 +567,8 @@
     var st = String(raw.state || 'idle'), total = Number(raw.total) || 0;
     var remain = Number(raw.remain) || 0, endAt = Number(raw.endAt) || 0;
     if(st !== 'run' && st !== 'pause' && st !== 'done') st = 'idle';
-    total = Math.max(0, Math.min(3600, total));
-    remain = Math.max(0, Math.min(3600000, remain));
+    total = Math.max(0, Math.min(TM_MAX, total));   /* v2255 — 180분(10800초)까지 */
+    remain = Math.max(0, Math.min(TM_MAX * 1000, remain));
     endAt = Math.max(0, endAt);
     if(st === 'run'){
       if(!endAt) st = 'idle';
@@ -570,6 +605,11 @@
     if(elTmPre) elTmPre.hidden = (live || !tmPre);
     if(elTmRun) elTmRun.hidden = !live;
     if(elTmX) elTmX.hidden = !live;
+    /* v2255 — +5m · +10m 는 돌거나 일시정지 중일 때만(완료 00:00 일 때는 숨김) */
+    if(elTmAdd){
+      var addOn = (TMR.state === 'run' || TMR.state === 'pause');
+      for(i = 0; i < elTmAdd.length; i++) elTmAdd[i].hidden = !addOn;
+    }
     if(elTmMore) elTmMore.setAttribute('aria-expanded', (tmPre && !live) ? 'true' : 'false');
     if(elTmRun){
       elTmRun.classList.toggle('pause', TMR.state === 'pause');
@@ -597,6 +637,13 @@
           : tmrTxt(tmrLeft()) + (TMR.state === 'pause' ? ' 일시정지' : ' 남음')))
       : '키보드로도 칩니다 · Enter = · Esc 닫기';
     el.textContent = tl;
+    /* v2255 — 계산기 패널 아래 타이머 줄에도 +5m · +10m (도는 중·일시정지 중에만 보임) */
+    var adds = null;
+    try{ adds = dropBody ? dropBody.querySelectorAll('.hd-tm-add') : null; }catch(e){ adds = null; }
+    if(adds){
+      var showAdd = (CFG.timer && (TMR.state === 'run' || TMR.state === 'pause'));
+      for(var ai = 0; ai < adds.length; ai++) adds[ai].hidden = !showAdd;
+    }
   }
   function tmRun(){
     tmStop();
@@ -614,9 +661,26 @@
   function tmBegin(sec){
     sec = parseInt(sec, 10);
     if(!isFinite(sec)) sec = 600;
-    sec = Math.max(60, Math.min(3600, sec));
+    sec = Math.max(60, Math.min(TM_MAX, sec));   /* v2255 — 상한 3600 → 10800초(180분) */
     TMR = { state: 'run', endAt: Date.now() + sec * 1000, remain: sec * 1000, total: sec };
     tmPre = false; tmrSave(); paintTm(); paint(); tmRun();
+    return tmState();
+  }
+  /* v2255 — 돌거나 일시정지 중인 타이머에 시간을 누적 추가합니다(최대 180분).
+     · 예: 09:50 남았을 때 +10m → 19:50. 일시정지 중이면 남은 시간에만 더하고 그대로 멈춰 있습니다. */
+  function tmAdd(sec){
+    sec = parseInt(sec, 10);
+    if(!isFinite(sec) || sec <= 0) return tmState();
+    if(TMR.state !== 'run' && TMR.state !== 'pause') return tmState();
+    var nowLeft = (TMR.state === 'run') ? Math.max(0, TMR.endAt - Date.now()) : Math.max(0, TMR.remain || 0);
+    var left2 = Math.min(TM_MAX * 1000, nowLeft + sec * 1000);
+    var added = left2 - nowLeft;
+    if(added <= 0) return tmState();
+    TMR.total = Math.min(TM_MAX, Math.round((Number(TMR.total) || 0) + added / 1000));
+    TMR.remain = left2;
+    if(TMR.state === 'run'){ TMR.endAt = Date.now() + left2; }
+    tmrSave(); paintTm(); paint();
+    if(TMR.state === 'run') tmRun();
     return tmState();
   }
   function tmPause(){
@@ -1053,13 +1117,17 @@
     usimcode: function(){ goTab('usimcode'); }
   };
   /* v2241 — pane = true 면 창을 펼치지 않고 아래 패널로(퀵뷰·검색·메모)
-     v2254 — 계산기 · 주차도 같은 패널입니다. */
+     v2254 — 계산기 · 주차도 같은 패널입니다.
+     v2255 — 같은 패널이 이미 열려 있으면 단추를 한 번 더 눌러 1줄 바탕으로 접습니다(토글). */
   var PANE_BTNS = { qv: 1, gs: 1, memo: 1, calc: 1, park: 1 };
-  function wireBtn(id, fn, pane){
+  var BTN_DROP_KIND = { qv: 'qv', gs: 'search', memo: 'memo', calc: 'calc', park: 'park', usimcode: 'usim' };
+  function wireBtn(id, fn, pane, dropKindOfBtn){
     var b = byId(id);
     if(!b) return;
     b.addEventListener('click', function(e){
       e.preventDefault();
+      /* v2255 — 토글: 그 단추의 인라인 패널이 이미 열려 있으면 다시 누를 때 닫기 */
+      if(dropKindOfBtn && isOn() && dropOn && dropKind === dropKindOfBtn){ closeDrop(); return; }
       if(pane){ if(!isOn()) return; try{ fn(); }catch(err){} return; }
       tempGo(fn);
     });
@@ -1271,6 +1339,18 @@
     return true;
   }
 
+  /* v2255 — 지금 열려 있는 인라인 패널의 단추를 눌린 모양(hb-on)으로 표시 — 다시 누르면 닫힘을 알 수 있게 */
+  function paintPaneActive(){
+    var map = { qv: 'hbQv', search: 'hbGs', memo: 'hbMemoBtn', calc: 'hbCalc', park: 'hbPark', usim: 'hbUsim' };
+    for(var k in map){
+      var el = byId(map[k]);
+      if(!el) continue;
+      var act = !!(dropOn && dropKind === k);
+      try{ el.classList.toggle('hb-on', act); }catch(e){}
+      if(act) el.setAttribute('aria-expanded', 'true');
+      else try{ el.removeAttribute('aria-expanded'); }catch(e){}
+    }
+  }
   /* 패널 열기 — 런처에 height 를 보내 창을 '아래로만' 늘립니다 */
   function showDrop(kind){
     if(!drop) return false;
@@ -1287,6 +1367,7 @@
     try{ drop.classList.toggle('hd-calc-on', dropKind === 'calc'); }catch(e){}   /* v2254 — 키보드 입력 받기 */
     dropOn = true;
     document.body.classList.add('hud-open');
+    paintPaneActive();
     if(drop){ drop.setAttribute('aria-hidden', 'false'); try{ drop.scrollTop = 0; }catch(e){} }
     /* v2244 — 패널 안 입력칸에 커서를 넣습니다. 그리는 순간(#hudDrop 이 아직 숨은 상태)에
        넣으면 display:none 이라 무시되므로, 패널이 화면에 붙은 뒤 여기서 넣습니다.
@@ -1307,6 +1388,7 @@
     if(!dropOn) return false;
     dropOn = false;
     document.body.classList.remove('hud-open');
+    paintPaneActive();
     try{ if(drop) drop.classList.remove('hd-calc-on'); }catch(e){}   /* v2254 — 계산기 키보드 입력 끄기 */
     if(drop){
       /* v2244 — 패널 안 입력칸(#hdGsQ · #hdQvQ · 메모)에 커서가 있던 채로 닫으면
@@ -1721,10 +1803,14 @@
     var tl = (CFG.timer && TMR.state !== 'idle')
       ? ('⏳ ' + (TMR.state === 'done' ? '완료 00:00' : tmrTxt(tmrLeft()) + (TMR.state === 'pause' ? ' 일시정지' : ' 남음')))
       : '키보드로도 칩니다 · Enter = · Esc 닫기';
+    var addHid = (TMR.state === 'run' || TMR.state === 'pause') ? '' : ' hidden';
     h += '<div class="hd-foot"><button class="hd-b hd-main" type="button" data-chd="copy">📋 결과 복사</button>' +
+         '<button class="hd-b hd-tm-add" type="button" data-tadd="300" title="타이머에 5분 더하기"' + addHid + '>+5m</button>' +
+         '<button class="hd-b hd-tm-add" type="button" data-tadd="600" title="타이머에 10분 더하기"' + addHid + '>+10m</button>' +
          '<span class="hd-more" id="hdCalcTm">' + esc(tl) + '</span></div>' +
       '</div>';
     dropBody.innerHTML = h;
+    paintCalcTm();
     return true;
   }
   function openCalcDrop(){
@@ -2008,6 +2094,9 @@
       if(v != null && v !== ''){ calcPress(v); return; }
       v = b.getAttribute('data-chd');
       if(v === 'copy'){ calcCopy(); return; }
+      /* v2255 — 타이머 +5m · +10m (계산기 패널 아래 줄) */
+      v = b.getAttribute('data-tadd');
+      if(v != null && v !== ''){ tmAdd(v); return; }
       /* v2254 — 🅿 인라인 주차할인 */
       v = b.getAttribute('data-ptab');
       if(v === '1'){ tempGo(function(){ goTab('park'); }); return; }
@@ -2053,7 +2142,7 @@
     var i;
     for(i = 0; i < BTNS.length; i++){
       BTNS[i].el = byId(DOM_ID[BTNS[i].id]);
-      wireBtn(DOM_ID[BTNS[i].id], GO[BTNS[i].id], !!PANE_BTNS[BTNS[i].id]);
+      wireBtn(DOM_ID[BTNS[i].id], GO[BTNS[i].id], !!PANE_BTNS[BTNS[i].id], BTN_DROP_KIND[BTNS[i].id] || '');
     }
   })();
 
@@ -3012,6 +3101,15 @@
     if(elTmX) elTmX.addEventListener('click', function(e){
       e.preventDefault(); e.stopPropagation(); tmClear(); layout();
     });
+    /* v2255 — +5m · +10m 칩: 도는 중·일시정지 중에 누르면 남은 시간에 누적 추가 */
+    if(elTmAdd){
+      for(i = 0; i < elTmAdd.length; i++){
+        elTmAdd[i].addEventListener('click', function(e){
+          e.preventDefault(); e.stopPropagation();
+          tmAdd(this.getAttribute('data-tadd'));
+        });
+      }
+    }
   })();
 
   /* 창 폭이 바뀌면 이름표 접기/펴기를 다시 계산(켜 둔 바는 그대로) */
@@ -3065,6 +3163,7 @@
     timerPause: tmPause,
     timerResume: tmResume,
     timerClear: tmClear,
+    timerAdd: tmAdd,
     openCfg: openCfgFromBar,
     closeCfg: closeCfg,
     apply: applyCfg,
