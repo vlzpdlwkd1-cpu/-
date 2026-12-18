@@ -579,7 +579,20 @@ trap {
 #      IMessageFilter(F2Filter) 로 고침(PreFilterMessage 에서 0x0312 를 100% 잡음). 수신하면 AttachThreadInput
 #      으로 포커스 잠금을 뚫고 Edge 창을 앞으로 올린 뒤 f2:true(1회 소비) — 웹은 focus + 120ms 확인으로
 #      찾기 칸(#hudSearchInput)에 커서를 넣습니다. 로그: '슬림바 F2 핫키 등록 성공' / '슬림바 F2 핫키 수신 → 검색창 포커스'.
-$script:LauncherVer = 124
+#  · v125 (승규 님 12-18 실기 사진·로그 — F2 미수신 · ✕ 흰 여백 잔상 · 글자 윗부분 잘림 · 570px)
+#    — 웹 v2259 와 함께: ① F2 글로벌 핫키를 UI 스레드 창 핸들에 등록 — 숨김 Form(F2HostForm · WndProc) 을
+#      UI 스레드에서 만들고 $script:f2Host.Invoke(...) 로 RegisterHotKey($script:f2Host.Handle, ...) 를 불러
+#      WM_HOTKEY(0x0312) 를 WndProc 에서 즉시 받습니다(v124 의 [IntPtr]::Zero 스레드 큐/F2Filter 는 수신 0).
+#      F2 가 다른 앱에 선점돼 실패하면 Alt+F2(id 9003)를 보조로 함께 시도하고 로그를 남깁니다.
+#      수신 시 AttachThreadInput 으로 Edge 창을 앞으로 올리고 렌더러 자식(Chrome_RenderWidgetHostHWND)에도
+#      SetFocus 를 시도한 뒤 hudF2Pending = $true → 웹이 찾기 칸 focus()+select().
+#      ② [✕] 숨기기 — 먼저 ShowWindow(SW_HIDE)+SetWindowPos(SWP_HIDEWINDOW) 로 화면에서 완전히 감춘 뒤
+#      SetWindowRgn(Zero · redraw=$false) 로 영역 해제·F2 핫키 해제(흰 전체 창 번쩍임·렉 제거).
+#      0.8초 감시·Test-HudRgnOk 는 IsWindowVisible=false 면 그대로 건너뜁니다.
+#      ③ 글씨 윗부분 잘림 — Set-CalcWindowRgn 위 기준을 $oy + $cut 로 되돌리고(v124 의 +2 컷·$bandAdd 제거),
+#      첫 추정을 30 CSS px + 테두리(guess30)로 낮춥니다. 웹 calib 이 실측 outer−inner 로 교정.
+#      ④ 기본 폭 650 → 570 · 높이 19 → 21 (HudWBase 570 · HudHBase 21).
+$script:LauncherVer = 125
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -739,6 +752,36 @@ public class W32 {
   [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
   [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
   [DllImport("user32.dll")] public static extern bool BringWindowToTop(IntPtr hWnd);
+  // v125 — F2 수신 뒤 Edge 내부 렌더러 자식 창(Chrome_RenderWidgetHostHWND)에도 SetFocus 를 시도합니다.
+  public delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+  [DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr hWndParent, EnumWindowsProc lpEnumFunc, IntPtr lParam);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetClassName(IntPtr hWnd, System.Text.StringBuilder lpClassName, int nMaxCount);
+  [DllImport("user32.dll")] public static extern IntPtr SetFocus(IntPtr hWnd);
+  [DllImport("user32.dll")] public static extern IntPtr GetFocus();
+  public static IntPtr FindRendererChild(IntPtr parent) {
+    if (parent == IntPtr.Zero) return IntPtr.Zero;
+    IntPtr found = IntPtr.Zero;
+    IntPtr first = IntPtr.Zero;
+    EnumChildWindows(parent, delegate(IntPtr h, IntPtr l) {
+      if (first == IntPtr.Zero) first = h;
+      try {
+        var sb = new System.Text.StringBuilder(96);
+        GetClassName(h, sb, 96);
+        string cls = sb.ToString();
+        if (cls.IndexOf("Chrome_RenderWidgetHostHWND", StringComparison.OrdinalIgnoreCase) >= 0) { found = h; return false; }
+      } catch { }
+      return true;
+    }, IntPtr.Zero);
+    return found != IntPtr.Zero ? found : first;
+  }
+  public static string ClassNameOf(IntPtr h) {
+    try {
+      if (h == IntPtr.Zero) return "";
+      var sb = new System.Text.StringBuilder(96);
+      GetClassName(h, sb, 96);
+      return sb.ToString();
+    } catch { return ""; }
+  }
   [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
   [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr hRgn, bool redraw);
   // v122 — 지금 걸려 있는 창 영역(SetWindowRgn)의 상자를 읽습니다. Edge 가 리페인트하며 영역을 풀었는지
@@ -767,36 +810,56 @@ public class W32 {
     try { [void][W32]::SetProcessDPIAware() } catch { }
   }
 
-  # ── v124 — 슬림바 F2 글로벌 핫키 수신기(IMessageFilter) ───────────────────
-  #  · v123 은 RegisterHotKey([IntPtr]::Zero, …) 로 스레드 메시지 큐에 온 WM_HOTKEY(0x0312)를 Timer 의
-  #    PeekMessage 로 읽으려 했지만, Application.Run 의 메시지 루프가 먼저 꺼내 DispatchMessage 에서 버려
-  #    F2 가 동작하지 않았습니다.
-  #  · v124 는 IMessageFilter 구현(F2Filter)을 Application.AddMessageFilter 로 달아 PreFilterMessage 에서
-  #    m.Msg == 0x0312 (WM_HOTKEY) 를 100% 잡습니다. hWnd=0 등록이라도 스레드 메시지 필터에 그대로 들어옵니다.
-  #  · 잡힌 것은 40ms 타이머가 확인해 Invoke-HudF2Hit 을 부릅니다(메시지 필터 안에서 UI 작업을 하지 않음).
-  $script:f2Filter = $null
-  $script:f2FilterOn = $false
+  # ── v125 — 슬림바 F2 글로벌 핫키 수신 창(F2HostForm · UI 스레드 WndProc) ──────────────
+  #  · v124 는 RegisterHotKey([IntPtr]::Zero, …) 로 스레드 메시지 큐에 걸고 IMessageFilter(F2Filter) 로
+  #    WM_HOTKEY 를 잡으려 했지만, 실제 PC 로그는 '등록 성공' 뒤 '수신' 이 한 번도 찍히지 않았습니다.
+  #    (등록이 브릿지 워커 스레드 큐에 걸려 WinForms UI 스레드 메시지 루프로는 영원히 오지 않음)
+  #  · v125 는 UI 스레드에서 숨김 Form(F2HostForm)을 만들어 창 핸들을 갖고, 그 WndProc 을 오버라이드해
+  #    WM_HOTKEY(0x0312) 를 받는 즉시 Invoke-HudF2Hit 를 부릅니다.
+  #  · RegisterHotKey / UnregisterHotKey 는 반드시 $script:f2Host.Invoke(...) 로 UI 스레드에서
+  #    $script:f2Host.Handle 에 겁니다(절대 [IntPtr]::Zero · 워커 스레드에 걸지 않음).
+  #  · F2 가 다른 앱에 선점돼 RegisterHotKey 가 실패하면 즉시 로그로 남기고 Alt+F2(보조 id 9003)를 시도합니다.
+  $script:f2Host = $null
+  $script:f2HostReady = $false
   try {
-    if (-not ('F2Filter' -as [type])) {
+    if (-not ('F2HostForm' -as [type])) {
       Add-Type -TypeDefinition @'
+using System;
 using System.Windows.Forms;
-public class F2Filter : IMessageFilter {
-  public static bool Hit = false;
-  public static int HitId = 0;
-  public bool PreFilterMessage(ref Message m) {
-    if (m.Msg == 0x0312) { HitId = (int)m.WParam.ToInt64(); Hit = true; return true; }
-    return false;
+public class F2HostForm : Form {
+  public static Action<int> OnHotKey = null;
+  public F2HostForm() {
+    this.ShowInTaskbar = false;
+    this.FormBorderStyle = FormBorderStyle.None;
+    this.StartPosition = FormStartPosition.Manual;
+    this.Text = "F2Host";
+  }
+  public void Attach(Action<int> cb) { OnHotKey = cb; }
+  protected override void WndProc(ref Message m) {
+    if (m.Msg == 0x0312) {
+      try { if (OnHotKey != null) OnHotKey((int)m.WParam.ToInt64()); } catch { }
+      return;
+    }
+    base.WndProc(ref m);
   }
 }
 '@ -ReferencedAssemblies System.Windows.Forms
     }
-    $script:f2Filter = New-Object F2Filter
-    [System.Windows.Forms.Application]::AddMessageFilter($script:f2Filter)
-    $script:f2FilterOn = $true
-    Write-Log '슬림바 F2 메시지 필터(F2Filter) 준비 완료 — WM_HOTKEY(0x0312) 수신'
+    $script:f2Host = New-Object F2HostForm
+    # System.Drawing 은 C# 본문에 쓰지 않고 여기서 지정합니다(Add-Type 참조는 System.Windows.Forms 만 유지).
+    try { $script:f2Host.Location = New-Object System.Drawing.Point(-32000, -32000) } catch { }
+    try { $script:f2Host.Size = New-Object System.Drawing.Size(1, 1) } catch { }
+    $null = $script:f2Host.Handle          # UI 스레드에서 창 핸들·메시지 큐를 만듭니다
+    $script:f2Host.Attach({ param([int]$hid)
+      try {
+        if ($script:hudF2On -and ($hid -eq [int]$script:HotkeyF2Id -or $hid -eq [int]$script:HotkeyF2AltId)) { Invoke-HudF2Hit }
+      } catch { }
+    })
+    $script:f2HostReady = $true
+    Write-Log '슬림바 F2 핫키 호스트(F2HostForm) 준비 완료 — UI 스레드 WndProc 에서 WM_HOTKEY(0x0312) 수신'
   } catch {
-    $script:f2FilterOn = $false
-    Write-Log ('F2 메시지 필터 준비 실패 — 타이머 PeekMessage 로 대체합니다: ' + $_.Exception.Message)
+    $script:f2HostReady = $false
+    Write-Log ('F2 핫키 호스트 준비 실패 — F2 글로벌 핫키를 걸지 못합니다: ' + $_.Exception.Message)
   }
 
   # ── 설정 ─────────────────────────────────────────────────────────
@@ -830,12 +893,14 @@ public class F2Filter : IMessageFilter {
   #  · v121 — 700(승규 님 12-18 `[#63563]` eZone 긴급메시지 칸을 가리지 않게).
   #    웹이 폭을 늘 보내므로 이 값은 '아무 값도 없을 때'만 쏩니다.
   #  · v124 — 650(승규 님 12-18 `#63772` — 580 은 유심 등이 빠지고 700 은 긴급메시지 칸을 살짝 넘음).
-  $script:HudWBase = 650
+  #  · v125 — 570(승규 님 12-18 실기 사진 — 650 은 eZone `[백승규]` 끝을 지나가고 580 이 거의 딱 맞음).
+  $script:HudWBase = 570
   # v118 — 슬림바 폭 상한(웹 슬라이더·오른쪽 끝 끌기와 같은 값). 이보다 큰 요청은 무시합니다.
   $script:HudWMax = 1600
   $script:HudWMin = 420
   # v120 — 바 높이 기본 32 → 26 CSS px(웹 #hudBar 와 같은 값).
-  $script:HudHBase = 19
+  # v125 — 19 → 21 CSS px(17px 단추·입력 위아래 2px 여유 — 글자가 1px 도 안 잘리게).
+  $script:HudHBase = 21
 
   $HWND_TOPMOST   = [IntPtr]::new(-1)
   $HWND_NOTOPMOST = [IntPtr]::new(-2)
@@ -918,11 +983,13 @@ public class F2Filter : IMessageFilter {
   $script:hudWatchSkip = $false
   # v123 — 슬림바 F2 글로벌 핫키 상태. hudOn 일 때만 등록하고, 누르면 pending 을 세워 /win/state 가 1회 소비합니다.
   $script:HotkeyF2Id = 9002
+  $script:HotkeyF2AltId = 9003      # v125 — F2 가 선점됐을 때 보조 Alt+F2
   $script:HotkeyF2Vk = 0x71
   $script:hudF2On = $false
+  $script:f2AltOn = $false
   $script:hudF2Pending = $false
   $script:hudF2At = [DateTime]::MinValue
-  $script:hudF2Timer = $null
+  $script:hudF2Timer = $null       # v125 — 타이머 없이 F2HostForm.WndProc 에서 즉시 호출
   $script:bridgeRetryLeft = 0
   $script:bridgeSpin = 0
   $script:lastBridgeErr = ''
@@ -2920,11 +2987,12 @@ if (-not $ok) {
     try {
       if (-not $on) {
         if (-not $script:hudRgnOn) { return $true }
-        [void][W32]::SetWindowRgn($script:hWnd, [IntPtr]::Zero, $true)
+        # v125 — 숨기기 직후에는 redraw=$false 로 영역을 풉니다(숨은 창을 다시 그리지 않아 흰 창 번쩍임·렉 0).
+        [void][W32]::SetWindowRgn($script:hWnd, [IntPtr]::Zero, $redraw)
         $script:hudRgnOn = $false
         $script:hudRgnBand = 0
         $script:hudCutPhys = 0
-        Write-Log '슬림바: 창 영역 원복(창 전체)'
+        if (-not $quiet) { Write-Log '슬림바: 창 영역 원복(창 전체)' }
         return $true
       }
       $o = New-Object 'W32+RECT'
@@ -2979,19 +3047,15 @@ if (-not $ok) {
       $band = [int]$bandH
       if ($band -le 0) { try { $band = [int]$script:HudBandPhys } catch { $band = 0 } }
       if ($band -le 0) { try { $band = [int]$script:hudRgnBand } catch { $band = 0 } }
-      # v124 — 바 위쪽 흰 줄(~2~3px) 제거: Edge 타이틀바 끝단 경계선이 보이는 영역 위에 걸쳐 남지 않도록
-      #   보이는 영역의 윗 기준을 클라이언트 안쪽으로 2px 더 내립니다($rT = $oy + $cut + 2).
-      #   · 아래 끝은 $rT + $band 라서 같이 2px 내려갑니다 — 19px 바 기준 위 2px(바의 빈 여백)만
-      #     깎이고 바의 아래·단추·글자(15px)는 그대로 들어오므로 바 자체는 잘리지 않습니다.
-      #   · 띠가 한 줄 바 굵기(24 CSS px 이하)이면 위 2px 컷을 보상해 띠를 20px 급으로 유지합니다.
-      $rT = $oy + $cut + 2
-      $bandAdd = 0
-      if ($band -gt 0 -and $band -le [int][Math]::Round(24 * $scR)) { $bandAdd = 2 }
+      # v125 — v124 의 위 기준 +2 컷($oy+$cut+2)과 한 줄 바 띠 +2 보상($bandAdd)을 제거했습니다.
+      #   로그 `위 크롬 43px[guess33] · 위 잘라냄 36` + 2 = 38px 을 자르면서 실제 Edge 타이틀바보다 4~6px
+      #   더 잘려 `10m 20m`·`퀵뷰`·`검색` 글자 윗부분이 잘렸습니다(승규 님 12-18 실기 사진).
+      #   이제 딱 $oy + $cut 에서 시작하고, 띠는 $rT + $band 에서 끊습니다(위 추가 컷 0 · 보상 0).
+      $rT = $oy + $cut
       if ($band -gt 0) {
         # v122 — 넘겨받은 띠가 있으면 **언제나** $rT + $band 에서 끊습니다(클라이언트 끝으로 당기지 않음).
-        #   v124 — 위 기준 +2 컷을 보상하는 +2까지 더해 바 아래가 잘리지 않게 합니다.
         #   영역이 창 밖으로 나가도 Windows 가 창 안으로 잘라 주므로 손해가 없습니다.
-        $rB = $rT + $band + $bandAdd
+        $rB = $rT + $band
         if ($rB -lt ($rT + 8)) { $rB = $rT + 8 }
       } else {
         $rB = $oy + $ch - 2
@@ -3035,6 +3099,8 @@ if (-not $ok) {
     param([int]$band = -1)
     if (-not $script:hasW32) { return $true }
     if ($null -eq $script:hWnd -or $script:hWnd -eq [IntPtr]::Zero) { return $true }
+    # v125 — 숨겨진 창(IsWindowVisible=false)은 절대 건드리지 않습니다(숨김 잔상·흰 여백 방지).
+    try { if (-not [W32]::IsWindowVisible($script:hWnd)) { return $true } } catch { }
     if (-not $script:hudRgnOn) { return $false }      # 영역이 없습니다 — 다시 걸어야 합니다
     $want = [int]$band
     if ($want -le 0) { try { $want = [int]$script:HudBandPhys } catch { $want = 0 } }
@@ -3059,6 +3125,9 @@ if (-not $ok) {
   #       찾기 칸(#hudSearchInput)에 focus() + select() 합니다(웹은 focus 이벤트 + 120ms 확인).
   #  · v124 — 수신은 Application.AddMessageFilter(F2Filter) 의 PreFilterMessage(WM_HOTKEY 0x0312).
   #    v123 의 Timer + PeekMessage 는 Application.Run 메시지 루프가 먼저 꺼내 버려 받지 못했습니다.
+  #  · v125 — F2HostForm(숨김 Form · UI 스레드)의 WndProc 이 WM_HOTKEY(0x0312) 를 받는 즉시
+  #    Invoke-HudF2Hit 를 부릅니다. 등록은 $script:f2Host.Invoke(...) 로 UI 스레드에서
+  #    $script:f2Host.Handle 에 겁니다.
   #  · 슬림바($script:hudOn)일 때만 등록하고, 바에서 나가거나 숨기기·종료할 때 해제합니다.
   function Invoke-HudF2Hit {
     $nowF2 = [DateTime]::UtcNow
@@ -3070,6 +3139,8 @@ if (-not $ok) {
     $attFg = [uint32]0
     $attTg = [uint32]0
     $meTh = [uint32]0
+    $kidOk = $false
+    $kidCls = ''
     try {
       $hF2 = $script:hWnd
       if ($hF2 -ne [IntPtr]::Zero -and [W32]::IsWindow($hF2)) {
@@ -3090,6 +3161,17 @@ if (-not $ok) {
         [void][W32]::ShowWindow($hF2, $SW_RESTORE)
         [void][W32]::BringWindowToTop($hF2)
         [void][W32]::SetForegroundWindow($hF2)
+        # v125 — Edge 내부 렌더러 자식 창(Chrome_RenderWidgetHostHWND 등)에도 SetFocus 를 시도합니다.
+        #   Edge 앱 창은 최상위 창에 포커스가 와도 바로 아래 렌더러가 키 입력을 받으므로, 렌더러에
+        #   포커스를 넣어야 window focus 이벤트·찾기 칸 커서가 즉시 살아납니다.
+        try {
+          $kid = [IntPtr][W32]::FindRendererChild($hF2)
+          if ($kid -ne [IntPtr]::Zero) {
+            $kidCls = [string][W32]::ClassNameOf($kid)
+            [void][W32]::SetFocus($kid)
+            $kidOk = $true
+          }
+        } catch { }
         if ($script:hudTopMost) { [void](Apply-HudTopMost -on $true) }
       }
     } catch { }
@@ -3097,15 +3179,25 @@ if (-not $ok) {
       if ($attTg -ne 0) { [void][W32]::AttachThreadInput($attTg, $meTh, $false) }
       if ($attFg -ne 0) { [void][W32]::AttachThreadInput($attFg, $meTh, $false) }
     } catch { }
-    Write-Log '슬림바 F2 핫키 수신 → 검색창 포커스'
+    Write-Log ('슬림바 F2 핫키 수신 → 검색창 포커스(자식 SetFocus ' + $(if ($kidOk) { 'ok' } else { 'skip' }) + ' ' + $kidCls + ')')
   }
 
   function Stop-HudF2Hotkey {
     try { if ($null -ne $script:hudF2Timer) { $script:hudF2Timer.Stop() } } catch { }
-    if ($script:hudF2On) {
-      try { [void][W32]::UnregisterHotKey([IntPtr]::Zero, [int]$script:HotkeyF2Id) } catch { }
+    if ($script:hudF2On -or $script:f2AltOn) {
+      # v125 — $script:f2Host.Invoke(...) 로 UI 스레드를 거쳐 $script:f2Host.Handle 에서 해제합니다.
+      try {
+        if ($null -ne $script:f2Host -and $script:f2HostReady) {
+          [void]$script:f2Host.Invoke([Action]{
+              try { [void][W32]::UnregisterHotKey($script:f2Host.Handle, [int]$script:HotkeyF2Id) } catch { }
+              try { [void][W32]::UnregisterHotKey($script:f2Host.Handle, [int]$script:HotkeyF2AltId) } catch { }
+            })
+        }
+      } catch { }
+      $wasAlt = $script:f2AltOn
       $script:hudF2On = $false
-      Write-Log ('슬림바 F2 핫키 해제(id ' + $script:HotkeyF2Id + ')')
+      $script:f2AltOn = $false
+      Write-Log ('슬림바 F2 핫키 해제(id ' + $script:HotkeyF2Id + $(if ($wasAlt) { ' · Alt+F2 ' + $script:HotkeyF2AltId } else { '' }) + ')')
     }
     $script:hudF2Pending = $false
   }
@@ -3113,44 +3205,38 @@ if (-not $ok) {
   function Start-HudF2Hotkey {
     if (-not $script:hasW32) { return $false }
     if ($script:hudF2On) { return $true }
+    if (-not $script:f2HostReady -or $null -eq $script:f2Host) {
+      Write-Log '슬림바 F2 핫키 등록 불가 — F2HostForm 준비 안 됨'
+      return $false
+    }
     try {
-      $okF2 = [bool][W32]::RegisterHotKey([IntPtr]::Zero, [int]$script:HotkeyF2Id, 0, [uint32]$script:HotkeyF2Vk)
+      # v125 — 반드시 UI 스레드($script:f2Host.Invoke)에서 $script:f2Host.Handle 에 등록합니다.
+      #   [IntPtr]::Zero(스레드 큐)에 걸면 WinForms UI 스레드 메시지 루프로 WM_HOTKEY 가 오지 않습니다.
+      $script:f2RegOk = $false
+      [void]$script:f2Host.Invoke([Action]{
+          $script:f2RegOk = [bool][W32]::RegisterHotKey($script:f2Host.Handle, [int]$script:HotkeyF2Id, 0, [uint32]$script:HotkeyF2Vk)
+        })
+      $okF2 = [bool]$script:f2RegOk
+      $script:f2AltOn = $false
       if (-not $okF2) {
-        Write-Log '슬림바 F2 핫키 등록 실패 — 다른 프로그램이 F2 를 쓰고 있을 수 있습니다(바 안 F2 는 그대로)'
+        Write-Log '슬림바 F2 핫키 등록 실패 — 다른 프로그램이 F2 를 쓰고 있을 수 있습니다(바 안 F2 는 그대로) — 보조 Alt+F2 를 시도합니다'
+        $script:f2AltOk = $false
+        [void]$script:f2Host.Invoke([Action]{
+            $script:f2AltOk = [bool][W32]::RegisterHotKey($script:f2Host.Handle, [int]$script:HotkeyF2AltId, 1, [uint32]$script:HotkeyF2Vk)
+          })
+        if ([bool]$script:f2AltOk) {
+          $script:f2AltOn = $true
+          $script:hudF2On = $true
+          $script:hudF2Pending = $false
+          Write-Log ('슬림바 F2 핫키 등록 성공 — 보조 Alt+F2 · id ' + $script:HotkeyF2AltId + ' · 수정키 1 · 수신 F2HostForm(WndProc WM_HOTKEY)')
+          return $true
+        }
+        Write-Log '슬림바 F2 보조 핫키(Alt+F2) 도 등록 실패 — F2 글로벌 핫키 없이 바 안 F2 만 씁니다'
         return $false
       }
       $script:hudF2On = $true
       $script:hudF2Pending = $false
-      try { [F2Filter]::Hit = $false; [F2Filter]::HitId = 0 } catch { }
-      if ($null -eq $script:hudF2Timer) {
-        $script:hudF2Timer = New-Object System.Windows.Forms.Timer
-        $script:hudF2Timer.Interval = 40
-        $script:hudF2Timer.Add_Tick({
-            try {
-              if (-not $script:hudF2On) { return }
-              $hitF2 = $false
-              # v124 — IMessageFilter(F2Filter) 가 잡은 WM_HOTKEY(0x0312) 를 꺼냅니다(100% 수신).
-              try {
-                if ($script:f2FilterOn -and [F2Filter]::Hit) {
-                  if ([F2Filter]::HitId -eq [int]$script:HotkeyF2Id) { $hitF2 = $true }
-                  [F2Filter]::Hit = $false
-                  [F2Filter]::HitId = 0
-                }
-              } catch { }
-              # 필터를 못 단 PC(사내 보안 등)의 대체 길 — 타이머 PeekMessage
-              if (-not $hitF2 -and -not $script:f2FilterOn) {
-                $mF2 = New-Object 'W32+MSG'
-                while ([W32]::PeekMessage([ref]$mF2, [IntPtr]::Zero, 0x0312, 0x0312, 1)) {
-                  if ($mF2.wParam.ToInt64() -eq [long]$script:HotkeyF2Id) { $hitF2 = $true }
-                  $mF2 = New-Object 'W32+MSG'
-                }
-              }
-              if ($hitF2) { Invoke-HudF2Hit }
-            } catch { }
-          })
-      }
-      $script:hudF2Timer.Start()
-      Write-Log ('슬림바 F2 핫키 등록 성공 — id ' + $script:HotkeyF2Id + ' · VK_F2(0x71) · 수정키 0 · 수신 ' + $(if ($script:f2FilterOn) { 'F2Filter(IMessageFilter)' } else { 'PeekMessage 타이머' }))
+      Write-Log ('슬림바 F2 핫키 등록 성공 — id ' + $script:HotkeyF2Id + ' · VK_F2(0x71) · 수정키 0 · 수신 F2HostForm(WndProc WM_HOTKEY · UI 스레드 핸들)')
       return $true
     } catch {
       Write-Log ('슬림바 F2 핫키 등록 오류: ' + $_.Exception.Message)
@@ -3614,10 +3700,10 @@ if (-not $ok) {
         }
       }
       if ($chrome -lt 0 -and $script:hudChromeCalib -gt 0) { $chrome = [int]$script:hudChromeCalib; $chromeSrc = 'calib-saved' }
-      # v124 — 첫 추정을 30 → 33 CSS px 로(로그 `F5` 후 위 크롬 44px = 37 + 7 — 34~36 CSS px 에서
-      #   안전하게 33px + 테두리). 곧바로 웹 calib 실측이 정확히 교정합니다. (v123 guess30 은 3~4px 덜 잘라
-      #   첫 진입에 바 위 흰 줄이 남았습니다.)
-      if ($chrome -lt 0) { $chrome = [int][Math]::Round(33 * $sc) + $ncV; $chromeSrc = 'guess33' }
+      # v125 — 글씨 윗부분 잘림 수정: 첫 추정을 33 → 30 CSS px + 테두리(guess30)로 낮춥니다.
+      #   v124 의 guess33(43px) + 위 +2 컷은 실제 Edge 타이틀바보다 4~6px 더 자르는 원인이었습니다.
+      #   곧바로 웹 calib 실측(outer−inner · 클라이언트−웹)이 정확히 교정합니다.
+      if ($chrome -lt 0) { $chrome = [int][Math]::Round(30 * $sc) + $ncV; $chromeSrc = 'guess30' }
       # 창 안쪽이 한 줄 바보다 짧아지지 않게: 테두리보다 작은 값은 테두리로 올립니다.
       if ($chrome -lt $ncV) { $chrome = $ncV }
       if ($chrome -gt $capC) {
@@ -6602,18 +6688,25 @@ if (-not $ok) {
     #    오해하고 1.6초 뒤 Close-All(아이콘·Edge까지 종료)을 불러 아이콘이 사라졌습니다.
     $script:calcHidden = $true          # ① 감시 타이머가 먼저 '숨김'을 보게 표식을 먼저 세웁니다
     $script:shown = $false
-    try { Stop-HudF2Hotkey } catch { }  # v123 — 숨긴 창에서는 F2 핫키 해제
     try { Stop-HudDrag } catch { }      # 끌던 중이었으면 멈춥니다(숨은 창을 끌지 않음)
     if ($alive) {
       try { Save-WinPos } catch { }                                    # ② 숨기기 전에 지금 자리·크기
-      try { [void](Set-CalcWindowRgn -on $false) } catch { }            # ③ 잘라내기 영역을 풉니다
+      # ── v125 — [✕] 숨기기 순간의 흰 여백 잔상·렉 수정 ─────────────────────────────
+      #  · 예전(v124): 숨기기 전에 SetWindowRgn(Zero, redraw=true) → 숨기기 직전 순간에 창 전체(흰 바탕)가
+      #    화면에 번쩍이며 렉 걸린 것처럼 보였습니다.
+      #  · 지금: 먼저 SW_HIDE + SetWindowPos(SWP_HIDEWINDOW) 로 창을 화면에서 완전히 감춘 뒤에
+      #    SetWindowRgn(Zero, redraw=$false) 로 영역을 풀고, 그 다음 F2 핫키를 해제(UnregisterHotKey)합니다.
+      try {                                                             # ③ 먼저 SW_HIDE
+        [void][W32]::ShowWindow($script:hWnd, $SW_HIDE)
+      } catch { }
       try {                                                             # ④ DWM 에게 '안 그린다'를 알림
-        [void][W32]::SetWindowPos($script:hWnd, $HWND_NOTOPMOST, 0, 0, 0, 0,
-          ($SWP_HIDEWINDOW -bor $SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE))
+        [void][W32]::SetWindowPos($script:hWnd, [IntPtr]::Zero, 0, 0, 0, 0,
+          ($SWP_HIDEWINDOW -bor $SWP_NOZORDER -bor $SWP_NOACTIVATE -bor $SWP_NOMOVE -bor $SWP_NOSIZE))
         $script:hudTopApplied = $false
       } catch { }
-      try { [void][W32]::ShowWindow($script:hWnd, $SW_HIDE) } catch { }  # ⑤ SW_HIDE
       try { [void][W32]::DwmFlush() } catch { }
+      try { [void](Set-CalcWindowRgn -on $false -redraw $false -quiet $true) } catch { }   # ⑤ 감춘 뒤에 redraw 없이 영역 해제
+      try { Stop-HudF2Hotkey } catch { }                              # ⑥ 감춘 뒤 F2 핫키 해제(UnregisterHotKey)
     }
     try { $script:note.TopMost = $script:topMostIcon } catch { }
     Assert-IconAlive -Why '숨기기'
@@ -8512,7 +8605,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         if ($script:topMostIcon -and -not $script:note.TopMost -and -not $script:menuOpen -and -not $script:menu.Visible) { $script:note.TopMost = $true }
         # '앱 창 항상 위'가 켜져 있으면 약 6초에 한 번 한 번 더 앞으로 고정합니다
         #  (Edge 가 포커스를 잃거나 창을 새로 만들 때 생기는 풀림을 따라가지 않고 유지)
-        if ($script:topMostWindow -and $script:hasW32) {
+        if ($script:topMostWindow -and $script:hasW32 -and $script:shown -and -not $script:calcHidden) {
           $script:watchTopSpin++
           if ($script:watchTopSpin -ge 8) {
             $script:watchTopSpin = 0

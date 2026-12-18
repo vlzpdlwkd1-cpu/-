@@ -1,10 +1,10 @@
 {
-  "version": 124,
-  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=124",
-  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=124",
-  "note": "런처 v124 — 650×19px 중간 폭 · 위쪽 흰 줄 제거 · F2 글로벌 핫키 실제 동작. ① 기본 폭 580→650(580 은 유심 빠짐·700 은 긴급메시지 살짝 넘음) · W_DEF 650 · defWidth=min(650,max(580,화면폭×0.45)) · wm650 마이그레이션(680 초과·610 미만만 1회 650) · 더블클릭 650 · 프리셋 580/650/760/960 · 680 미만 [미니] 숨김(hb-slim) ② 위쪽 흰 줄 — 첫 추정 33 CSS px + 테두리(guess33) · Set-CalcWindowRgn 위 기준 $oy+$cut+2(2px 추가 컷 · 한 줄 바 띠 +2 보상) · CSS html·body·.shell 맨 위 #E3F0FF · .hudbar border-top:none ③ F2 — IMessageFilter(F2Filter) 로 WM_HOTKEY 0x0312 100% 수신 · AttachThreadInput+SetForegroundWindow 로 포커스 전환 · /win/state f2:true 1회 소비 · 웹 focus + 120ms 확인 → 찾기 칸 focus/select. 웹 v2258(v2.2.58)입니다. 단가표·계산·출력은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [⚙] 의 [🔄 런처 업데이트 확인]으로 새 판을 받습니다.",
-  "sha256": "a2295619636cfbc5bdbc356afd25302320bba8bb4978b1f75960fb9b2d8ee19d",
-  "ps1sha256": "ec0a277b0a0d6be10ae7638e0633c829236af2e82831ab5f4436a102edb4475c",
-  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=124",
-  "compatsha256": "a2295619636cfbc5bdbc356afd25302320bba8bb4978b1f75960fb9b2d8ee19d"
+  "version": 125,
+  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=125",
+  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=125",
+  "note": "런처 v125 — 570×21px 슬림바 · 글씨 잘림 수정 · F2 UI 스레드 핫키 · ✕ 잔상 제거. ① 가로 폭 650→570(eZone [모바일상록센터]…[백승규] 줄에 딱 맞게) · W_DEF 570 · defWidth=min(570,max(520,화면폭×0.40)) · wm570 마이그레이션(600 초과·500 미만만 1회 570) · 더블클릭 570 · 프리셋 520/570/650/840 · 600 미만 [미니] 숨김(hb-slim) · 570 한 줄: 검색창(~95px) · 타이머 · 단추 6개 이름표 · 📌⚙원복—□✕ 넘침 0 ② 높이 19→21px(H_BAR 21 · 단추/입력 17px · 상하 여유 2px · 글자 9.2px) ③ 글씨 윗부분 잘림 — Set-CalcWindowRgn 위 +2 컷·$bandAdd 제거($rT=$oy+$cut) · guess30 · 웹 calib 이 outer−inner 로 교정 ④ F2 글로벌 핫키 — UI 스레드 숨김 Form(F2HostForm) WndProc 에서 WM_HOTKEY(0x0312) 즉시 수신 · $script:f2Host.Invoke(...) 로 $script:f2Host.Handle 에 RegisterHotKey/UnregisterHotKey · 실패 시 보조 Alt+F2(9003) · AttachThreadInput + 렌더러 자식 SetFocus + /win/state f2:true 1회 소비 → 찾기 칸 focus/select ⑤ [✕] 숨기기 — SW_HIDE 먼저 → SetWindowRgn(Zero·redraw=false) → F2 해제(흰 여백 잔상·렉 제거) · 감시는 IsWindowVisible=false 면 건너뜀. 웹 v2259(v2.2.59)입니다. 단가표·계산·출력은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [⚙] 의 [🔄 런처 업데이트 확인]으로 새 판을 받습니다.",
+  "sha256": "f66d4ca770673ccf5155eb82145bb6f7344df3765cdf8ad8fc286e4e561fc9c6",
+  "ps1sha256": "f2eff711cf1458b13e92b771ee05822576dcdeae4a3aa181ddb5a0bd4d8b83db",
+  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=125",
+  "compatsha256": "f66d4ca770673ccf5155eb82145bb6f7344df3765cdf8ad8fc286e4e561fc9c6"
 }
