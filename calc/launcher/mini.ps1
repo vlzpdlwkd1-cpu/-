@@ -542,8 +542,12 @@ trap {
       #    ③ calib 이 오기 전에도 위 크롬을 0 으로 두지 않고 '34 CSS px + 테두리'로 잡아 둡니다.
 #    ④ 폭 — 기본 1100 · 상한 1600(웹 슬라이더와 같은 값). 바 오른쪽 끝 손잡이를 끌면 웹이
 #       POST /win/resize {width} 로 창 폭을 그 자리에서 바꿉니다(자리·높이는 그대로).
+#  · v119 (승규 님 12-18 `[#63326] 검은색으로는 안나오게해` / `[#63374] 저 한줄 상태로 폭 넓어지고`) — 같은 고침의 완성판.
+#    ① v118 을 이미 받은 위젯도 이 판을 새로 받도록 판 번호를 올렸습니다(자동 업데이트는 '판 번호'로만 판단).
+#    ② 슬림바 둘레의 '검은 액자' 제거 — Set-HudDwmColors(DWM 밝은 모드 · 캡션/테두리 #EBF3FE),
+#       자르는 두께를 '클라이언트 − 웹 화면' 실측으로 정밀 계산(위 검은 띠 0), 창 영역 좌·우·아래 2px 안쪽.
 #    → .bat 머리말의 TT_LAUNCHER_VER 값이 이 줄과 꼭 같아야 합니다.
-$script:LauncherVer = 118
+$script:LauncherVer = 119
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
