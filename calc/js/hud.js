@@ -246,6 +246,17 @@
         preventDefault) · Alt+Q(한글 자판이어도 e.code === 'KeyQ' 로 잡음) · F2 모두 찾기 칸 focus()+select().
         · 툴팁·설정 카드에는 `F1 (보조 Alt+Q)` 로 안내합니다(placeholder 는 570px 넘침 방지를 위해 그대로). */
 /* v2260 — 런처 v126 과 함께 위쪽 흰 공백 0px · F1/Alt+Q 검색 핫키를 맞추는 판입니다. */
+/* ── v2261 · 런처 v127 — eZone 포커스에서도 F1·Alt+Q 뚫기(GetAsyncKeyState 에지 폴링 + 포커스 잠금 해제) · 위 공백 0px
+     승규 님 12-18 `#64024` (eZone 창을 마우스로 눌러 놓으면 F1·Alt+Q 안 먹힘) · `#64037` (바 위 ~10~14px 파스텔 공백):
+     ① 런처 v127 — RegisterHotKey 가 eZone 포커스에서 안 오는 것을 뚫기 위해, 순수 Win32 GetAsyncKeyState 를
+        35ms 타이머로 폴링해 안 눌림 → 눌림 에지에서만 Invoke-HudF2Hit -source 'async:F1'/'async:Alt+Q' 를
+        부릅니다(키보드 훅(LL hook)은 Trellix 오탐 위험으로 절대 쓰지 않음).
+        SetForegroundWindow 전후에 keybd_event(0x12) Alt 키 흉내로 포커스 전환 권한을 얻습니다.
+     ② 웹 focusHudInput — focus()+select() 후 60ms 뒤 document.activeElement !== inp 이면 한 번 더
+        inp.focus(); inp.select(). focus 이벤트 · 120ms /win/state 확인이 같은 함수를 부릅니다.
+     ③ 위 공백 제거 — 런처 minChrome 을 30 * $sc + 테두리(1.10x 기준 33+7=40px · guess30 · 위 잘라냄 33px)로
+        5px 올립니다. v126 의 25*sc(28px)는 바 위에 ~10px 파스텔 공백이 남았고 v124 38px 는 글자 위 4px 이 잘렸습니다. */
+/* v2261 — 런처 v127 과 함께 eZone 위 F1·Alt+Q 관통·위 공백 0px 를 맞추는 판입니다. */
 (function(){
   var bar = document.getElementById('hudBar');
   var toggle = document.getElementById('hudToggle');
@@ -957,11 +968,21 @@
   }
 
   /* ══════════ v2257 — F2 찾기 칸 활성화 · 슬림바 '혼자 커짐' 자동 복구 ══════════ */
-  function focusFindInput(){
+  function focusHudInput(){
     if(!findIn) return false;
     try{ findIn.focus(); }catch(e){}
     try{ findIn.select(); }catch(e){}
+    /* v2261 — 포커스가 아직 안 들어왔으면(Edge 창이 막 앞으로 온 순간 focus 가 씹힘) 60ms 뒤 한 번 더 확인 */
+    setTimeout(function(){
+      try{
+        if(!isOn()) return;
+        if(document.activeElement !== findIn){ findIn.focus(); findIn.select(); }
+      }catch(e){}
+    }, 60);
     return true;
+  }
+  function focusFindInput(){
+    return focusHudInput();
   }
   /* 런처 v124 가 F2 핫키를 받으면 /win/state 의 f2:true(1회 소비)를 남깁니다 — 슬림바 동안 120ms 마다 확인 */
   function pollLauncherF2(){
