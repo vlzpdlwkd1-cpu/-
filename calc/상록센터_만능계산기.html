@@ -19805,7 +19805,7 @@ var qrcode = function() {
   /* ── 런처에 창 모드 전환 요청
         hud → 창 안쪽 설정 폭 × 높이(v2235 height: 결과 패널이면 220·420, 슬림바면 32)
         full·mini → 그 모드의 원래 크기 ── */
-  function askLauncher(mode, h, calib){
+  function askLauncher(mode, h, calib, tbAdj){
     return new Promise(function(resolve){
       if(!window.fetch){ resolve(null); return; }
       /* v2243 — 한 번에 한 요청만: 아직 응답을 기다리는 지난 창 요청은 즉시 끊습니다(마지막 것이 이깁니다) */
@@ -19831,6 +19831,9 @@ var qrcode = function() {
         body.outerH = Math.round(window.outerHeight || 0);
         body.dpr = Math.round((window.devicePixelRatio || 1) * 100) / 100;
         if(calib) body.calib = 1;      /* 높이 되맞춤 요청(한 번만) */
+        /* v2252 — 창이 목표보다 짧게 나왔을 때(런처가 '테두리'를 outer 에 안 넣는 PC) 딱 한 번
+           '자를 양(tb)을 이만큼 더 내려라'를 함께 보냅니다. */
+        if(tbAdj) body.tbAdj = Math.round(tbAdj);
         /* v2243 — [📌] 항상 위 선택을 같은 요청에 실어 보냅니다(따로 /win/topmost 를 쏘지 않음) */
         body.topMost = (CFG.top !== false);
         wLockT = Date.now() + 900;     /* 이 요청으로 바뀌는 폭은 '사용자가 맞춘 폭'으로 재지 않습니다 */
@@ -19845,7 +19848,11 @@ var qrcode = function() {
           resolve((j && j.ok) ? j : null);
           /* v2240 — 창을 바꾼 뒤 '안쪽 높이'가 요청값과 3px 넘게 다르면 한 번 더 맞춥니다.
              (화면 배율·Edge 확대가 달라도 슬림바 32px·결과 패널 420px 이 정확해집니다) */
-          if(mode === 'hud' && !calib && wantH) refitHudHeight(wantH, 0, gen);
+          /* v2252 — 런처 v118 은 위 크롬(calib)으로 창 높이를 정확히 잡습니다. 그때는 비율로 다시
+             맞추는 옛 되맞춤(refit)이 오히려 창을 줄였다 늘렸다 하므로 건너뜁니다(짧게 나오는 PC 는
+             shortBarCheck 가 tbAdj 로 한 번에 바로잡습니다). 옛 런처(v110~v117)는 예전 그대로. */
+          if(mode === 'hud' && !calib && wantH && !launcher118()) refitHudHeight(wantH, 0, gen);
+          if(mode === 'hud' && calib) shortBarCheck(gen);
         })
         .catch(function(){
           if(timer) clearTimeout(timer);
@@ -19989,6 +19996,11 @@ var qrcode = function() {
     }, 260);
   }
 
+  /* v2252 — 런처 v118 이상인가(calib·/win/resize 를 이해하는 판) */
+  function launcher118(){
+    return !!(LAUNCH.checked && LAUNCH.ok && (parseInt(LAUNCH.ver, 10) || 0) >= 118);
+  }
+
   /* ══════════ v2252 — Edge 자체 타이틀바 두께(calib) ══════════
      승규 님 12-18 사진: 슬림바를 켜면 Edge 타이틀바(『똑똑수첩 — □ ✕』)만 한 줄 남고 검색창·단추는
      사라졌습니다. 보더리스(WS_POPUP) 뒤에도 Edge 는 클라이언트 맨 위 34~38 CSS px 에 자기 타이틀바를
@@ -20018,6 +20030,29 @@ var qrcode = function() {
   }
   /* 슬림바 밖으로 나가면 다음에 다시 재도록 */
   function calibReset(){ if(chromeT){ clearTimeout(chromeT); chromeT = 0; } chromeLast = -1; }
+
+  /* ══════════ v2252 — 창이 목표(32px)보다 짧게 나왔을 때 한 번만 되맞춤 ══════════
+     런처 v118 은 창 높이를 '웹 높이 + 위 크롬(outer−inner)'로 잡습니다. PC 에 따라 outer 가 창 테두리를
+     빼고 보고하면 그만큼 창이 짧아져 한 줄 바의 아래가 잘릴 수 있습니다(7px 정도).
+     · 그 경우에만(창 안쪽이 바보다 2px 넘게 짧을 때) '자를 양(tb)도 같은 만큼 내려라(tbAdj)'를 실어
+       한 번 더 요청합니다 — 화면에는 정확히 32px 바가 남습니다.
+     · 정상 PC 에서는 창 안쪽이 32px 그대로라 이 요청이 나가지 않습니다(왕복 0회). */
+  var shortDone = -1;
+  function shortBarCheck(gen){
+    if(gen === undefined) gen = hudGen;
+    setTimeout(function(){
+      if(gen !== hudGen || !isOn() || dropOn) return;
+      var ih = Math.round(window.innerHeight || 0);
+      if(!ih) return;
+      var need = H_BAR - ih;
+      if(Math.abs(need) < 2 || Math.abs(need) > 24) return;   /* 정상이거나 잴 수 없는 값 */
+      if(shortDone === hudGen) return;
+      shortDone = hudGen;
+      verifyDone = hudGen;            /* verifyHudBar 가 32 로 되돌려 싸우지 않게 */
+      if(window.console && console.info){ console.info('[hud] 창 안쪽이 ' + ih + 'px — 높이를 ' + need + 'px 만큼 다시 맞춥니다'); }
+      askLauncher('hud', H_BAR + need, true, need);
+    }, 200);
+  }
 
   /* ══════════ v2247 — '처음부터 슬림바로 시작' 부팅 대기 ══════════
      승규 님 12-18 아침 사진: 위젯을 열자 0.9초 만에 enter() 가 돌았지만 PC 위젯(런처 47391)이
