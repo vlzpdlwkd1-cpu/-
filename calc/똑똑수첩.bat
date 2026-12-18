@@ -9,8 +9,8 @@ rem    1) copy the embedded script into %TEMP% (local file copy only)
 rem    2) start it with Windows PowerShell, hidden
 rem    3) if it writes no log line, show why here and pause
 rem  A new version replaces this file by itself.
-rem  TT_LAUNCHER_VER=126
-rem  TT_COMPAT_VER=126
+rem  TT_LAUNCHER_VER=127
+rem  TT_COMPAT_VER=127
 rem ============================================================
 setlocal
 set "TT_SELF=%~f0"
@@ -18,7 +18,7 @@ set "TT_DIR=%~dp0."
 set "TT_ARG=%*"
 set "TT_PS1=%TEMP%\sangrok-calc-mini.ps1"
 set "TT_LOG=%TEMP%\sangrok-calc-mini.log"
-set "TT_VER=126"
+set "TT_VER=127"
 set "TT_PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 if not exist "%TT_PS%" set "TT_PS=powershell.exe"
 if exist "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" del "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" >nul 2>nul
@@ -661,14 +661,29 @@ trap {
 #  · v126 (승규 님 12-18 실기 사진 — 위쪽 흰 공백 ~30px · F2 는 eZone 이 선점 · `[#63942] F1으로 해봐`)
 #    — 웹 v2260 과 함께: ① 위쪽 흰 공백 원천 제거 — WS_POPUP Edge 창은 outer−inner 를 7px 로 보고하지만
 #      클라이언트 맨 위 ~25 CSS px 는 여전히 Edge 타이틀바 자리입니다. calib 이 들어와도 위 크롬을
-#      최소 크롬 하한($minChrome = [int][Math]::Round(25 * $sc) + $ncV · 1.10x 기준 28+7=35px) 보다
-#      작게 잡지 못하게 클램프하고, 첫 추정도 30 → 25 CSS px(guess25 · 위 잘라냄 = 28px + 테두리 7px)로
-#      낮춥니다. 웹 hud.js calibChrome 도 outer−inner 가 14 CSS px 미만이면 calib 을 보내지 않습니다.
+#      최소 크롬 하한(25 CSS px + 테두리 · 1.10x 기준 28+7=35px) 보다 작게 잡지 못하게 클램프하고,
+#      첫 추정도 25 CSS px 로 낮춥니다(v127 에서 30 CSS px 로 올림). 웹 hud.js calibChrome 도
+#      outer−inner 가 14 CSS px 미만이면 calib 을 보내지 않습니다.
 #      ② 검색 글로벌 핫키 1순위를 F2(0x71) → F1(VK_F1 0x70 · id 9002)으로 바꾸고, eZone 이 안 쓰는
 #      Alt+Q(id 9003 · MOD_ALT 0x0001 · VK_Q 0x51)를 함께 등록합니다(둘 중 하나만 성공해도 동작).
 #      수신 시 Invoke-HudF2Hit 는 두 id 모두 같은 길(Edge 포커스 + 렌더러 SetFocus + /win/state f2:true →
 #      웹 찾기 칸 focus()+select())로 실행합니다.
-$script:LauncherVer = 126
+#  · v127 (승규 님 12-18 `#64024` eZone 위에서 F1·Alt+Q 가 안 먹힘 — `이존 마우스로 눌러놓으면 안먹히나봐. 뚫어보자.`
+#      · `#64037` 실기 사진 — 바 위에 ~10~14px 파스텔 공백)
+#    — 웹 v2261 과 함께: ① 검색 핫키를 eZone 포커스에서도 뚫습니다 — eZone 창을 마우스로 눌러 놓으면
+#      RegisterHotKey(WM_HOTKEY) 가 전혀 오지 않으므로, 순수 Win32 GetAsyncKeyState 를 35ms 타이머로 폴링해
+#      '안 눌림 → 눌림' 에지에서만 발동합니다(키보드 훅(LL hook)은 Trellix 오탐 위험으로
+#      절대 쓰지 않음). F1 단품은 Ctrl/Alt/Shift 가 안 눌린 상태만 · Alt+Q 는 Alt+Q 동시 눌림. RegisterHotKey 가
+#      250ms 안에 처리했으면 건너뛰고 async 경로는 300ms 쿨다운 — 이미 똑똑수첩 창이 포그라운드면 웹 keydown 이
+#      처리하므로 다른 창(eZone 등)이 포그라운드일 때만 Invoke-HudF2Hit -source 'async:F1'/'async:Alt+Q' 를 부릅니다.
+#      로그: '슬림바 검색 핫키(async:F1) 수신 → 검색창 포커스'.
+#      ② 포커스 잠금 해제 — Invoke-HudF2Hit 가 SetForegroundWindow 전후에 keybd_event(0x12 · Alt 키 흉내)를
+#      쳐서 포커스 전환 권한을 즉시 얻고 BringWindowToTop + SetForegroundWindow → 렌더러 자식 SetFocus →
+#      /win/state f2:true → 웹 찾기 칸 focus()+select()(60ms 뒤 한 번 더 확인).
+#      ③ 위 공백 제거 — 실기 사진 역산으로 $minChrome = [int][Math]::Round(30 * $sc) + $ncV (1.10x 33+7=40px ·
+#      위 잘라냄 30*sc=33px · guess30)로 5px 올립니다. v126 의 25*sc(28px)는 바 위에 ~10px 파스텔 공백이 남았고,
+#      v124 의 38px 는 글자 위 4px 이 잘렸습니다 — 33px 가 무잘림·무공백 경계입니다.
+$script:LauncherVer = 127
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -865,6 +880,10 @@ public class W32 {
   [DllImport("user32.dll")] public static extern int GetWindowRgnBox(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
   [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int vKey);
+  // v127 — eZone 이 포커스를 쥐고 있어도 F1·Alt+Q 를 뚫는 키 감시(GetAsyncKeyState 에지 폴링)와
+  //   SetForegroundWindow 전후에 Alt 키를 한 번 누르고 떼는 흉내(포커스 전환 권한 즉시 부여)에 씁니다.
+  //   키보드 훅(LL hook) 은 Trellix 오탐 위험 때문에 절대 쓰지 않습니다.
+  [DllImport("user32.dll")] public static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
   [DllImport("dwmapi.dll")] public static extern int DwmFlush();
   // v118 — 창 테두리·캡션 색(검은 액자 방지). Win11 22000+ 에서만 동작하고, 그 아래에서는 그냥 실패합니다.
   [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
@@ -928,7 +947,12 @@ public class F2HostForm : Form {
     $null = $script:f2Host.Handle          # UI 스레드에서 창 핸들·메시지 큐를 만듭니다
     $script:f2Host.Attach({ param([int]$hid)
       try {
-        if ($script:hudF2On -and ($hid -eq [int]$script:HotkeyF2Id -or $hid -eq [int]$script:HotkeyF2AltId)) { Invoke-HudF2Hit }
+        if ($script:hudF2On -and ($hid -eq [int]$script:HotkeyF2Id -or $hid -eq [int]$script:HotkeyF2AltId)) {
+          # v127 — RegisterHotKey 수신 시각을 남겨 35ms GetAsyncKeyState 폴링과 겹치지 않게 합니다(250ms 중복 방지)
+          $script:hudHotkeyLastAt = [DateTime]::UtcNow
+          if ($hid -eq [int]$script:HotkeyF2AltId) { Invoke-HudF2Hit -source 'hotkey:Alt+Q' }
+          else { Invoke-HudF2Hit -source 'hotkey:F1' }
+        }
       } catch { }
     })
     $script:f2HostReady = $true
@@ -1068,6 +1092,15 @@ public class F2HostForm : Form {
   $script:hudF2Pending = $false
   $script:hudF2At = [DateTime]::MinValue
   $script:hudF2Timer = $null       # v125 — 타이머 없이 F2HostForm.WndProc 에서 즉시 호출
+  # v127 — GetAsyncKeyState 에지 폴링(35ms). eZone 창을 마우스로 눌러 놓으면 RegisterHotKey(WM_HOTKEY) 가
+  #   오지 않으므로 키 상태를 직접 보고 '안 눌림 → 눌림' 에지에서만 발동합니다. 키보드 훅(LL hook)은
+  #   Trellix 오탐 위험 때문에 절대 쓰지 않고, 순수 Win32 GetAsyncKeyState 만 씁니다.
+  $script:hudKeyPollTimer = $null
+  $script:hudKeyPrevF1 = $false
+  $script:hudKeyPrevAltQ = $false
+  $script:hudKeyLastHitAt = [DateTime]::MinValue   # async 경로 쿨다운 300ms
+  $script:hudHotkeyLastAt = [DateTime]::MinValue   # RegisterHotKey(F2HostForm) 수신 시각 — 250ms 중복 방지
+  $script:hudF2Src = ''
   $script:bridgeRetryLeft = 0
   $script:bridgeSpin = 0
   $script:lastBridgeErr = ''
@@ -3208,11 +3241,13 @@ if (-not $ok) {
   #    $script:f2Host.Handle 에 겁니다.
   #  · 슬림바($script:hudOn)일 때만 등록하고, 바에서 나가거나 숨기기·종료할 때 해제합니다.
   function Invoke-HudF2Hit {
+    param([string]$Source = 'hotkey')
     $nowF2 = [DateTime]::UtcNow
     try {
       if (($nowF2 - $script:hudF2At).TotalMilliseconds -lt 180) { return }   # 꾹 누른 반복은 한 번만
     } catch { }
     $script:hudF2At = $nowF2
+    $script:hudF2Src = [string]$Source
     $script:hudF2Pending = $true
     $attFg = [uint32]0
     $attTg = [uint32]0
@@ -3236,9 +3271,20 @@ if (-not $ok) {
         if ($tgTh -ne 0 -and $tgTh -ne $meTh -and $tgTh -ne $fgTh) {
           if ([W32]::AttachThreadInput($tgTh, $meTh, $true)) { $attTg = $tgTh }
         }
+        # v127 — eZone 이 포커스를 쥐고 있어 SetForegroundWindow 가 Windows 포커스 스틸링 방지에 막힙니다.
+        #   SetForegroundWindow 전에 Alt 키를 한 번 누르고 떼는 흉내(keybd_event 0x12)를 쳐서
+        #   현재 스레드에 포커스 전환 권한을 즉시 부여받는 표준 우회 트릭을 씁니다.
+        try {
+          [W32]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero)
+          [W32]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
+        } catch { }
         [void][W32]::ShowWindow($hF2, $SW_RESTORE)
         [void][W32]::BringWindowToTop($hF2)
         [void][W32]::SetForegroundWindow($hF2)
+        try {
+          [W32]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero)
+          [W32]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
+        } catch { }
         # v125 — Edge 내부 렌더러 자식 창(Chrome_RenderWidgetHostHWND 등)에도 SetFocus 를 시도합니다.
         #   Edge 앱 창은 최상위 창에 포커스가 와도 바로 아래 렌더러가 키 입력을 받으므로, 렌더러에
         #   포커스를 넣어야 window focus 이벤트·찾기 칸 커서가 즉시 살아납니다.
@@ -3257,11 +3303,82 @@ if (-not $ok) {
       if ($attTg -ne 0) { [void][W32]::AttachThreadInput($attTg, $meTh, $false) }
       if ($attFg -ne 0) { [void][W32]::AttachThreadInput($attFg, $meTh, $false) }
     } catch { }
-    Write-Log ('슬림바 검색 핫키(F1/Alt+Q) 수신 → 검색창 포커스(자식 SetFocus ' + $(if ($kidOk) { 'ok' } else { 'skip' }) + ' ' + $kidCls + ')')
+    Write-Log ('슬림바 검색 핫키(' + [string]$Source + ') 수신 → 검색창 포커스(자식 SetFocus ' + $(if ($kidOk) { 'ok' } else { 'skip' }) + ' ' + $kidCls + ')')
+  }
+
+  # ── v127 — GetAsyncKeyState 에지 폴링 — eZone 이 포커스를 쥐고 있어도 F1 · Alt+Q 를 뚫습니다 ───────────
+  #  · eZone 창을 마우스로 눌러 놓은 상태에서는 RegisterHotKey(WM_HOTKEY) 가 전혀 오지 않습니다.
+  #  · 키보드 훅(LL hook) 은 Trellix(사내 보안 EDR) 오탐 위험 때문에 절대 쓰지 않고,
+  #    순수 Win32 GetAsyncKeyState 를 35ms 마다 폴링해 '안 눌림 → 눌림' 에지에서만 발동합니다.
+  #  · F1 단품은 Ctrl/Alt/Shift 가 안 눌린 상태에서만(다른 조합 단축키와 충돌 방지),
+  #    Alt+Q 는 (GetAsyncKeyState(0x12) -band 0x8000) 이고 (GetAsyncKeyState(0x51) -band 0x8000).
+  #  · RegisterHotKey 수신 후 250ms 안이면 건너뛰고(중복 방지), async 경로는 300ms 쿨다운.
+  #  · 이미 똑똑수첩 창($script:hWnd) 이 포그라운드면 웹 keydown 이 처리하므로 건너뛰고,
+  #    다른 창(eZone 등) 이 포그라운드일 때만 Invoke-HudF2Hit -source 'async:F1' / 'async:Alt+Q' 를 실행합니다.
+  function Invoke-HudKeyPollTick {
+    try {
+      if (-not $script:hudOn) { return }
+      if ($script:calcHidden) { return }
+      if (-not $script:hasW32) { return }
+      $f1Raw = [int][W32]::GetAsyncKeyState(0x70)
+      $altRaw = [int][W32]::GetAsyncKeyState(0x12)
+      $qRaw = [int][W32]::GetAsyncKeyState(0x51)
+      $ctrlRaw = [int][W32]::GetAsyncKeyState(0x11)
+      $shiftRaw = [int][W32]::GetAsyncKeyState(0x10)
+      $f1Down = [bool](($f1Raw -band 0x8000) -ne 0)
+      $altDown = [bool](($altRaw -band 0x8000) -ne 0)
+      $qDown = [bool](($qRaw -band 0x8000) -ne 0)
+      $ctrlDown = [bool](($ctrlRaw -band 0x8000) -ne 0)
+      $shiftDown = [bool](($shiftRaw -band 0x8000) -ne 0)
+      $f1Now = [bool]($f1Down -and -not $ctrlDown -and -not $altDown -and -not $shiftDown)
+      $altQNow = [bool]($altDown -and $qDown)
+      $f1Edge = [bool]($f1Now -and -not $script:hudKeyPrevF1)
+      $altQEdge = [bool]($altQNow -and -not $script:hudKeyPrevAltQ)
+      $script:hudKeyPrevF1 = $f1Now
+      $script:hudKeyPrevAltQ = $altQNow
+      if (-not $f1Edge -and -not $altQEdge) { return }
+      $nowK = [DateTime]::UtcNow
+      # RegisterHotKey(F2HostForm) 가 방금(250ms 안) 처리했으면 건너뜁니다 — 두 경로가 겹치지 않게
+      try {
+        if (($nowK - $script:hudHotkeyLastAt).TotalMilliseconds -lt 250) { return }
+        if (($nowK - $script:hudKeyLastHitAt).TotalMilliseconds -lt 300) { return }
+      } catch { }
+      # 이미 똑똑수첩 창이 포그라운드면 웹 keydown 이 처리하므로 건너뜁니다
+      try {
+        $fgK = [IntPtr][W32]::GetForegroundWindow()
+        if ($fgK -ne [IntPtr]::Zero -and $script:hWnd -ne [IntPtr]::Zero -and $fgK -eq $script:hWnd) { return }
+      } catch { }
+      $script:hudKeyLastHitAt = $nowK
+      if ($f1Edge) { Invoke-HudF2Hit -source 'async:F1' }
+      else { Invoke-HudF2Hit -source 'async:Alt+Q' }
+    } catch { }
+  }
+
+  function Start-HudKeyPoll {
+    if (-not $script:hasW32) { return $false }
+    try {
+      # 시작 순간 이미 눌려 있던 키는 에지로 치지 않습니다(꾹 누른 채로 HUD 진입하는 경우 방지)
+      $script:hudKeyPrevF1 = [bool]((([int][W32]::GetAsyncKeyState(0x70)) -band 0x8000) -ne 0)
+      $script:hudKeyPrevAltQ = [bool](((([int][W32]::GetAsyncKeyState(0x12)) -band 0x8000) -ne 0) -and ((([int][W32]::GetAsyncKeyState(0x51)) -band 0x8000) -ne 0))
+      if ($null -eq $script:hudKeyPollTimer) {
+        $script:hudKeyPollTimer = New-Object System.Windows.Forms.Timer
+        $script:hudKeyPollTimer.Interval = 35
+        $script:hudKeyPollTimer.Add_Tick({ try { Invoke-HudKeyPollTick } catch { } })
+      }
+      $script:hudKeyPollTimer.Start()
+      return $true
+    } catch { return $false }
+  }
+
+  function Stop-HudKeyPoll {
+    try { if ($null -ne $script:hudKeyPollTimer) { $script:hudKeyPollTimer.Stop() } } catch { }
+    $script:hudKeyPrevF1 = $false
+    $script:hudKeyPrevAltQ = $false
   }
 
   function Stop-HudF2Hotkey {
     try { if ($null -ne $script:hudF2Timer) { $script:hudF2Timer.Stop() } } catch { }
+    try { Stop-HudKeyPoll } catch { }   # v127 — 35ms GetAsyncKeyState 폴링도 멈춥니다
     if ($script:hudF2On -or $script:f2AltOn) {
       # v125 — $script:f2Host.Invoke(...) 로 UI 스레드를 거쳐 $script:f2Host.Handle 에서 해제합니다.
       try {
@@ -3282,6 +3399,7 @@ if (-not $ok) {
 
   function Start-HudF2Hotkey {
     if (-not $script:hasW32) { return $false }
+    try { [void](Start-HudKeyPoll) } catch { }   # v127 — 35ms GetAsyncKeyState 에지 폴링(eZone 포커스에서도 뚫음 · RegisterHotKey 실패해도 동작)
     if ($script:hudF2On) { return $true }
     if (-not $script:f2HostReady -or $null -eq $script:f2Host) {
       Write-Log '슬림바 검색 핫키 등록 불가 — F2HostForm 준비 안 됨'
@@ -3785,14 +3903,15 @@ if (-not $ok) {
         }
       }
       if ($chrome -lt 0 -and $script:hudChromeCalib -gt 0) { $chrome = [int]$script:hudChromeCalib; $chromeSrc = 'calib-saved' }
-      # v126 — 최소 크롬 하한: WS_POPUP Edge 창은 outer−inner 를 7px 로 보고하지만(calib 오측),
-      #   클라이언트 맨 위 ~25 CSS px 는 여전히 Edge 자체 타이틀바 자리입니다. 실기 로그(sc=1.10 · ncV=7):
-      #   실제 Edge 타이틀바 + 테두리 = 25 * 1.10 + 7 ≈ 35px → 위 잘라냄 = 28px + 테두리 7px.
+      # v127 — 최소 크롬 하한: WS_POPUP Edge 창은 outer−inner 를 7px 로 보고하지만(calib 오측),
+      #   클라이언트 맨 위 ~30 CSS px 는 여전히 Edge 자체 타이틀바 자리입니다(승규 님 12-18 `#64037` 실기 사진 역산:
+      #   v124 위 잘라냄 38px → 글자 위 4px 잘림 · v126 28px(25*sc) → 바 위 ~10px 파스텔 공백 ·
+      #   무잘림·무공백 경계 = 30 * $sc (1.10x 기준 33px + 테두리 7px = 40px)).
       #   calib 이 그보다 작게(예: 7px) 들어와도 최소 크롬 하한($minChrome) 밑으로는 절대 내려가지 않게 클램프합니다.
-      $minChrome = [int][Math]::Round(25 * $sc) + $ncV
-      if ($chrome -lt 0) { $chrome = $minChrome; $chromeSrc = 'guess25' }
+      $minChrome = [int][Math]::Round(30 * $sc) + $ncV
+      if ($chrome -lt 0) { $chrome = $minChrome; $chromeSrc = 'guess30' }
       if ($chrome -lt $minChrome) {
-        Write-Log ('슬림바: 위 크롬 ' + $chrome + 'px[' + $chromeSrc + '] 이 최소 하한 ' + $minChrome + 'px 보다 작아 하한으로 클램프합니다(v126 — 위 흰 공백 방지)')
+        Write-Log ('슬림바: 위 크롬 ' + $chrome + 'px[' + $chromeSrc + '] 이 최소 하한 ' + $minChrome + 'px 보다 작아 하한으로 클램프합니다(v127 — 위 흰 공백 방지)')
         $chrome = $minChrome
         $chromeSrc = $chromeSrc + '-min'
       }
@@ -3813,14 +3932,14 @@ if (-not $ok) {
         if ($adjPx -lt -24) { $adjPx = -24 }
         $chrome = $chrome + $adjPx
         if ($chrome -lt $ncV) { $chrome = $ncV }
-        if ($chrome -lt $minChrome) { $chrome = $minChrome }   # v126 — 보정 뒤에도 최소 크롬 하한 유지
+        if ($chrome -lt $minChrome) { $chrome = $minChrome }   # v127 — 보정 뒤에도 최소 크롬 하한 유지
         if ($chrome -gt ($capC + 24)) { $chrome = $capC + 24 }
         Write-Log ('슬림바: 웹 요청으로 위 크롬 보정 ' + $adjPx + 'px → ' + $chrome + 'px')
       }
       # 잘라낼 양(클라이언트 위쪽 기준) = 위 크롬 − 테두리 = Edge 가 직접 그리는 타이틀바
       $tbPhys = $chrome - $ncV
       if ($tbPhys -lt 0) { $tbPhys = 0 }
-      # v126 — 최소 크롬 하한(25 CSS px + 테두리) · calib 이 7px 로 와도 이보다 작게 자르지 않습니다
+      # v127 — 최소 크롬 하한(30 CSS px + 테두리) · calib 이 7px 로 와도 이보다 작게 자르지 않습니다
       $tbPhys = [Math]::Max($tbPhys, $minChrome - $ncV)
       $chrome = [Math]::Max($chrome, $minChrome)
       # 보이는 영역의 위쪽(창 위 → 웹 영역 시작) = 테두리(oy) + Edge 타이틀바

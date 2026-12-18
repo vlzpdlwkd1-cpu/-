@@ -1,10 +1,10 @@
 {
-  "version": 126,
-  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=126",
-  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=126",
-  "note": "런처 v126 — 위쪽 흰 공백 0px(최소 크롬 하한) · F1/Alt+Q 검색 핫키. ① 위쪽 흰 공백(~30px) 원천 제거 — WS_POPUP Edge 창은 outer−inner 를 7px 로 보고하지만 클라이언트 맨 위 ~25 CSS px 는 여전히 Edge 타이틀바 자리입니다. 런처는 calib 이 들어와도 최소 크롬 하한($minChrome = Round(25*sc)+ncV · 1.10x 기준 28+7=35px) 밑으로 내려가지 않게 클램프하고, 첫 추정도 25 CSS px + 테두리(guess25 · 위 잘라냄 = 28px + 테두리 7px)로 맞춥니다. 웹 hud.js calibChrome 은 outer−inner 가 14 CSS px 미만(WS_POPUP 측정 오류)이면 calib:1 을 보내지 않습니다. ② 검색 글로벌 핫키 — eZone 이 F2 를 선점해 1순위를 F1(VK_F1 0x70 · id 9002)으로 바꾸고, 보조 Alt+Q(MOD_ALT 0x0001 · VK_Q 0x51 · id 9003)를 함께 등록합니다(하나라도 성공하면 동작). 수신 시 F2HostForm.WndProc(WM_HOTKEY 0x0312) → Invoke-HudF2Hit: AttachThreadInput 으로 Edge 창을 앞으로 올리고 렌더러 자식(Chrome_RenderWidgetHostHWND) SetFocus + /win/state f2:true(1회 소비) → 웹 찾기 칸 focus()+select(). 웹 keydown 도 F1(preventDefault 로 Edge 도움말 탭 차단) · Alt+Q(한글 자판에서도 e.code KeyQ) · F2 를 처리하고, 툴팁·설정 카드에 F1 (보조 Alt+Q) 로 안내합니다. 웹 v2260(v2.2.60)입니다. 단가표·계산·출력은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [⚙] 의 [🔄 런처 업데이트 확인]으로 새 판을 받습니다.",
-  "sha256": "eea618b12e60179d09f1e3ea9f9cf96d02c9fef2e04202d36bac76814b994667",
-  "ps1sha256": "0dd544be27009f04ec1b9d298031cc47e1935153b9245642bcbd30e02f3382b2",
-  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=126",
-  "compatsha256": "eea618b12e60179d09f1e3ea9f9cf96d02c9fef2e04202d36bac76814b994667"
+  "version": 127,
+  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=127",
+  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=127",
+  "note": "런처 v127 — eZone 포커스에서도 F1·Alt+Q 검색 핫키 뚫기 · 바 위 파스텔 공백(~10~14px) 제거. ① eZone을 마우스로 눌러 놓으면 RegisterHotKey(WM_HOTKEY)가 전혀 오지 않던 문제 — 순수 Win32 GetAsyncKeyState를 35ms WinForms 타이머로 폴링해 '안 눌림 → 눌림' 에지에서만 발동합니다(키보드 훅/SetWindowsHookEx는 Trellix 오탐 위험으로 쓰지 않음). F1 단품은 Ctrl/Alt/Shift가 안 눌린 상태만 · Alt+Q는 Alt+Q 동시 눌림 · RegisterHotKey와 250ms 중복 방지 · async 경로 300ms 쿨다운 · 이미 똑똑수첩 창이 포그라운드면 웹 keydown이 처리하므로 다른 창(eZone 등)일 때만 Invoke-HudF2Hit -source 'async:F1'/'async:Alt+Q' 실행 → 로그 '슬림바 검색 핫키(async:F1) 수신 → 검색창 포커스'. ② 포커스 잠금 해제 — SetForegroundWindow 전후에 keybd_event(0x12) Alt 키 흉내로 포커스 전환 권한을 얻고 BringWindowToTop + SetForegroundWindow → 렌더러 자식 SetFocus → /win/state f2:true → 웹 찾기 칸 focus()+select()(hud.js focusHudInput이 60ms 뒤 activeElement 확인해 한 번 더). ③ 바 위 파스텔 공백(~10~14px) 제거 — 최소 크롬 하한을 30 * $sc + 테두리(1.10x 기준 33+7=40px · guess30 · 위 잘라냄 33px)로 5px 올려 무잘림·무공백 경계에 맞춤(v126의 25 CSS px은 공백이 남고 v124의 38px는 글자가 잘렸음). 웹 v2261(v2.2.61)입니다. 570×21px 슬림바·단가표·계산·출력은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [⚙]의 [🔄 런처 업데이트 확인]으로 새 판을 받습니다.",
+  "sha256": "9066bba78801a51ddb53d7cf4891528e876ab4004655eb2b798f9c096daadb05",
+  "ps1sha256": "905c7b46fe974b615c8e3805158066ad17dfed527b33c4934c108b41db6c0895",
+  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=127",
+  "compatsha256": "9066bba78801a51ddb53d7cf4891528e876ab4004655eb2b798f9c096daadb05"
 }

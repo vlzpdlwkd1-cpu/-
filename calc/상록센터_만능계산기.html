@@ -11019,7 +11019,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2260';
+  var VER = 'v2261';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -14714,7 +14714,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2260</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2261</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -14906,7 +14906,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2260';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2261';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -14917,13 +14917,13 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.60 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.61 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '⬜ <b>위쪽 흰 공백(~30px) 제거</b> — 보더리스(WS_POPUP) Edge 창은 창 여백을 7px 로 보고하지만 클라이언트 맨 위 ~25 CSS px 는 여전히 타이틀바 자리입니다. 런처가 <b>최소 크롬 하한(25 CSS px + 테두리 · 1.10x 기준 35px)</b> 보다 작게 자르지 못하게 클램프하고 첫 추정도 25 CSS px(guess25)로 낮춰, 글자는 안 잘리고 위 흰 공백은 0px 입니다',
-    '⌨️ <b>F1 (보조 Alt+Q) 로 바로 검색</b> — eZone 이 F2 키를 선점해도 <b>F1</b> 을 누르면 똑똑수첩이 앞으로 오며 찾기 칸에 커서가 들어갑니다(보조 <b>Alt+Q</b> 도 함께 등록 · Edge 도움말 탭은 preventDefault 로 안 열림)',
-    '🛡️ <b>calib 오측 가드</b> — outer − inner 가 14 CSS px 미만(WS_POPUP 측정 오류)이면 calib 요청을 보내지 않아 위 크롬을 7px 로 덮어쓰던 문제를 막았습니다',
-    '🧰 <b>런처 v126</b> — 최소 크롬 하한 클램프 · guess25 · F1(id 9002)+Alt+Q(id 9003) 동시 등록. 570×21px 슬림바·단가표·계산·출력은 그대로입니다'
+    '⌨️ <b>eZone 위에서도 F1 · Alt+Q 뚫기</b> — eZone 창을 마우스로 눌러 놓으면 일반 핫키(RegisterHotKey) 가 전혀 안 오던 문제를, 순수 Win32 <b>GetAsyncKeyState 에지 감지(35ms)</b> · <b>Alt 키 흉내(keybd_event) 포커스 잠금 해제</b>로 뚫었습니다. 키보드 훅은 쓰지 않아 사내 보안(Trellix) 오탐이 없습니다',
+    '⬜ <b>바 위 파스텔 공백(~10~14px) 제거</b> — 최소 크롬 하한을 <b>30 CSS px + 테두리</b>(1.10x 기준 33+7=40px · guess30)로 5px 올려 무잘림·무공백 경계에 맞췄습니다(v126 의 25 CSS px 은 공백이 남고 v124 의 38px 는 글자가 잘렸습니다)',
+    '🎯 <b>포커스 한 번 더 확인</b> — 찾기 칸 focus()+select() 후 60ms 뒤 아직 포커스가 안 들어왔으면 한 번 더 잡고, 120ms 확인 타이머도 그대로 돕니다',
+    '🧰 <b>런처 v127</b> — GetAsyncKeyState 35ms 폴링(F1 · Alt+Q · Ctrl/Alt/Shift 단품 가드) · RegisterHotKey 와 250ms/300ms 중복 방지 · 최소 크롬 30 CSS px. 570×21px 슬림바·단가표·계산·출력은 그대로입니다'
   ];
 
   (function fillNew(){
@@ -19798,6 +19798,17 @@ var qrcode = function() {
         preventDefault) · Alt+Q(한글 자판이어도 e.code === 'KeyQ' 로 잡음) · F2 모두 찾기 칸 focus()+select().
         · 툴팁·설정 카드에는 `F1 (보조 Alt+Q)` 로 안내합니다(placeholder 는 570px 넘침 방지를 위해 그대로). */
 /* v2260 — 런처 v126 과 함께 위쪽 흰 공백 0px · F1/Alt+Q 검색 핫키를 맞추는 판입니다. */
+/* ── v2261 · 런처 v127 — eZone 포커스에서도 F1·Alt+Q 뚫기(GetAsyncKeyState 에지 폴링 + 포커스 잠금 해제) · 위 공백 0px
+     승규 님 12-18 `#64024` (eZone 창을 마우스로 눌러 놓으면 F1·Alt+Q 안 먹힘) · `#64037` (바 위 ~10~14px 파스텔 공백):
+     ① 런처 v127 — RegisterHotKey 가 eZone 포커스에서 안 오는 것을 뚫기 위해, 순수 Win32 GetAsyncKeyState 를
+        35ms 타이머로 폴링해 안 눌림 → 눌림 에지에서만 Invoke-HudF2Hit -source 'async:F1'/'async:Alt+Q' 를
+        부릅니다(키보드 훅(LL hook)은 Trellix 오탐 위험으로 절대 쓰지 않음).
+        SetForegroundWindow 전후에 keybd_event(0x12) Alt 키 흉내로 포커스 전환 권한을 얻습니다.
+     ② 웹 focusHudInput — focus()+select() 후 60ms 뒤 document.activeElement !== inp 이면 한 번 더
+        inp.focus(); inp.select(). focus 이벤트 · 120ms /win/state 확인이 같은 함수를 부릅니다.
+     ③ 위 공백 제거 — 런처 minChrome 을 30 * $sc + 테두리(1.10x 기준 33+7=40px · guess30 · 위 잘라냄 33px)로
+        5px 올립니다. v126 의 25*sc(28px)는 바 위에 ~10px 파스텔 공백이 남았고 v124 38px 는 글자 위 4px 이 잘렸습니다. */
+/* v2261 — 런처 v127 과 함께 eZone 위 F1·Alt+Q 관통·위 공백 0px 를 맞추는 판입니다. */
 (function(){
   var bar = document.getElementById('hudBar');
   var toggle = document.getElementById('hudToggle');
@@ -20509,11 +20520,21 @@ var qrcode = function() {
   }
 
   /* ══════════ v2257 — F2 찾기 칸 활성화 · 슬림바 '혼자 커짐' 자동 복구 ══════════ */
-  function focusFindInput(){
+  function focusHudInput(){
     if(!findIn) return false;
     try{ findIn.focus(); }catch(e){}
     try{ findIn.select(); }catch(e){}
+    /* v2261 — 포커스가 아직 안 들어왔으면(Edge 창이 막 앞으로 온 순간 focus 가 씹힘) 60ms 뒤 한 번 더 확인 */
+    setTimeout(function(){
+      try{
+        if(!isOn()) return;
+        if(document.activeElement !== findIn){ findIn.focus(); findIn.select(); }
+      }catch(e){}
+    }, 60);
     return true;
+  }
+  function focusFindInput(){
+    return focusHudInput();
   }
   /* 런처 v124 가 F2 핫키를 받으면 /win/state 의 f2:true(1회 소비)를 남깁니다 — 슬림바 동안 120ms 마다 확인 */
   function pollLauncherF2(){
@@ -28884,7 +28905,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2260';
+  var PING_VER = 'v2261';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
