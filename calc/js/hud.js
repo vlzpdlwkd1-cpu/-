@@ -737,6 +737,8 @@
     document.body.classList.remove('hud-temp');
     if(!keepPrev) prevMode = isMiniNow() ? 'mini' : 'full';
     document.body.classList.add('hud-on');
+    /* v2252 — 창 바탕(html)까지 슬림바와 같은 밝은 색으로 — 창과 화면 사이 틈이 검게 보이지 않게 */
+    try{ document.documentElement.classList.add('hud-on'); }catch(e){}
     toggle.classList.add('on');
     toggle.setAttribute('aria-pressed', 'true');
     applyCfg();
@@ -899,6 +901,7 @@
     if(rsDrag){ rsDrag = null; }             /* v2252 — 폭 조절 중이었으면 접습니다 */
     if(bar.classList) bar.classList.remove('rs-drag');
     document.body.classList.remove('hud-on');
+    try{ document.documentElement.classList.remove('hud-on'); }catch(e){}
     toggle.classList.remove('on');
     toggle.setAttribute('aria-pressed', 'false');
     stopTick();
@@ -1842,6 +1845,7 @@
     document.body.classList.remove('hud-on');
     document.body.classList.remove('hud-temp');
     document.body.classList.remove('hud-open');
+    try{ document.documentElement.classList.remove('hud-on'); }catch(e){}
     try{ toggle.classList.remove('on'); toggle.setAttribute('aria-pressed', 'false'); }catch(e){}
     stopTick();
     try{ bar.setAttribute('aria-hidden', 'true'); }catch(e){}

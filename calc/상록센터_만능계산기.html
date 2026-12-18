@@ -7148,6 +7148,10 @@ body.hud-on .hudbar.hb-compact .hb-find{min-width:80px}
 body.hud-on .hudbar.hb-narrow .hb-find{min-width:60px}
 /* v2252 — 정보 칩(발송·메모)은 어떤 폭에서도 줄이지 않습니다(단어 중간에서 잘리던 문제). */
 body.hud-on .hudbar .hb-dl,body.hud-on .hudbar .hb-memo{flex:none}
+/* v2252 — 승규 님 12-18 사진(`검은색으로는 안나오게해. 너무 눈에띈다`): 슬림바 둘레에 검은 액자가 보였습니다.
+   · 창 바탕(html)까지 슬림바와 같은 밝은 색으로 칠해, 창과 화면 사이 1px 틈이나 바깥 여백이 검게 보이지 않게.
+   · 런처(v118)는 따로 DWM 캡션·테두리 색도 #EBF3FE 로 맞춥니다. */
+html.hud-on,html.hud-on body{background:#F4F8FF}
 </style>
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
 <style>
@@ -19941,6 +19945,8 @@ var qrcode = function() {
     document.body.classList.remove('hud-temp');
     if(!keepPrev) prevMode = isMiniNow() ? 'mini' : 'full';
     document.body.classList.add('hud-on');
+    /* v2252 — 창 바탕(html)까지 슬림바와 같은 밝은 색으로 — 창과 화면 사이 틈이 검게 보이지 않게 */
+    try{ document.documentElement.classList.add('hud-on'); }catch(e){}
     toggle.classList.add('on');
     toggle.setAttribute('aria-pressed', 'true');
     applyCfg();
@@ -20103,6 +20109,7 @@ var qrcode = function() {
     if(rsDrag){ rsDrag = null; }             /* v2252 — 폭 조절 중이었으면 접습니다 */
     if(bar.classList) bar.classList.remove('rs-drag');
     document.body.classList.remove('hud-on');
+    try{ document.documentElement.classList.remove('hud-on'); }catch(e){}
     toggle.classList.remove('on');
     toggle.setAttribute('aria-pressed', 'false');
     stopTick();
@@ -21046,6 +21053,7 @@ var qrcode = function() {
     document.body.classList.remove('hud-on');
     document.body.classList.remove('hud-temp');
     document.body.classList.remove('hud-open');
+    try{ document.documentElement.classList.remove('hud-on'); }catch(e){}
     try{ toggle.classList.remove('on'); toggle.setAttribute('aria-pressed', 'false'); }catch(e){}
     stopTick();
     try{ bar.setAttribute('aria-hidden', 'true'); }catch(e){}
