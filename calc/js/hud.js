@@ -203,7 +203,20 @@
         · 이 파일은 슬림바 1줄 상태(!dropOn)에서 innerHeight 가 80px 이상으로 커지면( resize 또는 0.5초 감시 )
           즉시 askLauncher('hud', H_BAR, …) 로 580×19 한 줄로 되돌리고 calibChrome 으로 위 크롬을 다시 맞춥니다.
 */
-/* v2257 — 런처 v123 과 함께 580×19px·F2·자동 복구를 맞추는 판입니다. */
+/* ── v2258 · 런처 v124 — 650×19px 중간 폭 · 위쪽 흰 줄 제거 · F2 글로벌 핫키 수정
+     승규 님 12-18 실기 사진(`camera-4a8aebc…jpg`)·피드백 `#63772`:
+     ① 가로 폭 580 은 너무 좁고(`유심` 등 빠짐) 700 은 `긴급메시지` 를 살짝 넘음 → 딱 중간 650.
+        · W_DEF 650 · defWidth = min(650, max(580, round(화면폭 × 0.45))) — 좁은 화면은 580 하한.
+        · wm650: 저장폭이 680 초과 또는 610 미만이면 한 번만 650 으로 맞춤(그 뒤 손잡이 조절은 존중).
+        · 더블클릭 650 · 설정 슬라이더 기본 650 · 프리셋 580/650/760/960.
+        · 650 한 줄: 검색창(~115px) · 타이머(10m 20m ⏱ / +5m +10m ✕) · 단추 6개 이름표 ·
+          📌 ⚙ 원복 — □ ✕ ([미니]는 680 미만 자동 숨김 = hb-slim).
+     ② 바 위쪽 흰 줄(~3px) — CSS 로 html·body·.shell 맨 위까지 바의 위쪽 색(#E3F0FF)을 깔고
+        .hudbar border-top:none. (런처 v124 는 위 영역을 2px 더 내려 자름)
+     ③ F2 글로벌 — 런처가 F2Filter(IMessageFilter) + AttachThreadInput 으로 창을 앞으로 올리고
+        /win/state f2:true 를 남기면 120ms 확인 타이머 + focus 이벤트가 찾기 칸에 커서를 넣습니다.
+        (바 안 F2 keydown 은 그대로 백업) */
+/* v2258 — 런처 v124 와 함께 650×19px·위 흰 줄 제거·F2 를 맞추는 판입니다. */
 (function(){
   var bar = document.getElementById('hudBar');
   var toggle = document.getElementById('hudToggle');
@@ -222,15 +235,15 @@
      [📌] 는 '런처를 올리면 쓸 수 있다'는 안내만 합니다(바 자체는 그대로 동작합니다). */
   var TOP_MIN   = 111;
   var MINI_MAX_W = 440;                   /* 이보다 좁았으면 원복도 미니창으로 */
-  /* v2257 — 기본 폭 700 → 580(승규 님 `긴급메시지` 칸을 넘지 않게) · 상한 1600 그대로 */
-  var W_MIN = 520, W_MAX = 1600, W_DEF = 580;
+  /* v2258 — 중간 폭 650(580 은 너무 좁고 700 은 긴급메시지 칸을 살짝 넘음) · 상한 1600 그대로 */
+  var W_MIN = 520, W_MAX = 1600, W_DEF = 650;
   var UW_MIN = 320, UW_MAX = 1600;             /* v2237 — 사용자가 마지막으로 맞춰 둔 바 폭 범위(재는 값) */
-  /* v2257 — 기본 폭은 화면을 보고 정합니다: 580 을 넘지 않게, 좁은 화면에서는 520 까지 줄입니다. */
+  /* v2258 — 기본 폭은 화면을 보고 정합니다: 화면폭의 45%, 상한 650 · 하한 580. */
   function defWidth(){
     var aw = 0;
     try{ aw = Math.round(Number(window.screen && window.screen.availWidth) || 0); }catch(e){ aw = 0; }
     if(!aw) aw = 1280;
-    return Math.round(Math.min(W_DEF, Math.max(520, aw - 40)));
+    return Math.round(Math.min(650, Math.max(580, Math.round(aw * 0.45))));
   }
   W_DEF = defWidth();
 
@@ -252,7 +265,7 @@
   var CFG_WV = 3;
   /* v2254 — wm840: '1100 시절' 저장값을 한 번 840 으로 맞췄다는 표식(그 뒤에는 사용자가 고른 폭을 그대로) */
   /* v2255 — wm700: '840 시절' 저장값을 한 번 700 으로 맞췄다는 표식(그 뒤에는 사용자가 고른 폭을 그대로) */
-  var DEF = { showDl: false, showMemo: false, timer: true, btns: ['qv', 'gs', 'memo'], width: W_DEF, userW: 0, start: false, top: true, wv: CFG_WV, wm: true, wm840: true, wm700: true, wm580: true };
+  var DEF = { showDl: false, showMemo: false, timer: true, btns: ['qv', 'gs', 'memo'], width: W_DEF, userW: 0, start: false, top: true, wv: CFG_WV, wm: true, wm840: true, wm700: true, wm580: true, wm650: true };
   /* 단추 id — data-hb 값과 마크업 id 의 짝 (BTN_BY 는 설정을 읽기 전에 먼저 채웁니다) */
   var DOM_ID = {
     qv: 'hbQv', gs: 'hbGs', memo: 'hbMemoBtn', calc: 'hbCalc', timer: 'hbTimer',
@@ -358,7 +371,9 @@
       /* v2255 — 700 세대 표식. 저장값이 740 초과이거나 600 미만이면 한 번 700 으로 맞춥니다. */
       wm700: (o.wm700 === true),
       /* v2257 — 580 세대 표식. 저장값이 620 초과이거나 480 미만이면 한 번 580 으로 맞춥니다. */
-      wm580: (o.wm580 === true)
+      wm580: (o.wm580 === true),
+      /* v2258 — 650 세대 표식. 저장값이 680 초과이거나 610 미만이면 한 번 650 으로 맞춥니다. */
+      wm650: (o.wm650 === true)
     };
     if(!isFinite(c.width)) c.width = W_DEF;
     if(!isFinite(c.userW)) c.userW = 0;
@@ -436,10 +451,26 @@
         console.info('[hud] 슬림바 폭을 580px 로 한 번 맞췄습니다(700 세대 저장값)');
       }
     }
+    /* v2258 — 기본 폭이 580 → 650 으로 넓어졌습니다(승규 님 `650px` — 580 은 유심 등이 빠지고
+       700 은 긴급메시지를 살짝 넘음).
+       · 저장폭이 680 초과(700·960 등) 또는 610 미만(580·540 등)이면 **한 번만** 650 으로 맞춥니다(wm650).
+       · 610~680 사이에서 손으로 맞춰 둔 폭은 그 선택을 그대로 지킵니다.
+       · wm650 이 선 뒤에 일부러 늘리거나 줄인 폭은 두 번 다시 건드리지 않습니다. */
+    if(raw && typeof raw === 'object' && !c.wm650){
+      var b65 = false;
+      if(isFinite(c.width) && (c.width > 680 || c.width < 610)){ c.width = W_DEF; b65 = true; }
+      if(isFinite(c.userW) && c.userW > 0 && (c.userW > 680 || c.userW < 610)){ c.userW = W_DEF; b65 = true; }
+      c.wm650 = true;
+      try{ localStorage.setItem(CFG_KEY, JSON.stringify(c)); }catch(e){}
+      if(b65 && window.console && console.info){
+        console.info('[hud] 슬림바 폭을 650px 로 한 번 맞췄습니다(580 세대 저장값)');
+      }
+    }
     c.wm = true;
     c.wm840 = true;
     c.wm700 = true;
     c.wm580 = true;
+    c.wm650 = true;
     c.wv = CFG_WV;
     return c;
   }
@@ -509,15 +540,15 @@
     bar.classList.remove('hb-tight');
     bar.classList.remove('hb-slim');
     var w = isOn() ? Math.round(bar.getBoundingClientRect().width || 0) : hudWidth();
-    /* v2257 — 이름표를 접는 기준을 580 → 480 으로 낮췄습니다(기본 폭 580 에서도 6단추 이름표가 다 보이게).
+    /* v2258 — 이름표를 접는 기준은 480 이하 그대로(650 한 줄에서도 6단추 이름표가 다 보이게).
        · hb-tight(<860): 로고 이름표 접고 [미니]·[원복] 이름표도 접어 아이콘만.
-       · hb-slim(<620): 덜 급한 [미니] 단추를 자동으로 숨겨 580 한 줄에 다 들어가게.
+       · hb-slim(<680): 덜 급한 [미니] 단추를 자동으로 숨겨 650 한 줄(검색창 ~115px)에 다 들어가게.
        정말 넘칠 때만(아래 scrollWidth 검사) 이름표를 접습니다. */
     if(!w || w < 480) bar.classList.add('hb-compact');
     if(!w || w < 460) bar.classList.add('hb-narrow');
     /* v2252 — 좁은 바에서는 검색창 최소 폭을 줄여 오른쪽 단추가 밀리지 않게(app.css) */
     if(!w || w < 860) bar.classList.add('hb-tight');
-    if(!w || w < 620) bar.classList.add('hb-slim');
+    if(!w || w < 680) bar.classList.add('hb-slim');
     /* 실제로 넘치면 더 접습니다 — [⚙]·[⤢ 원복]은 언제나 보이게 */
     if(isOn()){
       var bw = bar.clientWidth || 0;
@@ -885,7 +916,7 @@
     try{ findIn.select(); }catch(e){}
     return true;
   }
-  /* 런처 v123 이 F2 핫키를 받으면 /win/state 의 f2:true(1회 소비)를 남깁니다 — 슬림바 동안 150ms 마다 확인 */
+  /* 런처 v124 가 F2 핫키를 받으면 /win/state 의 f2:true(1회 소비)를 남깁니다 — 슬림바 동안 120ms 마다 확인 */
   function pollLauncherF2(){
     if(!isOn()){ stopF2Watch(); return; }
     if(f2Busy) return;
@@ -904,7 +935,7 @@
   }
   function startF2Watch(){
     if(f2Timer) return;
-    f2Timer = setInterval(pollLauncherF2, 150);
+    f2Timer = setInterval(pollLauncherF2, 120);
   }
   function stopF2Watch(){
     if(f2Timer){ clearInterval(f2Timer); f2Timer = 0; }
@@ -933,7 +964,7 @@
     shrinkBusy = true;
     lastHudAskAt = Date.now();
     if(window.console && console.warn){
-      console.warn('[hud] 창이 혼자 커졌습니다(innerH ' + ih + 'px) — 580×19 한 줄 슬림바로 되돌립니다');
+      console.warn('[hud] 창이 혼자 커졌습니다(innerH ' + ih + 'px) — 650×19 한 줄 슬림바로 되돌립니다');
     }
     var g = hudGen;
     var small = (ih <= H_BAR + 48);
@@ -2711,8 +2742,9 @@
   /* ══════════ v2257 — F2 로 찾기 칸 바로 활성화 ══════════
      · 슬림바(hud-on) 상태에서 F2 키를 누르면 preventDefault 후 찾기 칸(#hudSearchInput)에
        focus() + select() — 바로 모델명을 칩니다.
-     · 다른 창(eZone 등)에서 누른 F2 는 런처 v123 의 글로벌 핫키가 창을 앞으로 올리고
-       /win/state 의 f2:true 를 남깁니다 — window focus 이벤트와 150ms 확인 타이머가 그걸 읽어 같은 일을 합니다. */
+     · 다른 창(eZone 등)에서 누른 F2 는 런처 v124(F2Filter · AttachThreadInput)의 글로벌 핫키가
+       창을 앞으로 올리고 /win/state 의 f2:true 를 남깁니다 — window focus 이벤트와 120ms 확인 타이머가
+       그걸 읽어 같은 일을 합니다. */
   window.addEventListener('keydown', function(e){
     if(!e) return;
     if(e.key !== 'F2' && e.keyCode !== 113) return;
