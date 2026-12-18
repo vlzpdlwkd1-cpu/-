@@ -9,8 +9,8 @@ rem    1) copy the embedded script into %TEMP% (local file copy only)
 rem    2) start it with Windows PowerShell, hidden
 rem    3) if it writes no log line, show why here and pause
 rem  A new version replaces this file by itself.
-rem  TT_LAUNCHER_VER=119
-rem  TT_COMPAT_VER=119
+rem  TT_LAUNCHER_VER=120
+rem  TT_COMPAT_VER=120
 rem ============================================================
 setlocal
 set "TT_SELF=%~f0"
@@ -18,7 +18,7 @@ set "TT_DIR=%~dp0."
 set "TT_ARG=%*"
 set "TT_PS1=%TEMP%\sangrok-calc-mini.ps1"
 set "TT_LOG=%TEMP%\sangrok-calc-mini.log"
-set "TT_VER=119"
+set "TT_VER=120"
 set "TT_PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 if not exist "%TT_PS%" set "TT_PS=powershell.exe"
 if exist "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" del "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" >nul 2>nul
@@ -613,7 +613,7 @@ trap {
 #    ② 슬림바 둘레의 '검은 액자' 제거 — Set-HudDwmColors(DWM 밝은 모드 · 캡션/테두리 #EBF3FE),
 #       자르는 두께를 '클라이언트 − 웹 화면' 실측으로 정밀 계산(위 검은 띠 0), 창 영역 좌·우·아래 2px 안쪽.
 #    → .bat 머리말의 TT_LAUNCHER_VER 값이 이 줄과 꼭 같아야 합니다.
-$script:LauncherVer = 119
+$script:LauncherVer = 120
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -813,11 +813,14 @@ public class W32 {
   #    남아 있었음). 웹 설정 슬라이더 상한도 900 → 1150 으로 함께 넓혔습니다.
   #  · v118 — 1100 · 상한 1600(승규 님 12-18 `오른쪽으로 폭 더 키우라고`). 저장값이 1050 미만이면
   #    웹이 한 번 1100 으로 올립니다(hud.js wMigrated1100). 여기는 '아무 값도 없을 때'의 기본입니다.
-  $script:HudWBase = 1100
+  #  · v120 — 840(승규 님 12-18 `[#63419] 사이즈 보이지? 주차정도 선에서 폭 맞춰줘`).
+  #    웹이 폭을 늘 보내므로 이 값은 '아무 값도 없을 때'만 쏩니다.
+  $script:HudWBase = 840
   # v118 — 슬림바 폭 상한(웹 슬라이더·오른쪽 끝 끌기와 같은 값). 이보다 큰 요청은 무시합니다.
   $script:HudWMax = 1600
   $script:HudWMin = 420
-  $script:HudHBase = 32
+  # v120 — 바 높이 기본 32 → 26 CSS px(웹 #hudBar 와 같은 값).
+  $script:HudHBase = 26
 
   $HWND_TOPMOST   = [IntPtr]::new(-1)
   $HWND_NOTOPMOST = [IntPtr]::new(-2)
@@ -876,6 +879,11 @@ public class W32 {
   $script:hudClientH = 0
   $script:HudWebPhysH = 0
   $script:hudCutPhys = 0
+  # v120 — 화면에 남길 '띠'의 높이(물리 px). 웹이 잰 #hudBar 의 barH(+아래 2px 안전)입니다.
+  #   0 이면 예전처럼 HudWebPhysH 기준으로 자릅니다(옛 웹과의 호환).
+  $script:HudBandPhys = 0
+  # v120 — 웹이 잰 #hudBar 의 위쪽 여백(barTop · 물리 px). 보통 0 — 0 이 아니면 그만큼 더 내려 자릅니다.
+  $script:hudTopExtra = 0
   $script:hudDpr = 0
   # v107 — '바 높이일 때'의 창 자리. 결과 패널(높이 220·420)이 열린 채 창을 옮기거나 감시 타이머가
   #        저장해도 이 값은 건드리지 않습니다 — Esc·검색어 삭제로 돌아올 때 바가 원래 자리에 그대로 섭니다.
@@ -2876,8 +2884,12 @@ if (-not $ok) {
   #  v118 — $topCut(물리 px)를 받으면 '클라이언트 위쪽에서 그만큼만' 자릅니다(Edge 타이틀바 두께).
   #    받지 않으면 마지막으로 잡아 둔 $script:hudTopCutClient 를 쓰고, 그것도 없으면
   #    예전처럼 '아래쪽 웹 영역' 기준으로 자릅니다.
+  #  v120 — $bandH(물리 px)를 받으면 아래쪽은 '클라이언트 끝 − 2px' 가 아니라 **$rT + $bandH** 에서 끊습니다.
+  #    웹이 잰 #hudBar 의 높이(+아래 2px 안전)만 남기므로, 바 아래에 남던 빈 창 여백(약 8px)이 0 이 됩니다.
+  #    $topExtra 는 #hudBar 위쪽 여백(보통 0) — 있으면 그만큼 더 내려 자릅니다.
   function Set-CalcWindowRgn {
-    param([bool]$on, [bool]$redraw = $true, [bool]$quiet = $false, [int]$webH = -1, [int]$topCut = -1)
+    param([bool]$on, [bool]$redraw = $true, [bool]$quiet = $false, [int]$webH = -1, [int]$topCut = -1,
+          [int]$bandH = -1, [int]$topExtra = 0)
     if (-not $script:hasW32) { return $false }
     if ($null -eq $script:hWnd -or $script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return $false }
     try {
@@ -2915,6 +2927,8 @@ if (-not $ok) {
       } elseif ($keep -gt 0 -and $keep -le ($ch - 4)) {
         $cut = $ch - $keep
       }
+      # v120 — 웹이 잰 #hudBar 위쪽 여백이 있으면 그만큼 더 내려 자릅니다(보통 0).
+      if ($topExtra -gt 0) { $cut = $cut + [int]$topExtra }
       # v117 — 위 잘라냄 안전 상한(48 CSS px). $keep(웹 높이)보다 클라이언트가 훨씬 큰 상태
       #   (창이 아직 안 줄었거나 MoveWindow 가 먹히지 않은 순간)에 클라이언트 대부분을 잘라 내면
       #   맨 위에 그린 슬림바가 통째로 사라집니다(12-18: 안쪽 157px · 위 113px 잘라냄).
@@ -2932,8 +2946,16 @@ if (-not $ok) {
       #   검은 선이 남아도 화면에는 보이지 않습니다(승규 님 12-18 사진: 검은 액자).
       $rL = $ox + 2
       $rR = $ox + $cw - 2
-      $rB = $oy + $ch - 2
+      # v120 — 아래쪽 끝: 남길 '띠'($bandH)가 있으면 거기서 끊습니다(바 아래 빈 여백 0).
+      $band = [int]$bandH
+      if ($band -le 0) { try { $band = [int]$script:HudBandPhys } catch { $band = 0 } }
       $rT = $oy + $cut
+      if ($band -gt 0) {
+        $rB = $rT + $band
+        if ($rB -gt ($oy + $ch)) { $rB = $oy + $ch }
+      } else {
+        $rB = $oy + $ch - 2
+      }
       if (($rR - $rL) -lt 60) { $rL = $ox; $rR = $ox + $cw }
       if ($rB -lt ($rT + 12)) { $rB = $oy + $ch }
       $hRgn = [W32]::CreateRectRgn($rL, $rT, $rR, $rB)
@@ -2951,7 +2973,7 @@ if (-not $ok) {
       $script:hudCutPhys = [int]($oy + $cut)
       if (-not $quiet) {
         Write-Log ('슬림바: 창 영역 = 화면 아래쪽 ' + $keep + 'px 만 (안쪽 ' + $cw + 'x' + $ch +
-          ' · 위 ' + $cut + 'px 잘라냄 · 테두리 ' + $ox + 'x' + $oy + ')')
+          ' · 위 ' + $cut + 'px 잘라냄 · 띠 ' + $band + 'px · 테두리 ' + $ox + 'x' + $oy + ')')
       }
       return $true
     } catch {
@@ -3237,7 +3259,8 @@ if (-not $ok) {
   function Set-CalcWindowMode {
     param([string]$target, [int]$widthPx = 0, [int]$heightPx = 0,
           [double]$innerCss = 0, [double]$outerCss = 0, [double]$dprIn = 0,
-          [int]$topMostMode = -1, [bool]$calib = $false, [double]$tbAdjCss = 0)
+          [int]$topMostMode = -1, [bool]$calib = $false, [double]$tbAdjCss = 0,
+          [double]$barTopCss = -1, [double]$barHCss = 0)
     # v103 — 'hud'(초슬림 한 줄 바)도 하나의 창 모드입니다.
     # v104 — 웹 슬림바 설정의 가로 폭(0 이면 기본값 — v118 기본 1100)
     # v111·v118 — 상한 900 → 1150 → 1600(웹 설정 슬라이더와 같은 값), 하한 420.
@@ -3323,11 +3346,25 @@ if (-not $ok) {
         $wantW = [int][Math]::Round($widthPx * $sc)
         $script:HudPhysW = $wantW          # 이후 기본값도 이 폭으로(웹이 폭을 안 보내면 마지막 폭)
       }
-      # v105 — 높이는 웹이 보낸 값(32~640)을 씁니다. 결과 패널이면 220·420, 닫으면 다시 32.
+      # v105 — 높이는 웹이 보낸 값(26~640)을 씁니다. 결과 패널이면 220·320·360·420, 닫으면 다시 26.
       $wantWeb = [int]$script:HudPhysH
-      if ($heightPx -ge 32 -and $heightPx -le 640) {
+      if ($heightPx -ge 24 -and $heightPx -le 640) {
         $wantWeb = [int][Math]::Round($heightPx * $sc)
       }
+      # ── v120 — 웹이 잰 #hudBar 의 실제 자리·높이로 '띠'를 정합니다 ─────────────
+      #  · 승규 님 12-18 `[#63419] 위아래폭이 너무 큰데 … 제발 더 작게구현가능할까? 얇아지게`.
+      #    바는 26 CSS px 인데 창은 32px 짜리였고, 자르기 기준이 '클라이언트 끝−2px' 라서
+      #    바 아래에 남는 웹 여백이 그대로 화면에 보였습니다.
+      #  · 이제 웹이 매 요청에 barTop · barH 를 함께 보냅니다 — 바 한 줄일 때는 그 높이(+2px)만
+      #    남기고, 결과 패널(계산기·주차·수리비)일 때는 요청한 높이를 그대로 남깁니다.
+      $bandCss = 0
+      if ($barHCss -ge 8 -and $barHCss -le 160) { $bandCss = [double]$barHCss }
+      $topExtra = 0
+      if ($barTopCss -gt 0 -and $barTopCss -le 160) { $topExtra = [int][Math]::Round($barTopCss * $sc) }
+      $barOnly = ($bandCss -gt 0 -and $wantWeb -le [int][Math]::Round(($bandCss + 24) * $sc))
+      $band = $wantWeb
+      if ($barOnly) { $band = [int][Math]::Round($bandCss * $sc) }
+      if ($band -lt [int][Math]::Round(20 * $sc)) { $band = [int][Math]::Round(20 * $sc) }
       # ── v110 — 위쪽 크롬(Edge 타이틀바 + 테두리) 두께 재기 ─────────────
       #  · 승규 님 12-17 사진: 창 높이를 한 줄로 줄였더니 Edge 가 클라이언트 맨 위에 그리는
       #    자기 타이틀바(똑똑수첩 — □ ✕)만 남고 우리 웹 한 줄 바는 아래로 밀려 전부 잘렸습니다.
@@ -3403,28 +3440,36 @@ if (-not $ok) {
         $chrome = $capC
         $chromeSrc = $chromeSrc + '-cap'
       }
-      # 잘라낼 양(클라이언트 위쪽 기준) = 위 크롬 − 테두리 = Edge 가 직접 그리는 타이틀바
-      $tbPhys = $chrome - $ncV
-      if ($tbPhys -lt 0) { $tbPhys = 0 }
-      # v2252 — 창이 목표보다 짧게 나온 PC 에서 웹이 '모자란 만큼'을 보내면 그만큼 더 내려 자릅니다.
+      # v2254 — 웹이 '모자란 만큼(tbAdj)'을 보내면 이제 **위 크롬 자체**를 늘립니다.
+      #  · v2252 까지는 자를 양($tbPhys)만 늘렸습니다. 그런데 정말 모자란 것은 창 높이였으므로
+      #    (Edge 타이틀바를 작게 쟤은 것이 원인) 창 높이가 그대로면 화면에 바가 다 들어가지 않았습니다.
+      #  · 이제 위 크롬을 $adjPx 만큼 늘려 창 높이·잘라내기·띠를 한 번에 맞춥니다.
       if ($tbAdjCss -ne 0) {
         $adjPx = [int][Math]::Round($tbAdjCss * $sc)
         if ($adjPx -gt 24) { $adjPx = 24 }
         if ($adjPx -lt -24) { $adjPx = -24 }
-        $tbPhys = $tbPhys + $adjPx
-        if ($tbPhys -lt 0) { $tbPhys = 0 }
-        Write-Log ('슬림바: 웹 요청으로 tb 보정 ' + $adjPx + 'px → ' + $tbPhys + 'px')
+        $chrome = $chrome + $adjPx
+        if ($chrome -lt $ncV) { $chrome = $ncV }
+        if ($chrome -gt ($capC + 24)) { $chrome = $capC + 24 }
+        Write-Log ('슬림바: 웹 요청으로 위 크롬 보정 ' + $adjPx + 'px → ' + $chrome + 'px')
       }
+      # 잘라낼 양(클라이언트 위쪽 기준) = 위 크롬 − 테두리 = Edge 가 직접 그리는 타이틀바
+      $tbPhys = $chrome - $ncV
+      if ($tbPhys -lt 0) { $tbPhys = 0 }
       # 보이는 영역의 위쪽(창 위 → 웹 영역 시작) = 테두리(oy) + Edge 타이틀바
-      $cutFirst = $oyNow + $tbPhys
+      $cutFirst = $oyNow + $tbPhys + $topExtra
       if ($cutFirst -lt 0) { $cutFirst = 0 }
       # 상한은 '위 크롬 상한 + 테두리' — 테두리만큼 더 넉넉히 두어야 자리가 3~4px 밀리지 않습니다.
       if ($cutFirst -gt ($capC + 16)) { $cutFirst = $capC + 16 }
       $script:hudChromePhys = $chrome
       $script:HudChromeSrc = $chromeSrc
       # v118 — 창 영역(감시 타이머에 다시 잡을 때도 같은 값) — 클라이언트 위에서 이만큼 자릅니다.
+      # v120 — barTop(웹이 잰 바 위 여백)도 함께 넣어 둡니다.
       $script:hudTopCutClient = $tbPhys
+      $script:hudTopExtra = $topExtra
       $script:HudWebPhysH = $wantWeb
+      # v120 — 화면에 남길 띠(물리 px). 바 한 줄이면 barH + 2px 안전, 패널이면 그 높이 + 2px 안전.
+      $script:HudBandPhys = $band + 2
       # v107 — '바 높이'인지 '결과 패널 높이'인지 먼저 가릅니다(32 ≈ bar, 220·420 ≈ panel).
       $isBar = ($wantWeb -le [int][Math]::Round(72 * $sc))
       $savedHud = Read-WinPosFile -path (Get-WinPosPath 'hud') -mode 'hud'
@@ -3442,7 +3487,8 @@ if (-not $ok) {
       $visY = [int]$vc.Y
       $winW = $wantW + [int]$fr.W
       # v118 — 창 높이 = 웹 영역 + 위 크롬(테두리 + Edge 타이틀바). 즉 클라이언트 = Edge 타이틀바 + 웹 영역.
-      $winH = $wantWeb + [int][Math]::Max($chrome, $ncV)
+      # v120 — 웹 영역 대신 '남길 띠'($band)를 씁니다(바 한 줄이면 26px).
+      $winH = $band + [int][Math]::Max($chrome, $ncV) + $topExtra
       $d = @{ X = [int]($visX - $oxNow); Y = [int]($visY - $cutFirst); W = [int]$winW; H = [int]$winH }
       # v113 — 크기가 그대로면(패널을 열었다 닫은 게 아니라 같은 모양을 다시 요청) 창 영역·항상 위를
       #   다시 걸지 않습니다. 그 호출들이 UI 스레드를 멈추게 하던 나머지 절반이었습니다.
@@ -3492,7 +3538,7 @@ if (-not $ok) {
               $oyTop2 = [int]$pt2.Y - [int]$rr2.Top
               if ($oyTop2 -lt 0) { $oyTop2 = 0 }
               $oxReal = [int]$pt2.X - [int]$rr2.Left
-              $cutReal = $oyTop2 + $tbPhys
+              $cutReal = $oyTop2 + $tbPhys + $topExtra
               if ($cutReal -lt 0) { $cutReal = 0 }
               # v118 — v117 의 '안쪽이 웹 영역보다 크면 위를 자르지 않기'는 없앴습니다.
               #   이제 자르는 양은 '테두리 + Edge 타이틀바' 하나뿐이라, 클라이언트가 커도(아직 안 줄었거나
@@ -3512,7 +3558,7 @@ if (-not $ok) {
       # v118 — 자를 양은 topCut(테두리 + Edge 타이틀바) — 정확히 Edge 타이틀바만 사라지고 한 줄 바만 남습니다.
       # v113 — 크기도 높이도 그대로인 다시 켜기면 이미 맞는 영역을 또 걸지 않습니다.
       if (-not ($sizeSame -and $script:hudRgnOn)) {
-        [void](Set-CalcWindowRgn -on $true -webH $wantWeb -topCut $tbPhys)
+        [void](Set-CalcWindowRgn -on $true -webH $wantWeb -topCut $tbPhys -topExtra $topExtra -bandH ($band + 2))
       }
       # v111 — 슬림바 [📌] 항상 위(기본 켜짐) — eZone 을 클릭해도 바가 뒤로 숨지 않게.
       #  · SWP_NOACTIVATE 라 eZone·전산 창에 커서를 둔 채로도 그대로 쓰입니다.
@@ -3554,7 +3600,8 @@ if (-not $ok) {
       }
       Write-Log ('초슬림 한 줄 바로 전환: 창 ' + $got.X + ',' + $got.Y + ' ' + $got.W + 'x' + $got.H +
         ' / 보이는 영역 ' + $vis.X + ',' + $vis.Y + ' ' + $vis.W + 'x' + $vis.H +
-        ' (웹 ' + $wantW + 'x' + $wantWeb + ' · 위 크롬 ' + $chrome + 'px[' + $chromeSrc + '] · 상한 ' + $capC +
+        ' (웹 ' + $wantW + 'x' + $wantWeb + ' · 남긴 띠 ' + $band + 'px · 바 ' + $bandCss + ' css · 위 여백 ' + $topExtra +
+        ' · 위 크롬 ' + $chrome + 'px[' + $chromeSrc + '] · 상한 ' + $capC +
         ' · 비클라이언트 ' + $ncV + 'px · 위 잘라냄 ' + [int]$script:hudCutPhys +
         ' · 웹 inner ' + [int]$innerCss + '/outer ' + [int]$outerCss + ' css' +
         ' · 테두리 ' + $fr.W + 'x' + $fr.H + ' · 마지막 모드 파일은 건드리지 않음)')
@@ -3566,6 +3613,9 @@ if (-not $ok) {
     $script:hudTopCutClient = -1
     $script:hudClientH = 0
     $script:HudWebPhysH = 0
+    # v120 — 남길 띠·바 위 여백도 지웁니다(다음에 켜면 웹이 보낸 값으로 다시 잡습니다).
+    $script:HudBandPhys = 0
+    $script:hudTopExtra = 0
     # v111 — 끌던 중이었으면 멈추고, 창을 일반 z 순서로 돌려놓습니다(바에서 나갔으므로).
     Stop-HudDrag
     if ($script:hudTopApplied) { [void](Apply-HudTopMost -on $false) }   # v113 — 이미 내려갔으면 생략
@@ -5175,6 +5225,10 @@ if (-not $ok) {
     $calib = $false
     # v118 — tbAdj: 창이 32px 보다 짧게 나온 PC 에서 웹이 보내는 '자를 양' 보정(CSS px).
     $tbAdj = 0.0
+    # v120 — 웹이 잰 #hudBar 의 실제 자리(barTop)·높이(barH) — CSS px.
+    #   바 한 줄일 때는 이 높이(+2px)만 화면에 남기고, 위·아래 빈 창 여백을 0 으로 만듭니다.
+    $barTop = -1.0
+    $barH = 0.0
     try {
       $obj = $body | ConvertFrom-Json
       if ($null -ne $obj -and $null -ne $obj.mode) { $mode = ([string]$obj.mode).ToLower() }
@@ -5186,11 +5240,11 @@ if (-not $ok) {
           if ($cw -ge [int]$script:HudWMin -and $cw -le [int]$script:HudWMax) { $width = $cw }
         }
       }
-      # v105 — 결과 패널 높이(32~640). 범위 밖·숫자 아님은 기본 32px.
+      # v105 — 결과 패널 높이(26~640). 범위 밖·숫자 아님은 기본 26px(v120).
       if ($null -ne $obj -and $null -ne $obj.height) {
         $ch = 0
         if ([int]::TryParse([string]$obj.height, [ref]$ch)) {
-          if ($ch -ge 32 -and $ch -le 640) { $height = $ch }
+          if ($ch -ge 24 -and $ch -le 640) { $height = $ch }
         }
       }
       # v110 — innerH·outerH·dpr 은 소수점이 있을 수 있어 double 로 읽습니다.
@@ -5198,6 +5252,9 @@ if (-not $ok) {
       if ($null -ne $obj -and $null -ne $obj.outerH) { [void][double]::TryParse([string]$obj.outerH, [ref]$outerH) }
       if ($null -ne $obj -and $null -ne $obj.dpr) { [void][double]::TryParse([string]$obj.dpr, [ref]$dprV) }
       if ($null -ne $obj -and $null -ne $obj.tbAdj) { [void][double]::TryParse([string]$obj.tbAdj, [ref]$tbAdj) }
+      # v120 — barTop · barH
+      if ($null -ne $obj -and $null -ne $obj.barTop) { [void][double]::TryParse([string]$obj.barTop, [ref]$barTop) }
+      if ($null -ne $obj -and $null -ne $obj.barH) { [void][double]::TryParse([string]$obj.barH, [ref]$barH) }
       # v113 — topMost 는 true/false 또는 0/1 로 옵니다.
       if ($null -ne $obj -and $null -ne $obj.calib) {
         $cb = $obj.calib
@@ -5222,7 +5279,8 @@ if (-not $ok) {
     if ($mode -ne 'mini' -and $mode -ne 'hud') { $mode = 'full' }
     $topBefore = [bool]$script:hudTopMost
     $r = Set-CalcWindowMode -target $mode -widthPx $width -heightPx $height `
-      -innerCss $innerH -outerCss $outerH -dprIn $dprV -topMostMode $topMost -calib $calib -tbAdjCss $tbAdj
+      -innerCss $innerH -outerCss $outerH -dprIn $dprV -topMostMode $topMost -calib $calib -tbAdjCss $tbAdj `
+      -barTopCss $barTop -barHCss $barH
     # v113 — [📌] 선택이 바뀌었을 때만 설정을 적어 둡니다(바꿀 때마다 디스크를 건드리지 않게).
     if ($topMost -ge 0 -and [bool]$script:hudTopMost -ne $topBefore) {
       try { Save-Pos } catch { }
@@ -5239,6 +5297,7 @@ if (-not $ok) {
           ',"w":' + [int]$r.w + ',"h":' + [int]$r.h + ',"prev":"' + $prev + '","reason":"' + $reason +
           '","ver":' + $script:LauncherVer +
           ',"webH":' + [int]$script:HudWebPhysH + ',"topCut":' + [int]$script:hudCutPhys +
+          ',"band":' + [int]$script:HudBandPhys + ',"barTop":' + [int]$script:hudTopExtra +
           ',"edgeTb":' + [int]$script:hudTopCutClient + ',"calib":' + $(if ($calib) { 'true' } else { 'false' }) +
           ',"chrome":' + [int]$script:hudChromePhys + ',"dpr":' + ([double]$script:hudDpr).ToString('0.###', [System.Globalization.CultureInfo]::InvariantCulture) +
           ',"topmost":' + $(if ($script:hudTopMost) { 'true' } else { 'false' }) + '}'
@@ -5271,7 +5330,7 @@ if (-not $ok) {
       if ($null -ne $obj -and $null -ne $obj.height) {
         $chR = 0
         if ([int]::TryParse([string]$obj.height, [ref]$chR)) {
-          if ($chR -ge 32 -and $chR -le 640) { $hCss = $chR }
+          if ($chR -ge 24 -and $chR -le 640) { $hCss = $chR }
         }
       }
       if ($null -ne $obj -and $null -ne $obj.dpr) { [void][double]::TryParse([string]$obj.dpr, [ref]$dprV) }
@@ -5297,8 +5356,8 @@ if (-not $ok) {
         $script:hudDpr = [double]$sc
         $wantW = [int][Math]::Round($wCss * $sc)
         $wantWeb = [int]$script:HudWebPhysH
-        if ($hCss -ge 32) { $wantWeb = [int][Math]::Round($hCss * $sc) }
-        if ($wantWeb -lt [int][Math]::Round(32 * $sc)) { $wantWeb = [int][Math]::Round(32 * $sc) }
+        if ($hCss -ge 24) { $wantWeb = [int][Math]::Round($hCss * $sc) }
+        if ($wantWeb -lt [int][Math]::Round(24 * $sc)) { $wantWeb = [int][Math]::Round(24 * $sc) }
         $o = New-Object 'W32+RECT'
         if (-not [W32]::GetWindowRect($script:hWnd, [ref]$o)) { $why = 'rect-failed' }
         if ($why -eq '') {
@@ -5318,7 +5377,8 @@ if (-not $ok) {
           if ($winW -ge 200 -and $winH -ge 40) {
             [void][W32]::MoveWindow($script:hWnd, [int]$o.Left, [int]$o.Top, $winW, $winH, $true)
             # 새 폭에 맞춰 잘라내기 영역을 다시 잡습니다(깜박임 없이 — redraw=false).
-            [void](Set-CalcWindowRgn -on $true -redraw $false -quiet -webH $wantWeb -topCut ([int]$script:hudTopCutClient))
+            # v120 — 남길 띠(HudBandPhys)도 그대로 유지합니다.
+            [void](Set-CalcWindowRgn -on $true -redraw $false -quiet -webH $wantWeb -topCut ([int]$script:hudTopCutClient) -topExtra ([int]$script:hudTopExtra))
             $script:HudPhysW = [int]$wantW
             $script:HudWebPhysH = [int]$wantWeb
             $script:calcW = [int]$winW

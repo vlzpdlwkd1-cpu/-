@@ -17,23 +17,23 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="똑똑수첩">
-<link rel="stylesheet" href="./css/app.css?v=v2253">
+<link rel="stylesheet" href="./css/app.css?v=v2254">
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
-<link rel="stylesheet" href="./css/v2.css?v=v2253">
+<link rel="stylesheet" href="./css/v2.css?v=v2254">
 
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
-<script src="./js/invite-head.js?v=v2253"></script>
+<script src="./js/invite-head.js?v=v2254"></script>
 <!-- INVITE-GATE:HEAD:END -->
 <!-- BRIDGE-TOKEN:HEAD:START — v122 · 런처가 넘긴 이번 설치의 로컬 브릿지(127.0.0.1:47391) 토큰 -->
-<script src="./js/bridge.js?v=v2253"></script>
+<script src="./js/bridge.js?v=v2254"></script>
 <!-- BRIDGE-TOKEN:HEAD:END -->
 </head>
 <body>
 
-<script src="./js/data.js?v=v2253"></script>
+<script src="./js/data.js?v=v2254"></script>
 <!-- v2211 — 알뜰폰 고객센터 36개 공용 데이터(01 계산기 배경 · 05 카드가 함께 씁니다) -->
-<script src="./js/mvno-data.js?v=v2253"></script>
+<script src="./js/mvno-data.js?v=v2254"></script>
 
 <!-- INVITE-GATE:START — 첫 화면 초대코드 잠금 (통과하면 html.iv-ok 로 숨겨집니다) -->
 <div id="inviteGate" role="dialog" aria-modal="true" aria-labelledby="ivTitle">
@@ -65,6 +65,10 @@
          앞의 바로가기는 먼저 원복한 뒤 그 기능을 엽니다.
        · 원복은 [⤢ 원복] · 바 빈 곳 더블클릭 · Esc 셋 중 아무거나. -->
   <header class="hudbar" id="hudBar" role="group" aria-label="똑똑수첩 초슬림 한 줄 바" aria-hidden="true">
+    <!-- v2254 — 이동 손잡이(⋮⋮) — 승규 님 12-18 `[#63435] 드래그해서 잡고 움직일곳이 애매해`.
+         · 바 맨 왼쪽의 점 6개가 '잡는 곳'임을 보여 줍니다(cursor:grab · title `여기를 끌어 슬림바 이동`).
+         · 여기뿐 아니라 바의 빈 곳 어디를 잡아도 그대로 끌립니다(js/hud.js pointerdown). -->
+    <span class="hb-move" id="hbMove" role="button" tabindex="0" aria-label="슬림바 이동 손잡이 — 잡아 끌면 창이 움직입니다" title="여기를 끌어 슬림바 이동"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></span>
     <span class="hb-brand" aria-hidden="false" title="똑똑수첩 — 이 자리를 잡아 끌면 창이 움직입니다" data-tip="똑똑수첩 · 잡아 끌면 창 이동"><span class="hb-brand-em" aria-hidden="true">📒</span><span class="hb-brand-tx">똑똑수첩</span></span>
     <span class="hb-sep" id="hbSepA" aria-hidden="true" hidden></span>
     <span class="hb-dl" id="hbDl" role="status" aria-live="off" hidden>
@@ -108,12 +112,12 @@
       <button class="hb-b" type="button" id="hbQv" data-hb="qv" aria-label="현장 퀵 뷰 — 기종 검색·부품 수리비·삼케플" title="현장 퀵 뷰 — 기종 검색 · 액정/후면/배터리/메인보드 · 삼케플 · 안내 복사 (바로 아래로 펼침)" data-tip="현장 퀵 뷰"><span aria-hidden="true">⚡</span><span class="hb-tx">퀵뷰</span></button>
       <button class="hb-b" type="button" id="hbGs" data-hb="gs" aria-label="통합검색 — 수리비·교육자료·정보·메모·탭" title="통합검색 — 수리비 · 교육자료 · 유용한 정보 · 메모 · 탭 이동 (바로 아래로 펼침)" data-tip="통합검색"><span aria-hidden="true">🔍</span><span class="hb-tx">검색</span></button>
       <button class="hb-b" type="button" id="hbMemoBtn" data-hb="memo" aria-label="메모장 — 빠른 작성·저장·목록" title="메모장 — 빠른 작성 · 저장 · 최근 메모 목록 (바로 아래로 펼침)" data-tip="메모장"><span aria-hidden="true">📝</span><span class="hb-tx">메모</span></button>
-      <button class="hb-b" type="button" id="hbCalc" data-hb="calc" hidden aria-label="01 계산기 화면 열기" title="01 계산기 화면 열기" data-tip="01 계산기"><span aria-hidden="true">🧮</span><span class="hb-tx">계산기</span></button>
+      <button class="hb-b" type="button" id="hbCalc" data-hb="calc" hidden aria-label="01 계산기 — 바 아래로 펼침" title="계산기 — 바 바로 아래로 펼쳐서 씁니다 (창 전환 없음)" data-tip="계산기"><span aria-hidden="true">🧮</span><span class="hb-tx">계산기</span></button>
       <button class="hb-b" type="button" id="hbTimer" data-hb="timer" hidden aria-label="01 타이머 화면 열기" title="01 타이머 화면 열기" data-tip="01 타이머"><span aria-hidden="true">⏱️</span><span class="hb-tx">타이머</span></button>
       <button class="hb-b" type="button" id="hbRepair" data-hb="repair" hidden aria-label="02 예상수리비 화면 열기" title="02 예상수리비 화면 열기" data-tip="02 예상수리비"><span aria-hidden="true">💰</span><span class="hb-tx">수리비</span></button>
       <button class="hb-b" type="button" id="hbSch" data-hb="sch" hidden aria-label="03 발송 스케줄 화면 열기" title="03 발송 스케줄 화면 열기" data-tip="03 발송 스케줄"><span aria-hidden="true">📅</span><span class="hb-tx">발송</span></button>
       <button class="hb-b" type="button" id="hbInfo" data-hb="info" hidden aria-label="04 유용한 정보 화면 열기" title="04 유용한 정보 화면 열기" data-tip="04 유용한 정보"><span aria-hidden="true">ℹ️</span><span class="hb-tx">정보</span></button>
-      <button class="hb-b" type="button" id="hbPark" data-hb="park" hidden aria-label="06 주차할인 화면 열기" title="06 주차할인 화면 열기" data-tip="06 주차할인"><span aria-hidden="true">🅿️</span><span class="hb-tx">주차</span></button>
+      <button class="hb-b" type="button" id="hbPark" data-hb="park" hidden aria-label="06 주차할인 — 바 아래로 펼침" title="주차할인 — 차량번호 4자리 조회 · 할인권 적용 (창 전환 없음)" data-tip="주차할인"><span aria-hidden="true">🅿️</span><span class="hb-tx">주차</span></button>
       <button class="hb-b" type="button" id="hbUsim" data-hb="usimcode" hidden aria-label="09 유심 각인 화면 열기" title="09 유심 각인 화면 열기" data-tip="09 유심 각인"><span aria-hidden="true">📱</span><span class="hb-tx">유심</span></button>
     </span>
     <!-- v2241 — [📌 항상 위 고정] — eZone 을 클릭해도 슬림바가 뒤로 숨지 않게(기본 켜짐).
@@ -134,7 +138,7 @@
          · 런처 v118 의 POST /win/resize {width, height, dpr, final} 를 씁니다(끄는 동안 40ms 간격).
          · 창 왼쪽·위는 그대로라 바가 흔들리지 않고, 손을 떼면 그 폭이 '내 폭'으로 저장됩니다.
          · 브라우저·옛 런처에서는 숨깁니다(눌러도 창을 못 바꾸는 단추를 보여 주지 않음). -->
-    <button class="hb-grip" type="button" id="hbGrip" hidden aria-label="슬림바 폭 조절 — 오른쪽으로 끌면 넓어집니다" title="잡고 오른쪽으로 끌면 바가 넓어집니다 (더블클릭: 1100px)" data-tip="폭 조절 — 끌기" data-tip-align="end"><span aria-hidden="true"></span></button>
+    <button class="hb-grip" type="button" id="hbGrip" hidden aria-label="슬림바 폭 조절 — 오른쪽으로 끌면 넓어집니다" title="잡고 오른쪽으로 끌면 바가 넓어집니다 (더블클릭: 840px)" data-tip="폭 조절 — 끌기" data-tip-align="end"><span aria-hidden="true"></span></button>
   </header>
   <!-- v2235 · 슬림바 결과 패널(#hudDrop) — 한 줄 바는 그대로 두고 **바로 아래에만** 펼쳐집니다.
        · 모델명(s928)을 넣고 Enter → 이 안에 그 기종의 부품별 수리비가 바로 뜹니다(창은 아래로만 늘어남).
@@ -356,15 +360,15 @@
         <section class="tm-sec">
           <div class="tm-sec-h">
             <b>가로 폭</b>
-            <span class="tm-n" id="hcWv">1100px</span>
+            <span class="tm-n" id="hcWv">840px</span>
             <span class="tm-hint">520 ~ 1600px · PC 창 폭도 같이 · 바 오른쪽 끝을 끌어도 됩니다</span>
           </div>
           <div class="hc-w">
-            <input type="range" id="hcW" min="520" max="1600" step="10" value="1100" aria-label="슬림바 가로 폭">
+            <input type="range" id="hcW" min="520" max="1600" step="10" value="840" aria-label="슬림바 가로 폭">
             <div class="hc-presets">
-              <button class="hc-pre" type="button" data-w="820">820 좁게</button>
+              <button class="hc-pre" type="button" data-w="720">720 좁게</button>
               <button class="hc-pre" type="button" data-w="960">960</button>
-              <button class="hc-pre on" type="button" data-w="1100">1100 기본</button>
+              <button class="hc-pre on" type="button" data-w="840">840 기본</button>
               <button class="hc-pre" type="button" data-w="1600">1600 넓게</button>
             </div>
           </div>
@@ -3631,7 +3635,7 @@
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2253</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2254</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -3819,42 +3823,42 @@
   </div>
 </div>
 
-<script src="./js/about.js?v=v2253"></script>
+<script src="./js/about.js?v=v2254"></script>
 
 <div class="toast" id="toast" role="status"></div>
 <!-- v117 — 현장 타이머 종료 알림(화면 위쪽). 어느 탭에 있든 이 자리에 뜽니다. -->
 <div class="tm-toast" id="tmrToast" role="status" aria-live="assertive"><span class="tm-toast-tx" id="tmrToastTx"></span></div>
 
-<script src="./js/vendor-qrcode.js?v=v2253"></script>
+<script src="./js/vendor-qrcode.js?v=v2254"></script>
 
 <!-- UI-MOCK:START -->
-<script src="./js/ui-mock.js?v=v2253"></script>
+<script src="./js/ui-mock.js?v=v2254"></script>
 <!-- UI-MOCK:END -->
 
-<script src="./js/tab-order.js?v=v2253"></script>
+<script src="./js/tab-order.js?v=v2254"></script>
 <!-- v2.2.20 — 08 개인 MBO 안의 하위 탭 (🎯 개인 MBO · 📊 SNPS 목표) -->
-<script src="./js/mbo-sub.js?v=v2253"></script>
+<script src="./js/mbo-sub.js?v=v2254"></script>
 
-<script src="./js/core.js?v=v2253"></script>
+<script src="./js/core.js?v=v2254"></script>
 <!-- v2231 — PC 2분할 작업대 (왼쪽 메인 + 오른쪽 고정) -->
-<script src="./js/split.js?v=v2253"></script>
+<script src="./js/split.js?v=v2254"></script>
 <!-- v2233 — 초슬림 한 줄 HUD 바 (머리 [▬ 슬림바] · 원복 3종 · 런처 창 크기 연동) -->
-<script src="./js/hud.js?v=v2253"></script>
-<script src="./js/mbo.js?v=v2253"></script>
-<script src="./js/info.js?v=v2253"></script>
+<script src="./js/hud.js?v=v2254"></script>
+<script src="./js/mbo.js?v=v2254"></script>
+<script src="./js/info.js?v=v2254"></script>
 <!-- v149 — 05 유용한 정보 · 상황별 고객 응대 멘트 자판기 -->
-<script src="./js/ment.js?v=v2253"></script>
+<script src="./js/ment.js?v=v2254"></script>
 <!-- v2216 — 05 응대 멘트 위 · 상황별 멘트 1초 조립기 (태그 → 옆 창 멘트) -->
-<script src="./js/csment.js?v=v2253"></script>
-<script src="./js/calc.js?v=v2253"></script>
-<script src="./js/snps.js?v=v2253"></script>
-<script src="./js/schedule.js?v=v2253"></script>
-<script src="./js/info-data.js?v=v2253"></script>
-<script src="./js/qr.js?v=v2253"></script>
-<script src="./js/wifi.js?v=v2253"></script>
-<script src="./js/util.js?v=v2253"></script>
+<script src="./js/csment.js?v=v2254"></script>
+<script src="./js/calc.js?v=v2254"></script>
+<script src="./js/snps.js?v=v2254"></script>
+<script src="./js/schedule.js?v=v2254"></script>
+<script src="./js/info-data.js?v=v2254"></script>
+<script src="./js/qr.js?v=v2254"></script>
+<script src="./js/wifi.js?v=v2254"></script>
+<script src="./js/util.js?v=v2254"></script>
 <!-- v2.2.19 — 머리 [⋯ 더보기] 메뉴 여닫기(항목 버튼은 각자 원래 파일이 처리) -->
-<script src="./js/more.js?v=v2253"></script>
+<script src="./js/more.js?v=v2254"></script>
 <script>
 /* PWA */
 if('serviceWorker' in navigator){
@@ -3914,52 +3918,52 @@ if('serviceWorker' in navigator){
 
 
 
-<script src="./js/secure-data.js?v=v2253"></script>
-<script src="./js/protected.js?v=v2253"></script>
+<script src="./js/secure-data.js?v=v2254"></script>
+<script src="./js/protected.js?v=v2254"></script>
 
 <!-- INVITE-GATE:START — 초대코드 확인 · 잠금 해제 (서버 판정 · 파일로 열어도 동작) -->
-<script src="./js/invite-gate.js?v=v2253"></script>
+<script src="./js/invite-gate.js?v=v2254"></script>
 <!-- INVITE-GATE:END -->
 
-<script src="./js/visit-ping.js?v=v2253"></script>
+<script src="./js/visit-ping.js?v=v2254"></script>
 
-<script src="./js/receipt.js?v=v2253"></script>
+<script src="./js/receipt.js?v=v2254"></script>
 <!-- v226 — 원불 출력(원자재불량 육안검사 확인서) -->
-<script src="./js/wonbul.js?v=v2253"></script>
-<script src="./js/repair.js?v=v2253"></script>
+<script src="./js/wonbul.js?v=v2254"></script>
+<script src="./js/repair.js?v=v2254"></script>
 
 <!-- v135 — 모바일 한 손 퀵 뷰 (repair.js 의 단가표를 그대로 읽어 그립니다) -->
-<script src="./js/quickview.js?v=v2253"></script>
-<script src="./js/usimcode.js?v=v2253"></script>
-<script src="./js/wcharge.js?v=v2253"></script>
+<script src="./js/quickview.js?v=v2254"></script>
+<script src="./js/usimcode.js?v=v2254"></script>
+<script src="./js/wcharge.js?v=v2254"></script>
 <!-- v2214 — 05 위쪽 현장 즉답 도구: ⚡ 충전 판별 · 🌐 모델코드 판별 -->
-<script src="./js/kq.js?v=v2253"></script>
+<script src="./js/kq.js?v=v2254"></script>
 
-<script src="./js/plain-copy.js?v=v2253"></script>
-
-
-<script src="./js/parking.js?v=v2253"></script>
+<script src="./js/plain-copy.js?v=v2254"></script>
 
 
-<script src="./js/edu.js?v=v2253"></script>
-<script src="./js/memo.js?v=v2253"></script>
-<script src="./js/home.js?v=v2253"></script>
+<script src="./js/parking.js?v=v2254"></script>
 
-<script src="./js/search.js?v=v2253"></script>
+
+<script src="./js/edu.js?v=v2254"></script>
+<script src="./js/memo.js?v=v2254"></script>
+<script src="./js/home.js?v=v2254"></script>
+
+<script src="./js/search.js?v=v2254"></script>
 
 <!-- v139 — 통합검색 카드 안의 [📁 내 PC 폴더 검색] -->
-<script src="./js/pcfolder.js?v=v2253"></script>
+<script src="./js/pcfolder.js?v=v2254"></script>
 
 
-<script src="./js/keys.js?v=v2253"></script>
+<script src="./js/keys.js?v=v2254"></script>
 
 <!-- v138 — 위쪽 [접기] 버튼으로 탭 목록을 접고 펴기 · 홈/앱 정보의 [단축키 · 보안 안내] 카드 -->
-<script src="./js/fold.js?v=v2253"></script>
-<script src="./js/guide.js?v=v2253"></script>
-<script src="./js/newwin.js?v=v2253"></script>
+<script src="./js/fold.js?v=v2254"></script>
+<script src="./js/guide.js?v=v2254"></script>
+<script src="./js/newwin.js?v=v2254"></script>
 
 <!-- v177 — 내 데이터 동기화 (앱 정보 카드의 [⬆ 올리기]/[⬇ 내려받기]) -->
-<script src="./js/sync.js?v=v2253"></script>
+<script src="./js/sync.js?v=v2254"></script>
 
 <!-- v2211 — 01 계산기 · 폰 시트(전체/SKT/KT/LG U+ 칩 + 검색 + 탭하면 복사) -->
 <div class="nw-scrim" id="nwScrim"></div>
@@ -3984,7 +3988,7 @@ if('serviceWorker' in navigator){
   </div>
   <div class="nw-list" id="nwList" role="list"></div>
 </div>
-<script src="./js/mvno-bg.js?v=v2253"></script>
+<script src="./js/mvno-bg.js?v=v2254"></script>
 
 </body>
 </html>
