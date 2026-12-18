@@ -1,8 +1,9 @@
-/* ══════════════════ v2269 · 04 유용한 정보 > 📄 초기화 증빙서류 (보호 자료 initdocs) ══════════════════
+/* ══════════════════ v2270 · 04 유용한 정보 > 📄 초기화 증빙서류 (보호 자료 initdocs) ══════════════════
    · 사내 모바일 잠금 초기화 대응 기준을 현장에서 읽기 쉽게 요점 카드로 다시 쓴 자료입니다.
    · 본문은 공개 소스(index.html · js · css)에 없습니다. 초대코드를 통과한 기기만 받는
      서버 secureData → SecureData.initdocs 에서만 내려오고, 이 화면은 그릴 틀만 담당합니다.
-   · 맨 위 결론(통신사별 필요 서류) → 분류 칩 · 검색 → 카드(인감·예외 상황·소유증빙 6가지·확인 방법).
+   · 맨 위 결론 — 신분증 필수(본인·대리인 방문) → 통신사별 필요 서류 → 분류 칩 · 검색 → 카드.
+   · v2270: 결론 박스 최상단에 신분증 필수(hero.idCard) 강조 카드를 추가했습니다.
    · 통합검색(search.js)에서 초기화 · 증빙서류 · 통신사 서류 이름 등으로 찾으면
      이 탭으로 와서 입력한 검색어로 카드가 자동으로 걸러집니다(window.__initdocsFilter). */
 (function(){
@@ -37,7 +38,32 @@
     return '';
   }
 
-  /* ── 맨 위 결론 — 통신사별 필요 서류가 한눈에 ─────────────────────── */
+  /* ── 맨 위 결론 — 신분증 필수(최상단) + 통신사별 필요 서류가 한눈에 ───────── */
+  function idCardHtml(h){
+    var id = h.idCard || null;
+    if(!id || !(id.rows || []).length) return '';
+    var html = '<div class="idt-idcard" role="note" aria-label="신분증 필수">';
+    html += '<div class="idt-id-h">' +
+      '<span class="idt-id-badge">' + esc(id.badge || '공통 필수') + '</span>' +
+      '<strong class="idt-id-t">' + esc(id.title || '신분증 필수') + '</strong>' +
+      (id.sub ? '<span class="idt-id-sub">' + esc(id.sub) + '</span>' : '') +
+    '</div>';
+    html += '<div class="idt-id-rows">';
+    (id.rows || []).forEach(function(r){
+      html += '<div class="idt-id-row idt-id-' + esc(r.id || '') + '">' +
+        '<span class="idt-id-lab">' + esc(r.label || '') + '</span>' +
+        '<div class="idt-id-items">';
+      (r.items || []).forEach(function(t, idx){
+        if(idx) html += '<span class="idt-id-plus" aria-hidden="true">+</span>';
+        html += '<span class="idt-id-item">' + esc(t) + '</span>';
+      });
+      html += '</div></div>';
+    });
+    html += '</div>';
+    if(id.except) html += '<p class="idt-id-ex">' + esc(id.except) + '</p>';
+    return html + '</div>';
+  }
+
   function heroHtml(){
     var h = DATA.hero || {};
     var cs = h.carriers || [];
@@ -46,6 +72,7 @@
       '<span class="idt-kick">' + esc(h.kicker || '맨 위 결론') + '</span>' +
       '<h3 class="idt-hero-t">' + esc(h.title || '통신사별 필요 서류') + '</h3>' +
     '</div>';
+    html += idCardHtml(h);
     html += '<div class="idt-cars">';
     for(var i = 0; i < cs.length; i++){
       var c = cs[i];
@@ -149,6 +176,9 @@
   function heroHay(){
     var h = (DATA && DATA.hero) || {};
     var parts = [h.kicker || '', h.title || '', h.liveLabel || '', h.endedLabel || ''];
+    var idc = h.idCard || {};
+    parts.push(idc.badge || '', idc.title || '', idc.sub || '', idc.except || '');
+    (idc.rows || []).forEach(function(r){ parts.push(r.label || ''); parts = parts.concat(r.items || []); });
     (h.carriers || []).forEach(function(c){ parts.push(c.name || '', c.live || '', c.ended || '', c.kw || ''); });
     var cm = h.common || {};
     parts.push(cm.title || '');
