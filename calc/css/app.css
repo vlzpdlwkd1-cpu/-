@@ -7353,7 +7353,7 @@ body.hud-on .hudbar .hb-find{height:15px;line-height:15px;padding:0 4px;gap:2px;
 body.hud-on .hudbar .hb-find-em{font-size:8.4px;line-height:15px}
 body.hud-on .hudbar .hb-find-in{height:13px;line-height:15px;font-size:9px;padding:0}
 body.hud-on .hudbar.hb-tight .hb-find{min-width:82px}
-body.hud-on .hudbar.hb-slim .hb-find{min-width:56px}
+body.hud-on .hudbar.hb-slim .hb-find{min-width:52px}
 body.hud-on .hudbar .hb-memo{height:15px;line-height:15px;padding:0 4px}
 body.hud-on .hudbar .hb-dl{height:15px;line-height:15px;font-size:9px}
 body.hud-on .hudbar .hb-left{height:13px;line-height:13px;padding:0 3px;font-size:8.8px}
@@ -7411,3 +7411,63 @@ body.hud-on .hudbar .hb-tm-x{padding:0}
 body.hud-on .hudbar .hb-tm-more,body.hud-on .hudbar .hb-tm-back{padding:0}
 body.hud-on .hudbar.hb-tight .hb-find{min-width:96px}
 body.hud-on .hudbar.hb-slim .hb-find{min-width:64px}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2259 · 런처 v125 — 570×21px · 글씨 1px 도 안 잘림 · 17px 단추/입력 + 상하 2px 여유
+   승규 님 12-18 실기 사진·로그 4가지:
+     · 가로 폭 650 → 570 — eZone `[모바일상록센터]…[백승규]` 줄에 딱 맞게.
+       570px 한 줄: 손잡이 · 로고(아이콘) · 검색창(~95px) · 타이머(10m 20m ⏱ / +5m +10m ✕)
+       · 단추 6개 이름표(퀵뷰·검색·메모·계산기·주차·유심) · 📌 ⚙ 원복 — □ ✕
+       ([미니]는 600px 미만 자동 숨김 = hb-slim). 글씨 깨짐·잘림·줄바꿈·겹침 0.
+     · 높이 19 → 21px — 단추·검색창·칩 17px · line-height 17px · 바 위아래 2px 여유(21 = 2 + 17 + 2)
+       로 글자 윗부분이 1px 도 잘리지 않고 선명하게 보입니다.
+     · 바탕 그라데이션 경계도 19px → 21px.
+   ══════════════════════════════════════════════════════════════════════════ */
+body.hud-on .hudbar{height:21px;min-height:21px;max-height:21px;padding:0 4px;gap:2px;font-size:9.2px;line-height:17px;flex-wrap:nowrap;white-space:nowrap;align-items:center}
+body.hud-on .hudbar .hb-move{height:17px;width:10px;margin:0 -1px 0 0;gap:1.5px}
+body.hud-on .hudbar .hb-move i{width:2px;height:2px}
+body.hud-on .hudbar .hb-brand{height:17px;line-height:17px;font-size:9.2px;padding:0;gap:1px}
+body.hud-on .hudbar .hb-brand-em{font-size:9.6px;line-height:17px}
+body.hud-on .hudbar .hb-sep{height:11px}
+body.hud-on .hudbar .hb-btns{gap:1.5px}
+body.hud-on .hudbar .hb-btns .hb-b{height:17px;line-height:17px;padding:0 3px;gap:1px;border-radius:5px;font-size:9.2px;flex-wrap:nowrap}
+body.hud-on .hudbar .hb-b .hb-tx{line-height:17px;font-size:9.2px;white-space:nowrap}
+body.hud-on .hudbar .hb-b svg{width:9px;height:9px}
+body.hud-on .hudbar .hb-gear,body.hud-on .hudbar .hb-pin{width:16px;height:17px;line-height:17px;padding:0;font-size:9.4px}
+body.hud-on .hudbar .hb-win{width:15px;height:17px;line-height:17px;padding:0}
+body.hud-on .hudbar .hb-win svg{width:9px;height:9px}
+body.hud-on .hudbar.hb-tight .hb-mini,body.hud-on .hudbar.hb-tight .hb-restore{width:16px;height:17px;line-height:17px;padding:0;gap:0}
+body.hud-on .hudbar.hb-slim .hb-mini{display:none!important}
+body.hud-on .hudbar .hb-find{height:17px;line-height:17px;padding:0 4px;gap:2px;border-radius:5px}
+body.hud-on .hudbar .hb-find-em{font-size:8.8px;line-height:17px}
+body.hud-on .hudbar .hb-find-in{height:15px;line-height:17px;font-size:9.2px;padding:0}
+body.hud-on .hudbar.hb-tight .hb-find{min-width:90px}
+body.hud-on .hudbar.hb-slim .hb-find{min-width:52px}
+body.hud-on .hudbar .hb-memo{height:17px;line-height:17px;padding:0 4px}
+body.hud-on .hudbar .hb-dl{height:17px;line-height:17px;font-size:9.2px}
+body.hud-on .hudbar .hb-left{height:15px;line-height:15px;padding:0 3px;font-size:8.8px}
+body.hud-on .hudbar .hb-tm{gap:2px}
+body.hud-on .hudbar .hb-tm-chip,body.hud-on .hudbar .hb-tm-run,body.hud-on .hudbar .hb-tm-x{
+  height:17px;line-height:17px;padding:0 4px;font-size:9px;border-radius:5px;gap:1px}
+body.hud-on .hudbar .hb-tm-more{width:16px;padding:0}
+body.hud-on .hudbar .hb-tm-back{width:16px;padding:0}
+body.hud-on .hudbar .hb-tm-run{padding:0 4px}
+body.hud-on .hudbar .hb-tm-run .hb-tm-t{font-size:9.2px;line-height:17px}
+body.hud-on .hudbar .hb-tm-run .hb-tm-em{font-size:8.8px;line-height:17px}
+body.hud-on .hudbar .hb-tm-add{padding:0 3px;font-size:8.8px}
+body.hud-on .hudbar .hb-tm-x{width:16px;padding:0}
+body.hud-on .hudbar .hb-grip.hb-grip-on{height:17px;margin:0 -1px 0 0}
+body.hud-on .hudbar .hb-grip span{height:10px}
+body.hud-on .hudbar .hb-b,body.hud-on .hudbar .hb-tm-chip,body.hud-on .hudbar .hb-tm-run,
+body.hud-on .hudbar .hb-tm-x,body.hud-on .hudbar .hb-find,body.hud-on .hudbar .hb-brand,
+body.hud-on .hudbar .hb-memo,body.hud-on .hudbar .hb-dl{padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0}
+body.hud-on .hudbar .hb-b.hb-on{background:#FFFFFF;border-color:#3D7BE0;color:#123E94;
+  box-shadow:0 0 0 1px rgba(30,86,196,.22),inset 0 1px 0 #FFF}
+html.hud-on,
+html.hud-on body,
+body.hud-on,
+body.hud-on .shell{
+  background-color:#E3F0FF !important;
+  background-image:linear-gradient(180deg,#E3F0FF 0,#E3F0FF 21px,#CBE2FF 21px,#CBE2FF 100%) !important;
+}
+body.hud-on .hudbar{border-top:none !important;background:linear-gradient(180deg,#E3F0FF 0%,#CBE2FF 100%)}
