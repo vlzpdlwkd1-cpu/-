@@ -1,10 +1,10 @@
 {
-  "version": 116,
-  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=116",
-  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=116",
-  "note": "런처 v116 — 부팅 뒤 슬림바 영역을 0.8초마다 지켜보는 조건문(7896~7897행)에서 다음 줄 맨 앞에 -and 가 오던 문법 오류를 한 줄로 합쳐 고쳤습니다. PowerShell 5.1 이 MissingEndParenthesisAfterStatement 파싱 오류로 스크립트 전체를 읽지 못해 위젯이 켜지지 않던 문제입니다. 문법 검사기(check_ps1_syntax.py)에 다음 줄 맨 앞 이항 연산자 검사를 넣어 같은 오류가 다시 들어가지 않게 했습니다. 평문 내장형 .bat 하나로 통일한 구조와 단가표·계산·출력(Excel COM 없이 동작)은 그대로입니다. 켜 둔 위젯은 30분마다, 또는 [⚙] 의 [🔄 런처 업데이트 확인]으로 새 판을 받습니다(웹 v2250 · v2.2.50).",
-  "sha256": "c49daf8054904a8b952a0b3311fa944146191a727771310bcab3bea3a3fae744",
-  "ps1sha256": "3d278eb998f417056a13c2a59c386fba634fe23a6298e119453d7f32090e7f57",
-  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=116",
-  "compatsha256": "c49daf8054904a8b952a0b3311fa944146191a727771310bcab3bea3a3fae744"
+  "version": 117,
+  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=117",
+  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=117",
+  "note": "런처 v117 — 슬림바의 위쪽이 과하게 잘리던 문제를 고쳤습니다. 12-18 로그에서 위 크롬을 120px 로 잘못 재(미니창 시절 값) 창 위 113px 을 잘라 내 슬림바(검색창·단추)가 통째로 사라지고 그 아래 엉뚱한 영역만 남았습니다. 이제 위 크롬은 제목 표시줄을 뺀 지금 창에서 직접 재고 48 CSS px 을 넘지 않게 자르며, 슬림바 안에서 결과 패널을 열고 닫아도 위를 자르지 않아 한 줄 바가 늘 맨 위에 그대로 보입니다. 웹 v2251(v2.2.51)은 창이 바뀐 뒤 슬림바가 실제로 보이는지 한 번 더 확인하고, 안 보이면 높이를 한 번만 다시 맞춥니다. 런처·단가표는 그대로(Excel COM 없이 동작)이고, 켜 둔 위젯은 30분마다 또는 [⚙] 의 [🔄 런처 업데이트 확인]으로 새 판을 받습니다.",
+  "sha256": "3facd91886a2ac4135ec4a173bab8af4942a1f772e71abcca657323e98e0ce02",
+  "ps1sha256": "7633632b985d3555a41bf4cedfb2b6f0ce200a35558c7515d97b56dff5cc30ee",
+  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=117",
+  "compatsha256": "3facd91886a2ac4135ec4a173bab8af4942a1f772e71abcca657323e98e0ce02"
 }

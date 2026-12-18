@@ -523,8 +523,15 @@ trap {
 #  · v116 (승규 님 12-18) — 슬림바 영역 감시 조건문(7896~7897행)의 줄 이어짐 문법 오류 수정.
 #    PowerShell 5.1 은 다음 줄 맨 앞이 -and 로 시작하면 MissingEndParenthesisAfterStatement
 #    파싱 오류로 스크립트 전체를 읽지 못합니다 — 조건을 한 줄로 합쳤습니다.
+#  · v117 (승규 님 12-18) — 슬림바 위 크롬(상단 잘라내기) 과다 절단 수정.
+#    로그 실측 `위 크롬 120px[web] · 위 잘라냄 113 · 테두리 7x0`: hud.js 가 Set-HudBorderless 를
+#    적용하기 '전' 미니창의 innerH/outerH(차이 87 CSS px)를 보냈고, 그 값이 '위 크롬'으로 채택돼
+#    창 높이 44+120=164px · 위 113px 잘라냄 → 클라이언트 맨 위 0~44px 에 그린 슬림바(#hudBar)가
+#    통째로 사라졌습니다. 이제 ① 제목 표시줄을 뺀 뒤 지금 창에서 잰 비클라이언트 두께(rectH−cliH)를
+#    먼저 믿고 ② 슬림바 안에서 다시 부른 경우엔 웹이 지금 창에서 잰 안쪽 높이를 쓰며
+#    ③ 위 크롬·위 잘라냄 어느 길로도 48 CSS px 을 넘지 않게 자릅니다(Set-CalcWindowRgn 포함).
 #    → .bat 머리말의 TT_LAUNCHER_VER 값이 이 줄과 꼭 같아야 합니다.
-$script:LauncherVer = 116
+$script:LauncherVer = 117
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -2767,6 +2774,19 @@ if (-not $ok) {
       if ($keep -lt 0) { $keep = [int]$script:HudWebPhysH }
       $cut = 0
       if ($keep -gt 0 -and $keep -le ($ch - 4)) { $cut = $ch - $keep }
+      # v117 — 위 잘라냄 안전 상한(48 CSS px). $keep(웹 높이)보다 클라이언트가 훨씬 큰 상태
+      #   (창이 아직 안 줄었거나 MoveWindow 가 먹히지 않은 순간)에 클라이언트 대부분을 잘라 내면
+      #   맨 위에 그린 슬림바가 통째로 사라집니다(12-18: 안쪽 157px · 위 113px 잘라냄).
+      #   그때는 아예 자르지 않고 클라이언트 맨 위부터 보여 줍니다 — 바로 그 자리에 슬림바가 있습니다.
+      $scR = [double]$script:hudDpr
+      if ($scR -lt 0.75 -or $scR -gt 3.0) { $scR = [double]$script:ui }
+      if ($scR -lt 0.75 -or $scR -gt 3.0) { $scR = 1 }
+      $capR = [int][Math]::Round(48 * $scR)
+      if ($capR -lt 16) { $capR = 16 }
+      if ($cut -gt $capR) {
+        Write-Log ('슬림바: 창 영역 위 잘라냄이 너무 큽니다(' + $cut + 'px · 안쪽 ' + $ch + 'px · 웹 ' + $keep + 'px) — 자르지 않고 맨 위부터 보여 줍니다')
+        $cut = 0
+      }
       $hRgn = [W32]::CreateRectRgn($ox, ($oy + $cut), ($ox + $cw), ($oy + $ch))
       if ([IntPtr]::Zero.Equals($hRgn)) { return $false }
       if ($redraw) { $set = [W32]::SetWindowRgn($script:hWnd, $hRgn, $true) }
@@ -3073,9 +3093,9 @@ if (-not $ok) {
     # v104 — 웹 슬림바 설정의 가로 폭(520~1150, 0이면 기본 820)
     # v111 — 상한을 900 → 1150 으로 넓혔습니다(웹 설정 슬라이더와 같은 값).
     # v105 — $heightPx 는 결과 패널 높이(32~640, 0이면 기본 32)입니다 — 아래로만 늘어납니다.
-    # v110 — $innerCss·$outerCss·$dprIn 은 웹이 잰 화면 크기입니다(CSS px). Edge 앱 창이 클라이언트
-    #   맨 위에 그리는 자기 타이틀바 두께를 알아내는 데 씁니다 — 그 두께만큼 창을 크게 잡고
-    #   창 영역으로 위쪽을 잘라내야 우리 한 줄 바가 화면에 남습니다.
+    # v110 — $innerCss·$outerCss·$dprIn 은 웹이 잰 화면 크기입니다(CSS px). $dprIn 은 화면 배율(창 크기 계산),
+    #   $innerCss·$outerCss 는 진단용입니다 — v117 부터 위 크롬은 웹 값이 아니라 런처가 직접 잰 비클라이언트 두께를
+    #   씁니다(hud.js 가 Set-HudBorderless 적용 전에 잰 값이라 창 상태와 어긋나기 때문 — 12-18 120px 사고).
     if ($target -ne 'mini' -and $target -ne 'hud') { $target = 'full' }
     # v113 — [📌] 항상 위 선택을 mode 요청과 함께 받습니다(웹이 따로 /win/topmost 를 쏘지 않음).
     if ($topMostMode -ge 0) { $script:hudTopMost = [bool]$topMostMode }
@@ -3162,7 +3182,7 @@ if (-not $ok) {
       # ── v110 — 위쪽 크롬(Edge 타이틀바 + 테두리) 두께 재기 ─────────────
       #  · 승규 님 12-17 사진: 창 높이를 한 줄로 줄였더니 Edge 가 클라이언트 맨 위에 그리는
       #    자기 타이틀바(똑똑수첩 — □ ✕)만 남고 우리 웹 한 줄 바는 아래로 밀려 전부 잘렸습니다.
-      #  · '창 바깥 높이 − 웹이 잰 안쪽 높이'가 크롬 두께입니다(창 크기와 무관하게 늘 같은 값).
+      #  · v117 — 그래서 지금 창의 '비클라이언트 세로 두께'(rectH − cliH)를 직접 잽니다.
       $rectH = 0; $cliH = 0; $oyNow = 0; $oxNow = 0
       try {
         $rr0 = New-Object 'W32+RECT'
@@ -3179,24 +3199,39 @@ if (-not $ok) {
           }
         }
       } catch { }
-      $chrome = 0
+      # ── v117 — 위 크롬은 '지금 창'에서 잰 값만 믿습니다(상한 48 CSS px) ──────────
+      #  · 12-18 로그(`위 크롬 120px[web] · 위 잘라냄 113 · 테두리 7x0`): hud.js 가 Set-HudBorderless
+      #    적용 '전' 미니창(376x572)의 innerH/outerH(차이 87 CSS px ≈ 물리 120px)를 보냈고, 그 값이
+      #    그대로 채택돼 창 높이가 44+120=164px, 위 113px 을 잘라 슬림바(#hudBar)가 통째로 사라졌습니다.
+      #    적용 전 innerCss 와 적용 후 rectH 를 빼는 cand(=rectH−innerCss)는 애초에 같은 상태의 값이
+      #    아니라서 절대 믿을 수 없습니다 — 그래서 예전 'rect'·'web'(outer−inner) 두 길을 없앱니다.
+      #  · ① 지금(제목 표시줄을 뺀 뒤) 창의 '비클라이언트 세로 두께'(rectH−cliH)를 먼저 믿습니다.
+      #       Set-HudBorderless 직후라 이 값이 16px 이하면 타이틀바는 이미 없고 웹 영역이 창 위에서 시작합니다
+      #       (→ 크롬 7px · 창 44+7 · 위 잘라냄 0 = 슬림바가 맨 위에 그대로 보임: 12-18 로그의 테두리 7x0).
+      #   ② 재지 못했을 때만(GetWindowRect/GetClientRect 실패) 지난 값을 쓴 옛 길을 남깁니다.
+      #   ③ 어느 길로 와도 48 CSS px(1.375배율이면 66px)을 넘지 않게 자릅니다 — 일반 창 타이틀바
+      #       두께(약 44 CSS px)까지는 들어오고, 잘못 잰 120px 은 막힙니다.
+      $capC = [int][Math]::Round(48 * $sc)
+      if ($capC -lt 16) { $capC = 16 }
+      $ncV = $rectH - $cliH
+      if ($ncV -lt 0) { $ncV = 0 }
+      $chrome = -1
       $chromeSrc = ''
-      if ($innerCss -gt 8 -and $sc -gt 0 -and $rectH -gt 0) {
-        $cand = $rectH - [int][Math]::Round($innerCss * $sc)
-        if ($cand -ge 0 -and $cand -le 200) { $chrome = $cand; $chromeSrc = 'rect' }
-      }
-      if ($chrome -le 0 -and $innerCss -gt 8 -and $outerCss -gt $innerCss) {
-        $cand = [int][Math]::Round(($outerCss - $innerCss) * $sc)
-        if ($cand -ge 0 -and $cand -le 200) { $chrome = $cand; $chromeSrc = 'web' }
-      }
-      if ($chrome -le 0 -and $script:hudChromePhys -gt 0) { $chrome = [int]$script:hudChromePhys; $chromeSrc = 'saved' }
+      if ($rectH -gt 0 -and $cliH -gt 0) { $chrome = $ncV; $chromeSrc = 'cli' }
+      if ($chrome -lt 0 -and $script:hudChromePhys -gt 0) { $chrome = [int]$script:hudChromePhys; $chromeSrc = 'saved' }
       if ($chrome -lt 0) { $chrome = 0 }
+      if ($chrome -gt $capC) {
+        Write-Log ('슬림바: 위 크롬 측정값이 비정상(' + $chrome + 'px[' + $chromeSrc + ']) — 48 CSS px 상한 ' + $capC + 'px 로 자릅니다')
+        $chrome = $capC
+        $chromeSrc = $chromeSrc + '-cap'
+      }
       # 보이는 영역의 위쪽(창 위 → 웹 영역 시작) = 크롬 − 아래 테두리
       $bottomB = 0
       if ($oyNow -ge 0 -and $rectH -gt $cliH) { $bottomB = ($rectH - $cliH) - $oyNow }
       if ($bottomB -lt 0) { $bottomB = 0 }
       $cutFirst = $chrome - $bottomB
       if ($cutFirst -lt 0) { $cutFirst = 0 }
+      if ($cutFirst -gt $capC) { $cutFirst = $capC }
       $script:hudChromePhys = $chrome
       $script:HudChromeSrc = $chromeSrc
       $script:HudWebPhysH = $wantWeb
@@ -3216,7 +3251,9 @@ if (-not $ok) {
       $visX = [int]$vc.X
       $visY = [int]$vc.Y
       $winW = $wantW + [int]$fr.W
-      $winH = $wantWeb + $chrome
+      # v117 — 위 크롬을 상한으로 잘라도(ncV 가 48 CSS px 초과) 창 안쪽이 한 줄 바보다 작아지지 않게,
+      #   창 높이는 둘 중 큰 값(측정된 비클라이언트 두께)에 맞춥니다.
+      $winH = $wantWeb + [int][Math]::Max($chrome, $ncV)
       $d = @{ X = [int]($visX - $oxNow); Y = [int]($visY - $cutFirst); W = [int]$winW; H = [int]$winH }
       # v113 — 크기가 그대로면(패널을 열었다 닫은 게 아니라 같은 모양을 다시 요청) 창 영역·항상 위를
       #   다시 걸지 않습니다. 그 호출들이 UI 스레드를 멈추게 하던 나머지 절반이었습니다.
@@ -3259,9 +3296,19 @@ if (-not $ok) {
             $pt2.Y = 0
             if ([W32]::ClientToScreen($script:hWnd, [ref]$pt2)) {
               $ch2 = [int]$cc2.Bottom - [int]$cc2.Top
-              $cutReal = [int]($pt2.Y - $rr2.Top) + ($ch2 - $wantWeb)
+              $oyTop2 = [int]$pt2.Y - [int]$rr2.Top
+              if ($oyTop2 -lt 0) { $oyTop2 = 0 }
               $oxReal = [int]$pt2.X - [int]$rr2.Left
+              $cutReal = $oyTop2 + ($ch2 - $wantWeb)
               if ($cutReal -lt 0) { $cutReal = 0 }
+              # v117 — 안쪽이 웹 영역보다 훨씬 크면(창이 아직 안 줄었거나 MoveWindow 가 먹히지 않음)
+              #   $ch2 − $wantWeb 을 그대로 쓰면 웹 영역을 통째로 잘라 바가 사라집니다(12-18: 113px).
+              #   그때는 위를 자르지 않고 창을 '화면(클라이언트) 위'에 맞춥니다 — 바는 맨 위에 그대로 보입니다.
+              if (($ch2 - $wantWeb) -gt $capC) {
+                Write-Log ('슬림바: 안쪽이 웹 영역보다 큽니다(' + $ch2 + 'px · 웹 ' + $wantWeb + 'px) — 위를 자르지 않고 맨 위부터 보여 줍니다')
+                $cutReal = $oyTop2
+                if ($cutReal -gt $capC) { $cutReal = $capC }
+              }
             }
           }
         }
@@ -3314,7 +3361,9 @@ if (-not $ok) {
       }
       Write-Log ('초슬림 한 줄 바로 전환: 창 ' + $got.X + ',' + $got.Y + ' ' + $got.W + 'x' + $got.H +
         ' / 보이는 영역 ' + $vis.X + ',' + $vis.Y + ' ' + $vis.W + 'x' + $vis.H +
-        ' (웹 ' + $wantW + 'x' + $wantWeb + ' · 위 크롬 ' + $chrome + 'px[' + $chromeSrc + '] · 위 잘라냄 ' + [int]$script:hudCutPhys +
+        ' (웹 ' + $wantW + 'x' + $wantWeb + ' · 위 크롬 ' + $chrome + 'px[' + $chromeSrc + '] · 상한 ' + $capC +
+        ' · 비클라이언트 ' + $ncV + 'px · 위 잘라냄 ' + [int]$script:hudCutPhys +
+        ' · 웹 inner ' + [int]$innerCss + '/outer ' + [int]$outerCss + ' css' +
         ' · 테두리 ' + $fr.W + 'x' + $fr.H + ' · 마지막 모드 파일은 건드리지 않음)')
       return @{ ok = $true; mode = 'hud'; x = [int]$vis.X; y = [int]$vis.Y; w = [int]$vis.W; h = [int]$vis.H }
     }
