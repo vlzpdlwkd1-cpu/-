@@ -6754,7 +6754,7 @@ body.hud-on .shell > *:not(#hudBar):not(#hudDrop){display:none!important}
 /* 계산기 탭의 배경 벽지·바깥 번호판도 바 뒤로 새어 나오지 않게 접습니다 */
 body.hud-on .nw-wall,body.hud-on .nw-panel{display:none!important}
 body.hud-on .hudbar{display:flex;flex:none;align-items:center;gap:6px;
-  width:100%;max-width:1150px;height:32px;margin:0 auto;padding:0 10px;
+  width:100%;max-width:1600px;height:32px;margin:0 auto;padding:0 10px;
   border-radius:0;overflow:hidden;
   /* v2241 — 똑똑수첩 파스텔 톤(불투명). 뒤 eZone 초록 화면이 비쳐 탁해 보이지 않게
      반투명을 걷어내고, 위/아래를 부드러운 #DCE7FA 테두리로 다듬었습니다. */
@@ -6914,7 +6914,7 @@ body.hud-on .hudbar .hb-b,body.hud-on .hudbar .hb-brand,body.hud-on .hudbar .hb-
 body.hud-on.hud-open .hudbar{border-bottom-color:transparent;border-radius:12px 12px 0 0}
 body.hud-on.hud-open .huddrop{
   display:flex;flex-direction:column;flex:1 1 auto;min-height:0;
-  width:100%;max-width:1150px;margin:0 auto;overflow:hidden;
+  width:100%;max-width:1600px;margin:0 auto;overflow:hidden;
   /* v2241 — 슬림바와 같은 파스텔 톤(불투명)으로 통일 — 뒤 화면이 비치지 않습니다. */
   background:linear-gradient(180deg,#F8FAFF 0%,#F2F7FF 100%);
   border:1px solid #DCE7FA;border-top:1px solid #E6EEFA;
@@ -7100,3 +7100,41 @@ body.hud-on.hud-open .huddrop{
 .hc-lv-b:hover{background:var(--accent-soft);border-color:var(--accent-line)}
 .hc-lv-b:active{background:rgba(30,86,196,.16)}
 .hc-lv-b:disabled{opacity:.6;cursor:default}
+
+/* ══════════ v2252 · 런처 v118 — 한 줄 고정 · 검색창이 남는 폭을 채움 · 폭 1600 · 오른쪽 끝 끌기 ══════════
+   승규 님 12-18 `[#63163] 누가봐도 극효율적으로` · `[#63174] 저 한 줄 상태로 폭 넓어지고 … 두줄로 처키우지말고`.
+   ① 바는 어떤 폭에서도 1줄(flex-wrap:nowrap · white-space:nowrap · 높이 32px) — 2줄이 되면 창 영역에서 잘립니다.
+   ② 검색창(hb-find)이 남는 가로 공간을 flex:1 로 다 채웁니다(최소 240px). 넓힐수록 결과를 길게 볼 수 있습니다.
+      · 좁은 폭(900px 미만 — hud.js layout() 이 hb-tight 를 붙임)에서는 96px 로 줄여 오른쪽 단추가 밀리지 않습니다.
+   ③ 칩·단추를 22px 높이·8px 둥글기로 맞춰 32px 한 줄 가운데에 정렬합니다(여백·대비 통일).
+   ④ 폭 조절 손잡이 — 바 맨 오른쪽 세로 손잡이. 잡고 오른쪽으로 끌면 런처(v118)가 창을 그 자리에서 넓힙니다. */
+body.hud-on .hudbar{flex-wrap:nowrap;white-space:nowrap;height:32px;max-height:32px;max-width:1600px;
+  align-items:center;gap:6px}
+body.hud-on.hud-open .huddrop{max-width:1600px}
+body.hud-on .hudbar .hb-find{flex:1 1 auto;min-width:240px}
+body.hud-on .hudbar .hb-find-in{flex:1 1 auto;min-width:0}
+body.hud-on .hudbar.hb-tight .hb-find{min-width:96px}
+body.hud-on .hudbar .hb-b,body.hud-on .hudbar .hb-tm-chip,body.hud-on .hudbar .hb-tm-run,
+body.hud-on .hudbar .hb-tm-x,body.hud-on .hudbar .hb-memo{height:22px;line-height:1;align-items:center}
+body.hud-on .hudbar .hb-b{justify-content:center}
+body.hud-on .hudbar .hb-brand,body.hud-on .hudbar .hb-dl,body.hud-on .hudbar .hb-memo{line-height:1}
+.hudbar .hb-grip{display:none}
+body.hud-on .hudbar .hb-grip.hb-grip-on{display:inline-flex;flex:none;
+  width:10px;height:22px;margin:0 -3px 0 0;padding:0;border:0;background:none;
+  align-items:center;justify-content:center;cursor:ew-resize;touch-action:none;
+  border-radius:5px;opacity:.55}
+body.hud-on .hudbar .hb-grip.hb-grip-on:hover{opacity:1;background:rgba(30,86,196,.10)}
+body.hud-on .hudbar .hb-grip span{width:3px;height:14px;border-radius:2px;
+  background:linear-gradient(180deg,rgba(30,86,196,.30),rgba(30,86,196,.62),rgba(30,86,196,.30))}
+body.hud-on .hudbar.rs-drag{cursor:ew-resize}
+body.hud-on .hudbar.rs-drag .hb-grip{opacity:1;background:rgba(30,86,196,.16)}
+/* v2252 — 좁은 바(hb-compact)에서는 긴 '발송 마감 14:00' 글자를 접고 남은 시간만 남깁니다.
+   (예전에는 '발송(' 처럼 단어 중간에서 잘려 보였습니다 — 한 줄 바 안에서 가장 쓸모 있는 값은 남은 시간) */
+body.hud-on .hudbar.hb-compact .hb-dl .hb-dl-tx{display:none}
+body.hud-on .hudbar.hb-compact .hb-dl{gap:3px}
+/* v2252 — 좁은 바에서 '남은 시간' 칩이 잘리지 않게: 정보 칩은 줄이지 않고(고정), 검색창이 먼저 양보합니다. */
+body.hud-on .hudbar.hb-compact .hb-dl,body.hud-on .hudbar.hb-compact .hb-memo{flex:none}
+body.hud-on .hudbar.hb-compact .hb-find{min-width:80px}
+body.hud-on .hudbar.hb-narrow .hb-find{min-width:60px}
+/* v2252 — 정보 칩(발송·메모)은 어떤 폭에서도 줄이지 않습니다(단어 중간에서 잘리던 문제). */
+body.hud-on .hudbar .hb-dl,body.hud-on .hudbar .hb-memo{flex:none}
