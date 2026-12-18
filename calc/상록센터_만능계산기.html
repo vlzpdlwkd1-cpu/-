@@ -7494,6 +7494,51 @@ body.hud-on.hud-native .shell{background-color:#F2F7FF !important;background-ima
 body.hud-on.hud-native.hud-panel .huddrop{display:flex!important;flex:1 1 auto!important;
   width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;
   margin:0;border:0;border-radius:0;box-shadow:none}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2265 · 런처 v131 — 아래 Edge 패널 일체형(Set-HudPanelRgn) · 흰 창 차단 · ⚡퀵뷰 미니창
+     · body.hud-native 인데 #hudDrop 이 아직 열리지 않은 상태(패널 준비 중)는 빈 흰 창 대신
+       파스텔 배경 + '똑똑수첩 · 준비 중…' 로딩 안내를 남깁니다.
+     · body.hud-panel 이면 #hudDrop 이 창을 꽉 채우고, 바탕도 파스텔 톤을 유지합니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+body.hud-on.hud-native:not(.hud-panel){
+  background-color:#E8F2FF !important;
+  background-image:linear-gradient(180deg,#EAF3FF 0%,#DCEBFF 100%) !important}
+body.hud-on.hud-native:not(.hud-panel) .shell{
+  background-color:#E8F2FF !important;
+  background-image:linear-gradient(180deg,#EAF3FF 0%,#DCEBFF 100%) !important}
+body.hud-on.hud-native:not(.hud-panel) .shell::after{
+  content:'똑똑수첩 · 준비 중…';
+  position:fixed;left:0;top:0;right:0;bottom:0;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#EAF3FF 0%,#DCEBFF 100%);
+  color:#6E8FBF;font-size:13px;font-weight:700;letter-spacing:-.2px;
+  pointer-events:none}
+body.hud-on.hud-native.hud-panel .huddrop{
+  background:linear-gradient(180deg,#F6FAFF 0%,#E8F2FF 100%) !important}
+
+/* v2265 — 구버전 런처(v115 미만) 상단 안내 배너 (mock-v88-update-banner 시안) */
+.oldlv{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin:6px 8px 4px;padding:6px 10px;
+  background:#F2F7FF;border:1px solid #C7DBF7;border-radius:10px;
+  color:#1E293B;font-size:12.5px;letter-spacing:-.2px;line-height:1.3}
+.oldlv[hidden]{display:none!important}
+.oldlv-badge{
+  flex:none;display:inline-flex;align-items:center;
+  background:#1E56C4;color:#fff;border-radius:6px;
+  padding:2px 7px;font-size:11px;font-weight:800;white-space:nowrap}
+.oldlv-tx{flex:1 1 220px;min-width:120px;font-weight:600;color:#1E3A6E}
+.oldlv-go{
+  flex:none;display:inline-flex;align-items:center;gap:3px;
+  background:#2563EB;color:#fff !important;text-decoration:none !important;
+  border-radius:6px;padding:4px 10px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.oldlv-go:hover{background:#1D4ED8}
+.oldlv-x{
+  flex:none;background:#fff;color:#48608C;border:1px solid #C7DBF7;border-radius:6px;
+  padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.oldlv-x:hover{background:#EAF2FF;color:#1E3A6E}
+body.hud-on .oldlv{display:none!important}
 </style>
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
 <style>
@@ -11032,7 +11077,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2264';
+  var VER = 'v2265';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -11252,6 +11297,16 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     </div>
     <div class="hd-body" id="hdBody"></div>
   </section>
+  <!-- v2265 — 구버전 런처(v115 미만: 평문 내장형 이전 v88 등) 안내 배너.
+       · 런처 브리지(/win/state)가 응답하고 launcherVer < 115 인 PC 위젯에서만 hud.js 가 보여 줍니다.
+       · v115 이상 최신 런처 · 일반 브라우저 접속자에게는 절대 보이지 않습니다(hidden 기본).
+       · [⬇ 바로 받기] → 평문 내장형 똑똑수첩.bat 안내 페이지(download.html) · [닫기] → 그날 동안만 숨김. -->
+  <div class="oldlv" id="oldLvBar" role="status" hidden>
+    <span class="oldlv-badge" id="oldLvBadge">구버전</span>
+    <span class="oldlv-tx">새 위젯(한 줄 슬림바·자동 업데이트)을 쓰려면 한 번만 다시 받아 실행해 주세요</span>
+    <a class="oldlv-go" id="oldLvGo" href="https://vlzpdlwkd1-cpu.github.io/-/calc/download.html?v=131" target="_blank" rel="noopener"><span aria-hidden="true">⬇</span> 바로 받기</a>
+    <button class="oldlv-x" id="oldLvClose" type="button">닫기</button>
+  </div>
   <!-- v2219 — 머리는 핵심만 남기고(앱 정보 · 미니창 · ⚡퀵뷰 · 검색 · 새로고침)
        보조 도구 5종(Wi-Fi QR · 새 창 · 탭 순서 · 접기 · 파일 저장)은 [⋯ 더보기] 안으로 접었습니다.
        버튼 id·클릭 처리는 v2.2.18 그대로라 쓰던 자리에서 그대로 동작합니다. -->
@@ -14727,7 +14782,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2264</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2265</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -14919,7 +14974,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2264';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2265';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -14930,14 +14985,14 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.64 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.65 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🧩 <b>아래 Edge 패널 복구</b> — 패널 창을 X 로 닫았거나 창이 없어도 포기하지 않고 <b>Start-EdgeApp</b> 으로 Edge 앱을 바로 새로 띄워 슬림바 단추·검색이 그대로 열립니다(대기 중 액션은 큐에 남아 전달)',
-    '🖼️ <b>하얀 빈 창 수정</b> — 숨겨 둔 Edge 패널을 다시 띄울 때 SW_SHOW + SWP_FRAMECHANGED|SWP_SHOWWINDOW + RedrawWindow(INVALIDATE|UPDATENOW|ALLCHILDREN) 로 WebView 를 즉시 다시 그립니다',
-    '📐 <b>아래 패널 크기</b> — Math.max(바 폭, 560) × 400 CSS px · SetWindowRgn 없음(흰 사각형 잔상 0) · 웹은 /win/state·hud-poll·mode 응답의 panel·panelKind 를 보고 부팅 즉시 body.hud-panel 과 해당 패널을 엽니다',
-    '🔤 <b>단추 글자 잘림 수정</b> — 네이티브 바 기본 폭을 570 → <b>720 CSS px</b> 로 넓히고(저장된 폭이 680 미만이면 1회 720 자동 상향), 모든 단추를 TextRenderer.MeasureText(글자, 글꼴).Width + 10 CSS px 실측폭으로 배치해 ⚡퀵뷰 🔍검색 📝메모 🧮계산기 🅿주차 📱유심 이 1px 도 안 잘립니다 · 검색창이 남는 폭을 다 채웁니다',
-    '🧰 <b>런처 v130</b> — /win/mode 응답에 panel·panelKind 추가 · X 닫기 뒤 열린 패널 표식 초기화 · 패널 표시 로그 강화. 단가표·계산·출력은 그대로입니다'
+    '🪄 <b>아래 Edge 패널 = 네이티브 바와 한 몸</b> — <b>Set-HudPanelRgn</b> 으로 Edge 자체 타이틀바(똑똑수첩 — □ ✕ · ~36 CSS px × 배율)와 좌우하 테두리를 잘라내고 바 바로 아래 <b>0px 틈</b>에 붙입니다 · 바를 끌면 아래 패널도 실시간으로 따라옵니다(SetWindowPos)',
+    '🧱 <b>흰 창 잔상 차단(승규 님 #64409)</b> — 숨길 때 ShowWindow(0) + SetWindowPos(SWP_HIDEWINDOW) + DwmFlush · 0.8초 감시가 패널 닫힘 상태의 보이는 Edge 창을 즉시 숨김 · Start-EdgeApp 은 화면 밖(-32000,-32000)에서 띄워 흰 376×572 네모가 번쩍이지 않습니다',
+    '⚡ <b>퀵뷰 = 미니창 + 퀵뷰 모드</b> — 네이티브 바 [⚡퀵뷰] 를 누르면 슬림바를 숨기고 Edge 창을 일반 미니창(376×572 · SetWindowRgn 해제)으로 되돌려 현장 퀵 뷰(감열 출력 포함)를 바로 엽니다 · 미니창에서 [▬ 슬림바] 를 누르면 네이티브 슬림바로 복귀',
+    '🔍 <b>검색창 +60px</b> — 네이티브 바 기본 폭 720 → <b>780 CSS px</b>(sizeVer&lt;131 · 760 미만은 1회 자동 상향) · 늘어난 폭 전부 검색창으로 · 오른쪽 손잡이 폭 조절 그대로',
+    '⬇️ <b>구버전 v115 미만 안내 배너</b> — 평문 내장형 이전 런처(v88 등) PC 위젯에만 상단에 <b>구버전 v88 · 바로 받기</b> 배너 표시(최신 런처·브라우저는 숨김 · 닫기는 그날 동안) · <b>런처 v131</b>'
   ];
 
   (function fillNew(){
@@ -19889,7 +19944,7 @@ var qrcode = function() {
   var CFG_WV = 3;
   /* v2254 — wm840: '1100 시절' 저장값을 한 번 840 으로 맞췄다는 표식(그 뒤에는 사용자가 고른 폭을 그대로) */
   /* v2255 — wm700: '840 시절' 저장값을 한 번 700 으로 맞췄다는 표식(그 뒤에는 사용자가 고른 폭을 그대로) */
-  var DEF = { showDl: false, showMemo: false, timer: true, btns: ['qv', 'gs', 'memo'], width: W_DEF, userW: 0, start: false, top: true, wv: CFG_WV, wm: true, wm840: true, wm700: true, wm580: true, wm650: true, wm570: true };
+  var DEF = { showDl: false, showMemo: false, timer: true, btns: ['qv', 'gs', 'memo'], width: W_DEF, userW: 0, start: false, top: true, wv: CFG_WV, wm: true, wm840: true, wm700: true, wm580: true, wm650: true, wm570: true, wm780: true };
   /* 단추 id — data-hb 값과 마크업 id 의 짝 (BTN_BY 는 설정을 읽기 전에 먼저 채웁니다) */
   var DOM_ID = {
     qv: 'hbQv', gs: 'hbGs', memo: 'hbMemoBtn', calc: 'hbCalc', timer: 'hbTimer',
@@ -20001,7 +20056,9 @@ var qrcode = function() {
       /* v2258 — 650 세대 표식. 저장값이 680 초과이거나 610 미만이면 한 번 650 으로 맞춥니다. */
       wm650: (o.wm650 === true),
       /* v2259 — 570 세대 표식. 저장값이 600 초과이거나 500 미만이면 한 번 570 으로 맞춥니다. */
-      wm570: (o.wm570 === true)
+      wm570: (o.wm570 === true),
+      /* v2265 — 런처 v131 네이티브 바 기본 폭 720 → 780(검색창 +60px). 720 저장값은 한 번 780 으로. */
+      wm780: (o.wm780 === true)
     };
     if(!isFinite(c.width)) c.width = W_DEF;
     if(!isFinite(c.userW)) c.userW = 0;
@@ -20115,6 +20172,20 @@ var qrcode = function() {
     c.wm580 = true;
     c.wm650 = true;
     c.wm570 = true;
+    /* v2265 — 네이티브 슬림바 기본 폭이 720 → 780 으로 넓어졌습니다(승규 님 `#64431` "검색창 조금만 더 넓히자").
+       · v130 네이티브 바/아래 패널을 쓰며 720 으로 저장된 폭(width·userW)은 한 번만 780 으로 맞춥니다(wm780).
+       · 그 밖의 값(사용자가 직접 고른 다른 폭)은 건드리지 않습니다 — wm780 이 선 뒤엔 두 번 다시 건드리지 않음. */
+    if(raw && typeof raw === 'object' && !c.wm780){
+      var b78 = false;
+      if(c.width === 720){ c.width = 780; b78 = true; }
+      if(c.userW === 720){ c.userW = 780; b78 = true; }
+      c.wm780 = true;
+      try{ localStorage.setItem(CFG_KEY, JSON.stringify(c)); }catch(e){}
+      if(b78 && window.console && console.info){
+        console.info('[hud] 슬림바 폭을 780px 로 한 번 맞췄습니다(720 세대 저장값)');
+      }
+    }
+    c.wm780 = true;
     c.wv = CFG_WV;
     return c;
   }
@@ -20444,6 +20515,9 @@ var qrcode = function() {
     if(!isOn()) return;
     nativeOn = true;
     try{ document.body.classList.add('hud-native'); document.body.classList.remove('hud-panel'); }catch(e){}
+    /* v2265 — ⚡퀵뷰 미니창에서 돌아올 때 현장 퀵 뷰 오버레이(qvPanel)가 열려 있으면 닫습니다
+       (네이티브 슬림바 위를 덮지 않게). */
+    try{ if(window.__qv && window.__qv.isOpen && window.__qv.isOpen()) window.__qv.close(false); }catch(e){}
     stopHudWatches();
     startNativePoll();
     nativeTimerAt = Date.now();
@@ -20482,6 +20556,8 @@ var qrcode = function() {
     var panelOn = (j.panel === true);
     var kind = String(j.panelKind || '');
     if(panelOn){
+      /* v2265 — panel:true 를 받는 즉시 body.hud-panel 을 붙이고(흰 빈 창 방지) 패널을 맨 위부터 엽니다. */
+      try{ document.body.classList.add('hud-panel'); }catch(e){}
       var wantK = nativeDropKindNorm(kind);
       var curK = nativeDropKindNorm(dropKind);
       var needOpen = (!dropOn || (!!wantK && curK !== wantK));
@@ -20490,12 +20566,8 @@ var qrcode = function() {
         var opened = false;
         try{ opened = !!openNativeDropKind(kind); }catch(e){ opened = false; }
         nativeRestoringPanel = false;
-        if(!opened && !dropOn){
-          try{ document.body.classList.add('hud-panel'); }catch(e){}
-        }
-      } else {
-        try{ document.body.classList.add('hud-panel'); }catch(e){}
       }
+      try{ if(drop) drop.scrollTop = 0; }catch(e){}
       /* kind 가 'find'·'repair' 처럼 내용이 필요한 패널이면 대기 중인 find 액션이 화면을 채웁니다 */
       return;
     }
@@ -20625,6 +20697,27 @@ var qrcode = function() {
     if(t === 'timerReset'){ if(TMR.state !== 'idle') tmClear(); nativeTimerTouch(); return; }
     if(t === 'gear'){ nativeGear(); return; }
     if(t === 'restore'){ nativeRestore(); return; }
+    /* v2265 — ⚡퀵뷰 = 미니창 + 퀵뷰 모드. 런처가 Edge 창을 이미 미니창(376×572)으로 되돌렸습니다. */
+    if(t === 'miniqv'){ openMiniQuickViewFromLauncher(); return; }
+  }
+  /* ══════════ v2265 — ⚡퀵뷰 미니창 전환(런처 → 웹) ══════════
+     · 네이티브 바 [⚡퀵뷰] 는 아래 패널이 아니라 '미니창 + 현장 퀵 뷰(qvPanel · 감열 출력 포함)' 로 전환.
+     · 이미 뜬 창이면 hud-poll 액션 miniqv, X 로 닫아 새 창이면 /win/state 의 quickview:true 로 들어옵니다.
+     · HUD 상태를 벗고(next=미니창 화면) 잠깐 뒤 현장 퀵 뷰 패널을 엽니다. */
+  var miniQvAt = 0;
+  function openMiniQuickViewFromLauncher(){
+    var now = Date.now();
+    if(miniQvAt && (now - miniQvAt) < 800) return;
+    miniQvAt = now;
+    try{ leaveHudLocal(); }catch(e){}
+    prevMode = 'mini';
+    setTimeout(function(){
+      if(isOn()) return;
+      try{
+        if(window.__qv && window.__qv.open){ window.__qv.open(); }
+        else { var qb = document.getElementById('qvTopBtn'); if(qb) qb.click(); }
+      }catch(e){}
+    }, 150);
   }
   function leaveHudLocal(){
     cancelHudWork();
@@ -21081,6 +21174,8 @@ var qrcode = function() {
       probeLauncher(true).then(function(L){
         if(!CFG.start || isOn() || entering) return;
         if(L.ok){
+          /* v2265 — 런처가 ⚡퀵뷰 → 미니창 + 퀵뷰 모드로 띄운 새 창이면 슬림바로 들어가지 않고 퀵뷰를 엽니다. */
+          if(L.qv === true){ L.qv = false; openMiniQuickViewFromLauncher(); return; }
           if((parseInt(L.ver, 10) || 0) < LVER_MIN){
             oldLauncherBlock(L.ver || 0);
             try{ autoLauncherUpdate('boot'); }catch(e){}
@@ -21108,6 +21203,8 @@ var qrcode = function() {
     if(!window.fetch || isOn()) return;
     probeLauncher(true).then(function(L){
       if(!L || !L.ok || isOn()) return;
+      /* v2265 — 런처가 ⚡퀵뷰 → 미니창 + 퀵뷰 모드로 띄운 새 창이면 현장 퀵 뷰 패널을 바로 엽니다. */
+      if(L.qv === true){ L.qv = false; openMiniQuickViewFromLauncher(); return; }
       if(L.native === true && L.hud === true && L.panel === true){
         enter(true);
       }
@@ -22856,6 +22953,44 @@ var qrcode = function() {
   /* ══════════ v2237 — 런처가 살아 있는지·버전이 얼마인지 먼저 묻습니다 ══════════
      · GET /win/state 는 런처 v88 부터 있는 길이고, 응답의 ver 가 지금 돌고 있는 런처 버전입니다.
      · 이걸 보면 '브릿지가 없다(위젯·Edge 앱이 아니라 브라우저)' 와 '런처가 구버전'을 가릘 수 있습니다. */
+  /* ══════════ v2265 — 구버전 런처(v115 미만) 안내 배너 ══════════
+     · 평문 내장형(v115) 이전 런처(v88 등)는 자동 업데이트가 안 됩니다 — 한 번만 다시 받아 실행하라고 알려 줍니다.
+     · 조건: 런처 브리지(/win/state)가 응답(L.ok)하고 launcherVer < 115 인 PC 위젯에서만 표시.
+       v115 이상 최신 런처 · 일반 브라우저(브리지 없음)에게는 절대 보이지 않습니다.
+     · [닫기] 는 그날 동안만 숨김(localStorage 'sangteol.oldLvBanner.v1' = YYYY-MM-DD). */
+  var OLD_LV_MAX = 115;
+  var OLD_LV_KEY = 'sangteol.oldLvBanner.v1';
+  function oldLvDayStr(){
+    var d = new Date();
+    function p2(n){ return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  }
+  function oldLvDismissed(){
+    try{ return localStorage.getItem(OLD_LV_KEY) === oldLvDayStr(); }catch(e){ return false; }
+  }
+  function maybeOldLauncherBanner(L){
+    var el = document.getElementById('oldLvBar');
+    if(!el) return;
+    var lv = parseInt((L && L.ver) || 0, 10) || 0;
+    var ok = !!(L && L.ok && lv > 0 && lv < OLD_LV_MAX);
+    if(!ok || oldLvDismissed()){
+      try{ el.hidden = true; }catch(e){}
+      return;
+    }
+    var bd = document.getElementById('oldLvBadge');
+    if(bd) bd.textContent = '구버전 v' + lv;
+    try{ el.hidden = false; }catch(e){}
+  }
+  (function initOldLvBanner(){
+    var el = document.getElementById('oldLvBar');
+    var cl = document.getElementById('oldLvClose');
+    if(cl) cl.addEventListener('click', function(e){
+      e.preventDefault();
+      try{ localStorage.setItem(OLD_LV_KEY, oldLvDayStr()); }catch(err){}
+      try{ if(el) el.hidden = true; }catch(err){}
+    });
+  })();
+
   function probeLauncher(force){
     return new Promise(function(resolve){
       /* v2243 — 한 번 확인한 결과는 세션 동안 기억합니다. 두 번째 켜기부터는 묻지 않고
@@ -22885,13 +23020,21 @@ var qrcode = function() {
                        mode: String(j.mode || ''), rgn: !!j.hudRgn, w32: !!j.w32, top: !!j.topmost,
                        hud: (typeof j.hud === 'boolean') ? j.hud : null,
                        native: (j.native === true), panel: (j.panel === true),
-                       panelKind: String(j.panelKind || '') };
+                       panelKind: String(j.panelKind || ''),
+                       qv: (j.quickview === true) };
           } else {
             LAUNCH = { checked: true, ok: false, ver: 0, at: Date.now() };
           }
+          /* v2265 — 구버전 런처(v115 미만)에만 상단 '구버전 vNN · 바로 받기' 배너를 띄웁니다. */
+          try{ maybeOldLauncherBanner(LAUNCH); }catch(e){}
           resolve(LAUNCH);
         })
-        .catch(function(){ if(t) clearTimeout(t); LAUNCH = { checked: true, ok: false, ver: 0, at: Date.now() }; resolve(LAUNCH); });
+        .catch(function(){
+          if(t) clearTimeout(t);
+          LAUNCH = { checked: true, ok: false, ver: 0, at: Date.now() };
+          try{ maybeOldLauncherBanner(LAUNCH); }catch(e){}
+          resolve(LAUNCH);
+        });
     });
   }
 
@@ -23321,7 +23464,13 @@ var qrcode = function() {
      v2257 — 높이가 혼자 커진 경우(런처 재시작·외부 복원)에는 그 자리에서 580×19 한 줄로 되돌립니다 */
   window.addEventListener('resize', function(){
     clearTimeout(rzT);
-    rzT = setTimeout(function(){ if(on){ hudGuardCheck(); measureWidth(); layout(); } }, 150);
+    rzT = setTimeout(function(){
+      if(!on) return;
+      /* v2265 — 네이티브 슬림바 폭은 HudBarForm 이 조절(winpos-hud.txt)합니다.
+         아래 Edge 패널 폭(780 등)을 '내 폭'으로 덮어쓰지 않게 measureWidth·혼자커짐 감시는 네이티브 밖에서만. */
+      if(!nativeOn){ hudGuardCheck(); measureWidth(); layout(); return; }
+      layout();
+    }, 150);
   });
 
   /* 메모·발송 마감이 다른 창에서 바뀌면 바의 숫자도 같이 */
@@ -23426,7 +23575,10 @@ var qrcode = function() {
       timerAt: nativeTimerAt, panelPosted: lastPanelPosted, syncPosted: lastSyncPosted }; },
     nativeAction: handleNativeAction,
     panelSync: syncFromLauncher,
-    usimHome: openUsimHomeDrop
+    usimHome: openUsimHomeDrop,
+    /* v2265 — ⚡퀵뷰 미니창 전환 · 구버전 배너 확인용 */
+    miniQv: openMiniQuickViewFromLauncher,
+    oldLvBanner: maybeOldLauncherBanner
   };
 })();
 </script>
@@ -29285,7 +29437,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2264';
+  var PING_VER = 'v2265';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
