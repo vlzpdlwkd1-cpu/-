@@ -512,6 +512,7 @@
     if(mode === 'asm') paint();
     save();
   }
+  window.__csSetMode = setMode;   /* v2268 — 통합검색에서 고정 멘트 카드로 갈 때 목록 모드로 전환 */
   if(segEl){
     segEl.addEventListener('click', function(e){
       var b = e.target && e.target.closest ? e.target.closest('.csa-seg-b') : null;

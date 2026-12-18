@@ -19,7 +19,9 @@
     watch: document.getElementById('isub-watch'),
     /* v2.2.30 — 유심 각인은 메인 탭 09 로 나갔습니다. 옛 저장본(sangrokLastSubtab='usimcode')은
        아래 pick() 이 기본값(water)으로 안전하게 정리합니다. */
-    wcharge: document.getElementById('isub-wcharge')
+    wcharge: document.getElementById('isub-wcharge'),
+    /* v2268 — 유튜브·앱 맞춤 광고 끄기 · 광고 ID 삭제 · 권장 뷰어 */
+    adguide: document.getElementById('isub-adguide')
   };
   const SUB_KEY = 'sangrokLastSubtab';
   function readSub(){ try{ return localStorage.getItem(SUB_KEY) || ''; }catch(e){ return ''; } }
@@ -50,6 +52,11 @@
     if(q != null && sub === 'water'){
       const w = document.getElementById('infQ');
       if(w){ w.value = q; try{ w.dispatchEvent(new Event('input')); }catch(e){} }
+    }
+    /* v2268 — 광고·뷰어 칸도 검색어를 넘겨받아 바로 걸러 보여 줍니다 */
+    if(q != null && sub === 'adguide'){
+      const a = document.getElementById('adQ');
+      if(a){ a.value = q; try{ a.dispatchEvent(new Event('input')); }catch(e){} }
     }
     /* v225 — 통합검색에서 알뜰폰 사업자를 찾았으면 그 카드(10번)로 바로 내립니다 */
     if(anchor){
