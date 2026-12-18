@@ -1,10 +1,10 @@
 {
-  "version": 127,
-  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=127",
-  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=127",
-  "note": "런처 v127 — eZone 포커스에서도 F1·Alt+Q 검색 핫키 뚫기 · 바 위 파스텔 공백(~10~14px) 제거. ① eZone을 마우스로 눌러 놓으면 RegisterHotKey(WM_HOTKEY)가 전혀 오지 않던 문제 — 순수 Win32 GetAsyncKeyState를 35ms WinForms 타이머로 폴링해 '안 눌림 → 눌림' 에지에서만 발동합니다(키보드 훅/SetWindowsHookEx는 Trellix 오탐 위험으로 쓰지 않음). F1 단품은 Ctrl/Alt/Shift가 안 눌린 상태만 · Alt+Q는 Alt+Q 동시 눌림 · RegisterHotKey와 250ms 중복 방지 · async 경로 300ms 쿨다운 · 이미 똑똑수첩 창이 포그라운드면 웹 keydown이 처리하므로 다른 창(eZone 등)일 때만 Invoke-HudF2Hit -source 'async:F1'/'async:Alt+Q' 실행 → 로그 '슬림바 검색 핫키(async:F1) 수신 → 검색창 포커스'. ② 포커스 잠금 해제 — SetForegroundWindow 전후에 keybd_event(0x12) Alt 키 흉내로 포커스 전환 권한을 얻고 BringWindowToTop + SetForegroundWindow → 렌더러 자식 SetFocus → /win/state f2:true → 웹 찾기 칸 focus()+select()(hud.js focusHudInput이 60ms 뒤 activeElement 확인해 한 번 더). ③ 바 위 파스텔 공백(~10~14px) 제거 — 최소 크롬 하한을 30 * $sc + 테두리(1.10x 기준 33+7=40px · guess30 · 위 잘라냄 33px)로 5px 올려 무잘림·무공백 경계에 맞춤(v126의 25 CSS px은 공백이 남고 v124의 38px는 글자가 잘렸음). 웹 v2261(v2.2.61)입니다. 570×21px 슬림바·단가표·계산·출력은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [⚙]의 [🔄 런처 업데이트 확인]으로 새 판을 받습니다.",
-  "sha256": "9066bba78801a51ddb53d7cf4891528e876ab4004655eb2b798f9c096daadb05",
-  "ps1sha256": "905c7b46fe974b615c8e3805158066ad17dfed527b33c4934c108b41db6c0895",
-  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=127",
-  "compatsha256": "9066bba78801a51ddb53d7cf4891528e876ab4004655eb2b798f9c096daadb05"
+  "version": 128,
+  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=128",
+  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=128",
+  "note": "런처 v128 — 업데이트 재시작 뒤 슬림바 재동기화 · [📌] 항상 위 · [✕] 흰 사각형 잔상 제거 · 위 흰 공백 파스텔 통일. ① 업데이트로 런처가 다시 뜨면 $script:hudOn=false 로 시작해 웹(body.hud-on)과 어긋나 [📌] 항상 위 '적용 False' · 드래그 'no-hud' · F1/Alt+Q 핫키 미등록이 됐습니다. GET /win/state 에 \"hud\": true|false 를 추가하고(옛 자리 rect 는 \"hudRect\"), 웹 hud.js 의 120ms 확인 타이머가 hud:false 를 보면 askLauncher('hud', dropH|H_BAR, true)를 1회 자동 재전송(1.5초 쿨다운)합니다. 새 런처의 Set-CalcWindowMode('hud')가 Set-CalcWindowRgn(33px 절단) · Start-HudF2Hotkey · Apply-HudTopMost 를 즉시 다시 겁니다. ② [📌] /win/topmost(별칭 /win/hud-topmost) 는 hudOn 만 보지 않고 창이 지금 보이면(숨김 아님) 바로 Apply-HudTopMost 를 적용합니다. Apply-CalcTopMost 도 보이는 창에만 적용하고 hudOn+hudTopMost 면 TOPMOST 유지. ③ [✕] Hide-Calc 에서 창 영역 원복 호출 제거 — 숨긴 창의 영역을 풀면 DWM 이 전체 크기를 다시 합성해 흰 사각형 잔상이 남습니다. Stop-HudF2Hotkey 는 그대로 해제, Show-Calc 로 다시 열 때 hudOn 이면 영역·핫키·항상 위 재적용. ④ Set-HudDwmColors 캡션·테두리 색을 바 상단 #E3F0FF(DWMWA_CAPTION_COLOR 35 · 0x00FFF0E3)로 맞춰 위쪽 어떤 여백도 같은 파스텔 톤. 웹 v2262(v2.2.62)입니다. 570×21px 슬림바·단가표·계산·출력은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [⚙]의 [🔄 런처 업데이트 확인]으로 새 판을 받습니다.",
+  "sha256": "4715ae0a464c345777386b7b3cd5f0fe6e423315f9d7cfde86e8996c4238f2d6",
+  "ps1sha256": "68df49d8024b8ad96411cf4e808d648f8be5a7c2e79d507c058fc3c5d81fb079",
+  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=128",
+  "compatsha256": "4715ae0a464c345777386b7b3cd5f0fe6e423315f9d7cfde86e8996c4238f2d6"
 }
