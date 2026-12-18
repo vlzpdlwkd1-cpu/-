@@ -3187,7 +3187,7 @@ if (-not $ok) {
   function Set-CalcWindowMode {
     param([string]$target, [int]$widthPx = 0, [int]$heightPx = 0,
           [double]$innerCss = 0, [double]$outerCss = 0, [double]$dprIn = 0,
-          [int]$topMostMode = -1, [bool]$calib = $false)
+          [int]$topMostMode = -1, [bool]$calib = $false, [double]$tbAdjCss = 0)
     # v103 — 'hud'(초슬림 한 줄 바)도 하나의 창 모드입니다.
     # v104 — 웹 슬림바 설정의 가로 폭(0 이면 기본값 — v118 기본 1100)
     # v111·v118 — 상한 900 → 1150 → 1600(웹 설정 슬라이더와 같은 값), 하한 420.
@@ -3337,6 +3337,15 @@ if (-not $ok) {
       # 잘라낼 양(클라이언트 위쪽 기준) = 위 크롬 − 테두리 = Edge 가 직접 그리는 타이틀바
       $tbPhys = $chrome - $ncV
       if ($tbPhys -lt 0) { $tbPhys = 0 }
+      # v2252 — 창이 목표보다 짧게 나온 PC 에서 웹이 '모자란 만큼'을 보내면 그만큼 더 내려 자릅니다.
+      if ($tbAdjCss -ne 0) {
+        $adjPx = [int][Math]::Round($tbAdjCss * $sc)
+        if ($adjPx -gt 24) { $adjPx = 24 }
+        if ($adjPx -lt -24) { $adjPx = -24 }
+        $tbPhys = $tbPhys + $adjPx
+        if ($tbPhys -lt 0) { $tbPhys = 0 }
+        Write-Log ('슬림바: 웹 요청으로 tb 보정 ' + $adjPx + 'px → ' + $tbPhys + 'px')
+      }
       # 보이는 영역의 위쪽(창 위 → 웹 영역 시작) = 테두리(oy) + Edge 타이틀바
       $cutFirst = $oyNow + $tbPhys
       if ($cutFirst -lt 0) { $cutFirst = 0 }
@@ -5091,6 +5100,8 @@ if (-not $ok) {
     $topMost = -1
     # v118 — calib:1 — 웹이 '제목 표시줄을 뺀 창'에서 잰 innerH/outerH 로 위 크롬(Edge 타이틀바)을 정합니다.
     $calib = $false
+    # v118 — tbAdj: 창이 32px 보다 짧게 나온 PC 에서 웹이 보내는 '자를 양' 보정(CSS px).
+    $tbAdj = 0.0
     try {
       $obj = $body | ConvertFrom-Json
       if ($null -ne $obj -and $null -ne $obj.mode) { $mode = ([string]$obj.mode).ToLower() }
@@ -5113,6 +5124,7 @@ if (-not $ok) {
       if ($null -ne $obj -and $null -ne $obj.innerH) { [void][double]::TryParse([string]$obj.innerH, [ref]$innerH) }
       if ($null -ne $obj -and $null -ne $obj.outerH) { [void][double]::TryParse([string]$obj.outerH, [ref]$outerH) }
       if ($null -ne $obj -and $null -ne $obj.dpr) { [void][double]::TryParse([string]$obj.dpr, [ref]$dprV) }
+      if ($null -ne $obj -and $null -ne $obj.tbAdj) { [void][double]::TryParse([string]$obj.tbAdj, [ref]$tbAdj) }
       # v113 — topMost 는 true/false 또는 0/1 로 옵니다.
       if ($null -ne $obj -and $null -ne $obj.calib) {
         $cb = $obj.calib
@@ -5137,7 +5149,7 @@ if (-not $ok) {
     if ($mode -ne 'mini' -and $mode -ne 'hud') { $mode = 'full' }
     $topBefore = [bool]$script:hudTopMost
     $r = Set-CalcWindowMode -target $mode -widthPx $width -heightPx $height `
-      -innerCss $innerH -outerCss $outerH -dprIn $dprV -topMostMode $topMost -calib $calib
+      -innerCss $innerH -outerCss $outerH -dprIn $dprV -topMostMode $topMost -calib $calib -tbAdjCss $tbAdj
     # v113 — [📌] 선택이 바뀌었을 때만 설정을 적어 둡니다(바꿀 때마다 디스크를 건드리지 않게).
     if ($topMost -ge 0 -and [bool]$script:hudTopMost -ne $topBefore) {
       try { Save-Pos } catch { }

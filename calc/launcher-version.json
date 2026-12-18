@@ -3,8 +3,8 @@
   "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=118",
   "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=118",
   "note": "런처 v118 — 슬림바가 이제 '한 줄'만 보입니다. 12-18 사진에서 Edge 자체 타이틀바(똑똑수첩 — □ ✕)만 남고 검색창·단추가 통째로 사라졌는데, 보더리스 창에서도 Edge 가 클라이언트 맨 위 34~38px 에 자기 타이틀바를 직접 그리기 때문이었습니다. 이제 창을 띄운 뒤 웹이 잰 창 바깥·안쪽 높이 차이(outer−inner)를 그대로 받아 그 두께만큼만 위를 잘라내고 아래 한 줄(32px)만 남깁니다. 기본 폭은 960 → 1100px(상한 1600)로 넓혔고, 저장된 폭이 1050px 미만이면 한 번 자동으로 1100px 로 올립니다. 바 오른쪽 끝 손잡이를 잡고 끌면 설정을 열지 않아도 그 자리에서 창이 넓어지고(더블클릭 1100px), 검색창은 남는 가로 폭을 가득 채워 폭을 넓힐수록 결과를 길게 봅니다. 웹 v2252(v2.2.52)는 창이 바뀐 뒤 Edge 타이틀바 두께를 한 번 실측해 보내고(calib), 결과 패널을 Esc 로 닫으면 커서를 검색창에 남깁니다. 단가표·계산·출력은 그대로이고, 켜 둔 위젯은 30분마다 또는 [⚙] 의 [🔄 런처 업데이트 확인]으로 새 판을 받습니다.",
-  "sha256": "784d58139cc3bcadaa27839bd88d0bf77b7db3fa272c9017c37e35d19f40d562",
-  "ps1sha256": "b628d1ff470b1de940adb7e1039fc84ce3bc6e7ccfe1a7d8b6c81f30f50ef925",
+  "sha256": "49e96cf4c6f1a592d1f4c23c7e0f4ac4be6bd9c7a2316c3b953ae57a3201b22c",
+  "ps1sha256": "d8ff12bd2cfc197b72829875ddb965a33d7c1d5a4afd67746cc1f6b6e34d3432",
   "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=118",
-  "compatsha256": "784d58139cc3bcadaa27839bd88d0bf77b7db3fa272c9017c37e35d19f40d562"
+  "compatsha256": "49e96cf4c6f1a592d1f4c23c7e0f4ac4be6bd9c7a2316c3b953ae57a3201b22c"
 }
