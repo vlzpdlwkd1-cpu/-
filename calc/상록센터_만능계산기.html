@@ -3499,11 +3499,52 @@
   #page-mbo .mb-res>div.exp b{color:#1F7A4D}
   #page-mbo .mb-res>div.now.warn b{color:var(--coral)}
   #page-mbo .mb-note{margin:0;font-size:9px;line-height:1.45;font-weight:600;color:var(--ink-faint);text-align:center}
-  #page-mbo .mb-acts{display:flex;gap:6px}
-  #page-mbo .mb-acts .btn{height:38px;font-size:11.5px}
+  #page-mbo .mb-acts{display:flex;gap:6px;flex-wrap:wrap}
+  #page-mbo .mb-acts .btn{height:38px;font-size:11.5px;flex:1 1 90px}
+  /* ── v2267 — 내 MBO 항목 추가·수정·삭제 · 기본 항목 숨김 [✕] ─────────────────── */
+  #page-mbo .mb-card[hidden]{display:none!important}
+  #page-mbo .mb-card .phead .mb-del{margin-left:auto;flex:none;width:22px;height:22px;padding:0;border-radius:6px;
+    border:1px solid rgba(30,86,196,.16);background:rgba(255,255,255,.85);color:#7E8DA8;font:inherit;font-size:10px;
+    font-weight:900;line-height:1;cursor:pointer}
+  #page-mbo .mb-card .phead .mb-del:hover{color:#B4472E;border-color:rgba(217,107,67,.4);background:#FFF1EC}
+  #page-mbo .mb-card .phead .side+.mb-del{margin-left:6px}
+  #page-mbo .mb-mine{display:flex;flex-direction:column;gap:7px}
+  #page-mbo .mb-mine-head{display:flex;align-items:center;gap:6px}
+  #page-mbo .mb-mine-head .t{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:var(--ink-dim)}
+  #page-mbo .mb-mine-head .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block}
+  #page-mbo .mb-mine-n{font-size:9.5px;font-weight:800;color:var(--ink-faint)}
+  #page-mbo .mb-add-btn{margin-left:auto;height:30px;padding:0 10px;font-size:11px;font-weight:800}
+  #page-mbo .mb-add-form{display:flex;flex-direction:column;gap:7px;padding:10px 11px;border-radius:12px;
+    background:rgba(255,255,255,.86);border:1px solid var(--accent-line)}
+  #page-mbo .mb-add-form[hidden]{display:none!important}
+  #page-mbo .mb-add-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #page-mbo .mb-add-grid label{display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:800;color:var(--ink-dim);letter-spacing:-.03em}
+  #page-mbo .mb-add-grid label.wide{grid-column:1/-1}
+  #page-mbo .mb-add-grid input{height:31px;font-size:13px;padding:0 8px;border-radius:8px;border:1px solid var(--accent-line);
+    background:#fff;color:var(--ink);font-family:inherit;outline:0;min-width:0}
+  #page-mbo .mb-add-grid input:focus{border-color:#3D7BE0;box-shadow:0 0 0 2px rgba(61,123,224,.16)}
+  #page-mbo .mb-add-err{margin:0;font-size:10.5px;font-weight:800;color:var(--coral)}
+  #page-mbo .mb-add-err[hidden]{display:none!important}
+  #page-mbo .mb-add-acts{display:flex;gap:6px}
+  #page-mbo .mb-add-acts .btn{flex:1 1 0;height:34px;font-size:11.5px}
+  #page-mbo .mb-add-acts .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:800}
+  #page-mbo .mb-mine-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  #page-mbo .mb-mine-empty{margin:0;padding:9px 4px;text-align:center;font-size:10.5px;font-weight:700;color:var(--ink-faint)}
+  #page-mbo .mb-mine-empty[hidden]{display:none!important}
+  #page-mbo .mb-c-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.9fr);gap:6px;margin-top:2px}
+  #page-mbo .mb-c-row label{display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:800;color:var(--ink-dim);letter-spacing:-.03em}
+  #page-mbo .mb-c-row input{height:31px;font-size:12.5px;min-width:0}
+  #page-mbo .mb-c-row .mb-c-unit{font-size:13px}
+  #page-mbo .mb-in2 .mb-c-in{height:31px;font-size:12.5px;min-width:0}
+  #page-mbo .mb-bar{height:7px;border-radius:999px;background:rgba(30,86,196,.12);margin-top:8px;overflow:hidden}
+  #page-mbo .mb-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#3D7BE0,#1D4ED8);transition:width .18s ease}
+  #page-mbo .mb-res>div.need.ok b{color:#1F7A4D}
+  #page-mbo .mb-c-noteout{margin:6px 0 0;font-size:10.5px;line-height:1.4;font-weight:700;color:var(--ink-dim);white-space:pre-wrap;word-break:break-word}
+  #page-mbo .mb-c-noteout[hidden]{display:none!important}
   @media (min-width:760px){
     #page-mbo .mb-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
     #page-mbo .mb-snps{grid-row:span 2}
+    #page-mbo .mb-mine-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
 
   /* ── v2.2.20 — 08 개인 MBO 안의 하위 탭 (🎯 개인 MBO · 📊 SNPS 목표) ──────────────
@@ -6848,6 +6889,14 @@ body.hud-on .hudbar.hb-drag,body.hud-on .hudbar.hb-drag .hb-find{cursor:grabbing
 .hudbar .hb-tm-more{width:21px;padding:0;font-size:10px}
 .hudbar .hb-tm-pre{display:inline-flex;align-items:center;gap:3px;flex:none}
 .hudbar .hb-tm-back{width:20px;padding:0;color:var(--ink-faint)}
+/* v2267 — 타이머 직접 입력(분 1~180) — ⏱ 팝오버 안 숫자 칸 + [시작] */
+.hudbar .hb-tm-in{width:34px;height:20px;padding:0 3px;border-radius:6px;border:1px solid rgba(30,86,196,.22);
+  background:#fff;color:var(--ink);font:inherit;font-size:10px;font-weight:900;text-align:center;
+  -webkit-appearance:none;appearance:none;-moz-appearance:textfield;outline:0}
+.hudbar .hb-tm-in::-webkit-outer-spin-button,.hudbar .hb-tm-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.hudbar .hb-tm-in:focus{border-color:#3D7BE0;box-shadow:0 0 0 2px rgba(61,123,224,.18)}
+.hudbar .hb-tm-go{padding:0 5px}
+.hudbar .hb-tm-go:hover{color:var(--accent);background:var(--accent-soft);border-color:rgba(30,86,196,.3)}
 .hudbar .hb-tm-run{color:#1E56C4;background:#EEF4FF;border-color:rgba(30,86,196,.3);
   font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .hudbar .hb-tm-run .hb-tm-t{font-size:10.3px;font-weight:900;padding:0}
@@ -6927,9 +6976,11 @@ body.hud-on{background:linear-gradient(180deg,#E3F0FF,#CBE2FF)}
 .hudbar .hb-pin{width:21px;padding:0;justify-content:center;font-size:10px;line-height:1;
   color:var(--ink-faint);border-color:#DCE7FA;background:#FFFFFF}
 .hudbar .hb-pin:hover{background:#EAF1FF;color:var(--accent)}
-.hudbar .hb-pin.on{color:#1D4FB6;border-color:#BDD3F3;background:linear-gradient(180deg,#EAF1FF,#DCE9FB);
-  box-shadow:inset 0 1px 0 #FFFFFF}
-.hudbar .hb-pin.on:hover{background:linear-gradient(180deg,#E2EDFF,#D2E2F9)}
+/* v2267 — 항상 위 고정 ON: ↗ 버튼처럼 진한 파란 바탕(#2563EB→#1D4ED8) + 흰 아이콘 — 켜짐이 한눈에 보입니다. */
+.hudbar .hb-pin.on{color:#FFFFFF;border-color:#1E40AF;background:linear-gradient(180deg,#2563EB,#1D4ED8);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.hudbar .hb-pin.on:hover{background:linear-gradient(180deg,#3B74EE,#1E56D6);color:#FFFFFF}
+.hudbar .hb-pin.on span{color:#FFFFFF;filter:drop-shadow(0 1px 0 rgba(0,0,0,.18))}
 /* ── v2241 · 툴팁 ────────────────────────────────────────────────
    · 32px 짜리 위젯 창에서는 CSS 말풍선(data-tip)이 창 영역(SetWindowRgn) 밖이라 잘립니다.
    · 그래서 슬림바에서는 브라우저·OS 가 그리는 진짜 title(툴팁)만 씁니다 — 창 밖에도 뜨고
@@ -7255,8 +7306,10 @@ body.hud-on .hudbar .hb-b svg{width:9px;height:9px}
 body.hud-on .hudbar .hb-gear,body.hud-on .hudbar .hb-pin{width:18px;padding:0;justify-content:center;font-size:9.6px;
   color:#1E4FA8;border-color:#9AC4F8;background:linear-gradient(180deg,#FFFFFF,#F2F8FF)}
 body.hud-on .hudbar .hb-gear:hover,body.hud-on .hudbar .hb-pin:hover{background:#EAF4FF;color:#123E94}
-body.hud-on .hudbar .hb-pin.on{color:#123E94;border-color:#6FA5F1;background:linear-gradient(180deg,#FFFFFF,#E2EFFF)}
-body.hud-on .hudbar .hb-pin.on:hover{background:linear-gradient(180deg,#FFFFFF,#D7E8FF)}
+/* v2267 — 항상 위 고정 ON(파스텔 바 위에서도): 진한 파란 바탕 + 흰 아이콘 */
+body.hud-on .hudbar .hb-pin.on{color:#FFFFFF;border-color:#1E40AF;background:linear-gradient(180deg,#2563EB,#1D4ED8);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+body.hud-on .hudbar .hb-pin.on:hover{background:linear-gradient(180deg,#3B74EE,#1E56D6);color:#FFFFFF}
 body.hud-on .hudbar .hb-win{width:16px;padding:0;justify-content:center;color:#3A5C99;border-color:#9AC4F8;
   background:rgba(255,255,255,.8)}
 body.hud-on .hudbar .hb-win:hover{background:#FFFFFF;color:#123E94}
@@ -7279,6 +7332,9 @@ body.hud-on .hudbar .hb-tm-chip,body.hud-on .hudbar .hb-tm-run,body.hud-on .hudb
   font-size:9.4px;border-radius:6px;border-color:#8FBCF6;background:rgba(255,255,255,.95);color:#24457F}
 body.hud-on .hudbar .hb-tm-more{width:18px;padding:0;font-size:9.4px}
 body.hud-on .hudbar .hb-tm-back{width:17px;padding:0}
+body.hud-on .hudbar .hb-tm-in{height:17px;width:32px;font-size:9.4px;border-color:#8FBCF6;border-radius:6px;color:#123E94}
+body.hud-on .hudbar .hb-tm-in:focus{border-color:#3D7BE0;box-shadow:0 0 0 2px rgba(61,123,224,.18)}
+body.hud-on .hudbar .hb-tm-go{padding:0 5px;color:#123E94;background:linear-gradient(180deg,#FFFFFF,#EAF3FF);border-color:#6FA5F1}
 body.hud-on .hudbar .hb-tm-run{padding:0 5px;color:#123E94;background:#FFFFFF;border-color:#5C97EE;
   box-shadow:inset 0 1px 0 #FFF}
 body.hud-on .hudbar .hb-tm-run .hb-tm-t{font-size:9.8px}
@@ -11077,7 +11133,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2266';
+  var VER = 'v2267';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -11238,6 +11294,9 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
       <span class="hb-tm-pre" id="hbTmPre" hidden>
         <button class="hb-tm-chip" type="button" data-tm="300" title="5분 타이머 시작">5m</button>
         <button class="hb-tm-chip" type="button" data-tm="1800" title="30분 타이머 시작">30m</button>
+        <!-- v2267 — 직접 입력(분 1~180) → [시작] 또는 Enter. 네이티브 바 20m▾ 메뉴의 직접 입력과 같은 기능 -->
+        <input class="hb-tm-in" id="hbTmMin" type="number" inputmode="numeric" min="1" max="180" step="1" placeholder="분" aria-label="타이머 직접 입력 (1~180분)" title="직접 입력할 분 (1~180) — Enter 또는 [시작]">
+        <button class="hb-tm-chip hb-tm-go" type="button" id="hbTmGo" title="입력한 분으로 타이머 시작" aria-label="입력한 분으로 타이머 시작">시작</button>
         <button class="hb-tm-chip hb-tm-back" type="button" id="hbTmBack" aria-label="처음 칩으로" title="처음 칩으로">←</button>
       </span>
       <button class="hb-tm-run" type="button" id="hbTmRun" hidden aria-live="off" title="누르면 일시정지 · 다시 누르면 이어서 · 우클릭(또는 ✕)은 취소">
@@ -11280,7 +11339,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
          · 런처 v118 의 POST /win/resize {width, height, dpr, final} 를 씁니다(끄는 동안 40ms 간격).
          · 창 왼쪽·위는 그대로라 바가 흔들리지 않고, 손을 떼면 그 폭이 '내 폭'으로 저장됩니다.
          · 브라우저·옛 런처에서는 숨깁니다(눌러도 창을 못 바꾸는 단추를 보여 주지 않음). -->
-    <button class="hb-grip" type="button" id="hbGrip" hidden aria-label="슬림바 폭 조절 — 오른쪽으로 끌면 넓어집니다" title="잡고 오른쪽으로 끌면 바가 넓어집니다 (더블클릭: 570px)" data-tip="폭 조절 — 끌기" data-tip-align="end"><span aria-hidden="true"></span></button>
+    <button class="hb-grip" type="button" id="hbGrip" hidden aria-label="슬림바 폭 조절 — 오른쪽으로 끌면 넓어집니다" title="잡고 오른쪽으로 끌면 바가 넓어집니다 (더블클릭: 940px)" data-tip="폭 조절 — 끌기" data-tip-align="end"><span aria-hidden="true"></span></button>
   </header>
   <!-- v2235 · 슬림바 결과 패널(#hudDrop) — 한 줄 바는 그대로 두고 **바로 아래에만** 펼쳐집니다.
        · 모델명(s928)을 넣고 Enter → 이 안에 그 기종의 부품별 수리비가 바로 뜹니다(창은 아래로만 늘어남).
@@ -11304,7 +11363,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   <div class="oldlv" id="oldLvBar" role="status" hidden>
     <span class="oldlv-badge" id="oldLvBadge">구버전</span>
     <span class="oldlv-tx">새 위젯(한 줄 슬림바·자동 업데이트)을 쓰려면 한 번만 다시 받아 실행해 주세요</span>
-    <a class="oldlv-go" id="oldLvGo" href="https://vlzpdlwkd1-cpu.github.io/-/calc/download.html?v=132" target="_blank" rel="noopener"><span aria-hidden="true">⬇</span> 바로 받기</a>
+    <a class="oldlv-go" id="oldLvGo" href="https://vlzpdlwkd1-cpu.github.io/-/calc/download.html?v=133" target="_blank" rel="noopener"><span aria-hidden="true">⬇</span> 바로 받기</a>
     <button class="oldlv-x" id="oldLvClose" type="button">닫기</button>
   </div>
   <!-- v2219 — 머리는 핵심만 남기고(앱 정보 · 미니창 · ⚡퀵뷰 · 검색 · 새로고침)
@@ -11498,16 +11557,16 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         <section class="tm-sec">
           <div class="tm-sec-h">
             <b>가로 폭</b>
-            <span class="tm-n" id="hcWv">570px</span>
+            <span class="tm-n" id="hcWv">940px</span>
             <span class="tm-hint">520 ~ 1600px · PC 창 폭도 같이 · 바 오른쪽 끝을 끌어도 됩니다</span>
           </div>
           <div class="hc-w">
-            <input type="range" id="hcW" min="520" max="1600" step="10" value="570" aria-label="슬림바 가로 폭">
+            <input type="range" id="hcW" min="520" max="1600" step="10" value="940" aria-label="슬림바 가로 폭">
             <div class="hc-presets">
               <button class="hc-pre" type="button" data-w="520">520</button>
-              <button class="hc-pre on" type="button" data-w="570">570 기본</button>
               <button class="hc-pre" type="button" data-w="650">650</button>
-              <button class="hc-pre" type="button" data-w="840">840 넓게</button>
+              <button class="hc-pre on" type="button" data-w="940">940 기본</button>
+              <button class="hc-pre" type="button" data-w="1180">1180 넓게</button>
             </div>
           </div>
         </section>
@@ -14110,8 +14169,8 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
       <div class="mb-grid" id="mboGrid">
         <!-- 01 SNPS -->
-        <section class="panel mb-card mb-snps">
-          <div class="phead"><span class="no">01</span><h2>SNPS</h2><span class="side">엔지니어 25 · 서비스 25 · 재구매 50</span></div>
+        <section class="panel mb-card mb-snps" data-mbcard="snps">
+          <div class="phead"><span class="no">01</span><h2>SNPS</h2><span class="side">엔지니어 25 · 서비스 25 · 재구매 50</span><button class="mb-del" type="button" data-mbdel="snps" title="SNPS 기본 항목 숨기기" aria-label="SNPS 기본 항목 숨기기">✕</button></div>
           <div class="mb-tbl" id="mbSnps">
             <div class="mb-row head"><span class="mb-lab">구분</span><span>엔지니어</span><span>서비스</span><span>재구매</span></div>
             <div class="mb-row"><span class="mb-lab">9~10점</span>
@@ -14146,8 +14205,8 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         </section>
 
         <!-- 02 재서비스 -->
-        <section class="panel mb-card">
-          <div class="phead"><span class="no">02</span><h2>재서비스</h2><span class="side">목표 이하</span></div>
+        <section class="panel mb-card" data-mbcard="rej">
+          <div class="phead"><span class="no">02</span><h2>재서비스</h2><span class="side">목표 이하</span><button class="mb-del" type="button" data-mbdel="rej" title="재서비스 기본 항목 숨기기" aria-label="재서비스 기본 항목 숨기기">✕</button></div>
           <div class="mb-goal">
             <label for="mbRejTarget">목표</label>
             <input class="tgt" id="mbRejTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tRej" aria-label="재서비스 목표 비율">
@@ -14165,8 +14224,8 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         </section>
 
         <!-- 03 신속수리율 · 일반 -->
-        <section class="panel mb-card">
-          <div class="phead"><span class="no">03</span><h2>신속수리율 일반</h2><span class="side">목표 이상</span></div>
+        <section class="panel mb-card" data-mbcard="gen">
+          <div class="phead"><span class="no">03</span><h2>신속수리율 일반</h2><span class="side">목표 이상</span><button class="mb-del" type="button" data-mbdel="gen" title="신속수리율 일반 기본 항목 숨기기" aria-label="신속수리율 일반 기본 항목 숨기기">✕</button></div>
           <div class="mb-goal">
             <label for="mbGenTarget">목표</label>
             <input class="tgt" id="mbGenTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tGen" aria-label="신속수리율 일반 목표">
@@ -14184,8 +14243,8 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         </section>
 
         <!-- 04 신속수리율 · 단품 -->
-        <section class="panel mb-card">
-          <div class="phead"><span class="no">04</span><h2>신속수리율 단품</h2><span class="side">목표 이상</span></div>
+        <section class="panel mb-card" data-mbcard="sgl">
+          <div class="phead"><span class="no">04</span><h2>신속수리율 단품</h2><span class="side">목표 이상</span><button class="mb-del" type="button" data-mbdel="sgl" title="신속수리율 단품 기본 항목 숨기기" aria-label="신속수리율 단품 기본 항목 숨기기">✕</button></div>
           <div class="mb-goal">
             <label for="mbSglTarget">목표</label>
             <input class="tgt" id="mbSglTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tSgl" aria-label="신속수리율 단품 목표">
@@ -14203,8 +14262,8 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         </section>
 
         <!-- 05 신속수리율 · 총건 -->
-        <section class="panel mb-card">
-          <div class="phead"><span class="no">05</span><h2>신속수리율 총건</h2><span class="side">일반 + 단품</span></div>
+        <section class="panel mb-card" data-mbcard="all">
+          <div class="phead"><span class="no">05</span><h2>신속수리율 총건</h2><span class="side">일반 + 단품</span><button class="mb-del" type="button" data-mbdel="all" title="신속수리율 총건 기본 항목 숨기기" aria-label="신속수리율 총건 기본 항목 숨기기">✕</button></div>
           <div class="mb-goal">
             <label for="mbAllTarget">목표</label>
             <input class="tgt" id="mbAllTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tAll" aria-label="신속수리율 총건 목표">
@@ -14222,10 +14281,37 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         </section>
       </div>
 
+      <!-- v2267 — 내 MBO 항목: 항목명 · 목표 수치 · 단위 · 현재 수치를 직접 입력해 추가/수정/삭제.
+           · 추가·수정·삭제 내역은 이 브라우저에 저장됩니다(sangrokMboCustom.v1 · sangrokMboHidden.v1).
+           · 기본 5개 항목의 [✕] 는 숨김 — 아래 [항목 초기화(기본 복원)] 로 언제든 되돌립니다. -->
+      <section class="mb-mine" id="mbMine" aria-label="내가 추가한 MBO 항목">
+        <header class="mb-mine-head">
+          <div class="t"><span class="dot"></span>내 MBO 항목 <span class="mb-mine-n" id="mbMineN">0개</span></div>
+          <button class="btn mb-add-btn" type="button" id="mbAddBtn" aria-expanded="false" aria-controls="mbAddForm">＋ 항목 추가</button>
+        </header>
+        <form class="mb-add-form" id="mbAddForm" hidden autocomplete="off" aria-label="새 MBO 항목 추가">
+          <div class="mb-add-grid">
+            <label for="mbAddName">항목명<input id="mbAddName" type="text" maxlength="40" placeholder="예: 고객 만족도 향상" required></label>
+            <label for="mbAddGoal">목표 수치<input id="mbAddGoal" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 95"></label>
+            <label for="mbAddUnit">단위<input id="mbAddUnit" type="text" maxlength="10" placeholder="예: % · 건 · 점"></label>
+            <label for="mbAddCur">현재 수치<input id="mbAddCur" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
+            <label class="wide" for="mbAddNote">목표 메모 (선택)<input id="mbAddNote" type="text" maxlength="60" placeholder="예: 12월 말까지 달성"></label>
+          </div>
+          <p class="mb-add-err" id="mbAddErr" role="alert" hidden></p>
+          <div class="mb-add-acts">
+            <button class="btn primary" type="submit" id="mbAddSave">추가</button>
+            <button class="btn" type="button" id="mbAddCancel">취소</button>
+          </div>
+        </form>
+        <div class="mb-mine-grid" id="mbMineGrid"></div>
+        <p class="mb-mine-empty" id="mbMineEmpty">아직 추가한 항목이 없습니다 — [＋ 항목 추가]로 내 목표를 직접 만들어 보세요.</p>
+      </section>
+
       <p class="mb-note">※ 엑셀 「MBO 관리 시트.xlsx」 수식 그대로 · 목표치는 센터·개인마다 달라 직접 수정하면 이 브라우저에 저장됩니다.</p>
       <div class="mb-acts">
         <button class="btn" type="button" id="mbResetCounts">건수만 초기화</button>
         <button class="btn" type="button" id="mbResetTargets">목표치 초기화</button>
+        <button class="btn" type="button" id="mbResetItems">항목 초기화(기본 복원)</button>
       </div>
     </div>
 
@@ -14782,7 +14868,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2266</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2267</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -14974,7 +15060,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2266';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2267';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -14985,13 +15071,15 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.66 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.67 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🚫 <b>미니 ↔ 슬림바 경합 차단</b> — ⚡퀵뷰·복원 전환 직후 3초 동안 자동 <b>mode:hud</b> 재동기화를 런처가 거절(<b>ignored:true</b>) · 웹은 먼저 hud-on·hud-native·hud-panel 클래스를 벗기고 120ms hud-poll 을 즉시 멈춘 뒤 5초간 자동 hud 요청을 막습니다(사용자가 직접 누른 [▬ 슬림바] 는 force:true 로 통과)',
-    '🪟 <b>흰 빈 창 원천 제거</b> — SW_HIDE 대신 <b>WS_EX_LAYERED + WS_EX_TRANSPARENT + WS_EX_TOOLWINDOW</b> · SetLayeredWindowAttributes(Alpha=0 · 투명 + 클릭 통과 + 작업표시줄 숨김)로 숨기고, 다시 띄울 때 Alpha=255 로 되돌려 GPU 백버퍼를 살린 채 0.001초 만에 선명하게 표시 · 0.8초 감시는 보임이 아니라 알파로 판정',
-    '🧩 <b>Edge 프로세스 중복 방지 락</b> — Start-EdgeApp · Start-CalcWindow 앞에 살아 있는 hWnd 가 있으면 새 프로세스를 절대 띄우지 않고 기존 창만 사용(edgeStartingUntil)',
-    '🏷️ <b>런처 v132</b> · 웹 v2.2.66(v2266) — 슬림바 780 CSS px · 아래 Edge 패널 일체형 · ⚡퀵뷰 미니창 + 퀵뷰 모드 그대로'
+    '📏 <b>슬림바 가로 폭 940 CSS px</b> — 늘어난 160px 전부 검색창으로 · 왼쪽 단추 + 오른쪽 아이콘 + 검색창 최소 100px 를 합산한 필요 폭을 <b>HudBarForm.MinimumSize</b> 로 잠가 어떤 폭에서도 ✕ 등 오른쪽 끝이 바 밖으로 잘리지 않습니다',
+    '⚡ <b>퀵뷰가 3초 뒤 슬림바로 돌아가던 문제 완전 차단</b> — <b>hudUserLeft</b> 영구 잠금(force:true 만 통과 · reason user-left-hud) · hud-poll 액션에 빠져 있던 miniqv 수정 · 퀵뷰가 준비 전이면 재시도해 반드시 열립니다',
+    '⏳ <b>타이머 직접 입력</b> — 네이티브 20m▾ 단추(또는 쉬는 중 ⏳ 라벨) → 10m · 20m · +5m · +10m · 직접 입력(1~180분) · 리셋 메뉴 · 웹 ⏱ 팝오버에도 직접 입력 칸 + [시작] · Enter',
+    '📌 <b>항상 위 고정 ON</b> — 진한 파란 바탕(#2563EB→#1D4ED8) + 흰 아이콘으로 켜짐이 한눈에 보입니다',
+    '🎯 <b>개인 MBO 내 항목 추가·삭제</b> — 항목명 · 목표 수치 · 단위 · 현재 수치를 넣어 내 MBO 카드 추가 · 기본 항목 숨김 · [항목 초기화(기본 복원)] · 이 브라우저 localStorage 에 저장',
+    '🏷️ <b>런처 v133</b> · 웹 v2.2.67(v2267) — 평문 내장형 .bat · Trellix 우회 유지'
   ];
 
   (function fillNew(){
@@ -19890,6 +19978,16 @@ var qrcode = function() {
         /win/drag-start 를 보냅니다(중복 mousedown 없음 — pointer 이벤트 하나만 씀).
      ③ 런처 v128 — Hide-Calc 에서 Set-CalcWindowRgn -on $false (영역 원복) 제거 → DWM 흰 사각형 잔상 없음.
         Show-Calc 로 다시 열 때 hudOn 이면 영역·핫키·항상 위 재적용. 캡션·테두리 색도 #E3F0FF 파스텔. */
+/* ── v2267 · 런처 v133 — 폭 940px · ⚡퀵뷰 영구 잠금 · 타이머 직접 입력 · 📌 진한 파랑
+     승규 님 12-18 실기 사진(`camera-a9f8…` 696 CSS px 잘림) · 로그(`camera-3d88…` 3초 뒤 hud 복귀) · 사용자 지시 `#64551`:
+     ① 기본 가로 폭 780 → **940 CSS px**(늘어난 160px 전부 검색창 flex) · 저장 폭이 920 미만이면 1회 940(wm940).
+     ② ⚡퀵뷰 뒤 3초 잠금이 풀리자 자동 hud 로 되돌아가던 문제 — window.__hudUserLeft 영구 표식.
+        openMiniQuickViewFromLauncher · leaveHudLocal · restore · gear 뒤에는 [▬ 슬림바](force) 없이는
+        enter()·askLauncher('hud') 자동 진입이 절대 일어나지 않습니다(blockAutoHud(60000) + 영구 플래그).
+        window.__qv.open() 이 아직 준비 전이면 100ms 간격으로 최대 30회 재시도해 반드시 엽니다.
+     ③ ⏳ 타이머 직접 입력 — #hbTmMore(⏱) 팝오버 안에 '직접 입력(1~180분)' 칸 + [시작] · Enter.
+        네이티브 바의 timerSet 액션도 받아 웹 타이머를 그 분으로 시작합니다.
+     ④ 📌 항상 위 ON — 진한 파란 바탕(#2563EB→#1D4ED8) + 흰 아이콘(app.css). */
 (function(){
   var bar = document.getElementById('hudBar');
   var toggle = document.getElementById('hudToggle');
@@ -19913,15 +20011,15 @@ var qrcode = function() {
      [📌] 는 '런처를 올리면 쓸 수 있다'는 안내만 합니다(바 자체는 그대로 동작합니다). */
   var TOP_MIN   = 111;
   var MINI_MAX_W = 440;                   /* 이보다 좁았으면 원복도 미니창으로 */
-  /* v2259 — 570px(eZone `[모바일상록센터]…[백승규]` 줄에 딱 맞는 폭) · 상한 1600 그대로 */
-  var W_MIN = 520, W_MAX = 1600, W_DEF = 570;
+  /* v2267 — 940px(승규 님 `#64551` "검색창 더 넓게 940 CSS px" · eZone 긴급메시지 앞까지 공간 충분) · 상한 1600 그대로 */
+  var W_MIN = 520, W_MAX = 1600, W_DEF = 940;
   var UW_MIN = 320, UW_MAX = 1600;             /* v2237 — 사용자가 마지막으로 맞춰 둔 바 폭 범위(재는 값) */
-  /* v2259 — 기본 폭은 화면을 보고 정합니다: 화면폭의 40%, 상한 570 · 하한 520. */
+  /* v2267 — 기본 폭은 화면을 보고 정합니다: 화면폭−40, 상한 940 · 하한 760. */
   function defWidth(){
     var aw = 0;
     try{ aw = Math.round(Number(window.screen && window.screen.availWidth) || 0); }catch(e){ aw = 0; }
     if(!aw) aw = 1280;
-    return Math.round(Math.min(570, Math.max(520, Math.round(aw * 0.40))));
+    return Math.round(Math.max(760, Math.min(940, aw - 40)));
   }
   W_DEF = defWidth();
 
@@ -19943,7 +20041,7 @@ var qrcode = function() {
   var CFG_WV = 3;
   /* v2254 — wm840: '1100 시절' 저장값을 한 번 840 으로 맞췄다는 표식(그 뒤에는 사용자가 고른 폭을 그대로) */
   /* v2255 — wm700: '840 시절' 저장값을 한 번 700 으로 맞췄다는 표식(그 뒤에는 사용자가 고른 폭을 그대로) */
-  var DEF = { showDl: false, showMemo: false, timer: true, btns: ['qv', 'gs', 'memo'], width: W_DEF, userW: 0, start: false, top: true, wv: CFG_WV, wm: true, wm840: true, wm700: true, wm580: true, wm650: true, wm570: true, wm780: true };
+  var DEF = { showDl: false, showMemo: false, timer: true, btns: ['qv', 'gs', 'memo'], width: W_DEF, userW: 0, start: false, top: true, wv: CFG_WV, wm: true, wm840: true, wm700: true, wm580: true, wm650: true, wm570: true, wm780: true, wm940: true };
   /* 단추 id — data-hb 값과 마크업 id 의 짝 (BTN_BY 는 설정을 읽기 전에 먼저 채웁니다) */
   var DOM_ID = {
     qv: 'hbQv', gs: 'hbGs', memo: 'hbMemoBtn', calc: 'hbCalc', timer: 'hbTimer',
@@ -20015,6 +20113,8 @@ var qrcode = function() {
   var lastHudAskAt = 0, hudGuardT = 0, shrinkBusy = false;
   /* v2266 — 미니↔hud 경합 차단: 전환 직후 5초 동안 어떤 경로로도 자동 askLauncher('hud') 를 보내지 않습니다. */
   var suppressAutoHudUntil = 0;
+  /* v2267 — 슬림바를 직접 나갔다는 영구 표식 — [▬ 슬림바] 등 명시적 force 전에는 자동 hud 진입 0 */
+  try{ if(typeof window.__hudUserLeft !== 'boolean') window.__hudUserLeft = false; }catch(e){}
   var f2Timer = 0, f2Busy = false, f2FocusBurst = 0;
   /* v2252 — 오른쪽 끝 끌어 넓히기 상태 */
   var rsDrag = null, rsT = 0, rsWant = 0, rsLast = 0;
@@ -20059,7 +20159,9 @@ var qrcode = function() {
       /* v2259 — 570 세대 표식. 저장값이 600 초과이거나 500 미만이면 한 번 570 으로 맞춥니다. */
       wm570: (o.wm570 === true),
       /* v2265 — 런처 v131 네이티브 바 기본 폭 720 → 780(검색창 +60px). 720 저장값은 한 번 780 으로. */
-      wm780: (o.wm780 === true)
+      wm780: (o.wm780 === true),
+      /* v2267 — 런처 v133 네이티브 바 기본 폭 780 → 940(검색창 +160px). 920 미만 저장값은 한 번 940 으로. */
+      wm940: (o.wm940 === true)
     };
     if(!isFinite(c.width)) c.width = W_DEF;
     if(!isFinite(c.userW)) c.userW = 0;
@@ -20187,6 +20289,20 @@ var qrcode = function() {
       }
     }
     c.wm780 = true;
+    /* v2267 — 기본 폭이 780 → 940 CSS px 로 넓어졌습니다(승규 님 `#64551` "검색창 더 넓게 940 CSS px").
+       · 저장 폭(width·userW)이 920 미만이면 **한 번만** 940 으로 맞춥니다(wm940).
+       · 920 이상(사용자가 손잡이로 넓혀 둔 폭)은 그 선택을 그대로 지키고, wm940 이 선 뒤엔 두 번 다시 건드리지 않습니다. */
+    if(raw && typeof raw === 'object' && !c.wm940){
+      var b94 = false;
+      if(isFinite(c.width) && c.width < 920){ c.width = 940; b94 = true; }
+      if(isFinite(c.userW) && c.userW > 0 && c.userW < 920){ c.userW = 940; b94 = true; }
+      c.wm940 = true;
+      try{ localStorage.setItem(CFG_KEY, JSON.stringify(c)); }catch(e){}
+      if(b94 && window.console && console.info){
+        console.info('[hud] 슬림바 폭을 940px 로 한 번 맞췄습니다(780 세대 저장값)');
+      }
+    }
+    c.wm940 = true;
     c.wv = CFG_WV;
     return c;
   }
@@ -20587,8 +20703,10 @@ var qrcode = function() {
   /* v2266 — 미니↔hud 경합 차단 — HUD 표시 클래스 3종(hud-on·hud-native·hud-panel)을 가장 먼저 벗기고
      120ms hud-poll 타이머를 즉시 clearInterval 중단하며, suppressAutoHudUntil = Date.now() + 5000 으로
      전환 직후 5초간 어떤 경로로도 자동 askLauncher('hud') 가 나가지 않게 막습니다. */
-  function autoHudBlocked(){ return !!(suppressAutoHudUntil && Date.now() < suppressAutoHudUntil); }
+  function autoHudBlocked(){ return !!(window.__hudUserLeft || (suppressAutoHudUntil && Date.now() < suppressAutoHudUntil)); }
   function blockAutoHud(ms){ suppressAutoHudUntil = Date.now() + (ms || 5000); return suppressAutoHudUntil; }
+  /* v2267 — 사용자가 슬림바를 직접 나감(영구) + 60초 시간 차단을 함께 겁니다 */
+  function userLeftHud(){ window.__hudUserLeft = true; blockAutoHud(60000); return true; }
   function dropHudNow(){
     try{ document.body.classList.remove('hud-on'); }catch(e){}
     try{ document.body.classList.remove('hud-native'); }catch(e){}
@@ -20707,6 +20825,8 @@ var qrcode = function() {
     }
     if(t === 'find'){ runNativeFind(String(a.q || '')); return; }
     if(t === 'timerAdd'){ nativeTimerAdd(parseInt(a.sec, 10) || 600); return; }
+    /* v2267 — 네이티브 타이머 직접 입력(분) → 웹 타이머도 그 분으로 새로 시작 */
+    if(t === 'timerSet'){ tmBegin(parseInt(a.sec, 10) || 600); nativeTimerTouch(); return; }
     if(t === 'timerPause'){ tmPause(); nativeTimerTouch(); return; }
     if(t === 'timerResume'){ tmResume(); nativeTimerTouch(); return; }
     if(t === 'timerReset'){ if(TMR.state !== 'idle') tmClear(); nativeTimerTouch(); return; }
@@ -20719,31 +20839,47 @@ var qrcode = function() {
      · 네이티브 바 [⚡퀵뷰] 는 아래 패널이 아니라 '미니창 + 현장 퀵 뷰(qvPanel · 감열 출력 포함)' 로 전환.
      · 이미 뜬 창이면 hud-poll 액션 miniqv, X 로 닫아 새 창이면 /win/state 의 quickview:true 로 들어옵니다.
      · HUD 상태를 벗고(next=미니창 화면) 잠깐 뒤 현장 퀵 뷰 패널을 엽니다. */
-  var miniQvAt = 0;
+  var miniQvAt = 0, qvOpenT = 0;
+  /* v2267 — window.__qv.open() 이 아직 준비 전이면 100ms 간격으로 최대 30회(3초) 재시도해 반드시 엽니다. */
+  function openQvReliably(){
+    var tries = 0;
+    if(qvOpenT){ clearTimeout(qvOpenT); qvOpenT = 0; }
+    function isQvOpen(){ try{ return !!(window.__qv && window.__qv.isOpen && window.__qv.isOpen()); }catch(e){ return false; } }
+    function step(){
+      qvOpenT = 0;
+      if(isOn()) return;                 /* 그새 슬림바로 돌아왔으면 열지 않음 */
+      if(isQvOpen()) return;
+      try{
+        if(window.__qv && window.__qv.open){ window.__qv.open(); }
+        else { var qb = document.getElementById('qvTopBtn'); if(qb) qb.click(); }
+      }catch(e){}
+      if(isQvOpen()) return;
+      if(++tries < 30) qvOpenT = setTimeout(step, 100);
+    }
+    setTimeout(step, 150);
+  }
   function openMiniQuickViewFromLauncher(){
     var now = Date.now();
     if(miniQvAt && (now - miniQvAt) < 800) return;
     miniQvAt = now;
-    /* v2266 — 가장 먼저 HUD 클래스 3종 제거 · 120ms hud-poll 즉시 중단 · 5초 자동 hud 요청 차단(미니↔hud 경합 차단) */
+    /* v2267 — 슬림바를 직접 나갔다 — 영구 표식 + 60초 차단. [▬ 슬림바](force) 전에는 자동 hud 진입 0. */
+    userLeftHud();
+    /* v2266 — 가장 먼저 HUD 클래스 3종 제거 · 120ms hud-poll 즉시 중단 · 자동 hud 요청 차단(미니↔hud 경합 차단) */
     try{ document.body.classList.remove('hud-on'); }catch(e){}
     try{ document.body.classList.remove('hud-native'); }catch(e){}
     try{ document.body.classList.remove('hud-panel'); }catch(e){}
     try{ document.documentElement.classList.remove('hud-on'); }catch(e){}
     stopNativePoll();
-    blockAutoHud(5000);
     try{ leaveHudLocal(); }catch(e){}
     prevMode = 'mini';
-    setTimeout(function(){
-      if(isOn()) return;
-      try{
-        if(window.__qv && window.__qv.open){ window.__qv.open(); }
-        else { var qb = document.getElementById('qvTopBtn'); if(qb) qb.click(); }
-      }catch(e){}
-    }, 150);
+    openQvReliably();
   }
   function leaveHudLocal(){
+    /* v2267 — 슬림바를 직접 나감 — 영구 표식(window.__hudUserLeft) + 60초 차단 */
+    userLeftHud();
     /* v2266 — 가장 먼저: hud-on · hud-native · hud-panel 제거 + pollHudNative 120ms 폴 즉시 clearInterval + 5초 자동 hud 차단 */
     dropHudNow();
+    blockAutoHud(60000);
     cancelHudWork();
     on = false;
     tempOn = false;
@@ -20762,19 +20898,22 @@ var qrcode = function() {
     disableNativeLocal();
   }
   function nativeGear(){
+    userLeftHud();
     leaveHudLocal();
     setTimeout(function(){
       try{ if(typeof openCfgSafe === 'function') openCfgSafe(true); else openCfgFromBar(); }catch(e){}
     }, 80);
   }
   function nativeRestore(){
-    /* v2266 — restore 액션: 가장 먼저 HUD 클래스 3종 제거 · 120ms 폴 즉시 중단 · 5초 자동 hud 요청 차단 */
+    /* v2267 — restore 액션: 슬림바를 직접 나갔다는 영구 표식 + 60초 차단 */
+    userLeftHud();
+    /* v2266 — restore 액션: 가장 먼저 HUD 클래스 3종 제거 · 120ms 폴 즉시 중단 · 자동 hud 요청 차단 */
     try{ document.body.classList.remove('hud-on'); }catch(e){}
     try{ document.body.classList.remove('hud-native'); }catch(e){}
     try{ document.body.classList.remove('hud-panel'); }catch(e){}
     try{ document.documentElement.classList.remove('hud-on'); }catch(e){}
     stopNativePoll();
-    blockAutoHud(5000);
+    blockAutoHud(60000);
     leaveHudLocal();
     prevMode = 'mini';
   }
@@ -20786,8 +20925,9 @@ var qrcode = function() {
     return new Promise(function(resolve){
       if(!window.fetch){ resolve(null); return; }
       /* v2266 — 전환 직후 5초간 자동 hud 요청 금지(명시적 사용자 요청 force 만 통과) — 미니↔hud 경합 차단 */
+      /* v2267 — window.__hudUserLeft 가 선 뒤에는 force 없이 절대 hud 로 돌아가지 않습니다(영구 잠금). */
       if(mode === 'hud' && !force && autoHudBlocked()){ resolve(null); return; }
-      if(mode === 'hud' && force) suppressAutoHudUntil = 0;
+      if(mode === 'hud' && force){ window.__hudUserLeft = false; suppressAutoHudUntil = 0; }   /* v2267 — [▬ 슬림바] 직접 클릭만 잠금 해제 */
       /* v2243 — 한 번에 한 요청만: 아직 응답을 기다리는 지난 창 요청은 즉시 끊습니다(마지막 것이 이깁니다) */
       if(modeCtrl){ try{ modeCtrl.abort(); }catch(e){} modeCtrl = null; }
       var gen = hudGen;
@@ -20890,6 +21030,8 @@ var qrcode = function() {
      그래서 그때는 창을 줄이지 않고 안내만 합니다(위젯이 없으면 — 폰·브라우저 — 그대로 켭니다). ── */
   function enter(keepPrev, force){
     if(on || entering) return;
+    /* v2267 — 사용자가 슬림바를 직접 나간 뒤(window.__hudUserLeft)에는 [▬ 슬림바] 등 명시적 force 없이는 자동 진입 금지 */
+    if(window.__hudUserLeft && !force) return;
     /* v2243 — 새 세대: 지난 되맞춤·대기 중 요청·이어 열기 타이머를 모두 취소합니다 */
     var gen = cancelHudWork();
     entering = true;
@@ -23500,6 +23642,34 @@ var qrcode = function() {
         });
       }
     }
+    /* v2267 — 직접 입력(분 1~180): #hbTmMore 팝오버 안의 숫자 칸 + [시작] · Enter */
+    var tmMin = document.getElementById('hbTmMin');
+    var tmGo = document.getElementById('hbTmGo');
+    function startCustomMin(){
+      if(!tmMin) return;
+      var v = parseInt(String(tmMin.value || '').replace(/[^\d]/g, ''), 10);
+      if(!isFinite(v) || v < 1) v = 1;
+      if(v > 180) v = 180;
+      tmMin.value = String(v);
+      tmBegin(v * 60);
+      try{ tmMin.blur(); }catch(e){}
+      layout();
+    }
+    if(tmGo) tmGo.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      startCustomMin();
+    });
+    if(tmMin){
+      tmMin.addEventListener('click', function(e){ e.stopPropagation(); });
+      tmMin.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); e.stopPropagation(); startCustomMin(); }
+        else if(e.key === 'Escape' || e.keyCode === 27){ e.preventDefault(); e.stopPropagation(); tmPre = false; paintTm(); layout(); }
+      });
+      tmMin.addEventListener('input', function(){
+        var raw = String(tmMin.value || '').replace(/[^\d]/g, '').slice(0, 3);
+        if(raw !== tmMin.value) tmMin.value = raw;
+      });
+    }
   })();
 
   /* 창 폭이 바뀌면 이름표 접기/펴기를 다시 계산(켜 둔 바는 그대로)
@@ -23615,7 +23785,8 @@ var qrcode = function() {
     /* v2263 — 네이티브 슬림바(HudBarForm) 확인·검증용 */
     native: function(){ return { on: nativeOn, poll: !!nativePollT, cls: document.body.className,
       timerAt: nativeTimerAt, panelPosted: lastPanelPosted, syncPosted: lastSyncPosted,
-      suppressUntil: suppressAutoHudUntil, suppressed: autoHudBlocked() }; },
+      suppressUntil: suppressAutoHudUntil, suppressed: autoHudBlocked(),
+      userLeft: !!window.__hudUserLeft }; },
     nativeAction: handleNativeAction,
     panelSync: syncFromLauncher,
     usimHome: openUsimHomeDrop,
@@ -23867,6 +24038,9 @@ var qrcode = function() {
   page.addEventListener('input', function(e){
     var el = e.target;
     if(!el || !el.getAttribute) return;
+    /* v2267 — 내가 추가한 MBO 항목의 입력칸(항목명·목표·단위·현재·메모) */
+    var cf = el.getAttribute('data-cf');
+    if(cf){ onCustomFieldInput(el, cf); return; }
     var mk = el.getAttribute('data-mb');
     if(mk){
       var raw = String(el.value).replace(/[^\d]/g, '');
@@ -23889,6 +24063,8 @@ var qrcode = function() {
   page.addEventListener('blur', function(e){
     var el = e.target;
     if(!el || !el.getAttribute) return;
+    var cf = el.getAttribute('data-cf');
+    if(cf){ onCustomFieldBlur(el, cf); return; }
     var mk = el.getAttribute('data-mb');
     if(mk){ if(String(el.value) === ''){ el.value = '0'; st[mk] = 0; render(); writeStore(); } return; }
     var tk = el.getAttribute('data-tgt');
@@ -23911,6 +24087,304 @@ var qrcode = function() {
     if(!window.confirm('목표치를 기본값(SNPS ' + n2(DEF.tSnps) + ' · 재서비스 ' + n2(DEF.tRej) + '% · 신속수리율 ' + n2(DEF.tGen) + '%)으로 돌릴까요?')) return;
     TGT_KEYS.forEach(function(k){ st[k] = DEF[k]; });
     fillInputs(); render(); writeStore();
+  });
+
+  /* ══════════ v2267 — 내 MBO 항목 추가 · 수정 · 삭제 (기본 5개 숨김 포함) ══════════
+     · 사용자가 직접 항목명 · 목표 수치 · 단위 · 현재 수치 · 목표 메모를 넣어 새 MBO 카드를 만듭니다.
+     · 모든 추가·수정·삭제·숨김은 이 브라우저 localStorage 에 저장되어 새로고침·재실행 뒤에도 그대로 남습니다.
+         sangrokMboCustom.v1  [{ id, name, goal, unit, cur, note }]
+         sangrokMboHidden.v1  ['snps','rej','gen','sgl','all']
+     · 기본 5개 항목의 [✕] 는 숨김이고, [항목 초기화(기본 복원)] 로 모두 되돌립니다. */
+  var CUSTOM_KEY = 'sangrokMboCustom.v1';
+  var HIDDEN_KEY = 'sangrokMboHidden.v1';
+  var DEF_CARDS = ['snps', 'rej', 'gen', 'sgl', 'all'];
+  var custom = [];
+  var hiddenDef = [];
+  var elMineGrid = document.getElementById('mbMineGrid');
+  var elMineN = document.getElementById('mbMineN');
+  var elMineEmpty = document.getElementById('mbMineEmpty');
+  var elAddBtn = document.getElementById('mbAddBtn');
+  var elAddForm = document.getElementById('mbAddForm');
+  var elAddErr = document.getElementById('mbAddErr');
+  var elAddName = document.getElementById('mbAddName');
+  var elAddGoal = document.getElementById('mbAddGoal');
+  var elAddUnit = document.getElementById('mbAddUnit');
+  var elAddCur = document.getElementById('mbAddCur');
+  var elAddNote = document.getElementById('mbAddNote');
+  var elAddCancel = document.getElementById('mbAddCancel');
+
+  try{
+    var rawC = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]');
+    if(Object.prototype.toString.call(rawC) === '[object Array]'){
+      rawC.forEach(function(it){
+        if(!it || typeof it !== 'object') return;
+        custom.push({
+          id: String(it.id || ('c' + Math.random().toString(36).slice(2, 8))),
+          name: String(it.name || '내 항목').slice(0, 40),
+          goal: mbNum(it.goal),
+          unit: String(it.unit || '').slice(0, 10),
+          cur: mbNum(it.cur),
+          note: String(it.note || '').slice(0, 60)
+        });
+      });
+    }
+  }catch(e){ custom = []; }
+  try{
+    var rawH = JSON.parse(localStorage.getItem(HIDDEN_KEY) || '[]');
+    if(Object.prototype.toString.call(rawH) === '[object Array]'){
+      rawH.forEach(function(k){
+        var s = String(k);
+        if(DEF_CARDS.indexOf(s) >= 0 && hiddenDef.indexOf(s) < 0) hiddenDef.push(s);
+      });
+    }
+  }catch(e){ hiddenDef = []; }
+
+  function markMboSaved(){
+    if(!elSaved) return;
+    elSaved.textContent = '저장됨 · 이 브라우저에만';
+    if(saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){ elSaved.textContent = '이 브라우저에 자동 저장'; }, 1400);
+  }
+  function saveCustom(){ try{ localStorage.setItem(CUSTOM_KEY, JSON.stringify(custom)); }catch(e){} markMboSaved(); }
+  function saveHidden(){ try{ localStorage.setItem(HIDDEN_KEY, JSON.stringify(hiddenDef)); }catch(e){} markMboSaved(); }
+
+  function applyHiddenDef(){
+    var cards = page.querySelectorAll('[data-mbcard]');
+    for(var i = 0; i < cards.length; i++){
+      cards[i].hidden = hiddenDef.indexOf(String(cards[i].getAttribute('data-mbcard'))) >= 0;
+    }
+  }
+  function findCustom(id){
+    for(var i = 0; i < custom.length; i++){ if(custom[i].id === id) return custom[i]; }
+    return null;
+  }
+  function fmtCustNum(v){
+    var n = mbNum(v);
+    if(Math.abs(n - Math.round(n)) < 1e-9) return Math.round(n).toLocaleString('ko-KR');
+    return (Math.round(n * 100) / 100).toLocaleString('ko-KR');
+  }
+  function paintCustomCard(card){
+    if(!card) return;
+    var it = findCustom(card.getAttribute('data-cid'));
+    if(!it) return;
+    var goal = mbNum(it.goal), cur = mbNum(it.cur);
+    var unit = it.unit ? (' ' + it.unit) : '';
+    var pct = goal > 0 ? (cur / goal) * 100 : null;
+    var rem = goal > 0 ? Math.max(0, goal - cur) : null;
+    var q = function(k){ return card.querySelector('[data-c-out="' + k + '"]'); };
+    if(q('cur')) q('cur').textContent = fmtCustNum(cur) + unit;
+    if(q('pct')) q('pct').textContent = pct === null ? '-' : (Math.round(pct * 10) / 10).toFixed(1) + '%';
+    if(q('rem')) q('rem').textContent = rem === null ? '-' : (rem <= 0 ? '달성!' : fmtCustNum(rem) + unit);
+    if(q('bar')) q('bar').style.width = pct === null ? '0%' : Math.max(0, Math.min(100, pct)).toFixed(1) + '%';
+    var boxNow = card.querySelector('[data-c-box="now"]');
+    var boxNeed = card.querySelector('[data-c-box="need"]');
+    if(boxNow) boxNow.classList.toggle('warn', goal > 0 && cur < goal);
+    if(boxNeed) boxNeed.classList.toggle('ok', goal > 0 && cur >= goal);
+    var nm = card.querySelector('.mb-c-name');
+    if(nm) nm.textContent = it.name || '내 항목';
+    var no = card.querySelector('.no');
+    if(no) no.textContent = '내' + (custom.indexOf(it) + 1);
+    var note = card.querySelector('.mb-c-noteout');
+    if(note){ note.textContent = it.note || ''; note.hidden = !it.note; }
+  }
+  function mkCustInput(cls, type, cf, id, attrs){
+    var inp = document.createElement('input');
+    inp.className = cls;
+    inp.type = type;
+    inp.setAttribute('data-cf', cf);
+    inp.setAttribute('data-cid', id);
+    if(attrs){ for(var k in attrs){ if(Object.prototype.hasOwnProperty.call(attrs, k)) inp.setAttribute(k, attrs[k]); } }
+    return inp;
+  }
+  function mkCustLabel(text, input){
+    var lb = document.createElement('label');
+    lb.appendChild(document.createTextNode(text));
+    lb.appendChild(input);
+    return lb;
+  }
+  function buildCustomCard(it, idx){
+    var sec = document.createElement('section');
+    sec.className = 'panel mb-card mb-custom';
+    sec.setAttribute('data-cid', it.id);
+
+    var head = document.createElement('div');
+    head.className = 'phead';
+    var no = document.createElement('span'); no.className = 'no'; no.textContent = '내' + (idx + 1);
+    var h2 = document.createElement('h2'); h2.className = 'mb-c-name'; h2.textContent = it.name || '내 항목';
+    var del = document.createElement('button');
+    del.type = 'button'; del.className = 'mb-del'; del.setAttribute('data-cdel', it.id);
+    del.title = '이 항목 삭제'; del.setAttribute('aria-label', (it.name || '내 항목') + ' 삭제'); del.textContent = '✕';
+    head.appendChild(no); head.appendChild(h2); head.appendChild(del);
+    sec.appendChild(head);
+
+    var inName = mkCustInput('mb-c-in', 'text', 'name', it.id, { maxlength: '40', placeholder: '항목명', 'aria-label': '항목명' });
+    inName.value = it.name || '';
+    var inGoal = mkCustInput('tgt', 'number', 'goal', it.id, { min: '0', step: 'any', inputmode: 'decimal', placeholder: '목표', 'aria-label': '목표 수치' });
+    inGoal.value = it.goal ? String(it.goal) : '';
+    var inUnit = mkCustInput('mb-c-unit', 'text', 'unit', it.id, { maxlength: '10', placeholder: '단위', 'aria-label': '단위' });
+    inUnit.value = it.unit || '';
+
+    var row = document.createElement('div');
+    row.className = 'mb-c-row';
+    row.appendChild(mkCustLabel('항목명', inName));
+    row.appendChild(mkCustLabel('목표', inGoal));
+    row.appendChild(mkCustLabel('단위', inUnit));
+    sec.appendChild(row);
+
+    var inCur = mkCustInput('cnt', 'number', 'cur', it.id, { min: '0', step: 'any', inputmode: 'decimal', 'aria-label': '현재 수치' });
+    inCur.value = String(it.cur || 0);
+    var inNote = mkCustInput('mb-c-in', 'text', 'note', it.id, { maxlength: '60', placeholder: '목표 메모(선택)', 'aria-label': '목표 메모' });
+    inNote.value = it.note || '';
+    var in2 = document.createElement('div');
+    in2.className = 'mb-in2';
+    in2.appendChild(mkCustLabel('현재 수치', inCur));
+    in2.appendChild(mkCustLabel('목표 메모', inNote));
+    sec.appendChild(in2);
+
+    var res = document.createElement('div');
+    res.className = 'mb-res';
+    [['now', 'cur', '현재'], ['need', 'pct', '진행률'], ['exp', 'rem', '남은 양']].forEach(function(b){
+      var d = document.createElement('div');
+      d.className = b[0];
+      d.setAttribute('data-c-box', b[0]);
+      var sp = document.createElement('span'); sp.textContent = b[2];
+      var bEl = document.createElement('b'); bEl.setAttribute('data-c-out', b[1]); bEl.textContent = '-';
+      d.appendChild(sp); d.appendChild(bEl); res.appendChild(d);
+    });
+    sec.appendChild(res);
+
+    var barEl = document.createElement('div');
+    barEl.className = 'mb-bar'; barEl.setAttribute('aria-hidden', 'true');
+    var bi = document.createElement('i'); bi.setAttribute('data-c-out', 'bar');
+    barEl.appendChild(bi); sec.appendChild(barEl);
+
+    var nout = document.createElement('p');
+    nout.className = 'mb-c-noteout'; nout.hidden = true;
+    sec.appendChild(nout);
+
+    return sec;
+  }
+  function renderCustom(){
+    if(!elMineGrid) return;
+    elMineGrid.innerHTML = '';
+    custom.forEach(function(it, idx){ elMineGrid.appendChild(buildCustomCard(it, idx)); });
+    if(elMineN) elMineN.textContent = custom.length + '개';
+    if(elMineEmpty) elMineEmpty.hidden = custom.length > 0;
+    var cards = elMineGrid.querySelectorAll('.mb-custom');
+    for(var i = 0; i < cards.length; i++) paintCustomCard(cards[i]);
+  }
+  function onCustomFieldInput(el, cf){
+    var card = el.closest ? el.closest('.mb-custom') : null;
+    if(!card) return;
+    var it = findCustom(card.getAttribute('data-cid'));
+    if(!it) return;
+    if(cf === 'name'){
+      it.name = String(el.value || '').slice(0, 40);
+      if(el.value !== it.name) el.value = it.name;
+    } else if(cf === 'unit'){
+      it.unit = String(el.value || '').slice(0, 10);
+      if(el.value !== it.unit) el.value = it.unit;
+    } else if(cf === 'note'){
+      it.note = String(el.value || '').slice(0, 60);
+      if(el.value !== it.note) el.value = it.note;
+    } else if(cf === 'goal' || cf === 'cur'){
+      var v = parseFloat(String(el.value).replace(',', '.'));
+      if(!isFinite(v) || v < 0) v = 0;
+      if(v > 1e9) v = 1e9;
+      it[cf] = v;
+    }
+    paintCustomCard(card);
+    saveCustom();
+  }
+  function onCustomFieldBlur(el, cf){
+    var card = el.closest ? el.closest('.mb-custom') : null;
+    if(!card) return;
+    var it = findCustom(card.getAttribute('data-cid'));
+    if(!it) return;
+    if(cf === 'goal' || cf === 'cur'){
+      if(String(el.value).trim() === ''){ it[cf] = 0; el.value = '0'; paintCustomCard(card); saveCustom(); }
+    } else if(cf === 'name'){
+      if(String(el.value).trim() === ''){ it.name = '내 항목'; el.value = it.name; paintCustomCard(card); saveCustom(); }
+    }
+  }
+
+  page.addEventListener('click', function(e){
+    var el = e.target;
+    if(!el || !el.closest) return;
+    var cdel = el.closest('[data-cdel]');
+    if(cdel){
+      var id = cdel.getAttribute('data-cdel');
+      var it = findCustom(id);
+      if(!it) return;
+      if(!window.confirm('「' + (it.name || '내 항목') + '」 항목을 삭제할까요?\n삭제한 항목은 되돌릴 수 없습니다.')) return;
+      custom = custom.filter(function(x){ return x.id !== id; });
+      saveCustom(); renderCustom();
+      return;
+    }
+    var ddel = el.closest('[data-mbdel]');
+    if(ddel){
+      var k = String(ddel.getAttribute('data-mbdel'));
+      var card = page.querySelector('[data-mbcard="' + k + '"]');
+      var h2 = card ? card.querySelector('h2') : null;
+      var nm = h2 ? String(h2.textContent || k) : k;
+      if(!window.confirm('「' + nm + '」 기본 항목을 숨길까요?\n아래 [항목 초기화(기본 복원)]으로 되돌릴 수 있습니다.')) return;
+      if(hiddenDef.indexOf(k) < 0) hiddenDef.push(k);
+      saveHidden(); applyHiddenDef();
+      return;
+    }
+  });
+
+  function openAddForm(on){
+    if(!elAddForm) return;
+    elAddForm.hidden = !on;
+    if(elAddBtn) elAddBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if(elAddErr) elAddErr.hidden = true;
+    if(on){ try{ if(elAddName) elAddName.focus(); }catch(e){} }
+  }
+  if(elAddBtn) elAddBtn.addEventListener('click', function(){ openAddForm(!!(elAddForm && elAddForm.hidden)); });
+  if(elAddCancel) elAddCancel.addEventListener('click', function(){
+    openAddForm(false);
+    if(elAddForm) elAddForm.reset();
+    if(elAddCur) elAddCur.value = '0';
+  });
+  if(elAddForm) elAddForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = String(elAddName ? elAddName.value : '').trim().slice(0, 40);
+    if(!name){
+      if(elAddErr){ elAddErr.textContent = '항목명을 입력해 주세요.'; elAddErr.hidden = false; }
+      try{ if(elAddName) elAddName.focus(); }catch(err){}
+      return;
+    }
+    var goal = parseFloat(String(elAddGoal ? elAddGoal.value : '').replace(',', '.'));
+    if(!isFinite(goal) || goal < 0) goal = 0;
+    var cur = parseFloat(String(elAddCur ? elAddCur.value : '').replace(',', '.'));
+    if(!isFinite(cur) || cur < 0) cur = 0;
+    custom.push({
+      id: 'c' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
+      name: name, goal: goal,
+      unit: String(elAddUnit ? elAddUnit.value : '').trim().slice(0, 10),
+      cur: cur,
+      note: String(elAddNote ? elAddNote.value : '').trim().slice(0, 60)
+    });
+    saveCustom(); renderCustom();
+    if(elAddForm) elAddForm.reset();
+    if(elAddCur) elAddCur.value = '0';
+    if(elAddErr) elAddErr.hidden = true;
+    openAddForm(false);
+    try{
+      var cards = elMineGrid ? elMineGrid.querySelectorAll('.mb-custom') : [];
+      var last = cards[cards.length - 1];
+      if(last && last.scrollIntoView) last.scrollIntoView({ block: 'nearest' });
+    }catch(err){}
+  });
+
+  var btnItems = document.getElementById('mbResetItems');
+  if(btnItems) btnItems.addEventListener('click', function(){
+    if(!window.confirm('내가 추가한 항목과 숨긴 기본 항목을 모두 지우고 기본 5개 항목으로 되돌릴까요?')) return;
+    custom = []; hiddenDef = [];
+    saveCustom(); saveHidden();
+    renderCustom(); applyHiddenDef();
+    openAddForm(false);
   });
 
   /* v169 — SNPS 가중치는 서버 보호 자료(SecureData.snps)에서 받아 채웁니다.
@@ -23986,6 +24460,8 @@ var qrcode = function() {
   try{ if(window.SecureData && window.SecureData.data){ applyWeightsSilent(window.SecureData.data); } }catch(e){}
   st = readStore();
   fillInputs();
+  applyHiddenDef();      /* v2267 — 숨긴 기본 MBO 항목 반영 */
+  renderCustom();        /* v2267 — 내가 추가한 MBO 항목 복원(localStorage) */
   render();
   bindSecure(0);
 })();
@@ -29480,7 +29956,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2266';
+  var PING_VER = 'v2267';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }

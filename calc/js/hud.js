@@ -270,6 +270,16 @@
         /win/drag-start 를 보냅니다(중복 mousedown 없음 — pointer 이벤트 하나만 씀).
      ③ 런처 v128 — Hide-Calc 에서 Set-CalcWindowRgn -on $false (영역 원복) 제거 → DWM 흰 사각형 잔상 없음.
         Show-Calc 로 다시 열 때 hudOn 이면 영역·핫키·항상 위 재적용. 캡션·테두리 색도 #E3F0FF 파스텔. */
+/* ── v2267 · 런처 v133 — 폭 940px · ⚡퀵뷰 영구 잠금 · 타이머 직접 입력 · 📌 진한 파랑
+     승규 님 12-18 실기 사진(`camera-a9f8…` 696 CSS px 잘림) · 로그(`camera-3d88…` 3초 뒤 hud 복귀) · 사용자 지시 `#64551`:
+     ① 기본 가로 폭 780 → **940 CSS px**(늘어난 160px 전부 검색창 flex) · 저장 폭이 920 미만이면 1회 940(wm940).
+     ② ⚡퀵뷰 뒤 3초 잠금이 풀리자 자동 hud 로 되돌아가던 문제 — window.__hudUserLeft 영구 표식.
+        openMiniQuickViewFromLauncher · leaveHudLocal · restore · gear 뒤에는 [▬ 슬림바](force) 없이는
+        enter()·askLauncher('hud') 자동 진입이 절대 일어나지 않습니다(blockAutoHud(60000) + 영구 플래그).
+        window.__qv.open() 이 아직 준비 전이면 100ms 간격으로 최대 30회 재시도해 반드시 엽니다.
+     ③ ⏳ 타이머 직접 입력 — #hbTmMore(⏱) 팝오버 안에 '직접 입력(1~180분)' 칸 + [시작] · Enter.
+        네이티브 바의 timerSet 액션도 받아 웹 타이머를 그 분으로 시작합니다.
+     ④ 📌 항상 위 ON — 진한 파란 바탕(#2563EB→#1D4ED8) + 흰 아이콘(app.css). */
 (function(){
   var bar = document.getElementById('hudBar');
   var toggle = document.getElementById('hudToggle');
@@ -293,15 +303,15 @@
      [📌] 는 '런처를 올리면 쓸 수 있다'는 안내만 합니다(바 자체는 그대로 동작합니다). */
   var TOP_MIN   = 111;
   var MINI_MAX_W = 440;                   /* 이보다 좁았으면 원복도 미니창으로 */
-  /* v2259 — 570px(eZone `[모바일상록센터]…[백승규]` 줄에 딱 맞는 폭) · 상한 1600 그대로 */
-  var W_MIN = 520, W_MAX = 1600, W_DEF = 570;
+  /* v2267 — 940px(승규 님 `#64551` "검색창 더 넓게 940 CSS px" · eZone 긴급메시지 앞까지 공간 충분) · 상한 1600 그대로 */
+  var W_MIN = 520, W_MAX = 1600, W_DEF = 940;
   var UW_MIN = 320, UW_MAX = 1600;             /* v2237 — 사용자가 마지막으로 맞춰 둔 바 폭 범위(재는 값) */
-  /* v2259 — 기본 폭은 화면을 보고 정합니다: 화면폭의 40%, 상한 570 · 하한 520. */
+  /* v2267 — 기본 폭은 화면을 보고 정합니다: 화면폭−40, 상한 940 · 하한 760. */
   function defWidth(){
     var aw = 0;
     try{ aw = Math.round(Number(window.screen && window.screen.availWidth) || 0); }catch(e){ aw = 0; }
     if(!aw) aw = 1280;
-    return Math.round(Math.min(570, Math.max(520, Math.round(aw * 0.40))));
+    return Math.round(Math.max(760, Math.min(940, aw - 40)));
   }
   W_DEF = defWidth();
 
@@ -323,7 +333,7 @@
   var CFG_WV = 3;
   /* v2254 — wm840: '1100 시절' 저장값을 한 번 840 으로 맞췄다는 표식(그 뒤에는 사용자가 고른 폭을 그대로) */
   /* v2255 — wm700: '840 시절' 저장값을 한 번 700 으로 맞췄다는 표식(그 뒤에는 사용자가 고른 폭을 그대로) */
-  var DEF = { showDl: false, showMemo: false, timer: true, btns: ['qv', 'gs', 'memo'], width: W_DEF, userW: 0, start: false, top: true, wv: CFG_WV, wm: true, wm840: true, wm700: true, wm580: true, wm650: true, wm570: true, wm780: true };
+  var DEF = { showDl: false, showMemo: false, timer: true, btns: ['qv', 'gs', 'memo'], width: W_DEF, userW: 0, start: false, top: true, wv: CFG_WV, wm: true, wm840: true, wm700: true, wm580: true, wm650: true, wm570: true, wm780: true, wm940: true };
   /* 단추 id — data-hb 값과 마크업 id 의 짝 (BTN_BY 는 설정을 읽기 전에 먼저 채웁니다) */
   var DOM_ID = {
     qv: 'hbQv', gs: 'hbGs', memo: 'hbMemoBtn', calc: 'hbCalc', timer: 'hbTimer',
@@ -395,6 +405,8 @@
   var lastHudAskAt = 0, hudGuardT = 0, shrinkBusy = false;
   /* v2266 — 미니↔hud 경합 차단: 전환 직후 5초 동안 어떤 경로로도 자동 askLauncher('hud') 를 보내지 않습니다. */
   var suppressAutoHudUntil = 0;
+  /* v2267 — 슬림바를 직접 나갔다는 영구 표식 — [▬ 슬림바] 등 명시적 force 전에는 자동 hud 진입 0 */
+  try{ if(typeof window.__hudUserLeft !== 'boolean') window.__hudUserLeft = false; }catch(e){}
   var f2Timer = 0, f2Busy = false, f2FocusBurst = 0;
   /* v2252 — 오른쪽 끝 끌어 넓히기 상태 */
   var rsDrag = null, rsT = 0, rsWant = 0, rsLast = 0;
@@ -439,7 +451,9 @@
       /* v2259 — 570 세대 표식. 저장값이 600 초과이거나 500 미만이면 한 번 570 으로 맞춥니다. */
       wm570: (o.wm570 === true),
       /* v2265 — 런처 v131 네이티브 바 기본 폭 720 → 780(검색창 +60px). 720 저장값은 한 번 780 으로. */
-      wm780: (o.wm780 === true)
+      wm780: (o.wm780 === true),
+      /* v2267 — 런처 v133 네이티브 바 기본 폭 780 → 940(검색창 +160px). 920 미만 저장값은 한 번 940 으로. */
+      wm940: (o.wm940 === true)
     };
     if(!isFinite(c.width)) c.width = W_DEF;
     if(!isFinite(c.userW)) c.userW = 0;
@@ -567,6 +581,20 @@
       }
     }
     c.wm780 = true;
+    /* v2267 — 기본 폭이 780 → 940 CSS px 로 넓어졌습니다(승규 님 `#64551` "검색창 더 넓게 940 CSS px").
+       · 저장 폭(width·userW)이 920 미만이면 **한 번만** 940 으로 맞춥니다(wm940).
+       · 920 이상(사용자가 손잡이로 넓혀 둔 폭)은 그 선택을 그대로 지키고, wm940 이 선 뒤엔 두 번 다시 건드리지 않습니다. */
+    if(raw && typeof raw === 'object' && !c.wm940){
+      var b94 = false;
+      if(isFinite(c.width) && c.width < 920){ c.width = 940; b94 = true; }
+      if(isFinite(c.userW) && c.userW > 0 && c.userW < 920){ c.userW = 940; b94 = true; }
+      c.wm940 = true;
+      try{ localStorage.setItem(CFG_KEY, JSON.stringify(c)); }catch(e){}
+      if(b94 && window.console && console.info){
+        console.info('[hud] 슬림바 폭을 940px 로 한 번 맞췄습니다(780 세대 저장값)');
+      }
+    }
+    c.wm940 = true;
     c.wv = CFG_WV;
     return c;
   }
@@ -967,8 +995,10 @@
   /* v2266 — 미니↔hud 경합 차단 — HUD 표시 클래스 3종(hud-on·hud-native·hud-panel)을 가장 먼저 벗기고
      120ms hud-poll 타이머를 즉시 clearInterval 중단하며, suppressAutoHudUntil = Date.now() + 5000 으로
      전환 직후 5초간 어떤 경로로도 자동 askLauncher('hud') 가 나가지 않게 막습니다. */
-  function autoHudBlocked(){ return !!(suppressAutoHudUntil && Date.now() < suppressAutoHudUntil); }
+  function autoHudBlocked(){ return !!(window.__hudUserLeft || (suppressAutoHudUntil && Date.now() < suppressAutoHudUntil)); }
   function blockAutoHud(ms){ suppressAutoHudUntil = Date.now() + (ms || 5000); return suppressAutoHudUntil; }
+  /* v2267 — 사용자가 슬림바를 직접 나감(영구) + 60초 시간 차단을 함께 겁니다 */
+  function userLeftHud(){ window.__hudUserLeft = true; blockAutoHud(60000); return true; }
   function dropHudNow(){
     try{ document.body.classList.remove('hud-on'); }catch(e){}
     try{ document.body.classList.remove('hud-native'); }catch(e){}
@@ -1087,6 +1117,8 @@
     }
     if(t === 'find'){ runNativeFind(String(a.q || '')); return; }
     if(t === 'timerAdd'){ nativeTimerAdd(parseInt(a.sec, 10) || 600); return; }
+    /* v2267 — 네이티브 타이머 직접 입력(분) → 웹 타이머도 그 분으로 새로 시작 */
+    if(t === 'timerSet'){ tmBegin(parseInt(a.sec, 10) || 600); nativeTimerTouch(); return; }
     if(t === 'timerPause'){ tmPause(); nativeTimerTouch(); return; }
     if(t === 'timerResume'){ tmResume(); nativeTimerTouch(); return; }
     if(t === 'timerReset'){ if(TMR.state !== 'idle') tmClear(); nativeTimerTouch(); return; }
@@ -1099,31 +1131,47 @@
      · 네이티브 바 [⚡퀵뷰] 는 아래 패널이 아니라 '미니창 + 현장 퀵 뷰(qvPanel · 감열 출력 포함)' 로 전환.
      · 이미 뜬 창이면 hud-poll 액션 miniqv, X 로 닫아 새 창이면 /win/state 의 quickview:true 로 들어옵니다.
      · HUD 상태를 벗고(next=미니창 화면) 잠깐 뒤 현장 퀵 뷰 패널을 엽니다. */
-  var miniQvAt = 0;
+  var miniQvAt = 0, qvOpenT = 0;
+  /* v2267 — window.__qv.open() 이 아직 준비 전이면 100ms 간격으로 최대 30회(3초) 재시도해 반드시 엽니다. */
+  function openQvReliably(){
+    var tries = 0;
+    if(qvOpenT){ clearTimeout(qvOpenT); qvOpenT = 0; }
+    function isQvOpen(){ try{ return !!(window.__qv && window.__qv.isOpen && window.__qv.isOpen()); }catch(e){ return false; } }
+    function step(){
+      qvOpenT = 0;
+      if(isOn()) return;                 /* 그새 슬림바로 돌아왔으면 열지 않음 */
+      if(isQvOpen()) return;
+      try{
+        if(window.__qv && window.__qv.open){ window.__qv.open(); }
+        else { var qb = document.getElementById('qvTopBtn'); if(qb) qb.click(); }
+      }catch(e){}
+      if(isQvOpen()) return;
+      if(++tries < 30) qvOpenT = setTimeout(step, 100);
+    }
+    setTimeout(step, 150);
+  }
   function openMiniQuickViewFromLauncher(){
     var now = Date.now();
     if(miniQvAt && (now - miniQvAt) < 800) return;
     miniQvAt = now;
-    /* v2266 — 가장 먼저 HUD 클래스 3종 제거 · 120ms hud-poll 즉시 중단 · 5초 자동 hud 요청 차단(미니↔hud 경합 차단) */
+    /* v2267 — 슬림바를 직접 나갔다 — 영구 표식 + 60초 차단. [▬ 슬림바](force) 전에는 자동 hud 진입 0. */
+    userLeftHud();
+    /* v2266 — 가장 먼저 HUD 클래스 3종 제거 · 120ms hud-poll 즉시 중단 · 자동 hud 요청 차단(미니↔hud 경합 차단) */
     try{ document.body.classList.remove('hud-on'); }catch(e){}
     try{ document.body.classList.remove('hud-native'); }catch(e){}
     try{ document.body.classList.remove('hud-panel'); }catch(e){}
     try{ document.documentElement.classList.remove('hud-on'); }catch(e){}
     stopNativePoll();
-    blockAutoHud(5000);
     try{ leaveHudLocal(); }catch(e){}
     prevMode = 'mini';
-    setTimeout(function(){
-      if(isOn()) return;
-      try{
-        if(window.__qv && window.__qv.open){ window.__qv.open(); }
-        else { var qb = document.getElementById('qvTopBtn'); if(qb) qb.click(); }
-      }catch(e){}
-    }, 150);
+    openQvReliably();
   }
   function leaveHudLocal(){
+    /* v2267 — 슬림바를 직접 나감 — 영구 표식(window.__hudUserLeft) + 60초 차단 */
+    userLeftHud();
     /* v2266 — 가장 먼저: hud-on · hud-native · hud-panel 제거 + pollHudNative 120ms 폴 즉시 clearInterval + 5초 자동 hud 차단 */
     dropHudNow();
+    blockAutoHud(60000);
     cancelHudWork();
     on = false;
     tempOn = false;
@@ -1142,19 +1190,22 @@
     disableNativeLocal();
   }
   function nativeGear(){
+    userLeftHud();
     leaveHudLocal();
     setTimeout(function(){
       try{ if(typeof openCfgSafe === 'function') openCfgSafe(true); else openCfgFromBar(); }catch(e){}
     }, 80);
   }
   function nativeRestore(){
-    /* v2266 — restore 액션: 가장 먼저 HUD 클래스 3종 제거 · 120ms 폴 즉시 중단 · 5초 자동 hud 요청 차단 */
+    /* v2267 — restore 액션: 슬림바를 직접 나갔다는 영구 표식 + 60초 차단 */
+    userLeftHud();
+    /* v2266 — restore 액션: 가장 먼저 HUD 클래스 3종 제거 · 120ms 폴 즉시 중단 · 자동 hud 요청 차단 */
     try{ document.body.classList.remove('hud-on'); }catch(e){}
     try{ document.body.classList.remove('hud-native'); }catch(e){}
     try{ document.body.classList.remove('hud-panel'); }catch(e){}
     try{ document.documentElement.classList.remove('hud-on'); }catch(e){}
     stopNativePoll();
-    blockAutoHud(5000);
+    blockAutoHud(60000);
     leaveHudLocal();
     prevMode = 'mini';
   }
@@ -1166,8 +1217,9 @@
     return new Promise(function(resolve){
       if(!window.fetch){ resolve(null); return; }
       /* v2266 — 전환 직후 5초간 자동 hud 요청 금지(명시적 사용자 요청 force 만 통과) — 미니↔hud 경합 차단 */
+      /* v2267 — window.__hudUserLeft 가 선 뒤에는 force 없이 절대 hud 로 돌아가지 않습니다(영구 잠금). */
       if(mode === 'hud' && !force && autoHudBlocked()){ resolve(null); return; }
-      if(mode === 'hud' && force) suppressAutoHudUntil = 0;
+      if(mode === 'hud' && force){ window.__hudUserLeft = false; suppressAutoHudUntil = 0; }   /* v2267 — [▬ 슬림바] 직접 클릭만 잠금 해제 */
       /* v2243 — 한 번에 한 요청만: 아직 응답을 기다리는 지난 창 요청은 즉시 끊습니다(마지막 것이 이깁니다) */
       if(modeCtrl){ try{ modeCtrl.abort(); }catch(e){} modeCtrl = null; }
       var gen = hudGen;
@@ -1270,6 +1322,8 @@
      그래서 그때는 창을 줄이지 않고 안내만 합니다(위젯이 없으면 — 폰·브라우저 — 그대로 켭니다). ── */
   function enter(keepPrev, force){
     if(on || entering) return;
+    /* v2267 — 사용자가 슬림바를 직접 나간 뒤(window.__hudUserLeft)에는 [▬ 슬림바] 등 명시적 force 없이는 자동 진입 금지 */
+    if(window.__hudUserLeft && !force) return;
     /* v2243 — 새 세대: 지난 되맞춤·대기 중 요청·이어 열기 타이머를 모두 취소합니다 */
     var gen = cancelHudWork();
     entering = true;
@@ -3880,6 +3934,34 @@
         });
       }
     }
+    /* v2267 — 직접 입력(분 1~180): #hbTmMore 팝오버 안의 숫자 칸 + [시작] · Enter */
+    var tmMin = document.getElementById('hbTmMin');
+    var tmGo = document.getElementById('hbTmGo');
+    function startCustomMin(){
+      if(!tmMin) return;
+      var v = parseInt(String(tmMin.value || '').replace(/[^\d]/g, ''), 10);
+      if(!isFinite(v) || v < 1) v = 1;
+      if(v > 180) v = 180;
+      tmMin.value = String(v);
+      tmBegin(v * 60);
+      try{ tmMin.blur(); }catch(e){}
+      layout();
+    }
+    if(tmGo) tmGo.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      startCustomMin();
+    });
+    if(tmMin){
+      tmMin.addEventListener('click', function(e){ e.stopPropagation(); });
+      tmMin.addEventListener('keydown', function(e){
+        if(e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); e.stopPropagation(); startCustomMin(); }
+        else if(e.key === 'Escape' || e.keyCode === 27){ e.preventDefault(); e.stopPropagation(); tmPre = false; paintTm(); layout(); }
+      });
+      tmMin.addEventListener('input', function(){
+        var raw = String(tmMin.value || '').replace(/[^\d]/g, '').slice(0, 3);
+        if(raw !== tmMin.value) tmMin.value = raw;
+      });
+    }
   })();
 
   /* 창 폭이 바뀌면 이름표 접기/펴기를 다시 계산(켜 둔 바는 그대로)
@@ -3995,7 +4077,8 @@
     /* v2263 — 네이티브 슬림바(HudBarForm) 확인·검증용 */
     native: function(){ return { on: nativeOn, poll: !!nativePollT, cls: document.body.className,
       timerAt: nativeTimerAt, panelPosted: lastPanelPosted, syncPosted: lastSyncPosted,
-      suppressUntil: suppressAutoHudUntil, suppressed: autoHudBlocked() }; },
+      suppressUntil: suppressAutoHudUntil, suppressed: autoHudBlocked(),
+      userLeft: !!window.__hudUserLeft }; },
     nativeAction: handleNativeAction,
     panelSync: syncFromLauncher,
     usimHome: openUsimHomeDrop,

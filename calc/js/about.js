@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2266';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2267';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,13 +12,15 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.66 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.67 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🚫 <b>미니 ↔ 슬림바 경합 차단</b> — ⚡퀵뷰·복원 전환 직후 3초 동안 자동 <b>mode:hud</b> 재동기화를 런처가 거절(<b>ignored:true</b>) · 웹은 먼저 hud-on·hud-native·hud-panel 클래스를 벗기고 120ms hud-poll 을 즉시 멈춘 뒤 5초간 자동 hud 요청을 막습니다(사용자가 직접 누른 [▬ 슬림바] 는 force:true 로 통과)',
-    '🪟 <b>흰 빈 창 원천 제거</b> — SW_HIDE 대신 <b>WS_EX_LAYERED + WS_EX_TRANSPARENT + WS_EX_TOOLWINDOW</b> · SetLayeredWindowAttributes(Alpha=0 · 투명 + 클릭 통과 + 작업표시줄 숨김)로 숨기고, 다시 띄울 때 Alpha=255 로 되돌려 GPU 백버퍼를 살린 채 0.001초 만에 선명하게 표시 · 0.8초 감시는 보임이 아니라 알파로 판정',
-    '🧩 <b>Edge 프로세스 중복 방지 락</b> — Start-EdgeApp · Start-CalcWindow 앞에 살아 있는 hWnd 가 있으면 새 프로세스를 절대 띄우지 않고 기존 창만 사용(edgeStartingUntil)',
-    '🏷️ <b>런처 v132</b> · 웹 v2.2.66(v2266) — 슬림바 780 CSS px · 아래 Edge 패널 일체형 · ⚡퀵뷰 미니창 + 퀵뷰 모드 그대로'
+    '📏 <b>슬림바 가로 폭 940 CSS px</b> — 늘어난 160px 전부 검색창으로 · 왼쪽 단추 + 오른쪽 아이콘 + 검색창 최소 100px 를 합산한 필요 폭을 <b>HudBarForm.MinimumSize</b> 로 잠가 어떤 폭에서도 ✕ 등 오른쪽 끝이 바 밖으로 잘리지 않습니다',
+    '⚡ <b>퀵뷰가 3초 뒤 슬림바로 돌아가던 문제 완전 차단</b> — <b>hudUserLeft</b> 영구 잠금(force:true 만 통과 · reason user-left-hud) · hud-poll 액션에 빠져 있던 miniqv 수정 · 퀵뷰가 준비 전이면 재시도해 반드시 열립니다',
+    '⏳ <b>타이머 직접 입력</b> — 네이티브 20m▾ 단추(또는 쉬는 중 ⏳ 라벨) → 10m · 20m · +5m · +10m · 직접 입력(1~180분) · 리셋 메뉴 · 웹 ⏱ 팝오버에도 직접 입력 칸 + [시작] · Enter',
+    '📌 <b>항상 위 고정 ON</b> — 진한 파란 바탕(#2563EB→#1D4ED8) + 흰 아이콘으로 켜짐이 한눈에 보입니다',
+    '🎯 <b>개인 MBO 내 항목 추가·삭제</b> — 항목명 · 목표 수치 · 단위 · 현재 수치를 넣어 내 MBO 카드 추가 · 기본 항목 숨김 · [항목 초기화(기본 복원)] · 이 브라우저 localStorage 에 저장',
+    '🏷️ <b>런처 v133</b> · 웹 v2.2.67(v2267) — 평문 내장형 .bat · Trellix 우회 유지'
   ];
 
   (function fillNew(){
