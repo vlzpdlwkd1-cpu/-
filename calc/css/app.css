@@ -7292,3 +7292,32 @@ body.hud-on .hudbar.hb-tight .hb-brand-tx{display:none}
 body.hud-on .hudbar .hb-btns{gap:2px}
 body.hud-on .hudbar .hb-b{padding:0 4px}
 body.hud-on .hudbar .hb-find{padding:0 4px}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2256 · 런처 v122 — 얇은 슬림바(700×22px) 그대로, '바 아래 빈 칸'만 없앱니다
+   승규 님 12-18 `[#63641] 좀 저 1, 2줄 나누지말로 한칸으로 다 담아서 작게 구현해봐 …
+   난 얇은 슬림바를 원하니까` · `[#63616] … 저 파스텔 블루배경은 전체르루다 적용해야지`
+     · 창을 키우지 않습니다(2줄·44px 아님). 22px 한 줄 그대로입니다.
+     · Win11 Edge 가 창을 40px 아래로 못 줄여도 화면에 흰 줄·회색 칸이 비치지 않도록,
+       바탕(html · body · .shell)을 바와 똑같은 파스텔 블루로 **확실히** 덮습니다(!important).
+       런처 v122 는 창 영역(SetWindowRgn)을 언제나 '위 자름 + 22px(+1px)'로 다시 잡아
+       남는 픽셀 자체를 없앱니다 — 이 CSS 는 그 뒤의 마지막 안전판입니다.
+     · 위젯(창 높이 = 22px)에서는 바 테두리를 없애, 바 아래 1~2px 까지 같은 파스텔로 이어집니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+html.hud-on,
+html.hud-on body,
+body.hud-on,
+body.hud-on .shell{
+  /* 바 그라데이션이 끝나는 색(#CBE2FF)과 **똑같은 단색**으로 깝니다 — 바가 22px 로 딱 안 떨어져
+     아래가 몇 px 남아도 '바가 조금 더 길어진 것'처럼 보이고, 위/아래 경계선이 보이지 않습니다. */
+  background:#CBE2FF !important;
+  background-color:#CBE2FF !important;
+  background-image:none !important;
+  background-attachment:scroll !important;
+}
+@media (max-height:199.98px){
+  /* 창이 곧 바인 위젯 — 테두리·둥글기·그림자를 없애 '창 = 파스텔 한 덩어리'로 */
+  body.hud-on .hudbar{border:0;border-radius:0;box-shadow:none}
+  /* 창 안쪽이 22px 로 딱 안 떨어지는 PC 에서도 그 여백이 바탕과 같은 색이 되도록 */
+  body.hud-on .hudbar{background:linear-gradient(180deg,#E3F0FF 0%,#CBE2FF 100%)}
+}

@@ -173,7 +173,19 @@
         16 CSS px 로 낮추고 아래 안전 여백을 +1px 만 둬 실제 창이 22~23px 급으로 얇습니다.
      ⑤ 배경은 똑똑수첩 아이콘의 **파스텔 블루**(`#E3F0FF → #CBE2FF` · 테두리 `#96C2F8`).
         검색창·타이머·단추·핀/원복/창 버튼의 대비를 파스텔 바탕에 맞춰 다시 맞췄습니다.
+   ── v2256 · 런처 v122 — 얇은 슬림바(700×22px) 그대로 · '바 아래 빈 칸'만 제거
+     승규 님 12-18 `[#63641] 좀 저 1, 2줄 나누지말로 한칸으로 다 담아서 작게 구현해봐 … 난 얇은
+     슬림바를 원하니까` · `[#63616] 저 창이랑 좀 한몸처럼 보이게 … 저 파스텔 블루배경은 전체르루다`
+     ① 바는 700×22px **한 줄 그대로**(2줄·44px 로 키우지 않았습니다). 손잡이·로고·검색창·타이머
+        (+5m/+10m)·6단추·창 제어가 예전처럼 한 줄에 다 들어갑니다.
+     ② 바탕(html · body · .shell)까지 파스텔 블루로 `!important` 덮음 — 바 아래·뒤로 흰색·회색이
+        비치지 않습니다(app.css v2256). 위젯(창 = 22px)에서는 바 테두리도 없앱니다.
+     ③ 런처 v122 — 창 영역(SetWindowRgn)을 언제나 `자른 위 + 22px(+1px)` 에서 끊고,
+        0.8초 감시가 `GetWindowRgnBox` 로 실제 영역을 재어 풀렸으면 바로 다시 자릅니다.
+     ④ [새로고침] 은 **쿨다운을 무시**하고 런처를 확인합니다 — v122 미만이면 `POST /win/update` 로
+        그 자리에서 갈아탑니다(자동 확인은 2분 쿨다운 · 성공 전 재시도는 그대로).
 */
+/* v2256 — 이 파일이 화면에 보이게 하는 판: 런처 v122 가 '바 아래 빈 칸 0'을 만드는 판입니다. */
 (function(){
   var bar = document.getElementById('hudBar');
   var toggle = document.getElementById('hudToggle');
@@ -2763,17 +2775,27 @@
       .then(function(j){ return j ? (parseInt(j.version, 10) || 0) : 0; })
       .catch(function(){ return 0; });
   }
-  /* why — 'reload'([새로고침]) · 'boot'(화면을 열 때 자동 확인) */
+  /* why — 'reload'([새로고침]) · 'boot'(화면을 열 때 자동 확인)
+     v2256 — 승규 님 12-18 `[#63641]` 이후: **사람이 [새로고침] 을 눌렀을 때는 쿨다운을 무시**합니다.
+     · 예전에는 10분 쿨다운 때문에 방금 부팅하며 한 번 확인한 뒤 누른 새로고침이 런처를 건너뛰었습니다.
+       → 런처가 v122 미만이면 그 자리에서 바로 POST /win/update 로 갈아탑니다(사람이 누른 한 번뿐).
+     · 자동(boot) 확인은 2분 쿨다운 — 부팅· 새로고침이 겹쳐도 요청이 쌓이지 않습니다. */
   function autoLauncherUpdate(why){
     if(!window.fetch) return Promise.resolve(false);
-    if(!updGuardOk(10 * 60 * 1000)) return Promise.resolve(false);
+    var manual = (why === 'reload');
+    if(!manual && !updGuardOk(2 * 60 * 1000)) return Promise.resolve(false);
     return probeLauncher(true).then(function(L){
       if(!L.ok || !L.ver) return false;            /* 위젯이 꺼져 있으면 할 일이 없습니다 */
       return latestLauncherVer().then(function(v){
-        if(!v || v <= L.ver) return false;         /* 이미 최신 */
+        if(!v || v <= L.ver){                        /* 이미 최신 */
+          if(manual) updGuardMark();
+          return false;
+        }
         updGuardMark();
         LAUNCH.at = 0;
-        if(why === 'reload') toast('웹과 함께 런처도 v' + L.ver + ' → v' + v + ' 로 올립니다', 4000);
+        if(manual || why === 'boot'){
+          toast('웹과 함께 런처도 v' + L.ver + ' → v' + v + ' 로 올립니다', manual ? 4000 : 3200);
+        }
         return postUpdateCheck().then(function(j){ return !!(j && j.ok); });
       });
     }).catch(function(){ return false; });
