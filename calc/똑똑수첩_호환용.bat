@@ -9,8 +9,8 @@ rem    1) copy the embedded script into %TEMP% (local file copy only)
 rem    2) start it with Windows PowerShell, hidden
 rem    3) if it writes no log line, show why here and pause
 rem  A new version replaces this file by itself.
-rem  TT_LAUNCHER_VER=127
-rem  TT_COMPAT_VER=127
+rem  TT_LAUNCHER_VER=128
+rem  TT_COMPAT_VER=128
 rem ============================================================
 setlocal
 set "TT_SELF=%~f0"
@@ -18,7 +18,7 @@ set "TT_DIR=%~dp0."
 set "TT_ARG=%*"
 set "TT_PS1=%TEMP%\sangrok-calc-mini.ps1"
 set "TT_LOG=%TEMP%\sangrok-calc-mini.log"
-set "TT_VER=127"
+set "TT_VER=128"
 set "TT_PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 if not exist "%TT_PS%" set "TT_PS=powershell.exe"
 if exist "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" del "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" >nul 2>nul
@@ -683,7 +683,25 @@ trap {
 #      ③ 위 공백 제거 — 실기 사진 역산으로 $minChrome = [int][Math]::Round(30 * $sc) + $ncV (1.10x 33+7=40px ·
 #      위 잘라냄 30*sc=33px · guess30)로 5px 올립니다. v126 의 25*sc(28px)는 바 위에 ~10px 파스텔 공백이 남았고,
 #      v124 의 38px 는 글자 위 4px 이 잘렸습니다 — 33px 가 무잘림·무공백 경계입니다.
-$script:LauncherVer = 127
+#  · v128 (승규 님 12-18 실기 사진·로그 — 업데이트 재시작 직후 [📌] 항상 위 False · 드래그·F1 안 됨 · [✕] 흰 사각형 잔상
+#      · `#64144` "공백 못 잡았는데, 차라리 저 흰 공백 전체적으로 파스텔 톤으로 만들어")
+#    — 웹 v2262 와 함께: ① 업데이트 재시작 재동기화 — 새 런처는 $script:hudOn = $false 에서 시작해
+#      웹(body.hud-on)과 런처 상태가 어긋났습니다(슬림바 항상 위 '적용 False' · /win/drag-start 'no-hud' ·
+#      F1 핫키 미등록). GET /win/state 에 "hud": true|false 를 넣고(옛 자리 rect 는 "hudRect"),
+#      웹 hud.js 의 120ms 확인 타이머가 hud:false 를 보면 askLauncher('hud', dropH|H_BAR, true) 를 1회
+#      자동 재전송합니다(1.5초 쿨다운). 그러면 Set-CalcWindowMode('hud') 가 Set-CalcWindowRgn(33px 절단) ·
+#      Start-HudF2Hotkey · Apply-HudTopMost 를 다시 겁니다.
+#      ② [📌] 항상 위 — /win/topmost(별칭 /win/hud-topmost) 는 $script:hudOn 만 보지 않고
+#      창이 지금 보이면(숨김 아님) 바로 Apply-HudTopMost 를 적용합니다. Apply-CalcTopMost 도
+#      보이는 창에만 적용하고 hudOn+hudTopMost 면 TOPMOST 를 유지합니다.
+#      ③ [✕] 흰 사각형 잔상 — Hide-Calc 에서 Set-CalcWindowRgn -on $false (창 영역 원복) 호출을 제거했습니다.
+#      숨긴 창의 영역을 풀면 DWM 이 전체 크기 창을 다시 컴포지팅하며 흰 사각형이 남습니다. 영역 해제는
+#      일반 창으로 돌아갈 때(Set-CalcWindowMode 의 hud 밖)만 하고, Stop-HudF2Hotkey 는 숨길 때 그대로 해제,
+#      Show-Calc 로 다시 열 때 hudOn 이면 Set-CalcWindowRgn · Start-HudF2Hotkey · 항상 위를 재적용합니다.
+#      ④ 위 흰 공백 파스텔 통일 — Set-HudDwmColors 의 캡션·테두리 색을 바 상단 색 #E3F0FF
+#      (DWMWA_CAPTION_COLOR 35 · DWMWA_BORDER_COLOR 34 · COLORREF 0x00FFF0E3)로 맞춰,
+#      위쪽에 어떤 여백이 잠깐 보여도 같은 파스텔 블루가 되게 했습니다.
+$script:LauncherVer = 128
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -2961,9 +2979,9 @@ if (-not $ok) {
   #    두꺼운 검은 띠(위·좌·우·아래)가 액자처럼 둘러 있었습니다. 보더리스(WS_POPUP) 창에서
   #    Windows/Edge 가 그리는 '캡션·테두리'가 그 PC 의 어두운 테마 색(검정)으로 칠해진 것입니다.
   #  · Win11 22000+ 는 DwmSetWindowAttribute 로 그 색을 직접 정할 수 있습니다 —
-  #    캡션·테두리를 슬림바와 같은 #EBF3FE 로, 글자를 #1E293B 로, 밝은 모드(다크 끄기)로 맞춥니다.
+  #    v128 — 캡션·테두리를 슬림바 상단 색과 같은 #E3F0FF 로, 글자를 #1E293B 로, 밝은 모드(다크 끄기)로 맞춥니다.
   #    (지원하지 않는 Windows 에서는 그냥 실패하고 아무 일도 없습니다.)
-  #  · 색 값은 COLORREF(0x00BBGGRR) 입니다 — #EBF3FE → 0x00FEF3EB.
+  #  · 색 값은 COLORREF(0x00BBGGRR) 입니다 — #E3F0FF → 0x00FFF0E3.
   function Set-HudDwmColors {
     if (-not $script:hasW32) { return }
     if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return }
@@ -2973,18 +2991,18 @@ if (-not $ok) {
       if ([W32]::DwmSetWindowAttribute($script:hWnd, 20, [ref]$light, 4) -eq 0) { $okAny = $true }
     } catch { }
     try {
-      $cap = 0x00FEF3EB                # DWMWA_CAPTION_COLOR(35) = #EBF3FE
+      $cap = 0x00FFF0E3                # DWMWA_CAPTION_COLOR(35) = #E3F0FF (바 상단 파스텔)
       if ([W32]::DwmSetWindowAttribute($script:hWnd, 35, [ref]$cap, 4) -eq 0) { $okAny = $true }
     } catch { }
     try {
-      $bor = 0x00FEF3EB                # DWMWA_BORDER_COLOR(34) = #EBF3FE
+      $bor = 0x00FFF0E3                # DWMWA_BORDER_COLOR(34) = #E3F0FF
       if ([W32]::DwmSetWindowAttribute($script:hWnd, 34, [ref]$bor, 4) -eq 0) { $okAny = $true }
     } catch { }
     try {
       $tx = 0x003B291E                 # DWMWA_TEXT_COLOR(36) = #1E293B
       [void][W32]::DwmSetWindowAttribute($script:hWnd, 36, [ref]$tx, 4)
     } catch { }
-    Write-Log ('슬림바: 창 테두리·캡션 색을 파스텔(#EBF3FE)로 맞춤 — 적용 ' + $okAny)
+    Write-Log ('슬림바: 창 테두리·캡션 색을 파스텔(#E3F0FF)로 맞춤 — 적용 ' + $okAny)
   }
 
   # ── v104 — 슬림바 보더리스: 제목 표시줄(WS_CAPTION)을 뺐다가 그대로 되돌리기 ──
@@ -5990,7 +6008,14 @@ if (-not $ok) {
     } catch { }
     $script:hudTopMost = [bool]$on
     $ok = $false
-    if ($script:hudOn) { $ok = [bool](Apply-HudTopMost -on $on) }
+    # v128 — 업데이트 재시작 직후 $script:hudOn 이 false 여도, 창이 지금 보이면(숨김 아님) 바로 적용합니다.
+    #   예전에는 hudOn 일 때만 Apply-HudTopMost 를 불러 [📌] 클릭이 '적용 False' 로 씹혔습니다.
+    $visTop = $false
+    try {
+      $visTop = [bool]($script:hasW32 -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd) -and
+        -not $script:calcHidden -and [W32]::IsWindowVisible($script:hWnd))
+    } catch { $visTop = $false }
+    if ($visTop) { $ok = [bool](Apply-HudTopMost -on $on) }
     try { Save-Pos } catch { }
     Write-Log ('슬림바 항상 위: ' + $script:hudTopMost + ' (적용 ' + $ok + ')')
     $onTxt = 'false'
@@ -6053,10 +6078,12 @@ if (-not $ok) {
     $f2Now = $false
     try { $f2Now = [bool]$script:hudF2Pending } catch { $f2Now = $false }
     $script:hudF2Pending = $false
+    # v128 — "hud": 슬림바 상태(불리언) — 웹이 업데이트 재시작 뒤 hud:false 를 보고 재동기화합니다(옛 자리 rect 는 "hudRect").
     $js = '{"ok":true,"ver":' + $script:LauncherVer + ',"f2":' + $(if ($f2Now) { 'true' } else { 'false' }) +
           ',"f2On":' + $(if ($script:hudF2On) { 'true' } else { 'false' }) +
           ',"mode":"' + $mode + '","rect":' + $cur +
-          ',"full":' + $full + ',"mini":' + $mini + ',"hud":' + $hud +
+          ',"full":' + $full + ',"mini":' + $mini + ',"hudRect":' + $hud +
+          ',"hud":' + $(if ($script:hudOn -eq $true) { 'true' } else { 'false' }) +
           ',"hudPrev":"' + $script:hudPrevMode + '","hudRgn":' + $(if ($script:hudRgnOn) { 'true' } else { 'false' }) +
           ',"hudOn":' + $(if ($script:hudOn) { 'true' } else { 'false' }) +
           ',"barW":' + [int]$barW + ',"barH":' + [int]$barH +
@@ -6133,7 +6160,7 @@ if (-not $ok) {
       if ($req.Method -eq 'POST' -and $req.Path -match '^/win/move') { Invoke-WinMoveRequest $req.Body $stream; return }
       # v111 — 슬림바 끌기(네이티브 · HTTP 1회)와 [📌] 항상 위
       if ($req.Method -eq 'POST' -and $req.Path -match '^/win/drag') { Invoke-WinDragStartRequest $req.Body $stream; return }
-      if ($req.Method -eq 'POST' -and $req.Path -match '^/win/topmost') { Invoke-WinTopMostRequest $req.Body $stream; return }
+      if ($req.Method -eq 'POST' -and $req.Path -match '^/win/(hud-)?topmost') { Invoke-WinTopMostRequest $req.Body $stream; return }
       # v87·v90 — 10 메모장(로컬 .txt 폴더 · 자유 슬롯) API 는 GET·POST 둘 다 씁니다 (/ping 다음에서 먼저 받습니다)
       if ($req.Path -match '^/memo/') { Invoke-MemoApi $req.Method $req.Path $req.Body $stream; return }
       if ($req.Method -ne 'POST') { Send-BridgeResponse $stream 404 '{"ok":false,"error":"method"}'; return }
@@ -6545,9 +6572,17 @@ if (-not $ok) {
     if ($script:hWnd -eq [IntPtr]::Zero) { return }
     try {
       if (-not [W32]::IsWindow($script:hWnd)) { return }
+      # v128 — 숨긴 창에는 z 순서를 건드리지 않습니다(숨김 잔상 방지). 보이는 창일 때만 적용합니다.
+      try { if (-not [W32]::IsWindowVisible($script:hWnd)) { return } } catch { }
+      # v128 — 슬림바 [📌] 항상 위(hudTopMost)가 켜진 바 모드면 TOPMOST 를 유지합니다.
+      #   (업데이트 재시작 직후 hudOn 이 풀린 순간에도 [📌]·재동기화가 같은 답을 내도록)
+      $wantTop = [bool]$script:topMostWindow
+      $isHudTop = [bool]($script:hudOn -and $script:hudTopMost)
+      if ($isHudTop) { $wantTop = $true }
       $after = $HWND_NOTOPMOST
-      if ($script:topMostWindow) { $after = $HWND_TOPMOST }
+      if ($wantTop) { $after = $HWND_TOPMOST }
       [void][W32]::SetWindowPos($script:hWnd, $after, 0, 0, 0, 0, ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE))
+      if ($isHudTop) { $script:hudTopApplied = $true }
     } catch { Write-Log ('앱 창 항상 위 적용 실패: ' + $_.Exception.Message) }
   }
 
@@ -6677,6 +6712,14 @@ if (-not $ok) {
         }
       } catch { }
       Apply-CalcTopMost
+      # v128 — 업데이트 재시작으로 이어받은 창이 슬림바 높이(≤90 CSS px)면 캡션·테두리를 파스텔(#E3F0FF)로
+      #   바로 맞춰 둡니다(웹 재동기화가 오기 전 흰 공백이 잠깐 보여도 같은 파스텔 톤).
+      try {
+        $rrAdopt = New-Object 'W32+RECT'
+        if ([W32]::GetWindowRect($script:hWnd, [ref]$rrAdopt)) {
+          if (([int]$rrAdopt.Bottom - [int]$rrAdopt.Top) -le [int][Math]::Round(90 * $script:ui)) { Set-HudDwmColors }
+        }
+      } catch { }
       $script:sizeGuardLeft = 0
       return $true
     }
@@ -6876,9 +6919,10 @@ if (-not $ok) {
     #  · 새로 연 창(Start-CalcWindow)에는 적용하지 않습니다 — 그 창은 자기 크기로 새로 뜹니다.
     if ($reused -and $script:hudOn -and $script:hasW32) {
       try { [void](Set-CalcWindowRgn -on $true) } catch { }
+      try { Set-HudDwmColors } catch { }            # v128 — 캡션·테두리 #E3F0FF 파스텔 유지
       if ($script:hudTopMost) { try { [void](Apply-HudTopMost -on $true) } catch { } }
       else { try { [void](Apply-HudTopMost -on $false) } catch { } }
-      try { [void](Start-HudF2Hotkey) } catch { }   # v123 — 다시 보이면 F2 핫키도 다시
+      try { [void](Start-HudF2Hotkey) } catch { }   # v123 — 다시 보이면 F1/Alt+Q 핫키도 다시(v128)
     }
     Write-Log ('계산기 창 표시 handle=' + $script:hWnd)
   }
@@ -6906,11 +6950,13 @@ if (-not $ok) {
     try { Stop-HudDrag } catch { }      # 끌던 중이었으면 멈춥니다(숨은 창을 끌지 않음)
     if ($alive) {
       try { Save-WinPos } catch { }                                    # ② 숨기기 전에 지금 자리·크기
-      # ── v125 — [✕] 숨기기 순간의 흰 여백 잔상·렉 수정 ─────────────────────────────
-      #  · 예전(v124): 숨기기 전에 SetWindowRgn(Zero, redraw=true) → 숨기기 직전 순간에 창 전체(흰 바탕)가
-      #    화면에 번쩍이며 렉 걸린 것처럼 보였습니다.
-      #  · 지금: 먼저 SW_HIDE + SetWindowPos(SWP_HIDEWINDOW) 로 창을 화면에서 완전히 감춘 뒤에
-      #    SetWindowRgn(Zero, redraw=$false) 로 영역을 풀고, 그 다음 F2 핫키를 해제(UnregisterHotKey)합니다.
+      # ── v125 → v128 — [✕] 숨기기 잔상 수정 ──────────────────────────────────────
+      #  · v125: 먼저 SW_HIDE + SetWindowPos(SWP_HIDEWINDOW) 로 감춘 뒤 SetWindowRgn(Zero, redraw=$false)
+      #    로 영역을 풀었습니다.
+      #  · v128 — 여기서 창 영역 원복(영역 해제 호출)을 하지 않습니다. 이미 숨긴 창의 영역을
+      #    풀면 Windows DWM 이 전체 크기 창을 다시 컴포지팅하며 화면에 흰 사각형 잔상이 남습니다.
+      #    창 영역 해제는 오직 다시 보일 때 일반 창으로 돌아가는 길(Set-CalcWindowMode 의 hud 밖)만 합니다.
+      #    F1/Alt+Q 핫키 해제는 숨길 때 그대로 하고, Show-Calc 로 다시 열 때 hudOn 이면 다시 겁니다.
       try {                                                             # ③ 먼저 SW_HIDE
         [void][W32]::ShowWindow($script:hWnd, $SW_HIDE)
       } catch { }
@@ -6920,12 +6966,11 @@ if (-not $ok) {
         $script:hudTopApplied = $false
       } catch { }
       try { [void][W32]::DwmFlush() } catch { }
-      try { [void](Set-CalcWindowRgn -on $false -redraw $false -quiet $true) } catch { }   # ⑤ 감춘 뒤에 redraw 없이 영역 해제
-      try { Stop-HudF2Hotkey } catch { }                              # ⑥ 감춘 뒤 F2 핫키 해제(UnregisterHotKey)
+      try { Stop-HudF2Hotkey } catch { }                              # ⑤ F2 핫키 해제(UnregisterHotKey) — 창 영역은 그대로 유지
     }
     try { $script:note.TopMost = $script:topMostIcon } catch { }
     Assert-IconAlive -Why '숨기기'
-    Write-Log '계산기 창 숨김(아이콘만 남김 · 창 영역 원복 · NOTOPMOST)'
+    Write-Log '계산기 창 숨김(아이콘만 남김 · 창 영역 유지 · NOTOPMOST)'
     # 진단 — 숨긴 직후 창 핸들이 무효가 되는 PC 가 있습니다(그래도 아이콘은 유지합니다)
     try {
       if ($script:hWnd -ne [IntPtr]::Zero -and -not [W32]::IsWindow($script:hWnd)) {

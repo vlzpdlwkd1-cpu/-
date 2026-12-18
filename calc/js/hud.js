@@ -257,6 +257,19 @@
      ③ 위 공백 제거 — 런처 minChrome 을 30 * $sc + 테두리(1.10x 기준 33+7=40px · guess30 · 위 잘라냄 33px)로
         5px 올립니다. v126 의 25*sc(28px)는 바 위에 ~10px 파스텔 공백이 남았고 v124 38px 는 글자 위 4px 이 잘렸습니다. */
 /* v2261 — 런처 v127 과 함께 eZone 위 F1·Alt+Q 관통·위 공백 0px 를 맞추는 판입니다. */
+/* ── v2262 · 런처 v128 — 업데이트 재시작 슬림바 재동기화 · 항상 위 · [✕] 흰 잔상 · 파스텔 통일
+     승규 님 12-18 v127 실기 사진·로그 — 업데이트 재시작 직후 ① [📌] 항상 위 '적용 False'
+     ② 드래그·F1 안 됨 ③ [✕] 숨길 때 흰 사각형 잔상 · `#64144` "흰 공백 전체적으로 파스텔 톤으로":
+     · 원인 — 런처가 업데이트로 다시 뜨면 $script:hudOn = $false 에서 시작합니다. 웹 페이지는 그대로
+       살아 body.hud-on 이라, 런처가 모드 전환을 받을 때까지 [📌](hudTopMost) · /win/drag-start(no-hud) ·
+       F1/Alt+Q 핫키(Start-HudF2Hotkey) · 창 영역(Set-CalcWindowRgn)이 전부 꺼진 상태였습니다.
+     ① 120ms /win/state 확인 타이머가 슬림바(body.hud-on)인데 응답에 hud:false(런처 v128+)가 오면
+        askLauncher('hud', dropOn ? dropH : H_BAR, true) 를 1회 자동 재전송합니다(1.5초 쿨다운).
+        → 새 런처가 Set-CalcWindowMode('hud') 로 hudOn · Set-CalcWindowRgn · Start-HudF2Hotkey · 항상 위를 복원.
+     ② 드래그(pointerdown → startNativeDrag)도 LAUNCH.hud === false 면 먼저 같은 재동기화를 기다렸다가
+        /win/drag-start 를 보냅니다(중복 mousedown 없음 — pointer 이벤트 하나만 씀).
+     ③ 런처 v128 — Hide-Calc 에서 Set-CalcWindowRgn -on $false (영역 원복) 제거 → DWM 흰 사각형 잔상 없음.
+        Show-Calc 로 다시 열 때 hudOn 이면 영역·핫키·항상 위 재적용. 캡션·테두리 색도 #E3F0FF 파스텔. */
 (function(){
   var bar = document.getElementById('hudBar');
   var toggle = document.getElementById('hudToggle');
@@ -363,7 +376,7 @@
   var wLockT = 0;          /* 방금 우리가 창을 바꿨을 때의 되튀는 폭은 재지 않습니다 */
   var wLockRetry = 0;
   /* v2237 — 런처 상태(진단·설정 창 표시용) */
-  var LAUNCH = { checked: false, ok: false, ver: 0, at: 0, mode: '', rgn: false, w32: false };
+  var LAUNCH = { checked: false, ok: false, ver: 0, at: 0, mode: '', rgn: false, w32: false, top: false, hud: null };
   /* v2243 — 껐다 켜기 세대 카운터. enter()·leaveBar() 가 부를 때마다 1씩 올려,
      지난 세대의 되맞춤 타이머·대기 중인 HTTP 요청이 뒤늦게 창을 건드리지 않게 합니다. */
   var hudGen = 0, modeCtrl = null, refitT = 0, leaveT = 0, busyT = 0;
@@ -902,6 +915,8 @@
         .then(function(j){
           if(modeCtrl === ctrl) modeCtrl = null;
           if(gen !== hudGen){ resolve(null); return; }   /* 그 사이 껐다 켰다 했으면 이 응답은 버립니다 */
+          /* v2262 — 런처의 슬림바 상태(hudOn)를 응답 성공으로 맞춰 둡니다(재동기화 판단·드래그 가드) */
+          if(j && j.ok){ LAUNCH.hud = (mode === 'hud'); if(mode === 'hud') LAUNCH.mode = 'hud'; }
           resolve((j && j.ok) ? j : null);
           /* v2240 — 창을 바꾼 뒤 '안쪽 높이'가 요청값과 3px 넘게 다르면 한 번 더 맞춥니다.
              (화면 배율·Edge 확대가 달라도 슬림바 32px·결과 패널 420px 이 정확해집니다) */
@@ -984,6 +999,33 @@
   function focusFindInput(){
     return focusHudInput();
   }
+  /* ══════════ v2262 — 업데이트 재시작 뒤 슬림바 상태 재동기화 ══════════
+     · 런처가 자동 업데이트로 새 판으로 다시 뜨면 $script:hudOn = $false 에서 시작합니다.
+       웹 페이지는 그대로 살아 body.hud-on 이라 [📌] 항상 위 · 드래그 · F1 핫키 · 창 영역이 전부 꺼졌습니다.
+     · 120ms 확인 타이머가 /win/state 의 hud:false(런처 v128+) 를 보면 슬림바 요청(askLauncher hud + calib)을
+       한 번 더 보내 새 런처의 hudOn · Set-CalcWindowRgn · Start-HudF2Hotkey · 항상 위를 즉시 되살립니다.
+     · 1.5초 쿨다운 — 응답 전 반복 전송·무한 루프 방지. */
+  var hudSyncAt = 0, hudSyncP = null;
+  function syncLauncherHud(force){
+    if(!isOn()) return Promise.resolve(false);
+    if(!window.fetch) return Promise.resolve(false);
+    if(hudSyncP) return hudSyncP;   /* 이미 보내는 중 — 그 응답을 기다립니다(중복 전송 0) */
+    var now = Date.now();
+    if(!force && hudSyncAt && (now - hudSyncAt) < 1500) return Promise.resolve(false);
+    hudSyncAt = now;
+    LAUNCH.hud = true;              /* 보내는 동안 되풀이하지 않게 낙관적으로 표시 */
+    if(window.console && console.warn){
+      console.warn('[hud] 런처 슬림바 상태(hud:false) 감지 — hud 요청을 다시 보냅니다(업데이트 재시작 재동기화)');
+    }
+    hudSyncP = askLauncher('hud', dropOn ? dropH : H_BAR, true).then(function(j){
+      hudSyncP = null;
+      if(j && j.ok && window.console && console.info){
+        console.info('[hud] 슬림바 재동기화 완료 — 런처 hudOn·창 영역·핫키·항상 위 복원');
+      }
+      return !!(j && j.ok);
+    }, function(){ hudSyncP = null; return false; });
+    return hudSyncP;
+  }
   /* 런처 v124 가 F2 핫키를 받으면 /win/state 의 f2:true(1회 소비)를 남깁니다 — 슬림바 동안 120ms 마다 확인 */
   function pollLauncherF2(){
     if(!isOn()){ stopF2Watch(); return; }
@@ -997,6 +1039,11 @@
       .then(function(j){
         f2Busy = false;
         if(!j) return;
+        /* v2262 — 런처가 업데이트 재시작으로 hudOn 을 잃었으면(hud:false) 슬림바 상태를 즉시 재동기화 */
+        if(typeof j.hud === 'boolean'){
+          if(j.hud === false){ LAUNCH.hud = false; if(isOn()) syncLauncherHud(false); }
+          else { LAUNCH.hud = true; }
+        }
         if(j.f2 === true || j.f2 === 1 || j.f2 === 'true') focusFindInput();
       })
       .catch(function(){ f2Busy = false; });
@@ -2980,7 +3027,8 @@
         .then(function(j){
           if(j && j.ok){
             LAUNCH = { checked: true, ok: true, ver: parseInt(j.ver, 10) || 0, at: Date.now(),
-                       mode: String(j.mode || ''), rgn: !!j.hudRgn, w32: !!j.w32, top: !!j.topmost };
+                       mode: String(j.mode || ''), rgn: !!j.hudRgn, w32: !!j.w32, top: !!j.topmost,
+                       hud: (typeof j.hud === 'boolean') ? j.hud : null };
           } else {
             LAUNCH = { checked: true, ok: false, ver: 0, at: Date.now() };
           }
@@ -3178,19 +3226,38 @@
     var hdr = window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' })
                                    : { 'Content-Type': 'application/json' };
     nativeState = 'pending';           /* 낙관적 — 보통 20ms 안에 응답합니다 */
-    try{
-      fetch(DRAG_URL, { method: 'POST', headers: hdr, body: '{}' })
-        .then(function(res){ return (res && res.ok) ? res.json() : null; })
-        .then(function(j){
-          if(j && j.ok){ nativeState = 'ok'; pendX = 0; pendY = 0; return; }
-          nativeState = 'fail';
-          flushMove();
-        })
-        .catch(function(){
-          nativeState = 'fail';
-          flushMove();
-        });
-    }catch(e){ nativeState = 'fail'; }
+    function sendDragStart(retried){
+      if(!drag){ nativeState = 'idle'; return; }
+      try{
+        fetch(DRAG_URL, { method: 'POST', headers: hdr, body: '{}' })
+          .then(function(res){ return (res && res.ok) ? res.json() : null; })
+          .then(function(j){
+            if(j && j.ok){ nativeState = 'ok'; pendX = 0; pendY = 0; return; }
+            /* v2262 — 런처가 'no-hud' 로 거절하면(업데이트 재시작으로 hudOn 이 풀림) 슬림바를 재동기화하고
+               한 번만 다시 끌기를 보냅니다. */
+            if(j && j.why === 'no-hud' && !retried && isOn()){
+              LAUNCH.hud = false;
+              syncLauncherHud(true).then(function(){ sendDragStart(true); }, function(){ sendDragStart(true); });
+              return;
+            }
+            nativeState = 'fail';
+            flushMove();
+          })
+          .catch(function(){
+            nativeState = 'fail';
+            flushMove();
+          });
+      }catch(e){ nativeState = 'fail'; }
+    }
+    /* v2262 — 런처가 업데이트 재시작으로 hudOn 을 잃었으면(hud:false) 또는 재동기화가 진행 중이면
+       먼저 슬림바를 재동기화한 뒤 /win/drag-start 를 보냅니다. 예전에는 'no-hud' 로 거절당해
+       끌기가 통째로 안 됐습니다. */
+    if(isOn() && (LAUNCH.hud === false || hudSyncP)){
+      var pDrag = (LAUNCH.hud === false) ? syncLauncherHud(true) : hudSyncP;
+      pDrag.then(function(){ sendDragStart(false); }, function(){ sendDragStart(false); });
+    } else {
+      sendDragStart(false);
+    }
   }
   function endDrag(){
     if(!drag) return;
@@ -3202,6 +3269,8 @@
     /* pending 이면 응답이 올 때 스스로 끝냅니다 — 성공하면 버리고, 실패하면 그동안 움직인 만큼 보냅니다 */
     if(nativeState !== 'pending') nativeState = 'idle';
   }
+  /* v2262 — #hudBar(빈 곳 · .hb-drag 포함) pointerdown 한 곳에서만 끌기를 시작합니다(mousedown 리스너 없음 —
+     중복/유실 0). startNativeDrag 가 LAUNCH.hud === false 면 먼저 hud 재동기화를 거칩니다. */
   bar.addEventListener('pointerdown', function(e){
     if(!isOn()) return;
     if(e.pointerType === 'mouse' && e.button !== 0) return;
