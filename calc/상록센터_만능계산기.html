@@ -7703,6 +7703,40 @@ body.hud-on .oldlv{display:none!important}
   background:linear-gradient(180deg,var(--accent-2),var(--accent));border-radius:999px;padding:2px 8px
 }
 .idt-hero-t{margin:0;font-size:15px;font-weight:900;letter-spacing:-.03em;color:#12305f}
+/* v2270 — 맨 위 결론 최상단 '신분증 필수' 강조 카드 */
+.idt-idcard{
+  position:relative;z-index:1;margin-bottom:8px;padding:9px 10px;
+  border-radius:12px;background:linear-gradient(180deg,#FFF7ED 0%,#FFEDD5 100%);
+  border:1.5px solid #F59E0B;box-shadow:0 6px 14px -12px rgba(154,52,18,.55)
+}
+.idt-id-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.idt-id-badge{
+  flex:none;font-size:9.5px;font-weight:900;letter-spacing:.01em;color:#fff;
+  background:#DC2626;border-radius:999px;padding:2px 7px;white-space:nowrap
+}
+.idt-id-t{font-size:15px;font-weight:900;letter-spacing:-.03em;color:#9A3412}
+.idt-id-sub{font-size:10px;font-weight:800;color:#B45309;letter-spacing:-.015em}
+.idt-id-rows{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.idt-id-row{
+  display:grid;grid-template-columns:62px minmax(0,1fr);gap:6px;align-items:start;
+  padding:5px 6px;border-radius:9px;background:rgba(255,255,255,.88);border:1px solid rgba(217,119,6,.22)
+}
+.idt-id-lab{
+  font-size:9.5px;font-weight:900;color:#fff;background:#C2410C;border-radius:6px;
+  padding:3px 4px;text-align:center;white-space:nowrap;letter-spacing:-.02em
+}
+.idt-id-self .idt-id-lab{background:#1D4ED8}
+.idt-id-items{display:flex;flex-wrap:wrap;align-items:center;gap:3px 4px;min-width:0}
+.idt-id-item{
+  font-size:10.5px;font-weight:800;line-height:1.35;color:#3F2410;letter-spacing:-.015em;
+  background:#fff;border:1px solid rgba(217,119,6,.28);border-radius:7px;padding:2px 5px;word-break:keep-all
+}
+.idt-id-self .idt-id-item{color:#1E3A8A;border-color:rgba(29,78,216,.24);background:#F5F9FF}
+.idt-id-plus{font-size:10px;font-weight:900;color:#B45309}
+.idt-id-ex{
+  margin:6px 0 0;font-size:10px;font-weight:800;line-height:1.45;color:#9A3412;
+  letter-spacing:-.015em;word-break:keep-all
+}
 .idt-cars{display:flex;flex-direction:column;gap:6px;position:relative;z-index:1}
 .idt-car{
   background:rgba(255,255,255,.93);border:1px solid rgba(30,86,196,.16);border-radius:11px;
@@ -7831,6 +7865,9 @@ body.hud-on .oldlv{display:none!important}
 @media (min-width:760px){
   .idt-hero{padding:13px 14px 12px}
   .idt-hero-t{font-size:17px}
+  .idt-id-t{font-size:17px}
+  .idt-id-row{grid-template-columns:72px minmax(0,1fr)}
+  .idt-id-item{font-size:11.5px}
   .idt-cars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .idt-car-row{grid-template-columns:76px minmax(0,1fr)}
   .idt-car-row strong{font-size:12.5px}
@@ -11380,7 +11417,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2269';
+  var VER = 'v2270';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -15205,7 +15242,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2269</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2270</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -15397,7 +15434,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2269';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2270';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -15408,13 +15445,13 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.69 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.70 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '📄 <b>04 유용한 정보 · 초기화 증빙서류</b> — 잠금 초기화 때 필요한 소유증빙을 현장용 카드로 정리 · 맨 위에 <b>통신사별 필요 서류 한눈에</b>(SKT · KT · LGU+ 통신사별 서류 · 개통 해지 단말기 서류 · 모델명·일련번호 포함본 공통 기준)',
-    '🪪 <b>인감증명서 · 본인서명사실확인서</b> · <b>예외 상황별 준비 서류</b>(입원 · 해외유학·이민 · 행방불명 · 사망 · 해지 단말기 · WiFi/BT 전용) · <b>소유증빙 ①~⑥</b> · <b>계정·기기 등록으로 소유 확인 방법</b>(삼성닷컴 · 다른 삼성폰 · 삼성멤버스 · STF/SmartThings · 구글 기기찾기 · 워치 잠금 웨어러블)',
-    '🔒 <b>초대코드를 통과한 기기만</b> 받는 보호 자료로만 들어갑니다(공개 화면에는 잠금 안내만) · 분류 칩·검색 · 통합검색에서 초기화·증빙서류·통신사 서류 이름·인감증명서 등으로 바로 이동',
-    '🏷️ <b>런처 v133</b> · 웹 v2.2.69(v2269) — 이번 판은 웹만 올렸습니다(런처 파일 그대로)'
+    '🪪 <b>04 유용한 정보 · 초기화 증빙서류</b> — 맨 위 결론 박스(<b>통신사별 필요 서류 한눈에</b>) 최상단에 <b>신분증 필수</b> 강조 카드를 추가했습니다',
+    '🙋 <b>본인 방문</b> = 본인 신분증 + 통신사 서류(모델명·일련번호 포함본) 또는 소유증빙 1가지 · <b>대리인 방문</b> = 방문자 신분증 + 소유자 신분증(또는 사본) + 인감증명서 또는 본인서명사실확인서 + 소유증빙 1가지',
+    '🧩 예외 — 입원·행방불명·사망은 직계가족·법정대리인 + 가족관계증명서(또는 주민등록등본) + 해당 증빙서류 · 통신사 발행 서류 카드에도 신분증 필수 한 줄 추가 · 아래 체크 칩은 겹치던 신분증 항목을 정리',
+    '🏷️ <b>런처 v133</b> · 웹 v2.2.70(v2270) — 이번 판은 웹만 올렸습니다(런처 파일 그대로)'
   ];
 
   (function fillNew(){
@@ -30345,7 +30382,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2269';
+  var PING_VER = 'v2270';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -33834,11 +33871,12 @@ window.VisitPing = (function(){
 })();
 </script>
 <script>
-/* ══════════════════ v2269 · 04 유용한 정보 > 📄 초기화 증빙서류 (보호 자료 initdocs) ══════════════════
+/* ══════════════════ v2270 · 04 유용한 정보 > 📄 초기화 증빙서류 (보호 자료 initdocs) ══════════════════
    · 사내 모바일 잠금 초기화 대응 기준을 현장에서 읽기 쉽게 요점 카드로 다시 쓴 자료입니다.
    · 본문은 공개 소스(index.html · js · css)에 없습니다. 초대코드를 통과한 기기만 받는
      서버 secureData → SecureData.initdocs 에서만 내려오고, 이 화면은 그릴 틀만 담당합니다.
-   · 맨 위 결론(통신사별 필요 서류) → 분류 칩 · 검색 → 카드(인감·예외 상황·소유증빙 6가지·확인 방법).
+   · 맨 위 결론 — 신분증 필수(본인·대리인 방문) → 통신사별 필요 서류 → 분류 칩 · 검색 → 카드.
+   · v2270: 결론 박스 최상단에 신분증 필수(hero.idCard) 강조 카드를 추가했습니다.
    · 통합검색(search.js)에서 초기화 · 증빙서류 · 통신사 서류 이름 등으로 찾으면
      이 탭으로 와서 입력한 검색어로 카드가 자동으로 걸러집니다(window.__initdocsFilter). */
 (function(){
@@ -33873,7 +33911,32 @@ window.VisitPing = (function(){
     return '';
   }
 
-  /* ── 맨 위 결론 — 통신사별 필요 서류가 한눈에 ─────────────────────── */
+  /* ── 맨 위 결론 — 신분증 필수(최상단) + 통신사별 필요 서류가 한눈에 ───────── */
+  function idCardHtml(h){
+    var id = h.idCard || null;
+    if(!id || !(id.rows || []).length) return '';
+    var html = '<div class="idt-idcard" role="note" aria-label="신분증 필수">';
+    html += '<div class="idt-id-h">' +
+      '<span class="idt-id-badge">' + esc(id.badge || '공통 필수') + '</span>' +
+      '<strong class="idt-id-t">' + esc(id.title || '신분증 필수') + '</strong>' +
+      (id.sub ? '<span class="idt-id-sub">' + esc(id.sub) + '</span>' : '') +
+    '</div>';
+    html += '<div class="idt-id-rows">';
+    (id.rows || []).forEach(function(r){
+      html += '<div class="idt-id-row idt-id-' + esc(r.id || '') + '">' +
+        '<span class="idt-id-lab">' + esc(r.label || '') + '</span>' +
+        '<div class="idt-id-items">';
+      (r.items || []).forEach(function(t, idx){
+        if(idx) html += '<span class="idt-id-plus" aria-hidden="true">+</span>';
+        html += '<span class="idt-id-item">' + esc(t) + '</span>';
+      });
+      html += '</div></div>';
+    });
+    html += '</div>';
+    if(id.except) html += '<p class="idt-id-ex">' + esc(id.except) + '</p>';
+    return html + '</div>';
+  }
+
   function heroHtml(){
     var h = DATA.hero || {};
     var cs = h.carriers || [];
@@ -33882,6 +33945,7 @@ window.VisitPing = (function(){
       '<span class="idt-kick">' + esc(h.kicker || '맨 위 결론') + '</span>' +
       '<h3 class="idt-hero-t">' + esc(h.title || '통신사별 필요 서류') + '</h3>' +
     '</div>';
+    html += idCardHtml(h);
     html += '<div class="idt-cars">';
     for(var i = 0; i < cs.length; i++){
       var c = cs[i];
@@ -33985,6 +34049,9 @@ window.VisitPing = (function(){
   function heroHay(){
     var h = (DATA && DATA.hero) || {};
     var parts = [h.kicker || '', h.title || '', h.liveLabel || '', h.endedLabel || ''];
+    var idc = h.idCard || {};
+    parts.push(idc.badge || '', idc.title || '', idc.sub || '', idc.except || '');
+    (idc.rows || []).forEach(function(r){ parts.push(r.label || ''); parts = parts.concat(r.items || []); });
     (h.carriers || []).forEach(function(c){ parts.push(c.name || '', c.live || '', c.ended || '', c.kw || ''); });
     var cm = h.common || {};
     parts.push(cm.title || '');
@@ -40745,7 +40812,7 @@ window.VisitPing = (function(){
     /* v2268 — 유튜브·앱 맞춤 광고 끄기 · 광고 ID 삭제 · 확장자별 권장 뷰어 */
     { sub:'adguide',   label:'광고 끄기 · 광고 ID · 권장 뷰어', keys:'유튜브 광고 맞춤 광고 개인 맞춤 광고 내 광고 센터 광고 센터 광고 id 광고id 광고 아이디 삭제 광고id 삭제 뷰어 권장 뷰어 확장자 pdf xlsx hwp samsung notes google sheets 한컴오피스 viewer 선정적 광고 성인 광고 앱 광고 타깃' },
     /* v2269 — 잠금 초기화 증빙서류 (보호 자료 initdocs · 초대코드 인증 기기만 본문이 내려옵니다) */
-    { sub:'initdocs',  label:'초기화 증빙서류',           keys:'초기화 초기화 증빙 초기화 증빙서류 증빙서류 증빙 서류 소유증빙 잠금 초기화 잠금해제 잠금 해제 이용계약등록사항증명서 이용계약증명서 가입원부증명서 해지원부 가입사실확인서 skt kt lgu lgu+ lg유플러스 유플러스 해지 단말기 해지 단말 구글 기기찾기 smartthings 스마트싱스 stf 웨어러블 워치 잠금 인감증명서 본인서명사실확인서 위임장 모델명 일련번호 imei 삼성닷컴 삼성멤버스 내제품 소리울리기 소리 울리기 위치 확인 예외 입원 사망 행방불명 해외유학 이민 wifi bt' }
+    { sub:'initdocs',  label:'초기화 증빙서류',           keys:'초기화 초기화 증빙 초기화 증빙서류 증빙서류 증빙 서류 소유증빙 신분증 신분증 필수 본인 신분증 방문자 신분증 소유자 신분증 대리인 방문 잠금 초기화 잠금해제 잠금 해제 이용계약등록사항증명서 이용계약증명서 가입원부증명서 해지원부 가입사실확인서 skt kt lgu lgu+ lg유플러스 유플러스 해지 단말기 해지 단말 구글 기기찾기 smartthings 스마트싱스 stf 웨어러블 워치 잠금 인감증명서 본인서명사실확인서 위임장 모델명 일련번호 imei 삼성닷컴 삼성멤버스 내제품 소리울리기 소리 울리기 위치 확인 예외 입원 사망 행방불명 해외유학 이민 wifi bt' }
   ];
   /* 화면 글자는 한 번만 모아 둡니다(검색할 때마다 05 전체를 다시 읽지 않게).
      서버에서 사내 규정이 새로 오면 비워서 다음 검색에 다시 모읍니다. */
