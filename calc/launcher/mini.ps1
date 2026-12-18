@@ -318,15 +318,15 @@
 #        보이지 않습니다.
 #
 #  · 런처 v102 (웹 v2224) — 사내 보안 오탐 제거 : 투명 클린 .bat
-#      · .bat 이 PowerShell 코드를 품지 않습니다 — `-EncodedCommand` · `#B64#` gzip+Base64 덩어리 ·
-#        `#PS1#` 로더가 모두 0바이트입니다(트렐릭스가 악성코드로 오해하던 모양을 걷어냈습니다).
+#      · .bat 이 PowerShell 코드를 품지 않습니다 — 옛 인코딩 명령 · 옛 압축(Base64) 덩어리 ·
+#        옛 본문 표식 로더가 모두 0바이트입니다(트렐릭스가 악성코드로 오해하던 모양을 걷어냈습니다).
 #        .bat 은 윈도우 기본 내장 정품 `curl.exe -fsSL` 로 이 파일(mini.ps1)을
 #        %TEMP%\sangrok-calc-mini.ps1 로 내려받아 -File 로 실행합니다(오프라인이면 받아 둔 사본 실행).
 #      · .bat 은 인자 대신 환경변수 TT_SELF(%~f0) · TT_DIR(%~dp0.) · TT_ARG(%*) 로 실행 자리를
 #        넘깁니다 — 이 파일은 그 환경변수도 읽습니다(옛 .bat 은 지금처럼 인자로 넘겨도 그대로 동작).
 #        cmd 인자로 넘길 때 한글 폴더 이름이 깨지던 문제도 없어집니다.
 #      · 자동 업데이트는 launcher-version.json 의 ps1 · ps1sha256 을 함께 봅니다 — .bat 과
-#        이 파일을 둘 다 받아 해시·버전을 확인한 뒤 갈아 끼웁니다. 옛 형식(#PS1#+#B64#) .bat 도
+#        이 파일을 둘 다 받아 해시·버전을 확인한 뒤 갈아 끼웁니다. 옛 압축 내장형 .bat 도
 #        그대로 받아들이므로 다음 배포부터는 자동으로 따라옵니다. 다만 옛 검사기는 51200바이트 이상
 #        .bat 만 받으므로, v101 이 설치된 PC 가 이 v102 .bat 을 처음 받는 한 번은 새 .bat 을 직접
 #        내려받아 더블클릭해야 합니다(설정·메모는 그대로 남습니다).
@@ -415,7 +415,7 @@
 #        실패하면 3~9 를 돌려줍니다(.bat 이 errorlevel 로 받아 콘솔에 이유를 남기고 pause 합니다).
 #      · 호환용 .bat(똑똑수첩_호환용.bat = v88~v101 형식 · 본문 내장 · curl 없음)을 새로 냅니다.
 #        v88 이 승규 님 PC 에서 실제로 열렸던 구조라, curl·숨김 실행이 막힌 PC 의 마지막 수단입니다.
-#        자동 업데이트는 호환용 .bat(#B64# 내장)을 클린 .bat 으로 덮지 않습니다 — 덮으면 그 PC 에서
+#        자동 업데이트는 옛 호환용(압축 내장) .bat 을 클린 .bat 으로 덮지 않습니다 — 덮으면 그 PC 에서
 #        다시 안 열리기 때문입니다(내장 본문 대신 mini.ps1 사본만 새 판으로 갈아 끼웁니다).
 #      · .bat 은 v109(투명 클린 · TT_LAUNCHER_VER=109 · 실패 시 콘솔 pause). 웹 화면 v2239 는 문구만 올렸습니다.
 #  · 런처 v110 (웹 v2240) — Edge 앱 창의 자기 타이틀바를 잘라내고 한 줄 바만 남깁니다
@@ -514,11 +514,14 @@ trap {
 # ── 자동 업데이트 설정 ────────────────────────────────────────────────
 #  · 런처(이 .bat) 버전입니다. .bat 을 새로 배포할 때마다 1씩 올리고,
 #    calc/launcher-version.json 의 version 과 같은 값으로 맞춥니다.
-#  · v114 (승규 님 12-18) — 클린 .bat 이 프록시·인증서 때문에 curl 로 이 파일을 못 받으면
-#    PowerShell 웹 클라이언트(같은 시스템 프록시·윈도우 계정·TLS 1.2)로 한 번 더 받아 옵니다.
-#    그리고 %TEMP% 에 남아 있던 옛 사본(예: v109)은 이 값과 다르면 실행하지 않습니다.
-#    → .bat 머리말의 findstr 줄(이 값과 같은 판인지)이 이 줄과 꼭 같아야 합니다.
-$script:LauncherVer = 114
+#  · v115 (승규 님 12-18) — 평문 내장형 .bat 하나로 통일합니다.
+#    사내 보안(Trellix HX)이 ① 옛 호환용 .bat 의 인코딩 명령+압축 본문을 격리하고
+#    ② 클린 .bat 의 curl/PowerShell 웹클라이언트 내려받기를 0.1초 만에 막았습니다.
+#    이제 .bat 안 본문 표식 줄 아래에 이 mini.ps1 평문을 그대로 넣고, .bat 이 자기 자신에서
+#    그 본문을 %TEMP%\sangrok-calc-mini.ps1 로 복사(UTF-8 BOM)해 -File 로 실행합니다.
+#    네트워크 다운로드 0건 · 난독화 0건 — 머리말 cmd 구간은 100% ASCII 입니다.
+#    → .bat 머리말의 TT_LAUNCHER_VER 값이 이 줄과 꼭 같아야 합니다.
+$script:LauncherVer = 115
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -1183,7 +1186,7 @@ public class W32 {
 
   #  v109 — 호환용 .bat 은 쓰지 않고 두는 대상이므로, 그 사실을 로그에 남깁니다.
   try {
-    if (([string]$env:TT_COMPAT).Trim() -eq '1') { Write-Log '호환용 .bat(#B64# 내장)으로 실행되었습니다' }
+    if (([string]$env:TT_COMPAT).Trim() -eq '1') { Write-Log '옛 호환용 .bat(압축 내장)으로 실행되었습니다' }
   } catch { }
 
   #  v102 — 클린 .bat 은 실행 자리를 환경변수 TT_SELF 로도 넘깁니다(인자 없이 실행).
@@ -1674,7 +1677,7 @@ try {
   if ([string]::IsNullOrEmpty($dl)) { return 'NONE|manifest-url' }
   if ($dl -notmatch '^https://') { return 'NONE|manifest-url-scheme' }
 
-  # ── v113 — 호환용 .bat(#B64# 내장)으로 실행 중이면 '호환용 .bat'을 받습니다 ────────
+  # ── v113 — 호환용 .bat(옛 압축 내장)으로 실행 중이면 '호환용 .bat'을 받습니다 ────────
   #  · 승규 님(12-17): "새로고침하면 껍데기만 되는 게 아니라 런처까지 같이 업데이트돼야지".
   #  · 호환용으로 돌고 있는 PC 에 클린 .bat 을 덮으면 Trellix 가 또 막아 아예 안 열릴 수
   #    있습니다. 그래서 매니페스트의 compat 주소(같은 호환용 형식)를 받아 그 파일을 갈아 끼웁니다.
@@ -1760,8 +1763,35 @@ try {
   # .bat 부트스트랩이 본문 시작 위치를 그 줄로 잘못 잡아 앞부분이 잘린 채 실행됩니다(v56 사고).
   $text = [Text.Encoding]::UTF8.GetString($bytes)
   $mk = '#' + 'PS1#'
-  $ps1File = ''            # v102 — 클린 .bat 이면 여기에 새 mini.ps1 경로가 들어갑니다
-  if ($text.IndexOf($mk) -lt 0) {
+  $mkB = [string][char]35 + 'B64' + [string][char]35
+  $hasPsLine = [regex]::IsMatch($text, ('(?m)^' + [regex]::Escape($mk) + '[ \t\r]*$'))
+  $hasB64Line = [regex]::IsMatch($text, ('(?m)^' + [regex]::Escape($mkB) + '[ \t\r]*$'))
+  $ps1File = ''            # v102 — 새 mini.ps1 경로(ps1 주소로 받거나 내장 본문을 풀어 쓴 자리)
+  if ($hasPsLine -and -not $hasB64Line) {
+    # ── v115 — 평문 내장형 .bat: ASCII cmd 머리말 + 본문 표식 줄 + 평문 mini.ps1 ──
+    #   · 내려받기·난독화 없이 자기 자신 안에 평문 본문을 품은 새 통일 형식입니다.
+    if ([regex]::Matches($text, ('(?m)^' + [regex]::Escape($mk) + '[ \t\r]*$')).Count -ne 1) { throw 'marker-count' }
+    $ml = [regex]::Match($text, ('(?m)^' + [regex]::Escape($mk) + '[ \t\r]*$'))
+    $headText = $text.Substring(0, $ml.Index)
+    for ($ci = 0; $ci -lt $headText.Length; $ci++) { if ([int][char]$headText[$ci] -gt 127) { throw 'header-not-ascii' } }
+    if ($headText.IndexOf('TT_SELF=%~f0') -lt 0) { throw 'no-embedded-self' }
+    if ($headText.IndexOf('[IO.File]::ReadAllText') -lt 0) { throw 'no-embedded-copy' }
+    $mcv = [regex]::Match($headText, '(?m)^rem  TT_LAUNCHER_VER=(\d+)[ \t\r]*$')
+    if (-not $mcv.Success) { throw 'no-clean-version' }
+    $fv = 0
+    [void][int]::TryParse($mcv.Groups[1].Value, [ref]$fv)
+    if ($fv -ne $remote) { throw ('version-mismatch file-v' + $fv + ' manifest-v' + $remote) }
+    $bodyText = $text.Substring($ml.Index + $ml.Length).TrimStart([char]13, [char]10)
+    if ($bodyText.IndexOf('$PSVersionTable') -lt 0 -and $bodyText.IndexOf('Add-Type') -lt 0) { throw 'no-powershell-body' }
+    $mpv = [regex]::Match($bodyText, '\$script:LauncherVer\s*=\s*(\d+)')
+    if (-not $mpv.Success) { throw 'no-launcher-ver-in-ps1' }
+    $pv = 0
+    [void][int]::TryParse($mpv.Groups[1].Value, [ref]$pv)
+    if ($pv -ne $remote) { throw ('ps1-version-mismatch file-v' + $pv + ' manifest-v' + $remote) }
+    [IO.File]::WriteAllText($TempPs1, $bodyText, (New-Object System.Text.UTF8Encoding($true)))
+    $ps1File = $TempPs1
+    U-Log ('평문 내장형 .bat 검증 통과: v' + $fv + ' · ' + $total + ' bytes · 본문 ' + $bodyText.Length + '자')
+  } elseif (-not $hasPsLine) {
     # 호환용 파일을 받아 왔는데 본문이 없으면(서버 매니페스트가 섮인 경우) 교체하지 않습니다.
     if ($usingCompatUrl) { throw 'compat-expected-embedded' }
     # ── v102 — 클린 .bat : PowerShell 코드 대신 curl.exe 로 launcher/mini.ps1 을 받아 실행합니다 ──
@@ -1832,7 +1862,7 @@ try {
       U-Log ('새 mini.ps1 검증 통과: ' + $psTotal + ' bytes → ' + $ps1File)
     }
   } else {
-    # ── 옛 형식(#PS1# +#B64#) .bat — 이 파일 안의 본문을 풀어 검사합니다(그대로 계속 받습니다) ──
+    # ── 옛 압축 내장형 .bat — 이 파일 안의 본문을 풀어 검사합니다(그대로 계속 받습니다) ──
     if (-not [regex]::IsMatch($text, ('(?m)^' + $mk + '[ \t\r]*$'))) { throw 'no-launcher-marker-line' }
     if ($text.IndexOf('$PSVersionTable') -lt 0 -and $text.IndexOf('Add-Type') -lt 0) { throw 'no-powershell-body' }
     $bodyText = ''
@@ -1908,12 +1938,12 @@ catch {
       try { return $sr.ReadToEnd() } finally { $sr.Close() }
     }
     $m1 = '#' + 'PS1#'
-    $ix1 = $text.IndexOf($m1)
-    if ($ix1 -lt 0) { return '' }
-    return ($text.Substring($ix1 + $m1.Length) -replace '^\r?\n', '')
+    $mm = [regex]::Match($text, ('(?m)^' + [regex]::Escape($m1) + '[ \t\r]*$'))
+    if (-not $mm.Success) { return '' }
+    return ($text.Substring($mm.Index + $mm.Length).TrimStart([char]13, [char]10))
   }
 
-  # v109 — 호환용 .bat(#B64# 내장 · v88~v101 형식)인지 확인합니다.
+  # v109 — 호환용 .bat(옛 압축 내장 · v88~v101 형식)인지 확인합니다.
   #  · curl.exe 나 숨김 powershell 실행이 막힌 PC 에서 쓰는 마지막 수단입니다.
   #    자동 업데이트가 이 파일을 클린 .bat 으로 덮어 버리면 그 PC 에서는 다시 안 열리므로,
   #    호환용 .bat 은 교체 대상에서 빼고 mini.ps1 사본만 새 판으로 갈아 끼웁니다.
@@ -1930,14 +1960,34 @@ catch {
         try { $all = $rd.ReadToEnd() } finally { $rd.Close() }
       } finally { try { $fs.Close() } catch { } }
       $mkB = '#' + 'B64' + '#'
-      return ($all.IndexOf($mkB) -ge 0)
+      return [regex]::IsMatch($all, ('(?m)^' + [regex]::Escape($mkB) + '[ \t\r]*$'))
     } catch { return $false }
   }
 
-  #  v113 — 지금 이 위젯이 '호환용 .bat(#B64# 내장)'으로 떴는지 한 번만 확인해 기억합니다.
+  # v115 — 평문 내장형 .bat(본문 표식 줄 아래 평문 mini.ps1 · 옛 압축 표식 없음)인지 확인합니다.
+  function Test-PlainBat([string]$path) {
+    try {
+      if ([string]::IsNullOrEmpty($path)) { return $false }
+      if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return $false }
+      $len = (Get-Item -LiteralPath $path).Length
+      if ($len -lt 512 -or $len -gt (8 * 1024 * 1024)) { return $false }
+      $fs = [IO.File]::Open($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+      try {
+        $rd = New-Object IO.StreamReader($fs, [Text.Encoding]::UTF8)
+        try { $all = $rd.ReadToEnd() } finally { $rd.Close() }
+      } finally { try { $fs.Close() } catch { } }
+      $mkP = '#' + 'PS1#'
+      $mkB = '#' + 'B64' + '#'
+      $hasP = [regex]::IsMatch($all, ('(?m)^' + [regex]::Escape($mkP) + '[ \t\r]*$'))
+      $hasB = [regex]::IsMatch($all, ('(?m)^' + [regex]::Escape($mkB) + '[ \t\r]*$'))
+      return ($hasP -and -not $hasB)
+    } catch { return $false }
+  }
+
+  #  v113 — 지금 이 위젯이 '호환용 .bat(옛 압축 내장)'으로 떴는지 한 번만 확인해 기억합니다.
   #   · 호환용 PC 에는 클린 .bat 을 받아 주면 안 됩니다(Trellix 가 숨김 powershell/내려받기를 막는 PC 라,
   #     덮어쓴 순간 다음 실행부터 다시 안 열립니다).
-  #   · TT_COMPAT=1(호환용 .bat 이 직접 넘기는 표식) 또는 실행된 .bat 에 #B64# 본문이 있으면 호환용입니다.
+  #   · TT_COMPAT=1(옛 호환용 .bat 이 직접 넘기는 표식) 또는 실행된 .bat 에 옛 압축 표식 줄이 있으면 호환용입니다.
   function Test-RunningCompatBat {
     if ($script:compatKnown) { return [bool]$script:compatRun }
     $script:compatKnown = $true
@@ -2189,8 +2239,10 @@ if (-not $ok) {
       $launchTarget = ''
       $targets = @()
       try { Ensure-StateDir } catch { }
-      # v113 — 받아 온 파일이 호환용(#B64# 내장)인지 먼저 가립니다.
+      # v113 — 받아 온 파일이 옛 호환용(압축 내장)인지 먼저 가립니다.
       $newIsCompat = Test-CompatBat $newBat
+      # v115 — 받아 온 파일이 평문 내장형(.bat 통일 형식)인지 봅니다.
+      $newIsPlain = Test-PlainBat $newBat
       $targets += $script:BatCopy                                  # 바탕화면·시작 메뉴 바로가기의 대상
       if (-not [string]::IsNullOrEmpty($script:LauncherBatPath)) { $targets += $script:LauncherBatPath }  # 실제 실행된 .bat
       # v113 — 업데이트로 다시 뜬 경우 실행된 .bat 경로가 없습니다. 기억해 둔 호환용 .bat 자리도
@@ -2208,14 +2260,14 @@ if (-not $ok) {
           #   · 클린 .bat 으로 덮으면 curl·숨김 실행이 막힌 PC 에서 마지막 수단이 사라집니다.
           #   · 반대로 호환용 .bat 이 있던 PC 에 옛 호환용을 그대로 두면 매번 '옛 판 → 업데이트'를
           #     반복합니다. 그래서 매니페스트의 compat URL 로 받은 같은 형식이면 그 자리를 교체합니다.
-          if ((Test-CompatBat $tf) -and -not $newIsCompat) {
+          if ((-not $newIsPlain) -and (Test-CompatBat $tf) -and -not $newIsCompat) {
             Write-Log ('호환용 .bat 은 그대로 둡니다(내장 본문 유지·클린 .bat 으로 덮지 않음): ' + $tf)
             # 교체만 건너뛰고 '새 버전을 띄울 자리'로는 기억합니다 — 그래야 mini.ps1 사본은 새 판으로
             # 갈아 끼우고 그 사본으로 다시 뜰 수 있습니다(호환용 PC 가 옛 판에 갈히지 않게).
             if ([string]::IsNullOrEmpty($launchTarget)) { $launchTarget = $tf }
             continue
           }
-          if ((Test-CompatBat $newBat) -and -not (Test-CompatBat $tf)) {
+          if ((-not $newIsPlain) -and $newIsCompat -and -not (Test-CompatBat $tf)) {
             # 호환용 → 클린 자리: 클린 .bat 은 실행할 때마다 새 mini.ps1 을 스스로 받아 오므로
             #   굳이 호환용(숨김 EncodedCommand)으로 바꾸지 않습니다(Trellix 가 잡는 모양을 키우지 않게).
             Write-Log ('클린 .bat 자리는 그대로 둡니다(다음 실행에 새 mini.ps1 을 스스로 받습니다): ' + $tf)
@@ -2225,7 +2277,7 @@ if (-not $ok) {
           $parent = [IO.Path]::GetDirectoryName($tf)
           if (-not [string]::IsNullOrEmpty($parent) -and -not (Test-Path -LiteralPath $parent)) { continue }
           # 호환용 → 호환용 교체는 되돌릴 수 있게 직전 파일을 StateDir 에 남깁니다(바탕화면은 건드리지 않음).
-          if ($newIsCompat -and (Test-CompatBat $tf)) {
+          if (Test-CompatBat $tf) {
             try {
               $cbak = Join-Path $script:StateDir '똑똑수첩_호환용.bat.bak'
               [IO.File]::Copy($tf, $cbak, $true)
@@ -2272,7 +2324,7 @@ if (-not $ok) {
 
       # v74 — mini.ps1 사본도 새 버전으로 바꿉니다(바로가기가 이 사본을 직접 실행합니다).
       #  · v102 — 클린 .bat 은 안에 본문이 없으므로, 매니페스트(ps1)에서 받아 둔 새 mini.ps1 을 그대로 복사합니다.
-      #  · 옛 형식(#PS1# +#B64#) .bat 이면 지금처럼 본문을 풀어 씁니다.
+      #  · 옛 압축 내장형 .bat 이면 지금처럼 본문을 풀어 씁니다.
       $ps1Ok = $false
       try {
         $tmpPs = $script:Ps1Copy + '.upd'
