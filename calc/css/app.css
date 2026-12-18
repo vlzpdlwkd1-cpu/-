@@ -7112,8 +7112,9 @@ body.hud-on.hud-open .huddrop{
 .huddrop .hd-b.hd-danger{background:linear-gradient(180deg,#E0705A,#C0503F);color:#fff;
   border-color:rgba(192,80,63,.6);box-shadow:0 3px 9px -7px rgba(192,80,63,.9)}
 
-/* 좁은 폭(브라우저 540px 등) — 이름표를 접어 한 줄에 다 들어가게 */
-@media (max-width:620px){
+/* 좁은 폭(브라우저 480px 미만) — 이름표를 접어 한 줄에 다 들어가게
+   v2257 — 기준 620 → 480: 기본 폭 580 에서도 6단추 이름표가 그대로 보여야 합니다 */
+@media (max-width:480px){
   body.hud-on .hudbar{gap:5px;padding:0 7px}
   .hudbar .hb-brand-tx{display:none}
   .hudbar .hb-b .hb-tx{display:none}
@@ -7321,3 +7322,54 @@ body.hud-on .shell{
   /* 창 안쪽이 22px 로 딱 안 떨어지는 PC 에서도 그 여백이 바탕과 같은 색이 되도록 */
   body.hud-on .hudbar{background:linear-gradient(180deg,#E3F0FF 0%,#CBE2FF 100%)}
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2257 · 런처 v123 — 580×19px 초슬림 · 글자 위 공백 최소화 · 한 줄 무잘림
+   승규 님 12-18 사진: ① 700 CSS px 가 PC 배율(1.38)에서 물리 966px 로 커져 eZone `긴급메시지` 를 넘음
+     → 기본 폭 580 · ② 바(22px) 위·글자 위 공백이 두꺼워 보임 → 19px · 내부 15px · line-height 15px · 상하 0.
+   · 580px 한 줄: 손잡이 · 로고(아이콘만) · 검색창(~95px) · 타이머(10m 20m ⏱ / 도는 중 +5m +10m ✕)
+     · 단추 6개(퀵뷰·검색·메모·계산기·주차·유심) · 📌 ⚙ 원복 — □ ✕ ([미니] 는 620px 미만에서 자동 숨김 = hb-slim).
+   · 이름표 접기 기준은 480 이하(hb-compact · @media 480).
+   ══════════════════════════════════════════════════════════════════════════ */
+body.hud-on .hudbar{height:19px;min-height:19px;max-height:19px;padding:0 4px;gap:2px;
+  font-size:9px;line-height:15px}
+body.hud-on .hudbar .hb-move{height:15px;width:10px;margin:0 -1px 0 0;gap:1.5px}
+body.hud-on .hudbar .hb-move i{width:2px;height:2px}
+body.hud-on .hudbar .hb-brand{height:15px;line-height:15px;font-size:9px;padding:0;gap:1px}
+body.hud-on .hudbar .hb-brand-em{font-size:9.6px;line-height:15px}
+body.hud-on .hudbar .hb-sep{height:9px}
+body.hud-on .hudbar .hb-btns{gap:1px}
+body.hud-on .hudbar .hb-b{height:15px;line-height:15px;padding:0 4px;gap:1px;border-radius:5px;font-size:9px}
+body.hud-on .hudbar .hb-b .hb-tx{line-height:15px;font-size:9px}
+body.hud-on .hudbar .hb-b svg{width:8px;height:8px}
+body.hud-on .hudbar .hb-gear,body.hud-on .hudbar .hb-pin{width:16px;height:15px;line-height:15px;padding:0;font-size:9px}
+body.hud-on .hudbar .hb-win{width:14px;height:15px;line-height:15px;padding:0}
+body.hud-on .hudbar .hb-win svg{width:8px;height:8px}
+body.hud-on .hudbar.hb-tight .hb-mini,body.hud-on .hudbar.hb-tight .hb-restore{width:16px;height:15px;line-height:15px;padding:0}
+/* 620px 미만 — 덜 급한 [미니] 는 접어 580 한 줄에 6단추 이름표가 다 들어가게 */
+body.hud-on .hudbar.hb-slim .hb-mini{display:none!important}
+body.hud-on .hudbar.hb-tight .hb-brand-tx{display:none}
+body.hud-on .hudbar .hb-find{height:15px;line-height:15px;padding:0 4px;gap:2px;border-radius:5px}
+body.hud-on .hudbar .hb-find-em{font-size:8.4px;line-height:15px}
+body.hud-on .hudbar .hb-find-in{height:13px;line-height:15px;font-size:9px;padding:0}
+body.hud-on .hudbar.hb-tight .hb-find{min-width:82px}
+body.hud-on .hudbar.hb-slim .hb-find{min-width:56px}
+body.hud-on .hudbar .hb-memo{height:15px;line-height:15px;padding:0 4px}
+body.hud-on .hudbar .hb-dl{height:15px;line-height:15px;font-size:9px}
+body.hud-on .hudbar .hb-left{height:13px;line-height:13px;padding:0 3px;font-size:8.8px}
+body.hud-on .hudbar .hb-tm{gap:1.5px}
+body.hud-on .hudbar .hb-tm-chip,body.hud-on .hudbar .hb-tm-run,body.hud-on .hudbar .hb-tm-x{
+  height:15px;line-height:15px;padding:0 4px;font-size:8.8px;border-radius:5px;gap:1px}
+body.hud-on .hudbar .hb-tm-more{width:15px;padding:0}
+body.hud-on .hudbar .hb-tm-back{width:15px;padding:0}
+body.hud-on .hudbar .hb-tm-run{padding:0 4px}
+body.hud-on .hudbar .hb-tm-run .hb-tm-t{font-size:9px;line-height:15px}
+body.hud-on .hudbar .hb-tm-run .hb-tm-em{font-size:8.6px;line-height:15px}
+body.hud-on .hudbar .hb-tm-add{padding:0 3px;font-size:8.6px}
+body.hud-on .hudbar .hb-tm-x{width:15px;padding:0}
+body.hud-on .hudbar .hb-grip.hb-grip-on{height:15px;margin:0 -1px 0 0}
+body.hud-on .hudbar .hb-grip span{height:9px}
+/* 글자 위·아래 공백 0 — 타이머 문구·단추 안 여백을 0 으로 맞춥니다 */
+body.hud-on .hudbar .hb-b,body.hud-on .hudbar .hb-tm-chip,body.hud-on .hudbar .hb-tm-run,
+body.hud-on .hudbar .hb-tm-x,body.hud-on .hudbar .hb-find,body.hud-on .hudbar .hb-brand,
+body.hud-on .hudbar .hb-memo,body.hud-on .hudbar .hb-dl{padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0}

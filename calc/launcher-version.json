@@ -1,10 +1,10 @@
 {
-  "version": 122,
-  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=122",
-  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=122",
-  "note": "런처 v122 — 얇은 슬림바(700×22px)는 그대로 두고, 사진에서 보이던 '바 아래 18~20px 빈 칸'을 없앴습니다. ① 슬림바 창 영역(SetWindowRgn)은 이제 언제나 '위 자름 + 22px(+1px 안전)'에서 끊습니다 — 예전에는 클라이언트가 남아 있으면 그 끝까지 보여 빈 칸이 남았습니다. ② 0.8초 감시가 GetWindowRgnBox 로 실제 창 영역을 재어, Edge 리페인트 등으로 영역이 풀리거나 커지면 그 자리에서 다시 22px 로 자릅니다. ③ 창 크기가 그대로여도 남길 띠가 달라졌으면 창 영역을 건너뛰지 않고 다시 겁니다. ④ 웹(v2256)은 바탕(html·body·.shell)까지 파스텔 블루로 덮고 위젯에서는 바 테두리를 없애 '창 = 파스텔 한 덩어리'로 보입니다. ⑤ [⋯] → [새로고침] 은 쿨다운을 무시하고 런처를 확인해, v122 미만이면 그 자리에서 올립니다. 웹 v2256(v2.2.56)입니다. 단가표·계산·출력은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [⚙] 의 [🔄 런처 업데이트 확인]으로 새 판을 받습니다.",
-  "sha256": "e95115c0ea5012c4cbe5f44a0ef1c139124a7d95cf30c19f5b111c67e082c8cc",
-  "ps1sha256": "34fba36a60afe07476580cf46bb444eb872ba0bc1b19d1ed09faaae06d6bb875",
-  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=122",
-  "compatsha256": "e95115c0ea5012c4cbe5f44a0ef1c139124a7d95cf30c19f5b111c67e082c8cc"
+  "version": 123,
+  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=123",
+  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=123",
+  "note": "런처 v123 — 580×19px 초슬림 슬림바 · F2 검색 · 첫 실행 잘림·혼자 커짐 수정. ① 폭 700→580(eZone 긴급메시지 칸 안 넘어감)·바 높이 22→19px(안쪽 단추·칩·검색창 15px · 상하 여백 0 · 띠 안전 여백 +1 제거) ② F2 글로벌 핫키(RegisterHotKey id 9002 · VK_F2 0x71 · 수정키 0 · 슬림바일 때만): 다른 창을 보다가 F2 를 누르면 창을 앞으로 올리고 웹이 찾기 칸에 커서를 넣습니다 ③ 첫 진입 잘림 — 위 크롬 추정을 34→30 CSS px 로 보수적으로, 웹이 창이 줄어든 뒤 실제 outer−inner 로 calib(정확히 교정 · 창이 큰 상태의 calib 값은 무시) ④ '혼자 커짐' — 업데이트 재시작으로 이어받은 창을 winpos-mini(376×572)로 강제 복원하지 않습니다(웹이 580×19 로 스스로 복구). 웹 v2257(v2.2.57)입니다. 단가표·계산·출력은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [⚙] 의 [🔄 런처 업데이트 확인]으로 새 판을 받습니다.",
+  "sha256": "d317a23b7cb8dff7f01eef681c06c1484f0e21df8a6cb2b8f290f6ff31537dc2",
+  "ps1sha256": "14991f73e6b1ecd866b306be8a2db757611229a315ce74aab455afb95ef488d4",
+  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=123",
+  "compatsha256": "d317a23b7cb8dff7f01eef681c06c1484f0e21df8a6cb2b8f290f6ff31537dc2"
 }
