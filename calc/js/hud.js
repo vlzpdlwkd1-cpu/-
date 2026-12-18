@@ -232,6 +232,20 @@
      ④ 런처 v125 — Set-CalcWindowRgn 의 위 +2 컷 제거·guess30 으로 글씨 윗부분 잘림 수정,
         [✕] 숨기기는 SW_HIDE 먼저 → SetWindowRgn(redraw=false) 로 흰 여백 잔상·렉 제거. */
 /* v2259 — 런처 v125 와 함께 570×21px·글씨 잘림 수정·F2 를 맞추는 판입니다. */
+/* ── v2260 · 런처 v126 — 위쪽 흰 공백 0px(최소 크롬 하한) · F1 / Alt+Q 검색 핫키
+     승규 님 12-18 실기 사진(`camera-e3e3f37f…jpg`)·`왜 이거대로 안나오는거야??? … 위에 공백 개많고 f2 이존인식하는데` · `[#63942] F1으로 해봐`:
+     ① 위쪽 흰 공백 ~30px — WS_POPUP Edge 창은 outerHeight − innerHeight 를 7px 로 보고하지만(calib 오측)
+        클라이언트 맨 위 ~25 CSS px 는 여전히 Edge 타이틀바 자리입니다. v125 의 calibChrome 이 그 7px 를
+        calib:1 로 보내 런처가 위 크롬을 7px 로 덮어쓰게 했고, 그 결과 위 27~34px 을 아예 안 잘라 거대한
+        위 공백이 생겼습니다.
+        · hud.js calibChrome: outer − inner 가 14 CSS px 미만이면(WS_POPUP 후 측정 오류) calib 요청을 보내지
+          않습니다. 런처(v126)도 calib 이 들어와도 최소 크롬 하한(25 CSS px + 테두리 · 1.10x 기준 28+7=35px)
+          밑으로는 절대 내려가지 않게 클램프하고 첫 추정도 guess25(25 CSS px + 테두리)로 맞춥니다.
+     ② F2 는 eZone 이 선점 → 글로벌 핫키 1순위를 F1(VK_F1 0x70 · id 9002)으로 바꾸고 보조 Alt+Q(id 9003 ·
+        MOD_ALT · VK_Q 0x51)를 함께 등록합니다. 웹 keydown 도 F1(Edge 도움말 탭이 열리지 않게
+        preventDefault) · Alt+Q(한글 자판이어도 e.code === 'KeyQ' 로 잡음) · F2 모두 찾기 칸 focus()+select().
+        · 툴팁·설정 카드에는 `F1 (보조 Alt+Q)` 로 안내합니다(placeholder 는 570px 넘침 방지를 위해 그대로). */
+/* v2260 — 런처 v126 과 함께 위쪽 흰 공백 0px · F1/Alt+Q 검색 핫키를 맞추는 판입니다. */
 (function(){
   var bar = document.getElementById('hudBar');
   var toggle = document.getElementById('hudToggle');
@@ -1149,6 +1163,9 @@
         return;
       }
       var d = oh - ih;
+      /* v2260 — WS_POPUP Edge 창은 outer−inner 를 7px 로 보고합니다(측정 오류). 14 CSS px 미만이면
+         calib:1 을 보내지 않습니다 — 보냈다가 런처가 위 크롬을 7px 로 덮어쓰면 위쪽 흰 공백(~30px)이 생깁니다. */
+      if(d < 14){ if(window.console && console.info){ console.info('[hud] outer−inner ' + d + 'px (<14) — WS_POPUP 측정 오류이므로 calib 을 보내지 않습니다'); } return; }
       if(d < 0 || d > 48) return;                   /* 잴 수 없는 값 — 그대로 둡니다 */
       if(d === chromeLast) return;                  /* 이미 이 값으로 맞췄습니다 */
       chromeLast = d;
@@ -2772,15 +2789,22 @@
     if(/^[0-9.()+\-*/%]$/.test(k)){ e.preventDefault(); calcPress(k); return; }
   }, false);
 
-  /* ══════════ v2257 — F2 로 찾기 칸 바로 활성화 ══════════
-     · 슬림바(hud-on) 상태에서 F2 키를 누르면 preventDefault 후 찾기 칸(#hudSearchInput)에
+  /* ══════════ v2257 — F2 로 찾기 칸 바로 활성화 · v2260 — F1(1순위) / Alt+Q(보조) · F2 유지 ══════════
+     · 슬림바(hud-on) 상태에서 F1 · Alt+Q(또는 F2)를 누르면 preventDefault 후 찾기 칸(#hudSearchInput)에
        focus() + select() — 바로 모델명을 칩니다.
-     · 다른 창(eZone 등)에서 누른 F2 는 런처 v124(F2Filter · AttachThreadInput)의 글로벌 핫키가
-       창을 앞으로 올리고 /win/state 의 f2:true 를 남깁니다 — window focus 이벤트와 120ms 확인 타이머가
-       그걸 읽어 같은 일을 합니다. */
+     · F1 은 Edge 기본 도움말 탭이 열리지 않도록 반드시 preventDefault 합니다.
+     · Alt+Q 는 한글 자판에서도 e.code === 'KeyQ'(keyCode 81) 로 물리 키를 잡습니다.
+     · 다른 창(eZone 등)에서 누른 F1/Alt+Q 는 런처 v126(F2HostForm.WndProc WM_HOTKEY · UI 스레드 핸들)의
+       글로벌 핫키가 창을 앞으로 올리고 /win/state 의 f2:true 를 남깁니다 — window focus 이벤트와
+       120ms 확인 타이머가 그걸 읽어 같은 일을 합니다. */
   window.addEventListener('keydown', function(e){
     if(!e) return;
-    if(e.key !== 'F2' && e.keyCode !== 113) return;
+    var k = e.key || '';
+    var isF1 = (k === 'F1' || e.keyCode === 112);
+    var isF2 = (k === 'F2' || e.keyCode === 113);
+    var isAltQ = !!e.altKey && !e.ctrlKey && !e.metaKey &&
+                 (e.code === 'KeyQ' || e.keyCode === 81 || k === 'q' || k === 'Q' || k === 'ㅂ' || k === 'ㅃ');
+    if(!isF1 && !isAltQ && !isF2) return;
     if(!isOn()) return;
     e.preventDefault();
     try{ e.stopPropagation(); }catch(err){}

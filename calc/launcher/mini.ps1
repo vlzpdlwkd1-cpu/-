@@ -592,7 +592,17 @@ trap {
 #      ③ 글씨 윗부분 잘림 — Set-CalcWindowRgn 위 기준을 $oy + $cut 로 되돌리고(v124 의 +2 컷·$bandAdd 제거),
 #      첫 추정을 30 CSS px + 테두리(guess30)로 낮춥니다. 웹 calib 이 실측 outer−inner 로 교정.
 #      ④ 기본 폭 650 → 570 · 높이 19 → 21 (HudWBase 570 · HudHBase 21).
-$script:LauncherVer = 125
+#  · v126 (승규 님 12-18 실기 사진 — 위쪽 흰 공백 ~30px · F2 는 eZone 이 선점 · `[#63942] F1으로 해봐`)
+#    — 웹 v2260 과 함께: ① 위쪽 흰 공백 원천 제거 — WS_POPUP Edge 창은 outer−inner 를 7px 로 보고하지만
+#      클라이언트 맨 위 ~25 CSS px 는 여전히 Edge 타이틀바 자리입니다. calib 이 들어와도 위 크롬을
+#      최소 크롬 하한($minChrome = [int][Math]::Round(25 * $sc) + $ncV · 1.10x 기준 28+7=35px) 보다
+#      작게 잡지 못하게 클램프하고, 첫 추정도 30 → 25 CSS px(guess25 · 위 잘라냄 = 28px + 테두리 7px)로
+#      낮춥니다. 웹 hud.js calibChrome 도 outer−inner 가 14 CSS px 미만이면 calib 을 보내지 않습니다.
+#      ② 검색 글로벌 핫키 1순위를 F2(0x71) → F1(VK_F1 0x70 · id 9002)으로 바꾸고, eZone 이 안 쓰는
+#      Alt+Q(id 9003 · MOD_ALT 0x0001 · VK_Q 0x51)를 함께 등록합니다(둘 중 하나만 성공해도 동작).
+#      수신 시 Invoke-HudF2Hit 는 두 id 모두 같은 길(Edge 포커스 + 렌더러 SetFocus + /win/state f2:true →
+#      웹 찾기 칸 focus()+select())로 실행합니다.
+$script:LauncherVer = 126
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -856,7 +866,7 @@ public class F2HostForm : Form {
       } catch { }
     })
     $script:f2HostReady = $true
-    Write-Log '슬림바 F2 핫키 호스트(F2HostForm) 준비 완료 — UI 스레드 WndProc 에서 WM_HOTKEY(0x0312) 수신'
+    Write-Log '슬림바 검색 핫키 호스트(F2HostForm) 준비 완료 — UI 스레드 WndProc 에서 WM_HOTKEY(0x0312) 수신(F1 · Alt+Q)'
   } catch {
     $script:f2HostReady = $false
     Write-Log ('F2 핫키 호스트 준비 실패 — F2 글로벌 핫키를 걸지 못합니다: ' + $_.Exception.Message)
@@ -983,8 +993,10 @@ public class F2HostForm : Form {
   $script:hudWatchSkip = $false
   # v123 — 슬림바 F2 글로벌 핫키 상태. hudOn 일 때만 등록하고, 누르면 pending 을 세워 /win/state 가 1회 소비합니다.
   $script:HotkeyF2Id = 9002
-  $script:HotkeyF2AltId = 9003      # v125 — F2 가 선점됐을 때 보조 Alt+F2
-  $script:HotkeyF2Vk = 0x71
+  $script:HotkeyF2AltId = 9003      # v126 — 보조 Alt+Q (MOD_ALT 0x0001 · VK_Q 0x51)
+  $script:HotkeyF2Vk = 0x70         # v126 — F2(0x71) 은 eZone 이 선점 → F1(VK_F1 0x70)
+  $script:HotkeyAltQVk = 0x51       # v126 — Alt+Q 의 VK_Q
+  $script:HotkeyModAlt = 0x0001     # v126 — MOD_ALT
   $script:hudF2On = $false
   $script:f2AltOn = $false
   $script:hudF2Pending = $false
@@ -3179,7 +3191,7 @@ if (-not $ok) {
       if ($attTg -ne 0) { [void][W32]::AttachThreadInput($attTg, $meTh, $false) }
       if ($attFg -ne 0) { [void][W32]::AttachThreadInput($attFg, $meTh, $false) }
     } catch { }
-    Write-Log ('슬림바 F2 핫키 수신 → 검색창 포커스(자식 SetFocus ' + $(if ($kidOk) { 'ok' } else { 'skip' }) + ' ' + $kidCls + ')')
+    Write-Log ('슬림바 검색 핫키(F1/Alt+Q) 수신 → 검색창 포커스(자식 SetFocus ' + $(if ($kidOk) { 'ok' } else { 'skip' }) + ' ' + $kidCls + ')')
   }
 
   function Stop-HudF2Hotkey {
@@ -3197,7 +3209,7 @@ if (-not $ok) {
       $wasAlt = $script:f2AltOn
       $script:hudF2On = $false
       $script:f2AltOn = $false
-      Write-Log ('슬림바 F2 핫키 해제(id ' + $script:HotkeyF2Id + $(if ($wasAlt) { ' · Alt+F2 ' + $script:HotkeyF2AltId } else { '' }) + ')')
+      Write-Log ('슬림바 검색 핫키 해제(F1 id ' + $script:HotkeyF2Id + $(if ($wasAlt) { ' · Alt+Q ' + $script:HotkeyF2AltId } else { '' }) + ')')
     }
     $script:hudF2Pending = $false
   }
@@ -3206,40 +3218,47 @@ if (-not $ok) {
     if (-not $script:hasW32) { return $false }
     if ($script:hudF2On) { return $true }
     if (-not $script:f2HostReady -or $null -eq $script:f2Host) {
-      Write-Log '슬림바 F2 핫키 등록 불가 — F2HostForm 준비 안 됨'
+      Write-Log '슬림바 검색 핫키 등록 불가 — F2HostForm 준비 안 됨'
       return $false
     }
     try {
-      # v125 — 반드시 UI 스레드($script:f2Host.Invoke)에서 $script:f2Host.Handle 에 등록합니다.
+      # v126 — 반드시 UI 스레드($script:f2Host.Invoke)에서 $script:f2Host.Handle 에 등록합니다.
       #   [IntPtr]::Zero(스레드 큐)에 걸면 WinForms UI 스레드 메시지 루프로 WM_HOTKEY 가 오지 않습니다.
+      #   · 1순위 F1 (id 9002 · VK_F1 0x70 · 수정키 0) — eZone 이 F2 를 선점해 F1 으로 바꿈(승규 님 `F1으로 해봐`)
+      #   · 보조 Alt+Q (id 9003 · MOD_ALT 0x0001 · VK_Q 0x51) — F1 이 안 먹히는 환경에서도 즉시 사용
+      #   둘 다 함께 등록하고, 하나라도 성공하면 hudF2On = $true (실패는 로그만 남기고 무시).
       $script:f2RegOk = $false
       [void]$script:f2Host.Invoke([Action]{
           $script:f2RegOk = [bool][W32]::RegisterHotKey($script:f2Host.Handle, [int]$script:HotkeyF2Id, 0, [uint32]$script:HotkeyF2Vk)
         })
-      $okF2 = [bool]$script:f2RegOk
-      $script:f2AltOn = $false
-      if (-not $okF2) {
-        Write-Log '슬림바 F2 핫키 등록 실패 — 다른 프로그램이 F2 를 쓰고 있을 수 있습니다(바 안 F2 는 그대로) — 보조 Alt+F2 를 시도합니다'
-        $script:f2AltOk = $false
-        [void]$script:f2Host.Invoke([Action]{
-            $script:f2AltOk = [bool][W32]::RegisterHotKey($script:f2Host.Handle, [int]$script:HotkeyF2AltId, 1, [uint32]$script:HotkeyF2Vk)
-          })
-        if ([bool]$script:f2AltOk) {
-          $script:f2AltOn = $true
-          $script:hudF2On = $true
-          $script:hudF2Pending = $false
-          Write-Log ('슬림바 F2 핫키 등록 성공 — 보조 Alt+F2 · id ' + $script:HotkeyF2AltId + ' · 수정키 1 · 수신 F2HostForm(WndProc WM_HOTKEY)')
-          return $true
-        }
-        Write-Log '슬림바 F2 보조 핫키(Alt+F2) 도 등록 실패 — F2 글로벌 핫키 없이 바 안 F2 만 씁니다'
+      $okF1 = [bool]$script:f2RegOk
+      $script:f2AltOk = $false
+      [void]$script:f2Host.Invoke([Action]{
+          $script:f2AltOk = [bool][W32]::RegisterHotKey($script:f2Host.Handle, [int]$script:HotkeyF2AltId, [uint32]$script:HotkeyModAlt, [uint32]$script:HotkeyAltQVk)
+        })
+      $okAltQ = [bool]$script:f2AltOk
+      $script:f2AltOn = $okAltQ
+      if (-not $okF1) {
+        Write-Log '슬림바 F1 핫키 등록 실패 — 다른 프로그램이 F1 을 쓰고 있을 수 있습니다(바 안 F1 은 그대로) — 보조 Alt+Q 로 동작합니다'
+      }
+      if (-not $okAltQ) {
+        Write-Log '슬림바 Alt+Q 핫키 등록 실패 — 다른 프로그램이 Alt+Q 를 쓰고 있을 수 있습니다(바 안 Alt+Q 는 그대로)'
+      }
+      if (-not $okF1 -and -not $okAltQ) {
+        Write-Log '슬림바 F1·Alt+Q 핫키 모두 등록 실패 — 글로벌 핫키 없이 바 안 F1·Alt+Q 만 씁니다'
         return $false
       }
       $script:hudF2On = $true
       $script:hudF2Pending = $false
-      Write-Log ('슬림바 F2 핫키 등록 성공 — id ' + $script:HotkeyF2Id + ' · VK_F2(0x71) · 수정키 0 · 수신 F2HostForm(WndProc WM_HOTKEY · UI 스레드 핸들)')
+      if ($okF1) {
+        Write-Log ('슬림바 F1 핫키 등록 성공 — id ' + $script:HotkeyF2Id + ' · VK_F1(0x70) · 수정키 0 · 수신 F2HostForm(WndProc WM_HOTKEY · UI 스레드 핸들)')
+      }
+      if ($okAltQ) {
+        Write-Log ('슬림바 Alt+Q 핫키 등록 성공 — id ' + $script:HotkeyF2AltId + ' · VK_Q(0x51) · MOD_ALT(1) · 수신 F2HostForm(WndProc WM_HOTKEY · UI 스레드 핸들)')
+      }
       return $true
     } catch {
-      Write-Log ('슬림바 F2 핫키 등록 오류: ' + $_.Exception.Message)
+      Write-Log ('슬림바 검색 핫키 등록 오류: ' + $_.Exception.Message)
       return $false
     }
   }
@@ -3700,10 +3719,17 @@ if (-not $ok) {
         }
       }
       if ($chrome -lt 0 -and $script:hudChromeCalib -gt 0) { $chrome = [int]$script:hudChromeCalib; $chromeSrc = 'calib-saved' }
-      # v125 — 글씨 윗부분 잘림 수정: 첫 추정을 33 → 30 CSS px + 테두리(guess30)로 낮춥니다.
-      #   v124 의 guess33(43px) + 위 +2 컷은 실제 Edge 타이틀바보다 4~6px 더 자르는 원인이었습니다.
-      #   곧바로 웹 calib 실측(outer−inner · 클라이언트−웹)이 정확히 교정합니다.
-      if ($chrome -lt 0) { $chrome = [int][Math]::Round(30 * $sc) + $ncV; $chromeSrc = 'guess30' }
+      # v126 — 최소 크롬 하한: WS_POPUP Edge 창은 outer−inner 를 7px 로 보고하지만(calib 오측),
+      #   클라이언트 맨 위 ~25 CSS px 는 여전히 Edge 자체 타이틀바 자리입니다. 실기 로그(sc=1.10 · ncV=7):
+      #   실제 Edge 타이틀바 + 테두리 = 25 * 1.10 + 7 ≈ 35px → 위 잘라냄 = 28px + 테두리 7px.
+      #   calib 이 그보다 작게(예: 7px) 들어와도 최소 크롬 하한($minChrome) 밑으로는 절대 내려가지 않게 클램프합니다.
+      $minChrome = [int][Math]::Round(25 * $sc) + $ncV
+      if ($chrome -lt 0) { $chrome = $minChrome; $chromeSrc = 'guess25' }
+      if ($chrome -lt $minChrome) {
+        Write-Log ('슬림바: 위 크롬 ' + $chrome + 'px[' + $chromeSrc + '] 이 최소 하한 ' + $minChrome + 'px 보다 작아 하한으로 클램프합니다(v126 — 위 흰 공백 방지)')
+        $chrome = $minChrome
+        $chromeSrc = $chromeSrc + '-min'
+      }
       # 창 안쪽이 한 줄 바보다 짧아지지 않게: 테두리보다 작은 값은 테두리로 올립니다.
       if ($chrome -lt $ncV) { $chrome = $ncV }
       if ($chrome -gt $capC) {
@@ -3721,12 +3747,16 @@ if (-not $ok) {
         if ($adjPx -lt -24) { $adjPx = -24 }
         $chrome = $chrome + $adjPx
         if ($chrome -lt $ncV) { $chrome = $ncV }
+        if ($chrome -lt $minChrome) { $chrome = $minChrome }   # v126 — 보정 뒤에도 최소 크롬 하한 유지
         if ($chrome -gt ($capC + 24)) { $chrome = $capC + 24 }
         Write-Log ('슬림바: 웹 요청으로 위 크롬 보정 ' + $adjPx + 'px → ' + $chrome + 'px')
       }
       # 잘라낼 양(클라이언트 위쪽 기준) = 위 크롬 − 테두리 = Edge 가 직접 그리는 타이틀바
       $tbPhys = $chrome - $ncV
       if ($tbPhys -lt 0) { $tbPhys = 0 }
+      # v126 — 최소 크롬 하한(25 CSS px + 테두리) · calib 이 7px 로 와도 이보다 작게 자르지 않습니다
+      $tbPhys = [Math]::Max($tbPhys, $minChrome - $ncV)
+      $chrome = [Math]::Max($chrome, $minChrome)
       # 보이는 영역의 위쪽(창 위 → 웹 영역 시작) = 테두리(oy) + Edge 타이틀바
       $cutFirst = $oyNow + $tbPhys + $topExtra
       if ($cutFirst -lt 0) { $cutFirst = 0 }
