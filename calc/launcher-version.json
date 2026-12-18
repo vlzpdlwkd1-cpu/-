@@ -1,10 +1,10 @@
 {
-  "version": 130,
-  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=130",
-  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=130",
-  "note": "런처 v130 · 웹 v2264(v2.2.64) — 승규 님 12-18 '#64311 밑에 아니면 패널 나오게 해보던가 롤백하기전에' 지시로 v129 네이티브 슬림바 실기 2가지를 수정했습니다. ① 아래 Edge 패널 복구 — 창이 없거나(계산기 창 X 닫기·핸들 무효) 포기하지 않고 Start-EdgeApp 으로 Edge 앱을 즉시 새로 실행해 패널을 엽니다(대기 중 액션은 hudActList 큐에 그대로 남아 웹 hud-poll 이 가져감 · 띄우는 동안 /win/state 가 panel:true·panelKind 를 답함). 숨겨 둔 Edge 창을 다시 띄울 때 하얀 빈 창이 되지 않게 ShowWindow(SW_SHOW) + SetWindowPos(SWP_FRAMECHANGED|SWP_SHOWWINDOW) + RedrawWindow(RDW_INVALIDATE|RDW_UPDATENOW|RDW_ALLCHILDREN) 로 WebView 를 즉시 다시 그립니다. SetWindowRgn 미사용(흰 사각형 잔상 0) · 패널 크기 Math.max(barW, 560)×400 CSS px · /win/mode 응답에 panel·panelKind 추가 · X 닫기 뒤 열린 패널 표식 초기화 · 웹 hud.js v2264 는 /win/state·/win/hud-poll·/win/mode 의 panel·panelKind 를 syncFromLauncher 로 읽어 부팅 즉시 body.hud-panel + 해당 #hudDrop 을 엽니다(패널용 새 Edge 창이 빈 창으로 남지 않게). ② 네이티브 바 글자 잘림 수정 — 기본 폭 570→720 CSS px(winpos-hud.txt 의 bw<680 은 1회 720 자동 상향) · 모든 단추(⚡퀵뷰 🔍검색 📝메모 🧮계산기 🅿주차 📱유심 · ⏳10m/20m · 우측 아이콘)를 TextRenderer.MeasureText(글자, 글꼴).Width + 10 CSS px 실측폭으로 배치(이모지+글자) · 검색창이 남는 폭 flex · 최소 폭은 Get-HudBarMinBw 로 자동 클램프해 1px 도 안 잘립니다. 평문 내장형 .bat · Trellix 우회 유지. 단가표·계산·출력은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다.",
-  "sha256": "84799288575d8e26db23b9fce4548637d2151de12cc3ba598d0cc38b89f278ad",
-  "ps1sha256": "952d5fe45b12bed81b0b4c8a9e7c35d3291b29d70c143530f1774454767e2dc3",
-  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=130",
-  "compatsha256": "84799288575d8e26db23b9fce4548637d2151de12cc3ba598d0cc38b89f278ad"
+  "version": 131,
+  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=131",
+  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=131",
+  "note": "런처 v131 · 웹 v2265(v2.2.65) — 승규 님 12-18 '#64385' 4가지 + '#64409 잔상버그' + '#64431 검색창 넓히자' + '#64472 구버전 배너' 지시 반영. ① 아래 Edge 패널 일체형 — Set-HudPanelRgn(SetWindowRgn)으로 Edge 자체 타이틀바(똑똑수첩 — □ ✕ · ~36 CSS px × 배율 실측)와 좌우하 테두리를 잘라내고 바 바로 아래 0px 틈(bar.Bottom)에 붙임 · Hide-HudPanel 은 SW_HIDE 만(영역 해제 안 함 → 흰 사각형 잔상 0 · 영역 해제는 ↗·⚙·⚡퀵뷰 미니창 전환 때만) · 바를 끌면 아래 패널이 SetWindowPos 로 실시간 따라옴. ② 흰 창 멈춤·잔상 차단 — Hide-HudEdgeWindow(ShowWindow(0) + SetWindowPos(SWP_HIDEWINDOW|NOMOVE|NOSIZE|NOZORDER|NOACTIVATE) + DwmFlush) · 0.8초 감시가 패널 닫힘 상태의 보이는 Edge 창을 즉시 숨김 · Start-EdgeApp 은 --window-position=-32000,-32000 화면 밖에서 띄워 핸들 즉시 숨김 · Show-HudPanel 뒤 80ms 한 번 더 InvalidateRect+UpdateWindow · 웹은 hud-native 인데 패널이 닫힌 상태도 파스텔 배경+로딩 안내 · panel:true 즉시 hud-panel + scrollTop=0. ③ ⚡퀵뷰 = 미니창 + 퀵뷰 모드 — 네이티브 바 [⚡퀵뷰] 를 누르면 슬림바를 숨기고 Edge 창을 일반 미니창(376×572 · SetWindowRgn 해제)으로 되돌려 현장 퀵 뷰(qvPanel · 감열 출력 포함)를 바로 엶(액션 miniqv / 새 창은 /win/state quickview:true) · 미니창 [▬ 슬림바] 로 복귀. ④ 네이티브 바 기본 폭 720 → 780 CSS px(sizeVer<131 · bw<760 1회 상향 · 늘어난 60px 전부 검색창 · 웹 720 저장값도 1회 780) · 우측 손잡이 조절 유지. ⑤ 구버전 런처(v115 미만: v88 등) PC 위젯에만 상단 안내 배너(구버전 vNN · 새 위젯 한 줄 슬림바·자동 업데이트 안내 · [⬇ 바로 받기] → download.html?v=131 · [닫기] 당일 동안) — 최신 런처·일반 브라우저엔 안 보임. 평문 내장형 .bat · Trellix 우회 유지. 단가표·계산·출력은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다.",
+  "sha256": "e52d3cfa970ace2779004d3f6bc7df9ddc7b5fa3a1b48ba79934c2d6ed59f760",
+  "ps1sha256": "97213c0758e98674d33853ddbe2c225f1d46956ba6587987a908a3c890df803a",
+  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=131",
+  "compatsha256": "e52d3cfa970ace2779004d3f6bc7df9ddc7b5fa3a1b48ba79934c2d6ed59f760"
 }

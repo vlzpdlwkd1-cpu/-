@@ -667,7 +667,7 @@ trap {
 #       모든 단추(⚡퀵뷰 🔍검색 📝메모 🧮계산기 🅿주차 📱유심 · ⏳10m/20m · 우측 아이콘)를
 #       TextRenderer.MeasureText(글자, 글꼴).Width + 10 CSS px 로 실측해 1px 도 안 잘리게 배치하고
 #       검색창이 남는 폭(flex)을 다 차지합니다(Padding 0 · GDI 측정 = UseCompatibleTextRendering=$false).
-$script:LauncherVer = 130
+$script:LauncherVer = 131
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -812,6 +812,9 @@ public class W32 {
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
   // v130 — 숨겨 두었던 Edge 패널 창을 다시 띄운 뒤 WebView 를 즉시 다시 그리게 합니다(흰 빈 창 방지).
   [DllImport("user32.dll")] public static extern bool RedrawWindow(IntPtr h, IntPtr lprcUpdate, IntPtr hrgnUpdate, uint flags);
+  // v131 — 패널을 띄운 80ms 뒤 GPU 서피스를 한 번 더 강제로 다시 그립니다(흰 창 멈춤 방지).
+  [DllImport("user32.dll")] public static extern bool InvalidateRect(IntPtr h, IntPtr lpRect, bool bErase);
+  [DllImport("user32.dll")] public static extern bool UpdateWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
   [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
@@ -980,7 +983,8 @@ public class F2HostForm : Form {
   #    웹이 폭을 늘 보내므로 이 값은 '아무 값도 없을 때'만 쏩니다.
   #  · v124 — 650(승규 님 12-18 `#63772` — 580 은 유심 등이 빠지고 700 은 긴급메시지 칸을 살짝 넘음).
   #  · v125 — 570(승규 님 12-18 실기 사진 — 650 은 eZone `[백승규]` 끝을 지나가고 580 이 거의 딱 맞음).
-  $script:HudWBase = 720
+  #  · v131 — 720 → 780(승규 님 `#64431` "검색창 조금만 더 넓히자") — 늘어난 60px 은 전부 검색창(flex)으로.
+  $script:HudWBase = 780
   # v130 — 아래 Edge 패널 기본 크기(CSS px): 가로 Math.max(barW, 560) × 세로 400
   $script:HudPanelWMin = 560
   $script:HudPanelH = 400
@@ -1100,14 +1104,14 @@ public class F2HostForm : Form {
   #  · Edge 창은 아래 패널(퀵뷰·검색·메모·계산기·주차·유심)을 열 때만 보입니다.
   $script:hudBar = $null            # HudBarForm (System.Windows.Forms.Form)
   $script:hudBarSc = 1.0            # 배율(devicePixelRatio · 96 DPI = 1.0)
-  $script:hudBarBw = 720            # 논리(CSS) 폭 — v130 기본 720 · 우측 끝 6px 손잡이로 조절
+  $script:hudBarBw = 780            # 논리(CSS) 폭 — v131 기본 780 · 우측 끝 6px 손잡이로 조절
   $script:hudBarH = 24              # 논리 높이(1줄 고정)
   $script:hudBarDrag = $false       # 바 끌기 중
   $script:hudBarDragX = 0
   $script:hudBarDragY = 0
   $script:hudBarResize = $false     # 오른쪽 끝 6px 손잡이로 폭 조절 중
   $script:hudBarRsX0 = 0
-  $script:hudBarRsW0 = 720
+  $script:hudBarRsW0 = 780
   $script:hudPanelStarting = $false # v130 — 아래 패널용 Edge 앱 새로 띄우는 중(재진입 방지)
   $script:hudBarLastTm = ''         # 마지막으로 그린 타이머 글자(바뀔 때만 Invalidate)
   $script:hudBarTick = $null        # 250ms 카운트다운 타이머
@@ -1119,6 +1123,13 @@ public class F2HostForm : Form {
   $script:hudPanelOpen = $false     # 아래 Edge 패널 열림
   $script:hudPanelKind = ''         # qv · gs · memo · calc · park · usim · find
   $script:hudPanelRect = $null
+  $script:hudPanelRgnOn = $false    # v131 — 아래 패널 창 영역(Edge 타이틀바 절단 SetWindowRgn)이 걸려 있는지
+  $script:hudPanelTopCrop = 0       # v131 — 창 위에서 잘라낸 Edge 타이틀바 두께(물리 px)
+  $script:hudPanelSizeSig = ''      # v131 — 마지막으로 창 영역을 건 보이는 본문 크기(px x px)
+  $script:hudPanelShownAt = [DateTime]::MinValue
+  $script:hudPanelRefreshTimer = $null   # v131 — 80ms 뒤 InvalidateRect + UpdateWindow 1회
+  $script:hudQvPending = $false     # v131 — ⚡퀵뷰 미니창 전환: 새로 부팅한 웹이 /win/state 로 1회 소비
+  $script:hudQvPendingAt = [DateTime]::MinValue
   $script:hudTimerState = 'idle'    # idle · run · pause · done
   $script:hudTimerEndAt = [long]0   # Get-HudNowMs 기준 종료 시각
   $script:hudTimerRemain = [long]0  # 일시정지 남은 ms
@@ -3535,13 +3546,13 @@ if (-not $ok) {
         if ($eq -lt 1) { continue }
         $vals[$t.Substring(0, $eq).Trim().ToLower()] = $t.Substring($eq + 1).Trim()
       }
-      $x = 0; $y = 0; $w = 0; $bw = 720; $sv = 0
+      $x = 0; $y = 0; $w = 0; $bw = 780; $sv = 0
       if (-not [int]::TryParse([string]$vals['x'], [ref]$x)) { return $null }
       if (-not [int]::TryParse([string]$vals['y'], [ref]$y)) { return $null }
       if (-not [int]::TryParse([string]$vals['w'], [ref]$w)) { $w = 0 }
-      if (-not [int]::TryParse([string]$vals['bw'], [ref]$bw)) { $bw = 720 }
+      if (-not [int]::TryParse([string]$vals['bw'], [ref]$bw)) { $bw = 780 }
       if (-not [int]::TryParse([string]$vals['sizever'], [ref]$sv)) { $sv = 0 }
-      if ($bw -lt 520 -or $bw -gt 1400) { $bw = 720 }
+      if ($bw -lt 520 -or $bw -gt 1400) { $bw = 780 }
       return @{ X = [int]$x; Y = [int]$y; W = [int]$w; Bw = [int]$bw; SizeVer = [int]$sv }
     } catch { return $null }
   }
@@ -3554,7 +3565,7 @@ if (-not $ok) {
       $bw = [int]$script:hudBarBw
       $txt = ('x={0}' -f [int]$r.X) + "`r`n" + ('y={0}' -f [int]$r.Y) + "`r`n" +
              ('w={0}' -f [int]$r.Width) + "`r`n" + ('h={0}' -f [int]$r.Height) + "`r`n" +
-             ('bw={0}' -f $bw) + "`r`n" + ('mode=hud') + "`r`n" + ('sizeVer={0}' -f 130) + "`r`n"
+             ('bw={0}' -f $bw) + "`r`n" + ('mode=hud') + "`r`n" + ('sizeVer={0}' -f 131) + "`r`n"
       [IO.File]::WriteAllText($script:WinPosHudFile, $txt)
       $script:HudBarRect = @{ X = [int]$r.X; Y = [int]$r.Y; W = [int]$r.Width; H = [int]$r.Height }
       $script:HudBarPhysH = [int]$r.Height
@@ -3771,6 +3782,8 @@ if (-not $ok) {
             $ny = [int]$p.Y - [int]$script:hudBarDragY
             if ($s.Left -ne $nx -or $s.Top -ne $ny) {
               $s.Location = New-Object System.Drawing.Point($nx, $ny)
+              # v131 — 아래 Edge 패널이 열려 있으면 바를 끄는 동안 실시간으로 같이 따라 옵니다(한 몸).
+              if ($script:hudPanelOpen) { try { Update-HudPanelBounds -MoveOnly $true } catch { } }
             }
             return
           }
@@ -3800,7 +3813,7 @@ if (-not $ok) {
             $script:hudBarResize = $false
             try { $s.Capture = $false } catch { }
             Save-HudBarPos
-            if ($wasRs -and $script:hudPanelOpen) { try { Update-HudPanelBounds } catch { } }
+            if (($wasRs -or $wasDrag) -and $script:hudPanelOpen) { try { Update-HudPanelBounds } catch { } }
             Write-Log ('슬림바 위치·폭 저장: ' + [int]$s.Left + ',' + [int]$s.Top + ' · ' + [int]$script:hudBarBw + 'px' + $(if ($wasRs) { ' (폭 조절)' } else { '' }))
           }
         } catch { }
@@ -3815,8 +3828,8 @@ if (-not $ok) {
     return $f
   }
 
-  # v130 — 아래 Edge 패널의 목표 사각형(물리 px): 가로 Math.max(barW, 560) × 세로 400 CSS px.
-  #   · 슬림바 바로 아래(bar.Bottom + 2px) · 모니터 작업영역 안으로 클램프.
+  # v130·v131 — 아래 Edge 패널의 '보이는 본문' 목표 사각형(물리 px):
+  #   가로 Math.max(barW, 560) × 세로 400 CSS px. 슬림바 바로 아래(bar.Bottom — 0px 틈) · 작업영역 안으로 클램프.
   function Get-HudPanelRect {
     $rect = @{ X = 0; Y = 0; W = 0; H = 0 }
     if ($null -eq $script:hudBar) { return $rect }
@@ -3837,7 +3850,9 @@ if (-not $ok) {
     $pw = [int][Math]::Round($cssW * $sc)
     $ph = [int][Math]::Round($cssH * $sc)
     $px = [int]$br.Left
-    $py = [int]$br.Bottom + 2
+    # v131 — 네이티브 바 바로 아래 0px 틈으로 붙입니다(창 위의 Edge 타이틀바는 Set-HudPanelRgn 으로 잘라내므로
+    #   화면에 보이는 첫 줄이 곧 웹 패널 본문 첫 줄입니다 — 승규 님 `#64385 2번` "한 몸처럼").
+    $py = [int]$br.Bottom
     if ($px + $pw -gt ([int]$wa.Right - 2)) { $px = [int]$wa.Right - 2 - $pw }
     if ($px -lt ([int]$wa.Left + 2)) { $px = [int]$wa.Left + 2 }
     if ($py + $ph -gt ([int]$wa.Bottom - 2)) { $py = [int]$wa.Bottom - 2 - $ph }
@@ -3846,22 +3861,200 @@ if (-not $ok) {
     return $rect
   }
 
+  # ── v131 — 아래 Edge 패널 창의 프레임 실측 ──────────────────────────────────
+  #  · 일반 테두리 창 = [비클라이언트: 위 제목 표시줄(똑똑수첩 — □ ✕) + 좌우하 얇은 테두리] + [클라이언트: 웹 본문].
+  #  · GetWindowRect · GetClientRect · ClientToScreen 으로 두께를 직접 잽니다.
+  #      L = 왼쪽 테두리 · T = 창 위 → 웹 본문 첫 줄(제목 표시줄 높이, DPI 배율 반영 ~36 CSS px) · R · B = 테두리
+  #      VW · VH = 지금 보이는 웹 본문 크기.
+  #  · 잴 수 없는 순간(창을 막 만든 직후 등)에는 기본값(테두리 8px · 제목 표시줄 36 CSS px × 배율)으로 어림합니다.
+  function Get-HudPanelFrameMetrics {
+    $sc = [double]$script:hudBarSc
+    if ($sc -lt 0.75 -or $sc -gt 3.0) { $sc = [double]$script:ui }
+    if ($sc -lt 0.75 -or $sc -gt 3.0) { $sc = 1.0 }
+    $out = @{ Ok = $false; L = 8; T = [int][Math]::Round(36.0 * $sc); R = 8; B = 8; VW = 0; VH = 0; Sc = $sc }
+    if (-not $script:hasW32) { return $out }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return $out }
+    try {
+      $o = New-Object 'W32+RECT'
+      $c = New-Object 'W32+RECT'
+      if (-not ([W32]::GetWindowRect($script:hWnd, [ref]$o) -and [W32]::GetClientRect($script:hWnd, [ref]$c))) { return $out }
+      $ow = [int]$o.Right - [int]$o.Left
+      $oh = [int]$o.Bottom - [int]$o.Top
+      $cw = [int]$c.Right - [int]$c.Left
+      $ch = [int]$c.Bottom - [int]$c.Top
+      if ($ow -lt 80 -or $oh -lt 16 -or $cw -lt 80 -or $ch -lt 16) { return $out }
+      $pt = New-Object 'W32+POINT'
+      $pt.X = 0; $pt.Y = 0
+      if (-not [W32]::ClientToScreen($script:hWnd, [ref]$pt)) { return $out }
+      $l = [int]$pt.X - [int]$o.Left
+      $tRaw = [int]$pt.Y - [int]$o.Top
+      $r = $ow - $l - $cw
+      $b = $oh - $tRaw - $ch
+      if ($l -lt 0 -or $tRaw -lt 0 -or $r -lt 0 -or $b -lt 0) { return $out }
+      if ($l -gt 80 -or $tRaw -gt 120 -or $r -gt 80 -or $b -gt 80) { return $out }
+      # v131 — 비클라이언트 위쪽 두께가 곧 Edge 제목 표시줄입니다 — 실측값(20 CSS px 이상)을 그대로 자릅니다.
+      #   · 보더리스·DWM 확장 프레임으로 실측이 작게 나오면 Edge 가 클라이언트 위에 직접 그리는
+      #     제목 표시줄(~36 CSS px × 배율)까지 더해 자릅니다(승규 님 12-18 실기: 테두리 7 + 타이틀바 37).
+      $t = $tRaw
+      $visH = $ch
+      $minCap = [int][Math]::Round(20.0 * $sc)
+      if ($tRaw -lt $minCap) {
+        $extraCap = [int][Math]::Round(36.0 * $sc)
+        $t = $tRaw + $extraCap
+        $visH = $ch - $extraCap
+        if ($visH -lt 16) { $visH = 16; $t = $oh - $b - $visH }
+      }
+      $out.Ok = $true
+      $out.L = $l; $out.T = $t; $out.R = $r; $out.B = $b
+      $out.VW = $cw; $out.VH = $visH
+    } catch { }
+    return $out
+  }
+
+  # ── v131 — Set-HudPanelRgn: 아래 Edge 패널 창에서 Edge 타이틀바 + 좌우하 테두리를 잘라냅니다 ──────
+  #  · 영역 좌표(SetWindowRgn)는 창 전체 기준 — 클라이언트(= 웹 패널 본문)만 남기는 사각형을 겁니다.
+  #  · ★ 숨김(Hide-HudPanel) 때는 절대 -on $false 를 부르지 않습니다 — 숨은 창의 영역을 풀면
+  #    Windows DWM 이 마지막 프레임을 다시 합성해 흰 사각형 잔상이 남습니다.
+  #    영역 해제는 오직 일반 창 복귀(↗) · 설정(⚙) · ⚡퀵뷰 미니창 전환 때만(Set-CalcWindowMode 의 hud 밖 분기).
+  function Set-HudPanelRgn {
+    param([bool]$on, [bool]$redraw = $true, [bool]$quiet = $false)
+    if (-not $script:hasW32) { return $false }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return $false }
+    try {
+      if (-not $on) {
+        if (-not $script:hudPanelRgnOn) { return $true }
+        [void][W32]::SetWindowRgn($script:hWnd, [IntPtr]::Zero, $redraw)
+        $script:hudPanelRgnOn = $false
+        $script:hudPanelTopCrop = 0
+        $script:hudPanelSizeSig = ''
+        if (-not $quiet) { Write-Log '아래 패널: 창 영역 해제 — Edge 타이틀바 절단 풀림(일반 창 복귀)' }
+        return $true
+      }
+      $fm = Get-HudPanelFrameMetrics
+      $cw = [int]$fm.VW
+      $vh = [int]$fm.VH
+      if ($cw -lt 80 -or $vh -lt 16) { return $false }
+      # 보이는 영역 = 클라이언트(웹 패널 본문)만. 위 = Edge 타이틀바 끝($fm.T)부터, 좌우하 = 얇은 테두리 안쪽 1px.
+      $rL = [int]$fm.L
+      $rT = [int]$fm.T
+      $rR = $rL + $cw - 1
+      $rB = $rT + $vh - 1
+      if (($rR - $rL) -lt 60) { $rL = [int]$fm.L; $rR = $rL + $cw }
+      $hRgn = [W32]::CreateRectRgn($rL, $rT, $rR, $rB)
+      if ([IntPtr]::Zero.Equals($hRgn)) { return $false }
+      $set = 0
+      if ($redraw) { $set = [W32]::SetWindowRgn($script:hWnd, $hRgn, $true) }
+      else { $set = [W32]::SetWindowRgn($script:hWnd, $hRgn, $false) }
+      if ([int]$set -eq 0) {
+        [void][W32]::DeleteObject($hRgn)
+        Write-Log '아래 패널: 창 영역 설정 실패(SetWindowRgn 0)'
+        return $false
+      }
+      $script:hudPanelRgnOn = $true
+      $script:hudPanelTopCrop = [int]$fm.T
+      if ($null -ne $script:hudPanelRect) {
+        try { $script:hudPanelSizeSig = [string][int]$script:hudPanelRect.VW + 'x' + [string][int]$script:hudPanelRect.VH } catch { }
+      }
+      if (-not $quiet) {
+        Write-Log ('아래 패널: Set-HudPanelRgn — Edge 타이틀바 ' + [int]$fm.T + 'px 잘라냄 · 보이는 본문 ' + $cw + 'x' + $vh +
+          ' (테두리 좌 ' + [int]$fm.L + ' · 우 ' + [int]$fm.R + ' · 아래 ' + [int]$fm.B + ')')
+      }
+      return $true
+    } catch {
+      Write-Log ('아래 패널 창 영역 처리 실패(무시): ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # v131 — 패널을 띄운 80ms 뒤 한 번 더 InvalidateRect + UpdateWindow 로 GPU 서피스를 강제 갱신합니다.
+  function Start-HudPanelRepaint {
+    try {
+      if ($null -eq $script:hudPanelRefreshTimer) {
+        $script:hudPanelRefreshTimer = New-Object System.Windows.Forms.Timer
+        $script:hudPanelRefreshTimer.Interval = 80
+        $script:hudPanelRefreshTimer.Add_Tick({
+            try {
+              $script:hudPanelRefreshTimer.Stop()
+              if (-not $script:hudPanelOpen) { return }
+              if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return }
+              try { [void][W32]::InvalidateRect($script:hWnd, [IntPtr]::Zero, $true) } catch { }
+              try { [void][W32]::UpdateWindow($script:hWnd) } catch { }
+              try { [void][W32]::RedrawWindow($script:hWnd, [IntPtr]::Zero, [IntPtr]::Zero, ($RDW_INVALIDATE -bor $RDW_UPDATENOW -bor $RDW_ALLCHILDREN)) } catch { }
+            } catch { }
+          })
+      }
+      $script:hudPanelRefreshTimer.Stop()
+      $script:hudPanelRefreshTimer.Start()
+    } catch { }
+  }
+
+  # ── v131 — Edge 창 숨김 한 길: ShowWindow(SW_HIDE=0) + SetWindowPos(SWP_HIDEWINDOW|NOMOVE|NOSIZE|NOZORDER|NOACTIVATE) + DwmFlush ──
+  #  · 승규 님 `#64409` "잔상버그야?" — 바탕화면 한가운데 흰 376×572 Edge 창이 남지 않게, 숨길 때는 언제나 이 순서로.
+  function Hide-HudEdgeWindow {
+    param([string]$Why = '')
+    if (-not $script:hasW32) { return $false }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return $false }
+    try { [void][W32]::ShowWindow($script:hWnd, $SW_HIDE) } catch { }
+    try {
+      [void][W32]::SetWindowPos($script:hWnd, [IntPtr]::Zero, 0, 0, 0, 0,
+        ($SWP_HIDEWINDOW -bor $SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOZORDER -bor $SWP_NOACTIVATE))
+    } catch { }
+    try { [void][W32]::DwmFlush() } catch { }
+    if (-not [string]::IsNullOrEmpty($Why)) { Write-Log ('Edge 창 숨김 — ' + $Why) }
+    return $true
+  }
+
   function Update-HudPanelBounds {
+    param([bool]$MoveOnly = $false)
     if (-not $script:hudPanelOpen) { return }
     if ($null -eq $script:hudBar) { return }
     if (-not $script:hasW32) { return }
     if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return }
     $pr = Get-HudPanelRect
     $px = [int]$pr.X; $py = [int]$pr.Y; $pw = [int]$pr.W; $ph = [int]$pr.H
-    try { [void][W32]::MoveWindow($script:hWnd, $px, $py, $pw, $ph, $true) } catch { }
-    $script:hudPanelRect = @{ X = $px; Y = $py; W = $pw; H = $ph }
+    $fm = Get-HudPanelFrameMetrics
+    $wx = $px - [int]$fm.L
+    $wy = $py - [int]$fm.T
+    $ww = $pw + [int]$fm.L + [int]$fm.R
+    $wh = $ph + [int]$fm.T + [int]$fm.B
+    $after = [IntPtr]::Zero
+    $flags = ($SWP_NOACTIVATE -bor $SWP_NOZORDER)
+    if ($script:hudTopMost) { $after = $HWND_TOPMOST; $flags = $SWP_NOACTIVATE }
+    if ($MoveOnly) {
+      # 슬림바를 끌 때 — 크기는 그대로 두고 자리만 따라 옮깁니다(15ms 마다 불려도 가볍게).
+      $flags = $flags -bor $SWP_NOSIZE
+      try { [void][W32]::SetWindowPos($script:hWnd, $after, $wx, $wy, 0, 0, $flags) } catch { }
+      $script:hudPanelRect = @{ X = $wx; Y = $wy; W = [int]$ww; H = [int]$wh; VX = $px; VY = $py; VW = $pw; VH = $ph }
+      return
+    }
+    try { [void][W32]::SetWindowPos($script:hWnd, $after, $wx, $wy, $ww, $wh, $flags) } catch { return }
+    # 창 바깥 크기를 바꾼 뒤 실제 보이는 본문 크기를 다시 재서 2px 넘게 어긋나면 한 번 더 맞춥니다(배율·테두리 반올림).
+    try {
+      $fm2 = Get-HudPanelFrameMetrics
+      if ($fm2.Ok -and ([Math]::Abs([int]$fm2.VW - $pw) -gt 2 -or [Math]::Abs([int]$fm2.VH - $ph) -gt 2)) {
+        $ww = $ww + ($pw - [int]$fm2.VW)
+        $wh = $wh + ($ph - [int]$fm2.VH)
+        $wx = $px - [int]$fm2.L
+        $wy = $py - [int]$fm2.T
+        try {
+          [void][W32]::SetWindowPos($script:hWnd, $after, $wx, $wy, $ww, $wh, $flags)
+          $fm = $fm2
+        } catch { }
+      }
+    } catch { }
+    $script:hudPanelRect = @{ X = $wx; Y = $wy; W = [int]$ww; H = [int]$wh; VX = $px; VY = $py; VW = $pw; VH = $ph }
+    # 크기가 바뀌었으면(폭 조절) 창 영역을 새 본문 크기로 다시 겁니다 — 이동만 할 때는 그대로.
+    $sig = [string]$pw + 'x' + [string]$ph
+    if ($script:hudPanelOpen -and $script:hudPanelRgnOn -and ($sig -ne [string]$script:hudPanelSizeSig)) {
+      try { [void](Set-HudPanelRgn -on $true -redraw $false -quiet $true) } catch { }
+    }
   }
 
-  # ── v130 — 아래 패널용 Edge 앱 창을 바로 새로 띄웁니다 ──────────────────────────
+  # ── v130·v131 — 아래 패널용 Edge 앱 창을 바로 새로 띄웁니다 ──────────────────────────
   #  · 계산기 창을 X 로 닫아 hWnd 가 없거나 핸들이 무효일 때, 단추·검색을 누르면
   #    포기하지 않고 기존 트레이 열기(Start-CalcWindow)의 평문 --app 실행 경로로 Edge 앱을 띄웁니다.
-  #  · Place-CalcWindow(일반 창 복귀)는 부르지 않습니다 — 네이티브 슬림바(hudOn·HudBarForm)를
-  #    그대로 두고, 새 창을 바로 슬림바 아래 패널 자리에 붙입니다.
+  #  · v131 — 화면 한가운데 흰 네모가 번쩍이지 않게 `--window-position=-32000,-32000`(화면 밖)으로 띄우고,
+  #    창 핸들을 잡는 즉시 Hide-HudEdgeWindow 로 숨긴 뒤 Show-HudPanel 이 패널 자리로 옮겨 보여 줍니다.
   function Start-EdgeApp {
     if ($script:hudPanelStarting) { return $false }
     $script:hudPanelStarting = $true
@@ -3893,14 +4086,17 @@ if (-not $ok) {
           $appUrl = $appUrl + $sep + 'bt=' + [string]$script:BridgeToken
         }
       } catch { $appUrl = [string]$script:Url }
+      # v131 — 화면 밖(-32000,-32000)에서 띄워 흰 사각형이 바탕화면 가운데 번쩍이지 않게 합니다.
+      $offX = -32000
+      $offY = -32000
       $argStr = '--app="' + $appUrl + '"' +
                 ' --new-window' +
                 ' --window-size=' + $dipW + ',' + $dipH +
-                ' --window-position=' + $dipX + ',' + $dipY +
+                ' --window-position=' + $offX + ',' + $offY +
                 ' --user-data-dir="' + $script:ProfDir + '"' +
                 ' --no-first-run --no-default-browser-check --disable-sync'
-      Reset-EdgeWindowState -L $dipX -T $dipY -R ($dipX + $dipW) -B ($dipY + $dipH)
-      Write-Log ('슬림바 아래 패널: Edge 앱을 새로 실행합니다 ' + $dipW + 'x' + $dipH + ' DIP @ ' + $dipX + ',' + $dipY)
+      Reset-EdgeWindowState -L $offX -T $offY -R ($offX + $dipW) -B ($offY + $dipH)
+      Write-Log ('슬림바 아래 패널: Edge 앱을 새로 실행합니다 ' + $dipW + 'x' + $dipH + ' DIP (화면 밖 ' + $offX + ',' + $offY + ' 에서 숨김 시작)')
       $script:starting = $true
       try {
         $script:proc = Start-Process -FilePath $edge -ArgumentList $argStr -PassThru
@@ -3915,6 +4111,8 @@ if (-not $ok) {
             $exited = [bool]$script:proc.HasExited
             if (-not $exited -and $script:proc.MainWindowHandle -ne [IntPtr]::Zero) {
               $script:hWnd = $script:proc.MainWindowHandle
+              # v131 — 핸들을 잡자마자 바로 숨깁니다(화면 밖에서 만들어졌어도 한 번 더 확실히).
+              try { [void](Hide-HudEdgeWindow -Why '') } catch { }
               break
             }
           } catch { $exited = $true }
@@ -3925,7 +4123,10 @@ if (-not $ok) {
           if ($script:hWnd -eq [IntPtr]::Zero) {
             try {
               $altE = Find-OwnCalcWindow
-              if ($altE -ne [IntPtr]::Zero) { $script:hWnd = $altE }
+              if ($altE -ne [IntPtr]::Zero) {
+                $script:hWnd = $altE
+                try { [void](Hide-HudEdgeWindow -Why '') } catch { }
+              }
             } catch { }
           }
         }
@@ -3936,6 +4137,8 @@ if (-not $ok) {
         Write-Log '슬림바 아래 패널: Edge 앱 창 핸들을 잡지 못했습니다'
         return $false
       }
+      # v131 — Show-HudPanel 이 패널 자리로 옮겨 보여 주기 전까지는 숨긴 상태로 둡니다(흰 창 번쩍임 0).
+      try { [void](Hide-HudEdgeWindow -Why '') } catch { }
       $script:calcOpen = $true
       $script:calcHidden = $false
       $script:shown = $true
@@ -3985,7 +4188,7 @@ if (-not $ok) {
       Write-Log '슬림바 아래 패널: 계산기(Edge) 창이 없어 열지 못했습니다'
       return $false
     }
-    # v130 — 예전 SetWindowRgn 절단 흔적이 남아 있으면 풀어 창 전체(흰 사각형 잔상 0)로 보여 줍니다.
+    # v130 — 예전 SetWindowRgn 절단 흔적(옛 hudRgnOn)이 남아 있으면 풀어 둡니다(아래 패널 영역과 무관).
     try {
       if ($script:hudRgnOn) { [void](Set-CalcWindowRgn -on $false -redraw $true -quiet $true) }
     } catch { }
@@ -3993,10 +4196,14 @@ if (-not $ok) {
     $script:hudPanelKind = [string]$Kind
     $script:calcHidden = $false
     $script:shown = $true
-    Update-HudPanelBounds
+    # v131 — ① 창을 '바 바로 아래 0px 틈 · 보이는 본문 = 바 폭×400 CSS px' 가 되게 옮기고
+    #        ② Set-HudPanelRgn 으로 Edge 자체 타이틀바(똑똑수첩 — □ ✕)와 좌우하 테두리를 잘라냅니다.
+    try { Update-HudPanelBounds } catch { }
+    try { [void](Set-HudPanelRgn -on $true -redraw $false -quiet $true) } catch { }
     try {
       # v130 — SW_SHOW 뒤 SWP_FRAMECHANGED|SWP_SHOWWINDOW + RedrawWindow(INVALIDATE|UPDATENOW|ALLCHILDREN)
       #        로 숨겨 두었던 Edge WebView 를 즉시 다시 그립니다(하얀 빈 창 방지).
+      #        v131 — 80ms 뒤 InvalidateRect + UpdateWindow 로 GPU 서피스를 한 번 더 강제 갱신합니다.
       [void][W32]::ShowWindow($script:hWnd, $SW_SHOW)
       try { if ([W32]::IsIconic($script:hWnd)) { [void][W32]::ShowWindow($script:hWnd, $SW_RESTORE) } } catch { }
       $afterP = $HWND_NOTOPMOST
@@ -4010,31 +4217,32 @@ if (-not $ok) {
       try { [void][W32]::DwmFlush() } catch { }
       $script:hudTopApplied = [bool]$script:hudTopMost
     } catch { Write-Log ('슬림바 아래 패널 표시 실패(무시): ' + $_.Exception.Message) }
+    try { Start-HudPanelRepaint } catch { }
+    $script:hudPanelShownAt = Get-Date
     try { [void](Start-HudF2Hotkey) } catch { }
     try { $script:hudBar.Invalidate() } catch { }
     $prLog = $script:hudPanelRect
     if ($null -ne $prLog) {
-      Write-Log ('슬림바 아래 패널 표시: [' + [string]$Kind + '] ' + [int]$prLog.X + ',' + [int]$prLog.Y +
-        ' ' + [int]$prLog.W + 'x' + [int]$prLog.H + $(if ($launchedNow) { ' (Edge 새 창)' } else { '' }))
+      Write-Log ('슬림바 아래 패널 표시: [' + [string]$Kind + '] 창 ' + [int]$prLog.X + ',' + [int]$prLog.Y +
+        ' ' + [int]$prLog.W + 'x' + [int]$prLog.H + ' / 보이는 본문 ' + [int]$prLog.VX + ',' + [int]$prLog.VY +
+        ' ' + [int]$prLog.VW + 'x' + [int]$prLog.VH + ' · 타이틀바 절단 ' + [int]$script:hudPanelTopCrop + 'px' +
+        $(if ($launchedNow) { ' (Edge 새 창)' } else { '' }))
     }
     return $true
   }
 
   function Hide-HudPanel {
-    if ($script:hasW32 -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
-      try {
-        [void][W32]::ShowWindow($script:hWnd, $SW_HIDE)
-        [void][W32]::SetWindowPos($script:hWnd, [IntPtr]::Zero, 0, 0, 0, 0,
-          ($SWP_HIDEWINDOW -bor $SWP_NOZORDER -bor $SWP_NOACTIVATE -bor $SWP_NOMOVE -bor $SWP_NOSIZE))
-        try { [void][W32]::DwmFlush() } catch { }
-      } catch { }
+    # v131 — 닫기/토글/Esc: SW_HIDE 만(창 영역 Set-HudPanelRgn 은 그대로 둡니다 — 풀면 흰 사각형 잔상).
+    if ($script:hasW32) {
+      try { [void](Hide-HudEdgeWindow -Why '') } catch { }
     }
+    $wasOpen = [bool]$script:hudPanelOpen
     $script:hudPanelOpen = $false
     $script:hudPanelKind = ''
     if ($null -ne $script:hudBar) {
       try { $script:hudBar.Invalidate() } catch { }
     }
-    Write-Log '슬림바 아래 패널 숨김(네이티브 바는 그대로)'
+    if ($wasOpen) { Write-Log '슬림바 아래 패널 숨김(네이티브 바 그대로 · 창 영역 유지 · SW_HIDE 만)' }
   }
 
   function Hide-HudNative {
@@ -4069,17 +4277,22 @@ if (-not $ok) {
     if (-not $script:hasW32) { $res.reason = 'no-win32'; return $res }
     $sc = Get-HudBarScale $dprIn
     $script:hudDpr = [double]$sc
-    $bw = 720
+    $bw = 780
     $saved = Read-HudBarPosFile
+    $sv = 0
     if ($null -ne $saved -and [int]$saved.Bw -ge 520 -and [int]$saved.Bw -le 1400) {
       $bw = [int]$saved.Bw
       # v130 — 옛 winpos-hud.txt 의 bw < 680(570 시절)은 1회 720 으로 자동 상향합니다.
-      $sv = 0
       try { $sv = [int]$saved.SizeVer } catch { $sv = 0 }
       if ($sv -lt 130 -and $bw -lt 680) { $bw = 720 }
+      # v131 — 720 세대(sizeVer<131)의 bw<760 은 1회 780 CSS px 로 상향합니다(검색창 +60px).
+      if ($sv -lt 131 -and $bw -lt 760) { $bw = 780 }
     }
     # v130 — 웹이 보내는 옛 폭(570 등)은 네이티브 바에서 무시합니다(실측폭 단추가 잘림) — 680 이상만 반영.
-    if ($widthPx -ge 680 -and $widthPx -le 1400) { $bw = [int]$widthPx }
+    # v131 — sizeVer<131 의 1회 780 상향을 웹의 옛 720 요청이 덮지 않게, 이번 한 번은 760 미만 요청을 무시합니다.
+    if ($widthPx -ge 680 -and $widthPx -le 1400) {
+      if (-not ($sv -lt 131 -and $widthPx -lt 760)) { $bw = [int]$widthPx }
+    }
     if ($bw -lt 520) { $bw = 520 }
     if ($bw -gt 1400) { $bw = 1400 }
     $wasPanelOpen = [bool]$script:hudPanelOpen
@@ -4121,6 +4334,9 @@ if (-not $ok) {
     try {
       $bar.TopMost = [bool]$script:hudTopMost
       if (-not $bar.Visible) { $bar.Show() }
+      # v131 — ⚡퀵뷰 미니창 전환 등으로 멈췄던 250ms 카운트다운 타이머를 다시 켭니다(다시 슬림바로 돌아올 때).
+      try { if ($null -ne $script:hudBarTick) { $script:hudBarTick.Start() } } catch { }
+      $script:hudBarLastTm = ''
       $bar.Invalidate()
     } catch { $res.reason = 'bar-failed'; return $res }
     # v130 — Edge 창은 숨깁니다(아래 패널은 단추·검색을 눌러야 열립니다) — SetWindowRgn·Set-HudBorderless 를 걸지 않습니다.
@@ -4161,13 +4377,17 @@ if (-not $ok) {
     } else {
       $script:hudPanelOpen = $false
       $script:hudPanelKind = ''
-      if ($hadWin) {
+      # v131 — hWnd 를 아직 못 잡았어도 전용 Edge 창이 떠 있으면 찾아서 바로 숨깁니다
+      #   (바탕화면 한가운데 흰 376×572 사각형 — 승규 님 `#64409`).
+      if (-not $hadWin) {
         try {
-          [void][W32]::ShowWindow($script:hWnd, $SW_HIDE)
-          [void][W32]::SetWindowPos($script:hWnd, [IntPtr]::Zero, 0, 0, 0, 0,
-            ($SWP_HIDEWINDOW -bor $SWP_NOZORDER -bor $SWP_NOACTIVATE -bor $SWP_NOMOVE -bor $SWP_NOSIZE))
-          try { [void][W32]::DwmFlush() } catch { }
+          $altH = Find-OwnCalcWindow
+          if ($altH -ne [IntPtr]::Zero -and [W32]::IsWindow($altH)) { $script:hWnd = $altH; $hadWin = $true }
         } catch { }
+      }
+      if ($hadWin) {
+        # v131 — ShowWindow(0) + SetWindowPos(SWP_HIDEWINDOW|NOMOVE|NOSIZE|NOZORDER|NOACTIVATE) + DwmFlush
+        try { [void](Hide-HudEdgeWindow -Why '네이티브 슬림바 모드 — Edge 창 숨김') } catch { }
       }
       Write-Log ('네이티브 슬림바(HudBarForm) 표시: ' + $bx + ',' + $by + ' ' + $bwpx + 'x' + $bhpx +
         ' (' + $bw + ' CSS px × ' + $sc + ') · Edge 창은 숨김(아래 패널은 단추·검색 때만)')
@@ -4187,6 +4407,11 @@ if (-not $ok) {
     if ($null -eq $script:hudBar) { return }
     if ($script:hudPanelStarting) { Write-Log ('슬림바 [' + [string]$id + '] — 아래 패널 Edge 창을 여는 중이라 클릭을 건너뜁니다'); return }
     if ($id -ne 'qv' -and $id -ne 'gs' -and $id -ne 'memo' -and $id -ne 'calc' -and $id -ne 'park' -and $id -ne 'usim') { return }
+    # v131 — ⚡퀵뷰 는 아래 패널이 아니라 '미니창 + 퀵뷰 모드' 로 바로 전환(감열 출력 등을 고를 수 있게).
+    if ($id -eq 'qv') {
+      Invoke-HudBarQuickViewMini
+      return
+    }
     if ($script:hudPanelOpen -and [string]$script:hudPanelKind -eq $id) {
       Hide-HudPanel
       Write-Log ('슬림바 단추 [' + $id + '] 다시 누름 → 아래 패널 숨김(토글)')
@@ -4234,6 +4459,55 @@ if (-not $ok) {
     Add-HudAction -t 'restore' -id 'mini'
     [void](Set-CalcWindowMode -target 'mini')
     Write-Log '슬림바 [↗] → 미니창(376×572) 복원'
+  }
+
+  # ── v131 — 슬림바 [⚡퀵뷰] → '미니창 + 퀵뷰 모드' 로 바로 전환 ────────────────────
+  #  · 승규 님 `#64385 4번`: "퀵뷰 버튼 누르면 미니창 + 퀵뷰모드로 전환되게 가능할까? 그러면 감열지출력 하던 머던 선택 가능".
+  #  · 네이티브 바를 숨기고 Edge 창을 일반 미니창(376×572 · Set-HudPanelRgn 해제 · 보통 테두리 창)으로 되돌린 뒤,
+  #    웹(hud.js)이 현장 퀵 뷰 패널(qvPanel · 감열 출력 포함)을 바로 엽니다.
+  #  · 이미 떠 있는 Edge 창이면 hud-poll 액션 'miniqv' 로 알리고,
+  #    X 로 닫아 창이 없으면 새 Edge 창을 미니창으로 띄우고 /win/state 의 quickview:true(1회성) 로 알립니다.
+  function Invoke-HudBarQuickViewMini {
+    $hasWin = $false
+    try {
+      if ($script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) { $hasWin = $true }
+    } catch { $hasWin = $false }
+    if (-not $hasWin) {
+      $altQ = [IntPtr]::Zero
+      try { $altQ = Find-OwnCalcWindow } catch { $altQ = [IntPtr]::Zero }
+      if ($altQ -ne [IntPtr]::Zero -and [W32]::IsWindow($altQ)) { $script:hWnd = $altQ; $hasWin = $true }
+    }
+    $script:hudPrevMode = 'mini'
+    if ($hasWin) {
+      Add-HudAction -t 'miniqv'
+      $script:hudQvPending = $false
+      $res = $null
+      try { $res = Set-CalcWindowMode -target 'mini' } catch { $res = $null }
+      $okTxt = 'false'
+      if ($null -ne $res -and $res.ok) {
+        $okTxt = 'true'
+        # 미니창을 띄운 직후 흰 창으로 멈추지 않게 한 번 더 그리게 합니다.
+        try {
+          [void][W32]::RedrawWindow($script:hWnd, [IntPtr]::Zero, [IntPtr]::Zero, ($RDW_INVALIDATE -bor $RDW_UPDATENOW -bor $RDW_ALLCHILDREN))
+          [void][W32]::DwmFlush()
+        } catch { }
+      }
+      Write-Log ('슬림바 [⚡퀵뷰] → 미니창 + 퀵뷰 모드 전환(ok=' + $okTxt + ') · 액션 miniqv 큐')
+      return
+    }
+    # Edge 창이 없음(사용자가 X 로 닫음) — 새 Edge 앱 창을 미니창으로 띄우고 quickview:true 로 알립니다.
+    $script:hudQvPending = $true
+    $script:hudQvPendingAt = Get-Date
+    try { $script:hudActList.Clear() } catch { }
+    $okS = $false
+    try { $okS = [bool](Start-CalcWindow) } catch { $okS = $false }
+    if ($okS) {
+      try { [void](Set-CalcWindowMode -target 'mini') } catch { }
+      Write-Log '슬림바 [⚡퀵뷰] → Edge 창이 없어 새 미니창을 열고 퀵뷰 모드로 전환(quickview:true)'
+    } else {
+      $script:hudQvPending = $false
+      Write-Log '슬림바 [⚡퀵뷰] → 미니창 전환 실패(Edge 창을 열지 못했습니다)'
+    }
   }
 
   # ── v129 — 웹(hud.js)이 120ms 마다 부르는 전용 폴: 네이티브 바 액션 큐 + 타이머 + 패널 상태 ──
@@ -5540,6 +5814,11 @@ if (-not $ok) {
     if ($null -ne $script:hudBar) {
       $wasNativeHud = $true
       try { if ($script:hudPanelOpen) { Hide-HudPanel } } catch { }
+      # v131 — 아래 패널 창 영역(Edge 타이틀바 절단)은 일반 창 복귀(↗) · 설정(⚙) · ⚡퀵뷰 미니창 전환 때만 해제합니다.
+      #   (Hide-HudPanel 은 절대 풀지 않음 — 숨은 창의 영역을 풀면 흰 사각형 잔상)
+      if ($script:hudPanelRgnOn) {
+        try { [void](Set-HudPanelRgn -on $false -redraw $false -quiet $true) } catch { }
+      }
       try { if ($script:hudBar.Visible) { $script:hudBar.Hide() } } catch { }
       try { Stop-HudBarTick } catch { }
       $script:hudPanelOpen = $false
@@ -7564,6 +7843,18 @@ if (-not $ok) {
         $barJson = '{"x":' + [int]$bb.X + ',"y":' + [int]$bb.Y + ',"w":' + [int]$bb.Width + ',"h":' + [int]$bb.Height + ',"bw":' + [int]$script:hudBarBw + '}'
       } catch { $barJson = 'null' }
     }
+    # v131 — ⚡퀵뷰 미니창 전환으로 새 Edge 창이 부팅했을 때: 웹이 /win/state 의 quickview:true(1회)를 보고
+    #        현장 퀵 뷰 패널을 바로 엽니다. 20초 지난 값은 버립니다.
+    $qvNow = $false
+    try {
+      if ($script:hudQvPending) {
+        if (((Get-Date) - $script:hudQvPendingAt).TotalSeconds -le 20.0) {
+          $qvNow = $true
+          try { $script:hudActList.Clear() } catch { }
+        }
+        $script:hudQvPending = $false
+      }
+    } catch { $qvNow = $false }
     # v128 — "hud": 슬림바 상태(불리언) — 웹이 업데이트 재시작 뒤 hud:false 를 보고 재동기화합니다(옛 자리 rect 는 "hudRect").
     $js = '{"ok":true,"ver":' + $script:LauncherVer + ',"f2":' + $(if ($f2Now) { 'true' } else { 'false' }) +
           ',"f2On":' + $(if ($script:hudF2On) { 'true' } else { 'false' }) +
@@ -7582,6 +7873,7 @@ if (-not $ok) {
           ',"bar":' + $barJson +
           ',"panel":' + $(if ($script:hudPanelOpen) { 'true' } else { 'false' }) +
           ',"panelKind":"' + (ConvertTo-HudJsonText ([string]$script:hudPanelKind)) + '"' +
+          ',"quickview":' + $(if ($qvNow) { 'true' } else { 'false' }) +
           ',"w32":' + $(if ($script:hasW32) { 'true' } else { 'false' }) +
           ',"scale":' + $script:ui + '}'
     Send-BridgeResponse $stream 200 $js
@@ -8480,10 +8772,9 @@ if (-not $ok) {
       #    풀면 Windows DWM 이 전체 크기 창을 다시 컴포지팅하며 화면에 흰 사각형 잔상이 남습니다.
       #    창 영역 해제는 오직 다시 보일 때 일반 창으로 돌아가는 길(Set-CalcWindowMode 의 hud 밖)만 합니다.
       #    F1/Alt+Q 핫키 해제는 숨길 때 그대로 하고, Show-Calc 로 다시 열 때 hudOn 이면 다시 겁니다.
-      try {                                                             # ③ 먼저 SW_HIDE
-        [void][W32]::ShowWindow($script:hWnd, $SW_HIDE)
-      } catch { }
-      try {                                                             # ④ DWM 에게 '안 그린다'를 알림
+      # v131 — 숨김 한 길(Hide-HudEdgeWindow 와 같은 순서): ShowWindow(0) + SetWindowPos(SWP_HIDEWINDOW|…|NOACTIVATE) + DwmFlush
+      try { [void][W32]::ShowWindow($script:hWnd, $SW_HIDE) } catch { }
+      try {
         [void][W32]::SetWindowPos($script:hWnd, [IntPtr]::Zero, 0, 0, 0, 0,
           ($SWP_HIDEWINDOW -bor $SWP_NOZORDER -bor $SWP_NOACTIVATE -bor $SWP_NOMOVE -bor $SWP_NOSIZE))
         $script:hudTopApplied = $false
@@ -8621,6 +8912,9 @@ if (-not $ok) {
     if ($script:hudOn -and $null -ne $script:hudBar) {
       $script:hudPanelOpen = $false
       $script:hudPanelKind = ''
+      $script:hudPanelRgnOn = $false
+      $script:hudPanelTopCrop = 0
+      $script:hudPanelSizeSig = ''
       try { $script:hudBar.Invalidate() } catch { }
     }
     try { Stop-HudF2Hotkey } catch { }   # v123 — 창이 닫히면 F2 핫키 해제
@@ -10429,6 +10723,18 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         # v129 — 네이티브 슬림바(HudBarForm)가 있으면 Edge 창 영역 감시는 하지 않습니다.
         #   바·열린 Edge 패널의 '항상 위'만 0.8초마다 지킵니다(SetWindowRgn 호출 0).
         if ($script:hudOn -and $script:hasW32 -and $null -ne $script:hudBar -and -not $script:closing) {
+          # v131 — 흰 Edge 창(376×572 잔상) 방치 차단(승규 님 `#64409`).
+          #  · 슬림바 모드인데 아래 패널이 닫혀 있는데도 Edge 창이 화면에 보이면 0.8초 안에 즉시 숨깁니다.
+          #  · 패널을 새로 띄우는 중(hudPanelStarting · starting)에는 건드리지 않습니다.
+          if (-not $script:hudPanelOpen -and -not $script:hudPanelStarting -and -not $script:starting) {
+            if ($script:hWnd -ne [IntPtr]::Zero) {
+              try {
+                if ([W32]::IsWindow($script:hWnd) -and [W32]::IsWindowVisible($script:hWnd)) {
+                  [void](Hide-HudEdgeWindow -Why '감시: 패널 닫힘 상태에서 Edge 창이 보여 즉시 숨김(흰 창 차단)')
+                }
+              } catch { }
+            }
+          }
           try {
             if ($script:hudTopMost) {
               if (-not $script:hudBar.TopMost) { $script:hudBar.TopMost = $true }

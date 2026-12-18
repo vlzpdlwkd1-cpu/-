@@ -7484,3 +7484,48 @@ body.hud-on.hud-native .shell{background-color:#F2F7FF !important;background-ima
 body.hud-on.hud-native.hud-panel .huddrop{display:flex!important;flex:1 1 auto!important;
   width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;
   margin:0;border:0;border-radius:0;box-shadow:none}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2265 · 런처 v131 — 아래 Edge 패널 일체형(Set-HudPanelRgn) · 흰 창 차단 · ⚡퀵뷰 미니창
+     · body.hud-native 인데 #hudDrop 이 아직 열리지 않은 상태(패널 준비 중)는 빈 흰 창 대신
+       파스텔 배경 + '똑똑수첩 · 준비 중…' 로딩 안내를 남깁니다.
+     · body.hud-panel 이면 #hudDrop 이 창을 꽉 채우고, 바탕도 파스텔 톤을 유지합니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+body.hud-on.hud-native:not(.hud-panel){
+  background-color:#E8F2FF !important;
+  background-image:linear-gradient(180deg,#EAF3FF 0%,#DCEBFF 100%) !important}
+body.hud-on.hud-native:not(.hud-panel) .shell{
+  background-color:#E8F2FF !important;
+  background-image:linear-gradient(180deg,#EAF3FF 0%,#DCEBFF 100%) !important}
+body.hud-on.hud-native:not(.hud-panel) .shell::after{
+  content:'똑똑수첩 · 준비 중…';
+  position:fixed;left:0;top:0;right:0;bottom:0;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#EAF3FF 0%,#DCEBFF 100%);
+  color:#6E8FBF;font-size:13px;font-weight:700;letter-spacing:-.2px;
+  pointer-events:none}
+body.hud-on.hud-native.hud-panel .huddrop{
+  background:linear-gradient(180deg,#F6FAFF 0%,#E8F2FF 100%) !important}
+
+/* v2265 — 구버전 런처(v115 미만) 상단 안내 배너 (mock-v88-update-banner 시안) */
+.oldlv{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin:6px 8px 4px;padding:6px 10px;
+  background:#F2F7FF;border:1px solid #C7DBF7;border-radius:10px;
+  color:#1E293B;font-size:12.5px;letter-spacing:-.2px;line-height:1.3}
+.oldlv[hidden]{display:none!important}
+.oldlv-badge{
+  flex:none;display:inline-flex;align-items:center;
+  background:#1E56C4;color:#fff;border-radius:6px;
+  padding:2px 7px;font-size:11px;font-weight:800;white-space:nowrap}
+.oldlv-tx{flex:1 1 220px;min-width:120px;font-weight:600;color:#1E3A6E}
+.oldlv-go{
+  flex:none;display:inline-flex;align-items:center;gap:3px;
+  background:#2563EB;color:#fff !important;text-decoration:none !important;
+  border-radius:6px;padding:4px 10px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.oldlv-go:hover{background:#1D4ED8}
+.oldlv-x{
+  flex:none;background:#fff;color:#48608C;border:1px solid #C7DBF7;border-radius:6px;
+  padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.oldlv-x:hover{background:#EAF2FF;color:#1E3A6E}
+body.hud-on .oldlv{display:none!important}
