@@ -9,8 +9,8 @@ rem    1) copy the embedded script into %TEMP% (local file copy only)
 rem    2) start it with Windows PowerShell, hidden
 rem    3) if it writes no log line, show why here and pause
 rem  A new version replaces this file by itself.
-rem  TT_LAUNCHER_VER=115
-rem  TT_COMPAT_VER=115
+rem  TT_LAUNCHER_VER=116
+rem  TT_COMPAT_VER=116
 rem ============================================================
 setlocal
 set "TT_SELF=%~f0"
@@ -18,7 +18,7 @@ set "TT_DIR=%~dp0."
 set "TT_ARG=%*"
 set "TT_PS1=%TEMP%\sangrok-calc-mini.ps1"
 set "TT_LOG=%TEMP%\sangrok-calc-mini.log"
-set "TT_VER=115"
+set "TT_VER=116"
 set "TT_PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 if not exist "%TT_PS%" set "TT_PS=powershell.exe"
 if exist "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" del "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" >nul 2>nul
@@ -586,8 +586,11 @@ trap {
 #    이제 .bat 안 본문 표식 줄 아래에 이 mini.ps1 평문을 그대로 넣고, .bat 이 자기 자신에서
 #    그 본문을 %TEMP%\sangrok-calc-mini.ps1 로 복사(UTF-8 BOM)해 -File 로 실행합니다.
 #    네트워크 다운로드 0건 · 난독화 0건 — 머리말 cmd 구간은 100% ASCII 입니다.
+#  · v116 (승규 님 12-18) — 슬림바 영역 감시 조건문(7896~7897행)의 줄 이어짐 문법 오류 수정.
+#    PowerShell 5.1 은 다음 줄 맨 앞이 -and 로 시작하면 MissingEndParenthesisAfterStatement
+#    파싱 오류로 스크립트 전체를 읽지 못합니다 — 조건을 한 줄로 합쳤습니다.
 #    → .bat 머리말의 TT_LAUNCHER_VER 값이 이 줄과 꼭 같아야 합니다.
-$script:LauncherVer = 115
+$script:LauncherVer = 116
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -7959,8 +7962,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         # v112 — 숨긴 창(calcHidden)이나 화면에 없는 창(IsWindowVisible=false)에는 절대 손대지 않습니다.
         #  · 숨은 창에 SetWindowRgn · SetWindowPos(TOPMOST) 를 걸면 DWM 이 마지막 프레임을 다시 합성해
         #    하얀 빈 사각형이 화면에 남았습니다(승규 님 12-17 사진). 그동안은 그냥 건너뜁니다.
-        if ($script:hudOn -and $script:hasW32 -and -not $script:calcHidden -and -not $script:closing
-            -and $script:hWnd -ne [IntPtr]::Zero) {
+        if ($script:hudOn -and $script:hasW32 -and -not $script:calcHidden -and -not $script:closing -and $script:hWnd -ne [IntPtr]::Zero) {
           $hudVisible = $false
           try { $hudVisible = [bool][W32]::IsWindowVisible($script:hWnd) } catch { $hudVisible = $false }
           if (-not $hudVisible) { $script:hudWatchSkip = $true }
