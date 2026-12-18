@@ -1,3582 +1,8103 @@
 @echo off
 rem ============================================================
-rem  TTOTTTOK SUCHEOP - COMPATIBILITY launcher (v114)
-rem  Sangrok Center service tool.  One file, no install.
-rem
-rem  Use this one only when the normal launcher (.bat) does not open
-rem  on a PC (company security blocks the download helper / hidden
-rem  PowerShell, or an old v88 - v101 launcher is still installed).
-rem
-rem  This file carries the whole widget script inside it, packed, and
-rem  unpacks it to %TEMP%\sangrok-calc-mini.ps1 when you double-click.
-rem  Nothing is downloaded at run time - no download helper, no proxy.
-rem
-rem  The widget itself is the same one: borderless 64x64 notebook icon
-rem  on top, double-click to open / hide, right-click for the menu.
-rem
-rem  TT_COMPAT_VER=114
+rem  TTOTTOK SUCHEOP - Windows widget launcher (one file, no install)
+rem  Double-click: 64x64 icon stays on top; double-click to open/hide;
+rem  drag it; right-click for menu. This file carries the whole plain
+rem  widget script after the marker line below - nothing is downloaded,
+rem  decoded or unpacked:
+rem    1) copy the embedded script into %TEMP% (local file copy only)
+rem    2) start it with Windows PowerShell, hidden
+rem    3) if it writes no log line, show why here and pause
+rem  A new version replaces this file by itself.
+rem  TT_LAUNCHER_VER=115
+rem  TT_COMPAT_VER=115
 rem ============================================================
 setlocal
 set "TT_SELF=%~f0"
 set "TT_DIR=%~dp0."
 set "TT_ARG=%*"
-rem  a manual double-click is a fresh start: clear the 'this version failed' record
+set "TT_PS1=%TEMP%\sangrok-calc-mini.ps1"
+set "TT_LOG=%TEMP%\sangrok-calc-mini.log"
+set "TT_VER=115"
+set "TT_PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
+if not exist "%TT_PS%" set "TT_PS=powershell.exe"
 if exist "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" del "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" >nul 2>nul
-rem  unpack the embedded widget script and start it - no window, no download
-powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand JABFAHIAcgBvAHIAQQBjAHQAaQBvAG4AUAByAGUAZgBlAHIAZQBuAGMAZQAgAD0AIAAnAFMAdABvAHAAJwANAAoAJABrACAAPQAgACcAIwAnACAAKwAgACcAUABTADEAJwAgACsAIAAnACMAJwANAAoAJABiACAAPQAgACcAIwAnACAAKwAgACcAQgA2ADQAJwAgACsAIAAnACMAJwANAAoAdAByAHkAIAB7AA0ACgAgACAAJAB0ACAAPQAgAFsASQBPAC4ARgBpAGwAZQBdADoAOgBSAGUAYQBkAEEAbABsAFQAZQB4AHQAKABbAHMAdAByAGkAbgBnAF0AJABlAG4AdgA6AFQAVABfAFMARQBMAEYALAAgAFsAVABlAHgAdAAuAEUAbgBjAG8AZABpAG4AZwBdADoAOgBVAFQARgA4ACkADQAKACAAIAAkAGkAIAA9ACAAJAB0AC4ASQBuAGQAZQB4AE8AZgAoACQAawApACAAKwAgACQAawAuAEwAZQBuAGcAdABoAA0ACgAgACAAJABqACAAPQAgACQAdAAuAEwAYQBzAHQASQBuAGQAZQB4AE8AZgAoACQAYgApAA0ACgAgACAAaQBmACAAKAAkAGkAIAAtAGwAdAAgACQAawAuAEwAZQBuAGcAdABoACAALQBvAHIAIAAkAGoAIAAtAGwAZQAgACQAaQApACAAewAgAHQAaAByAG8AdwAgACcAbABhAHUAbgBjAGgAZQByACAAbABhAHkAbwB1AHQAIABuAG8AdAAgAGYAbwB1AG4AZAAnACAAfQANAAoAIAAgAEkAbgB2AG8AawBlAC0ARQB4AHAAcgBlAHMAcwBpAG8AbgAgACgAJAB0AC4AUwB1AGIAcwB0AHIAaQBuAGcAKAAkAGkALAAgACQAagAgAC0AIAAkAGkAKQApAA0ACgB9ACAAYwBhAHQAYwBoACAAewANAAoAIAAgACQAbQAgAD0AIAAkAF8ALgBFAHgAYwBlAHAAdABpAG8AbgAuAE0AZQBzAHMAYQBnAGUADQAKACAAIAB0AHIAeQAgAHsAIABBAGQAZAAtAEMAbwBuAHQAZQBuAHQAIAAtAEwAaQB0AGUAcgBhAGwAUABhAHQAaAAgACgASgBvAGkAbgAtAFAAYQB0AGgAIAAkAGUAbgB2ADoAVABFAE0AUAAgACcAcwBhAG4AZwByAG8AawAtAGMAYQBsAGMALQBtAGkAbgBpAC4AbABvAGcAJwApACAALQBWAGEAbAB1AGUAIAAoACcAWwAnACAAKwAgACgARwBlAHQALQBEAGEAdABlACAALQBGAG8AcgBtAGEAdAAgACcASABIADoAbQBtADoAcwBzACcAKQAgACsAIAAnAF0AIABbAGMAbwBtAHAAYQB0AF0AIABzAHQAYQByAHQAIABmAGEAaQBsAGUAZAA6ACAAJwAgACsAIAAkAG0AKQAgAC0ARQBuAGMAbwBkAGkAbgBnACAAVQBUAEYAOAAgAH0AIABjAGEAdABjAGgAIAB7ACAAfQANAAoAIAAgAHQAcgB5ACAAewANAAoAIAAgACAAIABBAGQAZAAtAFQAeQBwAGUAIAAtAEEAcwBzAGUAbQBiAGwAeQBOAGEAbQBlACAAUwB5AHMAdABlAG0ALgBXAGkAbgBkAG8AdwBzAC4ARgBvAHIAbQBzAA0ACgAgACAAIAAgAFsAdgBvAGkAZABdAFsAUwB5AHMAdABlAG0ALgBXAGkAbgBkAG8AdwBzAC4ARgBvAHIAbQBzAC4ATQBlAHMAcwBhAGcAZQBCAG8AeABdADoAOgBTAGgAbwB3ACgAKAAnABG2EbYYwqnMIAA41ljWqcYgAPC3mMwArCAABMcvyETHIACA1MDJIAC7uojVtcLIsuSyLgAnACAAKwAgAFsAYwBoAGEAcgBdADEAMAAgACsAIABbAGMAaABhAHIAXQAxADAAIAArACAAJABtACAAKwAgAFsAYwBoAGEAcgBdADEAMAAgACsAIABbAGMAaABhAHIAXQAxADAAIAArACAAJwBcuPitOgAgACcAIAArACAAKABKAG8AaQBuAC0AUABhAHQAaAAgACQAZQBuAHYAOgBUAEUATQBQACAAJwBzAGEAbgBnAHIAbwBrAC0AYwBhAGwAYwAtAG0AaQBuAGkALgBsAG8AZwAnACkAKQAsACAAJwARthG2GMKpzCAAKAA41ljWqcYpACcALAAgACcATwBLACcALAAgACcARQByAHIAbwByACcAKQANAAoAIAAgAH0AIABjAGEAdABjAGgAIAB7ACAAfQANAAoAIAAgAGUAeABpAHQAIAA5AA0ACgB9AA0ACgA=
-if errorlevel 1 goto fail
+rem  1) v115 - copy the embedded plain widget script (after the marker line) into %TEMP%
+"%TT_PS%" -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $t=[IO.File]::ReadAllText($env:TT_SELF,[Text.Encoding]::UTF8); $m='#'+'PS1#'+[char]10; $i=$t.IndexOf($m); if($i -lt 0){$m='#'+'PS1#'+[char]13+[char]10; $i=$t.IndexOf($m)}; if($i -lt 0){throw 'marker not found'}; $b=$t.Substring($i+$m.Length).TrimStart([char]13,[char]10); [IO.File]::WriteAllText($env:TT_PS1,$b,(New-Object Text.UTF8Encoding $true)); exit 0"
+if errorlevel 1 goto copyfail
+if not exist "%TT_PS1%" goto copyfail
+set "TT_SZ0="
+for %%A in ("%TT_LOG%") do set "TT_SZ0=%%~zA"
+start "" /b "%TT_PS%" -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File "%TT_PS1%"
+rem  2) [boot] is the widget's first log line; if the log did not grow it was
+rem     stopped before that line (company security, script policy, parse error)
+timeout /t 2 /nobreak >nul 2>nul
+if errorlevel 1 ping -n 3 127.0.0.1 >nul 2>nul
+set "TT_SZ1="
+for %%A in ("%TT_LOG%") do set "TT_SZ1=%%~zA"
+if "%TT_SZ0%"=="%TT_SZ1%" goto silent
 exit /b 0
-:fail
+:silent
+timeout /t 4 /nobreak >nul 2>nul
+if errorlevel 1 ping -n 5 127.0.0.1 >nul 2>nul
+set "TT_SZ2="
+for %%A in ("%TT_LOG%") do set "TT_SZ2=%%~zA"
+if not "%TT_SZ0%"=="%TT_SZ2%" exit /b 0
 echo.
-echo  This launcher could not unpack the widget script (see the message above).
-echo  The reason is also written to %%TEMP%%\sangrok-calc-mini.log.
-echo  Try the download page once more, or install the Edge app version.
+echo  The widget script wrote nothing to its log in a few seconds - it was
+echo  stopped before its first line (company security/policy, or parse error).
+echo  Here is what the widget itself reports:
+echo.
+"%TT_PS%" -NoProfile -ExecutionPolicy Bypass -File "%TT_PS1%" --preflight
+echo.
+echo  What you can do: download the launcher again and double-click it:
+echo    https://vlzpdlwkd1-cpu.github.io/-/calc/download.html
+echo  Or install the Edge app version - it never starts a program.
 echo.
 pause
 exit /b 1
+:copyfail
+echo  This launcher could not copy the widget script from itself into:
+echo    %TT_PS1%
+echo  Check the TEMP folder is writable, then double-click again.
+echo  Page: https://vlzpdlwkd1-cpu.github.io/-/calc/download.html
+pause
+exit /b 1
 #PS1#
+# ══════════════════════════════════════════════════════════════════════
+#  똑똑수첩 · Windows 미니 아이콘 위젯
+#
+#  · 만든 사람: 상록센터 백승규
+#  · 회사 PC에서 이 파일 하나(.bat)만 더블클릭하면 실행됩니다.
+#  · v74 — 바로가기는 cmd.exe/.bat 을 거치지 않고 powershell.exe 가 이 파일
+#    (%LOCALAPPDATA%\SangrokCalcMini\mini.ps1)을 직접 실행합니다(-WindowStyle Hidden).
+#    → 부팅 때 cmd 창이 뜬 채 멈추던 문제(v73의 VBS 숨김 트릭 + 시작프로그램)를 없앴습니다.
+#    · .bat 을 직접 더블클릭하면 예전처럼 콘솔이 아주 잠깐 떴다 사라집니다(동작은 같습니다).
+#  · 실행하면 바탕화면에 '똑똑수첩' 바로가기(.lnk)가 진짜 설치된 앱처럼 생깁니다.
+#    (기본 .bat 은 윈도우가 톱니바퀴 아이콘으로 보여 주므로, 캐릭터 아이콘(toktok.ico)을
+#     단 바로가기를 만들어 둡니다. .bat 복사본도 %LOCALAPPDATA%\SangrokCalcMini 에 두어
+#     다운로드 폴더의 .bat 을 지워도 바탕화면 아이콘이 계속 살아 있습니다)
+#    바로가기 대상은 powershell.exe(.exe)이고 이 파일을 -File 로 넘깁니다(v74) —
+#    .exe 대상이라 바탕화면 아이콘을 작업표시줄에 고정할 수 있습니다(.bat 대상은 윈도우가 막음).
+#  · 화면에는 테두리 없는 64×64 '똑똑수첩' 캐릭터 아이콘 1개만 떠 있습니다.
+#    (승규 님이 보내준 똑똑수첩 캐릭터 그림을 둥근 모서리만 투명하게 다듬어 Base64 로
+#     이 파일 안에 넣었습니다. 외부 이미지 파일을 쓰지 않으므로 파일 하나만 있으면 됩니다.
+#     그림은 HighQualityBicubic 으로 그려 100/125/150/200% 화면 배율에서도 선명합니다)
+#  · 아이콘을 더블클릭 → 계산기 창(Edge --app 기본 860×760, 화면 배율 반영) 열기 / 숨기기
+#    앱 안의 '미니창' 버튼(360×560)의 두 배 정도 크기입니다(v89).
+#    (작업영역의 90%를 넘으면 비율을 지켜 함께 줄여 화면 밖으로 잘리지 않습니다)
+#    처음 열 때는 화면 작업영역 가운데에 놓고, 그 뒤로는 사용자가 옮긴 자리를 그대로 씁니다.
+#    Edge 가 프로필에 저장해 둔 '최대화(풀모드)' 상태는 실행 전에 지우고, 창이 뜬 뒤에도
+#    SW_RESTORE + MoveWindow 로 한 번 더 '적당한 크기'로 맞춥니다(v89).
+#  · 아무 곳이나 눌러 4px 넘게 끌면 화면 어디로든 옮길 수 있습니다.
+#    아이콘과 계산기 창은 서로 독립된 위치입니다 — 아이콘을 움직여도 계산기 창은
+#    제자리에 있고, 사용자가 옮겨 둔 계산기 창 위치는 숨겼다 다시 열어도 그대로입니다.
+#    (계산기 창 위치는 아이콘을 처음 열 때 한 번만 아이콘 옆에 잡습니다)
+#  · 계산기 창의 마지막 자리·크기를 모드별로 따로 저장합니다(v88).
+#    일반창은 winpos-full.txt, 미니창은 winpos-mini.txt 에 각각 남기고 마지막 모드는
+#    winpos-last.txt 에 적어 둡니다. 숨기기 전 · 종료 전 · 창을 옮기거나 크기를 바꾼 뒤(약 1.6초 안에)
+#    저장하며, 다음 실행 때 마지막 모드의 그 자리·크기로 엽니다.
+#    웹앱의 '미니창' 버튼은 POST /win/mode 로 이 위젯에 전환을 요청하고(v88),
+#    위젯이 상대 모드의 마지막 자리로 MoveWindow 합니다 — 두 모드의 자리가 섞이지 않습니다.
+#    저장된 자리가 모니터 작업영역을 벗어나 있으면 안쪽으로 당겨서 엽니다.
+#    옮긴 아이콘 자리는 다음 실행에도 기억합니다.
+#  · 계산기 창(Edge --app)의 타이틀바·작업표시줄 아이콘도 똑똑수첩 캐릭터입니다.
+#    (Win32 SendMessage 로 창 아이콘을 바꾸지 않습니다 — 사내 보안(EDR)이 그 조합을 막습니다.
+#     대신 Edge 를 띄우기 전에 전용 프로필의 옛 파비콘 캐시 2개만 1회 지우고, 웹 파비콘(?v=58)을 새로 받습니다)
+#  · 사내 보안이 Add-Type 의 .dll 컴파일을 막아도 위젯은 죽지 않습니다 —
+#    그때는 순수 .NET(System.Windows.Forms·System.Drawing·Process)만으로 아이콘과 앱 창이 동작합니다.
+#  · 오른쪽 클릭 → [열기/숨기기] · [앱 창 항상 위] · [아이콘 항상 위] · [바탕화면 바로가기] · [시작 시 자동 실행] · [업데이트 확인] · [종료] 메뉴
+#    '항상 위' 두 가지는 체크 표시로 유저가 직접 켜고 끕니다 — 고른 상태는 다음 실행에도 그대로 유지됩니다.
+#    (앱 창 항상 위 기본값 꺼짐 · 아이콘 항상 위 기본값 켜짐)
+#    아이콘은 이 메뉴의 '종료' 또는 계산기 창의 X 로 닫힙니다(v73).
+#    계산기 창의 오른쪽 위 X 를 누르면 프로그램 전체가 한 번에 꺼집니다 —
+#    아이콘 · 계산기 창 · 전용 프로필 Edge 프로세스 · 남아 있던 위젯 powershell 까지 정리합니다.
+#    (아이콘을 더블클릭해 '숨기기' 한 것은 창을 닫은 게 아니므로 아이콘만 남고 그대로 유지됩니다)
+#  · 항상 공개 라이브 주소(최신 웹)를 엽니다 — 같은 폴더에 예전 .html 파일이 남아 있어도
+#    그 파일을 열지 않습니다. (라이브 웹앱이라 고칠 때마다 자동으로 최신 내용이 열립니다)
+#  · 이 위젯 전용 Edge 프로필(SangrokCalcMini\EdgeProfile)의 앱 창만 다룹니다.
+#    승규 님이 일반 Edge에 열어 둔 창·탭은 절대 가져오거나 끌어오지 않습니다.
+#  · 실행하면 아이콘과 함께 계산기 창이 한 번 열립니다(예전 런처와 같은 동작).
+#  · '--icon-only' 로 실행하면 계산기 창은 열지 않고, 저장된 마지막 위치에 아이콘만 띄웁니다(v61).
+#    컴퓨터를 켤 때 쓰는 모드입니다 — Windows 시작프로그램(Startup\똑똑수첩.lnk)이 이 인자를 넘깁니다.
+#    그 뒤 아이콘을 더블클릭하거나 우클릭 → [열기]를 누르면 그때 계산기 창이 열립니다.
+#    (바탕화면·시작 메뉴·작업표시줄 아이콘은 인자 없이 실행되어 지금처럼 아이콘 + 계산기 창이 함께 뜹니다)
+#  · '시작 시 자동 실행'은 기본 켜짐입니다(v61) — 첫 실행에서 Startup 바로가기를 만들어 두고,
+#    오른쪽 클릭 메뉴에서 체크를 풀면 그 파일을 지워 부팅 때 뜨지 않게 합니다(다시 체크하면 곧바로 되살아납니다).
+#    선택은 icon-pos.txt 의 autoStart=1/0 에 저장되어 다음 실행에도 그대로 유지됩니다.
+#  · '바탕화면 바로가기'는 유저가 고릅니다(v63) — 설정이 없는 첫 실행에서는
+#    "바탕화면에 '똑똑수첩' 바로가기 아이콘을 만들까요?" 를 예/아니오로 묻고,
+#    고른 답을 icon-pos.txt 의 desktopShortcut=1/0 에 저장합니다.
+#    (부팅 실행(--icon-only)이거나 이미 바로가기가 있는 기존 사용자는 팝업 없이 켜짐으로 봅니다)
+#    나중에도 우클릭 메뉴의 '바탕화면 바로가기' 체크로 언제든 만들거나 지울 수 있습니다.
+#  · 부팅 때 아이콘만 떠 있는 상태에서 바탕화면 '똑똑수첩' 아이콘을 누르면,
+#    새 위젯을 또 띄우지 않고 그 아이콘에게 '열기' 신호를 보내 계산기 창만 열리게 합니다(v61).
+#  · 위젯은 한 번에 하나만 뜹니다(중복 실행 방지 · v60).
+#    이미 실행 중인데 아이콘을 또 실행하면 새 위젯을 띄우지 않고, 떠 있는 계산기 창을 한 번 앞으로
+#    꺼내 준 뒤 "똑똑수첩이 이미 실행 중입니다" 안내를 띄우고 깔끔히 종료합니다.
+#    (이름 있는 Mutex 'Local\SangrokCalcMiniWidget' — 지금 로그인한 Windows 사용자 세션 안에서만 하나)
+#    · 자동 업데이트로 새 버전이 다시 뜰 때(--updated / 환경변수 SANGROK_CALC_UPDATED)만
+#      구버전이 Mutex 를 놓고 종료할 때까지 최대 3초 기다립니다. 일반 실행은 즉시 판정합니다.
+#  · 켜 둔 채로 새 버전이 나오면 스스로 갈아탑니다(자동 업데이트).
+#    위젯이 다 뜬 뒤 백그라운드에서 launcher-version.json 을 조회해(4초 제한),
+#    v98 부터는 켜져 있는 동안 30분마다 한 번씩 더 조회합니다(재설치·재실행 없이 반영).
+#    원격 version 이 이 파일의 $script:LauncherVer 보다 크면 새 .bat 을 받아 검증한 뒤
+#    %LOCALAPPDATA%\SangrokCalcMini\똑똑수첩.bat(과 실행된 .bat)을 교체하고 새 버전을 다시 띄웁니다.
+#    · 화면은 절대 멈추지 않습니다(조회·다운로드는 별도 스레드).
+#    · 방금 업데이트로 다시 뜬 경우(환경변수 SANGROK_CALC_UPDATED / 인자 --updated)엔 한 번 건너뜁니다.
+#    · 네트워크 차단·프록시·쓰기 실패 등 무슨 일이 있어도 팝업 없이 %TEMP%\sangrok-calc-mini.log 에만 남기고
+#      지금 버전 그대로 씁니다.
+#
+#  · v86 — 웹앱 '전체 복사'를 '진짜 그림(PNG)'으로도 클립보드에 넣습니다.
+#    같은 127.0.0.1:47391 포트의 POST /copy-image 로 { pngBase64 } 를 받아
+#    System.Drawing 으로 풀고 Clipboard.SetImage 계열(CF_BITMAP · CF_DIB)로 넣습니다 —
+#    사내 메신저는 글자색 서식(RTF)을 무시하지만, 캡처도구로 찍은 그림은 그대로 붙이므로
+#    Ctrl+V 하면 색감까지 살아 있는 카드 그림이 붙습니다.
+#    (D-1 배지 · 02 재서비스 '전체 복사' 클릭 → 웹앱이 PNG 를 만들어 이 브릿지로 넘깁니다)
+#
+#  · v87 — 실제 Excel 이 셀을 복사할 때와 똑같이 '표'로 넣습니다.
+#    사내 메신저(삼성 Knox 메신저)는 그림·이미지 붙여넣기를 아예 막고, 엑셀에서 복사한
+#    표(서식)만 받습니다. 그래서 Excel 이 클립보드에 넣는 세 가지를 한 DataObject 에 담습니다:
+#      ① HTML Format (CF_HTML) — UTF-8 바이트 오프셋 헤더 + <table>
+#      ② Rich Text Format (RTF) — 글자색
+#      ③ UnicodeText — 평문
+#    /copy-rtf · /copy-excel 모두 이 3종 세트로 복사합니다(기존 웹앱 주소를 그대로 씁니다).
+#    그림 브릿지(/copy-image)는 그대로 남겨 둡니다(메신저 외 그림 받는 앱용).
+#
+#  · v88 — v87 의 '표'를 실제 엑셀 복사본과 같게 다듬었습니다(메신저가 아직 검정 글자로 받던 문제).
+#      ① HTML Format(CF_HTML) — 엑셀 네임스페이스(o/x)+ProgId(Excel.Sheet)+Generator,
+#         <table border=1> 의 '2열 표'(항목 칸 · 값 칸), <style>td{border:.5pt solid …}</style>,
+#         그리고 UTF-8 바이트 끝에 널(0x00) 종료 — C++ 네이티브 앱(Knox 메신저)이 요구합니다.
+#      ② RTF — 문단(\par)이 아니라 표준 RTF 표(\trowd \intbl … \cell \row)로 2열(2800/7600twip),
+#         셀마다 얇은 테두리(\clbrdrt…)와 배경(\clcbpatN), 값은 굵게+행 색(\b\cfN).
+#      ③ XML Spreadsheet — 엑셀이 함께 넣는 경량 Workbook XML 을 'XML Spreadsheet' 포맷으로 추가.
+#      ④ UnicodeText — '항목<TAB>값' (엑셀과 같은 탭 구분).
+#    표 구조가 실제 엑셀과 달라서(1열·border=0) 붙지 않던 것이므로, 표 모양 자체를 바꿉니다.
+#
+#  · v89 — 세 가지를 함께 고쳤습니다.
+#    ① 창 크기: 껐다 켜면 Edge 가 프로필에 저장된 '최대화'로 열리던 문제 — 프로필의
+#       window_placement(최대화·크기)를 실행 전에 지우고, HWND 를 잡은 뒤 SW_RESTORE +
+#       MoveWindow 로 기본 860×760(작업영역 90% 상한 · 비율 유지)에 맞춥니다.
+#    ② 복사 브릿지: 자동 업데이트 직후 구버전이 127.0.0.1:47391 을 아직 쥐고 있으면
+#       새 위젯의 TcpListener.Start() 가 실패해 브릿지가 영영 뜨지 않았습니다('서식 복사됨' 폴백).
+#       → 포트를 잡을 때 3회 재시도 + 4초마다 다시 시도(최대 4분)로 반드시 뜨게 합니다.
+#    ③ 두 개 실행: 업데이트 직후 남아 있던 위젯 powershell 을 새 인스턴스가 먼저 정리하고,
+#       전용 프로필의 계산기 창이 이미 떠 있으면 새 창을 또 열지 않고 그 창만 이어받습니다.
+#
+#  · 런처 v92 — 배포 파일(.bat)을 메모장으로 열어도 개발 메모·내부 코드가 보이지 않게 감쌌습니다.
+#    · .bat 에는 실행에 필요한 몇 줄만 남기고, 이 PowerShell 본문은 gzip+Base64 로 압축해 넣습니다.
+#    · 실행하면 풀어서 %TEMP%\sangrok-calc-mini.ps1 로 한 번 써서 띄웁니다(동작은 v91 과 같습니다).
+#    · 자동 업데이트도 새 형식을 그대로 받아 스스로 풀고, 옛 형식(.bat 안 평문)도 계속 받습니다.
+#
+#  · v91 — 메모장 「🖼️ 이미지자료」 고정 탭(웹 v119)을 받아 줍니다.
+#    · 슬롯 ID 에 imgdata 가 더해졌습니다(default · imgdata · personal · shared · f_...).
+#    · 표·그림이 있는 메모는 같은 이름의 곁파일 「제목.rich.json」(표 HTML + 그림 Data URL)으로
+#      함께 저장합니다 — /memo/save 가 rich 를 받으면 쓰고, 빈 값이면 지웁니다.
+#      /memo/list 는 .txt 마다 곁파일이 있으면 rich 로 함께 돌려주고(4MB 까지),
+#      /memo/delete 는 .txt 와 곁파일을 함께 지웁니다. rich 를 보내지 않는 옛 웹은 곁파일을 건드리지 않습니다.
+#    · 그리고 사내 PC 의 DRM/보안이 Excel.Application COM 생성을 막아, v90 의 '진짜 엑셀 복사'가
+#    누를 때마다 수 초 멈춘 뒤 실패했습니다(사용자 보고: "반응만 느려짐 · 엑셀로 복사됨 안 뜸").
+#    → COM 시도를 아예 없앴습니다. 복사는 v89 처럼 CF_HTML + RTF + XML Spreadsheet + UnicodeText
+#      네 포맷을 한 DataObject 에 담아 즉시(0.1초대) 넣습니다(응답 mode 'excel').
+#    v90 코드는 기록으로만 남깁니다(아래 주석) — 다시 켜지 않습니다.
+#
+#  · v90 — 실제 PC 에 설치된 Microsoft Excel(Excel.Application COM)을 백그라운드에서 빌려
+#    '진짜 엑셀 복사'를 합니다. 사내 메신저(삼성 Knox)는 CF_HTML·RTF·XML Spreadsheet 만으로는
+#    일반 글자로만 받고, 실제 EXCEL.EXE 가 클립보드에 넣는 Biff8/Biff12 네이티브 개체일 때만
+#    말풍선 안에 2열 표 카드로 그립니다.
+#      · POST /copy-rtf(=/copy-excel) 를 받으면 1순위로 숨은 Excel 인스턴스를 하나 띄워
+#        1번 시트에 제목(A1:B1 병합·남색 #1E3A8A·흰 굵은 글씨)과 각 행(A=항목, B=값+꼬리말,
+#        행 색 글자/배경, 얇은 테두리, Columns.AutoFit)을 채운 뒤 그 범위를 .Copy() 합니다.
+#        → 응답은 "mode":"excel-com".
+#      · Excel 은 켤 때마다 1~2초가 걸리고, Quit 하는 순간 클립보드가 비워질 수 있어(Excel 은
+#        붙여넣을 때 데이터를 넘기는 '미뤄 두기' 방식) 숨긴 인스턴스 1개를 $script:ExcelApp 에
+#        캐시해 재사용합니다 — 두 번째 복사부터는 0.1초대이고 클립보드도 그대로 남습니다.
+#        정리는 위젯을 끝낼 때(Close-All·정상 종료) Close-ExcelApp 이 Quit+ReleaseComObject 로 합니다.
+#      · Excel 미설치·사내 보안으로 COM 차단(80040154·80080005·80070005 등)이면 즉시 catch 해
+#        기존 CF_HTML+RTF+XML 방식(mode 'excel')으로 폴백하고, 그 PC 에서는 이후에도 COM 을
+#        다시 시도하지 않습니다(위젯을 다시 켜면 한 번 더 시도).
+#      · Excel 셀 색은 RGB 가 아니라 BGR 정수(R + G*256 + B*65536)라, '#RRGGBB' 를 그 식으로 바꿔 넣습니다.
+#
+#  · v92 — 웹앱에 '07 주차할인'(센터 주차 콘솔) 탭을 붙이면서, 이 런처에 POST /parcs 를 추가했습니다.
+#    주차 콘솔 API 는 다른 출처(github.io)의 브라우저 요청을 CORS 로 막습니다(2026-12-03 preflight 실패 확인).
+#    그래서 로그인·차량조회·할인적용 호출을 이 PC 의 런처가 대신 보내고 응답 본문을 그대로 돌려줍니다.
+#  · v95 — 그 콘솔 주소(base)와 호출 경로 목록을 이 공개 스크립트에서 없앴습니다.
+#    초대코드를 통과한 웹이 서버(secureData)에서 받은 base·path 를 요청에 실어 보내고,
+#    런처는 형식을 검사해 통과한 것만 대신 호출합니다(아래 Test-ParcsBase · Test-ParcsPath).
+#    → 아무 주소나 여는 프록시가 되지 않게 https·정상 도메인·내부망 아님·한 조각 경로만 받습니다.
+#
+#  · v98 — 위젯을 켜 둔 채로 있어도 새 런처가 저절로 적용됩니다(주기적·즉시 자동 업데이트).
+#    · 요청: "자동업데이트로 개선해줘야지 찾아봐 방법을 재설치하면 힘들지 사람들이"
+#    · 원인: v97 까지는 위젯이 켜질 때 1.2초 뒤 **딱 한 번**만 확인했습니다. 그래서
+#      X 로 창만 닫고 아이콘을 계속 켜 두거나 하루 종일 켜 둔 PC 는, 새 런처가 나와도
+#      재실행 전까지 그대로 옛 버전으로 돌았습니다.
+#    · 고침 ① 켜져 있는 동안 30분마다 백그라운드로 다시 확인합니다(조회·다운로드는 별도 스레드 —
+#      화면·아이콘은 그대로). 방금 업데이트로 다시 뜬 실행(--updated)은 첫 확인을 건너뛰고
+#      30분 뒤부터 확인합니다. 이미 확인 중이면 겹쳐 돌지 않습니다($script:updBusy).
+#    · 고침 ② 오른쪽 클릭 메뉴 [업데이트 확인 (지금 vNN)] — 원할 때 재실행 없이 바로 확인·교체합니다.
+#    · 고침 ③ 웹앱 [새로고침] 버튼이 로컬 브릿지 GET /update-check 를 부르면 위와 같은 확인을
+#      백그라운드로 시킵니다(토큰·출처 검사는 기존 브릿지와 같음). 브릿지가 없어도 웹은 그대로 동작합니다.
+#    · 새 버전으로 갈아탈 때의 흐름(창 이어받기·롤백 감시·무결성 검사)은 v97 그대로입니다.
+#
+#  · v97 — 계산기 창 오른쪽 위 X 로 창을 닫아도 64×64 플로팅 아이콘은 사라지지 않고 그대로 남습니다.
+#    · 요청: "X표시해서 끄면 떠잇던 앱 아이콘도 사라짐" — 창을 닫으면 아이콘까지 같이 꺼지던 동작을 바꿉니다.
+#    · 고침: 0.8초 감시 타이머가 X 닫기를 알아채면 Close-All(아이콘·Edge·프로세스 종료) 대신
+#      Reset-CalcWindow 로 '창 핸들·표시 상태'만 비우고(아이콘은 그대로, Assert-IconAlive) 대기합니다.
+#      다시 더블클릭(또는 우클릭 [열기])하면 Start-CalcWindow 로 계산기 창이 새로 열립니다.
+#    · 완전 종료(Close-All)는 오른쪽 클릭 [종료] 하나로만 남깁니다 — 명시적으로 끌 때만 다 같이 종료.
+#    · 순수 .NET 모드(Add-Type 차단 PC)의 창 닫힘 감지도 같은 방식으로 맞췄습니다.
+#
+#  · v96 — 아이콘 더블클릭으로 계산기 창을 숨기면 잠시 뒤 64×64 아이콘까지 사라지던 문제를 고칩니다.
+#    · 원인: 0.8초 감시 타이머가 '창 핸들이 무효'를 곧바로 '사용자가 X 로 닫았다'로 보고
+#      Close-All(아이콘·Edge·프로세스까지 종료)을 불렀습니다. 숨김(SW_HIDE) 직후 Edge 앱 창의
+#      핸들이 잠깐 무효가 되면(숨긴 창은 MainWindowHandle 도 0) 정확히 1.6초 뒤에 그 길로 빠졌습니다.
+#    · 고침: '내가 숨겼다($script:calcHidden)'를 기록해, 숨김 상태에서는 창이 사라져도 종료하지 않고
+#      아이콘만 제자리에 남깁니다(다시 더블클릭하면 새 창). X 로 닫은 경우의 종료 동작은 그대로입니다.
+#    · 그리고 숨긴 뒤 아이콘 폼이 보이지 않게 되면 활성화 없이 다시 보여 주고(Assert-IconAlive),
+#      '아이콘 항상 위'가 켜져 있으면 SetWindowPos 로 맨 앞 자리를 다시 잡습니다.
+#
+#  · v83 — 주차할인이 '위젯이 켜져 있어야 합니다'로만 막히던 문제를 고칩니다.
+#    (위젯은 켜져 있고 /ping 도 parcs 로 정상인데 로그인에서 실패 — 사내망·프록시 환경)
+#    ① 웹앱이 j.ok=false(위젯은 살아 있으나 위젯→주차 콘솔 통신 실패)를 '위젯 꺼짐'으로 표시하던 것을
+#       '주차 서버 연결 오류: <실제 원인>'으로 그대로 보여 줍니다.
+#    ② 이 런처의 주차 콘솔 호출: 시스템 프록시에 기본 자격증명(DefaultNetworkCredentials)을 붙이고,
+#       프록시 경유가 실패하면(인증 요구 407 등) 1회 직접 연결로 다시 시도합니다.
+#    ③ 응답 스트림 WriteTimeout 900ms → 5000ms, 실패 JSON 에는 내부 예외까지 담습니다.
+#    ④ 브릿지 응답 헤더에 Access-Control-Allow-Private-Network: true 유지(HTTPS→127.0.0.1 PNA 차단 방지).
+#
+#  · v84 — '위젯은 켜져 있는데 주차할인이 계속 위젯 꺼짐으로 보이던' 문제의 브릿지 쪽 보완.
+#    ① 프리플라이트 응답의 Access-Control-Allow-Methods 에 GET 을 넣었습니다(POST, OPTIONS 만 있었음).
+#    ② Access-Control-Allow-Headers 에 Access-Control-Request-Private-Network 를 넣고,
+#       브라우저가 프리플라이트에서 요청한 헤더(Access-Control-Request-Headers)를 그대로 되돌려 줍니다.
+#       PNA 프리플라이트는 이 헤더까지 허용 목록에 있어야 통과합니다 — 없으면 POST /parcs 가
+#       브라우저 단계에서 'Failed to fetch' 로 막히고, 웹앱은 '위젯이 꺼졌다'로만 보였습니다.
+#    ③ OPTIONS 204 응답은 본문 없이 Content-Length: 0 만 보냅니다(명시).
+#
+#  · v85 — 표가 메신저 말풍선 안에서 '한 글자씩 세로로' 찌그러지던 문제를 고칩니다.
+#    (2026-12-03 사진: 금\n일 · 20\n26\n-1\n2-\n03\n입\n니\n다 처럼 칸 폭이 최소값까지 줄어듦)
+#    칸 폭을 아예 지정하지 않아 메신저가 '가장 좁은 폭'으로 그린 것이 원인이므로, 세 포맷 모두 폭을 못박습니다.
+#      ① CF_HTML — <table width=440 style='table-layout:fixed;width:440px'> · 1열 140px · 2열 300px ·
+#         td{white-space:nowrap} — 줄바꿈 자체를 막아 '금일' · 날짜가 한 줄로 붙습니다.
+#      ② RTF — \cellx2600(1열) / \cellx8200(2열) 로 넉넉히.
+#      ③ XML Spreadsheet — <Column ss:Width="120"/> · <Column ss:Width="260"/>. ④ UnicodeText 는 그대로.
+#
+#  · v86 — 웹앱이 만든 '카드' HTML 을 그대로 CF_HTML 로 붙입니다(v101 발송 예정일 카드).
+#    /copy-rtf 요청에 선택 필드 `html`(카드 <table> 조각)이 있으면 New-CfHtmlFromRows 가
+#    rows 로 표를 조립하지 않고 그 조각을 CF_HTML 본문으로 쓸니다(ProgId·Excel 네임스페이스·
+#    UTF-8 바이트 오프셋 계산은 그대로 → 메신저는 지금처럼 표/카드로 받습니다).
+#    `html`이 없으면(02 재서비스 90일 등) 예전과 똑같이 440px 2열 표를 만듭니다.
+#    응답에는 "card":1 이 붙어, 웹앱이 '카드로 복사됨'으로 안내합니다(옛 런처는 card 없음).
+#
+#  · 런처 v87 — 10 메모장: 로컬 폴더(.txt) 전용 API 를 브릿지에 더합니다.
+#    웹(github.io·file://)은 PC 폴더를 직접 읽고 쓸 수 없어, 이 위젯이 대신 합니다.
+#      GET  /memo/dir       → 지금 저장 폴더 (기본 %USERPROFILE%\Documents\똑똑수첩_메모)
+#      GET  /memo/list      → 폴더의 *.txt (제목·본문·크기·수정시각, 최근 400개)
+#      POST /memo/save      → {title, body, prev} 제목.txt 로 저장 (prev 는 제목을 바꿨을 때 옛 파일 정리)
+#      POST /memo/delete    → {title} 제목.txt 삭제
+#      POST /memo/dir       → {dir} 저장 폴더 바꾸기(절대 경로·존재하는 폴더만, 설정에 기억)
+#      POST /memo/pick-dir  → 폴더 선택 창(FolderBrowserDialog) → 고른 폴더로 바꿈
+#      POST /memo/open-dir  → 탐색기로 폴더 열기
+#    v94 — POST /memo/auto-backup → {json} 문서\똑똑수첩_백업\memo-backup-YYYY-MM-DD.json (주간 자동 백업)
+#    파일 이름은 제목에서 \ / : * ? " < > | 와 .. 를 지워 만들고, 최종 경로가 저장 폴더
+#    밖으로 나가면(경로 이탈) 거절합니다. 읽고 쓰는 것은 .txt 메모뿐입니다.
+#
+#  · 런처 v89 — 위 메모 API 를 슬롯 3개로 넓힙니다(웹 v113 다중 폴더 메모장).
+#    default(똑똑수첩 초록) · personal(개인자료 분홍) · shared(공유자료 연두).
+#      · 슬롯 경로는 %LOCALAPPDATA%\SangrokCalcMini\memo-dirs.json 에 기억하고,
+#        default 는 옛 memo-dir.txt 와도 호환됩니다(두 파일 모두 씁니다).
+#      · /memo/list 는 지정된 모든 슬롯의 .txt 를 항목마다 slot 을 붙여 한 번에 돌려줍니다.
+#      · /memo/save·/memo/delete·/memo/dir·/memo/pick-dir·/memo/open-dir 는 {slot} 을 받습니다.
+#        personal·shared 는 지정 전까지 빈 상태이며, 폴더 선택 창에서 고른 폴더를 기억합니다.
+#      · 경로 검사는 그대로입니다 — 드라이브(C:\...)·UNC(\\server\share)만 받고
+#        '..' 가 들어간 경로와 없는 폴더는 거절합니다. 파일 이름도 제목에서 경로 문자를 지웁니다.
+#
+#
+#  · 런처 v93 (웹 v122) — 보안·안정화 3건
+#    ① 로컬 브릿지(127.0.0.1:47391) 잠금 — 시작할 때 32자 hex 임의 토큰을 만들어 앱 창 주소에
+#       ?bt=<토큰> 으로 넘기고, 브릿지는 ㉠ 요청 출처가 우리 앱(github.io)·파일로 연 화면일 때만,
+#       ㉡ /ping 을 뺀 모든 경로(/memo/* · /parcs · /win/* · /copy-*)는 헤더 X-Bridge-Token(또는
+#       쿼리 ?bt= · 본문 토큰)이 그 토큰과 같을 때만 응답합니다.
+#       → 다른 웹사이트·광고 스크립트가 메모를 읽거나 파일을 지우는 길이 막힙니다.
+#       · 토큰은 %LOCALAPPDATA%\SangrokCalcMini\bridge-token.txt 에 남겨, 자동 업데이트로
+#         바통터치할 때 '살아 있는 앱 창'(이전 실행의 토큰을 들고 있음)도 그대로 이어집니다.
+#       · Access-Control-Allow-Origin: * 를 없애고, 허용된 출처만 그 값을 되돌려 줍니다.
+#       · 토큰이 없는 요청(옛 런처 v92 + 새 웹)은 401 로 거절되고, 웹은 브라우저 복사·
+#         '이 기기에만 저장'으로 조용히 물러섭니다 — 위젯을 다시 켜면 곧바로 정상입니다.
+#    ② 자동 업데이트 무결성 — launcher-version.json 의 sha256 과 내려받은 .bat 의 SHA-256 이
+#       같을 때만 교체합니다(크기·구조 검사는 그대로). 매니페스트에 sha256 이 없으면 옛 방식대로.
+#    ③ 메모 API 슬롯 규칙·경로 이탈 검사·복사 포맷은 v92 그대로입니다.
+#
+#  · 런처 v90 — 슬롯을 자유 목록으로 일반화합니다(웹 v115 메모장 폴더 추가·삭제).
+#    웹이 만든 폴더(f_xxxx)까지 몇 개든 쓸 수 있어, 위 세 칸에 묶여 있지 않습니다.
+#      · 슬롯 ID 는 default · personal · shared · f_[A-Za-z0-9_-]{1,40} 만 받습니다.
+#        그 밖의 값은 'bad-slot' 으로 거절합니다(모르는 값을 default 로 바꾸지 않습니다 —
+#        그렇게 하면 새 폴더를 지정할 때 기본 폴더 경로를 덮어쓸 수 있습니다).
+#      · memo-dirs.json 은 { version:2, dirs:{ 슬롯: 경로 } } 로 씁니다(v1 파일도 그대로 읽음).
+#      · POST /memo/dir 에 빈 dir 을 주면 그 슬롯의 '연결'만 해제합니다(폴더 안 .txt 는 그대로).
+#      · GET /memo/list 는 ?slots=default,f_abc 처럼 슬롯을 골라 받을 수도 있습니다.
+#
+#  · 런처 v94 (웹 v124) — 메모 유실 방지 : 주간 자동 백업
+#      · POST /memo/auto-backup  → { json }  웹이 만든 백업 JSON 을
+#        문서\똑똑수첩_백업\memo-backup-YYYY-MM-DD.json 으로 저장합니다(최근 5개만 유지).
+#        본문은 웹이 만든 JSON 글자를 그대로 쓰고(복원 파일과 같은 형식), 저장 폴더는 고정입니다.
+#        토큰·출처 검사는 기존 /memo/* 와 같습니다(v93 브릿지 잠금).
+#      · 웹(v124)은 위젯에 연결될 때 마지막 자동 백업이 7일 전이면 위 주소로 조용히 한 번 보냅니다.
+#      · /ping 의 memo 값이 4가 됩니다(이 런처는 자동 백업까지 할 수 있음).
+#
+#  · 런처 v95 (웹 v128) — 보안 100% 마무리 : 주차 콘솔 주소·경로를 런처에서 제거
+#      · POST /parcs 본문에 `base`(https 주소, 서버 secureData 의 parking.base)를 함께 받습니다.
+#        런처는 ① https + 정상 도메인(IP·로컬·사내망 아님) + 포트 1~65535 ② 경로는 '/' 로 시작하는
+#        한 조각('..' · '://' · 역슬래시 · 공백 없음, 300자 이하) 인지 검사하고, 통과한 것만 호출합니다.
+#        이 런처에는 콘솔 주소도, 허용 경로 목록도 남아 있지 않습니다(공개 저장소 위생).
+#      · 브릿지 토큰·출처 검사(v93)는 그대로이고, base 가 없거나 형식이 틀리면 error:'base' 로 거절합니다.
+#      · v94 런처는 base 를 무시하고 예전처럼 자기 주소를 쓰므로, 웹 v128 은 두 런처 모두에서 동작합니다.
+#      · /ping 의 parcs 값이 2가 됩니다(이 런처는 base 를 받아 쓸 수 있음).
+#
+#  · 런처 v98 (웹 v160) — 주기적·즉시 자동 업데이트
+#      · GET /update-check → {ok, ver, checking}  웹앱 [새로고침] 버튼이 부릅니다(브릿지 토큰·출처 필요).
+#        위젯이 launcher-version.json 을 백그라운드로 다시 조회하게만 하고 바로 응답합니다 —
+#        화면은 그대로이고, 새 버전이 있으면 v97 업데이트 흐름대로 자연스럽게 새 런처로 다시 뜨며
+#        열려 있던 계산기 창도 이어집니다. 확인 중이면 checking:false 로 답하고 새로 겹쳐 돌지 않습니다.
+#        브릿지가 없는 폰·다른 PC 에서는 이 주소가 실패할 뿐, 새로고침 동작은 지금과 같습니다.
+#
+#  · 런처 v99 (웹 v204) — 현장 제보 3건 수정
+#      · [폴더 지정] 창이 똑똑수첩 창 '맨 밑'으로 숨던 문제: FolderBrowserDialog 를 owner 없이 띄우면
+#        항상 위(TOPMOST) 아이콘·계산기 창 뒤로 들어갔습니다. 띄우는 동안만 두 창의 '항상 위'를
+#        잠시 풀고, 1×1 투명 '항상 위' 폼을 owner 로 넘겨 어떤 창보다 위에 뜨게 한 뒤 원래대로 되돌립니다.
+#      · 업데이트 뒤 '지정한 위치'가 초기화되어 보이던 문제: ① 갈아타기 직전에 아이콘 자리·창 자리를
+#        한 번 더 저장합니다(자리를 옮기고 1.6초 안에 업데이트가 걸리면 예전 자리가 사라졌습니다).
+#        ② 메모 폴더 설정(memo-dirs.json)은 임시 파일+바꿔치기로 쓰고 직전 정상본을 .bak 에 남기며,
+#        읽기 실패 시 .bak 에서 되살립니다. ③ 웹은 위젯이 다시 뜨는 동안 연결이 안 되면 몇 초 간격으로
+#        스스로 다시 붙습니다(그동안 화면에 '폴더 미지정'으로 보였습니다).
+#      · 미니창 → 큰 창으로 돌아가지 못하던 문제: 웹의 미니 판정 기준을 520px 로 넓히고,
+#        런처는 '큰 창' 복원 크기가 미니창 수준이면 최소 640×600(기본 860×760)으로 되돌립니다.
+#
+#  · 런처 v100 (웹 v206) — 동료 제보: "메모가 없는 카테고리는 폴더 지정하고 업데이트하면
+#      폴더 지정이 초기화된다".
+#      · memo-dirs.json 을 쓸 때 **디스크에 이미 있는 슬롯을 합쳐서** 씁니다. 예전에는 이 프로세스가
+#        시작할 때 읽은 지도 전체로 덮어써서, 자동 업데이트로 새 런처가 뜨는 사이 다른 창(또는 방금
+#        새로 뜬 프로세스)이 저장한 슬롯이 옛 지도로 지워질 수 있었습니다. 이제 지운 슬롯(-Removed)만 빠지고
+#        나머지는 그대로 살아납니다.
+#      · 메모가 0개인 폴더(빈 카테고리)의 슬롯도 디스크에 있으면 그대로 유지·반환합니다 — 슬롯 정리는
+#        사용자가 폴더를 삭제해 POST /memo/dir 에 빈 dir 을 보낼 때만 합니다.
+#      · 웹(v206)은 폴더 경로를 이 기기에도 사본으로 남겨, 위젯이 다시 뜨는 동안에도 '(미지정)'으로
+#        보이지 않습니다.
+#
+#  · 런처 v102 (웹 v2224) — 사내 보안 오탐 제거 : 투명 클린 .bat
+#      · .bat 이 PowerShell 코드를 품지 않습니다 — 옛 인코딩 명령 · 옛 압축(Base64) 덩어리 ·
+#        옛 본문 표식 로더가 모두 0바이트입니다(트렐릭스가 악성코드로 오해하던 모양을 걷어냈습니다).
+#        .bat 은 윈도우 기본 내장 정품 `curl.exe -fsSL` 로 이 파일(mini.ps1)을
+#        %TEMP%\sangrok-calc-mini.ps1 로 내려받아 -File 로 실행합니다(오프라인이면 받아 둔 사본 실행).
+#      · .bat 은 인자 대신 환경변수 TT_SELF(%~f0) · TT_DIR(%~dp0.) · TT_ARG(%*) 로 실행 자리를
+#        넘깁니다 — 이 파일은 그 환경변수도 읽습니다(옛 .bat 은 지금처럼 인자로 넘겨도 그대로 동작).
+#        cmd 인자로 넘길 때 한글 폴더 이름이 깨지던 문제도 없어집니다.
+#      · 자동 업데이트는 launcher-version.json 의 ps1 · ps1sha256 을 함께 봅니다 — .bat 과
+#        이 파일을 둘 다 받아 해시·버전을 확인한 뒤 갈아 끼웁니다. 옛 압축 내장형 .bat 도
+#        그대로 받아들이므로 다음 배포부터는 자동으로 따라옵니다. 다만 옛 검사기는 51200바이트 이상
+#        .bat 만 받으므로, v101 이 설치된 PC 가 이 v102 .bat 을 처음 받는 한 번은 새 .bat 을 직접
+#        내려받아 더블클릭해야 합니다(설정·메모는 그대로 남습니다).
+#      · 롤백 감시도 -EncodedCommand 대신 임시 .ps1 파일을 -File 로 띄웁니다(같은 이유).
+#      · 위젯·항상 위·스티커메모 사용감, 웹 화면·단가표는 그대로입니다.
+#
+#  · 런처 v104 (웹 v2234) — 미니창에서도 슬림바 · 슬림바 폭을 웹 설정대로 · 원복은 보던 모드로
+#      · [원인] 승규 님 제보: "미니창에서도 슬림바는 나오게해" / "슬림바 누르면 이렇게 나와"
+#        — 미니창(360px)에서는 웹 CSS 가 [▬ 슬림바] 단추를 숨겼고, 눌러도 웹이 폭 500px 미만을
+#        막아 켜지지 않았습니다. 웹(v2234)이 그 막이를 풀었고, 이 런처는 그때 창을 바로 줄입니다.
+#      · POST /win/mode {mode:'hud', width:N} — N(520~900, 기본 700) 폭 × 36 높이(안쪽 화면)로
+#        즉시 줄입니다. 타이틀바를 끌어 둔 자리는 지금처럼 winpos-hud.txt 에 기억합니다.
+#      · 바에 들어가기 전 모드(mini|full)를 $script:hudPrevMode 에 기억하고 GET /win/state 로
+#        hudPrev 에 답합니다 — 웹의 [⤢ 원복] 이 보던 모드(미니창이면 미니창)로 돌아가게 맞춥니다.
+#        (웹은 util.js 의 한 가지 기준(isMini)으로 모드를 고르고, 런처는 그 모드의 마지막 자리로 옮깁니다.
+#         바 자체는 winpos-hud.txt 에만 적어 큰 창·미니창 자리를 건드리지 않습니다 — v103 그대로.)
+#      · .bat 은 v102 그대로(투명 클린). 이 파일과 launcher-version.json 의 ps1sha256 만 바뀝니다.
+#
+#  · 런처 v105 (웹 v2235) — 결과 패널 높이 · 보더리스 확실히 · [—] 최소화 / [✕] 숨기기
+#      · [원인] 승규 님 제보(12-17): 슬림바 검색창에 s928 을 치고 Enter 를 누르면 바가 사라지고 전체
+#        큰 창으로 커져 버렸고, 결과가 열린 채 Esc 를 눌러도 32px 슬림바로 돌아오지 않았습니다.
+#      · POST /win/mode {mode:'hud', width:N, height:H} — height(32~640, 기본 32)를 새로 받습니다.
+#        웹은 결과 패널이 열릴 때 220(유심)·420(수리비)을, Esc 로 닫을 때 32 를 보냅니다.
+#        창은 폭 그대로 '아래로만' 늘어나고 줄어듭니다(자리는 winpos-hud.txt 그대로).
+#      · 제목 표시줄을 뺀 뒤 두께를 재서(Get-CalcFrameSize) 아직 표시줄이 남아 있으면(h > 4)
+#        WS_POPUP 를 더해 한 번 더 시도합니다 — 사내 Edge/Chromium 창이 스타일을 되돌리는 PC 대비.
+#        나올 때는 들어가기 전 스타일을 그대로 되돌립니다(기존 hudStyleSaved 흐름 그대로).
+#      · POST /win/min (창 최소화 — SW_MINIMIZE) · POST /win/hide (트레이 대신 아이콘만 남기고
+#        창 숨기기 — Hide-Calc, 바탕화면 아이콘 더블클릭으로 원래 모드 그대로 복귀).
+#        웹 바 끝의 작은 [—] [✕] 가 이 두 길로 옵니다(제목 표시줄이 없어도 창을 내릴 수 있게).
+#      · .bat 은 v102 그대로(투명 클린). 이 파일과 launcher-version.json 의 ps1sha256 만 바뀝니다.
+#  · 런처 v106 (웹 v2236) — 타이틀바 100% 잘라내기(SetWindowRgn) · 타이핑만으로 결과 패널
+#      · [원인] 승규 님 제보(12-17 사진): 창 높이는 줄었는데 Edge 앱 창 상단에 '똑똑수첩 — □ ✕'
+#        타이틀바가 남아 두 줄로 보였고, 검색창에 S928 을 쳐도 Enter 를 안 누르면 아무 반응이 없었습니다.
+#      · Set-CalcWindowRgn — W32 에 ClientToScreen · CreateRectRgn · SetWindowRgn · DeleteObject 를 더하고,
+#        Set-HudBorderless -on $true 끝에서 '화면(클라이언트) 영역만' 남기는 사각 영역을 창에 잡습니다.
+#        ClientToScreen(hWnd,(0,0)) - GetWindowRect 로 표시줄·테두리 두께를 정확히 재서,
+#        CreateRectRgn(ox, oy, ox+cw, oy+ch) → SetWindowRgn(hWnd, rgn, $true).
+#        WS_CAPTION 을 뺐는데도 Edge/Chromium 이 프레임을 다시 그리는 PC에서도 화면에는 한 줄 바만 남습니다.
+#      · MoveWindow 직후(높이 32 ↔ 220·420)마다 Set-CalcWindowRgn 을 다시 불러 새 ch 로 갱신하고,
+#        바에서 나갈 때(-on $false)는 SetWindowRgn(hWnd, 0, $true) 로 창 영역을 100% 되돌립니다.
+#      · GET /win/state 에 "hudRgn":true|false 를 더했습니다(현장에서 영역이 잡혔는지 바로 확인).
+#      · 웹(v2236): 검색창에 모델명을 '치는 순간'(Enter 없이) 결과 패널 · 바 끝 [—] [□] [✕] 세 단추.
+#      · .bat 은 v102 그대로(투명 클린). 이 파일과 launcher-version.json 의 ps1sha256 만 바뀝니다.
+#  · 런처 v107 (웹 v2237) — '껐다 켜면 바로 새 판' · 창 영역이 풀리지 않게 · 바 자리 기억
+#      · [원인] 승규 님 제보(12-17): "새로고침도 하고 껐다 켜고 다 해봤는데도" ① 바의 [✕] 를 누르면
+#        '숨기기는 PC 위젯(앱)에서만 됩니다' 가 뜨고 ② 위 타이틀바가 두 줄로 남아 eZone 메뉴를 가립니다.
+#        — 위젯은 켜져 있고 화면(웹)도 최신인데, 돌고 있는 런처가 v104 이하(=/win/hide·SetWindowRgn 없음)였습니다.
+#        그런데 바탕화면 아이콘을 다시 눌러도 옛 위젯이 트레이에 살아 Mutex 를 쥐고 있어
+#        새 .bat 이 아무리 최신 mini.ps1 을 받아 와도 '이미 실행 중'으로 끝나 버렸습니다.
+#      · 고침 ① '구버전 위젯 갈아타기' — 새로 실행한 런처가 GET /ping 으로 떠 있는 위젯의 버전을 읽어,
+#        그 값이 내 버전보다 낮으면(양성 확인) 옛 위젯 프로세스만 정리하고 Mutex 를 이어받습니다.
+#        이제 위젯을 껐다 켜면(아이콘·.bat 더블클릭) 곧바로 최신 런처로 뜹니다.
+#      · 고침 ② 첫 자동 업데이트 확인을 1.2초 → 0.7초로 앞당기고, 남아 있던 '방금 업데이트' 표시가
+#        지금 버전보다 높을 때는 건너뛰지 않습니다(옛 판이 표시만 물고 30분을 기다리던 길 차단).
+#      · 고침 ③ POST /win/update — 웹 [⚙] 안의 [🔄 런처 업데이트 확인] 단추가 부릅니다(강제 확인).
+#      · 고침 ④ 창 영역(SetWindowRgn)을 0.8초 감시 때마다 다시 잡습니다(깜빡임 없는 redraw=false).
+#        창을 끌거나 크기가 바뀐 직후에도 다시 잡습니다 — Edge/DWM 이 프레임을 다시 그려도 한 줄 유지.
+#      · 고침 ⑤ 결과 패널(높이 220·420)이 열린 채 저장된 자리로 돌아와 바가 위로 밀리던 문제 —
+#        이제 '바 높이일 때의 자리'만 winpos-hud.txt 에 남기고, 바는 늘 그 자리로 돌아옵니다.
+#      · 고침 ⑥ /win/min · /win/hide 가 실패하면 이유(no-win32·no-window)를 응답에 담아,
+#        웹이 '구버전/위젯 꺼짐/잠시 뒤 다시'를 구분해 안내합니다.
+#      · .bat 은 v102 그대로(투명 클린). 이 파일과 launcher-version.json 의 ps1sha256 만 바뀝니다.
+#  · 런처 v108 (웹 v2238) — 긴급: 한국어 윈도우에서 "켜자마자 꺼짐" (UTF-8 BOM 복구)
+#      · [원인] 승규 님 제보(12-17): 새로 받은 똑똑수첩.bat 을 실행해도 위젯이 뜨지 않았습니다.
+#        이 파일이 **UTF-8 BOM(EF BB BF) 없이** 저장되어 있었고, 한국어 윈도우(CP949)의
+#        Windows PowerShell 5.1 은 BOM 없는 UTF-8 .ps1 을 CP949 로 읽습니다 — 한글 주석·문자열이
+#        깨져 ParserError 로 시작 0.0x초 만에 죽었습니다. .bat 은 이 파일을 서버에서 받은 그대로
+#        실행하므로 BOM 이 없으면 어느 PC 에서나 똑같이 죽습니다(v88 은 .bat 안에서 BOM 을 붙여 썼음).
+#      · 고침 — 이 파일 맨 앞에 UTF-8 BOM 을 붙여 저장합니다. 자동 업데이트로 받아 오는 사본도
+#        받은 바이트를 그대로 복사하므로 BOM 이 그대로 유지됩니다.
+#      · 다시 빠지지 않게 tools/check_ps1_syntax.py · tools/check_release.py 가 BOM 을 검사하고,
+#        build_launcher.py · bump_version.py 는 이 파일을 utf-8-sig 로 읽고 씁니다.
+#      · .bat 은 v102 그대로(투명 클린 · TT_LAUNCHER_VER=108). 웹 화면 v2238 은 문구만 v2237 그대로입니다.
+#  · 런처 v109 (웹 v2239) — '아무 창도 안 뜨는' 실패를 더는 조용히 두지 않습니다
+#      · 승규 님 제보(12-17): v108(BOM 복구) 뒤에도 새 .bat 을 더블클릭하면 아무 창도 뜨지 않았습니다.
+#        원인 후보 둘 — ① 사내 보안/프록시가 .bat 의 curl.exe 다운로드나 숨김 powershell 실행을 막음,
+#        ② 이 스크립트가 시작 직후 예외로 죽었는데 -WindowStyle Hidden 이라 아무것도 보이지 않음.
+#        두 경우 모두 '왜'를 볼 수 있어야 고칠 수 있으므로, 보이는 장치를 세 겹으로 넣었습니다.
+#      · ① 맨 첫 줄에서 %TEMP%\sangrok-calc-mini.log 에 [boot] 을 남깁니다(판·PID·인자·스크립트 경로).
+#        이 줄이 없으면 PowerShell 이 이 파일을 아예 읽지 못한 것(문법·인코딩·차단)입니다.
+#      · ② 처리되지 않은 오류는 trap 이 잡아 로그 + 알림창(MessageBox)으로 보여 줍니다 —
+#        숨김 창으로 떠도 알림창은 화면에 뜹니다. 마지막 catch 도 '어느 줄에서 멈췄는지'를 함께 적습니다.
+#      · ③ `-File mini.ps1 --preflight` 진단 모드 — .bat 이 숨김 실행 전에 콘솔에서 한 번 돌립니다.
+#        PowerShell 판·UTF-8 BOM·TEMP 쓰기·화면 라이브러리(WinForms/GDI+)·실행 정책·최근 로그를 보여 주고,
+#        실패하면 3~9 를 돌려줍니다(.bat 이 errorlevel 로 받아 콘솔에 이유를 남기고 pause 합니다).
+#      · 호환용 .bat(똑똑수첩_호환용.bat = v88~v101 형식 · 본문 내장 · curl 없음)을 새로 냅니다.
+#        v88 이 승규 님 PC 에서 실제로 열렸던 구조라, curl·숨김 실행이 막힌 PC 의 마지막 수단입니다.
+#        자동 업데이트는 옛 호환용(압축 내장) .bat 을 클린 .bat 으로 덮지 않습니다 — 덮으면 그 PC 에서
+#        다시 안 열리기 때문입니다(내장 본문 대신 mini.ps1 사본만 새 판으로 갈아 끼웁니다).
+#      · .bat 은 v109(투명 클린 · TT_LAUNCHER_VER=109 · 실패 시 콘솔 pause). 웹 화면 v2239 는 문구만 올렸습니다.
+#  · 런처 v110 (웹 v2240) — Edge 앱 창의 자기 타이틀바를 잘라내고 한 줄 바만 남깁니다
+#      · chrome = (창 바깥 높이 − 웹이 잰 안쪽 높이) 로 Edge 타이틀바 두께를 재고, 창 높이를
+#        'chrome + 웹 높이'로 잡은 뒤 SetWindowRgn 으로 클라이언트의 '아래쪽 웹 높이'만 남깁니다.
+#      · 자리 기억을 '창 사각형'에서 '화면에 보이는 영역'으로 바꿨습니다.
+#  · 런처 v111 (웹 v2241) — 끌기가 네이티브로 · 슬림바 항상 위 · 폭 상한 1150
+#      · [원인] 승규 님 제보(12-17 사진·영상): ① 슬림바를 끌면 창이 덜덜 떨리며 버벅였습니다 —
+#        웹이 pointermove 마다 HTTP(POST /win/move)를 쏘고 런처가 그때마다 MoveWindow+영역 재설정을
+#        했기 때문입니다(왕복 지연 + 33ms 묶음). ② eZone 을 클릭하면 슬림바가 그 뒤로 숨었습니다.
+#        ③ 폭이 820 이어도 오른쪽에 공간이 남아 더 넓게 쓰고 싶었습니다.
+#      · 고침 ① POST /win/drag-start — 바를 누른 순간 HTTP 1번만 보내고, 그때부터는 이 런처가
+#        15ms 타이머로 GetCursorPos + GetAsyncKeyState(VK_LBUTTON) 를 직접 보며
+#        SetWindowPos(SWP_NOSIZE|SWP_NOSIZE|NOACTIVATE) 로 창을 커서에 붙여 옮깁니다.
+#        마우스를 떼면 바로 멈추고, 그 자리를 winpos-hud.txt(보이는 영역)에 저장합니다.
+#        (기존 POST /win/move 는 브라우저·옛 웹용 fallback 으로 그대로 둡니다.)
+#      · 고침 ② POST /win/topmost {on:true|false} + 슬림바 [📌] — 기본 ON. 바에 있는 동안
+#        HWND_TOPMOST 를 걸고 0.8초 감시에서도 NOACTIVATE 로 유지해, eZone 을 눌러도 뒤로 가지 않습니다.
+#        저장값은 icon-pos.txt 의 hudTopMost=1/0(기본 1). 바에서 나가면 HWND_NOTOPMOST 로 되돌립니다.
+#      · 고침 ③ 슬림바 폭 상한 900 → 1150, 기본 820 → 960(웹 v2241 과 같은 값).
+#      · GET /win/state 에 "topmost":true|false 를 더했습니다.
+#      · .bat 은 v109 그대로(투명 클린) — 이 파일과 launcher-version.json 의 ps1sha256 만 바뀝니다.
+#  · 런처 v112 (웹 v2242) — [✕] 숨기기에 남던 하얀 빈 사각형을 없앱니다
+#      · 승규 님 12-17 사진: 슬림바 [✕](POST /win/hide)를 누르면 창이 완전히 사라지지 않고
+#        화면에 하얀 빈 사각형 잔상이 남았습니다(창은 숨어 있는데 Edge/DWM 이 마지막 프레임을 계속 그림).
+#      · 원인: Hide-Calc 가 창 영역(SetWindowRgn 으로 위쪽을 잘라낸 상태)과 HWND_TOPMOST 를
+#        그대로 둔 채 ShowWindow(SW_HIDE) 만 불렀고, 0.8초 감시 타이머가 숨은 창에 다시
+#        SetWindowRgn · SetWindowPos(TOPMOST) 를 걸어 그 표면을 계속 되살렸습니다.
+#      · 고침 ① Hide-Calc 순서 — ① 숨김 표식을 먼저 ② 자리 저장 ③ Set-CalcWindowRgn -on $false
+#        ④ SetWindowPos(HWND_NOTOPMOST + SWP_HIDEWINDOW) ⑤ ShowWindow(SW_HIDE) + DwmFlush.
+#      · 고침 ② 감시 타이머 가드 — $script:calcHidden 이거나 IsWindowVisible 이 false 인 동안에는
+#        Set-CalcWindowRgn 도 SetWindowPos(HWND_TOPMOST) 도 부르지 않습니다.
+#      · 고침 ③ 다시 열 때(Show-Calc · 아이콘 더블클릭) — 바 모드였으면 창 영역과 [📌] 항상 위를 복원.
+#      · 웹 v2242 는 판 번호(서비스워커 캐시)만 올렸습니다 — 화면은 v2241 과 같고, 앱 정보 카드의
+#        '이번 버전에 담긴 것'만 이번 고침으로 갈아 끼우고 숨기기가 실제로 동작하는 런처 v112 를 받도록 합니다.
+#        .bat 은 v109 그대로입니다.
+#  이 파일(launcher/mini.ps1)이 위젯의 원본입니다. 똑똑수첩.bat(= 똑똑수첩_미니창.bat · 엔지봇_미니창.bat · 만능계산기_미니창.bat)은 이 파일을 내려받아 실행하는 얇은 런처입니다.
+#  (수정 → build_launcher.py 실행 → .bat 다시 생성)
+# ══════════════════════════════════════════════════════════════════════
+
 $ErrorActionPreference = 'Stop'
-$log = Join-Path $env:TEMP 'sangrok-calc-mini.log'
-$nl = [char]10
-try {
-  if ($PSVersionTable.PSVersion.Major -lt 3) { throw ('PowerShell ' + $PSVersionTable.PSVersion + ' - 3.0 needed') }
-  $src = [string]$PSCommandPath
-  $fromBat = $false
-  if ([string]::IsNullOrEmpty($src) -or -not (Test-Path -LiteralPath $src -PathType Leaf)) {
-    $src = [string]$env:TT_SELF; $fromBat = $true
-    if (-not (Test-Path -LiteralPath $src -PathType Leaf)) { throw 'no host .bat (TT_SELF is empty)' }
-  }
-  try { Add-Content -LiteralPath $log -Value ('[' + (Get-Date -Format 'HH:mm:ss') + '] [compat] host: ' + $src) -Encoding UTF8 } catch { }
-  $t = [IO.File]::ReadAllText($src, [Text.Encoding]::UTF8)
-  $mk = '#' + 'B64' + '#'
-  $i = $t.LastIndexOf([string][char]10 + $mk)
-  if ($i -lt 0) { throw 'no embedded payload' }
-  try { [void][Reflection.Assembly]::LoadWithPartialName('System.IO.Compression') } catch { }
-  $b = $t.Substring($i + 1 + $mk.Length) -replace '\s', ''
-  if ($b.Length -lt 1024) { throw 'embedded payload too short' }
-  $gz = [Convert]::FromBase64String($b)
-  $ms = New-Object IO.MemoryStream
-  $ms.Write($gz, 0, $gz.Length)
-  $ms.Position = 0
-  $z = New-Object IO.Compression.GzipStream($ms, [IO.Compression.CompressionMode]::Decompress)
-  $r = New-Object IO.StreamReader($z, [Text.Encoding]::UTF8)
-  $body = $r.ReadToEnd()
-  $r.Close()
-  if ([string]::IsNullOrEmpty($body)) { throw 'embedded payload is empty' }
-  $out = Join-Path $env:TEMP 'sangrok-calc-mini.ps1'
-  [IO.File]::WriteAllText($out, $body, (New-Object System.Text.UTF8Encoding($true)))
-  try { Add-Content -LiteralPath $log -Value ('[' + (Get-Date -Format 'HH:mm:ss') + '] [compat] unpacked ' + [string]$body.Length + ' chars -> ' + $out) -Encoding UTF8 } catch { }
-  $exe = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-  if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { $exe = 'powershell.exe' }
-  $c = '-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File "' + $out + '"'
-  if ($fromBat) {
-    $c += ' "' + [string]$env:TT_SELF + '" "' + [string]$env:TT_DIR + '"'
-    if (-not [string]::IsNullOrEmpty($env:TT_ARG)) { $c += ' ' + $env:TT_ARG }
-  } else {
-    foreach ($a in @($args)) { if (-not [string]::IsNullOrEmpty([string]$a)) { $c += ' "' + [string]$a + '"' } }
-  }
-  try { [Environment]::SetEnvironmentVariable('TT_COMPAT', '1') } catch { }
-  $si = New-Object System.Diagnostics.ProcessStartInfo
-  $si.FileName = $exe; $si.Arguments = $c; $si.UseShellExecute = $false; $si.CreateNoWindow = $true
-  [void][System.Diagnostics.Process]::Start($si)
-  exit 0
-} catch {
-  $msg = $_.Exception.Message
-  try { Add-Content -LiteralPath $log -Value ('[' + (Get-Date -Format 'HH:mm:ss') + '] [compat] FAILED: ' + $msg) -Encoding UTF8 } catch { }
+
+# ══════════════════════════════════════════════════════════════════════
+#  v109 — 어떤 줄에서 죽어도 '조용히' 사라지지 않게 (맨 먼저 하는 일)
+#   ① 첫 줄에서 %TEMP%\sangrok-calc-mini.log 에 [boot] 을 남깁니다 —
+#      이 줄이 없으면 PowerShell 이 이 파일을 아예 읽지 못한 것입니다(문법·인코딩·차단).
+#   ② 처리되지 않은 오류는 아래 trap 이 잡아 로그 + 알림창으로 보여 줍니다.
+#   ③ '-File ... --preflight' 진단 모드 — .bat 이 숨김 실행 전에 콘솔에서 한 번 돌립니다.
+# ══════════════════════════════════════════════════════════════════════
+$script:LogPath = ''
+try { $script:LogPath = Join-Path ([string]$env:TEMP) 'sangrok-calc-mini.log' } catch { $script:LogPath = '' }
+
+function Write-BootLog([string]$msg) {
+  # 로그를 못 써도(권한·차단) 위젯은 계속 갑니다 — 기록 실패로 멈추지 않습니다.
+  if ([string]::IsNullOrEmpty($script:LogPath)) { return }
   try {
-    $text = '똑똑수첩 위젯을 풀지 못했습니다.' + $nl + $nl + $msg + $nl + $nl + '로그: ' + $log + $nl + $nl + '인터넷이 되는지 확인한 뒤 다시 더블클릭해 주세요.'
-    Add-Type -AssemblyName System.Windows.Forms
-    [void][System.Windows.Forms.MessageBox]::Show($text, '똑똑수첩 (호환용)', 'OK', 'Error')
+    Add-Content -LiteralPath $script:LogPath -Value ('[{0}] {1}' -f (Get-Date -Format 'HH:mm:ss'), $msg) -Encoding UTF8
   } catch { }
-  exit 9
 }
-#B64#
-H4sIAAAAAAACA9y9eXdTZ5Yv/H8+xVkkWeco2LJsZqeoagNmuMXgi52QrsAiwhagQpbckszQ6dQy
-IFIOOBcTbBDEJiZxGNJOtwARTMV0rUV9k+r/LHm9/RHePT3TOUcGUvXet1dTVLA1nGfazx5/e++3
-vb9OT/4P+/vW257XqF6Dv83xavPxQ+/lM+9QNj9UOFPyGv++2Lgy7jWnK83ZevNF1WvOVJpz//7W
-2/gl+Fzj/kTj+pzXvLDQuDPR7TUvnm/cnW1WllYqNa9Re9S8/Hz52Yx8duX2BHzO69vevDnZrMx4
-8ERvZWKiObvkrUxXGxeqQfJYupyAR3qNL6cai1Mr5+uNez/iew/rXvPK/MqNLxqTD2E+jSvzSXno
-6U3rvb+OTcFgU427M8u1seXFWuPylDc4PJTMnM104CNhpIq3/KjWfF5t3h+DxVxefjLnjRTOZIql
-k5lcDj/owVetGeHTPS94d++B7T17e/r6dvQM9Lx7uD+dP1EsnNqezg3uy+azh4fhP8mRUmcCB2je
-P9+cuybzXJmWeQbtvJX95XO5jLc7OzSUySeS/Pi/fv6V1/hpbGXikteYnsApe83aC5xEY2bBaz6q
-eI2H482fphpfVr3GwmJzbiY4vWldc7bqfbit32uOP1h+PuatXF6ETfLWwsAzzTvXVqYquA/PFht3
-HiQa3y95zZufN6frzctPrX2jndM7IxOP2/PqeHOu0nxcbXwDD3pRbX4+hbNDavgOXrgzt/x80mvc
-qMNziQRml5r3r8m6G1dvwXSas2Ows7f08Al1bmqbaBw4vJWL0yu3puAXIA7Pt8nRd842SObypxJ0
-WPcrzftARZV5ONfGJPw0/UhN9eLs8vPzzoIDpIsni2rV8PWZ8cbVSvN2DZ+18vkj/DRMY6xuiL05
-swTjeo0nMCk4j++WGv8+Bi+0ec0/TeImAY3rzwblwin4m8wOFpAaeFCvceWBS5lwIHRl5ps3YNnX
-7soceVqNJ09xF58swsS81UnPw21qXJuEx+ih5pu36zBS4/qMt3K1DseJlGKd8ljz6wl8sr3b1mLh
-YJefVJqffwlHWYeX4XzHzbnxKPZavMbEGNx33Ev3KgX4H9iEOt4yc6VwEu07s3ALaFMrVX1EQNXr
-E3iLeRC6jurhdSCqljPGOV5r3ry0cm0GqX++grsCozbnplemYezxqrOIgHdZT9shgcb9L5qzE5o+
-NTEiM1m5NAF73bi3gLcJX9i4/i83N64P02kMWXidy7UZ4mg35py5KLJkDgmnRwcApNaAzZ8fcxmy
-eTBe7Hu0lY1r3y8/g6354QHwUpgaDrIyvtD44RJcquXHE0gQjesLSGfb0qUMzBa2XWjF4rzN6XEi
-pcp3zZvW7LzmrUVgTfhJEAHINc0hNq/XhI3iBaEr4fJxnAquFd7Fy+2wbPij1jAG7PDEyf89ms5l
-y+e2ZQdHj2UHPblz+Jm5ea8zlero7NrQ0bkh1dGVSr0rxwIEUWvOPGA5giTdrMzRwh9a1IpMxiYV
-m78R60Vqv1BDSgauG/QOnch47e3pkRFPWMXmjam/3Ny0MdXmjgr/VJvV8wmghTp+uYM48SI+iBcI
-fIi2FW6fz/ITng9c7HFl5fJSsA6fumFjKoHvA1XhUz0gWFzGyvkFeErzziV1LzZvSWhCIUqHgZs3
-f8Svbkm9S9ykUlX7/LyCeyJXfQnOZPrB8s9wA/BaLJg13JAtbt6pAtmokwxddGCkcBtwiSia6A7I
-7bOmgTITec6XNSKhz6/D1WvDo/MaX80jJ4KvAUNr3n7YvDNJLLv6b8uL+Ay8Szh7POYJIqDmlMuv
-6TiINZNAW5mmu92cG2ve+X5lGnnnlOc3n87A12FmwcpXY3ATgPUlfFRCVi7y4CRkPJRh+GXYFrjr
-OEdLzMJU8ZZfFZbdf+jowd7+gQMHe0Gk7iuczrD4Jp61Mg0X9fE4UhKMPQcTfo4v8an5xNXu32n+
-9H349JgSGwvIYJ/gjboAJz8+0fhmwVs/cpZYId7X8xO4wWqfQapOTRE7n+N9W4zws6SiN6Hy5SdL
-LlETk4MbgjO7eqlx7wWJSdDgQBFSREbak8tTvx5DleDmApJk+Hky5NwMHyLt651x3tTwUT9+QMfk
-PEKGp9OBa/N4CaeAsuvKDFIbLhtHVXShp6nFeKuHOStwqFedG7Elo8hWP+fJ33VpHw4rtGY4rPvj
-QDwgIYR0Xz7jM6cLSGTXeFKhXZ6qETELmT7UlLBZ3WPgksg/+GzOZPMjhVL78VEQnOWz5TZPswvr
-XVIy4V0S+cu18/DXa1wgjgPy1UxNJnJZpKh8O5culfW3gWZDeodmXXhJiFC/vdT4bkL/hjOpMP3V
-QINGyrWWXpta/o8lvEFBc/qF15nc2KyPi0RRfER2AtS8WhudM54LX0s8mvD0cbeRgYT2Gff05guX
-6r9+jgpfLJPF3es70D/gdcAudAwXhljnIN2V7BfejMrKLSaX21PNx6jzwobSWbXJEPxZ/BbYNRNj
-1hzDFIGPt7iFPnq2TZDL66/yF+iOVO4gMYY4cNLeObqw+gv4kCvjpGA40gCE2+ObeHUuVC3Biwfx
-wwulxF55DveRzK7wRgpTNjeDVwSXyjkv5pIoHJs3nuoFJuPujCVMScytXByDZ69cGQOKefkspLOZ
-kUk5jdV7ImwA9nldl9efyQ/ty5RK6RNywMgSHJmPFLoY3mFmeaBpXyCNC/Yp6N1xMEEaMNLe3Ros
-j74OOmHoWEh9vDLH8okuwSxpkHyDhK6ADVpyC8+8+jWqSCiicYP/NInsrktUw04wjB3h9PVz8+Hg
-N6e3btjMBubFcTrJ2tcRjuUsBtfRMzTUPnBuJOORDTCUy3nNn+tGhcOFgURCzUloHHbouxdxG8XL
-RobMekBzfAblUHJ/70DQf65UzgwnxVmQ3FkoDpdePpNXdxTTcPtOvHzWVywMwiGhYa9UD1tikbok
-8phsxghtNavzje8XgZY9S3v7mNWvDs3BjuBHP5anwQ38ES4tLk+9rsg7/I5jXNgGjnyRzGqP5BNc
-jKu35DrIuzcvofoDxH15EUT3dHN2Ud4gPnoELPipxhdio/lmaJ+YAupPwEVwVx/XgdV5fCloi2bA
-ihljO5f9CkszxO/PT1tEDK/AzlgaT+yNNUoWPBTGCynkQXTPRAVeroGW/Ccw6icdbTr+gzBB+GAi
-pJMQZeHR0j4Qu+atgR2oknEVkbYfsYF45V9X7tzSBuI6JUAjHzfUgfP5iC/leKXxfZ3UKcsfQlfz
-cZ20SlYJSKT+yXgtDMGbxYaZG21F6I4zO+Bfm5XF5uV5co5deCB2NHpw+KZZtrK3/HyCbhwo//cW
-XKqnU2lhvKD662uy92kty48v0k6zvIa9I8fLY1J48LFspRlOixYp6BBAUC2pQ/EWOezlJ0+BX3no
-4wENdnEC/SHNzycC0MGRHwLTEnfTC5s+a7dwIuKOQOZIHiUvebI8nNMmZd3aKVYANdOxzc6bUVHp
-BdZ8RCEgjwE6AZ7Pke1yn2bDd1fxH54zmtqgsKJ8v1lH7djlqVpbUMdtHTKceRD2BuLbwOuOZ3MZ
-knpyrWivwRb/7rkrdh3Dn9VCGoG2iTRh0p7hCaAGXfyRjnduHNUQZBtzi0D3opGB5QCfht9jVYmw
-s81hvmIjhi5VXZs69sYEcniNb2qoYN8aU8fLbFvbOn57e3awkG8v5HPnfJbL9vhRC0UfLIs/rfhY
-ShbbLLgzDgmD7P1aO5E2dmolG2Td9QegNxBFLs2Tqtm8To5hUcQc80d5u6Mu1KC/nC6WR0cO23oJ
-uSD51PD/i0hbbIqHvY5iC3ur3OWqHCJI/6h0O+IyM5bC0dOyT0mxD1usgc7FUoy58CoqGLNrXBE5
-jmeN372KBAnHsbw4rrysmkWujSMgIqzGzHP3Vvmt5KlPHIs9LyxKLD8IHC0rbY//1cg2VGbleFZ1
-sk4iWSldN6RJiFiSgAQJYfw6uhN4v20GRB5U22PfmHmgKPfxhFH6A2XP0vM02d/nSXq4l+RhbVx4
-aHvFPXRjrVycxY2gCwT2G5tuwEzSo+UCLXZrZ0fKM74QOZg3l/t4Fi1VH590Eq2CoJpxzxzGOjmM
-yjyILqa/z1mJcU9H26Jr3sDBH7ordI4oKG9P/WYNyXbgQh0s1fA0cT8XfjYnLBpR48pT/HpkG4cy
-pVPlwkj/yUKxPDga3syIDJaz5kUFFl8j97ZcXHKROmsgtQ2kPmo3YC7drRvfCLnSJmbh9ukLxsQu
-Zlr9kutwv1Btzl+TAzUswtKmWp+homckgBsYPUJXkmyoTB2NjhZ+JdRfDKW7bJd92XTkpHnK/XGm
-EvaNO6eqOJq6lhfHtSGCJuCkWFVWtI4MM/2Mm5N44XxmkvDwK3Mr1UW69+RAd9kR+X2QQy64t1QL
-DJSQ2gyyNEPjzdZsLIDTaDx5ql0YtYc4R4xDbkwZFw8RhHI+wvHNLoKRENoCWKQrlt09CK2/zd70
-ELOtGGk9fYfpSO7Cn5ZwMyicAEJojX0iIr5CE1Ucdw06D+C7loGLZ/B8qnF+auXOuHiJoiorPPBe
-RU1z32g5c9bz9xYG07lw/OpQFjSdss98hISKxzIX9gpXoyWyujceqtWXquJdQuaC8Q46oIQOaSqB
-YhllRP2wtY3HFdTiZuvK2diYqSFlw6UeHRlKlzNDXgcYcNXlxy8aT8bwRvT37N918MBvj27v2bv9
-6AcYhuvdgTas+AG85acL5qG8VtoucoPrHSIdVCn65K721qGXDOUUKIVaaisNUPgniuF7X+A8VyYm
-KZwVtomXZlg9fFSJWSJwDeCNSFWX5+EvRVRq40CAKxdVfDZmrzQBa78XOWfZSY7hfJQoIAtv11GD
-4jufS4/mB09miu2nwarJFvLJ35cKeQ443q2t3IYdqAfryS04B0rzjHKtnd6ymdhLhXQyZIFzi4pu
-UJ2cHvfWpRo/VUR7V5dy6iE539WjH+q1LHAYGDWbBUXPzF4lWqO9hsA5HnoyWU8pcUrIV713SoPF
-7Ei5e6+s68NMkZgKTgJ4qVxUHVVFZwwYLsuPx5r3ZmmWX83zSK+ADjj6JDwtIFeI6FozNAA5fZaf
-TiIbJ9+kc8oVTciWEmyi+yJrjdHAUIKwhRDwVr58ZoeP6RCesHsIiAe+f30mYR4NTA/va/iW6Xu1
-ANvxAlhG8MrrhLEzVjb1LUw0b05pfrb8qN6ojDdmIqtrVOZhVNDG0GnSrD1oXHkARhLq7bMwB6CC
-68weYT8nHniN649ASag3Lz/wxN7UhmZIFr870Luv793DJT6sdmBcg+x/zxVOoJ6g7GbyvStGoPgX
-HUyLkJZCq2zeyCyPbFUMIqFDQgL/PrIPX2ANHCQN+vbvSvjM0zlASIr+E7mAFLYNOSjFJuvs2pRM
-wf86u9dvWrelE0zwBdwxoHB2jA8WRs61Z4eV5/RTbyR/QuLEnzEfI8qWoJjj0VMxWlCSkSi357Ij
-xwrp4lCyP1PeQ09EAXWzHmzfeXTbnoF9PX24dPhlx55tCY79fxfjYlQ+zIdTIM5BH2PtCdSyyebF
-LzCM1bwyGxwc2EnXAo/zCjCUKhmIEwjJuItmydUKsmVyBX9JBoWONZtzafx0iyTfmBaU28vF3NoP
-PS2Jv1iuTSqerbEQxKie487rp9bpWeGQ/o72TgoVs2KQ6vKIPc2gP/fyfPjMbZem9mB4cOyea8bQ
-YIsTjXt/xhWHABQJi8A2MYHBZZyb8XrPDmZyzOUujdG+0agiltCEByZEFAMKG5iDfvh4kvFnEzQv
-LDUrj7zf5gtnzasJOjLaG7iCGjmAe3RzAZ4qthnqQdVx9EGzvX/zGk5OVEiZnxwMTCngk2dYmOX6
-TtJId6r4LbPMmAtC51ZZVM5WtO6AvexIl9MHjv0+M8iRscYVA5HqVhf7r9fmvN0D+/Z66NgGho8E
-jb+z+fPBwM72zajzivcXJC5woOalK97KzXmUUmu9X5XTx3KZX5vn3fUOZgdPegMZMEfUQ5Gk2Vmm
-iN18/lvvgzzYHEMZ+gZ+aOXqF42FRf4EX+Ji+TiePP+SoZ1AH8e1SdqQdaCI4PIVk5b9VZJTmSfM
-j9il1yIwnzA+DThgQ4yBxUs0BchNA1ZJQeC7yjBWpIL4Ev2k2tccwX0Eql7CZpabaclI02TqEIF+
-v6SImwnHoKYo/F27ZWFfLESLGZqMMyDB++dJbM9Ny8ZLbMWA7dSCI4Tg0oGaBiggd/CGr/wf9OjB
-D0Gh42xibV+xcGLPUEAkmuw/mcmUE2t3ZfKZYrpcKLapEeAPE4t3rFAcyhS3dv6a19yFQWxceLAy
-/WPjh4fAghbJJY0e9+eLiTbvVyWEFv66PPQpf7U7uWGk7JUKuewQzO/eZ7/q4A/YY9HOLyD3DlNx
-4/ws35vJIHU2lUqogDCudPvatbRMDOXVyOU6/SgIsQDiNbengAuHrQOh/4GdHBNdWAShHRweSRcT
-ginETyOG6NoMWiz4Qbz+h8vFwpkh73A2Xz6WwwV5hwfReX4YXiZpgjsUdG1OpTo2bUylymeyIwl7
-qXA2ygV8449k4CkwV3B4MHesOFQsw0MTxAtrNdBX8OXBYyPp8n7YXNhmEh5PnwJZrSW18uIXweFj
-hweP77fp41vvIyCP/pFiJj1UwkO2SMN2hzE7Qq3omy+8Q4XiqWOFwin6LnJnP/QQH8V24/4z5bb+
-aQqI1xr1uwh78JlKfjXQs+3XMHcfbDKag9wNWv/FH8l2+amiFgDbjK+AKkh3w75d+L3GFUJ2VmaC
-Ttjql8+EQoE2kLOzQom3hmIQdYWRxIciOO3GNTTLQOIpxMCfv4hqRVvEoeRyaXFNzzWfzIcFEt5I
-ClkRPqDbW/55ko54aQYl+GrgIdSuDXDIZ2gBOgfMxWdGa8VvNTmdIbP06EguPZgZzuTLgX6Qgiok
-hEHF4452H9q/g51Yd+6S5xzsKhtxpAcKIY9CiDQHDIZIMPLDgFRD1ZhgYOLyS9BdtkBJevvuCt80
-fLw7znzG6OPK1xXX2A3rlmTtMUdtfj9JhooCIegF2e6NqjcwOLI3CzolsMEkeTWDhCe0Bwo74bvU
-tBhMdB7+Wu7WJih+mrP7rCEoQTD5wKeAU+2RuaCkXrEKrHe/Qo6tdRR8R6ORFOy1HhqrwjCUG5fe
-kqP21uPFYVlRRSWDTJ4HjmdJb/K3EuVVEZDu2L19VZhQYv9kKoF4qaBsITTIgyWSpBI+rBonKMFH
-oiiEaNxAXJc35mzYCA4lccTqpBudYTecuNRmCa1lq2QmLYBCRGDldwk4vwabL1Z2oG1b9GICh7jz
-veJvBv9Vm2lgsJE+AMbphTqBUV9MwY7T0p/UDXIG9x4U9iY8vRXKnWG82jft4YbcniIz84c/IkLS
-MezaSHPqwxPopxNASDZwBriwJ/45O7LW4Glh+OnmT9NEsFGtORx5A4MJ43SgsLa0M0dKnQ7UsPkl
-YXacQJdB1p+Gy6c4u4uwb+kOu8q0tFKdhitDDgajrbEvw7iM2MBrY/QKfYER1OidYT00oSCCn3/p
-xVMCTpFIQJ21959jE//1zY2l/2fxqkEX40y/m/jPsS8FvY1CKkAczOnOzi0Jy9HSnP8yssWXweD7
-d2/PDlLks8MnhkC1J24CSjicTPOuoYtgKHM8PZor4/fUJ+HHEbhqhXw6hz+XTqaLmSH86fjRZDJp
-bSdItJfPjOmnvFW0MJLqLF/ZCcr37bzgomHN6H//4WGyCPo/+chgsQHKSNIr1ypdGM0S74ODexO2
-H9fTUF43SkEb2zGcGS50lNKnWeLh87X9Lhf6OhN14/k46zMUS6Ro1vmQhsYPywFr9nBFFDYRZqgX
-o/wn/HAe765GGzeuTjTm5sGQQCzd+n3bBORgVDIeYiiTy5QzZhCKJpsRKnrF9iytxTFOXnQPvNpA
-omjEzIYegx6k6zMxOGdzrEYXFiu3bzup3jsO7uswgCrW33tGRnLZwXQZfYfbD+zDRBMwgw2iqg3o
-PcWKu0pPsY0UH05I4joYAVmy8QkYg6mPs5uuykFjFoY3LCPGuMNhZjDlbgytgblxjfjX5UncegHr
-0LjG5AOxSPe2MbO4xs4/olWQgLNM83DOkHrG5SnS1ST+K1YQEC/q6msjGvBaWztVxw/2g1JqJXAR
-Y4njRSfvdwBKBsrjibGEw2ADXPKVpx5BO30yen21KjoBkhQSf0OnIHvQhMnrvBM0Ou5UyeytzLI1
-p2Q+BuUiFKN5Wsp2siC9oJqnE5H2ZQeLhVLheJmpJoilHeFqcT71xnO8Q4IZi6Uj1o8f6tjBKu4Z
-MsnlqF4+g5N6+Sx8UBqYpwO2EozQhrE4X1gaiGvpo+29e5O9H/Wyoh3vd9mWPX58cwf+t7PLNR1B
-woNNgLyR7oBEVRr3J1e++rJZmVN5Kcr8Fc+bSg0JgR3oVCy/ZrF8PNhqOUQSIY7YiSDGGQ6cjD9A
-pqE8SEbD4i2uEr4Gpe+EsSk7STJfmUGHKtkVyNmDns7ubSC8nyB+EVWWB+i2fLuzd13P5h6wDmZr
-aEUyyGGsOfUgwYL7vIeR5Z6tbLe1edu2Aoteu7y0QCk9k5YlK8anHEoHG6ttEau2zdteyI0O50vJ
-ntFyYWeWVa3mI1B46sRWCJPyeArXD0tMboddAu07aq0zf+CLhiOswcu2pnsN7Wj7YGF4jb37agPH
-FN5G+FrnH7rgAhOI4JHw2Tbvf49my7S5jCddrrmebZLdz3HPm/fHdXT6Rj3Qg5g5aueiUuhF1WHs
-DzpJOR+UQOLzFYKDYMgYI7dX4M4Tjq7unDznbMG3VSyIhoXri9fcjMwoXlT90HwgxhwD+3483ry/
-qPinDnhptiZZcvbqXegG0lEYgkzq/bRgtK2Y8fnZxgW6T8H2XKGUae/J5V4+Q4gGYjXJjZPw+B2z
-IhBteBprD4JABrV2e2FYeDHL9IfRe8aHgHqbCrk54GNW5UmsUFwm2JxKrU91blj/8hn8BH9TG+in
-TfgThmYSSiHheCdwSBDysK1mseKkFCa2FnjYWmRhfISBIwNUaILsP7GJiOKZSTMoBVcNhpegKmiq
-OmNTMim12cchhlDMzGy5lhak31v5QfztRMwVAS4O1xhvysFd2zzxRorva9uug3i0QPLBQZCfu97r
-2rAR/t323sYNG9ZtTMBH2jz/7YMHd+3ats33xFHroSYv8BH0r0yFbREttrqs4BPBcFKbSPjVwOSe
-gyvgB5K6zS9Kym/CI/hhRQVOHqIJwzaSQAHhUcx9R9LFwRI7OMhXZSsvKpRgP9rr6dvjCW6ZgMw/
-gVSoBiey5ZOjx5LZAifJLU6QhKyRtUu5Gjib7QcO9jNS2ELpB12pro3tnV3tqXUeSLjjueyJk2UV
-B2R8tu3H5vCBRh4ALQPNfvOFCoryrmDWDJrS1UWcHjLTWa0k8gYQw+K8ANZMOfOVVBRlOzqXmpVk
-x5ahA9rAgQA8U94fAdkeg6tJLkqeBDkQ8Tk/PETlRqYkCF3kY+dBfLxg8cQpH3E54MKBWFVCaff5
-U5BJSMSkSdcpdexxJShlBkeLGVTTEhro8zXSL87q5bORdJmVcjmamwRsIVCa2guRYrxZhIAy5ufj
-MQpI1K3hlx9fJIWDd5SXbAX7WWkbyJTK7X1Ib2iO4/aZV/pgSraSK9l3Et5A4NNN4p06YkwHOFm1
-HAony+WRkuaeqB6DcoUUwr6Ixv1ZvrZVpJIZj3yn5+VcIqEq6wpySMNwkDCOQwemKdavqQstv7lx
-zi1DatRYvgBNLeCPc+dhssxBV0F2oGFApwSGgyCiQ1F81Msqc2g2z1eb00u0I7X/wKXWMVX1YePx
-NOddC+JCuTbuVDFQSQFTLAWBv8zW15hRv56E3euGDdgkFqEtuwQEN04CvDPZRYYQqCrvvdeYeqTY
-KvyCkB+6ww5fMTdZMduPVDYQY6//la6jjb5Sie60+ZMqsQ2W8t0DlJSUGC0HAxcdptoWOg9E2Nwa
-00h1z7NwJ3MViR1bQTQwT8V/Koz66oTtw7SsUQSuP2D/9qtQMSHrwQJhyC6ZO/OaKA8Tjfc8DR22
-scF6SYnka+BANG5SgztQP3z8rzI/ZaBXxhtf24AKWiPlEJPCFF5NUvkt+XVG2DE++vHz5pNJ2tyw
-zFa6HMxk22jpXCJmx++2ggfHpvl4geA+Tu/fnzgignVSIuteDAyJsL/83ZfPFKznYcvz/1YFZT/m
-vC9+44jOcKwjjTd/thz43q5eEMG81e2DJzODp9jsAW7F8HG8bga1r89Am+ZRckIF94LawpXP51bO
-14AgSEgL57YwrnoiepAJpBLHkQ+bIexNnDWWTIzmfjHrMKAnqQ0gSDZiF5ReOAuGTyWg7D/llIY5
-AbnfnYdFkXMYUUEgA5Yf19Aw5rkn2Ie6KT7dWLPsTZJq5SQeh5OOmN+o5BvOrZMqEStTE+iDRxyx
-A7OXgiljrnu9td5vM++PGLuPfBrl8fkKoX9vzDXv/JGCCFSCwEqrVINNrmFKNVNVuaIqKURYF2NC
-KDdqjCJj4nSuhGN4Dt12g2WzmeCNtOWS+Nl4sIiH/xGxYoUBmcAhH9G8tbVicp5ePsMYnmC6VEqV
-smFYMVBkezBTypTbEVhnBcx8zmdbBDkED6G9EqyyTzLhuWBag3ju1ub1lEqZYrl9z2Ah35PLns7Q
-qDD5qEmk+J2V1RFIapsBbKt8joTISwp6hScdjc9wxmdMegfSwi3Cm/GmGIsvwe7QECPT+YiCaY46
-w9hk/eES5meAiiFi6vyE+GcICipUwc+yZmJSQiW9JjD5p2QEghTllCg4FUrsqxKF3B/jYA9nEZE5
-pwa+f6f5rBKrQW10KxY4G684RBggzdlyXL9ijk4LtAu5nmHS1/fSBITJ0EICjzIn0WtWIXuLFIlr
-L9RXbj/w+ZEqJcR3aifoBEhQEWA0X4oQWRLyNW+MWhHfGzbhxhugSlp1XqiKVNB/6OjuPTt6Eyom
-SRF0nZlbNXEItQxV/IlWI+oz7G+g/Cmc2rUvnc0zge9O54ew9A+cN4JK5qZB/CCSXIoGcBUOsnyW
-F1mNeD5nR26inMZH2wJliiojoWU8htOk0hbvM/mAgVe2qaJZdtoC3Re5b3z0cxwmEwS3VTNMK3t2
-NoRTC8NxL8dwBhvsX3sB4tGcNSVsIm6WLgqjbqwiWq0qYrgRDN59J+XMW7m6JLWF3JgpnxjoAUAt
-j0Db06qKTFuXvUI+GeGH2jPpx+UF+3QyWoEVKdOfKTM19BVKYrpjVOKOVRFGeVSsshw2UGQdX37L
-Z0HQRdeQkDFv1MGAMT4sXzG9+1+scKh91csdWJnx+pm4xx0jiIFFChFvBxll01RTivI8tDtBWd/s
-fTBFB8B4tNDKknWQsIAtGgf6+2Th1Nbj6VwpY0/HlOeCbb2gIANg6Lq+FTCoKTOXhk8wuJjBBZzT
-7StnmagSVQ3iMc4wXz2SXAFAITXQoFi8VLu9XymsEHHBX/tW8SbRYoSGQlFb0rWN+2i2GvIKscnf
-TfmYl+dXLs0YS524hGQJ3kEsf/PeLEitYAcHdvdnymcKxVPbixm4/eUs7FzCeK4cgITZf7x1M3M2
-/IQ5GRzgvVkBs3nrU5vIWamqNXBOPm2HZfQon2EUCCLeIFzOZYr0Hipmy5mB7HCmMFr2tqRSwyVy
-VWxI4Y9timj+V/+B/Qq+oFAQ1fHmrUVh7TZuVY/2nWUTyLgMScXN6xnEYgzt2wv5crGQQxlSONPe
-V8yeRqtBtq/bKxdHM4IhCnYPDPT1w9w07Mfr29+jBDtnQDmoTS7I6MfdH1gGZUKF7q8yx23qtIrv
-gSj9surLdVUeQVkeqDj4kVsVCxiGR3tvAdVuilYT1EbCGNX49e/LlE8WhkoUx0MrimjGLYkWoIez
-zTvQN7DnwP5+T9U4g0+oqnFM17HP351JD2WK/PzQBw5m/mmUHFfuEbDpVvnOoVnbE6rgbe5CFcuR
-ijYzcvBBi0FlXgkX8ouCgTyUkYsLf/Dso+OKV12GE+Jcgc25/VB5KblSlOLK4uyz4yUoflhO2M5k
-HTIPrR9rK1KeAS3Y35nO5jJDXrngHc+UB0/6yjO8oopTCU8ds4UFUtrdCVs2AClVx6I36lt97l2p
-9VZMjJ27SnDi7gLXad+byZ8onwSl0JNnNi6q5FlWsJ3rwj5fYMKkRWmAdDgUSqsk7yjDxKceIl4S
-5313xofbOIHn983C6+ittpMcFc/7lW546vjhPPq9YE5dqcP5ro2H8+2d8G/74XxqHbx159LhPDwF
-/zOvEACIRV65+iPJ3aczzc8nlmtfKZ1zvoKG+PV7qiCI+mhFgwzuj1Fim46vTFc8B6SNOgQChprf
-nuciEj/aAuZeTQCnIn0s6CniSBljoJDwMnLjh58bteloPA2ZhkIz4GEIFPtMdqh8cuv69SmPENRb
-fXq5PZc+Bzy7+3j2bGboffpMN3xm5Kz/a9w8xMh6nfg7bSX+ti7Fv1mo5PLQp2dOggBoL42kBzPd
-+cKZYnrkM74G8xUyscdt3CyhS2BHFoHdLPlcXASY84yqZYJfktSWmNUZ2DVhp892bUylCMyb8Drk
-pc1d8FIXvcQ5IF/AX7g8r8Q4/4rDzV6p1H2I9mtNZ1dqTQftRfQ9GBneS0awy07eQKt8KVIZuOCw
-z3gAn+FTbnRFnaTaEFNGoDOFmTlAqHe5EMk0OXrpSYqFm5wKK5xBafkIGkQX6SdYu+STQFKBJMVD
-AgAJFxy1P3Omffvx3fD5ncXC8EFMaNXsrEjllVn9Io/I3RrGbGxzQ1WjggdTwEutiyNKgpm8vqjk
-EyUagBnI8dlIOoKiv9Z5K2w2u245qlFsp2Q5JSBg7h0GmeFUppL95N2SIgG8LUE4JWpLinAgqF1x
-iRFCnevEJLpcGgmi06J+dINZzJNZU1ozmC4Orenu9FSK1o16m0VDvjVljRnWpakw79nynKPnXset
-8LnM7ScSUbSr5F51pgzasVt5abkEToBgt4QC51Lw83srlYYsSAQtPgyXujMh0ZfPsMBMd0cHeS/7
-tsuTiYREK519QbbgdcnsJ59rm139DndFgmsRdxaqPwqkly3aSBB2dzMGUUbVZZXf/aC/92DfwQM7
-9+ztfffwjsLgKMLjS06a61HelUTMSIQ4tIDaqnrxewQODBhh8/IZU76C2r98hs+FS4zxu/NtKIKw
-Iu76VGq5NqNHYV3CgCT1KJ+Ws+Vcps07Vhg614bB4tOfCZSHYY+6jqMX4JvEovh97QV9oEAnUt+N
-2AkhM+KGF8yjM7wzZPPCj/Bb3Dedg/gUfv0sdA5c6A7rY6saQRSJhC26W4e7JlgbIRXKl+TiHWxN
-NW88jZvwSHbwVDuNbU5FMUOs8rezkAPtcRtyskxxBxhbhRMJqaxLRThkOIVLGI8ZojCSyVtDXMT0
-Nyn4qMYjx6mC9rFtYT0A66K0H0sPnhod4c1BbO1npP9UZkLkV3vUvHnpMH5NvtH+j/Cnfd++9h07
-OG+doqm1igqh8jdka9T5Crx3TBEDq2aHQZJ2e+95v/HWeL/yfu39C0Fak0mOjEvlGK69QeooqEvf
-XpJTUgFefZyq2LYq1QtGPnwGWacE/pF1XxxPUFH7uXEnMiZ3v8Z5RlQVjOmZccp/noyJcWgGtkVF
-p+XjmkUJyHodIqNIPbhuirMJTnsdGcHz1zRJKh6oRIFgrwO3xGN9HIyDhI3CDjAGzVWV0AX2U2Xl
-1pcJA80OloFng2XKb4MJDgqeg7ORuUosHrbhVVX8kSCABktSu0DfiXBOhVqBpxDH6psKwkwp2tXF
-lVtVE58n9ZNJR6VlhjMqadYh6DVrx1QFCz3qc7IqKudIx0nwRMQMSjC4lCtISQJCxNl1TOLgJs6o
-yBhfPrO5lP4tW1Q/Km6gftdXF6f7KQ7/mS6JEINYU6f78pkg7M0qrZA5YtTFOYsh3VpblO3IhXN5
-DHt5I4VJlYOUb40VsYx4Uzn8AUqBqicXbO8+jPj/l88+2L89OHwYWNzpTPEwTT5h8LBmgX4y6XPa
-AWVsIxvhcZERSIUkmS3OIHxzHfZC/mebvSjAz4IqNhaC70czb9Z5cjG7ugTZTPg8jOePk/t9Cm7z
-o7rxmoTDyUEozStBPn/QABj6TJXSJNq9rgsh6SczZz3UOTEiS6FiU8CJMtilyiSjcGwo5W+Olbf+
-ir/ya1VcgJGbnLeg095h3/7ziznRzAUsRszzdo2K808/sqBjoCbQlnIEraYrYijEsbnX//nFXfHq
-0oz/NKbuHO96wPT+Ht0XdkrgT1ha+D2Tef0eBd4k9fuj9m1FrHDTPlA4lclLONDkZv15CaeLy6Yj
-YycCb4CuQsu/6rzNiorDsaIbA9clTV1gdKDqgl1P+v3LZ8v1ayQTLFyYuBpwmUhLIDQEAuMUO7vN
-QmRxkQ2vLzTLN4NiWoyc9dir+Owx3pIybokuSc0p4m0tSvdYFjMWl/r8KdYCRtAR050fqs7AFOZj
-HSIKjUotHYceSQCTjQY6fKhMGoEHdDFQZ5Wxbr0DxeyJbB7Fvu60Mkcky54vKt5MRIoHR7EtTL+p
-rO5gs7bUVFYjireMEQJzruU40tfPyRRYn+LUMeYsMIT2e6GjyvGckdHj+CN8IjsqKCplTlgh0WbR
-3Rrim++MAwtaQjdT5Ufbc9cCEGsCnBIgCcWuKA4Qk3RqgBr49FYlhqqoECBAlszFC3XYTwEmSnme
-qte/u6cdPwHP1Yt1r1MIiBMo04LzoeNEBmJa7s9jHW6wrMmdj3QsU3EMXYZ9UVhbOzZ0YqjRr5S+
-8mym+fwWjGyreDIBNH0oW1elzowRAayGW9F0Irkqoj6Qbgvqk/LKyvFSvgdwSMvwZa1ug5W5p0Qx
-QXsR9/2jVSVBMKPinxFz9/jRs/AnoYT7D3+kzM7rlnFKHuE2UjnRbdd8TrvZWPiJ4kZ3xlvkbYUy
-//CArNS+Vvl8H/e0/y7d/s+p9i1H24982tm2PvWZFwPWtKokkBKOqXxcB8A/lh5qR1XH141KXDke
-EEutczog3XWtM4oZFF+O3Bm0MfdHzifWsWLbxh+T7jZUCZStbzkY0XjRo/DlvyEnux6t7efonGHN
-F1b4qaqN1d3V5uFb3Z/KPncrJeQzrBBkVwYJTneK5Ajz0xdWcMRK0tFGLZ01qHz0M9Lmd0uq7qbR
-d30Os/lc8a1OhcT0dRWSnB4Xtdi9qdbIBI5zdezf4EmWtsoJtR0/mj42qF3b+r4sP3nAPYi+ZiQJ
-46ncconhO7deK1/rE1b6K0XUCLhJZQO7vThzM363bDuXDV2Pzuyz8M3jh0jg0Elr+GUmseIQoZYW
-4mzZIDXspdyAdXlMzrQ7P5qYJJa5hWYoTTVARve1MpnsshUEGU+0uZYyl0PElOGwbCGT/RWIRaXY
-KcCijvWh+mwFGUnvdW3Mr58HdLrcR0r3lOCA8ORcqLmFc8C4GZvYVVRRuS8zFYVOd4StziixYkiO
-+SZaa5WusmT3eusZj6OPSkfaSZWwp6ICdVazrFjP5pYNmqA329YENmh6lzKEF7CEBlO0FcjnNSmZ
-RpxJZYxQmHJuBvhnhOAFV8EEBLv6CSYafBIQJF8e2aYQCSY5gbYBvnoKtiRJCRNWFZEWHN5sC1pA
-PMBaLwz6D/b0IZYUzSOV7WTw/wn4AleW8Dr/gGk6G0itMd4Hv0MVwWaTqWqbAp5JHgjIgMSyvN0d
-HT7n8P6IbOhOFVUqQj49RTgr+5/bMKxEhTFnsTxgglLYELkpCRWs/kWSKkLZFHZKmZ3PQ5RinyFs
-hlJr3ewTatphyreHcdcqKYUuLTyHLsvFWecymZsWe2HxNrqFpQTLQQkonuCKlQUjmSV1D9uN3KOK
-jZlisVDs9vHTvhcjtO25IO82VEEDENmqenNkPDhtEe9MEtBQl85C35sKRMqVIclK6YB8n9gRpJJp
-YoHPoeutYuF0v7tWu99mylIxwVIC4u/2ZnW3N6YSCl716pSSsGh1cOckoAqn2lCZaPPoNVjJZ96r
-Me0/jZlK0y3pgst32NLGBDZaFyRtnS6h6oliHy6pK0u9NsR2cS1uV10zdTYj1OnWZDVRQUSUuwkF
-hF9XYhDU85s1zMj45gU1cNB5J05yxYPGw5q1/Jt1siYZ1+ZWP75aiRi20cwJdUTdBDYTTOJTU3aU
-3WetsitsjhqC+7PXq0apJ+iaCOdhysWx0Vew8X+ebPNsErGAkByGClc9iSHrLULWXSnRwVaqFYIT
-zM2A8CLnl8cBJIuUP1YKJanZR3RjGsdlXXvh+YhcbNSuaft4/IGBXXR7MZERupOFM/lMUeMsqbCy
-XSTJAlAGAwf69oE0THgWwtfNQeAme9rdOGXXa+BH67QhMnLQ9cwtU+xGNDAti44YHa0Kv3T+5Wan
-NJV0m9cQpLQiy1HuuscPqGvdjXkiO66Zi/cSdXxVIYmR16DggVRz0UZxKf2uU+ArLJ4p5o9qY8c4
-0/o4IvPhJkoxfIUZ0+eB0l2ljXCReQyVVpyGErrnGDkpFSDVldQ6uzesDWv8qrRKg1vjtENzlmKy
-4U2TXbstGKOQLfCzzemodBdbE9o1jqG8wDXmWDG9U+ES0qhLr+XkYNg01VGNFG7ZClF6QOnCgwX9
-6ZR2zyFwvtZmKwovrOK6OID6OIkz6m5gFbZWqUxGUbaLcD+wcttYe+ZqgOMKnkwFmghaX0G0p1MW
-x7OKFaknWgiYAFkyP9pqPaDCU1x4aG7at5CGFvbL1VBUhzkOU57nxAIrla/CdesQYSRAWkV6tPSq
-aqTN1bzJ/pingqwbuhDcoGNq427AyYh1Xwb1PWUgkaOKNAE9OWRQ82PKpiBElrdxfeovNxHvE6oh
-p1Llo9cvxEhBxdecdKMo/1dvcZNA5KRYg4bo0eL4zef1lUsT1DZiwcQ9DOSL6M66Eezq0FkG9qeJ
-HMwFn8Hq9Kv6MFjlQfsL00en2O1NV1DK3YuzWBv42OztCdLue+9ZNZuVlie68Gzdae9koxJDwRDy
-epCc4igOVvuljWafDBX0alu1VL3JMuXrwb587dyvvVD5RZyBaU1EOsTNLDiTZVSSsKwZvXL2T/I8
-aWyKUtslN9yOwOhU50/drstDgvaDsP2nM0McEXuOTgAnKIa5Rg8WJXZj2fpu/xPnqmlaSnEcWPkS
-KTRo0RUnFNE0yAZxjlorW+EmKKCIoKOzGoKesidRV9WwttROzLHccOT7xLT1V3i0KAdehZziC2qQ
-LwHvlmmVZbnyXMe8pPI9WdTIAAmfrMpZ5Zt+oJmeKipu+2vq8c0oI+ygS7GDLuXdciqAEKDs4qQY
-9163UiAoAaZGvnlr8eKqd8rtWSUJvhqPbd74SXtvHrGDQ9sLw8Pp/NAn+KhP3t62cf3bn7g1+r58
-iDrJvQUHfvnJ2339nfBJ3OIvp1RnTdCPUhoWZ1CDeDPnsA+llF1sTl/Cml88R8rtngc6UFyfKp5y
-YvMzHPnieKwUj7ahV75crGtGWuo0LN77ZHC0SE3Vvfbjpf69n+g+plJLURUNTDiuvleWFzTRkmm7
-KbuqVmjAbwgNpJD4okgV+Q6VLCBClC854tKsjqv7K7CZ3Q9gYOBof+/encG7fzieInQHvLBjz0H4
-fWgklVSv9BzcFbz7XsKaXZxqZtdCZ4K0ejqMcTjVGptNohdWQRfgg2bOTo8rxqFoDTdUnMdqfMZ/
-BoeHQt9ZXFQ9iJcX9fVWICK42s8fuJBtnBsh9qJxyBYlHS+vFiLDE8eISKlTR6h0cT3dbIj2jDYA
-7CrXI2T1DL1W5X4gTAHoiaekat2PQqXps47P6rbXOL9kFfCzKknSFVxLVzbBY1vVFLxIWUpOO5Q+
-htLtisuKWm1E7B5/2IoZJl41NhGIz/sM1WO/klSG2tDZlUpZcFhgghfPh26qChKpfvdtHmGJuUiK
-KvsGpi3xB3iRuKRuEiLtqKXOuQLmIKnZrUQYvWmLTuuOhvo/OoltARsAcBSmFGVsHrmr0tq58Uh1
-IZaqLq3YEMQ6DDEYnuGUJjUlMEHaug5zElBYLEVZkWBogby+Umv+PK+iIyRrYUbSA1cKUGCiR20M
-ob+xyJ04EbVei6h1KgCjO2uz94GqXiw07i3ByatYIv+ishTg+7yxspOc7YvaNyV+1IXdsxSwXQic
-j3DE6vBoacqrTINzvLBzD9jKcMhrvA5vjZmXaQOIF4FDhFyGZI1lHdpLDdZtBOMiYflbYE3b+/uJ
-TD/+640FM/YRTKdp/sS6DSXUMvSGutTreg113BxMUUOTBUa5P+FGmDhLgWsnxlRqToqqg4eiYC74
-ndm69NwDhVOX3zWmj3Q9VDULxCk3X4lGfHQEQbf9/hT/2+2fHB3y2zifo3s/p1nsD8D0+sOWVKpN
-Sd5NWO4eF/iXm966jV7jc3S2BtxFW4gx4Rqf4hy1p+L0uiY3LDXnZIGpG2s7MkY6tcMcTZv31lg2
-5FSoY4rXZ0z1bpfEexTz/4IN5RN2BTt4dl8xc3ofbkkY38juW9yxUjldpkttlihflMqcT0NaM5u2
-H/91/lu5Gkc8yTQ2lyOwetqzBqF+TzjWM5FztFI5p+Ky+2C0nM2BZCO5RiENtrnZmA6yJUQZabOW
-byYnQMG9YXK2aeoV3dzRkfP8fGQuuP8qMQeeEz07xs6cxzMXkx04mLHQtaOoZWVa7nnRmVpnJcQk
-4pQrEjL6M4GjZieSlvRGZ+mqGoKoBizlphpjs6056wbDWTdI25LHhFJbmXjQqEzKrWFYGxlLsMDL
-86QbgPp2Z5w4JHztiPgnEIfYAa/MoLNV9TR+LW4adHa1d25KdFusG+X6xS+Yu3qlLRR4AX70nMi8
-N19GZ6XTUBVdYjWr5AP5Jchit/x+jrcHpBXmsoLW05hb5OqCtH52fpCF03xU8XpLgzKUYqDruoBp
-Gl6vSd9q2xstCPW6LK3NO5nBSnfdu5m58W/Buq4/bFxvGNy6Lu5OEO0jb0dSpDCPfaq6x2yddNmu
-rlRASIaFxMtn6/EX0KmBqp9X0Axp48WrqgZSZr9L122+GI3TS7UI5L1Gc/G50BtnZvpe4zL6dhEJ
-j2ck2YU/uv7X6IWMx4IwtNbT/W817BPb3F2bBN2YuwRgjlKwS6rL7CymhzP92X/OJFSzA+v7Tgtr
-znI66f3aW58wizzUf7TvQN8HfbwRVJo8pmJkiMOyYY3VODq2nywWhrOjw7pYBWhPKGuWLEQh7wGW
-LINFP68kHUdMs7pAfghUM8LSw3lYJBNYd4AW3ATsbj9mRPanT2eGJHzVYqst4s1ifgXyQH3xcYn9
-h47u27N/z749v+tNuF84mQVqZ/N73EpZijQxd5qxeYwxVpyEhtgND6IjbHNblK5aQ4ZjFCIknJIG
-T5efOUgX5IekoJ2fJZcUx6mYyTFjU2YBdYPg8ibaMAmixFi362SJ1nOBbp845kBWxtvb/zdEQkgg
-bDQCQbzDtgbEAJEmXONZ7EWKCUq6CMjBE3k6cfn89DVdh9rlPm8gDSSdGYUCBshIFpG+Bdt6U1Uf
-sGvbYLIBar7hnsS0kL/euOvB+fmWLLCWxmUAH7A3ZFJn4FIUQQSDJY36tTR6Qr44I40o1mF0ey5V
-yVXdFSncHI8VDP1O3SvYTm5mDrwWR9yey2by5YFC/2Axk8lTC75iBhS8g5nBMn6WH2C+C7/voNwP
-VQBYsalQEgyOunt0aBt1AcplSiWvHcjmHaoYwd2jOFWd7liAtEcpFc0b2IMs4XHTGmbpHFxiDzeW
-z+T3aJd410JlYNQU3KUFJw/lh9qCVFsqkfDavV16UbqMsbpaYH6qMtk2n9fFiJjjW2t1diwonG3z
-Cufg/2fXDp7BH9cOnuSEN3sjeTpe8US+jXfF5hUgBLb3UCkByTWYZKIkknC5vEQcgPfdsdt9crEf
-ZvPGiNTxLeVhwK7ueHGZR8aSj9VjiKs+BaK8AQH99fMpFPMk3hOSYRQlN7sL6U/joOiQR0MaQizX
-HmFf5jD5sP1CkULMahvnJrxIQQQ9IKBPzHam1GaqUnsWsTAIrXUYOWTgIGGtAREGD1/Tjc/8FwE9
-CMHbDRcYM6DgajIigjnurlTRYKeYn13aMYoSJMbY7XIDlCpfLmIxCOz6hf4jXQndD5g1MEggEVKv
-2QDEe6YFzI27SswggJrN+P8uwmGTEQ6bWDj4bqcuZc1fpNAoo96ss6WeOcZGQhtRdoA1PjFk38xe
-WGMjS+jysB1sZkbgH2o7XG/U5/UNXcN5UrUptnpxyx1zwsoF0wqI6GPs/gpA6iRM+2oN4ZK8sZkH
-ODAlRcxUorLGEjIsdjK/K+QzUqOUTMraWJT+PSdDI1zMSrg05pCQtgGq2ZU5rmPVhgaK5MqQzqjD
-kuRgY9hhsFWrai+fOeJEsuRjyqko9+43NaqWFauR2ZzF+KAwXKkDXVoxJEHBiUCmDbfViOxG3YmQ
-mpATy1rKHKN1ezpGYncc4rROP9IsXeMGsOx+VSzCWEZr1fT1dSM1Xe3IgqVIP3Sp+ijBmBlr54mT
-jVg9eK2u8Ka7mnHJY5TjRr3NTWkQFCFF7OiTgtVpXPg3MV0whFV5pDiate9OWJk9Hab5mL37cb3B
-rLACBZJ10pDDEuyKhux7t3TzhJ1SxGdmYeNmnq+y93ep8HBctpEpRiylp1Gip5KbKDUZK0LcaVx5
-rpMRnWZtfkwNZF/0DRciYPeIVvv9+VcqEYkSQqUQcrTdABUXICOcn0y8YwE9tFwqmfZQ+slTG0MM
-OnF9rkTsXnxrWVmM21T+PGBrt28dIdAS8rj/+maqoth5zJ4przGxJxu5uVybxiOOEYl6Dt9ZjN61
-CXA5bj1N004kpjxgsPx8pvH8LmhJCn1SzAwV02e4bl4i7GbAkNSEAgsbDA2KsUnRgyRcHjMWbRPp
-aTsO7VtVRZubZ8nCmhhjD2L3Yd6V8EoH08qX9r2wY8k0sTSuSnEkUQdT9mdxb5tGbSzS1zJyDX3S
-J2hQyY1lIxYfTik3Me5pq1OeiltcrnLWTnhS1dX44ffGM6AyasnoD9fik4BSkC+0w2fWdb18xj8N
-YQtYYjdS/EW6R7WF3Fl1i+92OFXmOqx6sHx6XDGU+qNSbxe3Hsx/F8Vqs1GsNqvu0WBdf9FNgean
-P1LCtYIWiPq6BkU/nM/9cYzJ8/rXeAHXA9p2YB+5Np4uJN7Q+2q8ibNjDlDWRDZFkrFDwyBVYtt5
-JuPjz3Xvvff0TIPend62bd62nQlRkxG5JReDEKAMXuIMiOh+BNv7tqzHtoJVyzAjairZMJQNyU46
-Xtwa4Sw8A60i0HM8lermMAmJ93NrMSw9vkjA7rqdiUrBf9DF+tLFUqbYi1kKVqYI8MDUWaqNe3+C
-VJzvXriALAtlYcfpOTHG7dShidMGranOlBxTp1W62asgwS9PWoht1HJ0VSacjsmX2sw5Dqo9pIzO
-z9QlKZpfLoXzARUrcDAbqiwsrtpQp/0gF36bbIWmUypcdV6cDJhTZKMMFNWq6H+oDqI0Sw9vURhT
-pvV4J04n2ith4iz7pVwo5EodhLc/CnR0tHQuX06fTY6cwy/Zbxa5IxO+g/xQbYGT32NWcmw0mxs6
-qpiLPO7Y6PDIUcVn4CWNZNTEMlo+3r65vZQ9oaiYlOap87+Q2wlqZ2/PB/u37+49ePTD3oNbgVkl
-klZAn5kWp8QsLCKnBW5HFmKrIscO59tiON8WMSlVexdJdqAuhwiD8EWIiGFPqzd57Ncmw5qWk1rc
-it8h8w0sbimlq1XLFs304qo+O/N8Nfsj3uuBQoL5Cgi/IafktTkXb9fhdLHRqe8aOOb0/MBqwVwC
-224wLHUSuIvlrFUZQ1fqDRePEBYl1cK5JC1REDEpcbS2M1OlUIHHBbkJuzC7JFuBOWlXKyHo4eyE
-HbZAjzlVxVYQPb95i2V048mSlUKOiBhiJiaT0YB1JCGAIELfo7cFdQZsNv74uS438l0rLyvZ/MiQ
-0HyYV4y1JcQOUz2QcX18rFAoH2FSsIuCgyb/8lnfnh0vnzFOjGEwam8F+JkISUErLCAVUi20JDdy
-tiWAFNgEmaQg6ZT/F8B9azye5pFfTDWmHnLDKzATYrEUbDRRaE/3RiJ5Q+WfcTvLxTT3kEMlGR3h
-VPoaUyhBY7+3hBiUfZlSKX0is61wNmEB7e2i0CG1VCq0G3z9jTm+1vJE7l2i4PzG6LOi+NxDjs12
-FmLm4LDB6rMKu+58K0MUY/bxx/+t9wnDnbR7oL1d9xb7BO5AhQohc6BII+loV2Qtbjt4SquU2egA
-YJzr0rOPmehGS8OXz5D+KIUDq1UIZ9XFi9Bhcm8hgPu3s1AcLnXs2rFnbQIOW01kuvnoEvzKOdx8
-aBKeNSXf21xdQevi6/6whd1eblWpQK+a0i1zmdNYhdISwmrZoszTI5Qd4Y2kR0sZA2lzdASuqIWJ
-pziEUz7sqH6PRt/qgSLyB4LmMcrQKq8juFp4ATmjdk9xb3WaZ0xgmvWaui0OtDokjVBVg465RbK8
-qWwI9enDYbBEoUUCuo7OhO4fZ5An41U0pmOy2FtgPkPbQkhKWSUty8Jba2/Rl/8WizbB1zVc3qww
-2hKRknTQY4ahVbTKFyygtOyw2m+O1hqXGmtf9yeUs9fp5uPgRFvGNre8jraxRfVdl+QkSWMmCosq
-Ilu4/aBWRJrVhYgbz9Y/OnUyTNd6SZcN9cpQGcFhIJgJgqLfNRKi0RLCWvsgBoMyQNYUN0fj/vn3
-CmHz1/GvdJ++OzVPYGr8JgdJaF5OMNbBNjDSzoRJbUC1LyOv5eA2fcDn7NS7pLh9Ne8GD1UrATfa
-x9U7CMZBrZKsZ4UWHcY4a9c+B0jQU0QhQrjWvhthJCFg5Dv5k3y7HeaDVQ6z0xxmp+BEz08ol5DV
-rljhPw1IVMNYiUNd/ZGq1sGhdnZuSL15wBr4BEz84vkEpyoamBADCEl5lEzUL2fgLwjFB5Q+WCO/
-8+NLtps9JE+ZRkYKWQwrYbKO6uiOdf0DG1x0mksmNK9y9rP2OjMAU75looZrebNVL0BM1arY7YrH
-45hE89Y0KM6URXSzBvS1bt1wicr9ULMw1Dg4qqE5mFae1Z7IjFT6KzZwjtPcuMySVCff3JVSPumr
-FdMdiaCQWKDARvBQcmDlOuVeS4bklZ9aKYeWa9/s5FAxfaK9hB2emKTkHDFMtKj6HePmUyNpVSKe
-G2WqvTaYdg2FdfzJnRtg23SbIdyHXZny9tFiqVDE3ipr8dceMC0Hf5s5149Rz+DD3x7du+2DgYED
-+xOeVSwYh7Yzye0WLUH/ob6j+w/07/ld779YP+4/0LN9YM+HPQO9CbvvGSLjKtz8W6z0eAQlirzb
-Nemw3bixZIUBUTf7aUr37DVgSdcHGYTve4LbcLtOAQs/KrAll9aZ8Vt10fASfk33BWTq8XQuhxVx
-vGhPk2t3ZYREfJzBDFMujAwXSmXv00LeCjR/hmxVc5KP/+ub6xNHxIVHML0D+5MK5ev0fjQL2n1o
-/46jkiDOXYAfIRbR9ZobcIA5MM84LagdkrlrJsom90rAtS3S/HmzpSpWdrCQb4fzYf8w8Hw4p4HC
-yD5Y+tbODp152plIhqP/WNOWV7P/gF7P6jnhdoNEG7OvGPCWVIoCOMiINfIR7z++uGVjyjB8z6ou
-BCtJvAoyIKf5KsxAS+WlpYs45P76u3mJO02m3nopAhoC2oozHzVXrDx/QwqwKlFL1xqrGj5azUFi
-CzIbjUtjBS6eL+HibxWUkVrZEQIn2hQxUmsD5hw3WbgsU9SESTh51YqgsdWIooKdwxYSTEdyjCru
-xHSkNw3BbpZC6A7u/abhhRy3iI9q6TpaMxUUPFSHj/XBRSl4m8BzD9/s2IQobhfs9Z8snOHnm/Zt
-RBPU44246Cpt6XAzZscU0IoV/BgxEEaKoVjQpSmE9eCmUo7dtRmqhaI3TWoBvDosbrYQewlWZoyn
-i80nintSv+jGgyUsYakqR95TzmBiCFGEkgEW2XrBd+56QgxorYfCDvfz0J79Ow4cSlCULm6313o7
-zgzvzI2WTrYIOYc3niAa4iWIdqtDMpTI5J4Sj/VhtpTFViRIoMxx0CVosnrtVOXo6pGdR1dqjg+5
-PXWHXa3KosVwlRl4k3DgAW4JnxrehlgwbUJpQCrbAvRUiS7oe4J0L1LQqNXsjsBKByFAFXMzEt5g
-RKLzBAzhQDeTwAz2n+e95p9w4xMxFh1HZ3TVHkcSsEmEltzcNPpcuU+EEyciHMhjXdiHQ47Yc2/5
-8UWf6/PS+7xrURv3dk336auJoWH8CKoUVNXgbZiNSz0nStSf9eJ0nBaSxvUnWInDSsB0WBnEdQtD
-Qvk8i1ZeUziyF2z13FKCKseFZkLFW9DF1qj/MfoWlgK8/L2uZuN+IBENaTmpkCZwhfrfjT+SPcp1
-y5zFBlzch+R+NDoirjB8k1EmQtoXZ5uVR6jY/XV68n/Y37feeodijD2DZdAo+oqZ45liJj+I/gW/
-H5Qb/63/mcsGWqBLQVqWFCjS7mAMWLBV6OvYkB9VQ8AYDKjkE4sfRX2zS2wDkKj6u8QHbOP97+f5
-t5x0LUMASVnJq3z+7M95Ddd/C3e/Gudbz2e3ejKZtD3q/v83HvX/gYStNIi9hRN96fJJvMf+W+Xi
-Oe9TL/rW/ypk8+30c/BxqVzM5k8ceSeTP92NdJrw/FhC9b3PJJYS90Qf3n7rrePAU5GfcEPL9m1A
-1fARM8Zw6UTC+/Qtz3vbDjT88LPX/BLBt8HyTxNwZJoKLaSq0rxr1yzJzb18VWBX+wyiCoznZY+b
-pXZ37yntH83lDhR7h0fK54LQahIwRa+YKY8W87Amz6NNfAvvIDaylr5+XvteWGExnaP1h/ej/cN0
-bjTjBf7Hn6Y+O+J92vmZ77XDDDB9bAfakO0YigEy9nfv7h4e7i6V/ESbx9vDqfcI6/xgYOdmGNds
-+2dv2XtMGhduMTFys8knM+mhNk//OpQpp7M5te2xYVgntib+FNYuTEWS8E2m31+YDWZz03wK+Gft
-AZ2tqT/HdTcCJ2KNF1mFpjxpb8ftajDQm1B5wkwtkQQGz3sHWzYBAdKy5aDb84Wy1/K0ZUPwlPWX
-6d+13ppP8p/k18AP8iE6/1c/MYZ+Yp/Mq+j2aIQQyWhKk7uzG31F/G2bAMLkSH3V27Eh8/Cx3Ln9
-6eGM13+uVM4MJwXElKSdpc9/fLqQHTrycdz7SROZheUhZQXvcC8sNxNKK2c+vHPgt/hfoj4/ESXU
-t1kSMjiAwarauaHyJLk7MpXE00gjp1yLCFLy1BKftySRg5RQ+9lP/7Rigc67+or09UudCz6JCJsL
-PROW9zrsxHyLKOJ1JkI8eOBoX38nGJX7B+wdhUHVyTvMFZkMaw+k14xkh7b6QF5mbXt2wK++N1IK
-vd7/IXuTBrBnYVL/6q0lWvG9dPFEaesa/E4Q/EPwDv6a8P7FA3LpTQ+ebJfEsE/NE496nwH3+j2I
-Fvi2jwaxv8bj5fJzYtaOnwHasSmH6GY1vYPMpEgk/0KVCp5HFA9Q/TXMh2COY6KsqW7FpIEQRssp
-nSUQfwtTj9geiuhRs3ueS6CtedSiwNjDFhCUtuRwLAlssxCLKx6rvVmkhprEhzpKPFVVWOmhuptX
-neMTF6rN89WY+Iq5FLtGsx+MIDdi7wepa0hJ7+Ty8GpKsx7+/eNsvgzHmdyTP12AcwGi2JM/Xkjy
-se3N5jP7R4ePZYr2ReHnEH+KUCeOdsTLwfc8hwLhO3D83fQijIatKkdwMMWLEsJ7nUXgTRoEEZzN
-g3zF4VwpGGJX1nGqgttKF7adtD4MEjMBZtsBhmbXRCeeIJ6XOZste53C7qbG4G9sWgHHxOQT/33+
-Ok5iqh1NRrdyaBiD38B3FcIXqy1JlUMJBnZSG+Iqgk0MYgRVyI7WDmx5IeR9VwpJuAIIluTu7MR6
-Pq7DWVDPDshB1WicpcJU3L+dGAXfERA5BP1wS6hJX2BV3kllcdlmFiIG3MC2LnQUbVAPA5uSbnD5
-sTDTwN5+zC2hgid2yr/Gp7puN07xRO7BVqTC3FuJJxSpIkRFAAYfoRK3aMcJdmHGljhYL5Ld7Mpl
-0sLPZ7wgDyi59P4kHtRx0BaA/pHjBtZjVT+GiUmuOJ9QZih8jt5f+pE+AxzNrlJlONNeIQ2QPsBB
-4HDj3vkADgoEL5Xk7+7oOJ3755Gh3JlTQ53tgyOjSd3lq6O9ozW5+dYNNR4Ax7gMLMMz4f3/cxWN
-caszoqIgOFKopVrDm6DIuCs46dPK8mcokmDA4pFjAi9j20yhllTCqwrAs/9dCWPQ7BXvkC7jYegT
-4YvUvUHzjaspEiZ2ZXaqOXdeeglgYCoOphSNORGSgssBPcVyJIplrAZYI3Cb9yq0msaoGdyai1dR
-NNunyMfI2uOFYgb0JZAwI8d7iic80I6UNsU2GUteFHTGhKOPJpIDxexwIP+gnuS1ZzP/5Pm2fyRh
-6ZTO6BiXfN87BoOfoiY9tmpuS9U+Q/GkEYwc34mGD2sF2tbs29mOgt/MsJw+YdmYbNfblkvgg71B
-kh0+ieLyCMt5+qRRE+izoKW7v3tejBT32rWnh2+tc12jj2h/zT8+G6+E2nAQlkRm65IpqQIodfPd
-Ynuau28icSYR5i760hgX0Z20WO3sRMKx4GC396V/r1WuVjp5Ej5UKNI36Oj4W+25sreOzl+f2br3
-1Ul5/s6ePXtBsfGtRb2mAQCfa3cXLk0W9ML9xPtm7qz2gSqEEalPzQQO/BbNiF84AWx9suqHe4ey
-SJlMTJYmuspe+O75qpzYqELo00PfNoh33Y+Tip2vtRJRiBVp2zUmv0gyh+qh/KAbdQ2bFx5updCE
-aeRg+gzSyJ4DSfSRgsF5MJMe6snltp0rZ0px9qb64rbCMArOfMG3iQcel9ybyZ9ARxVoueu8dizx
-yG98nDritQOTSZ3t3em83qle37bNeb1Lv75TaFEGPZcp+UIZEZJwUO7OOTuzQ0I4hmtEcjB7ToyE
-xkm4j9+zf+cBfLz0pIm3OV1Phf7uoZ6D+yNTs7RCCQnF0ssqNoyhpG89C6UdysO3VDvL2HuySJ2G
-xE2qE3HC1NFXLBzLvNKpG2iv7gh+vj3OSZAsD4/4vKcWsRFbBWobyJwtB2q8Ns8vnJLPctnv9j3l
-zHDILaomh+7OQfjHCjl5/fD0fDl3brtYc/GUYu8Zxssvf+/Si16gc6pC6MQJiDpdNrne+yyGUfJQ
-eASqSw7c6zc64u+8eA2KT9uksgsERbs913qIyfcUtExX2Io4Sh3fKGlMdjc/Ft+HjsuVJxa9ayhr
-OACrGm/gNnzfPJCvs81n9UCW73L1Z+8ops/AqdkTiz7WzFh7X3kwPEj+vOI/+FH9akJuRIiE/BZH
-wjlQnk6LIKAXZkb4REkszGyu2YqYNoSZnKKn1QcWUHq7oQJha7BSEYBEFPIqLJVIXJHavOfkbwTN
-GoL+nArsSErfPef3kXjgCvdnT+Sx2/b1R6KCt/eezQyOUgi4kMsOnvO2nRtJl0o0yasVzk+YjPSN
-NP6ikeO9I+QTfT/0irqgFPIIDZJwD5yf8BvfuZSKlTurVJvRO5IIOcUj31OACYdZxNicstXiN/Sj
-jvmE2vHvPSdFxuHgdbZUbNwYx6YCdFROTYVzjRK/JKzAZB8MZEplZvOrh6Dwv3QV92bSxxPqdkR1
-5NCylEqsjti2X/bm2XyhKoivFQdzYlle+wBemc6uRIyxENIC9qJmZx2yO+/AEouxEjnBzCPO0HCu
-M5BMKmZrcEJiZcg9DbjGf3ia9BR0BqJ1Yhofk4EeNltFWpLHUL4aM0U9MHfrizxX5cX4yvmYAoNO
-fGNb1jHC6jWbtyO0WXcWt1uro3380xiXf67qkjLcbo0b/SmrnsP/SA/c45xanFMqDlIpv8aNsXWi
-1KOKwj0phSah7Wf7IRS9iXmDYAIt3yxmSie18U2u9bf1vggaS3wQ4i3RzcCVZ5N71FPeKu4dBqDw
-AdLZIDQotf7ODPESSzDwPwSvdFP5CeV2Ve0Tqm5zJn4vUkvGbmyE4Q+Jc3Pr8O+WTIBVmipwXwE9
-4Q+otstAZnhkG2XHGXVRK1Gu9/woV4NB54gf85S+UuebPGWk1OnzaWDKuJQ2ii2yxPuB7qQA3nn5
-TIOcE6FZ9J/KjvTmTxNkqWf/roMHfnt0e8/e7Uc/wJ7zvTt8Bvt0rpOGb3aGnIl5y0YG4jajxizS
-u6AuaUf0fSLog6P5PNz87YXhkXQZttHMaJBe+m2+cCZvfD/um/Bl85a4prgSkIpszkjfBTJf5HJZ
-10anxCmvFgpGbqrB5kLEdwpTNJHQ8Js9xRNMseyNEmhUV4wr/VW9O3oO7nKacnDPC+QiVi+OIK7r
-Bbe8mFSxuKQKxoXaM9EDVWNeiRGoLpro6qx8F3VmKxsJ6ZJ0g2icFeb9WoJYnqCFqJGJZfHnySfE
-Y+e1l0ZywJr9w6W1vv7WK0Ao5UQktkUG3tCoFbnj18z4aRk/5mjpcfaI8GHyHxofHimy8vyQv9Ca
-Me0Nfsz2NUaJKG4KtrAsy0NZLtvqm/oqcQpUFqxbwtkAXvPbS43vJoJmdWHlwkLCFB1oTE4KIyQ8
-UAy0XTmZ6QFEk4pobLCzarGOPJSQCsHpTeus250rlJyJhZFO8Sin/2bIIR3/8NvbKU2nkM+d83X0
-A/PMJi5xmqxdVhk1i42df7+AiPA+VWRHIrNUSw51ujsPJAOMK1JzuWS7iY5BR37+ldveNMAcDk7j
-vlk3SSOhKtGWEqWzZGDpl7GMHYrZOw8DgR7XPf/d93zd03KxLjORTtlShEKJi0hsaw/s8QHYYjvw
-zgTx2hf4rVexDXO549jHOyjo7c9EQgrGwi3r6IJFG+2Foqff6TBv2KzAXqbDRSIXXa//bW31vnzG
-rg+Cb9ebl8Ybi1OS5+ezpew7vdKC5BBGYX+uK5csp+5HO4857pKLxAJYWd3+tvm6iVL9AudIxDph
-vIMBs9mG/qv8R2/gPmkxrnIhvemY8XiwnhGQYAz+AJrrzaPX/cNsaTSdI+hgKXAtcDpT4S6HsCqb
-19eB8JFTGSnzjojCWy+fSfVl6YxxnbNauTdlT9+eN+QxBnXIB4+l7unsg94dBzsaVHKYbrHeVozR
-iK/VpSNV70YgaDexpoGUdaDY4UMH6MiR1DtVt4QZruqbBdDhZ0FrVyjJ714IHxJApW7Cki6p2tzN
-yqNlzIK+id2rHMBQmxpOSJd2cm4GLkpgMq9fPjPZSFbZ1b4C3i27/DXBkrDi5E8aGRDp1CUnY9dv
-NODO/kx+SEFjOuzfBrLDmcJoGV7cAVpysXAOWUJwaN/R/t6BPduxvLXpq8sdB6VtkvTDlf63XJIJ
-O3DqukAIYLe0Owfxp47C6YNsYafGGKwxMYHJQC+qwW9Ob92wGVUSrqEpL0t2kNe5cntCOjlGsSde
-+NwshcwIea0sARNY14VuypL3cRno7oilA5orjv/dkTkOFhApEv/gvzVKSgbfx/ed35JgPJRhl5N7
-MHG/MNKfKZ7ODmZK7781MnoMLqo3mEO3HU4NB/p4Ry63Z3ikUCwHa0ZLmeK6LiT3NYkjnnwcM1nh
-n8xZeFreO1Yo5DA3rK9YgGeWdvTt6TmTLmaCxPu//Fkmzwym3FcueifbPPkpfbyMneCzoAud5X/O
-8T+D8usg/D6KPxzPpUEO/tJZmDtizWH1Uel7xcxIGl74xeM6t84aGq/Iwd7tA17xb3k017v/uz4a
-V68nvbeQPxHaL3g9c/aXPrj/VQ/mH/MZBqX/cpozOZnuIIPDQ7/4oSr1Uj/yb36SJHH+PR6IXDY7
-+Pd40u8KheHM0N/+JDhrUB8yJ4qF0fzQ32vngIeURdD0WEdLDALsHs1Wzuifcr94rFAzCTNaMXPc
-6zuAmOyRv/kiYCODCFM8eRB7RAj/wZLFfxOPUMU/AmQMf8O8Syfhk9H6Ibic0/Bb5JFDZ4bTI9lX
-boXKlI5KmBND2VdMSfbL7caBD81ljpf5xpcLI/xDEbFB/OOxQrlcGP4F49Ge2s1Q1NkVjv2eH9cP
-Vs9geW/6HGx2wP/8Fg462Z/5p1Ggpmw6Zz8bP8u8+lP1Is5vL8z+ffuFgcKI8/tBXIvzyjZa0vuk
-y/+SSTBdOLP4yBngH98nx4H/D9pxE6cIoc1nBVDQGvHZBmjOY+Mp9OGQ88ayA7Cgq0qHBoVwEftc
-6gi/hGDFumgxqvGHhYwva1wO3ZBpOD6Dvsrk/t4B06czjMdfHYr+WQiOzlNRip3YUpxhA69jFk2M
-QhUKW7qG039TkPjqFtg7fUQvCNGFP2+A0vUtrZq/vdV6GO2LwcHa5uJcBb34XNCMvEYr0xWJ7yw1
-alV6B33F1G1x5SK3EKrciRR49SzgZOH4jmwxGs7Ye2B7z96ePown9Hh+PwNosMgBdpc8jAPhV7O5
-DC0GbOaBbDnHYaetbhjEXi0YSdkTeeweR5/buJ7iIsZGIlvsyZgXbNnoAelIT0tv5KwU96bqI17z
-2wmwppGEGXgIHwGLLjLMwfRQdhRdtJ0baZjGte8p2vvDAyyTgHiEGjrzYwazH1VMn9ibHc6WPULP
-eHI4cCor59nLjwWyvh7DOlI3FxAj6XPtNKoTZ1pLB1wIAhG+jevzuIrGAnaOtscCETx4ald6ZB9O
-el0qRZO2qkiQ3Xi3Rgg+uC3Ltcry44dELlFfoNfenh4ZSShcJpf4p010V+s3Li1hiXtYtufGXRSI
-o1ZrzjzgaiaPqBQ81WnAz6t2P2DVakv59GbGl/smXw777/7l5oaNWMS/yk7oWo1qS1ytJO2uF9gp
-4Ksx6ZfafDrTmBiDSSRUaUmn/w1hE2lRXMVrbOXC06jNCkzx0LZ0CSMgmzem3Dd2yxub6A01+83W
-fXKbllIGFFzJ51W4W3pk7K+N/DTUqdakC+quk7IJ1MV1+hEmmqxcXrIzCeiZNj3gVVPTX+dMH99R
-899gzx/7pdIC6uNcgcgusRjs/mBHAsPYcHsURWzFfr9/ubluY8CEgOSfjG+po7afQgW8AXdnjKNG
-o9KJd92eaj7+kbvTftWiLXBMGzJkclJGDdMkqQ+DtCNTO0292B5qRsbReHZKUTlEp1GxT3PRjc1k
-qVznaNIUWbW2b71A7K1m1L60JpTi90jSdkEQ1Sxs5KzaN+qYMrva9vFyrXQ1M4POlF0EDb+Jt4yb
-cVP9PlWp+fpKdcqq7RRKCsD+TnPU15I7IsBk0P14f0w8+NLPByuMXRmH1/Qxfjsmlf9WqDXSGq4V
-Kk2vyVlIVfpUlVTpooOgj8qcXpDOdpVwpapNDr+S5xBd19TyxTfY8fjd6BSeZRYus1tt8aYKlypx
-GN4FrKuvdoK7mFoFEO//H2xPIBtiNTS9Oc7lGU1PdCIURrlhYJdKr+EC7epruigoF1gOzd3mVrtH
-h9R13+Jcd3hD3fZ1Xag4veMUyPIIIk2qOShf+cyZoL0zoT9lKjpFPtXFfDtK9k7X4khrTvTELj+q
-cblBUU0ungdpj2PuOrT3aP/AP+7tVSV5tnrtnRvxHavpn3ondTaV2p7CP/KBgd17tv9258Gefb3m
-A6n18oG3ufMyzTSude1zTGkhqqbrJZ0pufVY4JanfVVTQcnBJ9kyUyG1JFSiWCbMvWyttXZ1rt+0
-fvO6jesxDPkOltCi5Wzf3bN/V+8OWVJXSr3JxSSt7Uh1mrf2HfjQeavLvPW7Awd39B609si8pasc
-8ludaus6BXyCRZcWibMye2RILq+dgnv3x4GmqSg4FYW7OckxYq4PbhU/CEIFwtQUzEsyhc2yXHrH
-7JV6tX83fFK/ukFePdjbP3DgoFr/lrdsV/Sh/JC8bij6d5liwfrMCBgg8pl38qO5nPUWmPZn8vKW
-Mqb0e1iv1Al4M45q48tnp7dskkYL3LbeLcCOsFNbC5NyNZRTwXXbkq0K0C0/HwM948q/rtyhhm/+
-R6Zt9ITU8FXciFh0dR70MFLFND5u5fOnzfuMkzpfcSL7OmHH6Sl3vkJUvrhIwYLbNVEwP2awwBFC
-BFyoNv48mbAZlFWjzd0eUfqU7L5Zo9LIWk8OpADfX256+xMsD5R2Z8pcwgSXa1NWRXoMmCzNcGVW
-rEvfuPIcL6JWPcLlMe1TBAtj12i6OIS+BaG0t19TO6L6bJTSmbS6BNrl2lp12TZt7+0IltU83dIm
-Vdk+U+8BO59dnzF6QqyIgKEOhDdfcW8plhpuak1KN+vUiDn7l+NwGUCIffzX+W+5vNnTI6wQaUVX
-BK0cCbI9t/u7vTLnUyAYLYUWe1Gh2VC7oTAmc/OmojLpASYWF1Kgg3DlUS6n2lfMnE6E9gNf24cd
-4cHuxLX5q+8K3lfUJn9ewEwkKiIZEW+qC3hg2oW37gYeno/VEjyGv8AHUJJzFRqLMDeqC9SyF5yg
-6qllsIqx3pmTlpgGtWlNGQ//cf01pgxDRKlKFFFXbo617mhMzUFmKr6VymNr+0GrvtIJqwyznQOi
-wpxGt3fb3aosA16lLssu6Wh21XkJLCMc5naNLp1Vdp66oSBpcineV2uVyl5ABdXaQ+pYnOk7ea7k
-SdvtaJ162zRRb2x1a9Ov9cJGUdBYUIZZdGBUGTPHcNTd8Ea35xaDZ4eEoLt8Ulu5MLwMbj2aUz67
-0KpH9a9KHZRV9z3VgTx23aNlWjQNTyfEpV0FvKmru8pitkaq1JNdTUioNs9Zavzmitpg1s/v9RcH
-Gevpxe6N+y1r2pE3dowU7XspIj/SHZAMF8PHk2/YvlAEZfXfEO7AtU5jlANH6ktd77rDOFcRG3x7
-S4Mvn0nPZUy8NFF+6UvInEI1TARxcKdqMtrtFl+VH2MNlm3pIjUYj2pZ/Ka9/W8bg86yNMhbFtht
-BozJGVtMnrvVSKq/NkZJp7cVq8bV6eiM8TGI2SjGTBjfc9mg887x4x+FqEVe/seY5Qm6Wa0S99Ix
-2Qif+WiRAOx3FOtmCnj5jAshq3aOtx+GLsNAYYQwSq6AsTT8ODXTN4WOfZK3qs+qaW1M0kOj7MVA
-9yx0OOj+pFOwQcRKbWhuh9DFj+j0uG08RokDBzPl4jlLL3Pf7R/J5kNv5NKlMucc9BaLfMmd2MH8
-NWqlwAhshlN7wemNKezKqPNMZRlSNRt1W1jQ3xgAeFsDtu9VFGBbmv9KhZPlGnWp5YQW2FjjpPT8
-vQVQpw/7uhWYtMblumAMS0KBc/shodwri81LVdNTEJ+KbbueP4zWobP0fLvKilQ/uTGuTtZK4cL2
-YrUZ6hen26RaFem4XViMg4Y90URXpo0xl20xNTqcqk8KhAzWii6JMSalv0UZBi3ZQsG+fMYaCHPM
-11KS6QwIPrhVbXMogHEIqansh7/Twl6k93ZnctZ9cwgwUi9LNgPW7ocwWjfr1N+6eWVupbqIVPrL
-0MX6AAS5LM2TLQArZyU46F+en9U5k6qX0M7rNpmmCTlWSKEsfXZjYvVnkUZudCfUrNzUtL84HskL
-I9cnJ1JwZSrchRb9uyPmNNqV0aqLzuXTdcgCCncqHyq2n6eWV/EIWrp9DoBWA/PiqIzdpDT1aIPe
-6jipo9XGN0txvdKlj67AqskguRal3wMjmXzv6Uy+vCoN46dsCi6ob8VQML7XV8jl9FtciFQyrVp0
-DRVRMLOgL+oisVbVB2fC7nTOpeFU++0XJi9bpwtwGlGGZDgmBFnRY5XwgaA3O4P249786WyxkB+G
-VR3p7t6VKVsvfJguZhGbG8SmRiUS4TyOluknOKpd+ZTC+iplwwlau9N9Myj73wZnV9+OQbRr8Dqn
-mw35LZbitViS+qiS1hKZt8+WKxvXL5k+s8rOogHauMbWIuUIgO1cqcN/6W58Pynqhfo4DWKu7zuC
-n6WIZ4orcDXvfcEJgShaAolsqxzEmC/+Wn2Riw5iWDZEhkFsXbo7C6r4OapMqi82icPPr3O/5hmK
-CGAwasIMzRuDWVmP66qIL6VOzliFXlU5X2YoCRHayKJYW2E1hXSDqygruZGtpa+gWL143ip7ZRI3
-rDuFuTH9QA65zJ48XKz8YIZnxyQ3ki6mhwMusONsdCJ69bBwyf7MGVXcUrC3AyeBxDGvJknPDfj8
-2qKSVt02V5wCtxlWb5wolMPJXJI3L+8MJw+ls+UDebjQerIJTbtMsx9H5tVzLJ0fKuQzQzSihq8c
-sR7Md0CQBnealbkInSIemvZbkqVU+ApT2Gtf27gJM5VP3SU5eWP4jn3vYxUJDR6yL6H14mdvrfLl
-mG0cTu7IlkYKpSjWJvZgRELEcYAwBMkFGgn9R4FGNmVLQ/I3wxm91mpfZyF6Fy2kkXPAoNzEsARU
-fz5/ulKpgbJLGrLhgcvPpxrnp6hhMjAHbWIHmLrwzYJk1Y1L6yhUIeYqjvA7yF2sQ5fVLrMRWTeX
-+sDVUbK+8wFDXDb6yvlIUobki5t438aoYYdNKupkroGsdWW6Dqq/HyEgFwHX4nBMPbfW03ZfcEg2
-PGark1YH2krtxoiyg4cxYKp4CFXCNpUsfN6fsE2l26CX22pPsrJnmmi7upx98FSktfdstoRBJdOW
-Jk77yWcyQzknWdcFab1OKi0/I1zHnR6fkUn0ZYfEwA7PwFZpRqx6F9lhTbCEMjwq4D4PGxeUM0Vv
-DYqArf5wKQP7it22/TWrVzxytKLwJGi2g8ND9k6MJKVONeYaO58kcoNP67peqk5NjAblfH4PIvAP
-HFd71qaFSz+NSZnuxWyJssAOFEHYpHN7TuRhg7bDrUpQDbrVxnnnn2D+uH16s/Zg5Z6k/Aq/vLom
-lDNnvlKwOngyJSf+U3JfOptnetoNWwO0g2+7EdFX7UQspHO1k7HKqQvY02QfxEypzY7lJlgIS8ST
-s9/A2gQ1ifKvSFGcnVDZpfom/u3jY4Q58YrHxAD4Y54XfkpU0rrSO/bysUpm0YLzYcohfWv1IbRK
-H3mPTtUerv1E2VR6cTPbVzn86MG3yNDclx0sFkqF4+UkJ0luS5eyg+7iiXJh1bEf5byu9KDkW/aM
-jOCNOI1Ye3sZidfcEFdXiVjgCluFfTCj/oUwNPvWlCXqR2AvSXuxN1dXw+Z5WbWzQrDw+JmEhM1S
-zJxq/xFT5CeI9exQxdyq3KKEH2/1xWh0cfvhtcCps8IXCHj1VfrcZ68hrtFL5vrFpAe77kQucdyv
-aYFW0unnjlXpSN1MfqgdHSRY9iudi5O2GayeErUnyIOChghfd+T96FeRIw9iXTQJRxcTuYutCXJH
-YJgkcBbSb46jCMmdMw0R4L1Ylf01jow3TPkRMbX1yoI6G8vHNDEGRmri1Vp3jAUQwei7lbd9ZfLT
-efjeCBYYLXGh8LlpDOIFpzdv+TuWTtAev3hvFbobLQt+psZBe9usF6Bf80JdAfqIfLjJrv1J5eTD
-wrihAlJoruOI6BYxzo0btrvTVJMi03Lmge5BhSa+efZdpYxqPTSiuRLBR4eRFtjVSYFFw2UKfPHh
-+wlpyOlgXI3HxUTTXQfP7BiGZi/UyW0zMwfmAQUg5LYtJjBCv/I1+vPbsMVx4z5lkiAAgJuYWCq2
-VUbUimEyAEPdfZtcgBf6GABFl8qVOTmpxpUJn8sXVCxFm0krnJSOVBEzpeh0xF0cRLs8YSEmzPMO
-5TnYXQG165dhwEL/6Er+eqL5BWddz43DlVslSKG54PnZxgWplj+DsZ3L8/hMbD+n9UU6iVYmhuMF
-oq8dKJ/MFDmuoZ4gCUSnsrkcxQr/IUis4sT8JRq/OcY31vrDCgaZNWG9iBVarhC9Z0dLXfZ1rYU3
-sxXeOZmNuKxiLQg/lp78N7YoTmSkwqYM7DhvXc0NPqGKHLlTaUXBf6/Z/I3z6fi/O5/Yc3VuGVpl
-UbpLvH7dXqEVuWRrV1Puo3rrqwV9qN8F8zSbb3iM7vgFiplQMs8cbswoVmgSY+EN58B8mQdVT1QN
-kdo8LATmxhrsMSOKhkbdxLp2VH1Tlta+qkzOgMERRO5SFTcqbijF202pnFXUikj7o6sTbuxCsGOt
-a0uSuBcdAiHlT+PkFJdaVJ1IZgQMyaWeOD8CFF/Mh7L0mSVP4m3U7sR0xxBhSJED7q27cvGaMhBu
-XGtWHkmJk4QdMCVQiaM/p3SNSA4jv0qMBeJL5T69KMCxG7MV7LUhyIlIwEJKCbKswkq0Mdp5MYPu
-k4/3Z8rJ3eXyyKHMsYOYzVvCMCDnP3O1ye6OjtAxEA1okwwfBJRfPllAAeEDkfj2O6p8y1bM2LDf
-wDLzdAVafuKDUqbYc4LDrf5A4VS5cKp/dPBkpjCiwn++65/HLwFPOHtOuTIdlV/+vG0UTqo+qPvp
-EOjp4lhMKqfMqESQGxwE9vgg/FrIo12hPkB9hwQgFxW/75SKbvxnzwFky5n0MG5EphjQAPaT+d0g
-AWwcq6MnVQE2OB8swZZw5bweHwaivR0o9OaHQlYRvrc9J9aQNqmt92kO4U9Q5OrjYuZEBvv37cMN
-NUFSHBX4z5rTmeKaw6X3uuH/weGhtcZkJw4IImh0EHm15TZlLj6c3FUsjI6UPu48kuTydKvGUFPR
-xGYHnCSJm3b95Fi8DHui/w4ZygqoNsolrTJOIU6nmL58smji81vDEXv+4BmwjfeVtAfZdiKaL5Oc
-1p/cmEqlVADuzSKxxkaRmCxwKJW2RRkE3sZmfTxUgqhVULTdxEBlbpZCaiUxxM4NOBy8itGdVSYo
-l1PMyjixafNtKjsVgmhh9pgjNlbd47dcT2bQwhAwl7Efv9ven8tkRrz2fSCEs6UM6EhDJW+95m48
-3mtsYhccqx3RcWgnFnnwlue5sNrln69ayb9UnUrlbVbFju320N6ew6p2ZNVp650RxF9bktuyaMPA
-AxSnqteRzMKTpkso1NEVfWUutiavJErGgHlUcB5tOdJHGnOLq6HHqUtTIqmHJ7CDXQbX1Qci2s8q
-mkFI3Fv7wgkplqIQDWsn34r1Cocikc57cVT4TpHlOvczS4WEn/0e8dYgThVw6uO7z3Md3NZ7pLJK
-tNR+OVcWJh6tfZ+I9dGCohsLQ1P3PaCS+vYY6P0N5bzi4XBPwdNOSX238H6C/aqOyuaHZeYrLnWs
-G7z1Bd/45hd83RtccHJ9xx7Na2+2F7e/qAUF8JmEBsha7Q1atTWQJCQB1uOZoOR1DspK57l2N3QA
-n4VMpPhrkYix16JcIkoeykvIOMhYf7jj3Y14w1enLD+MewtCznDHC/O2PUich/2mgguz/WHBG60A
-xXQlEjbn4rPoiLaz9YVI42PiLV1Db9a92Yk9rbGxqpZ1F3NAyU/ykj2DsscBtVo1OJCLClnp3HL1
-Th2L0aNFfHsquabNmYeLmdUdpLG7LNY0BtPIuv6t/AStFToDeHFDUM59aw36uDUNBLY6Xam2ZO8E
-rTU+f1XtzteTw2tiofp87J7sBNKMMtbKI23qL+AxzVVs379J2BfZLzJWpGBdfPjSjKhi5QO4rQ3V
-XMhsbqEULinotaMV+o27843aI0nEIPw+Y6ltfL5MiFJdSYcAA+8KB/Gkz7ICnrxSD1yF7Xd2pVIW
-+ZTTOu3Qks7qZRbMryFwzINcscwvayfSquqmXRTdcYA5ca44+0kaUBuwpGHmjDdLvLqe1dsxnAA1
-zPFIIVwL+gWnZLgwD986WSHGgcJNEO1jtC8y7hj3NVFGZKw+EhcsFc7NmDwSNIJKr9uFeu2Nasw8
-cPLDY61BG1K+Gjg0FDTVMNEW4VUwKTNlTNnFeP9ouUC/t3mrxFZtCetGPoGhXvl/2Xv35qiuK2/4
-f32KU6BUn2OrhS4YY1xUws0R7xijF+FgBhgipAbpQVIr3S1AiUkJLDuKkcc43GRbEJhggx2SCJAN
-jGGmivkm+ZNuVT0f4d3rsvdee599Trcw9sw7M6kkwOlz9n2v+/qt6/hAIq5lw6iFouRzXaupDtjJ
-Kg8mYWxrryvVb296Bh0zwRXiHR/Mb4oalzH7BjgMaSWmjBYCj/zQqGaoGBGfhyxSXZgEIT7AFDX7
-eGV26TAEPH/4hXFWqlsg+NtLnSO18TE2aBK2EVa+cOs3gxbyMZo/tJvPINen8i1iBi5mvGpwewL+
-zP3rjUeLwCMgSwpI/9JCY+FM/fyC0MT/Bse9Qx30v6DJ0q4lLjdKNbYaj4vL5qCyye1yoLHi7f07
-1WYTrJZOezWQQxvW/8eVDes7DIwW5f0SjXGAn/BSYmqsQNsAzjw/E6UMOlNQKK67s8u9tce6REgD
-Q6Z3/rwyODkyOlRVd+2NSnm87+TEcOyFiPnBm8e6OrdPjr5j6bjT7YHhslqU0iHz2jo1984uDOAU
-xjr41QY3uJVKvVmkAAbVD6C+qZ+SrNfbAQIWgeSYbR3YNVgbgQKhEL8VBwDnXhINGTJsWsH+NmB3
-ouXuDcwsMrDjdKlx2kLefLoVGvuKsA0A34hz9i9YfHONKkaIatQIqv6mZPmA0tJwPCODCOK+7L4s
-8nR0r47LId5TOmaKzCN4HsUY3Kh/cZ2K2+KtkLVlIGoAXM0dUJWgfvmmPrmUwQDgOnoNUDC7rIjl
-OcAc8G5uovfIoPDlbRC/9JJY/HUB0EB5QU8ORuK0u0oBYdiqvvoro+ODlWn6d+e+cuW4uhJbFDNy
-rrMb+OQg5m2KGBZtI8C3vbqhCzBMnOu/ujgXmzn52Xzj7J2ofxusYnfPK7/tfqXrJ5ZKCPJgEPp4
-y5Xo/PGsOQYXnzTen6GtJHye725CsNalxyhyYglmoCeyLrlJYgMDFE/PHGCPtokrYyAAF9WQKE+f
-esd8YkKV0yAMHv229Z4gtPPcnOIg6rVPoFiAgQB4resnXDdJ20+h5vrXT5BCM4qArGzy0kuEjabE
-+FmIACKcNQIeeTSrxq6evfSSCdq4OWvmHzeW5qkePCDMCEcVWeTUuK7O2IHag18w4IQFVoGJXmcw
-LTVpEgbV5IrFk3hAiwBMs878S1FHQsC3WEKSUTA3W+RNirfv7E8Y/FIthwGYoV6At0KllodaI6GG
-kEIo7WbuOufKA/ExIUSLd9AGbeHiCXlI7q4GipR26qwSAfsGJxBVYV8+UTaojD5J9tvpa9pOX7Ad
-wROHBidTo3ljrFyuxJaQKOoxXBtRrXR1vpaYz/qaftZXwpLz4juKf4AugXf29mi7JDbHj6TFFDR/
-w8l9Fc+uJnyJzSJ/0l/pce0anYjpYYdlzjiIdfbffpuJp7j5C6+77FtVl305XfZ5XVKbls+nsqVa
-PU3mtZd4oElmU32tNdWXaiqgq6akFrFfY3qng5OBc5H1cV/ex33i47UGrNRiSjnQngLchfA0Lt0F
-UmRwSLcNDMBvGrAJgiMDucgQtNPCJlio0qw7rRvqa95Q+FI7WVJmVIHVkkMOLbUdSc7H3lKnkcMQ
-uyRzvQn/BcgwwY1ijjnmOzAEpkYz1cbnGDpD3eZCqnxq4mGutLAfBkoyazu4mb6mzTTfDDOiwHKK
-0Ya2wowCPu1ZH/gSBtiznrchxekEX2Q8W70LvDX/8cDlqz6XaZm2rMthVS1TlaxGIG5wH0ZHeN36
-2HuBd/pcQwIgCi0zgs/TByzfNxZnDWApwghF8U8kwPdPfGyBg4gjocQTwLVLIj9W6t6fQaDaJG2Z
-CIwcFU51TBdkrDHXb9oEhQl2lasMaRYznlhkx4eVPfklrKEkQcGdlwanamU0LMZsVMWyfWx5pjRx
-9ZqETlL/GS5Vj6vWB6Cow9BULZZIFz6ghTToUQnA3kSrct3rNJ6r2BqsDLF6FHUJ3tBfrmJ1X7cJ
-v/2C3JZCtgojsEr1QeDbceLVHpRyFe9IbWsK/BpYgwt/7bSGleqeLZ1R/y2kALDN+jNGIiDzIUii
-6ogfobedcRM1PWTt2M5AY8x+pEEMBe4iAAPZBjzbPfXOhqPzMHordONHaFW9twAJZxLj6OoTHWdP
-9iYclbpVj4SRiK/BHBYre7i0jrPGG9dnO3Q4D7i/AiBfAjh86eKzf3sM4nfs4zUlBuzrqyCkuTks
-UbPz4k65YHx+tCgxx07qPASsE5yk+1Jbx6Wnm/QlN7qQagfOfOvt6NNRaBHcHO0mzqlB+DmKvaGa
-ysL6TTYTsDgCCKQ6VdcWkFpR1jqcwnvz6ZVQPKmVW+rCgqYX4k11bltfCH3KZTsnsR0JV4T7+rPf
-RO9s7ux8PdqP/78P/78P/x/M7ZsJH/PdAqwtuOPIU4BFSC9dJ0wodfwDZSKov4HRY1jdwZwjDSDD
-pxUBqxQ1WFm4xDhk1qw0GxEGLIALn7tpNsAIO2q9RX8Ot5BFzdcClLjPOwpss1Ed0ZQeLwJZd5Er
-Z10ANnIWXVcsMQOYLhZnCyEq6x8uEMblpWsIEIQfq3VDoFg2GgFe7K3zITB2QoY3PmSUSP5wE4nL
-HEBUqwVZI5ElGTSOvT8QaXtpjsFlISMEY3k6+C2EbgLwSgA3jTzQbwb7q1+/CTKpb1gHMvb5I2xH
-UcgD//ePF+YPYeaJRd5TezGu9oIApR4vIoLrmdn6V0sd6opdX3nvKuyxZEwarHUvbeJm5Jls+s/A
-tOVX9YFmd7Z3GkAssL9H+jSkxYSM8yB8+styN0VPRraQI9E9ZUgbojfG84IuQURi3xAZcqHVqUlH
-uCCEtfn6hb+kLpwnr3jDWYuAlFaAkY2mJo+XE6xIereWBf4+er3vfBe6894QBkq1SNzEtd6Wq/31
-x4yw7MuMnM/4gtYrr+GlVOfCO+oXBXq0gCNXqqu0uIFFs2URrgXbrGExtur74pzS0hqfoTl+5YO7
-sDqqv5ll7aa5cgc8SNq71PjX83CvwazpBI6cux11jk0cj8xO3yTQ4Rsp8yiac21qAEBMiPq9ahl5
-aFB/4RtFZiGOAbxyTeR4uSzUQtgKrLr/bJlL6LKzTl1i0ycYSj+fR71VrrpTcpRc72A/VXcjLQii
-bdVEYXLoJHMBjn4kqojTUwcYrdzsASUPny4A8Veol3zxjL+GctNh9HsHKxC9AMwV1lKHf1J2IUDc
-Q31EyFuLXE38xCsbEwv0pg8CNCFahHOB30Lqg3Op0V4Ntm0LKE28AmNNrswx+X6IGaoAtXjlvDHl
-igUnPGQsHLJy9iaecWpWFD0wbKjANZ+hZgejyTJ7WmZnAVEihi/x90avw8vRlsqxKQBXq0aFdVgO
-TpHCNWsiSNuK1nR2dqYO1BouEv7JeTVEk+uZcUhm/ZWh+Nl5HVFlcOjhsDSbrpOEkj5vsXM4gXcA
-ih5Z29kTZy6tFQwNiv0MV2knoO5XiftpwIoUHFmq/va+ASSinQOQGxlv270riXShZXX6MmIy9NXX
-GOiMg1GrTK9Dm6NjB9o6WNtWnpxuIkP628Xg6K8abHS32jydOnsfCVPReN4XIrqaSjHs8KCTMOAJ
-tAj448r7UrWtduNAm0nNJjPQneTWwaHjU5PC8KEn/nJUUDM6XnC7Sr2uuw+8vmdqYvfxFgTxytRE
-sXzcl8H7SxMtaQMEy1ecVK+DP95rRR3MFkZQw/yiTsVy5bdvThzXCJHOPiuOQ/vMsj1m6mHi9+0U
-kVRMtv71+269nmXhgC6Q3Yj8URfrM+eBJ5nQ9/sY56nJuCbJrmkExB410u2l6pA/0sgx4QhIi4TH
-71ILR+zWUBcaU/S9MzHQMBK/1AEHZFR1td0MZXfxiJzrrCgZ/jRdJXOOSSQCYw65mveUy7W2pjhM
-1EJCBs1ga6Caq6delHELDWrn0WR1xyn/3FBPBRppb89Bdov3wyIgKTp4oruz66CXti28Mpjyg40V
-3xwFXJYxapk6w18QA+bN0uBRaa2Vq8kv+1HU2VPzmpCTDDRv0EFT4EqQIt4JQww4a8LbbsBJZBoG
-SJzIiJ/de6J5Av4bjtSHGD37obpLGHG05ie/Pdq1hlg2iPxXH4JuQPCuz+7ddmM414I5CiKrrCxC
-shb3hMI4WLaXbAkiqCnyIYar2yAq0PespMDx16EgJkUqB8pTkMecOuNp8NJBF630+2CVtsPqpqFK
-C2vcvLtaVBzH7SkchOm0F8hbmnkIa/4BDHkN5ZwP7NyN54GwY8GOBf9SHVsPoQRbWu2JNV2JgTRd
-1++LAtt8bfNvslxESGQfHJ1wE2LkHCZoDmkxosMl5IeNmVj/2rgC+l59+Xfpn7zYQe+FJElBwblE
-rha1T6RwzLJmO5RDs1o5KUPJ63REHASBEOxUCyQ8cGq8xkNuZic2VcdBI3410ydK+uLA1JyoU03s
-wJBK0fVk8QWpzSq+1iIHnP2T85a/YsA06btoKz0LUfAo1RJmfcAIb+mNC14MDHDv3sNKLu7fstcC
-GQOOcXfBhR8ouIOM127dsH4taoTXvki0JK91Zojf1qaMQspdb2ZPZRJQ11gSU+dIcCrvBPnWiOVb
-vz8DooYa7sCON9+AyaIerOi0nmlMZN9Yj0k56Gx7Xiri4lQ5150XDkYSJqr5RxBwNDAgpbRK0lt6
-UaS3lOSAUZ82CpWa4/ade3BbrN5Oxnxmg342V4vsER1CHvsVfFe1z6X/XtD2DYe2T03teXZvOGmy
-S8NB2p4EAT7/80m7T9iHXcL+Y5P1000PJh5CCScl9GIKx/QlRvjiJ3t37Or/CYZW/mEGfYvS3IUn
-F5vpMKq5o6Nxsp2vmatPm5j+bDKzNPkZxaw0dlSpxmnBUKcE+a+ZM9w/wOBKuBVpCVu2vAphij9L
-fGjjnJHsmt45cYKNOp27pnlYna2P67lGF2jQ8/rDhkcZoFAetrGYVcZR9QYQVGpsK77VA3rzADHd
-I0wnlqUGv6+2DMgGKihER97VmQqafUItb4pIfvYNIOULjR2s96zwfPHYDxyQGjpnIKoLjWu7OX3F
-W6TRXkvmjOVYwozVKxYYcLP+PVxkbrGJrztax2zIv05W5tneEDYSAwMApk6mFSBEYOdKjqDkmIy1
-9zojK7m2ySxdfPbvVGEaYhAyjaQtrjOcIiaAPrAqVVNy9989SJYUQwbpOrMcGFHsvupvUZtEDdox
-UZ2qlIrGHvYbD/Eji014djRBWyCbbWetNB7h/yMfUS+UhmplRXQyrHAMCfZutHuqVnxLp44JoEx9
-mPxLBse8VWJNZjXr4XE9RfKYxmDnQ9Aplsb1afBZBcvsaWfOOghNuXebIOuFb1QgZEp/bWo7FJlA
-IpMWe7wNM9YcLNLnkRkjKVVraQLWCua5ajVBROwmh6EyFBBiXehTkSlbGXqDYYuzCLPqVoy9ydvq
-jSQ4mR2/mlI9x7rDDtMYpE+2goyXWe6lvfomFupFQxkddn9B3sBasISGaOZCXxW7XTY8nN8YD1o3
-JpmUadCN/8bHiGeO4yS9hP6q887C06qNo31frzkY9idKJwvWAKMah1Sxrtejdkok64W/vfxyHvwk
-7BsY4gFfTJ07uR+qvw4agwShhpyJ0ELA6IrbS4BtQN4mM9AgpGCtPCkadfL1pRSotF9LIpA8cKar
-pqKwbkBkj0zXStWCHGigtEgactDNAMy0HY1PwrbsKY3nTb4F5MRAtYdm+CW9Ar/Eh0WQpS2arZot
-WMKw10w5GbzCrVdScPGRsxUvvcUufWmO7thstJjp/j3xmzVbKugSKLcgF4qrki92BjG5Vj6fTUEq
-3/by4iH98CpHIhF7ckCZQba7+9AUWf76iYlzFMiRCWNycGsU30DgIbN3n93/Zh07FsF1Pn++fu62
-I8MYjkRriv681rkRxK0oZeBEqVJVbWzOBr9Y88vKLyfWwPWqjQLqLYBcAhncDpWp4biPK85amFb/
-Ke7aVRwejvr6No2Pb6qqe2i+bkuRGRzzlrExgM+LUy7JDhxfRxQH8u4Bbw9A9jTmHufbJ0kSBPfL
-u9GeLzP/dvuOz9ZuemalAnkRyMXKp2BTJrqPd6Oym2jJGmpuSLPwl1UH2Wj3KFzi2BXPKXrlAphH
-nApBVL2uqL3b6VO8amNUhmjTsthspfeWxaZsua+ZMOWPv3XJytVVfjghK1iry8AombAljQDgFXqg
-guga4nzWnoMMRE8piD6fGFetZQhy+ofnEeVso54wRz+QOEcjZoGO/xEW6SIBxKKTd5HjtBn0HYD2
-tjovqC9Xn9iaxYTb8tjUvQBu8/XvKFFVB5cFMRXBF3ttlgoNohEP8wwwKJdV6MYjDNLi0mZQCZC1
-XYOrAlkSf7uJLpOr1hhICESBdPgfTnhtR6mP7wizF0BZVdxlK/xiDn4Slng1K+KXSeDFNl+ExNui
-fEsu9oBsiwPRh/G/t4z7ynPJuM7KpeRbS5n+S4i4zmBfhHhb/2pm5dwSeCOvLje+nIuODp6A0GQI
-loq7Nzx90Nvz9MH6jU8fbFifRC1YYmyoFcX8Yfh0wPqxZXISA9IDPp8jG9YDeRUhXpBDqR4WK6XJ
-sUF1cAoHq+AuKSSt8PYjMHKs+KX+ZkoXQN50V1eALzVj6zriLLSRUTNObgiNOuVKcK4xqgzNjzgp
-Dfj7syF3uM/NjRzqQTxJ/5xrZsgmj+7AfErpWEkh+URb1mI4Uzq1yzV+6i0B4hbn0DyLkJeudJlX
-LChzGM3F5JZuoAz3FS6w3ROl7ZXRE6WofuGu9tSjxRE1QvmVzoi++jhYRBGVLcouwLPBYXrDFtBc
-Hyo4mqmi0W+Ux4ZLFZQWC9xMwUGzG27ZWTXciqWxmRvWw16vlI5xqUC4Bf2V8qS6WNoKXej7h21v
-bzo4UD5aOzlYKR00NdR0bN/BbVOVCpTDJjX24I5Tk2NKaq0cBID6CIP+IlqAaiEqYryoWYQcW1Ro
-KVXT6v4ESnBXrYdbTaaTm08yNL8fdZlXcSaMA6CQZIxZ34Jhe/bTkbeMJ8lY4h/o2HYbRguxtbak
-AxeEELGznlVDMRqTUuPUddZLrjrtsE7Rk0pTLiWr0x7BkfACFEbtdMwJFcmSDDjESCBwsz+DkpVM
-FT60YwGtwmkiZfQzqgB1cXauvngmBaucJmJCzxqlDAHhghBUuaOrYKFJtZcnI8kDAbQUQQMrhJeC
-4sbdUrxyhxNhP4MVlkpeIOmjM45u2PKG2GDXFrfEHSBBqQcLEKacpoGV9xx8Jry3tf1Q70L1JqaM
-UBaSHshquV4Z7TyxHrKwUjEj2QrV0MhxF/OyuK08zn91cjvyq9hS3WLVWCcVLTH4A3jlUlGMIlDo
-VKc4O8VR1Kv9hURxJlXV1GnE5vNQG7yqrXzqpMzQ13xHMr9GuHX1qUydASHs1Vb6gwQBmCB2B5GA
-Tkpfkq5Na46AX6ArUIlTZr5rm/ZMKp+LQ3ZkFCEedCdPzE0/83oIlNV0yJxkA3cQFMaj/7FL3RhF
-NHwuksyKsxKJkdGz90xNgPWayq2WJwdKFaUmKRlz16C68INjaDHAguHmoMdwcBMZIRVQqJtN2AlO
-1RjouI4i8bW5/Jl15dN6sgVsh9cD4r0xrKFotJpL7tfMIWaB1DL3eqs35W3eHKDP5oB6FBgjyfDo
-wVkJchxMEvzwC6c3e+03W0rq/2etEgfLUFscGE5nZyezHkzzy4pPWON0w4CKNnJicypqwnnfISmb
-DT1x2xS0Y3P0qri6JvsOeQ9X+GQku2ePFuuPblgwPoITsK1K4uIlIRWcFwcGT9iqSS/oGuF2uuhn
-z8emxGXLEIAYpZgvlHMKAzaygCcmq11h3dR5zBY9sXFpwRDMdNcB3TFbWc3qn3oVFYifG/271Xq3
-rF+FkuhiyASafz+VtkZoQd3PW/XWRD9z1txBX7dI5ZGfR5fsd8srF26vzKIMBlgHYBafUws3GxWL
-mKVfnlBHGInu5euN2UWT22ygAQRgEAI5oanbKTEt8ENjr0YtBSDpEu5O/vvcfF31QVADSThTG/Fk
-LxPmprAI6BIe96/HmvtCqN3idcKJMjY6SL7VhAFlaZCbIWlKDVrOHuFhvp0LIZP+eLm7jkGDN/n7
-GjS4mf/ZBg29CD+QQYOb/08zaGh6ZbY0YIhwuQAlpLipsNqTZvEPPGEDfkwp4KmAwq/C9jmrofFR
-0ObogpAyijtOlZR8pL7pL4+NDk1HW6cnByF9c2DvlqgoWX/f6PAw2GhJJJGKpEjopuQJncPZQrKz
-XRam4LripUPrFm+z+u6QTyC9335qqGDGdQ6vQeyuEJY7ka3LeWQTf80C1z1buguwGC/KwsQ9elYm
-N40FE5g9stWKaWmYs6BlBYf0RnEejmtuuLTsAu1gXPXdhwFrROH1H9V0VWhy1FZjzArM0DVftWQt
-+c+yCIW36AVageDcu0lC6iB6+AertOB5liX33v6vdel/iHUpDFDxQqxMAZNIM4LR1CyUZwbi5Ar/
-BbM5/0XNRM3W5H8tR9/bcpQJEtf4dMbEWy191Th39cVaj4y1SMo4/2UsR0byM2UQZBmHfMtRmGz8
-/9KC1FSKIVNSlq0jeX4bU9OefyxjU3NB7sezOmWK/Y2zf4E8S4rgz8SghBTLM3eoluCsve6U7BWQ
-/Dm+7ccQ/TMyrFYh2j3/ec8O48PvmmXkrOq64D6lT+Tp5wrZaamzHyB852VdqrL+1cX675djbQV9
-dk+pNL/n4GbXfk6hPVjLDV8y7u+EYF99xFOd0xiIft/uQYiyXax83BXA3PNJ3/AZFWFCLZ1RDlVp
-xTrD/TSDWHADNf3AqFW41C31CYU1tGXIoLRYB46Uy2OH4nQESRHOfSxvHU/Lu3lqRcgS70yikIXe
-4cV1hKWOF0VOtSjmHIPJSvlY1dpPjQVVP8+3oipB5lhlcLzqmlFtm2khMfNI4UfNkDqo5WZHiSuA
-t7CL1F7mHjp3uqVNdL7waE9rQEOW6pSPp5wr2WcELPKL1xvXZxivOIqx/sIPXfNSl7UgMwbV/Prw
-YrRGDhSoWV6tCNf3QWf90Xzjs4s/XUOGk4W5dWR8hcBnLLT1nU2ei8CfW//ioVIBv4EGUpDaHr6y
-wdUOFAvgCVFihY/LzBiPOVDMhC2u5T5YkVgI8pCzVz+7YLxI1EsKQYHyM2ySJSD4gswCmXxXAdhV
-wyUhZrpOj1o2RdoQkg/WT0kwQl1BJAPpSzq7ADkgBJNnEWTp4MKy5UFls9QEchJVXb1w3WKcz5us
-kmAWvOA26r4JN85/Re6U8iBY23QLvMCjE25bpx2ohp0To7XRwbHRX6eY+baRstJzMhLbskHHxeA9
-0TG9AQYzC2rLV32jjc39yCfgILs1Id8BoRORYWzHnN8kmIk3KGtPkPMHPXc3uBsw3p8+kRxhrXst
-AQudrf+ruoUka8j7ztcwhenlEw/fiNIa4w8B0dP9R595iCBEsSE4qWB5WiKuSq/reKt7elWnDPFa
-O0Xl05LS4EQ1s4TodnWIy8f2lKpTYyAu7C9VM825W4aHi3gOiluq1dL4kbFpdEqGmpU2qbzemZNu
-LZ9Sfau1Pxk7NrwXxJV+OREb6sllstBLZqs6QX7Ow8bXTyKXqpqSmHm0MlnT4QzaHWNHVFBr+lYZ
-/vL/TkHyWHlChOo2syFmH7XGrTkAVYe5XgXc9oCkHTssp3FrFuD6WrQkPueZOd3CxYqxcTBOt9p8
-ssprSBfPvU7eOJJU/mlmNQiXFIDZq9hfrj6XYqApAlZOb54Wlqm9ZkbjoyNUmEIM8nRAwGW8XV0q
-SKurScB8EtZXHQGgCa9qKS5/VSrlpeWUyg0zD96EXMfpf7rFJee8vEhbS7NuXoyV5e+Xzv83+C/j
-fKQRQ6zScWNp5bP5pw8kpsLTB2AZ+hIrBQGqSGVqojo5OFSK6/cpoOrDm/Xrc+rFhA1MRplBeDTN
-mtTufDXX+PZidsFlwpp7+qBx7Q4HZKl7r+tQ6E78PmKG08WKbA+5cptSiv4MEA1Cm7q8XP/wPNR0
-eaZGDYoC54IjGKOaNhT2uDbHaLgYSHIWC8RBg1z9GiPPZdSYW8Xkv80Z0VyDzHrbRkpDx8krpkjh
-zwptnMCEDl0b7SWSmHYNToweVeTn7cqYeLq3ND65dbDmPemvdndE3BaAONSg1Blk0Cdtbe2CzvRX
-SkdLqitCQweiU2hrswZIIAbWYzxOJM1SchDyQKNSQ3XJWtwi+KNi3QWlVvxicEwpBnHhwG+6Th+K
-DsgrdCj6TffpQlQ8GkKXsZAyHRGMrqjBXyJAgvGAjk87E+uvlE9NxwfeKtU6+2q1yX2lI3tKvwKR
-61B7xZ9mO2iq+Kp4Da1lJJKop9ScqHeN5eeKEyX1cSr5bhL8m8Nq0ZTsUtVN20fbBodGIMN2e+no
-oJJq5Lvp3Pn2Sif2jSUGgvWY1bz1VNZGe98ciLo7Cer556O1vqkjUb8i1lXMxNI/gqD73hm8rEuf
-SwwOGj8Olz10/Wqfa+pgqjYqIJWXhqYUE5lWQ6qVh8pjenL+c2CS6vW9Y9XunjQaNZvDuhMlmd+E
-gvP/vED1BeIxRr0pMj5R5/+plicSJq84qfWN5Tko6IM2oKufoNmIIozIrANk5r0vlN71ibAxa5NX
-O6qiB+CQ7R0dL+0+erRagp1+uzb0Vvlk597y2xOjp+CXAcImwA1vn6rAPOX1BB3rpzUCT6qB8Nde
-UQIsr4V33DZtImd3DO0k/K5iorWRMgas/nzH3oJ+Cl2XUSxe34XIX/gUQC2QdYd/hgjRLcfgiqrW
-9mKQ8MCUWkQldPFqFuzWom0VP+tTrapF7lR3PC7gkcSrXimPgXYyUVa3WD1LZYXyzcKu22gIVQT3
-gDbVjVGS+mR5okrO4HbYvlCpkYobSLBzd+dATa3S+B4cVIyNytbo11iRgQMIBKXpAOydogSJjB7m
-PlUnuHJ7yzsmhuPEcUrDb9vGyjBKvk7iN+zb/grTKB/5P7rkpFlK/RC7ezdiaADABSj+P/AoUDKd
-aAbE4ahvpX3qrd1v7Xh3nM9XUTGKaomrdKjRjJdrSNnbpB1+FO35eyvT/fCyJeGq4U6+O2qtFPE/
-xC0k2f3x+wU7UO60OKbIm2VVooWYmhgcU9syPF0concYwcp+gdaKE1WSIXkcPK/hMQlqDMNW16MZ
-su3wWM401PdiCsNjaDtkvPd/GlGXsrpp3bpC7vfFqjry46WCR6hOdHf3BkoH5KDyE0IP1RJyPyqg
-ki7IbtTcRG8Ka8ZYWFNp7WsoKghyoR5pYezZdx8prsrF2EwpvXkR+UxItGRdJtPysote9/HjxqXH
-6sc1VgA0o9e26o/nBRBR/zY0xrtFBQjnicjx3kppbGz0FGUiLJznfAK0tiwgHYdytPUvl8GSYmzr
-0qCCBP3aAlb7dJkFWG2GUPaBooSND+ZjtpbbBV9ZuNQ4d5UKmaolvzQrkMcxanNpDh7Wzzw2OjLC
-hU9VNTgWUnthUsWzJSQuuM3dWgBoH5r0cxk8WQHOOY0ZLaf4vnt5+VddHcIxpnLzLZdPGpr0SttA
-C63dChqGdye0dR9XZEirr4HVEhaSt1nf9Ktu+LclVZwCwonPXU9X63BvD+unQ5PaXO+YO98OFdOI
-Ajf1oboDqfOlDrZzvjRKteO7tuCV6tYFzlNBqMR2NSzKpJrN4rN7dzapic4qBS5MQrGM5Ofnn937
-in9nAo3QKXZ2amHU9ecl8XaFrcKSrPUktjalImJQLBcbiAC8Ty1/tHHXVrI1c8HsRcD+7ulSEpgo
-ow6Mv6ep7DNsRJ+esOzTI4Sf7leseNMTEn96uuQLzycA9bwICajHiEA9LAP1pIWgWrk2OMYcvH1o
-zAIDsSDBjw6MlSn1RjXWyVpXGv7HfI9jETLVUQ8KTa88649pcIx2NOpyfwFZy6AfTR11pTVA5Tlw
-KNrY/VqPRu46OQJhkDHhBUtvA0piE1XcxBia6oi6OrBNxvlx6zep90Ho6EoXCcIZduI5EO1MiKhR
-WuaXN8uCGlRxC38A4KN4Y/RS1N3Vs57/QGmiNlIpn4Rqg+XikdFjhVRJDCEaqhHkio09rtxoblpv
-EpEtiKkcoMk+faDj2m7OPn3AIPHqEfC7c3PqH08fxI1L84qJJhGfhiIfB08+CNX2iVc+/n39zsOn
-D5RohqGxCXDG3n/YCjx3Zf6fQTiBiOuFzxmYPn6lW90qLIkNogDi/tfP/rXxYNaxOMkFHatF6iO7
-hDGuYXVcrQiRIHwvsTIZnl0EoGJMKm4IOCP8Jpsaw6kWx0erzKxMg0DK1hHVx29InmwKBijugRXs
-XiO5bqBvS7HnlQ1R/c7ys3tLjdm7uF1n7/wYARhBlRdDH6ojgzAoSAo15FnUBoLi38twYJZYmDO1
-rXXxiVR12L69e/sHKB2OwB2vQW3JbxRf0bmekA8738FuS8Xznj6AyCSO0v/sz1DkQkl1Pb2KPTAI
-v5MKKkyYcB5xfBS9/nsHFZKmzhNcUQLqhUXmrhjQAHgVLjN++oAaiygN11T+ned6VSj38b169s2d
-xo0l3kK0hSJcM/u8nGVpPzk4URsYGXR01JDQRkNFoc1+4kpu/ApLbp17y29CbLovw8kOucJOhnph
-ZJ1LCzpkJUsAlidFiU03lpxJ4nRcccBIrDAceipWoanw6q2GbCAkzba+Mu5QWhZ0nU8Tb5e8hqlN
-EhO1gJgp+fHCBpPYVnncCkYIbG0+PBNrcdQzkgL8ga7ia4PFo4d+s2H96faCpJ808uKRweHiUbam
-IsYKt6wr8hwrBzbepnwMCrevtvF1bqtMT9YgcnByZLpTkU7Vj5U3EtcUatqPD2wdrbGRBE2Je8sa
-OVF10wn7M1Ur9Q1WR2KGFkwEcmSRgCOdo2N5r66ZpNrZPqqEGOLAVmhLxfx5izREnTdxvfI28Izw
-RpjVTDVp+JZ6neyE/B2I7PDZ5tB2aPVA8yNQUx8tcFIQy/XUDpVEEspO9kl+gWc4Bv/WVTAbL618
-fIczrJkw0yCxhjFMpn1EcV8CqjywiwCsd41OgJTR4QI9JvpleNM37m0Z2LZzJwinBmUTviTZjztI
-NIWDf3funBgundp9NC78rDQ0Uo7KR4+C/2GMMS9Z1FOiPfxahF+1pIYAM+irK6wtRBB7V+gf6Ia/
-oiC0UJ+7jpnQV+44qVim9A2709gyTa2p9V5qfPBRBKEZgM+wrHGSuc4MUnXsPavSbv3+Q/Wxjk4n
-mAqMi4biN1RJvnFtof71d+qPG2RYuaaaqX87S8GOCyAPNu7OppAaTsCJOHtH7THVV6+VsC5A0Lqa
-Wn/csnHw8MNavcwr1Yblmbu5sLei3k7eVEYBymVRXgEs+kofNRo1OfrRcoTZMBIlk+RQGKzecTUg
-u9NcZ0pYgozNhw1BjU8vKlED1X5cY8eLEEOkz71Zn+GiiDL7V0jQ43qJRtRaCLlns1ivPodsZCmd
-mlRqVWm4WBo/UhoeLg1rxicMkIHF2xTZCtdR48lFgPFno4kW+hH+RAuY62xmtlgGX2zTwmloiQu6
-3fCdMpJsdfTYxGBtqlKSHNxrKjWqF9AmJuM1aQcy94qDFaPntY8PnYCDXykdK0Hc2S6g2tSwYjnx
-T8eTf6qUxiOozfnmlrff2ta3Y8/hX+zYszk+OPxyciA6WDtYOfRSeyFxJRVotXNgagjKdLsDUTrL
-4IRrcgfV9gTbB3T4u2/gxwZ/XilPTVYPdB/qRIeqNvAfPSH8kqolZE3a2m45E/dpWRMuBdmT1FfA
-mKxLwLPYO5Y8cQZZq1354Bsle+oKFtyYEvBdpc1AmPPhdi47xmam5Vs8rmh94wAGAMzFgm94fIn3
-KPUZbWls2SZOJDE7iDKRcbKZhAtF79CJqz9wJVr4OWicFR20go1Crwv7bDYDt2sQtEAS7xBq34II
-vvDRGHLQ0D3bKS4NTyrTZsznWr0WNhVXSr/qbWob5KWQ36RthPantJ3Q/pZjK7QvtWYvtIfE2gx7
-n9dmSBts7Ya9dkDVyV42HfamTId8cvcKA2IgsfpotTfb9MflMzMwGSaqvdoG2JtjA9R2wN6mhsA8
-YyD12EsWwV5rEuw1NsHelFHQGgZ7sy2DehWEeZDbnOh1mzKLiWbC3nQ3+vdm1kI48SmLoVcl3bUc
-9jqmw9QLtAX+K+6YyODW1SWpuh6IMLvx+7YV9WRrK+YxcVZQM+kPpJaFKaZnEMAPU3SzdTNA/6rz
-z+grJ4/MKM2qtdZ0ZjPGoNqsmpfWaKWHuesTuF7Q2nNr0K4WzUuap0T3uFo0b/pz6dE9uYp0WJm2
-q9eqPi11atykkl3pULtBpbq/GtCp3b2SXjfDEF0d2yrX/dXM3IlcFp2nZusQyGYmIj8MXd3kFvUy
-vdke3XDE4/b+AYaX2wtwb1pQZlu8/7ZO8AjL0xZ3o3ikPDwtWP74ZEieptbV4TsYKHB2sPrSZvU/
-FKnTleGhxbAsLU3nxdGJoig1DYt3QrDMLKl6MlOqnjzhLmamXA0UOE+2nmxBtnZUZ02L23JOryd4
-S7pvRW30G/NP2HgiAgjF2TZ6JhjeKWYiXgs6ffQyhrgkJGMGTB1KQtfq86yu9E6n3NqM/CRnx3+f
-+BonkXl9enZWHX0sJoUMpzR+HCYqNLAk43CMD1aOqz/GRifydMf8y1H7/lejHf7B15l5Rvt4jwiC
-OjA0Mlg51PsKTEutukQ20j/RV6On0NmMY3pzsFrT43Lf7u7CVeoRuiF8WDxWikQBHVO2B1sbmDpS
-ZYIC774cdVMbWizLr+WTrtSjZCYhMg1Oj5UVX61C3oi9py7TlBL3gT2lo2MlDOjt1Elm6ky8qRrZ
-N1obUVcYgmYh7SwuMIdV0g3wQCVMoXqdBItRtR/79dZVVvSB+zleTQUt7lKXuDJNwrLzppZEuScS
-RvkfKRkXP+gvV0cZbqdL/PLrdKSkmGDnz389OsmyOrTSgfKdfEH8HeKVMOp4iJ/JETSNyFQjyQ2+
-9I84NCnjL52+tJzblilL8FkZVoMdbi5IeJzaGYd/sNNGQyQmgSP+TwcrPz04gcfcQzw1HbRKP9Lv
-r5qGMKVmH7AEC0rZKOu3zkOkjob8f2iNIjbnVhZ7VTufcPMEVOx1IesHLIvc+WePLjI4MIT2yUhC
-9A3ffVi/fjMyWSk42KWF+v1vjBmaKraZAL9nd5ca1+e8qoXt4yF5Qi9o6xIF7tu4lCT0aTlanpoY
-bkFWyDbAQQMOJaQmn8cQhx82lRe0fTjbdaxOwe2H4K6/dR649N69h7ft3tW/ZS8YLyPcslvXIArz
-0uPId+8gfs1HF+sPL1ICLOTOUXCBPiQal2BlXueTKt5f//IJ8/RONyoOBBd48yqWODbjQ2EDH+OR
-UieowG8WTClZi7+dZ083oufQUIumXLsWYUOua8odCoifbLtXd9Wz5cKBGmpF9FTNZp2nIVf2hPYy
-zhIPI/dIDbUkgGYEaoYtvEO5Jt4oZr8Vh0YXEjcvUEq0oU6CbRpZVgTymGj0PTu2bN//rhca+a58
-3T4wDb/risan22y2ZPOKmXoUuVUzdd/PVTnTbAhS7nVOuWaJD9ksyy4/hdMN6M9+83Rb4WdcWf21
-Hmt3TikBz/71cf2991OgLHCxUbHYFCnZ1vhHb2IouCL/wDCOKWHmZS4aiTO4dKnx7SXAThCOLu7p
-WroLo7tsipTuEu6CzyUFx9nFEij/NgX643nFvho3P9JEzc+JbHz9BNM4KbweSNijOevq1aiL9S+W
-MaTpawRdLNDGFbCDczfrf3qUgbHSTwIQlkk3djSgZDIkJNMahi+GAFCeW+N4XoVjFfrGi1I30qAv
-P7xSoWT71dQHbU2VaJd6hFYhPO2hPaw6tK9Cb3hetaF5FldTlYE2RmeQryJhKzLnuTsdhYAHttuc
-WCvrdztHs9sK3hmVBkKnlI5od766IIDtT3R3vdYsdwiDeDdu/K16t1vnrDhiewDmyrr4AQdn7vaz
-RzMCDDcSIjeFSVKmDhZpv4BgD6L6ydxC/dxtn6QGE97RASkq98264RwstmGxMOBIHC4K0Sqmf+yb
-q5Tr9J879b8BzTWYYAFplpybDDKvfcGPHoNE6fk4pcjJ7s5wmg8nODnxKIEYaYqRwondfgwQbaDY
-/PFOZNhcbDkaakufLTWuLGFSPIetzIGRGXmFMAy7tVFQzCCZVgkMluRPQsWzDPiobN8yfPR9SltO
-4qM01FMWqGluSWMcDd8XSb4xGFzdwJ6u9RsJ+UmHhwcdbxl9+2kPuydLE7QCHeYxkzD4yT7cghI9
-+8Hs4wHFyrR3DIlvklHuZbgJ8TtabWovYX/LIOJqqxazyZ/6Lc97yA3J9ISA06Z9/PhWSy2Z4RfW
-+rXQYTzSQLI1YSYeBkQTG8Ikz2qlLJvirWDQy1RCpJtFaVQ/kLEQ84IsGXOEaUHEcBlzFi5/k4pw
-l/mKTHGA3KTSEzn26U8YVQ1UyAbGyYTFFFldJ9OkqCzV7zkNUlEKQ750ucQLy7okFcdNchQexU36
-RPCJK2jCZIymurk7TtHEZV2jBoqlEoAPEaEElGkUOjnob5E/UXo9L7YNeTN4iDbRUzICl0DtmZqY
-MLo3KDYiPJmNMKSQ/sNE+eSEuLWEzOq+oxrTXDz9rZNFmP4uExjXK/kA0BR6DU3YDtbZ7EbPb7Bl
-pyI6GBaNHmgn7tuc1LN+ItVN2/Slx/TqqW8Sc6sRYsp07NQ1Uf8eKE+BZpm+7vkLH7qsqQMGKJJW
-SFDCwJd3Chh8mnn5nGRidQB/SfD4hkEXi1OIjTL8y4g1IITgXLxN/B8VMq5N5B5dGwoqWaiRVPSH
-YNYSuEYuHg/X28HEmXSihckdBunLyA1QcQjSq9Wd/2qZ1wCxpS7N+8Yz57akN02w9NXz8ySEB3l0
-CvkGMK5+CrAGeF/1ELtrn0xaZvfYUja7z5AbxGWABkJf7JioTlUQb10WNxDcGjnslrEx1HMlqIxX
-FsHY29R2ATQsAsJgr4ErddpXpt3bE4ArO+pisjfrvPWFzUAhbae871QsDi4DfMWkatWHIxQzky3l
-5ex5GjK1yTnLBUoFt8VXKAlIAiEpwB11xd/T4eDqj3tzmvHjrUTGH6izFMX1O8vwovEyYGmPWzNJ
-incRKtPA8dHJydJw8BCMDR4TxpE4jZ0dqJkXu6BP0Lx6K0laDlyCXhMX7FSpga9aZzsWvgWSWNBr
-eHVZe2OkerPy3kUIIUHi+eVVcKUYPu7aCLFyrNLIni39oX5/GRaxfvavYIzCXAQ9iEj3zJBe9xH6
-C4HhPCJP8tMibqCxo4E1zop89RtKZrpbP7/QuDLH0K3UOlJ0QCicF6UuQNvj8Hq1Cs6YLIPgg/D5
-kkBz5eoPvs4MKwZAGIVn352H6UK1UMUperswTWIW+BlMX1H2Dy8W1L8eQraiWxC7U0RbnnBctBnW
-fdhWPz7bidFWbJHgu9LOqyQHADTvFnH5BIn5SavMFmA84IADoA8X3C6WkLMuWCEdjebdi4FV3Au0
-jQR98sEqKjKa0lkGk0JT/2jBWQ0+VrE7Xz5lsHQnnLpswgeKtXf5Onzwh1B9Av9cFXxF7gdYmLDE
-KMnW0bJSOtVvSm2LRiein6UcvFsqx9JxkVnkyAgplEU5ZHwTbeGaaoNWqIZqZgUj4BU8BE/zA1n2
-KZ8Jpc7Mk/e6X4kqb0l8FErDdu4Cybj6GKTAC4u2vBb2r5EYNTKjwF0k0MWbDNdsU5ZPvLaRbo+5
-a6Q94Rg7NCyz7oZAgK4+FtTqivmC9GbUIl1XQ0zwrEp6fThf//LfkcAR0tlnX7lWI6xNU9Q7TSeq
-Cda42oatU9XpfOuQQKoKXBW01YSe6/js7IYz2WAWdGLQ9GND5oBfW+dQOoaWXlH/DwH71KI9vJl9
-hj7uB/TGkpKe4oIFZyl0ZBPxJo0INLmCwHZMNyRTIzLaYjdjoB2amwMBkt9Mf7U7txkRIp4TfWBs
-OBaUT8cVMqLO23veTIQpJsNCS6BK4wxtmYpDD9okCFiJv+n2AJR0UzLsMrzHBuJJLQd9l3jg0Oom
-9Q1ODFPIpmpga+nY6MTOiRPl4+L82Xf7uaP0L3AfPdQkpyhJ2gzv0zHGDmIQkVwe55jICEUDF8VB
-jdeB4GaI4PVDdYjj8lOMyksLENMuj40lbmPwiKpLC3Pm6gpFpZcEtXIiypSMmYI/D1Td4boazUGO
-A7sVLrIQXoOqvwJVJ74+4E/0zw1DD2aeP/F7LiDziVfXOxV45aEiKV3dxfNqIR3XvVYcGF4eLY8r
-n892RMxArYU0JptpQnoJNIQWo3tnQhEBVh/p7RKwnoodF8vHY0Adee8MxMgrtYIw3BBa2EB+I+qd
-IjjHDcGBGlyKZd5BbUVJ8ACvZYfOuqaaQdoLpAut+G/DBD6ehb5AMIQoN4N/DKoPx8dd+YBrZ5OQ
-Uzw6qNT6YaphoyaE7qOrASeeDgKM+9cR4UCUnsaFJT+bmPbs7J362eVox/Y9UWPpdv3cbe0NCxps
-STYgyr0PjpciAHSXJBDxW6WTBEKM/+KsuYESxFH1dhmE4ZHRseH+0WHCF16V6SpVYNdHdpdnjip+
-hWpdx37RdrQHauksE9C9vTY5RuDLOZjIXhxOwaII73teeOTC4cNv7v754cOFFPQxzZem+yKhj9uH
-S4PDY1Tg2bSWoNTDULaHD+/duWvH7rf3Hj6ctDnF5Thfz36GbjnTIs06JxZKzXbP22/t/gc1X4Mr
-U/MzbfFJhsXLacAnhu3joZg+pTBxzNvmdJBnIMazlYC8rHA8NxjvBHrDDh9+a8e+X+zYoxYTsWCP
-awb+upOdmIJ8yVnD/h1vbYcVyGmQ7vTAWKk0GRV3jY6NjVZpd6NXurrUKbBBi+XjNPl9zDFP2AED
-ZYyVSpxE4khIVGVJd8PMVBsQBIFlCozH21WR7X2hk5B3a97YsvPNHdudi6O3WUyAyCtmewVuzrT6
-T3HXruLwcGQvkX+BUsdsrcY3RKvUbLPFgBffA1sc4nXMLqv/x/gyD9wDvlf8yEbY7pqqlU5hObBL
-t599t+DGzZojfPjwtr6db27v36mWggDTPIxxa44a0lW2+itlOPNRcedw5H6fF3Xooe8Z4WUIvBRY
-pCKn4RaiGl83JxAV6oXUqkWNf3m//qf5TZFqE8Uw2UXyes6R39jVJZzh7m7a+GgGzkBx42+ArKcz
-4Rkf5evv6ufPA8PXpXzUvsFL4Fqd5e1Xr8cgZ5DGQkEgWtZ44sSqT1a796gLXq741dPzyWf/QPfW
-LZJ++tu8rTw5HYitkJ9GUGpFrTlVi6Zf8DHukky/cIbo1rUipsw32wZx3/+m8bm6C5/Oqp2ilSik
-Fl7vs/cxvW6aaKGKoptqkb1o/oplr1HGAm3dsje1QO4KELSCnH0huD2W7orVdc247Udysq/NYJyE
-+9qplhB5nG9CqDzmRw7jPOWkv7R5GfDpmE2RVMPf+3GbreXPGJN5hv/PnNkO6qwjikWADQdj4nLA
-GuglYZyBxE30b+UkF8Jp+62e7NWe6ZwqQZb7t0RUdfEpJI2GPMOSWqqw450d2Jwua//maFVJHwVR
-vr6441RpaAoF4vLY6NB0tHV6chAaGti7JSrKuvJ9o8PDEJpFte7xbBnyov6+xvr1FfHesmfPfryX
-gSaCl8wVIISSdt1WbAplee3TtaHuKi1W02dKvr68bCSRkPhSCNTRMGyKFJJWqnFhSLxmw4OVyrRE
-AwjVNyTTlH4zEtVFZfIICjecCpznlE7pmgYmZYisXKD9dO6h2xgblSRgbCwfw9gV/3P4U36vZfR0
-C3umJnYftwnGOW3wMU830V+aGG6pBSLm6Qa2gvVv6PjUZAst7M1qAXhI8zkwkUpNodrd4vd0OQM7
-YdTkZm0YQVk0Yk9O08/1LRVf47ls+qGWweWXZENo+qnRNeS31uLQfMxGLJQNaNtEK7uWdXTUxrlH
-RwiOpDaUhreVx8cHJ4bZvsVpKgkDrnWwAQPKbUFp3S+faIvktVl4TOwCDBYf3YbAZaKkSO88a5TN
-wmRrD+TAQY4NxCm+35i9S0Bv2NbCzZVLAPcETtD617cblz9BOVZk6F9erl+8CC5eCIwyxrM0TB3i
-vSg6iLbG5qWd8F3EbGsS0aNb7aDteD6GrmSqUTfWlr/cPjp4bKKsRLqhaidzQWSJOyeOlsW3ODIs
-Tro5Sl00+Z5mlYjq0gqjzOeRZkmBRRZkR29XS+ivonZLvjUZ3yFH1ltl6sOT1NmCkb0O4H5GAzu0
-lYTK/0m7GxvOdXYf3WcnwU8YBtXjxvJcIXmuooOBXl9MoUHyIzUWbrslHjjuBf0iaF10INJClu36
-H26iG1e9eodz6qznQNS7O/dnWThLVIKu1gbHxsI+WTa8auozUTpJhd3QyEp5i25FOPWGok0oVqzS
-7kptt1JDm94MhIIFQi9sxqaQtDIhMH2zrHHgWyqrvRGqtf5tOj+FSxuzod1GD9mM9pmUed7vO3Y9
-GxQkRtnnIkKMqa0JuFr5+PeN964GY4sKPfV7XJi9gDFR7gBMrBGBuGJFk/otzAepf/glLBOHs5l5
-LbJbQL1iR8L/ATOS9ZzaWTcWziiNA84fRo1/OqPWqwPimj4ScU2cV11Az8PS71YWLopVMaWEIiol
-1JnqOzYhsTq8XKaCc93Hq8tm9MYiQvVWdSTvXahEpNN9KH4mvGTJixN800p5ZmCmFZVcLf1ojpk6
-IGCRnl4ZRTARiYFnw3LGJiAuJ4aWi9XJsdFatOaXlZ/+cmJN4mvYlBWjeAilcMeF+J/ePVhNtAFU
-pmdaagH0OD5Yfbc9YcsxjubllzNA6TT2DQ4Z9PwefxSSXstMcc0S1DmM1aYm7qWtf3I+63SjVQ3o
-RE5kmbYNZ6dSazLVWiZ1KMAsClKj3OXh9MCWl8S745cpeN4QC/uzcwMKSa75IUAvdX7JEtXlmUVL
-NefaXFtgtzb7KM11djylShh8dEYTBccV6xR4JdIbToEKB3fn3ztX08opqOzIlPBu7H3bEaUUvw6S
-QpKM4EmHI1DlJbAcuIXBU1pk0CDUvFVexlibE8BRudxC1XUR3UQAViSmSstCew0fAcX5mQe3721J
-4CKIoB2dBaVkJgv1YmJDvOJ2lI2qEyCXZjzDd4QXdGeVwmbUyPwMAbq+/gxe3pw6Ek3/s9ZL8cgu
-aY7ABOghbzkaOyOrhwhretDee2q9wY/EYdJOBkt6+XND4SH6ucUcGJOOoyb/SToUi1JWPp4VfN7k
-0Eb12T8BHbn02FlTWDdZJ285DfdCmTE2a06AIFgIGYiWYIwXpjqLD43AkXJjwfptTqdrpG3sOeXu
-gntFTefQVcura8Cq9ceJD0vmcYls9IWs2Fk4+UdzUnZqknRR6vjTB5lBdrSzkBjgV5jE1c6oR9fp
-dJHOgLYp3CSAQp65umSUCZmTVZ5KJwdyd/YOhN7e+iSza5DIKRQrlN5I8d1cY5LwPXSO4lUJdaKE
-D10eR3HXAh86qponbhkkr3lDiFgnEAJ8K/Um397zZqRRyK/OeLljlMSCFRpMvligIpMTUO2Ty5pi
-hogcRl4lQVvzxLVQ2rxYpBs6vJhAB3RticXrauOePsg4BTonY15zLTW0Npce0+TwvGnFCTWmgH79
-0OQR3kDNwEsllHhgiij54OWgAcnEfn8c9rR/hiPAPZC454bGLhl3r02VkInDSGWZdqEaNaeULq0N
-3ptPOlOCeyY1kGyciJPH2IEmuHLqkO+cT4uocZjBylMTOlT+6ZElMjD4nQ4BbdKmFDaCrhZxnSqN
-4ZY5sKSoNn54U/1XgPSDLwW1Qq/rSJ2c+67QwXTGtbnq0rqKRz37t4cpTd/J2L52AxVOYw1dOXsT
-8Biyds65PXKyhrgGL5DM5k6VLUmvgYF8yLhCP/L5aZ8crBD6vcuIlMRYGqqVK9OIfuONsjn7pVbT
-JzCIL4GvZrLJ1LE0/2JaA3vMARjL+ipjrWMK27DwJEYURolEaj2uxDODtOvCotp1QfJ8Ou0IuTjP
-Vi6ZLzyQwAPaWL6do77wifqvml3j3leHzRLA+QRVruC1mNKXakc7qJuAXpSlzXgcxNVl7NoTkG+y
-qSWEb+/w1cYn+dAq1blzanK4kKf0aRspfBaYhxPH6FhfIJIBbDKvR+pPiGfshb+9/HIrm7MrwwYB
-Q3eCSGAWQYtErTzpb7iN6PN+wfC+jL3Jjn7qFdFPIQbhhgGmcviy1/moXubX5ZhlFoVY88whNAfQ
-U4uZD56Hq/08wHnOjU2vgOOQoIwJBheisJAfhUinsOWbjIxvoBUqw6wpzGECqP1tLfWKQRCUTIkA
-ii1kSgh7SVvbc6xcyOvAhAccAFTBnnXgy8shH85S2hfApjHy48gSOIklPs1cFTKSMCWYzmaY5Nwg
-wjwrnNXP45zUiPribTf9wfGoaXQuV+Z1AxUzFPAWjHYc3vBcRjv+tiNKudxXa7Sz0VcB613Kkd/M
-eue19v2tdtZG66OSgWfGbqyVaP/991YgMaYrbyetM8ar15a4MQMZRfZmzPHxS90R7Jqv6cZQ5Err
-9STDg2kpJeUKAnT/G4n570Uy5FYV0KAPeEfBTfvHx+maAgbMtFOUS9h9PJiH1SZFDcqe8k5wSvBo
-HypPjvohu61JveSiTaQ0GHaygiM3x8kakkRCXFo108EzC8p1YiopWcO5WHIzOV6EdpHPOQ8Z/Bux
-ibQPO2ZgATQSpwHsTRwHT4bxPHMQq4iqjLzsdJJ8aBk8795EXhCuVqGdD1oqvjJxxDPcvWZZhcFS
-Sp3pcGk2c9IRQoOBaun2AAkxV87RTXRsrhNoy3k3/JMHKotTy94UjZP7hxlkZ6vYi1buDAwppSVl
-xhDps/59Q4Kzb0bWSQoeoh9Ot4ASSI524TPeFjUNQxp/ZGUD+7XAZbmSPcx1la7c4DZlUpP60kJj
-4YypjAMja2uZFNHHLZ37th/DfW21qZaYUdJsKMiLVq9aGa6OSTwW0DEAS1OAyEcQWy7NgyU2D8vp
-8yVOnmXAIU709QTjFwCxkg6eSJq42X3hun7/ceSJpCgbQrhPQWPPeO50L4EMZR1jHUTsozNuIExr
-Xvb2SXQKH62Uxzdn5/uv+WXllxNrgCnXyptTkQv218HaqrLpnG+P8MeuyqvfaGtK370A8A6YWqt0
-HqU1S+gzD6vdD0zAQ9QVSD+4vIwunFlhQ+zwdEotcS8gJ0SNDkVpTgP74AKauDV2S4YaNyMP932s
-g9H4ZlFx8miD0u64bq3BoaKoEciuX1754Bs0Tt6/xUFUUOfb2JPtiX2NQKY1FNiMO1gIjVSzfbLA
-1oOnD0D9PUu66tITfrqOkY6/eGwiVeofKSnm+kzj2hdZsv3SE1ykhb8+e4jBkzq4U40BJPvbD+PG
-pSdRdyfMk4CYuLkFqSgHSscgdLTajIU5GYPpxMq5PjYPHWAR657Xz1xFgGwgWEsMwQ/QZMYLhdir
-1x9aY0H940/rf5qHbFC1/O5tp+srRwD39/ol7Axrs+ME1YY+XALD8vlFiO7hphB3EuKi0I2fdOqq
-57OLNnTHTIUPl5rRvdvWutOZhpvgy1MdYbxVBJ7cNzrRX646xDtXp7ZHgHfH6MF3oLxyS3ZeAVZK
-fbfWs3cwv3f/kLC6p3Z0a2V0+FiIk+4pjZUGq4qeKvIxVsJo3YmhUlsOpI1W1T+eZ2e0ADCHYA06
-mSCbW+u54X7X3rOuJ8X5FmDz78+AhxyanF0wXE7GYcbWA6o9TQG8k4897HXMEMAoDKVECT91PspO
-0jqoTmu8t2DwdiHxr7uQhGWIF5gwxd8osUbiVLSFTQLfI5fAlsTe7dmURSBz2DgogPmJ64dsOfHQ
-+DBdRYM5JofdShrD86cytJDzF7CiiMw/ghKCrWrLsXGvNVEH315sfLtIhxbgI8/rfHkk92wGEvrz
-rJMpk7c0kLOizu3AZGkod1XWDUVV2OFozZpondoznqQnxBTWhCbmnKdm6RytJHQYbR3e3FeuHFeX
-z7hjxYbnRPZRCB6cXVFxuNXUkAwII25Qohe514xSF/i1zp3DLtxW+GbmaG8kLsWBGNvEjeBoXHni
-FDdyDgGarDScQGgQDtZV2iUSHhVf10DpJS2bzIY8Mq14THwZVVj5L2tAAiu36iUQgqDn4YCIPSq1
-qkMIFzgsX+kpNgOCQ3+S3Cg3cuSDXuCyTBpPkRODdlWjLh/ah95oXLujND4QpcTCOQEUGGSjtCQQ
-qm/dMByxECw2fbplf42gyFIbExgfMbpWkiDUR0wgVImE/EjhTTFbJjXRTaQblQUFHb7hvOGgB8oj
-etrJ9IpDYE5FztMSF6Uo8rR6u6Kiac70mQi9qGmSE0FzRLGR0jy9ASutIMBJh9rEq+hAcXiXx3wt
-cNlgDYBYfBr4HCBy5ck4VU081AIsTMVrAp+too09pckS4wv6D1ttBbdBtkCplC1+faRcrqUmYh62
-2soElxCU/w5UFwnJ7/5x0SeklWz554H5c9WFMxCXwj7pHJfu984kDEHGIlkGXfIOlyVZ39U1Xo10
-DNzZ5ZV/Xq4vv29QyfFVncN1b+nZ/ceYB4J2RQebfE9pqDSqlKaWQFzJzuphESIcawqwlZADM38j
-5MAWagSlvumkAKixUg0t45ngrIoMSfHeL59Tko45gkTcMTHM8JnpgbalE6sqjHesmkLW4512uiQ0
-Cmv5E2bkJow/B3WTjiApp5xL2vLZE2V7fNkvEx8yIOrl4EM2R4hsimfp76LNWVX/Xk1xAnhd7AMV
-mZwoF9WeTY2JIuDNVp6uEK8uNCpjS+AB4YlWoYSfqQbquJgg5hAFfxwKZ+IVDr4rnMAnsBRyl6fu
-wWemzOCxUtSb2FqCPoQcvnyg+5BBjkMTsyugcz5vk15ewVUz74t6YNDD+kM+lc8bZpyRlFxkpwQ3
-2nMIsHu0KIGrUeQBGC+3vTuearfWImOTIx+ErW8WG+eu6/q+mJ8DclYBzIb4U4FiZRVhB8CWT86r
-i9RhoW3JAnTr6tMHKxfBPwCWIBspwEIdiSBnZC52tiybOih4HAfHFEUZni4OEawzp1FmYN+OqT+r
-cHB5AfJAclPBoz4nHh9VOxHKAvUBKpzGsXwRj0MOFVvr5LLnHvPU1b9bQcE325MUEi+w2JvzC+rR
-7ydP7n9RcMFMUSKwNIDZkaWKNEbw9wcHTg/VChts7uTQB5MfevUJSNgxB+n4pWU9+WFwmLxDuA9h
-uaFZZFe5yqnQsthLKAPa/yAXjB+JnDNRnaRWWLn0F9S1FmcVDZi9vvLeVYIueYLBPgsSZlKUob/y
-ARcPebb0B9ReHt1uXH8o0BbBe3H/ofpVqSx30Zb27F8fN26dxzNtTc2PF9UzBPMz0RZySaEWLC2p
-QTPFE+4udQtVeN0ivLQ2IjEc0FoxNRyaz8wNR+BUfDnNd9trhuQrotAVjKdvV7+AomVA3wqb3TK6
-6ncsnxv+mgIJBOIblKEt/coTAhBf1XkNmn1ZNeq9h1VqEUSVirCRhHqCy0fAFXEHd1z/Up7cVa7W
-yHjmkD3nF+TvE6nibaaZkanhvfS+04Z9rBvQzoBu4mkf3ql/+bi+dDE68H//eGH+UFbzPBYwX4fG
-CM+bjXBwqlZGFuU0YJ42+3y4VD2uehsYKVdqQ1NuI95v1NTrWT8PcNyyKFzXliKseKshMLcxe7Nx
-/ZKGxMM14xtor7obq+num2Y85pI2+QyXUn+kcWSMRYYMS+6Hdgn5M5kA4uQNu9/5q4bWRT3x27nv
-DpAJObH1gN0CceAoy1H0mpFtbQx25FxwbVDQB/w/xhpaQ3JGpgmHgrwb7Z6qFd+yeoJNGhfEk7yo
-8ODWGTL3zEI2WNy492ebEQVezULmAmMVwfqd7xBCHQtkJgxSRccIrVB5XmdRJ9DlK6c6phVDgZHc
-nHXLWzrZoihoWu5KbMOcI1vlTwiWNvD0lI/HPzntPckrB2CsL9SOtMG8WR7CwK/Od17XjQZ/3u9a
-2e2Asmq4qDc8Q8DktKMblcfAGBm7DM4j3a0E9ql2Eh9QZbSCVBV/9Lncga5DXl4aqWj0kVbSOhwQ
-0/IpD2qlvTztPREa0bbyFMBMA9AJhehm6Gxdh3i2WnUrn0pyP+hOfZAOaeStKZ/ynuLWlqdbiUBs
-fRN1dwd2UULfrsFTsbUyKjnhKBCjjR3C9Ni5Z/TYiFqdqB3I6cDor5VyEfVsdD2P8hyqTxSfVM30
-bAyke2h5pTy5DzSgrsLrjlPXIfiUpc9vdhecr/tCX1sWrT/t05+2xKvhi505w4IV0C3v9AcFvCP0
-reEp+KV+S34JHCH0pccp8Hv9rrMcrFv9put0h64WoPa5g3bfhmG5YZ6xKy9tVl/Tl7DieZ/ZVXa+
-6WuhK1hA56OdeR+ZlbOfwKO8T7wlsx/CD4kfcNY03IxUmA5cYl+TyxaFguVG/XqjODHL3NUAj77z
-Am8mtLc/51Y6VS35AOWS9uaEnVUZ6bG0TJa5rq5CQh4+woNq3AIotFmqeI2FBo1YZ3g9Fkij8KmI
-3EsamsTL42oLMJWA6iSZSgssJcwsPMqa4jkhltMqa1ktZ0kzFqtEVodAhdTufrru1U4I3qx2DgxV
-SqUJ1YM6+/T3apJORD5CJ6lzq5r8cNX7FReHAMHbj9BJxaHDM6gRckQfVHw4rV+E42ge0Xtby7Va
-eTzdv607HwjKqQyeVMexs7+sVkqNQ92QaS+oP/IsVKfzMb3zzBXNBwD3uIOuX5JY28bfL86o/0Zu
-SKVfORsANu6gVeckblJxslzFAkGQtvWqOm/USiv/NeWDECxnbHB8sjS8R416kxbO61/fhnSuWQBy
-+KRx5X2ADbzyF5MEBpWMLtyEbMWFmxx6DT9dBxxFiFOrn3sEYYcmptXWK0IqQtGFmzzR251lrAsh
-nlmuX7sN9tvztxMKun0ioIuERefR7caNeV0aEWQc26uIadxkYi5gpgsGa+nsnWdLZyBLBoPuvDmT
-d9AMBUYc0C6oL9VNbw+FWXz9HVRiAqLVvy120XipRV29iasxccYc1YUCAx7YpjXU6KXZ+p3lZ/fe
-o9IfCyEYXrdktd3WQNWmdzRo6H79l336L32iEM4+Sk7pQcNQ+z4/3mDf4EStf2S6uk8Wou9zvunL
-+qZPfpPuR/09v1H7wlqy0y3NgL/1I8p8/OAjNIXqY4w7LXaVi/Y2bs7oQIyzjwWQi1Y4L+vUwj89
-tm0xC1XTcZQ2h2diaH0zahC3vwOAjLA4sALrFM9QFDtu32+f9tFTIV2I0KwMWv1GpTzO5MZWokyp
-ktqsw7SbI8a2KK6QQePSVT3dJliQ8Hb1GPl/1ViHayPpQ0TPvY3W3/SVgDOkTxH/IL96h5gE/Ags
-Br95x/kGOY/4Yr/9QvEa/GC/8wFwILcHNS6UuqxotS9xe0r97PVoWiBeBu/0JW7f6d9dHvOz30R2
-YkrNt4Pe/3pk13bf65Fdsz7pMGBec6K7i1HkludI4UHngRK1wNCig6ljqGQMKeQblGYIEVCffbUa
-PrNa/oOR0Ssf/+XpA+oXqCjccyB+1xbY9JJKzqeqPIoGAO9A3qnL3K4lfK6LGHCNLQJxoMlwWV1A
-qbt0G+Kpgbcoag3XnZig6lm9iL0q6ZNSLuv3Zh3gQmtNYsQvWDtcJyYsBSYmAT6K8RzIRsGodW++
-IDnMV/lkvW/qh6Xsqv0Mwt6zPkzX+QtN1lOE4X8OkfxfsvdfhOy9Hu2iUg5glSiEieB6z+QDFdw/
-uggpVB/e3ISJN19/xalXijbG+wYOb9vSv3fn7reolNe/nleXFBOOrHXY1BBVsrpH7/z2XAszhu5D
-7PqyoFaQ/PQqECJMHzy/AFSo9I9ldUABEuTcbSDgIIBTeARCBXrgqkgFJXA3pRNtitaACHQDQiqQ
-7mK+1cq5GcCUcCvRKUFf0Tbq1esHEs7W2Ormmp7NgUU/4qrCgAkBjT/WYhcA9qFU+0u7nig7Dxze
-27dz2z+8sWfLrh2/jJBAPnqsXowH9vUfxqfb+ra89fMd25MOQ97PLjQW7mB3QMzRsevEUXOizQcX
-3OKDkCj3xUPV/izgVUC8wntnGouzTx8QpTZbpKZ0N0GwHB/eS4reL1L2h7G/90XwrMCeyDwzGKsT
-a+AWcFX8QpHlreXKcKkyBiWeHHZxpFweO9RenrBcwYnXGxms7uvtSbmfHZPqPgBqU+LggZ1KqK9V
-FGH9x1KlbGsGHFAtoC2IyLDzYdqz7XAHNM/gReZGFPejVt4sg3dYtKQ06p/ve/PwwN79b+5waDka
-ZAPQDtYijKkqoB76QA/2FSjUQhktwAVq4ZdsO6mYZDd6ixqJikcQ7aN4BN107eIaFI+Ajd65CcJi
-wWFjtCIDLa1Ih82xaNaO0o+9ZtyN7Yi67H/FQsTtcD/f2r1r9y928ATowcDOf3Qf/OPuPdt37HEe
-bdm2d+cvtuyV7zk33Q46G15gQ1c4BFOT9TQlxyzTby+iPaWKu0tuWHLPAmSgxjBxkz0YyekVATSK
-GrklF5+cf/bdQqiUZ7xtREkdo1Pj63ZAaiG7txG+8uJs/focp/wxwYK2CaWrf5vsPAIq2b+7/+1+
-Smr66CKYI5x0W7+iBNk4SM1FPN0b8xSDjHIxjpdKDd0BMr8yr3ja7QDSbPvRSrcGWB4cG3oDSt2D
-YbktZcKENztJpFnvA6iUTvag3qwW1hx1nI4Egfpep7wnadrU8x70H+2ot3jYcVN6cjcl80akGIth
-9vaEodlLHK2YTgvdDdpk57qowdAjeWFOu1dnA0tcLBMAju/Hs1SOhNGeZ5ht+tcEbP7OVYFotnvL
-4GTn+H1zZwgAnQyGi2Cwc26QMa1iNClpaDEoXxgm1rj8UIkESUTKGgohkHy9jCoaymjGhgT1XwFx
-yORX4xD+CInnvjzlDADeun4TxqBkTbUGQEEIR5RlMauK6/5liXY3s4e3nk72nmMTiv1OuMBOoWBb
-sxFmQuRjYQk0APyGWcWcd+VTU7OdUePz8/X73yStDpPwF1rn0a7E8D2JRYDJJ6tmJI68z7zEXIiQ
-GOFdj0wpwk0B/e/KsU83D741yhmeVXPS6vdn1DVvPdPfD51NWcLA6aLu6qMvrDsAI3yVzP71E7YK
-J9JVAMFMiFO/2bntTx+svD8PkPJf3mH2mtIDjdGNrVMF6oSpQIFxX1Y+vQRZdK92df3Hld4NmG+H
-p408LgyccXPWoQ1rNUYUx8Vx+SRnVkS6bgj8PgTCwLkoerNy5jHLFYgtsfBXB2SAZ3Dtjpthqihe
-l4GlxAAphrax6ek4YkwPJLCKTxBLAGir6u/fz0dCoVn61GKUpG1gktFpF/nRk8ah2n50xPzdj4tL
-x1OREoO+RueJesVXa9Dn2kSlETFRrnmroD58ec+ObXslamDTV1Cm8hQgsPz5t54iiBJnjOqDbWOj
-pYla5gdDqWCrk5isg9SxbEw6+t9kZCrqF4a8F4boBae9Edmese/oB2iDEu15LwzhCy06YXF31fjB
-wNVFkU7wLyWDbiQjJ50Q5+0R5+0RfLt7A78+Il63ZihrbDp6Ulqbjo6EaYvPZWNDuxUPBHLVVPwo
-MDCNtSet1szuF20DSqAu5yYieWRqB6ejIiVX5tTf6h8tRVL4YlMTSksSUxyn9vfLN6K/L14qBAQe
-jbGjTTEkZEJkB4R0IOrncmNhRvhzhSKM2g1af6w8yjhHRJyoJg32AYM16hWBBF07D+vVTLOiV+cC
-thxr02cTMgDAg3ObiDOTMkJYJaqK9SugbbCJFchpO6/EPOEHj7Q3wIqWuLUECoRTyWAk2saopMbr
-D1PyIhrBbqY9I0rO/WwJkMII+BEcGfVvZxnPFVjAyrVPBZXl0/Iv80q6wQMBflVykzqxOURV9pbJ
-nB53dagbo2svwmn5l3k+MGgineFsC3W8zST1tNQMA5pz4/JjyIu9cL3DLH59aamxSDVhLi/XL3+n
-fpQn69a1wBZaIypw2Zl5uGactaMkhvrs+ai3R4lqF6Oenq6nD9aDL0QwzsatMyufm0NT/3ZOyfUE
-BkAXxhQxCgQBWNEW+a9VGLpia+RNwvjKZJ08u6CNqHhHuRzFctTd1fUTlLGvcd2bH8j6WJ9dQEPu
-J02MjbL4ZXulNFwZPLlZzFxXRzDr2Hh03UYv4B2xV8HAUlBhl4fm0MVdnRsBw5qQwbCmA1hfHi3W
-H91Qd1tjBhjxh3jPr6ZGS7XNlH+ALVKRncbs3Wf3v8EhUbkfiCp/8FCXd0hXOI59QLKo8cE8aEFc
-BtQsQ3cXLcPJ0pE+JY8+Bvlv8hQqoYCfREJSFr1HaRL9nCAHYhuRIf6e/BVFKQuS25r68jZGxAEq
-BVNCQVfQei+oYCQCT9RHXz8JVUcKESihHMNWfrYEUxbKq7puM433fo++WaAH315MKOYeAvpQe1bk
-Ec/6J8ZYpdfAj9GwBn+mmCmPRW/P5CnYIUUa1nfpv3agid9dHngjtWJnl4E6AllZnoFILITu1p0W
-Gp8/woQxs2p0brGSqyHFjn0+ZYp3td+gKV7JZfRXuknalmwe45E2uqFWY/GsbI6K3a1a8p1U/XRg
-h5WBQSx60bZ+p/MwPkFzu71awd0TslGRZZStLauvmmjLHh6232MAmcm+sW0KA5ucuE5Z+VjYEIw0
-yOYSyRXSBQWEO8GEdTdTLpqqFjZJ6AdVL7IBItqHThrhOaxJmBdHxIshFUHqd0OkAWxkoX6IRPzu
-DTkD8QMRcK36d+98y67mZK3zHbGx8O/9Hj6PvASegBRam8la3tpgjgrNELt2dbA2mbdi3trvKlaO
-I+yUVHTK086/TqHa07Ne/Er/zh7fWsvtLM8CGinJosO4ImKKCySumtBWJRkmXIyD4zh9Un1/GWSi
-lTN3XOBMB+ZNS9V4gWIyyip6DmyvK/HhgHHUyD99/qEGwfyQQjAhr+shyXleAcL242DR2izor5Ny
-iuauMa79675ro2X2lY7IgBk455hS2ZVu6hhuFpoouO0SnHR1tKP1FEjB2Zj4iN4xrY4At9lsTiaC
-yMGNRWJYPgXBNOVphKibqmFojToQ8K+TifhpJHHQOhyq2bnjV1PqdMTYU5KPCMOMjQJrkJU1p9HY
-ribNTuLq87RCBmdnULwzqiGdBC3TFGQ1YzSTsTA/o+WdZ/feA1Hj3JwDxhyTnMkfajUG1bilGaXD
-mTOVMpXzXLaXACGHSBKv7SrYCmXTsm1ULgvMD7PiffePxTA2Ikyz2jbZTFKwLArPJbkSDeMkMFoZ
-itMmSbfHQgeoCMYcg0gBI0p+xMxglGgvziRtOeyXI4rsqU4JGChHJVnAPcEV3WyojCV40D5etpej
-AoQK3kKosznz2xA6j0/R30echCTKO16c5RcpLRjiEol4vTeLdVWNGZlga07Z5nByEoTwuWAtXMs6
-7wYDWqzKrN4EEsuYwzTTgO603YS8JUKI9s5HQb76/eJNT45OTJarRXVaMHOi8elMJCjy1sEKBlWy
-UUUxIHD2KJ5USA1Jw854RgeIs5JT069xfJfa7hTj0Q54NruTSqrepOo+M2g/WgC/KFu12Ba0clVx
-vjuWMTmQHtvKEydKlVpxb1nN6hej1dEjY6VUuGg75HRzMLvkPIwlRY98P5m+ZCJ7mL+V2gQ8svzP
-faG9MuJ3VbHyHYyps082X5Fm2PbUtyO5nNU2M+KPcQS5KMs8ZPlVfSX6Xei3SGP3PmKgC/NWdpwi
-TkYGK9Kad+7XdEmGLuIvTvxiyKCMeAiYIAOBapo+EmQJ4+4opV3dJXVALqqTh0Dof7zDwlB8YuNr
-q4/fNren8Oy78whW93gR1e8/zEBSxIXF2PSaFJh+g17DRRpWLt0GDxjE2/3pEUOa6tvy90+u840A
-gKbFlUtksbCgEGY6jffOrLy3SBWZOctel0hTPHcm3lNS/LsIbWkMYiXmJLafGxFHEDC8qZt75GVU
-4VXzukb0dSln8j40FmYA1lsJAcL6hCVH04Hf0MZrPT9BiXR2waIPoH10JrV52j5IcP8y9Nz3iEFk
-MoQlv1GuYFRzblx4Egi2W1XIdPM8N0hy258kuYHVmmG0FFhtX7bh5BoYiPO5rlgYBpe7zFwM7YVN
-GOrQ33HmmbXc+cu8vXR0cGpMqMna+dg02D0XykH4A0+lIF0RuIESfG2ktPmFAskh/l00Mh1shDJ8
-A21wXLnbCM0oeLaK7+BAi/uhq1yXXPvJzIwxS87D2WGW5p4UAeQ03SKo8wSE68aPi589qm1a4Mna
-JkbcJuTvso2TTr7EyXSG2ojzwojzQvupdFA+b4VO6X5jrFyuxO402pWeZHalfToVp5/ThJlG+4ho
-I8SkTslg+mnJkU5mMiNLoOnKAL0sGOoVG8aQFDQlu4pVt3XM5PXfATf4almSv1kicHcQC1PeRyqx
-ESB8CG5DWZ27lbhTHf11aThLwvGMnPhD2HrYLuIIUtLGyRS7bs+RXQKtm7MkRQ/4R8Zo1kYnNhIq
-osly0mjXWAmJExXJNzbL8LA24qK755WfaM9c74auaNvAQIQYH+tf6YocOucMje7DenV+X7LYdKNs
-/eMR0zuvrvfeCaj/jP9zF32OBTOPQqxG9B9XXtnQlThupQhSEm5+0oywNiNRsZTBLOE7SclCQL3k
-GyKdaITfSBGzocFJczncOydu7UtRV+dr+sqqL/pyvuBLKj8RFI/6k+IpNJdxTnztS19UDpwMXE08
-OFwlJuCA9CKIUtKQcRjZkj9gRfu3hwbs/Kv0jVVCWq1cKXEAT3l81+Cp0XFxbZ/Hc5HvnliV3+G5
-PBhOiM7O6j+Wy+Ol4eyoINcxMVI+GeirA2LqDu/ZMbB3954drQTTda8PehwcPIHMc4CRdFAmCt9y
-XNKiqlELXoksmc07k0KTYQ2GwSuVdrLxRWSXvpDMVIhMVsR06QlECxiaRXnkEqcAD/5FZFI6s8nE
-3TthxuCPV3oCrTpcHLZFjA1Wa2SMYAe09PW6Qj6yOgRgc8R7DfU6Xh4uCSoC/ySQRKgnU3BFbhK2
-sMFd6les0XI69C1kzmV+qnRt8WXwlTcUz4V3UjA3dE7pJYCmxVS91uelpGg7L3oGxexUb4XAFQ/X
-wGuG8GMHR0A/cQH6sbBBODADG5Q0RfYR4BfejC0cyyRjkmcMwVtcgFC11CVdkDsfBXAyCSJ2KsY1
-DlyrUjpWOoVoQ2pCcRag62TSERXin46OJ/90sPoSLIn6Y7P6X3zw5Msyzpk2r3NgagiKyHhxh4j+
-Od7580p5ahIBbH4xODYFOsubUPgoTnxsthPhk00P0sDJ/PqRwWrJAobCEzwwsgF5gsLVvyWUpfNV
-3n7jNQme7km1FaKypD3sq0N0hGYcHuXA+bWfUDRYLfHPfqOfBFBkM3cYms6Gl80GmG0dYjYfZLYV
-mFme44EcpFl7mg61hjVrVu8U1+qd5j9P8p8jQRewB8pkthbHVzhVOGRhnDI3rNXWpm1r09+/tZO2
-tZPfv7UR21rO0VwbgqIIYzYoUaXD5O0iHwV+XOjpQpwGxaNvzYMmgXrk40IEsUdnEYaT68QuusW/
-wpzOPXOk9qserLKmIRCCs7FYUAGwBjCckN1kOirug2NU7AMF3TtuOR13deWt48bXjHOFoaIofip+
-Zb1StDYqdQ7skhtB63oVta5lDoyUhTTZLroIca4sAhUogHNG1q3ESDDKDEME/ffm0lo7RGV++4UJ
-7EK5KT7VMZ2A30Xos/QBxx5KHTCVhNhePSGuXLiGgncKwSxwolSxZ7F6wjFLqhYxXuQ11m7T4oWo
-OaIVTolZ4u9qChsJNjlo3uI2O3dJ6SXskvS3FPYO9pu8RLCHiHtuDed674R+ZvcItpMxrXRyn9gq
-9vUJ3+WIm+WnhrzP/qj+1ZektINKxSeirawd3wjziV4a3JX0QQ+oM6yf4hkyq6Ht6xdSsZ1RnOHT
-0IVdv7wDUjt5MxIfEN83PmHJmMwNdAqUMgB9cAraZoYINdLsn7UzMf4dT66XXCZJhbchYRjuUFlf
-r3keRQXNKoUO/sd+HAn/Qx4PezrM2fAk5RQ909YLdPSsXLqOcdBoBMvUqKxm5tgLoxiK9XruHTRo
-3FuAEF5Jwhb+iqB1Al8uyZDmtNmf1Y6AXN9mjrwvBBZBnCL2IBQ61iWK2KI97aGKRGYVM0wZTTC/
-heYgSdvYeJoCtY+vQg9IN78qvcAoBpoM5ygDnuzPY/dFf8akDq9/erh67cfGs6qfATa1o7U4Nyh9
-zCg/8ImEA1cUmIwdeEjtgbsyJygSVREd96+yvT9qIKsDptTXP4Ag7xzoF4gBkgvusWqL2+nV0P60
-p9aLx+Dy4WgBlXUkOcDb8TssO1A6jviTxpB38hquLnsiFSPMs7GNOikEAGuyi3U3szKa5QrUvUFi
-1FJAcMvxwJXQFqFy1C7goCpOyCpFTQikp4qIVV3bBJYOE0VpyS1IXewG9SSMrKY4KFWDIki4pw+s
-wMkXshmmj60WkNZDOAqsmfIB28+l6Kl8KgYQXrrGLhk2HFLEVUrY9cDLd088h3biYS9Qno6TAxWb
-5CeqkLOMEUfX5nCRP/4UwtmAjtkbNIN1GXgRCwRRNVs/96kPT4BRurZCvbx1O6pDEZdEhzIQDN/E
-UbicmkVrjkZRxJnSu82hUTomajbanwRDdN31o+guigqS4bTCNey/9nK0IclcSR3HhrPCNQE9yS2h
-nhfS5oorIkU6GCLWuL7Y+PShCBRtPzEK5pzMOC83DAkvoHTz4p1r4up14ytFdNxmt3U1EifGCR84
-oGzwwAlsggd9mZ3Q6pvB2LdGhlwNQqrVOApUJLB7VCawX1QosEPRUHX0mMTE7/hNj/pfL1t1R4Y6
-IXxF/bGf/thHf/R5Igu2IlNmTiIrHRg9Fjw1YRM0jEYj9J+ylmUYg0SyV79OO7/uz8a5R6j7k87b
-+7y2Rpxf+7xf0chN1pDcPkDn+UWpYtqC2DIPQz/bxu4LwGR+6aDlSCfgmLUF9gErn/GGPZ24hnQu
-ccHoROJq0FnEqQcgAqWs9ZyWmdMyCSek83IMCJxXCuVIK7/W828BqwEbVXvoSEvFGjOXCE2PUBys
-OsR1z5gd6jplsWNA06qxED8UqbqxbOKrxwO2CYrxhLuVHSvguGVc0bw99/rR7aPLR3dPXD0i6au4
-d+Fb1x64crk3LvfCObct97Jl3LUMh1K6nxZuXKv3jfpyi1cEXXLS9BK8jfYyZl5FexPtRbT3UF5D
-OjK+MpNrSWk9Uj0UkZ6Krvn772a1zAjqw8qnC5sQ/mB+RlytLGx+Mjtp3BaJnJJCgPn8UePSXbRf
-24gYkB5XPsRShf27B/ZG69RKrsMV+Q38/ya6SO/SZTytoYnrX76fQmfBgYsQWQJc0XpoQVdAxQkV
-LKXQSBNATOpff7XyiSY0/Ersl7yC/C0Yhg0XsYOwMOqgDK1A5vzSV43Ly7FHERMvcPnSMiDywzO1
-fg9VA3+4mYLp5+qgjAeRDZfMEZtwutJ4yWmfW5YzYpNRKCmNxcSOxi6uM2Zcg7i7cfJUgktPZiaJ
-PtrZZhULPym7ce0G6I6M7woH7dGcNGvBgiyZRCSTDOCnNYDWgcEI9fOOTpHr8QjHWoWCODU4tNTp
-gljQHttMhXH2rM8N4wRNxvHBfc8QylaCKPdAEZN4o8vMXPulpmocOamDJrUQ3T4SFCpO50VmNNmC
-tGO/eSxx1GKA3GrjjGXo3GrDi5OmbvXQcYMAlfzzpt9oeuBajht+MZHDP96xbR77+zzHV8ptHAQ5
-zCcqFQrPPwecWdoIOZy2QDqoCNkRQLXByrFSzcAdwCL1o09ePxrBKfMzif45XJ5SOvGh9tGJiVJl
-W7XKH+nH5ala6PHwZGXnRKot7IlrlfEsNeSC4Bt45+Og+Srh2i2A1sO2YRYpXHDHtQKYHFKqbZYe
-F7xaQOxtMBx8/Jf4lZ6u33Z3vwIIf1yuhB2xG3u67Oh0bbv3zqgBgcHxtS5yB8OnBrdt9sLKwkUL
-fIK9cybph3coLbv+0UVw3zKYCvB/MWiCxbXbQVCcEnGHzDpxb89vN6xPD7m3J3GRhkzlB0wo/xAw
-aepnv/IXSwOv6F1++sDsrPor7SY6AAnEo3FtSfNzzuExQDMUIJ10NgNYabNQogZoRWCDpCFXJM7u
-JbB6Ad4ImNg+WrK6mQ6Qd3MCGegPhnpvnkUE07/AI+VKNgbAxeTBNy49DmCzoK0tE7lEx+7gzRP+
-cLabyec6RFA/9OLwcIPoblA9RbeEmy7djUyx8dnFxr2/4HHhrLGlz53jiDELZDVF4Vhdx3Eouozr
-+rGpisRgQHoS4s5CfbGuzMrNDLMiP9BZi6WqInek05SPGxyQ1yPWcXnyrytqN1jFIs2FiXKRPEIF
-wfwz3Cvcfqf/dW9P4XXr8aMx/AA47EE5o30QJ/yG+qS4++SEJdSuJAJvpcESnSWG4W2m9vLj6X4Q
-cHl33ZBOdTf1IS3MEES2iZFfft8EsujP4NDBl7ZkDKTTX16mAF+42Sim8zN7Z21IRsFommRNt2EL
-6C7ChBjVfAf7qeCiHiDwL2rjUMCKvnA+YqQuXczt/Fci7mltRjEIG+NMGozXD4Q5z81DKunHFssL
-wAMeE2rAlQ/QF38HUqb57rWfHKzuGjzlYuboRBr9U65LSybweo3xbjK4cGZiQdLGk4ZMU60V3zqj
-/tayOmw0+NjUl1i2UNXa43dvPjHLaxgh17ADICxFZhJdPw8gFqjmNap4VGKJ0GxT+HR//+Ai+WbA
-7UKqOE3DOhs+9fRKck0Sdhxr/tL/me0Qu+G5adzDyTh64uX6R38l5K8O0bWaaH+ldAJpJ5wV5gVu
-oNKBv9/8F4Y+OkSwtub0afPmd3yujWOHmCNE8s2b2bYPTeW7NUPYUbsnfBijJn5O1YkgkoRbBA+t
-jxP+kUIswqfW0Qn/CmAVQa3QLu2OAvwWeuCmhU5VwjFiFvEo3xArGvDDJISwCR5WOPSmJhWHBV5d
-EOZmneWwLFHPU/vJ3aTIk+sdBH/70h8QY5nh1e5ft7ZpguT53bOlOaKCKaA+KAzD4V5AniCEDQs6
-IOI7ULfbipAlHU6fP9/BZrUqmITRxsInFgerxvH0Afluvao+9x9reBSQwgLlERx5KRRQ6qCVmDuy
-2exOM8h+HIa3N7xUmzSMCDYUgt5vH8ryReizSwm9U9YfMUQOiaER96x4vFO7sjmHbEmEc4a4WxbE
-oo4dXYrcoEWkwDOe6415Ad8ZPttOPL9c9OGjFVdpNdZA7zZ5697CDN0JOgTUn6LeoiEZHKf+5VVQ
-UIOVL8A/+xxE5ex9HGIPqPoLOkDZSIMtJrCV4kFf6IxkuiiHQv6SfIfJqlyUQ/lek2ZuE33sf0R3
-pemzg1YnXDbAYdh4XVPei1heXBleidtp4itxT02AZfoQuTHkp43U40HcKymo2BOOrYn73t6OpnyC
-hFo12HTTvDrjm1h6ouHuwzj3FoBBnbn6+/j3/7jiJjsnjIWvaHFHE+x9UdoGcaO/SolLcYtw+Ram
-2oJD00RsjUwzLDT0XMcsdzMii60frZy92fh8HjRzO6JErpKJUQoY98MJh4R04XkU6mfmbcU4603A
-VhDW1aoWGiSa3/BtUuivyJIdtcwMJiE/pspWGXDEBFRWoNregodooyu5MON1pcCAbSLNa4XJwYrg
-uFVobQJhHCmu+nOTa5/Crb5CeCvn/qwhCT8mfGLMbxbVZVK1QNQMZHkYETCoUaRvzQMH94PNNJoh
-4U45NUzUBXeKfTiFNuBHTAfe0PXb7p6u8aohfNCng/om8Y4RyrojspHvmtc+UtLXMhbwXlqoG+y6
-t3dC0Y369TmWyWBvMDAsqn811/jWZhd/u1i/fsbBc29bbeU1afpk15msKEiBfX5dPAKAvnRXBziI
-Eo4iZipdDc/UyfFTFYzAECqpJAyODknapIVY6P/sw2i4dGJ0qNQ/eqo0tmewNlpm2yJB4Lng0Gxi
-+Nu/h+IPOR7s00vqQqxrfHup8cG8hsFHtAeT4LCM+VEAgqzNe2B3+PC8AHhWh5l+50APv6gQAwFp
-O7jRIqTSQuZUtKN1vvoKC2H8UKkhvZ3avCZbot8DiIHbJytuj22pgwBBL2S8ZWO0MXljDU5AuJ8V
-IOxR7Fm7HVO3camcHJyo7Wvi2SRhk90NMGPVMU/YPFVTxnalvua07XoWzYeopCWhGDjKGtqsm4kE
-FqWi7J/PWtc7Fs4C47QOC9ImUlwyKqqFpxFt7DZoQf3sJ50J870oCOEcaNUh2+1p3S8abFePhGJv
-OqwUbFd/5pgBpoK9PZ3OLpSOtOJANk4F2IjeHh3AaZ6qjdiwPrAPtnVvJ8ynzlbYBUmBFpLvH6Bo
-b9yJ01GaL1tGn+i6P0rwWIUk5QQdt1K04wsjwmnJbQFLip2bI6qBNv5saHjjsZCh7QHnRZxV9CPR
-OL8W/R2uqSxf9uFFWb6bAQ0F/vvDjJjrgijHxCayv8/9QbpwGGmTfizQVGFreO2tU8dqlJh4eGf5
-2fIMhMzdQ5dS2pUVEUBQH2f5Do2N6r+Wp98q6+Tf8in+e9h4Xql0tVD/Z6jrxVYAUr2uGqR7qMuv
-AqRnz9HClS4fdRseWVsWTYVWiVG5h1KfwCPvk8laVzPgbf2eg75tHu73HoqlagmB2594ZHdVo2p3
-CfBtmLWw8hkQbv+L/TnrdLqVEIghqGRTknjj9GSgAky14MRhGs82VjoyhaycKHfaT3zi2hUHyTHD
-vweppGnfY1hkeoQGUBTQxhh8MKZNmGIq+NPr3kyg44KXw6Sbpg8ZKQsbD07VuPARIkm/EppmYHax
-+Fx+/EPM9WTpSOtTFYir+COCruoNFD2l8FnN2373VRC1Cxkdp9rtEnzQT17A2AXkhTEjOxMsp0F/
-58TNBDCTiSIj5aaMGcMj9dE+gnRiq498TtdKrrc9xUhscMD249icYv61qK+mM2X9gZ2z6N+BYn9j
-tFJlUHVaJfOqs4T6RQfvVn/bFRJ5xY6a1ttSUuA2sXl2J9PvGbDbzUbeaUtl/GDGDjNKxuIrhOIy
-9I+skWCFd81FoVbS7+eiI4OVDiPc4ZPJwYnSmGWdo9WtgxXcEC1+Ge+Ee/le7eF7ZsG84YyqObWc
-Nst6P6Vu4j/Scye7LdoQ5qJTTx9Mo41HrAhnldmUnEITpaz9CPohIQRP3bIj0/ofuVifNoOGTt2p
-gMzLL0C0NDWb9cJ+Bwbf75BXMdUPP081r5/vd6+KhUtUjWCug3gy7VDY4WqNti1oZRf7Ejkjos/8
-8fDT/QENRUvixjiWRuZ2aga5iK/sfgWB+NrtlYuzTmVKLibMNZCoWPZ5qLVGlbg0NL6JLIEkrOyE
-JDa1HzklwyVh0TDRA/U68K24FxbylERi1VDnO+KH/fKH/UZ/Gp0QquLLuhZhpXOfeEPSBoKilyRn
-2MvoimkYRZaFEge/GgdStDTOgbCGwcg8L+z6dNomZ0FDjZkPK2JJCxwUIjx3E3VHkM0h8Mkk1rHA
-roui2XgEjB5KREzU0wc21khd6rRB7tndh2lrHOYALzwEe9aFm6BtSAsY0gawe13URl6Iezi7UL9N
-LamXlhYwc3EuTTjABzEwSJwbQ43ikF9aXvohiLqhMBizxhmv9bmvGZ+Aq5g4AITW8O0DEA5jGs4w
-puEMYxrOcGdfh19W2i0tEAXCmMZVD8Wjg4qED2dAm8g4e6f+HqZ1NC88EHlxPtnVKVKlKfRvsC0/
-nxqsDKMfFNi2NLqYzASqA6fjIISPUleAtsEg6UPf/QrYZ0FQ6nllvNqZAtj0ywYISzz7H8n8rAv2
-QmLE/Az5IcW5FgX39CHFEmWX54SzVRp+o/r13yedJrrw8vKzh+fgONtKF9S9LAPvAPu0NUOn7Hkl
-QMH91A4i1uCl6fDdAWzkyOucLSZ6p54+2L5vF9qL72C4gFhr3L3bj1auzZlYwRkwkPqFQONc8wva
-12Q5IhdwQBQ7hTavENsQdC+02nKOfs1lLZMqqWjMKtlMg23NKOdnpN5ZtomeVmwTPS/aNtGzettE
-j2+bOCYwmCs9Xt0weOJp6O3HRpwPUpaMHk9DxzmxoLrlSDWGHovEaRPUPrhQlvvOCL/TR+/0dvmW
-hWyaZ48F2mvV4VyYkaeBSeAxAftzzENkQq5gfpXEP7T/q2EEvjTAT1whoINGQH/0paroha0cqziL
-LZ/H5yxs97wnkyJ3cQI+DFyUBqEUOD4Vbb62z6BB3xg1WetpxUBGb6ZMZPx4f+rxas1kPSkzGVqk
-eoS5rydt7vPvVYiGxTzCYqQvIvg0Y2y8aGTWxG/Fo3Q0+RwaILV1/NJR1rmtLu9knl6l1Q46cAmH
-6U1cFaqtZ0KX+AUy7ABVcVvgiZrbR1872+Ff7dVfa+jCv9f8LPdap5cgpKqZgslgQAByJwsus/UB
-UyWRry9BaIiurxWoJ6jo5L35yPGyi7rBQfepH90hPvwQ6882/vTYD1WQwCVqAmqSyNJtR5dmQ6Eb
-AS0Hw6XJWfOxQPlpXH1omiP/OwgPHKtw65o3zoXzQUUlBQ5r9Qvfikj1UtNA5HG6MK3xikdFLCzr
-30Jnk9nPajKUUhkeOrJPzbJx6zyVntPprbOoin/5F6rlrp3WSibEHZi7bcVpV84b2Nd/+K3dW7bt
-3fmLLXt3IBwPNqkkxuuAXhdRFHvU+O4mOL1BQv9EDfIuaPXOLiAioO8DTwePoChOcaZql2Q4BlXb
-VtsDadhfLKfCGp261cjhwQ23jOfq1oxaE1sbPsmA/eHklGYFcdVrWyYnFTVHsw9vLjyZhqAHneFi
-9jYRhMyYkDJa849MuFWqq+grXxPoGsktVHusnMKUGXYRZYZdPJlhF01mWGDJrEoeVWNzYYwDI1Hv
-pNBz4JmLnxPjMxMNrj9KxDDpFRsNzo0kebSTYqqePqA4L44OKuRhCSEcyBmhxGQXo8uuQeeVlhP2
-rnzQIVg/8epAHsoH4vV0MFoP/7mP/+wLEFObgiBNRibqzDKBC4HYYifO6RbZlS5ebHx48/8j7+27
-mzqyvNH/+RTnGk/rKFiyZF4CBpIxBgIzIXhhJ+keTGdk69hWI0uKJIPdxLMMOHlI4txAB4JJTNqZ
-0IH00M8Y4gQzTabX4vkm8/yH5LXuR7j7papOVZ06smxI9zP3ZnoS65xT77t27dovv43WCQEPrHus
-YTCHsRvFaCjKScakOsBHYs/kOMfaGPQfmpx431qas5bOrpZ7LU1uvH8tz/lWMIDadqt9bhygeFnD
-VJTJPQqkGKpADR2Z/sWxDYBLng/hKgZbyAWi8ry7RJo6lE1DC7y4dV0idiiNEgU9aSBuDmdSXyAj
-soAGJyt5bZLD0U2BdGLuETL7GOz0bw0dpq+wE/TW5QbNPvwC9mVF5HHFmjRnbPypeWMTrWl3c2xW
-2ywJrzua8pa+ZNAyVS0jl6lqGb5MVcsj16ul8Gy+8Avtv7z/K1W/yjIr7LCJUP3P+WZPa0/Q1ggP
-z8gyYSrahLIsRDOB6j2Kpqw1oxkw8ED2KvRGMxBmnB7EtxdCINQQxYDDcFGaUVG4tNP2e9M2ic3Y
-JHbeJrEJJ4nJkFGOjCItLJqD5sgJeG1NuLqRK+ptUrP+bo6wc4Stm0MoxQD9bOPje08f9TR+nF+/
-sSxdqJMe5zXm6nTZVBzQH60JV6X1y4YLdESvHcZY6tev0CgvnKhEZ3Ej69mqwwBTCUXDgNjS3wqx
-wxVqODoEXn7fEA/cFumMjT/QuLhAeNp3rgkTiXAMZF01TR1HuzOAufdbuAcsoRDP/Awd6jUoHd9a
-l+vqAid6NVgvV1BSPVzNjW9zC9ftSs0yb7jbvfwSwmaKDuCsXb7d+OqHCJhDxF08jAzQLM5mNi6M
-OhW82EJkChGnUFs8J4fsdnNm6lDBsF+blbkwrTwEexIe8JHMpDpqA6ae1byhFTaSSIKWJ0+INmGw
-2adfAWHzT1cGv3yN7ehcu8vsLOMDLOASK2zKVzZnFLlCWy0++FVSD6OCB2YYFTw4puKLz/WIRZZB
-bwm5V5TvAQY8hLpeLYLiyqJmsGYk9k+fkOXgc7wYS4BbDFZT6Wm5eEgEISAFBuWuiRAFr/HZgyR5
-83+GNCfjN4yuNRfvmBGNeqYGK0ct7MtLNiKyGRTY/GABrSPoikvq6Zf3ZNKeyCgrHOU9PSshfFeZ
-FhE/SS2n4e5sD4fTwBEUgl0gYhrZpZp3L+rAaSFf0sMPomHuybRnRhr6YTYM9IddmXv2+LZA2WgF
-h+EINewcQwieiNf3idy0D9V3OR1g9tixukZdx1x17cm464Ln7rroSizvzaT4lD0lI4a6QodvjhlS
-XLvBk7pkZYZxOqmdkxtEU4bQYahoUZg+8kZIpB0yGZUxNLf6Dba9tenNLW8HTupVG4F2+n3vhdnX
-bet6W7b1+OjDLVjWHXb12W3xd668uHG571swvPD4+VfN6hsirhOhXL0qgDcY4U+gAF3BF1JzEZrG
-bICZ7C5lZM+4jOxtG9hN+7pgSqSEBknl0bzFG1rYvkUm2Y30YC9QC/YcOrDOHEEbOJVZ6pMJ+UlE
-mbUtxoCaIwNqPi3sp9meqP00N8GfHJOfRNQpL2RjOc2Qz6U0bGvS2pw4L6rc2LJKEnqlk0duwrjR
-uJFeNWmrtUZks5QZwruaMln7mhDnqia3udLsmGxPnRKiZTw5erd6q7ezaDtuoAoHatrQQxh3UGpJ
-v4NSW/odlHUIUbhatBz9+b53augom05+wpsYDLaxBheGvyDX9M+9vJsBVelmQs682su9ezafYdXC
-rPUn6vVKrbe7+1zxt5V88fzZfDY1WplKjxfqE1Mj6UK5O9WNrL87Sei2IgUHHuyXRLqAS/fhvgSc
-9Hrz42UQLp8+at681nwf//vlAgqqN69uE141ieblDxluZ1U40xAbn8crrA+zkFSS34+3QFJufH27
-iwLiMOKRnD3x6nh3wc/2vJzOwP9le3e9vHNfNonINOw3xSFPIFB+80TCJh0bGhrANhB+Ca9lt+fV
-NTmNc7D+f5N/313SAowFdbYOyrpwdmByrBa7R8uVmVS1Pkbx2xeqIA33nr5QzI0Exa5zuWJXHU7x
-rtFysVydPTNLViUCADai1XkRYAkZCYedILmfWCkjBlM7hUk4xYHHVUrjh3K1YM8uj+vE+PfPTbdE
-WSkrEFU3fQ4Nw7gufhaAkFBMspsUrRb6jos+7Gz+6/vQEYwu848NnXj96SNYGrjcfvph4/5aUop1
-l+47R7NXgd5hNXTFEFi/1IwoitdMbhCk814PWyFEvxG65h7MeigqJHqaN0nBkfB3oE871Nf4ZoEA
-YGhpcNvQaQ4X8Dtz+B9/uA5LkfeGYXBFb7hKDi6/hLoHKyBm5WsTAbAM1EyszHV5b5YKo7DJUW3N
-1Vz+k/fsh/uNH+fTipAs0iY0gbtX13/3SXMe09rPoZMxmmsuf6hTMRkwCL4a/UmFh59EiF5VF2ul
-GqLFWfEG3njNY69WbvymkqLnFxkehzYDxmos/zuh8jTvws1JlH+S8PuPvnPo+NCJvgFcCvhx+Pih
-pEwMp7EX0grNfxOmKIIVU43+x9eYvuTTeZgJHw6UHYMThbH6jkGGklj5hL13L+M3v38STgxW2V+v
-Fne8JVCsbzmosnlryTsG2+n1Qq0elIKqp5KNkBvw0Gj4BrGg4aXWMb0gsax0baZG99lnq3OEbwD3
-vR8XCA1zFXUcb5563evrf90vBfXaBG1jL5fPe1PVYm4UKB9DzEmFKxtY/2IBljsMrkbPha9hFzQ/
-uuOh2uTHOYZz++YnzbVY7zP2JZvp2UVG4csX4dp8H3YQGaSoX6LJcHlXlRc65vr7fLXx+R0tths1
-el+vNL/4DqE0GkuPZZPIzrqz6SyCszUe3qAQekRAu0apNL95bM+6vvIERzDUF3o/K5bKhVdUjzQs
-A43kFvHqf7RcBaGcln6JzqNv0PkelkuOjFrA44qIew+K8Kz8bNyjVWW/btokK1/iORAV3U3+4qv+
-0lZ4PMdTyVY9MUqabGGSRxUeWg5vrwp9FyoSCC3Cw1xzQqe3eKV5a02gdNNppGYbKoP9ZgBxqFVT
-MyHyLtCN4g/CmNtcvLj++R848c4HrP4Uu37OY07KTFRyQYJ8XW2sPDBYqZSjDlUL+fFgoFyteyBJ
-0LkTedsHp5VHQYQyycQuM7OeB2uD2YiuL3DUsJwlWgOkyvWbd8gN94/fwXHr91HStlR/uQSctJjq
-KxbL51PHgHcG1RpjlSDmyr0kzce5fXxNCyWS5lfLz9au9NIiwJVOrvQigkkAz/DXb16BOVYQB08k
-CISAhcKVhCVrLsMafPF7oMXIeE9WC+OFkoyaNN8dDkqFIC/U1OarofLZoESKyoPeP5QLpZSRQ08a
-cr3ECH2dquPnqJtLxNQEV+gJXUkvv+HyLOyHUUTm26HCZFCNfXusUK951hj4zVGQKWrON8dRPqCC
-+NbIhxBZofUPllGdY4tQ5L4jMAgfiBMqIXON3FwlDqVcW7x2pMudPciSJ4JpIArEnBMKRwGZ8vmq
-ROMlf60PyFTx6kj94AHu4CshhvFi6DotNx3uqkv3mZp1uY8B6BgqYUECWWKKAtGGRMOkY+P7u9I+
-qBlOksjY4Mrx9BFvUa9v4DjLWugRpMAxXacbMLBPb8HL9xufrIiuMUji+gc/rM+vNB8vitSX2LqN
-RxxKxHTMX76iHfPEHqUZBZdCR9FVsor6atEzJNoEZ66TOfGkbuRLUs7SXCdoXT67Qy1/dUUD+OH3
-LJfegQE0vqdIKhNQ8+E92QUj+x55ZqlQfANhwpe2QeaTzKOfPb7X/HpBAGmKHMScdRgI5k+acYqa
-wntgaGH8u9dP9ve93jcwcLhvqO/vhgdzpfFq+Sz6wSGUvEQKQnYTpR8+M3h2HYtrpJ/QWIDQGbjT
-IAqnEsRBfQM2+cnqkclKfca3nU0s3sQ+y5qOYaPcnzZvo0+HZiqB93qQG4vmdN8o2afdn6Q7/7uX
-miSlS+LXpzOpfbnU2JkLO3tmO2PAEfU5w/u0E54vYTOoXjvdr077NxbVEiUi+TTbTKUpgGsJJXp8
-qpCHKXkjOP8a/EWZ5Qc5kXzijYSBWlvno1ZDN64TeHHshIiJT1zI9E5n98xeyNJ/SAly+jCcOngY
-QNNv1kffQJ1PYfRsTYLgDxw/nLQ0K865bHU+qeAonU7d7ktxHj0xxIEquC7P11Sg+HX6zaGje4+U
-4F6FsyeMrMlki/w/kZPJzAIkBQlmKcgVlpbXv7i3YVqgjYhL4y139NC+hJaumIQXIbmIBJCsvhbI
-KDce+EpJkuTYa5UL9qaEpPfHYLJ6u7vxiBDCixBeGYPsS9dRwsISf053HBwBsLovQDSaI7U6XLDY
-AUVBRSneZjA20VWqkO2I8u6GunH8ohXPI/6jC14hCytz52Tq5HIIZCF2VpkYjvW5YCj6lirbWyqO
-e3aWDRRwcmme1SP7XNMP57g2dXzbXBDRoOEmLnupAtoAS4RtTLHR8pFYvoSr6e2eXFxxrIbtUt1j
-5WqQg1H6nTkP1v3vrb1EwnWQ55mtaey61SyoGc3RbIyCoF4oTQVmqLfovP4xzfyRUt5PwFiig9GU
-yfKFlG3FdhDbU9sH3RWom5Ho/mNOi5l99vAn9OdElYqQH1YpGsB2so+hNGIxCP/wblLLY6z5CvAb
-s59t0E+L0zcZV19nnXTCBmXbwT/Bu2muhLg9fR+2Fb4NSV8/T0T1xolSPpt+PSiN46kPDbTst/gw
-rvviWTgjR96dgtfURpfXomJ4ySdgf3mykqsWauUSlD5ZBbaeKx4fLwFh9+fYP1ySx42lZ2tz5NwM
-uwtFZVTPAbdGO/FP19FhanjqjVeTQiZ+9pcPNZTL4anRrCfZ2MIchlzeX8PrQ+LVhJd9tsJO/8Dz
-pHO/TjrCgXmonDpVH6MjKxyYTkGxfKWmL79ai87aiGniG5yp1YPJNB1zPDmHpgpFuBhbex3+BZu9
-swbr3j+Rq/ZVq7kZ3wAcDwOtJgzsESLvfT2h7xL0Id1XqQS4bYeHE0md39ERdfNP6PL41WLz4yUb
-QIJry/bsjKnugl4dVsWpTu5ce7Y6DysYV93umOpmzeoaH/9bO9VR52a9jf7Z7vWf8lQ65p+09AfR
-KjMxHSwWMLmJ6OR2wlhDMrzirmZfTC313AhV4ihVRDvnXmc5WGizjC6ZnyNEGFPGPsdRpz0v73mZ
-2Ap9Aw+9Pbt379wjvNak/huupjDD0pqS3dN4PC9T2oQeDMYoptgFFc1hryZsFwj9DIBCShbWNnti
-e/bI7j39u4TXxnA1yO/MDI9jzOHePcMjxakgu29PInaT9qNhJNylE8G0kiMmcW9Ug/FgmhxkgE0a
-33WBjL39VR/F7L7UUZK098wmO8UYwkCayfTgFGmydM6ohXR2ovx8WnQKWhoqHy/Vd/b4UPC1anmq
-UjudPZN+KwcD6cL8X/qc+DTcC5lZHu+F7CwN+EIPS/U+nA1eqjZRpbxhqREM3OrZvRsD8tSbvdYL
-fK5+a9OMZiWaYVpp4IggYpAAqltUhDinGUuEEeS/5r7VDSH2XRqth3uToczpMHUIwwqZJ5VxheRW
-+KkMFz9pjBwNT9I2cH+t8fE9fxiODyrS/GyF5SLWtl9bUtr/BRIqlm8Ig0q8ASGLQzyI0WiNP37n
-g7BF+ssvFtD80lhZAbnD235079G+o/2kSPzhB4z8wD97uCAiXsI1Qn6rvkGoR3gM1WCsw7Mn9wnb
-+apOv3gOAOViMpJTuCp6XrNOXCftOK0X6qRoTCSUOyH2cP39BTzi1q6zawtca4ijfb+GCmH2nILP
-uryef9kt3uH8oxvb98uYJkw4FH5GHiz0pRK5aLHwfkQLwQYukVADt1rNeZDBLiwGNLpa+jW0YBRG
-02jMkOPQK0j35fNM+D27mO537iay370HuKFk0llve3Zvz86de8WoYmrI7OQqerI7qY6ent1cyXav
-x9vef+jw7iNZHLuFLeboyl5R0e4MV7S7R1a0U1ECEQ2veEw1u3fLanaLalR/dkE19I909mUSdVck
-WeDuvcwCd+6Vc7Pd2w1Tc2Rn394+WZHeo8lchV0yEmL+EvAzux9+8mTgzx78yUPCnzvpJ/2DP3ft
-J56MDeDP3ZLN5fJ5YrbwTJ44Vi4+ZL5SMDkbzBjCK74D/v8mHBvV46VzIAfmSnU/2fKW8vYEXLsH
-K7nRwMf6dNEqY15SYNRptDPk4PLzj8FM5HMWkeCr0/jmjJmFO3qeUPfbuEB1jrr7pC9npwIL7CzQ
-6cyv+stTJeU4FXYMPihYLnYFE7cfDd9hJAWx8M//B6lVgZPPL3uZ9O5K3RerLfysR/KkOBoeLY5U
-89X6MP67Rv8+n83Qf0fHesTbovttwozxknWNtKyrGlOX6FZ9pNiuWCwHL9zkgcPiyJEXU6zwje+a
-jxmHpvl4zYfWJ8fHkCfjX9Vx60RvTWjEcTURW4g80FdNcsPDC/49nqtMZDN74a9iMFZP4Z/UNPwb
-KSpXHIW/RkcqufpukpJgHXbg1MFBOt2DbrlKYNp8K9XxdlrZ27NRK7CH88OwPUaKw2OZ4bFaDyze
-2K7hEVKK+ZELkScmiJoYycC3WRYMNtcIFWSRAiUKWVpQOYlUGesuVBV6DzwhLQWHfqF3ajI6iyBr
-21udhqNdr9Pkc6N267lcceMi8JEqgI46GxbAj1SJUeQI2Y1V/hp9alURJxFJnLCiX2g8OvqdBe9Z
-YEzRsHRWi0KcyHHIVGKrXRsZNy0GI636NzJuWQXg6xDPVHVGEjnTeEHTyW91D1m7Z+eL3qOifqqW
-h/H8u5M3TkI/OJG4lZZHzpurMt7TtBd49+rXT1eBLW9ss3+wSdrp34XhESjMUYcFLdgR9iH8mE1Y
-JIw7qa1hU4fYzxP23oYD1vkRsqIdO3TWxOyGeE3mOQ6JvybpvRCK8zFZ7BffSYPDC+X5LWuwyEoT
-l4dIfACyoV8oTOxPMEQQX1RSvynDiZHYT4Hqif2zCfPqfWG4WofDK1eqFehfo5Xxfbv2DeeDsbGM
-Je1gI2NwpkAbF6hDpQIManQiV60F9WzPPu9Erjg+VfJeK9cnCqP7Z2ft8mGHcSXOFYLzZwul/C7S
-VTJpwrhD7Yigd8ftXfj8+ORFKVwd5zkl4sqXDKj/4OkjwwGYrV8IvJy0bdADxVyJTqh2r6Bsn5mq
-b/0SuFkpjJpjQVoIHrMvVC5ATd5BzxYC2rXCU3nuJtW046DwITcb2HEwIjQgocaJBWrEWFgZW5LJ
-qFKNQMoFoTOugotohHLn49uCfHzNXTUpIhNJD3JgqO/QKxizqfQWnKdRiNmoI7hyxcMgGajL0vkI
-P21D6UMeqsoVFq4tnyCyBjsyJtjJldLDouJxYa7xeB44jHTbdmR5jvhQoMG2+P9vApaV+1FBlrA2
-6h0WpcURX3LrhGY7BKOSb4dhrzGXXi6t7jfsG76ksDyhr6iBsWvwMAxoxjt7sVAZKcNhoQ2qPqZR
-QKWY0+zLxVytfqRaDQXcMRRI6XaOyTsKpH7fiX/t2BGbADufq+ecRCQCWtPk2po+DJ/xe7NoGrqO
-7/zTscXwr1y9hv41OBgcUvI5KtH2PFTGMxLq9Z0VqHmF4qIpHotPzUdQ33QzcDwOcDj9LpeLMCdX
-bODcnkxoGWI3BeELr3snsy+u5oaGbrpfLT97fJX0o1BweY1RpO+EBi/dbFGfQBnFT4zKSRDhlL1S
-iKZRJCNxOJEQiATqu/uPvoOndTJhBuf4FF0BLBp5qfcCMyrGK+LZwZ/dJz/E+UmI48F0l14i/X/E
-r0TaC4jzevasa+E5sLmxNcytTWIKE6KaB8IZQD6BAZ92VMV/XfvGjKgQML8hAbL78MerzngVDhsx
-Bp0wgkGkeQOZlIgkmb+DnqXAodjd8aM7frl7GvnkQLU8fjyf8DQHY91gcV+kuKYxaxYL1BT7olHM
-icWYCJZpQs6u5oOm548UGAwCyNww1IQBL4YBPJwFMc+UxJh2Ev7qBu5O/6UnR6u58cmgVMen8m/O
-f8AdRHeehBFWIcf55tDR1F5CCWLvIOLTjxcTYVoltuDDLEA1B72d6ktEOiYfcVzSbEagSWSkf65A
-uZBuvcodleFUMPqBzBecYfoqbW6eFenW92AevZQETuPinfXr8833P0YqzaouMJzgnAYhY9IQT5vY
-DEt/5oxSVxjVhdbtrjnnbsvksfpk8QX6D1CykVr6VAB8G6SLxC8SXV7iF7nJyn6lSyUXvfCLA/RF
-sR77wSv0wXj8Bx30wbtTZfWJ4u/a0c8e/0KWI2OUWlUCiLr+nS/CMa4sEkYbG6DYPyO6el8ukK8v
-LTh9vhIa75Kas3r/GM4wBxNAvzveCqo1WIHeTHofSieK5HsvZHoz6p9ZfCc2Qe+FrP3G2Ba9F3oc
-JcO3O+23HZbULbegvxHLlLzy2cPL+rGhjLCSq3V7zcd0alC1+DCbyYYSeAi1oaLDtO/9f56ACfvn
-JKvLWf6S6f+6iKXhifn1CnQszFCNO4x8wb9eebZy0cAgUnyerHNiAyOY5YLYFz5zzqePmFtozELu
-S3j2HVANeXXLakOvbO6v8OvmA9zP9AggeLwqfHSHIUygr8/WrnDeS0ritniNpnCVlwL7JaeSc8GH
-dmvRGKMHNb95Ipwge9F+hvS1P+Sd+z1BN+KZJAR6Hv4YDIpj/RPB6Nn9Xj/IDLR/DcMvE+4mbb/a
-w1GoFWvQ7zNBaRQ11ad184l0nEXJb+joXv4QdRi4W+Bcp3BWWN/G9RuJLkN90ZVAlKPAGzwsHkC/
-y4muWq5US9XgTjTWIaEV9nJSyPN47UnV8N7TWyqfr+Yq5gFMZ8jjNZV5kpBgYJpFqlJMTXjzPp46
-V4ZLcMwmxBGKJ74Ii7z+ndf84xP03fpkkdxOWXpRnEEwsPxRHp+fwIGCvDZZKM70MvQHvkEtEL1B
-YMLebKZS34/sujCaK6ZyxcJ4qXeykM8Xg/3REe1XqqeRcn5mM85cmi2js1AjojjotXGBlAttu6Nw
-HfphsnWjFo5Fqts6DtSrHue9PNiz95UD9TzcNoswB6WDPR5lJj24a1fGq2Fu3oMJetC7CxF69o/k
-Rs+OVxFqpnd7NtiZ25vbT+qu3u1j9M/+DtJw8erAnVRbgiwsAf08Tw33vpzJJF7pMA1P8ijVLU8H
-uuv5V+Bf1VcMJeLPZSxSXdiEtchZpqW5yFnCtBeVqRFl2n8RlqNy0dR/0btwLkbGqUFeyee0B4na
-jOeh+WY7u1cQXJjbK+f6+uUbljcO4kllkQrxKsXsKLEvg6E8q1fwMNWPC84DyniOdOyK9NHs8hLm
-vY3ZHLQleCNk7Y2QjWyEsb1jubFRuRF4vQxS35PJ2BuDSV/aZ4jGEyGUZ4+cHel6ZE0KClFzES8k
-wUINZyQ5cTsz0OuWg5YDhi/NAVNRfcDU8xHMSd5hDTo6yI2MQ7a7odkpYuXUxMEE1Y0kTBUfGOEJ
-FBajA90jwCPw81cSSVdyxVYWJL1Ny3AUsbmhLUjAquuj0R4bLQnTkaulxC9KIzU8bGwrlfFRhPsZ
-ZiotnyGUiXbGdYy0JvotnANO8o9QgmVUCsfVoXN15foidzjQrk9NUqRMPTdSDFLF3Ex5qt47VpgO
-8p6mZFSRpmmRmScUJyMSCsWtIkYhxgz960XYRwnDLTEKakfytY+SalIqCD7SBXASNpelHC4k0BCs
-wRCew6TZ2zTkXHOVOsfkRZ0yibKEsC3Eand+iAuJcxQiYqAJrpLLo3x4MEO/UNbhX5El5lIpWMpi
-rlILeuUf+6MTv18jB8HMiKBMyxasMJZ8xfT5aGNaeRZxoTBVn/SBevqI75ShGzbM8FLz8S26r0Rz
-I/hcD90uH34nnUQx4/18Mq3wBPkfrUnOKgdNogqJ4t/XeIbYQsKZsTV1DaopvjNQWev5QfoeBPAD
-VPKVev4Cz24vOm15tXKxkPe2j47kdwfZ/WKBevfA4ZbF/WUItZYEH0rnW5ZwZw90c686HPQX0/tW
-XUoYt4pNdLFe1jsjVSCVakCi/QEkC296sliq9ZYPdkxVS7210YlgMldLTRZGq+VaeawOxDrZWx4b
-K8Do+D8dosR0GyUIz0YUONghQHvOnz+fPr8zXa6Odw+d6j51pD+F/diV6XglYis+MBHk8o7Hk0E9
-R+AhwIynCucOosMi7NAURdmO8o+DHXWQALsn6PIpDMwHp+pjqb0dcTWWcpPBQb5sq1pI15AeRG1q
-y2Jk5crVQeBT7Z+QUyIUFtnd0ZYVMdg1d8cMHbmA4/H/lUoZl+lUSjKFzkq5xlc5/Ei7YuMnNtw8
-nvSuBqhDMJOvhM7TqI+W6kbSFq4KFRYBUiklRUKooHQXeRS7pHKLDh63lkoE/OQm8Q5N0A2hkCyU
-4C4lVpeXUf8TU4BzCcc3wz/AHT/9WlA/NFMPyHXUF00k1e7gT93fwmvxIZ4LLSqVx4a2Ci2+xtfy
-XlwjTQlrJmTXtTe4ftobPBq4z1KFQSvMDYUFdqgOq8+oCdGfvPxI9HNbOHHtz3vY8y7VQJfWiS7V
-klwXbZBiHLKjdOKK/uiIynD7QAsmqsjCmEfUrNk6dMpNs3wDhXSpdFsVObOfPmpcvI0meMbA9KE2
-lCTQVE5wmIgIISB38HYkHGVQF4U3uPLZRCR4u3MElrJmLW3NpwEaMjp9pwcSynkSmcFFG8WglIiG
-M4m6hQTAdZmzjsEtGFDFrD1hVkrf4YtNVs1Lp6omkcNVNS5b21X7iuhS3t5kF0XfUPVKpDEagI/d
-1btlcHXLw2ANzraNdAIi+CvAYpZwcQ/yve7K4v+62eP5O3SHaIxt1AzEpYDwa9BZ7SWvJxnNENS2
-/4Koif+7Q3MUjXjDqW/1bwRQpW+GYiGdyR3TheuTTySThle8qB1LE8lh1eb01s+XQRhNxKIzaAtR
-rSakoKkwGkUpxbOkKO2FWl/FjVgbLFTAgvkcswoc1WRzRYKGfljjWrKg1BdzKvdQcSzDOplG1G3I
-du2xTKc+n9k9mcxO7+1y9exIuXwWv2EvH2HoRQuE8sBgw8NPjd9/SPZG06nHsFUnrLYSwhGIYg/C
-minOSwHufMO6lfuNu49C62DEIsCeId8+SaZtdfkvJ4tak5sOmdKjHw4w7n3NFhPkC69W6x0o1wrY
-9sEOBmLtwIevF0oBiTsHO/pZV1ieqtGbt1ld2pGlX+TZfLBDhF50dLfXEOK1/hWaIfzZv0I7Q+XK
-C26lW62bWM9zuSLV/DyhaFDH8TyD14bhTW+JiuMjnEbGNUIbU37rnSNGrNPI+HOFOo0IXSkpXmVc
-llLIjhlNjT1fU2Pc1JiuVA6b4hiuTtJGvsdmFEtzB3PYOu5K9pO/taOvCnk6hmHeyXFXJFmR1U6R
-LJXVVey87hwmd4DXCmjo+OGDHdS9Ank6d7xygFRM8Ab/+wZedDqMyylR3iDcP4EKM/TjULmYt0iS
-B+xMbYV0CaR64DjcmaqFctUuRTNGdQ3k6vAJ7ItBvNtHyVsn9D68/dIxAQXfEndi2D4BtsJbB+7p
-aCE42JHhqqRz94FumgxNH2hMOEaV5e2wsrwRcbNZs9aLMzwlDgBLx9EdE4yhZxesYD/6l+Mq4bhw
-gWtDWBVNw4mgimiFcE2t4Zq9cgAdg/AF3qRhqqlDdGvd2I6ERV850I3NwX+gJz+LRalGlP4Lk8tY
-BhJHzM4Gk+aapdfRKrXpKYnatRzTk2jZn0hXOOxFbclNdqgtl9X21tCtDN+YJjc/vRF9ttGzzdbW
-cmDiNk/qbpJuDG4oEnLQbmH+9wZegYubZY0ufrURowK+KLmRo6zRTbGnN9WpbBy/FkdlTJ8drFoE
-Obv59AscpFzlF3EoiUN6E4PkOO8tDtJ9xJhxNAdenYYL1Dl2wILupqHzgfA+OdhBsn7Hq1STM1kk
-lJ+slVM5zLUFFzcU/CvV8ngBRq5pMVvXoK46Qme7oYq3Ft4pOiJqyc0rl+OqaF/bHFdD7UWNBm+3
-7Smz4yaZZS8mCeY7O1gIFMK4CLdKJDVqqW20auzwq7gUrTWe6EOkTjkARDw1WSLRh8xSHdkeZErR
-5z17XMzKbX0SdXer9sXfSEGvJFrENZAfnfJg3iHiHGzv5U1GPvBlu93wB+ELGF7RE5p3dYJwjazb
-tWVxhJY/X2XsNHTRJUzYx5hO2+0NK+BR7Rv7Dqjoqp+ZzmQYoP7jVWz5RDBZrs7AZAe5SY5Lk2Dz
-XdgFctxaFRl7FskAS8hczZurHPCjcvegxrPx6bwb3m1QBv44wj4mSJ/YKgpE+z1N+svniQnpnKxp
-4Mv0ZNp+8sLiRrbbzvSk07FXpnHxNpIqLg0IVjt2kGs7JnNeaawtyEiJMAOCuQSIXat724o+T9XH
-9m7gXxijPcYtODU2Zg4Ydamnz8DsYr1SJtMuemE4CuGdQQv95coMf97FFXZ5emGrtdP6uzPK+04u
-mOec/uMn0zr5+qKh54m4EYaEyVrSWEMR9yDgK/RUExbK0ouNGNruDrXYWC2o6xHb0SILT3bcXSaK
-r536Wu6WdhajTdqjRs0mjLmL6DC7sA96CVcWqFljEs3YFEf0JKbftYOAwijI/8NjuNDLZh+PyjpZ
-on7rYaK2xmcPGl/fthO0WQ4QwrUCDi3roFAZKxq/X8HsDl/Ny/gLSnwiDgsL5kvH9yLXixsLyMtu
-Xu3SGyMsc+k/wpl3eX3Z3iuZn3BFD2NPw6NIP6vDcXSWz0q7gRbtFqXxztGJs4fLGvOMX53XjNXR
-adJCCaUqObJUdsL/e58f414Q9II4kalRoZwzVzOpE7cGn2uMyTLzsMmKP8HGOT4ugdw+NUbVgnBa
-q8G2TGglX2hIIGOm4rpGCKhx98N1jtIJaYiDrowDzu9//ZS3awdDHV5abfwow97EMSokpOgZKHZr
-z9aObll6K8eHeZxuqSbHabClelqyny0yoJ4IB3ISjUGnrclFo774GNK9mZ8ngNQbQ1Tb4kwkRaG1
-hycJTbITp7hQq5RrgYXmO9u6+DQXn96oeOuAVrp6bhTWKqDLKRrjwSqKiMhtyQ2TY792eNKRSYhy
-jbsL6xefSDRCXyRy3ZfB5D1kVFyRjo9oOfx65dkacVojsvtUMBoUzgUCxvlU8O5UUEMHDtrxSmoH
-Cc0pWhKy6bZQQt9Qwtimm8xT2dCN5EhJf5KHJxIxIoq435fP6zTmw4iZqs9PFEjdGynCmXVlrXqy
-zXMcHKBlbldg6PLdaRDKimfElNBO7cM35OmpbRazKsOJmVk6faBLakRrcvCp8cD0yZbHEc4Vdp/s
-/iPQh7Ma0UpYvtBpZFyz4Ntft7Vh1TdSu27nwyxpkr6YqhKb4mmCMEmFjxRDPlb4hwK81maLKjE9
-vUshUpbZcRweZQbQqi0ZfjNqEouWY3sn5uqGJbTF2b7B/uPHdb+TSYR+lrDPYfFCD53SUPh4KR9M
-nxzzSceigBm0PsCnjjXUiBu/2OHt0l86kHOpscGpERb3fRxroSfZ5SX8VwuTyV+bLKB3uPaSP5zf
-kUxExBgdTdcU1KWbiezZDonaaMPobjPhnGXWQ5XV0sfkdyOU3JCTlF9ZbKw88P7xkNe4/aRL8iXO
-K0xxIHe/av64gmmuMH6R1BYfwv9AnrBuEpvd/TgEmZ+7UPJ3Z1SCbrF/utFTI5k07x/sxx2dj9nY
-VLDRDSvCDniTag/a2JCazcQmXyf6MZx22EudUE0vvA1pHGrgzSPaS26z8o/pWRc2lYLMiFglpRNF
-emKaKDzEmkvzFEr+MeVLalz7WvPgNPzkJiccGwJ7q+jfynUmDiyZ7Yz2w+lfD1eHS2e0TRFNvwYT
-6fM2mdBRp0PfKRmdjR9E0KUTp4enM5nU8HT26PD0y0fPYAB3IqllCxCkhXHlBp+y+6EHxezMCBw+
-R18j5QwGQSUjPlmOesI497FCld1+mXpStUqxUJeAM6czwnmjAocEqdn4c/FVwhP5sieD+kQ5H6ry
-4Pv6RPiTRkxV6HuhR9fqyQpCxSJ9Dx1o4W0hm7HKZM9o2yrMc2fmZRFki+gImNROkC/qD4A58Z0a
-ORk0Wj4rhSIQrNFwQ0FtC1cbH9+z4w3KRn47m6TLG5E0d00n3ZeSJq7fZFkn0rA9F7mWN0+uRhYS
-qlunyx5Bl6pV+Y1Bgz1OGtRmRlKe8H/QaQT4kt6gYk+a/ywXOh2nlTI4nCzfZVUdVpx0Uko04xDq
-gQWf+6UghhQnciJfY85Pd3uRcuCR1k+K24tex0i9o7cjnU53qJwkQSyJ1DciEbP1lqRSN0hFNuui
-lPoWKcVMhRKU2s4FVJdpW9wa+8l3HdOAex379eovzviv9o7U3+NKDvoia1df6uiZC3u79uya1WUg
-nop3nVOBz62Bhwe9dbFre1BaxF/sl0jELUY/4hg9FoHRd/DQR7QkMh1AA0gHHY6J6IjMxEjMTIxs
-cibCtOsnJOsWTHy/N8BcmVZsv3eIdyyNYL930uId+70wHxr9obncNm9fa3z8A+3I/pOnBgkaqHAO
-xEC4XdbPl6tnPZYBxM4U4AaYfODmfbS3UWr0MJ0ism2VN5ONZVpWSC1rrpEd1ZlSVTBq7yWKe0Tf
-kxsaMJIX5kkVZ06YcyypoRphNAIDsWzTIuAMmUmmcnRnzpQzJJnNfFupEAeDUl7d8muVcqkWyGu+
-TF6HOifNbPebWjnEcoPv4Cdu9ZP/qLFuLEJuPj2ZXURb4XdvlKW+IrHfo8oEozBkzqiYSSrDe2sU
-Qb2gbhEZZXnbZuZwkR3YJY6psAOHQLAR8qFkT65iWavYm6XcFFB0tfDbIN+q3E6r3NFydaSQz4eh
-Ga5C0Umqe0cxkje+0O7IwMj7pJQrwppWzwVV70i1Wq6GB6yINTnNOpozf+9vCMsuGBQtOLvEyjo2
-MAMxicxa94iBN/pi1jVh3x8SYvsa4hiZPCjDNtnPP/gB5DNL5pL7xs6xB/U/+4FQ1ZwXE8yDLPNT
-y61uneyYlPrGPRGgivJD+bxMpQxTr4cSdllFu7yYy4ngXynBvxKbSUKq+3jaEj2vldVF8/cOD49w
-chC0rwPuFJtAdzxSh5xS1oVuR4bntsFcyyZouWiyoyXT7SwL5xav461cdaZXnCkMCBUXliLHIgcn
-rsp+h0rIzvtMbC6X+4yoxXro7isfirVe77UjQ13ewMlB+PfJgaHjJ98YdFbd0Spzd6+5lJuowKK3
-Xg/1+22VP5GbTvWNB73e3j3AT91F9C3Q62nuZN3IDaxg2tZVCCUW3MWNyLdkTKnc6EQgu9rrlcqp
-Wr1cDWKbKHF0Qq83WizXAktt1zkx0lJnIn0sYPKT0Z0gVJ1CKTkxItQqI5afhCOmL4TbN6oQYW+k
-MNVnQvNs5u+PFqdqE37SsXdjfKkSzbvzzbsCRfFJIgwY0iBhUbP39JG3CWRYAX4oLRxo3aKE5mTw
-E3Yp0yOm/+g7h44PnegbEA5L35C3EkZcfnRn/f0lbAs+OXz8EAtXlJibO6vSTwmniTAZuZSUvOZ/
-fI1gVp/Oo+kff698ItHOvn1Ct3uFVYbYAogUceOBb6N2St5PukpnMitUeMpgrHmyczMSuM8trS9c
-NXOXJsny8uVVtMtgWctHbOVL6DKcUl4CXiZE+JbKwb0aMYkbrlk035prljjumX5isnDyuU65Uk2y
-RKerHs3aXMDKUwGya8U8n9t1C19Njmu/RiYr2q9Kaby1Sxf6FLXrUkSToOnxqV1pOD1czZ2H/Z6m
-KcSw5Wp5UpS1vIhUxBwR0Y8o05CAD5QDS0oCrLbfKEQ9hH2FrYUgJ8trz1bg1+/uCEoQqBUoHt1Y
-xdXGVOfLoROe5mRF8xMdsOz/oUId01Dh6P42gMncgS7qaTLeN4NXdisLF/Erwo3SRTUmt7VyJfpv
-BbT8tzaS4+qR2D9Z2ZqZHAiQKoD/bq0CNNO3ZadvbWhntrWBoR3lMq97tFyZ4e+hdiCnQ2THghYp
-+4N1iIpNzWcnHpeGDV1oi9F5kjiKtKKHcYqkxrGN6uWR3xj8Tubg5sek8nxPotYhh0r9A97/dO1q
-WIG6/MEQTOVqOMfwuaV9cnyRVlPBFEH1hRnB9Q/MrMiy5TY0Z0YMJjQU9mq79w+DJ99gweOrRdKG
-3Lr+7MFK4xKc+9dXmourhNV8f625zD5qdEskHnppFXkzH6dCMyLye9+92Fy+5jV+umZCh2yQuFSq
-3tRwNY1bX+qfcqnfZlL7dnQfFLamDksNayjceG6iBlZjruRc24rasEd7dkGHhmuslNUirvbsip7j
-DnWPJEBUlXiJCx3lsx295KvQ1RGgBqGjtwMl+I7ZxH7J+CyVQoRWlZ4gzMqKlMoTpiAdkJZ0StFr
-082gm5FTtjY+2u/mALWkOH5UrDIOJHnnZT0sfXisUK8JQDiS5FOvl8eBIykTuYB5BzKeRydw1o68
-RpxJ2KeN8XV72UzPLgqf+MdDYo1bjRSTDPliqHhGdXVQdR2MxWpUbWe6ESj6jGPQf/KE7Kl/bl+G
-UQzO7ctKfG7cbg9WXhhufgskfWidgiuaV+7hfzgyqU+LWcKuImYHCGbziB9PUMO3EdDaO5UrjQdp
-8mFPkouhvPtI8HkaYYLiQz6/4hDvxYVgoN8/fOpE95HDp5I8fpTyqd3Lt5vzAm/uDvqtksZ19Qpc
-Ia40f1xkGY+yAJG5m5pDNtX46CriHiN+8goB239+RYezR+XuF98REjypx8Q5o88/Ro88/Amh7P9A
-GrHm3TXOF2PpoIXrbXcFdh7P4+KXAiYPJFg0TK0vrq3fWiQZlKzyshPko9abKI+NEQ42Rj1lPEt9
-xvDNCuhPgwnnOBGUolFRjzA4WI/g6fA3EVRIazwWEb4JFJdNOuo6VCyPnmXXDHKT9Thl/Z+aly96
-CVoOKq6utKsS9gLHzDPAg3VV/rp5mbFfHwURokZ+TkbKiW+eNFfuec2fFpsfXPfFr/Uby0CPSdJ4
-fn0bpC/cQj1My7uT3s+6W3hl/fFCfWJqJF0o831T76XXN3Ccrp36tdQ6GTV7iGY9YOs5EP/DeaJh
-IZySaQMISREvkywQCllrOGN1iBjt92R69qSyPanMTuGs3utVqsFYEUPQxWZJ6skYkNQH+sltvPH7
-FWiLGl+Ygys6Lie0v35jEXaPat82hrSkV8lkGN9STBEbcn30ZEoisLlQRosNJ9MrLSwg2i2qpnUT
-C25/7B3FoInNSerqJVocFGRoCmV3fZD5p6oBBSJDTyq56lkg1KT0w1/5kvQWAqefp1YEAHy+KoDk
-WXHCGx1hEtdv3BOY/6FqgtGvDKW5mK3V0M4tvfzvr4opQDGrefM+QclIavYHB08dTdIiXFVw9Q8X
-2MyGkJA/IEAjCl7fXYe/nj6ioROklpxBO7eJWgdG1kJujqCPOoHC6uONjaYJl0REd0xOFesFdPfo
-Rk/4FF11Bapk4/L7UbY0kKuO1k7kpoVtcmdG7Gdcao69oGH0dncjadFd/3QvaoE+WjuT8OyO+zye
-p4+af3lCeJiKceN1/vtVGPuX8wQb9dF9pOaPJYdTYPvHBzy89s+vNH4PXwN/yxUnyrU61QQr2w21
-N/98P5xNIoYHMCNXQrsFu9M37t6W6HpqAyK9f0urh2tGoRZ350yonyGyR+CsoIymyZatk2ZEUVMi
-mTMsZBbpM2CanqC0l5okQTDxazn1/qsHcBJeCcVqNPWHv1JnLmS69mRntffJV+GL4fSmSiR3JKGl
-Srlaf6UXbeZnLmS7ds8mX+1MuAdExmwBoXU6gT1MnEkPlV8vn486JXVW9FuSKoSNJc5ofn7kISDG
-D92Hvp250NM125mweuAELgEKGnr9sBdmSCEK1klK0IrRoJxtX1Hbe+mXhtP88z36d748mSuU3isI
-syL+Uc2Vgvp7xVzpvYnyZJAcTr+ajHTS3UxmOP1elv7V8zL+e8++4XTP7l34576e4XR2z174E7O2
-p5NtVZh9GUr52dN7YMXe66GFe2/n6Uz2DHTKWUEnzjqmV9+1s027Z0W7gRrezWFRlNV7e4eqMwNo
-3IAimvdTNtmFt7axM50lJyVp7s11L8u3mhJZAtB9fre7iBxFZynqfqGYFkn5JNqTwB86xEHZUNIn
-dzlidt0iyyDBHMIxSoxeseu0l0inSfhLUN2UbPBPIS9D7PPvf0APX3yzvIQ3b4r5IYo0uVQM00E+
-rPn6tc90Ku49amy7iuZ1aPiTOQ6DWMqr6Fv0190aBwn/TL/zL3/XffAXr+74u9SZl1psi4qi4uE0
-ECuvfPiQJtl6NjzsrE7qIStyVW3dE43tGJBFOLvsl6P5c0xV9ZDtOpusDW+PQ6TzCFOgsJkODX1y
-pfjef/qNoJ5G54PCaDBQhr1xIleCy3CVtKog3hTqMwPVcr0sch7w1+ZzrBR3VLGW7Ymo+dCVQHhv
-8o0slK3hCG4uLctYF0SDfvhd89vbjT++n+QUnCzTNm+uPHu4AjLtEopfTPN2oDsfyapqkobgyP32
-tpC9yJFgkbVP/q7My0kSbNGB+eG8OGdRUOUb4qfzMpiRRHApWd8isW31fcNftDZTg2mYnnFpVLR3
-NG9vByNCnciRi6zWhqf0lW8oVux65S6ZLOfbwHAjn3IEcHPpDmXVGpw+1coIYRV8pYIdo+/zhSq0
-ImHlSCM7bQzeZUkSFRA8WcSodK6Qk0P1+cPTnYUzpDySvVGMdPrNWmAZlhhWTdRBKjr1lZrEWbcR
-Cq+MpJKhLSfWBvYv+8NJl+YUbDYPd5yXYgc34eeWktvMUxuOY0fFPvP0TeelaCiic1a0SWhKNhRP
-dPfjKyld/eiIEJ1Smb6xX/gjsmFop8w/ADYPdeknSjVdg5v9FDmUJI2wVsmaqhvYR6Yt84h6vXH3
-/chyJWyGkNCc7o0RoQc+jZWvmmwU8CknM67fkWqVocq0niWTDluDtR94SKHBVI7RMExo+01VDuSJ
-7aamSoR3xmC5mvPj4pXmrTU2SS/hbWuHCJ8Vb6S7FCdXEdaInXo2MhUujtZGukLME+j+zftmNEY0
-R7U2H35nMB1jQqYX0ZN40vIZEsp1ST/BdBg1GjKsSd1iYDtEabMNpY+XSkE1XCKdvAr4ymrM/Dxi
-imvT4YpqZi+rSVLgEyV1M1Vys3GQuO3aPybD6hNTpbOl8vmSfehPas4d8ohZlOGifrgTEFtm+YbX
-WCSBzNgFyYgnqM69fiaZAc20YsNKH9J35bGGoopxtPXDdkBHGGgwqb5O217G4RuMCeP00lkM9wpf
-YPghsZTYL4CXVvvGGSU4MVQ+C6ManIILW7nyeg7maCKoGnSMRdBNqkLf2/5OXR7lERCQNy91v5Rw
-EoFGzMac0J63ZJwYQUTIGwRoHpV+fKUzCLUqDBkEMogEBDaDNqkjaZj4PMxFIUf6Tlqc8BG5XMHq
-CJg7/duoaZZmSgkgVLsrY8p2S0bTKRi1JatJZ33q9J5t81anog2k0MpiCVYqXOpYOOkT3r60pmhb
-OxTkqrCzaZML735tsDq3iq0zN1ovV7GuyYlKGrZErUyY6C7K2Ngl95AZN7Ap51wqq89nvyZeHDSk
-DcdX4hJ10DQlqQ/JiIefQ5tiJwtHjqRJadXaxn5uoa8Cfd9fFD4AuoWUfDVVkj/ceDGeqtWgVjE6
-JxzerX6J+tj7HcukB0nK6cfnDgKvVU0p+vjJNA/4FC2+z3VoDcrp6HIvltUdMSBohrjYUJmSxJtT
-A+/MqdH4FLSt3tnhG+K3vFOoo/FMOGnnA7eIZgkA54O0HF4o/8yqzb0rk336CC2wIrtkorl4p/GH
-RaGnT1BWYNLV++KFknWSpvY+lGd07W6LBdQ61nodLYm+Vu3ZYFn1mje/uo717Wm1wD2RFfaMWZev
-W0bqbNfuzHyYiJOEbrLsi0+GCbkwjBgnElBrhdnZgiVM+6rA3kbqbr2IdgGWU5VV9qK2bHYwxMsh
-/bhlZT8RMwiP7+PMomFWk8lIgJK4rxxkItnviRBCXoTZlnoUvlobniCw1Ftx4IFim/bhsbYbe+28
-WH+OMHD3tSNDurDDIaAjv0nzFyyaRoN0tS9kmK7TXYtdYcSNWFOr+dDse+iG9d7Am0PvHT7y+pGh
-I0K/bPVNKfqMyGIpwFhxwOSdhM8iQQ3iS1MRyY/bVUCi0nDrC4HFowux3W2JlKntlPFQMxrqlsIb
-84ZhkMLK0GalEtz5bBCUuXDYNKmg0TrJCmZPqnhoTCo90z14ZEFl/OEHpnWJH7drVULj69bnF4s7
-CN0VdRsSuRDutIhIY9QiMtFFTTPFck4PfB+tszyV2CAcItIN0/dORNzpLfjqRchIhsrMRlL95clK
-FUMhU4eBY05glhzDJ0/v6Ma3bGwIzarG5XoEg9NyVQrZTsE/fF+iNSYF0WtTBXSmBfaNf/nJEAQ2
-8YYWhtpZGzHP2Bi0exMKHu4QFUSDV11LDwxyebwXVBBGObDwTYREXhtRyTVTKTUIC7bF8bWvIrzY
-DbXAESTK2ryf07l1XMjMdiS81BjdcyppBNVNSgDejVsJTRZYmF0BJXpv0oHW03JQqZRVTlt2LBKi
-8moRV5JeHQZ1PCq55oPsRSZ+tVR0kErxoGAEOzTOaorl8IltsNiK6lQO0NKc1sNbzOZ1onRESKUo
-PZE6T3V/Ym0CyBbls9IpaX8oZ4hbhCikBA499wA+mW1jH+9SSYtau/5hj7a5lK6dkzX0uG+p5mxn
-plhpusGECUdraDJupohZa1OV2e8R42Y8m/GfaU4ivo7n9r5Mh202g5cOTCH61R+g98LpYv3T1cYn
-1/10HcRJr7k8jy5AOAc/n+uWt37reuO71dB9C5+PFYpBb3c3eXIN9ItekX+WsCn98c8U772kYp9U
-lBY597CnFKLHYbCAnuo2dLDk3L6rBAD90f3G1/9OCXnRj2VpWQTOSq+65u0njZVF6KjhMak0UPNr
-mLPVz7N+CMOs4H/NK4vNh9+RZ9TXt6FN6XwEDBuWNlekHGu3yXKMwMg/zq/f+gS7VoOjMsijkRn6
-Id7CZaNx7SqFZAmRSKT6Fcs19s40/MP+SRjdu9pcXpPtNf74P7ApCvf6bC0S8J8Wg/eOs1OFHAT0
-pDA5npceWrLTYQdxld4JzcHvpNCVZFdmVrUb8RuiBISfo9pWZA9PjOTyqVqxjICvPNFsQGf1nnAz
-Ypezxh/fp9F/tsKABgZ4uPIs0rzVJoPJcipfqNZYbMDCF2TagN6eLg9f9cIFCVrv9YS8PEuOAYjT
-9fkP7F+nvFPV2qJUuvilqh43CvpmkemT/CwbV5WP0rVFCn9S9JdMe+eywoeOAtzCa74GhZ0OERFA
-+Pe8bmyrG9oy/WCQQ1/AYQgzMCWox1FdoDHhkGZpueBX7TSnQYpWW8RcVa/SNwdzXSNnqFqJr7vk
-CzU6IauvJtU+WfReooH7DEXcuEuuklgLnv+ixbA9jjWh9mq5c4FjGFiky6NMOV0eBx0A3zuHPkBI
-NoJEmdo5aSWmzXa2kA+KQT1o1ULEs8jVBHlhXvoT3PrdrbiXg1vBl7OKGhEu/dl/rqHRyW88vkJv
-D+ptChUwbVsZV2o1VymMnk3pbYbNQUuSi80vr1++7TVXfqLXYQsbzBjIkKUWlV++2rz8IdLY10vR
-mYLOr8I7jbGKpNqqYcFFfBUNwDxNZ1ZfL5A35/o12O4cZCSOJqS9/z23wGknkeL+99wnQGDho2ph
-dII2OL4gN1DeXOwN+Wx1znb+RH/Lj+80vrnHkOOXkQ0RKXODPoFoIzbJ9xe5Ki9sI9n4y1VMwUue
-pzSdchKQrQn/60vogyrxzIXj7PI82i4dzkHSKQfj/w4Xqnp0ifXKdtEWj48WKH/cP5QLpRTd5v3w
-z86gdK739ZP9fa/3DQwc7hvq8xKDudJ4tXy2P1ccPVEoFRJJkH01RuZooPbiWmBOnBAIM/tCZRoF
-gqI/O+czIrsehZamUUkqfY5F6gigFY6EEoF/wDnX4TgTJ4KICYRv4bp+Vp4q6LN7iWLZYmf+UO6s
-BjFnDB6kO6zMnhy83A8ip0MZz0+IAwLNHYLi8U95buLffG4mklY9WIdIlYOL/GvnodrJ0xZuL3Mz
-+aLJkEPPOXYTTizR+g6NqENKR/FHRpfbe8c2k9ME8YiROIUqMF8ejWhS+NnpI6VzhWqZkv+wC8/R
-Ml53yRUucWLmcHl0Ct/VDPuQqrBtQzIUYFOyaFYZw4FQ3xw8cmrg1Mmjx18/8kLqGzpyYsBUuOpb
-AwskdEnwHV6E0M8hMqFICZS9Kbwa85GquSAQUyYHH0lluiOCRRaGH15YUhGlXlSXRmPKSQLWS2lS
-akwpuTH0Yvq8WIZ+oh7pByJkXdbrUZW6W/8q8o1nj5ZQLlekStAGf1glDrzyO9gB4gxWPppxQqd1
-UviowgfWhPkJcOOENzO5VNK2YzSI/VOyojr7gSnBkXH5inGRQT8FzKLduLHAm1tcJ8SZEkY6NT75
-n4gCpAnvn6/SDQZOFXR5Vo6ndAn68mrzcWjsTrM8ASc48Yxv5/3xp48qTx8V6Wp1LpvdibMcExUF
-vGG++cEnSs2qx5CYfq1yTtyU21kzFOf0yvaM3wD0x/B8lSSlMBnK54l5xzmmE0XiR7EEadVoFpA7
-jd1U9cdGHeozVx1qz1mVVCIPCqWzRrVhSVe9Yk9alUSaKRYmA/vZeDUISj1GW7I2fSNLr9yYM0sH
-6q0Znl/hRotwPLT7peQheyJX0ZFPyS1ZWGhyFS1n7ibME8ppCCqwnAx8oZ5Ht+jXoWg1VwzNIDGF
-O6s5JLDTx0+mUSKgsORcvq9YZC8xRmdsYf3cuOfQQFIDHiHIkRQqQRSNCxMZ9iRqSxPHrylBhkew
-eI76Y/pbP2G1Mm5PHfwi1C471NIk2m2gku48GwoGWs/OSnOJ4qmWVphVylp/z+ryQHtzezbpzJKK
-/rOG47zSQm/WQe6c8F7LVU53nqX0t+cEd+P/JDo0X1EHkCSW1A49vl6JcysUzQwVgSn2ComYxWMp
-AxuSNcvTPsqxyXihGDPDKcmcjj+4wNENhhPmoOplaRlPpc+WRWoGctMSwb6UNydhnGJkiONMKdCN
-9ctLCS30woj/Je3Q7+5I5z4KEI4clqtCayIqYzBieeHjKxkO6/MQ4IgK0rkIMwATCfOjJjEZy5JI
-7r8QUd1LMc9mX857Q9Kpk9YVzSwQhrf3O+i4KDJeCJ0zIfKuPGjefN9cu+9/QIwnnBnTo19ooR0A
-LMkYNCEg1w2HA5cjC0pV5Mt2el+7hoUEzDcyYbhl4lteC9WDrD5XibhRIHX7WE/G+lhvOLk8lYSU
-AbsJgQn++Gddpbvx9GnOFdEd7drBtEjm1sXI4QWD0PVNLvMX4m4QCoSImoAq1bXa0csZfnbBGcRg
-1mWc31Yzs/oxHNkg5rmKXxnJ2TU5C+WOliw0dL0FHqoKntH9/YrBeG50Rj9FTErGjsQd7VGdiZWe
-QlXux53x0SriTnxDsjXyJ2gphcLBGOFxrc8ZLsWHjarBcRsPM4YYs4kHExdzZhw/KzKO4zrC+ulZ
-x80IM3HOtd3tijoe06ego+foSN4fPZClx7w6RnEtBjihBSoMoGJSF3RWIqerISKYDUXiF/4q1BqZ
-+egy6RBOLhTUWGq26qZPyPYrxiOc9QWaC3obHK8Hkx79m747TIFIZWg05a7xaLk6GiTjjNwOnSUL
-MC6lZcxcGeKPVWHUYtmTzqRF1hU648Wt2Wtcv47h6hfvC6xcEjOUKQ8Oxeb3VzU/IAnesPLT00cM
-rejhafDJioDmRRni8hU6X5fuh7gLyqC18h3mjpJdWNKaImgEdNJbas5jBD2pMBFz5O4cgTEtyTv8
-J/egn5cZTYFUms2bHzx7GIbGk00UZJYvVkXtfopJOU/3dRzS40Xb/CVjBDkKn/TqFz+iADylDNTg
-IB4vN+9esyxNqBWn8xILZ1gVJG2LaLJoPl5dfx+V9I1v7ydpcFQzubFaayDET820dYnznVy6F7U5
-MgAgTEdol5AHNplefNPiwpYV7NCzld9JVBqUMGEuQUK95MzfmzsX2CdiJVfNTcptjGiRYo5JkysC
-nzrz+q5lsrQcOfKF2tl2xCd1WLrYLVZi81txZstehWkVkZ+1cZXBOjUW3Q6TPhd3SQpZZt5gmOJa
-1ZlXdx6tkMTvbo+NUhWxtcVwoTHSH2MYIqZjEXxyIFfFiJbYBQh9zlqzWK58s2xUdEmxz0inLeqp
-1k7SpT4UJR3kQbQBV/7BcrUu3MbEVHF5eVYakxmKAGXRgjR9w4+e/Z689cs+qM8FQD0V29gbZY/y
-d5e3xhCUSSotV8gCfufas5V58mK/+BFeEDFT5sd3UAzGi87nH2qYtMquiEZRYq5fXY6kREVmgUk3
-P17SIGka954gfi20iV4fqHn9y3Vgl9Ae3U1XumLMTXOmsejSvWePL5rNddYZozXOPFQKzkupVBMg
-6TqiJEiooosnuMtw9CYhEiVHKUj67CkUJuraqqBbE5Ku3ifObe34rst165NQoLEJMTzvBLAosTOM
-ruCMAZnUgJ8wZJlz8nivbPGmzCZYPaR1w4tv/PI4p8RvdyMk217T2EgFlBdY5gDphPHK0BjNOnna
-XNKuEHVyYS+Um1fpQNbod9umBy5uNiE3CWW2rQ7RyGhC+3T+GzKTIBMSGMI+GXfIa4EGJ7wgNMlP
-kgDtdvZPQ6ZhCiumaKIJPTqEtGdLNI3bT5BhoCfCvPT2CGW7xuMntsDlC8NUwhfWtuUbSQXA9j10
-ZFGEHSdj7+ZERxdaSBqUZ0CeDHHnAp8E5VZngBSyyy3NjtBsjOnmbDATUdLSFy36TtKLLS4EM7p2
-3ehrMHMmzghogH3H9lan2EK17b7TDcU3ikaulhsMcwPzcaGqiXU0LdiniBnKUPtDIQs0J2Yq4bm6
-58IjVcYUeeUFAqkGPzN1mUKbomn+cVYMxBatg/VqDuUIyxhFJfTAFoVCdaZ3ePi9YfgnqdeSG6ml
-yqXiTKJt2wy1EHPPFZVC+dSYnkOmc2yKckXGaRFwbcTiChI8yGW2tV6r6B2XW+JWjbk3NqCoWnJD
-8l9i7AkBfC5FGWGo9XzDdA2HggY2JLBIu7w9GfELyieduzs3FqAVJSRz8oFTe6SuMw565Yq/qnOA
-iBHuQlF8dS9VZYheTJs23N370qsdB155TyVQo+RpMlVipMRwbUf0va4/E7mMQXqyckdwglHUvuVr
-bxfQiSTNCGayEjN5bFjcy/LmFkGH4WCNFvZkYuuCV2YmuI3ZQD3sWYIXXoB2Wjy6HlV9SLna9vAj
-gdnwM175yUs07t4Dufeaclu+cg/PIhG86Dc+vUXOxNCD71fbxuRUfnPssXMIdlstqB4u5IogmqEi
-unweISA4at0bnCif53cCfRbjH79YIQcIkMjXL99gd2+ZUqN5Yx6tSj8t+gLTFJ4nQe6RCoFE88YD
-Glv4mqBrm0+WvSP58QDfKUfboZMDJ04ODiWF6tzjDBmo0+iQE7jynxje+f0q2VjENN69B3MW+u81
-F+9BZR0M9hjxHgwxOjEvohgdush+egs2Mmkj5JAQF3K+eWlFtbXoJexhfLVMd5jfzenOxtIN89rX
-XvZ/3cx661fuN/74vlEYKILTKyzMwYTCU/RbhwZ4MVjmWXz28J4y3a0QkDvexZb4IoY9X8WZijb7
-r3BNuw0zgW75KCL9YZVsaY/uNT9YwKvUZ8tJcraMG9SXV2GKDPjRxgefOZAv3y6Udvb4ffk8pdFJ
-kq/L3Q8jkFI4tYjU9p2m7sJluMExgnK6vaFy5US5VvfY6Cgm9sMYI8lAYfRsUO0rjU6Uq4Te5bD3
-6dlqJ3K1t3f2CL4jn71N6Q4DOGNK9YE6In/9U1At80en4XPiB5x8wdcLmZmfrHj6BBTccepI/1DC
-1N9wfdB3rvAUJWzQKpX4e9WkZd0YnZaBOcBIq8Dmxuoc2XMK4WeTmBcaGKqW8xzLzBhlYGq5yKFy
-vV6edJaR1tH4TB00zz70pwsbSCZjUky3Upu4jVlw+AcyCbXrXfr1Mocj6jPTbn99jmlyVZf+Jc4B
-Xv5afPMrmLm9SRtPyTVGJRy703ZMVWtlpLEBEZGnVdLuWOD8yogwcUu8Br6dEj6ZtDMMVWkns3Qh
-L43mSghhfTCmn/ztqaAGEhNqHOhrl1AhKtUMkKJm6XXDAPmjYQWdzN50H5dO6PPx0XIJKdR+Dv2y
-H+u0tJ1Y+JbY9YcyaZTOf0XiG3n6oB84HnQ3rhD0lPTIi9fquGmXr3j6IE+PlMtFk9gE69vvuZ6q
-4DOXKTI6fTEIEX8dZmgtnDnUOo+H69CKcCyzLGZWJ+NGRQ8GJfuETWRxz85jb79x+J03TgopgvBZ
-1P/8zsG3B+DliZNvHfFSI+hIxw8Gj/+T+aCvf+j4W31DR5J68OtsK2twhFJlQgYm0dZCgHCjn0PT
-FMo1nByHDkaQjAyKVqBYkuKTlGHsWzLdwAmNZU35wdAjadtvo7RK+G+jDD05VK4Cexmsz1BEwenY
-ktp3GFRdLgVmXcirjpeGcrWzI7mqIm7rG0wzpBhlq9aMLykDSmkqVzRrw1CGycJvg0Pl6Zj2TuSm
-N/hC24xaIiWJlkGfnITrQqGOJ28mncm6sHf4u7cLeUJyyJqPjwUEJx95Lk8iVHY4RZ9kdH4tkCAR
-e83v++DIwNSKDoQd5/dHy6NTNetjDaMIZ4SPgrR2e+CyGztRRWOf1q8tMR6L8qDCBOVLy/RSXFMM
-zJZ2dcfxndXH1rJzZM+4ubo51yMlMtiJrNwQCjRvIVEdK+RhpfbLnwI2R/1unWjK3UJ4ZLSQuXRd
-iXUaCa6u1bOZtgWv5HNF1aR4v4d5UmZSGIEkW5xtncgb1zXivSWX7gbhDArNjNDI+KyhsfIsaLGu
-+p09EhsGMgF6DKeC2miuElhOiLVyUSiQTJRoS8tZIr/YC7oe01LnaorOtvWUoS6N/LZ1TeQL0dFR
-pZOFWg160qaaTnvcX54cgRqpt3Ba0xRIlMRyub6Bqk8pfRIILr3Dg/9YLkHYET43WKNEtcKcM3AE
-mnxy1UKNzoiT1TxuxePjpXI16JegLWKU2uLaCh5dB+hcdDS/xC66qbir5cYCfdmFns/TlHihv6pJ
-VkwbKM5hHWjAxOC/pIbAei6b3ecMNNOiyui+LlJSiA2xZEReElhjGEjpjtqMm4lT8M3fajZU/4w5
-UVHRWhg0+yGHKTHuzDUez1P2kB/nOH9UGC789JEWc62Zw2TMnWajijPT1I6XxsqtzUY1FZKY3LY5
-lwKns19e8yPB/NAMH6aLN206yVcMMV8dqFxhbEyGi6PoorPZI0uPoGZjB3lA0CrDp2f3e0WMspPi
-kBF655FvInPUzgoiKYkG+A/X6UFthGSCwfXGoocPaOExgW7o1XQBA+K7OGa9CxmbjPTuklHZsw6A
-NuxyX6XQArJWxKS0zL1o3oU5nYsfYgGwPu7zJ+ROTwl39FQ2tpUZ9QLFIEfeIwr3BiH7cgQx+/dK
-oOx8tyC/SR8v5YPpk2N+4lUzceC7COwdkGu5BtejV2/p998tJF3IScDLKUTFKoH170BDAPkO+Ylf
-JKw7KCcuwNIqAwdPi59+iSHajBtm2CLcVbDB029WC+gPXOJjACHLZB5AmRYle0Y132U374qY2SBu
-hlpuFSezqc0qfLto7XbglrEqmm19td1mJIEUgEZoRyMwO5YZeTXV9KodY0yum8fpnkoWDtE5xsDW
-lXESzvitoCo3ttO9Yf82R7IZ4Sjl26Z74BEho41w6GRbWD57wpy4G6H5/KamQcUz37E43aanGnlR
-u3NNfEvfw1s4VlQnkaj08BHuJD8nM7Lu7RjjlKiEXuc5tTmZ112986jbxMkVIw23cXaZQil9FNtN
-O8c0itMgM4Vk2T9RgEtW1DuLugfiVR0hngnLJUG/Ay91BDGp+oRWuA4XLWNFPUwZqJDFycNrFKgX
-0wzCdwHm0ZBfQn1VoJtdmUwyhluOEXOmHjsYoIlsbK8ALTDs8z27znSOhZlRA293z66evXuTGtRs
-XEzHWBqvCCgmxsVymECCqkMRtqoJzKZAjIgLSpo0hGfO7ivdpYUMqAFZSqhff9eJQx4nPEjaM4Q1
-x85QhJ11VivmHcm8UPnW7QkmDKcGr0LlqfqR6XpQQgdSnDYJ9BeRlKOHTdz+qOqi3etBbizp6DEN
-UXAlBxFjHTa1OurQKaVa0EllV3bfrp0ZzvEs5jKOVqqVeBqJtGk/0Te9XLLIR3SC24Iq4xVFbrYb
-rQ0DNBJvoQcm8C+cXYXfSsRoff/s9ybrBVnO2OgaoOUM/JM6cSKVz3vHjvVOTiaSW5UycC6EB1sp
-OJ3AnxylRJMUmR86hVAaCRXCDmnEkWt99r+J1ACrVhZJoWmsf0UhwiVFADkm8KaS2BiQdlcMIC1X
-5Ug1rTLQMwo6qxpufqAFMi+vkQsnBRMjroaA6iBAijANpADpUPBY5Inx+IpKhLravHkFU0+a7vB2
-EqQ2aHXETD/wQvLUW9JbBO1aFNGMLZVamf8wV8wp4Mk5MYU8l0ukCWlN3p962iK+KrtuysHMJiJM
-qCIRvCjqpN5ou3N0qlrljCQRZabeVicOLcg7EAUMAbE43palKuLUZFWSRhEHeYKwoBjgNdItmRIL
-ov6eh4aAoGH0OrvQYGTYF9cTSbt6NCNAL0VHpup1jsDQbESm0BN3oorJY8dQrJeEsSAvsr6qyZ11
-8kg9iIMMA5o/loq0+JR1fht5Fi3dQwh8tUktudaPuhpgf5NE+m15FJz8R4aHllQQMmZ72LNRwZ1W
-VLN5OI6LSFx562AEZXhqNxLB2xR8BQ9zQ1RwZPG+yYVxJwMTpu7gTgOq7OjqYHeKIN/RiyQ2m0ha
-cOHa7WrQsQvlvLd97vi+jRUsxZtgJtTE8cZRmjf4z/74Y7Stk3F3MtnOaefknVL39py8M8Ywszm+
-Ke+pL2Tx5cGsWXg63CTA24XMIamBanmUZhYFT9pYiWC6UoR7XDUdTCOwUF91nPDbMHOih37z2CwO
-H5uFWXzPOzlVT71BZ19LS+nN1RD9YmOT6PPTX0hvLYlqQ1rSPHZ36fEqIs6YgSe8XgvSTDz+h8GT
-bxCyGcos80vDJmwcfTNMoT4judGzU5XUr+AfFMEPHxbgtksaAIoWIYdhvUIQmrOAg6lJTqAcguuz
-RSeM3P3kgYyc/v6H5pcSXJMgMvmWy5kVknpUngfvbjcfrvoiZwJ2OEm1Ld4hd6ib9xFgF9FV715s
-LN83wNvMvhsYm2xLWsbQPelJpRL+ITRkCLaBQDGRGGkZ/P3s++8ZR1iAqWEW+9Wk3fAPS88ePfF2
-I2yy0HWvUUwhjuGrRTQBiTgk4arfuLTcvIv+1kuUvgfNZV9aIYTxzMbPTdXl0r4nJsxkPCNnT7GB
-M4qgpF5tEWFRq3pTpxKXY3Eu7ENruMUXVbMGvCimh+MwNPRFUTDh2EmJyG0wMqutklKIMgbb/w2L
-+tq0qpo3NXRqxPKGIwRu88rSsqOCgEjUEUXDx2Yn9aoj6kftOsLIohfi20Qytlts1VQ7jW3E1t0X
-zpLcSNE0KOaa+9ylKMdn4SHbo/F+lyJhhDNLmNph3feJV9NxJzS3H1eDB5NFKfhq6/OA0HvutEeu
-u9LGzh28xV4A1IioyEAYiRO6t0wCHIgPY494p7uWslbPUXQ3yZmHc/Ug6dR26XlcxoQCjpKHaAcz
-yStcH2pHJd6xVspmUyQQyupiFyg2eHeMI7e3ElXunnPpSBHKtU7xKwzh6tACuGLvSqYUhAH6tpCH
-zSY3sfa+e/HPY9sg5+YDIM+ilH+lYweKum2RxFnOc5rRYjQUQkgmXuWQI0+m1pYXuQGE7UWnnpeY
-YNo0xBD9afYXQ7EgBoA9YlubzXDVCzLC7XZYtJEFofJ9934P/6Bk5KoUPdNzkZsskENOXTp7qOE0
-FD2jTC+CF0SHu19N+o4d+3lEqVSM7iLWIu342p3ARuxNtRXVzYDWa78nJpR1xPgD2aokCZk6k35H
-tOu4qErB3lrV3PIO0r6mVyZ/2crV9wXcetsUqThSm7836uPLmHPtWukl8i/8Svi3VEGgX9BzLoQ0
-HrWzGNKbLixlZoETeTOcixI11MZLp2W2ZivTrJFgjzNDOdugbCDttYGfsoKQy5iZETmriKsNzYiL
-BijdWkvXZdZ9ihyDD39qfrGCiBtwPzQQ9J89WG18tqRgVX0B5fH0EecQ0m+z8qKtLRk2/FrhHKXh
-s4RLejfknupILAyM1IHIm2aGqxws2ORmM3GzE5Ye2pkvjwx50ro55FjZiEHPxaIdg9cpQHBo21tW
-bP7QzbMdeQmpb/PyEnVQ5MNImMGZYd/N2XQ4aGiVuPxdneNpE0RazL7Dm6ylKV60nGx5cKtui/Pa
-On7N7OYbroOsrSukmc2vR6zt1/jCIY6qDetryV02iyfk9n1r3x8WudSGxAIXmXiaxyqiWxOL0M6k
-DcPOVXFLD98mWy871RZdcbcY1monuL1SsP5TrXdCZJRQqhScP7XZ/RNOzymeH6pkw/k5tfEEnYrb
-E645croluHMqRoUS32VLCL093F4izPVQxy9cXDhmJuS2/wcIneT//N9E3NnMQdTJI3Poilpx5LEN
-ufFYyIn3G41YmiRNptHFGcUAKW2d8D3TlNbxV1zJuHs2t/3aOX962juAeqK7rf1r3ib2lDap8s+/
-1kbZmrONyK7dKhWq6zyLh9sLc586kptG9ET4MlYvtFE+6xh1jlt748ppulcZg2488BKNf18DQm6u
-/JTwGg/n1z96wkBLt1cJWITDMClSHyEnl9BLs3EXkyk07n4oQqLZYvU/VYyDp8BwVCwG+ibk6qm3
-CyWE4kBqgMMvGQVdR612Vc+ygo9dmajl+wsd0x29lFdaJNP9JQ6/q2PGfPorfnrefPo2P50wnx7D
-pzZtODoURYh7I1eHQ0IbpDZAdlE2MAHixmmgBxBSAHp7GEgB7UxRZ3UjsJRQ/GobL6WajGs6DBrj
-RbmQmaVluJCdpYm/0DNLU31h5+wsJcIW880gK13hz6FyRfzy8ScBr3gpT36Z1F8yxIp4izGtyfaW
-LdwN2cwulYTxW7h1Xufo/4sL6FyMVL1GCliBrny+UOpGputdyE93efmZ2aS3lUy+DGjGwdfNO/MC
-3FrL0CvszyvXGefnCl6gP2KcposLhOeN1tRPb2EyK4xEaqwtYMYO+Gp5zusfHPQq0+oKLr2jtayO
-K18S0DWn4BIgU42VlebSPXYcfIAJrRCtlMnBEwle5X5HXISleS+T3ttcRXzpqzAMH6amUq6lJqby
-BDgpAD6keVwAgUcTTMKES87yBAdGgERfziH6rLRda2DkZJyPzN48zgqNQWJQJdMyZwRasIFrVqbZ
-FUvAIF0xQpDTjrAxGDlOwKng3Sk4i/3W0WGd+Wml7e4k5+FMdDu2dn/cFqcxiMSNk9pvmtWBCq1I
-PHV5SbashzVM+RmznpkY5B2GMJwmPTjGKqg+4LlkfVKETWt8k7I/mjHrmXHUM2PVM2PW06llC+cH
-42UhyfySs4b/iv/zNv/nGP7HxWVdGC1T+ZOlFw/bYuWUGZ16wYhWUKFtFj+v4KnwbchQ8QdxVP3j
-CfPjkMHiL+Sw+selkP5kZcbrGeP1kBFyoAgF5jPD6dZwuUtWKCNrNFU7p0/wne0UwldS+ZfU8kwV
-klaxmbhiM62KOUZF6eunrc8io6OvZuIBdUKOasPplBDmq4SM5Tz8/4TEkt7mVt50liiJX2uq2STd
-QJURXZi5m3io8B3NCG+t8NkQWqHeDokHnylKk4WSvAW1T0L6EpUkLd2JQ1dmdgvmjvsC88c96DzP
-zXTG6VH5rpd5WSTvgjOewP0EKDS5py5ebN78k79+eQ7zXXw8R3LBV4twxmJ079oKuS5JYJSvvtYS
-tz9eajz+uvnVvEBPUe5SITH4aJJByA2xIuPAZRDzm66jcCnIY946odNNvTtVCIwNGu25OJThtE9w
-N/FnIszO7h+pjWJq+HuN+auUDevRHB3OIvhKivB2I9kMx2hRHWJqEgjOdXuVE7vjDCUosF91oLl8
-MQI/zywoGDlm2/KOTeXfDkYGJmZqxyJxj/i5FvEoHsCV2bGbX+4xN3OEis8V0C4lDtzUUBkafqtQ
-K4wUA9wNRE5mgbCDh3JV+sbaBFBj+pf6DsAHv9Lonx68rVE7PThmab3Mhmgm1PfQqfSxuP0fXtNb
-YGXpt1RNulUiLV9X/cb9VaDiZBuYOvLIHWK7ClFoCAwCLzgQQ77H7inkkt/gEoiLKzXEn9H9y7jB
-4bhddzh8Drc4bRbs+xx+4brR0UzycyAA0bzDnhze+toID4rc/3SxMd+u2DgJn9JU4u2EH50XeFVC
-mJyQOFWZbdbGFHeE5lcrUoJfv4juor4Q/9MC85UxYSnrzsXVBmXSaX6+tv7RGoK5yjgE0nWxYP/V
-VSQOnfNtk+6ejWtXn/15kTb6jQXEhr1ErKDxyYqeOegSochynyjGAXjGzfvNG088AXMCIv76xSeh
-tyhinnIaHNEClb8x3/widHcVfLSzUCoF1WOM+rVN6q6sJ/lK9S3t93ZO3Ytzdvr/+f1nC2c0fFw/
-052FmRJzScsBrTYf/kkDG9ECTWG8eMu4vkJ3GvrQ4T8rulpXGE6p7M97G8B+c94wpidT9UtvZbpf
-Pzxft2uX3y8fhxdgSlNJaSPwCoUoTJhb89M/+bt7Mv+Sze7OwIQ1Hl7HG2Bj5fOnj5pX/o1wtYEe
-Pl7EIyWhItEU0P/q+7bXMqyJSM9++SK2sw/2FSqesIH05oZPW8aEvzhvOB/JqFY4MoaqMwO5ai0w
-p4hqUBL0eVcoPlSJMBswBxIp4DwdSDQhBAAhNi6+mI1BaxWTvptP1ocrlLRCHMwfwGV81d/Z8y97
-dm04wyJv6M6eyvQm54r5iTlZE5ubLK5CzdaEc7YmaLbUnWqUg4hxaDhXiqt1GrZu12QJbsf7/ukj
-3u1PH8Ee90h8+WABPZaXr8oYcXQpDzN/58tTcMwTRqORWHJzk8aNh96bp7na2Bni7+UMydKbvJrz
-SNtvlL+XjcrSm9UHVKrttwgfy+aQ5ZqcRXBcyQSR76NA0M1yrUDXBO7La7O4tYURtRvkXJ+Uftzi
-rel8AK9TIA+yYY+tWopPZ/drqtr6pPU2YzhjR+4lnfWCsY822En1STl39ajIyj0tqNuw0Ul1KbI6
-twHOTKw+hw4NimCeLJQKEgglfDoxlU/opwtLKyqzQblyKECYiggCLZQb0lagU3qjhVefE9RGPVcd
-D+qyRWKjA9OSn6aYVeADwTT+WYwoRfuqv1ZTQkGKiJ6eCKEgBXR5vCQkgpSYLWq1UyeOqITAkYpS
-Bzu3QKHR80o/qfL04oUHZYNrX0vpBzNpzfGHZAtROf8oXkg4PN2XyahFOkO54mI5Cc/JAG2MTCnv
-ATX5ln6JU2sMlGsOc5/7WhCKRCTekWhDp5MAXFtZhAuf9D+2O5Ns635QTbe8IYBgbISYWCygmuYP
-kgIORoQmqP0Uvo/Y1WQLto9bOI4BeINksfFdBYlUGtuIYDlWEAF5CGlWv3gwBdtXFviSwWf1TwVt
-W99apq1pp2lrpuWlqJo+7zRyTfBTnBI5HJoeHg5PpXwhZttopmOjy5TVJ7i/6x2IqgC4P0DQ/VN1
-x5ewSPACv7SrHp0AoTmIKULvuBR+C3yAP/Tl2aZ9fLhS1aMZMunt27cnulSY9WvF8kiuWPgtA9X3
-TxXrU9UAsShQ6Vs6l6sWYGXF46TdSRjXJGwUMV++oXsOtxGQttwTksWLXeTNJrX7qQZ5JPaUsalB
-mFdGXQ/T5dxalLcaZFkPF4EBiWuLG1hX7qTZzd6GdbPabpGQ/TomyPBOw48zrFr7YQlTY9y6juaf
-0/+1dEM8vvJ7oZdo36C2gZVNMje61lpGI//twXf6+waGjp98IynNb2jwk517+qjx8b9hbxof32v+
-yHcijH8Ms7LiLK9wFrWvrqEoykPkEWmpcDXDYaFEwJb490QhL8XSVWVCjyT9ENMjp8ZM4YGusWvX
-8VL/7Z+0ONNna2s+4hjTOZuUi6Alk5EVWLlu4SqupVURuk29DUoMuSqTtrHRTq/gU1QJKLcYH+aP
-PHcfXqb5xbvLFVQ/YDQrnZ8wxeQ7YaSfi2aBO3m+hCM5dh5Owwvt2sfJnqCbtjdplskV8YA6CkVk
-+xaQvggMqTvMQTqYM3XvINcXlxdy9sUPSiXHMMvPulJJY5lW2iz0ZmBllq29ihjfzk9oSeedibqj
-DhCyUKkMol9pZ0/oTiAT40bKbDOMVRaNmCs04V6fbXEZDybK5+WUTnR5e5LyPrMHZde33zlx/I3j
-J47/05ENdLG6kEU6eWINvQrUXDIZnfX67o0tFSjC1EAh/8nENts+Yk0jDCARK/rLT8lxKLHfPDsU
-c96sdnhreuF2Q9ciYlihZJyl3IZ2NcrQibktFEAmZqQ4g8Pf0YYEg8dtssXOQCb7/+mtoU4Rz/3P
-9pizpItwbvCedOXes8dz/ii2X8jngxKfv7fJyja/1vzSgOlrcyfBiRjuJGjg4RMNuMB50P1NN9SV
-e1s0t/x1NxTKI3/dHaXLii8rLfTp//ri1hmZSQAu49fnRaJfWKr3G5+soFHiozVv/RZcv9fO6G5Z
-U5U8xiN7lhQo7BCmrHPtKme9foDP0G+KruUog12+Itqja/DKf2r8WQFQ4kfrC1dNSkIkp+8pbwZR
-NxpZVpt3r2nWC+6P6GcKJmX0rH9u317EvE42b4UGWY6NMlO4CQMFw8CR1Pjk2epc4yp6NHmNH+eo
-t6z2xCcgA5K64hPjiIlxc3qTOhTHyWqIamM7ZbdkYDRABDklBYb96tBUjX2OwopZx+Ezfo4kmDfF
-ctqbTd9c2rpjehKQwwl15A+LG+8u+8LEdBdPar2igYMybJ36jthlvkgodK4F2SeFN267uxN3dJsX
-bLoBAynBhJu3S+5iO3dK15aUxhmlIIqYzvS9J6633oVyifr+HrXgdI5UGyH4JwTxJFLXrxdo0/CE
-FUpLEAZ8FHVw4W786PGzR7j5Fr1sTyr7MhrxYM8tL9GlDFFrOLETp5qUtxrKWiVyVnns6rjMGDjk
-3mg4NFJOS97bzx6sGVo+zX3x4jx22syGlVbqwzmvMFoupSrlGmcdB54WXvcPZrszHhlI4er18B41
-dntBeFooZqW8IMNGOR0CTPbZLk/MfBcGS8+GrIJAdb0QC5JvsSIFA/uUftX88Q8t+YLoZpumbAuJ
-72ezdZp5CblZmdmGXrdUeDsUqWHxklt2s5Q1J0vi9A05F2fROaYpZ9GfJ9SgbKCT3UgjG6d2Fexn
-+WLzi+88caDr3AZ6ECNBOFVP4eeGXvavKoaYejLukMbpoMMxKjRelVacTpNcdvY4a1GCd3vVbE3W
-iTDWxsUFFg/p/NKYar6aG08RG08+r07MoRwLuUSoGkwIn2mQ3ROm6zh+uP7lvPA6lyX5uESult09
-WRM+I417a3CUBxXcD4dhCEn25miRHFikd0GB5d4TdGDnPLhe85snwJZ9iVq2toJ+4Mp2glC1YZMy
-zzHm6NUc5pHT3SS7DcOCa+ot8iinoQuVqEipG0FDU22QWEqZdskr4vtPGLqTzwfg3Ne/S1r5einn
-c+OPf0YYF07V+/RR6PFOSkXWi8EZUj7LET1AOkLhrnFzkcIX71SLX2phCKHi7dnKtZbcHJeCJKx2
-+flf5wZrFlTcNSyH1sf4e+9zK8paXPMsC6/B8VlWlRQejWeWzFHUTrs4NZYrFIP81u6RJpdgKbf9
-u6TGr92HjVk9Eh7t6Mb8HfICW2msyYgT/9jQ0IDXvHWj8f0PXmaylkz8bS6syB1fwIW1Bpyqoze7
-+3mVQUAQ8XcoYThHkHz8FmQABIwPDY4cBOCMIAsnET8iezyFMsVqrifR/eF0NRgPpilBJ5AWle2C
-4Z7v6PWH8zuSCZNioUx6cGqUYUvJ6ExmNHj6WrU8VcH8O+m3ckX0TkaX3Ki7T/z30mPX39WTiXjp
-hh4F7HgQ6l5cngZuJ1ddhU6+VWzGBzGeiVteJRqfL2spJLD+g+TYwBz04x80mHThV6lEZb4Art9Y
-xmMk2UIklL3WWJbM2BeNf8TcaoocGCyiwgnWuFrxAorzS6qcJ0RIdzhpz1E15mnVq6Y1EFXDCJ6j
-ZmCLesXkP7LN8l1fX5wnAIm7cPzd61WWNDhg//gTOhvCOUkOcagYSaiAU4lsTz7pJKyEDu98wEuH
-hfXfzZE9784nhk/mSK76duhcC7+OOWO13BmmQ39wBtzkumyDtvgEvb9lA3GfHIu7pegeCO3oAlp4
-JiCmoCiJHMSySyM9ibdEqVK5XhAPicZ2mKI3EodVjXChUFHIEccK0Rl4cmq8FCPCw5u2pfiw3ZOl
-570RiLpwOXUvAlreHeLNMevNMUdPhtrxXRDfvt2GP0Skgf5NeDqoR4PVUbEstt/LMe2TiHMH+0P8
-LZwlOl6Qt4S7zlhygVrxGl/YWGVmeba8gMukqKo2misG5i6fKmwtLGG7vNrw9WRVXHE8/yS5PAx6
-69fn0Qvk+gJHBKCiUyVbHC1XZlLV+tjTR/xnAGJl0XpdmBTwPrYsxP3rh4ks1RHBpMB5FqQymTqr
-Q/TqbFfgNHOh9Bvlw0ExNxMidURTfIf1iTIgQw3SMysnt/gyjccX5uhhwIt9mcx+9Url7+F3uzMY
-ZRptsgq3DRTlRgMQ1NRqkNwnq3InKoGCmmV+NoqFLiSXH5dQBf3s4Vzz0v0Xdu/fmqpAxH2guuAL
-DDOnYBI2qPjjhfrE1Ei6UE6yEzshpKCi9qaMR6EADz3KWt26L91nkqMjX2gf5nRcdEZiZ0PKT+tf
-XQndJb0+klNTCKpbLRdTfcVi+XzqZLUwXijJhOW7QAiUes+Lt434dweCLy+hqEHzJwzeTfPDpOGe
-K3emUcwA0jG/OByUCgjLuc2JsbW20Pj2Lzi6Zw9WmstXfF59vtA5ukLavejLE5yFaAc5O1rvEBDG
-Eve1IpT+UPCENnIX7YRxOjCSNyzkBCwp05B05GFntsaYCXfMzrYXMMYehIyJjhEk170MDaSWjLQ3
-l1abN+aFrYH86XQchuY3TzA8YeUnSYwr1ymURt0nhMWO/dOu4pb/4jtRyth9kjd0V9CsRskEPlhe
-v7giCB73iXmFkZVhHAnj0zSgp198h2GgDL44F/FFdgdH2POopcqU1KUBVGH/DGSqF2nwIlNXuVII
-auZHI1T9sUJdiD6oZnF+chRf8Dd0pFniKmpPiv3lSbrKywQw5UnX6S4/PVQsU8IZ1jbIEz4rLGtd
-HZVcdRS60gMydTBZ7ujdBfICeq5kuzpyU+gsDH9wFWZ/ddYR6h5abJLIMSIIRBwj6FzU+Eo47cnU
-xG1rlQ1a5IqRgFj7y0rMB8oj4+YqwZO8OlI/yHfr+UUMUt7ZgxFME8G0Fxq0pHJz/eadxifXdf7/
-S0EzqSEQKVTODlMjLTuyqiVDowOGYvR2ZbJaahG4TX7/A0zE00e4u1bgN4G8wGxcu0oQKj/ORRJr
-OI8J7g+d5fGHAtFZuxxf38kL6HV6p/Ht/HPx+NbcOBvDjes4sg2Z8fYQPkpM4GdLPjsbd9MwVn5K
-CpdjEgvwln+f/XtJn7J11oIq7xruTGLhbsWbHKaLfe8zUK9ONy9fAZJC8+/je2c87CsILo1Pb/V6
-wpzvcAUgZX7UZ0Ty82hilpbuJ37j+3mScD6601i+AnUlRU2k5f94af3SD7oDCDqmPJyHqTWToWoO
-K7Yvir6hYFuSRQUOm08WKTPgJXZKEu4qX12F4WNPfv8TClmW+4p/bt/L3vrtq0iZ5vDM01Dtw3Bv
-hjtSWZyUsQdkQ+GCTvZ3r/n1CpxRIO4h04D2lUnDJ2frT2+x6vvi+ud/EPsl+Rxnle6HY6IpOl1e
-WuaC+DldX1q4v+hD2KwDjMsJRt8UMk/Sz+UK87NIBy/AEWajvOE2kVHWz9ZsC7VxFtfSMAK42CH0
-jWjBvrbuI+c/W7mBfjH8M/mcY2GSs0ZjeJC1HoUzKsQRESJDHp536gsle+aVP3tsR7faGPpQWq1p
-PsKt58UCofMpyuI6Sucf3Uk6IememyjPRYny3CaJMsaZwTfshrCoZDPMrn+xQI6OEVey5xwKmgKt
-odjW7jbGs9XWhWLR6oDpPNXedO59+emjc/s43j2bEaJr86s/+OgG9uf7HvmQieR/qJOBQ3tpmSb/
-639PEgIp3iTh1Hv6iB1Fr5FEHGJzeD7fIJWnGboySJ8LTVMTYRLWsAmHWB8wQsL2VQqePn9hwS3M
-/c+UT7n1sOi2pg9rAB8MVMvTM5sZg1VrqC7Vq+6Hp8fx4RYIlBsA4cJsw6/Wx96ji23yOaZNIONG
-k1A78kGbeZ3VADaf29md03kjIFz3AKKpvJTqtnye04mbumFXkgb4kgONZRHtsZGsLawzVFhFwLVf
-PLQ2nRlZ7Uajpats/r/svWmTG9eZJvodvwIhs28BDVZh3+RQ38G+7ztshyYBJIDEkgkkdvRogpIp
-DyXRY8oWxZJFypRNW5TMHlMSbVHd0nSE+5/0R1bxP9yzZebJRAJVlN2evhEjO4pVyESePNt73uV5
-n/draJkAmZtJU6D1UPRV+Ilc5BJBTJ99/hSZDTevnb9zX+HakTrSZsROfD4eXaovfXAj6gr1LTVv
-CPxMNXiq52vWOaxoTIougSUhZcMfLBMgPc783RcPO57MN3tqsC/9ZMBRHfXzO+9R9TmRQ8gYymWM
-2NEATUX7+Y27MJ8eatHv3AVmlgqLD73gZ2+gdEpER3r7JpyWO7dU5UGhK/wGyshXCAWQ0/AJ+Man
-N2Bi6tPH0F58fvsJQtIBqwj89jZtORKvI5l/S7EctdThOkC+md/seP00cJIdH5vs16AX5Y6X9PnP
-Hp198hUifHrjFAPrwNp8ANpBhiIYwQ+eIlgGuArUHEyurvhG4Ph+gWikzn/zreL8v2p89vh18mxk
-QWIiJojXvvnWbllU9J8JOizwUYf8rEpJVdVLfKrgIJ/A2A8dQAAGrbLJjsB3z9+5J83zrYeE4whF
-O5CJSk+zvJWAbN7dReRTyONYnHehtCxCcXKMhAoWLcdYBlyRRIGeHQimFJhu986vfy4lGUED/yc/
-PQQM+77ySorgmowYdTCDvKb0OUQo5UcMj8rWXOYtqScqraxHM21pHtKOcgW2hPbU5ZtSvkxalRts
-d/XPrbY0+KEuFBuXGP9jWWIpskt/TiRx+x3mRXldasz0hDD5FPagPh6VJkC2dWZ9lp1/55UEBQP1
-HO3bf/7k7PqNs7vXLujAWpHoMqU+gUYh9eRI/9Rvd2kvzPdgrqAiOSiyAsnx9ZYRb0UTWP9mcBeM
-hCBBckEV2QiU8Sa4/NFBMe+D4TEewdPpGIl/GnBGMXaCHRoacZOWACYebx68zqiqGlIvwcUjwx4C
-051ylUoLOKqgtNHunuC1hhqT1jcc3sN1KdHQmeDyM0v4YyDpofSDbtkvIBcgGkF8jn1xevarb4zw
-WHj+s7dg1FVvJDW+ojvvnr95zaiShGSRIA43KJCIFxM85HLlgV5grl7TH76LJ0h/inZ5x67AxZBG
-tbUgQKALjEnyK1AqYAYH/gP73ahtqdGK1AuaeighDcbTK5c7lNqRryIDNgo+hLWo6cblOyJ8h7ou
-vY+sdcFnsKNuCH5u0PCzwVuRmSUg76e+8AIWJjiGcQxJVd0Cfx/5/FRvia+ijsCLViP1hvga6QT2
-BOoxvkkaBEwK+xa6QX5xF+VzAZv1Ps7RfP/J2fsPZDUAqFC/eIC8xe9JQdg3Hsq1KEyyrYvkCfw6
-1Lb+9AGhc5LUo/MPb53fw0mTXz5BnvG714FSZdbXirpjlR0BOScFOPAE/YTB5rMTCKAEWqy0KDEP
-c5iZM5i12aSJyysrp4NJJEgz4M8TVKMcwjFnJvM+Fy49ZGR48HSZ4JOOBwI4FCEjklnTLrwIrEml
-1B2afNycZm0cAfEBXfVwhqi7jBK9qGrGKL4U09mn7wET4/z+NSSG8EzQAYCH5qO96F6N8FFLnQ+u
-n/3mpkmFesSkJ5jJRjEjwIXn77+lOIZfwJY4on3GyPWimFiS9xi7ucCIYIwk2evgAthEJtWu+O+a
-fQC/qd5UZvgRFKK4D/MukRHkcfBqXWppLUsQclX2Yr+Yd30ffBQMIHGnq8fy6ktwiGhP+wsMqG6w
-HI6ZBDFVhu/qS10F6S8NITDYeKltZSBJAEDqhTycsBvzrtQL1WhefWktN6oeSbmAjrY60C6kQDaJ
-VIFevD4pmwYj8C5bMk/XzpbzCg5OrnuveTtjxSUq9q3jVHjN2OV4ZjTSwvH2voIEnAuNhBlrMuv6
-KdSIPuXOXfg+gS0CsQVjFy6vE1jb5x99jAih4HGAM9PI8AHJjAxGAqj5GbTpFCJeKKCcz38J9I+P
-HhHLW06mB+ag36xkweFa26qwyfknrz//EJIiI/aiPz7CUVdElHz/D4TKCNxD3hTlnf0W0Qlo2Eff
-VrM5GWW/wS1S0FSuUHLvlHQLCUVVRPX0dfB/GM+VQDoQbXTAFkXu4cefHzJJVflhOPAINCe8lMjU
-44rWzHwO9WHMiyn/BVM6nMrfdF1rzSE5UpcoIGdjlp2flCDkZT47KbcnaQ58yrOi8Tgg9hZQTYCf
-gEPvB9T9iXyg04GFw4BsSQvCBNYAv6qGQOP3zwsiXeVuhFUo+pxW7V5M6y6/wivwnfWP1p3dfHbz
-miZhqj+fT162Wu0O74kN/M+uA+iBrwdli4ywRYQQaowt5S9GfyJf+9/vhCZVPCm7RsBOP2nzF1xm
-UW2oAyXOiGoA76NTIEbMbI77EhFFs44fgpJ3d55QtCdoMKQ1BIfAidAReLdDQChEvj14FwJ1kD/s
-/PHDs3ceAtXuc8nYZGGDr+30UPVGsE/gPg1Ll7xy50Ynkp1o0ZdGLDsxHme40YibsUD56cyo8jNG
-VWaRNOYSHIAIK6qzN06BeqOko8rJKHINovMH186+vo4diESGIa8TJhugvgm2vev8yQ2JPpQgOv50
-7ex3b2pkmGYX41GA+2O3rho1hXhJUFBkug6iAnrSSAaaVUxVb3hP2gw06FUNQmS1aN67RNFlXYGh
-VqbRfYeecZLg5+CUY6D08dgO3gmEyqtlrj00XVx79VDPdFDdKhmovvtEEjc6LWDAyOgkDw53mFZh
-PvToNnr26AQCoidzIEoJ5t6suVEHlw+/vKf86oH9jJf4i+BLwIPNe9C89DyohfS+jS1b2TsCUCv+
-9PF22i0q7UgioKTznQJqmS/W0rSCwahTGbA0FyY7R6y+bqW3YfYMmTDRVbkuzmIjR4KWW0N/ke62
-L1+S32E/s/R+2aMzU5rV9us3gV1nNJGDdz/eFya3IE6UJ2d/eAq/uXsrirNq78feqgMgYXCj+UjF
-bLzvTFVTPNBVN/5P5m9ciOlVinNCmkv42iiwTFJ1REGYk9DnP7L88uW8KPREZgwTO2emtc9jfu0q
-tL3UF8hH6VwokA7k8+FAOWCWNEqWAcvDdEU0cjx5ulm1Uvc7/5AYhN4JjqcK9l5pg7dLChx/TEAG
-xqMM1xaFmdCd/xD25ocon6uNUtB+OJ6xcPGya5Z21u0rs9umT7u2riqgnvsjZBggEYKCV0CbgRlW
-H999fvs6KsV0dg98+AQvDnwFEuC9/QAp/4Qtj2IboxiGPnvz7P7XsMwhVCI0jyZIblOJ4XuiMIRc
-fTCtF3UfzAuqjYwiXMhDJuUaKGOBvLTA2oFKl4ZnyIjLwMo0S8jD87O3zn9yUyKzgAk/j0/Jen/8
-rUlGlaKk6R//k4wgfILJkyAX7Lfnv3yMtL7bD80I+o3bhiRI2MevTUSQCmaq+w1HDbaLbCS08zUJ
-3oiijRpm9L4Yoa7EE4ip+OzLTyQnIBI6Z7dOcRlOaSBMhJltAczn4w4zZ45hNWRkxT19fP7xE1VL
-5JWgk5JG1NAMHnAkbz8E5xGuIoMzqwh8XrMG1HtURUUrbVSeZTtq6ACRU3ABhDnRcOEGw0+4kDdW
-Rek0EYU2Fg8wVBfixgl+Nmf4NouJT14FjWM+ASAXwMYyvgSrq79yRG3Dl4zHEeiWCCinpFYF6IKO
-gj7nZF5IyUlcyyQgWhjY+Gi4Zdfw2a27ZJFBMxuM9RGCniOs8BGa/D/8q+KTXHqdUouKfJog+YS6
-Zz4QtrnSHnfoMZ+chITxGJypaY5nd6qhjDuSZwmBGXTlmeruBN9h17muNDdKYi1OuIWFtBmRmwk8
-mKKc2IGOm0SPB50IMTNwvkJTZ38rV6ZSLFeapARQBSYn5E/wh3pmgBTh56NNiDzLsFctnuIyjtOT
-DMPxeJXGwZDAwKluBWPdt5ME7O5TDtQw36FS0VtBtNmiu9B3znIlccH4n/AAlzoJ+VVzE5YH3ZJ7
-iVKAcdkvIhlJcITUBITYlBunxpNspCzV38VwQMJbhBBBxDA3G/S2pLotHfkEhbRmo17//NmXf3z+
-PnkXvAHp8VYlJphoTcqsqkj2568g5/qdN2U6d4rs9TvwYdUyr5Yi5UQolzVakWeVaPmYahOuAYXn
-9jp0EJ7ffxcRi/zvpzCd4vzb92AqCDxiaEyPKRIumjEu6y3kt1ODc8jpRkYa9RVFa6GigIbgCHsL
-j4wHdAukPpx+CPNvgS0Du3/+z9ifgPL8jGfvfW50PHuMXIF25BL95JpM0S6f9PCEBZ//8jEhbH/Z
-SCkQPwyzXWYxmv8wyiwhmyFQ8g5dPR4IYGMxI/rZ92+AXqLAm5x0KLeUFsDyhdJfJB4vJPrYTjgI
-/wgJwpBjZyi4AuwOAUjhs198jhA7D58SpNDZn2RaL3BWQ9cJGFI0JUYY0vvdvT9/BbMavnoK/iK7
-Wa0ToX9w/z99IjMDo69CXBUqXEdB46RuST0+WbrtJx1IZgl5Sv7lAaWUKAqJ9FTUzA7FGJwaMEUo
-nUXaaeDxYfBQeG5C63entSP1vaERy6BMCHAvuOVIZYKii8e5UYc8JQTOOpUlKuM0GHGInkEp1mp1
-Qu/9LqFR4wfTJyoVVNRdwef3b0slCfFgovWL8FiPlE10UfJwh0UvfahDR2QJH8n4TVSQCGs38uNN
-1APIQ+U5OTJfvdR90t6QvbmywoOWj1I96gqmCqM+URSUOVJQyDseUlEOTcdcW3GqyMKEgOME0DG0
-twIdThCBYrejrqlrmcIuWCyqz1RhW905fuOfgOZG3Cxz/XLHeggXMj6q5i7ZmJqHm2SeqXFZmFhT
-jiEfBK68ppcjRGZP0vXUMwR0jtwJtJaB0oHeOTBCKDcT2SNX9Xa1WUfn0QT/9fcPCZAbsQMeLTPo
-23h8F9mWSF6pnCC01FFla+0Amb5nlHLJiVmLWXfvQypbKPfuyKIPtYLONlTukzK9MDgDTcn7byEr
-kIhJddTuhToM3UAYFED7eMiUEL8OBsZervGTI7O+kml4gUl48AKcfdqQKO1XUh38Ci8Wpaiazv94
-FxyAzz94z3xEjhuoTKCYgfE704Vi9QTI4uNjtRWseiFJF8iLbJcVWWANzjDBMf2euGzatfOPfgsO
-V5ILqyo7I88JwuccE17G4xm3JRqSaud+9XS349jt8K2ePwM/GGtW6MvPHv/cNGbW3Bg8vgNhhEZS
-oRATNgAVDzaDS+uiYO+Ht0gZW4pdWUOmrHJaoKGjKehIHTn4hH0UDCblS7hEDlhDsDmq6Pgv0LRi
-2DhFO4r4WG8q4fIPb519iWBN1JyczIUh+P9JixkqqfXQzYonhCK5lo9KWE8tTWBv9Gdlnc+KOp8F
-0VGG3hLVZkN4MJjd9P67cOE8e3zv/Isnpn98SZ4JCZYyYrvzl14+OUEETvgXERdPg7+2UPV4+Ptr
-GOoIFO/7t2nNp8hOGE48zkuNZoUOCyvPd2QvtMaGJZd0Y134VlSmEJaQJLY/NnqVjxH1YXkzYX+0
-7zlXeCBe6VQUApNQPkaPO8mXcCgMWuYTVpxDTfi/QchVBKgCUpjsH6EUQfL6NfqU2P/+sBE6tWLv
-W/aZWYZZwyp75M2OFYiYPFEyZSAzC8Jy7PD9TTpfgBN5ZMZhB53LYHYPXEVTfuA6XgcSsE0JpZEe
-UNnY8mvu7XWH6+jwf+MnmXWwMYQ9HE2YIkjQdKo+kh/6fbkNQmt1oCAU/br6KAvUCBxcLc8g3rOa
-G8Ew695X1twnkvq8u3cWNXfiode9NUjBI5UOH6TwlGYE3K8cgC2IPANWCSYxgfJCkSFAbYMIdSrR
-BIkA6LOF9JHGZAkY9UcwtQZSHDw5QjYgAuIYn5/elmrRIGiW+ZDcgDsQTIcw6kANTXb7wZW4R5Dg
-e5Fw2O95hV+/TGT9Cpw28kg9sfAD9Kgf6cfhJ/taAM9donwJTNeq/+3l/m+jO5cqYaiK8KO6rDvg
-EyLs5IvLwwmD+k3vvCZ6nPnA/bsbW3qK3hlBPVC9W/cXAFZMNB45kYEUR8/Qmy806fvb5smM7Dav
-Q4ZLhgLchm4nX0ViG4+xPLxlAQ/ucRionH0jLGUOPckQWUWH7dWbUG1Oo3fRf+nlDh84fiXDgQFa
-/scMzmsG/Z4cWlXqoH2RncGMDKCGYW8mJoXCfZkwIjMmpMdpCYdWln4pSr8EzaqwsaxDXUnrKFFX
-yjpa1JWijhp1Jagb6N8rY9TeDj1IyZXWYrbRbg31MaOJj/z1oj6a2IKmEvbfKMqyJ3L2wlGXnlSt
-WxpQuCy/D84vFmjaF7NYkzdrEZoY2kG2x5SAjkslRHEJbje9tGiw/7uXcpDRdt2RPkuWjqsJPR5d
-gDqxMc0yOJeH6h7qF200SuVW1f3DRztKXSaZaK/v9krKt2RWevmW6FPKAQP5QGX/C3xTZc7hZycR
-vi108LaqlKM+8x6k1E4Hzu99S4EfL5k4p5PvfxhTD7qju5/35OnjLH0wBAfP24P9QnnG9/7yflEH
-94DYT8oHJ0ThU3XNsP8Up84VLJyOsMvgVVlNhFkvzGTyqt7nEGe2e0EliPTOInhcUe8KOrBXV3jt
-ciJVedi+Q3FPuhwQi8j+kzgndjujcfZepj/ap5sPqELGSws3Wi/YkQC7ogz6aCAb1X2j7NwxEsWe
-zi7SkWoaKwm6Ol4hsshiPKI8IEe7xTv2ijJwOxoGSN6h5yrHoi4Mvg2OBnS+oYZ1/eeag+/AuF0Z
-4Fr3YKfs0+TsNkqVk8MY44lOn6X+7vVCg69dxW1eNZp24bhILEJZKIlGE96LZjmrLLMvkADeRz04
-eLzQ6Og4U7Vrglh2xKENPbiybf0KVuOkRKo0Su1Bv5aVX4vKr0Hzha7cfa3rRA9IyFzjCHwRFy8B
-AanC31SqyQ7NLOz8ngJDNNcBcXbiDuDAP+W0xIHn5zdvnb3zkHa1yzow2gYkph8YcUtWr/62pvLs
-Jarz7DfS8DklQTMOle65wD5UYzywg0YDllAGXzPq16G6BRSLr6EPFft9j0zQ+fvlU6PPY/u3O16P
-DecOQQQCzNC5809QYYGEkD99jHzPZz/5hcLBsYPWRyL3eAfI9b19M2pSoQrI7AU6nWOkT+FECTM9
-7Xevn399+uevFJ+1Vh1EoReKGZu0jzzkso6pdrxblb8nwoxDHZEWEoY20vyWH0u8jXBAYZD+NliE
-0u2kUKoEqUCJXG881FBmHCgqpVInXmy9aZIcLltGfbe8DAljIL5EhHC8c4NQX8oHlUSvdesUljMj
-iAdYlxUl3ytVwKgINwpuQwTbj6WxeqKZIRJjJgTr2HV1fu8m5K+9/ljCZxLOURl+CbNyVXwwxvNv
-7p5/ckuqcYPop3FA5lRrMBCGTYqjDtfXRF37l0cSshPi7z771CjjcRDsBUwqllokEIhglE/kEflW
-VZmFLtyhVvBgbj8smiKIHVYcIfNSUEHulaRxefBNz39+DQ+vGY025jjDRWEgoAOeUWT3oQxCeavA
-kM+/XttJ4jNQXANFFgJR8A6GCnRGdvqSt1HK1cCIKNjGECOEitRImxLZN8q4yDvHtPQ6pKfgEBKc
-FqTxXMP1I3GFHStVhofsfAVyQoklRV7A5OyPHsJo3a1TCfaiVLgj0SJILEfTRBL2ce3gGp/few+I
-SJNUZxuR9ZAxNEvkEr+g47xEfJJhpqNzB5IFVrh7ivMe62W41zmgBc2QW119O6UmI4A48lOMmPGE
-7cCSO8bjulSuSvW1kzow3xv6lxrgUk3/Ug1ciutfipsVSgMH2TpHhCLZBGvtmKEvGpwYRmVJYCJl
-pHTcOD1/cA2PpQk8EcjcY/glRAGo3EqN6NlP/xf0bWP0q5liQYIL4h6CMtIS4RFVUkGeHfRyqll6
-guri4sVrWl/dmBVhQeKRQDfRbGWNcaIeFlQMCFEr4tpeOKJDCC1OalTFMLe2Yhh2pZM744fuVHNz
-d6XiasSNgblXwVrAr6DPhou6COHE6lHZN0v3vjmwxiXOjBNUT2hN/ohjlAk4cklqO30Z/BWnslYP
-r+S2evW21SsWPphepvSjtVlZUDlSalqBF9a5Hqeux1WKG5aP5FBVJKzqWL0Ku15HPxvoZw39jF/F
-RuU+BwsabbQKUaj6w1sX59HrkkeodD3NE8m81BUzAbyjTLiuP30mvcJK9FJXYWgoiJqkUqhWDRjZ
-sze/ga8kK5r/docc5+Bkenx+96HRpBLwftvfoVP8NsbzfH0d3nJ+9z7Y3cT73EHOPWr540mBS8iw
-f+rBt8jk6089vB4nXdijMaLTFPXGFE7kzX/+6uwR6trz975F5EEQEvP+k7O3wVR+plTI+BAG+X7x
-4Pz0Gi5U8PjZl9+gUuBAd4DG0DVU8F6Dt5CPS5QIoN2un30K1ZIPrhldtsmalJgjp5Ry8p5//AS8
-ETboTECdheP7Bawn/uevMPblD0/Prz8lViCB+yl1bL98ArUr2CZ8O4XyHFddoJQNSXNC72SURkQR
-4iTbd6d/VzS5sUdgk1mKkVBZqbJJ9h2YaWWGNVvvB8De/hHOp5I29sqGnIInRRTwPYa/ptnuXCZC
-IpeDOMqLrpdl5B86t8ETUFlIwtCYAbY+eI1Aa4YvqReYGYltl43OK5RWHrxd5SPs739yX/vk+L4n
-x1Hg1KYyDF9IXMGlXif/Nq6q31r956WEGDLOjOfXHyjehIuF2H4RtnPqQDEBGsBwP/jqijhDPVAE
-mmr4ZcmmGtMdENqRlNiokDcfGUkF8r9l6gPZ78CMuU+jrOmMAaicxGvZ8KvlXD6D6JA/vnvV+Oyf
-v1F/Bd2SzVE36RkoB2s6X8pAp+xzIBUePQFGHrTfdEwuCsylNTMRIs4qY8BufySpdKePpEuf/Q+j
-wh4gKfbIbsPVTqjsM+QZAKvlU518M1zSHpo4UrH5f/wPt8t1i0q/mI0ORBbTnWNcgXpmdfxTc9wz
-/GAkN9TfldaE9GiVwChJchYc9VqRgR5z1Wij/m+6UqrlwdtkctWI8bgFIx74g1Kiqf4gEConqoFy
-xKzxUapFyc42lHbh5UTKhVXpdzjajX+L/SxnmyKHwpdPTHbHsd1rftn4EtuE0GW4GxDN2D8R9gz5
-hdFJ//MHaDPceAi2GVjQL1FZtMhpISXAQlKc2zdMcVQkFEI+6ek2HdvNRrw3niLr5+z167uCwnTs
-oFCX6pkzwvIw0CL/6M2z+79FtYjv30IVk/75Z9rNjoYdde7PX0FD+g3shcTgVKKbkMyn2++e3fpU
-KyJsJz5IBoxZREjmCbW/ZfqQG2e/eoQTd6zhWgbdtTXCJLDrd6n7zj/6GEon6JH74vrzdx7jAvf7
-5UNcrsaphkZgj6vAX9aXt4tS/KsVeL8QWXUJeSHw/7HSQUke+a5SQuVAU0qZyhVmrgj8hewZe0rD
-fwcR8/198JpDEgeXjoCL8YguH4Gy50248qhU7OEY1XTZD2dXBApNuUUKe08EDjLEwHQXIzkmlafj
-TzGM8OzHN9TbFFWxIJXvLUanczwDGvyfINyaZu/GXF8k9fKnd8H/jWfvPzy7/1Txt1FyDgk4xPP1
-49dpGPe9J8iSwTWTYHo6fCeZChzl9ZHDXUopl+irEYMlUEeQ7IIIdywWiZuZqtpmd4MOyHQoVL47
-MCFCC3EmiJhXD/wZmG34dordIBSUqZp6NR2slMu5LBaUUkIkaPbTx0Z66UsJlOit/vTB+Z1HqH7J
-19oERGpk4Tva4Mje+8ZIqH/kJwBBjNMGCWnt2ScP4Ge/+laPN+GTGzDT7m2cePI+1PVMZ6doIeyq
-cZ8+MUtkcoRWXRo87CKA9xIvHNhfyAmH6Riw13xHKiujiptD3EXKp6ZKgi77JbIzgSa5g4+2nayN
-Y4gj+Ya4l+R4Ca4RB8uooglHwhq9s54eqSahAeIaFka5BAUN3GU7BDTyh/vpZ+hbtX581bVut67U
-YVdfaJALWhYdVrcDhj2luPAbYLovpeu6YBSdswljUv5ah5BS8ErnVXYglsJK5ghWbHr1DgQaCvHv
-KnuR6pAJP+S4Be1m29pnswGzeCcb7XuaPQIMFJW4U5a+HB3SBg5PdHumQfpScYsLstiOtKcBKhKl
-+y4UoeFFKaATHddJPpfIlo/22Bq0/DNhn8lE19Tg17JDbIIMbVUgQFrn8t0b6u7GnrsbcgboiOmh
-XIoLNQCtIrPDabCjVKlqqF+g1hCaVvl9yC/0mzRzxXCkCOYWJQXK6gJy22nNbVnpPJT+9B01KjAf
-8MdGUqzwq5ovpeWQ9fZCiXrfV0tVPeYvyKGnFlrfQRlW346Mlv8cqvNffWdpsxMOez11n38Z5+ee
-5r5nPP+XB5BS9QPC/PHBN+effQvsMqj6oprlKFft88dEFEFo2v3bVBYjTiiUr2M/PDzUzz+/Lisx
-7z1Gx7lGDdpzQGIRgX2yxmNF1uh/o0F9A+xw6gsNvS/wmpQcfZJDWhXYoVOUL35n6kZFqaCIG+3u
-A/cptI3SAUOrBtQJs599kNZkaO7BFzaOJLFBam9+Z8NIIzJ0wEEYIobcHPeun394k8AuEC58H1pM
-wRdIHGOSna9UhINMWdLSPL1F6EckgXzvpmLB76DB9lCIquTPzmmEb2ExgZ6KeE4j7ljCrEnKc8jU
-bsiHgXbX4/9NFQVRCCEkDOjFcM7dzAiyDOBKxgBG+BN5ccENYGFD/hF9jDzBeP43Y24xP85K0Gvy
-KorZK0EpdGhcdsF/esRmR5r5gtgjGWdxJE018hrvkJCpQmX7ma+xbSUzX0tca5pVRqF7SCWF42Nm
-AmQOMCNWJBBoxEallNstLy/kuSMWMizA/RgTskjeLbDBEHIRmTZAsj6+Cz3y0G/39q2zN24emU+Q
-c+yjU6p8IVwNtyGXnMTETXjgPnqEOYw05ZmvMB0BUVvrKEsELS/docNsRPFM6T9HQYyRcuxwLgl7
-OeIagG8uFUm+jiYVDNWRxE13B74oNFhfQQ84/+L35JvmqxSbk1FC10FfwXXj8/8JOfog8OjeN2q4
-mNIQSiWXK6hTi+Xsnd+jNHelpjqsQ/7YSK02Gc5gyofU4QXsgfgGrrY3PlXBxjD/MhoiaF1qNRFE
-QapiyEb11aPAIO6rr2phpmp4N2VBKAyiVF9I/OTH95598Y2mOBoZzZ9iGiUqdERGRBoACTrzrdbm
-UCmpQK2ZE1kfIB0HmujaZrMDdVTd+6s70RBMbPdqKJ0rRSi7ah9Xtddm2w8ZP7C8X7t4Zsw71Q6I
-MMff0AGFIPoxtTYhXZ71sUGrdw1FGblOh+VpNjG8cTw00hIDA4BG9h6ciXdugC1z4+Gzr68dYcjh
-PRQY+PlbKvNBRQNMzTOWvTuoX0Ve3j6lXHX0BnhCnYvGPuKkw0Ww0bBISsQOvpeuzKTAQ0+vERn1
-/OfXMMpKgzqWhKdxNxinHWJuy8YWjNhJ4zxw3151xkBjNtR0Y4QTQ486R2EPw3QmZGJoWjRSif70
-XfB/CIv64lMJ0vHGKTConn1xU83MRU6d6491DUFJ79DlrSI6BPIB11fazPMVg5VlCxkFfF9D7z6o
-Isu3TfqbWY1i664xYEfAz5TLcZ3LcRWOB1GaElSkLjwcAUbokL1JQvqYEVAcwwQVhBk8Hs8eo6/J
-iFYUQH7n9OjSAB/NQCFUgP7YIISAejx28EDSSOwCgS7GvRJSFQkGTkeXtNDXQ5BeCbgMJbIC1NNB
-o6JT8hePdf0L/0Gg033LksBMVbc19t0mm2vqWdCAT+mb4ntuiqvQZliPAwqdCqpl1YH2KwsZ486Q
-rvYYbOXX4VhTuC7j+a9vQhks0QcjRCP+Dtn+ZzfuI5q+dx5JBBsTuUsSqKcISS5MpLtWGsspfyd+
-4DvxPd+p7/mONEn632oc+lZD+y0ytFj7taj135d3NX2wNV5ChwpWNV6iqSugYfe6Rlc3qR4oJcYq
-cBcdCmSVPo4mDrmyCPKbcBaTKLPC00xqommR7/Ke1NA9S2zFt6+TyvTQbUZi6wRxTGXo4a2M+TsI
-BO7xp8+e3pCSR/ZRYn/08Y71IqnUu5oeeKHffHP+k5u4tO2pUgPu/MOvjUu7w2GUgmASdvnet3BE
-nt95AJHvdVIj4RgpoQoz0hPZ3S0nQ5D/SHgOPgb+g8wnYx/zVJ6ILErAxMQBSFShl5PQ+phv8g/X
-qCt4RqBhpRPJgUrdZFIRRzpMz+DTAwCaPcQA2odQCrgaPz1joZ/v6P890pRVQW8j59CD63QGPPnS
-/0MX01Q6IP1mwTdajEet+St6UFrqpfYx/R4aFcklwYi90hxRY6JN8QouECa/xBH8W1M240i1k/Wv
-UzIU64FItCl4Oyi0DnxPkrbyd+uq7zZ0v6uiXyMd0fgiDnRIOO5yIjjPxAWP/+xgneGYpP0ek8KQ
-4OEzpjVij2HY6UiScYRGFYfTKauSpvWjVGe0qiFKDVav+dN1SHAqTwdUy1+RJkYTjvxLlu3uw0+K
-eCOaLrHGrqKF+PfgvyO96OZufiiyyonDDzds1qQkycx5ej4fLVGeos3oUvvR9GhGhDQFx4ZaJEnu
-ECzZLiDPkzUqNWHerlFAiPKQSNYQCBv3UKUcp8mSPi6T1XxcRCw1aJWjnQLkRRB/1JC2i5oyBR24
-YKpU1qMqAkFuhHTt4CZsLNMkJLikBfY3qiuMSTLhOM/MZuW+uFAYBlimM+IQHyuiOQmD7pih17mE
-LW+TwyaZeqs+aMJoUm5DzOvKE9Q+jL0wyEtY+06bTUsjqutkp2pegOeHhcgSdHimrrknGyzQx/NI
-AcTBjf2z62qrTgUtAAr7fkJ8airAlutCH45JW+BXdVOcmUXWYEMhLgAtR4rO/buk8nqOix2XxcFH
-vHYJTnltWUS91UnX/5GE5V4FB6lsdDEKaqfJKaAwjcv0yotUvnj/iRQqUHwWqMygpmmS+I2avi8l
-jOF6CUD+SfUotEVMiFZGq31AYdTRzzDPplZZ3FPqA+hYRAXCHOHQUL7/FKiS+irQ5VDFl97Inr/9
-Pnb/FffxToyMLPldj7VOSbsXGsr9QWsKTYJhVajYBkpNpiefMk20BgZVEo/o26raLJCYeZcI+AqD
-+Ah26Nz0OLB3jXwoC2hRoZZZ31eeru60VmodEh70mOGn4UxH0+7kmPUEGVZlpE5q+Faw/k1icDoy
-eI9H9iKvrMaVrsmVQ6qOTt0IPH8qzgGI3kZJxqjwivlIp7qHqlktUY4eMczz20+h3CDiRy/wd7Ak
-226iG3Y26Oa4YZ/CrjQl5LokEQNpQ09ukGLhGsoFXckIPZ5yaVkclzr/6BYu9Pq/IG82iumiZyF8
-gR6jwo2Hz774hqoMicsroXMbbrsPpEHHjWp90YYLl8lFrnm1d17tHceU35fxzu+ml9A+cinfRcLC
-o97dhdXDEaboy/sQ/qifioQdg6rBw6hltQzR6Oc4H/8+gsr//AHNBS55HxU6aAxBhYemlMUPORBw
-2g1RpJCS/M1dmb3BpC3yqVFzNe57u+2CpC+pciFmwqEDETSEx6Cz3yS+GZpQRo8AhV6bZ+/eghHJ
-n55SgFhUlwQ6lN54cnYfrMVPHlLZSNIhrnhboR+LrOtDuC/JS0TVWvnwGkQX33kEl4DmPa8RLI2O
-tqDiWwlCa09ia+AvTmRS0EA7su5lmFwC80qfPv7zV+enjyAiA7xOIJ9QUdbtjATU8JC4UFPLm+Ba
-gbFtkor6498qO92sG+k8eJ69qDZ+8HDTqYmq5LQdB2YzdtwabRDvmIzNOKlyswUzCjIzrq17JmIc
-JHz9V4w/0P0aRgExbaL4ADkBCbOWEPSqetNEx7yn1IR2r+hOhol6sOp8OkBkpk8UsLeJSxSaOFBZ
-4rV9KeP/IRC/1y7Bo0IFXfDGh+7cN9DaVY69XeqkPWnNWACumFlTEMashtKPIDDoq3JP8Cd72aB0
-Hkl6p0aTAvVHP923VHu1GCmVc8WIWT6QlM+MJnyygd3/x7vnP7kJ2VBIYiVmETC/YFuleK5mpg8/
-8pky13KHlD2537ywO2x7otAXhIw91BI7cDgf/u97ew5lkuyM4JBG0w4mmBiLMsxCbwzZObCL2J4I
-IzF6i1k52zTIAaQwPYTHh8f1b3c8Lvp8uYYUVelAo07Fnbw3ktbxM1TtBOpb7z9AgIG792FqDTCj
-j6Ddco8CCBzRpaawiH/+AbDCP4dLBhtJ8r6AZjEsEvJTbYNHSlkzakDRUaNNfVaroOBfqTG9Exfh
-+PGZLUHrKXCgRnUlgDH6WJYycZ6iiDcCTD89/+xbkptp/AEupPkjKbb1r7fk8KApNBJm7HFgNDKf
-oIVSR0gbEqpVtfHGQyWCs/R7zer8Q3AAgT2QAMuepqYj+YeSh7fW3yAWWLNhP74VyEn2cqnI9Dfg
-mcW1RqweKBZdh7ueOnHVybt0N/GgY+Ys2qDBFXtgD9R1eA5mBUurRfVU9UlkvphuYKeItCY3hvaG
-kCRqOBF0nQVydczyC2hi0MN0MawfDSD20F1VpyX8lZKqjbpVqzVIXDCBSAgqEFzCsHUH6bwaEJ5i
-tentNSQciBKogSIi3Zi2o5BHdgcHjP2zMHNCa3ZqzU1iXIjsYkZlgOrhdyVmN7sDS0xsW0qKvoSD
-k+rNkKKNsnX2CH+gzfHF7e6FkOlmp+hZpLRj54ow1OUnJxd2Bkt/e2gUwztPFC3tIGabbl0ncUwY
-6qxuXaceeWRQWBO1wERpni/tItLwUoA5KTC79D7O71ajGE/+K/9feewkoYLIKMKMyWdISFxJ0yT1
-mOHn15+e//I98ISXKNMRR0Rfgo/F4b6XjfRlMJIwpHKVevEjGvWlsGNBbuVcCv6sMSIPxPGR+VCi
-Fv6psdUMLwYWpFwil3dF7PeI0dnKyg55+hShKzCXIPbYyOkAeu4HYiUrHIx/Db4E6VQG44GVPJwC
-DJc1QpyZZLla7PFm3GmIMtSlOyE2PDLzd51WRoqr0tRfdMyQm+mnp1r5cOcJhqdjjAfQBSDoAr8M
-kFhHJEgMFSv8If3djz4mNcBIgzvkExqN544qswGP+c+uU2P+7POneHI+1kG+q7xLJq3sMEvuOeI1
-OtV1UsgCEnqAbsE9S/G+4QbO7n69E7ogMlkdTkCMlxejnSX6SUiHqbwumF5Mh6klHnrtwsQ/1VN3
-+Bz0H6pNC7zEMzA7tM5DLqI2IsrLAfeW+sBW9oJ8YNOqvt65rGoQHaw3FKUTHMuqSCjxcWEaEbB8
-YXweLBR9HZ0YPVLGlwS6N1/W90QHU2hTBkqfx5+efXFby4Gu9p2BvpjwG+AdYZb3GnZaQWQ7Xr46
-Tmb1CUvrZNLEvqKr/u0uPjq1V3KcKRn4Uu8gouCWzk4zYcIsRGZ3tM8fosRq1F6RPekGhz0ie8T+
-D/797u0fKa4/hJsDr/s+sOy+vgEd+c8evw6rSWHSWygc8XmtQ/TwBlh+1y9RiJEWWIjE4uV90l0C
-qkFl8DO8Tj46PQMm9RuSbDQ/+/IbDRWWJrrwHsxQVOQv5bEo1V6NJ8IRsxEZiH+6cXb/mnJEoGf8
-6pEERTSFaxkzsndlIDAhn739KbRFb+PjEvvMEEz3SGkT7HZIWgzZazB9sTLIygBLkPKHCDCv4r5R
-nOvosLjxUCI9VZz5qlH781dUf2kjhIyRzAGEMJMwjE5e8Dpx4snu76f6CVafXHv29AZ6CZllB2aD
-vkHv139/9z6ll2DsjhQsgDGGX70Odztc/+DWjyW+SowSAp/8mqwHVJbjPpVq9e/v/gZxEsGpqyWy
-4RxEpWmO/n9/94GRzC64GF6No6PFrG+C8EMYrUdTRjqNiCURIMhMd1FSu44g2wgedBybOpKKvcoZ
-rpiWiPT0CQVh3TN5QGNDgYg61lDe+T30qODpV3p5fvoAdJx4Vu0nHhSA+fkDo+xiMFGkGQg08fVN
-JGOQd8KMSUkgMZImkeGNRzCq8PFNLf5SVw9FoVnKAwanVK9TBJglqaOEpwU5mjQLwAj1cglipa+i
-al2l6jx0FdIHY1Fev4lUtgfvwm4qlXkhuOe3SmRR2jL3MKZXJwlUG3U+yPBwOZchWtiSaJWzUNDu
-0WQPvIA2pKN0aBr9tSwmsRkoK6XaNCLc3F/y3/fQfkS0W3duwRk/gnEfKDt/91jaLee3bwIb4gV8
-JMSFrN7U+qxSEq8UJQ1o38h38J7sp5tS2ei7CoEO8+ZB9zg+e1TT+D1acu1/rCzQzHtKTf7F6s2O
-C/IYOusURefIcDgwhQSBiVbZsMy8RqgfJeGOavj+EX4oz7NZOjiBMnH2zkPFNn0iodBpyARKAHj+
-y4eSKxrXCZGi17K2hXNqNQjAazKLwae0BrvXQ3hI93oxrhyt7ih3TWMl6HeSNmXl4fn6GtGIkCcP
-gwNUJoIO4AIccrLyebHTsCz0eiOVFfKXxpmJ3qDWkGXY3NlP3zt7+h52u+NjG1kgR9i5ZZUjk0dG
-2QMvxZAk9+ZexXqJPdw6xXD/ckVb8Q4qrWi+QRzspl1MA8mjxOE3SauEtjzOuVOqUJjhkEgnLlSC
-pQoUX2J2NCn+cuMmVGtJ2ozGX6MqdUreVd1BKAC49m5sdWcAd/F3SzmIQFmvr0nGteKBpgj06BnH
-aeUPnr/9FFKWyGxOcAygx/njx7C6D7JCgaL1xdfnX2Ls5ftPwO2YfFbO337+k/vPnl5DzLfXzz6+
-B/HGkH7s9g2E+3zwLpRAz0+fnv/pLgJekJi2TtGgBL8UhjCHBm6EPURdWgStphjYAUcoIUOTFvxO
-JcATnVKAvLCSEiSZuQ7XCQWkgLXg8JsH5hJgD33/WPcWMzgx5sxIFYFFwFFyb2jEtYcxZpKZ7ZNs
-6tmkh5mM8UXkVnov/grqM7mDkkgX1rzCi4AQIL1A+SpiL59/APkiiHptNJ2fPnr+xiNkKHid2F7w
-mv9PsETvC0+azj57EwqK+69LJoHEpfjs6VNMq6xYuuo1eaqKW+IMCCr+QJEpSo4llDlNbBW9SDR1
-9ugFPqV6MOQpCLR/8xqsqoRE3D0cAL7/B8iOeAQbfPblQ0xD+7JBTg+Btgl1K11VVAZ6m0oM3xOF
-IexNhuO5HyJ+FlHockBOoc2Iaa+Vmq708z/GIvaacQy+ejKZ2U1/V45k8n/3wxl+6jE0no6li/h5
-pEoZ3NxPr1K8ItBimQgrVpz12dFIaQmOgwqf9p5UrER2yKvR58B++PE/QfFPiBNhccEPb56/RRAA
-GHh+CJMm9RCsl7P7X8PyRihXR42QhwY7+E07fmb4vrq9x1NBIHhf/Bjpf3hKP3pzJ/pOM4ybIuGi
-GaXlfP5UXclFAmiZQpDL6gmuomiWHG3amr0WbDdK+TJomb4np/YYSMhTs1qoTASdtWCk1/qnsh+V
-mg+0clXjiA4nOHQUhA4PBMl0N+8QWeZWPFmW6M11Yv8/+NGPrmRZtjMi0urKEAhpZKFggEwXWDem
-KwhOAj/7vpH8DsW3U/rLYqEUlREGytj+M9VH1sLdL18x+UVrJsNaENx8F3CvU39VGnfNm11Qphpn
-7+1p+1DNZv67l2kmPdKv0qxGA6pVefDFA2+L+kmI18iMJwhOD32aT4QPfFu1J48THZ1nmS9VUlQ9
-e3j9W+isUD2E5iVRjzsnB04vAhsZ7Nu3Lg84kZ+ORl+j3Eh8BR/dOn/n3m4a09u/Q9VWYMLUqR4o
-++puBTqgEkO3Esl9u/+UrpEAU8DV9fYOAe0cbtv/FQz/P9/+cOIslot3/qX2ibIO1KFX9Kk8hHRT
-qiKlZH9SVUmxHiUdvm8/eP76I2CUAlvPpK9LIUcBrUtBvzylSx1RypTeMU0pGziijfbdfRMSV5jP
-ATphEbTkN98qWEfMXaSGtP0eGYk/f0Aqf0omAT7mkY779f3zT97d4ezW6gV0t5Gx+7vrJHyAMtBf
-RI/bZcMGy4XZ1GDu91ytSCg4aMxVA0SKVLORQGjQMBM1/O/SuVAgHcjnw4Fy4O9+qFWfZW2PBB+e
-33747F9gBtzHxNJ+/pM/Av2IRv6piteiCndY6Zn3WVH1vrv1eWSax98//+jUaPrbWlwvZpXRKrzG
-MyobbJB5ta4ikQdL6/YpcdW8TDkAgY5PsI4YDgIHAQet6FqzaKFoChZq4K0mbJyhFX/2+nVd9Ifk
-N6KMd2jZkQKwv3ws25nIC/cjmbsfQWR2wGpgAGRjUY9uTy8FWGJP3Cmxeoj/kTIkqRgWuhdGnG4i
-CBA8N4nswYFalE52JCc46ES2CNYUuZoUJ+X+2iE75vIh7K56aWCb+8hsuByy8EDg7DDkcH+sT3V5
-BWV/TODZ0oTjd/jstRj7C9K6pI17+t4eDDBaexf4DggRsRqVpbuskGeBjOS+UAYecSBKjqjcMZWX
-R4U6QexmqvlCPgtFV4QyXmXfk+ON1u3gbqEKIagcJ/SxQa8oOeKrv5SKLAPUAbiayFufffre2VtP
-aFi4NN/gQcQhqXIjaq6rFoNKMVYNDqEFxrNIXkKeyMOjdvb4czir976BvHG/uKszQvgY0ZzhpEt0
-QFYViMT7RyYbUEhG1DRtmvC9ws2GDqLivIs5U+gHg5f7l0fGYjlKEzP97BE4uHF9od8ri3rpdcu0
-WcglhSkH1C42jMKTIuJAjcDVGVF9RdwHVP7CaFISOGXwpVSv4L7x+Ts451xKrTBfWMBeJ9/urxju
-uIAxVBX//It4Qy/LJfLanlCtwlwMw/OHvECnOmYg4Yk0KVJNQhyol7XEd6WBrvPIgoDVBv6LyfyX
-kANR1M7KUy27VFESc5JOQRPqW0ca3e5ol4+GR2j0XQ/VMTaK5McZXsCmxoNJjGgkQJ49vktEzNHB
-6gaHn/hCaSEGBTehluBSMRq8PCgTQ14DOKpBqI+xGuH4705C+nx+8xcku1eR+WadcXVIA7urtevR
-vV50yGgG1fECo3rZZ7/48B5WSXTwCujY2wE4SOe0NuyBDz2ksd19iCQotGauvwyDxmeffUrsqz9/
-df7FE3AMkCgqCT8jMA4OnaNz4yOpRpLyUOU8A2NCGD6JiXP+0f1nX99CNuf7YDE8oY/uyqTDgLHN
-sPwCE0fthgz1I9EXpyb9dQT2d4tQawN0Yw4H4k7K7BrqgtrwLwUbUQLAJIx/RHnEjmiMMUw7xTE7
-ZBPsmzeZVAzSHkrT99vd8PZOOBS+9AT0dQ86fee+kxBkj6PLzulV2lT7R/QbhZroTgvww4uawEid
-CxoIs7Oh+unwk72P7oCL4PGlviDO24v5hY8PLOZCCVeo+0e9j/c2xEh3UBO+9PswBllF1f/8g9vn
-957+iGw/KWUBz7dE24/q9aFNiu+W4ucwTUP55N+v/e6I4rpUJaJe0E+wdc17dKXFpBNczDbqAQD3
-S8v/SKc38tsoXja4D2i3IfX4NDObE6Y5dmo8GoHfZvOjvQ2adFs0kSFb0tkFaQbIpj4rVllEpYhs
-mD+CPXXffGTWvNtfvzW6jR0ZQpIp9WCnlHBXCgQQWjdoIerY7RLaDennpOTxox2mt30AOYpe5wCi
-AL+WTFjyHYEFZ+/+9tlX3yg4cOJINJpi4YTlb+7gQm8mrq+Km6urq/2rovFliQIAl7Y3wTS8G6fG
-53duAPULpjkDBedXj1CQAWM7IGYJqjsxkZn0ufYMZtQRlycKfkIm3m92iLLU+c+dzjGiJS4tWqYr
-E5iSZ/xBR1iA4+RHV9bU7xvq9xX1O32/XNoHEw6gSuo2XAKvj//YNYiR9CL8yEAZNl0RjX9vdJxA
-e4X+FDR5pW+mzC4cYrWduNFW1T4FfK7/AKlZ2FNI4RYQ20AqAJkg9Vf6fUP93lH/bveBt/MT8kbd
-J5murOHSRHifjvlyT3V4v+tTTVegXwcOsaY1TQsXPZ/u/2Wf6d95KFImo1xvIbKm3eQqWBIHrTe4
-Vk1/+UpDbeoWjQqLzAq8p/SvI3xCbxPsrqIWP3kSGGLQczDGoOtXRFVkZYK/pnGUK6nynz0EWqlJ
-K2P+tmIFa+wYWXQk6W3vPIA1YAmPikybfQrjnPckGKzi+pE8g8hNS65hlQ9Y71IlVULmDpVAxJ2E
-28UNIWc6agwVQEOhUoy3Q5jg94Eq+g4hfCmyPcwSj3LTIEX2Ow9QxQMwqvefYmg7psr46BTllqL8
-d4xZvWqgywRKfYTNIPH3FB2YmEYOvsqDa5JyQpeoVnQUE74XnXyP3zu7dhO5GXaZLNT0ETBtAKqK
-pT4z2YtSvBxVBAytzijIOLHMOJafl7itnMHeRlz/0j5oz06ADUuWM7za11yNs1yvP6ffpr1CktOH
-5XK7j//Se50Z12G10rkN5Wi7b6aeqGW3B9/CVUKvoJEB764yg0T6DeEdRabDLWay/wjrQ3vuJ2MD
-1GyuR74IjgvcqNG65z70ClpdSJSKDsrSCGI02xiiibpghceQGX3a3/kUt0h+ijK9wKijnUG8xPWU
-ILL4D8kucouGcVic6CvUoHUlHxf+dRLmZpMd016TRAEep3+f4QDjCJF2WAXDuBIwdEDv/Lc71Cd9
-pPdiUYPvVC8VEZylZvPFyh8WqbDJ63eRR4QQARHHyPUH4BIVySAhpstRZOnAT3/8ltEEfSfWMTNk
-X4X1YmYnk40RSjMS0QLSEPveYW661C5EBkreTToPjHwHvv7bf5SOAxxBg2L0k2svwyRyVN7x7Qfn
-Xz/B5cyoUwSHtJ8+/8kfwZ1vfAPz6c6evnf2m4cQjA+LlGBXKLYTzt9EgYCzGzdehiUkUUW4L66B
-4TIoy6/FdHpsGgoGuLc0ay4kjATo4oiKwhisu5bJ4XZDJ3LUgX560c8odhdr39t0/uubQByfvfPQ
-rG0uDP3HL9BcKAh/hiOq5jDs5vyT64gYDMbNT00wTgp+UzcpcuNaH6wg4+WadIAmUbvSD7ku8vn7
-/wPlQ9x7bHz+5k2gnIP1R7XTZzgxOFpcsh0PzKda213wp8MHfwZsZinF/AYKVKum9/kdCLJHJ9pT
-ejyFzgbP3guMpzcKfwZd9HiePb6HViZqbc/cgbbw1L1AW7s9/J66Z/qTNuuzLA+LKV2qLbdPf85g
-WyiFGWYcoXjQk3ef//ietp0I37lcOzZtM9STOmBkEvwQvvPlnmRb2zxohNBmcgck7hyF7uLZ129D
-ip/Ht0w46qfTXFC41L51efa0p9/c2ev36LbYDQuaQq/3AhNvo3668MQ/+xox3AKBRPdEmL/I/nTv
-3Z/gsSi9+x5R/IDWpxbmGoFMdEoi4JFsRz+P7X7HyYTvIdmpPW+e33h09tmbxnw2phbfxpMWMzdi
-dLTEUQY1TFS6BuZS38YfkxQxRPuE4pnoGxKnAw63U2wSQWbGEgUcpTvju6Guff03WkY1o85BpSC4
-YOOfPpEofBKhXPbVIHwy2IQf35OKrWkPTknp/RyWh6XQVd8z/sM//IPykFI5UCwbpAmFihx571eM
-/+XIwFWDueLKlor1hAD4L1uq9COVHvgtA/8MB0KBBvg3WHLGVnH4Syg2ChfswWTBlulV4sllczya
-NQuBAJtcDxqxgG9VCETSgUYmnB65k5Vq0Dt0pSLNaDG0WOVjQS4YCaxKQ9csbYjFA2EhNVnaN8Fp
-2rLkKo12up1ihlGuHfYU/AExmojMg2thEuAK6WYi16gtAo7IsDDvORL1qrtUCSSHQVe4USxFg9th
-0BGahObDhjdSHia55Lpd6XXKzkB26FiUx6NNoe/MWENDt1CJGQKOYS6RbPZTsUaiwQf5diDtjnsS
-w+46Eu75qvVgrzUOFbj1JDnMhLPzVqzYG7a4eKQabKwy+ZAzEw7Oci5foeAqJgu1ZDEx4hLBBte0
-zRONWNg1bzrCvUGt2IukvYFVJlANF2aJeMxdNgTSyyxfinRD2Uyz3e+XeqUUG44PM5vC2lNINoq9
-VSycaGSagVSrlt/6461cEAxsuN4cjiKFatHlmG79Hfd65KjW2bDTWncuuu1KOia2bVanO7nms6lM
-kyn2kqFmsVCIJHqjSM+RnA8jhsjKNnYUWv1A3Bu09mKOZiMXDRWmiUQiMoxGg6FUxi40BwW32+fu
-LGouj9uy8TsHVgfX7bLT/ti69LatvHWSKXfZec3CsjNrl2G2TpFtukbbwdhhLeV6vZTAJaa9emc5
-HUwX8Xgx3fIb8vxm0AtGCw1fssuuI75etJuoRsbBdWg84WaOSpFhp+VZNt/jgiVr2VVYTSqpaT9o
-GZST63lVtFpblXyOrW7tW3/e13WHfB2vu+mbWkfW9NbOWqJCrG+xuqZOMernF6k2Z7P4+pbSQjSw
-6wFb902sNut2OV3O01ZR5LI23rJYTrzuatvna0b9ViHDpDm/tTqZWquzZb6SX898jDtkSW6j3tWi
-W+rUUiVus3EO0lxiFGWKQi8bCxet4XGqvXZyvt4yXlpmyjFrN8j5xHnN2nTMDc4CX2DGNv/abV3P
-i72q019cdvOxfifViWaWzNhfWAjLddc+KIYt6/4gUstGMiumNvUH17NJ3L1Os3Fu2163c/ViOxNN
-+husYK9MauFpf5WKbkpcRvT0ooyzu6yn+tmoqyEOLeJ4wwQM3DQcDWxWbDfnLOXL6XXHWs82EtNo
-JeaercT5xCq6BwN7ectF075BbGBPJKbedKXvTndqsQBr3Vbd9fzGXlhu6pZ6vz8o1QOrqb/dLbBp
-r73psUY7xaqzPBVFW87BLm0T/9iRTm1W465hGxjERTYW6XfrCYs459MR37IYT3cbw1m3Vtts8+Pu
-elaMRoJs2+4TJnEmUWxOG5Uc04sBOeTPixnfppHwxZ3LqDfgGjiX/WZwnOhZ8glfuZBh2U7eUU95
-ArFZSYxx/CTSyYWqo065abBtslubZZqoWtub+iBpq+dmftYlpNN5xldKe3rZhj86nVncG9dSyHZH
-k0k6EvAMOuXJqt3zjBbjQdzOpIu1qmWYL6wXyUI2YZltizmxG+Dsm4zDloglZ9bFzDbwpVKNfCox
-XrUrraZbMNiZfMXV89RCzqWvOipY69Z12+cUY1Gb059lWq5weWqZxguzqlAaOGsLV3QtcBs+nfZk
-u3zNuZ6V7TPL3GNNx7tLxjVmMkIonGvYy+HaPO7hGX9n4S7xvNvimWXaYZ+3nA2EwvZoiksYJuHk
-up4rpm0LX9tSajv7jV5i3Z+sU01PtRgfOVYhB9/n1620P14H22bD+WI9LhlfJQOVfH6wFX18LDGO
-Tqa+7srRy3WBBPEPW/Gh0+byephyzh1JtaOhTMO5inPTWnJVWzOdmi+XcRri9syiFIx3S2lnKGcd
-MB5Pw5rc2PM8vw3a1810wiHWbJw31hiD4ZwXSoJDKDKFfkcIRYvRaGjACWB0y4NAiW9ZW7GVleXD
-Mas1VqzV805rv9mItLbx5iKQFeaZkNPZLFqXvMXJFmKGRn6eiKXcfrffXnGL7X6+Fa65Eo3U2tVi
-WHHKt7azrS1nTS3j41Gkksg17YVquzsqM25Pr+Fje5uipTAdb1qdQS2f4505a8ziXXfdvrrY7QzL
-4tzvslnzWVt/xqxzaVtkba+0kuXNqGuILyz2mWPMxaeiNTnPZlpeNjkKz8ECF8fTiMdqDRUKqWpm
-XajNJjw3qtucvdUmmM3xjg5bHUZ9jlxhMV+mJ92q0+JOrtxOnhUYd2oRYNl1mY9wljbvXKZzgU3b
-xzfcC58zEJg6/KuCoVUreXO2liUxY/PBCCN0Hc2AxzdmrR6vPVG2NKctPtWfJ+vRet0dLye83UJv
-m+3ObFtPPtBgEoLYssbsMWsOjOW6Pcwn7dHSsh5cj5bTdXnj5XmfPzAurzutaqpXDjDTlHXazMyt
-7qXBI5YnYY/fYR3O/bMOyy0b66h1kWhynVKg702zKd8ski6z8X68lBCG3tIyuy6J61Cy11umrVlv
-dL70OvqFpW/TGW+HYik7zqySqbS34cvOLENLZx32Te2VsSdQ61Wby+mYKY7LXa/gSBkCczZR61ft
-a1tr5Uswlm591LMO6olqpVEJbLyz7mK7FTv9rG87rsStA7c7PuMqHs/aKuaBjBBaYtkZscZrXGUl
-el1L2ygZ9HDJ6rY6zXGOQaXcmlQ70/lw1IzFZws3P1rOEnw2Z3HyhklU7FXLtqIwtUxG5RkntFNC
-yyWuV7msWAhUGI7ns4FCs8t6m0y8lrFYV+MW244PvH5nx82yC0eo0s1552IlVN3w002unbBZHY5h
-wp0uZoXpJOEercL+3jLa4pze9DLUc8yygjWd9hl84wxY+t2p1++3jdbbVka0lNmWa7SZRxZiw1O0
-emaDkrPIW2NjHmz80FosuvsRf5ptNdNFy9QNpmYeGtWmrVQNbFrOzXjKkWadiY1bbWuaKc2Crml2
-IqyqzqzYyJdnw1lU8E6ak6KhmxWStdzazTRXkW29HA+l60LdN+8z/pDIjOL5VNhrrS/zPqeF5Qvd
-OCsOB/ZkoNsvcNVZZgU2T77dGTez8PRJ9t1tLsMM68VCnu1PuEnSl9y2CqtioZxernvLenLkWtTA
-YGxr/YqhADSgKT9wrjPBrdUr+hyxcES0DweciwNnC9tyrx1Fbjrod1ucy2pvt4RMuNFtuX2TSW1q
-LwwHtmHJNXHX0u76cupzxUIej3++EryjZcdVs8Zci2q2kppx49CwMo2WkrV8KbPKsTZn3DDrBAq2
-Sn3DWhytZYEpOnjn1l5jigyfaxRHwtDdyNQqlURlVGGG6W1zMywk3Wkg4Yo9lzBsx+tMj+02XL5U
-clmbzR1568bfnm+6/q2rkQwuq1N+PRs6Jn5/LukLOWKeUCDnrfgck2nLIHD9/jISmMV6zkoz35kt
-wvZ8azZYuqyjHLPdpNqNoH8p1Idbji+A895vs6cGmYE97nMlG5tFvzMJ1zbhcm+wrQ7YUjw3bU6y
-ufQ65Vw1Q1OPZ8Y02la7kN5kWqtgoJt18+Mw1/aNKx5Du7QGi37L5fqhTDVt8ToCYTvrCE6HpUXF
-5a3PlvOerxeOMuzaH61GA2s2sOSAArDpF9ee6NqVrW/EfjEbmsamrlq36hILYXu2LaSZaqBe6VrC
-oWLd63IM7ON5IxuZdroZXxbYkdkSb6j4fYGhr8aMi955JZQMz5OTaWfGTruWWLMHZHJo3R40A32H
-xedNboVqalFabsOOrM3iEC2LDhDDrklnlOB9EGE99We5iOBfdiId0RJ3ZVN+oJQmt0zFw3Vj6fS8
-5uQmE/u0ZLW4JoZpMpnphnOxYG08yBR74GhrjphsLRvl6r5ltcD3SiNPplUtV5aBngscvmBzr1JZ
-d6M5X61H/LTbSOX9iUGL29iD2Uq56g4Utrm+bVKr1uN2sDVK/t7U15ux8YovV/c3a6HcsDZYZ8Yd
-g8UrWix2i69uAXth7KhEk/MeOGwa8/GcX4MjNjMfjQquUVRYZAa83+HwiJbtyD+wOvvJjm8SCNq6
-vmo+U7XVUvNZnxt6s4OUrVdNV+JiLNLw9lhfc+GaD5hac5nvMsPaxhsIJEf+UtgwFRaz2tI/nHdZ
-0V7tlaedRC7mC1XLDBuY9LtJZ8SV71jXw2E97ktnra7kwNqfrmyFQpQtuy3zWDC6HFqbKX7hrXWL
-7cSkUatlxv1kMz0YuKeWNdsdWFqzjbXvauesZY9QE7eeYdZWrxj8lkIxP7Ku1gzfm9rF4NSSSg1t
-qandk2MEYAltFpNMyW+1hLtLlyUXacY8lea4PXCs6gmg76VS2biVt21yvlSkaBk0XWxzPqxvrb2u
-J9UdW1vxarLUdkWZJNNyejYuoBHxo/bSlWp3DNYyH6t35r6KM+7u5mJVu9u1rIXjbh/jBO+64DzD
-PF+J5GMpoFOHMrVmxel0+6bgkLQnaj22ErPxyaSd9zhqwVBpYlt5eTuTdW67jkSqBCzEqjU4q4qD
-TnjodG39g0XSlup6O6NQv2aoZbd9DuzXgqMcaoiN0LDQL1pFm73EFVOtxHTpy05rvU4/YWnlir1w
-LVaLZhnBkhNqlYStOCv2gKI/Er2VsdVtqyV6i2KklC7OsvzGvemUZiF+4xxz60W1sE5NA+NKP17P
-cKtsxJp1GvjtcJG3hl3VSSsaacbzOUsrn7XnEp3EdpVNRirMqsrPC9si6Gm2NVqOg+7N1rttAfFu
-TaSaTWYr2vxJJh7oOSqZ3no02KYGScbWmVcXXndgve5W25V4ZFtcjrNVsReY2qe5sCclVIoGscgs
-SsPqjLG1lo1ZtF5qJZeF1NQyrvnT1UKh7q6kk2AYJ92a2AkKkWkCnOupatA/LLeZ3qwWGlankzLP
-d+yNVrbi5n1ex2qwbfNl3rqyryeB5SYdbGx89lJuEx2KsUYqBYSCb+CYGbyb/LTEpvylWCnJVzJR
-PsHU+pPJaiFUbGCGppmSKxwOebvBkNtajLSC5bZvIlZYX5YRWZ/FteTDJWGx9LtXrW0jHc4tHMVt
-2zr0DQdssr/weRaR4CLL991CZ75IWYXg1j13xlzRUtYwrUXtjjVYGIFYtVwutpMjgRdy6Xh0ZnPV
-ar6Zv+QW+5bpplPYlsUJUOgqSSGaXbY6GUvKml4U/bZc1bJuNDqLbHzlmBTjpcVo0mQGjL/ajSSj
-c+9sNkxWoqIvGa5FB117N+oS/aOE3+AoiVvLehvKBlOBQDWz7MZmfG8TjbSSES5fmpTi44m9tygJ
-ZU+/mRPdeXe4Fcw5t95Iypaohm1sz9oLhKzzQGAW7Lf9rVgvVF5EBuOufSv2O6WmlU27a6vYLJwY
-5QeFSj0yZbud+pYbGWq5qJUfsGD0EkPHyrNm3K5AZejzgvO2xE+YhidTTjTtPu/K2XGlLRZHsN8F
-kyqEm4lEtgLsH3t9mc4K21BgLIjjpJNxZXsVzusPJEZFW0K01BxjZgIs5Vh2nuM6rI8X0ouSl2u1
-DAmwxUu26jAcTVVCpWKCA6d73sX4BmMgKsZMbbh2CN1I3psqWIaLWGpS8IxKxcaSW4f6zVEaaL2l
-4notlMoz0RvgfOlGSagEHOVtNbX05wqRTcLRsyeiAV4YJeLNZpAXWS4U8rrXYUM6F4y2wRmQXMw6
-W7EoeNZNPl6f1Z0dbzgf51fNbc/v2yRno0U8OkptG75JucT0RpNBLbPItayJUMbttcBFNpx2maDD
-xm/Fir8an5bzzXYsVWoORu0Kt/ZxCUdj7vPz9e2Cy07L3aUhO40BQegJJ7w2/2TgBVq5g7N1Gv3S
-epTmna1eelsqRR220rxSSDHDaqC/2vQ34Wyl6Jy7BrWgzZsC/3bCoOWtNcbnluBci/k2CUvX5Rix
-E8s0EFjWM1WPMB5s61lHPTsrO3qVnKVuiMbGmVQ1xLp4e2Szqs7K6ZgrWbGE59EtUAiBtrv0Jgqz
-ecraq8wFbyFSGzIJMRTZuNozhkus+Hnfvcyn+/ZlcCDwEVsafDaKCFwmIizi00i1XnbmWdvWGnaK
-4BDbzn39TJZ3DrNtQ9/e2Q5H1iAXTA3H7Xy6mPMzg1Q/P7P0/fXtdtSyr9PJdGbczBS8fA8s/nmv
-kR7bI8luXfCW5gumlLPHHb3m0lLy+zpVVpx43AMxE+tY+tZsfSD4G95lNMxwdi7gnzKRZcWVnCy5
-gd9gz6XKtcmk1FiEMra6x84sK84sH0qm81x75BGqyci4nB9l7JHiiC/6uwvG5WRTW2FUCxac9sia
-b2abXdGeHgn5ejkDjOi+OHUFa5s1lD/2xmLJxablYig5apeWsYhtWIklXAVbzNUxuJP9TGwb6RSj
-giuRm7PrjuheuprBTY5ZrONCPjnZRDyTembNl0qTLW9bh6yleNmT4CyNdSo0S4u+Up2LZnuhYNcf
-nsY8ZUu0YguK1mllMx8UOssBu26Wfau4dRmzLSyxat+yYbKl1tLAZ/qVTVTYeIHMX6xHYjTBZYoQ
-HpDbFsPdfBCs5la0nK4Us5np3DNMzWL2Mjcc+xbDYKeT2BRDFdtoOIlw1WacYdmeuEi5YhtwVvbB
-wV6ILuJloMsMXK3KZhvqg61YqVsrsa7HGTBMw9NmtdJihWCj7ookkxVPf9OZ2joef75cdg8T5Xle
-ADOTzTS9zBiYYs1CopiyW321iV2wVFL5YmwqDIOB5mAbKa6H4bjoD+a8XCcV34RTAy65CPgLwUjH
-m3Ex2e0mC4ZusWY5h99usBXWvtE03RjmO15wrBS97VjYG+c3VUcvP7Bk12y64ut2e/Vc2ruqDYpZ
-0GIy2lx7+CTraweZTTw4sQNlYVlIzL35VWTQ3CRKg+bWyvkWdX94zi6z/ggwcTITIeLrpQqLsS/s
-y3cCGwPTt3Z9C5fYtPbqw2a8G2zzm4gzxVU3grcy9HTrK7Ahq0M/2GjjandRyfgDztDINsjMmnW7
-F5xIScGfbTazkUa0GpsNYmwkMg13YokoF/PXlsGo6JjOsp7IKBidh1tCIVZ1NKe5Ees18HZ3mo+J
-M0dfiDYqwwCfC0/tXndm1u5nh9lGxVa25gSvy+7qWLluPub0hCNeS7i3XTmtgeZ42euv4qts1ZFh
-R4VyMujo14r+6qpezyXsc1+65XRX3ZFiz+dfsZVEHciHlcUbtZZKy5ahEN2mNkFvjwNa4DouOoPN
-0KiZH4U6Xq+rZQtllwkm6woE69mMf1pu5VK1UWJqCSeqwnDrtjXbHX/aD8yVjX1azTlbpdys20sJ
-vVHPvrJt7TNgRPXLdt7rDQvlBO/KhsFd01oh5S6WDMHWdpr0LMuZdmsUDLtazFSILROjyjTDOFxC
-o90blOzuoX1QKJat1XmuWJ11pglLMC9mRnN/LeEplydMsbiYW52WYnY2rvg3K9s6lp/ZWuJm6nJH
-oh12MSjbi71Ce5SKBgftyqRpj0yaBkd0Ap7oaLusmbmv2GtlLBm2WfMOwo4xD/ZkdhBpeYV6JWIN
-9LZsP10N5yPNRbDY7i+FijMYbnOpojfHZMN5W53JTdqzko/jolNHduEfbDcBfz/JVJzdzTIeXtq4
-mqURyA+Xq9gkNjW4xE2JLWYcvfi0nd4krLlgrR1eh6b2bcQxLU0t9nAqvpyMyhYxV1wuQvamNduo
-utaudbm9KrvjycgmYPP5y2DjbzuCfTmOeOP9EStWQ+2GY7GwA+npnAODcepruLdZphTzJrhctrRI
-GerpcSVk8/bADY7uPDZKRxNNW61R2aZy4Wpp1LKw9fEm4ps2vE0+K6zLnnqBYT32Wtkx9q/szkqO
-S46c1WwaKGq8I1YQeV8rP0pXM2mG7eTijlFqFiqy/Wiz4BwOwZppMsNshO3k04ZiP7p1dDrNet65
-jKWbq86gm1kWBuVl0TtLjJOMJVuxFr2MJdAX+vlerC4M3OFlJOcv8EIsW1mCg8dmDw7ydVc2kWlt
-tp1Rw88NR7mZl7d5ExZnbyZsK7FtYjnJj0Mdv6cwnaQma8eoYRjaXOHatjgLBIWWkB/46v1JpBRi
-p9ll1OebCaNup5b22xet3Gjd8TK90HDMWKojV7OxyM85JuqsbwfJ2rrs7bVD/khk3nHkg20h4gmP
-poFqUnSE2Ui0shm6eowgcPE0M0rN26tujQ8ZRgyT6UertrR75nFwm2HAFRHt+UqZrzUntnh+u90G
-k+tuwJsrLyrsZDitWivTbcHjzc6H3sUInOhOlhuGp+G5fzKs9GaharftcWZ9wnLNFkupfLnmLA7X
-1cnYWs7P6kuvM5bj+95CvGHwbZlhtxB35YFy0svl011XI+MdVmwhYQ7M915pHV6uap0B2DfTpqOS
-twpLa2gWr0R456jE2CP5LT/cuH2cL9EGqrRF6G/8OXYbmuUS3Uzf24n4wm3B14yPnXNPsBK1divM
-2tGtRtJLQ5nZJLqLjhhe5vngdsJVNr6sf9prlu2rTbRuFwr+RXPMs0E3L2TT5TjPl3o52yK8YlYO
-oIJugQpf5xlxHC+0oqVK0DHNpmY9xl8rclZxmQrFI7M2k00xIVs+43MGS+BdV8VaQMgtDb5qNSBw
-iWo/yhemtppodbdswarf0cx0mtNOzT9sJWKp5jxnKSTs/ral0bWPpnabtzho1jYOmy05KzLdelN0
-d4f8epoFRybQ6X3OxSRXtgczkaYwbpai/m6n1wlW7G3LYNGyZRn3JrUwxK395Gq7LGSclkSsvEpF
-Jl1h6JnyJSafWmVWxWTbWuqyDauNS6Rj23w6E/bMRXHjqDUWbM8NTtx5azqvjApFdpKtNJ2VRJ5b
-RcPltXtkd4qOoXeeHVUmkVY9060mosWhfW3rsvx60zDM7Xx4XRQSYq3h7XXbkTQ3Lzmc9tLGXhtN
-gglnQWzUOHs65RqlbI1Yr9aqb8pZRzDEcUn7xDVgCpstY/G0Mj4XsPhii7E9Nk3NIiPfutGzVabR
-Yq7c7lnD3pVrNhdi7mK3Wg4Jlt7GbmC5ZHxaFDvNAl9plHh3Pu1pToRxplNti/Hh2h/ZNl2lkVgc
-JhyTNDuNlYZzMd+IevKbYnzdTefEdS0+b7QWrtAy0vPOgw1vcZvqpCyRfATo5Xabv+VsuFuWgK2Z
-61v5THTuE6vFZrBqsGQzGW8gvfb0OxOxvgpxta1lDBQ1f6AY6Qbdtngy5mqHHNlCqp0NRblxJTip
-Am0+ug4Npg1/LM37+WGrDZSZITsu9ZKVeUcINPqhuN/lXzKZjtu3WnDCIlMLp6dzzhUf2hiHx9Gs
-+wxCgQ+Py/F6OJStpvqBWrNm68dCk001a/dxNbFfLTiAKtWplGbJuqPKidlGOgUsE77pj/VKkR4b
-q6yEUHYeym6BFeeJlyNcujUJMHXOnheT7lit0hmnUsX20l3I8WLYMU1EY53arCkYoqwjbXFEUpXR
-bFTkho2xp/n/UXTe2q0CURTt/SsU5FRK5IzI0JFzznz94zVubKPRcOecvbVYNoDaCiwxX+9NM7Kw
-97xBJImIKO+hnn4C5ec8uSvs5nFSWarorVOEygVl9qAKg4MbPhE2ILuSluhuzgyG3eMUBLWKdXTV
-8NaVwky549GftHysuNdTnjPT36yMSP3xRv5ZEucMfjzHkKFS9+l4oCptyHia2F/hN17qwwP31L5C
-WR3T5h2WLQLEBy1inbmR5b2e1Y9hHINqbe88p07ET3oZSIlrpX7JKGCy7o/sdlmbRyOp0JtX2qU7
-5MdVNqCEhUhhYgWC1KeyahTTbWLdrkf40PL3PfAiX0Kqhim2LWOU715Kp5gu6107h88f6XEbBZ+b
-QSPS1JyLQX0ZrYs7Po1iGNFWSFv+Iu1pn1b24tbFmBDqnJFyWIv+LiFz2Sa9Z/orVpUUmSH5+0SA
-cOVwVpsf4HHdw2zOhIR5eBZziQY+tFKj2nXAHOhmUlTT4sCl3dXV0gohdfY5KL4x9i/QzvAM3H/o
-0n+zl3axRuYcmdjhpfo4Sd4M/i+yVpGXphRYgaAoRGUs0PhUPaGPvsQGmDsD9BkRd9JhXnVEONiK
-3bUe8/wJWNM1Q+3ckjPg+ZNYZDC8uNii8c7U7mOLQsX852aGW1OrG7vI9vGTmSDPleGQLpN1pRTM
-h8Zg3pbR4VnTzOBqOordI/kQL0BjDeVqu/k7jz25dUD6avz7si353CtX0eggBRJaDxGLgUUJQ4lE
-fAw+J0Sshdgfqv6tBA2Ea4VRyJY+MCO9J0Zk6pbAo5L62pvtYqll4z+gpDr/93pEdwt3FV/0twm2
-VAEzu2vGy+AMHFsL1uKL4weAMLjW2g+YYzYo4YZdMoJ/OkJj1myrqaw6Xk+h/lhS+mLDLjmXUISq
-rut9vuMG/oA4o+3RtBsCBdibjofXacN7b3mXPoBb1wggabIVdAaDNhWK/eURmXQ25Po4aRLChDBX
-qWXA6MfNQc5ZR1k457Ufvvk94+3gZMUfxxSL/zYtmnUMRO+rDqqY3C0NxlXR9yx7TkljTagvJLA1
-H9aWn2kYM2fi96xF0U1HS0Oq1Pq9nkdbzjX5rdlYrBv+mOII4WnX/GgSoEpf89UnaAfanZDWfYhv
-93eew/2YgoaHcMriu2oiMTkMJipc0aC++s9sUk2hFq8SHkKMCNrkWz60sfr1crFYPH9o0UDGG2pX
-HVlJbd1ldzX+TD6XaYx+K8+OfzMVyqkLoalvtObs7Xf4LvN/3RkhXky8G4uF6pwr1QnZsls8+fVz
-WIDuyN0uJCJMzNbuQ0eTMdnF/DQauUFSbmvBdgivxCa/6XQIE9fzJETPqc4yF/LcKbDQBcFI65G+
-p5lJBaamGwM4pVSE/7qQGeckz+qjU1sKru+67iMLf8evjYG4cZe8VLitD3kIZV/bFApwnOUb43Ai
-3n3Ln2hruhMV+wXcXS3gSHUkSUPRb2GrcjeRGqcxp3n69LXcMJXxEPUzKNW4yf67PnVxnHSsBQ96
-o4Uj0q40lpCj+JV4totJ5Z+HsYq1yTrQMJTviGGPmW7Cg/L9DXImjYHY1G/10uyHFVA/p5w8u3yr
-BND4UY4z4imRn+/s9TtwoYSWRfixr0tA/oADDM4w+6AtbGU5c1NtvDjvRbnALC/iSxs86/EwwBSA
-WoSL6pTJsor2tDlqZEEFBiXklwiQ8EuMpuAkcAOrBEcX8DHRCCkiqU9pdvvITKR2eO2sMPh6A8nj
-APGnRd4DcJfB3IsicBs0l5fn6hYPCFUTmaS8JiTYu6uv8Z2AfD45iWF6wR1eMa9ygkxQoFe2Cy+S
-Xsvn7IogncZex2Gn5+AxTWmr2ZW87oRNnImtMsuZ97M8GUqiPwtv7Fck4tOBpuoD2DsarqYYUh/s
-BXkoX+ldBEb0rQVUv6c0nzoXEkbsXG+UNSAf5wsj2vFsVP3uosnmocfodQdGWpYPRdMP4lG5pIYl
-tlrsBWm9DodsTw8DT/wdLg3qjAyfE/0iOYi0TbfvIiOccYMb/mUoWXYuUqK36Q6Lzx6tKsaH5d04
-XPuEKZDilMJyiZadd3O58D32l6qsm77ipwn+dEmBjh8dvWj7y9cPsJfHuOGVelzeX2YKHaHyKEZu
-wUkIqJQjT+qtptQWICPvKWv4zXJZWG5+LeMBP6LcZ1ExrAGl4FzUxVwt21XMDQkWf6OGHH5YwJOB
-undZOBrw+MREGZSodzzF8+BTmS8oTdQoTf9RodKX1rgj0vt+GunWr6UaN0Z0WX1L0y2shLUcYC8O
-fDWf5k8XQ546MzVwjL9Lfd0R44PxsX+8784UOtYH/RPmF2MYk712hHX4JuaxX/QeQTqlPRzyIAjg
-AAjH/pz+jPVhNiBgo5/5gXz2Hb9NFxtSgQspsUKtGjuTkRcCbQ4BtOXF+hlMg5pRd5FZ769ologN
-2gG63NwHD1+k4Jl17m9P/Wj9dytCE14c8gCLVxTp1PEXDppe1vhjhsODFC2MIowUIfT6PRWYYI4a
-CgFLrfdNyQPZBRk4rmDmnHc4JGJSH56nRMh6uKptVJlpECliaHbXMlEZ1Rz+gQ803JKjXIXHNtfP
-sMEn2dLM8U1p2hK1swnGP8QBtFcJa5GtivxLMIKuIrntw6e/jZXiA1Y+8sMzUcTY2KysdbW2KR5W
-M5ycs/bSlUHHyWxldDvqXy6RBAsVsw1mq875aI23T3PjhSEUaHGp0I2ehkzSvBdTzz8XEQ3avaSv
-bkmExzu3OShTC3wJdwuhr5aMZCgvn/Y3wuywuXtzwZ/UsBXgHvLqXA1V5+6+NuVHJFWJ4bLgtTd2
-mfEqij9U5iaRyE5GUl6nuYsr+hsWAX8r+CXovx8ZER/wM7HPjV+5NnwXK5lq/rPxEQ4s1rD1CJZy
-IEdNyVBaRr4lZIUb82eLIatERIY4pDumjqX5hOzTn11hvuNAWX6/TPW8ERJve9cwU8AgivgnNdUF
-KS/u3pO/D8JvGNvDev/Fs9AYHtDBIYpeKd0X9b2HHDewXN5QCBi9nmr0I30EGuKiJd+mRxk0REPy
-goRSifwSafL8Rnhc5meT5d+fn1A+xAKfArhRbSQB3TxeNhGNoMwQ/i+adQrPQz7tV5PIH2+MjOXz
-u86QuMwJEIuBi9p4nWKk361vl7gVoB5bXn5tlo2fNB7lGg86wJ/aKm2mqcDg+zZ5Rq9ZRQai2K6V
-pegZ+NMXwozEAen1IeDZbZn8sfH8icOCjzmIHres2j+Lraoz2vodwnBHVbORKfNmwOg/TsoDFFoc
-nho6qJnvSnSNgS20zVDJnnAdRuI9I6mbRYK0g4quWAzUCbNiELCBHVvOZn2qSYohRK16669x4zVp
-xjxXIjHhzJwMjKKnHnb1AxNJDjZ/CECVn913IrFZfF2KM2MBxZWDgDM/RrcHtoVWEwJjDYAWGDPC
-M3FjVGeVfiu4/OrdoKcLCkjVSrOVvfDrELwLYNu/bvhSeVo/0xMxr2Qfq+MpuQYWC2i690/IuhmJ
-6FANxpfWbCGZxbiXhXc1fGM9wHsUf4ypEe8ATiD1S+koWeUCBCDmS9f9TdwJRUzpFSEk+3iAQqqQ
-JzoYS/gT9jfv01f1GyU2sbna0OcNDBFPwASg2O1ObnveLWpUGak+0WqzVTZyBvpNyweIsfGUR0In
-FmpHEtAuf52XDDDOfFKoTbw98ji8EnY1vbaJbCMetZy4YKcp6loe25I/5ZxuM5LlIb59kEQ2JVHn
-OERdfgFeu3XUS/ugKYjZuj0Z9TjPwlLx2tcQrU2fVcCs2rsrCvapVICcUyRSewNk7im6w1aLZG3x
-IUWce6mlHfxVAtrvcpw3Ojge/j6ALFulcauGII8PvOLCIEIC+nW3whbO3y9U8M632vEhsLkkhHNt
-XuTPigF+PVta+3P5kYL1ucUikr8N/J4IAAfSUUfUr+mednmLLORgRrGw8I58V4W+nnvQR8/5m9H3
-p8FkZMPopWJySopfyIrTmtQeRTPbUqvNbUSRi70UbMx0G2+sC9EgLWxqNONfyIxPoLulkGTNw8pB
-0As+MnZMr8Rg0gpkJYKklQeeBH6o4Ic1h9EFqC/Uin8Yh8oj/KbYc5xi/OPyyz7EtsCGqA9+kol8
-fo2SLrgZhrSdfBz46+dzKkEJcf4CAtVFcEF7eTd7ZHctCiboGosMhFvgT8sFMa6f03FcsM6V02aU
-jsepvX7pjtJFfw1XAW5n7yno+0WCWHoU4F6llpsQqjdkORPfa9X+4nQjr/KIic579MxTf6P02zDG
-W6VI0+Z5252+h2e/z2L6wo/R9K/d/6gC9KMQfDr+hMlsR3vyc5hhHDoc3I1/23le5xR55vAqBoev
-sde/VJetSdUhDxqe4/Sk5eTna9PdA//k2M7Y1GAeh8QgiggSs5+H+mtsXhg3Uhx1eW5HUo4LcZ35
-3W+k0k1+gAJ7YYlAMKfH46wNJ/nK/8SEobZ1iPtM0/QtlxeWeTa5iKqwJAfgeSCds/gLiMPIIajy
-t6cHVc6XTRmVRCxfEE+DEAQYM0yk0v6yfB0h4lMsT2JxYNHAACgGh+Xghi62mdYoJPXBH0xUE/RP
-l6s9Z0Hnt5cXYm7xd9nyqg/3ALQB3MQHl9tAnaPJiV+obwHj5SSc5q9xYEWCyjn8xCNcBNyOhQaD
-K8BbonkDGa2weqjPIKJoTNDZgSN2bK0q4KhxiBbqYHAE/Jmum7k8bqExbhKv2NQtdrHOfM6NLaUa
-LPjFy5psC+UGeFXibij+2pz313LnrJ1zybaQh3mUAZZ+5+M81KvDqqhoa0h/colObzgCP9w8g+h3
-M5Q1eMk9DN3noai/WbDtto5z+K19lZzKZsty1b+1jjUSiKM0gXpNh2SAbfVAMGUbVrfvXbU4i0va
-4IMreYXRaK+d9tRN1u1yondUuBQON8JUCv5MZ/Tq6xb9fGMln/nWd6MuMTBu/giiCj3JejWdSi/Q
-FpOERCgmDsRo+MqXSx+v69QX8Tqi0SoJuuuuLRaY0skoxdZW9MNhDjxXIG3wHvyKBbQ8LId9irEk
-ga8dZQ/EaAJ0knSZ1Gzolnd+I0sEUtyfnWFQxpRGCWty81oPZV40bnWK5gk98NadMBeus0hKywp2
-D+xGefHMj/y5UEWummwued2hVmhqLTrjhgC4X8n4alnOArOKzsMQ6ExGYfZ+/P/MzqtcdLIUmuce
-429f+bl2KzVIiUG3Zw4W4g9fOG3f57djkC52SI3yki2QnizjApsAhRPLm6IkvTToSKExSStGX9nH
-50MxeIFQCqdGVTSZ15CtjFbWQQ1DUIJ2EixgvK2KeEPkXu2/Wrnt3A5Uk0EaVSM5misUSQpgyf4Z
-epnK80iIA72US5uivQekUfreDx3BjTzq/cVq7HtVqo4rDkavxnwbL5c/0cVT+mp5lSQfz7XVH6Dd
-ouij3Pg61aCpqOhz/EXFc6nrAYJb+Wz8eD1Db5/W910fjm8rVdKxzzwSPe0NUiUtt7bDQAA0zmVg
-32xqmJ/TGvYYUW4WcJuHXVg2iUmBc6q8gJSJ+ORywQ6u8020XBMYMr+12QqQb/lHz6qB20pgqqZC
-vWOCnmVX3zXqDHZnIfWerIMX4NP7hoLZk78TqL7hAYDPA2+6wEse56nm9bavDIw4pS2wd8h+yzqF
-o8S/vJqHkmt02WuUpAe+wFTaajRpKZVsf1u1Z7czvx24+m4nXyjqU6JHsJECeYOYUaSKWRM6XiX1
-e0SmT353ILs1GTN0WmjdBY8a5MxYRDr19CRvTgtSGMlKewvsa51+bVBgoWnwz3FlDQv3Xwq+DO99
-6/7PbsAr+UBbnC8Ta8GPGL2K1CXkz2KA7tfQF6trprwlH/iX7Vc21N4qDGh/y4wgq4zCuJh+nRtq
-KnJnptEg5hQo4COTqNPT6F4G+19ovh+4ixEnFJoRqW4t/I9yf69Lf/kVOFfWUqfLd2S7m7r+85y0
-9hIkbN0TGemzrqUx/pZmsqyUXS4RyW1CeQSjFBUfd9kpuQ7U2k+MdcpUxhicXjPBGf04isfu8gNO
-rJzqCE2bMfWqGo1ShvTne7ff2jwOM+BdfNp89A28qMSpyFvTX5nE8GUPgpPR13PaTzaj97uvHeos
-Vky53P5Y783ieThyWPzCSSFt9c6Z7qJJcyZlty2a52DJMe5kygtVe21EXD7PHG44f3g4mk6Ownlx
-ztZo/Q4kmhQFYHKza9gTwnfLfQTxzZFEzWn4vlTA2GAyx8Dho8b3XQ56GUIuwHDiHf4iaRqhM5rs
-LhgeVFRuIoniMFnRw9A27bIEHhGjdh6px/lznmv5IfzS61wSNTehKrdWcZzQeyZRZ5/EcNThQ7ml
-QyBC7xdlxZfbBwEnWZrhb7/qarQdb3oUkVVZfJ/W377Fxigh75qBE9MWJ2EQXhnf0xVo4vtc1YRH
-yQfz/7IVuhCk/TZbqVjNVeS69aAbwV0xXnlX+mY7V0salNpNI3uyx309VcwvgijjAI7I7sa8wRg6
-pMvByvdNDHs0oOIX6ckgKcYC4/OJTYhdiAg8yGPS33ik7m929dFfL7M7LC2pdFAH9wUKgxjFBv4q
-LzVt/fjh0XsaRCeDYf+l2165o9TQ3Ws0pHO8b+ariDzMsVsGtdk+Zm8HR27NkjUBX1PgXkbqSbXR
-8RjsZhXc1ZPzBIMkTnIb/iXfswaRsjVkYPDhxfpQaivPbfYebCWzFYyMe3eCs6Yau6HXRF8zgmS5
-YoDGvMf/8oLwu4Rm6pHQPmCZwTkK4mJi/LSZV7tO/4zyj1hlC2eIUkEvKBTi88ok6i0J63unXsRI
-zrqflNgI1UW7RsdhTjE2guLniy8y941nuPS63u15Frk1tvXOQMJEirE2/hf84nXVhMR3bSYLwLom
-u6da/3UzrP/GAaUjiZq0QbbartaYPLDRePk98N+wcecZNjaR/E7XPVMBJC8uTQOxxacrjOmUUngA
-+L9QcSDH1pI4iHLK+xFTM2Pxpz9Q/G4zmCywM1opPs/xn+pQeleM7tLQj2SlGhAEkB9VEFahWkQA
-BcUru/h3XJl8xmnUW3Pad6rs5SqFTmlyWm7TgvJIXquB8LMmWGWzZy5lDPatMFhL7ma0Oj8Xvc7c
-yGHhhcXI0zCjydVJkCWoeQ0Bw6ulKdpRTgEy/VKjsRr6432WuubQv01Dg/Uqxk12yAbJKKLmuwzK
-cIj8/+lIbxDVOdYZrIc445e5D+A42ZRWeN6t2hb04Q07DWC2PE29jXNMoVgOL1Q85xciI8yOrHSZ
-zaYnEcjaDeFAw/0s7WeF4/U37b8yckgMtWzen+TeVLW8euPt1f/+jWqLm/PxwZvDku9nodC9chKS
-7+XewCOEVTmdpXk8yn/ZeVlEnUjErZexUWHvBV+xAX+uVbWaRmll+q61gXYx0nsp6KjwT44wX3Pg
-gxDsl+MdKy6D4Ius/MFKqbHFKMsBqWeS1Rn+VLqagdfIkLeUZs2aeXnz0uticD0YEyEmPSxzxkQl
-b5jlhBLfpv7/XAS9P6Mx2LwObKazDlxkT/H+8RcC6IcGFDHO8Ha9A6a9vPvqJiCAElqor8R6+Txl
-6fkpyZ9QG6PheQ/UMwfKCjDe91XcBR3J2VHtvUcnLjxIMCKFaYQm9sZUJOfPVUPu8PHikJju67O8
-yY7//HH/i+0vFKIVIudGYO5PZHcHZGFkt0R2UQwBB9dfDKmcQJkUhw0MZOJzSdqF/HpUorb5q5mR
-KtU160JzOpU5SI37b15Av3FFia7P3fxtoDCXItnrwloZGvUhr8wn6D9Q3qYNUNOfy/XyJgTRon+i
-DzJR52NTciu+AyKZsZ7mD1psK/c60EacEENvS6e+p9gDGMr2hTGih1+NL8fXA/K9pZl76PleYOIv
-u/GqO2N4gsdvHA+dLHd1OHzsv/VtYH1MlGifQgF982AiYbG8aY4/VIfZoGfJiHtHl9SgnqbL8q5g
-BQEppMEIJMTd0xRhBOSi86mHsqv2ONIaeqTho2hoRku7sudlC5Ec1FhCDMpaQXBQ/j8q3b3D5VP/
-P82HogOnVGSIlwfX+pobjcyjeDkccutsvFhhPAC97FPBVllYd+I2EsxKS7tLx3NUncNxOL9hOb2j
-kzqjQbKdDIzQ4FyD2egDJ+c9xTS1/LRVt/yQWSP/75ZF1G5Wu5mx2ce67q1caJwa0hltZhNcnjwR
-zSG5w7XAUGDHPAgji9+UCBESqsV3MgrgcpJPwu5vfnFFBXTpvXX7oNgjKeDrNXaUGkGWCxbV17gb
-HpW46BB174+1TUf8YrRVqhwMgYxp1W311d5z/2seogavTKXO7MzR71f89edkXZ71o/fUw5aLfQHf
-GONoinLuRZOf0vZ2G9uGmSFSDRamxh4Btn7rx5A1QpQS7lZ3TTK2Njfdv243vu7do+YT1HSdOd3/
-eIqxbm2+N6VnqMxeiLabZPAIpvNSBVw/JL2DIpslY0JE6xIDPPXAs2TXT8SVJLb1Hn8g1mkLrZED
-w20a7ON2UhbOY0B/vILlGSWi77+FtobvbtMNqgIuBU8+vtFSUO4jRRJ9TZKOIbkNQ8P7N1hhk9lV
-FRoI0kA2xq6Z+pvHLXQtyS7B1xkpA42x2o1URbdLqavaPN/ycaEAwc6/kNnOPnsuH7pMCZb7a9MB
-3vUxvPkI+gK6lIsJvz6ufYjZf+8p3iFOV6SS15YpZ4ryoe4u9kUhXog4Tu0zjbTtRDvHpQz+bXxj
-h+6x2b7u1MC/Rj4opX5yhZW0FqOEYaMmXePO9LxP9+9kFgVFHyRGG70XYNFSQ+m7bZg8Dm3ArPoV
-SyabLMD98rWomNpo459JnhIdjETF3un/Ht3snn6hU5Fa7Xp9+YAUjqfpjwHQ4ANNTTDfUxtFMT0x
-YyH5nI/11eM/bBnoOnJAkC2WR7uEw2TeEdgXgW4QkzVI9hFQ+n7ilNy+otsdXUEKQrAsM/hoGQya
-NwLQleFuzZWxRDnsyTC0Kn1mWkXb1g6op5XivY2Y1IwBat0Wm23NygEUf6K5HjAy8HzcfnUN9hZW
-BrTOXuQh2ybDchx5hAnffmLy/HpjuVvfvd1KlV0A9kf0WR8OTZ1pE32diWb1n+361BbDNqwf7sIK
-hJSdz1fOxsI9d6+1jZuuEp2zlP3fcCTzy9RQ9MEFIfnVD7HuZGkNtyrDQbNdg5Dt+q5Kybqz7HMx
-BkbeA69PG7xSQFY6gUiMTxoMpKaSpRK60iBNgewt8yJh2vREGftKCTtPFUrMjXzbU9XJ/fad/y7r
-etv/2mmjQsYyRO0leRwKygbWPAQ7YCSJB8bytEX4030GAERD8jZHpYts1Pfq8MvMloFYE+70FP5S
-QS6d6wZuUMIe7GuD1zXK+73tnbTi70A4F3EePCnCR/dn0fRl+oW+HCJWFOmJ8mXvWPLPIQ5Pzpe3
-xM862pZza7K0xtNxe3wL1eefVvozha4MUJvd1Tc/MS4VzJHgth9kMP6xmEvOGNdhmzllUV0AltHP
-SPT+Uq819f9aZJvgZR2blpFteqAzAY8HkRyQMlfALCAWI2EqXLfSgIQ8TdGhN7BQpdFSiJ16f2f4
-nSLIgpNF1NawqstT454aUXxnJkK0LNugO3RI6ChgUSU3woNvUD6LSZPg/acKSSN2IEZsUGqiQspR
-mZlqaRYgxTcxpaLYSx+rS0ziV/bqVB0mFsuIbUh38lVVwBK6RSMPE7Zjfip2fwnhNAgx1SOAHEMM
-VUznbVZ7Ai4V2fkzba6b1SaJAKE/bk1LL4ynCLf6+TMXwPFsLJc2yCTKVgHyX/nunW2ULj389T/W
-GrpH3Y2A8QsSpQGyoRqo6Zr0GXgzvg6z+14akOv7R0SbhIFqwX/e5me1VUQRpnFM0QiC+svYyd+g
-6mBX0dT15GXqXgfBqe1DDtQ3Xx/livCnwTaDXPWpjwGMReAwfKm+FVDOZz3K7buoMS+RJ2Y6h+tM
-yuVshOWKdQfd6hOze5MmX7EDj/otdJ3UzoUuRTQaxfU/jX8l1CUSmsYsqiCTCrhzzrtyomuuQFw+
-mHiFrk6yq+VOQhyH0946QpUoyMpc+m+aHucLB6IZhporMGwQmHqI7lQHf75pQZosMJCz0eEneDIQ
-6CwZOBgAFoYx+AeA+YGZs0o3XGrk0tjwmvJUSj8JbqLZLmyKomIURxKI0onPOCmWnbhXgqa5vx7b
-eFHcw2ShB7UKM2S0idC1Omd7Tc/wl7aje4PVMt8FcDCqYG+K6JaVDc2NZutvKvHm/zet2ZIHcIhm
-Kb69n0zNMQ91bvSrGbOixUUZltY/QFtYn4o0Zw59+I84RMmpw3SEU1+cB1nxAF+lO+Kaguu4xvpb
-nNK00kHMI8C+QUF0RxtWIfDK+Mz0X2+fR8Hq3rpdwdhWy0tThMfOXFxpbnAF5nGSWxX8xi9It4kR
-xc98yDMFxqssZXrLXSn/qdwdYPG+FqV0i9dbWceH0JqLVXq4gsvgnHytI78Z4q96zZ9eUtIUDf+F
-AzmsGMnWpwEAiRR1w67k6+5V1/2ohdTX6Bey0uPQQ/DTG+PnPasrTQhFFZkStrwdSZ+SYIyLFFQW
-923VkbIexOsfUO/M46Xt5fdrzpmMBDn7FnhjN+2lk11H/x0HdyEffyBe+iwYogCXAryVFNioKKpO
-7CTNFMvzs1VJor1imiYpSGvJE49+06s5pcrH9u9uGhku3/tx71AG0EPHqTO0XHiU1jfLOdFG7A4M
-F3YrefuNkdpI7PBfy9j5isYwoAkBCWioOdzKw/crFT+waoH4XY8ghSVsIA6y79zkwXlgL/LvmCob
-Iqt98Zs3q+jq1dluq08jIA7SL0McLHFb66YnwiUWjTnCOJqCVrMniVn5/Komf0CXwq+cPn1UB/Fe
-J4Klqw70AOoYPvwJ7GHG80bI7O9w/z4EXVWfdM1qGQAnX9j6X4v2Ki+RiX6ALy2Z9dSZvaGJ3xNy
-SHYZ8aH7jHW1+ZsmgD7DegO+3MTNmNlf3FCuz/W9KjrlocOX490gmFZaeMqAWY1zjSMh4kVcAXzC
-yRZvHsO7bSFGajLKYy1r6bZlnJDYFX0gDya15sWZpCZCP+d4gIww+DkM/KYBsHbXJyikQyt64Wbd
-P1tNqldijduxmH4YDJP+ds+bV8Ox5udVymq52u40iOJSF8JNxBglNTvKR/zwcw3oHBJyCTzHKGE/
-S/MsTHX8dFZyvqqi+GkTLjarceluVleSz+c/cg8gJQsdVvpLWULTfoh13AoSedMb4CNkgUI9MU12
-iyItdmmzAe75v9M3bn9ucukPNsys3teU9AxdH59Z77sJCqCAOVEAk7c/VG/WDuOM12azs90YoepC
-jYWulN923vT/sfbvn89rz0v7/Jfwf1HAyp905/NHA4CQZTnauIcZeoUBH1wYf3rry6/6B2lUxUVw
-ElFF9ymOMvn/X8Fqt81C1Dg/TZj6SfP4aXHR2Wc1+uwLJPGCAMygg2E/xJ7OpL7/l5eyc8QkgfIS
-y6o/OQCSYsK7O1RFVSEw8BSLPK2iA0yTZ899pXCq4ZbPRpvjO/XpcM5+yPvrv8PLegSL2Jw+qIUE
-gBrWFzOR1hAINK2kKODLiAZ8UGcKAIPmR3/6Rg4v5VtDrIPls3s0BKyrHpqifB6maik7HQgfpeNE
-FrkaJuhOAzMGt/w/aPAtKg2ysdLcs0a98lH1TKz0XQnjneAUgPcT0OgoXfkn0YoPqCVGsOlvH8t5
-iJl/UgU8aPQQy1cwaSFLgOVAdpScPXJk5YfuK7knjoRxW+iGdImY626dwCDVeBuU4FdzWgzkdf0n
-LHvQ6Fg6BaKL4es3veriyCjHh3pocgg4DOTkvtut0Su1mga9+QuG194MV7hpXwzPWPZEk9lEydYt
-KcemvKCV0+wyXNpzbMVsN9i4Khs8ezDOta9UeZ9TSlPkfKCh/y/SJdhW/ixC1MlHC6RFd4McdJXY
-5MZzkvGq1gKWcGxo3v4sHa3XHAv9H3oxxJuT6cS/04BV9e4bIkz0ReBB9yPJM0BnVQ4ChIamFAFY
-xdg4lyX7P9PdC8YjcwVbgqu7Kyv5HePUbWvu+/7PT3+KazkXILWWCC7ja34QKbHZH/OIgzhNVWvE
-oYlo6mCrt4cw75nPZGI0e0zySdbRr0oTn5uJuh9TcWrnI65FA1K2JTCbpSvera+glNAxCr10wNlt
-9Pq73gkWjxBeyOHbDn7bGlcz4KRdrdV683+P9UnCYFCpNF6Mt29/IMmiz9EjjTBlz0Up2+fHauNY
-BTpqPaVZwvynC+6o3DxRrAZi9vWnM3KbaCp0QyDlG1hDSFMyDBzx3aSVSIjeNl8bPQwE5fnIViba
-k9j4H6Ge7KPdkCDhKWEDLc9k5ZOjTLO01h0k6CZViLuMtI+J+W0K9nySd+OlRSi6y/UKD9SebqzD
-k/XemmthpDQ3VrxafraTHZyjDrHrWjuSNd2UOv4gBPq3vwqa2v8uGTThC8PuWhtMBgCL0UePPKIW
-VmiPJokO68p/MXLwQsTQJGS3gegEW5NsTn0EqlX63ErTxEUGTMJZdTQoUDNRiatDgZn2AzZoXJr0
-MAAPX14YScVXMnMQltD5M/B3s7DdTNoV3/c4Sigxsq+I+gkldyJjcexFz0+tAZiomVN4lJnPO74o
-fglnbieIwFHepOeyE9NocH9qmitsuxAANV2JOrZYeNp6gnwq0euPqSnrESNBGskz/O85c/CU2ucD
-zqzjR7FqEzTFfg8gCgOKA0DqOq7gYCLx3BT3IgznQxLCl5I9v1zr1U39vNQ5yOad6vWQdUtim/C1
-onsgIrISDX7m36ez20MFKlOlLTiauvJSxd/2N1u7B+NaryTGo5E1vV/9OhhyE9BVnceoaKJg0tkf
-ZFar+WnpOEbw7qevmNod58DCDaL7Snlkv+eQKcwi1W9gKi685wAdc26OxzoSqT4yAdkvXSxZvErb
-00E6uP4OMKwtI2jbhgNFF+jQGDHJ+aGKfqZGVzHjfIJLWtE7FqSh6QMeGXLnJ76bNdjp0XsUmq72
-8+nTlcvyAYQCZR3WvkmtN+iQXuk4r40ifRW14yQV4jIN+WkvHujRn4ScmskZQ87QkPq9Q50CIxkH
-S4MOQHWn5ZlZNm+1M/oB+QO8YZrUyTTCVZWuzIkMuD5y37R/ToUHKPDH5YVpRcWuD+iDV0zSOqqa
-O7Rvj3sq3cwSvlCIQj95nP6uttnFjf9s6fqRO0WPELluuUqvvXTRePPgLL1ybBaLfygqlLC4CcWA
-OBXc6S2Ghzipg3XyPI+ekU//a2Ik0NmPR+rovb4LCGM4FRxhVTavaUzNAc0zgqhka5TpD7IuTfT0
-yZXnhYNeg2h9wvwBNeBgvcigFiI0l+JQLR7cG7DZttz4ROxLXs5GZ7yZF49mXPh5/m/zcdw4RX9J
-US5WOxj8jlJfOz2x3d8iIdVwuzGNs8t+lFkY5B/22RxYV/Exxzj+zYMuFFuLZE5I4umVSCCc7iOB
-VBwQGYwJamkex59WLECg2XFCvdnDYJQU4vQe04DXROoP+AgFuI4FaEQ52OAi+m7pVQx3dBfU583Y
-1YpfY0r+fmiQK7gAPxrGGWyhSxqZBVwa0Z9Uhqfy+nj6oyjfWQ++yXZ1P7e0XVUBgnaxb4z18Wzz
-cU7ACAba1+EhFXQ1B2ruj2EPeQ9AO0zF+arvfuSx2LQ9nPl5C83vBP6yzooSsct3rohQksfY2OFC
-FDV5CJsnKGNu5H5YpTWVuTORqwObZvDcA4ZK8nd1vvlbcG9PSFKgmbYfAOe2FKSNM5Oq932w/j9V
-iH5qhKvkLx75PtzH3P+HCJsy+0szehBNcLivASQ5dyLJejofFo4CPjOW5L02v8rP04axorXbJMwa
-VPkXhHkfjVnRdFoZgk7A8du4epNlQbJLvoBrF8ezEkU6TZ+/STX9vm3/8ieiItjNHwXFyPvfbo5M
-vkDWjhZ6i7jAcPM/4dMEOqnvKiDtq9hb3KwuG2P6+nBQRJgdOEaSDWlQ+/ouClBimwJ7OKMx1sqK
-VPoC6o0Wj16Y6BnrVpLDGyMeE3sctmOYPpeCdtyZf35K3RWUXX1sesO7KutRU2kOVBzByGvbwSzi
-V15oait9oLmvdh+RrEN6bxNlRCGOHwa9XiLc+xVOmOLht8ILuv0bGsSqNzNpiVl7f4UZ9/zx89Fz
-+MQ9OtqLzPtD3BPO+pxhOsGgM/uG48+Z+XgQBnFi9IHZGIIYTMuNk2lnqvqOfMvYX/hqmXXuWj54
-fAjggTsnMq8ZhUAJYOK2ldA+L7x3mEQfWTIsnPICsn+To7zpMPjaaqdVf7wTi5jL9c/An2pX8sB8
-huvtJFODNhDfhoel//ouWicobhVV5k6mkQXTfY8V8oinbbc+jc3Ckt3d1V0gb9POIIt9I3Zz/sah
-QBZgBL6WG4hn6mFdnOhG62zeQv3BD0h8WRB2YFBmSfLhw1tI6qVEn+p4m6S3CQiwWamjEF6JRMo1
-9oO/v8sgGiOtrse4bTuELJqmv+SP3+pe5J+WIACMEzb25AVIegvbWjvC88MmtDXYVNl9F/vjD49x
-76GqyOiEkcKX8p5s1p1XJ8nmfigTP2YH8mmBLP1anhscNokaL/v6cNA6zuIhIxL+ROX4LCoAnmu7
-Zg2OQqgZtWeX5xp746IqWKcfMh2OLoQaxRFLpvNH1v/qWmXvPi4ClESD7KETmV67VzPRQz0K0OYD
-UTW4Bam6jVuydBEU+ZTQehP5/nHM1gzp492Z7z2XtvSrcAo8ElV2qSLIi4QT+j0p6S/F7f56BHqa
-r/yXrcDUSlb+7yRE1nCpFImHDJ7bEYLw3/IJnbXAz0v8LFiKHC88BmhQfnOw2LHcmXiHpKfiwB/5
-/QKD1Dv7Dz2L9PH/bz+RwmW4ijYH3fqGIaE7GbAE0vnLe2F1moOQqLT12+qPWFtYN3g6JUDTWzYe
-2qi2HW8PtvjhOX54KpTBsxxKs8AtaoSDEsrE5JtlH+Hn6T1CHXLV08LGjQif7a1BmGGPu+paYOw3
-v6XQ6bxyeJqXCHL1W9rKq47zBNarv57o24kZQeXS7MWvAZ8yfheMX90eEOn9emCjUXm9NE2dpvep
-Y8gJXa31cgQQKEEvIHJxHwcKMAZOjmtABwwNfEdiZdHDqL5gbZogpn/stmTFIxGYPhmxTypIAftX
-k6ExG2DK20/Ia6STtO9OpCGIHiH3dpAng0P8gTKc2jpn4Lv8ml8yllZIyOTJsk58lY5FbUBGgHFA
-jgGCDiRiiJqvxGwPtUNRTQEXeBhE5Ly0LCZ56JDX9YDsH8ndgbNsBHrRFHBvOAjlwGkeIF1ir8Gc
-M3TjDoxumvREhm/lfDfsbmUncWj8wknCxq3+fgfyDCPIyVNhfCIbsuAuF2k99oW01epeoDtUkTQO
-u0JNQCZlIAuRH//mNPvp09NhVHpbDcncLfkD6JLCv1B9tOUT4S1kv7G/1OvTI5X4cQU60bX+F/cK
-3WmSsAzNujssvllscpYsYysugeEcKl6GxTzM/dpx5pWXnqeijQItaqKc0Wjbn+RCGVofD2pF5nAR
-N1wd1l37NlxWyQgwJEa7lkAB1fWb5TzGOx64iS4ISewgRQfkRZGcnQZ9ELUlCj8PyqP1993/gDiJ
-QuY36XHwk3tbjuamOgolBeTRDIK6E/wBaTOQe9Irb8NEIBjNaGMxN94aWp2E7XMY2MUOtKFAiDyx
-m+H2LiaSz5n415BXEJrXtZkDaZTkxZokqzfcdT0VfZFNXtmGJuNE6EzbCuHGOGflc29HcrTDtyz8
-1coz3Pr9ewTyVuiMrovETiY8rYNhjqXVW64r8/K4ERcxs1xqlRB6tC9mA6hocvnCzD1pDZef36dZ
-an9nB43d79oDKspyWTaR6xud8jVu6dFuelOwAmJa22K5/t9VMIjV83XdtSX8636OSFnEsRSSHCws
-Zn3Jqo1ri5HvyAfcY8HoydCeAhsz6KcaftObGkG6nfQWg8GgAhBWMbkEXBHqyDqIyY1YoUQtXsIF
-KDgHb10VHtidbl78YYWkZof2oKimquSBp+ObVS3c9jBHO5E/NBPZtzBNlCyIzzd4zTaYX3RxFNhU
-AAl/4MEOgFYsnMS9unH40rb4lTBXdKvvVGmUf2GRsRkIp5Rh4zyTwvn7Oa0q9ldTPEFH/O9K58vw
-P1b5wYsfxrz6MV96H78q/cWiLIw97v415Kw1LYJlOeioXxwTaiJjC6MmP8lPThGjTcv1pDy8qTNx
-VzNQcDHSiPBiRT7B/U1Vb1SbHsMqnyeSP0SQr7R/D56ABg/NXW7CSu9dxIyJ25UafS1lcvtM/ixA
-D8Fpvdh9FfRz9fy8cha1shWf2qevUxk75JdJP91/e58L5eeMDnEmpB3g+lmZ0ZDjj4T48ivNmcC7
-jd0fSlwDDN1uik4IuOvUaTYFQHMk8AMPsLIGr0swLMmBXgTxIqb7onlBHorkq2/aufS6zzhs52Ai
-6YsGANgjHvyYBTgWIhAeJgj9Xu0hxTt7mgEkBpuSZYyDXcIk/7LDF2udyf43x1tlmNFSuQ+IEUes
-aUDjpa7d4SsFV2pQFH/hEXacDUD3ZH4lQ8h+NRvETc4ZFngHf6KeEortalbCwKu6dClPnN/lvDZF
-PU8cGj8ufPkPB5CuQf3VWeNg0e88bfnme8+McKKjN4/KjnLLheQW0hPCvtbsvxCRH+2k/zYyfq88
-/SJMoFJbsE0L/oUY2TpIA93fGVjb+TKta14CYLPu2IksoXXVKo8c+6IK6DfVcHKXf2uvCjD/seXp
-U8p8/wPjnkjb2E1xfL8vmee8Fu/qJixbrex3JON8pZn0wfhC3xCUY7MAuC/4bipY3YkPHxS8AnSb
-5CDY+hq3Zr5K8YK+U8/NOZF2nfhgFmvgLeXfm18qSvk8jiICCt7FAHwDkNqKtEi+skfi0LyGbKNo
-Wko3EjoS+w+teYCm6pIG8YYA8pV6TBGFeGFbFMSKqq1E3hhfcyFqDFEeeRqExnXDAWA7sHVSn1qW
-y8lT/1aLh14DInuXUQodD7Rv7Ouw9hMgpWAUVMIeBBoxJ7qlbBqkIBsu7nR/ZPZtlaQ5xlTvwE7a
-UPEIzob0Ry00SM+FtuCFgQva2PWdnJ2YGnD7yIGXJm6wKZA7tcKfkeeges/0gl0a9WM9ZLWEJQiK
-wvRVJwnOIsIZJIwJE/rqgAu4F/mdk9B0FYqlqm/dCe4L8z+0/DTacz9qHyFq7XO1+Jb/1/8iAoNG
-huGv193s9VAhI6XZFpY19993AWkLBwdA6prD2AeUel8OpOrtmKvdsiIDj998Qux+W6FWCSPfXqga
-oAnDftXqYAv0yHDw0IpimpOErKXeC5danJHMG5V/JJ3HcqtKFEXn/hUG5DQUIHISGWbknDNf/7j1
-Ji6Vy8Ko+/TZayGCsNdR8i6XB38qmgZJxiEB7qTvfPCdvxVMTAqQF24QK8TLLkD72ItLasg2SxdO
-4WcAmSZ1cM6NPjkKIpZDUkiYYTexH7iWAwS+Rf2/Q4KI3UEpY1RBTrNRhNucUokpryS4U8AoB2wg
-0wZTbbqEkmZSTfyJbCkfVj5Fo1Z/Zz46DxL6hjW4ujcEms09A0HjTqCk4J7sj8MIc4VgffRVFV6v
-4SdXHnCd9AKPxMq4lQNbkgcvxsR3FqvO96AWVIkUqVQKc9wiEJhZxhzspaPw7yDJE2F59IPhNxlr
-go+Jv9Y0mCzpIYQNzYcpOQmgQ/HVsn264VB595oed/JJe2ykQJoL9tz4ROjh3ArYAzqNsqNMWYKz
-w6F3nF8vYPzWIF0SxhecukVNNcG0Wf72fLc09IGHPsNAmgY6i8YIaJMZZNh/XA4AkkRj7oliFXgU
-sgrSn6zA2A191duawgoEXe3VVrTIOHQQ9ZlzuO6Tj8YXuDDgLguALDGANjOUoo8D+F3FvutWcezB
-H7oKHQ7Aw4wDfknS6DhAruIhfuWiP2qV5wfh12VxfyXuuiRu4evp21jiZfC4eQn1hcGv+Z3guoDF
-j5WEtywmQM608KzqwYX2lCp3DjWNE+v6mLSk7MeojZIRzfvvZDDvgotwXKEhQaxadX4uII/F+17O
-nN0+tHdjaZXDtxJHdwQONkcldfewPmEfM35j+JQhw7wlFjPKNBJ0TSB3fme18Lmq9KoNUGs+/s+V
-k7IgfteVNBOcYpBR/AHcTPL0QeEcjXte+zQfsIrfLOf5abvv6hX+HdzD3bmJIwVW+dVBQqGAUrfW
-x9zMASDR8wpAkhjBx7sQcNhpEpJqKcHvrBmyZKE+BIGGjYkWIWaCeVJQ7WNB4PM3xDT+KUDCgknu
-TBB1Z2xhJE7ooxwUeQu35mRZ/mBoEKzAAgK9gg4BiRKucWHU44A4UIDcjoKb6F0X5A1Q3NgyjsmV
-e+W5n0upACKaIS2sxWDc6lSCOCR8eSbmn+35nIBVl/e6qwjZkgMMEycPfQhVy/ch3nh7e0OpFxev
-ZN6gG8jP1oOWNg6inCJ/0dypO5vP6veH14whCTV6Z+jstM9Bz+Bzr7XeBDpzc31cvaXXwD1JZVck
-UvijjNev8dhRIA3IjOwiB3wtAVPtIfthsROBUZH7xjDCArSjNiUm0lLP3THbRKLtQMqFSm3KACHJ
-FzPTp2VQI+qjoCl4+fo7EbKOor+pg+mz/n7BmGIDjEo+Yu2/xbUusdyAJ4WCH5N+LuUTh+9EZCAA
-oWDZH3newpEyNAJBkOXnMJDVbRwCPC/OVANxYX6ZwihIy36K0fFrVG2hLMizAgTFPS/MsTVB1u/B
-Bh5QTEVb4ejOkMgc/PqzPjPP8Z5Lmi4lDk3E3mBTbxRwjiANlAUOc2B6kiBFO+BbdyA8PGaS/Iqg
-FlA5l5fk+Ryc/tU6mEeSIsqLchxhcdZyOp33XaYbUPLpfUryKQ/WWnhRNz1GIHapP5Yp8qEbK5ed
-HAeThHI3Ek6PZ9l5ZIPFzU/Gb0IgzJlTw8bQa/Axihgdjsec1DD53Sm+fqGGrTNWToSJ9r0rUMPm
-fMRULwrjZeBdAVHNJ01QWgN0w8pLW4YuQv+GMchylI9+jTp+oXQjh46q4q/atpIV+e5HutKVybNk
-VVfHGEmp2a5PshyH4CguD8PgL9dr4gT6RCFCkeNHoSBpEgWkAwTv8nrCnXJyM9za7yEkIPC+Tzrt
-QyqyP5bU02z/Vl4TCqa41YK/f/+dmOZshf1WPmT0IhbHsfGKANeAJgxcZGPANCm+m4EQutJEW2sn
-R8Ib9cMGSogtqJiHwFWtZawvoU3vSIyhb8lkO04uMoeawykEJPnHPbS8I0jCdGrCa1ptT4pwOWFo
-BJO8q0VrNzRVDbkRxLB1p1+9JIXlk/W46VFTdwcqoiudpg9W9cxDxKCBtJCmGcqQw9N2Qs2Gjy8S
-zPW032IFH7lTDAEIHk7Cn6MYWbf2SSN0Srxm+rDvQcHkXmGUNpfyVB/IchToAc7TeWf2/qvpIPUw
-ID13Qy8fyyqsCLudDhOlXa2K2jvQIrEIzfMOJSVSAFVz9euzV+GklbO14a7eUvla7Z+mF0bisYiG
-r3c5mEoIAdlo7eieO9RJbwr+OKhaBDmEkKJpkpDtkDdSrPgqvov0A410+xKCZ5rDLlYXRJ9PHAwS
-kxjmcprk9aBmIa1kECf5hRHlLzVUDT5J3xXfWHzYE30mAgLvlwXx/jZJ5HjqA624XYgPI7DiSbrj
-FpQoornqUd+V7++gwzC0xgy5aSmcADzpgSQFAQumQOpdwm95tTF4DjFAtvZ6mNMNJsOof02yqFji
-ZJmD/qs4y4n66N7mcApnr/GQ7aMlLUaZ/aJLTSpTLTdWLUD7z6QOLzFAYOaLPbXS+zce5xcYyaI1
-HwjCJM/8JAEuGCbV6RLlK3PvCoT4C329DaElYbPC1GbZrqQmjva/qasOafqdRGRdk69NV65ouE29
-DbICqbVvSB2CSzA3dA2ZGcDjLtXMcv9enoRFz1xdVQMEAcmggCl5drO/P8QDnxerXexBRvPat8LD
-kU0k2DwqIG1sIkqyBtMd/dmmqYAENEpY8+leeiz/XbLvbqqG2JECUpfjqb5eJp1POjV/GGpKPsMP
-BpsMJDHqvERJDXmz56dj1dECePdDjGcHAUrQcF7lXhjzd0D5Nfj20IMn8aGdy4qiZrL+8gIxTbG3
-XWJLDoO7KWr8hBhcxffRwFWeXsiWp2UHAnyOUnj+huAUBOiEvWaKAWbH9Nuh0IwsiHu8jt/wlFvA
-aYTCSnYPrz6b5fPI/lDVZheqLnNYkzoCHb8r/Y+L7qfc1+cQnwZIK7fzZhgQXPLIAvfTgSLv4U72
-oeFtQFo9nzIJ8Ito6ZP8ceN4R5fBGEJRoxbO6fLCZoUnMKWsvzB6//UFmFgW3i04LBYKjNPNj+0+
-L38wtZH/RZzF4lUYzgFnnkSO44nEDfoi/T6okVN4XCvpbQLbL9r5ijcu74Woh3NxzQ8DL0E4gIzf
-+EuJqFldS+Cikec7RKUQ3yQVQHctrfn++/KrwY0XsJCka9HjjSwqx/8oSmhAOQXB5lZZ1Egzv5Zh
-FH0250XztXfyMCuJJNzEhG/n3Fy4i+woGKAH6kVS9/tiRsx9kcIHNLfIKxcEB+TgTEiJny8jA4y+
-kD1zgA30Q5+qWYuIlODxCr7AnxUQilizRxvG8rc7OKSLzrxhcRDC27Nx5GbtwzpSbYFF2p832Ufn
-LWN2DpyIBG+erGo68OU1b7ac4zJFfd3Z5xuSOjScIe7FoqXZ8Kal/HrEDM2w6MxRDJdz+vu7hDqT
-HLiT2ofBK2MDUt77gn5Ltu7jpOcpb+IjdtOGOQYqvh6pICa67MzhPi61ccMMNUMaf7i8dEaIWBSK
-yMqv0z+9RVxhs59zI5rPy1k0vgcBxlvTFUV0fsXYO9RfR+R2/On8QBSwd0dr8JMGHY1O7+wvXher
-zMdXTVVIC7+VeKh+mtvPzBbxuGLHRZSy0YI69IxfGbSFbDz+B/vRAa5ikWbvBMIXDtfyINIT15cx
-3xGqlnX7+Hc2/6RsGw7wLAeQvE/6QQn+i+iVaquaF0dOpQix9e8w6WTzpuhZaYbtN1c/D06yfW4m
-IhtZaTq+rBFPaM2WefDrxf48Gq/zcLunR0dv2XllN6XneNlO/HFu0+2PJ7Bj/n1lH7ib5dG/RD3G
-6Q1l3cPPvzRoHzXo/FYEr2gcdZIxsocJolxqE1hmI+ns1TpYwo+KdndL45C0SPzv+WgLuwhRgOgn
-6DciHU/VfGtmhY6Z+cpbk97w909r7l4vlWle7syGOuEDv5RTYVmndrvFATzt8yHFvgIKZOwXutq2
-4e3kox4mI0Xqgp4f8U3ImH4AFDYpYw4C/Tten2UvJl+syr0Y8l0gcmdOLQX6989bZj+OSP5HIMao
-jBSQhaEoNoOCBMcb+7C6vEuz87+gywQnZSqJCqgQMaPUyYL01y2QAPqR22FldStIErWJ5vFy0J6K
-4MST4oAIdOLpRmM+O2tXqKfs+/FLl+XCTDLLi1s4/grK1xtZ0mJiq3XUVM791Cow0an090xPDx9a
-0PFwwtT1QN3sqcrlb6Ps64iicrwHnfi+4C8k1vpb03ayfxfDloXeIzlfta9sXy1rbYD+NqJFzD35
-Haxx/tQxQsR/Xebh/SNP2fMyBrx+x2bxfrgrsGQNfNMrzKtL916Va294cvi9uKp6I117+vB5RM2E
-TYFJAKMLBoXs1tlonEJHmFVZ2lYraCQn6gtHZIquayXitkeMsDv4IOJT9Rf92IiDOdlRnrXHqHDA
-d3SwnR2fdxOSEP5BUdwNyBuAYmjskhyPT3rI5tIcuWV57kTX1l+IlSfAWTwYVuhhiHzEkp9JBqlz
-NVJ/Hy5kyoFWRcjoKg1tlsZ5QuI/u5Hi0SNOy94S3l+bfNQYE3QLk2pkCF9TpDlEdIPVXmvO4CWK
-yslBokwMA02PwQsXm5Wc4IngSQ+HVearaVv7D6wOWe8wwtrTpqhtVDr5tpIp59VZa3n1yMznf+6r
-WtD2EoSi50pbMFIDK+4T36b/22oVFWfKD8slsScOlTwh1+QWZieSn2MwmYw9wRKHweZIXCG2c0H4
-2e24+6B6JySj/PMvzXdUrRb9oneKD1GoH73Ph++u3dYfrSfhu1erCU6aWGpa2RcbrpuQ89DqTq4/
-RWdljGZz38PPy2tTH0K4Lzz0fj7G2eCyIj9FNdB8I/wz+qKaphvCv54HvwuevJgJBAqBrH1JrtGN
-laJQtTZF8+jr/mMykGi87MGOXxzjqyyAUHWAdpMAKq+SZfixcAD8PAdINwHCueAJb3mOaJuO4DdJ
-7pneS7W2g09lxwxOWxP1wEfBiiTf7amfvwTDnLtdDJR3gbUCpoATzd+HNL0/+9rEgkYfrYWoI4YY
-79+JaAKZMMoGfdRh1WDTZ0i87cooKb7gHHqFayEq0//KgR9TWdaS9PTel28Wf/QqxskaX9kXvWC0
-JMZX20Q1waG32ZXljfDTp+1bK/8V9V+YoJO//YI2+7m8hFxfRJ45mTx/ORIeqmfDl4PUi9d7QDu6
-Zgnwq/csFXunZsL4xUvOkx2R9U03TuA3DS3kCBa07ucmNj0xIA0hdCHzb2ffpKHpDX8zG5CA+xX7
-y0lRT1xKt8XzbJr5/LK2a8ejHgRi9LZFWRMM0KHDQqv0BNz6F+BY0wQjudjTN1y+6tI0LG+lRdgw
-Uv0aI4TbwhNXef1DKbSnKZUAKcCAqBxRMp6mT8kGaCqS0r/+DTW4oqmyzQsj1dEDxIlkWZBClquq
-8ZFfgbGGcIDSoj+Bi+0cVaWCslR8wLEqSD4J4GYLSl0FKMgLKAINensXjhFnNhENQdGUSAIATlMD
-A74iWrwlUhTf/pT+HXyB/Y9hryQZhWjXXLqyG0VyBCuLh8di7ExImOoIMaFeteKMMBMpefXASya/
-cpPLPz1rT0gd7cmnHZcqHn/4jwWmknp+5m4Vj2Uc/KaeSyoppe1wem0AFtRm01/fKweRfa5hHUdr
-9iAm+gp3SpjvAMy/2aw72I8xvxr6GYOCz7vaaZxVpTftAgY1NPLmck25Hs2CymsvcjEqzE+Tvd3Z
-Ug8vypxE0rvYetV1utu+nroM/aIpuSnKX0gRa2IKt0CR9b8bQjcaqq2PJEHO9Shu6hPTg9lJ/7tf
-SQ1WQbP6bzoXBkXFyQMUtR6BJvA8z6cBwZhBGzQhb4fFyJWz7G+ok1YpsrT3TNbFHUX+PeDdOTWr
-GsA/8kiBZ6MBsMN2008DE8y5hYqHY585WIElU77QiEtFvnv/kGafl/4hrcrzFU9bKi5fzPRwC0wu
-DQRXPXjMHiGrwwKJd0rNAAWikSjIl1vqIQKx7ALLp8zNf9eo/tF5XIoJ6w1uufATBhzrfEHXnmZI
-na8nuUstSvNfII3Lx9J48yuIC13xhA3tE3IjR263iomJkDmsRSAuN3++mfQibGAk9m/ts749NXVY
-NGOTeti558dkerCyQePvlfBZi4if0iUS5NUuDy07CNYfiogd9CoHx29+w+wKZw6ugmPJHy9nZnl5
-xkozmB/6WgGSaMTIb4lfvzqn1qjSxAa/tbDmUNNjsMdPbPr9MNbrTa7Ifn8ENCkff+hzPqnrvOLP
-WMpVJiEh+a5/RlxjAMDPFYHELUAopLrtt8jovjOsa5CPmgxYPBNG10Vc+Y0hDYQwRtY2EkZtsEE8
-cylM/+IT8ghIxAxAwkoAxdtgzEIZxuYiPfvbBJWPuj6UrEjsluoVoGfUFhA+HpKrXpDkyWPgVBCm
-aJApHfThvllks9ks0FLZMKpYOpAaiOYlFWSNkcVDpTQ4WCCNdrlry6slsB4TktcAnxJIFciBAW8v
-f6Xsj9J4EPuCAFGv1BoQLALgVMM5T+nPmy6OhQgeFBid+JFKZICuHfXom74U9qFqJN8HTyB8znT+
-ynC7RnJEGskHD4T7mykZhotNNQPaHM23oGC67YTfrBSNPN2pn/kHFk4SuzuL1FijQWBQWoJ4ITKl
-+oVf1v8eVXF4hn90dsZBYQ1ZtxRjUaKMC2WkzOrpkBubE1DjCmQ9aTu/9fOBhQfInEZKSrxQAmfu
-XmB77Wwo6GPPRZDI/avv/oQAxG83//ddMfLF86lLvpcv7brK4R56xMQM13FCmjF1/0YF3r2ZFaGP
-EiNFLywV0Jpff2WJiW0+Dqkj+n6BBm8eo1AAo25SaP5axdcEtYnMCwgNVpdEQYZdloP6S9Qlo4oc
-npShma13EE374UCOcWhSL0KKeryXuF7QKQAx+f8geXVwYRdvbYSpaCUbIRqzAk2DLkxR625SKW+i
-6Uqi6E9lST2DNmdoNr6U2t03IvmLJPBSeiD2h2XFhXdFdvI0SDVR/gbPQqhOE2rp2HKduV3mgxnG
-AOjHu0EwP96uBUQuiks6Q+04WdK/AXeevOgxfE9mD+OUDa+wH9ys225ineAeT+Kf9wkk1ge5Nu7N
-7Mx+1r/ghY76tiPsrYf7mTQb/sJb6qWPHzvI8VHveID4UG7irf/CHYtFFTsJnyn+VFb8QJISbDKG
-2DfTemdtmf3cANPKRnA8+OX26lH9OLXvX7Qd5NSEC/poLzypW+7954qszr6N9iGBqHvtxxxAnCoO
-HBmQQdOTFl++HrX/7ovkHR+xcGcpL87sJ5pmZfNT9KPQsd5Pc61VU4pD9yxO9lMNv0KV5EEQCxZA
-QUFwXkBtGETAN8F9Uguzcv4y1OQnP3tg2xUN9W2mLjE4yZFhh3MzJUXvqcQ1ONiudp5Plk6iBxET
-4NCJ6MoxaGJimBDtPyJicKDX03In8XXkzFVeyKZzOxIZx3fp3m+tqBtAQyYF1wDwcrv8h8OJZ4uD
-z07d0/CqKb/KifMgDTHHaQ4NUZ+WSq2lwGfDcYBpkRfqKGTkhfQ7Rh/Kg+R3B9id9TldyGZ46/y1
-WlW1SN01i1wMIeJcd98wn88TrDtd3ejR+5NPBH+zqDFD0vCNRJ+C61gYVPpYJO1H4kXt+tXgo56N
-F/lzgjmb356sSyfdqCUSkBKVQxdLjzdrV7UMeQmGju7YiDObbd/9Pns9jz6lgZMjqn5HwnkGhYWZ
-RQfuToXyp+muzw9wXHsU9E7AyphWlWX6RVBQkGpwV6GN2oCn7N+6ONGaorwr5jYZbGhuok8p9ssl
-xF1/VMQs9mZhBrkctXPufqXSZuPjP0oJ906DwxvDAbC3HVi2FVnlFn+vIV3mQXQMOYCtn2NkTgyC
-EnKNhEjjVenfZ3zUFAN2zUkCNN1ItOFqssGR8vgYD/mQDd2lpqS9xkd8kSxLn+7J0WSb346C5DTI
-ewAAOi93ffUi2gBALkiPIwnhT9XWf+fC+HAZ9R89CoFRKxsu7XPRG/pMnSymaYDfW5+0SZF+cWDT
-RWsFeOcwLbdVxH3sVcSpGYEU1W+ZucPvcysT//2APGPzto2gtzK3BhWRH9msoJ+Mx9jg88mfsDd+
-Uml1GEed781hBJijlKm6lVqEo5GN6wRM/oUg/Dw6Xdq2g9k0NVJmeJmJLQqmGeCRLz1+vqnYls8Y
-L+rHxgpD6udRggfBvt6peP/9RvWjkX4gtGbfCaYC7e+YQ6Q9E30xxHxL4slgM8jHY/2XRWXzCY0C
-20ix26qQ4MJbZGYb6u/xI5GaYU7b9Fvbu4UPRXoCr8lYRUmpdIiBH/zwgx2mumC9Qws/8ZuUJIjy
-zkMB4jcv8hD6syBgb2e7KslrGVOz46+nbQ/TCHdwRyIuyfcAcFAid0BQRAmNNCiTLsAeVRkyvgBC
-ffriGlhTE7NLnJ41Qap3d3ZQY2vNVFFyyEBmMcGuL47wDYznOI5CVRUQ+gPUtig4j8wosHKrGl8U
-OYeZr1mxJfKIv22CUwRIQRBADYq8DfRbtAAIDsOB0w8HUAbk0Gh9roNzs3JtV0h8Ic8a9kpafzx9
-O1nnvoeGv0/lPMlrF7Ky7WXjxJe/cFclSJo2wcjbMLA9Vqq5xz6bOktGsiWvI1yvY4TjgOCNrKgo
-dstBUb8rbQxk/yoIB50CxJFWHYUr+ZvHyopbqZ9gWu+b01iQd6xUSi+roGqmvYfNVt9MxxQcfx+Z
-KsIzEHeCw/hd22tyCJwG3ZL12c1wTf0HcU4kZyLgp2eCqR4hleMEIToHa8cnfUWrYUWpNKbXlbOH
-Ph7fZWf4NPiI1bghYiC9RegdsrlJDEHhjpRrPsppA/v36QlXy7YtzTUYR81Gz7N/t8vLlVBn2H2Z
-nuWHFzvNZUKRqAYcWZwuFmif0b5enH4Alp8s1tdZ3yBWi3y461K0mdBh2FHMcDT7AOWXow0SLcbw
-QMH2NMEre1Vr+QuGsft3N7kNhXoF2GjwIFUOFIYC1cTtAU9V3QmKX0GaRCjaSFTEuLs95j3POYlv
-eo5jgUIYZdOZ7eiuQWNSxI54/stPUHyzmDC577GNvO7LUCOGCARz3xmK25/3h8pwurVsf1bL4qub
-oD+QC3GX1Zi1/Up+00KZenSfXcffXVR585x/MNZdQJmQAi1sit/vbk2MjqpviOOaV7iPsu8ZqSa8
-ZH0Kr+i/BLVzT8zHWGO5jr086KOhwt8gZhiPvqFzPYdP9mq1W26o5aUJKO+y4b1gCDIBHvbKH5bZ
-Mw208rzAdCcrmedzx3ldVcLth0rBd5iVTboSr4MeBNc2bB/fldndtNp7shrTlJdimoxeYCpmElT9
-3VVvTxvKXpVY75Tb+uEZ6pz8dd1feiHV8QUALyPJSl5ftPk3Zw8NPvnLC7k9FKB+ABZVAJx07Ob5
-8WAcqkzNIBEPSMZwtZ8OiCfkZSY7XegH5c0UKCT1KwfP86e7b29CQJypCZLuHl9/jJUtPpRf1xVv
-Cgb9NoJK88H45PsI54APR4VQOzro0AKHMZ/4A+ZDwTEatKbDtFaeK6wsbbSTjUNKOalsSj3oWdbn
-9uk27QBa5xeezR79CXKYjEHEOmLxtGf/74blU75rl1mkEHl/mv2d+D2+m0iWXL9NwHS9B31xv9oU
-ebzlTP+ukb77oaJdGERc798NwLJRwR2ncjX9O4jo99FwBAe7A7zObAt7kjJgW7D+bqemEB264urH
-HzVpnO4ZMLUufaGnp/Tos59BxvXT+hqfZ4HyYzyjW/pyn0zRzuuGIbXh/snBUHcO9TzOFXUx0fPd
-U1QVYHf7w6Qk4qEE9WkNbVW/AK6HibrH3B8IQANgsgO5q6aJYsO7oEhDLQraej0QtQYeqCDjaXTB
-tBGbR1lsO1MdvrEOAADcUgAwdIOw1jngsC6jfBchPicc4TCHAZaLEpCXYH575N9BNINzkyrzf1Hu
-/ujpDyVNMwGZhEeydxSPhn4SQx50FiFiaXIcik6CXeWCK0+H/ElZzC5j4ryes2/wUuu5XTTH4S62
-jvLI5QQWQ3AQ5du2z4MPJdjuGUBwHq36bL4vz9I9nVUDEk2U198WEqc+lIvuRastH3f4qnRZ/1MC
-tS64VLtDjPXj+STMZK6VpzFJlNTIZzQoqklWuLpEefwl4YRRed3o2ukMMsBM1eRUV6BaBQjSfgF+
-RZOkd7VW/GKqnvzlzuVPXYDvDz1QSGjFHK2p69m7DrswYv3J5LHcZH6/2CJ9a0FXC9yxk9WnKAxC
-qTgKgjT7d5GdDgM02I95bq5GRP/4XaHEEuG2p9RWQxVVh/GziwwDsk62rZAVew5D5y9CVrWPIP0k
-YhprkW/gAUNWnKMgGb2fkthrMass+r/c/nehrvlrCiI/4iJyGBQEih/zjL0KpA9MRNUrHL9btjG2
-DDSByuEy69j0VJTO654ZH229nU+AAHa8wjPtL6crO3206Rs3k5hEt+jGGhkzvUU2tUPnXfQuC39w
-f8IkICAbxILArkfzExTA4gDzphuXAQmuQQcOfXMGssDjNS+SWdbQmO9wTVKO5OQAjlPSxBQhdif2
-hsOM1v46xniyRYoXg/jN/YvBQ2Mg/pdM4ivVk2BoyzWc84JgqVcf9v24liiJ5aXW4JyQ54rAu9Hy
-YBgT29QQXStPGXiauqpJEb1wCPDQsuTmnCy9uCJNeQHD03f+TNH5+6SI4uidTY9t89i+q1cgEeqS
-ZpUtkJTpZePSSQFchoj2d1tmiUWu+PYgRBYNicXGp326tG/UUDR503hQIOljC8+aocrtkK1X8Ptb
-mlL/TA4qTKc/vx+/in3NUv+eH58Q/cIRHrEZ8BBIuDHcYtj3Egq73DW0iSqGop2I92T3JBt+iELs
-0t/LNlmyr4poFZpFIyYHlSPbscD0AYdzE2Uq6r3XFh+5cvJXqZfv9DRDmpJV8I39KaiLvzb+RSuo
-q5YCISUiCkfVVUu9teihUzDJSb3EDSBV8AHdKzkTHkdYJ8c+8Ki4wLhVWmv9m8Ao/He3XBbVeS7v
-Yx6J9iNCkkIdnlkogSOUGgSou1eT26TErsqk+Ok1CTrCXyJ2gPC7OfF4CzPFiT4AixlZCV8wTGyo
-Qq6KtRC9Fexv/vWzHylpa/no68JE7fUD7bazHTzXXmQMBH1eRUMOtFIU0mO7NZk0Kbnj60LAiKP1
-51m+DjTM/rw3mdIZg4wx+PkffOHOHcUZtQsHmJefRYCtwGV3pVbtHg7t0wkkOI7ka1Q3//h30prb
-DF8gk46Yl4sR/iij4w727g9aWFUjkGPYzw0oaQ6CVY39ErQa9tJTvmf/nkd1o9R6dvCFdccUX9Rk
-nZUC5dMjpJeKxdVwBzhj+6ElatRMKRE+JNCLFDV5DRMlHq4t799bkexD0VleZhFuRDHkitPHSgRb
-tmSON2xrD+OH98e96zVeI9vv/NcFed8EvMV95qaN9cE/fvs+qus1HadOnp8C+bwCP7DrB8C5adBG
-t1P0dpGgkgH3WRxQ4wcNfv29A0B0Ps08peL9qBcLz21GPY4Uj1Ds2dsiEL0FW2OGvqzjMAv95+uo
-bHhjX3YUnsS1BH3dmVShQroiz60IHqk+UICIQJPhn++NjN8zo5FoPl7PW53yWylKBuDya/mSQUpP
-iDLEx+juqI3DqGdzhEedMlh4zkAt3fJFceKF43zjRv4DafoLriHHfvCMUNwAQwCKWXK89K2JT/g1
-VNQZqJPoDFCphzFPkL29Hmp8NFEfapcimcRtmLfvb/co2LlUPemawV5k7A0DX5VdwfdzZ11/wH1S
-w2mShEfTZqgvf8ltZYEkt+y3V5wL2u+AnU7CjfxIEUgMqVAXtjbf/y7ZrryknRbarO0G7v4yH3MF
-bSYDIjUaIm96yoG/cz8hV8E8yQYhe+Q0SBxDkEyu6ercYxyHaGDGxJ4MtvfHUq8gJ/MxfG8MvOK6
-acUaSeCjDcC3WmjhQkuhPC2rgmix1gAJryL5sGTxW0emuw2PaeXColEPjoDhYVy/VvfM33TVyQBd
-ZOUesgenH8YOpqKxauXq7Bh4qR11/mJc4C3bgU3jzZjw7c6as6HjmxRqm9WWAzfcTG2/C1EfcXxm
-PTrrj64sFpLIzWR9LV8w3Qfe0sdZwR2j3pckgwCZ2yp9DTaozqAyoLuNOqxpdA54zykM4Hg+N/xd
-XpNar6BKc/c0aw0LzzLjB+qwabZqZwQ2ZR7EFYsnn3Xg7U4n3iCATlqbWKIbZ2Rnmb0xHsbDFcXL
-0rLlY1qjEsdXFAGyFCpDkiCqiiA6YreFzwLHjdjH8GX5e/YsA4FEB40NpM4vsrWJltnymAHlv1OV
-7EbuJEOVfo5rd0M4V9P8lkbDsYjWXxASTZCSuVTc1cuyKuqChIno6uKPfAMJeecpGSTTG4mp0sw5
-fQXUd38vKvIPm/1xfXj+VEmjwjE402yDWkKE+RJKkdtA5p+UIyk1eGFYGF+PmVuznPXqHEYhQuPC
-AYqXAZ8ceFzCeW7Fww6iVkg9l0NDvFBjfVKgcRf3lXhR8jEdnSHgC4+ERrfBH9L3xNI+OfhtF4uF
-kqWYKGj+EjwpG5Ryos9ntocZAFOnJ6DJiqJBl3y7Xgt9iLtFZbzkFvkKljhlZk/AvMawXngXMcKJ
-icHZh+3g/a1qw1t4JslSuyAYFcdEv8z1gBIRGcPKGWTPb6GswXbUHMrQ9M+I+fkLy6vyTlJixfeD
-pHaOI/lvC94KlYH4R9h3VUjQx006SRM1Iy9q/EK5RnqqfzdPNnQ9TwHig/lF+QatskuUOuIyf2Xy
-X7bT3SakxUi4NGdkw51aH7xh6joyDogH6MY3hg0oO77XOu17OJAookYANeSPwnBbynfz3/kwqJz5
-3287O9p2P4e5IOpEOnrBbZIIHPaNMB6JaWBrjmXrOfzkzusfGkZPrg2BUOyaF5I/57tpUuRYwO5U
-c1sa5ZRN7JLGYixLph9oagP/u/RFh8Izjoxbxt4GENHSlItbI8SN3bNylDdFv54xNC9n5qWZEdc/
-/I55S0tVYtrfoKHA+u94xYEDDcAEsXAgN7BkZEz5FAOnalsJGkQS2IbD1I1fAtu8BelMSdM57EVz
-fxVLpSA6DorHcZxFig7w9/O0sMi/LcidfNVegEyhH28r9Fnm9/A7z9WCr9zMu6n61z8oGxabKMrT
-o5oFkubKxKP6TM6B9rCk3UTKRxoGiVqRnOMlhBlJbyXwErXxE3VN8OTz28+IZx8Bunpiy1nx2FIF
-XMAh84c+96eL5Utlif2N6ZjWa+l3LgMwmn/jflGicVF3lywTF39S7dFTIZsixfXUfVZn45nt2Psp
-4uVMQzALXE5yMZqtC8tHq67GZIeH4eg63MM6gQoXLCIilC06PquFyvMjkHzUikdqSIL5wFRKKQMp
-MmT1RyquFFNyioCC9qvcWnnXr6gVwTnHanh/EUgivl3nr4oWfZRHgcKdp7eTxh4APb83cB1GcvPt
-0N/PxF+twBgrQTs5UI2MZ/I+vgbEsIFcqTYDootGotY9+kWNivsrtSA0ivBIEhZM8RvGQMCYKPA1
-gAFP/pl9FS+m8yih8Ysm6etjS4zk4jKpqqwG1HUU5jke6XlugIcRy1fnp/COqnRLMSNEQtf4d0FP
-KuwfQflm1+3Q3/jl6lqg/7jxkKPnGS093MN7m/MmaWU4ySt+M8nygz4/ufPHejdkxhYAd+ssohRF
-OwAxrdCwOCu/8jLkXB0WfQ0wzGRsandubCy872SkrdwKZVSKvJyz9sBX6NZSPiUKS/m72qkgNIs1
-YcFQX45kiDpH4bUZ9EcBXmRuDp+ZLFcsSio2zGSrBRbBc3FFo0h0iICC+1S/nqy5JBDr6o1O3EqC
-o/P9HDfu+1jyxJn8fRfDvO/p88yMTaW9YMX+H/11zSuoTKWCiNvP5dy6QwsaTup3/DJZzxa7CLfi
-c8pPDFyKtiSYz/d4L7u40lp4hA+f2FlZP6EOZ/WzxzEomDUNVXNPIz+y9dnptSYc5fL9rEev5wGu
-HCOV5Pmr/bA+lAh6HMLoP9tE3LJxIg6GVS3CkaTS0NZPvC7Hj3N3hNfhHUSPn+O0MvSHIco47eat
-Koda9OQTCtTmG/JSPDDxkMer35ltx8RylkWZSzTOyDVB1qfw6m3qXzE2vj5M2aggeNzWbN3Aqfzh
-2e0T2gyx06OoKEyKZ5u+918t+QQuTVYtjqGOn2/NV6NK6Hxki/mWC3sxG4CDWmMe9Pf6qkF6iHvH
-gKQ1bqhn3xNLDWCCv3pP+28DkUf2Ln7OCDq8ygjYPAxjLf17PP3VF1gmCbT7JT9qmKcPMaGiJilS
-Gog3e6Q6ShWccKPD97i8g67YiEtOdcuUHbBxEBgBsyVnKVkPR8/YHKX0slPVN6SnExIn7O+DD0+h
-mbr+fJwnZxzZkyrq35PClMRuc7CEPc7ohwNYNPpakvTkQqC6PgYMVYBWkzv0FTKZLBdL44zV8uRJ
-aJelYsZBhQV3Hc2BomGr6bD4C7HiZ/WCH+gr+rAAf/bv9Kq30+jq/X1hq3EQyk3a31C2hprVIwdL
-9c/oykSQyLUsDwRp+/DCXsQcQIKWuWQYydFaFUooZDLBEAxPTqNEvsDuKdNrTX0OMl6OIoNVIFSr
-YXMW/S6A9+m/h9w37xellHmqca6vwJKFQRqon537kb1/5s5R52MF/TjEEGLFwM4F1IELIHYAVwss
-Ysr1mPrAR7gVPek09/PoZf+rjF87HbgpL0ABRlUL1K99r0A9WGuXGzo4/4us34JTD+tyEuK6kVGz
-qizEgEu1NKe7N02wsbkkv9QqEZfwu2SanRoGCDXBb8rdoKO3by2x9b7L1bXdVjf34T7y+QCwkNCi
-lfFcTYLSmzj6UJPeqgZldwbvacVfKYfLFqrzDDQjoExW19KqzhGUd9orhznfd6BwIIkGEL5LidrD
-kaOkF0XoSzQZc91iFBSSAcAf2hVVBCHHlps5LXqLK/xWJLm+fNgtte98SfRKLhYdtrw1TfEL/GEa
-9nH9e5bg2ttHgrB1SoGCgoOHg6B1g/hZk5OYa7LBUNIjNOVNEbe5EAncYwY+gUt+JHsTNabv4ZIp
-gXoaN4ynFwAdBTHT9fOVZdfDcKCrgQOs6yFbIO/dMfR1J4izdbuCsO5C+oTZ9t6QjvAgheIgW1N7
-vuzCxVAkKL9Iupnoa5CqKVGmGvFuL2LXkCiWORXREjnxZo5fyI2vedcz1Oi5Z9QUiHvAX+7AuJvt
-zXzwvKyy7UJCf6F/91YQRH6CnEsaEH1vP9hH84AIQ55pLvnD6Nq4n96tjH0YwjansHT4FZQHHBBO
-O1QxuhXwd81jeEHaC2dnQ+KYZ5qO024Pla3OT2wt9Lr6lQSNuuDAZskRbf1b1ZXEKuiIRZMff1xn
-ha4L2XXjiMM9ael08QlnfX+LxYXY6br9zunJF5iNr+FS2GsdaTFDMNXyy+O3FpFTQX9Q/fOhIIkr
-QjYhDfyDWSfdnxYh4D9KnLVkaJgH/gsZGzxGN6LF720TxwJISVUAapVJegHQW5IbzRSFRJqdvCUq
-vGytaSJqL2ER15b/wuZ0o1K6vV0Ibx5JkpvqIP9772ZEidQu1GPd/JKQl49wyytIUNmGt3b8Cwt/
-s0AWWow9niO6aIzOGj6IH225calUxrc5vf73lGRgYQr0mD/N9Xe0vGs//q4qZNlbkcnqEfwKLm70
-pZBgx+9PaKE9LTk9f0Pv8zfkwgfUmRaf2r7JlHiH9K8TiX9iv7vIZzyOpOGy8N+5V0p/JSA4Gbp5
-LAmfpMCXLYIiM4TfRj8/7Kjjrzz0FucflOkPX4zYhFwaB9JQWeAK2TRf2pgrmvC0cd/R789s8b6U
-7Ju/BcJreLpy19U3+QvqNMaP0w8RnbdvGnks9Hg3dZDM0RoiLjzic3vQO0GTi1+mV5HdQlEfoU5Y
-71uQUuoU7C/aG8E78NDU8Ajr4C1ZwM0mH5CCinBH1n4wsfp628wWCmrEilpKxsKf8pEXM0vaZhgM
-iAfRQHJOh3UYDfa6cLUtntO3604pZ+Dd5V37latjctRH6cIoTqjbDcg4qkGrGS7fskA/uwDgcots
-sve0Z7ZG4duBfi6CzbT04bmC1amr/C2d/Zf4zPbjkTpLs+xlze8W4D/5GLTUd6yOsRoom4EHzerk
-riE1/fXTdwbBZZZIdDuuPrQp0m+6TqgPs4+/CYjC3QBQ1re7HzXW3RRTyM+V1tdxtlcyz7IRA0b7
-USjkjxBzderW3I/HFf73PNJeePLxlOBWbrX5lCcIX6usFionSPgSWxGWCUcneg3rLcTr3MIjLYMi
-7V4skUTilSW0hHsNIU/tLPspHEqFxTYbau+UFSor45VXaR5QVf9EEnCtZJctKZf85qtkX1RbPsju
-zGHvp85g/ti3IVFcwQDESknlfPzYyx/d2FaYRgA0fx+fIheM58fmzPBFos76+bMLleEaH/J8LHFd
-LvJ4LS98AzoNq9IS2xb3/eMd3PSJOxaaK96XpPS0kV4+6Nsgg11XzouYxluz7ShC3igpOI75SVCy
-30kAJr32+iZCySOj05AfZQUYha+DGcEnTsjTSpfXheEVYMos50LzBckmFfFCujPuPMC/U1ErQh1V
-AS67DVkv3efFLpF5qQnI5EZ0n9n9kl9cFlr6UG66ZLNgOKkCbc8xSuKa8YC2704v2YABCdvpvdsC
-dfP5RiuDjKI2qSKlYVBWIrtb/iDnAi1+5VzV/LvGDH90yQN3tHi39hDYnm5+qndoNGYhVQr8VP9q
-+8ALwY7o3V4w4F7jTsFaJdidm+ec4PA1qHJW2Hz8PtZ4muO0lGF0MxS/IczAh4DTLZw7j67Fi3cd
-Sm1FX+LvKt0ZJoHSoBVTYFYKipqP3ybttHrZL/JGfsz36ph+BJXKnZdTeiqVJQEzPw6sba5bThc/
-hN2D6s3PJ8Tnr6g73aEZgIJIDOAjZPyiGDCFlc/CaaK2JhQf1dDU/nWycNQJ6qUGGnW18Zqgrt3i
-eY7unLZcI4mKY7RkWzLpDWFrKN5DCqt0//uRN/yOzRyP9nFXbR5Cwhol/rHZUXA0vEcldvQURN40
-BHuXz/jyYfpJ/mGqNpwawf09qKK28Gck9tG3Wl7/fIgaHhkTRVe/QJ+hyq+3mXIXx4eiravc5kfT
-h3z72DnNNVGNU7GlX+V3pt+p55J2r6AuYGhTAqmV7eMw6Hy2x3eymTBpIqAnY/oj7J3M/Tu1xrLU
-fIc3f40GWJ4T/x3Tt9dvzQengcQoAQBgOHxm7mmw5TyGDNwG2q4JiJzPXqYLo6mW72f1xSLgGEpr
-lCxftsVqaiQsBvF6zqf1856JEITS3uHvSsvbQvoPdeK1wZ2cFaImuI7Fr2O15ktD5X9NeHmJ5jW3
-zWB+wZRShw5SYX6WtMWlIZIwOfDjBC9PldUDaVdvYLEo8QwGLhBfOFbFbsssTipOoRdhhkdRKmLV
-VuIillQ+f4mJZWGf/rJQDMabbN3/KDqP3ViBKIju/SsshhyW5DTkzI6cM0P6+sezhGTZ8oC7762q
-wwzd107FiiVWJy9ozmh8TYbIqUvT6tc+2t2EBISeFnudP2zOBKn2fecOgtlBq7Mli12zVvhF7I6f
-6PuvinYzpMKjkURbN8IFx2W7Q3H7q3HeXx2Rer8GZaAcrShGwnxFGVpV+UAEO9A/zo1GeAw93CsQ
-gfu7OvNCnKX6cIuUxc1RIKpxUNpXyooMKPohDyEsecp4DxfYLn4mtr3uXJJpMFrI5MAPW+rknoU/
-R/hbz6veCgMDZI6Jg/h1BOk77ycNkjduVfy2i70xLNfCLBCzuF0NGlmqUHkVs9gm/QrBH+64tcxx
-KeixsD9kISZOC3MUuxNaTXpAcQcbgiZvlK2kHviZl1XhuVEvf+YFEPjIR9F+jCRwlFbwAewhbZ/r
-7a+pa0T4ScAH7coiwX/kAs4O36gZqwd1qcbkbJ1M1w+/FKke+y6dYTTqFLJ976lZGtMXHDEiAPzQ
-3afval16Yaj7HApEV+Gf53sxAXLfJ+elCrx7HRNM3Nlx1vR1zyCX/u7ttdizr60sbgQm6V1Lgp7i
-KHN2S6ocHHmDivy8DWp6dcpYcB+jTxAEj2tvDWu79TTU41U5820buEyxwBdpMs1h/grvhz+hqxDZ
-fTTQPJgSW3Wws7PFAqpMyojjl0ToxJJpckK67cQ6j639Lh8rdM/P18SRHwAIOon9P33DUgDEpUzy
-idwp2u3W+X1BjaSHLC68fWPqMx21Q3IJIPl7LTa9vjqRSOGLlDqrCZhcPy//fEzHx+0l6noh8MV9
-1Pdsqi6dqER/Bv3+i9OBY0zd/p30pnUsKx7e4iHDJLy2VPjGrbq63yQSMrnpwFd8XRhefN6+pauZ
-o1yC/iS/NwfI4lwEbBImbTNmEZ7B/ukdwZAQEYmVneRFRDJXeR8cigzNrCXAemDhg37TPRFcSsF3
-vNZdXIcw1mm54kulo9y0B5p5vxigIiLS18lZVi8pEn/SWsLkPO/vTsZGWkgxjvQf1YsaI9mia/9/
-ooTDo5u5KpUkxoYk8wovC+CUbwIMGhgXbiTL0TskJCC1PtwUnUAZHhMF/OYNDYb8R0GYtrxEYSMD
-vHxaxmhNsf72DRP7QfN09t/kVXfQQaX7yFG+7OBsSI/3JCQ7CHqYvwGC6D9zdCeU2uUv1rJ6ZR1e
-fYDI4XZggKC1gieymL6wJ+y3cDl5/RGN9tFr/pGELv7ZuVMJui3kS1LDH14vRTYq3Pj5Y7SKwEqW
-TFxHUWpwOOHiVhqSnnI579/2LY1fIjZUHmvqmft7cR8mCQDd0sOxvPziwkn0km+Ib6303a7Uutmt
-6evE6nena2PcdIqhOIRTo+/UocjhIV/gS71f8l9fj3RXBI9QEVp6fAeWIGQ9ylPTYH6TS6JnoY/8
-EA8CSUvQckgThdZJpmztT41SK9Z7iIbOrWVUFWfEwGztpgx90vOLFr99sb9pJxfcQYNO2rF+sn4q
-w7oUYtj83ez/5VJiiCnmb8zTnf6Breo3W/Yd6d5vkdT7yaYnlFDzzhLf2owCT3W0FpdUhhZ9bZkr
-ftPQ7tq52ixw/Vyk2Yd1c4n1bsa0sUQBeAmOnbXa8RDrDO0ocY1OtP5Z+iBuN2G2n4Q00zhgp2TK
-Qjiz+zeqc+YcQ9z8Xg6J38zEKDuCSrC0cEhHPR+IPoiTeospefi6u13Pkfrfq/gJFhafzzAnOVxq
-eYGqdtrjwZY0Zlu7i6l3300X30D/zt7NWF5XPjNjhY6DDK3vKlGtkRYE7aaKeZqUM+VyoBY39OGS
-ZH27zrSQHclWPmX0qWai5wBgGAsOuprfMtgbEF66373lARdmd+uPV35MYQxd/+klHvlhKvtnFlEm
-s7IGtuzvgo9p/eFld/dBy3Xm/6W/FUNvqWcw0mvCoclvrnPZVfnkxmj4vzYTy9zoa6ONycVDOTfx
-yo8NTySJ6Upr2HKatZNmhx8G1VR5oOY1iVTM/cgI8Ccue7oor9tB/1d1dHsWrGB5mjSFJDQyxo8w
-w9iYrE9Mfk2UwOVDKLaYPQW3vhSzTebYegrM08VMrZ9YGEVX3Tn9AmTfzmlhx2q1d576AbXKOQ0d
-vycxXvMPOTR/Tj1BExfj9HfdF2d2f8HYcmD2qi3nXAi3Da67gR6kfxzfxU534lbhO//cEys//kVd
-022Je9mRdpHls/D43vyU4GyboEs/RDxARjWrCpP/7rtGTJUHdpYlgRAb17/AXFpLoeSRU1Q5FIty
-UN+6q8iyea0xLwXGi1NyG3SGmzg9820p//qaq1SyBfy/Ea3Uwk/UjN7z8pru63SY0/z/M0944a4/
-aWZiiAaq4um0cfPe4+tWLyfRZBb+BTmcRCnuMvzH1BKYTX61O8jyhV5B6VyjXxAXAmhPvb0/0Pmy
-U4sSXupPCqhzz8dX72xkGjJWRlcbnlBvfGJdCQp+XPD7LjOKQKOQQPrRaegdsEvege4Sm3XETH/8
-e8Fi9QjM9kreyteFu5N4lUxiD7P6t+ZaC8+dBZKer4Mh30EI1wqBtu8gM87naXoinkOsnVnM6f/v
-GvNRDkkZeJJI6fvlZBrLXSLs3TBL3K/dyJ+Hi64eMUU/+hORFn7oOR5nJa4V4VnFm1/QU7v0xPso
-xeSpuyJLgM/FsDhdaD/iw8mwJwjFxuwBeK+ose2rhyh+P1pqysgbIqcU13pdmFm/xbWBbiFufMTM
-YJSulgxjvUS/fBEm3xeUP6I1/4JFbhGHFE866YvplQ9cTl88YVUpCytPPKA/t/0GNfe11CE3YvU8
-gqnS9EXfBsb+2Wl3iF8fa5ZQDu35Z1EKfRvzELRL3SzDY5+/8YAWfCKRGibh6i9YhpdJrWvrIJxE
-7hta+iQIBmNvgHZUPxnWKqY7B0HjY/SrIJUf8mpA6ufMZjGhgH48KJw2TxtSgcyTd1lhEQZLocqJ
-WBtacxkGnp6iqHm/aK7thB+fYRyCGNs/NvuoNKukkJkwtBJzMVRzuyNuvPJTpXy50SJvBirLlN0q
-r8r9lNkoyYz3XIISdl6i/pq2+2AJBkaF8oa681UIBxdOXkSy5vVntRXryfEBEr/q/SCjCbdiGnpz
-6Z+iWAPiwhsLFQ29oxgk5ugIiA+j9x86HvQiiNc+enNClES/uDO2C64la2ft3XLkak/NrLiC19oS
-hh3nbFavcRZyZ56chLVJ1+1/xfj9PPnnHuFf0GnMnKghhvLr33TYAMyM9iLoF+YOPycrb6CcbYKD
-IhTrDzX5vfWjHSFQWsIl+BakT9lVWe1rI9I7oA1TZe80wpgjfSjcanE1g3m90dzurGaNJkaJwcOU
-D+CVn998/zbEd64+zv23FoHXnl/iqa3b+ppnEE2e80WC9DusNcRErrC0Ij14uMeOXL1XyHW/4N6K
-3rJYwObO5msrX5yBpdZhqH1EU8Z4KKtegg/3WQtER++bWA7TSnGYep4eWVRxxaiI/OPgSlQ4Tg5Y
-lmOUuqIv/CQjQ2ojQ+HCeLtI0SAC1iH5a7s1I1Loc2g8WOPCkbkGmtMHuah5huXhOUkaccYIcVmA
-6UWTm4I+e0sgiGEeLw60oVJ8EIJ1gx1fZuLvoRAu2D848yuUXCOGn+iGWo/daFie80mSPJwdq6YH
-Ei1fiyGUdqlW7J19vpqFm48Hy1Td8GGP8BeKAZZVSMvd4NcD4qOwDf6HDXVJmO2iqMHtd1xVZBi1
-NuWP9icaiJcpwyh4ZWLcWs19ZhqSI1fXhDdRdC9AvcNdkcVM/wih3BIVLV1KTF66Qnl1s7ZbbB0T
-L4XTifDDNh+GeSE4qr8s9Fg0hkPNh7Pr0/cbQFEpD7QSWBiZYmv/Aninc9I7j6/z5drMqB4arHZZ
-xtpD+bEfXUt0cSFoWP/VI6chzMxCG/hGMzDn/XrQTT+KwA8TK0n/Mx6Xwhh0m9nrWhJNCoAI5Njz
-0nEa3DKxjeW9pPu2Z+M3oP4dFVOBLPghtv5njVjTxaRuHIQQb1XbFEdBm+0uPrj0OjJEZj4nwOZ3
-5CUj4evViZq6JKPAXy/5/x7omH/U2Fg0Mg0KNb7KWbCQ7SZNIv2SuGZCsocXDtSgQLN4f8uVvNBn
-HhzPDfA07np6x5SaZxwpdMkBd6U3L9mDQey3xKFcy36KBn8Fg3YFeKgZjI7rDCeccRjcadpxyRpW
-ry5nJgii/cFQ9ufvrf8lBGLIuXAxjXdWA6m3RPEvLjUJBjJ/GLiQqreeFvc2hAgoe6nAEecqBLdI
-TAJIZA6xHTvB9ri+ZPVeSoSSF3HcMcxpmAKo1SZH/WlszldnW33Di9DFw8FDccyhxIqPLCylxsku
-qKDPJAOaP0qZRKhURLl3rSPYK+gEuIvm8hvk1gLlFlWmM+WbDvHUQ5uxGcYVrR/zfZn6Oo6POQMM
-YIYT4ueWMjOzuOAfQT5RJlK1wCppod/sIcAwZpSSqqHh7K1Y+Rt7xfQXqJIbRowoEDtMTDKMdIlY
-J+xGPqPQlRs055Ce/phuaK/cqvYO7dn0oZ20TS8doReXyj78DldSbDaf9TJLfLAYl/he8AbyfEtZ
-D8u5e+Qd4zovtUtHAXYSGMLVf9Mku6eFpIKCRTx2LyzXIYBvX6MGsaKQGSj1DdrCdr6o4PG3YISS
-M9YVlrBXRIh7bMOQIYm7ZAB9dYq0keYL/ctgtdjCkA5V8YSFQLc71ftSenYqcK6jGtRZzPhXeRMP
-Vc3GOLO0CBdXHSabgd/eND5SkxQyAU383uDTyRWN0dkWaLFvsQ1dRqSSetjDTzY/Wt4qihbxtGhH
-Vr9JC7JExPm5mOeDCuWjCflHMM4PydZY+iYNfJsu+0+3Ut55kFHA4pNMOwJNG+74jAEf2DGHLXS6
-AJypa5GGGqDdD7qVXLQxmT+NSZBvJ2yZ5MnRALHtF2/gAcSOFh9uWvWxPpZTtU18L5RHjJhHnTfy
-YFcHsPOy75z8dVm3KLIM0fmw/Dw2cn5lgRq2GfDLo28s2MpQJflsdf78lOU/OdH7olvVqTE5YVi1
-WZHXDXKtjCF4ptM55FLcqNbSMKjG8SZw6CZ3waa45EcP7C95PakvdeK2gH9IJO48bKuZbtEnupzg
-e33xq8yje2nJnZTW5eYFudz+hIAtJcELL8nuoaUNPIlb6Dv6J7Mmnckc6NvSGi1PWsdqVWqXWuNJ
-ER+MlRYj9A/VbVoN4f9veI9AZAvXHzQFLj8ZPQZ8Z+w5w4fsRZ7OO3jO6iFXIqlaB2xdUWgmWvUd
-bYqzGdwibrfnP77mafEFe9+OsW5u0YDIxyRAU7m5M8BacXmbJft6Ju2T101uoWouyRrCkhpC//4N
-+/Dj1QyxBlzg3sxYg/hGgBYs/VAZtEelvT0Z7TYpZbstHG/A2lL1R1RC/lQjO2+EsBbliggNYdIf
-Cqo9d5Ki7yX3rf5FQSpQyaBb1jdHrcox8G5fXafS+sJM/qGV9F+RuKhTTAOxH3sRqbfMDwE4Kawt
-vWjOK/1tMlC1lEu+35eTxFTYAHPXngur/QUbl4ZHJebWa7aBlVi3GJSe+WXquP0VpN3Sfze8VTgE
-CGscM3FFY1RcH39JpfsGlXOSFvaAmpBiNXEbR+Njchk5eT5tHF6sYdznLPq0W62d4QkOe0ymrEHc
-ZhX2GAy1LmMWz9lEIn+g0+SrvP9ajvboSkqYvEekv+kzLM0HPstVEVkWJOXtL02BEjvsAFIZUuuC
-NhEvQjH7q3i5GpDTYbN/la/IW6e4siB+Xs34XkAIGj0M3YYIMGbKryn9bVkzK3eqob5MhUu5rEdU
-LfLKHYFGhVe1tAb56eqXKTAvQKGnH/4Z4zNuBnt1INOPQrba2Y6QvV271myacXGWEWb7Ab7g8dpY
-SaAH0OS4jRO75w+H0Z1F63dcTV4e2Gr8xGIXMcf0zJ2V+A5LVlsFh121nRMSTloG3KxXauR6ai3z
-ZxTMlxp9a3RCbXFE9cubtpc1UPpJoLi2hbp9vhun3rcps8ZGUt7iQS071CUX+auKvAlxk0XT+Jq2
-LUijqip3sjAM8/CLa4eHPfeeMIdGp/kPtHzAt3VcdlVjAvwLcVU3+JdrhpEUu4S2nFx6BO1Ift/P
-/nx50IyEMYkZGtasfCHPYz020rRyri1/JAt0WR1/dqpsPsP/jXIS9v+TDDJTqAWw8X0qyVoX94xW
-BlzKtoOmSuJJ5qg5P39af1F95dpNQt8nV1uLs0uiELBph6Ip2CH5r0vH9rsDaumGafkyKKf6iRVA
-OwsP4se0OosfxjvoH5ZJ6UEmPd3VT5pgodzfVJQLxmmIv7Rk0YmQu2f1JQWgdI3gj6z4e0yMVEXs
-u/VPt5mvupqaqXvMwL6STVeqZxPVExyZH6N6viuMuHhvqyesLDpHwsamssiFWRO50J2rg9Ra2cdj
-+/TmP+TimuuQKGBs0iTZDZ0Sf6DSrnw8mf6MuAlsHi/Xr1Vz3KQ4PLJfQ40qkfpj6hM8xtSKhD3M
-DJ5FcZzjKqCI2dMXDB3nUZiBvsMH6scuos/lDDNTfJ4xmudl0GXESFbybTHl5py6J4Kx3fGIvRt9
-uJn4b7S7lTpsPTi+Ze0Zp83b8jx8jNs72MtCdaahDXxBHZ7Zbtp+eL9lfMbl+1nKZsJMwqmuSRo/
-/CJtpBDdha1pQGspWjDbfPYH7+F3zus0uCooUo1B05yz2PWMVv+cIavY/ayUtb4J5YhXmUYrMuiB
-LKJC0WHhnS0oLrYSWvvMSxzJLbGXr93mE+Le5BOdVC8rrNe3q5Wimt25bEyF/S+JlOG0HRv3puUY
-xcSeuY7Vnfwt4yhGnm7++0kMs0lHzDyVvKdghUJtaniqnaA0xalDRMoeFRHPIKYxABtK92Z7W6ZD
-aMvZ7LcUD1Eb8WxQx0F3k5Ne0n0Wcjx+XM7NTLwKh7esvlWlcystpZEINu834l5fzF/6+mhtyrsO
-i3t5IT9DontORLjXNCzh6fGfJ48K4CRd0LP2pYmz9zYvwQSZOGmx1AXaS1eNzJmxmEbv2J3VSrNq
-dLzNO3y+gLELDkIo20IHP5cFK7mER9B/0nP/W9wAMl/0Wj0z1RJll7EBnZoilb9wL7YROfod8gkc
-3Um2jC2r8/8OVkYGokZFAztJVQld5/b/+/gBDEv1C/SIpdoLTioL6/IFgY+bFFJYOuVXkNnRHkHt
-bHv7/fljElGYd/2C4Zk7hIbkjsWteFdgEWBBP6lYkAjCfjUDQ+GglDG24zZRAB6lpSWv3VddGrwm
-4A6ROvG9OjTDF9MqNYK+SxN29ZLzGhtROW1BGWtyjiiTWEn7RmT4TxjV76Fzk3CtubWIrhYumNXm
-rcARh/CFWS05N6hbpK92kCBUbhMhZjTZ1GL1Ye6h0ON0ZM9dJlcZWbta9xNW1aclgdtdr5CHMX/D
-T/rQQw3MlFzFeaWwb86cbfkvmWEQe2xlgfPpia2GwX8/fnxgO2SjjjMJy95nA/oaF2mLkzysIzly
-sepNiFSyLTDEYJYoHTTwQvIO7RUT9fcLQgTZ1mFZZtYy1nUiIG17RodMuexhdYP9lbOq+/s6AWXs
-Zop+NpqV6MS3gRcssgRXAVfF73398Xr66XjkWKWRNLgCxOivg7FnpmrQ8A5EZmG54nIsHQC5ac2A
-9rUTmPMlLkWYL2zYLTVS9CzqnwIqF16pnbgbigz7y0NV3z1R8Cx/wlxAcjkxW4O1u5SoTVSktt9O
-yClupQo2S0iA4w3HHKQufmjmi8mnAUEdU7ea2d6juLX2fTNjmSJy8zXkGoYionos74u01cOdTJX0
-ZAsNYPP/gUmQsnNXJ+IpF42pDtn+QGll8p8dLianOkbWhLPMyFyaeFqQLC6tUS1y8V4qFVZLWSTo
-+2CGiMBHF8wyhn5fHW4xNunsdhpJL6ZJlPyeMz4TZ+iNrZciGCOPA5z+0RuhGdLaCOqqotqOSGT0
-KbMtL4xMOqbQLuhWp0defJWwCPef4V4wKkzAQZBvmZC64+OCq5r/WwhoQQ1UkOxK7yJLQH1dWxSB
-BuChN0tQBWzIGfGt9OgcVWbi/mIylbf6MYzm3ChBALXfJ2zqQUsJFwIDjIWVxajHmwXpeMVdqy5m
-pzsWJ45ypXlgZWD5cY0UBP3Fq1N9py6s4ruY5OyJK4lUtNOxAjdsyHdMPecInueswvb+idlf6CLg
-9ngRin+m0CjRFKLyym2ZlsJPMT4IrtqoSd2wl2A8vjlTH16UBgE4QYnBpmnmDuSokk1ZELbFpF2g
-+COnmKVZSzyaTaTz5IezfZsZX2Z/VgW9C7MoS8sv/37B5n5+lQ7Bwpw4x88Yz9/Yt2XdYWJgTFgs
-LPV09djV1Lc983bWhfKrsgRfkxh/pqL7CvIucsgU+jTuL7hiMVrsMerkX2X1aMEqGSg4fB+o8ic7
-ZF76igbnEMW/kAoG8f8m5t2sjuk3W+zyk/IaOxrY2XujLq2exg62WmKSxmjKuArbYfXPmlQRnHVD
-ReDb4YiBr7X8Hpcyr4GAP04VL0+lyv8iXHTwz6IxIQGN0kc6max+w0X5Zq7mrVQCdBQBAj6M+zqY
-0t24GNP6meO1p/6OPKjYrnvUhvhh2gVVAe2bIZFMSDyP1wx1FaRD7utSSp8olml3Z9yx3EnkAQhW
-X0+csdicVllEIoLtARKouQ/1hk707/R/xVtLfkT+MlkwtK/qvpDefw7UH1wyDFr54Xwlkm2PiEpy
-prMohbpM5IAznYR65Fm3fUzWbjmhWv035JdYc9F7XeEopjdSRBEBV+gz8H8fDF27LqyrhlPhe/6v
-uzltiB03hlRcvvgwzZwdqoV78kdBPAUjVLcbHprw6lVW3y3FkdVJEbEyKZ3d5ZkS/Y3OhEmcHuf7
-OWZFuKW3uHNzIc/cOJQooIPrTywPbcCxqOrD8QGkJ9SEP7YLoBhrRpnfqy+y/MolJaftJWzgGuFx
-45MyegN/uctvKNpfpHTwJCBzBdSmjtrRgSFjo+w0FWG6YW7Hq48tpM2iYJGMb7QVBgoY8pfUIuSg
-7XEMyRjqon4/LPpvjb0PaZmsR5DS5ePcZKgRQnzM7f/6hc0cDbqJwp0pbQaFNh6UGiPD35wh6lYa
-iC1lhcKP+baTxYcWYaTxFn7e2FCNagW7Ve+rtJEKNhy1GoJb1D3bx0M+dUBv8d+0rlpSg0uiGhE/
-z7kr80/XMsadv6cVnUsD1kN/MeWm008TK7v5Th3vk+SeFF8y6V/0rl6nWp/v+IA8SFWa0dQq9z/T
-p3htwmuEPG8uKc452U+0jIzvDsWoevd/3zXVMKxdY6MdxGjVYOSN5qzUbhpPJj9p4UBSsF5gqWxH
-4GwzG/f+SYb5KvMKfBTiILAdT8Yx0z9i0WaX/coClx+sbIicBFVeZo5nFGDlQPraUd5Cken7rr7G
-+IejGpPzZOujJ0mj0yZK17xCqdsc0C4QX7OhG5X1Jpf63SsqNFxQ0p+DQMtZ8KsamdchF06GVmtJ
-JdiWLqd0X7RlmU+o71MtJVEG2pIPhXbm/JnaBmHQtzbfRK7/XQTv4j3eKOZFoMDcOPXzKR3WnU/9
-vHSjZmL9HW5IlvmrjB0YzObUhcmYUBxwV2Z9qn6+pqKwwwpc56Ys/C3TC/wVZR1RFP46ZW/5+GE/
-IistOd0FtcZcIWCk7V+EXBRxTeB7KtUTbdo8teBXr48ZwcK4xeSX1JudZNj6kcqbktbkdaLaUVrh
-9Yd4BSyf/f8Bstk1Sep0AzB138yDHPgbDImjRmFXS1gfUBR+SwHFF5qo8cihUcX4T2PQ9DC5IAbU
-bcy3yyQA+usexrlLLY43i1bExM8uEZX4TNO1574CYTfHb56ZBMT2fztg7MhEW0eBaxdLAn6a/KQo
-lNGHl3IlE5hXToy481XY7jSl7pUNEHJak/8D7KLsyBPvWAdXhAqfLexw5PfX2I3BsbwDIxZQfNy7
-1ZFPducEcE/asAZpdeCZsYm/nkC8Mcp3u8ns9GEzyHNhX7FL2a+Hem5B6VZv3vvSMR6HEpLwDMgD
-mHz4F6K1+fkZrSHVW/UdMMP7gFtl+4nkqBKPke30vsygr5uL38a3HtD8jPwpkeGI1FK0We/Y3Mj9
-Xk9iEezmEw7aJn+ir03cLfhOGcUteokZ7VgLuF3g1eXdr8stCfS6k6t9WkF6g3rUdB0r14aWmfC8
-YE0VIcNQ4bfzxt+h2X7H+W3AQNhLm8joovOKYyNMu7zZ+bPQjeGnl8GvmduA+ModtRZMXluvDooS
-B7LJxIdICVwKCWTjm6rZ/gQ+5aqYSls5m3yotAaMkmLnDvYNaafuMOum3zPNNn4l7KHm7jHQDbrS
-NQn9jr4+QGrbQ7ZGYM5X7jO1MqJEbP+QhLMq8qxyRht/wcwAVbc/ky+D/9cHmyuIJOC/EqQU5/lS
-rWVbTc8akhvtlMmqPXQrBvDJ28+ruLLU5/8/IgTYGLNycE/z4v79WrfA8qgYHscvcv5v2RKT+DdG
-oyZgSAVhmDNaobJdDUi4FD5pUUADDVfWC76tFfCPJagLqGH9lxBiyJZcqPInRI4W8TD4aD/Uuimk
-jv8k/9sHID/V/OnDbQl3NC5kYuRXwonD6COd04dH79Z9Y8atlv6r6QNjBcttvjGm1fRs3VTEBLSc
-oH5iXn606e+kw/thDlJdfBpt6YLTaG1lIEziJ3eif950i7+CjPSb27BHq9klS38dOxaP2ubS2bjF
-j+78sVAZ0Ho48op15Xxgq76Veqv1MDbU/7tamjJ4nlBpiz8RFO8mKJz7b599HK1nvfWAHGL5BGxl
-Wv62yTQZiieEhW8isfuQpg/hOJceiKQFRQ1+mkvu/YDlpzUR/XqbImfsdC0UPR1fcWY6tk5sJGkg
-064e2gFba7H3088cXc9P9HK3wf6+4ztrHaauFAWtM+Z5v+rQpa1+xXim6FUM+bw9BnrLJVOjXC/4
-netzWOf3/yFFfvE68wHd1V2S+nTZtMgxtchquhN01iveaTcxr951gs+MBzySrnQgvDUS+/En5tBP
-wMCmuljuMrKuRdM3IRVXedRXwOl8/s4gtOfSz1xnARCdm8Q4Pf0C+yTy7z9UGuz8q0eWUCOUsiRX
-TdTKyrIvx388Awxu4LNdVTafQNsnHeLtmjceDhtF7Z8JO7kTRQTicatr4qTtBZEaUmsAL+pDv2Jb
-U46UKG+xszCPlhevtMdre9qMAVKCf4o6MiR/lT4np74a1FdFONB7wvOUrCwkhA3rASjQ00iDC11p
-XpX5mDXZ2aF/uq83uP5jLbZc4MD2xlt23crpadW4TkpkTm7iYnCP4gc+nPgqU+P5TsvLI/QilB0e
-vRKexr0RavnHxSVPpSTlPxkirF+/GPjtd2uW+q6MjpD0uYtMJtkV0ePM/gL2PYdNX70kTxeoe340
-Xk0JnxPkeYgTbOsJnVfphaiVA7g4nH2yEyzoeW+6ACh5+oZVsFTnKg/xLBfJyOlJmknUqbEOZqjw
-/5s9FOZ1FcC8wdPRj0P4/1TKb0j+fg/SAnMLVU8Cul7HfTcssm9ur9/5xBUwYZNvkte8Qmg1z0vJ
-2b4tR8svTrb7qJHoJ300vtrE6jLmpclDn/fj8ILqVIKN09ziCeNe5sYbzfJ9fFl9iI81A+gj/w99
-NmywKacB0lV4TB8EC/U8qqmvKKjq2aeJ92jyUsbDtE+CAQXKfDpJPd2V26s0Q+pN8s68brv/i4ee
-3s9Z7deENotOAAezFxJpn1HP1ItelY3Uf9oZcrABlmL7p9LFaKm3fRZs/BBdAj2fR2zrq0pfdCXy
-gTsPyU3YOfi/H7HDxpE8iqAWyNwakJNYL3ruSKHP2U9EWJQAjJY82KLydeZDPJtODwZ7ZS//bckC
-0XErzl0yjRN2f/6GXwJd4Z1F9P9dRAAQ4Wp3QacucI9CUK6NrtCxIwtPik9B4PigaDv4sfNK98nU
-IpqKuxvd9v2k1SJxor60KJdOw1P6/ghL78JAevsTW7k+rPKgsEey89Mtv4r9vzg2gSsnG1fB8jsX
-M3W9jMh8R81TMUx5PBa62Qjb+COxULKI/T3ufVYPTmGQ+yWRKBxv13RQUVLa16vhr3mzT8BpxJdW
-JC+wUOBz5oZRkmPaNr/udxXl5rjiYP8x1i8UxWDBqUFeHtgWeE8eZDlRb4Z3FK2CKfzOLYhmLe3M
-rDvMuei2ECuF8FjPfn3GD02xdV176jL8GTopgWtj0lrFHAIVzYfG+OZP6P9eGncWlZ8GaLdenLON
-P1ffQsORTNtL5mbSuhI8eEAPVTrxfMPYwkTscrXRIp9APVEIgxpEIzbotnDQq9EuAB0GkgQQiV1c
-Jegr0ElDUvcIWnZL2Av4LHw9McY3nGBj3BjXmMAIsjP5Cv+mOaUXVcJ/+2TaAI24ALgKXM7nKnzq
-+7lwLbSDXEdYRI5oRRJiq7ADdwoCLUQzRlDZXD4mLDJdPJ86cY2wTL1Yu+uUq6ETBCA5VZ/1OG7t
-7bT6NbU7dqw7ojz8AVPwXlcGZqrztmK3nIGXNOj5zh+aztf/1VPWT7+2Z1geo7uT2uLodnPoJvVb
-PWSCbVXL5LfRaxoKa4gB00iwGAvQTok217i8kStsN09IdXosg/uCconDFUVAXzCPyf/PtU9p7nhj
-fbtA1irFm2mKD/d7U0U15HPDbXH63cG9VxrdKTVmfzuG/6kn6M7oPAQbatt++NUXFBA4MJCpPdDo
-SKoI91UDIHG5iCwkmk6tYeHB+mNlVoxyf0h+P874EyYlWyn6nSnQnLDoKq5f29fs08I1bAZ5UE62
-F06LaYG/oYkjEKBd29IIyL+DcR9mdxff6KsR1jsM6w9bmG/u5Hg/TSsWptY1mSUbKI63SdalMeUw
-M9tfnzs6v8vRdcaR9Py2dgRflX3JX1wnOettPDOWBeA4GQeBE/V68KmcDVeVi//FycbwwzGyM5fN
-buKGrq6fPDL99IAIO1wNheYZ4ZrSpALEcIRRQ6xI96Eoe27X/jKEa7gOqpxvFdOqpSgIe3q0S0Qy
-5nh8mmDz+mQS1+GKJvAYbdPnahEC09U8ZpRD6kTOBYvWRp39bW56beNMTitUOTHtLjyY0IhMqbpB
-N2BmYIz2lGXcpiS6iv6NS9KqS5x5twWFIlosRRJLpqfEfuWZ4AldtvkxTzv9IVMLZG/syakUozQe
-ogqmOw0OhQ+a3Jg6Ldr9AY+2TcZq2vcDZUB10ixzDd5YakeSD822W6k883a4oHje3wBiZgYOP4xv
-DBhlzj74+oRXdU6r2mGw300FezGIZQWoifOwkOzN7JYhgDSuxC9TuH2jupg/VNXi/u7cwUn/0omo
-ojhNSI/MTm9uEShbqHOnQquZGSwi/pWtnv9NsfYAXaDULlZn2KueGTrmLzaxpZ7XHlEXT2STI6b6
-nTrDP/fDHtsE9RFgObcSAVVjJxqTVAEMEWebNGquqG4MgtG1pBrbYF2SeRvOxTjZrzB61poyWiwH
-/iT+z5MYUnAbQHlTC0vHrVV3jvRimIuWZ6L2h+UcCur0he8GkEib+9dKT6evo/Q3853a6cj0zChq
-uEWNMeI95lYX7U64yl6HHOsOFl6db13TN4DpDvBeCXIKK+58pH8e/bOUHXQQ+dIFoTkTBVd2rvql
-QctCXoIQEVNMU2Re2Tg0Vy3G0QvyqN2+h4R3SH951zNm89GMo0hVIUuNI2vV5VSAlOTLWMVpIpz+
-9hN8TZjWkKHTZj4due/fa2v2Bi+DgmeoB38P4crM6gVgKjP1PG49cTpaGuBO9YVgP5MU2qUX1NGJ
-bnUsqyp+5UYzq2vX3JtPxVYQwsFJEMPWY2XbEMYuk6PcHptZvdXrHOso3j/vCX/R/5zMeIMb2bNU
-BI1zZGg414sh85AINCsTv+QRNSE/fW7k3xycpe3LtgcgMNrLnviSxbjA5DUPrAxldY4DZMnRV8Pd
-lg3EAg3AnCfQpKpdGfOGX8v4diLBjZsIRORfBrUTPWT7exxJ8WSX0C48vfaMN/RUxkiUOOkU5o4f
-D/e73G7KLkUPndcLTa3iYZXoXPAojNZmXTVHrXKPvRlFG01ZGs8YGv8Z6hv8/FDQQ0HlMzqhAo51
-Zvn6w6nLiyl0o9ioFB4N2rOhNIJON9BqStl49ps0ITZ6RmqOYPiercRtjuU1chj9Ad03WY3MnFg6
-+vWNnctuKGaVuL6jnJuvr8fks242DrQ++xvN5SrodyCzgcMJ4b8Zi4NMnN3NZrIyovu3MZUb0XNp
-8Svrca84Yy7LYPNKazHUnwLDA4EhEHqHazBufMZOZVvJTU02I147qA8NFtKR4r5LhpXCnhlBQlH9
-/kYicSaTmC8aw36k0c3/ZDYSXSSE/WOqu90yDd8E7n5Lg+e6vZfsGYm5x/QxzWA4+drGrAe70/p7
-XKczYMKsQd+UNvIYSzLYTiSnRWMPRI65gIGWjV7JbXgyWyfvsxEe6RWLO+XoBO4M8ZdAH8yoyxgq
-Fzn5roIcVYm2gF/aHJdj6/mGDWRdDNSImViOo74oiyQvyaxf72BAqdFzNx9VUz1kMAzBCqyycVZp
-J+h5wXB/Wbhx2bBNxKTNFZdraZWvDCpVylf7k6d22T3NTWkvLAdUawIJhiv/mA2WCmTgR0d5WIW/
-kmZinHvFgGmI6N4r2AWqU1MxMmMVlhi59suhOpK1PED5PMhNzWtv1EmTP3kdfd3jOVqSy0T+uTS6
-S+05wn/jbWnqCECbpdz5EUII4DB1kTjwseqOk1eNBX894YA8SA8/sTSuIuWFVhNTs9gwI1MHhv74
-PNeAQLCzH6ZtJvvMwAdkK18XOjSSmMMyOlAMGCyYrMzZX3lgOXH52+N81rghC46iJVTM2G1er6C0
-cv/vE3CaNzrMwxw1qdTSTeSQuI8AHyqWmLULRSzfPKYJz1Pjr7qPmQV0L3t26W13b+R9XYn8ittZ
-ApGxL9XkVz4tPLaV9KyTeH9adgP2G/Nzwowt2l4v8zdck20w8/1S1WgULgw7F+TzP2gui0PK24gf
-tvwN7FiDfLcS0DCmxqHn9Z9dhu6zzum1VCnL390Mm9UmHtHCGhrpx2lKzsczOEYJogvZX+pjnuw2
-MHGwlIzKnAoys6ie8ejeYhtZwnhVlRWo+qtRsuKGSRfZTE1nWF7q+FHx8vll7k2P63D8mZ4gG6M5
-snJkcPIm1n6U+ydQLdfOeIU2w22MPOzcwzfnWH8bUGYARqt1HtiX+/lJg+CpTgNLA2mu5Klaaaeu
-yJVIT56DPD+i/4eTC8IP8zNXwPiUUicsb5SEmv0+zK/45BU+36U2aap+To7EVc/JINSHX3ZRPikA
-81T3jKT9D4bkt5DGBDZY6buNFzWTKEMduLQZKIb20EdXS4IsGQ+1yASo4q6yXYgc0q285wwz0mNr
-FEu8hRA5gHi/8MtRM/aLg9jlFp+880XhQGFhbPTNq0b99gs9XbAFq/58Tgjsjv2cMB3anwyInqbR
-Lwu1HTzhq3Ix7vKZPjZcydbbtqAV2VccXVch5BdyGhL7jdRvfsmBcdqrKBouyBsN6Cq6ULMFp1bP
-c2a+oo2F+3qhyjmnNn6jjaSavw+6sJmPyy9gXR9wXcaGzh8wJPCgBXuFIPlZTAeuAqKP8B099BBl
-VBDuKz5MPA79GzY9UzTbXcsojuw6+omAj62FBLaiRL0VensYUO8gbUzFv0qv2eqCgPJnZt0fcrh2
-BNT90uLPEDF2UCi7SUTCl6BqHO777K2AkuFNyW4bTOOaw6WIMzam9z8MiWKtT34RzM+qqYFDEV9L
-Q3R7DkAZU/rgHX4ECPI2eGBxqy6ToYrSQPFXLTTu+CuPM9obpNu4xEtD7+Xe1TQbXLv7OBI/3fH0
-9ZkN3DW8tokqRfl7dDKZ7vUB1hqXVCGn8Kv9gV/mnYIVl95YCUQNx8M1gzzC+qHODkaToWAo/3ui
-6RGS+ufYf+34d7cHubmlT8UAwk57abE33eAjyImysoqc+UwwrH4EdDMEGjKeD0xVJ9FutCl9PXRS
-9lP0CImJ1NoXhOybxriiVk3As18f0UEB0i/53JyAFQyeGctVxQGCeyOswf51uVA4+J5pKqWjDzDn
-vgoJo/f9wiBcj/meyPvPW6pjHGtuIjhPAjRqxVrpWfsmWxX7Az1rpRYZlBXfFVql/CSf8rjF17Qc
-p2FtRQ4u3uFXpX3WribwlKOTAqDIP2UTEsa/r+4j3SIWV6N49Givdp5tcqcjhK0asmiSPsXJkOMk
-NReHOwM5hGwQJv3akbokBT/YN28+TZfFi7J7QrWURbFcZn0MhBjgR0rRyT/SvecKbkYXnGWuZ/+1
-mL4eCU41AaNW6HsSzTcDlHFOtQYNTjwLg4dYhDE8rmNqm9VxktjRn9p7QA2qfe0EAnxs31jFJfvZ
-1On8VsOHXP/fsSV6EvH7z7MdgfalGPRTj5MWkNdrwO2bubbcpVvNzJTW7dyaPtqcPk8v7Dz3vgUD
-WlTWjoV+tppM4V4rldp+z/bdbNAB1kLzMCdA9PQy8hitx9nFJdjKFMjKUtJLRnnnq+qGNP02gatR
-rtetaK3d+8uzAfRXOBxERZ1ScF+UkJll3ZZO9YOvOHHi6yXs2D30xrlo52xevhG9KiPQGSr0crmX
-kXFAAZyUsSnuAyCoW0zJgSwUnT0EkENrwKAoZRpWmf34pXUj5PdBo/AG6TPr/+Y18n6Gw9YnvqPw
-5zDlG/mUVr+H8s52yWYoZzJIi6tV4tvLn7YMs8zqElrzOiDb1GG1xXIzK4jOjFfvqO9H+4UhzQmC
-+MoCqU2Ajtd+cu9cLLjYb0dsUiwdOTT/jnD8CB0jCjmBZFfZzNWGuBExveNkaWihc+vzDhWMUsks
-+HrKjU4ZqsTTR5/j+nm5iEv508nXiQaRT1YUaWLafG0oMOHnFmpETX4yVZdk514EGiloOLbPH0V3
-vz+f9ZbB/dH8CosfLNMT0fixedy/sqbUAJlnRL0ICBcoP1/vBjj6Pp1T2axrcuKh5TTVBpJoCFYS
-aobKFM759il3gjl1K6uqRs30UbvQBWDwTRrB/3cMdcn78Hsx/YkaGAsPyUw/jt+boXE7FUzydoYG
-Zf2eO0Zfz+K/5bqNLXgxja9E58IgKv/DSLROPyT5xkgSLo0G9sdMjujjCCjv03pHtlvNj80+EC65
-FXFSJ7BZjsFtF55s6OtOrRcajWuIQkq/ST4tok+FSMjGkgSYofjCinLGLSdB9Gf/MGlm0GLKph8C
-kz9tZ3rFCZpeI8gtd7tfbmJtkL38DQF00W0U58qjWBYmxa3ATGvWS8EB6mWQQjs/65/EqkqX1x9z
-+Hzw6LhW7WegPVyaMndIy3AmKU7HldfqbY993CnhWLjIQl7SIRhlC1OFch2GVAtJR2lqXrKcO1Y4
-KA+hHpO8B5Ag5RAhzMwAK8xCJaYqMLZovvT9tzHcGKnw6N31wHKDXIigqEbUtkWuWdOBMSATBVXp
-9mHOBqkej23/UfZmrRJzXXrYff2KFxxwgqC3VJoDNtYsVWksSSWpbozmeSjN0lVj94XjNtgGd9Im
-tkmIE2MIpEMc2hfOTf+UXPp7+z9E5/3acQgJJOKc4qgkrb3W2mt4nqqzpX3WeDfKlV0TkI8sNSAi
-UD799Np4govSXMVXkZXSWvJNTofO1C2a963PsbvOszV38qIlPZFSt/yxKlb4lB+Vj6y1cz69vuvc
-RSXhA3m9x3qJ1p41WFtsPT4jZwIx0C8UsHu3BLEJM926RoBAF49KV4DtBWF4Giwr6ajliSvjXTso
-5D20f26t6zqpuWayxto+JTE35uHxu/cYK0p+bn2Fru9YkAzDeqTTjpUAJfm7qNI7LYyo7r/tSugY
-yQuDXR7inmpfXzkvCp8kgcTixCrYnQuaPCJ8i7DqO23Nq6l5xUQYkm3nLNW6rSTNe6R3+e3pxS90
-lb42kLTyzNj2wc9i3EP4pxVaY65T3dc/kC4i9wveARLi/AvMUMk2tY+JuPqs9Bms51wVmFKzTR+/
-9c47H/tbeKafh1aJ0qvjsZ37EkXmfmf8jOomwEYF0S94q0xPN+1mF+eO9LCtt1sf2Ht4U4bBh6e/
-Ge2KIx/knlbUqCni+9WfcjWxsjifi9FTJY6e0tff4bdDnxy2hkpkSO9qwkxSruY+yyCOOeRxMH2T
-siC9fgnQ/KqH8GZKyyAFzIwUtIFhdsz0BPsOmppY1vI1cuf4fvhIeTdkli5jBPBeDeyj8x6Yz2gh
-rkOPmXHmCX6dc6PdVSlXWCcR2M3o2K0ggRXxD4oNjztc95aETVAwIKS7YxR0CzdJjfe7aRZCcaLI
-nRzbqET5yGXRGBhjF8XxOZbn60BR/n0vxcye3mAlo4MqT7ku1KeQh6movLazYr+J+8K7p5yh0fhZ
-T6lCDmb/4Gs6eGX6VRKd/CJikMMdX0y3rly3EaH355uEKgPBCDjO9jBbPeodr5uuo6XAKUvBTGaq
-bDFEEcjVkaUmgo21ffKK5AVLpDYr530WUrWNMT8SyeC9L8zBsJYHRmePewdAocgkxOLptnwAb40c
-fkMxy9cKaZr2UlOlC4uoF1L/ILwGz7m7vqe9706OxndOX/I2B+LxrjLb0k+hSmp+6Lx8E8qDfRWe
-1FDYLskHGoS+OvBHktt662EmYrJSTLifGfLl+xtuucY57Rq+NXZo0ao9fDVPEmiqqXJyMIRHL83E
-aDptkiOl73B5FFilqhvfTiwRPjanC5VU5ndD27j+yCH0Cvu4ouzs607ngZqvU7h4MwYy09xqig7R
-eU5hdROgr4nKrruC2b+xhHDSVaorVTG6aSUYvfZxchv1x4mfEYKMYUPYj/d+gXlhRavo4RiAmhBA
-vVAKp6B0N0KRH/a5yh/t9m2KMnhzlKqBiWnXBXX9rlPv+Ug9xnAeM5zW8ZWTMxKWbydJL0+CIAOm
-LsXcuU+7tC9GFLPZ+R4RQjVJpJJREigYqBC26sUdv+uc2tcLq/LHWckkjhxanEuWrpQeRGN7YNEp
-N3F00FUPgG/kutEppMcZeed7m8E/Ms8iNLgZHgGiblEj3LIZYaouSqdhTGUYStnWcmzFvVnlWoPD
-pYFR76ixFaGlwpeEUI51flVioeyyoFctRaouPSwLIyR+k9iJyB5J3iB0dmFfXsh6zQeOFz3d/HOv
-Xk/VvpHPBH4Zln30DAyvKiENg52F7twMBjE+GI8qNMk+cCM10VLcV4wqHqZtAvqcQbjHAGB6Hal1
-OMQoTX+TyNSo7Z3Gmhp3JLtmAb4Arkv2U9i2RCWpZgVpg1zjP288yRVukb90aRBQ/JSci8LZQxNW
-zDNXBViXs1pIawkcJnflMcmnJ36KGu7G7MOw9jD2qgQ7LwwENGFUKVM0oIjbxgSRR2nP623sxG2l
-3HVdfx7VYs3y5K3OBirxJuKEiYLqddD8I3u1Y+OAWQqcC7nGlGmiXBqddzQBErrojIokqSBh81LU
-Gwp1jLfwVm3JEBku6876nao9QhF1fFCyVygjXRDTmRlEcjVkfbJby/1BVss7WbcoP250oCIPX+c9
-bpqDN391fXxHcsAyXFHU5jMbYT5vpIRAZtbAVib2PsTLSZlxCsNMCBJvFctKxmPvTX0vBo9/9q6i
-HqZ59A/L70J/oTsRCOIBvRRgJCQ7yQ/dRzcfutH4622orsAGiJ8ZwyZeJoxTLZRyCcqjn4SYkrmP
-nrFELwerkNVhMKXLS3k7MXDWrf2GOx++Do22tCMgUJOqPCgPTnSgH7GHcZ2AbOv7sGI/nLdM9zj7
-ivgLT3g3EOzbxci7OMlSAZASzA5hmop4bc9w3L+XcRAbaeiZMxwk91E9PBzuZRh1n45FpEFQ0kgw
-WL0KcGIxIQoZ+Nj6lM/Zer8C+p2Ks4m6gzpju0gTEXvxMaMXr6a+jbfMjFILrVIShUUZoCGX7iFc
-5iPGXUXCKhaIhFesmEmn5B3GT+XkAulVLCHicRarB2H8WNs8NIUYDs3CvmffiCOWPkTBtDepqY1j
-/0LE4tWLmVRfHWAWIfFcUaq6RSNN8NOqPtFqKj86lprUt6yPqr3XbvvBc5iVNMYNm2824RKZk2fv
-Kx47L1DNyq2jWOXT2ywS9oK2jhHqAukIgaVvJLHqhWa/cFWapk1I8gOCLl7DSMLBfztOI+nbWWSz
-bFEzsVNf8bk5btm0cv/G1YG8YAn7eQri3ZV1lGgMiHZDKvhOQ4xwvgE9Yli9E96kyAEiECwaeCRa
-fUwJJ4/qYIhY8nI8I7WwrpnZyFol8feF2bIQvyLoLt0KlD6yYANQtspUUsvFUiDJg3HThXg+3VX7
-BE/fzKbJV4mZ2eP4ESo8bapfRoOgoNIhTOmT3JpqWBl3JEgNLAbrXcl0br8SeckYv6tWjgEXGvxZ
-IbJzGUosouPCN33i74849FG0r5bqO0JYPmHqIjd9cnE4EFRZAohOYuLpRHXl2PMAn6bLxbg2Fj5A
-sT2rkAaB2VxkvSzXH5K0QRSFZDtN8gxqwxuZ29oFqhIKblejkdVJ1R26ft3EDmZ+7knJi8PoJ8ia
-GazDQzpqjpvvnfGK9fBq5MlZeLzs5pm5+A+VkMEFBsws7psItMz6HOLiPL3c/HnEl/pO26Fjvdm/
-6pxdDNkns863gcmN6Iu6436XJNXY/dZKu6xhiuLjmtIoSuI1sh+RGaCUzERiGrXqnhQSVYsn+A5R
-HVlRtSl+RsH4tPmH95XKnfvBFxZMHHA/uAiahu6x1uXhGD2/rXu6hXmB/43Zt2EFWj74atOwydre
-OCa8epIVVAcqNbH5wl/isnxtNQFw1tC2UtxV7hvK7JmBr1Nupso6QrhzMWKSNIYID07ltruS7Edh
-9i+eid8X7ZBeO7qpAFASkavStLgLLMbdU5gBeehZyT7RGL7NDqXw533P14ya7xRfwv75DNiRQqrk
-5zZlR8QdpsZz/jMx3nF9hc+pSA8IIw42hdLzJDAYkkQf26TsjlU0RTUClcyvwiVjpg65ryNxlNFv
-SZ+A/ZGEAFINmQru8s2BZJDNd+Sudu4Yrt9lx9O91WWkkbaet4XB6TgWkJ/ErxbEWbmC98ooJ3Bk
-LtBMYTmGnryUZLg7yyW0bKB+0PumgUyr8THJKRvRzjV79r0srZVe9C2aYP5xvwrULaefigO9Yb0+
-2nYzas5xte9TPcUeegWQhVrO2SwfYYifTu9o1ZQTBI0W7Cukn54uDA33TuYaBVu4f+tnwgnjjBoA
-lC8S68+z0+R28iNH5KoPFLsXmwrfZWY7M27cIBOGLX/nj+1bQx5lO69gk5nuWQeeLUTkMSmGUlkC
-Gajyhc6Fif1kM6KgUInu+5f1i6LTSUl8peM3dU3CO7FnGX8wO30s51UEWZ/OT4tArU0Vlni1CwwP
-oLg67upNthiv7FkNevErob2HLuUl+4xZoU9OsF6gfrQTyHyRUe15xCvQpcqv6rcQlhtNg5yBqOHN
-tw8wbriSLbL33kMaYDI5GQ4vVK94CTSo0LPz89mBbAbQ1NNAnfy7ccN8k1452jyulsY5lnLfAzUz
-rJFFZbDB2T7PSVLdk3TqnVUWK3FEydx6O1LfaL3MU8jOQzSwFYqG+kQSM4iO01bX4zA5aUrmAc4i
-QEbFzZTBF5FQvjGCadtLXbk1vosl98mU0YrGo6qZYbIgdLb0EPBGVn2Xw8NQtfGpaIsb0UzCnEeB
-KvNyJs/2+U0gMKHU1MtlCIlmKPDfqvGoV+ktEG8rFqjxPB6DhZ1RmIeEb2j2d2OOV6VbbyaRZGTW
-pd/xS7kyU25ls3iQiQn3PmqDQnJ8fX2EncqqxhuKTEzd1UlPIjkvF1R4kyQp+D+M1RxGJiwylY3I
-+ucZIbb46A4g88cDC7ACtMY+JRCxNx0uqvCQg/iWg4Smy+Ie2ePWkPQuEBj1gWQNKEjYDIKxnJEZ
-JFm72Bmdkkm87FclpKEHtGNZ8CW3+1IiSbAUn+xMWRAzSMLLi381Sh2OQ0rbkTkqipTWWv75fWyC
-anml4FzX3TBOUhuSRFq6RBpDFjY9E1swfJ6aK+A+42oy8T32O0OZuGliA6AygpzeATdrO0YOCyjk
-DEJFczuaaeFVS8uQefLT8mqMHV9vzggkpB4N8LiIp9Szlmb3id6mILp9avlTJUFVBruOzEstucJ3
-e7a8igzeINodrDlbkwxQd5H/11qWryxTPp8VARleKcTMd2Fy7KkWXdUjIxvMWzeBA3qPLYKHzpxt
-hvGD9Yqn2Lhr+pbg/BEgRrwr2a2unfZlMgtPw1pqTmPT8eK8YB/VjTppETX/4UtL88Fffd3MFGce
-/IJvPQUg9KAgCNwx7DnHZHV0l3NsRHMw+iE9EeQOf45747wqVR/Zxu0gbVHN2SiQeDjoYMfRm+kM
-AoIMgQcJbx0CTPqZyacAP7QDKwaJFYK39Wm179VpyQh/7FnyeCOSuDJeBRxND4uZI2OhP/bpVWrP
-ZsNQ+N08iw1bcjIhPBYa+8nMMizP1op4oDwJUyT382nwDeezq5sjYLXobMkoAe+mn6dZZk2XfJ9y
-9TYgUnqjabZdhZDU/QAxdWo0Afx10CAlVA6un2x0wsTVAe4yZerNHRLf+aYWG02ReZEzxzlwrCpq
-0IPZevjCEz+3Z2u+N2WJu7Y5uy9LwG46rhbWVqn00DsUk1hZqS6S2MZAKnxdDgypEDV+fD0WBsdp
-Rb7wEk/XiARk+SsUj2jC8mgcoXn+QI/oSb+xryMYejIVU8DOxlvoAgKrXu+JOJf4tu6vT0UhzDGn
-3FvXSmyYF2E6TVSCSE4xrejcD6Ea158vsrg1pqfgMZ4NKgAEAlR9Fi1GxdsnW8ygxJ0eZ8NMMhDk
-YDsSXFAe6CS00SqOnsSj3XNZuAsGFa9dBW5CdtrpDoRwabd33kDUCgjpS0AhuxiqBVk15Tb4nWR5
-BKYrggb09rISgTVqqeFqP9t2nMaYBqRroPj+SInpRiwXRs5MpYHIWSeKstjuyALlr5hOXsZdpdBi
-nOLxZsoOE0REtp3jLkC00Jfq6xCYvpB2px+dzWepx0aa+cU+n472xhi8UTPPwD7Sh8naT2y8FbV1
-ZNPAAZClvKxQnzJhQjgRxOKR45yzsUQ2MvDA9+Mx5djou4fQMXsrV7XfRou3QjNzPi+XCt6sN9no
-8UiNj8Jj9M/auBLjL5KZPztyutdwdEycTgG2waMN1HxKx99y4kiAlplcHQNkPUpWH3yprzQqA0uU
-BmjlP0BSrDMQy0BmnwBst2g9gwn9FJpnGZIioFjYx50pWn0lewbVPjaxMonOZlcucPRi34N73056
-EDTXxGYd8wk3TT7zmpxRZ6vPNMMQ6EwCuUf2D+pC/eWfrzyIY6ox5RNRfI0/xq8HFfKtuw6T834y
-LSAJEZ9Q+sUX7puiI7yCNNfvMB1dM6yNSGzkF0DdJZKi++zez/RLcYL3XQ2HnEbJF1mRdUqz9Z0r
-GnBFwP4ilpTTVRJWdGTbKsizr4xWts/Ys52Q377iSBDh8+JX5fo1gxkX++OgLqg1nG49fVxz+fa9
-b6PnB0nig7/KKCUzy0ncTflUOy4z71Rxh1aufZofRibzjTiVNSu4dKV9nhw7b6mY+xXq9ld9S3xq
-rBcryPG7e3snBmxXUPJoDFKu94QjXx70uJsjpFfJBuWHJ9I4z315LXzPpxtfbE5nH967YFW2f/aa
-I3lXtT0DTv9Uxzu4dGsVQRmMqlZGXgiqCzGpEx/0uiRnz5TPMmjfKwGab/npWKpv0aEh5GUrfssK
-X2B/f5WYUtdm+RC1YS8+b4QlOcntH5AKpx6OssakBtSmS2/BJq/2Tms/ywgpmLDk3kBeKetKcsID
-m9AvVGjd1e/AYznXKamR3LGZetLpLXU8OLjiujweDmR2kUrZAMImOc52jBJempUvH0kJ3OpLvw9m
-5hYnkjwEP58+OeKfzB+hrNHvpHxGADAsBuEVn9k7Wn/5gBDbJugiPypWfVGqi7YNKP+MJLZHuuY2
-2LZg1RclfqoNh5kfuIJwR73zl71YxiTJBn80pO8s2lnfADXfn9Ek18Vcpi9e4odz5VrzFLuWZ6d3
-uNeoGxcKblFXzAtfvv15imDbiuqCY85duJ+LkNFIOY2fNLgFmD6XW084knC+PmUU3K1Ct71WQYPD
-Kmn/eFj5zxehsvh4mxrdpS8Uu9+peHdNEhlZZLqi6OpLJLG4zyCvQZatV6X2fF+5Evp9QT2RJ2la
-TJZcJEMpNC7fTrGZVrcDVAhNQzy5o6eAwLJ6bLjxqqqGBmd0wZkTOR6yNYkbL1A5NAYK9YbiKzNq
-qXunw/e0Seih8WUTy68mV3++AJNrYGPxsykq2Ghq19hmxfHJ/aONlQOg3Zv3REOZm6F9tohnvnIc
-vl+vlkqxT5WTwku+Gn61JMl0dvBjIEf3XooHGriLCXJjCZvY641jIhlWQrhDyg4JfwaDYxcTjngw
-CDe7lh4G03gKH/fyG0LPFIfuEznxS8I4onPewvuQKRwoHk/v8zppovS7aN4gElxYYPPfQt0fY8jR
-XBmV+DcTY6F1PEOsJe5h13gyvGFidbTv8PPNA5vfH9KQ22sq9/4KlvJMcrzbXDSY+61Z31pGotDc
-6fsdAtmtdGPD2K0kO/pByfdniWr3EJy7ihxyNlyEDjEx+lTjpNZMiO/y4aq+3lEweuKV6IFudyvz
-Ke0NMvtCovtY+jLqhMzTDQrrg9FOyEmAqDNzD48LJxUmdIjaRi97dttsiILumLtY41CrpHkoehN8
-cNxdNF8+S+O1YQac0kgg6AYzCsB+DJKwFDX3vRDG189e0FpgBstxqecj83iFlOzmtNS+FZ7pHSmN
-zoB9OZ/Sl9b4qQ7f/um+0YvC37q6JImBDQf4Ue6maPrCe4XhnQ9h98VeaTrwbml9NodSTeNwcIqM
-ouPM4hTGEySECzesdO69Tc7nmz0O6GVxu/7Kdds1L1YujKz7xjJ75UlTQWJjRcdRHA4UUaT9pubW
-XAjNEa5wFwri0ArMR+R/PtkOiEhce6xMFjNfAP1KrwKVvDVFZD4XamtqJKGVKW4cL9U+6oHhtU1z
-Eo6FZQKzPJk7RfKwnospUS8baM8NeeZJqFs/6089I6VvDqzlDgdHiffMW5Ulpsn5fh/hXMgKZ6g9
-tRsplFj2907cZ14RhfalpenPjSfkCbrws79ZA36unjvjdcSmn4Za+wgU0ffQLTczOIzQnpz/muTT
-UjDNaqOE4+LA5ZvbU+4SMiqbuYGBN2Z88bz7zlWqF/1tQ1JNkimWGVUGJmaRxHs9D2FaeJ4s6jL5
-vuinlIHWRMJECC/u4roPR64wHXygVkThMXHwPbkXuCdgOAHjuFk9OJxLrGZH99sIWuf1gHd7eawq
-gZMtaBYWG94XEhV7PB5N1ckww8yM/vBN+U1CECR/yolw6VeBPlSCBe2Yhnivq1R9cemrCU6C8eze
-mOLkWR0yj5akkuKZPQSUSetPUJon/RFc/fYs+RU3KlRn2ARHgVgxyvN5zkeEVOIRbsLYGNHQEvHu
-s1e1qsXRP4grNk9FijlY6CxD04iCkPefjGkF7HsIL3qD5q9zMQpxmDEfrDpG5Q5OM5CHKEPkfGX7
-leq3Dv6eFnMAuhug/q6E0jE/tcj12hqT+Unktn0cEVFHvwLI0q+ME1yGLk084deJyuHOIUm1hFoY
-wSO+5y52tx/zan0gPUcEp4kHvYfRWpODD7qSnyQ7jSg4LjSkwzd5RHdzeDChcz5dpJWnSIZQ/I1W
-JaEH4vbBH8NVx96XT2NicYgLy0aCoj90zA24cKsBwC/+ZI4nXWtnjyqS+mXVd/rOKxbsC+womJNK
-OJRepMzHoDTNchpAxxW7t8hH7n2lCNhu9/xclc9gsSF2w47S4GdcqPKYaEVI2oThJRCicn5DLt9Z
-rVaFviVJeXgb9wPlEIqUxvpz78TU4PbPxWnUN82tCJS7Cn+ByLf3NBWtc4+qRjRF8TLtlrzeEI2/
-/WBJ26rNDKHivqymPy1fnCxOdxruo5QBck/LAeEE4fWUROcIz1k/4b4EKRuMynjR1TTuffLgryJT
-0XNnV+KHS0F+JwGmXFQaqxn6cZEbPgXZVKVzgx9XHnvOSNpeiPp7GeI+p2p8XSZJMwuBTrmtZzw5
-WghHvn+lfHcSVmCsZNVyToLmkggT74erw3DMByRCwU2vYue5kNaDboN2M7/nhpA0xL1xCkQRkxIi
-kQrhBBQLuT3GN1Mz77UjKEj7FjR91B/soyulsCS6jiKPZPzafU3KCJFSNZZIm1ZZzw8CM+pZ8Hom
-rIG1ZPprDAOYuhSbV+MTWhUlhfgjuGJDOv30xVp6pBlJe5+StmUflTyJt4OYmuoLiZniMcPsejLp
-lzzMmVRMA1J81rDrV3bFwOYABbbZddIdY1Aaa/JXKyAz1BAP2WYN7+5095Y2X+vZwwprVpkF9+p9
-7vfnncbatW/qAHYm04e9B2WtyuneqoFMIXIYj6s63QkQJAfl+kzdhzSH0OrLtEpL+Jy2FpZnMHwk
-Ok6Yt6dYMj52pdg/cfUrHJJFXAgoN5zqAC+G2/KchJq4uIr/k4Ofx4gxbEGa1icYYDAEJTUMbnnj
-7FV7FglxtPQXgS3f8CUIYLW5nZ44zfHECZ9k+0SiX6Pmy2ej6QjTshu5tFO5JWkeykFpecE1GrWj
-FDnGpcIKuGVPcVkmbFZ/9Xh/2N9NU+hXHCFffXFI3xGx922fSd+POIWladKAwwYHWBAgAr4lRVBx
-ixpbjXu2ostFvYhl+wzi/MVXqW2lteAtjVV0HfEqtKr5BGcZyd6gIp2oq7L+UltOFb+hki46GRNC
-srJ3Y8wylrwaudndkJdcvZ5tTSXIxhBWw416EBLiuh4OWRNglU6AahhoVBysJS8bDXx/9Z/MWh5G
-cvIGTxHRvL4m0/YiN+h8VXhTJtLLdb4HBxnElLqyn4DxDWE4+vwJDemk9r5hsLdnLCVKPtX6sFpa
-XxXi3axpUa9qrCCETeS01xmxeEcQUawWNWpfs8+xCcs8nR7OO3LZmCOWxdZ9f2XzaqyzfYVcfjLK
-OdJb1O2M+irHjRpUPtenQ7CwRVLyThGRm1iUhMwGgJhES/5ULOwPsSXtxWjTZsVUAfRRHOVx0HNG
-045u83FJW4HwkVzxm923wKD7DQnr5KGenE66mY8PP3eTb5oEe71EW2YhfJE8R/o0odyLCP41QXkc
-QAO38bWNL+8RXXTFpletfgZIKLlzraQMalY6QC1XxX10fDj2yxMSyLKKOGVou9lwzgoSlQzqFQlj
-ew4PJMCHkDo9FqbuLDkxWjBRVUW9tkceOhc1ld5D1zXc9O5nBb89eOyrSav5fMea+/qanX0Urcj2
-vZa7rXJFQjG5coqAqlHTuddLl9iZo6UMt2gVParaOc7WceMbIyVqkMTq0z7huDsXUJjYcqeSfOLZ
-+qIOPbRiOUbRTV70kuAUNwhzsp1WReTSEtKCZ1WUdNSTADLqLjbo6kFInAldfL0g5fSkT4ZZaFTN
-HLv3u83mG3+nRbJDYZpzGgfQaTVOmQypUYUjwlA1lLN5DfJ4QR7EruayUi/1/mXdyrgJ0MlskcfG
-GqgsYtOsrRaakIHg8874B/Tot0h86v0j7PbvuzwhQdUe6VnCMhrSeYUDODnR9sxGf/8Ug79dNMWC
-vsGbGhZS08BMCqEb0CtR4cOQQdUaMx93nhz6c1vCD7dojp6mT7ehHeaoUZJ0ptf2VN7cELcPtz8z
-qXKDryw1dx66SB6szd9lZ/YsjuFHVHMBuV2kaQ3nVB9x37pIwdWUoLyhCG4ZCcNyS/Fju9tpYyZ/
-NSNTP++5dZPnLPj2F+GwD+0ocsV77ztZRrUqV/DBDcYoL24ZF+spdH4ofOOvjH4+6RIVU0lq2evc
-+nekUeyH5PG4d56aP5CsO+ZXgkkOO1kP8nMqP7eQgZOi3A+16Eg0j/R9u1kviB6rhHmednUwl26L
-HfYfH5VXD1RYFSeiSVRx5lHMCvAXY3TlA+ZyuMxgph+ykxVf5n2rg64qVWzXNtSwL1pAE0Yv5PqH
-GM4Xy+3HhVM6iPMkNGlopFY/bSjfJDsBqGOR+D2CdvJ7p8+o8srp6NACA5oJoHyl2sAtJySYbHC6
-eQFZg+RZ89N4Sd0F/TcTm/jvoOOCAL3zuf3SF2foWk77HpNWJq5YBkEiy09RvspaUfbqU9iigrup
-mG5mjsNkAoT04vDM+C/+aOJGCCPj8WE3WrcfJB1LxXvWEtPxwZM/Tr+T/CbLMcagrKCJvEqRx4f0
-2osWVYv8DRGcBUclF29kovS6hxYy19zHZ0eUcyJ/vpxUIDdB7bKAswyMfuTRmykRSjw0k/NME40f
-1NB5pWzq/PDpn+Jo3vMx7lWba/qLBKXCBc3Y5m324rtTVG9eenOQ3sRwb80LzzTPb/zpV5Nbwvd9
-8FRMKcRCFwRqfUzhG9xoylzuIY3ZSzoy2RMeSJ0ME5ipd4GKwgnKC/PlTTKF3CHTB5mc3P3VtyvF
-K6G8r76Znry7pW7T7K6d6DqcDXoBRTtUngJZe27x3FCWHVpQ2S8qebQbRr/Rc30f9q3Z/RbRMeE4
-NFmvvCq0ozGKVmp6ShOXDF4I4FpvhzcW8/UqFpJAviT/rdbtK8umiwd/GroMmZFN3bse4uj6IQ4R
-P4UP9e4kxleQfXq44vg5egtf4OZeVkFh8883covcQyxj0VI5KX4JjmrChlFM/KB+JkvK4DtODm7t
-laqfpwZEK+uxOwT6Oq6WYmniKyHXrHiHSoBvGvsQOwNjQ5WNh5fYldiF1x2tLpvj57HFa1rLOJul
-tHKWWRzat3e+nRzEfRC262GAyinnvQq81eY3t65f8lwHf+dYQCVrlO4BcSg9UaZc9GW9IFrrfvwK
-ou3D7+EL7pXmwPh5fI7GHGxINLi82o1gNDtZyd1Ca6P0IzFd4uhfhGJvMvttPqWjO58i6OxoqETI
-2uti033dIkXGrZ7esjcb2KFnDK4u0P3cRgm8CMPvk8Iliv7C60g+hPH94qZGoEIW9CH25YdECEan
-WR1fdZ+gMjh7rNxHYPS4LMZiUdz057bJ4qQhOeq962Ua2XYa91Z7FUShvf3tqgn8owkEt77zp/Vz
-S1yJuZoTZ2vMt1GEx1G6ryHIa0sZaLHWd+KxBhJNcEbIxmesmFT2LGZRRoZHaocwHXKpEo1UB99E
-zIiDr1AxRAYRb3NWyXOQEhSV3CW0g10rqreBchGywsBn4CPy8jrueZ8HuuwfFzq4R+h3zTRxP43Q
-9vL2Pg/URe1Kpy7U5GWGYzTCYfaV8Oq1avJTkATCR5YPc4PPBdu/AbFnQoe43gB9n5OqqvF2gR0R
-1SfvrQbL2DHN1405oH3SCl3pL8fxV6qsWPnqZXxPSVw9PaN78C3UFd9OeodBaCd8Fa51ocV2oDnA
-FDX8/fT5QDq2pR22GzFbwZdInp24pRjtHJK0jvxkFCi1410v1vuoP92uKfFifMMAE5wc1WfNCQal
-OkMCQ60AJb8kr9yTjPIXJk2L1xPm+LtFv937Lr8uKH+V/qJ+l21T5dAMRW3XVhl1I8t7QiOd3OZV
-66jc2OYO8RHQDRehLRve39Ph1yVcKNIB6ZDhZe/qatkyscen3REeUc4lk/oMzhX5RsoZ6VohiYXI
-ruU2QX2lvk1RH+PH2+bosRBUD666fYhpHbn5P88sspU7/fIPq8+s0r+QDcwCTvm85EcZ2N83b2b0
-ieWI7VmJs18NsP9u03MxwYqkY+p6fn1YUPO5KmTen/wT4djneS8fJVrcE7BUOn6IEsKpFyrMoQaZ
-49n53o3blIL9ne4QJjoWxkfm7BLt6+yXWo64NHa+Cj64CzmJbTswNZ/Dcy+0Eo7NxaVKlOMLlUUj
-/+J3dKk65zRtFcDzR7BzBI4W3FgyxQZ49VlPFZkvr3KnG9fw6arMrb5DzP1dXKQfqsVYpyBFPvYK
-EFJ3V2wRhIEjS9ZLeJXhi6uSlx8yWkIxe+k7Y/3l9Hu99i42jxy05EctPioYhtszfPqChnWPB8Ya
-xSfOYI+VSZrmtoA/gYhiJc/eptoY2NXbLgbu8b3x2uiRCWQ/+e23vdNby+cam2MjQz95IZYw/GG9
-rcfIPjwELbTuuXhho6cCSivG4RJNQ9lMXzDUsBe4U+ZHYe/+wcwSOgs9V4drQ8j9k7WSWxU+IyWe
-Pi+XroxntRERjTONOyhh/CET7Fm6H3TrhK9bdF/fkBSkY47UIsDVBXQFwYFvl49HscJt3r8gHgij
-F6Dd5aOa5XVcC6W35OuoB0GsA9CMxi1UgufwwwS3rqlqmDIQwgHOBI2Q90LO56m88wcTELADkJ9/
-hqLw6CuTOQ1hPYrqF5dEhSEnWWMUyoHt3zW+35VqU7u+3/x4iZ7UgX+doHFLmep52bMG9okMOmu7
-38yYdeaCbtLNRHXrOTOlYuQu2nwprXdeh/RAUI9t9pSvy8nYm5fSOcg78B0t4NldCoD81Nhphk10
-7Mlxshyk+bQBDK3aA405d4n5i80WCDPKZRX+LON/cQE7EfZi8XFW4JJtqjdOvad5WYtI9XSjmesI
-nffSBnOGPJwhFwmXyUFFEqYwwvbf/npxhXyApxp+tEn+5pKRWe45AbhOb3X7uOu2ga4NBIDO0Ra4
-irB4D7+7q21b6Fnro+Snu1fZNbWxt08tSqMF8ata6UYjfZRxvtKTn7szBZkWQ3TygcYiOH+W4Aq+
-FE4OQj6rYxQfX4j/PNL3z4Kpw3ZwuGRDvnkvQvARLROBR6JS/J/VpeT7Z/UZ+nzsid4Vd6W2DyKe
-bkifct/BCZtw94rAF1KEKvXD5ZfYIaJdkb+6dme5zpET5c4J1YeDkI5Evs3FB0795bkxhubLk4Pc
-xa4iY1LecD+wp1wvqPyK8XJD3Nr5UI+yGbn9mcAxl6EcAsriRg8gYB6mi15k821qcSdFDLfK34Ml
-cNxWzztJgxDIELUHSMX6IsvP4/QBQ1qGvq5QEWpZJ5ZIrgOZ+mwVGzmC1CDJaU2gHJCsR7wyI9ly
-a5oIp/Y+RufF953XoZu/rdMjcVMbZ3qdTnDSZmK32KPHO0yUuTHy+lhRWRywz6bXiK49Izy2VsJ5
-PQbh+zbvhWjDUZq9DsX/ok/sMRFla3/SwXH4R/lJBMf1AoUTbebcLJ0qjUB5SianebfkE0HS1LY1
-1oly36Cm0mUxvSlrbtteMG/7t9Y3VSgZt5yrcrsn6SGjgNWg0ffNCgb9kw88odhKh55PMNQr8bP6
-VZ+LWb+Ivcw84/dE7weammmC2OuaCirdfKPpRnSYVCq53jae10uP3nkPzdzSGnSGeZi10cBMzgWL
-ZFFrMeRSACn2+7e0S68C0ST3fRRh4gDXtUO7OryMSSgGbMt8+YckgqB6CAvuyznyDcuC0zS3Rrtt
-v3dzod0iu/sS1uDM7IuO4twmEy2FcTOS2C4yF4QG9kVx020OKT0HO+Ag2r6IJzOTABQ29MqAPupQ
-Qidz4/NGmb887d3tjUagsTwfGfC6Rna0x7QWz/rRvX7uOgxmc53oWw0gdKHvI1kRUzZ4nxHCG7lO
-706/Ke0zvwhJMWjz/Pg00gWN4UAndq1h0NdiP8IZzg8q2Bs37PHugqeuqdKoZCvWtkOi89K95fFB
-KW7oRC784AnhQqepcw307GDoZnuEOT90jOMsShvUYUNG2z1nY7GzL847ecG9ip5+apVbIcSXwj1S
-cMP2YcPeM3MnFW+gYH2obzresNNmbXWaHsFzk3Z6Jceziy44puvERGex1LyuWZPKMvfKGLNvgJii
-Xnf90+jZc3Vcc0MuEMBkL2fqIG1PawAaBjwc9CS18fjOV1VDFdyVnSBwPFYoOEgIuNg9q9JkdwbO
-7QSfg++cGEhQ2wINa99xSAOi61ijBFZsv6HhUVxBdQuzqq0YLX91j6fvCqhYoPbdHHRj/irOswqJ
-+hSGpl0lODHssoX1u2yb9gePmU6eRdQcgPr+huILVXPHxNbSUbgGtQqz4cW9biY/xbderk7papoN
-447Mh9uL0VfutwKgk0vRVxw8vxJwMtTHcb+NJgg+mMhYLQd24A85pLh7PmIBeAK+P8rUijQh0XZh
-r5lYSqANhZIxJel2JQkpNnnaVlnTdq1KO8r1VXJp5ChxepyT+7qwySkBGtzsKe3td84hkUtYdmiL
-9PrU3ZryFtUvycI7bMY5mLLm37rBR5EN9b4l5PvlEV0XK35+CT26x4slal7J2eD9FuLQQYavCMfH
-hoPKMQJA++ljyeen+EYfxIf6Tlgl3IT4dbZTJYuFsdME1lQSunm9Qi1Pbb3MV9ns+WqQeyOjZ5u6
-PnWPe2Lh2KClW7/LSdTENR64tRy4tGed6IfMl/OJKDEbN0aVY/E6kua3pEA1rItxHCj5BpW8b5/b
-0pOMd6rNPQgI3KTtCV+/2gUYqzMwL0zMOW4lPp7e3Zyu3hWXDTY8e0dC7Du+Qkr4JWx2WDIPrewv
-TiubnIKaCuVYqn3k8ZQ/9ZvSjXv16TBuEOuAFj66yjkgFoSbnRZatM4WXL+ec2SXb6L98KGNctCD
-3XnWc/lGmEilK6eNTswgNlfUnYCM48iuoOjopcm4tKb5jVCZe0/2jp4OKKF5SdcSUayTWBHzOPVh
-nu79MmLVwb3G0CI06caIkSzOFM1X+7Zz5GIuwZKlm+ujb6pUVs8eiX0WsAj7XGjJJkyQN2Kbv3RI
-gjknLtLntHV2YO12BI9aDtNKpZAXlFEdWzLoF2KKdj9bPkWjTyVEP+HwSsp7HdrwTcfbnXp/1dm+
-d/aYxeMTmzADcrLT1S+qUFOoKAXI89NU5SwRUaMXgvx+XwziJeO6SLVGmLtyOvRe02lkBJPp6mCG
-ux4b60dIYPokpLKf9wSL1YxY3+BABnNs0468fS9GMONjrhFv7pTGeB3obPyYoQ1apRSLnYyy/qof
-7+DrChf3YQTY4N0L4nwP13seie3Z6prZrWNI7Pb41GmvvgmOfxkprnKN0nxVabhQLyBpEz1YNTEf
-xac9/by5hV+BVG0Rm3Ix3L58vWHjqoVohIYO1tJj69FG1JeNWs/EqXt56bIwEG2KFzOWRvHGEqq4
-Fu4qjBfP6sPYr/Dz4PI0UL3kApk6Gp4kh7yQavrWTC74VcFMBUagvHx7yE+C9RHik8rovEWOD6jV
-L5DPO0YzuLKYn81238briXOBovyN21//W7e/9svf/Jt/8xeFM/S/zRLYL4LO326//PLXfvnf/8kf
-Xj+//O7P/slf/t0/+ct/+k9+96//zc/O7/7bf/bv/+wP//2//bNffv2TP/r1n/+bX/+3P/3lP43D
-JgZl3HcTyML1548/uF5++Ys//wUh/uLP0ftf/DlG/cWfX9J/96//8C//+M9+/Tv/48+V/8Pf+8/+
-apTfBvzllz+IwvmXv/wH/+DXf/7vfvnLP/nT3/2dP71G++V3//Cf/vov/vFf/sm/+fVPfv/2//SH
-P2//NsLv/uEf/dUFv535j//Rr//qDy/F/v6//1/+m1/YcEp/hrwOXKP91Wm//lf/6Jff/dF/9+vf
-/19/98d/73d//C//4K+G/s2CNqzTv/2bGX8wHL/87r//d7/8+sf/8i//y//iZ9DL+svg3/2LP/1x
-1W+e+t2/vZzxz380+PXv/r3/6I1f/9nvdfnjf/nrH18j/89/9Ot//Q9+/Vf/+D8M93+6+zcZtsO8
-nNt/MsVjOcz/uRL3f6X03/jlb/312zVZLMNYjMD+zJvAKAzb//z5yq8Xjsl/O84xzPfnzScmXK+b
-9nOqdR175s112BOvSbeE/3A901vXVaDqr+vz3595bQrzfx7/bbtZv3///2HjL+hPMSCNdHs9Fl/3
-8dbJICqYerAQLw2AuXVIQAwMDKDW1DPQlwcJcMztAfSiFZPcymOkoef7dZhndTjmX8lb33Z2NLeX
-eeINtwLyo5BgsT+eCaLaBQDpcQXQS/5ZgV1U1/6gu4DCKX0F2dhnAP/MH7BKnAgA0Z5dD4zK1rID
-JMkKDQ4A9MfdgUHgpQkOwuDB/VkyABrD87p+JSJwQ54iDuiDuGS5gw8AFrcogIwlN8Fa2j4JPv0O
-wIGFNE+d/QqAmpTXkcS8BI4XqKS0pwsgL/dXMK0DD/BvswCI080MlH0bARQXFQDdyfLy0CCigB42
-+pKH3oKVpM4gugjVtwDrGXQZoOGPDGjy010CdR2AsrpcigUbBCDbd01QNo0KyK94ndnyl4vHDr50
-pUoBgNPrTEDdr+INkjL6D/LuD3ANS0wAOGyZgeM+neBGL1UOQDYTl3cowAOY/nnatJmSK8i7jgdI
-sF2YFaT9j8Cv/yMwAwANWvBXApP2MuaMvpf34Z/jpjwDsK7X2DhpXD5P/RDQ1UVW6WbWVDCI2Agg
-6XlLLjHw47wsXi4BaHh5k75/fhNY/OwPK4Cw57Wv3zcAugrOAHEfr/1MvSwAJ355n0o70C0kAVCp
-m0zQ130EoOlIrsOfy+JLYfVH3rWPRsPlAfQLwA2CMg5QRxSCHw1NAGXqBiByoFYILCkApCFfINvJ
-iQxY+xWX8/jeL9D9SS+FkQf5M0U/AwStCcj797IQunwBSVecQ/fYqQCUrgWAeA8FQJm+HVifLQwo
-CL9dyoendqn142ei7bMVPJDL74BO35fLPu3lgatp/VjcX2rUywrg+0X+4A+yAFCVpwm+WIKCc0y/
-ADKdKxKTM3YAmjivS0p9XqZ8BwCuCbzmAUTN5TFkuKIaJN6lJpp9rx6Fjd01gHSB5iqc1yt5tA7Q
-q4MAyP8g5k8TUwG1RJcFV4+95pyEOoB9HldKk9f1gMbVHwXDKxlPv7lORy8LQWpjV5Dly88UjjwA
-Bnf5zQC3ZgXH8cwAefGiK1f4y1Hj8BM5WhgC8jlcWqgIdcUA5J0/AltAUvfHbwKRO0DT4bcBO+oq
-NMxlQLebl0XPEZDjT5RH+hUz5zFcds9Scymc7SYN/8TFLUh+sr1r7uZJ/j4I7sMlEMGFjkaJS2BC
-tD8eGX8WjY0/UVpxl8u++xV0hCaDKxCuvCSbH4twygTw0l3Um69Jkyyx6RohOVpgngfmdvRvlSvz
-W3tF29sy+5fAqzymzx2saHWdS2Hj5TLjeVwDFtMVhdjzCqKUu+YUlBMgIVy9Ii/1KCRDYVwYaZBR
-zP/f7fb/6azfF/v/WPH/L8U+Z5n/91q/YsxlDMVkl+Kb/HuL9S/yXJf7LZJPcnBXEQpZ/ljb1NLG
-e3uiKv2o6QNwLz1e5/IAKqn0ywEdqqatU8XLKoH12wEtj2t/LCv+2s/XA7pr2rSutZOp1EPBDvB8
-G9MIt/z5pIeZXbJyuUoZgYTU9waufGTM3zSCQLaxYCWha58GjPzTTViQmR1jLnCooFTLAQTC42vi
-Wu/KQLTh5Sv0mas2E4+nCbqM7a5S+roCRdq8a/Z7eL26V0wDKDR1E7Q1HwG8x65uZj9v6npVmurn
-jX6+wuMUVxBFOQpQlNEBlOCiCbbiMAHd91clS1Ul87FRxOmrNDb/N4Vp5gpKkpHJy5kReORX6Vyy
-q1lgP5+9U7iyg/TLKyaaJaxJ3+5dnF+B8/o/2PuS9tSVZcs5f0WDAPUa2samB2HANDMaiV6AAIH0
-62utlPDe59R9rwZV9dWk9uDeI9NlRkazos2BGLPwY+FVzMZNVr2PdmLMjiOoN7u7AmcO+r4x3WVU
-p6tvWX1rbd/oL56RlxmnTFbzwRjq8Hgceub5GUowk4YYT9hj17M6pFCnnmBvn4OFhMMLzlwrSd/P
-D73TBFX1ACRxz5++pVmmLcn8B8/x9iMW2/myQaI4AEnv1kScbs0W92fz6cvkWJtI1vgGhVoe5HZ6
-rmdyK1/foEOiRiI3fZnJ41iGQBwG774Et6YP69TLjtBM7Tusi5f4Ypw+oavTT3xA328dTZudTCi9
-QRNY4R59u5KQJ4xzlkbuZR9ZMj+3xNcPfXHsKHOKM7/PBiLPSpyJu3KwIGeO0wpvUL2Z6c1Ey2Yl
-/OGqX7EjL4Rn3FotQxkcoaBNtwV7nI1BuN3jsoNuvj3Fm0drAIZTFMPuvG9h8K2DyHIDprFPHfDA
-eASmAyLZadJ6Ax+k614Sudb1epbOvRv4+hUL8uJD2y3JfAOretn2oQ/3WVtsa1UTTXowHrp1i6Cb
-2zhpLdvBOu3AadY1ANNMYjORS9mFvb7AiXDtBr4wyqDrk+P1Lp5twxwODnoocArA1fF3koDEwETO
-KgIiGY9LQ3zB5qMNSAJWlnTjQ/Wd4WrL/NPCWuobY+dWmoEri1koSXqF3XEvn7Dll2/ArfEUlvR5
-+nTYa0QKNc4kFofqzCvY2304gjWz73WxOxfY88nNCmV2PLalVJ58zoGxrrCvNs/YcuyZuJUHuDC8
-NiDkfuZCDo0d1LCx3EFON7AbHx3IrRVh1dL6BHPqx2/fcG8wA9Id/CR+tjq7jluxQLfOzJXwXp7g
-+897WDvr4ULORyVgpuT0BRKfb0ABxzUE/3I6ZGI1yia2dV0kcjx9ZWJfKqlo2xAodLvZQs4jE2cc
-7KcQ7vUAO5w2AGvHHWC0w/Gnjs938HzpAZU+DkP84GxvQqxOQ5j++ziEPe7YkCMgCBiDihX1pLsN
-0oTmj6AN+pVtfZIN9rCcz1NVtPYGkCe4YQGVc6UqznkPEHjpwyif99UJhHWKfQ8+IBW78MkNNGC/
-x59gpP1mm2DB1xWY8q0EkVqvPwBDzTXsbWszAEljvQrW28AaRZ+AuU6ZQLl7IagLLkSNNmS/OwZx
-jJ/DMoZ9dtrSDYCeDCzYAAgEu6yAWsH7AIlaxYLmcSxgW60JikxCMHGpMnF1wJxPMNVsC92qn99/
-wJXzmS+7c7QQ08YqtNoFC7g9sGybXO3pg59Q86bvQ9GbKzC0DMADbgWIGFoOEmYsz78gT6HSSRQa
-buUMz2A1n6bAaKXITYoVbgMJjdmJJJ+BKVY97ChpYdnH/X4nttsD5vI34FXD7tVxvAaeYzgt4nrJ
-BFwV4gzxf1DQFtTbeZb+gNUXFfCfDQHUej42tAFg1bw5pKikXb90fFd3yx88EzFscxKRpK8Vhzhz
-AAS9GYOkx3WqdoDXW1UPO4A3kO0gEEAgE5D0gJ8ZdnAk6p+mAWVKcodsOpoPiZMdFhhXSh7Y3JW2
-aEmdqPGKN4xd+h8edmD7b0CRZgW/bzQ2X9C1IYDU7TbGb3kf4KfsRwF7BfSh3l64fA6mXG2Jo2fR
-MnH1ebVdPE9PvgEmdsDVvRp3fCBFHgbO/zbGc/JwANosDyu8LyAx8RWCbxpXuCpdAz+4WxIXGR3w
-Y+BEYmdXLfSqOhDTooFzcGablq8lUxDr/lOGLQg2sOJaNsURdnmExqJ0Vlw6IdfmKw7JlQ53EJAJ
-ch5w8iMI4Vn43BGP4I7NJv2DL3rWAugLE7wpORsQOwcWRxNC7KTshjkPiB9iQ7HhEbKHsE7lHrSo
-DsifaIMNhPk0fn6KvQogh4vQAJdeDKjxiwCIu+WTU5A0W5555vYwd3VCI3fOzjizleIBihEWCLFb
-3fElxgr40TOcOjeIBS/qJX6hAIxpt6wGEnYv5FKB73OPwRTRHlxpmoDAWlfgGYQB/FuhM3YJYkMq
-+DmA0pTOoV6Zirbxpnj9Bq6WtgaxyvxtzoQUsz1JfKJimle9UnHo8+iaUO7aBZMszonhGXOc4U3j
-ca5v+AkHOFpzddAt0z3wgEHs6xxhLOIRPA/HDWJyMX4AhgEvuRodGGh9yTJA7qfbgwHQFpZUFpOS
-xgu1cMYV4+dNvMt2jx2mDZC0k7bo7yquVSRV3uQswoL0WUaSr8AD83MnyXlklV5A8hBrcc02Vnk3
-GPmugeSf6zL2koSQGiAFLEhLFvQWhZpGU0IXGmJpIJNAj73++fRJJ5BNmdk+/Log3sEhd8xE2+8b
-gDjd2VK84QyWUFLFtfOpIilJbEnunua2wNVn1AP3Y6q4OqG/CjgbfOhKEWCx3goOtP4EZvo60Pd2
-V1RJBldWAfThqvEcQdXGP3bincbAc4cGzltbLKB1v+9OKI9WBk7y93DwAz2cyMVeeOJslziHqm1g
-x1lvDGcra23pjsLWg4ShOnPloCcwBsFE+b8d8IC9aOdiBJLC/pptkFAzoH38xtnXFj+DiZjOGEwq
-BzBcxQMV9I5xF/f4jAECn4udPNu1VJw0K8HdrN6uC8naY3BGuKyEskxjhyYKiCG0sLtjcsGz+XkS
-58OZJ7KqANECqfXIAwfygKWskdJMR+iBCq3Zav6TUuygB4wWN6Q9QPLNnXLQrUspmVRaYr/3oArf
-N4c6mQgkZ9hDureLCjMcxPPf72DCzdghTOnCu/yAc7erLB05TeDUavEGimP2BAVcTbDgeALv0V/j
-96dOtBSzPrBoXmdc0HamNFdEQac16gZjMNfPXkUAhm1GAMAEJDwF34NqtbGgG+T4lkHikklDB5aY
-zimXjJGQHb2aTUeT/8puDbo++FqKNGKbsanWESqrih3H5s2QktmtNrFM4wKm0aDEPA9n5s0b3+I9
-KpLJVGNcI5ucefIA19JNl4qktL/nITTTAIrFGB/AA8YlAg/oF8r9FYDAuuL4tZD8KWCy4XmSAZVu
-IEHOrBSDFzWJiebH4vXcK3A2V1RZ1mARFgxBqH/mrd3BjhzQpnezY6w1gSrMbA1yb0F7GKdbTcxA
-Ul8bmfeJcDAGSap4gOa2uyWT/hxonZptxkDm45SQZgkmuOBrg5YBJjg+4Ojd6lV+AJqrfSjDMzDc
-nWhXDRgsedrFgtx7cgKupi/fvwMB5f8SeB/5fxkdp4HDGmTKNEeF+Y3vJXzBZve5kOeY6mUxAAnF
-bpNESUuJFUkKmwjFAB7gitUzeEC7pCpEIZ65mEAPhFhltkm44Ak12QAkl6cOimTQdJoWgakSV3wC
-AqBMkAwwNFrBlj50F2fcG4Jf4OFABHH+Ys016OLdnZE/LYRRDehrffQACs+PWZVy/IEd7G6MAi2p
-StN1EfnjAolQxuqZFLXjjqxsxQOlK+TO7qiYB34rC+9qxW2GhfCcTLAjqwK9IX4Eb7FHz6BienGB
-a+wtQOHp2lgUJI5+wLWX3Qiw12uBiaI1EMzzVjfEnP0MxX6e4H2eMzvDGWsCEU5WF9rL1qQI/QFj
-kQnOCz4vwAObeBmCB+CMBR8wMcYW/JQvODB8ul0PiJ29JI/swMW7OsTSSm3A5Pk3GGN8BbGy5wwU
-c2z4Tr1xCaB+G305ULv4gwTmGrp2ORiKZX8FKpLna2Z6nUgQV9+BNerUvbYHBaNFb1TesYKxNPDA
-1SE1mYNniGgwt3e+EajYpQ03KKhBseQLNiEbJTDFBzHXQ6FE7DCImgwlQre6GchQmXToGWymjGvR
-nb2872E+m98QQ4eYq3vR4Vst4BvpensIVLGIpJKNsLKJDSla0pBXAAtCucFThE6p8/dWpYsyBo4L
-rp3w0GOz6rnd9R2KYK8lxvoC+2u2spzEjHtxxTHeGvQAU409rBkUxYvkRpRiAU8Ad+3efleaDkxm
-wDjInTxknJ4qVFnFju/wV4nM4fvYnoHvg3o0q1tNvK8yINHkCsXtRRcr1Cr6jWf4wUDc/CQZeCC0
-8YPDJlxXbV31rHbQkZu+z2OjMbmYC76qDUEqzDaOJKiVueCSCgWSKQNCZqwwZKgQO+oNGZs8kmms
-BSN7nPtg7O5EGAy25q/H2NG3A4hzuMee6NECrPxugzue9wkW4BwfvuMaTtUqIBYomnia7N9KAHra
-G1w2Z+175jz7gJxByzlrRmPNFgSeKwakiUnyNjyHoFXG8+4OrrfasNdBz1bP8I1MJ4IxaemK6yGm
-ZjwkwEjxvKbYmguAgQCuFkSulPlG2bntvEpvd5DVLoLn2zZXC9cOqtiRo1Ch0YLrwIptGH8VJQqv
-72rBIRc8cS3n3sEPRB5+4KwWrI7kyg3EjIXOSdGcq1VsNKauDv4Kli7qrzes40SJAeQYFkGMQOFi
-BtB7HxmDqTeqN7cutlZ/53NMHTaPKtLrWWFoGE4f1AnNDwB9Cwv0RD2f3sEfGjdQ0h7gYs+8U1C3
-vnG8XScg4bAFkpTTxDjcoOqsBVRZMK5ANx9uVz6HfNahWPa3TvH6fcDXd1cgDuwIz60UGGd7xefN
-BXynXi1NE9leXVjC9twCyly8r8R4GgNwoH99UysKHUfr19Xz/61/pf8L33ni/6j8Y009q9zkW55g
-PPyXP1xEbzVZv+LNjpdHc4d5bjDMrDef10kaDp0NzbaWl/ASDa+xdf6MWtq820xlu/l2Ez0qT9re
-rPKZynjRvybpcV9vu7Mz2Lw1L/Xd5Hnct9tu84A/fEz7yyQ5fuINzdUbnsf9TpIc9tW2Y00l1bSx
-7+J56OD1qcbX/WvyOAyN4rnG17PjqIofvL2nyTz4Xsb6+ad31toHcyXx/JZSjteQYxWb5I587LD8
-n3b85zks5/HsBHD2UXV0Z4od38Y3SWedMHQPKdCStYZUXCadUKzDBzMlDQjA2G8lku4GQKGNK2CI
-3SgBv8WbdCF2HQvSVnbNl2Ow2YkV7eH9/dg1OAnBBpw4Oc1F+7ZqoeyC90is+nJCLx3v3wfvfD/A
-ubZ9a8A+hylcnenbWrTLOwT0uk7hq5t0IlrNZiiVbcrorXkFYgi6TX9onkaXu3YL0q6oHXHHH+By
-j/Hlf1EAclnn83t+5vFbeKo6h23sShOoWNIVHEOmd12tua9IOP/pJEZ5P4ToTss3ODWtUis0Lps0
-8iyzsYcNbbXxhrQeed5yY0rYcuahkVy/Es+2f/oSbFeD0DgeynXPmvWp/oa+bxxw5p51BmGD7fIb
-33f6XHj2DL7XynIaibFcPR1PjzozWd3SLyij1ffOK1n161KC+2czNB7b7c7zTmYsftCHp2ntAAg8
-87QS/2iuIlgtf5/vOPnd8ZuiSM4jSpVqzrN8TNIpkKJ7GjqaZpmO+PdlDxDqWJ2IN+uDIrV+Cejl
-zhS73RidAUnecOarAGegR3u4o2cdbvVqzdil1XwTrRYA3u8uX8A1rSfsWO34E8oh/oF7a3t4nsdA
-NJtTpS36uQPLeuzgB+ebXVsq0QkA4v0KnmjOnkMppUcTrGZVsMNRuJuIfvoEFv1ywCTn9RbQsXGC
-nRj3Wolj7FPH1ZiCT7YtuITWVT8C7hjOr1SEZZVnevdzrk+twZvMHuDydN+XyD1VASiaoIAclyWs
-SD/sAFmmwLbapQbcswmeGXbcAF2+9h++/IRwpbw7nC/v2wNK7MzeHHkeTh+Akt/4PXPQr8q9smzC
-86jBuDSWsCOPyqOpchaJ5o37oFDn4wj3oz7y5e3nwR3XllNx31cQueNzHonbq/+ItusD0pzLC0M8
-qV4Aps9wmDbLZ1ucKS1frwu5NPZbEGcGwJtcZt0ktncpHIHruL0MC6kIr9VcT2Tn8q7tMkAPwoM5
-0n2pnzhkAlFMIMd5F47eAUxgm50NKLAeM1/MKZddYCzN6MJ8PvTOsPBfDuU2dwjFYC006IGWc0yY
-9Bgyp3EowHZ7s8/k/tN/F+cw+wi1bPSYSElLdhWA30OYaA+SLPlysa7Z6B2axlrBObuHgWjVNwDO
-3cPeMSYCYJ98APzM5nSwzCUo0MopAH7VZnQnLvNu4jhRNXagyeApZ1G284vMncD6ZR+lwMm8cxlb
-ytM4EWCreyrXQQHXhWKZgQfSPXjAPgGvabq5ARErsSG2C3Os7ZpAGJfM2YnpaBucadbmDj9DsVc+
-pCBiEuSYOguxXA1krX9AdLQFXLhSNq3MQMIJhONO36lwRSouSGp2h4R/HXF+Fl++rJNLG0wSPECG
-HuHgflzHF6ZlkPi+DmXC1LV9moICtS7kWN9nVVAAmkuUHDtQbo40r6DI3SktF0WmLXCWLUkfI7B9
-fMD5z584bv3McdjnPdTy5QtfG8x7AJB7cLl9KuMLqu0zA5YE8p7TEcoS6JzFzKwAR3vHKPRlGUNi
-7Y4NHon68FErtgbMZXdrHkjm31kMApz7nCxx5jrDuf3jOJN0uhmJu/0CO/WPR4eJr7u48+rQp86q
-SxK9McJ/2kDsTpOFZBZ9pbhKHlg8gcmmdKhqPvSEfsiGop3LQG7puuTzTPFWmX/D5KU446HrrCAy
-3fF+lej3IUDf9RC50rK+QYHLkBSAK61dusDhwRKfzw47uCanEd2H+wo8UQFF3Ru99Iz+cFxegAmX
-egVSYHYSaQZDyLHVGUNOk8mzON6cCRatK2MB8IAetbce4/4qwNTZSaKXYyiOB+xtat3gfrofO3HO
-y08fJqDJ8HEGrndm+L4Z4+ee5kDzLUIwfLiCubXNE4jbGpSwAuM4XBRcrO/6Ic8UhGXqz9d3pEil
-1dQ173KM/dTgd8UVH77ZO5aV3qE+3MuIHt03tOgWRyqVY+aAk/awvxFTzyqRZs5/sLXJAZxmur1I
-SmZcq0F5G5DDzaU+ybftpWd8w6XcjrgD+E5auoUu334OpVz/XInXewfn3cvt4v04WS+R6NF0BLqf
-S/V6MB4pcbqiZHWVJbJn+tddjbHB6FrC247rAVShBYgl40k3yVN32MGHSt39oUBD/NSewv815tsr
-gP09Y6gRO34YcE3a71hFehmG4uS5xx/86pHJ0kq0r4t7pjlslVeJmAbc4ZJ7qzFf7O3BdSa41PVY
-6KyzhmV9GPGMYBykOn8CEiVN2GcNsiL1FdzRdfRFY3LdindwYU4HS/y216v74JkGNF1vhnOrGMs1
-LEwdiOQYRxFe9wfgmXrpBBJvh9C1dhdKaeJf4EDvYF1ca2mRa3vsiwa1NRtMDEJSs91gf6WjfzEt
-dGB4eAbfuHvZwfNgNZNntFQm7gdHUA2gOK4VgMDLClx+XPdhDY+7GDu2lhBszYeyv27TDIBgf4VB
-r+HM91sQ22pcoZnGbZjDHZ/N06nM7BWYbrPJ6mJOT/jWwXefr0O1mibzLb0mmHa7YT97A7pb+2h0
-+TxwitdbH6WWL8HqCV077eBgmlojlGidQjebkGUtrTVoxYd1QBbml4M1qGfFVCdt5tCy/i6hN9lm
-SIKZuuHeZ3J012IuMmWEn6xmxa/k6PLEJMpM4C12e3BYk8YamOiug4FtDw70OBpBMUTlhbgA5iIf
-C9jyx5FM0jxD+Wsz8EByZFjpzNE4+g/O8HoYZuI0+5BjfQSuvh6qEPlmAxS990Gxy24H2WpAjrVt
-swQuOu2qVG1mBQa/24VxOFYhhxYLR+w5uPJ52kMT2Qesc16eh2ImBmzb9c4gzQ+52sAfweUMOawY
-8ddVRdx8CgqMIMykQJs1gakkBQUSZmGChYprMVysAt7Htcop8AsYRlrNGV/2d5RWlttduxZ2fJ3g
-SI77CEdk2pD7z7YChdBGdfcEAbRwZJMVjLo+WULuzya+aR4M6nhWINIFrpZJuIWwmZ+GSuf6Mg7B
-JJX655Ip+4avaUvYT7fdZQVbZ4MdlpvVPPvKdK3KaTD7ap9VIozx6wsLyrYqtBipokKDcbAZpOCX
-AqU8O/rKliZMRqp4dF7WyMxaoCJ9DKir/HD3A8bC8cFU98vBgZw2sEDv/AViLwZVyYzORbymA802
-Xpd9bOjWh3kcgkKLiINT7B/OukhKUIWnBGfiLI9QJLv6FZCHiMK7xU3qVmY8rS7kPKZl/skaoPP0
-fSG34xTUj9+wSu/JBE2epxocVDrYKBLWKmPu6nNG/lTV4y8FSkUocKQUwV/5YVUj0DQgBnn6VX1A
-pepIQpUIcyssobsNpiIDA5ZvudoCkcwP0MVVGvyy0WF2fjhT2VifmTgwnaonNIwSlLunhfgCwFMm
-w4nINMVK+Gfr3+tEW4QQM2cF2ZTdHKrSdHoqc0ZFEoKh56tvpqLXgCm9zdhnwSwW2LnAWhnDQ/hb
-OPpKiCsKlPJK0iL7qVL24HIGxLnjWUIKbH4z5E3He1WisuggT+fOGd+e8gszC883PGvp7NuXx4NS
-oqxTxuytqzG740dM9+rcseP51OtDWI84c5lBTwDSEgiIRE+HlSw9kCgcPsRr15NEi7NVJPeuUxZv
-Ugfwr2QLbjbei3bUobnmJPn9BybIa7X7/NkpzrjD5KcxOPg5BbjjvdqxvGoCLjkFwlcp7HZV1AjQ
-GJAC24ICUASKAkFBgVwPdPW7CoGBqQyH8W5Igabtf4pKV+zYYnq4VIHuNdyM+eGu2jELP4UgLMKZ
-J5YGuKT5UBzJzmLGW1OIAohFqtBUdT7PgavkfIdFKu/gyGvPhLHR1RjofmsCNI5XH21AqD7E7svs
-MqxeZ+1tXp7c3/9qrsue1cN5HYf/osD8jyZjlQS4nCQ7Oy8emP5FgfCXYnNmcVIqlkRXxgTffxuD
-J3rX0hQ7ttl95+/w14gG3mXiS7tPpmR1k2cOMdB6dbrGIXSCqbsRKBSBa8MJfFC9ssQPBMkWIDFx
-fW1ih4mMvJ2LrVXF9+L1KQNSLLtiP5NvX3OmT0dK94MJG3hY1rHChzEkEzC7SoEq6kLu+5dq/A9l
-FxSTFwVcVSPwP0vBmpm1nAJ+UY9tTEunl6a5sZp48JgRE11jlcQGBQhLHUcLGXEfKArgjB1InNZN
-GsyylEExVUMQDFm2ERmk4L3OxBYLURLH16omDn3Sw8HrrSQJtXT4BpR5qYzGYn8Pa8z/0kXUb3By
-t13sw74sWGTAnFpeZFC2dq8zp/lzVdame98VRQd/UcDJdb31okBWUEC8vLLGmJVypmF6lWUSxoJp
-IP2C1d1rUG2BveQZwjfKFUHysIEiLY9FCKyaSCrw8xRPwBWF0lNlHi4z6jnFcsVBrod2ZG5Yd5ny
-v0NXL7WdBhzvm4m2Dg8L2Ue3QGz7beLD5n4DwE66TMyfwXTOdQUSOpT7rIuDc8t5XmpT8IBbFLIo
-qcgpQN1+VMVLasd29VcKStFvbc5RMc1ZVf3v8ioH5o/xBaos4z4wcaY12ONKStWqkpYJa/Bs04Pm
-Wxmgc3wxVB0J9UD9WhQX2fQOtXu4VHUlwroSH3LcNaA4Fusyi/ChGi8BlL/OFK030BNDOi67M7aH
-LNHC4bMKgLCBFkzDOylwhWl1Lk/WGKwJEFRGXNnvxVll7lQZBytl5grk5RRYUQryjHkuBtt/lsqQ
-ZKprAF+gEMY9L0pgBh2qNVCuyDdYqZxAGRQUuMP8mWmLqb0vKIqoy7yWqqLoRkyOjh/UA50hdxzV
-Wa3E8inDg3EIlKI4Gqznh7Fw7sZVzDDSEu8ClCeDGxy2tIcf1d6WXzsxIqBI0fZP1pwAMMhSlXU0
-SYHMIgCgplJy7+YUyPVASSGEmfyS4I8qvOzTl+q7MCWvyjCWl7xu5FWKs7kxiQLEIr05OTiGY6jf
-DVozcnj2tOGL6QscSVAlmdYwFqpUpwQxYOqNGW4AAnwgoViAPEpMqEoTfgGNBXiIYabhXdz46oZe
-wiL88Q3WxswaRiLrBJopi/pPCFwKp7R/BvG85aWqCktpr0+stRhPczn+7V1hLU82VxBnZrwoMFO1
-PtYvBeZKTFjFskpPqlwqfJ25KkjbgRFclZkTvyvu/bwGQtnvafujTEUIsCGvR3vsLyrcpsMCsB6r
-ZOChwZ6y5AemEYI/wRn6d1axaAxSyYQFYdD4FBt4h3chXW9OolkWHFfjnpzZmJGSNKyRbrSagFDl
-b7xuwJw/u5Uy3l8vgQm8bEoDPhjn1UvkYlWhtv5TeqNQ41wBAv+fxUIqP9xiSl6VYQQxC7zaKtvq
-vGqH3Kshenz8FuOU0R9abpkxlzZBWH6uPpNojqtUHyjAwqK8qjADGJCnE07k1mJ13wWLko2eV8ho
-RVjgYUN1Gkzja35AVWnDgfKC+IHTbcIf2rPsLDo5G3Hiegn88GXD5DyCGb6lyqocyVjP1e39KArk
-qk7V8P0+z1Rdx0z5x4onfikwzxXHDhRgNSbkXuWbyfU9LFCVeWjurSqlePL1IVa3VUukuykzY94m
-KFMhUi1k7Y4DCLQoyyvoR87PKxOcWzeW0dC+im4BQHjusrMTJ2BZb21/8DXjQABwrjFOZrBdSfN5
-KfUEXB8YJWAk/SqxPE52B9rCBS5+t82FJMFZA2f11ywQY41ptzdSO/aLArGuosD8t1ZotZ2qGgHl
-CkX/iQIEgesb60Zi1gjQPYYrmrGyJTbk9LXGsr9N/NWqwN56V4qZ+ne1EmgqjwIX93EYnxeIaHJp
-fYubQkQ1L44zOZg64PP4loVa+Rw7EpvAOdpuWaHjAE5zAn+ODS5KW1+CjEUJUBKADSeixsusDXdz
-GsBq6FAEDd3wxeCRy6IPQKBlLDxZDX5UYUmi5PyXB/KWMxb/FtVSyjtkpUx6+pWC+Y7+sZaoKkSf
-KXj85526e7GHB3eeZ9jB6DoRexbB408ycKLWYT+To6nKKYA6swud4Xx0oChWWacNLnaukI9+6kML
-mPAWguqgoNj3Dfba6k7wJdm+ZIbaYw+kD9xEiGN4CUy9GRWok26HXO84KMPY78UOauPQMw+NnVyW
-W4id38GZqq6/oqpillOACe/78vWsaoVW86GigMJ4C/jHK0WCZY6hIu+XAmFBAU3o3/TjULuONwaj
-tZlYN/8rkeq2AqZa4rBwkq9qpszZxuJFtaSofsKZrsEY7bbqaQslmWl9fN+2BBXx3EGNekn1LnbX
-m/tak81mFTfQXoXKkQl3885SLocW6Ja2HNjQ/VqsQXILvR+oARl2WaIa9/mDZRrK23ZBDJdLASlw
-nBdNd27lPFH1XEMVJFE19IsXE+QhhvmLAllh/hhxCiHn2b3M4Rqg4yN6Y1kSa3V/rlMwsDsg7H3a
-xcGmLTsQLQ70kJqR7SXhXvTTvVRNNONoZvKYD0b463wLMdhHLGucu8VnYxO7se/VhRKLUHOjKZUI
-g/Hwrdh6Ajqa0fUo9vwchd5RT2KZekCXdqLeWQEs0TxVxbjMYW+ivMWZ6rpTdZlECIMBcHERKCMF
-7DOLBllmYVwYI9GIsbZ31gaxYK03gWwZ1zLhzX0ohnP5gasSNn2GdIFKlzR50UkvNJ9xdb6gyW6l
-SP76p01Y877MOhNJ5h/94q+eBn2Z2B+0SxXg7n0FX1hxx444g0GoaubrhRQoJqsQQll19wYludsl
-HgPJMmX6xEoCiooBOS9pnk1cvFLmL6+hJ0L4iwLjQSEGbkGByx8KZHllCwGA6uLD+0N/yd7Uilox
-szgQO9uaQApiXVUr3yHXu1XpCZLl9X04M6g+iGwjBm7Gquuw1O1HCB5oQMN3DQbaCIEUboYb5eL1
-JlCjqlost4/QxZO747PqMWGr6bOoIDfsriPWdGqKoy+W4nlZF/b42HVW4oUHmisD29C8NGcCBfri
-V1njmAXgigLd8ehPqPBVNJgVFDBIAUKcPcTKtTvQr/EKmz/O+liws1pwQawHu5YIMxwPYnAl1twN
-WKeZm7/ILM74qK/ahWL4sPD62biRU1ganZQ9RhAIM8KdXVDkK27ReBDR+Febr4cgg7QfqqYeAuLg
-vEtmw+qId9PaoaZPvmF/ly3IqXCvrsGIQI/GyVjmMZEdKTD9pQBbtFekgAoVwhwyWKrF4IFA1QDa
-LJ/O67cSFpDBG4AVJ2pdlwhkUmqWIBsrxqaW7MH3ubXwXWENTJZTwCcFEgUCc5QAoO9sV1zKvfW3
-aDBORrIRRMYVUORhkcm0IYvhWXbpuIEDrpY2K0MZVnLcXiym9TMWb5bUQhnsv8gpARuutjHOzKLW
-DInJsvNThY1CVcWYVzUquaex+FGA4LeCvKCAKhokD9TIA7vSHzHI6N19QOXbxxG8u9sRJDo6MHee
-p4EpPGBXmTtrX4F91idaSnOFUGEsQg0ZGdw9nde2u3ELeuENUmJxh/kGFWx+ZO26lPSJWxGtpVE3
-s79Yu7M5Iqt4DB3C0TNPS/ofGay8qSpNkyoD5DsFYeiU9naMmagyyAIQ5B3Y4cscBhNIASGRl0cK
-QYHECEo5EyhFwOBmrgqvLCjLaO7e6Xo43TaZgt2/+x9CGMBWCSZgwnm6AJrxespf1ti2D8aYsHPK
-WUVsiDbY1uABFrtzy8TWTFiQU9Ym5lKBNHoPYpfjIYzwQwd33RgQ12BNtIRiEMXgrMu5thPLWnWh
-jsAq2mVCLdpJGRN5YJm2yUhe8KEq3lRIQ7lGKgkyyVMCdPgDpgzGJYUKz1lLeh+3LP+AZtjJCxBs
-b79VijxI41Hhma9o/o6MAn0zhuJ4E/ZFUBVWwSP6w8JbFfdnX/jB25Z9jVeeC6AyKQDNV5KrjTMd
-LEYJA+Y8ziEwVcj0f+XZxOJb8I48rY8/Hi8TkCx+T0HSFZ7Lt2ghTucIz2CTdENtuBw5srfZyi4W
-8yX2knl1GBNWmOcwt2g5M6YlFfBWLV+/TADvsQoN3Etj1s4qf5gt39qtKCp0TYdnPNZ+6zZVJarD
-knbm4fNS2h6Lf7NTCq5P6kAwC6bn4rcdrNcZEKdkzL4BST7SIJTnRY/Ea88g48cKtNwwyNqim29P
-rH01gn29GaDANV2LNuCN1l/T51DM2Ve7KG0Vb5VIuddeScX/AO2Gqh7cJQYc+mCyjBMupBc3OAag
-dIfhUR5+9354JUFUoyOzJn7uGRjz+VWC3fsKYqA8g5wC8auMUpVV9sjaxv6uuuzJE5O332LiK/3n
-xScXmLJvp8PorUdfO/ahi+0EoE5v9G1xN/svAMIbrXavRsvWh+bZ7srAWPobgHy7faL7Cc6DPcfr
-8woUy3j1EYHL2ePmpIzWOreFzG++JZXdN6vA7TCSSKtbkoXvJXqnZWGIwaerEIOpxFrQ/HEiRBED
-UW0KwVz8XBGYzkyHbz1rcY5AqNr+NblpF3nV1LdU5Wn6koqcJwb23xQpgSTvLE9+vJji7gxUMS91
-axs2zNpMYT/r3wwlLimnWZe6G7pav02r4rbfjRcJreuQGOyDSQ+6pxWbmi3p0u8CJjs694l8r+qa
-mIstjITWNOF6Lr3ElXLckcT7fkIZm3fjINZkwnyeDv3IylIVOMvrsfMYSQIKSOQ5t34sYVJ5C43t
-tc22B6VIzqBQyCiR2aL1+7j9ljsv6qr2tvxPkvTsoqsvF5OeYgrGMl3LVXLISPKeTGOzUiYIa2pU
-w2vHdybKDCIaz1IB9EleLi2suWfyc/FF5F+i2ne0tiy1qovDvUjoHYzEkJG38KDpWqxUKDMII0Mo
-iuoSftinsaKm4oKTPNo7x2c58YS5xUUGd7TPamSWUyWVIVvUwNX3j1hjwbefD68o5bo1K+qpDb7h
-8af62H9VgO9yHE2SLf7aAUkat9QZ+y9FsmBc66AUS4fTMBgFNFQnp+kkr6DMVtnj/A9ksoRMItS9
-j14CXBwpPMIi/AHspOh1qqueg89m94j1Wgk7+Cw6d10V6QMPOEwjOdSE2OGtPGzDfrN01nDesVvt
-UXWtOH0ryU0vKsj/FgtHMYXBX8yZIlQF2u2qvMynsse5mDiKJ37PlAiq4BFlXAZe0bvKivOi6J8I
-RMUkSLJW5Tc2yedezmQgGWAqQ0jOD2DwHVxetpOq3Hq7h7jJhb/tATeH3vAhdn1ikuSLHRULXfnl
-GRtSGfReD0rGcFnPrcnps5RXGbLi28cfRu+wJvoRqpGhQ3POxgrwgK8o4BYl6rmqVBhKjet4tTHk
-4zyCHqO3+5wnopeU7FXRP4Ot+Y63pZv6AM2XEiv2cbuKqe7KNcnNmaNInCkSv3SxEguhogEuoPdW
-/RGz/eMCU9krxiMhVl6yTkVR0IXrcwUFGDnEBrQ5dhyXIfguK0nZRkAUSQpo63peXRwmOsTi9GhU
-gbM5AeWDwdPN5ZcitSs+s1FdBS1Q7l67q2dh10DdUzX6VCx8doYeSF4GsNyVbmwDZFtBT7UhgGn4
-Ad9TujakWLHNgG0KH/dX24KCqStNPV/5/gXbEtiglYCJDAti5Gla+CmraFv2jYrVwet3MKHPCSp0
-+JV/fNnC/B2SBt6cjN5ADg8UYA09mYBikFMATCE+q/7xuqq9ZdH/80OCuXHDkVz8EDsOc1VJHvA5
-iIhJlKIzhEw8Z0ShpgBFSdnTOZmkpphE6VKOwcmfaW9dNfOlV7ur19VkI0ZzaY+d4EJnj1URNzZQ
-qWc68P9sc1D2nnIuVExqMlIJ5g8fyFZYMbgOSwrri64UfQ3+g30OtqJALgakgKek4I19Dw9SyH7z
-HUdbD9XQmbze2qiYqeE516chwdG7hEZ0X8aeFe9apBA8i2Ppzj4HJ2pLEFj4A97wep7/9RzzdRvu
-6BHvh+aBc9ZTrx/V63wOxsZvH0UbDnww0FMYEz6DqfDcK+N11VfB5xLlLk2S3b3DFaVnYKLWSozM
-HBg8U9ZTi9pRf6ipHScZq4upCP63+ihKb/+P/v3/H/4//q+VDz5Ss/PeXmPyXj/cX/8Xn/qvGjX+
-blt4K8bY5QXcbDFzrM7J0q7H0Uou5sKK7LiSQTufR2myPY2uiXn5ardL2nzVTyU4DN1EP38abe/S
-7KYy3gzcpHwaJW3Xfu+k0goH1ySN9nHbPVegfD9Wg2XyjEZR220+m3he4vkRfe7wfGvgeTHoJI9j
-OWw71rmeatr8202S457PhxqeZ6XvK96wX7Td2a2eSm3xzd6Y8u/zEl+Q8ge8pocfGK+xAP00ylre
-ZTZMk+Axb+7MZ8OKtHu91g7Vjv+iACnS/o8UK/23vS9/kVR7FN0/fqy/J8ngPK468Vf4Ic1rRZL7
-pO2Lc0hZEr8GQrmMO75YB9gFrdmBqt0O8Lq+p6dhmifW4JeARdNtuhC3sQRs0Kvwgm4bVqZOp3yu
-N325btKhOA0+pzU8xxyTYpuqupiDh1Svi5rro12qeI7Vs9mBc3f/aOD962317+crn0tOo4E/pPkf
-4Lk6U4Lfj1oD3uOWHr952ouM281Q9G3aFu8ENS9zvwmlfdobH9oyDaa+YXvrgiLUbPK/pKBW+kdD
-VVicCb5A0/zawL+cR92Jd2CrXHMPEuqrHlyZqBq72vlqir+ddRPDPGRDz7NGsN/zYSc0yvsPx3On
-7k0CrdP2jft2G3u2uTxJcPc78KGPVccrWeYyluBbawAEBJvMM6P9XIKmWUuMzeoJhT5ZLyR4N+u+
-sQ7eM88w4ECtPKPGZppN7BlRfyarSrkWsrkm9sw6Xg+aTh0GIdwOPWsC94Pfn/C5zectDNBbCX84
-rbc+VjQ6SGDXm8JmnMjzGkUzjm8Ye+A5bVoGybcN5a+UF03tXv3oMqmpGjEe1f81k6r2JTBpW9Xs
-l7RbbRPKZc4Zf8cdQFrT5bCnVS8x3CP7Rc8noMbttOvD5rE1ZdaAE9HzAe8eLA52pvszmAYLlvNm
-sBO7MY3zeZlyOXG8370GoB0vdqGYFXa5LFf4vpZdmnFKYQXu6PxnIFoQDBI5HD/bYjXZyTsY+Yns
-D/uqWLPDh3odX3j+dMRpbXw2Bo/gwMcVFv9Or+LdKvVQFsFHVfRoysrsSp1FhKo88AQm7nrg+tM6
-nUgJJOYspiZ878puEIFrzYskwXc7NKx9VnW0hglPY+s3/cRKrXP0UgxKrsPyf9X1B3udt0Forr04
-JumsjWWcqkClTZeznFalnEshkucrgNRx2mVbwZARU5K01mvzAt/UyBsvtPkHxGoLphFjwoTRIfnE
-DsFUohv7DRzLt1Yi4S7LxDx7PVDoNknkctNjcZbvGQvIF6Fck6MhJXe5Ude6rxJ5PAwojti6QhEY
-M5D4/FMVs3n7Ek9j59BiiwVVjMcRPssTTNZfvO8k/XIb4n7P4UJ+/Dzq8jxcq+Ke1++JDOZ9R4x6
-YyjaTKAX4s0H25vYPzXolrDCCrnWsxqAodufjp+Zhw9H0xrXlUjU2J8X/51iAMlz66R5l2wJpuzg
-q07luq3GZyXpuocXoyxhYwY2eFyw3YT9VSXX4sw1jSSNtx87jobbi4ZthLIkk1SMz7l4Gw9nFD/O
-meinZ0O8Zvzly2j57Uh5/JiJ+zx8ijSm31V5jt++xX2fYy/d9Wgi5cahB4qsqr40Zt9DSWt9bHu2
-LX0mGmzOTrJptymu/v4Nko3XkaTj/kDcW/QVsgdtgi8c/bDNK/QlenKiRbcH5qlOn6GkjOe5N5bl
-Hi2IDRRJJJb5tle6XdkCMO3UpcdHY2GBolLKO7SOk45k1h5noN3mt9lLMfjX6r8NvibV8NtPo281
-Mg3eW0u1smw5Qu1UNURxrVyWPQ72G4L/Zmy9/yBF2abINNANPPPByYKzYDCRSr2/FbdyrCYy3Y2K
-OLs2qOwSaUzW2NZ4PwHJ2Pv/Nnnbyb2y/hLnPH0XLRu+VeExGj1G7L1E3mfvC3nWRmOQ9AwmrM42
-ERu4GJxl7Y/BMTyl5MvEmXztvhL54hseX6whbd5bRT7YC5wTxMQ4MhV9dkSfa+CPIePXYB6DFeIH
-KAa7Tq7FBtzp9cxeVJDU3LNXlRRlryo7N4cTTbP2ZfEvyxLcFcdZPdJ/NMeGdF1E3pO7BN3YO8OV
-Up0hoX7sCycPVjn0TVOzEmGaoyqHuq0rUKXf+IHbdstRw332s+zLPnOTrGhbcCRLxWGfT7BjT9vw
-XuQvNreGA5I03sWrdUZkGtdgNgtMY0yf+MKKOxTbYxt/ngzXkp0k4+UaJJ99JJo+erTl9vX5jje1
-3+CgGx5rBrI9ntlnlo3e8Hpl2hBnNii9cUIYSx2SBQeOHGkRnvAe7VVNUz1pzLIwAeODut7MZRyW
-XGtP+1ClHy0cSXmXQik1+xzWCCZVJC004X3Vk8w5Mogcr8D7bCtcKIoW/cfJKTs43uUT1oktZb5+
-gjGAzC9AUqgvSXd9YKoo45lxdticzTrPPTSZk3eSsBPkFEexWM62K1qvAkO3vVkwHovjj2gfHKew
-up4MeU6mFVDop/TuSy2ogvfdwUW0YS1W7UKwTst7Bc8NAJ3NY45tXb4scb46IOHnagdF415SUMS/
-4wfZvEgHvjiCu+7CXHoO2ME/6ol0doeMhVifKrvqk4LQ1UZ78MMSJMCt4Qmsad96LH0tgwmGwQDE
-qY/mom2rTRqLLZio4XLOHoc1muyuBUl1RVIam4wT8z5Z/sXxl451vQUF03Kgp/s0FzWZQ8KS9F4a
-hZl3YUPe5dyAGj1BMYBr27AT7PY5LrCMygGAwJ11dGimKgx8ms3ZOLkrY4EPiwXbrLsLQpzLJMIq
-dPte5V7WIgsAM2mtoQJsr8WiflYrqzbFkn1rMUXfvvlyrnQAS73FF7h4kfkyi4EYnsbVKT5w1Tth
-TkItm6Z+Pj3SWUVNfL55hTV7zjN5npod6GoTrBYkzMnVHjdwooEjqm3ALonuPsTtpiU2IT05D9OA
-5vIsto5EhDDO6XqB+frG8RkHcAqYilwa9BJam6yQY33fTzIvyqAY3C/3qZre254XnGJp/wSe6A/2
-vMUcDtSq9NgFyHmZl0/mneYzaLXLDis0IzXiew3q1QY4o+t2m4llfUHi5lfY68O1URdrse3/NrLd
-EnzVEXKv877i2eUE6zRpQBdvmV4L7xZ4pD3At1bX5eJD1lKHWKZm6QiuTS51qcy8J5yQn7dEmpuy
-IWX7yxTnZ/nla8lgXZXr4fNT7HMVJGtsfyait8AETtPHc1y5Fkll73jbskyy+aqnuN82HNL1lb3q
-KyY/vLrvucAZs5NSszuwt2pCqGftwR8XdsW7p6rDDvw31VboK2sEEZ6B6/TbyA9dr7c8S1ezV6In
-I7x++0pcWXz9FG2FXkxjMz+AidIIesE5f8L6td7f+CUl/EB6gBw7UzCBFvR91fnBPgn/xmmjrHJQ
-hop9EuJz2qjOHL8Rt9pgoulbCINfJtf21GAOqD/TC9t5PbYWc6ZqzEZL+7b4hGhk4Jn3yTphp+bH
-qiCM6WogcfN7i7XtwGQbdt/m/xYsZ36bPQ3o2iUQyPgQhr81fA4AROeHZzytsqqxouq9EjmeaxEY
-Zz0FuG4pHJ7VAV6mOO7tHNapEPy5Iim49K8+RRzqQAw814GOat5Mks3Nypx7jbVm7z9QrekYJL7+
-ULVaYNg0Zqng5TMqOjePmz47QfH93mwPOf7owlzeThXmJNS/6jfkeL6DSTIvv9n2OFvURT+fIWYB
-s6mtWd8QK/7l6t39DABxBtbWnGVa1PKY7fk3y4QBkfoBdliuwxt1K08sdXqosO3BUS3g/GGdiagc
-cSwYE24tYa2e4z6+YDybhRCLWczyV5BowbGz+wcIZ3fmAABG45xXzYjN2TzaSqB17/sqxwV3ymSi
-Lvseh0wHc4pPesCqPRqfUs51UJUw8Jc9uLLzzqzM4W4ZrtUOu9LdsgCsuoLTlZO0QpLef/Dd8QGq
-1T7AEl6O+Lx1YkmUZYIZxwtfMe2Qlf7MzLEEz2U9l9Yz4MBvNZUxZ4U/uJbz/Fnuub+eAEuPV3gC
-43QdvqocDM4udiH3Udoq5JLWKeQYgIVUzBEUw4oDoKYhXKHy2ITx6UpHzcEtaqi8y3JaHFmpbIxw
-hl9JzZdTcl6wfWhZTBrUch1Q7+AHlxPA1t3ef1XTGWufg3rrkBB8i4ynXbqvbKadf71DtR6+SW14
-OfiZL8oxjQ9bS+FL1VWNAEtljDkAfle/pEmW95bOh550a0xMuJwqFx/oGB6YLjsNOAt7z47rH/Yb
-b1S37ZBF1Sfg7I8R59yegazc9reFD1kwUccjONOen++i6bIHmH5CKZfs1uaMg9E4hnZXhu+0bMFz
-bQ9gdB+pDS6feWtWj1x8DjIwxPXGBieSQZMFa5DUOPU5y7gGks5WnHPbOkCH1McJrNuajcQRfS3l
-zK3CdMc+xkC870cJrsjpNgWIW8xr4LcM+nC7Bky1TNOg/zsHADhgQW6zQRQ5pYmJANy1Jvnlwu5a
-9zQi6lxxNnwF3qGTNdi3yAsD2J9seOUT67ePq5R5qGuiRg+XVJ9iqDozi+bW3jdLb2CN7Cvl7rLp
-qAZmZb14HwTHhPZmULXPQxazYfoJV6UN0ThvP4BgpicOaquzm5cOuGk2OJGs3uINCTBh1vT0VN24
-8HfXYQpQVjfB5jUWWIdh2oYHb4LE71pDtf8CJzf4gUEDS1Ptwaa5fnBUMCBREA4YEehD2Ftf0MV7
-tv9aDbgqWq8G43PYUIGf3racN9LgFR9AGSX7VAZoS7vsv9tghW7DvHEGFs6sQnfSs642MNYeXGld
-v1iVzX6UZKiYkgnqFXOTRWXLbOLJio1rxvToctrkpC1d1ds6jdTY2ViKUcRzVimyQ5r10uys5Bc6
-6RS6OX4yFPic+NCaFfjalofjb7FVCiTGQVodEwtme++VY96dZgNcnI5UO7Bq/1Wv5+3Aw0xsCzZS
-u496LBjaQVfb5w7/MMQf4n1GWfnEB479LmFJBnN3cgHyLj7E5LKv7vg6fuD+jX3F++GueP3YwwJu
-nObsTE1Q8NjpcOwdKOY0PwGTbfYn5/3LF7bTDeLSGNaDMQpt2WVlKVvKHNUp0lMJ7Q2nyqn+YjZQ
-Fa2jFYv10+Ox6rD+bS297/90WCce/JN5fhuDeiaJF2q48p+Oa9WYsXi1YOeTeLMu/ug8TdjXmHV1
-F5dTF+5H4GqHTfC96ziEogBqdJoWUOZlDk11Pe45HnjzgWeGqU77Kh10U39RcD/k2O43PndL2Hi0
-hdm3FARqccD1ej1YcCL3Tryn02DcalsV3WBFiCd4fbUGCMzqJ3BtbUpIky8IsidRDbrdznirvTeY
-qXYjxYTRn6qIME+IY8dp9HpD0a67Lho1XA68zrmQpTdQBKr3dDvn2NkTFQFNsad6WSd5CTvLmYv+
-5d9eV9XNO1HDIFn7uFILGpQ4DTJj/dXVZsWZD5RYZjW7da70oeqaYIpJuAUkMqacy5PA3voLeIvl
-WnkG/Xllw/P8eyIZNg8zcPiErzR/X+D5itetez2R/gqKpRyxB6Wr4fvGm3Iopcr0BoN//Jn6sozG
-wMGEud6Fz90l3M9MX4/F/TnXQ20/wkGWTxVOeW2G+Jon4f+SDc9Gn7W5ZVXONFZMpWp5Vb8yKfjX
-POy8AXpWOr36g7t5SzdbviszdvcQiBeKgKOHc5JTEbiq9icnadEWaLx6zqf5ERmv72PXvadazpY2
-AUFrA8fgsOeOa3uQiKwo3RmAdnYs0z5XAMpG4S6Gged9PJfuiFersEHhbIGpPo7AVLvYpD98BIqM
-389wxlIHxsRbfKgeuZDt5QtxVyw6lBNgsW1x+KNfZXq3XHLBBC6LQbz4Exjr65sd1O+OpLXrWuxm
-B5D7eKqwhmrFpqUaiyCyhrrGZfg7sTsn6aaohvqrp7wgsWqk3CprlTfPKq4es2RupBqSgbfzprrf
-fmP2mC+LD7wGaOcd13+OSFUhqi9ssiD2g9VRAxj8S3SAGI6vA9jr7xE7haGr3Q5Lnvxp6alGkPps
-F8eZxDdLlcKy89Jn6U0F6szjPGsJWTFusJI070H32YqZsbZW1BTZ7g4Q/DbsJVp5P8lA8ho+OqQn
-UbG6hLUZxZYTvNMUv12q1Bsb8KfbgtPysxnC2zuxGLyBbbhPjp5e3muKa/3XmPjf/uJ/k9QtelM3
-/xpcsFBd+GBKMK26KwgUBVcrRJC95tDnYvA3SVUTe71o4zeKNn6WV7UAGJ0hUKr1xJus6Rtw9p2o
-1OXYdwljt+jYdlTXvqJQontFvXVJE9XUrgquPZ/tuz5L0FMwne3eWfbMYl3V5G65LL1PJrA+8bLi
-a/0lUOPRqcGdjae2Dxu6gLfp6mWGT8DVpq2xPbgOPXGp+hw4xrumap0V3N99CTjYfcDoypJlkUZr
-A6bJTNUjPvslWd6wvFMkTv7RBP9XA3Qhx35unYoB2sUIcp96IFelST71vfR3V3whFvzCkSqLbMFu
-eBprd9pbXlZwzljYiT8eR6zh85Lha5K+zkH6bITTElj9FwXDyWtMQEFR//V6VnLJxWryvv9njoC8
-5ggkvEtAt7WF6OHQFpet+Jpp+Yacu5EBEr9xNnbaIlpPepwZlIW8LMGANZtuIfu3Bs7l58mSZU4M
-EJaCuylQbUk6Ggdgj47+a7SC6h+eqXbgy/DPYPw/JGYGcpZzLQtLFEpVmKtoLd39mTNAPRCsClVa
-fL/quJ6UFCJQA784Nd0gWHZ0yviNhZ1j9lYlcY2qTnVQG17CfmIw4SqCqxItnryLYMHEFuNaqsbe
-yecM7MxiuLLi6mIOgZnPJYjURLL8jKQgec85i9au4A0DF+7nNYg49KMliZve/VhSR8eRLDrwNHS9
-M+H9EzP6XnVf/CU8hVPZxMFvowmb8E4cVhFggVlvxx511aGteGpeUncHqBZtVXv7r9EN/7re4Zcr
-E9XFpwCBmxSDD6gHfpvYX3Kfq9b5yxxmtwqOEIJOXU0k57Dh2UzqQ3FbldureVVLQMJV1mCbvl4o
-Au3O+yFAYileV2370RWqNm/jDxYLVhPDrpicBq11jTbrtZnlq1zx3It4JM+SE0rXgS4+B3BNyxmQ
-o/eZ4Qtbi1CDrm/sQ81ZfQ7lGt1+xFk9/FA+VOpFd9diNd/efOnvylW2yLKLoB6y4blB4N4a/dpr
-MuktPRZXeqjn0j8nIRBTHf8MiaF1WuUtYqdOoQiKCyleiuCfkxGU7t796oWLOkJWvP0oqbFx/Mvg
-C/71sTRR7bxhMQcg5n0lDrm26BmnNTH1JfuZElddYAHPIuUU7atWYY/RLRQjcxYwYSz62nEIl8Ee
-cq3LAu4wtvy8FfDeC5+i17e8qcwAk5b6XaUCmttQ2w4ejhwrnUCs23dNtMno3ZCo0uE4o6gVaiZv
-ANRN+r9pxpvoHlOqWr3+O11DjZVXqnSRN8VPiltTirkC9p95I8RcmgLytz/DJoxW9c/AEf8f4zb+
-Vq2bP1IwLBRP8TxXbfwcJMOZ58/TAXKdVE9FF6DDgSQlrcumuXhT5v0Q7E+6SUf1lFMX+4zUtW+F
-AVe6Ob+CI8kBQahuPbFeA0ty3azuj0jsRGtaAAyr+8SVsvCahHFQgXX62o95p0ip6bPdKJN4/HkS
-qzKBIvia76HHLQ680S44U+fC5n1nTDns5G36qjd1WsztyUna1Y9/BpgMX+M8/r7NMMxVraE6uNmp
-yUlGs38BgoKk9X+RVM2COPwOs1CjHci12fKSt3zDG/wBFt1FlWJwASCTVVBM3d0nPeFMQIP3wrgF
-QjCL7pwCU+W61iv6l/56dvh6TuIdZ75o5Fr9Hl8FzqP4XmqJI7MFFIe9cYeJ1uY9hlur1RH3q9z3
-tWjCypdkfGBcahJDjC5svmnTVU4rbMRIp1VybU+NRvq1Lkq1Lv661uXPNIxctb58r0IPHJeqQ0xd
-TNP+1QMlRXMl+NscUUhxhWUu+PmkBDUrQnUR5HMDWNh571XoYE8gx3rsFHKf8eYP2/TYvtT+hiql
-qrV0l3cDVS/qddVCTlztswlOTdovmt4Ia5MH/piPWAniLb/AoO6FZ+Dd1S0oT8fXTpYMAaSgWnPF
-0NRVJwi7iVmIrQ04zv9UYQb9kAJz2YcWjnQOxwEU5Q0azo0V5Z3go3DIXXWfUz5eY5ZP7J78814X
-289vHX1N0/gzaSEfOmPX2/kMtgIA5PNGtn/LPawTveaCpHM1ofumSleTYhSD6kV1Trwv5wZv0ltS
-86iQdi7nd05JiqZ4vRLBJOUDSRKGl0HSGKo0wg7DwR1HUl7A17/aOKJFr0SDni0YZrcZj+5B9+rl
-Nt+gsW1LxfkJENx7dhGzetQgJRas10839mDNBlrilhM8+7OoBmvVAI3Hqwzm1fpYc94mEIp7u1IP
-MDeTfW2U9WKEvvuRO19/Jg/lc3xeHVo3BQjmOUlFfq2T/wIE9/D3Yhr1Ot4fOvNfVdotxnmEvxSl
-HQlLarIBBxiqGvq8wdmmC3l9Z4OAu5Hfzk32K+1529Z9uiiu3hkP++Bi/fqyZvGOZUOmx7uD6Isl
-F/a3O0FYzHpKUjUbyleehJqOYSiuJkjz2cxKrpUWi/RX9x0AwYKT+L85G6K35AgX3ZVQSzbjIbyi
-PeR0PqSrE7P4bREzv/J1o+9ltul7cWCnr7p5VZ+jkvNFKeda/6/7ndQopKIJ7jUbwngNhcsBAS+m
-yYM0IKlRjFYqSOr/k6RX1mNzLlDQMl9F/CzqL8ndoT7imWZXNk9zVjXrq0kyMkVQ77KfGPrRfFgT
-8axPOmNnnTkGdQSckOI4wrZCpuJ93hYKJ0iN24qpaq2XKlaeRtE6WvLYSZngjDiHx4rwKa9Mnhqz
-G8hY9LHuwYNl5Z05vOqD3vE1b15dyOk4gmehnaeJPNII6KgzeC+u8nFz30vNFykwV/s1aqmYoFJV
-chz+IWmW95qGr0EEHLtzP6S/zpoaOpPfw6aCr8nfJPX+Jmnyaju8sy4+uaeh1I7HWGzLwpscS02d
-Y6dO3m2bkaSOA18px1iAtf7v82ski/cnIsD/ZnMYp9Q5/EEjJ+lvxICeB56HnPfK/k1OPIscqIjS
-oVcncQ42SzA91c8EBu45aaJl61lb4vP+IU7dn4eaawIl3G9emc0X4DwtBRbVXLv3GmungqV5X+JS
-UchWdwmFf1mrfISL6ltMjLx1s3vhpSSL8zX5cytZCPOnSMporc62g+DKBeYktV7tRNaV7UU71clJ
-rz04VCUYNj5Fa30zs+Yydk6qco5fARBKhTPGP6j7MnOYqzAXPIU4v5YlnxgxLsPEXC94drMvRfLk
-BSDiMgeFayHHIwxdAFQAR1nrABiORhLLmWMdNOr2EJ6H166V7FBbHwDSjtNhLE6Lw+TFnCzked9+
-QF9c8F3L8mTH+5YarxFpZWuYDwIklyrMVS1I6vyZitMlAMhTBnozel1QNWekEBCJ0zEuxYw1w1UX
-QN30+B/WSd1cl23ztj8m2dijBkOSSP+CX91mbgeOahPH3w8/2PnBqhsjT8yTImFi5/9NqsV56Y7E
-wFxShBB8Dgpy+IZB1lvIvuGnYtMgaEtm6rKrul1Q9aDn/z9J4RR0wZTjDObP5OQ6j4OA2TCdidml
-581bOLQ0xvnGrYUmdu9HC7X0NN5J6e6x8YhMKW92lEnlNuMK6xzIrmYtrVqj1wRRePyvpElO0rNq
-I3wNHGFXfd51/+qwPrPD+h6leTycGO139FLp96q64KOiOq7Z+8LxGz0GQ7MTm9hdfHVc//oU69mr
-+VowydpiWGdopmig5m8p1Rnng4doYMJMnIBMGZviy3/8VzqenDcp95ODeJcxDnZcvmSiP4Ormk7V
-lqSpd8QO3uaJdt9MgKGM81XstA3GOBisspEIcr3buIBeBATJAnreGWQ4kgYB8XN2csTZzXBmn6bh
-yIOXU7vOqkR8l9Kf7VBDG4N8FENUTK3JFpGooMq/ptjEfw2z4OVERKXHWXFLWTEKEao1LKzVb/cP
-7L3qKFN3/5BLM/YhCkcbaUHWE/tn24GYjd4Xkl6ajMf8gIHT+2lSjL1zOMvpYkErGquFJ1p9yZtS
-dDBptphfxLkvtwA70dQQ/Qq05OiG7nu3CRDJ8fzhil2blB6h9jhfIznXn0dxW0d4d2Un+L0Rj1ze
-jGeJXE50fSNGazVP6vjuHbhaZnBNhsdJJGa9D3f2uBr4mssJaFlYa4i7Sza+LJWbfz12FCDwcz1Q
-Ui3er1FIf0Yj5Ve9z/4iqZqtSOs0zlMGvKWspQbp7n9vK1Q95L/DolxzoXpdPdW5yaudOkCd90VN
-nG+tNErggBPz73kTZ49IT6yFwSb2R6EI8lvNtLYjcIPwPHre4LBHzQ304XbPm+yAucxbuyluDc9a
-uos4LyQz/ubi9GLPQdHoWNQc5HUgXksA8rr3VlEC4rb2B19qF+s1mSou00HgoALTbqoRQYAt/W01
-xBGcPHB9Z+TLJpvysyl7zrs7NXfPLwBBMU5LTVhR80aKm+nykSuzPyQlhpoP1MCR5HfszvlfE8jO
-bCWNXyi1VzOUtWKidclSnXCGRaxXog37j0zOBzMS66dXE20/3dWl5HR05t+I6eF+LkgiV3n8bA+G
-e3qKNjC6/ihN/qIbZzMlIPkig5s0gAkKxpuXouBAR/teA5tXnDu4/lZtiHV4jBNtMKtUi6FGhlMC
-195Nj+OszmUFPnDExL0KQWjbbMuLNAd1eZ5W36JzcqE3u61CGbsCXT7sPOmjmbyLvjX+vY1QMaWa
-3bT4Q1E1vmP6Gt+RTzISY7xP8qvqyOVUBJfXlZXMPYaFJ0BFsNLYKrq5s9pdtYoSmsJVpeXGT99q
-n7zswOj5mj7fOnL43A/Eq+0CAP+bTtSaMaThll7UM5bJuzjH6eZ1tWzIgHYGCmidcbkts/Tawh8D
-PdSeO8it1WUDa/VgJlqwrDDAA/Pnpvol0b5G2UKO0TvO+Jid1UAwXg8RHcS2G8swnywMT2JSVkNi
-WFR/zsSI9ltI8M809M6cTjTVQIVKAvDuJZWEk4m0HxzJ6PCbwL68hkO5usJcfw2HyieijHKKMg5W
-L24rzIC5qAjmvK6QsJVjctgTHr2mRa7z7ly27w40pQjo+MHjd293S9yuDpJq80HI8Vk48/cRAEHw
-gGehxQcO/lunSTExJZ8GY154/+KFuFqVrsaceKIRkB2Ot5Hob+s3H3KNtT8vYBJrcx4Cde6MWKJJ
-c4bT7j7DXy52xAu/APrqMefiKq7vudeQU+derB4x5aCCPG7neBfvaXMq+3BXwYY7w4vok7mEXmTg
-uxZeAq42RhzNkBt4ktRRXGqoBDWXBWulMFWYD5nhDdAqMcZgLEgaOqN9PpSmGL3k/I7fKhXNq+Ev
-bO0p2LrnwFDeZwzYygEMZT0BOnfros9XFgsBmqFmBns1bhrmbm5CwowK+S38lXZ15+at+aqVFNMN
-68XdBf576e5r3ekoKub0fPRgmCL9VtwmqMnRhJUPju08d/jvf57Te5KrDzEH+21eUR8CiHx48oQm
-bRkCcuuNWxOOxofpexcDkLq0uFcd0TNwhwQ6RwB4d17IuFTDHNVoBupWZ55nVyMprNlYeQ65LuYA
-kp99aGiVfGj6RN1YyWtL56oy5gw+ytuBVct4jRBrV2KbvdKtasSZccl4YSNrRGR3YKrPSDR9MRxK
-UmduO7OdEMgLiMW7csqcU4w+DKlgAXl6Pig2evxe9/BvCn3YHCi/rXMGm/pwQq5W6MJeZT8Q9Poy
-0Sp7sy732aUJ3QuIoV3WOkvcnVkxRNdSc4BU5kxFcw3DdWCpOxavDfcTrfroRjLnKJ58qqwKmhs3
-ndnagNbJMdR4aDv8nZGmyiaOs2JAWD4ciuOxpLBWs7anBoZBERzoGVxiXlt6VHNyQXLjojqy85mp
-vxNRFEWfFWYEAk7H8IcMKZTNRCxntQNJPw1xVjH7Dr0e3EuvBuM/tsJ/DI8yuGPdxStX0+LAr2Dn
-y5QX4FaW8DycVj8MtV04jsQL5Pb3QDFNFgQIWiln3gy/EuFXJuMMfpnZVXWYejGn2HKBy3PVmuce
-1b3lTPN4cAcTWW+qAHGLOVDCsFn2ta3ebQMZ7vocfsFUoWGriSrBn6lzmcrC/GPwXq4Isp//0d63
-N7V1Zfn+r09xqu0pSVcgCQRI8lTmDg8/iMEohhjbmVRGoCMQCEnoBWjKU9iWPcQmFZwYGzvYgztO
-TDLuaWKTNp6251Zlvkn/iY6q7ke4a6299zn7vATY6e47VePucqxz9tlnn7XXXu/92wYC2aiOQMbx
-t0pLDNof4TUEIOcUQ06Y4fgfNcJCDiexbvPyJTzEBEtj4yNYDFwFyZWZ90ylQ6N4kAx4AtBBNVmi
-s+qrHLc2iiQl7cKBG/HP5BI0X0wCD8TmqyAVp8OTOnYdYgWIiAB6FgzTHGFr01VwXxPg6ga6coOw
-jgv5c4ugL+Nl2jqCJxFT+hZJGqWMOWXUKTapznScwb2DhVD8w/hwNbD48QJw+cSHGBcrkeSj44Zx
-WNXZMkXyKH6NFDR8K4SzBIPBY4I0Y2fXxjo+xLjXHBYTpYvDKAiww555hpzAAUpG6EzN3ALaWCXc
-PQbLKDR/6SMkMaIyJcYwykNIWSGEfQoVEWegowu1HYheT/xsAV0V3BwTYDkEBPgC54unX7mZgKrt
-o2pxLLTQszQVio0U8wLWjjLitU5KMVAKAZmS4t/gGBRx3mqgGEcRNYcg0qoUD69h5UuUMuSEGFbF
-qEyMAMEuX57EM0RAe41MLJ0JVedKeJQO4lnHuotkVWISZK5C4Iz4wgTK6klKDRZyPMjCzFqOl3mB
-i1qkcNzDBAPMQakKcwT+ZwrphMBAEY73gZhphPkSI+xEtSjAoMCfx4LvmZFQaG4Et1B0TSY4iQl3
-Ph47hwAkOMpR9Gl7ehAqjoyCSI9HD7LQWfMUdOmKgW+0FB0vgG82C5Kr3I04jCHdMQiEElG+rqus
-KAGt0vQMrnt05oq1ItpYiSSvnOlBQO5ACNO9RfCdEdce805YbRQ4e+kicK3afyYUzg/jCc+DcwiJ
-x1BqCIAEiwa7i1RYAi+sLXVSsTAFXye5+0qlrYE4BVm4qJ3gxxczbdZZAIqO9JcQhc6DKIYcgaxs
-nAQ7IWwsAgqKpTCWhPbA/EmwqXrmTyH0MPpRGSwKjHaijZ7GiY6UO9KhzuI4CI5zmW5SQFXOdGks
-nZ5BJMLueBq9RQbZbvlzZho6SOYjQJdhPOU7gqHBKCa2gGQVLntnioNDoEbw8IKlvvPgGnenyMOb
-xxOdETYemRTmHCg2g3EKdWpgCMT4BdANQzMeRKeKnzuD332aStgRenAC0ZjxRDT4TbIWubJCzlY+
-oQddLFxLBgL8FscXUzHRVHFSGASgitMCpoewmzjWIXItAXghWhU7cHke0csS6VmESiqD9poCjRCI
-BxCZaAExTqNx0DZD5W7cu4BVDzx+jVjI8/CFKXQ5w/nLHwK3pMKoDsHmC6ghSnyh75QvnsHY68dl
-eHXPuTTmCVB2Y/q2WulJMK6NT1SwtBohkyemBxDZJo1Vjci1IAcwvYuJsyIi8ecKp4uhnkuXQBmM
-ZFPVwMzFpRpGjXCL4zgdSR1D7USg5rVZCoowOKt5/Sgdir5SPJufWY1mrmpECPAMa6bNJnIkB6Jn
-uRxQ56uRAEdCqnLYHjpwOaROIB5Y3oNcG01hSmAIXZEIZk0WsZL0UmwB6zbCeP8c3K/U8MCB8XlE
-jevASpbEPOfEDqoJKJRHQoFTAXCVJ0s4xyGseKsuRCnBDeuYMh09s+OJ0MxsB3B1fORMEgmNggSz
-MAy1u3YRkxbzsCzAhL4A/sgpUA61TsQuTo1Ch2d6YV0Wsh/jMWmlDoQaBgU/kBqYCZU6PgLu6B7o
-DQW6pxHBKZTDkrzCEvIQatcRfD4y7Smlxdk9WERAWRh+WpF62YCjJFkrQoVYQ3AWDP/FWlrH4Yvz
-Y8IZ1+Ip4AyFLlsV2IwjZHPlFxFeK0YYbIgoVlURaymKy0rNnRWYatggHsVTeEYXsdo4NoKeRggG
-2LkI7mYl+zEe3YOxqRwyIZ2CEhjBypiZBA6gDGZsTwEoFu/MphOhShXs7vhQJ5oleU8SZHEBt0TE
-wEEPVM6PJkIfTvQPhLryHy3igVB49l4+exG4eokCcYtYJzIcCRUvxUuhHnV6pho4V56ohT4aSsyF
-YjNzGB+MIbbiSHWY9LVAIkwFFkSqD1OHHp7YomPPGLRhUggC5t+mOrO1NAiSD2tAUrTJevKhhMA8
-rclcy6EOR2OEWEanhCf4EdaReQbsF9Ex27AuE5wzfCA3RLKZAOfAU0heuIQF3LgzZGEQJvLsqRQd
-n4S4Ah/jCVcXknikFlCokj+F9akg6QJLGH0bxurizotTs6HAOB4a1lGOIMU68RiYcUxszMNXejrx
-rNHYqeyZamh8CsWqirh4ZHiDAw4W7EgoFaphXDk+15lAzQsvCQ+cws1CuI13NlXEwqWlTqx6GKZw
-M0xJFZOjMTLsz2FxESvb4FUXhKHqYTXvuRipL6z4vlyL9ZRSncCl7FjwRI1Q4kJlwk5kXEvIgWcJ
-VBVPYu9G+5Agz8i9DXDsxD4iOUGk6ViKyCPxnkmsESAI0toEqMPuhS6sED8LyyKzkMLdPuEcEH92
-CbRIGMyOjqUC6tsl1McT8LXd5YsRPM5uBORn6jTtEENjIXEZcfQQMbQTJVUKT7McHQQjcOjy+ZlQ
-dKgPMwBVTwc0QC6lB7pqyVgoVloAY2Q6Bf5t7GIpkA5MdKWLoWR5IBZa6scqxXIEk+mhoXFiGtAb
-GPsEGyzM0al45UtGNXYNYHVyhmExkkHR3ekBUZkaocPsIwx1jg4BI8y1gARFOE12M5m1ZzsN3L2i
-4OKsnksUcJUC1pY5a4TDR6I3gBqlmvYgTF04WQv1XD7/USj2YQZ4/eL0SZQ0xWEiGSj0SBQj7MkO
-4Nrzo3TsGQiWYUyCREu4UZeBN57FerAkDChaHQSmnMDKVlgleNhBLMRQ6wK1ancifhIkXshzOTUT
-D/VEEd//Yhc4b7OBM9FQVzoVSoB/ApxyaZLynB0RTHKcQz8NYyJREoVdaPKco6yKIWp57jCXiOJZ
-9uD0DVw6BzIn/lEaAcfGgKJzoHjTnvlEBEiKdjDhXeI+BkIMC1V0GDs8+l3g8M2UQ/yMEI5/SbKY
-/F/i4hxWQRD8pYp7LiOFpSr7HYiHYArmI+CrVeYuoHYqn8UCr3INSTKMHWJoBmR3CE+BQDxrPGqW
-mIihQxJWIn8BltQxjHLC18TnA4Ec4mMuYF0d2lxj8YuBUAdYj+nAR91A0ctxMCw7znwMzBUfCici
-oXM4yo7iWbBIFmOVi6GJ8kA4FK6eioNXFI4TigL6xymDa+dYnWa6htuJAljGsQiGepwO6Y71hkZq
-wxfTkUlMdAHTIoZqnpiWdoZQFoajwpFg0JECp4iLCSmQojQGnubISDcncYBhJ1JiDM1gQugGT2OI
-qz94PiRIXqpV9SngsprYHrUJHm7AH4gNcDRJjuJKrgs53NJvlEQ1PEkbTLkxsPSGMqHOqgpMWoqC
-1zGlTgBJc5NA0cud6WjoQupiPFRLoDn7YWca49WhmWmwMNAXn+w+dzHUXUl8SF9IsLM1Xq8VYdXF
-4IqD9hon/OpsNMDhKOO91Uh3bGoCbbYkiFbk8ql5kguo7QJCLgBFCd6S8Dk9DLUViwhOL+hczAA6
-KSBugadkRQeE9syZLK0Ddg4KijEmJHWIiTRuNhMFKVSJuUsPywuxDhlgJ72A41tWuSvD4CtpWQRw
-4kMLoKl6ewK1UEadCYTiM13AtcM9wKQXUsBo4cR53K0ertZC3ekzpVBgrIo54BjuMAwUcS9N1lMJ
-8eApVajV6IyPzuRAnOqzsCQuVYwH0idPh9K1GJA0HpjiXJsYuHg+UUvlwX8HEkaJpFUOCT5vyAWd
-xNJ+J6QwcvUCcXGaSyIGXznDAmOYoBmPG6iwZzgXc3XH1F8/pwhDCB0hhFA2JaQuES+zNsMgULE/
-xENE9EjCTsRlcpbyRgxQEx1qhN+o4ZxFe8oYwwAzOJYu94QC53sSuVB6ZCwGfiGI1sAonkoWDY3B
-F6bDXWC71Kq5UP5cDl2fPHxVD2ZPgakWWeQPC1kSAao2DpDNFY1Fy+dPMthYRI+kk9gJVqePIRVF
-e0rJXpgS3GE4VUzkUNQGmOfBtBkKBgE1zFBlcVUESpjiRFEc6QnpKLMeci1IFmPVIVUfCYsipoOs
-MlDVgCGbBRMSCRnIKrOjEUE0RhRUSX0y0NaJMYEwOkXvm0D/WJCYTBQyvFFWz9fwJA503qpnVBAR
-C11YxKCeCS2OTJRA8c30kHs7EeoambkEovbDeDp0qQsNisAo1ofh4UOYCgxgrVCgynyv7lg/rvsA
-UtSDcJMGIGeNAXIi3haCtKarhYXLRTDaqCyjCO7N1DxCjCaLwrmTQVrnaQpQuxH+Zj+d+aXjWxO6
-cy0jKAxfrKO2cpTW0W6D5DM8kFbj6hBhaanELsNOURnTBQ0TPMjlCOIapVVCEXky5KNT7D5NKfXv
-YZJoCOtlsLJlntRbHKM8Ax+FemYmu6vxaJg2flPBWWERbSww1AMVSkiTIQ+iNU6pwESN6jK7Jyp4
-FlSUAXwmOEWrPUDiQKgXbDdgWg+eSd2L5wf0nmFcPFL7MM2Q9GMka0dOl8BIm2YkRqY6XeQosAHC
-OK2cNgkGQoFlNhqnwFkC0DYzMeLepjnuLcFJ1zLsKJ6xkA4vbajHJcMiEZipLH9MgTgWNUrrQLz8
-YBtGYsLV7dKroYYQozyACNsg3NOhbPdkNLQYD40jisMC7rojkwYeqOLZQBGcM9BOfGcnnpAxeXmB
-SErQwUNI0j5O0mhgCpi0utArkIQlFNlobxVx9hYGYrF4fBAc5lpHOpKmjDiSmEgazRSB0znUMOLc
-ThWrEeRaA1gXgXbnQ4h7u0DAuoSbizi5ZxfpN94vDsXJ8xDAu8VE3KMj8RoN2ANpgdQL6lIg957F
-EzFA2KeBxJj0wMMRykBiCiNF2IkZyMUCiHcI+hvpRyDf6XIVgX3BgQ+AkZhG7ZSmCzEycRLQASHx
-FnkNPHDtuYuxWLljUBelDiSVYGl1rmUkFqCt+ZMM1DUSjS9MxGOp1BRGfbpr1RpwaRS+aIZjF8Nv
-AuIVSL2Ib41mb1VH6rUi9xJXs98CmJcB+VbO0mEJ7HeEH9DMLJAYIfeOYAfRaSbMa0KfcuTeIovQ
-I5JvWkf2LZC2ocrTGeN3WlAMkyRVLEiLsjwUJU/pfORIMhdByRVZqEYWOjqRZJOnEWJDaCcLzq30
-myMBI86eQH/mOLj8Pn++JHBz4yRIRvLdofSZ8RRYnZ7FQi4GYzkbUjPxpWokXx2uxnuGqkPwO7oU
-4r9xBwDeB8+gOon39d95+B3jvwN0v4Tto/g7Jp7vjtaM3/x54Go1RlDCMWxQ5VDC8BuhgotFATU8
-R78ndCjhOYImZr+7EFqYoIYnivABagA+oLB4eSYeLZ+LhNIT+aE0Z7JqTMdC9sQXEo7Qwcbv/wHc
-/Z8X/7d68QcfeLx/7zmm/N3f/Z0y2D/yWV9Pl3Ly3IBHUY6XJouZQvnE4GQ+1zdXUD5Qjucq2azl
-zmi5qCbnpJvl4pLyT/BfaJbBJ5fKagluf9Kfz4EQK3964sSpYn6uL1lSe7rg4UxuyuczvYruKO1F
-tZBNTqqK9x9K3jbF6/X7WadO7z6nLrSPTMyok2VldKlUVueCgyPBYXUuX1xibVweDY4XM2XVZwy0
-TQm3SeMODqm5qfK025uDiXwpU87kczCEsK0No5l9aAPF5AJ8dbAvU55LFpT23uJUZU7NlYcypbLD
-S6hfGmf7UH5K8Xm1zbq29XtFW69rj3a1txsK/Kfx+z3t2bLSeLLZ+HrzhOJVAtahBMczqfI0XPcu
-Ot09o2ampsv4oVeUyWR5clrMoSsTHHFQinb7aXN126c9u6pt3VH2X+01vn++v7cDd5X9l3Xt5hd+
-Pu7PgicXJ9UC0hXmsFRKTqk0Lg/8dUz5091l+L+i1Z9qrzea69Dv+k/ai43Gv745oQQnkmWl8fJn
-7drzxss95ZdXSjk/C/8PwoTir8bO3eb19eaDu40fdhVvY+MO/F9b2dBe/ODFezCU/Z1lGBO21W5v
-ao/vNO/W8SoM9vE2fzWNQlG0rWXt8XfN9V2lcecuDWdr3ddc/512/aoCxDC6wP8o2uO1xpcPiAb3
-Pvdrj+pKY/sNdAFkeqvd21W0jZ8bt1cat58qf1q+6/Ru/MTvn2v315QmkPjh3eb6D+wBPhxfc3VV
-e/QGqK5o929qm2/wE5G8L/f2d746gVRStJ23yv5/vNGerdHojKl6symuuYyYN8FpGMonU+2j5WRZ
-pTebyYATeW0HKYjvajxbgflvPPucOvv++S+vmldxyn3VaKefPhTGrz1axa+C9kgV7T50tL6K7MEf
-Qv5obG7vv1hV5G8WfAkrCRYhsOV5FcY1Tr88YopebEDv/BOa91b2f9ppXNtoM778l1fyrMPfCoxX
-+2ZVe7Iq2hJLEVWvryiNF8Dk8OwbGmPj2Wrj66c4e407T9jAgvzNJkaT39G4BbO7uQVUw7ftv9xq
-fH+DPeqr9kQYURhJG2swB/Wt5vVH5jnV7iMJtfqmgszfeLECw1Aaz/+o3frZGIOgTmk6XyxPVspI
-nCVcu+lktqTKDcrJYrlSsN03hPgxpRrtonEZpHi8IgZDC40m7udN7fYWXsb5evZY+8Nd+Lo21v7W
-U5j4xvdvm7f2fHOZXCZYKHX4G1/W3UhIRLSRDXoSD8svZvKET7LgENbLJ9V8JvWp7+NCCti1vS9Z
-7s8Xlpgwz6QV38lcqVJU20fVbJpu8C/Wn+P3ewsFlH5+fnMwByI/mc3U1PYBtQTipTDKqdw/nc9M
-qrwZvkBQOWVuZ7zIfaY+mcjns/rQLS8SQ7miqDBdUm/HBEVB7Grrt3TxutX4bo9zE2Oxx89hjeMM
-NK8vo6Te3qPp+HJVPAnLzas9XW68rjfWtr1iXsUkHTj84+ViRdVbGYrCe9iVAWIKWHz/p91GfaWx
-eZW91iu+2yM+FxZ8Kr9QcpCYvlHG2v8gi/lgNjfLFtlv3ETdbxjLgrzb2iNOR1m9vgp0dZjYZKWc
-p/fAlLqtKT6TjAZ8UAYniE9hE3lAH+fBoqm6dnJFVt5m5QzC36Tf2MyC1nna+G6jhdqlPvGD23P5
-sstkt+eLDgRR2pO5lGJ+TPomv18XL5NzKQWnnIuXOqrExheglW6uEe3vvQH+VUAYA8f4Gi93mzd/
-Vjq03RVg0xU/aZDbuixUGFfLikKWZXZ+HcvMqUVHK41zVvBUvjhXClK7Vn0EB3NlcNGTWegsEg6H
-W7btTaU+G8tMzvqMlevWdBSWvc8vNZO/xiStnKSc+NNS2ln6cZZ6ck/uYs0yFqvY0rndqTfTWuL9
-uC0asVx4s9brQvyRfzmvE/Ma0WXk4ZYJ79jvaT2dMER9Ps1y0RCF371RIsjhja+e6pzd+OKulbuZ
-ODzSp+jiXhcBZJUf9G0W21vYTz5tcwV61R7u+Pm9v/r/caDHQeqoh1jU+LdoHhxTF8uouIDvxzLl
-rKrfwFZ9+WJKLY6Wl7LYr/dcPqd69QY0p5In6B1O5irJrNRgOr8wmBtLlmYnkkWTFcbenC8M50tl
-XcwLzimz67gK9bbDYADNgenRl1+0dzScXHS/2YvLazKZVYfzKYeP6EtOzvbns3kaHx/ARDI1pQ6h
-X6g3689mwFMdhZe0dG2xge84+bDwL/CoxT/9ek9DeWBbRrDTarldENF4U6VYotF84jh37Hbp0xMn
-zoCikSxaPvfUiZlrmYfaXNltrl49Ibs/cAM8EPRWHu6ArYrLT9t4jr4HmriwXL7HpuCFvBY+WmsW
-NMVAxGRmCqXD6BlggLFMwfZocFQt83s++rQ2s/9K3u0Xdxt7d5tXYby/a65v0OCZ1+f1u5oGjBxH
-kQbM7QP3rrm+h6am4csa1rwXOtK2Nr0Kjoa8Uu3eHlj/CnMAkcLNB+vaoz2TwX5M8Ql7rrGzo21u
-07Tc3YEe0NAjCpGpIPUiScfmtacwgWhH7r94C/8ifw4MuHu7bcwtY94pPtLT9V/32Sugv6/2X75B
-O6Lx3S7RjIaO18kY0dmEvxTNYGZzkJfznWCJm1+xmAZzwR+Tt85safBB/YInWPRE8GcQeRdEijE1
-V0zMQ+rRsu54HKc9pxqrimwwW0MW0jG3NLS+2T40f6QCZpa2tc75wHkAAcX7X/cd7/P3QgOiCrXR
-R2o8JosEYvdfTcBYTWHiWVhA7dRoOlmQpCJYYvhY/3QyN6WmfP9kbofqnHiHTznNMI9QvN5svH6C
-ZDM8Jl+hCJ1OltUUWK9faPWfUHhgtOD75827q42tz7UbG9yV0t78jnGO3ywuChmdOUAsji0VVJ8f
-/5Uo5gtqsbzk8w7kKxNZta+STqtFNeVt0wXkeTWdhZfjcu2DZQRkOpVNTpU+RUmfgGcyk22DOTDC
-c5Oq1y/xFzIkMUkhQ25MIYPS5kIyW1GFrCF3zu9EVl28MuYHuXqfVhjIUe31LonNO9/tv3qDHvv+
-zlVa2ECwAPwGDw/ckr27jW+3YcHc0F7YYnLaf6yhLKvvmENvIOvY2xTtt6vNO5u45HFF93RBB3fv
-gjsHkoXfgzUPUgikIfgPz1YV7e5Vc6QG+hIyR3dKUS74BhKDSkc4HOro7A51dIdDneHw3/i1R8sK
-KdGxYjJXSoNAEhKITSvFYnY2tI2r8EqMf/C3KEKgwfNcNjIRSsvNC3IOvV3BZFxMgRjZWmdk40wD
-Ek17uNv4Yscke4L6S3C5gbhr3HtqCFDomAy/1dXGYxDRss7QyYuS0jRNzY11dK8oMFffavx4Az8H
-GHz/7ecwbgrG4QxsPdWe3ZGiTvqSSiQzubLu3RSSxeQc2PnAR8Zqn0I+ByYvJgvTmcmSR/Ju4GZw
-dC6fL08DD3Nz5ROLAOD/7RwwtwR7oDdXzvRmM8mSRayauk9kFtXsSDpdUssHvsDSFk0OEHAfgYmX
-KS85vOT4AnaXomUKxpxNdIpm067NmASV4w0LSnu2rMSYoJ9mP3CxFtVypZhjS5G508hWnMO4MEeu
-MJYFV3s+nbd+eWWwFVxsbD3nUospMRYIRTbXfnxLS+iPGF4Suk1EHQ23J8PIOZwsTwOpwGCF0cPM
-T+stZsnExGYh6fuZrQMeY2aKBLn89bPwwaoSNn0w74xMXaIP69MPnXYGdfc7v0S3p623dXIJ4xCj
-u6a1IVTiCaVxbVd7/J2SOHdaIdNQX7ckIxg9/cyChEW5g+E2WLza9asUUnu5u79TF+sXpdZbkxGp
-D4REkcRYfZnJykRmUuGTYRVFtM5vrdnWuViupjioRWySyfbjH3kOBsMq2saK9mDPr+B/t+rK6YHB
-gOKUqGnUN+C9+zt35GQF2dUo2bStlcYqSJIfVrQ/3LUySFCeUEPnmNNLpshoZm5qZFZ2ZJwDILCa
-KfZSyGfJoThwPdtam1c0J7z5De8ujqSezV325+cK5DTmpoQsadWvvbl75ynyJt2tp/NwDeydrHrK
-90kpg//4FBYSWBL6jyXpB64by0+/+VOw38E58A98lvlso7GYWuuzaooQm5OOrSxUI6+oc+Z7pxat
-8SHiURqog8iRZO2f7mwJg4bFtdmCsFpAOKBHb0C+4ifc2PCRiN6qo8EjJPXdt9qNZX+Qf4nw3mym
-1O1t7frnQrZNTCVAxoqM7N/ihb5ipTRtytFa14vxFLLH+Xwll6LfYfgfSFGQlD5nmXw+mcpUSsr/
-Avntl3sTr3TnNoOHhzI5NVkElZ9CVceeNKe/fYdgWl+YsvSfgInxqVAz/Womi5UExxf8bnem/X64
-Z49tWK4NqCqwrb4uurqlr50Knspks0gvn/jyNkFRIydj5WRzWI5zyw74qHYOZhMstMXhWVe3a/qz
-QGCf/SP9DnbKFSWdySWzWZk9wKRVk9DKdzyvZHLK3zt8Jy4JixDP4zU+hnxwIFMCSQV+i/xO/J/T
-Anryz3+6862C2oNb8A4GPDePTdrTxxTfL69Q/bzeQBeg8XK5+QAslXufgw0jbH5mk7PsuWF7lixr
-5Hi+UqY8QIuFwx4CVZCsqj4TU5AzAOrE8ApcxarpObMnYTwzKz0y6/cYj5gNSxeLyWZZurerQLuO
-YFhx/XPMfTqY04UlBtrTZZJMm3XszugdlrnrOJg0MdoK+rsJJezMI6U5gXHAAvoX5Jvmox2leWO1
-cQerBdCxBL/lx7cW/7J5H+NSFIrak0aYmZPEJ/xKqDnpwnQyU7T8lBq4GyTQ0bhsAicXfUDlNv0C
-fSBc6uxGcVppUzr8fsvzNlL4WK9kvfptv8j8xUt+YezyH7Yx0Kzw+/x567vZN7oLYrzvXLSEnU5n
-MGBgMDMNxG4uMCHK3tZGr5UYHVk4k7ORsIeTiw0+oISDUbpi6p5Pmpl61B39xWgFn41PwgVBMNMV
-V6rhbdvb3p1e+HRftiLTS351ONjTZnykKxH5GNrYaPyHtqmMRWPVQ4eylhy0h5P+gLlqU4yJxiG2
-6XTzW7OQ76JYPE4pvitmafFbcHj2MHNMBppJNHR1/7Ij4k8WS03RvllDTbOBZUzf15XOnmCMBVnY
-7+4I8OSfPl/hRqD2aEOJdf2NbB5NonsaAeZC82xySfqBTIr9SY3zrHRCWHPw08mecxA4/MnDmGAi
-3oKsY+0CQzcns9lMAWgs+NFH39COA/YbaslHH2O7yheR20W/9YV/BdvRZBueyubzRcsXOt5fcr4v
-bEvjE2HZdByqkckWBVJYTVG41MIStdqigpZtjK4mUUrs395BvMxieqi9n62eIM8dNeXmFgmB3TtY
-HoQKtN54vIF39l/fgoWwv7PGYkg8QkhLBS5aPGS13J/F7BQbgHwvmy+VTJwM3J2Cj3PmbqcSB9bH
-4XxaC1f8vS98wKzCrHQEOzr9R3cp+LOdnX6/w3B/Xe5mfbZJdQWqmhvLFyxXTuZSEs/Ew9aBEdcY
-y0EaaRt/hYl5FDZTvz7lA5zy4SDw9TtSHvRjB1tM9hH/ysRP0Vo0Cl/UwmBu1kR9fq0vXz4S/fWx
-trGX+E1FKk4q1knJmmZR7/L9XTVr2cxxnO0SX+mHtzRMkVWuiN/F5pAcXWkYDq7t4c0Tm+j8FWhm
-sT2+BTmK9YNUfANCuLGyonTu72yiqH24g3Hi29vMi1nfYNFe+Lt5S/JT1CXVJj/z5UMaB9LDLfKp
-+Wwm5cj5nL2hF+BuU5DRGMF79Au9kMtg6hn9Rl1dmr4FPeBwsCMex3upFBBCnaZLnd1hdsnUPLXI
-2vdEjfZkKrWHg+HOuP0JGM55eiQcsfdncE9pkbFPO3kHHehEWTWWSqYf2RYBNhLorrRobbTEGi2x
-RktO0kKYZPpMynaYymwXIAxz5sz3SMMBhaz3oL38Y9oipabZ2FUaO9Ai2mOjBbVaYq3wLdAq1uHU
-yvINgmvkcU6zb0Da+83Xl5yuc85oddnv7BMcSUzBKv1z+kXGZOo0+XVkz6HCkI6prnf4XqevtX4B
-hnbkr8DfB/pylk6mSlIPJP3LQFEfXXfqgFdEgy1jKgHDQs49tGxZlZTS+OFu4/NdLFrYha8OaSvb
-uA+EbwD67Y3Gt6u/Wl0j5sdB+lUOUQTWn8+V1cXyMLTGDXIF8SgrJMQ8y3CyOEUBEqPIT2/QP61O
-zhoNMM1CishrbE7yKmDBN68+V5p3NrXbm1Qo9eAN0IWymC8x19D4st548ki0017TXgu5/p+9UC4b
-tOau6Drf7geyf8LX2d3dpoQXT3XR3330d9Sv9wUfrx61r45+/LsLMwKLkU65r1zrFBg28HmHk9mp
-Sk45jRm7SW+bEjd6SCRTWEJziOniLX2dbUqkTcG/yYQ+Ppc5o1II9DBFfzTROOODcN9tgXr9Rr/B
-k7nkRFZNmZmA3XoXSvYQJaMn6e8ev6m3d6JlTFBhLD81lVXfjQ5sYYrvZj298+S22YiBDamqFwjS
-l8+mzO/BShYwMaU6fbNxJVev0+YG6NIhYagorL/2/mR20tOy/pzEkdK8ubW/t3zosvMrgtCjLo6a
-C5WhebKYBDlqkpHSFkY+jk6QhP/flHdTKQNKZ1mAsYK6TdoncrVu7CxStK2r2sMfGmtUi6Vg5qYd
-dwuKIk59cyDIPSqe2NzCyN6aqSYV3+YV2yclGYoJEKBspBNLBhmJsW+qTzVv0eRBx+eNa7skXddX
-MJkL3NWO9X2056Xx7HPMZST6jeRK43W9+WBTq/8UgAfg0aDgzcJ4JveOq8n+FX651yDpDpIpjqXo
-7AWmJw5aI449oAGOO4Nav8TcwZHHyP70FgrZJVp5vMxevyO4weNcb2CllHlTtell/paL2t4VJv8x
-U3mEBe6wC2s6WRoHlScKR3X68I0MTu/1mZmQV6Jeew5rRGn8YQVY1++19GZQWyrDMW47KCEqQtM3
-qbLNrLyYOiz2EX7x79q9Xe3rHWuREFspYH3QVi6+Mlm4kiqW4BFayca+YbYCqYBxjbLA8mPWBS12
-srDxY43Ku64jvV7aaSVhxwexqdjVYTxwxJXER+++jvgbHFbREcZnfvoI21UOtcbsVHRcZfI+NLc1
-Zu/qHVaZrkY731+Pum50JU0FzgZoKvzF933/hdSlXKzcAg4B98l6qdqR7engRaCY43q4I9c1ix3q
-ywpiZrSDSxcsL+I2zg3Fsjvwg45QWCH/4tq2qSiQD5Btx+UWkHVjMDqmq8umLcj6VpH9F8tYM8MW
-vLWAnIu4nf8kwm/Wm+vbfq5IcXPiOxrnblMrZAB27brALHSRnjhQAiwkyfB1WPP2TuXiYXjMHJ86
-np897B5zvZf8rC3G5fxyW3Gfw0Z15zSP2IPqvOWLr9e+/CJY6+jp+jzWepXfuG8v13mZ6q9+/GPz
-3orBhv+Y+8cc2zl+QvmNJIBAumCGrc32IjOftSnekbP493iymAMnwGuOpznFp81xKRt1TBPEt7ce
-aoJaTQppaIdYkawejsi6hxDzrlNilvUpN4gDl92tbsL1XYS+ESBywz/xMSgVCSqlirmnv4DMpl1u
-Xy3jh7ohGjBBzT0eAjABa265uXqDwZRsbktblCz7UviWE/YqXna6v/OAqrkJfoUk9tqGdm1Xr70L
-tpL6+i5uV3kP0q5XRwl4N/PLZZaE+NW7d2VkfZTWBw5rhCWlL3AQx3L/1hV2tNG13ifvJjGc981b
-BAbzJuxi/ZhdcILpzYXnfR36RedONLy/XG1sPSVX4vZToanBybj/XNGefmHBDHGjo6XO/2CqOTzw
-59ApDmhM/401S2vIBAfd0NqGd1mKZtlusGxrK94Vfer9hPr9G6yiizYg07ZjsLrjsT8/ZoEuyhsr
-dbG7+BnwzIqQ1tlkJTc5rRbbq2qxhF8yUwKvjvYdP9lpPlxtru+2sb1J/7qjvdgQO5r5CkRUB0af
-+zfh84RM3/95DRcnCXoZtoob/XzzstjM7mMU+eUV3ni4y8DaKP608xMrh8OrX2+Sa8407i+vdH8L
-dYBunPsNc57Z8RhWQ5ecfzNHz6qDEtre/+MGRecI+mkN92hzInElTlsPGabUI4YiB+Lk8Q2TGgHD
-9Z0UCIaVHViCD7Mqc+4Qn6ALahG3LvsZCiF795HiwxU0st3iw5aGfZWSBZ7FkIP4Xj3C4/AV2tM7
-f1r+3uuY4XR8QERcfi93oVNa7ogN20FCyG+gYBKsXmJV53SbiM3YB0OR0BVQJcu6APWaiMTVG8mS
-djE3zH/x/1oUc7LGnTp7Ly5yz9eaJaLDG7iLfOSwxsnFzLvaW5QJFdYV9iOzvtKfzZfU9t5slr+L
-aRiWRcMOStjax7NJ/lYNWJ6kZZNRViLVoguMSx7URESUXNugG9SyQa+s0lxbAbsc9DWdLRsgsY2c
-JFJ9pKCiIQB05347SxPDv1ic2GhJ85I6wJDF1til3Zx6x6Cf1SS5YkC+WPPa+E58v8c8HKfLRhJR
-ZxOPZV2ye/APjz1pIJ7Df3scoqH6fRGWNfnD7C7+y+NokrL7+k9zGPDqKsP3/HejskAGaiFHzyon
-f82aA+FeF5NTmPKFGbHj+OLNkWKGVwxYb+YXcokyza39JhqRKUXctKJLZpOlMkmJ3rLDs3iXTaXj
-bTtn4s18bgDGA9cYK9uhBUiXqsG+SrkM84rFIy6Wf75SUlkrRBEaUtNlm24+XjgAfwgeFMBPJsge
-ndowdjOYD6em/bppCuSlJ4CSTM0Z3SWSX+HUGYYbB1GHldWo87bh2gjw1yUmVe8dLwQv0u5981CD
-F3mbJdbmklObSx6zrysTzzAXjildhUXc2o7xEe2bZdxGvLFs4D6CS3Z1FaO7ZD7v3hA7ELWba417
-27SffpmvXL+0yV3ULPdOlHzwKX4CbdB3wcEQhzJzGY6TaG675NLWCf/Ayg964JUTPbco8ZPBZEDT
-ABKYN1pybnSJGi15rDaqiS9xerBEC95E6BSObS7xNksy2XUvgrZoMsLrJr4ZS5gCUmbb8t/3X2wz
-7OWtTSNW5ZApCHocFJoEP9Zi51YeYUzgy9po6Aa0EF9sHxcOL4hguR1q7Zxn23UFlfh8c4I5G9To
-YzW/fIPhN5uKJTSq9VUkNSLMPKpr31yV4jG//jI/ooQ5vpAsDQvmlZnZVZ7q1c6ustBJ2upP8YwI
-e6lBZ0uUwwV7gPYa85y2OcRhYiq/x+YxXeGZcXRjn+wozdU1AtgymQKU+H4Kpj53nnjY1kA042Uq
-4DAT6Bl7jPv1rFiHYnFYuccXNtVaIL7eQJLXWDvjb8iamiSSj55td2rgB2uwnMwOZ7LZTEkFgylV
-MskranY6WRgu+W24q84WAYNVruZn1XbdtrM5Ym5d8GIPCaYSoW1uP3KhreKzmmTag2Vl/+fnjT/U
-T7AYxB5F0bfWuKPqqB1YCKbxfFe7vekXhgludP4LmSbO08j4XSL7UXWug+qy6F96Q/AiqKgpR3UG
-KsDy+CX745dcHrd95hWPNcCgL0Z5epn3bmWhKx4TKBWRFa1HH7ci/fbbKBV83IxyuP1xwUdi33yL
-TTxzh3U+sMQgGRQ9z79L6JMSfCJVX+8Q6KtF99VNgls5TMSxvZ1SM/lcdsnHk0HIqTwiZ+tfu6/j
-2GHQUFbMjWvbTNM+0YHqO/w65hgC9eOIneeFvJuHO8KtufmV8gmr6PzUdhyDQREDK2l9FQdmJJ4k
-7wC80CODN9uelUGbO7vDjk1sWM32JiaM5mPy3AqAF7JH7m2xgqh1KlB5VgdbR04VcGB2FveW4z6N
-J08bOz+hykCUhYc/0LEOTx75qtEuM5Dw+UpuZNYBpRyd2hFgBL/jbgCvzh4YS/ZJjMOPIzAxA0/q
-fEug3HYTTWcjhwCeKX5oRmTDzAsV6R2QGSAYj6PVzUk4j9O49v/JcQIJldmaOBDVx0CarebGnrK/
-s4ahc1842KntrvATLIxEq5lQ97Yk9Hg3Vqd4p54auC9Ai/S17Czl8+AVn6yqRlGHE8I5NkrkCWv0
-XcDNxeOmJWKDNddbOSKa25Nxzsah/D324LiVm/XWwfFkpjySU3323Vdm/kZo1z1LYeB9lmigiWXp
-82+09Q3zYnSQkm/tYXFHF1MuB5eY+4h45KZRHpX7HdHI9QmTgcgP8/JfBTg8HIzBwmk8QxKesBwW
-A0KxeX3TyM9FI1RlEY++X5rOqKaQvUfLq3W3CssGL/Ly8H/jNh7hPehwx7+8YiXnfLzkuW6tI8Ar
-5dt8tC+VZtuoDSZFyeGNnDNnsnaFLw7qWToHSOfrK4wdd226kX/oA0yz8e1LPj0476dMnK6LP2H3
-P6WX/3gDBeyWgBkFA1mEPiz4zOZzg+TR8Ue9+hYqr290/LMzgwMn/WT17L+4ThX2bORA3ebjVYVM
-6vU6vuH3y0LpO3jv7MUnU1MqVfoas0Hkv77CzpxZbXy9JTlKmMK8WpetGk45cx70Dw+0x0+cChJX
-NrWVDSV47uQYEGi78fWmz6jY39kGVUwU7QaGZqcykWXXprA6Aa2+p916yicBHQziM0zTrkoJUAcM
-bP1cI1qRR7dt6DlZaMfCYevt0UJGnFhmuj6WL7jdAifB7dbpfE51u2fXC2adcAwWeA+zMriERfbZ
-RYtSbMmQ10vj1oYp2hNkYQ8sWVpubO3xBct2TYCu5XlxfaotBSlBt82GMpK8/RgTsicuZEoZdPbs
-tydhweG+MfsdEdA2K6veUkktMsjp3mymCl2OTy8pXmZreN3ACR33ADjcH6dBgKMJHJEoo7t3WS3m
-pcF9As/D1cESYyvTk87oPBYNZwr68Y+3q+Njhgp9ToLo6R1EFuFlxSz9zDdcwi3TNgBYa0+WRRHw
-9e+sGKSWehgMGcjDnARJfCaTSlnJbuG+ljKtcW2XxA7xppe+xAhTChR8CgY0H27zrQiINvalrExQ
-3L+4zso0zIPgf0yC0Ca9ERvAwUEjksrxT1vUU0/nJbOUvjMxgqUN31/LWp4ChmgfWcgZusyl3Ejn
-DHzOzmx2uhtCgvjzA3qjrY3s9DOpYLHHNuQTCHgdI4hyyYrzyaE73AniD1otN8fK5EO9np1+9uiN
-9mTV4sPR3LlMGGksGosu9n0HKnv7sG0kbDmvRmtcDs7pXrtNKj/nJOkPJOIxF029c7exvMZWAyvt
-YfEPuSDl4Q6Zult19HeZSsVNdTDngvbw69lVqRrKWZ//d18Eh6O/hV/N1q2xSBwNIOuSMWwmPLfi
-8OvFcaSBgK2dLJzNX9UO5l2nE6GYpI4SZzCBKqJiIFdBaoKcdbKu5ZplH0e2Brfin1Ho432jboWT
-g1U+7/IF7A86DkRI61YeAfhHfJ/MYQx5ya90eqXVoxAGgmmSLyIt0Op26MBSt+W21Fs5pw5zfhjO
-bFmIeszBxD6B5upcSWEuImpUMBG0h7tSfZhVrr61muA0ASJL63EZsI05bWyps2SPv9WXO65HqwFC
-EtfVVHQyTDDFg7D8+KV6jIJ7DUYKGhcEYlAzcUmWx6M6kotcJdkToXtXHzWuofWFvRKAqkW8Gn7l
-TdbKbqr4xocHeW0qmUQcrnpTHLnzmg6Q9JJ/tyGOjQT/urm+K00cuH2CBmngaZCvI7MKnVJB02w9
-c+54oZifRBZz01pOVd9uVj32Je+Twd94dEpRLU37/H9repm51olankmWsCZLTdnXj64X7OO161UQ
-9qwu6ZC6iDU+ujrSh0LsZ6c6u8xfQEnqQ+utP7Okt0sHblCToCMnwhRHvba9//qqkPZ6QMkI0Pjf
-W7j67EPyv4/APZIqdVD6LSS2g98IlI3FDV97F8urG6vL4Cf7cH8R+xzShLSfA4iLXjVaVj/+i0Kn
-EX75gKALMDC+BZR+jeuen2BjPKerXI8sNvTYTXv7AhG6vYRHPFHklXKovFzdbOqJAYq5xJfc+h7F
-B9iQ+/+5Zz/ry3ocicVnhXeeriSLKUypUgYy7Fw1bGrY3u6iJ0qYUDAvLOaQW645O+H+Q2yHpGRs
-Kw+dlw+JJpfz+Tk11dqJb2UsmtiCebH8CDXFOuUOM25fC3zrDRsexsEdvqFNOT46/tn5k6NjI+dP
-+m1dsFrv0SyiULabag46Ou1WcCKbnFSl9dx6xRy0e8Zh7TT24Hv/DxZ5o0ZlW+v4nh/mh3TpEW6T
-hV031LbPlN0DL6b5DWi+L5/jL+Bm8AsVUK+Nlz/7Pa3zJhPFDC6rA2JQ5tbnVeCzg9ifNW1pIxlN
-SJp3uxlJUjurAHMZmGm5uS8Lxhd99OxQPo9Hx5iSPi9/BvfcmC6SNI4ej/c9uMIZCYKEkcMB0haF
-JU4R3Ibrj3VT6bl0xsH+f7xBS5A2ZUqR8S1n6SYDQ7iELUUZt3tw0uWWCHjKlpOlMJwhjVmoY8Ob
-sdCG72QCK77HbMWbz73V6QM6ArS5+Xxnm46BtYSHVPGTPB9fF2FG7mxJ+YKnLHF7/RG3KFAR8vOR
-6NhJYYJzZ4PFkFoRX1gRdp3gvNLkuHtrf0QE53G1xVq6JOYwvhRpdoXCcWNvMqMotAhOrn7mJit/
-M6MbVWMxSoXXjVwpK6/ip4fpD3PFzSe9I9jDT/LmtZvcrMLj6rRHb/j2Yd2uC5rmW+xTFifWYcAY
-+zVgZYBnKJzaRgmCZ6vNxyvyisQJZ++BC3jUPJiYxqmdrU2JIyh6cyMyGlowA8+0tGYGkY5xNKRb
-JG4ktYr1jsCt8sZOV93XEeYm+S2QTm9gCnna9Kp2/3c+lhlu3l6m6483EED/GqaO/URWOsSGCure
-bOoq0DSRPLUXGhgfpnJVtAG3VrTHdUlKcmRKjKg48RfuFLy5CjaLOEmRGybsBF8aJ/WMy5vyD4l+
-xWoyWsfEktWi6AMrXoCDmWJndRxy3Pn1liku4SuqqWJy4QNy/vx8BBSYMFSQudSAnSb6uM6ThEET
-+Ts6uUdEcWgggE9KayDb4xJjY8Jtk+S+UzNhNHLpzccjtmWy49qwjH112e24NiMdSodXIvHhFTri
-2fmpHN6VEdB8YyOJ4ZHRMT9Z9/s/0WIXc4uHLIMyfva54yyDTMHM3fquxxRvQ9LeAzPr9YppsUuf
-jBgDprj/rdf7rzCmtwFWYntHlLL/z+r+IDGS7sfwjBIu/fpKY/OqY15QLO5KaqSFsW+2v/TZcTfO
-TKvx6P7CcRiPSEI6REV44MDUiEUzLO4Ev23xKqRYhsN7TIaRUfpitJStBLg6ToGyWbbhy2IlcCKb
-nnWNpcl9tXoHH6UindzbuLdrWXF8XT8Ghtq0W5xin/yoKTyA7N4O5hX7ina2ysX72ucrGbXsd43I
-0ErusAjST/7vv369+qniaBbJ5TLO5qLFHApa3odLU72cz6m/vMJY3zVdOYtA9K5SozhLnTBgKTGz
-yjOXkU4se4YrJvglfla6s9w0Xjo6nvjs3Ehv/9jghd6xk7yy8UZj6zsMJGBlNS4+N4Xrk8Zq2tHB
-Nc36HUsox8Ii7kYubW1xSATbsfWoFzSYMrRJQHADM6HOSO8QzOC3hXdcgjvOsUqrqyzLU4uzfGb8
-3MBnXMbSQXji/x6nE7x8x9lcDI9cOKm0T2Cunl0YHbxsviBmy2/3wd1jjEcJQbWGpObrUaozO6jO
-zQr1bK09ESVupjpsh/pa45V/HSRTfn4qpTAxpGCrrOVRdSr3ovpwPDuMKlB1Z4kXEpmwfapxYZOT
-ttelC1VGkQ5UIuHGH+rCqOHYcHd/IJ/LUpvkYwaQiNDr9d9YHafn5JiF82+2CgVhBL5B73VNP1F4
-g07+/u0NDQ8bpntkmFHZz+PnWv2p9noDJJcF5kLCw2BnYq/Au5rX79gKuChLcTCuRbGSKxWSk6qC
-l+qb3KowSgdgBDtv0crCgwRQHuMOHNcjbgWanXSMJ4eN4aX0eztEHvwOPvEGfcTh5IqvufoIeJQb
-g365MIzjQzhtt4VbiZLDTlq4fgZkIdPg9nvn1YKaLLvdQ3nFb9n9gTdUeQI23eM1PUW3K77+nl79
-3AFcBhNV30cwa5xODOX7WKBRiQDTsSpJZFiKsRlGIisJ2H8BRHvj8+IZi6WyF8bDUBZ4uFK7vYUl
-k2wvnBTnub/LdZkXp4TaeWXIcxs4qPThQ8lSme2q/0DxYmDTkNvH+HiwZhizAl2YsvRzfBSRpuSg
-QetbLPZDs+oEW8GgS/mA3/xOCmvIs3rUOm7Ls3I9YBcv4rY2cajgtqqqQ+OZSChDk2oGHE0LVIcp
-C2zwDUtQMuPHB47A/sufYfERM1Fc4M6an0QTc+0csWM5qrOAylhfdaati9oXa8tuOcifa6Uc2/7h
-dM7EgVgeR9B2hhrlBzQZ64WkuGIS0EGlvZ3GrKZYdcPOD4hKIoRlnVfDk6hFT0qMw2ztofNmSufo
-5Q8+7cW/8VehYOMe1Dck29hwQE3xgJCYF0Id2jYERmNjTdcyrHpufdMANRJwvo9wnf1AtVtWvtUF
-1zstDPa0vDQ6YmH849Lw110gcnkZmzhH04TI4yOK+rlMkbMsThLlIDbkb3O2gI7Ehs50kswuV2VB
-xXvGun/26JdXlPl7BJ/4y6uxoVFmUXAtSjJc0iEiVl7f0yPElsgSB6GivTna7UcUIqjj7k/tm1WM
-RaL05wVkYAVh0B10/4Nluw5jFpXY5YZvpbkgpb23gztLvn/e+GIDfuwJGHezXyTw4y36yquwk57I
-ILn9Mz27840oZWPgYGRkfCfMr6/3cL54aOfhXe3F72TrwK60KcfzgRJxvPnuawYelpdMj/OCwVbv
-sV5sfTER+7dOC4lSpKVyER791FF/Y8ZMtxxoeyqeKOdIrnYwkcJHHYAL4Vu8RTokWTlQRRj2Ega5
-MPku7To39RtQvGhKmSACRRTDCTDrKPpKH8V7SghGS0lA6DrYNwYT1M6GhnGcgiqnrqVOjrrr0+lx
-mYWj4bDNsO3ohIvo2kSpHM3X+HqLNpf8cQ0NDYxkS2dMgDvSXF3zu73qkFvjbM+ZdpUeQtwfzu54
-B0nvsI1MGqS8jcwU8pA1nAnRH8PIuvUgUi9S/FWyaWhnsWzXcJNCd0u9xt7/I328vIfNJxwxGcqw
-NWHkkML5sVMsnva28ZIcSj3nLOCEfdVoN3FTNRb/C4JOspIC8i+efd7cMEFHPtnRHv6A6TCxm2KZ
-PK7VNsUah8HnHWoaSBhI0QHmy3WhnSK5wVxPrWwQjuMyqAtYTVK8ZZmOUKH1iv4b0gvrKb7dBmvA
-NzrW6+cBR/LLJRpzL6/x7WtD1xpLCvEuWGHAWH5WzZmLyyJ8wwfLTANzaTdXff97ovyBHw0AY+4Q
-Vv4abanQVrYRXaN5dceVzYzHWEMLgxlVCKi8MYxjzzIetBKNz3OpfrAvO2sNhD6qB3XE83NatMcU
-p+IURMfg4J27nK0oEfzdGsUygK3u4zcwUNItMvS/spa/MH/Omrl3K05By+LgD2L5fdsLLbzZxdJ4
-FH1ggQCdVQ8SH7i27eR7L6kBOoZX4bHt3nqADqslyBpmO8eJVajszSvtNsJ5+YYVxz3e2n+9xsU4
-Ni4XkwzuxynexCJMjjsNT1cyHxck6KhWcMkUEWcYNwhVVMn5aHs9yn9UV+3ny2nGkw7BWK7NWsAn
-sMSL+5539LZl60zazMw8cEug+qD+9D3n9q3l8vGEh+9UqEWLCSl/5lH7Y06VzSblnta79QgNWhi5
-R+3POivWsIilN3PhgQS7dMxaHkVx5Ma1DV6GOlwpq4usSpzXwd/82jH4I8wM3LH1TDLSjHgrVcnv
-oV7Clbb/YtWDlcBZNVlS20fpONHBXKmczE0iH8t2DANC9VzxGJmM43MlPCTQac3j3awoveAZWfrN
-fIPPgghYw1bTYC6dD44SAfE06nOVuQkwcqU0LOuHKGiyb2j5+7SndZI8uiMEzRFolssjGKKxvpw/
-1DJLspy6t9u4BYLmqVDE6Je+qrMdAiI1sb6KdVMsYYcbyY1cHu270e7fNfQ7VcIJnUHWAiEk9IFA
-OFksgoPmbfx+Dx5XzMBbbOo4wogVZt0LzIkTEVB+8485IsdvHMgBrtEVz/8D9eMIVxUjCAA=
+
+function Show-BootError([string]$head, [string]$detail) {
+  # -WindowStyle Hidden 으로 떠도 보이도록 윈도우 알림창으로 알립니다.
+  #  · 알림창조차 못 띄우는 환경(사내 보안이 WinForms 를 막는 경우)이면 로그만 남습니다.
+  $body = $head
+  if (-not [string]::IsNullOrEmpty($detail)) { $body = $body + "`n`n" + $detail }
+  if (-not [string]::IsNullOrEmpty($script:LogPath)) { $body = $body + "`n`n로그: " + $script:LogPath }
+  try { Write-Host $body } catch { }
+  try {
+    Add-Type -AssemblyName System.Windows.Forms
+    [void][System.Windows.Forms.MessageBox]::Show($body, '똑똑수첩 미니창', 'OK', 'Error')
+  } catch { }
+}
+
+# ① 시작 표시 — 이 줄이 로그에 없으면 이 파일은 첫 줄도 실행되지 않았습니다.
+$script:ScriptPath = ''
+try { $script:ScriptPath = [string]$PSCommandPath } catch { $script:ScriptPath = '' }
+if ([string]::IsNullOrEmpty($script:ScriptPath)) { try { $script:ScriptPath = [string]$env:TT_PS1_HINT } catch { } }
+try {
+  Write-BootLog ('[boot] v109 pid=' + [string]$PID + ' ps=' + [string]$PSVersionTable.PSVersion +
+    ' args="' + ((@($args) | ForEach-Object { [string]$_ }) -join ' ') + '" script="' + $script:ScriptPath + '"')
+} catch { }
+
+# ② 처리되지 않은 오류가 어느 줄에서 나든 로그 + 알림창 (조용히 꺼지는 일 방지)
+#   · 단, 위젯이 이미 떠 있는 뒤의 잠깐 오류(타이머·이벤트)는 로그만 남기고 계속합니다 —
+#     화면에서 아이콘이 갑자기 사라지는 것이 더 나쁘기 때문입니다.
+$script:GuiUp = $false
+trap {
+  $ln = 0
+  try { $ln = [int]$_.InvocationInfo.ScriptLineNumber } catch { $ln = 0 }
+  Write-BootLog ('[trap] line ' + [string]$ln + ': ' + $_.Exception.Message)
+  if ($script:GuiUp) { continue }
+  Show-BootError '똑똑수첩 위젯이 시작하지 못했습니다.' ($_.Exception.Message + "`n(줄 " + [string]$ln + ')')
+  exit 1
+}
+
+# ── 자동 업데이트 설정 ────────────────────────────────────────────────
+#  · 런처(이 .bat) 버전입니다. .bat 을 새로 배포할 때마다 1씩 올리고,
+#    calc/launcher-version.json 의 version 과 같은 값으로 맞춥니다.
+#  · v115 (승규 님 12-18) — 평문 내장형 .bat 하나로 통일합니다.
+#    사내 보안(Trellix HX)이 ① 옛 호환용 .bat 의 인코딩 명령+압축 본문을 격리하고
+#    ② 클린 .bat 의 curl/PowerShell 웹클라이언트 내려받기를 0.1초 만에 막았습니다.
+#    이제 .bat 안 본문 표식 줄 아래에 이 mini.ps1 평문을 그대로 넣고, .bat 이 자기 자신에서
+#    그 본문을 %TEMP%\sangrok-calc-mini.ps1 로 복사(UTF-8 BOM)해 -File 로 실행합니다.
+#    네트워크 다운로드 0건 · 난독화 0건 — 머리말 cmd 구간은 100% ASCII 입니다.
+#    → .bat 머리말의 TT_LAUNCHER_VER 값이 이 줄과 꼭 같아야 합니다.
+$script:LauncherVer = 115
+$script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
+
+# ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
+#  · .bat 이 위젯을 숨김 창으로 띄우기 전에 콘솔에서 한 번 돌립니다.
+#    그러면 문법·실행정책·화면 라이브러리·TEMP 권한이 막혔는지가 그 자리에서 보입니다
+#    (숨김 실행이면 같은 실패가 아무 흔적도 남기지 않습니다 — 승규 님 12-17 제보의 핵심).
+#  · 실패하면 3~9 를 돌려주고 .bat 이 errorlevel 로 받아 이유를 콘솔에 남깁니다.
+$script:Preflight = $false
+foreach ($pfArg in @($args)) {
+  try { if (([string]$pfArg).Trim().Trim('"') -ieq '--preflight') { $script:Preflight = $true; break } } catch { }
+}
+if ($script:Preflight) {
+  $pfFail = 0
+  function PF-Line([string]$tag, [string]$msg) { Write-Host ('  [' + $tag + '] ' + $msg) }
+  Write-Host ''
+  Write-Host '  똑똑수첩 위젯 - 실행 진단 (--preflight)'
+  Write-Host '  ----------------------------------------'
+  #  ① PowerShell 판 — 3.0 이상이어야 합니다(윈도우 7 의 기본 2.0 은 지원하지 않음)
+  try {
+    $pfMaj = [int]$PSVersionTable.PSVersion.Major
+    if ($pfMaj -lt 3) { $pfFail = 3; PF-Line 'FAIL' ('PowerShell ' + [string]$PSVersionTable.PSVersion + ' - 3.0 이상이 필요합니다'); $pfMaj = 0 }
+    else { PF-Line 'OK  ' ('PowerShell ' + [string]$PSVersionTable.PSVersion + ' · ' + [string]$PSVersionTable.PSEdition) }
+  } catch { $pfFail = 3; PF-Line 'FAIL' 'PowerShell 판을 읽지 못했습니다' }
+  #  ② 이 파일 읽기 + UTF-8 BOM — 없으면 한국어 윈도우 5.1 이 CP949 로 읽어 시작 전에 죽습니다
+  try {
+    $pfRaw = [IO.File]::ReadAllBytes($script:ScriptPath)
+    $pfBom = 'no'
+    if ($pfRaw.Length -ge 3 -and $pfRaw[0] -eq 0xEF -and $pfRaw[1] -eq 0xBB -and $pfRaw[2] -eq 0xBF) { $pfBom = 'yes' }
+    PF-Line 'OK  ' ('스크립트 ' + [string]$pfRaw.Length + ' bytes · UTF-8 BOM ' + $pfBom)
+    PF-Line 'INFO' ('경로 ' + $script:ScriptPath)
+  } catch { PF-Line 'WARN' ('스크립트 파일을 다시 읽지 못했습니다: ' + $_.Exception.Message) }
+  #  ③ TEMP 쓰기 — 위젯은 %TEMP% 에 자기 사본·로그를 씁니다
+  try {
+    $pfProbe = Join-Path ([string]$env:TEMP) ('sangrok-probe-' + [string]$PID + '.tmp')
+    [IO.File]::WriteAllText($pfProbe, 'ok')
+    Remove-Item -LiteralPath $pfProbe -Force -ErrorAction SilentlyContinue
+    PF-Line 'OK  ' ('TEMP 쓰기 가능 ' + [string]$env:TEMP)
+  } catch { if ($pfFail -eq 0) { $pfFail = 4 }; PF-Line 'FAIL' ('TEMP 에 쓸 수 없습니다: ' + $_.Exception.Message) }
+  #  ④ 화면 라이브러리 — 아이콘·창은 WinForms + GDI+ 로 그립니다(사내 보안이 막는 경우가 있습니다)
+  $pfWf = 'no'; $pfGdi = 'no'
+  try { Add-Type -AssemblyName System.Windows.Forms; $pfWf = 'yes' } catch { $pfWf = 'no' }
+  try { Add-Type -AssemblyName System.Drawing; $pfGdi = 'yes' } catch { $pfGdi = 'no' }
+  if ($pfWf -eq 'yes' -and $pfGdi -eq 'yes') {
+    PF-Line 'OK  ' '화면 라이브러리 로드 (WinForms · GDI+)'
+  } else {
+    if ($pfFail -eq 0) { $pfFail = 5 }
+    PF-Line 'FAIL' ('화면 라이브러리 로드 실패 - WinForms ' + $pfWf + ' · GDI+ ' + $pfGdi)
+  }
+  #  ⑤ 실행 정책(참고) — 사내 그룹정책이 AllSigned 등이면 -ExecutionPolicy Bypass 로도 막힐 수 있습니다
+  try { $pfEp = ''; try { $pfEp = [string](Get-ExecutionPolicy) } catch { $pfEp = '?' }; PF-Line 'INFO' ('실행 정책 ' + $pfEp) } catch { }
+  PF-Line 'INFO' ('런처 v' + [string]$script:LauncherVer + ' · 로그 ' + $script:LogPath)
+  #  ⑥ 최근 로그 — 위젯이 남긴 마지막 기록(어디서 멈췄는지)
+  if (-not [string]::IsNullOrEmpty($script:LogPath) -and (Test-Path -LiteralPath $script:LogPath -PathType Leaf)) {
+    Write-Host '  ---- 최근 로그 ----'
+    try { foreach ($pfLn in @(Get-Content -LiteralPath $script:LogPath -Encoding UTF8 -Tail 12)) { Write-Host ('  ' + [string]$pfLn) } } catch { Write-Host '  (로그를 읽지 못했습니다)' }
+  }
+  Write-Host ''
+  if ($pfFail -ne 0) {
+    Write-Host ('  진단 실패 (코드 ' + [string]$pfFail + ') - 위젯을 띄우지 않습니다')
+    exit $pfFail
+  }
+  Write-Host '  진단 통과 - 위젯을 띄웁니다'
+  exit 0
+}
+#  · v93 — 로컬 브릿지(127.0.0.1:47391) 잠금용 토큰과, 브릿지를 부를 수 있는 출처 목록
+#    (아래 Get-BridgeToken · Test-BridgeOrigin 에서 채우고 씁니다)
+$script:BridgeToken = ''
+$script:BridgeTokenFile = ''
+$script:BridgeTokenFresh = $false     # v93 — 이번 실행에서 토큰을 새로 만들었는지(첫 v93 실행)
+$script:BridgeAllowedOrigins = @('https://vlzpdlwkd1-cpu.github.io')
+#  · 받아 둘 임시 파일 · 방금 업데이트로 다시 떴는지 알려 주는 환경변수 이름
+$script:UpdateTempBat = Join-Path $env:TEMP '똑똑수첩_update.bat'
+$script:UpdateTempPs1 = Join-Path $env:TEMP '똑똑수첩_update.ps1'   # v102 — 새 mini.ps1 을 받아 둘 자리(ps1·ps1sha256)
+$script:UpdateSkipEnv = 'SANGROK_CALC_UPDATED'
+#  v113 — 호환용 .bat 으로 떴는지(한 번만 확인해 기억 — Test-RunningCompatBat)
+$script:compatKnown = $false
+$script:compatRun = $false
+#  · 지금 실행된 .bat 경로(아래에서 채웁니다) · 실행 인자 사본
+$script:LauncherBatPath = ''
+$script:LauncherArgs = @($args)
+#  v102 — 클린 .bat 은 인자 대신 환경변수 TT_ARG 로 실행 인자를 넘깁니다(한글 폴더 이름 깨짐 방지).
+#   · 이미 있는 인자와 같은 값은 두 번 넣지 않습니다.
+try {
+  $envLine = [string]$env:TT_ARG
+  if (-not [string]::IsNullOrEmpty($envLine)) {
+    foreach ($t in @($envLine.Trim() -split '\s+')) {
+      if ([string]::IsNullOrEmpty($t)) { continue }
+      $dup = $false
+      foreach ($a in @($script:LauncherArgs)) { if ([string]$a -ieq [string]$t) { $dup = $true; break } }
+      if (-not $dup) { $script:LauncherArgs = @($script:LauncherArgs) + [string]$t }
+    }
+  }
+} catch { }
+$script:updating = $false
+# 완전 종료(올킬)가 시작됐는지 — 감시 타이머가 같은 종료를 두 번 부르지 않게 하는 표시(v73)
+$script:closing = $false
+
+function Write-Log([string]$msg) {
+  try {
+    Add-Content -LiteralPath $script:LogPath -Value ('[{0}] {1}' -f (Get-Date -Format 'HH:mm:ss'), $msg) -Encoding UTF8
+  } catch { }
+}
+
+# ── '--icon-only' 모드 (부팅 시 아이콘만 · v61) ────────────────────────
+#  · Windows 시작프로그램 바로가기가 인자로 넘깁니다 → 계산기 창(Edge)을 열지 않고 아이콘만 띄웁니다.
+#  · 부트스트랩(.bat)이 '%*' 로 넘긴 인자까지 모두 확인합니다.
+$script:IconOnly = $false
+try {
+  foreach ($a in @($script:LauncherArgs)) {
+    if ([string]::IsNullOrEmpty([string]$a)) { continue }
+    $t = ([string]$a).Trim().Trim('"')
+    if ($t -ieq '--icon-only' -or $t -ieq '/icon-only') { $script:IconOnly = $true; break }
+  }
+} catch { }
+
+try {
+  # WinForms·GDI+ 는 어셈블리를 '로드'만 합니다(.dll 컴파일 없음) — 사내 보안이 막는 것은 아래 C# 컴파일입니다
+  try { Add-Type -AssemblyName System.Windows.Forms } catch { Write-Log ('WinForms 로드 실패: ' + $_.Exception.Message) }
+  try { Add-Type -AssemblyName System.Drawing } catch { Write-Log ('GDI+ 로드 실패: ' + $_.Exception.Message) }
+  try { [System.Windows.Forms.Application]::EnableVisualStyles() } catch { }
+
+  # ── Win32 P/Invoke (창 이동·표시에만 쓰는 최소 API) ───────────────
+  #  · 사내 PC 보안(EDR/백신)이 Add-Type 의 %TEMP% .dll 컴파일을 막으면 여기서 실패합니다.
+  #    그래도 위젯이 에러 팝업으로 죽지 않도록 $script:hasW32 에 성공 여부만 남기고,
+  #    아래 창 제어(MoveWindow·ShowWindow·SetWindowPos·GetWindowRect)는 전부 이 값을 확인한 뒤에만 부릅니다.
+  #  · SendMessage / SendMessageTimeout / DestroyIcon(WM_SETICON 아이콘 지정)은 보안에 걸리는 조합이라 아예 넣지 않았습니다.
+  #    계산기 창 아이콘은 웹 파비콘(?v=58) + 옛 파비콘 캐시 1회 삭제로 맞춥니다.
+  $script:hasW32 = $false
+  try {
+    if (-not ('W32' -as [type])) {
+      Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public class W32 {
+  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
+  [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int cx, int cy, bool repaint);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int index);
+  [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int index, int newStyle);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
+  [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool PostMessageA(IntPtr h, uint msg, IntPtr w, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
+  [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr hRgn, bool redraw);
+  [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
+  [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int vKey);
+  [DllImport("dwmapi.dll")] public static extern int DwmFlush();
+  [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int left, int top, int right, int bottom);
+  [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr obj);
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
+  [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X; public int Y; }
+}
+'@
+    }
+    $script:hasW32 = $true
+    Write-Log 'Win32 준비 완료(창 이동·앞으로 가져오기 가능)'
+  } catch {
+    $script:hasW32 = $false
+    Write-Log ('Win32 준비 실패 — 순수 .NET 모드로 계속합니다: ' + $_.Exception.Message)
+  }
+  if ($script:hasW32) {
+    try { [void][W32]::SetProcessDPIAware() } catch { }
+  }
+
+  # ── 설정 ─────────────────────────────────────────────────────────
+  $PublicUrl    = 'https://vlzpdlwkd1-cpu.github.io/-/calc/'
+  $script:Url   = $PublicUrl
+  # 이 위젯만 쓰는 전용 Edge 프로필 — 일반 Edge와 창·탭을 섞지 않습니다
+  $script:ProfDir = Join-Path $env:LOCALAPPDATA 'SangrokCalcMini\EdgeProfile'
+  $AppTitle     = '똑똑수첩'
+  $script:DesignSize   = 64   # 아이콘 한 변 (96 DPI 기준 px) — 그림 좌표계의 기준값
+  $script:DesignRadius = 16   # 둥근 모서리 반경 (96 DPI 기준 px)
+  $script:DragLimit  = 4    # 이만큼 넘게 움직여야 '끌기'로 봅니다 (클릭 흔들림 무시)
+  $script:ClickGapMs = 300  # 더블클릭 보조 판정 간격
+  # 계산기 창(Edge --app) 기본 크기 — 96 DPI 기준 '논리' px (아래에서 화면 배율을 곱해 실제 px 로 확정)
+  #  · v89 — '미니창'(360×560)의 두 배 정도. 껐다 켜도 풀모드(최대화)로 열리지 않게 이 크기를 지킵니다.
+  $script:WinWBase = 860
+  $script:WinHBase = 760
+  #  · v88 — 일반창·미니창의 위치·크기를 따로 기억합니다. 미니창 기본 360×560(웹앱 버튼과 같은 크기)
+  $script:MiniWBase = 360
+  $script:MiniHBase = 560
+  #  · v103 — 초슬림 한 줄 바(HUD) 목표 크기 = 700×36(논리 px). eZone 메뉴를 가리지 않는 크기로,
+  #    승규 님이 요청한 값입니다. 타이틀바·테두리 두께는 창을 줄일 때 재서 따로 더합니다
+  #    (그래서 '안쪽 화면'이 정확히 700×36 이 됩니다).
+  #  · v104 — 슬림바는 '제목 없는 창'입니다. 높이 32px. eZone 초록 메뉴를 가리지 않는 두께입니다.
+  #  · v110 — 기본 가로 폭을 820 으로 넓혔습니다(승규 님 12-17: "저기 긴급메시지까지 와도 되니까
+  #    좀더 넓히고"). 웹이 폭을 보내면 그 값이 우선입니다 — 이 값은 '아무 값도 없을 때'의 기본입니다.
+  #  · v111 — 960 으로 더 넓혔습니다(승규 님 12-17 사진: 오른쪽 긴급메시지 앞까지 아직 공간이 많이
+  #    남아 있었음). 웹 설정 슬라이더 상한도 900 → 1150 으로 함께 넓혔습니다.
+  $script:HudWBase = 960
+  $script:HudHBase = 32
+
+  $HWND_TOPMOST   = [IntPtr]::new(-1)
+  $HWND_NOTOPMOST = [IntPtr]::new(-2)
+  # v104 — 슬림바 보더리스(제목 표시줄 제거)에 쓰는 상수
+  $GWL_STYLE        = -16
+  $WS_CAPTION       = 0x00C00000
+  $WS_THICKFRAME    = 0x00040000
+  # v105 — 제목 표시줄을 빼고도 두께가 남는 PC(Edge 앱 창이 프레임을 다시 그리는 경우)를 위한 마지막 수단
+  $WS_POPUP         = -2147483648
+  $SWP_FRAMECHANGED = 0x0020
+  $SWP_NOSIZE     = 0x0001
+  $SWP_NOMOVE     = 0x0002
+  $SWP_NOZORDER   = 0x0004
+  $SWP_NOACTIVATE = 0x0010
+  # v112 — 숨길 때 '이 창은 그리지 마라'를 DWM 에게 함께 알립니다(SWP_HIDEWINDOW)
+  $SWP_HIDEWINDOW = 0x0080
+  $SW_HIDE        = 0
+  $SW_SHOW        = 5
+  $SW_RESTORE     = 9
+
+  $script:hWnd     = [IntPtr]::Zero
+  $script:proc     = $null
+  $script:shown    = $false
+  $script:starting = $false
+  # v96·v97 — '지금은 화면에 내 계산기 창이 없다' 표식. 감시 타이머가 숨김·닫힘을 'X 로 닫음'으로
+  #        오해해 위젯을 통째로 끄지 않게 합니다(아이콘을 끄는 길은 우클릭 [종료] 하나뿐).
+  $script:calcHidden = $false
+  # v89 — 창을 연 뒤 이만큼(0.8초 × N)은 '최대화로 되돌아갔는지'를 지켜보며 적당한 크기로 되돌립니다
+  $script:sizeGuardLeft = 0
+  # v103 — 초슬림 한 줄 바(HUD) 모드인지. 켜져 있으면 창 자리는 winpos-hud.txt 에만 적고,
+  #        큰 창·미니창 자리 파일은 건드리지 않습니다.
+  $script:hudOn = $false
+  # v104 — 바에 들어가기 전의 모드(mini|full). [⤢ 원복] 이 미니창으로 돌아갈지 큰 창으로
+  #        돌아갈지 웹과 같은 답을 갖게 하려고 런처도 이 값을 기억합니다(GET /win/state 의 hudPrev).
+  $script:hudPrevMode = 'full'
+  # v104 — 바에 들어가면서 뻬어 둔 제목 표시줄 스타일(나올 때 그대로 되돌립니다).
+  $script:hudStyleSaved = $false
+  $script:hudBaseStyle = 0
+  # v106 — 창 영역(SetWindowRgn)을 '화면만' 으로 잠가 두었는지(나올 때 전체로 되돌립니다).
+  $script:hudRgnOn = $false
+  # v110 — Edge 앱 창은 '화면(클라이언트) 맨 위'에 자기 타이틀바(똑똑수첩 — □ ✕)를 직접 그립니다.
+  #   그래서 창 영역을 '화면 전체'로 잡으면 타이틀바만 남고 우리 한 줄 바는 잘려 나갔습니다(승규 님 12-17 사진).
+  #   · $script:hudChromePhys : 창 바깥 높이 − 안쪽 화면 높이 = 타이틀바 + 테두리 두께(물리 px)
+  #   · $script:HudWebPhysH   : 화면에 보여야 하는 '웹 영역' 높이(물리 px) — 32px 바 또는 220·420 패널
+  #   · $script:hudCutPhys    : 창 위쪽에서 잘라낸 두께(= 보이는 영역의 시작, 물리 px)
+  $script:hudChromePhys = 0
+  $script:HudChromeSrc = ''
+  $script:HudWebPhysH = 0
+  $script:hudCutPhys = 0
+  $script:hudDpr = 0
+  # v107 — '바 높이일 때'의 창 자리. 결과 패널(높이 220·420)이 열린 채 창을 옮기거나 감시 타이머가
+  #        저장해도 이 값은 건드리지 않습니다 — Esc·검색어 삭제로 돌아올 때 바가 원래 자리에 그대로 섭니다.
+  $script:HudBarRect = $null
+  $script:HudBarPhysH = 0
+  # v111 — 슬림바 끌기(네이티브). 웹이 POST /win/drag-start 를 한 번 보내면 이 타이머가 돕니다.
+  $script:dragTimer = $null
+  $script:dragOn = $false
+  $script:dragOffX = 0
+  $script:dragOffY = 0
+  # v111 — 지금 슬림바에 HWND_TOPMOST 가 걸려 있는지(감시·상태 응답용)
+  $script:hudTopApplied = $false
+  # v112 — 감시 타이머가 '숨은 창'을 건너뛰고 있는지(다시 떴을 때 한 번만 알기 위한 표식)
+  $script:hudWatchSkip = $false
+  $script:bridgeRetryLeft = 0
+  $script:bridgeSpin = 0
+  $script:lastBridgeErr = ''
+
+  # ── 중복 실행 방지 (v60): 위젯은 한 번에 하나만 ────────────────────
+  #  · 이름 있는 Mutex 로 한 개만 통과시킵니다. 'Local\' 이라 지금 로그인한 사용자 세션 안에서만 겹칩니다.
+  #  · 아이콘을 한 번 더 실행했을 때 위젯이 두 개 뜨던 문제를 막는 장치입니다.
+  #  · 판정은 위젯을 그리기 전에 합니다 — 두 번째 실행은 상태 파일·바로가기·Edge 창을 건드리지 않습니다.
+  $script:MutexName = 'Local\SangrokCalcMiniWidget'
+  $script:Mutex     = $null
+  $script:MutexHeld = $false
+
+  # ── 이미 떠 있는 위젯에 '계산기 창 열기' 신호 (v61) ─────────────────
+  #  · 부팅 때는 --icon-only 로 아이콘만 떠 있습니다. 그 상태에서 바탕화면·시작 메뉴의
+  #    '똑똑수첩' 아이콘을 누르면 새 위젯을 띄우는 대신 이 신호로 떠 있는 위젯이 계산기 창을 엽니다.
+  #  · 이름 있는 이벤트(.NET 기본 기능 · .dll 컴파일 없음)라 사내 보안에 걸리지 않습니다.
+  #    신호가 실패하면 예전처럼 '이미 실행 중' 안내로 넘어갑니다.
+  $script:OpenEventName = 'Local\SangrokCalcMiniOpen'
+  $script:openEvent = $null
+  $script:openPoll = $null
+
+  # 방금 자동 업데이트로 다시 뜬 실행인지 (그때만 Mutex 를 잠깐 기다립니다)
+  function Test-RestartRun {
+    try {
+      $flag = [string]([Environment]::GetEnvironmentVariable($script:UpdateSkipEnv))
+      if (-not [string]::IsNullOrEmpty($flag)) { return $true }
+    } catch { }
+    try {
+      foreach ($a in @($script:LauncherArgs)) {
+        if ([string]::IsNullOrEmpty([string]$a)) { continue }
+        if (([string]$a).Trim() -ieq '--updated') { return $true }
+      }
+    } catch { }
+    return $false
+  }
+
+  # Mutex 를 잡아 봅니다. 잡으면 $true, 다른 인스턴스가 쥐고 있으면 $false.
+  #  · $TimeoutMs = 0  → 즉시 판정(일반 실행)
+  #  · $TimeoutMs > 0  → 그만큼 기다립니다(자동 업데이트 재실행 — 구버전이 놓을 시간을 줌)
+  #  · Mutex 자체를 못 만드는 환경(권한·보안)에서는 중복 방지만 포기하고 위젯은 정상으로 띄웁니다.
+  function Get-SingleInstanceMutex {
+    param([int]$TimeoutMs = 0)
+    try {
+      $m = New-Object System.Threading.Mutex($false, $script:MutexName)
+      $script:Mutex = $m
+      $got = $false
+      try { $got = $m.WaitOne($TimeoutMs) }
+      catch [System.Threading.AbandonedMutexException] { $got = $true }   # 앞선 인스턴스가 비정상 종료 — 이어받습니다
+      catch { $got = $false }
+      if ($got) {
+        $script:MutexHeld = $true
+        return $true
+      }
+      $script:MutexHeld = $false
+      try { $m.Dispose() } catch { }
+      $script:Mutex = $null
+      return $false
+    } catch {
+      Write-Log ('Mutex 준비 실패 — 중복 방지 없이 계속합니다: ' + $_.Exception.Message)
+      $script:MutexHeld = $false
+      $script:Mutex = $null
+      return $true
+    }
+  }
+
+  # 정상 종료·자동 업데이트 바통터치 때 Mutex 를 깔끔히 놓습니다 (여러 번 불러도 안전)
+  function Release-SingleInstance {
+    if ($script:MutexHeld -and $null -ne $script:Mutex) {
+      try { [void]$script:Mutex.ReleaseMutex(); Write-Log '단일 인스턴스 Mutex 해제' } catch { }
+    }
+    $script:MutexHeld = $false
+    try { if ($null -ne $script:Mutex) { $script:Mutex.Dispose() } } catch { }
+    $script:Mutex = $null
+  }
+
+  # 이미 떠 있는 위젯의 계산기 창(이 위젯 전용 Edge 프로필)을 한 번 앞으로 꺼내 줍니다 — 안 되면 조용히 넘어갑니다
+  function Show-ExistingCalcWindow {
+    try {
+      $needle = [string]$script:ProfDir
+      if ([string]::IsNullOrEmpty($needle)) { return }
+      $existingPid = 0
+      try {
+        foreach ($p in @(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" -ErrorAction SilentlyContinue)) {
+          try {
+            $cmd = [string]$p.CommandLine
+            if ($cmd.Length -eq 0) { continue }
+            if ($cmd.IndexOf($needle, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) { continue }
+            $q = Get-Process -Id $p.ProcessId -ErrorAction SilentlyContinue
+            if ($null -eq $q -or $q.MainWindowHandle -eq [IntPtr]::Zero) { continue }
+            if ($script:hasW32) {
+              try {
+                [void][W32]::ShowWindow($q.MainWindowHandle, $SW_RESTORE)   # 숨김·최소화·뒤에 있음 모두 앞으로
+                [void][W32]::ShowWindow($q.MainWindowHandle, $SW_SHOW)
+                [void][W32]::SetForegroundWindow($q.MainWindowHandle)
+              } catch { }
+            }
+            $existingPid = [int]$p.ProcessId
+            break
+          } catch { }
+        }
+      } catch { }
+      if ($existingPid -gt 0) {
+        if (-not $script:hasW32) {
+          try {
+            Add-Type -AssemblyName Microsoft.VisualBasic
+            $null = [Microsoft.VisualBasic.Interaction]::AppActivate($existingPid)
+          } catch { }
+        }
+        Write-Log ('이미 실행 중 — 기존 계산기 창을 앞으로 가져왔습니다 (pid ' + $existingPid + ')')
+      } else {
+        Write-Log '이미 실행 중 — 앞으로 꺼낼 계산기 창을 찾지 못했습니다(아이콘만 떠 있을 수 있음)'
+      }
+    } catch {
+      Write-Log ('기존 계산기 창 앞으로 가져오기 실패(무시): ' + $_.Exception.Message)
+    }
+  }
+
+  # 이미 떠 있는 위젯에 '열기' 신호를 보냅니다 — 받을 위젯이 없으면 $false
+  function Send-OpenSignal {
+    try {
+      $ev = [System.Threading.EventWaitHandle]::OpenExisting($script:OpenEventName)
+      try { return [bool]$ev.Set() } finally { try { $ev.Dispose() } catch { } }
+    } catch {
+      Write-Log ('열기 신호 전달 실패(안내로 대체): ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # ── 남아 있던 '다른 위젯' powershell 정리 (v89) ────────────────────────
+  #  · 자동 업데이트로 새 버전이 뜰 때 구버전이 아직 살아 있으면, 그 구버전이
+  #    ① 127.0.0.1:47391 포트를 쥐고 있어 새 위젯 브릿지가 뜨지 못하고
+  #    ② 전용 프로필의 계산기 창을 쥐고 있어 새 창이 또 열리는('두 개') 원인이 됩니다.
+  #  · 그래서 Mutex 를 잡은(= 내가 유일한 위젯인) 직후에, 커맨드라인에 이 위젯 스크립트가
+  #    들어 있는 powershell 중 '나 자신이 아닌' 것을 조용히 정리합니다.
+  #  · 커맨드라인에 위젯 스크립트 이름(sangrok-calc-mini.ps1 · SangrokCalcMini\mini.ps1)이
+  #    없는 다른 파워쉘은 절대 건드리지 않습니다. 이미 끝난 프로세스는 Stop-Process 가 조용히 넘어갑니다.
+  function Stop-OtherWidgetProcess {
+    $killed = @()
+    try {
+      foreach ($p in @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction SilentlyContinue)) {
+        try {
+          if ([int]$p.ProcessId -eq [int]$PID) { continue }
+          $cmd = [string]$p.CommandLine
+          if ($cmd.Length -eq 0) { continue }
+          $hit = $false
+          if ($cmd.IndexOf('sangrok-calc-mini.ps1', [System.StringComparison]::OrdinalIgnoreCase) -ge 0) { $hit = $true }
+          if (-not $hit) { if ($cmd.IndexOf('SangrokCalcMini\mini.ps1', [System.StringComparison]::OrdinalIgnoreCase) -ge 0) { $hit = $true } }
+          if (-not $hit) { if ($cmd.IndexOf('SangrokCalcMini/mini.ps1', [System.StringComparison]::OrdinalIgnoreCase) -ge 0) { $hit = $true } }
+          if (-not $hit) { continue }
+          Stop-Process -Id ([int]$p.ProcessId) -Force -ErrorAction SilentlyContinue
+          $killed += [int]$p.ProcessId
+        } catch { }
+      }
+    } catch {
+      Write-Log ('남아 있던 위젯 프로세스 검색 실패(무시): ' + $_.Exception.Message)
+    }
+    if ($killed.Count -gt 0) { Write-Log ('남아 있던 위젯 프로세스 정리: ' + ($killed -join ', ')) }
+    return $killed.Count
+  }
+
+  # ── v107 — 떠 있는 위젯의 '런처 버전' 읽기 (GET /ping — 토큰 필요 없음) ──────
+  #  · 위젯이 이미 돌고 있으면 우리 브릿지(127.0.0.1:47391)가 버전을 답합니다.
+  #  · 새로 실행한 런처가 이 값보다 새 버전일 때만 옛 위젯을 정리하고 갈아탑니다(양성 확인).
+  #  · 응답이 없으면 0 — 이때는 절대 건드리지 않습니다(정상 동작 중인 위젯을 끄지 않게).
+  function Get-RunningWidgetVer {
+    try {
+      $req = [Net.HttpWebRequest]::Create('http://127.0.0.1:47391/ping')
+      $req.Method = 'GET'
+      $req.Timeout = 900
+      $req.ReadWriteTimeout = 900
+      $req.UserAgent = 'ToktokSucheopLauncher'
+      try { $req.Proxy = $null } catch { }        # 127.0.0.1 은 프록시를 타지 않습니다
+      $resp = $req.GetResponse()
+      $json = ''
+      try {
+        $sr = New-Object IO.StreamReader($resp.GetResponseStream(), [Text.Encoding]::UTF8)
+        try { $json = $sr.ReadToEnd() } finally { $sr.Close() }
+      } finally { $resp.Close() }
+      $m = [regex]::Match([string]$json, '"ver"\s*:\s*(\d+)')
+      if ($m.Success) { return [int]$m.Groups[1].Value }
+    } catch { }
+    return 0
+  }
+
+  # ── 중복 실행 판정 — 위젯을 그리기 전에 한 번 ─────────────────────
+  $script:duplicateRun = $false
+  try {
+    $script:restartRun = Test-RestartRun
+    $waitMs = 0
+    if ($script:restartRun) { $waitMs = 6000 }   # 자동 업데이트 재실행 — 구버전이 Mutex 를 놓을 때까지 최대 6초
+    if (-not (Get-SingleInstanceMutex -TimeoutMs $waitMs)) {
+      # v89 — 업데이트 재실행인데도 구버전이 Mutex 를 놓지 않으면, 남아 있던 위젯을 정리한 뒤 한 번 더 시도합니다.
+      if ($script:restartRun) {
+        [void](Stop-OtherWidgetProcess)
+        Start-Sleep -Milliseconds 400
+        if (Get-SingleInstanceMutex -TimeoutMs 2000) { $script:restartRun = $true }
+      }
+    }
+    # v107 — '껏다 켜도 옛 화면'의 원인: 트레이에 살아 있는 옛 위젯이 Mutex 를 쥐고 있으면 새 .bat 이
+    #   아무리 최신 mini.ps1 을 받아 와도 '이미 실행 중'으로 끝나 버렸습니다(승규 님 12-17 제보).
+    #   → 지금 실행한 런처가 떠 있는 위젯보다 새 버전일 때만(양성 확인) 옛 위젯만 정리하고 이어받습니다.
+    if (-not $script:MutexHeld -and -not $script:restartRun) {
+      $runningVer = 0
+      try { $runningVer = [int](Get-RunningWidgetVer) } catch { $runningVer = 0 }
+      if ($runningVer -gt 0 -and $runningVer -lt [int]$script:LauncherVer) {
+        Write-Log ('떠 있는 위젯이 구버전(v' + $runningVer + ')입니다 — 새 런처(v' + $script:LauncherVer + ')로 갈아탑니다')
+        try { [void](Stop-OtherWidgetProcess) } catch { }
+        Start-Sleep -Milliseconds 600
+        if (Get-SingleInstanceMutex -TimeoutMs 3000) { $script:restartRun = $true }
+      } elseif ($runningVer -gt 0) {
+        Write-Log ('떠 있는 위젯 v' + $runningVer + ' 은(는) 지금 런처 v' + $script:LauncherVer + ' 과 같거나 새 판입니다 — 그대로 둡니다')
+      }
+    }
+    if (-not $script:MutexHeld) {
+      Write-Log '이미 실행 중입니다 — 새 위젯 대신 떠 있는 위젯에 열기 신호를 보냅니다 (v' + $script:LauncherVer + ')'
+      if (-not (Send-OpenSignal)) {
+        # 신호를 받을 위젯이 없었을 때만 예전처럼 창을 찾아 앞으로 꺼내고 안내합니다
+        Show-ExistingCalcWindow
+        try {
+          [void][System.Windows.Forms.MessageBox]::Show(
+            "똑똑수첩이 이미 실행 중입니다.`n화면의 아이콘을 더블클릭하거나 오른쪽 클릭해 주세요.",
+            '똑똑수첩', 'OK', 'Information')
+        } catch { }
+      }
+      $script:duplicateRun = $true
+    } else {
+      Write-Log ('단일 인스턴스 Mutex 확보 (v' + $script:LauncherVer + ' · ' + $(if ($script:restartRun) { '자동 업데이트 재실행' } else { '일반 실행' }) + ')')
+      # v89 — 내가 유일한 위젯입니다. 이전 버전이 남아 있으면 지금 정리해 포트·창을 하나만 남깁니다.
+      #  · 업데이트 재실행일 때는 구버전이 '롤백 감시자 시작 · 아이콘 정리'를 끝낼 틈을 잠깐 줍니다.
+      if ($script:restartRun) { Start-Sleep -Milliseconds 1200 }
+      $stale = 0
+      try { $stale = [int](Stop-OtherWidgetProcess) } catch { $stale = 0 }
+      if ($stale -gt 0) { Start-Sleep -Milliseconds 400 }
+    }
+  } catch {
+    Write-Log ('중복 실행 판정 오류(위젯은 그대로 계속): ' + $_.Exception.Message)
+  }
+  # 이미 실행 중이었으면 여기서 깔끔히 끝냅니다 (위젯·바로가기·Edge 창은 건드리지 않음)
+  if ($script:duplicateRun) { exit 0 }
+
+  # 떠 있는 위젯이 '열기' 신호를 받을 준비 — 실패해도 위젯은 그대로 뜨게 합니다
+  try {
+    $script:openEvent = New-Object System.Threading.EventWaitHandle($false, [System.Threading.EventResetMode]::AutoReset, $script:OpenEventName)
+    Write-Log '열기 신호 수신기 준비 완료'
+  } catch {
+    $script:openEvent = $null
+    Write-Log ('열기 신호 수신기 준비 실패(중복 실행은 안내로 처리): ' + $_.Exception.Message)
+  }
+
+  # ── 열 주소: 언제나 최신 라이브 웹 ───────────────────────────────
+  #   예전에 받아 둔 상록센터_만능계산기·똑똑수첩*.html 이 같은 폴더에 남아 있어도 그것을 열지 않습니다.
+  #   (옛 파일을 열면 고친 내용이 반영되지 않으므로, 항상 라이브 주소만 씁니다)
+  $script:Url = $PublicUrl
+
+  # ── 화면 배율(DPI): 96 DPI에서 정확히 64×64, 배율이 높으면 같은 크기로 보이게 함께 확대 ──
+  $script:ui = 1.0
+  try {
+    $g0 = [System.Drawing.Graphics]::FromHwnd([IntPtr]::Zero)
+    try { if ($g0.DpiX -gt 0) { $script:ui = [double]$g0.DpiX / 96.0 } } finally { $g0.Dispose() }
+  } catch { $script:ui = 1.0 }
+  if ($script:ui -lt 1.0) { $script:ui = 1.0 }
+  $IconSize = [int][Math]::Round($script:DesignSize * $script:ui)
+  if ($IconSize -lt 16) { $IconSize = 16 }
+  # 둥근 모서리 반경은 이 크기에서 계산한 값을 기본으로 쓰고,
+  # 창의 실제 크기가 다르면 Set-IconShape 이 실제 크기로 다시 계산합니다.
+  # (Region 과 그림의 곡률이 항상 같은 값이 되어, 어떤 배율에서도 모서리가 어긋나지 않습니다)
+  $IconRadius = [Math]::Round($script:DesignRadius * $IconSize / $script:DesignSize)
+  $script:wa  = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+
+  # ── 계산기 창 기본 크기: 논리 860×760 × 화면 배율 (v89) ─────────────
+  #  · 회사 PC가 125~150% 배율이면 같은 '논리' 크기라도 실제 픽셀이 함께 커져야 시원하게 보입니다.
+  #    → 논리 크기에 화면 배율($script:ui)을 곱한 '물리 픽셀'을 목표로 잡습니다.
+  #  · 지금 모니터 작업영역의 90%를 넘으면, 한쪽만 잘라내지 않고 **가로·세로를 같은 비율로**
+  #    줄입니다(찌그러지지 않게). → 작은 모니터에서도 '풀모드'처럼 보이지 않습니다.
+  #  · Edge 의 --window-size/--window-position 은 화면 배율이 반영된 논리(DIP) 좌표라,
+  #    Edge 에 넘길 때는 배율로 나눠 보내고, 창이 뜬 뒤 MoveWindow 로 물리 픽셀 기준 한 번 더 맞춥니다.
+  $script:WantPhysW = [int][Math]::Round($script:WinWBase * $script:ui)
+  $script:WantPhysH = [int][Math]::Round($script:WinHBase * $script:ui)
+  try {
+    $capW = [int][Math]::Floor($script:wa.Width * 0.9)
+    $capH = [int][Math]::Floor($script:wa.Height * 0.9)
+    if ($capW -gt 320 -and $capH -gt 320) {
+      $ratio = 1.0
+      if ($script:WantPhysW -gt $capW) { $ratio = [Math]::Min($ratio, [double]$capW / [double]$script:WantPhysW) }
+      if ($script:WantPhysH -gt $capH) { $ratio = [Math]::Min($ratio, [double]$capH / [double]$script:WantPhysH) }
+      if ($ratio -lt 1.0) {
+        $script:WantPhysW = [int][Math]::Round($script:WantPhysW * $ratio)
+        $script:WantPhysH = [int][Math]::Round($script:WantPhysH * $ratio)
+      }
+    }
+  } catch { }
+  if ($script:WantPhysW -lt 320) { $script:WantPhysW = 320 }
+  if ($script:WantPhysH -lt 320) { $script:WantPhysH = 320 }
+  # v88 — 미니창 목표 크기(물리 px). 웹앱의 360×560(CSS px)과 같아집니다.
+  $script:MiniPhysW = [int][Math]::Round($script:MiniWBase * $script:ui)
+  $script:MiniPhysH = [int][Math]::Round($script:MiniHBase * $script:ui)
+  if ($script:MiniPhysW -lt 320) { $script:MiniPhysW = 320 }
+  if ($script:MiniPhysH -lt 320) { $script:MiniPhysH = 320 }
+  # v103 — 초슬림 바 목표 크기(물리 px). 높이는 36 이라 최소값도 따로 둡니다(320 을 쓰지 않습니다).
+  $script:HudPhysW = [int][Math]::Round($script:HudWBase * $script:ui)
+  $script:HudPhysH = [int][Math]::Round($script:HudHBase * $script:ui)
+  if ($script:HudPhysW -lt 320) { $script:HudPhysW = 320 }
+  if ($script:HudPhysH -lt 24) { $script:HudPhysH = 24 }
+  # Edge 에 넘길 논리(DIP) 크기 (물리 목표 ÷ 화면 배율)
+  $script:WantW = [int][Math]::Round($script:WantPhysW / $script:ui)
+  $script:WantH = [int][Math]::Round($script:WantPhysH / $script:ui)
+  $script:calcW = $script:WantPhysW
+  $script:calcH = $script:WantPhysH
+
+  # ── 옮긴 자리·항상 위 설정 저장 (%LOCALAPPDATA%\SangrokCalcMini\icon-pos.txt) ──
+  #  · 첫 줄: 아이콘 위치 'x,y'
+  #  · 그 아래: topMostWindow(앱 창 항상 위) · topMostIcon(아이콘 항상 위) · autoStart(시작 시 자동 실행) ·
+  #           desktopShortcut(바탕화면 '똑똑수첩' 바로가기 · v63) 값을 1/0 으로
+  $script:StateDir = Join-Path $env:LOCALAPPDATA 'SangrokCalcMini'
+  $script:PosFile  = Join-Path $script:StateDir 'icon-pos.txt'
+  # ── 계산기 창 마지막 자리·크기 (v72 → v88) ──
+  #  · v88 — 일반창과 미니창의 자리·크기를 '각각' 기억합니다.
+  #     winpos-full.txt · winpos-mini.txt 에 따로 쓰고, 마지막에 쓰던 모드는 winpos-last.txt 에 남깁니다.
+  #     (옛 판의 window-pos.txt 는 처음 한 번만 읽어 새 파일로 옮깁니다)
+  #  · 숨기기/종료 전, 그리고 창을 옮기거나 크기를 바꾼 뒤(감시 타이머) 저장합니다.
+  $script:WinPosFile     = Join-Path $script:StateDir 'window-pos.txt'      # 옛 판(읽기 전용 호환)
+  $script:WinPosFullFile = Join-Path $script:StateDir 'winpos-full.txt'
+  $script:WinPosMiniFile = Join-Path $script:StateDir 'winpos-mini.txt'
+  #  · v103 — 초슬림 한 줄 바가 마지막에 서 있던 자리(그대로 다시 열어 드래그 없이 쓰게)
+  $script:WinPosHudFile  = Join-Path $script:StateDir 'winpos-hud.txt'
+  $script:WinPosLastFile = Join-Path $script:StateDir 'winpos-last.txt'
+  $script:winPos     = $null   # @{ X=..; Y=..; W=..; H=..; Mode='full'|'mini' } — 시작할 때 읽습니다
+  $script:winPosSig  = ''      # 방금 저장한 사각형 — 같은 값을 0.8초마다 다시 쓰지 않게
+  $script:topMostWindow = $false   # '앱 창 항상 위' 기본값 — 켜면 Edge 앱 창을 HWND_TOPMOST 로 고정
+  # v111 — 슬림바(한 줄 바)를 늘 맨 앞에 고정할지. 기본 켜짐(승규 님 12-17: "eZone 클릭하면 뒤로 숨는다").
+  #   · 바에 있는 동안만 적용하고, 바에서 나가면 HWND_NOTOPMOST 로 돌려높습니다.
+  #   · 웹 바의 [📌] 가 POST /win/topmost 로 켜고 끄며, 선택은 icon-pos.txt 의 hudTopMost=1/0 에 남습니다.
+  $script:hudTopMost     = $true
+  $script:topMostIcon   = $true    # '아이콘 항상 위' 기본값 — 켜면 아이콘이 늘 맨 앞
+  $script:autoStart     = $true    # '시작 시 자동 실행' 기본값(v61) — 첫 실행이면 Startup 바로가기를 만듭니다
+  $script:desktopShortcut     = $true   # '바탕화면 바로가기' 기본값 — 저장된 선택이 없을 때만 묻습니다
+  $script:desktopShortcutSet  = $false  # icon-pos.txt 에 desktopShortcut 줄이 있었는지(있으면 다시 묻지 않음)
+
+  # ── 설치된 앱처럼 보이게 (바탕화면 '똑똑수첩' 바로가기) ───────────
+  #  · .bat 은 윈도우가 톱니바퀴로 보여 주므로, 캐릭터 아이콘을 단 .lnk 를 만들어 둡니다.
+  #  · 실제로 실행되는 것은 이 .bat 을 복사해 둔 %LOCALAPPDATA%\SangrokCalcMini\똑똑수첩.bat 입니다.
+  #    → 다운로드 폴더의 .bat 을 지워도 바탕화면 아이콘은 계속 작동합니다.
+  #    → 새 .bat 으로 다시 실행하면 복사본도 최신 내용으로 덮어씁니다.
+  #  · 바로가기의 TargetPath 는 .bat 이 아니라 cmd.exe 로 둡니다(v58).
+  #    윈도우는 TargetPath 가 .exe 인 바로가기만 작업표시줄 고정을 허용하기 때문에,
+  #    .bat 을 직접 가리키면 '작업 표시줄에 고정'이 막히거나 고정해도 실행이 안 됩니다.
+  #    cmd.exe + Arguments '/c start "" /min "...\똑똑수첩.bat"' 로 두면
+  #    바탕화면 아이콘을 작업표시줄로 끌거나 우클릭 → '작업 표시줄에 고정'이 정상 동작합니다.
+  #    (아이콘은 IconLocation 으로 캐릭터 그대로 — 창은 WindowStyle 7 로 최소화 실행)
+  #  · 사내 보안이 WScript.Shell(COM) 을 막아도 위젯은 그대로 실행됩니다(모두 try/catch).
+  $script:BatCopy = Join-Path $script:StateDir '똑똑수첩.bat'
+  # v74 — 바로가기가 직접 실행하는 이 파일의 사본과, 업데이트 롤백용 백업
+  $script:Ps1Copy   = Join-Path $script:StateDir 'mini.ps1'
+  $script:BatBackup = $script:BatCopy + '.bak'
+  $script:Ps1Backup = $script:Ps1Copy + '.bak'
+  $script:RunOkFile = Join-Path $script:StateDir 'run-ok.txt'
+  $script:PendFile  = Join-Path $script:StateDir 'update-pending.txt'
+  $script:IcoFile = Join-Path $script:StateDir 'toktok.ico'
+  $script:LnkName = '똑똑수첩.lnk'
+  # 시작프로그램 바로가기의 설명 — 이 값이 다르면 '설정이 바뀐 것'으로 보고 다시 씁니다
+  $script:StartupLnkDesc = '똑똑수첩 (시작 시 아이콘만)'
+  # 작업표시줄에 고정할 수 있는 대상(.exe) — v74부터 powershell.exe
+  $script:LnkTarget = ''
+  try {
+    $sysDir = [string]$env:SystemRoot
+    if ([string]::IsNullOrEmpty($sysDir)) { $sysDir = [string]$env:windir }
+    if (-not [string]::IsNullOrEmpty($sysDir)) {
+      $psExe = Join-Path $sysDir 'System32\WindowsPowerShell\v1.0\powershell.exe'
+      if (Test-Path -LiteralPath $psExe -PathType Leaf) { $script:LnkTarget = $psExe }
+    }
+    if ([string]::IsNullOrEmpty($script:LnkTarget)) {
+      $script:LnkTarget = [string](Get-Process -Id $PID).Path
+    }
+  } catch { $script:LnkTarget = '' }
+
+  # 지금 실행된 .bat 경로 — .bat 부트스트랩이 "%~f0" 을 첫 인자로 넘겨 줍니다.
+  # (예전 .bat 이 폴더 경로만 넘기는 경우에는 그 폴더에서 .bat 을 찾아 씁니다)
+  $script:BatSource = ''
+  try {
+    foreach ($a in @($args)) {
+      if ([string]::IsNullOrEmpty([string]$a)) { continue }
+      $t = ([string]$a).Trim('"')
+      if ($t -match '\.bat$' -and (Test-Path -LiteralPath $t -PathType Leaf)) {
+        $script:BatSource = [IO.Path]::GetFullPath($t)
+        break
+      }
+    }
+    if ([string]::IsNullOrEmpty($script:BatSource)) {
+      foreach ($a in @($args)) {
+        if ([string]::IsNullOrEmpty([string]$a)) { continue }
+        $t = ([string]$a).Trim('"')
+        if (Test-Path -LiteralPath $t -PathType Container) {
+          foreach ($n in @('똑똑수첩.bat', '똑똑수첩_미니창.bat', '엔지봇_미니창.bat', '만능계산기_미니창.bat')) {
+            $c = Join-Path $t $n
+            if (Test-Path -LiteralPath $c -PathType Leaf) { $script:BatSource = [IO.Path]::GetFullPath($c); break }
+          }
+        }
+        if (-not [string]::IsNullOrEmpty($script:BatSource)) { break }
+      }
+    }
+  } catch { Write-Log ('실행 파일 경로 확인 실패: ' + $_.Exception.Message) }
+
+  #  v109 — 호환용 .bat 은 쓰지 않고 두는 대상이므로, 그 사실을 로그에 남깁니다.
+  try {
+    if (([string]$env:TT_COMPAT).Trim() -eq '1') { Write-Log '옛 호환용 .bat(압축 내장)으로 실행되었습니다' }
+  } catch { }
+
+  #  v102 — 클린 .bat 은 실행 자리를 환경변수 TT_SELF 로도 넘깁니다(인자 없이 실행).
+  if ([string]::IsNullOrEmpty($script:BatSource)) {
+    try {
+      $e = ([string]$env:TT_SELF).Trim('"')
+      if (-not [string]::IsNullOrEmpty($e) -and $e -match '\.bat$' -and (Test-Path -LiteralPath $e -PathType Leaf)) {
+        $script:BatSource = [IO.Path]::GetFullPath($e)
+      }
+    } catch { }
+  }
+  #  · TT_DIR 은 .bat 이 있던 폴더입니다 — 그 폴더에서 .bat 을 찾아 씁니다(옛 .bat 이 폴더만 넘기던 경우).
+  if ([string]::IsNullOrEmpty($script:BatSource)) {
+    try {
+      $d = ([string]$env:TT_DIR).Trim('"')
+      if (-not [string]::IsNullOrEmpty($d) -and (Test-Path -LiteralPath $d -PathType Container)) {
+        foreach ($n in @('똑똑수첩.bat', '똑똑수첩_미니창.bat', '엔지봇_미니창.bat', '만능계산기_미니창.bat')) {
+          $c = Join-Path $d $n
+          if (Test-Path -LiteralPath $c -PathType Leaf) { $script:BatSource = [IO.Path]::GetFullPath($c); break }
+        }
+      }
+    } catch { }
+  }
+  # 이 스크립트 파일의 실제 경로 — .bat 이 %TEMP%에 풀어 실행하면 그 파일,
+  # v74 바로가기처럼 직접 실행하면 %LOCALAPPDATA%\SangrokCalcMini\mini.ps1 입니다.
+  $script:SelfPs1 = ''
+  try {
+    try { $script:SelfPs1 = [string]$PSCommandPath } catch { $script:SelfPs1 = '' }
+    if ([string]::IsNullOrEmpty($script:SelfPs1)) {
+      try { $script:SelfPs1 = [string]$MyInvocation.MyCommand.Path } catch { $script:SelfPs1 = '' }
+    }
+    if ([string]::IsNullOrEmpty($script:SelfPs1)) { $script:SelfPs1 = Join-Path $env:TEMP 'sangrok-calc-mini.ps1' }
+    $script:SelfPs1 = [IO.Path]::GetFullPath($script:SelfPs1)
+  } catch { $script:SelfPs1 = $script:Ps1Copy }
+  Write-Log ('이 스크립트 경로: ' + $script:SelfPs1)
+
+  # 자동 업데이트가 '실제 실행된 .bat' 자리도 함께 교체할 수 있게 경로를 기억합니다
+  $script:LauncherBatPath = $script:BatSource
+  if ([string]::IsNullOrEmpty($script:LauncherBatPath)) {
+    # v74 — 바로가기가 이 파일(mini.ps1)을 직접 실행한 경우: .bat 사본을 기본 런처 경로로 씁니다.
+    #  → .bat 인자가 없어도 자동 업데이트가 .bat 사본을 최신으로 바꿔 두고 정상 동작합니다.
+    $script:LauncherBatPath = $script:BatCopy
+  }
+  Write-Log ('이번에 실행된 .bat: ' + $script:BatSource + ' / 런처 기준: ' + $script:LauncherBatPath)
+
+  function Ensure-StateDir {
+    if (-not (Test-Path -LiteralPath $script:StateDir)) {
+      New-Item -ItemType Directory -Path $script:StateDir -Force | Out-Null
+    }
+  }
+
+  # v74 — 이 스크립트를 %LOCALAPPDATA%\SangrokCalcMini\mini.ps1 로 복사해 둡니다.
+  #  바로가기(.lnk)가 그 사본을 직접 실행하므로, .bat 을 지워도/옮겨도 아이콘이 살아 있습니다.
+  function Ensure-SelfCopy {
+    try {
+      Ensure-StateDir
+      $src = $script:SelfPs1
+      $dst = $script:Ps1Copy
+      if ([string]::IsNullOrEmpty($src) -or -not (Test-Path -LiteralPath $src -PathType Leaf)) { return $false }
+      $srcFull = [IO.Path]::GetFullPath($src)
+      $dstFull = [IO.Path]::GetFullPath($dst)
+      if ([string]::Equals($srcFull, $dstFull, [StringComparison]::OrdinalIgnoreCase)) { return $true }
+      $sLen = (Get-Item -LiteralPath $srcFull).Length
+      $dLen = -1
+      try { $dLen = (Get-Item -LiteralPath $dstFull).Length } catch { $dLen = -1 }
+      if ($dLen -eq $sLen -and $sLen -gt 0) { return $true }
+      $tmp = $dstFull + '.new'
+      for ($i = 0; $i -lt 3; $i++) {
+        try {
+          [IO.File]::Copy($srcFull, $tmp, $true)
+          Move-Item -LiteralPath $tmp -Destination $dstFull -Force -ErrorAction Stop
+          Write-Log ('바로가기용 mini.ps1 복사 완료: ' + $sLen + ' bytes')
+          return $true
+        } catch {
+          try { if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue } } catch { }
+          Start-Sleep -Milliseconds 300
+        }
+      }
+      Write-Log '바로가기용 mini.ps1 복사 실패 — 기존 사본으로 계속합니다'
+      return (Test-Path -LiteralPath $dstFull -PathType Leaf)
+    } catch {
+      Write-Log ('바로가기용 mini.ps1 복사 오류: ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # v74 — '정상 진입' 표시. 자동 업데이트 후 새 버전이 뜨면 여기서 기록하고,
+  #  업데이트를 걸어 둔 쪽(감시 프로세스)이 이 기록을 보고 성공/롤백을 판단합니다.
+  function Write-RunOk {
+    try {
+      Ensure-StateDir
+      $txt = 'version=' + $script:LauncherVer + "`r`n" + 'time=' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + "`r`n"
+      [IO.File]::WriteAllText($script:RunOkFile, $txt, (New-Object System.Text.UTF8Encoding($false)))
+      try {
+        if (Test-Path -LiteralPath $script:PendFile) { Remove-Item -LiteralPath $script:PendFile -Force -ErrorAction SilentlyContinue }
+      } catch { }
+      Write-Log ('run-ok 기록: v' + $script:LauncherVer)
+    } catch { Write-Log ('run-ok 기록 실패: ' + $_.Exception.Message) }
+  }
+
+  # 다운로드 폴더의 .bat 을 %LOCALAPPDATA%\SangrokCalcMini\똑똑수첩.bat 으로 복사(최신으로 덮어쓰기)
+  function Update-BatCopy {
+    try {
+      if ([string]::IsNullOrEmpty($script:BatSource)) { return $false }
+      if (-not (Test-Path -LiteralPath $script:BatSource -PathType Leaf)) { return $false }
+      Ensure-StateDir
+      $srcFull = [IO.Path]::GetFullPath($script:BatSource)
+      $dstFull = [IO.Path]::GetFullPath($script:BatCopy)
+      if ([string]::Equals($srcFull, $dstFull, [StringComparison]::OrdinalIgnoreCase)) {
+        return $true       # 복사본에서 실행 중 — 자기 자신을 덮어쓰지 않습니다
+      }
+      $srcLen = (Get-Item -LiteralPath $srcFull).Length
+      $dstLen = -1
+      try { $dstLen = (Get-Item -LiteralPath $dstFull).Length } catch { $dstLen = -1 }
+      if ($dstLen -eq $srcLen -and $srcLen -gt 0) { return $true }   # 이미 같은 버전
+
+      # cmd 가 .bat 을 읽고 있는 중일 수 있어 몇 번 다시 시도합니다.
+      # (임시 파일에 쓴 뒤 바꿔치기 — 중간에 실패해도 반쯤 쓰인 파일이 남지 않습니다)
+      $tmp = $dstFull + '.new'
+      for ($i = 0; $i -lt 3; $i++) {
+        try {
+          $bytes = [IO.File]::ReadAllBytes($srcFull)
+          [IO.File]::WriteAllBytes($tmp, $bytes)
+          Move-Item -LiteralPath $tmp -Destination $dstFull -Force
+          Write-Log ('바로가기용 .bat 복사 완료: ' + $bytes.Length + ' bytes')
+          return $true
+        } catch {
+          try { if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue } } catch { }
+          Start-Sleep -Milliseconds 350
+        }
+      }
+      Write-Log '바로가기용 .bat 복사 실패 — 기존 복사본으로 계속합니다'
+      return (Test-Path -LiteralPath $dstFull -PathType Leaf)
+    } catch {
+      Write-Log ('바로가기용 .bat 복사 오류: ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # 멀티사이즈 favicon.ico(16·32·48·64) 를 %LOCALAPPDATA%\SangrokCalcMini\toktok.ico 로 저장
+  function Ensure-AppIcon {
+    try {
+      $b64 = ($script:IcoBase64 -replace '\s', '')
+      if ([string]::IsNullOrEmpty($b64) -or $b64.Length -lt 100) {
+        return (Test-Path -LiteralPath $script:IcoFile -PathType Leaf)
+      }
+      Ensure-StateDir
+      $bytes = [Convert]::FromBase64String($b64)
+      $dstLen = -1
+      try { $dstLen = (Get-Item -LiteralPath $script:IcoFile).Length } catch { $dstLen = -1 }
+      if ($dstLen -eq $bytes.Length -and $dstLen -gt 0) { return $true }
+      [IO.File]::WriteAllBytes($script:IcoFile, $bytes)
+      Write-Log ('앱 아이콘(.ico) 저장: ' + $script:IcoFile + ' (' + $bytes.Length + ' bytes)')
+      return $true
+    } catch {
+      Write-Log ('앱 아이콘(.ico) 저장 실패: ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # 바탕화면 경로 — OneDrive 등으로 옮겨 둔 바탕화면도 따라갑니다
+  function Get-DesktopPath {
+    $d = ''
+    try { $d = [Environment]::GetFolderPath('Desktop') } catch { $d = '' }
+    if ([string]::IsNullOrEmpty($d) -or -not (Test-Path -LiteralPath $d -PathType Container)) {
+      try {
+        $reg = Get-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders' -Name 'Desktop' -ErrorAction Stop
+        $d = [Environment]::ExpandEnvironmentVariables([string]$reg.Desktop)
+      } catch { }
+    }
+    if ([string]::IsNullOrEmpty($d) -or -not (Test-Path -LiteralPath $d -PathType Container)) {
+      try { $d = [Environment]::GetFolderPath('DesktopDirectory') } catch { }
+    }
+    return $d
+  }
+
+  # '똑똑수첩.lnk' 하나 — 없거나 설정이 다를 때만 새로 씁니다
+  function Write-AppShortcut {
+    param([string]$lnk, [string]$where)
+    try {
+      if ([string]::IsNullOrEmpty($lnk)) { return $false }
+      if (-not (Test-Path -LiteralPath $script:Ps1Copy -PathType Leaf)) {
+        Write-Log ('바로가기 대상 mini.ps1 사본이 없습니다 — ' + $where + ' 바로가기를 건너뜁니다')
+        return $false
+      }
+      $iconLoc = $script:IcoFile + ',0'
+      # v74 — 작업표시줄 고정이 되도록 TargetPath 는 powershell.exe(.exe), 이 파일은 -File 인자로 넘깁니다
+      if (-not (Test-Path -LiteralPath $script:LnkTarget -PathType Leaf)) {
+        Write-Log ('powershell.exe 를 찾지 못했습니다 — 바로가기를 건너뜁니다: ' + $script:LnkTarget)
+        return $false
+      }
+      $argLine = Get-AppArgLine
+      $need = $true
+      if (Test-Path -LiteralPath $lnk -PathType Leaf) {
+        try {
+          $chk = New-Object -ComObject WScript.Shell
+          try {
+            $ex = $chk.CreateShortcut($lnk)
+            if (([string]$ex.TargetPath -ieq $script:LnkTarget) -and
+                ([string]$ex.Arguments -ieq $argLine) -and
+                ([string]$ex.IconLocation -ieq $iconLoc) -and
+                ([int]$ex.WindowStyle -eq 7) -and
+                ([string]$ex.Description -eq '똑똑수첩')) {
+              $need = $false
+            } else {
+              # 옛 버전은 TargetPath 가 .bat 이었습니다 — cmd.exe 로 덮어씁니다
+              Write-Log ('기존 바로가기 설정이 달라 새로 씁니다(' + $where + '): ' + [string]$ex.TargetPath)
+            }
+          } finally { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($chk) }
+        } catch {
+          Write-Log ('기존 바로가기 확인 실패 — 새로 만듭니다: ' + $_.Exception.Message)
+          $need = $true
+        }
+      }
+      if (-not $need) { return $true }
+
+      $shell = New-Object -ComObject WScript.Shell
+      try {
+        $sc = $shell.CreateShortcut($lnk)
+        $sc.TargetPath = $script:LnkTarget        # powershell.exe — .exe 라 작업표시줄 고정 가능
+        $sc.Arguments = $argLine                 # -NoProfile ... -File "...\SangrokCalcMini\mini.ps1"
+        $sc.WorkingDirectory = $script:StateDir
+        $sc.IconLocation = $iconLoc
+        $sc.WindowStyle = 7        # 최소화 — 뜰 때 창이 깜빡이지 않게
+        $sc.Description = '똑똑수첩'
+        $sc.Save()
+      } finally { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($shell) }
+      if (Test-Path -LiteralPath $lnk -PathType Leaf) {
+        Write-Log ($where + ' 바로가기 준비: ' + $lnk)
+        return $true
+      }
+      Write-Log ($where + ' 바로가기 파일이 만들어지지 않았습니다: ' + $lnk)
+      return $false
+    } catch {
+      Write-Log ($where + ' 바로가기 만들기 실패(위젯은 그대로 계속): ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # ── Windows 시작프로그램 (부팅 시 아이콘만 · v61) ──────────────────
+  #  · Startup\똑똑수첩.lnk 를 만들어 두면 컴퓨터를 켜는 순간 --icon-only 로 떠서
+  #    저장된 마지막 위치에 아이콘만 보입니다(계산기 창은 그 뒤에 아이콘을 눌렀을 때).
+  #  · 바로가기 모양은 바탕화면과 같고(cmd.exe 경유 · toktok.ico · 최소화), 인자에만 --icon-only 가 불습니다.
+  #  · 사내 보안이 WScript.Shell(COM) 을 막아도 위젯은 그대로 실행됩니다(모두 try/catch).
+  function Get-StartupPath {
+    $d = ''
+    try { $d = [Environment]::GetFolderPath('Startup') } catch { $d = '' }
+    if ([string]::IsNullOrEmpty($d) -or -not (Test-Path -LiteralPath $d -PathType Container)) {
+      try {
+        $reg = Get-ItemProperty -Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders' -Name 'Startup' -ErrorAction Stop
+        $d = [Environment]::ExpandEnvironmentVariables([string]$reg.Startup)
+      } catch { }
+    }
+    if ([string]::IsNullOrEmpty($d) -or -not (Test-Path -LiteralPath $d -PathType Container)) { return '' }
+    return $d
+  }
+
+  # 바로가기 인자 — v74부터 cmd 가 아니라 powershell.exe 가 mini.ps1 사본을 직접 실행합니다
+  function Get-AppArgLine {
+    return ('-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File "' + $script:Ps1Copy + '"')
+  }
+
+  # 시작프로그램 바로가기의 인자 — 부팅 때는 아이콘만 뜨도록 --icon-only 를 붙입니다
+  function Get-StartupArgLine {
+    return ((Get-AppArgLine) + ' --icon-only')
+  }
+
+  # Startup\똑똑수첩.lnk 만들기/갱신 — 없거나 설정이 다를 때만 새로 씁니다
+  function Write-StartupShortcut {
+    try {
+      $dir = Get-StartupPath
+      if ([string]::IsNullOrEmpty($dir)) { Write-Log '시작프로그램 폴더를 찾지 못해 자동 실행을 걸지 못했습니다'; return $false }
+      if (-not (Test-Path -LiteralPath $script:Ps1Copy -PathType Leaf)) {
+        Write-Log '시작프로그램 바로가기 대상 mini.ps1 사본이 없습니다 — 자동 실행을 건너뜁니다'
+        return $false
+      }
+      if (-not (Test-Path -LiteralPath $script:LnkTarget -PathType Leaf)) {
+        Write-Log ('powershell.exe 를 찾지 못해 자동 실행을 건너뜁니다: ' + $script:LnkTarget)
+        return $false
+      }
+      $lnk = Join-Path $dir $script:LnkName
+      $iconLoc = $script:IcoFile + ',0'
+      $argLine = Get-StartupArgLine
+      $need = $true
+      if (Test-Path -LiteralPath $lnk -PathType Leaf) {
+        try {
+          $chk = New-Object -ComObject WScript.Shell
+          try {
+            $ex = $chk.CreateShortcut($lnk)
+            if (([string]$ex.TargetPath -ieq $script:LnkTarget) -and
+                ([string]$ex.Arguments -ieq $argLine) -and
+                ([string]$ex.IconLocation -ieq $iconLoc) -and
+                ([int]$ex.WindowStyle -eq 7) -and
+                ([string]$ex.Description -eq $script:StartupLnkDesc)) {
+              $need = $false
+            } else {
+              Write-Log ('기존 시작프로그램 바로가기 설정이 달라 새로 씁니다: ' + [string]$ex.TargetPath + ' / ' + [string]$ex.Arguments)
+            }
+          } finally { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($chk) }
+        } catch {
+          Write-Log ('기존 시작프로그램 바로가기 확인 실패 — 새로 만듭니다: ' + $_.Exception.Message)
+          $need = $true
+        }
+      }
+      if (-not $need) { return $true }
+
+      $shell = New-Object -ComObject WScript.Shell
+      try {
+        $sc = $shell.CreateShortcut($lnk)
+        $sc.TargetPath = $script:LnkTarget        # powershell.exe — 바탕화면 바로가기와 같은 방식
+        $sc.Arguments = $argLine                 # -NoProfile ... -File "...\mini.ps1" --icon-only
+        $sc.WorkingDirectory = $script:StateDir
+        $sc.IconLocation = $iconLoc
+        $sc.WindowStyle = 7        # 최소화 — 부팅 때 창이 보이지 않게
+        $sc.Description = $script:StartupLnkDesc
+        $sc.Save()
+      } finally { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($shell) }
+      if (Test-Path -LiteralPath $lnk -PathType Leaf) {
+        Write-Log ('시작프로그램 바로가기 준비(부팅 시 아이콘만): ' + $lnk)
+        return $true
+      }
+      Write-Log ('시작프로그램 바로가기 파일이 만들어지지 않았습니다: ' + $lnk)
+      return $false
+    } catch {
+      Write-Log ('시작프로그램 바로가기 만들기 실패(위젯은 그대로 계속): ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # Startup\똑똑수첩.lnk 삭제 — '시작 시 자동 실행' 체크를 끄면 바로 지웁니다
+  function Remove-StartupShortcut {
+    try {
+      $dir = Get-StartupPath
+      if ([string]::IsNullOrEmpty($dir)) { return $false }
+      $lnk = Join-Path $dir $script:LnkName
+      if (Test-Path -LiteralPath $lnk -PathType Leaf) {
+        Remove-Item -LiteralPath $lnk -Force -ErrorAction Stop
+        Write-Log ('시작프로그램 바로가기 삭제: ' + $lnk)
+      }
+      return $true
+    } catch {
+      Write-Log ('시작프로그램 바로가기 삭제 실패: ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # 바탕화면 + 시작 메뉴(Windows 검색에서 '똑똑수첩'으로도 검색되도록) 에 바로가기를 둡니다
+  function Update-DesktopShortcut {
+    $ok = $false
+    try {
+      $desktop = Get-DesktopPath
+      if ([string]::IsNullOrEmpty($desktop) -or -not (Test-Path -LiteralPath $desktop -PathType Container)) {
+        Write-Log '바탕화면 경로를 찾지 못했습니다 — 바로가기 만들기를 건너뜁니다'
+      } else {
+        $ok = [bool](Write-AppShortcut -lnk (Join-Path $desktop $script:LnkName) -where '바탕화면')
+      }
+    } catch { Write-Log ('바탕화면 바로가기 만들기 실패(위젯은 그대로 계속): ' + $_.Exception.Message) }
+
+    try {
+      $progs = ''
+      try { $progs = [Environment]::GetFolderPath('Programs') } catch { $progs = '' }
+      if (-not [string]::IsNullOrEmpty($progs) -and (Test-Path -LiteralPath $progs -PathType Container)) {
+        [void](Write-AppShortcut -lnk (Join-Path $progs $script:LnkName) -where '시작 메뉴')
+      }
+    } catch { Write-Log ('시작 메뉴 바로가기 실패: ' + $_.Exception.Message) }
+
+    return $ok
+  }
+
+  # ── 바탕화면 바로가기 · 유저 선택 (v63) ──────────────────────────────
+  #  · 첫 실행에서는 "바탕화면에 '똑똑수첩' 바로가기 아이콘을 만들까요?" 를 예/아니오로 묻고,
+  #    고른 답을 icon-pos.txt 의 desktopShortcut=1/0 에 저장합니다.
+  #  · 이미 desktopShortcut 값이 있으면 다시 묻지 않고, 부팅 실행(--icon-only)이나
+  #    이미 바로가기가 있는 기존 사용자도 팝업 없이 켜짐으로 봅니다(지금까지와 같은 동작).
+  #  · 나중에는 우클릭 메뉴의 '바탕화면 바로가기' 체크로 언제든 켜고 끌 수 있습니다.
+  function Get-DesktopLnkPath {
+    try {
+      $desktop = Get-DesktopPath
+      if ([string]::IsNullOrEmpty($desktop) -or -not (Test-Path -LiteralPath $desktop -PathType Container)) { return '' }
+      return (Join-Path $desktop $script:LnkName)
+    } catch { return '' }
+  }
+
+  function Initialize-DesktopShortcutChoice {
+    try {
+      if ($script:desktopShortcutSet) { return }
+      $lnk = Get-DesktopLnkPath
+      $exists = $false
+      try { if (-not [string]::IsNullOrEmpty($lnk) -and (Test-Path -LiteralPath $lnk -PathType Leaf)) { $exists = $true } } catch { $exists = $false }
+
+      if ($script:IconOnly -or $exists) {
+        # 부팅 실행이거나 이미 바로가기가 있는 기존 사용자 — 묻지 않고 켜짐
+        $script:desktopShortcut = $true
+        Write-Log ('바탕화면 바로가기 — 저장된 선택 없음 · 팝업 없이 켜짐 (icon-only: ' + $script:IconOnly + ' · 이미 있음: ' + $exists + ')')
+      } else {
+        $ans = [System.Windows.Forms.DialogResult]::Yes
+        try {
+          Add-Type -AssemblyName System.Windows.Forms
+          $ans = [System.Windows.Forms.MessageBox]::Show(
+            "바탕화면에 '똑똑수첩' 바로가기 아이콘을 만들까요?`n(나중에 화면의 아이콘 오른쪽 클릭 메뉴에서도 켜고 끌 수 있습니다.)",
+            '똑똑수첩', 'YesNo', 'Question')
+        } catch {
+          Write-Log ('바탕화면 바로가기 질문을 띄우지 못했습니다(켜짐으로 진행): ' + $_.Exception.Message)
+          $ans = [System.Windows.Forms.DialogResult]::Yes
+        }
+        $script:desktopShortcut = ($ans -eq [System.Windows.Forms.DialogResult]::Yes)
+        Write-Log ('바탕화면 바로가기 선택: ' + $script:desktopShortcut)
+      }
+      $script:desktopShortcutSet = $true
+      Save-Pos
+    } catch { Write-Log ('바탕화면 바로가기 선택 처리 오류: ' + $_.Exception.Message) }
+  }
+
+  # 바탕화면 '똑똑수첩.lnk' 하나만 지웁니다 (시작 메뉴 바로가기는 그대로 둡니다)
+  function Remove-DesktopShortcut {
+    try {
+      $lnk = Get-DesktopLnkPath
+      if ([string]::IsNullOrEmpty($lnk)) { Write-Log '바탕화면 경로를 찾지 못해 바로가기를 지우지 못했습니다'; return $false }
+      if (Test-Path -LiteralPath $lnk -PathType Leaf) {
+        Remove-Item -LiteralPath $lnk -Force -ErrorAction Stop
+        Write-Log ('바탕화면 바로가기 삭제: ' + $lnk)
+      }
+      return $true
+    } catch {
+      Write-Log ('바탕화면 바로가기 삭제 실패: ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # ══════════════════════════════════════════════════════════════════
+  #  자동 업데이트
+  #  · 조회·다운로드·검증은 새 runspace(별도 스레드)에서 합니다 → 화면이 멈추지 않습니다.
+  #  · 교체·재실행만 화면 스레드에서 합니다(파일 바꾸고 창 닫기).
+  #  · 어느 단계든 실패하면 조용히 로그만 남기고 지금 버전 그대로 씁니다.
+  # ══════════════════════════════════════════════════════════════════
+  $script:UpdateCheckScript = @'
+param([int]$CurrentVer, [string]$ManifestUrl, [string]$TempBat, [string]$TempPs1, [int]$CompatMode = 0)
+
+$ErrorActionPreference = 'Stop'
+
+function U-Log([string]$m) {
+  try {
+    Add-Content -LiteralPath (Join-Path $env:TEMP 'sangrok-calc-mini.log') -Value ('[{0}] [업데이트] {1}' -f (Get-Date -Format 'HH:mm:ss'), $m) -Encoding UTF8
+  } catch { }
+}
+
+function U-Proxy([Net.HttpWebRequest]$r) {
+  try {
+    $p = [Net.WebRequest]::GetSystemWebProxy()
+    if ($null -ne $p) {
+      try { $p.Credentials = [Net.CredentialCache]::DefaultCredentials } catch { }
+      $r.Proxy = $p
+    }
+  } catch { }
+}
+
+try {
+  # TLS 1.2 — GitHub Pages 는 TLS 1.2 이상만 받습니다
+  try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch { }
+
+  # ── 1) 매니페스트(launcher-version.json) 조회 — 4초 안에 응답이 없으면 그냥 접습니다 ──
+  $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+  $url = $ManifestUrl + '?t=' + $ts
+  $req = [Net.HttpWebRequest]::Create($url)
+  $req.Method = 'GET'
+  $req.Timeout = 4000
+  $req.ReadWriteTimeout = 4000
+  $req.UserAgent = 'ToktokSucheopLauncher'
+  try { [void]$req.Headers.Add('Cache-Control', 'no-cache') } catch { }
+  U-Proxy $req
+
+  $resp = $req.GetResponse()
+  $json = ''
+  try {
+    $sr = New-Object IO.StreamReader($resp.GetResponseStream(), [Text.Encoding]::UTF8)
+    try { $json = $sr.ReadToEnd() } finally { $sr.Close() }
+  } finally { $resp.Close() }
+
+  $obj = $null
+  try { $obj = $json | ConvertFrom-Json } catch { }
+  if ($null -eq $obj) { return 'NONE|manifest-parse' }
+
+  $remote = 0
+  if (-not [int]::TryParse([string]$obj.version, [ref]$remote)) { return 'NONE|manifest-version' }
+  if ($remote -le $CurrentVer) { return ('NONE|already-current v' + $CurrentVer + ' vs ' + $remote) }
+
+  $dl = [string]$obj.url
+  if ([string]::IsNullOrEmpty($dl)) { return 'NONE|manifest-url' }
+  if ($dl -notmatch '^https://') { return 'NONE|manifest-url-scheme' }
+
+  # ── v113 — 호환용 .bat(옛 압축 내장)으로 실행 중이면 '호환용 .bat'을 받습니다 ────────
+  #  · 승규 님(12-17): "새로고침하면 껍데기만 되는 게 아니라 런처까지 같이 업데이트돼야지".
+  #  · 호환용으로 돌고 있는 PC 에 클린 .bat 을 덮으면 Trellix 가 또 막아 아예 안 열릴 수
+  #    있습니다. 그래서 매니페스트의 compat 주소(같은 호환용 형식)를 받아 그 파일을 갈아 끼웁니다.
+  $usingCompatUrl = $false
+  if ($CompatMode -eq 1) {
+    $cp = ''
+    try { if ($null -ne $obj.compat) { $cp = ([string]$obj.compat).Trim() } } catch { $cp = '' }
+    if (-not [string]::IsNullOrEmpty($cp)) {
+      if ($cp -notmatch '^https://') { return 'NONE|compat-url-scheme' }
+      $dl = $cp
+      $usingCompatUrl = $true
+      U-Log ('호환용 .bat 으로 실행 중 — 클린 .bat 대신 호환용 .bat 을 받습니다: ' + $cp)
+    } else {
+      U-Log '호환용 .bat 으로 실행 중인데 매니페스트에 compat 주소가 없습니다 — mini.ps1 만 갈아 끼웁니다'
+    }
+  }
+  U-Log ('새 버전 발견: 현재 v' + $CurrentVer + ' → 원격 v' + $remote + ' (호환용 받기: ' + $usingCompatUrl + ')')
+
+  # ── 2) 새 .bat 내려받기 (최대 8MB · 읽기 제한 20초) ──
+  $req2 = [Net.HttpWebRequest]::Create($dl)
+  $req2.Method = 'GET'
+  $req2.Timeout = 15000
+  $req2.ReadWriteTimeout = 20000
+  $req2.UserAgent = 'ToktokSucheopLauncher'
+  try { [void]$req2.Headers.Add('Cache-Control', 'no-cache') } catch { }
+  U-Proxy $req2
+
+  $resp2 = $req2.GetResponse()
+  $total = 0
+  $clen = -1
+  try { $clen = [long]$resp2.ContentLength } catch { $clen = -1 }
+  try {
+    $fs = [IO.File]::Create($TempBat)
+    try {
+      $ns = $resp2.GetResponseStream()
+      $buf = New-Object byte[] 81920
+      while ($true) {
+        $n = $ns.Read($buf, 0, $buf.Length)
+        if ($n -le 0) { break }
+        $fs.Write($buf, 0, $n)
+        $total += $n
+        if ($total -gt (8 * 1024 * 1024)) { throw 'too-big' }
+      }
+    } finally { $fs.Close() }
+  } finally { $resp2.Close() }
+
+  # ── 3) 검증 — 크기·시작 줄·런처 시그니처·(알면) Content-Length ──
+  #  · v102 — 클린 .bat(평문·curl.exe)은 3KB 안팎이라 옛 기준(51200바이트)을 낮췄습니다.
+  if ($total -lt 512) { throw ('too-small ' + $total) }
+  if ($clen -gt 0 -and $total -ne $clen) { throw ('length-mismatch ' + $total + '/' + $clen) }
+
+  $bytes = [IO.File]::ReadAllBytes($TempBat)
+  # ── v93 — SHA-256 무결성 검사 ──────────────────────────────
+  #  · launcher-version.json 의 sha256 과 내려받은 .bat 의 해시가 같을 때만 교체합니다.
+  #    (HTTPS 가 중간자 공격을 막지만, 저장소·계정이 뚫리면 23대가 그대로 실행합니다 — 해시로 막습니다)
+  #  · sha256 필드가 없는 옛 매니페스트·해시 계산이 막힌 환경은 크기·구조 검사만 하고 진행합니다.
+  $wantSha = ''
+  try { if ($null -ne $obj.sha256) { $wantSha = ([string]$obj.sha256).Trim().ToLower() } } catch { $wantSha = '' }
+  # v113 — 호환용 .bat 을 받았으면 매니페스트의 compatsha256 과 대조합니다.
+  if ($usingCompatUrl) {
+    $wantCompatSha = ''
+    try { if ($null -ne $obj.compatsha256) { $wantCompatSha = ([string]$obj.compatsha256).Trim().ToLower() } } catch { $wantCompatSha = '' }
+    if (-not [string]::IsNullOrEmpty($wantCompatSha)) { $wantSha = $wantCompatSha }
+    else { U-Log '매니페스트에 compatsha256 이 없습니다 — 크기·구조 검사만 하고 진행합니다' }
+  }
+  if (-not [string]::IsNullOrEmpty($wantSha)) {
+    if ($wantSha -notmatch '^[0-9a-f]{64}$') { throw ('sha256-bad-format ' + $wantSha) }
+    $gotSha = ''
+    try {
+      $sha = [System.Security.Cryptography.SHA256]::Create()
+      try { $gotSha = ([BitConverter]::ToString($sha.ComputeHash($bytes)) -replace '-', '').ToLower() } finally { try { $sha.Dispose() } catch { } }
+    } catch { throw ('sha256-compute ' + $_.Exception.Message) }
+    if ($gotSha -ne $wantSha) { throw ('sha256-mismatch got=' + $gotSha + ' want=' + $wantSha) }
+    U-Log ('SHA-256 일치 확인: ' + $gotSha)
+  } else {
+    U-Log '매니페스트에 sha256 이 없습니다 — 크기·구조 검사만 하고 진행합니다(다음 배포부터 해시 확인)'
+  }
+  $headLen = [Math]::Min(512, $bytes.Length)
+  $head = [Text.Encoding]::ASCII.GetString($bytes, 0, $headLen)
+  if ($head.IndexOf('@echo off') -lt 0) { throw 'no-echo-off' }
+
+  # 표식은 '#' 와 'PS1#' 을 나눠 붙여 만듭니다 — 이 파일 안에 표식 연속 문자열이 남아 있으면
+  # .bat 부트스트랩이 본문 시작 위치를 그 줄로 잘못 잡아 앞부분이 잘린 채 실행됩니다(v56 사고).
+  $text = [Text.Encoding]::UTF8.GetString($bytes)
+  $mk = '#' + 'PS1#'
+  $mkB = [string][char]35 + 'B64' + [string][char]35
+  $hasPsLine = [regex]::IsMatch($text, ('(?m)^' + [regex]::Escape($mk) + '[ \t\r]*$'))
+  $hasB64Line = [regex]::IsMatch($text, ('(?m)^' + [regex]::Escape($mkB) + '[ \t\r]*$'))
+  $ps1File = ''            # v102 — 새 mini.ps1 경로(ps1 주소로 받거나 내장 본문을 풀어 쓴 자리)
+  if ($hasPsLine -and -not $hasB64Line) {
+    # ── v115 — 평문 내장형 .bat: ASCII cmd 머리말 + 본문 표식 줄 + 평문 mini.ps1 ──
+    #   · 내려받기·난독화 없이 자기 자신 안에 평문 본문을 품은 새 통일 형식입니다.
+    if ([regex]::Matches($text, ('(?m)^' + [regex]::Escape($mk) + '[ \t\r]*$')).Count -ne 1) { throw 'marker-count' }
+    $ml = [regex]::Match($text, ('(?m)^' + [regex]::Escape($mk) + '[ \t\r]*$'))
+    $headText = $text.Substring(0, $ml.Index)
+    for ($ci = 0; $ci -lt $headText.Length; $ci++) { if ([int][char]$headText[$ci] -gt 127) { throw 'header-not-ascii' } }
+    if ($headText.IndexOf('TT_SELF=%~f0') -lt 0) { throw 'no-embedded-self' }
+    if ($headText.IndexOf('[IO.File]::ReadAllText') -lt 0) { throw 'no-embedded-copy' }
+    $mcv = [regex]::Match($headText, '(?m)^rem  TT_LAUNCHER_VER=(\d+)[ \t\r]*$')
+    if (-not $mcv.Success) { throw 'no-clean-version' }
+    $fv = 0
+    [void][int]::TryParse($mcv.Groups[1].Value, [ref]$fv)
+    if ($fv -ne $remote) { throw ('version-mismatch file-v' + $fv + ' manifest-v' + $remote) }
+    $bodyText = $text.Substring($ml.Index + $ml.Length).TrimStart([char]13, [char]10)
+    if ($bodyText.IndexOf('$PSVersionTable') -lt 0 -and $bodyText.IndexOf('Add-Type') -lt 0) { throw 'no-powershell-body' }
+    $mpv = [regex]::Match($bodyText, '\$script:LauncherVer\s*=\s*(\d+)')
+    if (-not $mpv.Success) { throw 'no-launcher-ver-in-ps1' }
+    $pv = 0
+    [void][int]::TryParse($mpv.Groups[1].Value, [ref]$pv)
+    if ($pv -ne $remote) { throw ('ps1-version-mismatch file-v' + $pv + ' manifest-v' + $remote) }
+    [IO.File]::WriteAllText($TempPs1, $bodyText, (New-Object System.Text.UTF8Encoding($true)))
+    $ps1File = $TempPs1
+    U-Log ('평문 내장형 .bat 검증 통과: v' + $fv + ' · ' + $total + ' bytes · 본문 ' + $bodyText.Length + '자')
+  } elseif (-not $hasPsLine) {
+    # 호환용 파일을 받아 왔는데 본문이 없으면(서버 매니페스트가 섮인 경우) 교체하지 않습니다.
+    if ($usingCompatUrl) { throw 'compat-expected-embedded' }
+    # ── v102 — 클린 .bat : PowerShell 코드 대신 curl.exe 로 launcher/mini.ps1 을 받아 실행합니다 ──
+    if ($text.IndexOf('curl.exe') -lt 0) { throw 'no-launcher-signature' }
+    if ($text.IndexOf('launcher/mini.ps1') -lt 0) { throw 'no-launcher-signature' }
+    if ($text.IndexOf('-File') -lt 0) { throw 'no-launcher-file-arg' }
+    $mcv = [regex]::Match($text, '(?m)^rem  TT_LAUNCHER_VER=(\d+)[ \t\r]*$')
+    if (-not $mcv.Success) { throw 'no-clean-version' }
+    $fv = 0
+    [void][int]::TryParse($mcv.Groups[1].Value, [ref]$fv)
+    if ($fv -ne $remote) { throw ('version-mismatch file-v' + $fv + ' manifest-v' + $remote) }
+    U-Log ('클린 .bat 검증 통과: v' + $fv + ' · ' + $total + ' bytes')
+
+    # 새 mini.ps1 — 매니페스트의 ps1 주소에서 따로 받아 해시·버전까지 확인합니다
+    $ps1Url = ''
+    try { if ($null -ne $obj.ps1) { $ps1Url = ([string]$obj.ps1).Trim() } } catch { $ps1Url = '' }
+    if ([string]::IsNullOrEmpty($ps1Url)) {
+      U-Log '매니페스트에 ps1 주소가 없습니다 — .bat 만 교체하고 지금 mini.ps1 사본으로 계속합니다'
+    } else {
+      if ($ps1Url -notmatch '^https://') { throw 'ps1-url-scheme' }
+      $req3 = [Net.HttpWebRequest]::Create($ps1Url)
+      $req3.Method = 'GET'
+      $req3.Timeout = 15000
+      $req3.ReadWriteTimeout = 20000
+      $req3.UserAgent = 'ToktokSucheopLauncher'
+      try { [void]$req3.Headers.Add('Cache-Control', 'no-cache') } catch { }
+      U-Proxy $req3
+      $resp3 = $req3.GetResponse()
+      $psTotal = 0
+      try {
+        $fs3 = [IO.File]::Create($TempPs1)
+        try {
+          $ns3 = $resp3.GetResponseStream()
+          $buf3 = New-Object byte[] 81920
+          while ($true) {
+            $n3 = $ns3.Read($buf3, 0, $buf3.Length)
+            if ($n3 -le 0) { break }
+            $fs3.Write($buf3, 0, $n3)
+            $psTotal += $n3
+            if ($psTotal -gt (8 * 1024 * 1024)) { throw 'ps1-too-big' }
+          }
+        } finally { $fs3.Close() }
+      } finally { $resp3.Close() }
+      if ($psTotal -lt 51200) { throw ('ps1-too-small ' + $psTotal) }
+      $psBytes = [IO.File]::ReadAllBytes($TempPs1)
+      $wantPs = ''
+      try { if ($null -ne $obj.ps1sha256) { $wantPs = ([string]$obj.ps1sha256).Trim().ToLower() } } catch { $wantPs = '' }
+      if (-not [string]::IsNullOrEmpty($wantPs)) {
+        if ($wantPs -notmatch '^[0-9a-f]{64}$') { throw ('ps1sha256-bad-format ' + $wantPs) }
+        $gotPs = ''
+        try {
+          $sha2 = [System.Security.Cryptography.SHA256]::Create()
+          try { $gotPs = ([BitConverter]::ToString($sha2.ComputeHash($psBytes)) -replace '-', '').ToLower() } finally { try { $sha2.Dispose() } catch { } }
+        } catch { throw ('ps1sha256-compute ' + $_.Exception.Message) }
+        if ($gotPs -ne $wantPs) { throw ('ps1sha256-mismatch got=' + $gotPs + ' want=' + $wantPs) }
+        U-Log ('새 mini.ps1 SHA-256 일치: ' + $gotPs)
+      } else {
+        U-Log '매니페스트에 ps1sha256 이 없습니다 — 버전 검사만 하고 진행합니다'
+      }
+      $psText = [Text.Encoding]::UTF8.GetString($psBytes)
+      if ($psText.IndexOf('$PSVersionTable') -lt 0 -and $psText.IndexOf('Add-Type') -lt 0) { throw 'no-powershell-body' }
+      $mpv = [regex]::Match($psText, '\$script:LauncherVer\s*=\s*(\d+)')
+      if (-not $mpv.Success) { throw 'no-launcher-ver-in-ps1' }
+      $pv = 0
+      [void][int]::TryParse($mpv.Groups[1].Value, [ref]$pv)
+      if ($pv -ne $remote) { throw ('ps1-version-mismatch file-v' + $pv + ' manifest-v' + $remote) }
+      $ps1File = $TempPs1
+      U-Log ('새 mini.ps1 검증 통과: ' + $psTotal + ' bytes → ' + $ps1File)
+    }
+  } else {
+    # ── 옛 압축 내장형 .bat — 이 파일 안의 본문을 풀어 검사합니다(그대로 계속 받습니다) ──
+    if (-not [regex]::IsMatch($text, ('(?m)^' + $mk + '[ \t\r]*$'))) { throw 'no-launcher-marker-line' }
+    if ($text.IndexOf('$PSVersionTable') -lt 0 -and $text.IndexOf('Add-Type') -lt 0) { throw 'no-powershell-body' }
+    $bodyText = ''
+    $m2 = [string][char]35 + 'B64' + [string][char]35
+    $ix2 = $text.LastIndexOf([string][char]10 + $m2)
+    if ($ix2 -ge 0) {
+      $b64 = ($text.Substring($ix2 + 1 + $m2.Length) -replace '\s', '')
+      if ($b64.Length -lt 1024) { throw 'payload-short' }
+      try {
+        try { [void][Reflection.Assembly]::LoadWithPartialName('System.IO.Compression') } catch { }
+        $gzBytes = [Convert]::FromBase64String($b64)
+        $pms = New-Object IO.MemoryStream
+        $pms.Write($gzBytes, 0, $gzBytes.Length)
+        $pms.Position = 0
+        $pzr = New-Object IO.Compression.GzipStream($pms, [IO.Compression.CompressionMode]::Decompress)
+        $psr = New-Object IO.StreamReader($pzr, [Text.Encoding]::UTF8)
+        $bodyText = $psr.ReadToEnd()
+        $psr.Close()
+      } catch { throw ('payload-decode ' + $_.Exception.Message) }
+    } else {
+      $bodyText = $text.Substring($text.IndexOf($mk) + $mk.Length) -replace '^\r?\n', ''
+    }
+    if ($bodyText.IndexOf('$PSVersionTable') -lt 0 -and $bodyText.IndexOf('Add-Type') -lt 0) { throw 'no-powershell-body' }
+
+    # 받은 파일이 매니페스트가 말한 버전인지 확인 ($script:LauncherVer = N)
+    #  · 받은 파일이 옛 버전이면 다시 깔아도 또 업데이트가 걸려 재실행이 반복됩니다 — 그래서 거절합니다.
+    $mv = [regex]::Match($bodyText, '\$script:LauncherVer\s*=\s*(\d+)')
+    if ($mv.Success) {
+      $found = 0
+      [void][int]::TryParse($mv.Groups[1].Value, [ref]$found)
+      if ($found -ne $remote) { throw ('version-mismatch file-v' + $found + ' manifest-v' + $remote) }
+    }
+    # v113 — 호환용 .bat 은 머리말의 TT_COMPAT_VER 도 맞아야 합니다(다음에 더블클릭했을 때
+    #   같은 판으로 풀립니다). mini.ps1 만 새 판이고 .bat 은 옛 판이면 또 '새 판'으로 보입니다.
+    if ($usingCompatUrl) {
+      $mcc = [regex]::Match($text, '(?m)^rem  TT_COMPAT_VER=(\d+)[ \t\r]*$')
+      if (-not $mcc.Success) { throw 'compat-no-version' }
+      $fcv = 0
+      [void][int]::TryParse($mcc.Groups[1].Value, [ref]$fcv)
+      if ($fcv -ne $remote) { throw ('compat-version-mismatch file-v' + $fcv + ' manifest-v' + $remote) }
+      U-Log ('호환용 .bat 검증 통과: v' + $fcv + ' · ' + $total + ' bytes (본문 내장)')
+    }
+  }
+
+  U-Log ('새 .bat 검증 통과: ' + $total + ' bytes → ' + $TempBat)
+  return ('READY|' + $remote + '|' + $TempBat + '|' + $total + '|' + $ps1File)
+}
+catch {
+  try { if (Test-Path -LiteralPath $TempBat) { Remove-Item -LiteralPath $TempBat -Force -ErrorAction SilentlyContinue } } catch { }
+  U-Log ('확인/다운로드 실패 — 지금 버전 그대로 씁니다: ' + $_.Exception.Message)
+  return ('NONE|' + $_.Exception.Message)
+}
+'@
+
+  # v92 — .bat 안의 본문을 꺼냅니다.
+  #  · 새 형식: B64 표식 줄 아래가 gzip+Base64 로 압축된 PowerShell 본문입니다.
+  #  · 옛 형식: PS1 표식 줄 아래가 본문 평문 그대로입니다(그대로 돌려줍니다).
+  #  · 어느 쪽도 아니면 빈 문자열 — 부르는 쪽이 '실패'로 다룹니다.
+  function Get-PayloadText([string]$text) {
+    if ([string]::IsNullOrEmpty($text)) { return '' }
+    $m2 = [string][char]35 + 'B64' + [string][char]35
+    $ix = $text.LastIndexOf([string][char]10 + $m2)
+    if ($ix -ge 0) {
+      $b64 = ($text.Substring($ix + 1 + $m2.Length) -replace '\s', '')
+      if ($b64.Length -lt 1024) { return '' }
+      try { [void][Reflection.Assembly]::LoadWithPartialName('System.IO.Compression') } catch { }
+      $gz = [Convert]::FromBase64String($b64)
+      $ms = New-Object IO.MemoryStream
+      $ms.Write($gz, 0, $gz.Length)
+      $ms.Position = 0
+      $zr = New-Object IO.Compression.GzipStream($ms, [IO.Compression.CompressionMode]::Decompress)
+      $sr = New-Object IO.StreamReader($zr, [Text.Encoding]::UTF8)
+      try { return $sr.ReadToEnd() } finally { $sr.Close() }
+    }
+    $m1 = '#' + 'PS1#'
+    $mm = [regex]::Match($text, ('(?m)^' + [regex]::Escape($m1) + '[ \t\r]*$'))
+    if (-not $mm.Success) { return '' }
+    return ($text.Substring($mm.Index + $mm.Length).TrimStart([char]13, [char]10))
+  }
+
+  # v109 — 호환용 .bat(옛 압축 내장 · v88~v101 형식)인지 확인합니다.
+  #  · curl.exe 나 숨김 powershell 실행이 막힌 PC 에서 쓰는 마지막 수단입니다.
+  #    자동 업데이트가 이 파일을 클린 .bat 으로 덮어 버리면 그 PC 에서는 다시 안 열리므로,
+  #    호환용 .bat 은 교체 대상에서 빼고 mini.ps1 사본만 새 판으로 갈아 끼웁니다.
+  #  · 클린 .bat 은 3KB 안팎이라 크기로 먼저 걸러 냅니다(B64 표식이 우연히 들어갈 일도 없습니다).
+  function Test-CompatBat([string]$path) {
+    try {
+      if ([string]::IsNullOrEmpty($path)) { return $false }
+      if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return $false }
+      $len = (Get-Item -LiteralPath $path).Length
+      if ($len -lt 2048 -or $len -gt (8 * 1024 * 1024)) { return $false }
+      $fs = [IO.File]::Open($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+      try {
+        $rd = New-Object IO.StreamReader($fs, [Text.Encoding]::UTF8)
+        try { $all = $rd.ReadToEnd() } finally { $rd.Close() }
+      } finally { try { $fs.Close() } catch { } }
+      $mkB = '#' + 'B64' + '#'
+      return [regex]::IsMatch($all, ('(?m)^' + [regex]::Escape($mkB) + '[ \t\r]*$'))
+    } catch { return $false }
+  }
+
+  # v115 — 평문 내장형 .bat(본문 표식 줄 아래 평문 mini.ps1 · 옛 압축 표식 없음)인지 확인합니다.
+  function Test-PlainBat([string]$path) {
+    try {
+      if ([string]::IsNullOrEmpty($path)) { return $false }
+      if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return $false }
+      $len = (Get-Item -LiteralPath $path).Length
+      if ($len -lt 512 -or $len -gt (8 * 1024 * 1024)) { return $false }
+      $fs = [IO.File]::Open($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
+      try {
+        $rd = New-Object IO.StreamReader($fs, [Text.Encoding]::UTF8)
+        try { $all = $rd.ReadToEnd() } finally { $rd.Close() }
+      } finally { try { $fs.Close() } catch { } }
+      $mkP = '#' + 'PS1#'
+      $mkB = '#' + 'B64' + '#'
+      $hasP = [regex]::IsMatch($all, ('(?m)^' + [regex]::Escape($mkP) + '[ \t\r]*$'))
+      $hasB = [regex]::IsMatch($all, ('(?m)^' + [regex]::Escape($mkB) + '[ \t\r]*$'))
+      return ($hasP -and -not $hasB)
+    } catch { return $false }
+  }
+
+  #  v113 — 지금 이 위젯이 '호환용 .bat(옛 압축 내장)'으로 떴는지 한 번만 확인해 기억합니다.
+  #   · 호환용 PC 에는 클린 .bat 을 받아 주면 안 됩니다(Trellix 가 숨김 powershell/내려받기를 막는 PC 라,
+  #     덮어쓴 순간 다음 실행부터 다시 안 열립니다).
+  #   · TT_COMPAT=1(옛 호환용 .bat 이 직접 넘기는 표식) 또는 실행된 .bat 에 옛 압축 표식 줄이 있으면 호환용입니다.
+  function Test-RunningCompatBat {
+    if ($script:compatKnown) { return [bool]$script:compatRun }
+    $script:compatKnown = $true
+    $script:compatRun = $false
+    try {
+      if (([string]$env:TT_COMPAT).Trim() -eq '1') { $script:compatRun = $true }
+      elseif (Test-CompatBat $script:LauncherBatPath) { $script:compatRun = $true }
+    } catch { }
+    if ($script:compatRun) { try { Save-CompatBatPath $script:BatSource } catch { } }
+    return [bool]$script:compatRun
+  }
+
+  #  v113 — 호환용 .bat 의 '마지막 자리'를 기억합니다.
+  #   · 업데이트는 `-File mini.ps1 --updated` 로 다시 뜨므로 그때는 실행된 .bat 경로가 없습니다.
+  #     그때도 바탕화면·다운로드 폴더의 호환용 .bat 을 같은 형식으로 갱신하려면 자리를 알아야 합니다.
+  function Save-CompatBatPath([string]$p) {
+    try {
+      if ([string]::IsNullOrEmpty($p)) { return }
+      $full = [IO.Path]::GetFullPath($p)
+      if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { return }
+      if (-not (Test-CompatBat $full)) { return }
+      Ensure-StateDir
+      [IO.File]::WriteAllText((Join-Path $script:StateDir 'compat-bat.txt'), $full)
+    } catch { }
+  }
+  function Get-CompatBatPath {
+    try {
+      $f = Join-Path $script:StateDir 'compat-bat.txt'
+      if (-not (Test-Path -LiteralPath $f)) { return '' }
+      $p = ([IO.File]::ReadAllText($f)).Trim()
+      if ([string]::IsNullOrEmpty($p)) { return '' }
+      if (-not (Test-Path -LiteralPath $p -PathType Leaf)) { return '' }
+      return [IO.Path]::GetFullPath($p)
+    } catch { return '' }
+  }
+
+  # 방금 업데이트로 다시 뜬 것이면 이번 한 번은 확인을 건너뜁니다 (무한 재실행 방지)
+  function Test-UpdateSkipped {
+    try {
+      $flag = [string]([Environment]::GetEnvironmentVariable($script:UpdateSkipEnv))
+      if (-not [string]::IsNullOrEmpty($flag)) {
+        # v107 — 이 표시는 '방금 이 버전으로 갈아탔다'는 증거입니다. 지금 버전이 그 값보다 낮다면
+        #   표시만 남고 실제 업데이트는 안 된 것입니다(옛 위젯이 롤백되었거나 표시가 지워지지 않은 경우) —
+        #   그때는 건너뛰지 않고 바로 확인합니다. 이게 '껐다 켜도 30분을 기다리는' 길막이었습니다.
+        $fv = 0
+        [void][int]::TryParse($flag, [ref]$fv)
+        if ($fv -le [int]$script:LauncherVer) {
+          Write-Log ('방금 업데이트로 다시 시작했습니다(표시: ' + $flag + ') — 이번에는 확인을 건너뜁니다')
+          try { [Environment]::SetEnvironmentVariable($script:UpdateSkipEnv, '') } catch { }
+          return $true
+        }
+        Write-Log ('남아 있던 업데이트 표시(' + $flag + ')가 지금 v' + $script:LauncherVer + ' 보다 높습니다 — 바로 확인합니다')
+        try { [Environment]::SetEnvironmentVariable($script:UpdateSkipEnv, '') } catch { }
+      }
+    } catch { }
+    try {
+      foreach ($a in @($script:LauncherArgs)) {
+        if ([string]::IsNullOrEmpty([string]$a)) { continue }
+        if (([string]$a).Trim() -ieq '--updated') { Write-Log '--updated 로 시작 — 확인을 건너뜁니다'; return $true }
+      }
+    } catch { }
+    return $false
+  }
+
+  # 백그라운드 확인 시작 (별도 runspace → 화면 멈춤 없음)
+  #  · v98 — 시작했으면 $true, 이미 확인 중이라 건너뛰었으면 $false 를 돌려줍니다(메뉴·브릿지 응답용).
+  function Start-LauncherUpdate {
+    try {
+      if ($script:updBusy) { return $false }
+      if ($null -eq $script:LauncherVer -or $script:LauncherVer -le 0) { return $false }
+      if ([string]::IsNullOrEmpty($script:UpdateCheckScript)) { return $false }
+
+      $ps = [PowerShell]::Create()
+      $ps = $ps.AddScript([string]$script:UpdateCheckScript)
+      $ps = $ps.AddParameter('CurrentVer', [int]$script:LauncherVer)
+      $ps = $ps.AddParameter('ManifestUrl', [string]$script:LauncherVerUrl)
+      $ps = $ps.AddParameter('TempBat', [string]$script:UpdateTempBat)
+      $ps = $ps.AddParameter('TempPs1', [string]$script:UpdateTempPs1)
+      # v113 — 호환용 .bat 으로 떴으면 그 형식(compat URL)을 받아 갈아 끼웁니다.
+      $cmode = 0
+      try { if (Test-RunningCompatBat) { $cmode = 1 } } catch { $cmode = 0 }
+      $ps = $ps.AddParameter('CompatMode', $cmode)
+      $script:updHandle = $ps.BeginInvoke()
+      $script:updPs = $ps
+      $script:updBusy = $true
+      Write-Log ('자동 업데이트 확인 시작 (현재 런처 v' + $script:LauncherVer + ' · 호환용 ' + $cmode + ')')
+      try { $script:updLastState = '' } catch { }
+      if ($null -ne $script:updPoll) { $script:updPoll.Start() }
+      return $true
+    } catch {
+      Write-Log ('자동 업데이트를 시작하지 못했습니다(위젯은 그대로 동작): ' + $_.Exception.Message)
+      $script:updBusy = $false
+      try { if ($null -ne $script:updPs) { $script:updPs.Dispose() } } catch { }
+      $script:updPs = $null
+      $script:updHandle = $null
+      return $false
+    }
+  }
+
+  # v74 — 자동 업데이트 롤백 감시
+  #  · 새 버전을 띄운 직후, 별도 powershell(숨김)로 감시를 겁니다.
+  #  · 새 버전이 30초 안에 run-ok(정상 진입)를 남기지 못하면 .bak 으로 되돌리고 이전 버전을 다시 띄웁니다.
+  #  · 같은 버전을 다시 시도하다 또 실패하는 일이 없도록 update-failed.txt 에 기록합니다.
+  #  · Add-Type(P/Invoke)은 쓰지 않습니다 — 사내 EDR 차단 대상입니다.
+  function Start-UpdateWatcher {
+    param([int]$NewVer, [int]$TimeoutSec = 30, [int]$ChildPid = 0)
+    try {
+      if ([string]::IsNullOrEmpty($script:LnkTarget)) { Write-Log '롤백 감시를 걸지 못했습니다(powershell.exe 경로 없음)'; return $false }
+      $tpl = @'
+$ErrorActionPreference = 'SilentlyContinue'
+function W-Log([string]$m) {
+  try {
+    Add-Content -LiteralPath '__LOG__' -Value ('[{0}] [롤백감시] {1}' -f (Get-Date -Format 'HH:mm:ss'), $m) -Encoding UTF8
+  } catch { }
+}
+$deadline = (Get-Date).AddSeconds(__TIMEOUT__)
+$ok = $false
+while ((Get-Date) -lt $deadline) {
+  if (Test-Path -LiteralPath '__RUNOK__') {
+    $t = ''
+    try { $t = [IO.File]::ReadAllText('__RUNOK__') } catch { }
+    $m = [regex]::Match($t, 'version=(\d+)')
+    if ($m.Success) {
+      $v = 0
+      [void][int]::TryParse($m.Groups[1].Value, [ref]$v)
+      if ($v -ge __NEWVER__) { $ok = $true; break }
+    }
+  }
+  if (-not (Test-Path -LiteralPath '__PEND__')) { $ok = $true; break }
+  Start-Sleep -Milliseconds 500
+}
+if (-not $ok) {
+  W-Log ('v__NEWVER__ 이(가) __TIMEOUT__초 안에 정상 진입하지 못했습니다 — 이전 버전으로 롤백합니다')
+  try {
+    try { Add-Content -LiteralPath '__FAILED__' -Value ('version=__NEWVER__ failed=' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')) -Encoding UTF8 } catch { }
+    # 제한 시간 안에 정상 진입하지 못한 새 인스턴스가 남아 있으면 정리합니다(Mutex도 함께 풀립니다)
+    if (__CHILDPID__ -gt 0) {
+      try {
+        $cp = Get-Process -Id __CHILDPID__ -ErrorAction SilentlyContinue
+        if ($null -ne $cp) { Stop-Process -Id __CHILDPID__ -Force -ErrorAction SilentlyContinue; W-Log ('멈춘 새 인스턴스 종료: PID ' + __CHILDPID__); Start-Sleep -Milliseconds 800 }
+      } catch { }
+    }
+    # v102 — 새 미니 사본이 잘못됐을 수 있으니 직전 정상본(.bak)을 먼저 되돌립니다.
+    $ps1Restored = $false
+    if (Test-Path -LiteralPath '__PS1BAK__') {
+      try {
+        Copy-Item -LiteralPath '__PS1BAK__' -Destination '__PS1__' -Force
+        $ps1Restored = $true
+        W-Log '이전 mini.ps1 복원 완료(.bak)'
+      } catch { W-Log ('이전 mini.ps1(.bak) 복원 실패: ' + $_.Exception.Message) }
+    }
+    if (Test-Path -LiteralPath '__BAK__') {
+      Copy-Item -LiteralPath '__BAK__' -Destination '__BAT__' -Force
+      W-Log '이전 .bat 복원 완료'
+      try {
+        if (-not $ps1Restored) {
+          $b = [IO.File]::ReadAllBytes('__BAT__')
+          $tx = [Text.Encoding]::UTF8.GetString($b)
+          $mk = '#' + 'PS1#'
+          $ix = $tx.IndexOf($mk)
+          if ($ix -ge 0) {
+            $body = $tx.Substring($ix + $mk.Length) -replace '^\r?\n', ''
+            [IO.File]::WriteAllText('__PS1__', $body, (New-Object System.Text.UTF8Encoding($true)))
+            W-Log '이전 mini.ps1 복원 완료'
+          }
+        }
+      } catch { W-Log ('이전 mini.ps1 복원 실패: ' + $_.Exception.Message) }
+      Remove-Item -LiteralPath '__PEND__' -Force -ErrorAction SilentlyContinue
+      Start-Process -FilePath '__PSEXE__' -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File "' + '__PS1__' + '" --updated__CARRY__') -WindowStyle Hidden
+      W-Log '이전 버전으로 다시 띄웠습니다'
+    } else {
+      W-Log '백업(.bak)이 없어 롤백하지 못했습니다'
+    }
+  } catch { W-Log ('롤백 오류: ' + $_.Exception.Message) }
+}
+'@
+      $carry = ''
+      if ($script:IconOnly) { $carry = ' --icon-only' }
+      $failedFile = Join-Path $script:StateDir 'update-failed.txt'
+      $code = $tpl.Replace('__LOG__', [string]$script:LogPath)
+      $code = $code.Replace('__RUNOK__', [string]$script:RunOkFile)
+      $code = $code.Replace('__PEND__', [string]$script:PendFile)
+      $code = $code.Replace('__BAK__', [string]$script:BatBackup)
+      $code = $code.Replace('__BAT__', [string]$script:BatCopy)
+      $code = $code.Replace('__PS1__', [string]$script:Ps1Copy)
+      $code = $code.Replace('__PSEXE__', [string]$script:LnkTarget)
+      $code = $code.Replace('__FAILED__', [string]$failedFile)
+      $code = $code.Replace('__CARRY__', [string]$carry)
+      $code = $code.Replace('__NEWVER__', [string]$NewVer)
+      $code = $code.Replace('__TIMEOUT__', [string]$TimeoutSec)
+      $code = $code.Replace('__CHILDPID__', [string]$ChildPid)
+      $code = $code.Replace('__PS1BAK__', [string]$script:Ps1Backup)
+      # v102 — -EncodedCommand(숨김+Base64) 대신, 감시 스크립트를 임시 .ps1 로 써서 -File 로 띄웁니다.
+      #  · 사내 보안이 악성코드로 오해하던 모양을 이 파일 어디에도 남기지 않습니다.
+      $watchPs = Join-Path $env:TEMP 'sangrok-calc-watch.ps1'
+      [IO.File]::WriteAllText($watchPs, $code, (New-Object System.Text.UTF8Encoding($true)))
+      $psi = New-Object System.Diagnostics.ProcessStartInfo
+      $psi.FileName = $script:LnkTarget
+      $psi.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $watchPs + '"'
+      $psi.UseShellExecute = $false
+      $psi.CreateNoWindow = $true
+      [void][System.Diagnostics.Process]::Start($psi)
+      Write-Log ('롤백 감시 시작: v' + $NewVer + ' · ' + $TimeoutSec + '초')
+      return $true
+    } catch {
+      Write-Log ('롤백 감시 시작 실패: ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # 받아온 .bat 으로 지금 런처를 교체하고 새 버전을 띄운 뒤, 이 구버전 위젯은 조용히 닫습니다
+  function Install-LauncherUpdate {
+    param([string]$newBat, [int]$remoteVer, [string]$newPs1 = '')
+    try {
+      if ([string]::IsNullOrEmpty($newBat) -or -not (Test-Path -LiteralPath $newBat -PathType Leaf)) {
+        Write-Log '새 .bat 이 없어 교체하지 않습니다'; return $false
+      }
+
+      # v74 — 이 PC에서 이미 실패해 롤백된 버전은 다시 시도하지 않습니다(업데이트 무한 반복 방지)
+      #  v107 — 평생 건너뛰지 않고 '2번까지'만 다시 시도합니다. 부트 중 망이 늦어 한 번 실패한 기록이
+      #         남으면 그 버전은 영원히 안 와서, '껍다 켜도 옛 판'에 갇혔습니다(승규 님 12-17).
+      #         (.bat 을 직접 더블클릭하면 이 기록을 먼저 지우므로 거기서는 바로 다시 시도합니다)
+      $failedFile = Join-Path $script:StateDir 'update-failed.txt'
+      try {
+        if (Test-Path -LiteralPath $failedFile) {
+          $ft = [IO.File]::ReadAllText($failedFile)
+          $tries = 0
+          foreach ($ln in ($ft -split "`r?`n")) {
+            if ($ln -match ('(^|\s)version=' + [string]$remoteVer + '(\s|$)')) { $tries++ }
+          }
+          if ($tries -ge 2) {
+            Write-Log ('v' + $remoteVer + ' 은(는) 이 PC에서 두 번 실패한 기록이 있어 건너뜁니다')
+            try { Remove-Item -LiteralPath $newBat -Force -ErrorAction SilentlyContinue } catch { }
+            return $false
+          }
+          if ($tries -gt 0) { Write-Log ('v' + $remoteVer + ' 은(는) 한 번 실패했지만 다시 한 번 시도합니다') }
+        }
+      } catch { }
+
+      # v74 — 덮어쓰기 전에 지금 잘 동작하는 .bat 을 .bak 으로 남깁니다(새 버전이 실패하면 롤백)
+      try {
+        Ensure-StateDir
+        if (Test-Path -LiteralPath $script:BatCopy -PathType Leaf) {
+          [IO.File]::Copy($script:BatCopy, $script:BatBackup, $true)
+          Write-Log ('업데이트 전 백업: ' + $script:BatBackup)
+        }
+      } catch { Write-Log ('업데이트 전 백업 실패(롤백 없이 진행): ' + $_.Exception.Message) }
+
+      $launchTarget = ''
+      $targets = @()
+      try { Ensure-StateDir } catch { }
+      # v113 — 받아 온 파일이 옛 호환용(압축 내장)인지 먼저 가립니다.
+      $newIsCompat = Test-CompatBat $newBat
+      # v115 — 받아 온 파일이 평문 내장형(.bat 통일 형식)인지 봅니다.
+      $newIsPlain = Test-PlainBat $newBat
+      $targets += $script:BatCopy                                  # 바탕화면·시작 메뉴 바로가기의 대상
+      if (-not [string]::IsNullOrEmpty($script:LauncherBatPath)) { $targets += $script:LauncherBatPath }  # 실제 실행된 .bat
+      # v113 — 업데이트로 다시 뜬 경우 실행된 .bat 경로가 없습니다. 기억해 둔 호환용 .bat 자리도
+      #   대상에 넣어야 바탕화면의 그 파일이 같은 판으로 갱신됩니다(아니면 다음에 또 옛 판으로 뜸).
+      try {
+        $cpath = Get-CompatBatPath
+        if (-not [string]::IsNullOrEmpty($cpath)) { $targets += $cpath }
+      } catch { }
+
+      foreach ($t in $targets) {
+        try {
+          if ([string]::IsNullOrEmpty($t)) { continue }
+          $tf = [IO.Path]::GetFullPath($t)
+          # v109·v113 — 호환용 .bat 자리는 '호환용 .bat'으로만 갈아 끼웁니다.
+          #   · 클린 .bat 으로 덮으면 curl·숨김 실행이 막힌 PC 에서 마지막 수단이 사라집니다.
+          #   · 반대로 호환용 .bat 이 있던 PC 에 옛 호환용을 그대로 두면 매번 '옛 판 → 업데이트'를
+          #     반복합니다. 그래서 매니페스트의 compat URL 로 받은 같은 형식이면 그 자리를 교체합니다.
+          if ((-not $newIsPlain) -and (Test-CompatBat $tf) -and -not $newIsCompat) {
+            Write-Log ('호환용 .bat 은 그대로 둡니다(내장 본문 유지·클린 .bat 으로 덮지 않음): ' + $tf)
+            # 교체만 건너뛰고 '새 버전을 띄울 자리'로는 기억합니다 — 그래야 mini.ps1 사본은 새 판으로
+            # 갈아 끼우고 그 사본으로 다시 뜰 수 있습니다(호환용 PC 가 옛 판에 갈히지 않게).
+            if ([string]::IsNullOrEmpty($launchTarget)) { $launchTarget = $tf }
+            continue
+          }
+          if ((-not $newIsPlain) -and $newIsCompat -and -not (Test-CompatBat $tf)) {
+            # 호환용 → 클린 자리: 클린 .bat 은 실행할 때마다 새 mini.ps1 을 스스로 받아 오므로
+            #   굳이 호환용(숨김 EncodedCommand)으로 바꾸지 않습니다(Trellix 가 잡는 모양을 키우지 않게).
+            Write-Log ('클린 .bat 자리는 그대로 둡니다(다음 실행에 새 mini.ps1 을 스스로 받습니다): ' + $tf)
+            if ([string]::IsNullOrEmpty($launchTarget)) { $launchTarget = $tf }
+            continue
+          }
+          $parent = [IO.Path]::GetDirectoryName($tf)
+          if (-not [string]::IsNullOrEmpty($parent) -and -not (Test-Path -LiteralPath $parent)) { continue }
+          # 호환용 → 호환용 교체는 되돌릴 수 있게 직전 파일을 StateDir 에 남깁니다(바탕화면은 건드리지 않음).
+          if (Test-CompatBat $tf) {
+            try {
+              $cbak = Join-Path $script:StateDir '똑똑수첩_호환용.bat.bak'
+              [IO.File]::Copy($tf, $cbak, $true)
+            } catch { Write-Log ('호환용 .bat 백업 실패(교체는 계속): ' + $_.Exception.Message) }
+          }
+          $tmp = $tf + '.upd'
+          [IO.File]::Copy($newBat, $tmp, $true)
+          $ok = $false
+          for ($i = 0; $i -lt 3; $i++) {
+            try {
+              Move-Item -LiteralPath $tmp -Destination $tf -Force -ErrorAction Stop
+              $ok = $true
+              break
+            } catch { Start-Sleep -Milliseconds 300 }
+          }
+          if (-not $ok) {
+            try { [IO.File]::Copy($newBat, $tf, $true); $ok = $true } catch { $ok = $false }
+          }
+          try { if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue } } catch { }
+          if ($ok) {
+            Write-Log ('런처 교체 완료: ' + $tf)
+            if ([string]::IsNullOrEmpty($launchTarget)) { $launchTarget = $tf }
+          } else {
+            Write-Log ('런처 교체 실패(그 자리는 그대로 둡니다): ' + $tf)
+          }
+        } catch {
+          Write-Log ('런처 교체 오류(' + $t + '): ' + $_.Exception.Message)
+        }
+      }
+
+      if ([string]::IsNullOrEmpty($launchTarget)) {
+        Write-Log '교체된 런처가 없어 새 버전을 띄우지 않습니다(지금 위젯으로 계속)'
+        return $false
+      }
+
+      # v102 — 새 mini.ps1 사본을 덮어쓰기 전에 직전 정상본을 .bak 으로 남깁니다
+      #  (새 버전이 30초 안에 뜨지 못하면 롤백 감시가 이 사본으로 되돌립니다).
+      try {
+        if (Test-Path -LiteralPath $script:Ps1Copy -PathType Leaf) {
+          [IO.File]::Copy($script:Ps1Copy, $script:Ps1Backup, $true)
+          Write-Log ('업데이트 전 mini.ps1 백업: ' + $script:Ps1Backup)
+        }
+      } catch { Write-Log ('mini.ps1 백업 실패(롤백 없이 진행): ' + $_.Exception.Message) }
+
+      # v74 — mini.ps1 사본도 새 버전으로 바꿉니다(바로가기가 이 사본을 직접 실행합니다).
+      #  · v102 — 클린 .bat 은 안에 본문이 없으므로, 매니페스트(ps1)에서 받아 둔 새 mini.ps1 을 그대로 복사합니다.
+      #  · 옛 압축 내장형 .bat 이면 지금처럼 본문을 풀어 씁니다.
+      $ps1Ok = $false
+      try {
+        $tmpPs = $script:Ps1Copy + '.upd'
+        $copied = $false
+        if (-not [string]::IsNullOrEmpty($newPs1) -and (Test-Path -LiteralPath $newPs1 -PathType Leaf)) {
+          try {
+            [IO.File]::Copy($newPs1, $tmpPs, $true)
+            $copied = $true
+            Write-Log ('새 mini.ps1 파일 복사: ' + $newPs1 + ' (' + (Get-Item -LiteralPath $newPs1).Length + ' bytes)')
+          } catch { Write-Log ('새 mini.ps1 파일 복사 실패: ' + $_.Exception.Message) }
+        }
+        if (-not $copied) {
+          $nb = [IO.File]::ReadAllBytes($newBat)
+          $nt = [Text.Encoding]::UTF8.GetString($nb)
+          # v92 — 새 .bat 의 본문을 풀어 mini.ps1 사본으로 씁니다(옛 평문 형식도 그대로).
+          $body = ''
+          try { $body = Get-PayloadText $nt } catch { Write-Log ('새 본문 풀기 실패: ' + $_.Exception.Message) }
+          if (-not [string]::IsNullOrEmpty($body)) {
+            [IO.File]::WriteAllText($tmpPs, $body, (New-Object System.Text.UTF8Encoding($true)))
+            $copied = $true
+          }
+        }
+        if ($copied) {
+          for ($i = 0; $i -lt 3; $i++) {
+            try {
+              Move-Item -LiteralPath $tmpPs -Destination $script:Ps1Copy -Force -ErrorAction Stop
+              $ps1Ok = $true
+              break
+            } catch { Start-Sleep -Milliseconds 300 }
+          }
+          if (-not $ps1Ok) { try { Remove-Item -LiteralPath $tmpPs -Force -ErrorAction SilentlyContinue } catch { } }
+        }
+        Write-Log ('새 mini.ps1 반영: ' + $ps1Ok)
+      } catch { Write-Log ('새 mini.ps1 반영 실패: ' + $_.Exception.Message) }
+
+      try { Remove-Item -LiteralPath $newBat -Force -ErrorAction SilentlyContinue } catch { }
+      try { if (-not [string]::IsNullOrEmpty($newPs1)) { Remove-Item -LiteralPath $newPs1 -Force -ErrorAction SilentlyContinue } } catch { }
+
+      # 새 위젯이 '방금 업데이트'임을 알고 한 번은 확인을 건너뛰도록 표시를 남깁니다
+      try { [Environment]::SetEnvironmentVariable($script:UpdateSkipEnv, [string]$remoteVer) } catch { }
+
+      # v74 — 롤백 감시가 볼 '업데이트 진행 중' 표시(새 버전이 정상 진입하면 스스로 지웁니다)
+      try {
+        Ensure-StateDir
+        $pt = 'from=' + $script:LauncherVer + "`r`n" + 'to=' + $remoteVer + "`r`n" + 'at=' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + "`r`n" + 'bat=' + $launchTarget + "`r`n"
+        [IO.File]::WriteAllText($script:PendFile, $pt, (New-Object System.Text.UTF8Encoding($false)))
+      } catch { }
+
+      # 새 버전이 Mutex 를 이어받을 수 있게, 새 버전을 실행하기 직전에 먼저 놓아 줍니다
+      #  (새 버전은 표시를 보고 최대 6초까지 기다리지만, 보통은 곧바로 잡습니다)
+      # v99 — 갈아타기 직전에 아이콘 자리·계산기 창 자리/크기를 한 번 더 저장합니다.
+      #  · 창을 옮긴 뒤 감시 타이머(약 1.6초)가 저장하기 전에 업데이트가 걸리면, 예전 위젯이
+      #    그 자리를 남기지 못한 채 끝나 새 창이 '옛 자리'로 열렸습니다(동료 제보 '업데이트하면
+      #    지정한 위치가 초기화된다' 제보의 한 경로). 여기서 지금 자리를 먼저 남겨 둡니다.
+      try { if ($script:shown) { Save-WinPos } } catch { Write-Log ('업데이트 전 창 자리 저장 실패(무시): ' + $_.Exception.Message) }
+      try { Save-Pos } catch { Write-Log ('업데이트 전 아이콘 자리 저장 실패(무시): ' + $_.Exception.Message) }
+      try { Stop-RtfBridge } catch { }
+      Release-SingleInstance
+
+      # v113 — 호환용으로 돌던 PC 는 다시 뜬 위젯도 '호환용'임을 잃지 않게 환경변수로 넘깁니다.
+      #   (그래야 다음 자동 업데이트도 클린 .bat 이 아니라 compat URL 을 받아 갈아 끼웁니다)
+      try { if (Test-RunningCompatBat) { [Environment]::SetEnvironmentVariable('TT_COMPAT', '1') } } catch { }
+
+      $carry = ''
+      if ($script:IconOnly) { $carry = ' --icon-only' }
+      $script:newChildPid = 0
+
+      try {
+        $psi = New-Object System.Diagnostics.ProcessStartInfo
+        if ($ps1Ok) {
+          # v74 — 새 mini.ps1 사본을 powershell 로 직접 실행합니다(cmd 창 없음)
+          $psi.FileName = $script:LnkTarget
+          $psi.Arguments = '-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File "' + $script:Ps1Copy + '" --updated' + $carry
+        } else {
+          # 본문 추출이 안 됐으면 예전처럼 새 .bat 을 띄웁니다
+          $psi.FileName = $env:ComSpec
+          $psi.Arguments = '/c start "" /min "' + $launchTarget + '"' + $carry
+        }
+        $psi.UseShellExecute = $false
+        $psi.CreateNoWindow = $true
+        try { $psi.WorkingDirectory = $script:StateDir } catch { }
+        $newProc = [System.Diagnostics.Process]::Start($psi)
+        try { if ($null -ne $newProc) { $script:newChildPid = [int]$newProc.Id } } catch { $script:newChildPid = 0 }
+        Write-Log ('새 버전(v' + $remoteVer + ')으로 다시 엽니다: ' + $psi.FileName + ' (PID ' + $script:newChildPid + ')')
+      } catch {
+        Write-Log ('새 버전 실행 실패 — 지금 위젯을 그대로 둡니다: ' + $_.Exception.Message)
+        # 새 버전이 뜨지 못했으니 Mutex 를 다시 잡습니다(지금 위젯이 계속 실행되므로 중복 방지 유지)
+        try {
+          if (-not (Get-SingleInstanceMutex -TimeoutMs 0)) { Write-Log 'Mutex 재확보 실패 — 다음 실행 판정에 맡깁니다' }
+        } catch { }
+        return $false
+      }
+
+      # v74 — 새 버전이 제한 시간(30초) 안에 정상 진입(run-ok)하지 못하면 .bak 으로 자동 롤백
+      $watchPid = 0
+      if ($ps1Ok) { $watchPid = [int]$script:newChildPid }
+      [void](Start-UpdateWatcher -NewVer $remoteVer -TimeoutSec 30 -ChildPid $watchPid)
+
+      # 이 구버전 위젯은 조용히 종료 (아이콘·계산기 창만 정리, 팝업 없음)
+      try {
+        $script:updating = $true
+        if ($null -ne $script:updPoll) { $script:updPoll.Stop() }
+        if ($null -ne $script:updTimer) { $script:updTimer.Stop() }
+        if ($null -ne $script:updRepeat) { $script:updRepeat.Stop() }
+        if ($null -ne $script:watch) { $script:watch.Stop() }
+        if ($null -ne $script:bootTimer) { $script:bootTimer.Stop() }
+        if ($null -ne $script:note) { $script:note.Close() }
+      } catch { Write-Log ('구버전 위젯 종료 오류: ' + $_.Exception.Message) }
+      return $true
+    } catch {
+      Write-Log ('업데이트 적용 오류(지금 위젯으로 계속): ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # 백그라운드 확인이 끝났는지 400ms 마다 살펴봅니다 (끝났으면 결과만 반영)
+  function Receive-LauncherUpdate {
+    try {
+      if (-not $script:updBusy -or $null -eq $script:updPs -or $null -eq $script:updHandle) { return $false }
+      if (-not $script:updHandle.IsCompleted) { return $false }
+
+      $out = ''
+      try {
+        $res = $script:updPs.EndInvoke($script:updHandle)
+        foreach ($r in @($res)) { if ($null -ne $r) { $out = [string]$r } }
+      } catch {
+        Write-Log ('자동 업데이트 확인 오류(무시하고 계속): ' + $_.Exception.Message)
+      } finally {
+        try { $script:updPs.Dispose() } catch { }
+        $script:updPs = $null
+        $script:updHandle = $null
+        $script:updBusy = $false
+      }
+
+      $out = ([string]$out).Trim()
+      if ([string]::IsNullOrEmpty($out)) { $out = 'NONE|no-result' }
+      Write-Log ('자동 업데이트 결과: ' + $out)
+
+      if ($out.StartsWith('READY|')) {
+        $parts = $out -split '\|'
+        $ver = 0
+        if ($parts.Length -ge 3) { [void][int]::TryParse($parts[1], [ref]$ver) }
+        $newPs1 = ''
+        if ($parts.Length -ge 5) { $newPs1 = [string]$parts[4] }
+        if ($parts.Length -ge 3) { [void](Install-LauncherUpdate -newBat $parts[2] -remoteVer $ver -newPs1 $newPs1) }
+      } else {
+        # v98 — 지금이 최신이면 메뉴에 '· 최신' 을 적어 두고, 확인 실패(망·프록시)면 지금 버전만 적습니다
+        try {
+          if ($out.StartsWith('NONE|already-current')) { $script:updLastState = 'latest' } else { $script:updLastState = '' }
+          if ($null -ne $script:miUpd) {
+            if ([string]$script:updLastState -eq 'latest') { $script:miUpd.Text = ('업데이트 확인 (지금 v' + $script:LauncherVer + ' · 최신)') }
+            else { $script:miUpd.Text = ('업데이트 확인 (지금 v' + $script:LauncherVer + ')') }
+          }
+        } catch { }
+      }
+      return $true
+    } catch {
+      Write-Log ('자동 업데이트 결과 처리 오류(위젯은 그대로): ' + $_.Exception.Message)
+      $script:updBusy = $false
+      return $true
+    }
+  }
+
+  # 저장 파일 한 번 읽기 (없으면 빈 문자열)
+  function Read-StateText {
+    try {
+      if (Test-Path -LiteralPath $script:PosFile) { return [IO.File]::ReadAllText($script:PosFile) }
+    } catch { }
+    return ''
+  }
+
+  # 저장해 둔 '항상 위' 선택을 읽어 옵니다 — 파일이 없거나 값이 깨져 있으면 기본값(앱 창 꺼짐 · 아이콘 켜짐)을 씁니다
+  function Load-State {
+    $txt = Read-StateText
+    if ([string]::IsNullOrEmpty($txt)) { return }
+    foreach ($line in ($txt -split "`r?`n")) {
+      $t = $line.Trim()
+      if ($t.Length -eq 0) { continue }
+      $eq = $t.IndexOf('=')
+      if ($eq -lt 1) { continue }
+      $k = $t.Substring(0, $eq).Trim()
+      $v = $t.Substring($eq + 1).Trim()
+      $on = ($v -eq '1' -or $v -ieq 'true')
+      if ($k -ieq 'topMostWindow') { $script:topMostWindow = $on }
+      elseif ($k -ieq 'hudTopMost') { $script:hudTopMost = $on }   # v111 — 슬림바 [📌]
+      elseif ($k -ieq 'topMostIcon') { $script:topMostIcon = $on }
+      elseif ($k -ieq 'autoStart') { $script:autoStart = $on }
+      elseif ($k -ieq 'desktopShortcut') { $script:desktopShortcut = $on; $script:desktopShortcutSet = $true }
+    }
+    Write-Log ('저장된 설정 복원 — 앱 창 항상 위: ' + $script:topMostWindow + ' · 아이콘 항상 위: ' + $script:topMostIcon + ' · 시작 시 자동 실행: ' + $script:autoStart + ' · 바탕화면 바로가기: ' + $script:desktopShortcut + ' (저장됨: ' + $script:desktopShortcutSet + ')')
+  }
+
+  function Save-Pos {
+    try {
+      if (-not (Test-Path -LiteralPath $script:StateDir)) {
+        New-Item -ItemType Directory -Path $script:StateDir -Force | Out-Null
+      }
+      # 아이콘 창이 아직 없을 때(첫 실행에서 '바탕화면 바로가기'를 묻는 순간)에도 설정은 저장합니다.
+      #  · 그때는 저장해 둔 'x,y' 첫 줄이 있으면 그대로 두고, 없으면 기본 시작 자리를 적습니다.
+      $px = $null
+      $py = $null
+      try { if ($null -ne $script:note) { $px = $script:note.Location.X; $py = $script:note.Location.Y } } catch { $px = $null }
+      if ($null -eq $px -or $null -eq $py) {
+        $old = (Read-StateText).Trim()
+        if (-not [string]::IsNullOrEmpty($old)) {
+          $first = ($old -split "`r?`n")[0]
+          $parts = $first -split ','
+          $ox = 0
+          $oy = 0
+          if ($parts.Count -ge 2 -and [int]::TryParse($parts[0].Trim(), [ref]$ox) -and [int]::TryParse($parts[1].Trim(), [ref]$oy)) {
+            $px = $ox
+            $py = $oy
+          }
+        }
+        if ($null -eq $px -or $null -eq $py) {
+          $px = [Math]::Max($script:wa.Left + 8, $script:wa.Right - $IconSize - 28)
+          $py = $script:wa.Top + 28
+        }
+      }
+      $topW = '0'; if ($script:topMostWindow) { $topW = '1' }
+      $topH = '0'; if ($script:hudTopMost) { $topH = '1' }   # v111 — 슬림바 [📌]
+      $topI = '0'; if ($script:topMostIcon) { $topI = '1' }
+      $auto = '0'; if ($script:autoStart) { $auto = '1' }
+      $desk = '0'; if ($script:desktopShortcut) { $desk = '1' }
+      $txt = ('{0},{1}' -f $px, $py) + "`r`n" +
+             ('topMostWindow={0}' -f $topW) + "`r`n" +
+             ('hudTopMost={0}' -f $topH) + "`r`n" +
+             ('topMostIcon={0}' -f $topI) + "`r`n" +
+             ('autoStart={0}' -f $auto) + "`r`n" +
+             ('desktopShortcut={0}' -f $desk) + "`r`n"
+      [IO.File]::WriteAllText($script:PosFile, $txt)
+      $script:desktopShortcutSet = $true
+    } catch { }
+  }
+
+  function Get-StartPos {
+    $defX = [Math]::Max($script:wa.Left + 8, $script:wa.Right - $IconSize - 28)
+    $defY = $script:wa.Top + 28
+    try {
+      $txt = (Read-StateText).Trim()
+      if (-not [string]::IsNullOrEmpty($txt)) {
+        # 첫 줄이 'x,y' 입니다 — 두 번째 줄부터는 항상 위 설정이라 위치 계산에 넣지 않습니다
+        $first = ($txt -split "`r?`n")[0]
+        $parts = $first -split ','
+        if ($parts.Count -ge 2) {
+          $x = 0
+          $y = 0
+          if ([int]::TryParse($parts[0].Trim(), [ref]$x) -and [int]::TryParse($parts[1].Trim(), [ref]$y)) {
+            foreach ($sc in [System.Windows.Forms.Screen]::AllScreens) {
+              $b = $sc.Bounds
+              if ($x -ge $b.Left -and $x -lt $b.Right -and $y -ge $b.Top -and $y -lt $b.Bottom) {
+                return (New-Object System.Drawing.Point($x, $y))
+              }
+            }
+          }
+        }
+      }
+    } catch { }
+    return (New-Object System.Drawing.Point($defX, $defY))
+  }
+
+  # ── 계산기 창 마지막 자리·크기 (window-pos.txt · v72) ──────────────
+  #  · Get-ClampedRect: 창이 모니터 작업영역 안에 다 들어오도록 안전하게 당겨 줍니다.
+  #  · Read-WinPos: 저장해 둔 자리·크기(이미 클램프됨)를 읽습니다. 없거나 깨졌으면 $null.
+  #  · Save-WinPos: 지금 창의 실제 사각형을 작업영역 안으로 클램프해 저장합니다.
+  #  · Win32 를 못 쓰는 PC(사내 보안으로 Add-Type 차단)에서는 읽기만 하고 아무것도 하지 않습니다.
+  function Get-ClampedRect {
+    param([int]$X, [int]$Y, [int]$W, [int]$H)
+    if ($W -lt 320) { $W = [int]$script:WantPhysW }
+    if ($H -lt 320) { $H = [int]$script:WantPhysH }
+    if ($W -lt 320) { $W = 320 }
+    if ($H -lt 320) { $H = 320 }
+    # 창 가운데가 속한 모니터의 작업영역을 기준으로 삼습니다(화면 밖이면 주 모니터)
+    $scr = $null
+    try {
+      $pt = New-Object System.Drawing.Point(($X + [int]($W / 2)), ($Y + [int]($H / 2)))
+      $sc = [System.Windows.Forms.Screen]::FromPoint($pt)
+      if ($null -ne $sc) { $scr = $sc.WorkingArea }
+    } catch { }
+    if ($null -eq $scr) { $scr = $script:wa }
+    if ($W -gt $scr.Width) { $W = [int]$scr.Width }
+    if ($H -gt $scr.Height) { $H = [int]$scr.Height }
+    if ($X -lt $scr.Left) { $X = [int]$scr.Left }
+    if ($Y -lt $scr.Top) { $Y = [int]$scr.Top }
+    if ($X -gt ($scr.Right - $W)) { $X = [int]($scr.Right - $W) }
+    if ($Y -gt ($scr.Bottom - $H)) { $Y = [int]($scr.Bottom - $H) }
+    return @{ X = [int]$X; Y = [int]$Y; W = [int]$W; H = [int]$H }
+  }
+
+  # ── v103 — 초슬림 한 줄 바 자리 (높이 36px 전용) ──────────────────────
+  #  · Get-ClampedRect 는 폭·높이를 320 아래로 두지 않습니다(미니창·큰 창용).
+  #    바는 높이가 36px 이라 그 함수를 쓰면 창이 320px 로 부풀어 버립니다.
+  #  · 그래서 바 전용으로 '화면 작업영역 안에만 들어가게' 클램프합니다.
+  function Get-ClampedHudRect {
+    param([int]$X, [int]$Y, [int]$W, [int]$H)
+    if ($W -lt 320) { $W = [int]$script:HudPhysW }
+    if ($H -lt 24) { $H = [int]$script:HudPhysH }
+    $scr = $script:wa
+    try {
+      $pt = New-Object System.Drawing.Point(($X + [int]($W / 2)), ($Y + [int]($H / 2)))
+      $sc = [System.Windows.Forms.Screen]::FromPoint($pt)
+      if ($null -ne $sc) { $scr = $sc.WorkingArea }
+    } catch { }
+    if ($W -gt $scr.Width) { $W = [int]$scr.Width }
+    if ($H -gt $scr.Height) { $H = [int]$scr.Height }
+    if ($X -lt $scr.Left) { $X = [int]$scr.Left }
+    if ($Y -lt $scr.Top) { $Y = [int]$scr.Top }
+    if ($X -gt ($scr.Right - $W)) { $X = [int]($scr.Right - $W) }
+    if ($Y -gt ($scr.Bottom - $H)) { $Y = [int]($scr.Bottom - $H) }
+    return @{ X = [int]$X; Y = [int]$Y; W = [int]$W; H = [int]$H; Mode = 'hud' }
+  }
+
+  # ── v104 — 슬림바 보더리스: 제목 표시줄(WS_CAPTION)을 뺐다가 그대로 되돌리기 ──
+  #  · 제목 표시줄이 있으면 창 전체 높이가 약 70px 가 되어 eZone 상단 초록 메뉴를 가립니다.
+  #    (승규 님 제보: "기존에는 타이틀바가 남아 있어서 eZone 메뉴를 가린다")
+  #  · 들어갈 때 현재 스타일을 기억하고 `WS_CAPTION · WS_THICKFRAME` 만 빼고(SWP_FRAMECHANGED),
+  #    나올 때 그 값을 그대로 다시 놓습니다 — 다른 비트(최상위·작업표시줄 등)는 건드리지 않습니다.
+  #  · Win32 를 못 쓰는 PC(사내 보안으로 Add-Type 차단)에서는 그냥 제목 표시줄이 남습니다(동작은 그대로).
+  function Set-HudBorderless {
+    param([bool]$on)
+    if (-not $script:hasW32) { return }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return }
+    try {
+      $st = [int][W32]::GetWindowLong($script:hWnd, $GWL_STYLE)
+      if ($on) {
+        if (-not $script:hudStyleSaved) {
+          $script:hudBaseStyle = $st
+          $script:hudStyleSaved = $true
+        }
+        $new = $st -band (-bnot ($WS_CAPTION -bor $WS_THICKFRAME))
+        [void][W32]::SetWindowLong($script:hWnd, $GWL_STYLE, [int]$new)
+        [void][W32]::SetWindowPos($script:hWnd, [IntPtr]::Zero, 0, 0, 0, 0,
+          ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOZORDER -bor $SWP_NOACTIVATE -bor $SWP_FRAMECHANGED))
+        Start-Sleep -Milliseconds 60
+        Write-Log ('슬림바: 제목 표시줄 감추기 (style ' + $st + ' → ' + $new + ')')
+        # v105 — 그래도 표시줄 두께가 남아 있으면(Chromium/Edge 앱 창이 프레임을 다시 그리는 PC)
+        #   WS_POPUP 을 더해 한 번 더 시도합니다. 실제로 사라졌는지는 두께를 재서 판단합니다.
+        $fr1 = Get-CalcFrameSize
+        if ([int]$fr1.H -gt 4) {
+          $new2 = $new -bor $WS_POPUP
+          [void][W32]::SetWindowLong($script:hWnd, $GWL_STYLE, [int]$new2)
+          [void][W32]::SetWindowPos($script:hWnd, [IntPtr]::Zero, 0, 0, 0, 0,
+            ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOZORDER -bor $SWP_NOACTIVATE -bor $SWP_FRAMECHANGED))
+          Start-Sleep -Milliseconds 60
+          $fr2 = Get-CalcFrameSize
+          Write-Log ('슬림바: 표시줄이 남아 있어 WS_POPUP 로 한 번 더 (두께 ' + $fr1.H + ' → ' + $fr2.H + ')')
+        }
+        # v106 — 스타일로도 안 사라지는 PC(Edge 앱 창이 위 프레임을 자체적으로 그리는 경우)를 위해
+        #   마지막에 '화면(클라이언트) 영역만 보이게' 창 영역을 잘라 둡니다. 그러면 타이틀바가
+        #   그려지더라도 화면에는 한 줄 바만 보입니다.
+        [void](Set-CalcWindowRgn -on $true)
+      } else {
+        # v106 — 창 영역부터 전체로 되돌립니다(그다음 제목 표시줄 스타일 원복).
+        [void](Set-CalcWindowRgn -on $false)
+        if (-not $script:hudStyleSaved) { return }
+        [void][W32]::SetWindowLong($script:hWnd, $GWL_STYLE, [int]$script:hudBaseStyle)
+        Write-Log ('슬림바: 제목 표시줄 되돌리기 (style → ' + $script:hudBaseStyle + ')')
+        $script:hudStyleSaved = $false
+        [void][W32]::SetWindowPos($script:hWnd, [IntPtr]::Zero, 0, 0, 0, 0,
+          ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOZORDER -bor $SWP_NOACTIVATE -bor $SWP_FRAMECHANGED))
+        Start-Sleep -Milliseconds 60
+      }
+    } catch {
+      Write-Log ('슬림바 창 스타일 변경 실패(무시): ' + $_.Exception.Message)
+    }
+  }
+
+  # ── v103 — 창 바깥 사각형과 안쪽(화면) 사각형의 차이 = 타이틀바·테두리 두께 ──
+  #  · 초슬림 바는 '안쪽 화면'이 정확히 700×36 이 되도록 창을 줄입니다.
+  #    MoveWindow 는 바깥 사각형을 잡으므로, 그 차이만큼 더해서 옮깁니다.
+  #  · 재지 못했으면 0 으로 두고 진행합니다(창은 조금 작아 보일 뿐 동작은 같습니다).
+  function Get-CalcFrameSize {
+    $fw = 0
+    $fh = 0
+    try {
+      if ($null -ne $script:hWnd -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+        $o = New-Object 'W32+RECT'
+        $c = New-Object 'W32+RECT'
+        if ([W32]::GetWindowRect($script:hWnd, [ref]$o) -and [W32]::GetClientRect($script:hWnd, [ref]$c)) {
+          $fw = ([int]$o.Right - [int]$o.Left) - ([int]$c.Right - [int]$c.Left)
+          $fh = ([int]$o.Bottom - [int]$o.Top) - ([int]$c.Bottom - [int]$c.Top)
+        }
+      }
+    } catch { }
+    if ($fw -lt 0 -or $fw -gt 80) { $fw = 0 }
+    if ($fh -lt 0 -or $fh -gt 160) { $fh = 0 }
+    return @{ W = [int]$fw; H = [int]$fh }
+  }
+
+  # ── v106 — 창 영역(SetWindowRgn): '화면(클라이언트) 영역만' 남기기 ───────────────
+  #  · 승규 님 12-17 사진: 창 높이는 줄었는데 Edge 앱 창 상단에 '똑똑수첩 — □ ✕' 타이틀바가
+  #    그대로 남아 두 줄로 보였습니다. WS_CAPTION 을 빼고 WS_POPUP 까지 더해도
+  #    Edge(Chromium)가 자기 프레임을 다시 그리는 PC가 있습니다.
+  #  · 그래서 Windows 에게 '이 창은 이 사각형만 그린다'고 알려 줍니다. 화면 영역만 남기면
+  #    타이틀바·테두리가 그려져도 화면에는 나오지 않습니다(마우스도 그 부분은 안 잡힙니다).
+  #  · 좌표는 창 기준입니다 — ClientToScreen(0,0) 에서 창 좌상단을 뺀 값이라
+  #    테두리·표시줄 두께가 얼마든, Windows 배율이 어떻든 그대로 맞습니다.
+  #  · 높이가 바뀌면(결과 패널 32 ↔ 220·420) MoveWindow 직후 다시 불러 새 높이로 갱신합니다.
+  #  · -on $false 는 영역을 0(창 전체)으로 되돌립니다 — 나갈 때 창 모양이 100% 원래대로.
+  #  · Win32 를 못 쓰는 PC(사내 보안으로 Add-Type 차단)에서는 그냥 넘어갑니다(동작은 그대로).
+  #  v107 — $redraw=$false 는 화면을 다시 칠하지 않고 영역만 다시 잡는 길입니다(0.8초 감시용 — 깜빡임 없음).
+  #         $quiet=$true 는 같은 성공을 매번 로그에 남기지 않습니다(감시 타이머 소음 방지).
+  #  v110 — $webH(물리 px)를 받으면 '화면(클라이언트)의 아래쪽 $webH 만' 남깁니다.
+  #    Edge 앱 창이 클라이언트 맨 위에 자기 타이틀바를 그리는 PC 에서는 위쪽을 그대로 두면
+  #    타이틀바만 보이고 우리 한 줄 바(검색창·단추)는 전부 잘려 나갑니다. 아래쪽을 기준으로
+  #    남기면 타이틀바가 32px이든 40px이든, 비클라이언트든 클라이언트 내부든 관계없이
+  #    '웹이 그리는 영역'만 화면에 남습니다.
+  function Set-CalcWindowRgn {
+    param([bool]$on, [bool]$redraw = $true, [bool]$quiet = $false, [int]$webH = -1)
+    if (-not $script:hasW32) { return $false }
+    if ($null -eq $script:hWnd -or $script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return $false }
+    try {
+      if (-not $on) {
+        if (-not $script:hudRgnOn) { return $true }
+        [void][W32]::SetWindowRgn($script:hWnd, [IntPtr]::Zero, $true)
+        $script:hudRgnOn = $false
+        $script:hudCutPhys = 0
+        Write-Log '슬림바: 창 영역 원복(창 전체)'
+        return $true
+      }
+      $o = New-Object 'W32+RECT'
+      $c = New-Object 'W32+RECT'
+      if (-not ([W32]::GetWindowRect($script:hWnd, [ref]$o) -and [W32]::GetClientRect($script:hWnd, [ref]$c))) { return $false }
+      $cw = [int]$c.Right - [int]$c.Left
+      $ch = [int]$c.Bottom - [int]$c.Top
+      if ($cw -lt 80 -or $ch -lt 16) { return $false }
+      $pt = New-Object 'W32+POINT'
+      $pt.X = 0
+      $pt.Y = 0
+      if (-not [W32]::ClientToScreen($script:hWnd, [ref]$pt)) { return $false }
+      $ox = [int]$pt.X - [int]$o.Left
+      $oy = [int]$pt.Y - [int]$o.Top
+      if ($ox -lt 0 -or $oy -lt 0 -or $ox -gt 240 -or $oy -gt 240) { return $false }
+      # v110 — 아래쪽 '웹 영역'만 남깁니다. webH(또는 마지막 값)가 없거나 클라이언트보다 크면
+      #   예전처럼 화면 전체(잘라내기 0)를 남깁니다 — Edge 타이틀바가 없는 PC 는 이 길로 갑니다.
+      $keep = [int]$webH
+      if ($keep -lt 0) { $keep = [int]$script:HudWebPhysH }
+      $cut = 0
+      if ($keep -gt 0 -and $keep -le ($ch - 4)) { $cut = $ch - $keep }
+      $hRgn = [W32]::CreateRectRgn($ox, ($oy + $cut), ($ox + $cw), ($oy + $ch))
+      if ([IntPtr]::Zero.Equals($hRgn)) { return $false }
+      if ($redraw) { $set = [W32]::SetWindowRgn($script:hWnd, $hRgn, $true) }
+      else { $set = [W32]::SetWindowRgn($script:hWnd, $hRgn, $false) }
+      if ([int]$set -eq 0) {
+        # 실패하면 그 영역은 우리 것이니 지웁니다(성공하면 Windows 가 가져갑니다).
+        [void][W32]::DeleteObject($hRgn)
+        Write-Log '슬림바: 창 영역 설정 실패(SetWindowRgn 0) — 표시줄이 남을 수 있습니다'
+        return $false
+      }
+      $script:hudRgnOn = $true
+      # 창 위쪽 → 보이는 영역 시작까지의 두께(자리 기억·복원에 씀)
+      $script:hudCutPhys = [int]($oy + $cut)
+      if (-not $quiet) {
+        Write-Log ('슬림바: 창 영역 = 화면 아래쪽 ' + $keep + 'px 만 (안쪽 ' + $cw + 'x' + $ch +
+          ' · 위 ' + $cut + 'px 잘라냄 · 테두리 ' + $ox + 'x' + $oy + ')')
+      }
+      return $true
+    } catch {
+      Write-Log ('슬림바 창 영역 처리 실패(무시): ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  # ── v110 — 창 사각형 → '화면에 보이는 영역' 사각형 ──────────────────
+  #  · winpos-hud.txt 와 $script:HudBarRect 에는 언제나 '보이는 영역'을 적습니다.
+  #    (창 사각형을 적으면 위 Edge 타이틀바 두께만큼 매번 위로 밀려 올라가 자리가 흘러갑니다.)
+  function Convert-ToHudVisibleRect {
+    param($rect)
+    $cut = 0
+    try { $cut = [int]$script:hudCutPhys } catch { $cut = 0 }
+    if ($cut -lt 0) { $cut = 0 }
+    $rh = 0
+    try { $rh = [int]$rect.H } catch { $rh = 0 }
+    $h = 0
+    try { $h = [int]$script:HudWebPhysH } catch { $h = 0 }
+    if ($h -le 0 -or $h -gt $rh) { $h = $rh - $cut }
+    if ($h -lt 1) { $h = $rh }
+    return @{ X = [int]$rect.X; Y = [int]($rect.Y + $cut); W = [int]$rect.W; H = [int]$h }
+  }
+
+  # ── 창 크기·자리 기본값 · 최대화 흔적 걸러내기 (v89) ────────────────
+  #  · '껐다 켜면 풀모드(최대화)'의 두 원인을 함께 다룹니다:
+  #    ① Edge 프로필에 저장된 최대화 상태 → 시작 전에 지움(Reset-EdgeWindowState)
+  #    ② 이 위젯이 저장해 둔 window-pos.txt 가 최대화 상태의 화면 전체 크기였던 것
+  #       → 화면 작업영역의 92%를 넘는 저장값은 최대화 흔적으로 보고 버립니다
+  function Get-WorkAreaForPoint {
+    param([int]$X, [int]$Y)
+    try {
+      $sc = [System.Windows.Forms.Screen]::FromPoint((New-Object System.Drawing.Point($X, $Y)))
+      if ($null -ne $sc) { return $sc.WorkingArea }
+    } catch { }
+    return $script:wa
+  }
+
+  # 지금 열 기본 창 사각형 — 화면 작업영역 가운데, 기본 크기(물리 px)
+  function Get-DefaultWindowRect {
+    $scr = $script:wa
+    try {
+      if ($null -ne $script:note) {
+        $cx = [int]$script:note.Left + [int]($script:note.Width / 2)
+        $cy = [int]$script:note.Top + [int]($script:note.Height / 2)
+        $scr = Get-WorkAreaForPoint -X $cx -Y $cy
+      }
+    } catch { }
+    $w = [int]$script:WantPhysW
+    $h = [int]$script:WantPhysH
+    if ($w -gt ($scr.Width - 16)) { $w = [int]($scr.Width - 16) }
+    if ($h -gt ($scr.Height - 16)) { $h = [int]($scr.Height - 16) }
+    if ($w -lt 320) { $w = 320 }
+    if ($h -lt 320) { $h = 320 }
+    $x = [int]$scr.Left + [int][Math]::Floor(($scr.Width - $w) / 2)
+    $y = [int]$scr.Top + [int][Math]::Floor(($scr.Height - $h) / 2)
+    return @{ X = [int]$x; Y = [int]$y; W = [int]$w; H = [int]$h }
+  }
+
+  # 저장된 크기가 '최대화(풀모드)' 흔적인지 — 그렇다면 저장값을 버리고 기본 크기로 엽니다
+  function Test-WinPosOversized {
+    param($rect)
+    if ($null -eq $rect) { return $true }
+    $w = 0
+    $h = 0
+    try { $w = [int]$rect.W; $h = [int]$rect.H } catch { return $true }
+    if ($w -le 0 -or $h -le 0) { return $true }
+    # v88 — 미니창 판정은 화면 배율을 반영합니다(125% 에서 360 CSS px = 450 물리 px)
+    if ($w -le [int](420 * $script:ui) -and $h -le [int](740 * $script:ui)) { return $false }   # 앱 안 '미니창'(360×560)은 그대로 존중
+    $scr = $script:wa
+    try { $scr = Get-WorkAreaForPoint -X ([int]$rect.X + [int]($w / 2)) -Y ([int]$rect.Y + [int]($h / 2)) } catch { }
+    $capW = [int][Math]::Floor($scr.Width * 0.92)
+    $capH = [int][Math]::Floor($scr.Height * 0.92)
+    if ($w -gt $capW -or $h -gt $capH) { return $true }
+    return $false
+  }
+
+  # 창이 최대화(풀모드)면 먼저 되돌립니다 — MoveWindow 는 최대화 상태에서는 크기를 바꾸지 못합니다
+  function Restore-CalcFromMaximized {
+    if (-not $script:hasW32) { return $false }
+    if ($script:hWnd -eq [IntPtr]::Zero) { return $false }
+    try {
+      if (-not [W32]::IsWindow($script:hWnd)) { return $false }
+      if ([W32]::IsZoomed($script:hWnd)) {
+        [void][W32]::ShowWindow($script:hWnd, $SW_RESTORE)
+        Start-Sleep -Milliseconds 140
+        Write-Log '계산기 창이 최대화(풀모드)라 보통 창으로 되돌렸습니다'
+        return $true
+      }
+    } catch { }
+    return $false
+  }
+
+  # ── 창 자리 파일 (v88) ──────────────────────────────────────────
+  #  · 일반창과 미니창의 자리·크기를 따로 기억합니다. 마지막에 쓰던 모드는 winpos-last.txt 에 남깁니다.
+  function Get-WinPosPath {
+    param([string]$mode)
+    if ($mode -eq 'mini') { return $script:WinPosMiniFile }
+    if ($mode -eq 'hud') { return $script:WinPosHudFile }
+    return $script:WinPosFullFile
+  }
+
+  function Write-WinPosLastMode {
+    param([string]$mode)
+    if ($mode -ne 'mini') { $mode = 'full' }
+    try {
+      Ensure-StateDir
+      [IO.File]::WriteAllText($script:WinPosLastFile, ('mode={0}' -f $mode) + "`r`n")
+    } catch { }
+  }
+
+  function Read-WinPosLastMode {
+    foreach ($p in @($script:WinPosLastFile, $script:WinPosFile)) {
+      try {
+        if (-not (Test-Path -LiteralPath $p)) { continue }
+        $m = [regex]::Match([IO.File]::ReadAllText($p), '(?im)^\s*mode\s*=\s*(\w+)')
+        if ($m.Success) {
+          $v = $m.Groups[1].Value.ToLower()
+          if ($v -eq 'mini') { return 'mini' }
+          if ($v -eq 'base' -or $v -eq 'full') { return 'full' }
+        }
+      } catch { }
+    }
+    return 'full'
+  }
+
+  function Read-WinPosFile {
+    param([string]$path, [string]$mode)
+    try {
+      if (-not (Test-Path -LiteralPath $path)) { return $null }
+      $vals = @{}
+      foreach ($line in ([IO.File]::ReadAllText($path) -split "`r?`n")) {
+        $t = $line.Trim()
+        if ($t.Length -eq 0) { continue }
+        $eq = $t.IndexOf('=')
+        if ($eq -lt 1) { continue }
+        $vals[$t.Substring(0, $eq).Trim().ToLower()] = $t.Substring($eq + 1).Trim()
+      }
+      $x = 0; $y = 0; $w = 0; $h = 0
+      if (-not [int]::TryParse([string]$vals['x'], [ref]$x)) { return $null }
+      if (-not [int]::TryParse([string]$vals['y'], [ref]$y)) { return $null }
+      if (-not [int]::TryParse([string]$vals['w'], [ref]$w)) { return $null }
+      if (-not [int]::TryParse([string]$vals['h'], [ref]$h)) { return $null }
+      # v103 — 초슬림 바는 높이가 36px 라, 다른 모드의 '200px 미만은 버림' 검사를 건너뜁니다
+      if ($mode -eq 'hud') {
+        if ($w -lt 200 -or $h -lt 24) { return $null }
+        return (Get-ClampedHudRect -X $x -Y $y -W $w -H $h)
+      }
+      if ($w -lt 200 -or $h -lt 200) { return $null }
+      # v89 — 창 크기 기준(540×820 → 860×760)이 바뀌기 전에 저장한 '일반창' 값은
+      #        한 번만 새 기본 크기로 맞춥니다. 자리(x,y)와 미니창 크기는 그대로 존중합니다.
+      $sv = 0
+      [void][int]::TryParse([string]$vals['sizever'], [ref]$sv)
+      if ($sv -lt 89 -and $mode -ne 'mini') {
+        $rr = Get-ClampedRect -X $x -Y $y -W $script:WantPhysW -H $script:WantPhysH
+        $rr.Mode = 'full'
+        Write-Log ('창 크기 기준이 v89 로 바뀌어 저장된 일반창 크기를 새 기본값으로 한 번 맞춥니다: ' + $w + 'x' + $h + ' → ' + $rr.W + 'x' + $rr.H)
+        return $rr
+      }
+      $r = Get-ClampedRect -X $x -Y $y -W $w -H $h
+      $r.Mode = $mode
+      # v89 — 최대화(풀모드) 상태로 저장된 값은 쓰지 않습니다 (껐다 켜면 풀모드로 열리던 원인)
+      if (Test-WinPosOversized $r) {
+        Write-Log ('창 자리 저장값이 최대화(풀모드) 흔적이라 버립니다: ' + $w + 'x' + $h + ' (' + $mode + ')')
+        return $null
+      }
+      Write-Log ('저장된 계산기 창 자리(' + $mode + '): ' + $r.X + ',' + $r.Y + ' ' + $r.W + 'x' + $r.H)
+      return $r
+    } catch { return $null }
+  }
+
+  # 시작할 때 — 마지막에 쓰던 모드의 자리로 엽니다 (옛 window-pos.txt 는 처음 한 번만 옮겨 읽습니다)
+  function Read-WinPos {
+    $mode = Read-WinPosLastMode
+    $r = Read-WinPosFile -path (Get-WinPosPath $mode) -mode $mode
+    if ($null -ne $r) { return $r }
+    try {
+      if (Test-Path -LiteralPath $script:WinPosFile) {
+        $lm = 'full'
+        $mm = [regex]::Match([IO.File]::ReadAllText($script:WinPosFile), '(?im)^\s*mode\s*=\s*(\w+)')
+        if ($mm.Success -and $mm.Groups[1].Value.ToLower() -eq 'mini') { $lm = 'mini' }
+        $old = Read-WinPosFile -path $script:WinPosFile -mode $lm
+        if ($null -ne $old) {
+          Write-Log ('옛 window-pos.txt 의 창 자리를 새 파일로 옮겨 읽었습니다 (' + $lm + ')')
+          return $old
+        }
+      }
+    } catch { }
+    return $null
+  }
+
+  function Save-WinPos {
+    if (-not $script:hasW32) { return }
+    if ($script:hWnd -eq [IntPtr]::Zero) { return }
+    try {
+      if (-not [W32]::IsWindow($script:hWnd)) { return }
+      # v89 — 최대화(풀모드) 상태의 화면 전체 사각형을 저장하면 다음 실행이 그 크기로 열립니다.
+      #        그때는 저장하지 않고 이전에 저장해 둔 '보통 크기' 값을 그대로 둡니다.
+      try { if ([W32]::IsZoomed($script:hWnd)) { return } } catch { }
+      $r = New-Object 'W32+RECT'
+      if (-not [W32]::GetWindowRect($script:hWnd, [ref]$r)) { return }
+      $w = $r.Right - $r.Left
+      $h = $r.Bottom - $r.Top
+      # v103 — 초슬림 한 줄 바일 때는 바 자리(winpos-hud.txt)에만 적고, 큰 창·미니창 자리는 건드리지 않습니다.
+      #  · 높이가 36px 라 아래 '200px 미만은 버림' 검사에 걸리므로 그 앞에서 따로 처리합니다.
+      if ($script:hudOn) {
+        if ($w -lt 200 -or $h -lt 24) { return }
+        # v107 — 결과 패널(220·420)이 열려 있는 동안의 사각형은 '바 자리'가 아닙니다.
+        #   여기서 저장하면 Esc 로 돌아올 때 바가 패널 높이에 밀린 자리(위로 올라간 Y)로 갑니다.
+        if ($script:HudBarPhysH -gt 0 -and $h -gt ($script:HudBarPhysH + 6)) { return }
+        # v110 — 저장은 '창'이 아니라 '화면에 보이는 영역'의 자리로 합니다(위 Edge 타이틀바 제외).
+        $vis = Convert-ToHudVisibleRect @{ X = [int]$r.Left; Y = [int]$r.Top; W = [int]$w; H = [int]$h }
+        $script:HudBarRect = @{ X = [int]$vis.X; Y = [int]$vis.Y; W = [int]$vis.W; H = [int]$vis.H }
+        $script:HudBarPhysH = [int]$h
+        $hc = Get-ClampedHudRect -X $vis.X -Y $vis.Y -W $vis.W -H $vis.H
+        $hsig = ('{0},{1},{2},{3}' -f $hc.X, $hc.Y, $hc.W, $hc.H)
+        if ($hsig -eq $script:winPosSig) { return }
+        Ensure-StateDir
+        $htxt = ('x={0}' -f $hc.X) + "`r`n" + ('y={0}' -f $hc.Y) + "`r`n" +
+                ('w={0}' -f $hc.W) + "`r`n" + ('h={0}' -f $hc.H) + "`r`n" + ('mode=hud') + "`r`n" +
+                ('sizeVer={0}' -f 89) + "`r`n"
+        [IO.File]::WriteAllText((Get-WinPosPath 'hud'), $htxt)
+        $script:winPosSig = $hsig
+        $script:winPos = @{ X = $hc.X; Y = $hc.Y; W = $hc.W; H = $hc.H; Mode = 'hud' }
+        return
+      }
+      if ($w -lt 200 -or $h -lt 200) { return }
+      $c = Get-ClampedRect -X $r.Left -Y $r.Top -W $w -H $h
+      # v88 — 지금 창 폭으로 모드를 정하고, 그 모드의 파일에만 씁니다(다른 모드 값은 그대로 보존)
+      $mode = 'full'
+      if ($c.W -le [int](420 * $script:ui)) { $mode = 'mini' }
+      $sig = ('{0},{1},{2},{3}' -f $c.X, $c.Y, $c.W, $c.H)
+      if ($sig -eq $script:winPosSig) { return }
+      Ensure-StateDir
+      $txt = ('x={0}' -f $c.X) + "`r`n" + ('y={0}' -f $c.Y) + "`r`n" +
+             ('w={0}' -f $c.W) + "`r`n" + ('h={0}' -f $c.H) + "`r`n" + ('mode={0}' -f $mode) + "`r`n" +
+             ('sizeVer={0}' -f 89) + "`r`n"
+      [IO.File]::WriteAllText((Get-WinPosPath $mode), $txt)
+      Write-WinPosLastMode $mode
+      $script:winPosSig = $sig
+      $script:winPos = @{ X = $c.X; Y = $c.Y; W = $c.W; H = $c.H; Mode = $mode }
+    } catch { Write-Log ('창 자리 저장 실패(무시): ' + $_.Exception.Message) }
+  }
+
+  # ── v88 — 미니창 ⇄ 큰 창 전환: 상대 모드의 마지막 자리·크기로 정확히 옮깁니다 ──
+  #  · 웹앱의 '미니창' 버튼이 POST /win/mode {mode:'mini'|'full'} 로 부릅니다.
+  #  · 전환 전에 지금 자리를 '지금 모드' 파일에 남기고, 목표 모드 파일(없으면 기본값)로 MoveWindow.
+  #  · 화면 밖 이탈 방어(Get-ClampedRect) · 최대화 해제 · 옮긴 뒤 실제 사각형 확인까지 합니다.
+  function Get-DefaultModeRect {
+    param([string]$mode)
+    # v103 — 초슬림 바: 화면 위쪽 가운데(작업영역 위에서 8px)에 처음 놓습니다.
+    #  · 타이틀바를 잡고 eZone 의 빈 자리로 옮기면 그 자리가 winpos-hud.txt 에 기억됩니다.
+    if ($mode -eq 'hud') {
+      $scr = $script:wa
+      $w = [int]$script:HudPhysW
+      $h = [int]$script:HudPhysH
+      if ($w -gt ($scr.Width - 24)) { $w = [int]($scr.Width - 24) }
+      $x = [int]$scr.Left + [int][Math]::Floor(($scr.Width - $w) / 2)
+      $y = [int]$scr.Top + [int][Math]::Round(8 * $script:ui)
+      return @{ X = $x; Y = $y; W = $w; H = $h; Mode = 'hud' }
+    }
+    if ($mode -eq 'mini') {
+      $scr = $script:wa
+      try {
+        if ($null -ne $script:note) {
+          $scr = Get-WorkAreaForPoint -X ([int]$script:note.Left + [int]($script:note.Width / 2)) -Y ([int]$script:note.Top + [int]($script:note.Height / 2))
+        }
+      } catch { }
+      $w = [int]$script:MiniPhysW
+      $h = [int]$script:MiniPhysH
+      if ($w -gt ($scr.Width - 16)) { $w = [int]($scr.Width - 16) }
+      if ($h -gt ($scr.Height - 16)) { $h = [int]($scr.Height - 16) }
+      $x = [int]$scr.Left + [int][Math]::Floor(($scr.Width - $w) / 2)
+      $y = [int]$scr.Top + [int][Math]::Floor(($scr.Height - $h) / 2)
+      return @{ X = $x; Y = $y; W = $w; H = $h; Mode = 'mini' }
+    }
+    $d = Get-DefaultWindowRect
+    $d.Mode = 'full'
+    return $d
+  }
+
+  function Set-CalcWindowMode {
+    param([string]$target, [int]$widthPx = 0, [int]$heightPx = 0,
+          [double]$innerCss = 0, [double]$outerCss = 0, [double]$dprIn = 0,
+          [int]$topMostMode = -1)
+    # v103 — 'hud'(초슬림 한 줄 바)도 하나의 창 모드입니다.
+    # v104 — 웹 슬림바 설정의 가로 폭(520~1150, 0이면 기본 820)
+    # v111 — 상한을 900 → 1150 으로 넓혔습니다(웹 설정 슬라이더와 같은 값).
+    # v105 — $heightPx 는 결과 패널 높이(32~640, 0이면 기본 32)입니다 — 아래로만 늘어납니다.
+    # v110 — $innerCss·$outerCss·$dprIn 은 웹이 잰 화면 크기입니다(CSS px). Edge 앱 창이 클라이언트
+    #   맨 위에 그리는 자기 타이틀바 두께를 알아내는 데 씁니다 — 그 두께만큼 창을 크게 잡고
+    #   창 영역으로 위쪽을 잘라내야 우리 한 줄 바가 화면에 남습니다.
+    if ($target -ne 'mini' -and $target -ne 'hud') { $target = 'full' }
+    # v113 — [📌] 항상 위 선택을 mode 요청과 함께 받습니다(웹이 따로 /win/topmost 를 쏘지 않음).
+    if ($topMostMode -ge 0) { $script:hudTopMost = [bool]$topMostMode }
+    $result = @{ ok = $false; mode = $target; reason = 'no-window' }
+    if (-not $script:hasW32) { $result.reason = 'no-win32'; return $result }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) {
+      try {
+        $alt = Find-OwnCalcWindow
+        if ($alt -ne [IntPtr]::Zero) { $script:hWnd = $alt }
+      } catch { }
+    }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return $result }
+    # v101 — 최대화(풀모드) 상태였는지 먼저 봅니다. 최대화를 풀면 창이 줄어드는데 그 줄어든
+    #   크기를 '큰 창 자리'로 저장해 버리면, 다음에 [원래크기]로 돌아올 때 또 작은 창이 됩니다
+    #   (승규 님 제보: 미니창에서 [원래크기]를 눌러도 다시 줄일 수 없던 문제).
+    $wasMax = $false
+    try { $wasMax = [W32]::IsZoomed($script:hWnd) } catch { $wasMax = $false }
+    [void](Restore-CalcFromMaximized)
+
+    # ① 전환 직전 자리를 '지금 모드' 파일에 남깁니다 (그 값이 사라지지 않게)
+    #   v105 — 이미 바(hud) 안에 있을 때의 높이 변경(결과 패널 32↔420)은 '모드 전환'이 아닙니다.
+    #     그 때 지금 사각형을 큰 창·미니창 자리로 저장하면 큰 창 자리가 바 자리로 덮이고,
+    #     hudPrevMode 도 'full' 로 바뀌어 [⤢ 원복] 이 미니창으로 못 돌아갑니다 — 건넌다.
+    $cur = New-Object 'W32+RECT'
+    if (-not $script:hudOn -and [W32]::GetWindowRect($script:hWnd, [ref]$cur)) {
+      $cw = $cur.Right - $cur.Left
+      $ch = $cur.Bottom - $cur.Top
+      if ($cw -ge 200 -and $ch -ge 200) {
+        $curMode = 'full'
+        if ($cw -le [int](420 * $script:ui)) { $curMode = 'mini' }
+        # v104 — 바에 들어가기 전의 모드를 기억해 둡니다. [⤢ 원복] 이 'mini' 로 돌아올 때
+        #   이 값과 웹이 고른 모드가 엇갈리면 로그에 남기고(상태를 맞추기 위한 단서),
+        #   GET /win/state 의 hudPrev 로 웹·검사가 그대로 볼 수 있게 합니다.
+        if ($target -eq 'hud') {
+          $script:hudPrevMode = $curMode
+          Write-Log ('슬림바로 들어가기 전 모드: ' + $curMode)
+        }
+        $cc = Get-ClampedRect -X $cur.Left -Y $cur.Top -W $cw -H $ch
+        # v101 — 최대화에서 되돌린 크기는 '큰 창 자리'로 남기지 않습니다(기본 큰 창 크기를 남김)
+        if ($wasMax -and $curMode -eq 'full') {
+          $dfr = Get-DefaultModeRect 'full'
+          Write-Log ('최대화에서 되돌린 크기는 큰 창 자리로 저장하지 않습니다: ' + $cc.W + 'x' + $cc.H + ' → ' + $dfr.W + 'x' + $dfr.H)
+          $cc = Get-ClampedRect -X $cc.X -Y $cc.Y -W ([int]$dfr.W) -H ([int]$dfr.H)
+        }
+        Ensure-StateDir
+        $ctxt = ('x={0}' -f $cc.X) + "`r`n" + ('y={0}' -f $cc.Y) + "`r`n" +
+                ('w={0}' -f $cc.W) + "`r`n" + ('h={0}' -f $cc.H) + "`r`n" + ('mode={0}' -f $curMode) + "`r`n" +
+                ('sizeVer={0}' -f 89) + "`r`n"
+        [IO.File]::WriteAllText((Get-WinPosPath $curMode), $ctxt)
+        Write-Log ('모드 전환 전 창 자리 저장(' + $curMode + '): ' + $cc.X + ',' + $cc.Y + ' ' + $cc.W + 'x' + $cc.H)
+      }
+    }
+
+    # ── v103 — ①-2 초슬림 한 줄 바(HUD)로 줄이기 ─────────────────────────
+    #  · 창 '안쪽'이 정확히 700×36(물리 px = 논리 × 화면 배율)이 되게, 타이틀바·테두리 두께를 재서 더합니다.
+    #    (MoveWindow 는 바깥 사각형을 잡습니다. 그래서 안쪽이 36px 이 되게 하려면 테두리만큼 더 키워야 합니다.)
+    #  · 자리는 winpos-hud.txt 에 따로 기억합니다 — 타이틀바를 끌어 eZone 빈 자리에 두면 다음에도 그 자리입니다.
+    #  · 큰 창·미니창 자리 파일은 건드리지 않으므로, [⤢ 원복] 때 보던 크기·자리로 그대로 돌아갑니다.
+    if ($target -eq 'hud') {
+      # v113 — 이미 바 안이면(hud → hud: 결과 패널을 열고 닫거나 폭만 바꾸는 경우) 제목 표시줄·창 영역을
+      #   다시 만들지 않습니다. 예전에는 SetWindowLong + SetWindowPos(FRAMECHANGED) + Sleep 60~120ms +
+      #   SetWindowRgn 을 매번 불러, 껐다 켜기를 빠르게 반복하면 UI 스레드가 그동안 멈춰 창이 출렁였습니다.
+      if (-not $script:hudStyleSaved) {
+        # v104 — 처음 들어갈 때만 제목 표시줄을 없앱니다(보더리스).
+        Set-HudBorderless -on $true
+      }
+      $fr = Get-CalcFrameSize
+      # v110 — 화면 배율: 웹이 보낸 devicePixelRatio(CSS px → 물리 px)를 먼저 믿습니다.
+      #   Edge 확대/축소까지 반영된 값이라, 32px 바가 어느 PC 에서나 32px 로 보입니다.
+      $sc = [double]$script:ui
+      if ($dprIn -ge 0.75 -and $dprIn -le 3.0) { $sc = [double]$dprIn }
+      $script:hudDpr = [double]$sc
+      # v104 — 폭은 웹 설정(520~1150)을 우선합니다. (v111 — 상한 900 → 1150)
+      $wantW = [int]$script:HudPhysW
+      if ($widthPx -ge 520 -and $widthPx -le 1150) {
+        $wantW = [int][Math]::Round($widthPx * $sc)
+        $script:HudPhysW = $wantW          # 이후 기본값도 이 폭으로(웹이 폭을 안 보내면 마지막 폭)
+      }
+      # v105 — 높이는 웹이 보낸 값(32~640)을 씁니다. 결과 패널이면 220·420, 닫으면 다시 32.
+      $wantWeb = [int]$script:HudPhysH
+      if ($heightPx -ge 32 -and $heightPx -le 640) {
+        $wantWeb = [int][Math]::Round($heightPx * $sc)
+      }
+      # ── v110 — 위쪽 크롬(Edge 타이틀바 + 테두리) 두께 재기 ─────────────
+      #  · 승규 님 12-17 사진: 창 높이를 한 줄로 줄였더니 Edge 가 클라이언트 맨 위에 그리는
+      #    자기 타이틀바(똑똑수첩 — □ ✕)만 남고 우리 웹 한 줄 바는 아래로 밀려 전부 잘렸습니다.
+      #  · '창 바깥 높이 − 웹이 잰 안쪽 높이'가 크롬 두께입니다(창 크기와 무관하게 늘 같은 값).
+      $rectH = 0; $cliH = 0; $oyNow = 0; $oxNow = 0
+      try {
+        $rr0 = New-Object 'W32+RECT'
+        $cc0 = New-Object 'W32+RECT'
+        if ([W32]::GetWindowRect($script:hWnd, [ref]$rr0) -and [W32]::GetClientRect($script:hWnd, [ref]$cc0)) {
+          $rectH = [int]$rr0.Bottom - [int]$rr0.Top
+          $cliH = [int]$cc0.Bottom - [int]$cc0.Top
+          $pt0 = New-Object 'W32+POINT'
+          $pt0.X = 0
+          $pt0.Y = 0
+          if ([W32]::ClientToScreen($script:hWnd, [ref]$pt0)) {
+            $oxNow = [int]$pt0.X - [int]$rr0.Left
+            $oyNow = [int]$pt0.Y - [int]$rr0.Top
+          }
+        }
+      } catch { }
+      $chrome = 0
+      $chromeSrc = ''
+      if ($innerCss -gt 8 -and $sc -gt 0 -and $rectH -gt 0) {
+        $cand = $rectH - [int][Math]::Round($innerCss * $sc)
+        if ($cand -ge 0 -and $cand -le 200) { $chrome = $cand; $chromeSrc = 'rect' }
+      }
+      if ($chrome -le 0 -and $innerCss -gt 8 -and $outerCss -gt $innerCss) {
+        $cand = [int][Math]::Round(($outerCss - $innerCss) * $sc)
+        if ($cand -ge 0 -and $cand -le 200) { $chrome = $cand; $chromeSrc = 'web' }
+      }
+      if ($chrome -le 0 -and $script:hudChromePhys -gt 0) { $chrome = [int]$script:hudChromePhys; $chromeSrc = 'saved' }
+      if ($chrome -lt 0) { $chrome = 0 }
+      # 보이는 영역의 위쪽(창 위 → 웹 영역 시작) = 크롬 − 아래 테두리
+      $bottomB = 0
+      if ($oyNow -ge 0 -and $rectH -gt $cliH) { $bottomB = ($rectH - $cliH) - $oyNow }
+      if ($bottomB -lt 0) { $bottomB = 0 }
+      $cutFirst = $chrome - $bottomB
+      if ($cutFirst -lt 0) { $cutFirst = 0 }
+      $script:hudChromePhys = $chrome
+      $script:HudChromeSrc = $chromeSrc
+      $script:HudWebPhysH = $wantWeb
+      # v107 — '바 높이'인지 '결과 패널 높이'인지 먼저 가릅니다(32 ≈ bar, 220·420 ≈ panel).
+      $isBar = ($wantWeb -le [int][Math]::Round(72 * $sc))
+      $savedHud = Read-WinPosFile -path (Get-WinPosPath 'hud') -mode 'hud'
+      # v107 — 되돌아갈 x·y 는 '바 높이일 때의 자리'를 먼저 믿습니다.
+      $bx = $null; $by = $null
+      if ($null -ne $script:HudBarRect) { $bx = [int]$script:HudBarRect.X; $by = [int]$script:HudBarRect.Y }
+      elseif ($null -ne $savedHud) { $bx = [int]$savedHud.X; $by = [int]$savedHud.Y }
+      if ($null -eq $bx -or $null -eq $by) {
+        $dstHud = Get-DefaultModeRect 'hud'
+        $bx = [int]$dstHud.X; $by = [int]$dstHud.Y
+      }
+      # v110 — 자리는 '보이는 영역' 기준으로 작업영역 안에 클램프합니다(창 자체는 위로 삐져나갈 수 있음).
+      $vc = Get-ClampedHudRect -X ([int]$bx) -Y ([int]$by) -W $wantW -H $wantWeb
+      $visX = [int]$vc.X
+      $visY = [int]$vc.Y
+      $winW = $wantW + [int]$fr.W
+      $winH = $wantWeb + $chrome
+      $d = @{ X = [int]($visX - $oxNow); Y = [int]($visY - $cutFirst); W = [int]$winW; H = [int]$winH }
+      # v113 — 크기가 그대로면(패널을 열었다 닫은 게 아니라 같은 모양을 다시 요청) 창 영역·항상 위를
+      #   다시 걸지 않습니다. 그 호출들이 UI 스레드를 멈추게 하던 나머지 절반이었습니다.
+      $sizeSame = [bool]($script:hudOn -and [int]$script:calcW -eq [int]$winW -and [int]$script:calcH -eq [int]$winH)
+      try {
+        [void][W32]::MoveWindow($script:hWnd, $d.X, $d.Y, $d.W, $d.H, $true)
+      } catch {
+        $result.reason = 'move-failed'
+        Write-Log ('초슬림 바 MoveWindow 실패: ' + $_.Exception.Message)
+        return $result
+      }
+      $script:hudOn = $true
+      $script:sizeGuardLeft = 0          # 최대화 감시가 바 크기를 되돌리지 않게
+      # v113 — 150ms → 25ms. MoveWindow 는 창 사각형을 그 자리에서 바꾸므로, 긴 대기는
+      #   화면을 멈추게만 했습니다(껐다 켜기 렉). 크게 어긋나면 아래에서 한 번 더 맞춥니다.
+      Start-Sleep -Milliseconds 25
+      # v110 — 옮긴 뒤 실제로 재서, 크기·자리를 한 번 더 맞춥니다.
+      #  · 최대화·DWM 때문에 MoveWindow 가 먹히지 않은 PC 가 있습니다(승규 님 12-17 사진: 창 폭이
+      #    화면 전체로 남아 있었음). 크기가 크게 어긋나면 한 번 더 옮깁니다.
+      $cutReal = [int]$cutFirst
+      $oxReal = [int]$oxNow
+      try {
+        $rr2 = New-Object 'W32+RECT'
+        $cc2 = New-Object 'W32+RECT'
+        if ([W32]::GetWindowRect($script:hWnd, [ref]$rr2) -and [W32]::GetClientRect($script:hWnd, [ref]$cc2)) {
+          $gw = [int]$rr2.Right - [int]$rr2.Left
+          $gh = [int]$rr2.Bottom - [int]$rr2.Top
+          if ([Math]::Abs($gw - $winW) -gt 40 -or [Math]::Abs($gh - $winH) -gt 30) {
+            Write-Log ('초슬림 바 크기가 안 먹혀 한 번 더: ' + $gw + 'x' + $gh + ' → ' + $winW + 'x' + $winH)
+            try {
+              [void][W32]::MoveWindow($script:hWnd, ($visX - $oxNow), ($visY - $cutFirst), $winW, $winH, $true)
+            } catch { }
+            $rr2 = New-Object 'W32+RECT'
+            $cc2 = New-Object 'W32+RECT'
+            if (-not ([W32]::GetWindowRect($script:hWnd, [ref]$rr2) -and [W32]::GetClientRect($script:hWnd, [ref]$cc2))) { $rr2 = $null }
+          }
+          if ($null -ne $rr2 -and $null -ne $cc2) {
+            $pt2 = New-Object 'W32+POINT'
+            $pt2.X = 0
+            $pt2.Y = 0
+            if ([W32]::ClientToScreen($script:hWnd, [ref]$pt2)) {
+              $ch2 = [int]$cc2.Bottom - [int]$cc2.Top
+              $cutReal = [int]($pt2.Y - $rr2.Top) + ($ch2 - $wantWeb)
+              $oxReal = [int]$pt2.X - [int]$rr2.Left
+              if ($cutReal -lt 0) { $cutReal = 0 }
+            }
+          }
+        }
+      } catch { }
+      if (([Math]::Abs($cutReal - $cutFirst) -gt 2 -and $cutReal -gt 0) -or ([Math]::Abs($oxReal - $oxNow) -gt 2)) {
+        try {
+          [void][W32]::MoveWindow($script:hWnd, ($visX - $oxReal), ($visY - $cutReal), $winW, $winH, $true)
+        } catch { }
+      }
+      # v110 — 새 높이(32 바 ↔ 220·420 패널)에 맞춰 '아래쪽 웹 영역'만 남기게 창 영역을 다시 잡습니다.
+      #   (MoveWindow 는 영역을 늘려 주지 않으므로 여기서 새 ch 로 다시 잡아야 합니다.)
+      # v113 — 크기도 높이도 그대로인 다시 켜기면 이미 맞는 영역을 또 걸지 않습니다.
+      if (-not ($sizeSame -and $script:hudRgnOn)) {
+        [void](Set-CalcWindowRgn -on $true -webH $wantWeb)
+      }
+      # v111 — 슬림바 [📌] 항상 위(기본 켜짐) — eZone 을 클릭해도 바가 뒤로 숨지 않게.
+      #  · SWP_NOACTIVATE 라 eZone·전산 창에 커서를 둔 채로도 그대로 쓰입니다.
+      # v113 — 이미 그 상태면 SetWindowPos 를 또 부르지 않습니다(0.8초 감시가 이어서 지켜 줍니다).
+      if ($script:hudTopMost) {
+        if (-not $script:hudTopApplied) { [void](Apply-HudTopMost -on $true) }
+      } elseif ($script:hudTopApplied) {
+        [void](Apply-HudTopMost -on $false)
+      }
+      $now = New-Object 'W32+RECT'
+      $got = @{ X = [int]$d.X; Y = [int]$d.Y; W = [int]$d.W; H = [int]$d.H }
+      if ([W32]::GetWindowRect($script:hWnd, [ref]$now)) {
+        $got = @{ X = [int]$now.Left; Y = [int]$now.Top; W = [int]($now.Right - $now.Left); H = [int]($now.Bottom - $now.Top) }
+      }
+      # v110 — 파일·기억에는 '보이는 영역'의 자리를 적습니다(창 사각형을 적으면 타이틀바 두께만큼 흘러갑니다).
+      $vis = Convert-ToHudVisibleRect $got
+      $visSig = ('{0},{1},{2},{3}' -f $vis.X, $vis.Y, $vis.W, $vis.H)
+      # v113 — 자리가 그대로면 파일을 다시 쓰지 않습니다(껐다 켜기마다 디스크를 건드리지 않게).
+      if ($visSig -ne [string]$script:winPosSig) {
+        try {
+          Ensure-StateDir
+          $htxt = ('x={0}' -f $vis.X) + "`r`n" + ('y={0}' -f $vis.Y) + "`r`n" +
+                  ('w={0}' -f $vis.W) + "`r`n" + ('h={0}' -f $vis.H) + "`r`n" + ('mode=hud') + "`r`n" +
+                  ('sizeVer={0}' -f 89) + "`r`n"
+          [IO.File]::WriteAllText((Get-WinPosPath 'hud'), $htxt)
+        } catch { }
+      }
+      $script:calcW = [int]$got.W
+      $script:calcH = [int]$got.H
+      $script:winPos = @{ X = [int]$vis.X; Y = [int]$vis.Y; W = [int]$vis.W; H = [int]$vis.H; Mode = 'hud' }
+      $script:winPosSig = ('{0},{1},{2},{3}' -f $vis.X, $vis.Y, $vis.W, $vis.H)
+      # v107 — 바 높이로 돌아왔으면 그 자리를 '바 자리'로 기억합니다(다음 패널·원복도 여기로).
+      if ($isBar) {
+        $script:HudBarRect = @{ X = [int]$vis.X; Y = [int]$vis.Y; W = [int]$vis.W; H = [int]$vis.H }
+        $script:HudBarPhysH = [int]$got.H
+      }
+      Write-Log ('초슬림 한 줄 바로 전환: 창 ' + $got.X + ',' + $got.Y + ' ' + $got.W + 'x' + $got.H +
+        ' / 보이는 영역 ' + $vis.X + ',' + $vis.Y + ' ' + $vis.W + 'x' + $vis.H +
+        ' (웹 ' + $wantW + 'x' + $wantWeb + ' · 위 크롬 ' + $chrome + 'px[' + $chromeSrc + '] · 위 잘라냄 ' + [int]$script:hudCutPhys +
+        ' · 테두리 ' + $fr.W + 'x' + $fr.H + ' · 마지막 모드 파일은 건드리지 않음)')
+      return @{ ok = $true; mode = 'hud'; x = [int]$vis.X; y = [int]$vis.Y; w = [int]$vis.W; h = [int]$vis.H }
+    }
+    # 바에서 나가는 길이면 표식만 풀고, 아래 원래 모드(1단·2분할·미니) 복원 길을 그대로 타이트하게 탑니다.
+    $script:hudOn = $false
+    # v110 — 웹 영역 높이 표식도 지웁니다(다음에 바를 켜면 웹이 새 값으로 보냅니다).
+    $script:HudWebPhysH = 0
+    # v111 — 끌던 중이었으면 멈추고, 창을 일반 z 순서로 돌려놓습니다(바에서 나갔으므로).
+    Stop-HudDrag
+    if ($script:hudTopApplied) { [void](Apply-HudTopMost -on $false) }   # v113 — 이미 내려갔으면 생략
+    # v104 — 제목 표시줄·테두리를 먼저 되돌립니다(그다음 목표 모드 크기로 옮김).
+    Set-HudBorderless -on $false
+
+    # ② 목표 모드의 마지막 자리 (없거나 최대화 흔적이면 기본값 — 화면 가운데)
+    $dst = Read-WinPosFile -path (Get-WinPosPath $target) -mode $target
+    if ($null -eq $dst) { $dst = Get-DefaultModeRect $target }
+    $d = Get-ClampedRect -X ([int]$dst.X) -Y ([int]$dst.Y) -W ([int]$dst.W) -H ([int]$dst.H)
+
+    # v204 — '큰 창'으로 돌아갈 때 크기가 미니창 수준으로 저장돼 있어도(winpos-full.txt 가 미니 크기로
+    #   덮인 경우 등) 반드시 큰 창으로 돌아오게 합니다. 자리(x,y)는 저장값을 살립니다.
+    # v101 — 최소 폭 640 → 760. Windows 배율 125% 에서 640px(물리)은 화면 512px 이라
+    #   앱이 아직 '미니창'으로 보였습니다(승규 님 제보). 기본 큰 창(860×760)에 가깝게 잡습니다.
+    if ($target -eq 'full') {
+      $floorW = [int][Math]::Max(760, [int][Math]::Round(760 * $script:ui))
+      $floorH = [int][Math]::Max(600, [int][Math]::Round(600 * $script:ui))
+      if ([int]$d.W -lt $floorW -or [int]$d.H -lt $floorH) {
+        $fr = Get-DefaultModeRect 'full'
+        Write-Log ('큰 창 크기가 미니창 수준이라 기본 크기로 복원합니다: ' + $d.W + 'x' + $d.H + ' → ' + $fr.W + 'x' + $fr.H)
+        $d = Get-ClampedRect -X ([int]$d.X) -Y ([int]$d.Y) -W ([int]$fr.W) -H ([int]$fr.H)
+      }
+    }
+
+    try {
+      [void][W32]::MoveWindow($script:hWnd, $d.X, $d.Y, $d.W, $d.H, $true)
+    } catch {
+      $result.reason = 'move-failed'
+      Write-Log ('모드 전환 MoveWindow 실패: ' + $_.Exception.Message)
+      return $result
+    }
+    $script:calcW = [int]$d.W
+    $script:calcH = [int]$d.H
+
+    # ③ 실제로 그 크기가 됐는지 확인 — 안 됐으면 한 번 더
+    # v113 — 140ms → 20ms. MoveWindow 는 사각형을 그 자리에서 바꾸므로 긴 대기는 화면만 멈췄습니다.
+    Start-Sleep -Milliseconds 20
+    $now = New-Object 'W32+RECT'
+    $got = @{ X = [int]$d.X; Y = [int]$d.Y; W = [int]$d.W; H = [int]$d.H }
+    if ([W32]::GetWindowRect($script:hWnd, [ref]$now)) {
+      $aw = $now.Right - $now.Left
+      $ah = $now.Bottom - $now.Top
+      if ([Math]::Abs($aw - $d.W) -gt 12 -or [Math]::Abs($ah - $d.H) -gt 12) {
+        try { [void][W32]::MoveWindow($script:hWnd, $d.X, $d.Y, $d.W, $d.H, $true) } catch { }
+        if ([W32]::GetWindowRect($script:hWnd, [ref]$now)) {
+          $aw = $now.Right - $now.Left
+          $ah = $now.Bottom - $now.Top
+        }
+      }
+      $got = @{ X = [int]$now.Left; Y = [int]$now.Top; W = [int]$aw; H = [int]$ah }
+    }
+    Write-WinPosLastMode $target
+    $script:winPos = @{ X = [int]$d.X; Y = [int]$d.Y; W = [int]$d.W; H = [int]$d.H; Mode = $target }
+    $script:winPosSig = ('{0},{1},{2},{3}' -f $d.X, $d.Y, $d.W, $d.H)
+    Write-Log ('창 모드 전환 → ' + $target + ' : ' + $got.X + ',' + $got.Y + ' ' + $got.W + 'x' + $got.H)
+    return @{ ok = $true; mode = $target; x = [int]$got.X; y = [int]$got.Y; w = [int]$got.W; h = [int]$got.H }
+  }
+
+  # ── 로컬 RTF 클립보드 브릿지 (v75) · 이미지 브릿지 (v86) ────────────────
+  #  · 웹앱(https://vlzpdlwkd1-cpu.github.io/-/calc/)의 '전체 복사'가 사내 메신저·엑셀·워드에
+  #    '색이 살아 있는 서식(RTF)'으로 붙도록, 이 PC 안에서만(127.0.0.1:47391) 도는
+  #    아주 작은 HTTP 서버를 띄웁니다. 웹페이지는 fetch 로
+  #    http://127.0.0.1:47391/copy-rtf 에 {rows:[{label,val,tail,color}]} 를 POST 합니다.
+  #  · v86 — 같은 서버에 POST /copy-image { pngBase64 } 를 더했습니다.
+  #  · v87 — /copy-rtf(그리고 /copy-excel) 가 엑셀과 같은 3종 세트(HTML·RTF·평문)로 복사합니다.
+  #  · v88 — 그 3종을 실제 엑셀 복사본과 같게: HTML 은 border=1 인 '2열 표'(+널 종료),
+  #    RTF 는 표준 표(\trowd \cell \row), XML Spreadsheet 추가, UnicodeText 는 탭 구분.
+  #    사내 메신저는 말풍선 글자의 색 서식(RTF)을 무시하므로, 웹앱이 화면 그대로 그린 PNG 를
+  #    여기로 넘기고 이 위젯이 '진짜 그림'(CF_BITMAP · CF_DIB)으로 클립보드에 넣습니다 —
+  #    캡처도구(Win+Shift+S)로 찍은 것처럼 메신저에 Ctrl+V 로 붙습니다.
+  #  · 왜 HttpListener 가 아니라 TcpListener 인가 —
+  #    HttpListener(http.sys)는 관리자 권한이나 URL ACL(netsh http add urlacl) 없이는
+  #    회사 PC 에서 '액세스 거부'로 죽습니다. TcpListener 는 1024 이상 포트를 권한 없이
+  #    열 수 있어 어떤 PC 에서도 조용히 뜹니다. HTTP/1.1 문법만 직접 다룹니다.
+  #  · 클립보드는 STA 스레드에서만 다룰 수 있습니다. 이 위젯의 WinForms 메시지 루프가
+  #    STA 이므로 60ms 타이머가 요청을 받아 그 자리에서 복사합니다(스레드 넘김 없음).
+  #  · 포트가 이미 쓰이거나 보안이 막으면 예외를 잡아 조용히 포기합니다 —
+  #    위젯의 다른 기능에는 영향이 없고, 웹앱은 HTML·평문 복사로 폴백합니다.
+  $script:BridgePort  = 47391
+  $script:BridgeAch   = ''    # v84 — 마지막 프리플라이트가 요청한 헤더 목록(Access-Control-Allow-Headers 에 더함)
+  # v93 — 브릿지 잠금: 이번 요청의 출처(허용된 값일 때만 남김) · 거절 횟수
+  $script:BridgeOrigin = ''
+  $script:BridgeDenied = 0
+  $script:BridgeTokenFile = Join-Path $script:StateDir 'bridge-token.txt'
+  $script:BridgeTokenFresh = $false
+  $script:bridge      = $null
+  $script:bridgeTimer = $null
+  $script:bridgeHits  = 0
+  $script:bridgeFails = 0
+  $script:bridgeImageHits = 0
+
+  # ── v93 — 브릿지 토큰 (127.0.0.1:47391 을 '이 앱 화면'에만 열어 줍니다) ─────────
+  #  · 32자 hex 임의값을 만들어 앱 창 주소에 ?bt=<토큰> 으로 넘깁니다. 다른 웹사이트는
+  #    이 값을 알 수 없어(주소창에서는 곧바로 지웁니다) 메모·복사 API 를 부를 수 없습니다.
+  #  · 자동 업데이트로 바통터치할 때는 Edge 앱 창이 살아 있고 새 위젯이 그 창을 이어받습니다.
+  #    그 창의 페이지는 '이전 실행에서 받은 토큰'을 들고 있으므로, 토큰은 설치별로 파일에 남겨
+  #    다음 실행도 같은 값을 씁니다(파일이 없거나 깨졌을 때만 새로 만듭니다).
+  #    → 파일은 %LOCALAPPDATA%\SangrokCalcMini 안이라 다른 웹사이트가 읽을 수 없습니다.
+  function Get-BridgeToken {
+    try {
+      if (-not [string]::IsNullOrEmpty([string]$script:BridgeTokenFile) -and
+          (Test-Path -LiteralPath $script:BridgeTokenFile -PathType Leaf)) {
+        $t = ([IO.File]::ReadAllText($script:BridgeTokenFile)).Trim()
+        if ($t -match '^[0-9a-f]{32}$') {
+          $script:BridgeToken = $t
+          Write-Log '브릿지 토큰: 저장된 값을 이어받았습니다'
+          return
+        }
+      }
+    } catch { }
+    try { $t = [guid]::NewGuid().ToString('N') } catch { $t = '' }
+    if ($t -notmatch '^[0-9a-f]{32}$') { $t = ('{0:x16}{1:x16}' -f [DateTime]::UtcNow.Ticks, [int]$PID) }
+    $script:BridgeToken = $t
+    $script:BridgeTokenFresh = $true
+    try {
+      Ensure-StateDir
+      [IO.File]::WriteAllText($script:BridgeTokenFile, $t, (New-Object Text.UTF8Encoding($false)))
+    } catch { Write-Log ('브릿지 토큰 저장 실패(이번 실행만 유효): ' + $_.Exception.Message) }
+    Write-Log '브릿지 토큰: 새로 만들었습니다'
+  }
+
+  # 요청 출처 검사 — 우리 앱(github.io)과 파일로 연 화면(file:// · Origin 없음)만 받습니다.
+  #  · 출처(Origin)는 브라우저가 붙이는 값이라 다른 사이트가 우리 출처인 것처럼 꾸밀 수 없습니다.
+  function Test-BridgeOrigin([string]$origin) {
+    $o = ''
+    try { $o = ([string]$origin).Trim() } catch { $o = '' }
+    if ([string]::IsNullOrEmpty($o)) { return $true }          # 파일로 연 화면·브라우저 아닌 호출
+    if ($o -ieq 'null' -or $o -ieq 'file://') { return $true }  # file:// 에서 연 화면
+    foreach ($a in @($script:BridgeAllowedOrigins)) {
+      if ([string]::IsNullOrEmpty([string]$a)) { continue }
+      if ($o -ieq ([string]$a).TrimEnd('/')) { return $true }
+    }
+    return $false
+  }
+
+  # 토큰 검사 — /ping 을 뺀 나머지 경로는 토큰이 맞아야 합니다.
+  function Test-BridgeToken($req) {
+    if ($null -eq $req) { return $false }
+    if ([string]::IsNullOrEmpty([string]$script:BridgeToken)) { return $false }
+    $tok = ''
+    try { if ($null -ne $req.Token) { $tok = ([string]$req.Token).Trim() } } catch { $tok = '' }
+    if ($tok.Length -ne ([string]$script:BridgeToken).Length) { return $false }
+    return [string]::Equals($tok, [string]$script:BridgeToken, [StringComparison]::OrdinalIgnoreCase)
+  }
+
+  # 한글·기호를 RTF 유니코드(\uN?)로 바꿉니다 — \uc1 이라 대체문자 '?' 1개를 붙입니다
+  function ConvertTo-RtfText([string]$s) {
+    if ([string]::IsNullOrEmpty($s)) { return '' }
+    $sb = New-Object System.Text.StringBuilder
+    foreach ($ch in $s.ToCharArray()) {
+      $c = [int]$ch
+      if ($c -eq 92) { [void]$sb.Append('\\') }            # 역슬래시
+      elseif ($c -eq 123) { [void]$sb.Append('\{') }        # 여는 중괄호
+      elseif ($c -eq 125) { [void]$sb.Append('\}') }        # 닫는 중괄호
+      elseif ($c -eq 13) { }                                 # CR 은 버립니다
+      elseif ($c -eq 10) { [void]$sb.Append('\line ') }    # 줄바꿈
+      elseif ($c -eq 9) { [void]$sb.Append('\tab ') }
+      elseif ($c -lt 128) { [void]$sb.Append($ch) }
+      else {
+        $v = $c
+        if ($v -gt 32767) { $v = $v - 65536 }   # RTF 는 부호 있는 16비트
+        [void]$sb.Append('\u' + $v + '?')
+      }
+    }
+    return $sb.ToString()
+  }
+
+  # '#1E56C4' → '\red30\green86\blue196'
+  function ConvertTo-RtfColor([string]$hex) {
+    $m = [regex]::Match([string]$hex, '^#?([0-9A-Fa-f]{6})$')
+    if (-not $m.Success) { return $null }
+    $n = [Convert]::ToInt32($m.Groups[1].Value, 16)
+    return ('\red{0}\green{1}\blue{2}' -f (($n -shr 16) -band 255), (($n -shr 8) -band 255), ($n -band 255))
+  }
+
+  # rows → RTF 문서 — 실제 엑셀처럼 '2열 표'(\trowd … \cell \row)로 만듭니다 (v88)
+  #  · 사내 메신저는 표준 RTF 표(\trowd)만 표로 그립니다 — v87 처럼 문단(\par)만 쓰면
+  #    표가 아닌 검정 글자로 붙습니다.
+  #  · 1열 = 항목(연한 회색 배경 #F8FAFC · 굵게) · 2열 = 값(행 배경 · 굵게 + 행 색) + 꼬리말
+  function New-RtfFromRows {
+    param($rows, [string]$title = '')
+
+    # 색 테이블 — 1번은 본문 기본색, 2~5번은 표에 고정으로 쓰는 색, 나머지는 행마다 추가
+    $colors = New-Object System.Collections.Generic.List[string]
+    $colors.Add('\red24\green35\blue56')       # 1 #182338 본문
+    $colors.Add('\red203\green213\blue225')    # 2 #CBD5E1 표 테두리
+    $colors.Add('\red248\green250\blue252')    # 3 #F8FAFC 1열 배경
+    $colors.Add('\red255\green255\blue255')    # 4 #FFFFFF 제목 글자
+    $colors.Add('\red30\green58\blue138')      # 5 #1E3A8A 제목 배경
+    $map = @{ '#182338' = 1; '#CBD5E1' = 2; '#F8FAFC' = 3; '#FFFFFF' = 4; '#1E3A8A' = 5 }
+    $addColor = {
+      param([string]$hex)
+      $key = ([string]$hex).ToUpperInvariant()
+      if ([string]::IsNullOrWhiteSpace($key)) { return 0 }
+      if ($map.ContainsKey($key)) { return [int]$map[$key] }
+      $c = ConvertTo-RtfColor $key
+      if ([string]::IsNullOrEmpty($c)) { return 0 }
+      $colors.Add($c)
+      $i = $colors.Count
+      $map[$key] = $i
+      return $i
+    }
+
+    # 셀 테두리 — 얇은 실선 0.5pt(#CBD5E1)
+    $bd = ('\clbrdrt\brdrs\brdrw10\brdrcf2\clbrdrl\brdrs\brdrw10\brdrcf2' +
+           '\clbrdrb\brdrs\brdrw10\brdrcf2\clbrdrr\brdrs\brdrw10\brdrcf2')
+    $tbl = New-Object System.Text.StringBuilder
+
+    # 제목 행 — 2열을 합친 한 칸(\clmgf · \clmrg)
+    if (-not [string]::IsNullOrWhiteSpace($title)) {
+      [void]$tbl.Append('\trowd\trgaph108\trleft-108\clmgf\clvertalc\clcbpat5' + $bd + '\cellx2600 ')
+      [void]$tbl.Append('\trowd\trgaph108\trleft-108\clmrg\clvertalc\clcbpat5' + $bd + '\cellx8200 ')
+      [void]$tbl.Append('\pard\intbl\f0\fs22\cf4\b ' + (ConvertTo-RtfText $title) + '\b0\cf1\cell ')
+      [void]$tbl.Append('\pard\intbl\f0\fs20\cf1 \cell\row ')
+    }
+
+    $n = 0
+    foreach ($r in @($rows)) {
+      if ($null -eq $r) { continue }
+      $lab  = ConvertTo-RtfText ([string]$r.label)
+      $val  = ConvertTo-RtfText ([string]$r.val)
+      $tail = ConvertTo-RtfText ([string]$r.tail)
+      $ci = 1
+      if (-not [string]::IsNullOrWhiteSpace([string]$r.color)) { $ci = & $addColor ([string]$r.color) }
+      if ($ci -le 0) { $ci = 1 }
+      $shade = ''
+      if (-not [string]::IsNullOrWhiteSpace([string]$r.bg)) {
+        $bi = & $addColor ([string]$r.bg)
+        if ($bi -gt 0) { $shade = '\clcbpat' + $bi }
+      }
+
+      [void]$tbl.Append('\trowd\trgaph108\trleft-108\clvertalc\clcbpat3' + $bd + '\cellx2600 ')
+      [void]$tbl.Append('\trowd\trgaph108\trleft-108\clvertalc' + $shade + $bd + '\cellx8200 ')
+      [void]$tbl.Append('\pard\intbl\f0\fs20\cf1 ')
+      if ($lab.Length -gt 0) { [void]$tbl.Append('\b ' + $lab + '\b0 ') }
+      [void]$tbl.Append('\cell ')
+      [void]$tbl.Append('\pard\intbl\f0\fs20\cf1 ')
+      if ($val.Length -gt 0) { [void]$tbl.Append('{\b\cf' + $ci + ' ' + $val + '}') }
+      if ($tail.Length -gt 0) { [void]$tbl.Append('\cf1 ' + $tail) }
+      [void]$tbl.Append('\cell\row ')
+      $n++
+    }
+
+    if ($n -eq 0) {
+      [void]$tbl.Append('\trowd\trgaph108\trleft-108\clvertalc\clcbpat3' + $bd + '\cellx2600 ')
+      [void]$tbl.Append('\trowd\trgaph108\trleft-108\clvertalc' + $bd + '\cellx8200 ')
+      [void]$tbl.Append('\pard\intbl\f0\fs20\cf1 (내용 없음)\cell ')
+      [void]$tbl.Append('\pard\intbl\f0\fs20\cf1 \cell\row ')
+    }
+    [void]$tbl.Append('\pard\f0\fs20\cf1 ')
+
+    $colorTbl = '{\colortbl ;' + ($colors -join ';') + ';}'
+    return ('{\rtf1\ansi\ansicpg949\deff0' +
+            '{\fonttbl{\f0\fnil\fcharset129 Malgun Gothic;}}' +
+            $colorTbl + '\viewkind4\uc1 ' + $tbl.ToString() + '}')
+  }
+
+  # rows → 평문 (RTF·HTML 을 못 받는 앱·클립보드 실패 시)
+  function Get-PlanText {
+    param($rows, [string]$title = '')
+    $out = New-Object System.Collections.Generic.List[string]
+    if (-not [string]::IsNullOrWhiteSpace($title)) { $out.Add($title) }
+    foreach ($r in @($rows)) {
+      if ($null -eq $r) { continue }
+      $line = [string]$r.label
+      if (-not [string]::IsNullOrEmpty($line)) { $line += ' : ' }
+      $line += ([string]$r.val) + ([string]$r.tail)
+      $out.Add($line.TrimEnd())
+    }
+    return ($out -join "`r`n")
+  }
+
+  # rows → 엑셀식 평문(UnicodeText) — '항목<TAB>값 꼬리말' 로 열을 나눈 형식 (v88)
+  #  · 엑셀·메신저는 이 탭 구분 텍스트를 '서식 없는 대비용'으로 함께 받습니다.
+  function Get-ExcelText {
+    param($rows, [string]$title = '')
+    $out = New-Object System.Collections.Generic.List[string]
+    if (-not [string]::IsNullOrWhiteSpace($title)) { $out.Add($title) }
+    foreach ($r in @($rows)) {
+      if ($null -eq $r) { continue }
+      $out.Add((([string]$r.label) + "`t" + ([string]$r.val) + ([string]$r.tail)).TrimEnd())
+    }
+    return ($out -join "`r`n")
+  }
+
+  # 클립보드에 RTF + 유니코드 텍스트를 함께 넣습니다 (STA 스레드 = 이 위젯 UI 스레드)
+  function Set-RtfClipboard([string]$rtf, [string]$plain) {
+    $lastErr = ''
+    for ($i = 0; $i -lt 3; $i++) {
+      try {
+        $data = New-Object System.Windows.Forms.DataObject
+        $data.SetData([System.Windows.Forms.DataFormats]::Rtf, $rtf)
+        $data.SetData([System.Windows.Forms.DataFormats]::UnicodeText, $plain)
+        [System.Windows.Forms.Clipboard]::SetDataObject($data, $true)
+        return $true
+      } catch {
+        $lastErr = $_.Exception.Message
+        Start-Sleep -Milliseconds 60      # 다른 앱이 클립보드를 잡고 있으면 잠깐 기다렸다 다시
+      }
+    }
+    throw ('clipboard-failed: ' + $lastErr)
+  }
+
+  # ── 엑셀과 같은 '표(CF_HTML)' 클립보드 (v87 → v88) ────────────────────────
+  #  · 사내 메신저는 그림을 막고 '엑셀에서 복사한 표'만 받습니다. 실제 Excel 이 클립보드에
+  #    넣는 ① HTML Format(CF_HTML) ② RTF ③ XML Spreadsheet ④ UnicodeText 를 한 DataObject 에 담습니다.
+  #  · v88 — 메신저는 'border=1 인 2열 표 + 엑셀 네임스페이스(o/x) + ProgId' 일 때만 표로 그리고,
+  #    v87 처럼 1열(border=0)이면 검정 글자로만 받았습니다. 그래서 표 모양을 실제 엑셀과 같게 바꿉니다.
+  #  · CF_HTML 의 StartHTML/EndHTML/StartFragment/EndFragment 는 '글자 수'가 아니라
+  #    UTF-8 '바이트 위치'입니다(한글 1자 = 3바이트). 헤더를 10자리 0으로 먼저 만들어
+  #    길이를 고정해 두고 실제 값을 채우므로 오프셋이 1바이트도 밀리지 않습니다.
+  # HTML 에서 뜻이 있는 글자만 바꿉니다
+  function ConvertTo-HtmlText([string]$s) {
+    if ([string]::IsNullOrEmpty($s)) { return '' }
+    $t = $s.Replace('&', '&amp;')
+    $t = $t.Replace('<', '&lt;')
+    $t = $t.Replace('>', '&gt;')
+    $t = $t.Replace('"', '&quot;')
+    return $t
+  }
+
+  # 헤더 서식 — 10자리 0 패딩(자리수가 고정이라 실제 값을 채워도 길이가 같습니다)
+  $script:CfHtmlHeader = "Version:0.9`r`nStartHTML:{0:0000000000}`r`nEndHTML:{1:0000000000}`r`nStartFragment:{2:0000000000}`r`nEndFragment:{3:0000000000}`r`n"
+
+  # rows → CF_HTML (실제 Excel 이 클립보드에 넣는 것과 같은 '2열 표' · v88 / 카드 HTML · v101)
+  #  · v101 — 웹앱이 카드 HTML(`html`)을 함께 보내면, 표를 조립하지 않고 그 조각을 그대로
+  #    본문으로 감쌉니다(ProgId·UTF-8 바이트 오프셋 방식은 그대로).
+  #    `html`이 없으면(02 재서비스 등) 지금까지와 똑같이 rows 로 2열 표를 만듭니다.
+  #  돌려주는 값: @{ Html; StartHTML; EndHTML; StartFragment; EndFragment; SelfCheck; Card }
+  function New-CfHtmlFromRows {
+    param($rows, [string]$title = '', [string]$cardHtml = '')
+    $enc  = [System.Text.Encoding]::UTF8
+    $font = "'맑은 고딕',Malgun Gothic,'Apple SD Gothic Neo',sans-serif"
+    # v85 — white-space:nowrap — 메신저가 칸 폭을 최소값까지 줄여 '금\n일'처럼 한 글자씩 쪼개던 것을 막습니다
+    $tdFont = ('font-family:' + $font + ';font-size:10pt;vertical-align:middle;white-space:nowrap;')
+
+    $body = New-Object System.Text.StringBuilder
+    $n = 0
+    $isCard = -not [string]::IsNullOrWhiteSpace($cardHtml)
+    if (-not $isCard) {
+    if (-not [string]::IsNullOrWhiteSpace($title)) {
+      [void]$body.Append("<tr height=28><td colspan=2 width=440 style='width:440px;background:#1e3a8a;color:#ffffff;" + $tdFont + "font-size:11pt;font-weight:700'>" + (ConvertTo-HtmlText $title) + '</td></tr>')
+    }
+    foreach ($r in @($rows)) {
+      if ($null -eq $r) { continue }
+      $lab  = ConvertTo-HtmlText ([string]$r.label)
+      $val  = ConvertTo-HtmlText ([string]$r.val)
+      $tail = ConvertTo-HtmlText ([string]$r.tail)
+      $col  = '#182338'
+      if (-not [string]::IsNullOrWhiteSpace([string]$r.color)) { $col = [string]$r.color }
+      $bg = '#ffffff'
+      if (-not [string]::IsNullOrWhiteSpace([string]$r.bg)) { $bg = [string]$r.bg }
+
+      # 1열 — 항목(연한 회색 바탕 · 굵게) · 폭 140px (v85 — '90일초과 재서비스'가 한 줄에 들어가는 폭)
+      [void]$body.Append("<tr><td width=140 style='width:140px;background:#f8fafc;color:#182338;font-weight:600;" + $tdFont + "'>" + $lab + '</td>')
+      # 2열 — 값(행 색 바탕 · 값은 굵게 + 행 색 글자) + 꼬리말 · 폭 300px
+      [void]$body.Append("<td width=300 style='width:300px;background:" + $bg + ";color:#182338;" + $tdFont + "'>")
+      if ($val.Length -gt 0) {
+        [void]$body.Append("<font color='" + $col + "'><b>" + $val + '</b></font>')
+      }
+      if ($tail.Length -gt 0) { [void]$body.Append($tail) }
+      if ($lab.Length -eq 0 -and $val.Length -eq 0 -and $tail.Length -eq 0) { [void]$body.Append('&nbsp;') }
+      [void]$body.Append('</td></tr>')
+      $n++
+    }
+    if ($body.Length -eq 0 -and -not $isCard) {
+      [void]$body.Append("<tr><td colspan=2 width=440 style='width:440px;background:#f8fafc;color:#182338;" + $tdFont + "'>(내용 없음)</td></tr>")
+    }
+    }
+
+    # v85 — 폭(440px)과 table-layout:fixed 를 함께 줍니다. 폭이 없으면 메신저가 칸을 '가장 좁게' 그립니다.
+    # v101 — 카드(html)일 때는 웹앱이 만든 카드 표를 그대로 본문으로 씁니다.
+    if ($isCard) {
+      $fragment = $cardHtml
+    } else {
+      $fragment = ("<table border=1 cellpadding=0 cellspacing=0 width=440 style='border-collapse:collapse;table-layout:fixed;width:440px'>" + $body.ToString() + '</table>')
+    }
+
+    # v101 — 카드(html)일 때는 카드 칸에 테두리·고정 줄바꿈 규칙을 걸지 않습니다(카드가 격자로 보임).
+    #         카드 칸은 모두 인라인 style 로 자기 모양을 정합니다.
+    $tdStyle = "<style>td{border:.5pt solid #cbd5e1;padding:6px 10px;font-family:'맑은 고딕',sans-serif;font-size:10pt;vertical-align:middle;white-space:nowrap;}</style>"
+    if ($isCard) { $tdStyle = "<style>td{font-family:'맑은 고딕','Malgun Gothic',sans-serif;font-size:10pt;vertical-align:top;}</style>" }
+    $pre = ('<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">' +
+            '<head>' +
+            '<meta http-equiv=Content-Type content="text/html; charset=utf-8">' +
+            '<meta name=ProgId content=Excel.Sheet>' +
+            '<meta name=Generator content="Microsoft Excel 15">' +
+            $tdStyle +
+            '</head>' +
+            '<body>' +
+            '<!--StartFragment-->')
+    $post = ('<!--EndFragment-->' +
+             '</body>' +
+             '</html>')
+
+    # ① 0으로 채운 헤더의 '바이트' 길이 — 실제 값(10자리)과 길이가 같습니다
+    $sample    = [string]::Format($script:CfHtmlHeader, 0, 0, 0, 0)
+    $headLen   = $enc.GetByteCount($sample)
+    $preLen    = $enc.GetByteCount($pre)
+    $fragLen   = $enc.GetByteCount($fragment)
+    $postLen   = $enc.GetByteCount($post)
+
+    $startHtml = $headLen
+    $startFrag = $headLen + $preLen
+    $endFrag   = $startFrag + $fragLen
+    $endHtml   = $endFrag + $postLen
+
+    $head = [string]::Format($script:CfHtmlHeader, $startHtml, $endHtml, $startFrag, $endFrag)
+    $html = $head + $pre + $fragment + $post
+
+    # ② 스스로 검사 — 그 바이트 위치에 정말 조각이 시작·끝나는지 (로그로 확인할 수 있게)
+    $check = 'ok'
+    try {
+      $bytes = $enc.GetBytes($html)
+      if ($bytes.Length -ne $endHtml) { $check = 'len' }
+      elseif ($enc.GetString($bytes, $startHtml, 6) -ne '<html ') { $check = 'starthtml' }
+      elseif ($enc.GetString($bytes, $startFrag, 6) -ne '<table') { $check = 'startfrag' }
+      elseif ($enc.GetString($bytes, ($endFrag - 8), 8) -ne '</table>') { $check = 'endfrag' }
+      elseif (-not $isCard) {
+        # 2열 표인지 — <td> 개수 = 행 수×2 (+ 제목 행 1개)
+        $need = ($n * 2)
+        if (-not [string]::IsNullOrWhiteSpace($title)) { $need = $need + 1 }
+        if ($n -eq 0) { $need = 1 }
+        $got = ([regex]::Matches($fragment, '<td')).Count
+        if ($got -ne $need) { $check = 'twocol' }
+      }
+    } catch { $check = 'err' }
+
+    return @{
+      Html = $html
+      StartHTML = $startHtml; EndHTML = $endHtml
+      StartFragment = $startFrag; EndFragment = $endFrag
+      SelfCheck = $check; Card = [int]$isCard
+    }
+  }
+
+  # rows → XML Spreadsheet(Excel 2003 Workbook XML) — 엑셀이 함께 넣는 경량 표 (v88)
+  #  · 클립보드 'XML Spreadsheet' 형식은 엑셀이 표준으로 넣는 포맷입니다(UTF-8 바이트 스트림).
+  function New-XmlSpreadsheetFromRows {
+    param($rows, [string]$title = '')
+    $bd = ('<Borders>' +
+           '<Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>' +
+           '<Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>' +
+           '<Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>' +
+           '<Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#CBD5E1"/>' +
+           '</Borders>')
+    $valStyles = New-Object System.Collections.Generic.List[string]
+    $valIds = @{}
+    $addValStyle = {
+      param([string]$bg, [string]$fg)
+      $b = ([string]$bg).ToUpperInvariant()
+      if ([string]::IsNullOrWhiteSpace($b)) { $b = '#FFFFFF' }
+      $f = ([string]$fg).ToUpperInvariant()
+      if ([string]::IsNullOrWhiteSpace($f)) { $f = '#182338' }
+      $key = $b + '|' + $f
+      if ($valIds.ContainsKey($key)) { return [string]$valIds[$key] }
+      $id = 'sVal' + ([int]$valIds.Count + 1)
+      $valStyles.Add('<Style ss:ID="' + $id + '"><Font ss:FontName="맑은 고딕" ss:Size="10" ss:Bold="1" ss:Color="' + $f +
+                     '"/><Interior ss:Color="' + $b + '" ss:Pattern="Solid"/>' +
+                     '<Alignment ss:Vertical="Center" ss:WrapText="0"/>' + $bd + '</Style>')
+      $valIds[$key] = $id
+      return $id
+    }
+
+    $body = New-Object System.Text.StringBuilder
+    if (-not [string]::IsNullOrWhiteSpace($title)) {
+      [void]$body.Append('<Row ss:Height="24"><Cell ss:StyleID="sTitle" ss:MergeAcross="1"><Data ss:Type="String">' + (ConvertTo-HtmlText $title) + '</Data></Cell></Row>')
+    }
+    foreach ($r in @($rows)) {
+      if ($null -eq $r) { continue }
+      $sid = & $addValStyle ([string]$r.bg) ([string]$r.color)
+      [void]$body.Append('<Row><Cell ss:StyleID="sLabel"><Data ss:Type="String">' + (ConvertTo-HtmlText ([string]$r.label)) + '</Data></Cell>')
+      [void]$body.Append('<Cell ss:StyleID="' + $sid + '"><Data ss:Type="String">' + (ConvertTo-HtmlText (([string]$r.val) + ([string]$r.tail))) + '</Data></Cell></Row>')
+    }
+    if ($body.Length -eq 0) {
+      [void]$body.Append('<Row><Cell ss:StyleID="sLabel"><Data ss:Type="String">(내용 없음)</Data></Cell><Cell ss:StyleID="sLabel"><Data ss:Type="String"></Data></Cell></Row>')
+    }
+
+    $fixed = ('<Style ss:ID="Default" ss:Name="Normal"><Font ss:FontName="맑은 고딕" ss:Size="10"/>' +
+              '<Alignment ss:Vertical="Center"/></Style>' +
+              '<Style ss:ID="sTitle"><Font ss:FontName="맑은 고딕" ss:Size="11" ss:Bold="1" ss:Color="#FFFFFF"/>' +
+              '<Interior ss:Color="#1E3A8A" ss:Pattern="Solid"/><Alignment ss:Vertical="Center"/></Style>' +
+              '<Style ss:ID="sLabel"><Font ss:FontName="맑은 고딕" ss:Size="10" ss:Bold="1" ss:Color="#182338"/>' +
+              '<Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/><Alignment ss:Vertical="Center"/>' + $bd + '</Style>')
+
+    return ('<?xml version="1.0" encoding="UTF-8"?>' + "`r`n" +
+            '<?mso-application progid="Excel.Sheet"?>' + "`r`n" +
+            '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"' +
+            ' xmlns:o="urn:schemas-microsoft-com:office:office"' +
+            ' xmlns:x="urn:schemas-microsoft-com:office:excel"' +
+            ' xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"' +
+            ' xmlns:html="http://www.w3.org/TR/REC-html40">' + "`r`n" +
+            '<Styles>' + $fixed + ($valStyles -join '') + '</Styles>' + "`r`n" +
+            '<Worksheet ss:Name="Sheet1"><Table><Column ss:Width="120"/><Column ss:Width="260"/>' +
+            $body.ToString() + '</Table></Worksheet></Workbook>')
+  }
+
+  # 클립보드에 HTML(CF_HTML) + RTF + XML Spreadsheet + 유니코드 텍스트를 함께 넣습니다
+  #  (STA 스레드 = 이 위젯 UI 스레드 · v88)
+  #  · 'HTML Format' 은 UTF-8 바이트를 그대로 넣어야 한글이 깨지지 않습니다.
+  #    → UTF-8 바이트 + 널(0x00)을 담은 MemoryStream 을 넘기고, 그것이 안 되면 문자열로 한 번 더 시도합니다.
+  function Set-ExcelClipboard([string]$html, [string]$rtf, [string]$plain, [string]$xml) {
+    $lastErr = ''
+    for ($i = 0; $i -lt 3; $i++) {
+      $ms = $null
+      $xs = $null
+      try {
+        $data = New-Object System.Windows.Forms.DataObject
+        # ① HTML Format — UTF-8 바이트 끝에 0x00 (C++ 네이티브 앱이 널 종료 문자열로 읽습니다)
+        $utf8 = [System.Text.Encoding]::UTF8.GetBytes($html)
+        $buff = New-Object byte[] ($utf8.Length + 1)
+        [System.Array]::Copy($utf8, $buff, $utf8.Length)
+        $buff[$utf8.Length] = 0
+        $ms   = New-Object System.IO.MemoryStream(, $buff)
+        $data.SetData([System.Windows.Forms.DataFormats]::Html, $ms)
+        # ② RTF — 2열 표(\trowd … \cell \row)
+        $data.SetData([System.Windows.Forms.DataFormats]::Rtf, $rtf)
+        # ③ XML Spreadsheet — 엑셀이 함께 넣는 경량 Workbook XML
+        if (-not [string]::IsNullOrEmpty($xml)) {
+          try {
+            $xs = New-Object System.IO.MemoryStream(, [System.Text.Encoding]::UTF8.GetBytes($xml))
+            $data.SetData('XML Spreadsheet', $xs)
+          } catch { }
+        }
+        # ④ UnicodeText — '항목<TAB>값' (엑셀과 같은 탭 구분)
+        $data.SetData([System.Windows.Forms.DataFormats]::UnicodeText, $plain)
+        [System.Windows.Forms.Clipboard]::SetDataObject($data, $true)
+        # v89 — 'HTML Format' 이 클립보드에 실제로 등록됐는지 확인합니다.
+        #  · MemoryStream 이 어떤 런타임에서 무시되면 표가 아닌 글자로 붙기 때문에,
+        #    그때는 아래 catch 의 '문자열 방식'으로 한 번 더 넣습니다.
+        $okHtml = $true
+        try {
+          $chkDo = [System.Windows.Forms.Clipboard]::GetDataObject()
+          if ($null -ne $chkDo) { $okHtml = (@($chkDo.GetFormats()) -contains 'HTML Format') }
+        } catch { $okHtml = $true }
+        if (-not $okHtml) { throw 'html-format-missing' }
+        return $true
+      } catch {
+        $lastErr = $_.Exception.Message
+        try {   # MemoryStream 이 막히는 런타임이면 문자열로 (CLR 4+ 는 내부에서 UTF-8 로 넣습니다)
+          $data2 = New-Object System.Windows.Forms.DataObject
+          $data2.SetData([System.Windows.Forms.DataFormats]::Html, $html)
+          $data2.SetData([System.Windows.Forms.DataFormats]::Rtf, $rtf)
+          $data2.SetData([System.Windows.Forms.DataFormats]::UnicodeText, $plain)
+          [System.Windows.Forms.Clipboard]::SetDataObject($data2, $true)
+          return $true
+        } catch { $lastErr = $_.Exception.Message }
+        Start-Sleep -Milliseconds 80   # 다른 앱이 클립보드를 잡고 있으면 잠깐 기다렸다 다시
+      } finally {
+        try { if ($null -ne $ms) { $ms.Dispose() } } catch { }
+        try { if ($null -ne $xs) { $xs.Dispose() } } catch { }
+      }
+    }
+    throw ('clipboard-excel-failed: ' + $lastErr)
+  }
+
+  # 요청 한 건 읽기 — 헤더 + Content-Length 만큼 본문 (기본 900ms · 큰 본문은 조금 더)
+  function Receive-BridgeRequest($stream) {
+    $buf = New-Object byte[] 65536
+    $ms = New-Object System.IO.MemoryStream
+    $need = -1
+    $headEnd = -1
+    $deadline = [DateTime]::UtcNow.AddMilliseconds(900)
+    while ([DateTime]::UtcNow -lt $deadline) {
+      $avail = $false
+      try { $avail = [bool]$stream.DataAvailable } catch { $avail = $false }
+      if (-not $avail) {
+        if ($headEnd -ge 0) {
+          if ($need -lt 0) { break }
+          if ($ms.Length -ge $need) { break }
+        }
+        Start-Sleep -Milliseconds 8
+        continue
+      }
+      $n = 0
+      try { $n = $stream.Read($buf, 0, $buf.Length) } catch { $n = 0 }
+      if ($n -le 0) { break }
+      $ms.Write($buf, 0, $n)
+      if ($headEnd -lt 0) {
+        $txt = [Text.Encoding]::ASCII.GetString($ms.ToArray())
+        $i2 = $txt.IndexOf("`r`n`r`n")
+        if ($i2 -ge 0) {
+          $headEnd = $i2 + 4
+          $m = [regex]::Match($txt.Substring(0, $i2), '(?im)^Content-Length:\s*(\d+)')
+          if ($m.Success) {
+            $need = $headEnd + [int]$m.Groups[1].Value
+            # v86 — 이미지(PNG base64)는 수백 KB 라, 본문 크기에 맞춰 마감을 넉넉히
+            $deadline = [DateTime]::UtcNow.AddMilliseconds(900 + [Math]::Min(5000, [int]($need / 200)))
+          } else { $need = $headEnd }
+        }
+      }
+      if ($headEnd -ge 0 -and $need -ge 0 -and $ms.Length -ge $need) { break }
+    }
+    if ($headEnd -lt 0) { return $null }
+    $all = $ms.ToArray()
+    $head = [Text.Encoding]::ASCII.GetString($all, 0, $headEnd)
+    # v84 — 브라우저 프리플라이트가 요청한 헤더 목록을 그대로 되돌려 주기 위해 담아 둡니다
+    try {
+      $mh = [regex]::Match($head, '(?im)^Access-Control-Request-Headers:\s*([^\r\n]+)')
+      $script:BridgeAch = $(if ($mh.Success) { ([regex]::Replace($mh.Groups[1].Value, '[\x00-\x1F\x7F]', '')).Trim() } else { '' })
+      if ($script:BridgeAch.Length -gt 300) { $script:BridgeAch = $script:BridgeAch.Substring(0, 300) }
+    } catch { $script:BridgeAch = '' }
+    $first = ($head -split "`r`n")[0]
+    $parts = $first -split ' '
+    $method = ''
+    $path = ''
+    if ($parts.Length -ge 2) {
+      $method = ([string]$parts[0]).ToUpperInvariant()
+      $path = [string]$parts[1]
+    }
+    # v93 — 출처(Origin) 헤더. 허용 목록과 맞는지는 Invoke-BridgeClient 가 판단합니다.
+    $origin = ''
+    try {
+      $mo = [regex]::Match($head, '(?im)^Origin:\s*([^\r\n]*)')
+      if ($mo.Success) { $origin = ([regex]::Replace($mo.Groups[1].Value, '[\x00-\x1F\x7F]', '')).Trim() }
+      if ($origin.Length -gt 200) { $origin = $origin.Substring(0, 200) }
+    } catch { $origin = '' }
+    $body = ''
+    if ($all.Length -gt $headEnd) {
+      $body = [Text.Encoding]::UTF8.GetString($all, $headEnd, ($all.Length - $headEnd))
+    }
+    # v93 — 브릿지 토큰: ① 헤더 X-Bridge-Token ② 주소의 ?bt= ③ 본문의 "bt":"..."
+    $token = ''
+    try {
+      $mt = [regex]::Match($head, '(?im)^X-Bridge-Token:\s*([^\r\n]*)')
+      if ($mt.Success) { $token = ([regex]::Replace($mt.Groups[1].Value, '[\x00-\x1F\x7F]', '')).Trim() }
+    } catch { $token = '' }
+    if ([string]::IsNullOrEmpty($token)) {
+      try {
+        $mq = [regex]::Match($path, '[?&](?:bt|token)=([0-9a-fA-F]{8,64})')
+        if ($mq.Success) { $token = $mq.Groups[1].Value }
+      } catch { }
+    }
+    if ([string]::IsNullOrEmpty($token) -and -not [string]::IsNullOrEmpty($body)) {
+      try {
+        $mb = [regex]::Match($body, '"(?:bt|bridgeToken)"\s*:\s*"([0-9a-fA-F]{8,64})"')
+        if ($mb.Success) { $token = $mb.Groups[1].Value }
+      } catch { }
+    }
+    return @{ Method = $method; Path = $path; Body = $body; Origin = $origin; Token = $token }
+  }
+
+  # 응답 — CORS + Private Network Access 헤더까지 붙여야 https 페이지가 127.0.0.1 을 부를 수 있습니다
+  # v93 — Access-Control-Allow-Origin: * 를 없앴습니다. 허용된 출처(우리 앱)일 때만 그 값을
+  #        되돌려 주므로, 다른 웹사이트는 응답 본문을 읽을 수 없습니다.
+  function Send-BridgeResponse($stream, [int]$code, [string]$json) {
+    $reason = 'OK'
+    if ($code -eq 204) { $reason = 'No Content'; $json = '' }   # v84 — 프리플라이트는 머리만, 본문 0바이트
+    elseif ($code -eq 400) { $reason = 'Bad Request' }
+    elseif ($code -eq 401) { $reason = 'Unauthorized' }
+    elseif ($code -eq 403) { $reason = 'Forbidden' }
+    elseif ($code -eq 404) { $reason = 'Not Found' }
+    elseif ($code -eq 500) { $reason = 'Internal Server Error' }
+    $bytes = [byte[]]@()
+    if (-not [string]::IsNullOrEmpty($json)) { $bytes = [Text.Encoding]::UTF8.GetBytes($json) }
+    # v84 — PNA 프리플라이트는 '요청한 헤더'까지 허용 목록에 있어야 통과합니다.
+    #       브라우저가 요구한 목록을 그대로 더합니다(v93 — X-Bridge-Token 포함).
+    $allowHeaders = 'Content-Type, X-Bridge-Token, Access-Control-Request-Private-Network'
+    try {
+      if (-not [string]::IsNullOrWhiteSpace($script:BridgeAch)) { $allowHeaders = $allowHeaders + ', ' + $script:BridgeAch }
+    } catch { }
+    $cors = ''
+    try {
+      $o = [string]$script:BridgeOrigin
+      if (-not [string]::IsNullOrEmpty($o)) {
+        $cors = "Access-Control-Allow-Origin: $o`r`n" + "Vary: Origin`r`n"
+      }
+    } catch { $cors = '' }
+    $head = ("HTTP/1.1 $code $reason`r`n" +
+             $cors +
+             "Access-Control-Allow-Methods: GET, POST, OPTIONS`r`n" +
+             "Access-Control-Allow-Headers: $allowHeaders`r`n" +
+             "Access-Control-Allow-Private-Network: true`r`n" +
+             "Access-Control-Max-Age: 86400`r`n" +
+             "Content-Type: application/json; charset=utf-8`r`n" +
+             "Content-Length: $($bytes.Length)`r`n" +
+             "Cache-Control: no-store`r`n" +
+             "Connection: close`r`n`r`n")
+    $hb = [Text.Encoding]::ASCII.GetBytes($head)
+    try {
+      $stream.Write($hb, 0, $hb.Length)
+      if ($bytes.Length -gt 0) { $stream.Write($bytes, 0, $bytes.Length) }
+      $stream.Flush()
+    } catch { }
+  }
+
+  # 클립보드에 '진짜 그림'으로 넣습니다 (v86 · STA 스레드 = 이 위젯 UI 스레드)
+  #  · Clipboard.SetImage 는 Windows 네이티브 CF_BITMAP 을 넣고, 시스템이 CF_DIB 를 자동으로
+  #    함께 만들어 주므로 캡처도구로 찍은 그림과 똑같이 모든 앱(사내 메신저 포함)에 붙습니다.
+  #  · PNG 형식을 아는 앱(그림판·브라우저)은 원본 PNG 를 그대로 받도록 'PNG' 포맷도 같이 넣습니다.
+  function Set-ImageClipboard([byte[]]$bytes) {
+    if ($null -eq $bytes -or $bytes.Length -lt 32) { throw 'image-empty' }
+    $lastErr = ''
+    for ($i = 0; $i -lt 3; $i++) {
+      $ms = $null; $img = $null; $bmp = $null; $png = $null
+      try {
+        $ms  = New-Object System.IO.MemoryStream(, $bytes)
+        $img = [System.Drawing.Image]::FromStream($ms)
+        # 스트림과 분리된 사본 — 클립보드가 그림을 다 가져간 뒤 원본을 정리해도 안전합니다
+        $bmp = New-Object System.Drawing.Bitmap $img
+        $data = New-Object System.Windows.Forms.DataObject
+        $data.SetData([System.Windows.Forms.DataFormats]::Bitmap, $bmp)
+        try {
+          $png = New-Object System.IO.MemoryStream(, $bytes)
+          $data.SetData('PNG', $png)
+        } catch { }
+        [System.Windows.Forms.Clipboard]::SetDataObject($data, $true)
+        return $true
+      } catch {
+        $lastErr = $_.Exception.Message
+        Start-Sleep -Milliseconds 80   # 다른 앱이 클립보드를 잡고 있으면 잠깐 기다렸다 다시
+      } finally {
+        try { if ($null -ne $bmp) { $bmp.Dispose() } } catch { }
+        try { if ($null -ne $img) { $img.Dispose() } } catch { }
+        try { if ($null -ne $ms)  { $ms.Dispose() } } catch { }
+      }
+    }
+    throw ('clipboard-image-failed: ' + $lastErr)
+  }
+
+  # POST /copy-image { pngBase64 } → 클립보드에 그림으로 (v86)
+  function Invoke-CopyImageRequest([string]$body, $stream) {
+    $obj = $null
+    try { $obj = $body | ConvertFrom-Json } catch { $obj = $null }
+    $b64 = ''
+    if ($null -ne $obj) {
+      try { if ($null -ne $obj.pngBase64) { $b64 = [string]$obj.pngBase64 } } catch { $b64 = '' }
+    }
+    if ([string]::IsNullOrWhiteSpace($b64)) {
+      # JSON 이 잘려 왔거나 따옴표 문제가 있어도 살리도록 본문에서 직접 뽑습니다
+      $m = [regex]::Match([string]$body, '"pngBase64"\s*:\s*"([A-Za-z0-9+/=\r\n]+)"')
+      if ($m.Success) { $b64 = $m.Groups[1].Value }
+    }
+    $b64 = [regex]::Replace([string]$b64, '\s', '')
+    if ($b64.Length -lt 32) { Send-BridgeResponse $stream 400 '{"ok":false,"error":"json"}'; return }
+    $bytes = $null
+    try { $bytes = [Convert]::FromBase64String($b64) } catch { $bytes = $null }
+    if ($null -eq $bytes -or $bytes.Length -lt 32) { Send-BridgeResponse $stream 400 '{"ok":false,"error":"image"}'; return }
+
+    [void](Set-ImageClipboard $bytes)
+    $script:bridgeImageHits++
+    Write-Log ('이미지 복사 완료 — PNG ' + [int]($bytes.Length / 1024) + 'KB')
+    Send-BridgeResponse $stream 200 ('{"ok":true,"bytes":' + $bytes.Length + '}')
+  }
+
+  # ── Excel COM 복사 (v90) — v91 에서 제거 ──────────────────────────────
+  #  · v90 은 숨은 Excel.Application COM 인스턴스를 띄워 Range.Copy() 로 '진짜 엑셀 복사'를 했습니다.
+  #  · 사내 PC(DRM/EDR)에서는 COM 생성이 매번 수 초 멈춘 뒤 실패해 복사가 느려지기만 했고,
+  #    사용자 요청으로 v91 에서 이 경로를 통째로 없앴습니다. 아래 /ping 은 옛 웹앱과의 호환을 위해
+  #    excel:'off' · com:0 을 그대로 돌려줍니다.
+  $script:ExcelComState = 'off'      # off — Excel COM 경로 없음(v91)
+  $script:ExcelComBlocked = $true    # 항상 'COM 없음'으로 봅니다(옛 /ping 호환)
+  $script:ExcelComLastErr = ''
+  $script:ExcelComFails = 0
+
+  # ── 주차 콘솔(주차 할인) 프록시 (v92 · v95) ────────────────────────────
+  #  · 웹앱(github.io)은 주차 콘솔 API 를 브라우저에서 직접 부를 수 없습니다 — 서버가 다른 출처의
+  #    요청을 CORS 로 막습니다(2026-12-03 확인: preflight 실패). 그래서 이 PC 의 런처가 대신 호출하고
+  #    응답 본문을 그대로 돌려줍니다.
+  #  · v95 — 콘솔 주소(base)와 허용 경로는 이 파일에 없습니다. 초대코드를 통과한 웹이 서버
+  #    (secureData · parking)에서 받은 값을 요청에 실어 보내고, 아래 두 함수가 형식을 검사합니다.
+  #    이 브릿지가 아무 주소나 여는 프록시(SSRF)가 되지 않게 https·공인 도메인·한 조각 경로만 받습니다.
+  #  · 로그인은 브라우저의 FormData 와 같은 multipart/form-data 로 보냅니다.
+  $script:ParcsMaxPath = 300
+
+  # base — 'https://호스트[:포트]' 만 받습니다(경로·쿼리·사용자정보·후행 슬래시 없음).
+  #   IP 리터럴·localhost·사내/로컬 도메인은 거절합니다(내부망으로 요청을 돌리는 SSRF 방지).
+  function Test-ParcsBase([string]$b) {
+    if ([string]::IsNullOrWhiteSpace($b)) { return '' }
+    $b = ([string]$b).Trim()
+    if (-not ($b -match '^https://(?<host>[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+)(?<port>:[0-9]{1,5})?$')) { return '' }
+    $h = $Matches['host'].ToLowerInvariant()
+    $p = [string]$Matches['port']
+    if ($h -notmatch '\.[a-z]{2,}$') { return '' }                      # TLD 는 글자 — IP 리터럴 거절
+    if ($h -match '^(localhost|.*\.(local|localdomain|internal|intranet|lan|home)\.?)$') { return '' }
+    if ($h -match '^(0\.|10\.|127\.|169\.254\.|192\.168\.|255\.)') { return '' }
+    if ($h -match '^172\.(1[6-9]|2[0-9]|3[01])\.') { return '' }
+    $port = 443
+    if (-not [string]::IsNullOrEmpty($p)) {
+      $n = 0
+      if (-not [int]::TryParse($p.Substring(1), [ref]$n)) { return '' }
+      if ($n -lt 1 -or $n -gt 65535) { return '' }
+      $port = $n
+    }
+    return 'https://' + $h + ':' + [string]$port
+  }
+
+  # path — '/' 로 시작하는 한 조각. '..' · '://' · 역슬래시 · 공백 · 제어문자는 거절합니다.
+  function Test-ParcsPath([string]$p) {
+    if ([string]::IsNullOrWhiteSpace($p)) { return '' }
+    $p = [string]$p
+    if ($p.Length -gt $script:ParcsMaxPath) { return '' }
+    if ($p -notmatch '^/[A-Za-z0-9][A-Za-z0-9._~%/=&?+%-]*$') { return '' }
+    if ($p -match '\.\.' -or $p -match '://' -or $p -match '\\') { return '' }
+    return $p
+  }
+
+  function Invoke-ParcsHttp([string]$method, [string]$url, [string]$token, [string]$jsonBody, [string]$contentType) {
+    try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch { }
+    # v83 — 사내 프록시 경유(기본 자격증명) → 직접 연결 순서로 시도합니다.
+    #   프록시가 인증을 요구하거나(407) 막아 버리는 PC 에서도 한 번은 직접 붙어 봅니다.
+    $sysProxy = $null
+    try { $sysProxy = [Net.WebRequest]::GetSystemWebProxy() } catch { $sysProxy = $null }
+    $modes = New-Object System.Collections.ArrayList
+    if ($null -ne $sysProxy) { [void]$modes.Add('proxy') }
+    [void]$modes.Add('direct')
+    $lastEx = $null
+    for ($i = 0; $i -lt $modes.Count; $i++) {
+      $viaProxy = ($modes[$i] -eq 'proxy')
+      $pxUse = $null
+      if ($viaProxy) { $pxUse = $sysProxy }
+      try {
+        $r = Send-ParcsRequest -method $method -url $url -token $token -jsonBody $jsonBody -contentType $contentType -proxy $pxUse
+        if ($i -gt 0) { Write-Log ('주차할인 API ' + $method + ' ' + $url + ' → 직접 연결로 성공 (' + [string]$r.status + ')') }
+        return $r
+      } catch {
+        $lastEx = $_.Exception
+        Write-Log ('주차할인 API ' + $(if ($viaProxy) { '프록시 경유' } else { '직접 연결' }) + ' 실패: ' + (Get-ParcsErrText $_.Exception))
+      }
+    }
+    if ($null -ne $lastEx) { throw $lastEx }
+    throw (New-Object Exception 'parcs-unreachable')
+  }
+
+  # 예외 메시지 + 내부 예외까지 한 줄로 (v83 — 웹앱에 실제 원인을 보여 주기 위해)
+  function Get-ParcsErrText($ex) {
+    if ($null -eq $ex) { return '' }
+    $m = ''
+    try { $m = [string]$ex.Message } catch { $m = '' }
+    try {
+      if ($null -ne $ex.InnerException) {
+        $inner = [string]$ex.InnerException.Message
+        if (-not [string]::IsNullOrWhiteSpace($inner)) { $m = $m + ' / ' + $inner }
+      }
+    } catch { }
+    if ([string]::IsNullOrWhiteSpace($m)) { $m = 'unknown' }
+    return $m
+  }
+
+  # 한 번의 요청 (프록시 지정 또는 직접 연결)
+  function Send-ParcsRequest([string]$method, [string]$url, [string]$token, [string]$jsonBody, [string]$contentType, $proxy) {
+    $req = [Net.HttpWebRequest]::Create($url)
+    $req.Method = $method
+    $req.Timeout = 15000
+    $req.ReadWriteTimeout = 15000
+    $req.UserAgent = 'ToktokSucheopLauncher'
+    try { $req.Accept = 'application/json, text/plain, */*' } catch { }
+    if ($null -ne $proxy) {
+      # 사내 프록시가 인증을 요구하는 PC — 기본 자격증명(도메인 로그인)을 붙입니다
+      try { $proxy.Credentials = [Net.CredentialCache]::DefaultCredentials } catch { }
+      $req.Proxy = $proxy
+    } else {
+      # 직접 연결 (프록시 없이)
+      $req.Proxy = $null
+    }
+    if (-not [string]::IsNullOrEmpty($token)) { try { [void]$req.Headers.Add('Authorization', 'Bearer ' + $token) } catch { } }
+    try { [void]$req.Headers.Add('actor', 'mhp.console') } catch { }
+    if (-not [string]::IsNullOrEmpty($jsonBody)) {
+      $bytes = [Text.Encoding]::UTF8.GetBytes($jsonBody)
+      $req.ContentType = $contentType
+      $req.ContentLength = $bytes.Length
+      $rs = $req.GetRequestStream()
+      try { $rs.Write($bytes, 0, $bytes.Length) } finally { $rs.Close() }
+    }
+    $code = 0
+    $text = ''
+    try {
+      $resp = $req.GetResponse()
+      try { $code = [int]$resp.StatusCode } catch { }
+      $sr = New-Object IO.StreamReader($resp.GetResponseStream(), [Text.Encoding]::UTF8)
+      try { $text = $sr.ReadToEnd() } finally { $sr.Close() }
+      try { $resp.Close() } catch { }
+    } catch [Net.WebException] {
+      $we = $_.Exception
+      if ($null -eq $we.Response) { throw }
+      # 401·400 처럼 '오류 응답'도 본문(오류 메시지)을 그대로 웹앱에 보냅니다
+      try { $code = [int]$we.Response.StatusCode } catch { }
+      try {
+        $sr2 = New-Object IO.StreamReader($we.Response.GetResponseStream(), [Text.Encoding]::UTF8)
+        try { $text = $sr2.ReadToEnd() } finally { $sr2.Close() }
+        $we.Response.Close()
+      } catch { }
+    }
+    # 프록시 인증 요구(407)는 '서버 응답'이 아니라 프록시 문제 — 직접 연결로 다시 시도하게 예외를 띄웁니다
+    if ($code -eq 407) { throw (New-Object Exception ('프록시 인증 요구 (407) ' + $text)) }
+    return @{ status = $code; body = $text }
+  }
+
+  function Invoke-ParcsProxy([string]$bodyStr, $stream) {
+    $obj = $null
+    try { $obj = $bodyStr | ConvertFrom-Json } catch { $obj = $null }
+    if ($null -eq $obj) { Send-BridgeResponse $stream 400 '{"ok":false,"error":"json"}'; return }
+    $method = 'GET'
+    try { if ($obj.method) { $method = ([string]$obj.method).ToUpper() } } catch { }
+    if ($method -notmatch '^(GET|POST|PUT|DELETE)$') { $method = 'GET' }
+    $path = ''
+    try { $path = [string]$obj.path } catch { }
+    $path = Test-ParcsPath $path
+    if ([string]::IsNullOrWhiteSpace($path)) { Send-BridgeResponse $stream 400 '{"ok":false,"error":"path"}'; return }
+    # v95 — 콘솔 주소는 웹이 서버(secureData)에서 받아 실어 보낸 값만 씁니다(형식 검사 통과분)
+    $base = ''
+    try { $base = [string]$obj.base } catch { $base = '' }
+    $base = Test-ParcsBase $base
+    if ([string]::IsNullOrWhiteSpace($base)) { Send-BridgeResponse $stream 400 '{"ok":false,"error":"base"}'; return }
+    $token = ''
+    try { if ($obj.token) { $token = [string]$obj.token } } catch { }
+    $payload = ''
+    $ctype = 'application/json; charset=utf-8'
+    try { if ($null -ne $obj.json) { $payload = ($obj.json | ConvertTo-Json -Compress -Depth 8) } } catch { $payload = '' }
+    try {
+      if ($null -ne $obj.form) {
+        $boundary = '----ToktokParcs' + [Guid]::NewGuid().ToString('N')
+        $sb = New-Object Text.StringBuilder
+        foreach ($prop in $obj.form.PSObject.Properties) {
+          [void]$sb.Append("--$boundary`r`n")
+          [void]$sb.Append(('Content-Disposition: form-data; name="{0}"' -f $prop.Name) + "`r`n`r`n")
+          [void]$sb.Append([string]$prop.Value + "`r`n")
+        }
+        [void]$sb.Append("--$boundary--`r`n")
+        $payload = $sb.ToString()
+        $ctype = 'multipart/form-data; boundary=' + $boundary
+      }
+    } catch { }
+    $url = $base + $path
+    try {
+      $r = Invoke-ParcsHttp -method $method -url $url -token $token -jsonBody $payload -contentType $ctype
+      Write-Log ('주차할인 API ' + $method + ' ' + $path + ' → ' + $r.status)
+      $out = @{ ok = $true; status = [int]$r.status; body = [string]$r.body } | ConvertTo-Json -Compress -Depth 4
+      Send-BridgeResponse $stream 200 $out
+    } catch {
+      $msg = Get-ParcsErrText $_.Exception
+      Write-Log ('주차할인 API 실패 ' + $method + ' ' + $path + ' : ' + $msg)
+      $out = @{ ok = $false; status = 0; error = $msg } | ConvertTo-Json -Compress -Depth 4
+      Send-BridgeResponse $stream 200 $out
+    }
+  }
+
+  # ── v87 — 10 메모장 : 로컬 폴더(.txt) 전용 API ──────────────────────────
+  #  · 웹 화면(github.io · file://)은 PC 폴더를 직접 못 읽으므로 이 위젯이 대신 읽고 씁니다.
+  #  · v90 — 폴더 슬롯을 '자유 목록'으로 일반화했습니다. 기본 세 칸(default 똑똑수첩 초록 ·
+  #    personal 개인자료 분홍 · shared 공유자료 연두)에 웹이 만든 폴더(f_xxxx)가 더해져
+  #    몇 개든 쓸 수 있습니다. 슬롯 ID 는 default · imgdata · personal · shared · f_[A-Za-z0-9_-]{1,40}
+  #    만 받습니다(그 밖의 값은 'bad-slot' 으로 거절 — 경로·파일명에 쓰이지 않습니다).
+  #    경로는 memo-dirs.json 에 { version:2, dirs:{ slot: path } } 로 기억하고,
+  #    default 는 옛 memo-dir.txt 와도 호환됩니다(둘 다 씁니다). v1 파일도 그대로 읽습니다.
+  #      GET  /memo/dir              → { dir(기본) · dirs{slot:path} · slots[] }
+  #      GET  /memo/list[?slots=a,b] → 등록된(또는 넘긴) 슬롯의 *.txt (항목마다 slot) + slots[]
+  #      POST /memo/save             → { slot, title, body, prev }  그 슬롯 폴더에 저장
+  #      POST /memo/delete           → { slot, title }               그 슬롯 폴더에서 삭제
+  #      POST /memo/dir              → { slot, dir }   경로 바꾸기 (빈 dir = 그 슬롯 연결 해제)
+  #      POST /memo/pick-dir         → { slot } 폴더 선택 창 → 그 슬롯에 저장
+  #      POST /memo/open-dir         → { slot } 탐색기로 그 슬롯 폴더 열기
+  #  · v91 — 슬롯에 imgdata(이미지자료)가 더해졌고, 표·그림 메모는 「제목.txt」 + 「제목.rich.json」 두 파일로 보관합니다.
+  #  · 다루는 것은 .txt 메모(과 그 곁파일 .rich.json)뿐이고, 저장 폴더 밖으로 나가는 경로는 전부 거절합니다.
+  $script:MemoDirs = $null
+  $script:MemoDir = ''
+  $script:MemoDirFile = Join-Path (Join-Path $env:LOCALAPPDATA 'SangrokCalcMini') 'memo-dir.txt'
+  $script:MemoDirsFile = Join-Path (Join-Path $env:LOCALAPPDATA 'SangrokCalcMini') 'memo-dirs.json'
+  # v99 — 직전 정상 내용의 사본. 본 파일이 깨졌거나 잠깐 읽히지 않으면 이 .bak 으로 되살립니다.
+  $script:MemoDirsBak = $script:MemoDirsFile + '.bak'
+  $script:MemoBaseSlots = @('default', 'imgdata', 'personal', 'shared')
+  $script:MemoSlotPattern = '^f_[A-Za-z0-9_-]{1,40}$'
+  #  v91 — 이미지자료(imgdata) 슬롯은 표·그림 메모의 .txt + .rich.json 곁파일을 함께 보관합니다.
+
+  function Get-MemoDefaultDir {
+    $doc = ''
+    try { $doc = [Environment]::GetFolderPath('MyDocuments') } catch { $doc = '' }
+    if ([string]::IsNullOrWhiteSpace($doc)) { $doc = [string]$env:USERPROFILE }
+    if ([string]::IsNullOrWhiteSpace($doc)) { $doc = [string]$env:TEMP }
+    return (Join-Path $doc '똑똑수첩_메모')
+  }
+
+  function Get-MemoSlotLabel([string]$slot) {
+    if ($slot -eq 'imgdata') { return '이미지자료' }
+    if ($slot -eq 'personal') { return '개인자료' }
+    if ($slot -eq 'shared') { return '공유자료' }
+    if ($slot -eq 'default') { return '똑똑수첩' }
+    return ''
+  }
+
+  # 웹이 보낸 slot 을 검사해 정규화합니다. 모르는 값·경로 문자는 'bad-slot' 으로 거절합니다.
+  # (예전 v89 의 ConvertTo-MemoSlot 처럼 모르는 값을 default 로 바꾸면, 새 폴더를 지정할 때
+  #  기본 폴더 경로를 덮어쓸 수 있어 v90 부터는 거절이 원칙입니다.)
+  # 색 이름(g·p·l)은 v113 웹과의 호환을 위해 계속 받아 줍니다.
+  function Test-MemoSlot([string]$slot) {
+    $s = ([string]$slot).Trim()
+    if ([string]::IsNullOrWhiteSpace($s)) { return 'default' }
+    $low = $s.ToLowerInvariant()
+    if ($low -eq 'default') { return 'default' }
+    if ($low -eq 'imgdata' -or $low -eq 'img') { return 'imgdata' }
+    if ($low -eq 'personal' -or $low -eq 'p' -or $low -eq 'pink') { return 'personal' }
+    if ($low -eq 'shared' -or $low -eq 'l' -or $low -eq 'lime' -or $low -eq 'green2') { return 'shared' }
+    if ($s -match $script:MemoSlotPattern) { return $s }
+    throw 'bad-slot'
+  }
+
+  function Read-MemoDirsMap([string]$path) {
+    $map = @{}
+    if ([string]::IsNullOrWhiteSpace($path)) { return $map }
+    if (-not (Test-Path -LiteralPath $path)) { return $map }
+    $raw = [IO.File]::ReadAllText($path, [Text.Encoding]::UTF8)
+    if ([string]::IsNullOrWhiteSpace($raw)) { throw 'empty-file' }
+    $obj = $raw | ConvertFrom-Json
+    $dirs = $null
+    try { $dirs = $obj.dirs } catch { $dirs = $null }
+    if ($null -ne $dirs) {
+      foreach ($prop in $dirs.PSObject.Properties) {
+        $k = ''
+        try { $k = Test-MemoSlot ([string]$prop.Name) } catch { $k = '' }
+        if ([string]::IsNullOrWhiteSpace($k)) { continue }
+        $v = [string]$prop.Value
+        if (-not [string]::IsNullOrWhiteSpace($v)) { $map[$k] = $v.Trim().Trim('"') }
+      }
+    }
+    return $map
+  }
+
+  # 슬롯 경로 파일을 읽습니다. 읽히지 않거나 깨졌으면 직전 정상 사본(.bak)으로 되살립니다.
+  #  (v99 — 예전에는 어떤 이유로든 읽기가 실패하면 '기본 폴더만 있는 상태'로 시작했고,
+  #   그 뒤 한 번만 폴더를 지정해도 그 상태가 파일로 저장되어 모든 지정이 사라졌습니다.)
+  function Read-MemoDirsFile {
+    try {
+      return (Read-MemoDirsMap $script:MemoDirsFile)
+    } catch {
+      Write-Log ('메모 폴더 설정 읽기 실패 — 백업(.bak)으로 복구를 시도합니다: ' + $_.Exception.Message)
+      try {
+        $m = Read-MemoDirsMap $script:MemoDirsBak
+        if ($m.Count -gt 0) { Write-Log ('메모 폴더 설정을 .bak 에서 되살렸습니다(' + $m.Count + '개)') }
+        return $m
+      } catch {
+        Write-Log ('메모 폴더 설정 백업도 읽지 못했습니다: ' + $_.Exception.Message)
+        return @{}
+      }
+    }
+  }
+
+  # 슬롯 경로를 읽습니다. 처음 한 번만 파일을 읽고, 그 뒤로는 $script:MemoDirs 를 씁니다.
+  function Get-MemoDirs {
+    if ($null -ne $script:MemoDirs) { return $script:MemoDirs }
+    $map = Read-MemoDirsFile
+    if (-not $map.ContainsKey('default') -or [string]::IsNullOrWhiteSpace([string]$map['default'])) {
+      $legacy = ''
+      try {
+        if (Test-Path -LiteralPath $script:MemoDirFile) {
+          $legacy = ([IO.File]::ReadAllText($script:MemoDirFile, [Text.Encoding]::UTF8)).Trim()
+        }
+      } catch { $legacy = '' }
+      if ([string]::IsNullOrWhiteSpace($legacy)) { $legacy = Get-MemoDefaultDir }
+      $map['default'] = $legacy
+    }
+    foreach ($k in @($map.Keys)) {
+      $p = [string]$map[$k]
+      if ([string]::IsNullOrWhiteSpace($p)) { $map.Remove($k); continue }
+      try { $map[$k] = [IO.Path]::GetFullPath($p.Trim().Trim('"')) } catch { $map.Remove($k) }
+    }
+    if (-not $map.ContainsKey('default') -or [string]::IsNullOrWhiteSpace([string]$map['default'])) {
+      $map['default'] = Get-MemoDefaultDir
+    }
+    try {
+      if (-not (Test-Path -LiteralPath $map['default'] -PathType Container)) { [void](New-Item -ItemType Directory -Path $map['default'] -Force) }
+    } catch { }
+    $script:MemoDirs = $map
+    $script:MemoDir = [string]$map['default']
+    return $script:MemoDirs
+  }
+
+  # ── v2.0.6 — 저장할 때 디스크에 있는 슬롯을 합쳐 씁니다(다른 창·자동 업데이트로 새로 뜬 런처가
+  #    방금 저장한 슬롯을 이 프로세스의 옛 지도로 덮어써 잃는 일이 없게).
+  #    · 지운 슬롯(-Removed)은 합치지 않습니다 — 사용자가 끊은 슬롯은 그대로 빠집니다.
+  #    · 메모가 0개인 폴더(빈 카테고리)의 슬롯도 디스크에 있으면 그대로 살아 남습니다. 슬롯 정리는
+  #      폴더 삭제(POST /memo/dir, dir 빈 값)에서만 일어납니다.
+  function Save-MemoDirs {
+    param([string[]]$Removed = @())
+    $d = Get-MemoDirs
+    try {
+      $disk = Read-MemoDirsMap $script:MemoDirsFile
+      foreach ($k in @($disk.Keys)) {
+        if ($Removed -contains $k) { continue }
+        $v = [string]$disk[$k]
+        if ([string]::IsNullOrWhiteSpace($v)) { continue }
+        if (-not $d.ContainsKey($k)) { $d[$k] = $v }
+        elseif ([string]::IsNullOrWhiteSpace([string]$d[$k])) { $d[$k] = $v }
+      }
+    } catch { }
+    $folder = Split-Path -Parent $script:MemoDirsFile
+    try { if (-not (Test-Path -LiteralPath $folder)) { [void](New-Item -ItemType Directory -Path $folder -Force) } } catch { }
+    try {
+      $dirsObj = @{}
+      foreach ($k in @($d.Keys | Sort-Object)) { $dirsObj[$k] = [string]$d[$k] }
+      $obj = @{ version = 2; dirs = $dirsObj }
+      $json = $obj | ConvertTo-Json -Compress -Depth 6
+      # v99 — 통째로 덮어쓰다 중간에 끊기면 다음 실행이 모든 폴더 연결을 잃습니다.
+      #   임시 파일에 먼저 쓰고 바꿔치기하며, 직전 정상 내용은 .bak 으로 남깁니다.
+      $tmp = $script:MemoDirsFile + '.new'
+      [IO.File]::WriteAllText($tmp, $json, (New-Object Text.UTF8Encoding($false)))
+      try {
+        if (Test-Path -LiteralPath $script:MemoDirsFile) { [IO.File]::Copy($script:MemoDirsFile, $script:MemoDirsBak, $true) }
+      } catch { }
+      Move-Item -LiteralPath $tmp -Destination $script:MemoDirsFile -Force
+    } catch {
+      Write-Log ('메모 폴더 설정 저장 실패: ' + $_.Exception.Message)
+      try { [IO.File]::WriteAllText($script:MemoDirsFile, ($obj | ConvertTo-Json -Compress -Depth 6), (New-Object Text.UTF8Encoding($false))) } catch { }
+    }
+    # 옛 런처·옛 웹과 호환 — default 경로는 memo-dir.txt 에도 남깁니다
+    try { [IO.File]::WriteAllText($script:MemoDirFile, [string]$d['default'], (New-Object Text.UTF8Encoding($false))) } catch { }
+  }
+
+  # 응답에 넣을 dirs 사본 (slot → 경로)
+  #  v2.0.6 — 메모 파일(.txt)이 0개인 폴더의 슬롯도 그대로 넣습니다. 빈 카테고리라고 해서
+  #   슬롯을 빼지 않습니다(웹이 '(미지정)'으로 보던 원인).
+  function Get-MemoDirsJson {
+    $d = Get-MemoDirs
+    $o = @{}
+    foreach ($k in @($d.Keys)) { $o[$k] = [string]$d[$k] }
+    return $o
+  }
+
+  function Get-MemoSlotDir([string]$slot) {
+    $key = Test-MemoSlot $slot
+    $d = Get-MemoDirs
+    if ($d.ContainsKey($key)) { return [string]$d[$key] }
+    return ''
+  }
+
+  function Set-MemoSlotDir([string]$slot, [string]$dir) {
+    $key = Test-MemoSlot $slot
+    $dir = ([string]$dir).Trim().Trim('"')
+    $d = Get-MemoDirs
+    if ([string]::IsNullOrWhiteSpace($dir)) {
+      if ($key -eq 'default') { throw 'empty-dir' }
+      if ($d.ContainsKey($key)) { $d.Remove($key) }
+      Save-MemoDirs -Removed @($key)
+      return ''
+    }
+    if ($dir -match '\.\.') { throw 'traversal' }
+    if ($dir -notmatch '^(?:[A-Za-z]:\\|\\\\)') { throw 'abs-only' }
+    if (-not (Test-Path -LiteralPath $dir -PathType Container)) { throw 'not-found' }
+    $full = [IO.Path]::GetFullPath($dir)
+    $d[$key] = $full
+    if ($key -eq 'default') { $script:MemoDir = $full }
+    Save-MemoDirs
+    return $full
+  }
+
+  # 제목 → 안전한 파일 이름 (경로 문자·제어문자 제거, 60자 제한)
+  function Get-MemoSafeName([string]$title) {
+    $t = [string]$title
+    if ($null -eq $t) { $t = '' }
+    $t = $t -replace '[\\/:*?"<>|\x00-\x1F]', ' '
+    $t = $t -replace '\s+', ' '
+    $t = $t.Trim()
+    while (($t.Length -gt 0) -and $t.EndsWith('.')) { $t = $t.Substring(0, $t.Length - 1).TrimEnd() }
+    if ($t.Length -gt 60) { $t = $t.Substring(0, 60).Trim() }
+    if ([string]::IsNullOrWhiteSpace($t)) { $t = '제목없음' }
+    return $t
+  }
+
+  # ── v99 — 폴더 선택 창이 똑똑수첩 창 '맨 밑'으로 숨던 문제 (동료 제보) ─────────────
+  #  · FolderBrowserDialog 를 owner 없이 ShowDialog() 로 띄우면, 바탕화면 위젯 아이콘(항상 위)과
+  #    '앱 창 항상 위'를 켠 Edge 창(둘 다 TOPMOST) 뒤로 들어가 "폴더 찾아보기 창이 맨밑으로 나온다"가 됩니다.
+  #  · 그래서 ① 띄우는 동안만 아이콘·계산기 창의 '항상 위'를 잠시 풀고,
+  #           ② 1×1 투명 '항상 위' 폼을 대화상자의 owner 로 넘겨 어떤 창보다 위에 띄운 뒤,
+  #           ③ 끝나면(고르든 취소하든) 두 창의 '항상 위'를 원래대로 돌려놓습니다.
+  #  · Win32(Add-Type)를 막는 PC 에서도 동작합니다 — 그때는 아이콘 TopMost 만 잠시 풉니다.
+  function Get-PickerAnchorPoint {
+    try {
+      if ($script:hasW32 -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+        $r = New-Object 'W32+RECT'
+        if ([W32]::GetWindowRect($script:hWnd, [ref]$r)) {
+          $cx = [int](($r.Left + $r.Right) / 2) - 8
+          $cy = [int](($r.Top + $r.Bottom) / 2) - 8
+          return (New-Object System.Drawing.Point($cx, $cy))
+        }
+      }
+    } catch { }
+    try {
+      if ($null -ne $script:note -and $null -ne $script:note.Location) {
+        return (New-Object System.Drawing.Point(([int]$script:note.Location.X - 8), ([int]$script:note.Location.Y + 8)))
+      }
+    } catch { }
+    try { return [System.Windows.Forms.Cursor]::Position } catch { return (New-Object System.Drawing.Point(0, 0)) }
+  }
+
+  function Show-FolderPicker {
+    param($Dialog)
+    $cancel = [System.Windows.Forms.DialogResult]::Cancel
+    if ($null -eq $Dialog) { return $cancel }
+    $res = $cancel
+    $owner = $null
+    $oldIconTop = $null
+    $oldWinTop = $null
+    try {
+      # ① 아이콘·계산기 창의 '항상 위'를 잠시 풉니다 (대화상자가 그 뒤로 가면 안 보입니다)
+      try {
+        if ($null -ne $script:note) { $oldIconTop = [bool]$script:note.TopMost; $script:note.TopMost = $false }
+      } catch { $oldIconTop = $null }
+      try {
+        if ($script:hasW32 -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+          $oldWinTop = [bool]$script:topMostWindow
+          if ($oldWinTop) {
+            [void][W32]::SetWindowPos($script:hWnd, $HWND_NOTOPMOST, 0, 0, 0, 0, ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE))
+          }
+        }
+      } catch { $oldWinTop = $null }
+
+      # ② 1×1 투명 '항상 위' 폼 — 지금 보고 있는 창(계산기 창 또는 아이콘) 자리에 놓고 owner 로 넘깁니다
+      $owner = New-Object System.Windows.Forms.Form
+      $owner.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::None
+      $owner.ShowInTaskbar = $false
+      $owner.StartPosition = [System.Windows.Forms.FormStartPosition]::Manual
+      $owner.MinimizeBox = $false
+      $owner.MaximizeBox = $false
+      $owner.TopMost = $true
+      try { $owner.Opacity = 0.01 } catch { }
+      $owner.Width = 1
+      $owner.Height = 1
+      $owner.Location = (Get-PickerAnchorPoint)
+      $owner.Show()
+      try { [void]$owner.Activate() } catch { }
+      try { [void]$owner.Focus() } catch { }
+
+      $res = $Dialog.ShowDialog($owner)
+    } catch {
+      Write-Log ('폴더 선택 창 표시 실패 — 소유 창 없이 다시 시도: ' + $_.Exception.Message)
+      try { $res = $Dialog.ShowDialog() } catch { Write-Log ('폴더 선택 창을 열지 못했습니다: ' + $_.Exception.Message) }
+    } finally {
+      try { if ($null -ne $owner) { $owner.Hide(); $owner.Close(); $owner.Dispose() } } catch { }
+      try { if ($null -ne $oldIconTop -and $null -ne $script:note) { $script:note.TopMost = [bool]$oldIconTop } } catch { }
+      try { if ($null -ne $oldWinTop -and [bool]$oldWinTop) { Apply-CalcTopMost } } catch { }
+    }
+    return $res
+  }
+
+  # 슬롯 폴더 안의 파일 경로 (이름을 그대로 받습니다 — 폴더 밖으로 나가면 path-escape)
+  function Resolve-MemoPath([string]$slot, [string]$name) {
+    $dir = Get-MemoSlotDir $slot
+    if ([string]::IsNullOrWhiteSpace($dir)) { throw 'no-slot-dir' }
+    if (-not (Test-Path -LiteralPath $dir -PathType Container)) { throw 'slot-missing' }
+    $full = [IO.Path]::GetFullPath([IO.Path]::Combine($dir, $name))
+    $root = [IO.Path]::GetFullPath($dir).TrimEnd('\') + '\'
+    if (-not $full.StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) { throw 'path-escape' }
+    return $full
+  }
+
+  function Resolve-MemoFile([string]$slot, [string]$title) {
+    $safe = Get-MemoSafeName $title
+    return (Resolve-MemoPath $slot ($safe + '.txt'))
+  }
+
+  # v119 — 이미지자료(표·그림)를 같은 이름으로 보관하는 곁파일 「제목.rich.json」
+  function Resolve-MemoRichFile([string]$slot, [string]$title) {
+    $safe = Get-MemoSafeName $title
+    return (Resolve-MemoPath $slot ($safe + '.rich.json'))
+  }
+
+  # 등록된 슬롯의 상태(경로·준비 여부) — /memo/dir · /memo/list 응답에 함께 넣습니다
+  function Get-MemoSlotsInfo {
+    $d = Get-MemoDirs
+    $slots = @()
+    foreach ($k in @($d.Keys | Sort-Object)) {
+      $p = [string]$d[$k]
+      $ready = $false
+      if (-not [string]::IsNullOrWhiteSpace($p)) {
+        try { $ready = Test-Path -LiteralPath $p -PathType Container } catch { $ready = $false }
+      }
+      $slots += @{ slot = $k; label = (Get-MemoSlotLabel $k); dir = $p; ready = $ready }
+    }
+    return $slots
+  }
+
+  # GET /memo/dir · GET /memo/list · POST /memo/{save,delete,dir,pick-dir,open-dir}
+  function Invoke-MemoApi([string]$method, [string]$path, [string]$body, $stream) {
+    try {
+      # 쿼리(?slots=a,b)를 떼어 내고 경로만 남깁니다
+      $clean = $path
+      $want = @()
+      $qi = $path.IndexOf('?')
+      if ($qi -ge 0) {
+        $clean = $path.Substring(0, $qi)
+        foreach ($part in $path.Substring($qi + 1).Split('&')) {
+          if ($part -match '^slots=(.*)$') {
+            foreach ($one in [Uri]::UnescapeDataString($Matches[1]).Split(',')) {
+              $k = ''
+              try { $k = Test-MemoSlot $one } catch { $k = '' }
+              if (-not [string]::IsNullOrWhiteSpace($k)) { $want += $k }
+            }
+          }
+        }
+      }
+
+      if ($method -eq 'GET' -and $clean -match '^/memo/dir') {
+        $d = Get-MemoDirs
+        $json = @{ ok = $true; ver = [int]$script:LauncherVer; dir = [string]$d['default'];
+                   dirs = (Get-MemoDirsJson); slots = @(Get-MemoSlotsInfo) } | ConvertTo-Json -Compress -Depth 6
+        Send-BridgeResponse $stream 200 $json
+        return
+      }
+      if ($method -eq 'GET' -and $clean -match '^/memo/list') {
+        $d = Get-MemoDirs
+        $list = @()
+        foreach ($k in @($d.Keys | Sort-Object)) {
+          if ($want.Count -gt 0 -and ($want -notcontains $k)) { continue }
+          $dir = [string]$d[$k]
+          if ([string]::IsNullOrWhiteSpace($dir)) { continue }
+          $ready = $false
+          try { $ready = Test-Path -LiteralPath $dir -PathType Container } catch { $ready = $false }
+          if (-not $ready) { continue }
+          try {
+            $files = @(Get-ChildItem -LiteralPath $dir -Filter '*.txt' -File -ErrorAction Stop | Sort-Object LastWriteTime -Descending | Select-Object -First 400)
+            foreach ($f in $files) {
+              $text = ''
+              try { if ([int64]$f.Length -le 524288) { $text = [IO.File]::ReadAllText($f.FullName, [Text.Encoding]::UTF8) } } catch { $text = '' }
+              # v119 — 같은 이름의 .rich.json(표·그림)이 있으면 함께 실어 보냅니다(4MB 까지)
+              $rich = ''
+              try {
+                $rp = [IO.Path]::Combine($dir, ([IO.Path]::GetFileNameWithoutExtension($f.Name) + '.rich.json'))
+                if (Test-Path -LiteralPath $rp -PathType Leaf) {
+                  $ri = Get-Item -LiteralPath $rp -ErrorAction Stop
+                  if ([int64]$ri.Length -le 4194304) { $rich = [IO.File]::ReadAllText($rp, [Text.Encoding]::UTF8) }
+                }
+              } catch { $rich = '' }
+              $one = @{ slot = $k; title = [IO.Path]::GetFileNameWithoutExtension($f.Name); name = $f.Name; body = $text; size = [int64]$f.Length; mtime = $f.LastWriteTime.ToString('yyyy-MM-dd HH:mm') }
+              if (-not [string]::IsNullOrWhiteSpace($rich)) { $one['rich'] = $rich }
+              $list += $one
+            }
+          } catch { }
+        }
+        $json = @{ ok = $true; ver = [int]$script:LauncherVer; dir = [string]$d['default'];
+                   dirs = (Get-MemoDirsJson); slots = @(Get-MemoSlotsInfo); notes = $list } | ConvertTo-Json -Compress -Depth 6
+        Send-BridgeResponse $stream 200 $json
+        return
+      }
+
+      if ($method -ne 'POST') { Send-BridgeResponse $stream 404 '{"ok":false,"error":"method"}'; return }
+
+      # POST 본문 — 없거나 깨져도 기본값으로 계속합니다(예전 pick-dir 는 빈 본문이었음)
+      $obj = $null
+      if (-not [string]::IsNullOrWhiteSpace($body)) {
+        try { $obj = $body | ConvertFrom-Json } catch { $obj = $null }
+      }
+      if ($null -eq $obj) { $obj = New-Object psobject }
+
+      if ($clean -match '^/memo/pick-dir') {
+        $key = Test-MemoSlot ([string]$obj.slot)
+        $label = Get-MemoSlotLabel $key
+        if ([string]::IsNullOrWhiteSpace($label)) { $label = $key }
+        $current = Get-MemoSlotDir $key
+        $picked = ''
+        try {
+          $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
+          $dlg.Description = ('똑똑수첩 메모 — ' + $label + ' 폴더를 고르세요')
+          $dlg.ShowNewFolderButton = $true
+          try { if (Test-Path -LiteralPath $current) { $dlg.SelectedPath = $current } } catch { }
+          # v99 — owner(항상 위 임시 폼)를 넘겨 어떤 창보다 위에 뜨게 합니다
+          if ((Show-FolderPicker $dlg) -eq [System.Windows.Forms.DialogResult]::OK) { $picked = [string]$dlg.SelectedPath }
+          try { $dlg.Dispose() } catch { }
+        } catch {
+          Write-Log ('메모 폴더 선택 창 실패: ' + $_.Exception.Message)
+        }
+        if ([string]::IsNullOrWhiteSpace($picked)) { Send-BridgeResponse $stream 200 ('{"ok":false,"slot":"' + $key + '","canceled":true}'); return }
+        $dir = Set-MemoSlotDir $key $picked
+        Send-BridgeResponse $stream 200 ((@{ ok = $true; slot = $key; label = $label; dir = $dir; dirs = (Get-MemoDirsJson) } | ConvertTo-Json -Compress -Depth 5))
+        return
+      }
+
+      if ($clean -match '^/memo/open-dir') {
+        $key = Test-MemoSlot ([string]$obj.slot)
+        $dir = Get-MemoSlotDir $key
+        if ([string]::IsNullOrWhiteSpace($dir)) { Send-BridgeResponse $stream 200 ('{"ok":false,"slot":"' + $key + '","error":"no-slot-dir"}'); return }
+        try { Start-Process -FilePath 'explorer.exe' -ArgumentList ('"' + $dir + '"') | Out-Null } catch { Write-Log ('폴더 열기 실패: ' + $_.Exception.Message) }
+        Send-BridgeResponse $stream 200 ((@{ ok = $true; slot = $key; dir = $dir } | ConvertTo-Json -Compress))
+        return
+      }
+
+      # ── v94 — 메모 자동 백업 : 웹이 보낸 백업 JSON 을 문서\똑똑수첩_백업\memo-backup-YYYY-MM-DD.json 으로 저장
+      #   · 본문은 웹이 만든 JSON 글자($obj.json)를 그대로 썱니다(복원 파일과 같은 형식).
+      #     객체($obj.backup)로 오면 여기서 직렬화합니다.
+      #   · 저장 폴더는 고정입니다 — 웹이 경로를 정하지 않습니다(다른 곳에 쓸 수 없슴).
+      #   · 최근 5개만 남기고 오래된 파일(이름 날짜 순)을 지웁니다.
+      if ($clean -match '^/memo/(auto-backup|backup)') {
+        $bkRoot = ''
+        try { $bkRoot = [Environment]::GetFolderPath('MyDocuments') } catch { $bkRoot = '' }
+        if ([string]::IsNullOrWhiteSpace($bkRoot)) { $bkRoot = [string]$env:USERPROFILE }
+        if ([string]::IsNullOrWhiteSpace($bkRoot)) { $bkRoot = [string]$env:TEMP }
+        $bkDir = Join-Path $bkRoot '똑똑수첩_백업'
+        $json = ''
+        try { if ($null -ne $obj.json) { $json = [string]$obj.json } } catch { $json = '' }
+        if ([string]::IsNullOrWhiteSpace($json)) {
+          $data = $null
+          try { if ($null -ne $obj.backup) { $data = $obj.backup } } catch { $data = $null }
+          if ($null -eq $data) { try { if ($null -ne $obj.memo) { $data = $obj } } catch { $data = $null } }
+          if ($null -eq $data) { Send-BridgeResponse $stream 200 '{"ok":false,"error":"no-backup"}'; return }
+          $json = ($data | ConvertTo-Json -Depth 12 -Compress)
+        }
+        $bad = $false
+        try { [void]($json | ConvertFrom-Json) } catch { $bad = $true }
+        if ($bad) { Send-BridgeResponse $stream 200 '{"ok":false,"error":"bad-json"}'; return }
+        try {
+          if (-not (Test-Path -LiteralPath $bkDir -PathType Container)) { [void](New-Item -ItemType Directory -Path $bkDir -Force) }
+        } catch {
+          Send-BridgeResponse $stream 200 '{"ok":false,"error":"no-folder"}'
+          return
+        }
+        $stamp = (Get-Date).ToString('yyyy-MM-dd')
+        $fileName = 'memo-backup-' + $stamp + '.json'
+        $file = Join-Path $bkDir $fileName
+        try {
+          [IO.File]::WriteAllText($file, $json, (New-Object Text.UTF8Encoding($false)))
+        } catch {
+          $safe = ([string]$_.Exception.Message) -replace '"', ' '
+          Write-Log ('메모 자동 백업 쓰기 실패: ' + $safe)
+          Send-BridgeResponse $stream 200 ('{"ok":false,"error":"write","detail":"' + $safe + '"}')
+          return
+        }
+        $kept = 0
+        $removed = 0
+        try {
+          $all = @(Get-ChildItem -LiteralPath $bkDir -Filter 'memo-backup-*.json' -File -ErrorAction Stop | Sort-Object Name -Descending)
+          $kept = $all.Count
+          if ($all.Count -gt 5) {
+            for ($bi = 5; $bi -lt $all.Count; $bi++) {
+              try { Remove-Item -LiteralPath $all[$bi].FullName -Force -ErrorAction Stop; $removed++; $kept-- } catch { }
+            }
+          }
+        } catch { }
+        $out = @{ ok = $true; file = $fileName; dir = $bkDir; kept = [int]$kept; removed = [int]$removed; size = [int64]$json.Length; ver = [int]$script:LauncherVer } | ConvertTo-Json -Compress
+        Send-BridgeResponse $stream 200 $out
+        return
+      }
+
+      if ($clean -match '^/memo/dir') {
+        $key = Test-MemoSlot ([string]$obj.slot)
+        $d = ''
+        try { if ($null -ne $obj.dir) { $d = [string]$obj.dir } } catch { }
+        $dir = Set-MemoSlotDir $key $d
+        Send-BridgeResponse $stream 200 ((@{ ok = $true; slot = $key; dir = $dir; dirs = (Get-MemoDirsJson) } | ConvertTo-Json -Compress -Depth 5))
+        return
+      }
+
+      if ($clean -match '^/memo/save') {
+        $key = Test-MemoSlot ([string]$obj.slot)
+        $title = ''
+        try { if ($null -ne $obj.title) { $title = [string]$obj.title } } catch { }
+        $text = ''
+        try { if ($null -ne $obj.body) { $text = [string]$obj.body } } catch { }
+        $prev = ''
+        try { if ($null -ne $obj.prev) { $prev = [string]$obj.prev } } catch { }
+        # v119 — rich(표·그림 JSON)를 보낸 경우에만 곁파일을 건드립니다(옛 웹·일반 폴더는 그대로)
+        $richGiven = $false
+        $richText = ''
+        try {
+          if ($obj.PSObject.Properties.Name -contains 'rich') {
+            $richGiven = $true
+            if ($null -ne $obj.rich) { $richText = [string]$obj.rich }
+          }
+        } catch { $richGiven = $false }
+        $file = Resolve-MemoFile $key $title
+        [IO.File]::WriteAllText($file, $text, (New-Object Text.UTF8Encoding($false)))
+        $richFile = ''
+        if ($richGiven) {
+          try {
+            $richFile = Resolve-MemoRichFile $key $title
+            if ([string]::IsNullOrWhiteSpace($richText)) {
+              if (Test-Path -LiteralPath $richFile) { Remove-Item -LiteralPath $richFile -Force }
+            } else {
+              [IO.File]::WriteAllText($richFile, $richText, (New-Object Text.UTF8Encoding($false)))
+            }
+          } catch {
+            Write-Log ('메모 곁파일(.rich.json) 저장 실패: ' + $_.Exception.Message)
+          }
+        }
+        if (-not [string]::IsNullOrWhiteSpace($prev)) {
+          try {
+            $old = Resolve-MemoFile $key $prev
+            if ($old -ne $file -and (Test-Path -LiteralPath $old)) { Remove-Item -LiteralPath $old -Force }
+          } catch { }
+          if ($richGiven) {
+            try {
+              $oldR = Resolve-MemoRichFile $key $prev
+              $newR = Resolve-MemoRichFile $key $title
+              if ($oldR -ne $newR -and (Test-Path -LiteralPath $oldR)) { Remove-Item -LiteralPath $oldR -Force }
+            } catch { }
+          }
+        }
+        $out = @{ ok = $true; slot = $key; dir = (Get-MemoSlotDir $key); name = [IO.Path]::GetFileName($file); rich = [bool]$richGiven } | ConvertTo-Json -Compress
+        Send-BridgeResponse $stream 200 $out
+        return
+      }
+
+      if ($clean -match '^/memo/delete') {
+        $key = Test-MemoSlot ([string]$obj.slot)
+        $title = ''
+        try { if ($null -ne $obj.title) { $title = [string]$obj.title } } catch { }
+        $file = Resolve-MemoFile $key $title
+        $deleted = $false
+        if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file -Force; $deleted = $true }
+        # v119 — 표·그림 곁파일도 함께 지웁니다
+        try {
+          $richFile2 = Resolve-MemoRichFile $key $title
+          if (Test-Path -LiteralPath $richFile2) { Remove-Item -LiteralPath $richFile2 -Force }
+        } catch { }
+        $out = @{ ok = $true; slot = $key; dir = (Get-MemoSlotDir $key); deleted = $deleted } | ConvertTo-Json -Compress
+        Send-BridgeResponse $stream 200 $out
+        return
+      }
+
+      Send-BridgeResponse $stream 404 '{"ok":false,"error":"path"}'
+    } catch {
+      $msg = $_.Exception.Message
+      Write-Log ('메모 API 실패: ' + $msg)
+      $safe = ([string]$msg) -replace '"', ' '
+      Send-BridgeResponse $stream 400 ('{"ok":false,"error":"' + $safe + '"}')
+    }
+  }
+
+  # ── v88 — 웹앱 '미니창' 버튼 → 이 PC 창을 그 모드의 마지막 자리로 옮깁니다 ──
+  function Format-WinRectJson($r) {
+    if ($null -eq $r) { return 'null' }
+    try {
+      return '{"x":' + [int]$r.X + ',"y":' + [int]$r.Y + ',"w":' + [int]$r.W + ',"h":' + [int]$r.H + '}'
+    } catch { return 'null' }
+  }
+
+  function Get-NativeWinRectJson {
+    if (-not $script:hasW32) { return 'null' }
+    if ($script:hWnd -eq [IntPtr]::Zero) { return 'null' }
+    try {
+      $rr = New-Object 'W32+RECT'
+      if (-not [W32]::GetWindowRect($script:hWnd, [ref]$rr)) { return 'null' }
+      return ('{"x":{0},"y":{1},"w":{2},"h":{3}}' -f [int]$rr.Left, [int]$rr.Top, [int]($rr.Right - $rr.Left), [int]($rr.Bottom - $rr.Top))
+    } catch { return 'null' }
+  }
+
+  # ── v104 — 슬림바 창 끌어 옮기기 (POST /win/move {dx, dy}) ──────────────
+  #  · 제목 표시줄이 없으므로 웹이 바를 마우스로 끌 때 이동 거리(브라우저 CSS px)를 보냅니다.
+  #  · 받은 값을 화면 배율로 곱해 MoveWindow 하고, 자리는 위 0.8초 감시(winpos-hud.txt)가 그대로 저장합니다.
+  #  · 바 모드일 때만 움직입니다(다른 창은 제목 표시줄을 끌면 됩니다). 한 번에 400px 넘게는 안 받습니다.
+  function Invoke-WinMoveRequest([string]$body, $stream) {
+    $dx = 0
+    $dy = 0
+    try {
+      $obj = $body | ConvertFrom-Json
+      if ($null -ne $obj -and $null -ne $obj.dx) { $dx = [int]$obj.dx }
+      if ($null -ne $obj -and $null -ne $obj.dy) { $dy = [int]$obj.dy }
+    } catch { }
+    if ($dx -gt 400) { $dx = 400 }
+    if ($dx -lt -400) { $dx = -400 }
+    if ($dy -gt 400) { $dy = 400 }
+    if ($dy -lt -400) { $dy = -400 }
+    $ok = $false
+    $got = @{ X = 0; Y = 0; W = 0; H = 0 }
+    if ($script:hasW32 -and $script:hudOn -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+      try {
+        $cur = New-Object 'W32+RECT'
+        if ([W32]::GetWindowRect($script:hWnd, [ref]$cur)) {
+          $w = [int]($cur.Right - $cur.Left)
+          $h = [int]($cur.Bottom - $cur.Top)
+          $nx = [int]$cur.Left
+          $ny = [int]$cur.Top
+          if ($dx -ne 0 -or $dy -ne 0) {
+            $px = [int][Math]::Round($dx * $script:ui)
+            $py = [int][Math]::Round($dy * $script:ui)
+            $nx = [int]$cur.Left + $px
+            $ny = [int]$cur.Top + $py
+            [void][W32]::MoveWindow($script:hWnd, $nx, $ny, $w, $h, $true)
+          }
+          $now = New-Object 'W32+RECT'
+          if ([W32]::GetWindowRect($script:hWnd, [ref]$now)) {
+            $got = @{ X = [int]$now.Left; Y = [int]$now.Top; W = [int]($now.Right - $now.Left); H = [int]($now.Bottom - $now.Top) }
+          } else {
+            $got = @{ X = $nx; Y = $ny; W = $w; H = $h }
+          }
+          # v107 — 옮긴 뒤에도 창 영역(타이틀바 잘라내기)을 다시 잡습니다(깜빡임 없이).
+          [void](Set-CalcWindowRgn -on $true -redraw $false -quiet)
+          # v107 — 옮긴 자리를 '바 자리'로 기억(Esc·패널 복귀가 같은 자리로)
+          # v110 — 기억에도 '보이는 영역'의 자리를 적습니다.
+          $webH = [int]$script:HudWebPhysH
+          if ($webH -gt 0 -and $webH -le [int][Math]::Round(72 * $script:ui)) {
+            $vis = Convert-ToHudVisibleRect $got
+            $script:HudBarRect = @{ X = [int]$vis.X; Y = [int]$vis.Y; W = [int]$vis.W; H = [int]$vis.H }
+            $script:HudBarPhysH = [int]$got.H
+          }
+          $ok = $true
+        }
+      } catch { Write-Log ('슬림바 옮기기 실패(무시): ' + $_.Exception.Message) }
+    }
+    $okTxt = 'false'
+    if ($ok) { $okTxt = 'true' }
+    $js = '{"ok":' + $okTxt + ',"x":' + [int]$got.X + ',"y":' + [int]$got.Y +
+          ',"w":' + [int]$got.W + ',"h":' + [int]$got.H + ',"ver":' + $script:LauncherVer + '}'
+    Send-BridgeResponse $stream 200 $js
+  }
+
+  function Invoke-WinModeRequest([string]$body, $stream) {
+    $mode = 'full'
+    $width = 0
+    $height = 0
+    # v110 — 웹이 잰 화면 크기(CSS px). Edge 앱 창이 클라이언트 맨 위에 그리는 자기 타이틀바
+    #   두께를 알아내는 데 씁니다(내가 화면에 보여야 하는 만큼만 남기려면 그 두께가 필요합니다).
+    $innerH = 0.0
+    $outerH = 0.0
+    $dprV = 0.0
+    # v113 — [📌] 항상 위(0/1). 웹이 mode 요청에 함께 실어 보내면 따로 요청하지 않습니다.
+    $topMost = -1
+    try {
+      $obj = $body | ConvertFrom-Json
+      if ($null -ne $obj -and $null -ne $obj.mode) { $mode = ([string]$obj.mode).ToLower() }
+      # v104 — 웹 슬림바가 설정한 가로 폭(520~1150). 범위 밖·숫자 아님은 '기본값'으로 봅니다.
+      # v111 — 상한 900 → 1150.
+      if ($null -ne $obj -and $null -ne $obj.width) {
+        $cw = 0
+        if ([int]::TryParse([string]$obj.width, [ref]$cw)) {
+          if ($cw -ge 520 -and $cw -le 1150) { $width = $cw }
+        }
+      }
+      # v105 — 결과 패널 높이(32~640). 범위 밖·숫자 아님은 기본 32px.
+      if ($null -ne $obj -and $null -ne $obj.height) {
+        $ch = 0
+        if ([int]::TryParse([string]$obj.height, [ref]$ch)) {
+          if ($ch -ge 32 -and $ch -le 640) { $height = $ch }
+        }
+      }
+      # v110 — innerH·outerH·dpr 은 소수점이 있을 수 있어 double 로 읽습니다.
+      if ($null -ne $obj -and $null -ne $obj.innerH) { [void][double]::TryParse([string]$obj.innerH, [ref]$innerH) }
+      if ($null -ne $obj -and $null -ne $obj.outerH) { [void][double]::TryParse([string]$obj.outerH, [ref]$outerH) }
+      if ($null -ne $obj -and $null -ne $obj.dpr) { [void][double]::TryParse([string]$obj.dpr, [ref]$dprV) }
+      # v113 — topMost 는 true/false 또는 0/1 로 옵니다.
+      if ($null -ne $obj -and $null -ne $obj.topMost) {
+        $tm = $obj.topMost
+        if ($tm -is [bool]) { $topMost = 1; if (-not $tm) { $topMost = 0 } }
+        else {
+          $ti = 0
+          if ([int]::TryParse([string]$tm, [ref]$ti)) {
+            if ($ti -ne 0) { $topMost = 1 } else { $topMost = 0 }
+          }
+        }
+      }
+    } catch { }
+    if ($mode -ne 'mini' -and $mode -ne 'hud') { $mode = 'full' }
+    $topBefore = [bool]$script:hudTopMost
+    $r = Set-CalcWindowMode -target $mode -widthPx $width -heightPx $height `
+      -innerCss $innerH -outerCss $outerH -dprIn $dprV -topMostMode $topMost
+    # v113 — [📌] 선택이 바뀌었을 때만 설정을 적어 둡니다(바꿀 때마다 디스크를 건드리지 않게).
+    if ($topMost -ge 0 -and [bool]$script:hudTopMost -ne $topBefore) {
+      try { Save-Pos } catch { }
+      Write-Log ('슬림바 항상 위를 요청과 함께 반영: ' + $script:hudTopMost)
+    }
+    $okTxt = 'false'
+    if ($r.ok) { $okTxt = 'true' }
+    $reason = ''
+    if ($null -ne $r.reason) { $reason = ([string]$r.reason) -replace '"', ' ' }
+    $prev = [string]$script:hudPrevMode
+    $js = '{"ok":' + $okTxt + ',"mode":"' + $mode + '","wantWidth":' + [int]$width +
+          ',"wantHeight":' + [int]$height +
+          ',"x":' + [int]$r.x + ',"y":' + [int]$r.y +
+          ',"w":' + [int]$r.w + ',"h":' + [int]$r.h + ',"prev":"' + $prev + '","reason":"' + $reason +
+          '","ver":' + $script:LauncherVer +
+          ',"webH":' + [int]$script:HudWebPhysH + ',"topCut":' + [int]$script:hudCutPhys +
+          ',"chrome":' + [int]$script:hudChromePhys + ',"dpr":' + ([double]$script:hudDpr).ToString('0.###', [System.Globalization.CultureInfo]::InvariantCulture) +
+          ',"topmost":' + $(if ($script:hudTopMost) { 'true' } else { 'false' }) + '}'
+    if (-not $r.ok) { Write-Log ('웹 미니창 전환 요청을 처리하지 못했습니다: ' + $reason) }
+    Send-BridgeResponse $stream 200 $js
+  }
+
+  # ── v105 — 바 끝 [—] 창 최소화 · [✕] 창 숟기기 ─────────────────────
+  #  · 슬림바는 제목 표시줄(WS_CAPTION)이 없어 최소화·닫기 단추가 없습니다. 웹 바의 작은 [—] [✕] 가
+  #    POST /win/min · /win/hide 로 이리로 옵니다.
+  #  · [✕] 숟기기는 아이콘 더블클릭과 같은 길(Hide-Calc) — 바탕화면 아이콘은 그대로 남고,
+  #    다시 더블클릭하면 보던 모드 그대로 돌아웁니다(닫는 것이 아니라서 설정·메모도 그대로).
+  function Get-OwnCalcHwnd {
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) {
+      try {
+        $alt = Find-OwnCalcWindow
+        if ($alt -ne [IntPtr]::Zero) { $script:hWnd = $alt }
+      } catch { }
+    }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return [IntPtr]::Zero }
+    return $script:hWnd
+  }
+
+  function Invoke-WinMinRequest($stream) {
+    $ok = $false
+    $why = ''
+    try {
+      if (-not $script:hasW32) { $why = 'no-win32' }
+      elseif ($script:hasW32) {
+        $h = Get-OwnCalcHwnd
+        if ($h -ne [IntPtr]::Zero) {
+          [void][W32]::ShowWindow($h, 6)      # 6 = SW_MINIMIZE
+          $ok = $true
+          Write-Log '바 [—]: 창을 최소화했습니다(아이콘 더블클릭으로 다시 열기)'
+        } else { $why = 'no-window' }
+      }
+    } catch { $why = 'error'; Write-Log ('최소화 실패(무시): ' + $_.Exception.Message) }
+    $okTxt = 'false'
+    if ($ok) { $okTxt = 'true' }
+    Send-BridgeResponse $stream 200 ('{"ok":' + $okTxt + ',"min":' + $(if ($ok) { 1 } else { 0 }) +
+      ',"why":"' + $why + '","ver":' + $script:LauncherVer + '}')
+  }
+
+  function Invoke-WinHideRequest($stream) {
+    $ok = $false
+    $why = ''
+    try {
+      if (-not $script:hasW32) { $why = 'no-win32' }
+      elseif ($script:hasW32) {
+        $h = Get-OwnCalcHwnd
+        if ($h -ne [IntPtr]::Zero) {
+          Hide-Calc                       # 아이콘은 그대로, 창만 숨김(calcHidden 표식도 세움)
+          $ok = $true
+          Write-Log '바 [✕]: 창을 숨겼습니다(바탕화면 아이콘 더블클릭으로 다시 열기)'
+        } else { $why = 'no-window' }
+      }
+    } catch { $why = 'error'; Write-Log ('숨기기 실패(무시): ' + $_.Exception.Message) }
+    $okTxt = 'false'
+    if ($ok) { $okTxt = 'true' }
+    Send-BridgeResponse $stream 200 ('{"ok":' + $okTxt + ',"hide":' + $(if ($ok) { 1 } else { 0 }) +
+      ',"why":"' + $why + '","ver":' + $script:LauncherVer + '}')
+  }
+
+  # ── v107 — 웹 [⚙] 안의 [🔄 런처 업데이트 확인] (POST /win/update) ──
+  #  · 화면은 그대로 두고 백그라운드로 새 런처를 찾습니다(있으면 새 판으로 다시 뜨고 창도 이어집니다).
+  #  · /update-check(v98 GET)와 같은 일을 합니다 — 웹이 POST 로 일관되게 부를 수 있게 길을 더했습니다.
+  function Invoke-WinUpdateRequest($stream) {
+    $started = $false
+    try {
+      if (-not $script:updating -and -not $script:updBusy) { $started = [bool](Start-LauncherUpdate) }
+    } catch { Write-Log ('/win/update 시작 오류: ' + $_.Exception.Message) }
+    Write-Log ('웹 [⚙] 런처 업데이트 확인: 시작=' + $started + ' (지금 v' + $script:LauncherVer + ')')
+    Send-BridgeResponse $stream 200 ('{"ok":true,"ver":' + $script:LauncherVer +
+      ',"checking":' + $(if ($started) { 'true' } else { 'false' }) + '}')
+  }
+
+  # ── v111 — 슬림바 [📌] 항상 위 (POST /win/topmost {on:true|false}) ──────
+  #  · eZone 을 클릭하면 32px 바가 그 뒤로 숨었습니다(승규 님 12-17). 이제 바에 있는 동안
+  #    HWND_TOPMOST 로 고정하고, 0.8초 감시가 다시 걸어 둡니다.
+  #  · 끄면 HWND_NOTOPMOST. 선택은 icon-pos.txt 의 hudTopMost=1/0 에 남겨 다음에도 그대로입니다.
+  #  · 응답 {ok, topmost, ver} — 웹은 이 값으로 단추 상태를 맞춥니다.
+  function Invoke-WinTopMostRequest([string]$body, $stream) {
+    $on = $true
+    try {
+      $obj = $body | ConvertFrom-Json
+      if ($null -ne $obj -and $null -ne $obj.on) {
+        $on = [bool]$obj.on
+      }
+    } catch { }
+    $script:hudTopMost = [bool]$on
+    $ok = $false
+    if ($script:hudOn) { $ok = [bool](Apply-HudTopMost -on $on) }
+    try { Save-Pos } catch { }
+    Write-Log ('슬림바 항상 위: ' + $script:hudTopMost + ' (적용 ' + $ok + ')')
+    $onTxt = 'false'
+    if ($script:hudTopMost) { $onTxt = 'true' }
+    $okTxt = 'false'
+    if ($ok) { $okTxt = 'true' }
+    Send-BridgeResponse $stream 200 ('{"ok":' + $okTxt + ',"topmost":' + $onTxt +
+      ',"hud":' + $(if ($script:hudOn) { 'true' } else { 'false' }) +
+      ',"w32":' + $(if ($script:hasW32) { 'true' } else { 'false' }) +
+      ',"ver":' + $script:LauncherVer + '}')
+  }
+
+  # ── v111 — 슬림바 끌기 시작 (POST /win/drag-start) ────────────────────────
+  #  · 웹은 이 요청을 '한 번만' 보냅니다. 이후 이동은 이 런처의 15ms 타이머(Step-HudDrag)가 합니다.
+  #  · 그래서 응답을 먼저 돌려 주고(웹이 기다리지 않음) 타이머를 켠 뒤, 마우스를 뗄 때까지
+  #    다른 요청 처리를 막지 않습니다(타이머 안에서 가볍게 한 걸음씩).
+  #  · Win32 를 못 쓰는 PC·바 모드가 아니면 ok:false + reason — 웹은 그때만 옛 /win/move 로 돌아갑니다.
+  function Invoke-WinDragStartRequest([string]$body, $stream) {
+    $ok = $false
+    $why = ''
+    try {
+      if (-not $script:hasW32) { $why = 'no-win32' }
+      elseif (-not $script:hudOn) { $why = 'no-hud' }
+      elseif ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { $why = 'no-window' }
+      else {
+        $ok = [bool](Start-HudDrag)
+        if (-not $ok) { $why = 'start-failed' }
+      }
+    } catch { $why = 'error'; Write-Log ('끌기 시작 오류(무시): ' + $_.Exception.Message) }
+    if ($ok) { Write-Log ('슬림바 끌기 시작 — 15ms 네이티브 이동(HTTP 왕복 0ms)') }
+    $okTxt = 'false'
+    if ($ok) { $okTxt = 'true' }
+    Send-BridgeResponse $stream 200 ('{"ok":' + $okTxt + ',"drag":' + $(if ($ok) { 1 } else { 0 }) +
+      ',"why":"' + $why + '","step":15,"ver":' + $script:LauncherVer + '}')
+  }
+
+  function Invoke-WinStateRequest($stream) {
+    $mode = Read-WinPosLastMode
+    $cur = Get-NativeWinRectJson
+    if ($cur -ne 'null') {
+      try {
+        $mm = [regex]::Match($cur, '"w":(\d+)')
+        if ($mm.Success -and [int]$mm.Groups[1].Value -gt 0) {
+          if ([int]$mm.Groups[1].Value -le [int](420 * $script:ui)) { $mode = 'mini' } else { $mode = 'full' }
+        }
+      } catch { }
+    }
+    # v103 — 초슬림 바가 떠 있으면 mode='hud' 로 답합니다(웹이 상태를 확인할 때)
+    if ($script:hudOn) { $mode = 'hud' }
+    $full = Format-WinRectJson (Read-WinPosFile -path $script:WinPosFullFile -mode 'full')
+    $mini = Format-WinRectJson (Read-WinPosFile -path $script:WinPosMiniFile -mode 'mini')
+    $hud = Format-WinRectJson (Read-WinPosFile -path $script:WinPosHudFile -mode 'hud')
+    # v107 — 현장 진단: 바의 안쪽 폭·높이와 '마지막으로 기억한 바 자리'까지 함께 풀어 줍니다.
+    $barW = 0
+    $barH = 0
+    try {
+      if ($null -ne $script:HudBarRect) { $barW = [int]$script:HudBarRect.W; $barH = [int]$script:HudBarRect.H }
+    } catch { }
+    $js = '{"ok":true,"ver":' + $script:LauncherVer + ',"mode":"' + $mode + '","rect":' + $cur +
+          ',"full":' + $full + ',"mini":' + $mini + ',"hud":' + $hud +
+          ',"hudPrev":"' + $script:hudPrevMode + '","hudRgn":' + $(if ($script:hudRgnOn) { 'true' } else { 'false' }) +
+          ',"hudOn":' + $(if ($script:hudOn) { 'true' } else { 'false' }) +
+          ',"barW":' + [int]$barW + ',"barH":' + [int]$barH +
+          ',"hudTopCut":' + [int]$script:hudCutPhys + ',"hudWebH":' + [int]$script:HudWebPhysH +
+          ',"hudChrome":' + [int]$script:hudChromePhys + ',"hudChromeSrc":"' + [string]$script:HudChromeSrc +
+          '","hudDpr":' + ([double]$script:hudDpr).ToString('0.###', [System.Globalization.CultureInfo]::InvariantCulture) +
+          '","topmost":' + $(if ($script:hudTopMost) { 'true' } else { 'false' }) +
+          '","topmostOn":' + $(if ($script:hudTopApplied) { 'true' } else { 'false' }) +
+          ',"w32":' + $(if ($script:hasW32) { 'true' } else { 'false' }) +
+          ',"scale":' + $script:ui + '}'
+    Send-BridgeResponse $stream 200 $js
+  }
+
+  # 요청 한 건 처리 (OPTIONS 프리플라이트 · POST /copy-rtf·/copy-excel · POST /copy-image)
+  function Invoke-BridgeClient($client) {
+    $stream = $null
+    try {
+      try { $client.NoDelay = $true } catch { }
+      $stream = $client.GetStream()
+      try { $stream.ReadTimeout = 900; $stream.WriteTimeout = 5000 } catch { }
+      $req = Receive-BridgeRequest $stream
+      if ($null -eq $req) { return }
+      # ── v93 — 출처 검사 ─────────────────────────────────────────
+      #  · 우리 앱 화면(github.io)과 파일로 연 화면만 받습니다. 다른 사이트의 요청은
+      #    본문도 읽히지 않게 Access-Control-Allow-Origin 없이 403 으로 끝냅니다.
+      if (-not (Test-BridgeOrigin ([string]$req.Origin))) {
+        $script:BridgeOrigin = ''
+        $script:BridgeDenied++
+        Write-Log ('브릿지 거절(출처: ' + [string]$req.Origin + ') ' + [string]$req.Method + ' ' + [string]$req.Path)
+        if ($req.Method -eq 'OPTIONS') { Send-BridgeResponse $stream 403 ''; return }
+        Send-BridgeResponse $stream 403 '{"ok":false,"error":"origin"}'
+        return
+      }
+      $script:BridgeOrigin = [string]$req.Origin
+      if ($req.Method -eq 'OPTIONS') { Send-BridgeResponse $stream 204 ''; return }
+      # v89 — 브릿지가 살아 있는지 브라우저 주소창으로 바로 확인할 수 있는 점검용 주소
+      #  · v93 — /ping 은 토큰 없이도 답합니다(점검용). 메모 내용·파일은 건드리지 않습니다.
+      if ($req.Method -eq 'GET' -and $req.Path -match '^/ping') {
+        Send-BridgeResponse $stream 200 ('{"ok":true,"ver":' + $script:LauncherVer + ',"copies":' + $script:bridgeHits + ',"fails":' + $script:bridgeFails + ',"excel":"' + $script:ExcelComState + '","com":' + $(if ($script:ExcelComBlocked) { 0 } else { 1 }) + ',"parcs":2,"memo":4,"win":1,"auth":1,"locked":' + $script:BridgeDenied + '}')
+        return
+      }
+      # ── v93 — 토큰 검사 (아래 모든 경로) ─────────────
+      #  · 토큰은 런처가 앱 창을 열 때 ?bt= 로 넘긴 32자 hex 입니다. 웹은 헤더
+      #    X-Bridge-Token 으로 보냅니다. 토큰이 없거나 다르면 401 — 메모·복사·주차·창 모두 거부합니다.
+      if (-not (Test-BridgeToken $req)) {
+        $script:BridgeFails++
+        Write-Log ('브릿지 거절(토큰 없음·다름) ' + [string]$req.Method + ' ' + [string]$req.Path)
+        Send-BridgeResponse $stream 401 '{"ok":false,"error":"token"}'
+        return
+      }
+      # v88 — 창 모드(미니/큰 창) 전환과 현재 창 상태
+      if ($req.Method -eq 'GET' -and $req.Path -match '^/win/state') { Invoke-WinStateRequest $stream; return }
+      # v98 — 웹앱 [새로고침] 과 연동: 지금 런처 업데이트를 백그라운드로 확인합니다.
+      #  · 화면은 그대로 두고(별도 스레드) 확인만 시킵니다 — 새 버전이 있으면 새 런처로 다시 뜨고
+      #    열려 있던 계산기 창도 자연스럽게 이어집니다(v97 흐름).
+      #  · 브릿지가 없거나 토큰이 다르면 웹은 응답을 받지 못하고 조용히 넘어갑니다(웹 동작 영향 없음).
+      if ($req.Method -eq 'GET' -and $req.Path -match '^/update-check') {
+        $started = $false
+        try {
+          if (-not $script:updating -and -not $script:updBusy) { $started = [bool](Start-LauncherUpdate) }
+        } catch { Write-Log ('/update-check 시작 오류: ' + $_.Exception.Message) }
+        Write-Log ('웹 새로고침으로 업데이트 확인: 시작=' + $started + ' (지금 v' + $script:LauncherVer + ')')
+        Send-BridgeResponse $stream 200 ('{"ok":true,"ver":' + $script:LauncherVer + ',"checking":' + $(if ($started) { 'true' } else { 'false' }) + '}')
+        return
+      }
+      if ($req.Method -eq 'POST' -and $req.Path -match '^/win/mode') { Invoke-WinModeRequest $req.Body $stream; return }
+      # v107 — 웹 [⚙] 안의 [🔄 런처 업데이트 확인](강제 확인)
+      if ($req.Method -eq 'POST' -and $req.Path -match '^/win/update') { Invoke-WinUpdateRequest $stream; return }
+      # v105 — 바 끝 [—] 최소화 · [✕] 숟기기
+      if ($req.Method -eq 'POST' -and $req.Path -match '^/win/min') { Invoke-WinMinRequest $stream; return }
+      if ($req.Method -eq 'POST' -and $req.Path -match '^/win/hide') { Invoke-WinHideRequest $stream; return }
+      # v104 — 슬림바(보더리스) 창 끌어 옮기기
+      if ($req.Method -eq 'POST' -and $req.Path -match '^/win/move') { Invoke-WinMoveRequest $req.Body $stream; return }
+      # v111 — 슬림바 끌기(네이티브 · HTTP 1회)와 [📌] 항상 위
+      if ($req.Method -eq 'POST' -and $req.Path -match '^/win/drag') { Invoke-WinDragStartRequest $req.Body $stream; return }
+      if ($req.Method -eq 'POST' -and $req.Path -match '^/win/topmost') { Invoke-WinTopMostRequest $req.Body $stream; return }
+      # v87·v90 — 10 메모장(로컬 .txt 폴더 · 자유 슬롯) API 는 GET·POST 둘 다 씁니다 (/ping 다음에서 먼저 받습니다)
+      if ($req.Path -match '^/memo/') { Invoke-MemoApi $req.Method $req.Path $req.Body $stream; return }
+      if ($req.Method -ne 'POST') { Send-BridgeResponse $stream 404 '{"ok":false,"error":"method"}'; return }
+      if ($req.Path -match '^/parcs') { Invoke-ParcsProxy $req.Body $stream; return }
+      if ($req.Path -match '^/copy-image') { Invoke-CopyImageRequest $req.Body $stream; return }
+      if ($req.Path -notmatch '^/copy-(rtf|excel)') { Send-BridgeResponse $stream 404 '{"ok":false,"error":"path"}'; return }
+
+      $obj = $null
+      try { $obj = $req.Body | ConvertFrom-Json } catch { $obj = $null }
+      if ($null -eq $obj) { Send-BridgeResponse $stream 400 '{"ok":false,"error":"json"}'; return }
+
+      $rows = @()
+      try { if ($null -ne $obj.rows) { $rows = @($obj.rows) } } catch { $rows = @() }
+      $title = ''
+      try { if ($null -ne $obj.title) { $title = [string]$obj.title } } catch { }
+      # v101 — 웹앱이 만든 카드 HTML(있으면 CF_HTML 본문을 그걸로 대신합니다)
+      $cardHtml = ''
+      try { if ($null -ne $obj.html) { $cardHtml = [string]$obj.html } } catch { $cardHtml = '' }
+      if ($rows.Count -eq 0 -and [string]::IsNullOrWhiteSpace($cardHtml)) { Send-BridgeResponse $stream 400 '{"ok":false,"error":"empty"}'; return }
+
+      # v91 — 예전엔 여기서 Excel COM 복사를 1순위로 시도했습니다. 사내 보안 때문에
+      #        누를 때마다 수 초 멈추기만 해서 없앴습니다 — 바로 CF_HTML+RTF+XML 로 넣습니다.
+      try {
+        $script:bridgeHits++
+      } catch { }
+
+      # v89 — 포맷 하나를 만들다가 예외가 나더라도 브릿지 전체가 죽지 않게, 각 포맷을 따로 감쌉니다.
+      #        (v88 에서는 여기서 예외가 나면 요청이 500 으로 끝나 웹앱이 '서식 복사됨'으로만 동작했습니다)
+      $rtf = ''
+      try { $rtf = New-RtfFromRows -rows $rows -title $title } catch { Write-Log ('RTF 생성 실패(계속): ' + $_.Exception.Message); $rtf = '' }
+      $plain = ''
+      try { $plain = Get-PlanText -rows $rows -title $title } catch { $plain = '' }
+      $xlsText = ''
+      try { $xlsText = Get-ExcelText -rows $rows -title $title } catch { $xlsText = $plain }
+      $cf = $null
+      try { $cf = New-CfHtmlFromRows -rows $rows -title $title -cardHtml $cardHtml } catch { Write-Log ('CF_HTML 생성 실패(계속): ' + $_.Exception.Message); $cf = $null }
+      $xml = ''
+      try { $xml = New-XmlSpreadsheetFromRows -rows $rows -title $title } catch { Write-Log ('XML Spreadsheet 생성 실패(건너뜀): ' + $_.Exception.Message); $xml = '' }
+
+      $mode = 'excel'
+      if ($null -eq $cf) {
+        # 표를 만들지 못했으면 색 서식(RTF)만이라도
+        if ([string]::IsNullOrEmpty($rtf)) { throw 'html-empty' }
+        [void](Set-RtfClipboard $rtf $plain)
+        $mode = 'rtf'
+      } else {
+        try {
+          [void](Set-ExcelClipboard $cf.Html $rtf $xlsText $xml)
+        } catch {
+          # 표(HTML)를 못 넣는 환경이면 예전처럼 RTF+평문만이라도
+          Write-Log ('엑셀 서식 복사 실패 → RTF 만 시도: ' + $_.Exception.Message)
+          if ([string]::IsNullOrEmpty($rtf)) { throw }
+          [void](Set-RtfClipboard $rtf $plain)
+          $mode = 'rtf'
+        }
+      }
+      $htmlLen = 0; $frag = 0; $endPos = 0; $check = ''
+      if ($null -ne $cf) {
+        $htmlLen = [int]$cf.Html.Length; $frag = [int]$cf.StartFragment; $endPos = [int]$cf.EndFragment; $check = [string]$cf.SelfCheck
+        if ($check -ne 'ok') { Write-Log ('CF_HTML 자체검사 실패: ' + $check + ' (StartFragment ' + $frag + ' / EndFragment ' + $endPos + ')') }
+      }
+      # v89 — 클립보드에 실제로 어떤 포맷이 들어갔는지 남깁니다(다음에 표로 안 붙을 때 바로 원인을 보기 위해)
+      try {
+        $fm = @()
+        $do = [System.Windows.Forms.Clipboard]::GetDataObject()
+        if ($null -ne $do) { $fm = @($do.GetFormats()) }
+        Write-Log ('클립보드 포맷: ' + ($fm -join ', '))
+        if ($fm -notcontains 'HTML Format') { Write-Log '경고 — HTML Format 이 클립보드에 없습니다(메신저는 표로 받지 못함)' }
+      } catch { }
+      Write-Log ('서식 복사 완료(' + $mode + ') — ' + $rows.Count + '행' + $(if ([string]::IsNullOrWhiteSpace($cardHtml)) { '' } else { ' · 카드 HTML' }) + ' · HTML ' + $htmlLen + '자(' + $frag + '~' + $endPos + ' · ' + $check + ') · RTF ' + $rtf.Length + '자 · XML ' + $xml.Length + '자')
+      Send-BridgeResponse $stream 200 ('{"ok":true,"mode":"' + $mode + '","rows":' + $rows.Count + ',"card":' + $(if ([string]::IsNullOrWhiteSpace($cardHtml)) { 0 } else { 1 }) + ',"html":' + $htmlLen + ',"frag":' + $frag + ',"end":' + $endPos + ',"check":"' + $check + '","rtf":' + $rtf.Length + ',"xml":' + $xml.Length + '}')
+    } catch {
+      $script:bridgeFails++
+      Write-Log ('복사 브릿지 처리 실패: ' + $_.Exception.Message)
+      try { if ($null -ne $stream) { Send-BridgeResponse $stream 500 '{"ok":false,"error":"server"}' } } catch { }
+    } finally {
+      try { if ($null -ne $stream) { $stream.Close() } } catch { }
+      try { $client.Close() } catch { }
+    }
+  }
+
+  # 포트 47391 잡기 — 한 번 실패해도 바로 포기하지 않고 3회 재시도합니다 (v89)
+  #  · 자동 업데이트 직후에는 구버전 위젯이 아직 포트를 쥐고 있을 수 있습니다.
+  #    예전에는 그 한 번의 실패로 브릿지가 영영 뜨지 않아 웹앱이 '서식 복사됨' 폴백으로만 동작했습니다.
+  function Start-RtfBridge {
+    for ($attempt = 1; $attempt -le 3; $attempt++) {
+      try {
+        $l = New-Object System.Net.Sockets.TcpListener -ArgumentList @([System.Net.IPAddress]::Loopback, [int]$script:BridgePort)
+        $l.Start()
+        $script:bridge = @{ Listener = $l }
+        Write-Log ('복사 브릿지 대기 시작 — http://127.0.0.1:' + $script:BridgePort + '/copy-rtf · /copy-excel · /copy-image · /memo/*')
+        return $true
+      } catch {
+        $script:bridge = $null
+        $err = $_.Exception.Message
+        if ($err -ne $script:lastBridgeErr) { Write-Log ('RTF 브릿지 열기 실패(' + $attempt + '/3 · 포트 사용 중·보안 차단 등): ' + $err) }
+        $script:lastBridgeErr = $err
+        if ($attempt -lt 3) { Start-Sleep -Milliseconds 400 }
+      }
+    }
+    return $false
+  }
+
+  # 브릿지 수신 타이머까지 한 번에 준비 — 실패하면 감시 타이머가 4초마다 다시 부릅니다 (v89)
+  function Start-BridgeLoop {
+    if ($null -ne $script:bridge) { return $true }
+    if (-not (Start-RtfBridge)) { return $false }
+    try {
+      if ($null -eq $script:bridgeTimer) {
+        $script:bridgeTimer = New-Object System.Windows.Forms.Timer
+        $script:bridgeTimer.Interval = 60
+        $script:bridgeTimer.Add_Tick({
+            try {
+              if ($null -eq $script:bridge) { return }
+              $l = $script:bridge.Listener
+              if (-not $l.Pending()) { return }
+              $cl = $l.AcceptTcpClient()
+              Invoke-BridgeClient $cl
+            } catch { Write-Log ('RTF 브릿지 수신 오류: ' + $_.Exception.Message) }
+          })
+      }
+      $script:bridgeTimer.Start()
+      $script:lastBridgeErr = ''
+      return $true
+    } catch {
+      Write-Log ('브릿지 수신 타이머 준비 실패(위젯은 그대로): ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
+  function Stop-RtfBridge {
+    try { if ($null -ne $script:bridgeTimer) { $script:bridgeTimer.Stop() } } catch { }
+    try {
+      if ($null -ne $script:bridge -and $null -ne $script:bridge.Listener) { $script:bridge.Listener.Stop() }
+    } catch { }
+    if ($null -ne $script:bridge) {
+      Write-Log ('RTF 브릿지 종료 (복사 ' + $script:bridgeHits + '건 · 이미지 ' + $script:bridgeImageHits + '건 · 실패 ' + $script:bridgeFails + '건)')
+    }
+    $script:bridge = $null
+  }
+
+  # ── Edge 앱 창 ───────────────────────────────────────────────────
+  function Find-EdgePath {
+    $roots = @(${env:ProgramFiles(x86)}, $env:ProgramFiles, $env:LOCALAPPDATA)
+    foreach ($r in $roots) {
+      if ([string]::IsNullOrEmpty($r)) { continue }
+      $c = Join-Path $r 'Microsoft\Edge\Application\msedge.exe'
+      if (Test-Path -LiteralPath $c) { return $c }
+    }
+    return $null
+  }
+
+  # '이 위젯 전용 프로필'로 띄운 Edge 프로세스의 창만 찾습니다.
+  #  · 명령줄에 전용 프로필 경로(SangrokCalcMini\EdgeProfile)가 들어 있는 msedge.exe 만 후보입니다.
+  #    → 승규 님이 평소 쓰는 일반 Edge 창(계산기를 탭으로 열어 둔 경우 포함)은 후보에 들지 않습니다.
+  #  · 전용 프로필의 Edge가 이미 떠 있으면 새 프로세스는 창을 만들지 않고 곧바로 종료되므로
+  #    (같은 user-data-dir 는 기존 프로세스가 이어받습니다) 그때만 이 함수로 우리 창을 찾습니다.
+  function Find-OwnCalcWindow {
+    $needle = [string]$script:ProfDir
+    if ([string]::IsNullOrEmpty($needle)) { return [IntPtr]::Zero }
+    try {
+      $procs = @(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" -ErrorAction Stop)
+      $script:findOwnOk = $true      # WMI 조회가 실제로 된 경우에만 '창 없음'을 믿습니다(v73)
+      foreach ($p in $procs) {
+        try {
+          $cmd = [string]$p.CommandLine
+          if ($cmd.Length -eq 0) { continue }
+          if ($cmd.IndexOf($needle, [System.StringComparison]::OrdinalIgnoreCase) -lt 0) { continue }
+          $q = Get-Process -Id $p.ProcessId -ErrorAction SilentlyContinue
+          if ($null -eq $q -or $q.MainWindowHandle -eq [IntPtr]::Zero) { continue }
+          return $q.MainWindowHandle
+        } catch { }
+      }
+    } catch { $script:findOwnOk = $false }
+    return [IntPtr]::Zero
+  }
+
+  # ── 창 상태 ────────────────────────────────────────────────
+  $script:calcOpen   = $false   # 창이 떠 있는지 기억(순수 .NET 모드에서 Win32 대신 사용)
+  $script:findOwnOk  = $false   # Find-OwnCalcWindow 의 WMI 조회가 성공했는지(v73)
+
+  # ── 계산기 창(Edge 앱 창) 타이틀바·작업표시줄 아이콘 ───────────────
+  #  WM_SETICON / SendMessage 로 창 아이콘을 직접 바꾸던 코드는 사내 보안(EDR)이 막아 없앴습니다.
+  #  대신 Edge 를 띄우기 '전에' 이 위젯 전용 프로필의 옛 파비콘 캐시 파일 딱 2개만 1회 지웁니다.
+  #    · 지우는 것: EdgeProfile\Default\Favicons, EdgeProfile\Default\Favicons-journal
+  #    · 절대 안 건드리는 것: Local Storage · IndexedDB · Cookies · History 등 나머지 전부
+  #      (초대코드 인증·로그인 상태가 들어 있어 지우면 다시 인증해야 합니다)
+  #    · Favicons.v51.done 마커가 이미 있으면 다시 지우지 않습니다(1회만).
+  $script:FavDoneName = 'Favicons.v51.done'
+  $script:FavClearVer = 'v51'
+
+  function Clear-OldFaviconCache {
+    try {
+      $marker = Join-Path $script:ProfDir $script:FavDoneName
+      if (Test-Path -LiteralPath $marker) {
+        Write-Log '옛 파비콘 캐시 정리는 이미 1회 끝났습니다.'
+        return
+      }
+      $defDir = Join-Path $script:ProfDir 'Default'
+      $targets = @(
+        (Join-Path $defDir 'Favicons'),
+        (Join-Path $defDir 'Favicons-journal')
+      )
+      $done = 0
+      $failed = 0
+      foreach ($t in $targets) {
+        try {
+          if (Test-Path -LiteralPath $t) {
+            Remove-Item -LiteralPath $t -Force -ErrorAction Stop
+            $done++
+            Write-Log ('옛 파비콘 캐시 삭제: ' + $t)
+          }
+        } catch {
+          $failed++
+          Write-Log ('옛 파비콘 캐시 삭제 실패(무시하고 계속): ' + $t + ' — ' + $_.Exception.Message)
+        }
+      }
+      if ($failed -eq 0) {
+        try { [IO.File]::WriteAllText($marker, $script:FavClearVer) } catch { }
+        Write-Log ('파비콘 캐시 정리 완료 (' + $done + '개 · 마커 ' + $script:FavDoneName + ')')
+      } else {
+        # 파일이 Edge 에 잠겨 있었으면 마커를 남기지 않고 다음 실행에 다시 시도합니다
+        Write-Log ('파비콘 캐시 정리 미완료(실패 ' + $failed + '건) — 다음 실행에 다시 시도합니다.')
+      }
+    } catch {
+      Write-Log ('파비콘 캐시 정리 중 오류(무시): ' + $_.Exception.Message)
+    }
+  }
+
+  # ── Edge 프로필의 '마지막 창 상태(최대화)' 지우기 (v89) ────────────────
+  #  · Edge 는 --user-data-dir 프로필의 Default\Preferences 에 마지막 창을 저장해 두고,
+  #    다음 실행 때 --window-size 를 무시하고 그 상태(최대화)로 엽니다.
+  #    → 실행 전에 그 값(maximized)만 false 로 바꾸고 크기를 원하는 값으로 맞춥니다.
+  #  · 전용 Edge 가 떠 있을 때는 건드리지 않습니다(Edge 가 메모리 값을 다시 쓰기 때문).
+  #  · 처음 한 번 원본을 Preferences.toktok.bak 으로 복사해 둡니다.
+  $script:PlaceL = 0; $script:PlaceT = 0; $script:PlaceR = 0; $script:PlaceB = 0
+
+  # placement 모양의 객체({"maximized":true,"left":..,"top":..,"right":..,"bottom":..})를 보정
+  function Repair-PlacementNode($node) {
+    if ($null -eq $node) { return $false }
+    if ($node -is [string] -or $node -is [ValueType]) { return $false }
+    $names = @()
+    try { $names = @($node.PSObject.Properties | ForEach-Object { $_.Name }) } catch { return $false }
+    if ($names.Count -eq 0) { return $false }
+    $hasMax = ($names -contains 'maximized')
+    $hasBounds = (($names -contains 'left') -and ($names -contains 'top') -and ($names -contains 'right') -and ($names -contains 'bottom'))
+    if (-not $hasMax -and -not $hasBounds) { return $false }
+    $did = $false
+    if ($hasMax) {
+      try { if ([bool]$node.maximized) { $node.maximized = $false; $did = $true } } catch { }
+    }
+    if ($hasBounds) {
+      try {
+        $node.left = [int]$script:PlaceL
+        $node.top = [int]$script:PlaceT
+        $node.right = [int]$script:PlaceR
+        $node.bottom = [int]$script:PlaceB
+        $did = $true
+      } catch { }
+    }
+    return $did
+  }
+
+  # browser 아래의 placement 속성 하나를 보정 (값이 JSON '문자열'인 예전 형식도 처리)
+  function Repair-PlacementProp($holder, [string]$name) {
+    if ($null -eq $holder -or [string]::IsNullOrEmpty($name)) { return $false }
+    try {
+      $p = $holder.PSObject.Properties[$name]
+      if ($null -eq $p) { return $false }
+      $v = $p.Value
+      if ($null -eq $v) { return $false }
+      if ($v -is [string]) {
+        $inner = $null
+        try { $inner = $v | ConvertFrom-Json } catch { return $false }
+        if ($null -eq $inner) { return $false }
+        $did = $false
+        if (Repair-PlacementNode $inner) { $did = $true }
+        else {
+          foreach ($np in @($inner.PSObject.Properties)) { if (Repair-PlacementNode $np.Value) { $did = $true } }
+        }
+        if ($did) { $p.Value = ($inner | ConvertTo-Json -Depth 20 -Compress) }
+        return $did
+      }
+      $did = Repair-PlacementNode $v
+      if (-not $did) {
+        foreach ($np in @($v.PSObject.Properties)) { if (Repair-PlacementNode $np.Value) { $did = $true } }
+      }
+      return $did
+    } catch { return $false }
+  }
+
+  function Reset-EdgeWindowState {
+    param([int]$L, [int]$T, [int]$R, [int]$B)
+    $script:PlaceL = $L; $script:PlaceT = $T; $script:PlaceR = $R; $script:PlaceB = $B
+    try {
+      if ([string]::IsNullOrEmpty($script:ProfDir)) { return }
+      $busy = $false
+      try {
+        foreach ($p in @(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" -ErrorAction SilentlyContinue)) {
+          $cmd = [string]$p.CommandLine
+          if ($cmd.Length -eq 0) { continue }
+          if ($cmd.IndexOf([string]$script:ProfDir, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) { $busy = $true; break }
+        }
+      } catch { }
+      if ($busy) { Write-Log '전용 Edge 가 떠 있어 창 상태 파일은 건드리지 않습니다'; return }
+
+      $pref = Join-Path $script:ProfDir 'Default\Preferences'
+      if (-not (Test-Path -LiteralPath $pref -PathType Leaf)) { Write-Log 'Edge Preferences 가 없어 창 상태 보정을 건너뜁니다'; return }
+      $raw = ''
+      try { $raw = [IO.File]::ReadAllText($pref, [System.Text.Encoding]::UTF8) } catch { Write-Log ('Edge Preferences 읽기 실패(건너뜀): ' + $_.Exception.Message); return }
+      if ([string]::IsNullOrWhiteSpace($raw)) { return }
+      $j = $null
+      try { $j = $raw | ConvertFrom-Json } catch { Write-Log ('Edge Preferences 해석 실패(건너뜀): ' + $_.Exception.Message); return }
+      if ($null -eq $j -or $null -eq $j.browser) { return }
+
+      $did = $false
+      foreach ($n in @('window_placement', 'app_window_placement', 'last_window_placement')) {
+        if (Repair-PlacementProp $j.browser $n) { $did = $true }
+      }
+      try {
+        foreach ($p in @($j.browser.PSObject.Properties)) {
+          if ([string]$p.Name -match 'window_placement') {
+            if (Repair-PlacementProp $j.browser ([string]$p.Name)) { $did = $true }
+          }
+        }
+      } catch { }
+      if (-not $did) { Write-Log 'Edge 창 상태 파일에 고칠 최대화 값이 없습니다'; return }
+
+      try {
+        $bak = $pref + '.toktok.bak'
+        if (-not (Test-Path -LiteralPath $bak)) { Copy-Item -LiteralPath $pref -Destination $bak -Force -ErrorAction SilentlyContinue }
+      } catch { }
+      $json = $j | ConvertTo-Json -Depth 100 -Compress
+      $tmp = $pref + '.toktok'
+      [IO.File]::WriteAllText($tmp, $json, (New-Object System.Text.UTF8Encoding($false)))
+      Move-Item -LiteralPath $tmp -Destination $pref -Force
+      Write-Log ('Edge 창 상태 보정 완료 — maximized=false · ' + $L + ',' + $T + ',' + $R + ',' + $B)
+    } catch {
+      Write-Log ('Edge 창 상태 보정 실패(무시하고 Win32 로 맞춥니다): ' + $_.Exception.Message)
+    }
+  }
+
+  # 우리 계산기 창이 아직 살아 있는지 — Win32 를 못 쓰는 PC 에서는 실행 상태 기억값으로 대신 판단합니다
+  function Test-OwnCalcAlive {
+    if ($script:hasW32) {
+      if ($script:hWnd -eq [IntPtr]::Zero) { return $false }
+      try { return [W32]::IsWindow($script:hWnd) } catch { return $false }
+    }
+    return [bool]$script:calcOpen
+  }
+
+  # 계산기 창을 '적당한 크기'(기본 860×760 · 작업영역 가운데)로 놓습니다 (v89)
+  function Place-CalcWindow {
+    # Win32 를 못 쓰는 PC(사내 보안으로 Add-Type 차단) 에서는 위치·크기를 건드리지 않고 끝냅니다
+    #  → Edge 가 --window-size / --window-position 으로 띄운 그대로 둡니다(창은 정상으로 뜨고 아이콘도 남습니다)
+    if (-not $script:hasW32) { return }
+    if ($script:hWnd -eq [IntPtr]::Zero) { return }
+    if (-not [W32]::IsWindow($script:hWnd)) { return }
+    # v103 — 창을 새로 열었거나 최대화에서 되돌리는 길이면 바 모드는 이미 끝난 것으로 봅니다
+    #        (화면도 처음부터 평소 화면으로 열립니다 — 바 켜짐 상태는 저장하지 않습니다).
+    # v104 — 바에서 뻬어 둔 제목 표시줄이 남아 있으면 같이 되돌립니다.
+    $script:hudOn = $false
+    Set-HudBorderless -on $false
+    # v89 — 최대화(풀모드)면 먼저 풀어야 MoveWindow 로 크기를 바꿀 수 있습니다
+    [void](Restore-CalcFromMaximized)
+    # 마지막에 쓰던 자리·크기가 있으면 그대로 (v72)
+    #  · 저장값은 Save-WinPos/Read-WinPos 에서 이미 작업영역 안으로 클램프되어 있습니다(한 번 더 확인)
+    #  · v89 — 최대화 흔적(화면 전체 크기)이면 쓰지 않고 기본 크기로 엽니다
+    if ($null -ne $script:winPos -and -not (Test-WinPosOversized $script:winPos)) {
+      $c = Get-ClampedRect -X ([int]$script:winPos.X) -Y ([int]$script:winPos.Y) -W ([int]$script:winPos.W) -H ([int]$script:winPos.H)
+      # v204 — '큰 창(full)'인데 크기가 미니창 수준이면(winpos-full.txt 가 미니 크기로 덮인 경우)
+      #   작은 창으로 열리지 않게 기본 큰 창 크기로 열고, 자리(x,y)는 저장값을 살립니다.
+      if ([string]$script:winPos.Mode -eq 'full' -and ([int]$c.W -le [int](520 * $script:ui) -or [int]$c.H -le [int](520 * $script:ui))) {
+        $fr = Get-DefaultModeRect 'full'
+        Write-Log ('저장된 큰 창 크기가 미니창 수준이라 기본 크기로 엽니다: ' + $c.W + 'x' + $c.H + ' → ' + $fr.W + 'x' + $fr.H)
+        $c = Get-ClampedRect -X ([int]$c.X) -Y ([int]$c.Y) -W ([int]$fr.W) -H ([int]$fr.H)
+      }
+      $script:calcW = [int]$c.W
+      $script:calcH = [int]$c.H
+      try { [void][W32]::MoveWindow($script:hWnd, $c.X, $c.Y, $c.W, $c.H, $true) } catch { Write-Log ('창 자리 복원 실패: ' + $_.Exception.Message) }
+      Write-Log ('계산기 창 자리 복원 ' + $c.X + ',' + $c.Y + ' ' + $c.W + 'x' + $c.H + ' (' + [string]$script:winPos.Mode + ')')
+      return
+    }
+    # 기본 크기 = 논리 860×760 × 화면 배율 (작업영역 90% 상한 · 비율 유지)
+    $def = Get-DefaultWindowRect
+    $script:calcW = [int]$def.W
+    $script:calcH = [int]$def.H
+    # Edge 가 --window-size 를 논리(DIP)·물리 픽셀 중 어느 쪽으로 받아들였든 결과가 같아지게 맞춥니다.
+    #  · 실제 창 크기가 목표와 40px 안쪽이면 그대로 존중하고(운영체제·Edge 미세 보정),
+    #  · 그보다 크게 다르면 아래 MoveWindow 에서 목표 물리 크기로 다시 맞춥니다.
+    $r = New-Object 'W32+RECT'
+    if ([W32]::GetWindowRect($script:hWnd, [ref]$r)) {
+      $w0 = $r.Right - $r.Left
+      $h0 = $r.Bottom - $r.Top
+      if ($w0 -gt 0 -and [Math]::Abs($w0 - $script:calcW) -le 40) { $script:calcW = $w0 }
+      if ($h0 -gt 0 -and [Math]::Abs($h0 - $script:calcH) -le 40) { $script:calcH = $h0 }
+    }
+    try { [void][W32]::MoveWindow($script:hWnd, $def.X, $def.Y, $script:calcW, $script:calcH, $true) } catch { Write-Log ('창 위치 설정 실패: ' + $_.Exception.Message) }
+    Write-Log ('계산기 창 기본 크기로 배치 ' + $def.X + ',' + $def.Y + ' ' + $script:calcW + 'x' + $script:calcH)
+  }
+
+  # ── '앱 창 항상 위' 적용 ───────────────────────────────────
+  #  · 켜져 있으면 Edge 앱 창을 HWND_TOPMOST 로, 꺼져 있으면 HWND_NOTOPMOST 로 되돌립니다.
+  #  · Win32 를 못 쓰는 PC(사내 보안으로 Add-Type 차단)에서는 아무것도 하지 않습니다.
+  #  · 창을 새로 열 때 / 다시 앞으로 올 때 / 몇 초마다 한 번 — 모두 이 함수를 거칩니다.
+  function Apply-CalcTopMost {
+    if (-not $script:hasW32) { return }
+    if ($script:hWnd -eq [IntPtr]::Zero) { return }
+    try {
+      if (-not [W32]::IsWindow($script:hWnd)) { return }
+      $after = $HWND_NOTOPMOST
+      if ($script:topMostWindow) { $after = $HWND_TOPMOST }
+      [void][W32]::SetWindowPos($script:hWnd, $after, 0, 0, 0, 0, ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE))
+    } catch { Write-Log ('앱 창 항상 위 적용 실패: ' + $_.Exception.Message) }
+  }
+
+  # ── v111 — 슬림바 [📌] 항상 위 ──────────────────────────────
+  #  · 승규 님 제보(12-17): "eZone 을 클릭하면 슬림바가 뒤로 숨는다".
+  #  · 바에 있는 동안(HudOn)만 HWND_TOPMOST(-1) 를 걸고, 끄면 HWND_NOTOPMOST(-2).
+  #  · SWP_NOACTIVATE 라서 입력 초점은 뺏지 않습니다 — eZone·전산 창에 그대로 타이핑됩니다.
+  #  · 0.8초 감시가 이 함수를 다시 불러, Edge/DWM 이 z 순서를 다시 잡아도 버티게 합니다.
+  function Apply-HudTopMost {
+    param([bool]$on)
+    if (-not $script:hasW32) { return $false }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return $false }
+    try {
+      $after = $HWND_NOTOPMOST
+      if ($on) { $after = $HWND_TOPMOST }
+      [void][W32]::SetWindowPos($script:hWnd, $after, 0, 0, 0, 0,
+        ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE))
+      $script:hudTopApplied = [bool]$on
+      return $true
+    } catch { Write-Log ('슬림바 항상 위 적용 실패: ' + $_.Exception.Message); return $false }
+  }
+
+  # ── v111 — 슬림바 끌기를 '네이티브'로 (POST /win/drag-start) ────────
+  #  · 예전에는 웹이 pointermove 마다 POST /win/move 를 보냈습니다 — HTTP 왕복 + 33ms 묶음 때문에
+  #    창이 덜덜 떨렸습니다(승규 님 12-17 영상).
+  #  · 이제 웹은 바를 누를 때 딱 한 번만 이 요청을 보내고, 그 뒤로는 이 런처가 15ms 타이머로
+  #    GetCursorPos + GetAsyncKeyState(VK_LBUTTON) 를 직접 보며 SetWindowPos 로 창을 붙여 옮깁니다.
+  #    HTTP 왕복이 0ms 라 Windows 창을 끄는 것처럼 매끄럽습니다.
+  #  · 마우스를 떼면(또는 Win32 를 못 쓰면) 바로 멈추고, 그 자리를 winpos-hud.txt 에 저장합니다.
+  #  · 타이머는 WinForms 타이머(UI 스레드) reso — 한 번에 0.x ms 일이라 아이콘·다른 요청도 멈추지 않습니다.
+  function Stop-HudDrag {
+    try { if ($null -ne $script:dragTimer) { $script:dragTimer.Stop() } } catch { }
+    $script:dragOn = $false
+    $script:dragOffX = 0
+    $script:dragOffY = 0
+  }
+
+  function Step-HudDrag {
+    try {
+      if (-not $script:dragOn) { Stop-HudDrag; return }
+      if (-not $script:hasW32 -or $script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) {
+        Stop-HudDrag; return
+      }
+      $down = [int][W32]::GetAsyncKeyState(1)      # VK_LBUTTON
+      if (($down -band 0x8000) -eq 0) {
+        # 마우스를 뗐습니다 — 자리를 저장하고 끝냅니다.
+        Stop-HudDrag
+        try { Save-WinPos } catch { }
+        Write-Log '슬림바 끌기 끝 — 자리를 저장했습니다'
+        return
+      }
+      $p = New-Object 'W32+POINT'
+      if (-not [W32]::GetCursorPos([ref]$p)) { return }
+      $nx = [int]$p.X + [int]$script:dragOffX
+      $ny = [int]$p.Y + [int]$script:dragOffY
+      $flags = ($SWP_NOSIZE -bor $SWP_NOACTIVATE)
+      $after = [IntPtr]::Zero
+      if ($script:hudTopMost) { $after = $HWND_TOPMOST }
+      else { $flags = $flags -bor $SWP_NOZORDER }   # 항상 위가 꺼져 있으면 z 순서는 건드리지 않습니다
+      [void][W32]::SetWindowPos($script:hWnd, $after, $nx, $ny, 0, 0, $flags)
+    } catch { Write-Log ('슬림바 끌기 중 오류(무시): ' + $_.Exception.Message); Stop-HudDrag }
+  }
+
+  function Start-HudDrag {
+    if (-not $script:hasW32) { return $false }
+    if (-not $script:hudOn) { return $false }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return $false }
+    try {
+      $p = New-Object 'W32+POINT'
+      if (-not [W32]::GetCursorPos([ref]$p)) { return $false }
+      $r = New-Object 'W32+RECT'
+      if (-not [W32]::GetWindowRect($script:hWnd, [ref]$r)) { return $false }
+      # 커서와 창 왼쪽·위 사이의 거리를 고정해 두고, 그 거리를 유지한 채 창을 따라 옮깁니다.
+      $script:dragOffX = [int]$r.Left - [int]$p.X
+      $script:dragOffY = [int]$r.Top - [int]$p.Y
+      $script:dragOn = $true
+      if ($null -eq $script:dragTimer) {
+        $script:dragTimer = New-Object System.Windows.Forms.Timer
+        $script:dragTimer.Interval = 15
+        $script:dragTimer.Add_Tick({ try { Step-HudDrag } catch { } })
+      }
+      $script:dragTimer.Start()
+      return $true
+    } catch { Write-Log ('슬림바 끌기 시작 실패: ' + $_.Exception.Message); return $false }
+  }
+
+  function Start-CalcWindow {
+    # 우리가 띄워 둔 전용 창이 아직 살아 있으면 그 창만 다시 씁니다 (새 창을 또 띄우지 않음)
+    if (Test-OwnCalcAlive) { return $true }
+    $script:hWnd = [IntPtr]::Zero
+
+    $edge = Find-EdgePath
+    if (-not $edge) { throw 'Microsoft Edge를 찾지 못했습니다.' }
+
+    if (-not (Test-Path -LiteralPath $script:ProfDir)) {
+      New-Item -ItemType Directory -Path $script:ProfDir -Force | Out-Null
+    }
+
+    # ── v89 — 전용 프로필의 계산기 창이 이미 떠 있으면 '새 창을 또 열지 않고' 그 창을 이어받습니다.
+    #  · 자동 업데이트 직후처럼 구버전의 Edge 창이 아직 남아 있을 때 --app --new-window 로
+    #    또 띄우면 창이 두 개가 됩니다('실행도 두개되는 느낌'). 그래서 먼저 찾아보고 있으면 재사용합니다.
+    $adopt = [IntPtr]::Zero
+    try { $adopt = Find-OwnCalcWindow } catch { $adopt = [IntPtr]::Zero }
+    # v93 — 이번 실행에서 토큰을 '새로' 만들었다면(= v93 첫 실행), 떠 있는 창은 이전 페이지라
+    #        토큰을 모릅니다. 그 창을 닫고 토큰이 실린 새 창을 엽니다(PC마다 한 번만 일어납니다).
+    if ($adopt -ne [IntPtr]::Zero -and $script:BridgeTokenFresh -and $script:hasW32) {
+      try {
+        Write-Log '브릿지 토큰이 새로 생겼습니다 — 떠 있던 옛 앱 창을 닫고 새 창으로 엽니다'
+        [void][W32]::PostMessageA($adopt, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)   # WM_CLOSE
+        Start-Sleep -Milliseconds 700
+      } catch { }
+      $adopt = [IntPtr]::Zero
+    }
+    if ($adopt -ne [IntPtr]::Zero) {
+      $script:hWnd = $adopt
+      $script:calcOpen = $true
+      $script:shown = $true
+      $script:calcHidden = $false     # v96 — 창을 받아 왔으니 '숨김' 표식을 풉니다
+      Write-Log ('떠 있던 전용 계산기 창을 이어받았습니다(새 창을 열지 않음) handle=' + $adopt)
+      Place-CalcWindow           # 최대화였으면 풀고, 적당한 크기로
+      Apply-CalcTopMost
+      $script:sizeGuardLeft = 8
+      return $true
+    }
+
+    # Edge 를 띄우기 전에 옛 파비콘 캐시만 1회 정리 — 창 아이콘이 새 똑똑수첩으로 나오게(초대코드 데이터는 건드리지 않음)
+    Clear-OldFaviconCache
+
+    $startXw = [int]$script:wa.Left + 8
+    $startYw = [int]$script:wa.Top + 8
+    $physW = $script:WantPhysW
+    $physH = $script:WantPhysH
+    # 기본은 화면 작업영역 가운데 · 기본 크기(860×760) (v89 — '미니창 두 배 · 풀모드 아님')
+    $def = Get-DefaultWindowRect
+    $startXw = [int]$def.X
+    $startYw = [int]$def.Y
+    $physW = [int]$def.W
+    $physH = [int]$def.H
+    # 마지막에 쓰던 자리·크기로 바로 뜨게 합니다(v72)
+    #  · v89 — 최대화(풀모드) 상태로 저장된 화면 전체 크기는 쓰지 않습니다
+    if ($null -ne $script:winPos -and -not (Test-WinPosOversized $script:winPos)) {
+      $startXw = [int]$script:winPos.X
+      $startYw = [int]$script:winPos.Y
+      $physW = [int]$script:winPos.W
+      $physH = [int]$script:winPos.H
+    }
+    # Edge 의 --window-size/--window-position 은 화면 배율이 반영된 논리(DIP) 좌표입니다 → 배율로 나눠 전달
+    $dipW = [int][Math]::Round($physW / $script:ui)
+    $dipH = [int][Math]::Round($physH / $script:ui)
+    $dipX = [int][Math]::Round($startXw / $script:ui)
+    $dipY = [int][Math]::Round($startYw / $script:ui)
+
+    # --app + --new-window : 전용 프로필에 "새 앱 창" 하나를 띄웁니다.
+    #  (--new-window 가 없으면 Edge가 이미 떠 있을 때 --app 이 무시되어 기존 창에 탭으로 붙을 수 있습니다)
+    #  일반 Edge 창을 찾아 끌어오는 동작은 없습니다 — 아래에서 방금 띄운 프로세스의 창만 잡습니다.
+    # v93 — 브릿지 토큰을 주소로 넘깁니다(웹 v122 는 이 값을 읽어 헤더 X-Bridge-Token 으로 보냅니다).
+    #        웹은 읽은 직후 history.replaceState 로 주소에서 지우므로 주소창에 남지 않습니다.
+    $appUrl = [string]$script:Url
+    try {
+      if (-not [string]::IsNullOrEmpty([string]$script:BridgeToken)) {
+        $sep = '?'
+        if ($appUrl.IndexOf('?') -ge 0) { $sep = '&' }
+        $appUrl = $appUrl + $sep + 'bt=' + [string]$script:BridgeToken
+      }
+    } catch { $appUrl = [string]$script:Url }
+    $argStr = '--app="' + $appUrl + '"' +
+              ' --new-window' +
+              ' --window-size=' + $dipW + ',' + $dipH +
+              ' --window-position=' + $dipX + ',' + $dipY +
+              ' --user-data-dir="' + $script:ProfDir + '"' +
+              ' --no-first-run --no-default-browser-check --disable-sync'
+
+    # 로그에는 토큰을 남기지 않습니다(주소 앞부분만)
+    $argLog = $argStr
+    try { if (-not [string]::IsNullOrEmpty([string]$script:BridgeToken)) { $argLog = $argStr.Replace('bt=' + [string]$script:BridgeToken, 'bt=****') } } catch { }
+    Write-Log ('Edge 실행: ' + $argLog)
+    # v89 — Edge 는 전용 프로필의 Preferences 에 저장된 마지막 창 상태("maximized": true)를
+    #        먼저 읽어 --window-size 를 무시하고 풀모드로 엽니다. 띄우기 전에 그 값만 지웁니다.
+    Reset-EdgeWindowState -L $dipX -T $dipY -R ($dipX + $dipW) -B ($dipY + $dipH)
+    $script:starting = $true
+    try {
+      $script:proc = Start-Process -FilePath $edge -ArgumentList $argStr -PassThru
+
+      $deadline = (Get-Date).AddSeconds(20)
+      while ((Get-Date) -lt $deadline -and $script:hWnd -eq [IntPtr]::Zero) {
+        Start-Sleep -Milliseconds 300
+        try { [System.Windows.Forms.Application]::DoEvents() } catch { }   # 기다리는 동안에도 아이콘이 멈추지 않게
+        try {
+          $script:proc.Refresh()
+          if ($script:proc.HasExited) { break }
+          if ($script:proc.MainWindowHandle -ne [IntPtr]::Zero) { $script:hWnd = $script:proc.MainWindowHandle }
+        } catch { }
+      }
+    } finally {
+      $script:starting = $false
+    }
+
+    # 방금 띄운 프로세스가 창을 만들기 전에 끝난 경우(= 전용 프로필의 Edge가 이미 떠 있어
+    # 새 창을 그 프로세스가 대신 만든 경우)에만, '우리 전용 프로필'의 창을 찾아 붙잡습니다.
+    #  → 일반 Edge 창은 후보에 들지 않으므로 절대 가져오지 않습니다.
+    if ($script:hWnd -eq [IntPtr]::Zero) {
+      $deadline = (Get-Date).AddSeconds(6)
+      while ((Get-Date) -lt $deadline -and $script:hWnd -eq [IntPtr]::Zero) {
+        Start-Sleep -Milliseconds 500
+        try { [System.Windows.Forms.Application]::DoEvents() } catch { }
+        $script:hWnd = Find-OwnCalcWindow
+      }
+    }
+    if ($script:hWnd -eq [IntPtr]::Zero) {
+      if (-not $script:hasW32) {
+        # Win32 없이도 Edge 창은 떠 있을 수 있습니다 — 실패로 보지 않고 계속합니다
+        $alive = $false
+        try {
+          if ($null -ne $script:proc) { $script:proc.Refresh(); $alive = (-not $script:proc.HasExited) }
+        } catch { }
+        if (-not $alive -and ((Find-OwnCalcWindow) -ne [IntPtr]::Zero)) { $alive = $true }
+        if ($alive) {
+          $script:calcOpen = $true
+          $script:shown = $true
+          Write-Log '계산기 창 실행(순수 .NET 모드 — 위치·크기 제어 없음)'
+          return $true
+        }
+      }
+      Write-Log 'Edge 창 핸들을 찾지 못했습니다.'
+      return $false
+    }
+    $script:calcW = $physW
+    $script:calcH = $physH
+    # 새 창을 처음 열 때만 초기 위치·크기를 잡습니다.
+    #  이후에는 사용자가 옮겨 둔 위치를 그대로 둡니다(숨겼다 다시 열어도 이동 없음).
+    Place-CalcWindow
+    $script:calcOpen = $true
+    $script:calcHidden = $false        # v96 — 새 창을 열었으니 '숨김' 표식을 풉니다
+    Apply-CalcTopMost          # 새로 연 창에도 유저가 고른 '앱 창 항상 위' 상태를 그대로 적용합니다
+    # v89 — Edge 가 잠시 뒤에 다시 최대화로 바꾸는 경우가 있어 몇 초 동안 지켜봅니다(감시 타이머)
+    $script:sizeGuardLeft = 10
+    Write-Log ('계산기 창 준비 완료 handle=' + $script:hWnd)
+    return $true
+  }
+
+  # 살아 있는 계산기 창을 '사용자가 두었던 그 자리에' 되살려 맨 앞으로 가져옵니다
+  #  (위치는 건드리지 않습니다 — 아이콘을 움직여도 계산기 창은 따라오지 않습니다)
+  function Bring-CalcFront {
+    if (-not $script:hasW32) {
+      # 순수 .NET 모드: 숨기기·올리기 API 가 없어 앞으로 가져오기만 시도합니다(안 되면 그냥 둡니다)
+      try {
+        if ($null -ne $script:proc) {
+          $script:proc.Refresh()
+          if (-not $script:proc.HasExited) {
+            try { Add-Type -AssemblyName Microsoft.VisualBasic } catch { }
+            $null = [Microsoft.VisualBasic.Interaction]::AppActivate($script:proc.Id)
+            Write-Log '계산기 창 앞으로 가져오기(AppActivate)'
+          }
+        }
+      } catch {
+        Write-Log ('창 앞으로 가져오기 실패(무시하고 계속): ' + $_.Exception.Message)
+      }
+      return
+    }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return }
+    # v89 — 최대화(풀모드) 상태로 되살아나면 크기를 '적당한 크기'로 다시 맞춥니다
+    $wasZoomed = $false
+    try { $wasZoomed = [W32]::IsZoomed($script:hWnd) } catch { $wasZoomed = $false }
+    [void][W32]::ShowWindow($script:hWnd, $SW_RESTORE)       # SW_RESTORE (숨김·최소화 모두 복원)
+    [void][W32]::ShowWindow($script:hWnd, $SW_SHOW)          # SW_SHOW
+    if ($wasZoomed) {
+      Start-Sleep -Milliseconds 120
+      Place-CalcWindow
+      $script:sizeGuardLeft = 6
+    }
+    Apply-CalcTopMost                                        # '앱 창 항상 위' 설정 유지 (꺼져 있으면 일반 창으로)
+    [void][W32]::SetForegroundWindow($script:hWnd)
+  }
+
+  # v96 — 창을 숨겨도 64×64 아이콘은 제자리에 살아 있게 합니다.
+  #  · 폼이 어떤 이유로든 '보이지 않음' 상태가 되면 활성화 없이 다시 보여 줍니다.
+  #  · '아이콘 항상 위'가 켜져 있으면 위치·크기·활성화는 건드리지 않고 맨 앞 자리만 다시 잡습니다.
+  #  · 아이콘을 끄는 길은 오른쪽 클릭 [종료] 하나뿐입니다(Close-All). 창 X 닫기는 아이콘을 남깁니다(v97).
+  function Assert-IconAlive {
+    param([string]$Why = '')
+    if ($null -eq $script:note) { return }
+    try {
+      if (-not $script:note.Visible) {
+        $script:note.Show()
+        Write-Log ('아이콘을 다시 표시했습니다(' + $Why + ')')
+      }
+    } catch { Write-Log ('아이콘 다시 표시 실패(무시): ' + $_.Exception.Message) }
+    try {
+      if ($script:hasW32 -and $script:topMostIcon -and -not $script:menuOpen) {
+        [void][W32]::SetWindowPos($script:note.Handle, $HWND_TOPMOST, 0, 0, 0, 0, ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE))
+      }
+    } catch { }
+  }
+
+  function Show-Calc {
+    # 이미 열려 있는 창은 위치를 건드리지 않고 보이기만 합니다.
+    #  (새 창을 여는 Start-CalcWindow 안에서만 초기 위치를 잡습니다)
+    $reused = [bool](Test-OwnCalcAlive)     # v112 — 숨겼던 그 창을 다시 쓰는지(새로 여는지)
+    if (-not $reused) {
+      $script:hWnd = [IntPtr]::Zero
+      $script:calcOpen = $false
+      $ok = $false
+      try { $ok = Start-CalcWindow } catch { Write-Log ('계산기 창 열기 실패: ' + $_.Exception.Message); $ok = $false }
+      if (-not $ok) {
+        [void][System.Windows.Forms.MessageBox]::Show(
+          "계산기 창을 여는 중 문제가 생겼습니다.`n`nEdge 주소창에서 아래 주소를 직접 열어 주세요.`n" + $script:Url + "`n`n로그: " + $script:LogPath,
+          '똑똑수첩 미니창', 'OK', 'Warning')
+        return
+      }
+    }
+    Bring-CalcFront
+    $script:calcHidden = $false     # v96 — 다시 열었으니 '숨김' 표식을 풉니다
+    $script:shown = $true
+    # ── v112 — 숨길 때 풀어 둔 슬림바 상태를 그대로 되살립니다 ──────────────────────
+    #  · Hide-Calc 이 창 영역(SetWindowRgn)을 풀고 HWND_NOTOPMOST 로 내려 두었습니다.
+    #    바 모드(hud)였던 창을 다시 열면 '아래쪽 웹 영역만' 남기게 영역을 다시 잡고,
+    #    [📌] 항상 위가 켜져 있었으면 그 상태도 그대로 걸어 둡니다.
+    #  · 새로 연 창(Start-CalcWindow)에는 적용하지 않습니다 — 그 창은 자기 크기로 새로 뜹니다.
+    if ($reused -and $script:hudOn -and $script:hasW32) {
+      try { [void](Set-CalcWindowRgn -on $true) } catch { }
+      if ($script:hudTopMost) { try { [void](Apply-HudTopMost -on $true) } catch { } }
+      else { try { [void](Apply-HudTopMost -on $false) } catch { } }
+    }
+    Write-Log ('계산기 창 표시 handle=' + $script:hWnd)
+  }
+
+  function Hide-Calc {
+    # 아이콘은 건드리지 않고 계산기 창만 숨깁니다 (아이콘이 맨 앞에 있을지는 '아이콘 항상 위' 설정을 따릅니다)
+    if (-not $script:hasW32) {
+      # Win32 없이 창을 숨길 방법이 없습니다 — 아이콘만(설정대로) 다시 올리고 창은 그대로 둡니다
+      try { $script:note.TopMost = $script:topMostIcon } catch { }
+      Write-Log '숨기기는 Win32 없이 지원하지 않습니다(창 유지)'
+      return
+    }
+    $alive = ($script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd))
+    # ── v112 — [✕] 숨기기에 하얀 빈 사각형이 남던 문제(승규 님 12-17 사진) ───────────
+    #  · 예전: 창 영역(SetWindowRgn 으로 위쪽을 잘라낸 상태)과 HWND_TOPMOST 를 그대로 둔 채
+    #    ShowWindow(SW_HIDE) 만 불렀습니다. 그러면 Edge(DWM)가 마지막으로 합성해 둔 '창 전체'
+    #    표면이 화면에 하얀 사각형으로 남고, 0.8초 감시 타이머가 숨은 창에 다시 SetWindowRgn ·
+    #    SetWindowPos(TOPMOST) 를 걸어 그 표면을 계속 되살렸습니다.
+    #  · 지금은 순서를 지킵니다 — ① 표식을 먼저(감시 경쟁 방지) ② 자리 저장 ③ 영역 해제
+    #    ④ SWP_HIDEWINDOW + HWND_NOTOPMOST ⑤ SW_HIDE + DwmFlush(남은 합성 표면 비우기).
+    #  · v96 — '내가 숨겼다'를 남깁니다. 이 표식이 없으면 감시 타이머가 숨김을 'X 로 닫음'으로
+    #    오해하고 1.6초 뒤 Close-All(아이콘·Edge까지 종료)을 불러 아이콘이 사라졌습니다.
+    $script:calcHidden = $true          # ① 감시 타이머가 먼저 '숨김'을 보게 표식을 먼저 세웁니다
+    $script:shown = $false
+    try { Stop-HudDrag } catch { }      # 끌던 중이었으면 멈춥니다(숨은 창을 끌지 않음)
+    if ($alive) {
+      try { Save-WinPos } catch { }                                    # ② 숨기기 전에 지금 자리·크기
+      try { [void](Set-CalcWindowRgn -on $false) } catch { }            # ③ 잘라내기 영역을 풉니다
+      try {                                                             # ④ DWM 에게 '안 그린다'를 알림
+        [void][W32]::SetWindowPos($script:hWnd, $HWND_NOTOPMOST, 0, 0, 0, 0,
+          ($SWP_HIDEWINDOW -bor $SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE))
+        $script:hudTopApplied = $false
+      } catch { }
+      try { [void][W32]::ShowWindow($script:hWnd, $SW_HIDE) } catch { }  # ⑤ SW_HIDE
+      try { [void][W32]::DwmFlush() } catch { }
+    }
+    try { $script:note.TopMost = $script:topMostIcon } catch { }
+    Assert-IconAlive -Why '숨기기'
+    Write-Log '계산기 창 숨김(아이콘만 남김 · 창 영역 원복 · NOTOPMOST)'
+    # 진단 — 숨긴 직후 창 핸들이 무효가 되는 PC 가 있습니다(그래도 아이콘은 유지합니다)
+    try {
+      if ($script:hWnd -ne [IntPtr]::Zero -and -not [W32]::IsWindow($script:hWnd)) {
+        Write-Log '숨긴 직후 계산기 창 핸들이 무효가 되었습니다 — 숨김 상태이므로 아이콘은 그대로 둡니다(v96)'
+      }
+    } catch { }
+  }
+
+  function Toggle-Calc {
+    if (-not $script:hasW32) {
+      # 순수 .NET 모드: 숨기기를 지원하지 않으므로 더블클릭은 항상 '열기/앞으로' 입니다
+      Show-Calc
+      return
+    }
+    $visible = $false
+    if ($script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+      $visible = [W32]::IsWindowVisible($script:hWnd)
+      # 최소화해 둔 창(작업 표시줄)은 '숨김'과 같이 보고, 다시 눌렀을 때 되살립니다
+      if ($visible -and [W32]::IsIconic($script:hWnd)) { $visible = $false }
+    }
+    if ($visible) { Hide-Calc } else { Show-Calc }
+  }
+
+  # 더블클릭 이벤트와 마우스업 보조 판정이 겹쳐 들어와도 한 번만 토글되도록 300ms 안의 중복 호출은 무시합니다
+  function Invoke-Toggle {
+    try {
+      if ($script:starting) { Write-Log '계산기 창을 여는 중이라 클릭을 건너뜁니다.'; return }
+      $now = Get-Date
+      if ($null -ne $script:lastToggleAt -and (($now - $script:lastToggleAt).TotalMilliseconds -lt $script:ClickGapMs)) {
+        Write-Log '더블클릭 중복 호출 무시'
+        return
+      }
+      $script:lastToggleAt = $now
+      Toggle-Calc
+    } catch {
+      Write-Log ('토글 오류: ' + $_.Exception.Message)
+    }
+  }
+
+  # ── 완전 종료 (올킬 · v73 · v97) ───────────────────────────────────
+  #  · 오른쪽 클릭 [종료](명시적 종료)만 이 길로 옵니다. 계산기 창의 X 닫기는 Reset-CalcWindow 로
+  #    창만 정리하고 64×64 아이콘은 그대로 남깁니다(v97).
+  #  · 정리하는 대상은 '이 위젯 것'만 골라서:
+  #      ① 이 위젯 전용 Edge 프로필(SangrokCalcMini\EdgeProfile)을 쓰는 msedge.exe
+  #      ② 같은 mini.ps1(%TEMP%\sangrok-calc-mini.ps1)을 실행 중인, 남아 있던 powershell.exe
+  #  · 사용자가 따로 열어 둔 일반 Edge 창·탭과 다른 파워쉘은 절대 건드리지 않습니다 —
+  #    명령줄에 전용 프로필 경로(SangrokCalcMini) · sangrok-calc-mini.ps1 이 있는 것만 대상입니다.
+  #  · 사내 보안(EDR)에 걸리지 않게 Add-Type(C# 컴파일) 없이 Get-CimInstance + Stop-Process 만 씁니다.
+
+  # 이 위젯 전용 프로필을 쓰는 msedge.exe 만 정리합니다 (일반 Edge 는 명령줄에 이 경로가 없어 대상 아님)
+  function Stop-OwnEdgeProcess {
+    param([string[]]$Needle)
+    $killed = 0
+    for ($round = 0; $round -lt 3; $round++) {
+      $left = 0
+      try {
+        foreach ($p in @(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" -ErrorAction SilentlyContinue)) {
+          try {
+            $cmd = [string]$p.CommandLine
+            if ($cmd.Length -eq 0) { continue }
+            $hit = $false
+            foreach ($n in $Needle) {
+              if ([string]::IsNullOrEmpty($n)) { continue }
+              if ($cmd.IndexOf([string]$n, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) { $hit = $true; break }
+            }
+            if (-not $hit) { continue }
+            if ([int]$p.ProcessId -eq [int]$PID) { continue }
+            Stop-Process -Id ([int]$p.ProcessId) -Force -ErrorAction SilentlyContinue
+            $killed++
+          } catch { }
+        }
+      } catch {
+        Write-Log ('전용 Edge 프로세스 검색 실패(무시): ' + $_.Exception.Message)
+        break
+      }
+      # Edge 자식 프로세스가 늦게 끝나는 경우가 있어, 남아 있으면 조금 기다렸다 한 번 더 봅니다
+      Start-Sleep -Milliseconds 250
+      $left = 0
+      try {
+        foreach ($p in @(Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" -ErrorAction SilentlyContinue)) {
+          try {
+            $cmd = [string]$p.CommandLine
+            if ($cmd.Length -eq 0) { continue }
+            foreach ($n in $Needle) {
+              if ([string]::IsNullOrEmpty($n)) { continue }
+              if ($cmd.IndexOf([string]$n, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) { $left++; break }
+            }
+          } catch { }
+        }
+      } catch { $left = 0 }
+      if ($left -eq 0) { break }
+    }
+    return $killed
+  }
+
+  # 같은 위젯 스크립트(sangrok-calc-mini.ps1)를 실행 중인 '남아 있던' powershell 만 정리합니다.
+  #  · 자기 자신($PID)은 여기서 죽이지 않고, 아이콘을 닫은 뒤 정상 종료 경로로 빠집니다.
+  #  · 명령줄에 이 스크립트 이름이 없는 파워쉘은 절대 건드리지 않습니다.
+  function Stop-StrayWidgetProcess {
+    # v89 — 바로가기가 직접 실행하는 %LOCALAPPDATA%\SangrokCalcMini\mini.ps1 까지 함께 잡도록 통일했습니다
+    return [int](Stop-OtherWidgetProcess)
+  }
+
+  # ── 창만 닫힘 (v97) ───────────────────────────────────────────────
+  #  · 사용자가 계산기 창 오른쪽 위 X 로 창을 닫았을 때: 창 핸들·표시 상태만 비우고 아이콘은 살립니다.
+  #  · 아이콘(64×64)은 끄지 않습니다 — 다시 더블클릭하거나 우클릭 [열기]를 누르면 Start-CalcWindow 가
+  #    새 창을 엽니다(전용 프로필의 창이 남아 있으면 그 창을 이어받습니다).
+  #  · calcHidden 을 세워 두어, 같은 '창 없음'으로 감시 타이머가 다시 판정하지 않게 합니다.
+  function Reset-CalcWindow {
+    param([string]$Why = '계산기 창 닫기')
+    $script:hWnd = [IntPtr]::Zero
+    $script:shown = $false
+    $script:calcOpen = $false
+    $script:calcHidden = $true
+    $script:watchGoneSpin = 0
+    $script:sizeGuardLeft = 0
+    Write-Log ('계산기 창만 닫혔습니다(' + $Why + ') — 64×64 아이콘은 그대로 두고, 다시 열면 새 창을 엽니다(v97).')
+    Assert-IconAlive -Why '창 닫힘'
+  }
+
+  # 완전 종료 — 아이콘 · 계산기 창 · 전용 Edge · 남아 있던 위젯 프로세스를 한 번에 정리하고 빠집니다
+  function Close-All {
+    param([string]$Reason = '종료 메뉴')
+    if ($script:closing) { return }
+    $script:closing = $true
+    Write-Log ('완전 종료 시작 (' + $Reason + ') — 아이콘 · 계산기 창 · 백그라운드 프로세스를 함께 정리합니다.')
+    Save-WinPos            # 닫기 전에 마지막 자리·크기를 남깁니다(v72)
+    Stop-RtfBridge         # 로컬 RTF 브릿지 포트를 닫습니다(v75)
+
+    # ① 우리 계산기 창에는 먼저 정중하게 닫기 요청 (Edge 가 상태를 저장할 틈을 줍니다)
+    if ($script:hasW32) {
+      try {
+        if ($script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+          [void][W32]::PostMessageA($script:hWnd, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)   # WM_CLOSE
+          Start-Sleep -Milliseconds 300
+        }
+      } catch { }
+    }
+
+    # ② 이 위젯 전용 프로필의 Edge 프로세스 정리 (창만 닫으면 백그라운드에 남습니다)
+    $needles = @()
+    try { if (-not [string]::IsNullOrEmpty([string]$script:ProfDir)) { $needles += [string]$script:ProfDir } } catch { }
+    $needles += 'SangrokCalcMini'
+    try {
+      $n = Stop-OwnEdgeProcess -Needle $needles
+      Write-Log ('전용 Edge 프로세스 정리: ' + $n + '개 종료')
+    } catch { Write-Log ('전용 Edge 프로세스 정리 실패(무시): ' + $_.Exception.Message) }
+
+    # ③ 남아 있던 다른 위젯 powershell 정리 (중복 실행으로 2~3개가 쌓여도 한 번에)
+    try {
+      $n2 = Stop-StrayWidgetProcess
+      Write-Log ('남아 있던 위젯 프로세스 정리: ' + $n2 + '개 종료')
+    } catch { Write-Log ('남아 있던 위젯 프로세스 정리 실패(무시): ' + $_.Exception.Message) }
+
+    $script:calcOpen = $false
+    try { $script:note.Close() } catch { }
+  }
+
+  # 오른쪽 클릭 메뉴가 뜨기 직전: 항목 이름·체크 표시를 지금 상태에 맞추고, 메뉴가 아이콘 위로 뜨도록 잠깐만 양보
+  function Update-MenuState {
+    try {
+      $visible = $false
+      if ($script:hasW32 -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+        $visible = [W32]::IsWindowVisible($script:hWnd)
+      }
+      $script:miToggle.Text = if ($visible) { '숨기기' } else { '열기' }
+      # '항상 위' 두 토글의 체크 표시를 지금 저장된 값에 맞춥니다
+      if ($null -ne $script:miTopWin -and $script:hasW32) { $script:miTopWin.Checked = [bool]$script:topMostWindow }
+      if ($null -ne $script:miTopIcon) { $script:miTopIcon.Checked = [bool]$script:topMostIcon }
+      if ($null -ne $script:miDesk) { $script:miDesk.Checked = [bool]$script:desktopShortcut }
+      if ($null -ne $script:miAutoStart) { $script:miAutoStart.Checked = [bool]$script:autoStart }
+      # v98 — [업데이트 확인] 메뉴에는 지금 버전을 적고, 확인 중이면 '확인 중…' 으로 보여 줍니다
+      if ($null -ne $script:miUpd) {
+        if ($script:updBusy) { $script:miUpd.Text = '업데이트 확인 중…' }
+        elseif ([string]$script:updLastState -eq 'latest') { $script:miUpd.Text = ('업데이트 확인 (지금 v' + $script:LauncherVer + ' · 최신)') }
+        else { $script:miUpd.Text = ('업데이트 확인 (지금 v' + $script:LauncherVer + ')') }
+      }
+      $script:menuOpen = $true          # 메뉴가 떠 있는 동안은 감시 타이머가 TopMost 를 되돌리지 않게
+      $script:note.TopMost = $false
+    } catch {
+      Write-Log ('메뉴 준비 오류: ' + $_.Exception.Message)
+    }
+  }
+
+  # ── 둥근 사각형 경로 (GDI+) ─────────────────────────────────────
+  # rx,ry,w,h,r : 모두 픽셀(소수 허용). 여러 번 호출해 한 GraphicsPath에 이어 붙일 수 있습니다.
+  function Add-RoundSub($path, [double]$x, [double]$y, [double]$w, [double]$h, [double]$r) {
+    if ($w -le 0 -or $h -le 0) { return }
+    $d = [Math]::Min($r * 2.0, [Math]::Min($w, $h))
+    if ($d -lt 0.5) { $d = [Math]::Min(0.5, [Math]::Min($w, $h)) }
+    $path.AddArc([single]$x, [single]$y, [single]$d, [single]$d, 180, 90)
+    $path.AddArc([single]($x + $w - $d), [single]$y, [single]$d, [single]$d, 270, 90)
+    $path.AddArc([single]($x + $w - $d), [single]($y + $h - $d), [single]$d, [single]$d, 0, 90)
+    $path.AddArc([single]$x, [single]($y + $h - $d), [single]$d, [single]$d, 90, 90)
+    $path.CloseFigure()
+  }
+
+  function New-RoundPath([double]$x, [double]$y, [double]$w, [double]$h, [double]$r) {
+    $path = New-Object System.Drawing.Drawing2D.GraphicsPath
+    Add-RoundSub $path $x $y $w $h $r
+    return $path
+  }
+
+  # ── 아이콘 모양(둥근 사각형) ────────────────────────────────────
+  # 창의 '지금 실제 크기'에서 반경을 계산합니다. 64×64 로 계산한 값이 Windows 배율에 따라
+  # 실제 창 크기와 조금이라도 어긋나면 Region 이 창보다 작아져 그림이 잘려 보이므로,
+  # 항상 실제 클라이언트 크기 기준으로 다시 잡아 줍니다(크기가 바뀌면 다시 잡습니다).
+  function Set-IconShape {
+    try {
+      if ($null -eq $script:note) { return }
+      $cs = $script:note.ClientSize
+      $cw = [double]$cs.Width
+      $ch = [double]$cs.Height
+      if ($cw -lt 8 -or $ch -lt 8) { return }
+      $side = [Math]::Min($cw, $ch)
+      if ([Math]::Round($side) -eq $IconSize) {
+        $r = [double]$IconRadius
+      } else {
+        $r = [double]$script:DesignRadius * ($side / [double]$script:DesignSize)
+      }
+      $rp = New-RoundPath (($cw - $side) / 2.0) (($ch - $side) / 2.0) $side $side $r
+      $old = $script:note.Region
+      $script:note.Region = New-Object System.Drawing.Region -ArgumentList $rp
+      if ($null -ne $old) { try { $old.Dispose() } catch { } }
+      try { $rp.Dispose() } catch { }
+      Write-Log ('아이콘 모양: ' + [int]$cw + '×' + [int]$ch + ' 반경 ' + [Math]::Round($r, 1))
+    } catch {
+      Write-Log ('둥근 모서리 설정 실패(네모 아이콘으로 계속): ' + $_.Exception.Message)
+    }
+  }
+
+  # ── 색 (calc/make_icons.py 와 같은 값 — 웹 아이콘과 위젯 아이콘이 같은 모습) ──
+  #  배지: 연한 스카이 둥근 사각 · 몸통: 삼성 블루 입체 그라데이션 · 눈: 거의 검정
+  $script:badgeLight = [System.Drawing.Color]::FromArgb(255, 0xF2, 0xF7, 0xFF)   # 연한 스카이(좌상단)
+  $script:badgeDeep  = [System.Drawing.Color]::FromArgb(255, 0xCB, 0xDE, 0xFF)   # 조금 진한 하늘(우하단)
+  $script:rimWhite   = [System.Drawing.Color]::FromArgb(225, 255, 255, 255)      # 얇은 흰 테두리
+  $script:hairBlue   = [System.Drawing.Color]::FromArgb(60, 0x14, 0x28, 0xA0)    # 안쪽 삼성 블루 헤어라인
+  $script:bodyLight  = [System.Drawing.Color]::FromArgb(255, 0x7F, 0xB4, 0xFF)   # 밝은 블루(좌상단)
+  $script:bodyDeep   = [System.Drawing.Color]::FromArgb(255, 0x14, 0x28, 0xA0)   # 삼성 블루(우하단)
+  $script:sheenTop   = [System.Drawing.Color]::FromArgb(58, 255, 255, 255)       # 위쪽 유리 광택
+  $script:sheenEnd   = [System.Drawing.Color]::FromArgb(0, 255, 255, 255)
+  $script:deepInkTop = [System.Drawing.Color]::FromArgb(0, 0x06, 0x12, 0x5A)     # 아래쪽 깊이감(시작)
+  $script:deepInkBot = [System.Drawing.Color]::FromArgb(46, 0x06, 0x12, 0x5A)    # 아래쪽 깊이감(끝)
+  $script:eyeInk     = [System.Drawing.Color]::FromArgb(255, 0x10, 0x10, 0x14)   # 까만 눈
+  $script:dotWhite   = [System.Drawing.Color]::FromArgb(255, 255, 255, 255)      # 눈 하이라이트
+
+  # ── 위젯 아이콘 그림 (calc/icons/icon-192.png · 둥근 모서리 투명 PNG) ──
+  #   .bat 파일 하나로 동작해야 하므로 이미지 파일을 따로 두지 않고 Base64 로 이 파일에 넣습니다.
+  #   calc/make_icons.py 를 실행하면 아래 ICON_B64 블록이 새 아이콘으로 다시 채워집니다.
+# >>> ICON_B64 START
+$script:IconBase64 = @'
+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
+'@
+# >>> ICON_B64 END
+
+  # ── 바탕화면 바로가기 아이콘 (calc/icons/favicon.ico · 16·32·48·64 멀티사이즈) ──
+  #   .bat 파일 하나로 동작해야 하므로 .ico 도 파일로 두지 않고 Base64 로 이 파일에 넣습니다.
+  #   calc/make_icons.py 를 실행하면 아래 ICO_B64 블록도 새 아이콘으로 다시 채워집니다.
+# >>> ICO_B64 START
+$script:IcoBase64 = @'
+AAABAAQAEBAAAAEAIABoBAAARgAAACAgAAABACAAqBAAAK4EAAAwMAAAAQAgAKglAABWFQAAQEAAAAEAIAAoQgAA/joAACgAAAAQAAAAIAAAAAEAIAAAAAAA
+QAQAAAAAAAAAAAAAAAAAAAAAAAD+//8A/ebNSvyuXNX5mTf+8Yso/u6RM//tmT7/6pA0/+mPNf/oiy7/54Uo/+R9IP7wiyr9+KVRyPzjyTP+//8A/evVSfyl
+RPz5lCv/7ZI7/uSZWP/bkU//1o5I/9ugZv/Shj//1pNU/858Nv/frof/5ZtZ/vGCF//6mzno/OjSMfy/ddv+pT//9ZUx/O65iP/y6OD/2KiA/+razv/fv6b/
+1KF5/9y6of/UpX//4cm3/+OugP/viSX7/Zox//y4a9D8zov//Ldi/vidPP/yrWj/8MKU/+WgXv/svpD/5qlu/+CNPf/iomb/35FI/+27i//tpF3/9pw9//y3
+Yv78zYb//Nqh/vzYnf/90ZH/97Zn/+WNN//ijT7/4Yw+/+SXUP/illL/7qFf/9mDNf/rn03/+8iE//zWnP/826P//dib/vzYnf/92J///t6s//TBif/y2sz/
+9ujg//ft6//98/D/09rd/8Pe7v/gnnD/1Yw7///eoP/82qX//dif//3Ym//92J///dmi//zbqf/50qX//PHt//vv6P/57OT//eXa/9j0+v9ltML/pF4r/+GK
+df//0Jz//Nui//3aov/92Z///dmh//3apv/+4K///N2w//nj0f/62r///fLs///z5v//8en/nu76/3GnsP/okob/+syd//zZnf/82qL//dmd//3bpf/93q//
+++fC/8yba//57OP/+fLw/+7p8v+/ue//7OHk/+Tg6f/Qx+//trVx/+3Zef//1J7//Nqd//zYmP/72qT//+m//+G+mP+2cTj/+evh/+DW3//Isqn/vKm0/8+5
+r//azMf/88/D/6mofv/J16///9eV//vZmv/91pP//N2o//7kuv/027r/0Z1u//jizP/q4d3/zreq/+PTx//dzcT/3dTR///kz/+fqp//rd/X///blf/61pb/
+/dWT//3fq/794rn//NGk//jatv/85Mn/9vT1/+XZ1P/79PL/8ubh/+7b0P/87+n/4ZJM//7fq//95LP//NaU//zXl/793qn//eS4/vzguv/92rD//OC+//O/
+lv/yyKf/7bGB//LDm//rpm//9Maa/7Kpk//L18z//+Wz//zXm/782Jn//eS12/3ep//95Ln8/ebA//3nxP/61Kr/7riE//bNov/zypz/+tGl/+7fxP905v//
+YdT//9nl2Pz72qL//d2p2/315En936n8/d6m//3frP794rT//ejC///qxv/+6MH//ue9//7luv/958P/0ung/7Dk7P7i4sv//dym/Pzy4Un9//8A/fXmSv3m
+utX94rD+/eKx/v3jsv/84rP//OKy//3hsf/94K7//eCu///is/7+5Lv+/eW81f305Er9/f8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACgAAAAgAAAAQAAAAAEAIAAAAAAAgBAAAAAAAAAAAAAAAAAAAAAAAAD+/v4A/v38Af7//wH9//8A/Nq1Kvu2
+bHz7pUvF+aBDyvmeQMr2mz3L9Jk9y/CRNcvtiy/L7Iouy+yLMMvsjDHL64owy+uJMMvrijDL64gvy+2MMsvvkTfL8JI4y/KVOsr0mDzK9ptBufiuYnf61a8q
+/f//AP7//wH+/fwB/v7+AP79/AH+//8B/fPnAPu0aI38mC/1+5cv//mWMf/3lDH/85Au/+6JKP/nfBn/7qRL//GwW//uo0v/6pc9/+aPNP/mkDb/5o40/+SK
+Lv/okjb/5oot/95zFv/bbg3/33AN/+d5FP/whyP/9ooh//eLIfX4rF59/PHlAP7//wH+/fwB/v79A/317AH7q1Kb/Jgt//ufPf/4mjf885Ix/eqDIP3fdBP9
+2ncg/eCRS/3ZfCb914It/dOCLv3ZmU/936Nd/dySQP3Yjz/92ZdR/dR+LP3Qbxn9z3oz/daSW/3bmmT94pxf/eZ/I/3xiyr895Mv//mMHv/5oESb/fTqAf7+
+/QP9//8A/MJ/fP2eNP/8pEP5+546/vaVNP/riCr/67F6/+SreP/nu5X/7NG6/8VhEP/XmGX/zIRN/+K9ov/YpHz/t0sA/79nIv/t2cz/wm0s/7lSBP/etJP/
+9Ozm/+XLuf/59vP/3oEw/+yEIv/2ki7++Zo4+fqSJv/7unR8/v//AP3pzyn8qkn5/apK/P2lQ/76nz7/85Au/+uZS//x1rz/8d7N/+7ayP/ftpP/z49Z/+zZ
+yP/s2sr/69fG/9Kdcf/Smmv/48Kn/+zWxf/jwqj/0Ztx/9angf/Uonr/zZBi/+C5l//chDb/6oMh//WUMf/6mzj+/KA9/PygOvn85ssp/MuNeP2sS//9rlL8
+/ahJ//qiQ//zkzL/65dG/+/Or//25tn/8uLU/9+zjf/QjFP/5set//Xr4v/q08D/1qB0/86IS//nzrn/vmsu/966nf/Sl2f/16Z9/+rRvv/etpT/7dnI/+WW
+Tv/qhCL/9pg3//yhPv/9pUX8/aE5//zHh3j81Je8/bZf/vysT/38qEr/+qRF//WYOP/xoE7/+fDn/+zIpv/48ev/4a1//9uTUv/06uH/6Mqw//Xt5f/ZmmL/
+0XEa/+Osef/69vP/576Z/81wHv/fsIf//Pz8/+a3jP/03cj/7qhk//CMKP/5nTv//KE9//2mRP38tl/+/NSVvPzdp87815r//MZ8/fu0Xf/6pkn/95w8//GU
+Nf/voFL/6ptP/+mgW//qolz/5I04/+qsbv/moFz/6q1y/+ifWP/ihi3/3n4i/+ekY//egSv/4YIo/+WMN//lmVH/5IMo/+qONv/wlTn/9Zk4//moTf/8uWf/
+/M6J/fzYmf/915nO/NieyvzXm//826H9/Nme//zSkf/7xoD/+Lhs//etWP/1p1D/7pk+/+qQM//pkDX/5oYl/+SCIv/jfxz/5IIh/+WEJ//khiv/3nsd/+CA
+JP/ggCb/34gz//KhSP/0r2D/9rhu//nEgP/70pT//Nqi//zeqf/926P9/NWW//3Vlcr82J7L/Nea//3Xm/392J3//dqh//zZoP/+15z/9753/9+JN//XfzL/
+1X82/9eEPv/Zi0v/2pBV/96aZP/jpnb/462D/+GqgP/twJ//6set/92SVf+9YBT/2JdS///SjP/81Zn//dyl//3cpf/82qL//dif//3Xnf381pj//daYy/zY
+n8v92J3//die/f3Zof/91Zr//dOW//vKh//mkkj/68Oo//Ph1//36OH/+e3o//ry7//89vX/+/f4///+///u5eP/pZyV/+fb1v//6t//+OPV/9h4K/+9aCL/
++sF2//3Nif/91pv//dih//zZof/92qL//dif/fzXmv/82JrL/Nmgy/3Xnf/92KD9/dab//zjvP/958X/97lt//TMqf//////++vh//vu5//7+Pn/+/j4//r1
+9f/68/L/+vHu//js5//W8Pf/i9f4/6PAzP/41L//3IhF/7lfE//ttWb//9CM//zVm//92qX//dqj//3aov/92aH9/did//3Zncv82aDL/did//3YoP39157/
+/OG2//3lv//6w33/9tW2//vw7P/659n/+ubY//rs5f/43s3/+N3M//jcy//33Mz//e7n/6zs+f9D2P//bIOH/7ZhKP+vYif/uV0m/+ehcv/+zYr//NOW//3b
+pf/926X//Nqj//3aof392J7//dqey/zYn8v92J7//dih/f3apP/92aL//dum//vQlP/2zKH//fv7//vp3f/77uf/+/Tx//v08f/89vX//Pf2//r39///9fP/
+0Ovv/2Tj/v+Shmf/oWxE/6deIv/bf3n//q3Q//q/lf/80o7//dqj//zcpv/826T//dmh/f3Ynf/92p/L/dmgy/3ZoP/92aP9/dun//3drP/937H//Nqm//bH
+lf/8/f7/+tzG//jNq//89/b/+urh//nk1v/44dT/+N/R//fezv//7OT/qer3/1nf//84yP//d21Y/+h9Yv//teP//L+l//zPif/92KD//dyk//3bo//82aD9
+/did//3ansv82qLL/dqj//3bpv393az//t+y//3gtf//7MH/+82X//z29P/63sf/97mF//rUtv/78er/++vk///06f/98+z/+fHv//zz8P/x8Ov/f+b5/1bX
++P+pr6X/13VA/9qikv/4yI7//MyK//zWm//926T//dui//3Znv392Zz//dqdy/zapMv926X//dyq/f3fsf/84Lf//u3G/9/GoP/Eg0j//vfu//z7/f/9+vb/
+++/l//3+/////f3/5+P///Pv/////////Pr///Xt///Z6PD/6erj/9m74v+kkIz/tNZc/9TZev//yYr//NaY//3bof/925///dmd/fzYmf/82ZrL/Numy/3b
+pv/93q79/eC2//zjvf//9dL/p2xA/7FlJ///8d//+/3///f1/v/7/f//+/n2/9rV6v9oWMv/lInf/+bb0v/Ru7f/wKzH//Pk7v/e2fX/q6b9/7ick//D63b/
+zOWA//zKiv/91Zf//dqf//3anv/92Zv9/NeX//zYmMv826bL/dum//3fsP384Lj//+3L/+PIpP+bVSX/47WG///lyP/19v//2M3u/8mxrv/Yxbj/xLGy/7yz
+0P/Dtsb/zLWr/+fc1f/cyr7/0r2w//f5/f/mvq7/04Eo/7C7av/d1oz//s2O//zWl//9253//dqd//3Ymf391pT//daVy/zcp8v93Kf//d+w/fzhuf//8NH/
+vX1K/6BOE//BhlH//du2//7////Ntq//8enl/9PBuP+phW7/69vN/9nCsv/j1c7/oXpm/+rh3f/ZxLj/8+/w//rXuv/PgT//Y7nc/4HS5P/70ZT//diZ//3b
+nP/92Zr//NeW/f3Vkv/91pTL/N2oy/3dqf/937H9/OG6//7tzv/tzqj/vXI2/8uYa//82K///v///9G6rP//////08G4/6eFc//Ir6P/yrKm/9fDuf/r4t3/
+4NDJ/8+3qv/7+vv/993L/9aIR/9w1/z/Y+T//+zXpf//3Jv//Nyc//3YmP/81pT9/dSR//3WlMv83qnL/d2q//3gs/395sL/++fJ////7v/TpXz/1qh+//7Z
+rf/++/r/59vW/9O8sP/s4t3/1cG3/+bZ1P//////4tLM/9G7r//Ot6r/8+vn//z6+v/45tv/3otG/4e/yP+U4uX/89+o//3bl//92pv//NiX//zVlP391JL/
+/daWy/zeqcv93qr//eK3/fzmwv/6tHD//Niy//Ll0//x38j/+s+e//vx6P//////8uvo/864rP/Qu7L///////v4+f//////3M7I/93Sz//++vn/+vHu//ru
+6P/hjEb/xW0j//bSmP//6LL/++vK//3anP/815f//NaW/fzVlP/815fL/N+qy/3frP/94bX9/efD//zhvv/6tXX//dSq///x2v/4zZz/++nZ//v8/P/7+Pf/
+8+vo/+nd2P/w28v/9OTa//z49//24ND/5a+F//ju6//9+fv/+ezm/+COSP/pwZD//+3C//rjtP/87cz//dyg//3Ym//815f9/daW//3Ymcv936rM/d6q//3g
+sf396MP//OK9//zfuv/6tXL//OC9//vXrP/51bL//Pn6/+OTUv/149r//////+6iZP/osIb///////nVuf/qjUD/79K+//ngzP/xtH3/4ZVT/6xoNP/pz6z/
+/+/E//vdqP/93KX//dmd//zXmP391pb//dmby/zhrcf93qj+/eCv/f3itv/96MP//e3P//zkwf/96cr//ejJ//jHkv/5y6D/9aRj/+Wsfv/zxZv/+76I/+OW
+Wf/inF7/9r6I//e4gv/RcST/56Fe//7kuP+4ysX/erDB/2zH7v/e697//+nA///frf/82qH//Nea/fzWl/782qDJ/ea6jP3epf/936z8/eGw//3itv/947r/
+/efC//3lwP/958b//enJ//vZrv/8zqP/1XMl/+ShYv/+6sr/6qBk/9qJRf/+7Mz//Nq2/+abXf/22LT/8/bn/1zU//+X6v//ctf//1/L+f/t7dn/6eHC//3d
+qv/92Z78/NaX//3gr4D98Ngu/d2k+v3gqv394Kz+/eCv//3hsv/94rX//eO4//3kvf/95sP//e3P//3nyf/2xpj/+uLB//7tz//83bj//uK9//3oxv/85MD/
+/unI///ry//p693/eOH9/4Di+/9F0f7/Xs/7/9nq5f+12tr//eCx/v3ao/z91pf6/e3TJ/38+gD95LeM/t2k//3fq/r936r+/eCs//3gr//94LH//eG0//3k
+uv/95b///efE//7tzf/+6MX//OTA//3mwf/95b7//eO5//3juf/84rn//OTA//3rz//R7+z/lur9/2nb+//B6e//xuXk//7mwP7837D5/did//3gr4v9+/kA
+/f7+A/347gP94azC/d6l//7gq//94Kv8/eCs/f3frv394LD9/eK0/f3juP395Lv9/eO6/f3juf3847n9/OK2/f3itf394rT9/eCy/f3gsf394bb9/eS//f/q
+zP307tj91Ojl/djn3/3L4db86eDA//7bo//83KWb/ffsAP38/QP9/fsB/f7+Af347gX857uM/eCn9f3gp//94Kr//eCs//7grf/94a///eGw//3isf/94rL/
+/eKy//3hsf/94bH//eGw//3grv/936z//d6r//3erP/936///OCz///it//z48H/6+HB///ir//+3an1/OO5ff337QD9/f4C/fv5Af39/QD9/foB/v3+AP38
++wD9894u/erDiP3mtsX95LTK/eS0yv3ltcv95bXL/eW1y/3ltsv95bfL/eW2y/zktMv95bXL/uS1y/3js8v94rLL/uKyy/7iscv94bDL/OGyyv/is8r/5La5
+++bBd/3x3Sr+/PsA/v3+Af77+QH+/PsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoAAAAMAAAAGAAAAABACAAAAAAAIAlAAAAAAAA
+AAAAAAAAAAAAAAAA/v7+AP7+/gD+/v4A/v79AP79/AT+//8A/fz5APvdvC37v393+65cqfqnTsr5pEnK+aNJy/ihR8v2n0XL9Z1Ey/WbQsvymkHL8ZpCy/Ka
+Q8vxmkLL8JlCy/CYQcvvmEHL8JdAy/CWQMvvlkDL75Y/y++WP8vvlT7L8JY+y/CWPsvwlT3L8JY+y/GWP8vzmUDL9ZtByvaeRcr2pVOp+Ll4d/ratyv9+/gA
+/v//AP79/AP+/v0A/v7+AP7+/gD+/v4A/v7+AP7+/gD+/f0B/v7+Av3//wD727Y3+6tWt/yZMff8ly3/+5gw//qXMf/5lC//95It//WPKv/yjSj/8Isn/+6I
+Jv/rhyb/6H4d/+d6GP/mehj/5nkY/+V6Gv/lehr/5Xoa/+R5Gf/jeBn/5HcX/+N3GP/keBj/5nsb/+iAIP/ofyD/6YAg/+qBH//sgyH/74ck//KJJf/1iyP/
+94sg//eNJPT4oUqu+teyN/3//wD+/v4C/v39Af7+/gD+/v4A/v7+AP79/QH+/v4B/fz5APrAfoD7lir8/Joy//ydOv/6mzn8+Jk1/faVMv30kTD98Y0t/e2K
+Kf3qhyn954Ik/eaKLv30yHn99ch4/fK7af3vsFv966VQ/eidSf3ml0H95ZQ9/eSTPP3llT795plC/eicRf3qoEb96ZxA/d57Iv3cdx792nMZ/dtyF/3edRj9
+5Hsc/euEJf3wiij99o4r/PeQLf/5jST/94od/Pm4dnH9/PkA/v7+Av79/QH+/v4A/v39AP79/AP9/fsB+7x0mvyYK//8oT7++547/PucOP/5mDX/9ZQy//GQ
+MP/uiy7/6IUp/+OAJv/deyP/2nkj/9p2Hv/dgi3/35JA/+GeT//jqFv/5Kxf/+GmVf/lrV3/569f/+arWf/ho1L/2pM+/9mMOP/ahjL/1nok/9BsGP/JZxT/
+ym4j/851Lf/UfjX/2oEz/+F7IP/pgiP/8Ioo//WOKv73ky78+ZUx/viKG//5s2ma/f37AP79/AP+/f0A/v38BP3//wD7y5SA/Zww//ykQ/n8oDz+/J47//mc
+OP/2ljT/8Y8v/+qGJ//hexz/2nIX/9FkCP/VfTL/9unc/9R9NP/MZA7/xloC/79RAP+4SQD/u1cJ/+bGrv/IcCz/w1wJ/8VhEv+9WQv/5MCm/8+HUP/AVwT/
+yGcY/8BdC//mxan/8OHV/+jQvf/p0b3/9/Dq/+epc//hcxL/7Ygp//ONKv/3kiz/+ZUv/vqZNvr6jyL/+sWLcf3//wD+/fsD/v//APzp0jL8pT/7/ahH+/yk
+Qv78oT7/+547//maN//0lDX/64Mh/+qgWv/02L//8NO4/+3Nsf/w2MT//////8l0Lv/IcSj/5b+d/+K7mv/ftpT/48Kl///////Lhkz/uVQB/7lZCf+zUwX/
++vj1/9alfv+wSQD/vF8T/7ZUBv/y5dr/8ufe/+DAqP/jw6j//Pr6/+vCn//Zawv/64cp//KNKv/3ky//+Zcz//qaNv77nDr7+5gv/PznzjP+//8B/f/+AfzC
+e7z9p0L//apK/P2nRf/8o0H/+588//eZOP/ykjT/6ogr/+24h//w1r3/682y/+jJrf/qz7j/47+h/8VzL//LhEf/6dPA/+nRvv/my7b/58+7/+HCp/++bSz/
+zY1Z/+3Xxf/u28v///////n18f/w4NT/7tzM/7VbFP/gvqL/5Mew/8uOX//OkWH/58y0/+Kugf/XbA//6oYp//GNK//2kzD/+Zk1//ucOP/7oD77/Jsz//u7
+cbP9//8A/e7cK/ywU/n8rlH+/axN//2pSP/9pkX/+qFA//eaO//xkTL/6o0z//DLp//v0LT/897M//v38//qzrf/69K9/9mnfP/cr4j/6M64/+nQu//16+L/
+6NG9/+jPu//ft5b/xXc1/923lv/QmWz/yYhU/8iFT//Qmm7/0Ztu/8aDTP/v39H/vnA2/9eohP/VoXb/z5Rj/+rDn//ZbxH/6Ycr//GPLf/2lzT/+p06//yg
+Pf/8oj/+/aRB/vynRfT87dgp/NWkdv2uTv/9sln8/K5R//2qTP/9p0j/+qNE//ecPf/zljn/6oUj/+uudP/y177/8t7L//z8/P/r0bv/6c21/8l4Mv/JeTT/
+5MWq/+vXxv//////58+7/+bKs//NiU//wGAO/+/fz//s2Mj/v20r/79wMf/y5t3/48Cj/7pcEP/dtJH//fz6/+7Zxv/ZqX//9+7o//bfy//fdhj/64ou//KS
+Mv/3mTb/+588//2jQf/9pkT//ahJ/P2jPf/81KJ2+9qmrPy3X//9r1P8/bBU//yuUv/8qUv/+6RG//ifP//1mz7/7okk//nhyP/69vP/4aVv//Xl1//48On/
+4rGG/9B3Kv/hqHX//////9ypfP/q0Ln//fz7/9+yif/UiET/0HEd/9OBN//u0LX///////z59v/nwJ7/ym4f/819Of/lybH//v////Ddzv/ku5X/8dW8//ns
+4f/mgSL/75Ay//WXNv/5nTv/+6RC//2mRf/9pkT//ahI/Py6Y/783ais/OCuz/zYmv/8w3b9/LBX//yqTf/7qEr/+qVH//miQ//1nkH/8pQy//K0dv/438b/
+8tGw/+y9kf/249H/89zG/92LP//glU//9+nc//DaxP/mvJT/9+rf//Hdyf/gnFz/2nsi/9l8Jv/ScBX/9OHP/+vIqP/OZQf/13cg/9uHOv/mrnn/9OPS/+/H
+ov/hiTj/56Nh//XPqf/tjCz/85c5//ecO//5nz7/+6E///ymRf/8tV3//M2F/fzXlf/92Z3P/Nqjyv3Znf/93KP9/NWV//zDeP/7s13/+qdL//mgQP/2mjr/
+85c4/++PLv/siyz/6Iks/+aGKv/kiC//5Is0/+WLNP/jiC//4oo0/+OPPf/hhzH/4Yo3/+SRQP/jijT/44cv/+OJMv/ihi7/4Icz/+CINv/ihS7/44cv/+KC
+KP/edxj/4YMr/+J+If/ngyT/64gp/+yGI//ykTH/9Zg3//egQf/5rFT//L1v//zQjv/83KL//Nqe/f3TkP/915jK/Nqiy/zWmf/815r9/Nme//zcov/82Z//
+/NOS//vIgP/5u27/969d//WnUf/zn0b/8ZtB//CbQv/wmkH/8JpA/++ZP//vmUD/7pg9/+2VOv/slTz/7JQ6/+2UOf/slDr/7JI4/+uQNP/qjjP/6Iou/+iJ
+LP/ojDH/6Y41/+eNNf/wmD7/75c9/+6aQ//xok7/86lZ//a0af/4v3f/+suJ//vVmv/83af//OCs//3dpv/92Jz//NaY/f3Uk//915jL/Nqhy/vWmf/815v9
+/deb//zXmv/9153//dmg//3bov/92qH//daZ//3Pj///z4r/+sN5/++sXf/nmkn/4Y46/9yELv/dgiv/3H8o/9p5If/XdBv/2Xcd/9p4H//aeSH/2Xkj/9p8
+Kf/Xfi//14E3/9eEPP/WfjT/1HEc/81wIP++cSz/8LNo//7Mhv/80JD//die//3cpv/93qr//d6p//zcp//82qP//Nig//3Yn//92J3//NeZ/fzUk//915jL
+/Nmgy/zXmv/82Jv9/dic//3Ynf/92J7//ded//zXnP/91Zn//NCR//7Pjv/uql7/13Ic/89pF//ObSD/z3Mq/9J7N//Wg0P/14tQ/9mTXf/bnGz/36V7/+Ov
+if/ovJz/7cmw/+jHsv/yz7j/9trJ//Xl2//35Nj/5rSP/9VzI/++YBb/tmYj//rAc//9x3///MyK//zSlf/91p3//dif//zZoP/82aH//Nmh//3Yn//92J3/
+/Nea/fzUlf/92JrL/Nmgy/3Xm//82J39/Nid//3Yn//92KD//dig//zWm//81Jn//tSY//S3bv/cdiH/5al8//DQu//03M3/9+TZ//rs5P/78ez//PTx//33
+9v/9+fn//vr6//36+//8+Pj//////62Rgv+bf27/7djK//jayf/47Oj//vf0/+Ofaf/adR//r1gX/+OhWP//y4D//MqG//3Tlf/92J///dmh//zZof/82aH/
+/dmi//3ZoP/92J3//deb/fzVl//82ZvL/Nmhy/3Xnf/92J79/dif//3YoP/+2aL//daa//zYof/8z5L//taa/+yZRP/ww53//v////z9///8+/7//Pn7//v2
+9v/79PP/+vTy//rz8f/68vD/+vLv//nx7v/48Oz//fTw/9LHvv+rzdn/uN70/9XHvf/1zbX/+Ork/+m2kP/adiH/uV8b/9KLQ///zYH//MmF//3SlP/92J//
+/dmk//3Zo//92qL//dqi//3Zof/92Z///did/fzXmv/92Z3L/Nmiy/3Xnf/81579/die//3YoP/9153//N2u//z48P/837b//dCR/++kV//57OP//Pn5//nk
+1f/538z/+N/N//rz8P/79/j/+/n6//v5+v/6+Pr/+vj5//r3+P/69vb/+/Ds//H3+P/a/P//puP9/0jC/v+xvb///dW//+i4lv/WdCL/wGQc/8F4NP//zH//
++8iE//zQkv/9153//dqk//zbpf/82qP//dqi//3aov/92qH//dif/f3YnP/92p7L/Nmhy/3Ynf/81579/dif//3Zof/92aD//Nyp//zv2v/83K3//tWa//Os
+Yf/56t7//Pj3//ndyf/8+vv/+uXY//vr4f/68ez/+OHT//jf0P/428n/+NnG//fXw//21cD//evi/+bv8P+X6fv/U9j8/zHD/P9rgoz/s208/6xvRP+7Yx7/
+ul4T/6lcHf/9w3T//MmA//zPj//91pv//duk//3cpv/92qX//dqj//3aov/92aH//dmf/f3YnP/82p/L/Nmhy/3Xnf/92J79/dig//7Zof/92aP//dmi//3Y
+of/91p3//t2o//SwZv/43sr//f3///nfy//77+f/+uLS//vr4P/67eb/+NvI//ng0f/54dT/+eTY//rn3f/56uH/+vHt//Tv7P+D4vb/XOb//2Kvvf+yTAn/
+q1UW/6RTGP+bVBv/y2tL/+iNmf/6qbP//L6P//zPif/905j//dqi//3dpv/83KX//Nuj//3bo//92aH//dmf/f7Ynf/925/L/Nmhy/zXnf/92J/9/dih//3Z
+ov/92qT//dqm//3bqP/92qb//uGx//e6c//21LT//v////vw6f/759r/++rh//v18v/8+vv//Pz+//39///8/f///f3///z9///8/P//+fn7///28//Z6u3/
+c+j+/2jP4v+gflb/knte/66AXP+sXRz/zXNf//+pyf/7sdH/+7mk//zNg//80pb//dmh//3cpv/826X//Nqk//zbo//92aD//dme/f3Znf/926DL/Nmhy/3Y
+nv/92aH9/dmj//3apP/826j//dyq//3dq//93az//uS4//nGhv/1yJ3//f////vt5f/649P/+d3H//rq3//89/j/+/Hs//vu5//66+L/+ufc//nk1//44dP/
++N3N//bg0v//8Oz/qef0/2vn//9S2v3/M8j//1ilzv+fTxD/1HhQ//yfuf/7ss7/+7qx//zKgv/80ZT//ded//zbpP/93KT//duj//zaov/82aD//dmd/f3Y
+nP/92p/L/Nmiy/3ZoP/92aP9/dqk//3apv/93Kr//d6u//3fsP/937L//eW8//nRmf/0vYf//f////vu5P/4yKD/9aFa//nNqv/9/f//+NnF//jWwP/42MT/
++NnH//jczP/439D/+eHT//jm3f/88vD/7u3s/4fn+v9q4v3/StP8/yO8//+AcFj/3nI4//+kxf//uNj//cC2//zJgv/8z5H//NWa//3aov/83KT//dqj//3a
+oP/82Z///dmd/f3YnP/92p7L/Nqky/3Zof/92qT9/dum//3cqv/93q7//t+y//3htf/947j//Oa9///rvP/2u3z//f39//zx6v/52b7/+eDL//egV//63sf/
+/Pz9//34+f/9+fz//vz+///9/v/8+v7//Pv9//z5+v/49PT///Tu/8rs8f9v5v//Wtn5/4zI3v/gvaP/znQx/75yVv/QpHT/9cqD//zHhf/8zo///NWY//3Z
+oP/826P//dui//zan//92Z3//dmd/f3Zm//9257L/Nqky/3ao//926b9/dyo//3drf/937L//eG2//3ju//85b7///PN/8upgf/akk7//vnz//z8/v/89O//
+/Pb1//vz7f/77OH//Pz7//z4+P//+/n/+fX4//Pu9v//+/f/+/X2//r08//89/X/9u/z//ft7v+55uz/3uvp///ky//TuNP/rIKJ/620Rv+533L/xN10//fH
+gv/9zY3//NSW//3Znv/93KL//dug//3anv/92Z3//dia/fzXmP/82ZrL/Numy/3bpf/93Kf9/d2q//3er//84LX//eO7//zjvf//8s3/2rmR/3ozB//Cciz/
+//Lh//z+///9/Pz///78//39/f/7+/3/+/j4//z6+P/x7fX/tKv//6qg///h2/7////+///////w6vv/39r//+Pe///86Of/9erw/8zJ9/+knf//no7h/7rH
+aP/F64P/weZ7//DKf///zI7//NOV//3Znf/926D//dqe//3Znf/92Zv//NiZ/fzXl//92ZrL/Numy/3apP/93Kj9/d6t//3fsv/94rj//OO+//zmwv/+8tD/
+rXFC/5NKGv/Nh0b//eLF//3////8+fj/8+76//b0/v///////fz///////+7tNr/UT6s/25dyf98cMj/7eTf/8GklP+3loz/spGU/8i30f/6+Pz/29Xx/7e3
+/v+2s/r/wo6M/7u8WP/B64b/vep+/+fQgv//y4///NOU//3ZnP/925///Nqe//3anP/92Zr//diY/fzWlv/82JnL/Numy/3apP/93Kj9/d6u//zgtP/94rr/
+/OS////xz//x3r3/oFgj/7R4S//51KX/9sui///////s5vj/39n//9rQ7//EqqD/vqKR/8yzo/+9rrz/l42+/7Wtzf+0pr7/r4x7/+jc1v/9+vf/7ePa/7ub
+iP/ez8b///z5/+vo+P/aqZL/3HYe/8O2Vv/I23P/3OV///bQif/+zZD//dSV//3Ymv/9257//dqe//3Zm//92Jn//deW/f3Vk//915fL/Nyoy/3bpf/93aj9
+/d+v//3gtP/84rv//unH//bkw/+pazz/lUsX/6ZnOv/vzaP/+MaU//7+///08fv/4Nju/7CMgf/dzML/9e7s/9/QyP+/n4v/7eDS///////Rt6X/5NXP/+zk
+4f+wkYH/4dTP//z39v+7m4n//Pj3///8+//supP/33kk/6eGWf94lIj/qci8//PMlv/90ZH//NaX//3Zmv/925z//duc//3Zmv/915f//daT/f3Vkf/91pbL
+/dyoy/3cpv/83Kn9/d+v//3gtf/84rv//+/P/+vQrf+sWh3/vnAz/5tPFv/Di1r//ciP//r4+f//////z7ir/9nGvP//////7ePg/39LL//Isqf/vZ+Q/+vi
+3/+xjnz/9vDu/6N9aP+JWT//18e+//////++n43/9u7r//79///tyK7/43kg/5Svtf9V4P//TNv//7rQvP//04//+tib//3bnP/925z//dma//zYmP/81pX/
+/daT/f3Ukf/915bL/Nyoy/3cpv/93an9/d+v//zhtf/9473//efF//zu0f/Wnmv/wnAv/6teIv/VsY7/+8SI//nx6///////yK6e/+re2f/9/Pv/7ufk/2ou
+Dv+3m4z/waSU/7uaif+0kn//2Ma8///////r4Nv/6uDb/+jc1f+8nYz///38//v5+//x1L//4nsm/6apnf9m2vr/Y9/8/6vYz///15P/+9qd//3cnf/925v/
+/dmZ//zXlv/91ZT//dSS/f7TkP/915bL/N6py/3dp//93qv9/d+x//ziuP/95L///OXD//3s0f//+uT/37qV/6xfJP/z59H/+cOH//no2v//////3s7F/8it
+n////////////+Xb1v/czMX/vaCQ///////9+/v/v6CP/821qP/k19H/18W7/7SSf//u5eH//Pj3//r4+f/139D/5H8t/6+jjv9m4f//YOX//5ve3///3Jn/
++96h//3dnv/92pv//diY//3Xlv/91ZT//dWS/f3Vkf/815bL/N6qy/3dp//93qz9/eCy//3juv/958T//fPc//vv1///9+T/7ti8/65XFv/r2MH/+8uS//jd
+xP/9/////v38/8yzpP/IrJ3/39DH/9zLwf+3mIf/6N3Z//35+v/89/j//vr8/9zJwP/Ot6r/0Lmu//Xu7P/++/v/+fLx//r39//36N7/5YY4/72bc/99zNz/
+mN7d/9flwv/+3p//+9yd//3cnP/92pr//NiX//zWlf/81ZT//NWU/f3Uk//915fL/N+qy/zdp//93q39/eCz//zkvP/86Mf/+rd1//mZQv/87db/+fLk/9qs
+g//3797/+s2Z//jSrf/+/////fn4///////m2dL/z7ir/9C5rf/p3tv///3+//v09P/79vf//fj6//35+v/FrKD/vqSW//Ps6P/79fP/+/Lw//v08v/67OX/
+4I5M/9t+Lf+2XRj/8cKF///pr//83qP//Oi///3cof/92Zj//NiY//zWlf/81pX//dWU/fzUk//82JjL/N+ry/3eqP/93679/eG0//3kvv/85sP/+7t9//zg
+v//6y5z//ezW////+v//+Oj/+tKk//fGlv/+/////Pn4//v4+P//////8+3s/7idj//NuK/////////////8+Pf/+/b1//r19P/w5+T/7+Tf//749//78e7/
++/Lu//rx7v/78Or/45VW/9ZvGf/SkFP/++e5//zirP/857r//f78//zpxP/92Jf//dmb//zXmP/915b//NaV/fzWlf/82ZrL/N+ry/3eqf/93639/eGz//zj
+uv/958T//fzs//vCiP/6mUL/+tm0//m7gf/99+b/+9uz//a7gP/9/v///fr5//v5+f/38fD//fr6//jx7///////8NrK/+XApP/58e7/+/Lu//z4+P/wzLH/
+2X81/+K+pv/99PL/+u3n//z19f/47uj/4oc7/+eze//47cz//vDJ//vjtP/94q3//OjA//zepf/9257//dqd//zYmf/915f//deX/f3Wlv/92ZvL/N+ryv3e
+qP/936z9/eCx//3iuP/95sH//ezP//rBhf/87NL/+7t///qkVv/9+Of//eXF//aybf/79O3//f/+/+27k//Xgz//7dnM//739P/69fX/8a54/994I//ozLr/
+//n6//z7///60rT/84w2/+Othv/8+Pv/+vLw//nr4//qpGj/55dN/7t+Tf+qXCP/8Myi//3wzP/647b//eCr//3eqP/926P//dme//zXmf/815j//deY/f3W
+lv/82pzK/OCtz/3eqP/+36v9/d+v//3itf/95b7//efD//3w1f/99d7/+8mS//vRov/979X//u3S//jDiP/2w5D//P////zFmf/tiDb/6sq3//76/P/69/j/
+/s6n//SbUv/ovJ7/+eTU//fawv/1xJr//K9u/9+QU//mqXX/8rBy/+2dU//0tnb/7Mmh/7hvNf+TcU7/k6qp///53f/+6cX//OW7//3gsP/93Kj//dqh//3Y
+m//81pj//deX/f3Wlv/826DP/OOyrP3epv/93qn8/d+t//3hsf/847f//eW+//3mwf/95sP//e7R//3sz//958b//OjJ//zoyf/3vH3/9bV3//rAjf/1pWT/
+3ZRa//Cyef/xq2n/9LZ9//m1fP/TezL/24Ax/+6dUP/zt3r//syg/+SPSP/FYxT/4ZFL//3oxv//9dv/0OLd/1PC7/+T5f//N8X//3TP9P/z8Nv//OrI//ji
+uf/63q7//Nul//3Ynf/915r//NeZ/PzWlv/83aas/ejBdv3epP/93qn8/d+r//3grv/94bH//OO3//3ku//95L7//eXA//3lwP/95sL//ebE//3oyf/97M//
++9ao//rPof/6v43/2IQ6/8hkFf/vt3///OG9//3Qqf/ij0v/w2AV//LLof//8tf/+969//a1gP/WdCn/8Mab//7y2v/87tb/atP5/1jR//+66fn/n+H5/zfB
+//9/0/T///PV///rwv//5bT//N2r//3Zof/92Jv//Nea/P3Wlv/947Z2/fHZK/3epfn936n+/t+q//3frP/94K///eGy//3itf/947f//eS6//3ku//95L7/
+/eXB//3nw//958b//u7S//3rzf/93Lv/65hY/9qHRf/75cb//ezN//zixP/2tYD/8LB3//3oyf/95sT//OXC//zZsv/9163//OvN///s0f/m7uX/RdH+/4bi
++/+J4fz/c9v8/0rM/v9Rx/v/4u3l/5XX5/++2tP//uKy//zbpv/92Z7//dmd/v3Wl/n97tQr/fv1Af3isLv93qb//eCp/P3fqv/94Kz//eCt//3gr//94bH/
+/eK0//3itf/947f//eO6//3lv//95sP//ObE//3pyf/858j//dqy//7kwP/968v//efG//3nxf/95sT//urJ//3lwv/95cD//eXA//3mw//96Mf//ObF//7r
+z//v7+L/c+D8/5bq/f9l3v3/U9b9/zXK//9y0/n/+/Th/7Dc4v/E3dX//uK0//vbqP/92aD8/dib//zcpbz9+vQB/f7/APzv1T393aL//uCr+/3fqP793qn/
+/eCr//zgq//94K3//uCw//3hsf/94bP//eG0//3juP/95Lz//ebA//3mw//96Mb//erK//3oyP/95sP//ebD//zlwf/95MD//OO8//3jvP/947v//eO7//zi
+uv/947v//eXB//voyf//79X/wOvt/6nv//+O6v//S9f//2HW+//O7O7/zunl///vyP//5rv//N+y//3bpv792qL7/deX+/3t0TL9/v8A/f37BP79+wD85ryA
+/t2l//7gq/n936n+/t+q//7fqv/936v//eCt//3frf/94LD//eCx//3itP/947f//eS7//3lvv/95cD//eW///3lv//95b7//eS9//zjvP/847n//eO4//zj
+uP/94rb//eK1//3htf/94rb//OO6//3lwf/86Mr//+7V/9fu5/+06vD/tOjw/8vq7f//9N7/f9Tw/6HX4P/95bj/+96v/vzcp/n92Jz//OO1gP38+wD9+/oE
+/f37AP39/QP9+/UB/OW2mv3eo//94az8/eCr/P7fqv/84Kr//eCr//3grf/9367//eCv//3hsv/84rP//eO2//zkuP/95Ln//eO6//3kuf/847j//eO4//zi
+tv/84rX//OK0//3hs//84bP//uCy//3gsP/937D//eCz//3it//95L7//ObF///rzf//7tL///DV/4LV8P/w6dP//+rJ/9vgy//94rb8/N6s/vzZnv/84K+a
+/fr0Af38/AP9+/kA/f78AP39+gH+/f0B/fv2APzowID83qT//eCo//3hq//94az8/eGs/f7hrv394K39/uGu/f7hr/394rH9/eKy/f3is/3947T9/OO0/fzj
+tP384rT9/OK0/f3itP394rP9/eGy/f3hsf394bD9/eCu/f3frv393639/d+u/f3fsP394bT9/eK3/fvjvP355MD9++fE/dni0P315MT9/uS7/P/is//93av/
+/dqi/PzlvID9+vUA/vz9Af37+QH9+/oA/f38AP39+wD9/PoB/vz9Av79/QD989xC/ea3t/3gqPf94Kf//eCp//3grP/+4Kz//uCs//3grP/94a3//eGt//3h
+rv/94a7//eGv//3hr//94rD//eGv//3grv/84K7//OGu//3hrv/+4K3//d+r//7eqv/+3qr//t6q//7eqv/93qv//d6r//3erP/93q7//N+y///hsf/+4K//
+/N2q//zdqPf847a3/fHbN/39/QD9/PwC/fv6Af37+wD9+/oA/f39AP39/AD9/fwA/vz6AP77+gT9/f8A/fz5AP314y397sx3/em9qf3nucr95rjK/ea3y/3m
+uMv957nL/ee5y/3nucv957nL/ea5y/3nucv957rL/ee6y/zmuMv85rjL/Oa5y/3mucv95rjL/eW3y/3ltsv95LbL/eS2y/7ktsv947TL/eO0y/3ktMv947TL
+/eO2yvvjuMr95ryp/OrKd/3z4S39/PoA/v7/AP77+QT++/oA/vz7AP78+wD+/PsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKAAAAEAAAACAAAAAAQAgAAAA
+AAAAQgAAAAAAAAAAAAAAAAAAAAAAAP7+/gD+/v4A/v7+AP7+/gD+/v4A/v7+AP79/AP+//8A/v//APz8+gD75Mo5+smUd/q4b5n6r1zK+apUyvioUsv4qFLL
++adQy/elT8v2pE3L9qJNy/WhS8v0oUvL86BMy/KfSsvynkrL8p1Ky/CdScvxnUnL8JxJy/CcScvwnEjL8JtIy/CbSMvwm0fL75pHy++aR8vvmkfL75lGy++Z
+RsvwmkbL8ZtHy/GbR8vxm0bL8ZtHy/GcSMvynUnL9J9Jy/WgSsv2oUzK9qZTyvewaJj4xI5n+uHGLfz8+gD+//8A/v//AP79/AL+/v4A/v7+AP7+/gD+/v4A
+/v7+AP7+/gD+/v4A/v7+AP7+/gD+/v4A/v7+AP79+wT+//8A/Pr2BvvSpWD7rFfC/Js1/vuXLP/7ly7/+5gx//qWMP/5lS7/+JMu//iSLP/2kCn/844o//ON
+J//yiyb/8Icj/+2DH//thSL/7YYj/+2HJP/shyT/7IYj/+yGJP/rhSP/64Uj/+uEIv/sgyH/6oMh/+qDIv/rgyH/64Mg/+uCIP/rgiD/64Mg/+uCIP/sgiD/
+7IIg/+yCIP/sgh//7YMf//CGIf/xiCP/84ok//WLJf/2iyL/9osf//aPJ/f3ok3C+cyeYP369gT+//8A/vz7A/7+/gD+/v4A/v7+AP7+/gD+/v4A/v7+AP7+
+/gD+/v4A/v79Af79/AL+//8A++PGSPqpUNX9lir//Jkx//2dOf/7nDr8+ps4/PiZNv34lzT995Uy/faTMf30kC798Y8t/e+MLP3uiir964co/euPM/3smD79
+54cr/eR+If3iehz94nka/eJ4Gv3hdxv94Xgb/eB4HP3geBz933cb/d93G/3edhr93nQZ/d10Gf3edRr94Hcb/eJ7H/3kfiT95X8j/eR+Iv3kfiL95X8i/eaA
+Iv3ogiP964Ul/e6HJ/3wiin99I4r/PeQLP33kCv/+Y0k//iIG//3n0bJ+uDCN/7//wD+/fwD/v7+AP7+/gD+/v4A/v7+AP7+/gD+/v4A/v39Af79+wL9//8A
++tGhf/qaMf/8mjP//J89/PydOv38mzf/+po2//iYNP/3lTL/9ZIw//OPL//wjCz/7Ykp/+uHJ//phSj/6IYr/+R9IP/qokz/+uGW//rbjf/41IX/9cd2//K6
+Z//tr1v/6aVS/+eeSv/lmEL/5JU//+SUPv/klkD/5ZlC/+eeSP/qpE7/7KhP/+6sUf/vr1H/4YYs/9t1Hf/beCD/2nYf/9p1Hv/cdx//33og/+N9Iv/ogyX/
+64Uk//CJJv/1jSn/9o4q/veRLf35kzD7+I4l//iPJPv5y5pn/v//AP79+wT+/f0A/v7+AP7+/gD+/v4A/v79AP78+wP9//8A+86bmvyZLf/9oDz8/J88/fud
+Of/7nDj/+ps3//mYNf/2lTP/85Iw//GOLv/uiy3/6oYp/+aCJf/ifiT/3Xkf/9lvEf/bdRr/23kh/9yAKv/fjzz/4p9O/+etXv/qt2r/7cBz/+y9bf/svm3/
+8ch5//HGdv/ww3L/7r5s/+q3Zv/kpVD/4JtF/9+WQv/biTP/13wm/9NxG//QbBj/yF8I/8RaA//CVwH/xlsD/8pgBv/SaQ7/3HIT/+Z/If/rhCT/8Yoo//SN
+Kv/1kCv/95Is//iVMPz4lC7++Isd//nIkpb+//8A/vz7A/7+/gD+/v4A/v7+AP79+wP+//8A+9qzcPydMv/9o0H6/KE9/vygO//8nzv/+p05//mbN//2ljT/
+85Ew/++OLv/riCj/5oEk/+F8If/ceCD/13Ea/9h9Lf/rwpz/2oxI/9JrFP/UcR7/0WwZ/8xlE//IYRD/xWAR/8BaCv/NgUX/0IlO/8RdDP/IZRT/yGQT/8Zi
+Ev+/Wgj/zYNJ/82BR//CWgn/yWQS/8tnFf/JZxX/xWUV/9unfP/nxqv/7NO9//DYxf/y3sz/8tzI/+m5jf/edRn/54Ak/+yGJ//yiyn/9Y8r//eSLP/5lC7/
++ZUv/vmXM/z5kCT/+tatZ/7//wD+/PsD/v7+AP79/AP+//8A+/DfRPynRv/9pUL7/KRB/vyiPv/9oD3//J88//qcOf/4mTf/9ZMz//COLv/qhyn/5YYt/9+C
+Lv/ZeSX/1HQi/81mDv/YjU7//////+S1jv/IXgf/yWkX/8RfC//AXAj/u1gF/7pYB/+zTAD/7t3O//v59v/BZBb/xGUW/8ZpG//DZhn/vF8U//fx6v/38er/
+vF4R/8FjFv/FZhn/wF8P/8JuKf//////9e7o/9y3m//dup7/2a+N//Tr4//9/v3/2Xkl/+N6Hf/rhSX/8Ysp//WPLP/4ky3/+ZUv//qXMv/6mTX++5k0/Pqc
+N/377dwy/v//AP79/AP+/fwC/f//Bvu/eNr9pD///ahI/f2mQ//8pED//KE+//ufPP/6nDn/95g1//ORMv/tii7/54Qn//fk0P/9+/j/+/bw//r17//58ej/
++vTu///////htI7/vFIB/9GMUf/y383/79vI/+3Yxv/t18T/69TA///////7+vj/vWcg/7pZCv+2UwL/tFEB/69LAP/w39L/9ezk/69PA/+zUAL/t1YI/7ZS
+A/+9aif/+vby//Lm2//ixa7/6dG+/+nRvf/38uz//Pr4/9Z8L//edRn/6YQl//CKKf/0jyz/+JQv//mXM//6mTX/+ps3//udO/z7mC7/+rdsz/3//wb+/fwC
+/v//APvozl79qEP//axN/P2oSP/+p0b//KVD//yjQP/7nz3/+Zs5//aXNv/xkTP/7Iks/+aJMv/ornr/57iN/+O1jP/it5H/4bmV/+C2k//dso3/xXY1/7pV
+BP/GeDf/48Sq/+TGrf/lybL/5cu1/+TIsf/hwaf/0qF5/7FMAP/Edjj/58qy/+nPuv/o0Lv//f38///////u28z/797Q//Pm2v/Mjlz/r08E//r39P/38u3/
+3LSV/9erh//ToHf/6tO///n07//TeSz/3HUa/+iDJv/uiin/9I8s//eUMf/4mDX/+ps2//udOf/7nzz//KE//PueNP/75ste/v//AP7//wH8x4bG/apG/vyu
+Ufz9q0z//qpI//2oRv/8pEL/+qE///mbO//1lzf/8ZM2/+mDIP/yzaj//Pj0//nw5//57+f/9efb//Xn2//26uD/9erg//bs4//KgkX/69K8//Df0P/u28v/
+6tK//+XLtP/p1MH/69bF/+3bzP/ZrIX/x3s7//Df0P/s2Mf/797Q/+zYyP/q08D/7dnJ/+XJsv/kxaz/xoJM/8B4Qv/evJ//vGwt/6Y3AP/GhVD/v28w/8Ny
+L//mxqj/03Qi/954H//nhSj/7osq//SRLv/3ljP/+Zs3//ueOv/8nzz//KE+//2kQvz9nzX++8F8xv3//wL99eor/LVe9/2wUv/8r1P//K1O//2qS//9qEj/
+/aZG//qjQv/4nT//9Zg5//GSNP/siiz/55FA/+asdv/lsIH/5biQ///////z5tv/2qmB/92yjf/ZqoD/xXIt/9ime//fu5z/3LST//Dg0///////5c24/9y4
+mf/hvqH/1Z9x/7lVAv/Jh03/06F4/7VcFP+vSgD/slEE/6pDAP/IiVX/2KqE/7JPAP/r1sP//////9mtiv/gvJ///////9uth//PkFz//////9+XV//dcxb/
+6Ycr/+6MLf/zkzL/95k2//qdOv/8oD7//KJA//2jQP/9pUL//aZE//2tUPf89Ocp/N+6d/2vUP/9tFv8/bFV//yuUv/9rU7//alK//ynSP/7pET/+KBA//aZ
+Ov/ylDf/7Ywt/+eQPf/47OD/+vPt//nz7P/+////+fTw//Pl2f/27OX/3rKL/8BYAf/Ng0X/69O//+3ay//49fL//v///+rWxf/r2Mj/6tbE/8ZzLv/BXgv/
+5MCd///////48+3/0JRi/7pjH//hvqL///////bt5f/AZx3/t1cI/9Wlff///////fz7/82MVf/ZqYD/+/j1//7+/v/mpGn/4ngY/+uKL//wjzH/9JY0//ia
+N//7nzz//aJA//2kQv/9pkT//ahI//6pS/39pkH/++G9Z/vht5z7uGH//bBV/P2yWP/9sVb//K5S//yrTf/8qEn/+6RG//mhQv/3mzz/9Zk8//CNLP/to1n/
+//////DRtP/ajUf/4qx7///////rzbH/2ppi/9eQU//KZQ3/5riQ///////jupX/1ppn/+7cyv//////4LaR/92qfP/QezH/0HIg/81xH//Yl1z/+O7l////
+///27uX//////+bCo//Kcif/xWQR/9WZZf/fuZr/+/f0//br4v/kwKL/6Mal/+3Ip////v3/6693/+d/Hf/ukDP/8pM0//aZN//5nTr//KI///ylQ//9p0b/
+/alK//2oR//8qkv8/MBr//zlu5385LfN/Nia//zDdv39sVb//K1S//yuVP/8rlL/+6lM//qmR//5okP/954+//WbPv/ylDT/759N//z8+//8/Pv/+O3h/+i+
+lv/8/f3/+fTv//Lfz//ksoX/0msO/+Wygf//////8N3N/+K8mf/nyKz//////+nPuf/mxab/14U4/9d6I//YfSn/0W4V/9N/Mv/48en//////9qcY//KZQ3/
+03Ui/9FvGP/ovpb/+Orc//3+///+////9uHM/+KcXf/ejkP//////++3gP/qhCH/8ZQ3//WYN//3nTv/+aFB//ulRP/8pkf//KZF//ynRv/8tV3/+86H/f3W
+k//83abN/N2qyvzZnf/93aT9/NGP//u8a//8rlP/+6lL//uoSv/6pkj/+qVG//ihQ//1nT//85o9//CUNv/wp17/8LR5/+65g//mmU//6apu/+2/kv/vx5//
+6Khp/95+JP/gj0L/7cKZ//LSs//wy6f/4Z9g/+/LqP/02L3/89W3/+COQP/egSn/3oQu/96GMv/Zdxz/5Kly//HWvP/ZgC//2nwm/9yAKv/dfyj/2Xce/9Rw
+FP/otYT/6baG/9pzE//igSX/5443/+6sav/ul0L/8JI1//OYO//2nD3/+J8+//qgQP/8oUD//KdH//u1Xv/7zIP//Nue//zYmv390o3//Nmdyvzcpsv815r/
+/dic/f3bov/83KL//NOR//vCdv/6s1z/+qhM//miQv/4nT3/9po7//OZOv/xlzr/75Ax/+yLK//piCf/6Yov/+eHKv/kgyX/44Ij/+WHK//njjf/5Yox/+KC
+Jf/gfyH/4H4h/+GDKf/ffyL/334g/+B+IP/jiC7/5Iox/+SIL//kiC//44gw/+CAJv/efSH/4YQr/+KFLv/khi7/5IYt/+OGLf/lhy//4oAi/+OAIf/oizP/
+6o0y/+yNL//thyX/8I4t//OTMv/1ljT/95s6//ekRv/5sFv/+8J3//vTk//83qb//d2l//zXmf/81ZX9/dOP//3Ym8v826XL/NaZ//3YnP3915r//Nea//3a
+n//93KP//Nqf//zTk//7yYH/+rxu//ixXP/2p1D/859E//KaP//xlzv/75M4/+yQNP/skDb/7JI5/+yUOv/slDr/7JM4/+yUOf/slTz/65U7/+uUO//qkjn/
+6pM7/+uTO//rkzv/6pE4/+mQN//qjzX/6o82/+qPNv/qkDj/6pE5/+uROP/rkTj/6o82/+mONP/tkDX/7Y4y/+mMMf/qjjT/7JE1/+6VOv/wmkH/8qNP//Sr
+Wv/3t2r/+cN8//vPj//72Z///OCr//zhrf/83af//dmf//3Xm//815n//dWW/f3Tkf/92JrL/Nuky/zWmf/815v9+9aa//zXm//815v//Neb//3Xnv/82Z//
+/Nui//zbov/82Z///NOW//zNi//7x4D/+r5z//q8bv/6umn/97Nh//OsWf/wpVD/7J5J/+qaRP/smkP/65hC/+qUPv/okDn/5442/+mQN//qkTf/6pA2/+mN
+NP/nijH/5Ycr/+KEJ//ggSb/3n4j/9x7If/beiD/23of/99/J//dgiz/zHot/+GYSP/7umn/971z//nGgf/6zo7/+9SZ//zao//83qn//eCt//3grf/936v/
+/Nyn//zao//82aH//Nmg//3Znv/815z//Nea//zWlv3905L//tiay/zaosv81pn/+9eb/fzXm//92Jz//dic//3YnP/92J3//did//3XnP/81pr//dSZ//zS
+lP/8z5D//s6M//7Piv/0unH/5p1Q/9yJOv/Xfi3/03Yk/9BvHf/PbRn/0G0Z/89sF//OaRX/zGYS/8tlEv/MaBb/zGsZ/85uHv/QdCf/0ngv/9N+Ov/Wh0f/
+1YtR/9mVYP/cnWz/3Z9x/9qVYP/Ncyz/z2gW/8VpHf+kURP/0o1G///Jfv/9x4H//cyK//3Qkf/805f//NWa//zXnv/92KD//dmg//zZof/92qL//Nmh//3Z
+of/92J///Ned//zXmv/81Zb9/dST//3Ym8v82qLL/Nea//zYnP382Jv//dic//3Xnf/92J3//die//3Ynv/8153//Ned//zVmv/90ZT//c6N//zKhv/llkf/
+1GkS/85hC//NZxb/zm0i/9F1LP/Ufjr/14ZH/9qNU//blV//3p5t/+CmfP/jr4r/57mY/+rBpP/uy7L/89bC//bg0f/14tb/8dzP///o2f/6597//PDr//30
+8P/98uv/99rE/9WFRf/adB7/yGsg/6JMDf/mo1f//8d7//vGf//9zIn//NGT//zVm//92KD//dmh//3Zof/82aH//Nmh//zZof/92aH//die//zYnf/815v/
+/NWX/f3UlP/92ZzL/Nmiy/zXmv/92Z39/Nic//zYnf/92J7//dif//3Yof/92J///Nee//zXnf/81Jj//NCS//3Skv/qnlD/2WsS/96RU//pu5r/8M63//PY
+x//24NP/+Ofd//rt5v/78Ov//PPw//318//99/b//fj3//34+P/8+Pj//Pf3//z19P//+/r/5NjS/3tTOv+0kXz/89G8//TWxf/15Nz/+Ozn//z08f/yy63/
+1HIh/9x8K/+vVhT/xXo1///Ie//8xHv//cuG//3QkP/91Zr//dif//3Zof/82aH//Nmh//zZof/82aH//dmh//3Yn//92J3//Neb//zWmP381Zb//Nqdy/zZ
+osv815z//die/f3Xnv/92J7//dif//3YoP/+2aH//dig//3Wm//81Jj//dKY//7Tlv/5xoP/5YAl/+uygf/8+Pn//fr8//v5+v/7+fn//Pf3//v29P/79fP/
++/Ty//r08v/69PH/+vPx//ry8P/68u//+vLu//nx7v/58e3//vXy/+rc1P+QcV3/m7G4/7rY6P/ixbL/9820//Te0f/46+T/+eHR/9qDPv/deib/vGMd/7Vk
+I//8wXP//cZ9//3Khf/9z4///dWZ//3Yn//92aP//dmj//3Zov/92qL//dqi//3aov/92aH//die//3YnP/815v9/NaY//3ansv82qPL/Nec//3Ynv392J7/
+/die//3YoP/92KD//dmi//3Ulv/83Kr/+9+2//zLiP/+1pz/9bVr/+mURf/79vT/+/j4//r29f/69/f/+vTz//r08v/69fX/+vTy//r08v/69PP/+vTz//rz
+8v/78/L/+vPy//rz8f/68/D/+vLv//vy7//26+b/2fT6/8n5//+45P3/pNn3/7rAv//2yKv/8tvO//fdzf/Zi03/23Yi/8dtI/+rVxf/87Zo///Jf//8yYT/
+/M+O//zUmP/92J///dqk//zZpP/82qT//Nqj//3aov/92qL//dqh//7Zn//92J7//Nic/f3Xmf/82p7L/Nqjy/3Xnf/81539/Ned//3Ynv/92J///dih//3X
+nv/826j//Pfu//38+//7263//tab//WzaP/vrG7//P3///z39v/66+H/+dnB//nbxP/41bz/+urg//v4+P/79vb/+/j4//v4+f/7+fn/+vj5//r4+v/6+Pn/
++vj4//r29//78/L/+O7p/+L1+v/S8v3/sen7/13K/v8yuPr/y72y//bMs//22MX/2pBZ/9FvHP/Pcyj/o04T/+inXv//yoD//MeB//zOjf/90pb//die//3a
+pP/926X//Nul//3Zo//92qL//dqi//zZof/92qL//dif//3Ynv392Jv//Nqey/zao8v9153//die/fzXnf/92J///dig//3Yof/92aL//Nmh//zt1P/88+P/
+/Naf//7ZoP/4vHT/8K1t//z8/v/8+vz/+dzI//rn2v/7+fn/+uvh//nbx//8+vz/+vHt//ns5v/56uH/+ebb//ji1f/44ND/+N3L//fax//31sD/+Ong//vx
+7f/N7/b/pe3+/0zW/f9Ezvz/Kbf+/3SIkf+7dET/sntV/7dwPf/CYxf/y28g/5JAAP/Qj0D//895//vHfv/8zIr//NKU//3Xnf/92qT//tym//3cpf/92qT/
+/dqj//3aov/92aL//tmg//3Yn//92Z39/dib//3boMv82qPL/did//3Ynv392J7//dig//7Zof/92aH//Nmj//3YoP/92qX//Nuo//3VmP/926T/+ceF/++m
+X//89/f//Pz+//ri0v/76+H//f////v08f/42cH//Pv8//jcyP/2y6//9s+1//fPtf/3z7b/99K7//jVv//32MT/+NrI//fr5P//8+//uOfx/2Hi//9n3Pr/
+QNv//2yJif+iSw7/m1Me/5tRG/+XUB3/n1Mb/8ZnKf+4XUP/24ly//yzmP/7wYP//c2H//zQkv/91Zr//Nqi//3bpv/93KX//dyl//zbo//926L//dqi//3Z
+of/+2Z///tmf/f3YnP/83KDL/Nmiy/3XnP/81579/dif//3YoP/92KD//dmh//3Zo//92qT//dqk//3Zo//92aT//dun//vSmP/xolb/+vDo//79///77OP/
++Na8//rh0P/63Mf/+t/M//z5+f/79PD/+/Lt//z08f/79vT//Pf2//v4+P/8+fn/+/j5//v5+v/69fX/+vHv//zv6v+J5Pj/duX8/0/d//+We1b/vFkW/7Zh
+JP+2XRz/rWEo/51XHP/Fakz//56+//+qyP/7q8//+7Wh//zMgv/8z5D//dSY//zZoP/93KX//N2m//zbpf/82qT//duk//3aov/92Z///dmf//7Zn/392Z3/
+/dygy/zZosv815z//die/f3YoP/92KH//dmh//3Zo//92qX//Nql//3bqP/926j//duo//zcqf/93Kf/8qVV//jn1v/9/f///fj5//z08f/87+n//O/p//v3
+9f/8+fn//Pf4//z4+P/8+Pj//Pj4//v49//8+Pf//Pj4//v49//7+Pj/+/j5//j3+P/+8+//2urs/3Tk/P9y5/7/Zb3L/6h8Tv+LeV//i5KM/8F0QP+nXiD/
+vWlB//uXrv/7qsH//LTO//y1sf/8yYD//c2O//zSlv/92J///dul//3bpf/926X//Nqk//zbo//92qL//dig//3Znv/92Z39/dmc//3cocv82aLL/did//3Y
+n/392aH//Nii//3ao//82qX//Nuo//3cqv/93Kr//d2r//3drf/93a3//uO1//SrXf/32r7//f////z5+P/649L/+uLR//nn2v/528X/+/Dq//z5+//8+fv/
+/Pj6//z49//79fP/+/Pw//vw6//67eb/+eri//nn3f/44tb/9uvk///x7P+o5/T/def+/2Hi//9J2f//N8P//zLD//+Sd2P/o1AR/8lyPv/6lKn//arE//y1
+0P/7t7v//MeC//zNi//80pT//ded//zZo//83KX//dyk//3bo//826P//Nqh//3ZoP/92Z3//dmd/f3YnP/826HL/Nqiy/3Ynv/92aH9/dmi//3Zo//92qT/
+/Nqn//3cqv/93az//d6t//3erv/937L//d+x//7ovv/2tWz/9cqi//7////79PD/+uLQ//nYvv/1n1f/+d3H//vr4v/8+fr/99nE//fSuf/30bj/9s61//bO
+s//2zbP/9s60//bOtf/20Lj/9s+3//fj1//78/L/8uzq/4Dm+/9/5vz/VNr9/0zS+v80vvz/PZnG/5JID//WdzT/85Cg//2pxP/8ts//+7vJ//zFhv/8zIn/
+/NCT//zVmf/92aD//Nyk//3cpP/926P//tqi//zaoP/92Z///did//3YnP392Jv//Nufy/zapMv92Z///dqi/f7ao//92qT//Num//3cqf/93az//d6v//3f
+sv/94LP//eK1//zhtf/968P/9sB+//O8h//+/////fn3//rk0v/2uYb/97mF//WTQP/62sH//f////rj1v/649b/+ufd//vq4v/77ef/+/Ds//vy8P/79PP/
++/b1//v39//79vb/+PLx///x7P/K6vD/duj+/3bi+/9R2/7/Ocj//z28/f+vhWT/zWkc//aToP/+rMf//brN//7Ft//8x4L//cuL//zPkf/81Jf//dig//3b
+o//83KP//Nqj//3aof/82p///dme//3Znf/92Z39/dic//3boMv826bL/Nmg//3ao/392qX//dum//3cqP/93az//d6v//3fsv/+4LT//eK4//3kuf/85Ln/
+/u7J///cpP/zsXD//f7+//39/v/64s//+eHN//vv5//4w5X/95E8//vp2//8/////fv9//77/v/9+/3//Pn9//z4/P/79/r//Pj5//z4+P/89/f/+/b1//r1
+9P/58vH///Hs/5nn9/906P//W9v8/3bQ6v/Swrv/8Mar/8l2MP+9aDb/omU6/8+pYv/wynb//MSB//zKiv/8z4///dSW//3Xnf/92qL//Nuj//3ao//926D/
+/Nqf//3Znf/92Zz//dmb/f3Zmv/925/L/Nuly/3Zov/92qT9/dul//3cp//93Kv//d6v//3fsv/94LT//eK4//3kvf/95b7//urD//vuyf/Gmmr/655T//75
+9v/9/f7//Pn4//zv5//77+b//Pv8//rn2P/77+b//Pv7//z4+P/9+Pj//Pf3///9+P///Pj///74//33+P/89/j//Pf3//z39v/89/T/+vXz//7z8P/n7+3/
+lOHv/8zl6P/849j//dq+/9O7yv+zgZL/rpkw/7HPaf+84HP/ut90/+rJe//+yYn/+86O//3Tlf/915v//dqh//3cov/926H//duf//3Znv/92Z3//dia//3Y
+mv3815j//Nqby/zbpsv92aL//dum/f3bp//93Kn//d2s//3esP/84LT//eK5//3jvP/95sD//OjD//3wy/+relD/eTIE/+KRQ//98OP//f7///36+v/9/f//
+/P3///z6+v/8/v///Pz+//z5+f/8+vr//Pn6///+/P/W0Pv/sqn6/8zF+P/9+vn//Pf4//r09f/++ff/9/T8/+Xf/f/g2fn/7+Xz///p4P//+PD/+fHt/9LG
+6f+glfX/mYTr/7Ksb/+/4Xb/xuiC/7/qff/c0Xj//8eI//zPj//905T//deb//3aoP/93KD//duf//7anv/92Z3//Nmc//zXmf/82Jn9/NeX//zam8v83KfL
+/dqk//3cpv383Kf//t2r//3erv/937L//OG2//ziu//95L//++XA///20v/QqoP/iz8M/41JHP/QfC3//eXM//3////9+vn//fv6///9+v/+/Pr//Pr4//r3
+9//69/f/+PX2//79+v/SzOb/kIPy/6id//+ckf//zsf4////+v//////+vXy/9nN6P/Wzfr/4t7//93X///47uz/4Nnv/8DA//+yrf7/rKb+/6OV+f+yoWj/
+u9tv/8Tlf//A6nz/1tZ6///HiP/8zo///dKU//zXmv/92p7//Nqf//zanv/92p7//dmc//3Zmv/82Jj//NiY/f3Wlv/92pvL/Nuny/zao//926X9/dyo//3d
+rP/937H//eC1//3iuv/8473//ObC//zoxP/98c//rHFE/5xOGP+eXzL/35pW//nSqv/9/////fr4//z6+//x7fz/7en6//r4/P//////////////////////
+mo7A/0Qvl/9qWrv/W0qz/2xesv/49PL/vJ2M/6eAav+uhXP/o3ps/6yLk//l3fb///n0/+jh8f+/vvz/vb39/7Sz+v/Ij4//xZo7/7jZd//E437/wep//87d
+fP/+yIr//M6P//3Sk//915n//dqe//zbn//82p7//dqe//3Zm//92Jr//diY//3Xlv391pX//NmZy/zcp8v82qP//dul/f3cqP/93q7//N+y//zhtv/84rr/
+/eXA//zmw///8tD/+ezO/6ViMf+gUBb/yqJ+//7VoP/yuoX//v////76+P/q5f3/3db9/+Hc///i2/f/zbaq/7uci/+7nY3/2sm+/7232P9tXqT/mpC8/6GX
+wf+wpsn/pHxm/8KmmP/07ev////////9+v/JrZv/qoVv//n19P/+9/H/7ujy/9/Z8f/TmXn/4HQb/8mdSP+85H//zfGI/8jvhP/c3Yn//smM//zPkP/905T/
+/deX//3anP/925///Nqe//3Znf/82Zr//diY//3Xl//91pT9/dWT//3YmMv83KjL/Nqk//3bpv393Kj//d6t//3fsv/84bf//eO9//zlwv/+7Mr/9ubG/7R+
+Uv+XUR//nk8X/9Oyk///5b3/8rBw//3////++/r/5+L7/+Le///Uxt3/nnJh/7+ikf/cysH/4tLJ/8Gikf+yjnj//vz3////////////yq6a/8Knmf//////
+/////9K/tf/NuK7//////8KklP/Gq5z///////r08P//9O3/46Jv/915J//QiDf/qoo9/6eMUP/hzY///8yL//3Njv/80ZP//dSW//zXl//92pv//dyd//3b
+nP/92pv//diZ//3Xl//91pX//daS/f3Ukv/915bL/Nypy/3bpf/93Kf9/d2p//7frv/94LP//OG3//3jvv/75cL///fZ/8ygd/+TQwz/pl4n/5VOG/+kYjH/
+7M2n//ezbP/7+Pb//vz8//v4+//v7Pf/onhn/+PUyv///////////9/Qyv/Uxbz/zLSn/7eWhP///////vv//6uGc//17u3/3tDI/5lwWv+SZ1D/39LL//37
++v/u497/r4p0//77+//59PP//Pf3/+izi//feSH/xodR/2Kgv/9Ztdf/W8/y/6TMxP//z4z/+tKW//zWl//92Zr//duc//3bnP/92pv//dmb//zYmP/915b/
+/daT//3Wkv391JL//deXy/zcqMv926X//Nyn/f3cqf/93q7//d+z//3huP/85L7//OXD///32//PnW//tGEh/8V3OP+2ai7/lEkS/9GjeP/6t2//+ezh//z8
+////////3cvB/7mYhf//////+fTz//z7+/+MW0L/ZysK/+fe2f+xjXn/5NbP//Dl4v+ec1n//vv6/8y2qv+FUzb/mnBZ/8mzpv/9+vr/8unl/66Icf/9+fn/
++/X0//35+f/svpz/3nki/82VYf9p0f//Y+L//1vg//9v1vH/+c+V//7Ul//815n//dqb//3bnP/825v//dma//zYmP/815b//NaU//3Wkv/91ZH9/dSR//zY
+mMv83anL/dul//zdp/393an//d6u//3gs//84bj//eS+//zlw//+79L/8tu5/8N2OP++aSf/vnAy/6BUHP/ewqX/+rlz//fgyv/9/v///////8+4q//IrqD/
+/f38//r19f/+/f7/lmtU/2AgAP/Nua//xquc/5hpTv+zj3r/nXJZ/93Nxf///////vv7/9fFvP/HrqH//////9O8sf+3loP///////nz8f/8+fn/8Mmu/9x6
+KP/Tj1L/dMTq/2Xa/f9n3v7/b9v3/+3Uof//2Jj//Nqb//7bnP/93Jz//dua//3Zmf/82Jf//NaV//3VlP/91ZL//tSR/f7UkP/92JfL/N6qy/7cpv/93an9
+/d6r//3fsP/84LT//OK5//3kv//858X//OjK///02v/z38H/2ad5/65hJf+4ekj////y//a4df/31bP//f/////////j1c7/tJJ////////48fH//fz7/9PB
+uP+NYUn/8+3s/7COev/n2tb//////+/m4/+jemL/5NjS/////////////////97Oxv+eclr/7eTh//z5+P/69PL//Pn5//XVv//cfjD/2ItJ/33C4P9q3P3/
+buD7/2zf/v/e2bD//9uZ//vcnv/93Z7//dyd//7amv/92Zn//deX//3Wlf/91ZP//dSR//3Vkf3+1JD//diXy/zeq8v93ab//d2p/f3erP/937D//eG1//3j
+vP/85cL//efF//3qzP/87NP///jl//ry3v+2bTT/vHhC//z67f/5xIr/9saX//7////8+ff//v79/7OPev/UwLX//////////////////////9C6r/+siHX/
+//7///v19f///v//6dzV/66Hcv+1k4H/uZqJ/6uHc/+qg27/6d7Z///8/P/59PL/+vTz//v4+P/3387/3YM5/9+JPv+DwNn/aOf//2vn//9r5P//3t21///e
+nP/73qH//d6f//3cnf/92pr//dmZ//3Xlv/81pX//NWU//3Ukv/91ZL9/dWS//zYl8v83qrL/d2m//3dqf3+3q3//d+y//3ht//95L7//efF//3x1//89eH/
+/PTg//304v/57dj/vHE3/7drMP/59OT/+9Ge//W5fv/+/////Pn4//38/P/28e//s454/72ejP/Yxrv/1cG2/7KQff+jfWn/9e/t//35+v/89/j/+/b3///+
+////+/z/59nT/+XWzv/s4Nr/+/f2///8/f/58vL/+/X0//rz8f/69vX/+ebb/9+KRv/ghDT/mba3/4TJ0P+i2NL/yujQ//zgpP/836T//N2e//3cnf/925z/
+/dqa//zYmP/81pX//NaV//zVlf/81ZT//NSU/f3Uk//92JjL/N+sy/zcp//93qn9/d6t//3gsv/84rj//eXA//zpyf/70aL/+6ZY//ifTf/89OL//vvu/9iq
+gf/SoXb//frt//vasP/0r2v//f39//78/P/9+vr///7+///////cyb//xamZ/8qvoP/h0cn////////7/P/89/j//Pf4//z3+P/69PT//fv8/+PW0P+4nI3/
+poNx/9G9tP/9+/r/+fLv//vz8f/78u//+/Ty//vr4v/ej1H/3n0p/9J9Mv+xUw7/6bJx///ssP/84Kf//dyb//vktf/93aL//diV//zZmv/82Jj//deW//zW
+lf/81pX//dWU//zVlP381JP//Nmay/zfrMv93af//d6q/f3frv/94bP//OO4//3nwv/75sT/+ZM5//qYQf/706n//PTj//315f///fD///rq//714//848H/
+9Kpe//z17//+/f///fr6//z6+f/7+fn///////39/v/QvrT/w6yg/8OroP/++/v/+vTy//z29f/8+Pf//Pf2//z49//07er/0r2z/9/Szf/9+Pf/+vPw//vz
+8P/78/D/+/Lu//vz8P/87uj/4ZZc/+J+KP/ObyH/vmso//bdq//85rP//OGo//zmuf/9/Pf//PPh//zcn//92pn//dia//zXl//915f//daV//3Wlf/81pX9
+/NWU//zZmsv84KzL/d6n//3frP39367//eGz//3juP/85L///erJ//zoyf/9/fH/++jO//mOMf/74cP//PTj//zv2v/98Nz//OrP//SpW//66dj//v////36
++f/8+vr//fv7//z5+f/48/H/y7Wp/76klv/t5OH///3////////+/P7/+/X0//v29f/69PP//fj2///6+P/rzrr/8uPa//318//68Oz/+/Ht//rx7f/68e3/
+/PDr/+KYXv/eeCH/0oM//+zImP/+7MD//OOz//3irf/85rn//fr0//zy2//83aP//Nqc//3Zm//815r/+9eX//zXlv/81pb//NaW/f3Wlf/92pzL/OCsy/3e
+p//+36v9/d+t//3hsv/94rb//eS+//znxf/98df/++K///qEHP/6qF3/+/Le//iUPv/72LL//fPf//3t1f/2rWL/+Ni5//7//v/8+Pf//f3+//j09P/59fT/
+//z9//////////////////Hh1f/ao3f/6Mu2//339v/78+//+/Hu//35+v/jrIL/3XQc/8yBRf/z5d//++/q//ru6f/77uj//PTz//jr4//egDL/7KVg//Lj
+wv//9NH//+3G//zluv/85bX//eCn//zluP/836f//dud//3boP/92p7//dma//zXl//915f//deX//3Xl/391pb//dqdy/zgrcv93ab//d6r/f3frf/94LH/
+/eG0//3kvP/85sL//e7S//vXrP/5qV3//Pfk//vbtv/5gRv/+9+8//3w2f/979j/+Lt5//bBjf/9/////fv6//bq4//dklP/0oZJ/+7d0//89fL/+e/q//z5
++v/orH//74Ut/856Nf/v39b//fLt//vu6P/69PP/9buO//2eTf/bhD//7tfM//718//78/T//Pj6//r18v/npGr/6YYu/9Oldv+jXyz/rHFB/+zWtP/878z/
+/Oa9//zktv/84Kz//eCq//3dpv/926H//dqf//3Ym//815j//NeY//3Xl//915f9/NaV//zbnsv84K7K/d6n//3eqv3+36v//eCv//3hs//947r//ebB//3o
+xf/97dD//fLb//334v/7xo7/+Y8w//zt0f/97ND//uzT//vWqf/1p1n/+vPq///////12MT/+ptO/+F+LP/cspb///j3//vw7P/8+fz/+82p//6kWP/jk1T/
+9OHa//74+f/89vb//Pz///zXuf/8qWL/65hV/+rFrv/z2ML/9dS3//HAlf/plUn/6os1//PMnf/DdDj/s1QP/55DA/+5hlv///nd//rpyP/85r///OS3//3h
+sf/93qr//dyl//3aof/92Jz//NeZ//zXmP/915f//daY/f3Wlv/83KDK/OKxzf3epv/93qn9/d6q//3frf/94bL//OO3//3lvP/95sH//OfF//3ox//9687/
+/efG//veuP/97NH//enK//3oyf/9687/97l2//Sxbv/68OT//O/l//2xcf/ulUz/7cev//nu6P/57OP/+Ovh//jPrf/9tHX/6phV/92lfP/uvJD/9L2L/+6o
+av/tpGP//8aT/+uRSP/JbCD/4oQx/+uQO//xolX/9byA//zmxv/76M3/rY9s/6ehjv+Ntbz/QLPm/8jm6P//89X//OvM//3nwf/847f//d+w//3cqf/926P/
+/dme//3Ymv/81pj//daX//3Xl/3815b//d2lzfzluJz93qX//N6o/P3eqP/936z//eCv//3hs//847f//eS8//3mwP/958P//efE//3qyf/97M3//efG//3n
+x//858f//enL//znxv/4u3r/9aVY//Osa//8wIv/9KFd/9J7Nv/klU7/86Va/++ZSP/uoFf//9Cn/+yWT//MdCf/2Xgk/+WINv/1t3X/9b2E//zWs//3qmv/
+2o1L/8FlHv/WgTz//evN//3x1//+79b/9O/d/z7H//9m2P//mOf//0DF//8qu///kdrx//3y2f/87M3//ObA//vhtf/83q3//Nym//zZoP/915z//dib//zX
+mf/815n8/NaW//3grZz86sd2/d6k//3fqPz93qn//t+r//3frf/94K///eKz//zjtv/95Lv//eS9//3kv//+5sL//ebB//3mwv/95cL//ebE//3mxv/96cv/
+/ezP//zbsv/5w4n/+9Kq//iwdf/ej0n/znky/9N0J//1ypr/+9y0//zbu//5tX3/249O/7tdGP/ajU3///PZ//7rzP/627r//dCp/+SIQf/LZRj/7LB6///v
+1P/66M3///PZ/4za8/8swv7/hdn5/8Xs+f+b4fr/atD8/yC5//+t3+3///LW//3qyv/+5b3//OG0//3erP/82qT//die//zXm//815n//Nia/P3Wlf/85r52
+/fLdOP3epf3936n+/d6p//7fqv/+4Kz//eCt//3hsP/84bP//OK2//3juP/95Lr//eS8//3lvf/95b7//eXA//3lwv/958T//efF//3oyP/97ND//+/T//vf
+vv/90az/6ZRQ/8JiG//XhEH//OrM//7rzf/7377//Na1/+yRS//aeS7/9Mmc//7szf/85sT//OK+//rauP/7vIb/9bZ9//znx//868///+7V/+zv5P9Ezf3/
+Zdj9/67p+/+X4/z/k+H7/4fd/P8qvv//Ycv5//713//x7Nb/9+jK//7lvP/94LL//Nyo//3aof/92Jz//dia//3YnP791pf8/fDYN/769Qf94rDT/d6m/v3f
+qP3+4Kn//d+q//3grf/+4K///uCv//3hsv/94rT//eK1//3jt//947j//eS6//3kvP/95L7//ebB//3nxP/858b//ejH//3pyv/858b/+9/A//q3gf/umVT/
+9tKo//7tz//86Mj//efH//veu//8zJ//+9Kl//3qyv/95sT//ebD//3nxP/85cH//OXD//3rzf/96Mj/++nN///w1//f7uj/T9X+/1rb/f+Q5/z/Z9v9/1HU
+/f9L0P3/N8b//1rK+v/x8uX/btD0/0vF9/+Z09///+S0//rdrP/82qT//dmf//3Ynfz915r+/Nykx/369AP+/v8A/OzMXf3co//936n8/d+o//7fqf/936r/
+/eCs//3grf/94K7//eCv//3gsP/84rP//eG1//3itf/947f//OO5//3kvP/+5cD//ebC//znxf/86Mf//erL//3ox//84r///ejH//3szv/858b//ejG//3n
+xv/958X//OnH//3ox//848D//eXB//3lwP/95L///eXA//zlwP/95L///ebE//zoy//+7dT/9/Li/2ve+/+s7/3/geb9/1nc/f9Z2f7/VdX9/zPH//+J2fb/
+//jh/+rr2v/c5NX/5uPJ//3itv/83az//Nqk//3Zn//92Z/8/daW//zpxl7+/v8A/f39Av358gb84Kza/t+o//3gqf3936j//d+p//7fqv/94Kv//N+r//zg
+rP/94K7//uGw//3hsv/94bP//eGz//3htP/947f//eS7//3kvf/95sH//ebD//3nxf/96Mb//erI//3ox//85sT//efE//3mw//85sL//eXB//3kv//8473/
+/eO9//3kvf/947v//eS7//3jvP/847v//eS+//3lwf/858b/++rP///w2P/A6+z/iej+/9j4/f+M6P3/Vdr+/0PR//9Z0vz/5fHs/+Tv4///8dH//+rG///l
+u//84LT//d2r//zapP/92aD9/dmd//zbodr9+fEG/fz8Av39+gP+/v8A/PDXRPzdo/7+4Kv7/d+p/v3eqf/93qn//d+q//3gqv/94Kv//eCt//3grf/94K7/
+/eCw//3gsf/94LL//OK0//3jt//95Ln//eW9//3lv//95sH//ebC//3mwv/95sL//ebC//3lwf/95cD//OW///3kvf/95Lv//eO6//zjuv/947n//eK3//zj
+t//94rf//OK3//3juf/847z//OTA//zox//76tD///Ha/8ft6/+R6Pn/fOT8/2rd/P+S4vb/7/Tq//f04/9azvn/oNnk//vow//64rr//N+x//3dqf/92qP+
+/dqj+/3Ymv787tRE/f7/AP37+QP9/fsA/vz7BP7+/gD76saA/d2k//7grPn+4Kn+/eCq//7fqv/+36r//t+q//3fq//94Kz//N+s//zfrf/+36///uCw//3h
+s//94rT//eO1//3kuf/95Lv//eS8//3lvv/95b7//eS+//3kvP/95Lv//eS7//zjuv/847n//OO3//3it//84rf//eK2//3itP/94bT//eCz//3gs//94bT/
+/OK3//3juv/95cH//OfH//vqzv//79b//vHe/+7w4//69eH/xObs/7vj6v//9Nb/4OjY/1rJ9f/Y4M3//+S1//ver//93Kf+/Nul+v3Ym//858CA/f3+AP37
++gT9+/oA/f38APz9+wD9/fwD/f37AfvpwZr83qL//OGr/Pzgq/394ar//eCq//3fqv/84Kr//eCq//7grf/+4a7//eCu//3frv/94bH//eGy//zis//94rT/
+/OO2//zkuP/847j//eS5//3kuf/95Lj//OO4//zjt//947b//OK1//zitf/84rT//eGz//3hsv/94bL//eCy//7gsf/937D//d+w//7gsv/94bT//eO5//3k
+vf/95sL/++fI//zqzf/969H///DQ/6jc5v970+///+7J///pxv/+58P/+uO9//zhs//83az9/Nyn/PzYnP/85bua/fz7Af37+wP9+/oA/fv6AP3+/AD8/fsA
+/fz6Af78/AH9/fsA/OzJf/zepf/836j//OGs/P3hq/394av//eGr//3hq//+4a3//uGt//3grf/94K7//uGu//3hsP/94bL//eKy//3is//94rT//eO1//zi
+tf/84rX//eK0//zitP/84rT//eK0//3itP/84rP//eGy//3hsv/94rD//eGv//7frv/9367//d+t//3frf/9367//d+v//3gsv/94bX//OK4//3jvP/95L//
+++XC//3oxf/l5c7/x9/W//7nwf/65L7//eK4/v3gtP3937D8/dyn//zaoP/86cZw/fz7AP38+wL9+/oB/fv6AP37+gD9/vwA/f37AP39+wD9/PoB/vz7Av7+
+/wD8899I/OSz1f3fpf/936j//eGr//7irPz94az8/eCu/f3grv3+4a79/uGu/f7hrv394q/9/eKw/f3isP394rD9/eKx/f3isv394rL9/eKz/f3is/394rP9
+/eKy/f3isv394rL9/eKx/f3isf394rH9/eGw/f7hr/394K79/eCt/f7frf3+36z9/t+t/f3frf393679/d+w/f3fsP394LL9/OC0/f3htv384rn9/+S6/f/l
+uf384rn8/eG1/P3fr//93ar//duk//zhsNX88t1I/f7/AP37+wL9+/oB/fv6AP37+gD9+/oA/f39AP3+/AD8/fsA/f37AP78+wD+/PoE/v7/AP379wb98ddg
+/Oa5zvzhq/794Kj//eCo//zhqv/94az//uCs//7gq//+4Kv//eGt//3hrP/94a3//eGt//3hrf/94a3//eGu//3hrv/94a7//uKv//3irv/94a3//OCs//zg
+rP/84K3//OGt//7hrf/+36z//d+q//3eqv/93qr//d6q//7eqf/+3qr//t6p//3dqP/93aj//t6p//3dqf/93ar//d6t//verv/73q3//d6r//3cp//83an3
+/OO3wv3w12D9+/cG/v3/AP37+QP9+/oA/vz7AP78+wD9+/oA/vz7AP39/QD9/f0A/f78AP39+wD+/PsA/vz7AP37+QP9+/sA/v7/AP79+wP9+Oo5/fHWd/3s
+xpn86r/K/ei9yv3ovMv96LvL/ei7y/3ovMv96b3L/ei9y/3pvcv96L3L/ei9y/3ovcv86L3L/ei+y/3pvsv96b7L/ei8y/3ovMv957zL/ei8y/3ovcv96L3L
+/ee8y/3nu8v957vL/ee6y/3nusv95rrL/ea5y/3musv95bjL/eW3y/3muMv95bjL/eW4y/3lucv95brK/ee+yv3pxZj97tN3/fboLf78+wD+/v8A/vz6AP77
+9wP++/oA/vz7AP78+wD+/PsA/vz7AP78+wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==
+'@
+# >>> ICO_B64 END
+  $script:IconBmp = $null
+  $script:IconStream = $null
+  try {
+    $iconBytes = [Convert]::FromBase64String(($script:IconBase64 -replace '\s', ''))
+    $script:IconStream = New-Object System.IO.MemoryStream
+    $script:IconStream.Write($iconBytes, 0, $iconBytes.Length)
+    $script:IconStream.Position = 0
+    $script:IconBmp = New-Object System.Drawing.Bitmap -ArgumentList $script:IconStream
+    Write-Log ('위젯 아이콘 이미지 로드: ' + $script:IconBmp.Width + 'x' + $script:IconBmp.Height)
+  } catch {
+    $script:IconBmp = $null
+    Write-Log ('위젯 아이콘 이미지 로드 실패(직접 그리기로 계속): ' + $_.Exception.Message)
+  }
+
+  # ── 설치한 앱처럼: .bat 복사본 · toktok.ico · 바탕화면 '똑똑수첩' 바로가기 · 시작프로그램 ──
+  #   저장해 둔 설정(항상 위 · 시작 시 자동 실행)을 먼저 읽어 옵니다 — 시작프로그램 처리에 필요합니다
+  #   (파일이 없으면 기본값: 앱 창 꺼짐 · 아이콘 켜짐 · 시작 시 자동 실행 켜짐)
+  Load-State
+  # 저장해 둔 계산기 창 마지막 자리·크기(v72) — 다음에 창을 열 때 그 자리로 뜨게 합니다
+  $script:winPos = Read-WinPos
+
+  #   처음 실행했거나, 아이콘·바로가기가 지워졌거나, .bat 이 새 버전일 때 만들어 둡니다.
+  #   바탕화면 바로가기는 유저가 고릅니다(v63) — 저장된 선택이 없으면 여기서 한 번만 묻습니다.
+  $script:shortcutReady = $false
+  $script:startupReady = $false
+  try {
+    # v74 — .bat 이 있으면 사본을 최신으로 맞추고, 이 스크립트(mini.ps1)도 만들어 둡니다.
+    #  바로가기는 이 mini.ps1 사본을 직접 실행합니다.
+    [void](Update-BatCopy)
+    if (Ensure-SelfCopy) {
+      [void](Ensure-AppIcon)
+      Initialize-DesktopShortcutChoice
+      if ($script:desktopShortcut) {
+        $script:shortcutReady = [bool](Update-DesktopShortcut)
+      } else {
+        # 만들지 않기로 고른 선택 — 재시도 타이머도 돌지 않게 '준비됨'으로 둡니다
+        $script:shortcutReady = $true
+        Write-Log '바탕화면 바로가기는 유저가 꺼서 건너뜁니다'
+      }
+      # Windows 시작프로그램(Startup\똑똑수첩.lnk) — "시작 시 자동 실행" 이 켜져 있을 때만
+      if ($script:autoStart) { $script:startupReady = [bool](Write-StartupShortcut) }
+      else { $script:startupReady = [bool](Remove-StartupShortcut) }
+    }
+  } catch { Write-Log ('앱 바로가기 준비 오류: ' + $_.Exception.Message) }
+  if (-not $script:shortcutReady -or ($script:autoStart -and -not $script:startupReady)) {
+    # cmd 가 .bat 을 읽던 손을 떼고 나면(보통 1초 안) 다시 한 번 시도합니다
+    try {
+      $script:shortcutTimer = New-Object System.Windows.Forms.Timer
+      $script:shortcutTimer.Interval = 3000
+      $script:shortcutTimer.Add_Tick({
+          $script:shortcutTimer.Stop()
+          try {
+            [void](Update-BatCopy)
+            if (Ensure-SelfCopy) {
+              [void](Ensure-AppIcon)
+              if ($script:desktopShortcut) { [void](Update-DesktopShortcut) }
+              if ($script:autoStart) { [void](Write-StartupShortcut) } else { [void](Remove-StartupShortcut) }
+            }
+          } catch { Write-Log ('바로가기 재시도 오류: ' + $_.Exception.Message) }
+        })
+      $script:shortcutTimer.Start()
+      Write-Log '바로가기를 3초 뒤 한 번 더 시도합니다'
+    } catch { Write-Log ('바로가기 재시도 타이머 준비 실패: ' + $_.Exception.Message) }
+  }
+
+  # ── 아이콘(윈도우) ─────────────────────────────────────────────
+
+  $note = New-Object System.Windows.Forms.Form
+  $note.Text = $AppTitle
+  $note.FormBorderStyle = 'None'
+  $note.StartPosition = 'Manual'
+  $note.ShowInTaskbar = $false
+  $note.TopMost = [bool]$script:topMostIcon
+  $note.MinimizeBox = $false
+  $note.MaximizeBox = $false
+  $note.AutoScaleMode = 'None'
+  $note.BackColor = $script:badgeLight
+  $note.ClientSize = New-Object System.Drawing.Size($IconSize, $IconSize)
+  $note.Location = Get-StartPos
+  $note.Cursor = [System.Windows.Forms.Cursors]::Hand
+  $script:note = $note
+
+  # ── 위젯 툴팁: 아이콘 위에 마우스를 올리면 이름이 뜹니다 ──────────
+  try {
+    $script:tips = New-Object System.Windows.Forms.ToolTip
+    $script:tips.SetToolTip($note, '똑똑수첩 · 더블클릭하면 앱 창')
+  } catch { Write-Log ('툴팁 준비 실패: ' + $_.Exception.Message) }
+
+  # 창 핸들을 먼저 만들어 '실제' 클라이언트 크기를 확인합니다.
+  # (Windows 배율에 따라 WinForms 가 크기를 한 번 더 키우는 경우가 있어,
+  #  계산한 64×배율 값과 다르면 실제 값을 아이콘 크기로 다시 맞춥니다 → 그림이 잘리지 않음)
+  try { $null = $note.Handle } catch { }
+  try {
+    if ($note.ClientSize.Width -ne $IconSize -or $note.ClientSize.Height -ne $IconSize) {
+      Write-Log ('아이콘 크기 보정: ' + $note.ClientSize.Width + '×' + $note.ClientSize.Height + ' → ' + $IconSize + '×' + $IconSize)
+      $note.ClientSize = New-Object System.Drawing.Size($IconSize, $IconSize)
+    }
+  } catch { }
+
+  Set-IconShape
+  $note.Add_SizeChanged({ Set-IconShape })
+
+  # 다시 그릴 때 깜빡이지 않게 (protected 속성이라 리플렉션으로 켭니다)
+  try {
+    $pi = $note.GetType().GetProperty('DoubleBuffered', [System.Reflection.BindingFlags]'NonPublic,Instance')
+    if ($null -ne $pi) { $pi.SetValue($note, $true) }
+  } catch { }
+
+  # ── 그림: 연한 스카이 둥근 사각 배지 + 삼성 블루 입체 '똑똑수첩' 캐릭터 ──
+  #   · 그림 좌표는 64×64 '디자인 좌표계' 하나만 씁니다.
+  #   · Windows 화면 배율(DPI 100/125/150/200%)은 ScaleTransform 한 번으로만 반영하고,
+  #     배율은 '실제 창 크기'에서 다시 계산해 정사각으로 가운데 맞춥니다.
+  #     → 어떤 배율에서도 파란 똑똑수첩 캐릭터가 둥근 사각형 안에 선명하게 꽉 차게 그려집니다.
+  $note.Add_Paint({
+      param($s, $e)
+      $g = $e.Graphics
+      try { $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias } catch { }
+      try { $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality } catch { }
+      $w = [double]$s.ClientSize.Width
+      $h = [double]$s.ClientSize.Height
+      if ($w -lt 8 -or $h -lt 8) { return }
+
+      # 창 실제 크기 → 디자인 배율 (정사각·가운데 정렬이라 잘리거나 한쪽만 커지지 않습니다)
+      $side = [Math]::Min($w, $h)
+      $k = $side / [double]$script:DesignSize
+      if ($k -le 0) { return }
+      $ox = ($w - $side) / 2.0
+      $oy = ($h - $side) / 2.0
+
+      # ── 새 똑똑수첩 아이콘: 내장 PNG 를 창 크기(DPI 배율)에 맞춰 고해상도 보간으로 그립니다 ──
+      #   · HighQualityBicubic 이라 100/125/150/200% 어느 배율에서도 선명합니다.
+      #   · 그림을 못 그리면(예외) 예전 GDI+ 직접 그리기로 넘어갑니다 — 위젯은 절대 멈추지 않습니다.
+      if ($null -ne $script:IconBmp) {
+        $imgOk = $false
+        try {
+          $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+          $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+          $g.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
+          $dst = New-Object System.Drawing.RectangleF([single]$ox, [single]$oy, [single]$side, [single]$side)
+          $g.DrawImage($script:IconBmp, $dst)
+          $imgOk = $true
+        } catch {
+          Write-Log ('아이콘 이미지 그리기 실패(직접 그리기로 계속): ' + $_.Exception.Message)
+        }
+        if ($imgOk) { return }
+      }
+
+      # ① 배지 바탕 — 연한 스카이 그라데이션(창 전체 실제 픽셀). 실패하면 연한 스카이 단색
+      $bgPath = $null; $bgBrush = $null
+      try {
+        $bgPath = New-RoundPath 0 0 $w $h ([double]$script:DesignRadius * $k)
+        $bgBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush -ArgumentList (New-Object System.Drawing.Rectangle(0, 0, [int][Math]::Ceiling($w), [int][Math]::Ceiling($h))), $script:badgeLight, $script:badgeDeep, ([single]45)
+        $g.FillPath($bgBrush, $bgPath)
+      } catch {
+        Write-Log ('배지 배경 그리기 실패(단색으로 계속): ' + $_.Exception.Message)
+        try { $g.Clear($script:badgeLight) } catch { }
+      } finally {
+        foreach ($o in @($bgBrush, $bgPath)) { if ($null -ne $o) { try { $o.Dispose() } catch { } } }
+      }
+
+      # ②~④ 은 64×64 디자인 좌표계에서 그립니다 (배율·위치는 변환 행렬 하나로만 처리)
+      $gs = $null
+      $outer = $null
+      try {
+        $gs = $g.Save()
+        $g.TranslateTransform([single]$ox, [single]$oy)
+        $g.ScaleTransform([single]$k, [single]$k)
+
+        $w = [double]$script:DesignSize
+        $h = [double]$script:DesignSize
+        $u = 1.0                          # 디자인 좌표계에서는 64 기준 단위 = 1
+        $rad = [double]$script:DesignRadius
+        $outer = New-RoundPath 0 0 $w $h $rad
+
+        # ② 얇은 흰 테두리 + 안쪽 삼성 블루 헤어라인
+        $rim = $null; $rimPen = $null; $hair = $null; $hairPen = $null
+        try {
+          $rimW = [Math]::Max(1.0, [Math]::Round(1.25 * $u, 1))
+          $rim = New-RoundPath ($rimW / 2.0) ($rimW / 2.0) ($w - $rimW) ($h - $rimW) ([Math]::Max(1.0, $rad - $rimW / 2.0))
+          $rimPen = New-Object System.Drawing.Pen -ArgumentList $script:rimWhite, ([single]$rimW)
+          $g.DrawPath($rimPen, $rim)
+
+          $hin = [Math]::Max(1.6 * $u, $rimW + 0.7 * $u)
+          $hair = New-RoundPath $hin $hin ($w - 2.0 * $hin) ($h - 2.0 * $hin) ([Math]::Max(1.0, $rad - $hin))
+          $hairPen = New-Object System.Drawing.Pen -ArgumentList $script:hairBlue, ([single][Math]::Max(0.6, 0.7 * $u))
+          $g.DrawPath($hairPen, $hair)
+        } catch {
+          Write-Log ('테두리 그리기 실패: ' + $_.Exception.Message)
+        } finally {
+          foreach ($o in @($rim, $rimPen, $hair, $hairPen)) {
+            if ($null -ne $o) { try { $o.Dispose() } catch { } }
+          }
+        }
+
+        # ③ 몸통 — 삼성 블루 45° 입체 그라데이션 원 (반지름 26.8 → 지름 53.6 ≈ 배지의 84%)
+        $bcx = 32.0; $bcy = 32.0; $br = 26.8
+        $body = $null; $bodyBrush = $null
+        try {
+          $body = New-Object System.Drawing.Drawing2D.GraphicsPath
+          $body.AddEllipse([single]($bcx - $br), [single]($bcy - $br), [single](2.0 * $br), [single](2.0 * $br))
+          $bodyBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush -ArgumentList (New-Object System.Drawing.Rectangle([int][Math]::Floor($bcx - $br), [int][Math]::Floor($bcy - $br), [int][Math]::Ceiling(2.0 * $br) + 1, [int][Math]::Ceiling(2.0 * $br) + 1)), $script:bodyLight, $script:bodyDeep, ([single]45)
+          $g.FillPath($bodyBrush, $body)
+
+          # ③-1 원 안에서만: 위쪽 유리 광택 + 아래쪽 깊이감 → 둥근 입체감
+          $g.SetClip($body)
+          $glossBrush = $null; $deepBrush = $null
+          try {
+            $gloss = New-Object System.Drawing.Rectangle -ArgumentList @(0, [int][Math]::Floor($bcy - $br * 1.12), [int][Math]::Ceiling($w), [int][Math]::Ceiling($br * 1.22))
+            $glossBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush -ArgumentList $gloss, $script:sheenTop, $script:sheenEnd, ([single]90)
+            $g.FillRectangle($glossBrush, $gloss)
+
+            $deep = New-Object System.Drawing.Rectangle -ArgumentList @(0, [int][Math]::Floor($bcy + $br * 0.45), [int][Math]::Ceiling($w), [int][Math]::Ceiling($br * 0.61) + 1)
+            $deepBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush -ArgumentList $deep, $script:deepInkTop, $script:deepInkBot, ([single]90)
+            $g.FillRectangle($deepBrush, $deep)
+          } finally {
+            foreach ($o in @($glossBrush, $deepBrush)) { if ($null -ne $o) { try { $o.Dispose() } catch { } } }
+          }
+          $g.ResetClip()
+        } catch {
+          Write-Log ('똑똑수첩 몸통 그리기 실패: ' + $_.Exception.Message)
+          try { $g.ResetClip() } catch { }
+        } finally {
+          foreach ($o in @($bodyBrush, $body)) { if ($null -ne $o) { try { $o.Dispose() } catch { } } }
+        }
+
+        # ④ 까만 타원 눈 2개 + 우상단 흰 하이라이트
+        $eyeBrush = $null; $dotBrush = $null
+        try {
+          $eyeBrush = New-Object System.Drawing.SolidBrush -ArgumentList $script:eyeInk
+          $dotBrush = New-Object System.Drawing.SolidBrush -ArgumentList $script:dotWhite
+          $dd = 2.0 * $br
+          $ew = 0.199 * $dd; $eh = 0.250 * $dd
+          $edx = 0.167 * $dd; $edy = -0.029 * $dd
+          $dotR = 0.030 * $dd
+          foreach ($sx in @(-1.0, 1.0)) {
+            $ecx = $bcx + $edx * $sx
+            $ecy = $bcy + $edy
+            $g.FillEllipse($eyeBrush, [single]($ecx - $ew / 2.0), [single]($ecy - $eh / 2.0), [single]$ew, [single]$eh)
+            $hcx = $ecx + 0.076 * $dd
+            $hcy = $ecy - 0.081 * $dd
+            $g.FillEllipse($dotBrush, [single]($hcx - $dotR), [single]($hcy - $dotR), [single](2.0 * $dotR), [single](2.0 * $dotR))
+          }
+        } catch {
+          Write-Log ('똑똑수첩 눈 그리기 실패: ' + $_.Exception.Message)
+        } finally {
+          foreach ($o in @($eyeBrush, $dotBrush)) { if ($null -ne $o) { try { $o.Dispose() } catch { } } }
+        }
+      } catch {
+        Write-Log ('똑똑수첩 아이콘 그리기 실패: ' + $_.Exception.Message)
+      } finally {
+        if ($null -ne $outer) { try { $outer.Dispose() } catch { } }
+        if ($null -ne $gs) { try { $g.Restore($gs) } catch { } }
+      }
+    })
+
+
+  # ── 오른쪽 클릭 메뉴: 열기/숨기기 · 종료 ────────────────────────
+  $menu = New-Object System.Windows.Forms.ContextMenuStrip
+  $menu.ShowImageMargin = $false
+  $menu.ShowCheckMargin = $true   # '항상 위' 체크 표시가 왼쪽에 보이도록 체크 칸을 둡니다
+  $menu.BackColor = [System.Drawing.Color]::FromArgb(255, 0xF4, 0xFB, 0xF7)
+  $menu.ForeColor = [System.Drawing.Color]::FromArgb(255, 0x1C, 0x40, 0x32)
+  $menu.Font = New-Object System.Drawing.Font('Malgun Gothic', 9)
+  $menu.Padding = New-Object System.Windows.Forms.Padding(2, 3, 2, 3)
+
+  $miHead = New-Object System.Windows.Forms.ToolStripMenuItem('똑똑수첩 아이콘')
+  $miHead.Enabled = $false
+  $miHead.ForeColor = [System.Drawing.Color]::FromArgb(255, 0x6C, 0x7E, 0x76)
+  $miHead.Font = New-Object System.Drawing.Font('Malgun Gothic', 8)
+
+  $miToggle = New-Object System.Windows.Forms.ToolStripMenuItem('열기')
+  $miToggle.Font = New-Object System.Drawing.Font('Malgun Gothic', 9, [System.Drawing.FontStyle]::Bold)
+  $miToggle.Add_Click({
+      try {
+        if ($script:starting) { return }
+        Toggle-Calc
+      } catch { Write-Log ('메뉴 토글 오류: ' + $_.Exception.Message) }
+    })
+
+  $miSep = New-Object System.Windows.Forms.ToolStripSeparator
+
+  # ── 항상 위 토글 2종 ─────────────────────────────────────────────
+  #  · 체크 표시로 켜고 끄면 바로 적용되고, Save-Pos 로 다음 실행에도 유지됩니다.
+  #  · '앱 창 항상 위'는 Win32 SetWindowPos 가 필요합니다 — 사내 보안이 Add-Type 을 막은 PC에서는 비활성+안내.
+  $miTopWin = New-Object System.Windows.Forms.ToolStripMenuItem('앱 창 항상 위')
+  $miTopWin.Checked = [bool]$script:topMostWindow
+  $miTopWin.Add_Click({
+      try {
+        $script:topMostWindow = -not [bool]$script:topMostWindow
+        $script:miTopWin.Checked = [bool]$script:topMostWindow
+        Apply-CalcTopMost
+        Save-Pos
+        Write-Log ('앱 창 항상 위: ' + $script:topMostWindow)
+      } catch { Write-Log ('앱 창 항상 위 전환 오류: ' + $_.Exception.Message) }
+    })
+  if (-not $script:hasW32) {
+    $miTopWin.Text = '앱 창 항상 위 (사내 보안으로 사용 불가)'
+    $miTopWin.Checked = $false
+    $miTopWin.Enabled = $false
+    # 여기서 저장값을 0으로 덮어쓰지 않습니다 — 이번 실행에서만 못 쓰고, 다음에 Win32 가 되는 실행에서 유지됩니다
+  }
+
+  $miTopIcon = New-Object System.Windows.Forms.ToolStripMenuItem('아이콘 항상 위')
+  $miTopIcon.Checked = [bool]$script:topMostIcon
+  $miTopIcon.Add_Click({
+      try {
+        $script:topMostIcon = -not [bool]$script:topMostIcon
+        $script:miTopIcon.Checked = [bool]$script:topMostIcon
+        $script:note.TopMost = [bool]$script:topMostIcon
+        Save-Pos
+        Write-Log ('아이콘 항상 위: ' + $script:topMostIcon)
+      } catch { Write-Log ('아이콘 항상 위 전환 오류: ' + $_.Exception.Message) }
+    })
+
+  $miSep2 = New-Object System.Windows.Forms.ToolStripSeparator
+
+  # ── 바탕화면 바로가기 켜기/끄기 (v63) ─────────────────────────────
+  #  · 체크 한 번으로 바탕화면 '똑똑수첩.lnk' 를 만들거나 지우고,
+  #    선택은 icon-pos.txt 의 desktopShortcut=1/0 에 남습니다.
+  #  · 시작 메뉴 바로가기는 그대로 둡니다(Windows 검색에서 '똑똑수첩' 으로 찾기 위함).
+  $miDesk = New-Object System.Windows.Forms.ToolStripMenuItem('바탕화면 바로가기')
+  $miDesk.Checked = [bool]$script:desktopShortcut
+  $miDesk.Add_Click({
+      try {
+        $want = -not [bool]$script:desktopShortcut
+        if ($want) {
+          $ok = [bool](Update-DesktopShortcut)
+          if ($ok) {
+            $script:desktopShortcut = $true
+          } else {
+            try {
+              [void][System.Windows.Forms.MessageBox]::Show(
+                "바탕화면 바로가기를 만들지 못했습니다.`n`n로그: " + $script:LogPath,
+                '똑똑수첩', 'OK', 'Warning')
+            } catch { }
+          }
+        } else {
+          $ok = [bool](Remove-DesktopShortcut)
+          if ($ok) { $script:desktopShortcut = $false }
+        }
+        $script:miDesk.Checked = [bool]$script:desktopShortcut
+        Save-Pos
+        Write-Log ('바탕화면 바로가기: ' + $script:desktopShortcut)
+      } catch { Write-Log ('바탕화면 바로가기 전환 오류: ' + $_.Exception.Message) }
+    })
+
+  # ── 시작 시 자동 실행 (기본 켜짐 · v61) ────────────────────────────
+  #  · 체크를 풀면 Startup\똑똑수첩.lnk 를 바로 지워 부팅 때 뜨지 않게 하고,
+  #    다시 체크하면 같은 자리에 되살립니다. 선택은 icon-pos.txt 의 autoStart=1/0 에 남습니다.
+  $miAutoStart = New-Object System.Windows.Forms.ToolStripMenuItem('시작 시 자동 실행')
+  $miAutoStart.Checked = [bool]$script:autoStart
+  $miAutoStart.Add_Click({
+      try {
+        $script:autoStart = -not [bool]$script:autoStart
+        $script:miAutoStart.Checked = [bool]$script:autoStart
+        if ($script:autoStart) {
+          $ok = [bool](Write-StartupShortcut)
+          if (-not $ok) {
+            # 바로가기를 못 만들었으면 체크를 되돌려 사실대로 보여 줍니다
+            $script:autoStart = $false
+            $script:miAutoStart.Checked = $false
+            try {
+              [void][System.Windows.Forms.MessageBox]::Show(
+                "시작프로그램 바로가기를 만들지 못했습니다.`n`n로그: " + $script:LogPath,
+                '똑똑수첩', 'OK', 'Warning')
+            } catch { }
+          }
+        } else {
+          [void](Remove-StartupShortcut)
+        }
+        Save-Pos
+        Write-Log ('시작 시 자동 실행: ' + $script:autoStart)
+      } catch { Write-Log ('시작 시 자동 실행 전환 오류: ' + $_.Exception.Message) }
+    })
+
+  # ── 업데이트 확인 (v98) ────────────────────────────────
+  #  · 누르면 지금 바로 launcher-version.json 을 조회해, 새 런처가 있으면 재실행 없이
+  #    교체하고 새 버전으로 다시 뜹니다(확인·다운로드는 백그라운드 — 화면·아이콘은 그대로).
+  #  · 메뉴에는 지금 버전을 함께 적어 두어, 누르기 전에 최신인지 보입니다.
+  $miUpd = New-Object System.Windows.Forms.ToolStripMenuItem(('업데이트 확인 (지금 v' + $script:LauncherVer + ')'))
+  $miUpd.Add_Click({
+      try {
+        if ($script:updating) { return }
+        if ($script:updBusy) {
+          $script:miUpd.Text = '업데이트 확인 중…'
+          Write-Log '업데이트 확인 — 이미 확인 중입니다'
+          return
+        }
+        Write-Log '사용자가 오른쪽 클릭 메뉴에서 업데이트 확인을 눌렀습니다'
+        if ([bool](Start-LauncherUpdate)) {
+          $script:miUpd.Text = '업데이트 확인 중…'
+        } else {
+          $script:miUpd.Text = ('업데이트 확인 (지금 v' + $script:LauncherVer + ')')
+        }
+      } catch { Write-Log ('업데이트 확인 메뉴 오류: ' + $_.Exception.Message) }
+    })
+
+  $miExit = New-Object System.Windows.Forms.ToolStripMenuItem('종료')
+  $miExit.Add_Click({ Close-All })
+
+  [void]$menu.Items.Add($miHead)
+  [void]$menu.Items.Add($miToggle)
+  [void]$menu.Items.Add($miSep)
+  [void]$menu.Items.Add($miTopWin)
+  [void]$menu.Items.Add($miTopIcon)
+  [void]$menu.Items.Add($miDesk)
+  [void]$menu.Items.Add($miAutoStart)
+  [void]$menu.Items.Add($miUpd)
+  [void]$menu.Items.Add($miSep2)
+  [void]$menu.Items.Add($miExit)
+  $menu.Add_Opening({ Update-MenuState })
+  $menu.Add_Closed({
+      try {
+        $script:menuOpen = $false
+        $script:note.TopMost = [bool]$script:topMostIcon
+      } catch { }
+    })
+  $note.ContextMenuStrip = $menu
+  $script:menu = $menu
+  $script:miToggle = $miToggle
+  $script:miUpd = $miUpd
+  $script:miTopWin = $miTopWin
+  $script:miTopIcon = $miTopIcon
+  $script:miDesk = $miDesk
+  $script:miAutoStart = $miAutoStart
+
+  # ── 끌어 옮기기 · 더블클릭 · 오른쪽 클릭 ────────────────────────
+  $script:dragFrom   = $null
+  $script:dragOrigin = $null
+  $script:downPt     = $null
+  $script:moved      = $false
+  $script:lastClickAt = $null
+  $script:lastToggleAt = $null
+  $script:menuOpen = $false
+
+  $onDown = {
+    param($s, $e)
+    if ($e.Button -ne [System.Windows.Forms.MouseButtons]::Left) { return }
+    $p = [System.Windows.Forms.Cursor]::Position
+    $script:dragFrom = $p
+    $script:downPt = $p
+    $script:dragOrigin = $script:note.Location
+    $script:moved = $false
+  }
+
+  $onMove = {
+    param($s, $e)
+    if ($null -eq $script:dragFrom) { return }
+    if ($e.Button -ne [System.Windows.Forms.MouseButtons]::Left) { return }
+    $p = [System.Windows.Forms.Cursor]::Position
+    $dx = $p.X - $script:dragFrom.X
+    $dy = $p.Y - $script:dragFrom.Y
+    if (-not $script:moved) {
+      # 4px 넘게 움직였을 때만 '끌기'로 봅니다 (손떨림은 클릭)
+      if ([Math]::Abs($dx) -lt $script:DragLimit -and [Math]::Abs($dy) -lt $script:DragLimit) { return }
+      $script:moved = $true
+    }
+    $nx = $script:dragOrigin.X + $dx
+    $ny = $script:dragOrigin.Y + $dy
+    if ($script:note.Location.X -ne $nx -or $script:note.Location.Y -ne $ny) {
+      # 아이콘만 움직입니다. 계산기 창은 사용자가 옮겨 둔 제자리에 그대로 둡니다.
+      $script:note.Location = New-Object System.Drawing.Point($nx, $ny)
+    }
+  }
+
+  $onUp = {
+    param($s, $e)
+    if ($e.Button -eq [System.Windows.Forms.MouseButtons]::Right) {
+      return     # 오른쪽 클릭 메뉴는 폼의 ContextMenuStrip 이 알아서 띄웁니다
+    }
+    if ($e.Button -ne [System.Windows.Forms.MouseButtons]::Left) { return }
+    if ($null -eq $script:dragFrom) { return }
+    $wasMoved = $script:moved
+    $script:dragFrom = $null
+    $script:moved = $false
+    $script:downPt = $null
+    if ($wasMoved) {
+      Save-Pos
+      Write-Log ('아이콘 위치 저장: ' + $script:note.Location)
+      return
+    }
+    # 보조 판정: 더블클릭 이벤트가 오지 않는 경우에도 두 번 클릭으로 토글되도록
+    $now = Get-Date
+    if ($null -ne $script:lastClickAt -and ($now - $script:lastClickAt).TotalMilliseconds -lt $script:ClickGapMs) {
+      $script:lastClickAt = $null
+      Invoke-Toggle
+    } else {
+      $script:lastClickAt = $now
+    }
+  }
+
+  # 정식 더블클릭 이벤트 (끌어 옮기기와 구분: 누른 지점에서 4px 넘게 움직였으면 무시)
+  $onDouble = {
+    param($s, $e)
+    if ($e.Button -ne [System.Windows.Forms.MouseButtons]::Left) { return }
+    if ($null -ne $script:downPt) {
+      $p = [System.Windows.Forms.Cursor]::Position
+      if ([Math]::Abs($p.X - $script:downPt.X) -gt $script:DragLimit -or [Math]::Abs($p.Y - $script:downPt.Y) -gt $script:DragLimit) { return }
+    }
+    Write-Log '아이콘 더블클릭'
+    Invoke-Toggle
+  }
+
+  $note.Add_MouseDown($onDown)
+  $note.Add_MouseMove($onMove)
+  $note.Add_MouseUp($onUp)
+  $note.Add_DoubleClick($onDouble)
+
+  # ── 처음 한 번: 아이콘을 먼저 그린 뒤 계산기 창을 띄웁니다 ─────────
+  #  · --icon-only(부팅 시)에는 계산기 창을 열지 않고 아이콘만 남겨 둡니다(v61).
+  #    그 뒤 아이콘 더블클릭 · 우클릭 → [열기] · 바탕화면 아이콘으로 그때 열립니다.
+  $script:bootTimer = New-Object System.Windows.Forms.Timer
+  $script:bootTimer.Interval = 250
+  $script:bootTimer.Add_Tick({
+      $script:bootTimer.Stop()
+      # 아이콘이 실제로 떠서 정상 진입했습니다 — 자동 업데이트 롤백 판단용 기록(v74)
+      Write-RunOk
+      if ($script:IconOnly) {
+        Write-Log '부팅 실행(--icon-only) — 아이콘만 보여 주고 계산기 창은 열지 않습니다'
+        return
+      }
+      try { Show-Calc } catch { Write-Log ('시작 처리 오류: ' + $_.Exception.Message) }
+    })
+  $note.Add_Shown({ $script:bootTimer.Start() })
+
+  # ── '열기' 신호 감시 (0.2초) — 부팅 때 아이콘만 떠 있을 때 바탕화면 아이콘을 누르면 여기로 ──
+  if ($null -ne $script:openEvent) {
+    try {
+      $script:openPoll = New-Object System.Windows.Forms.Timer
+      $script:openPoll.Interval = 200
+      $script:openPoll.Add_Tick({
+          try {
+            if ($null -eq $script:openEvent) { return }
+            if ($script:openEvent.WaitOne(0)) {
+              Write-Log '다른 실행에서 열기 신호를 받았습니다 — 계산기 창을 엽니다'
+              if (-not $script:starting) { Show-Calc }
+            }
+          } catch { Write-Log ('열기 신호 처리 오류: ' + $_.Exception.Message) }
+        })
+      $script:openPoll.Start()
+    } catch { Write-Log ('열기 신호 타이머 준비 실패: ' + $_.Exception.Message) }
+  }
+
+  # ── 0.8초마다: 계산기 창 상태 확인 (v73 · v97) ────────────────────
+  #  · 사용자가 계산기 창 오른쪽 위 X 로 닫으면 → 창 핸들·표시 상태만 정리하고(Reset-CalcWindow)
+  #    64×64 아이콘은 그대로 둡니다(v97). 다시 더블클릭하면 새 창이 열립니다.
+  #  · 완전 종료(Close-All)는 우클릭 [종료]로 명시적으로 끌 때만 합니다.
+  #  · 아이콘 더블클릭으로 '숨기기'(SW_HIDE) 한 것도 창이 닫힌 게 아니므로 그대로 둡니다.
+  #  · Edge 가 창 핸들만 새로 만든 경우에는 끄지 않고 새 창으로 다시 붙잡습니다.
+  #  · 순수 .NET 모드(Add-Type 차단)는 5초에 한 번, 프로세스 종료와 창 없음을 함께 확인합니다.
+  $script:watch = New-Object System.Windows.Forms.Timer
+  $script:watch.Interval = 800
+  $script:watchSpin = 0
+  $script:watchTopSpin = 0
+  $script:watchPosSpin = 0
+  $script:watchGoneSpin = 0
+  $script:watch.Add_Tick({
+      try {
+        # v96 — 창을 숨긴 뒤에도 아이콘은 늘 제자리에. 폼이 가렸으면 활성화 없이 다시 보여 줍니다.
+        if ($null -ne $script:note -and -not $script:note.Visible -and -not $script:closing -and -not $script:menuOpen) {
+          Assert-IconAlive -Why '감시'
+        }
+        if ($script:hasW32) {
+          if ($script:hWnd -ne [IntPtr]::Zero -and -not [W32]::IsWindow($script:hWnd)) {
+            if ($script:starting -or $script:closing) {
+              # 창을 여는 중이거나 이미 종료 중 — 이번 차례는 그냥 넘어갑니다
+            } elseif ($script:calcHidden) {
+              # v96 — 아이콘 더블클릭으로 '내가 숨긴' 창입니다. 핸들이 무효가 되어도 X 로 닫은 것이
+              #        아니므로 종료(Close-All)하지 않고 아이콘을 제자리에 둡니다.
+              $alt = [IntPtr]::Zero
+              try { $alt = Find-OwnCalcWindow } catch { }
+              if ($alt -ne [IntPtr]::Zero) {
+                $script:hWnd = $alt
+                Write-Log '숨긴 계산기 창의 핸들을 다시 잡았습니다(아이콘 유지).'
+              } else {
+                Write-Log '숨긴 계산기 창이 사라졌습니다 — 종료하지 않고 아이콘만 유지합니다(다시 더블클릭하면 새 창).'
+                $script:hWnd = [IntPtr]::Zero
+                $script:calcOpen = $false
+              }
+              $script:watchGoneSpin = 0
+            } else {
+              # 창 핸들만 새로 바뀐 것인지 먼저 확인 — 우리 전용 프로필의 창이 아직 있으면 다시 붙잡습니다
+              $alt = [IntPtr]::Zero
+              try { $alt = Find-OwnCalcWindow } catch { }
+              if ($alt -ne [IntPtr]::Zero) {
+                $script:hWnd = $alt
+                $script:watchGoneSpin = 0
+                Write-Log '계산기 창 핸들을 새 창으로 다시 잡았습니다(끄지 않음).'
+              } else {
+                $script:watchGoneSpin++
+                if ($script:watchGoneSpin -ge 2) {
+                  # v97 — X 로 창을 닫아도 64×64 아이콘은 살립니다(예전 v73~v96 은 Close-All 로 다 같이 종료).
+                  #        창 핸들·표시 상태만 비우고, 다시 더블클릭하면 새 창을 엽니다.
+                  Reset-CalcWindow -Why '계산기 창 X 닫기'
+                  return
+                }
+              }
+            }
+          } else {
+            $script:watchGoneSpin = 0
+          }
+        } else {
+          # 순수 .NET 모드: 800ms 마다 무거운 확인을 하지 않고 약 5초에 한 번만 봅니다
+          $script:watchSpin++
+          if ($script:watchSpin -ge 6) {
+            $script:watchSpin = 0
+            if ($script:calcOpen -and -not $script:closing) {
+              # 두 가지 신호를 함께 봅니다 — ① 우리가 띄운 Edge 프로세스가 끝났는지 ② 전용 프로필 창이 없는지
+              #  (WMI 조회가 실패한 경우까지 '닫힘'으로 오해하지 않게 $script:findOwnOk 도 확인)
+              $procGone = $false
+              try {
+                if ($null -ne $script:proc) { $script:proc.Refresh(); $procGone = [bool]$script:proc.HasExited }
+              } catch { $procGone = $false }
+              $altWin = [IntPtr]::Zero
+              try { $altWin = Find-OwnCalcWindow } catch { }
+              if ($procGone -and $script:findOwnOk -and $altWin -eq [IntPtr]::Zero) {
+                $script:watchGoneSpin++
+                if ($script:watchGoneSpin -ge 2) {
+                  # v97 — 순수 .NET 모드도 X 닫기는 아이콘을 남깁니다(창 상태만 정리).
+                  Reset-CalcWindow -Why '계산기 창 X 닫기(순수 .NET 모드)'
+                  return
+                }
+              } else {
+                $script:watchGoneSpin = 0
+              }
+            }
+          }
+        }
+        # v89 — 창이 최대화(풀모드)로 되돌아가면 몇 초 동안은 '적당한 크기'로 되돌립니다
+        #  (Edge 가 --window-size 를 무시하고 프로필의 최대화 상태로 늦게 바꾸는 경우가 있습니다)
+        if ($script:sizeGuardLeft -gt 0) {
+          $script:sizeGuardLeft--
+          if ($script:shown -and $script:hasW32 -and $script:hWnd -ne [IntPtr]::Zero) {
+            try {
+              if ([W32]::IsWindow($script:hWnd) -and [W32]::IsZoomed($script:hWnd)) {
+                Write-Log '계산기 창이 최대화되어 있어 적당한 크기로 되돌립니다'
+                [void][W32]::ShowWindow($script:hWnd, $SW_RESTORE)
+                Start-Sleep -Milliseconds 120
+                Place-CalcWindow
+              }
+            } catch { }
+          }
+        }
+        # v89 — 브릿지가 뜨지 못했으면 4초마다 다시 잡아 봅니다(업데이트 직후 포트 경합 회복)
+        if ($null -eq $script:bridge -and -not $script:closing -and $script:bridgeRetryLeft -gt 0) {
+          $script:bridgeSpin++
+          if ($script:bridgeSpin -ge 5) {
+            $script:bridgeSpin = 0
+            $script:bridgeRetryLeft--
+            try {
+              if (Start-BridgeLoop) { Write-Log '복사 브릿지를 다시 잡았습니다' }
+            } catch { }
+          }
+        }
+        # '아이콘 항상 위'가 켜져 있을 때만 아이콘을 다시 맨 앞으로 올립니다 (꺼 두면 그대로 둠)
+        if ($script:topMostIcon -and -not $script:note.TopMost -and -not $script:menuOpen -and -not $script:menu.Visible) { $script:note.TopMost = $true }
+        # '앱 창 항상 위'가 켜져 있으면 약 6초에 한 번 한 번 더 앞으로 고정합니다
+        #  (Edge 가 포커스를 잃거나 창을 새로 만들 때 생기는 풀림을 따라가지 않고 유지)
+        if ($script:topMostWindow -and $script:hasW32) {
+          $script:watchTopSpin++
+          if ($script:watchTopSpin -ge 8) {
+            $script:watchTopSpin = 0
+            Apply-CalcTopMost
+          }
+        }
+        # 창 자리·크기를 저장합니다 — v88 부터 창을 옮기거나 크기를 바꾸면 약 1.6초 안에 그 모드 파일에 남깁니다.
+        #  (같은 사각형이면 쓰지 않으므로, 가만히 있을 때는 파일을 건드리지 않습니다)
+        if ($script:hasW32 -and $script:hWnd -ne [IntPtr]::Zero -and $script:shown) {
+          $script:watchPosSpin++
+          if ($script:watchPosSpin -ge 2) {
+            $script:watchPosSpin = 0
+            Save-WinPos
+          }
+        }
+        # v107 — 슬림바 창 영역(타이틀바 잘라내기)을 계속 지켜봅니다.
+        #  · Edge/DWM 이 프레임을 다시 그리고, 창을 옮기거나 최소화에서 되돌리면 영역이 풀리는 PC 가 있습니다.
+        #  · 0.8초 감시 주기마다 화면을 다시 칠하지 않고(redraw=false) 영역만 다시 잡습니다 — 깜빡임 없음.
+        # v112 — 숨긴 창(calcHidden)이나 화면에 없는 창(IsWindowVisible=false)에는 절대 손대지 않습니다.
+        #  · 숨은 창에 SetWindowRgn · SetWindowPos(TOPMOST) 를 걸면 DWM 이 마지막 프레임을 다시 합성해
+        #    하얀 빈 사각형이 화면에 남았습니다(승규 님 12-17 사진). 그동안은 그냥 건너뜁니다.
+        if ($script:hudOn -and $script:hasW32 -and -not $script:calcHidden -and -not $script:closing
+            -and $script:hWnd -ne [IntPtr]::Zero) {
+          $hudVisible = $false
+          try { $hudVisible = [bool][W32]::IsWindowVisible($script:hWnd) } catch { $hudVisible = $false }
+          if (-not $hudVisible) { $script:hudWatchSkip = $true }
+          if ($hudVisible) {
+            if ($script:hudWatchSkip) { $script:hudWatchSkip = $false }   # 다시 떴습니다 — 감시 재개
+            try { [void](Set-CalcWindowRgn -on $true -redraw $false -quiet) } catch { }
+            # v111 — 슬림바 [📌] 가 켜져 있으면 0.8초마다 다시 맨 앞으로 고정합니다.
+            #  · eZone·전산 창을 클릭해 z 순서가 바뀌어도 32px 바는 그대로 위에 있습니다.
+            #  · SWP_NOACTIVATE — 입력 초점은 건드리지 않습니다(전산 창에 그대로 타이핑).
+            if ($script:hudTopMost -and -not $script:dragOn) {
+              if (-not $script:hudTopApplied) { [void](Apply-HudTopMost -on $true) }
+              else {
+                try {
+                  [void][W32]::SetWindowPos($script:hWnd, $HWND_TOPMOST, 0, 0, 0, 0,
+                    ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE))
+                } catch { }
+              }
+            }
+          }
+        }
+      } catch {
+        Write-Log ('감시 타이머 오류: ' + $_.Exception.Message)
+      }
+    })
+  $script:watch.Start()
+
+  # ── 자동 업데이트 타이머 ────────────────────────────────────
+  #  · 위젯이 다 뜨고 계산기 창까지 열린 뒤(1.2초) 한 번 확인하고,
+  #    v98 부터는 켜져 있는 동안 30분마다 한 번씩 더 확인합니다(주기 확인).
+  #    → X 로 창만 닫고 아이콘을 계속 켜 두거나 하루 종일 켜 둔 PC 도 재설치·재실행 없이 새 런처로 갈아탑니다.
+  #  · 조회·다운로드는 백그라운드 runspace 라서 화면(아이콘·창)이 0.1초도 멈추지 않습니다.
+  #  · 실패하면 로그만 남기고 이 위젯을 계속 씁니다 (팝업 없음).
+  $script:updBusy = $false
+  $script:updPs = $null
+  $script:updHandle = $null
+  $script:updRepeat = $null
+  $script:updRetry = $null      # v107 — 켜자마자 확인이 실패했을 때 1분 간격 재시도(최대 3번)
+  # v98 — 마지막 확인 결과('latest' = 지금이 최신). 메뉴를 다시 열어도 '· 최신' 표시가 유지됩니다
+  $script:updLastState = ''
+  try {
+    # 결과 받기(400ms) — 확인을 시작할 때마다 Start-LauncherUpdate 가 다시 켭니다
+    $script:updPoll = New-Object System.Windows.Forms.Timer
+    $script:updPoll.Interval = 400
+    $script:updPoll.Add_Tick({
+        try {
+          if ($script:updating) { return }
+          [void](Receive-LauncherUpdate)
+          # 확인이 끝났으면(성공·실패 모두) 더 돌리지 않습니다 — 다음 확인 때 다시 켭니다
+          if (-not $script:updBusy -and -not $script:updating) { $script:updPoll.Stop() }
+        } catch { Write-Log ('업데이트 확인 타이머 오류: ' + $_.Exception.Message) }
+      })
+
+    # v98 — 30분 주기 확인. --updated 로 방금 갈아탄 실행도 이 타이머는 그대로 걸립니다
+    #        (첫 확인만 건너뛰고 30분 뒤부터 — 다시 뜨자마자 또 확인해 무한 재실행되는 일 방지).
+    $script:updRepeat = New-Object System.Windows.Forms.Timer
+    $script:updRepeat.Interval = 1800000
+    $script:updRepeat.Add_Tick({
+        try {
+          if ($script:updating) { return }
+          Write-Log '주기 자동 업데이트 확인(30분) 시작'
+          Start-LauncherUpdate
+        } catch { Write-Log ('주기 업데이트 타이머 오류: ' + $_.Exception.Message) }
+      })
+    $script:updRepeat.Start()
+
+    # v107 — 켜자마자의 확인이 망·프록시·TLS 로 실패해도 1분 간격으로 세 번 더 봅니다.
+    #  · 부팅식에 네트워크가 아직 안 올라와 확인이 실패하고, 그 뒤로 30분을 기다리던 길을 막습니다.
+    #  · '지금이 최신' 이라는 답을 받으면 바로 멈춥니다(쓸데없는 요청 없음).
+    $script:updRetryLeft = 3
+    $script:updRetry = New-Object System.Windows.Forms.Timer
+    $script:updRetry.Interval = 60000
+    $script:updRetry.Add_Tick({
+        try {
+          if ($script:updating) { $script:updRetry.Stop(); return }
+          if ([string]$script:updLastState -eq 'latest' -or [int]$script:updRetryLeft -le 0) { $script:updRetry.Stop(); return }
+          $script:updRetryLeft = [int]$script:updRetryLeft - 1
+          Write-Log ('업데이트 확인 재시도(남은 ' + $script:updRetryLeft + '번)')
+          [void](Start-LauncherUpdate)
+        } catch { Write-Log ('업데이트 재시도 오류: ' + $_.Exception.Message) }
+      })
+    $script:updRetry.Start()
+
+    if (-not (Test-UpdateSkipped)) {
+      $script:updTimer = New-Object System.Windows.Forms.Timer
+      $script:updTimer.Interval = 700      # v107 — 1200 → 700ms (든든 껐다 켜면 바로 새 판)
+      $script:updTimer.Add_Tick({
+          try {
+            $script:updTimer.Stop()
+            Start-LauncherUpdate
+          } catch { Write-Log ('업데이트 타이머 오류: ' + $_.Exception.Message) }
+        })
+      $script:updTimer.Start()
+    } else {
+      Write-Log '이번 실행은 첫 확인을 건너뜁니다 — 30분 뒤 주기 확인부터 합니다'
+    }
+  } catch { Write-Log ('업데이트 타이머 준비 실패(위젯은 그대로): ' + $_.Exception.Message) }
+
+  # ── RTF 클립보드 브릿지 시작 (v75 → v89) ────────────────────────────────
+  #  · 포트가 막혀 있으면 조용히 넘어가지만, 감시 타이머가 4초마다 다시 시도합니다(최대 4분).
+  #  · 요청 수신은 60ms 타이머 — WinForms 메시지 루프(STA) 위에서 클립보드를 다룹니다.
+  try {
+    Get-BridgeToken          # v93 — 앱 창 주소(?bt=)와 브릿지 검사에 숨 토큰
+  } catch { Write-Log ('브릿지 토큰 준비 실패(브릿지는 열리지 않습니다): ' + $_.Exception.Message) }
+  try {
+    if (Start-BridgeLoop) {
+      Write-Log '복사 브릿지 준비 완료'
+    } else {
+      # 업데이트 직후 구버전이 포트를 쥐고 있었다면 잠시 뒤 다시 잡아 성공합니다
+      $script:bridgeRetryLeft = 60
+      Write-Log '복사 브릿지를 잠시 뒤 다시 시도합니다(4초 간격 · 최대 4분)'
+    }
+  } catch { Write-Log ('RTF 브릿지 준비 실패(위젯은 그대로): ' + $_.Exception.Message) }
+
+  # v109 — 여기부터는 '앱이 떠 있는 상태'입니다. 이후의 잠깐 오류는 trap 이 로그만 남기고 계속합니다.
+  $script:GuiUp = $true
+  [void][System.Windows.Forms.Application]::Run($note)
+  Stop-RtfBridge
+  $script:watch.Stop()
+  $script:bootTimer.Stop()
+  try { if ($null -ne $script:openPoll) { $script:openPoll.Stop() } } catch { }
+  try { if ($null -ne $script:openEvent) { $script:openEvent.Dispose() } } catch { }
+  try { if ($null -ne $script:updTimer) { $script:updTimer.Stop() } } catch { }
+  try { if ($null -ne $script:updRepeat) { $script:updRepeat.Stop() } } catch { }
+  try { if ($null -ne $script:updRetry) { $script:updRetry.Stop() } } catch { }
+  try { if ($null -ne $script:updPoll) { $script:updPoll.Stop() } } catch { }
+  Save-WinPos
+  Save-Pos
+  # 아이콘을 닫고 나가면 Mutex 도 함께 놓습니다 — 다음 실행이 곧바로 새 위젯을 띄울 수 있게
+  Release-SingleInstance
+  Write-Log '종료'
+}
+catch {
+  $msg = $_.Exception.Message
+  $ln = 0
+  try { $ln = [int]$_.InvocationInfo.ScriptLineNumber } catch { $ln = 0 }
+  Write-Log ('오류(줄 ' + [string]$ln + '): ' + $msg)
+  try { Release-SingleInstance } catch { }
+  # v109 — 어느 줄에서 멈췄는지까지 알림창에 적습니다(예전엔 메시지만 있었다).
+  Show-BootError '미니 아이콘 위젯을 열지 못했습니다.' ($msg + "`n(줄 " + [string]$ln + ')')
+}
