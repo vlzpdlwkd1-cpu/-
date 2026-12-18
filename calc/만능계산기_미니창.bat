@@ -9,8 +9,8 @@ rem    1) copy the embedded script into %TEMP% (local file copy only)
 rem    2) start it with Windows PowerShell, hidden
 rem    3) if it writes no log line, show why here and pause
 rem  A new version replaces this file by itself.
-rem  TT_LAUNCHER_VER=128
-rem  TT_COMPAT_VER=128
+rem  TT_LAUNCHER_VER=129
+rem  TT_COMPAT_VER=129
 rem ============================================================
 setlocal
 set "TT_SELF=%~f0"
@@ -18,7 +18,7 @@ set "TT_DIR=%~dp0."
 set "TT_ARG=%*"
 set "TT_PS1=%TEMP%\sangrok-calc-mini.ps1"
 set "TT_LOG=%TEMP%\sangrok-calc-mini.log"
-set "TT_VER=128"
+set "TT_VER=129"
 set "TT_PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 if not exist "%TT_PS%" set "TT_PS=powershell.exe"
 if exist "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" del "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" >nul 2>nul
@@ -701,7 +701,27 @@ trap {
 #      ④ 위 흰 공백 파스텔 통일 — Set-HudDwmColors 의 캡션·테두리 색을 바 상단 색 #E3F0FF
 #      (DWMWA_CAPTION_COLOR 35 · DWMWA_BORDER_COLOR 34 · COLORREF 0x00FFF0E3)로 맞춰,
 #      위쪽에 어떤 여백이 잠깐 보여도 같은 파스텔 블루가 되게 했습니다.
-$script:LauncherVer = 128
+#  · v129 (승규 님 12-18 `#64217 ㅇㅇ ㄱㄱ`) — 슬림바를 Edge 창 SetWindowRgn 절단 방식에서
+#    **순수 Windows WinForms 네이티브 슬림바(HudBarForm · FormBorderStyle=None)** 로 전환합니다.
+#    ① Edge 창에 SetWindowRgn/WS_POPUP 을 걸어도 DWM 타이틀바 프레임이 위쪽 흰/회색 공백(~25px)으로
+#       남고 [✕] 숨김 때 흰 사각형 잔상이 반복됐습니다. 이제 슬림바 자체를 WinForms Form 으로
+#       직접 그립니다 — 타이틀바 0px → 위 공백 0px · [✕] 잔상 0px(F[✕] 는 그냥 Hide()) ·
+#       드래그 즉각 이동 · F1/Alt+Q 뒤 네이티브 TextBox.Focus() 100% 보장.
+#    ② HudBarForm(570×24 CSS px × DPI · 우측 끝 6px 손잡이로 520~1400px 폭 조절 · 파스텔 블루
+#       #E3F0FF→#D2E6FF · 1px 테두리 #93B8E8): ⋮⋮ 손잡이+📒 로고 · 검색 TextBox(placeholder
+#       `모델명·유심·검색`, Enter → 아래 패널 + 검색 실행) · ⏳10m/20m 타이머 칩(클릭 누적·누르면
+#       일시정지/이어서 · 우클릭 리셋 · 웹 타이머와 동기화) · 6단추(⚡퀵뷰 🔍검색 📝메모 🧮계산기
+#       🅿주차 📱유심 — 누르면 바 바로 아래 Edge 패널 · 같은 단추 다시 누르기/Esc 토글) · 우측
+#       📌(항상 위) ⚙(일반 창 복귀+설정) ↗(미니창 376×572 복원) —(숨김) ✕(숨김 — Hide() 만).
+#    ③ Edge 창 역할 분리 — hudOn 일 때 Edge 창에 SetWindowRgn·Set-HudBorderless 를 걸지 않고,
+#       슬림바만 켜져 있으면 Edge 창은 숨겨 둡니다(Hide()). 단추·검색을 누르면 그때만 바.Bottom+2px
+#       (모니터 안으로 클램프)에 bar.Width×360px 짜리 Edge 패널을 띄웁니다.
+#    ④ F1(1순위) · Alt+Q(보조) 글로벌 핫키 — UI 스레드 F2HostForm RegisterHotKey + 35ms
+#       GetAsyncKeyState 에지 폴링 → HudBarForm 을 앞으로 올리고 네이티브 검색 TextBox 에 커서.
+#    ⑤ 웹(calc/js/hud.js v2263) — GET /win/hud-poll 로 액션(find · tab · timerAdd · gear · restore)을
+#       받아 즉시 처리하고, POST /win/mode {mode:'hud'} 로 HudBarForm 을 띄우고 Edge 창을 숨깁니다.
+#       아래 패널로 열렸을 때는 body.hud-panel 로 #hudDrop 이 창을 꽉 채웁니다.
+$script:LauncherVer = 129
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -1119,6 +1139,32 @@ public class F2HostForm : Form {
   $script:hudKeyLastHitAt = [DateTime]::MinValue   # async 경로 쿨다운 300ms
   $script:hudHotkeyLastAt = [DateTime]::MinValue   # RegisterHotKey(F2HostForm) 수신 시각 — 250ms 중복 방지
   $script:hudF2Src = ''
+  # ── v129 — 순수 WinForms 네이티브 슬림바(HudBarForm) 상태 ──────────────────────────
+  #  · 슬림바를 Edge 창이 아니라 WinForms Form 으로 직접 그립니다(FormBorderStyle=None · ShowInTaskbar=false).
+  #  · Edge 창은 아래 패널(퀵뷰·검색·메모·계산기·주차·유심)을 열 때만 보입니다.
+  $script:hudBar = $null            # HudBarForm (System.Windows.Forms.Form)
+  $script:hudBarSc = 1.0            # 배율(devicePixelRatio · 96 DPI = 1.0)
+  $script:hudBarBw = 570            # 논리(CSS) 폭 — 520~1400, 우측 끝 6px 손잡이로 조절
+  $script:hudBarH = 24              # 논리 높이(1줄 고정)
+  $script:hudBarDrag = $false       # 바 끌기 중
+  $script:hudBarDragX = 0
+  $script:hudBarDragY = 0
+  $script:hudBarResize = $false     # 오른쪽 끝 6px 손잡이로 폭 조절 중
+  $script:hudBarRsX0 = 0
+  $script:hudBarRsW0 = 570
+  $script:hudBarLastTm = ''         # 마지막으로 그린 타이머 글자(바뀔 때만 Invalidate)
+  $script:hudBarTick = $null        # 250ms 카운트다운 타이머
+  $script:hudBarTb = $null          # 검색 TextBox
+  $script:hudBarPh = $null          # placeholder Label
+  $script:hudBarLayout = $null      # 마지막 계산한 단추 사각형(물리 px)
+  $script:hudActList = New-Object System.Collections.ArrayList   # 웹에 보낼 액션 큐(1회 소비)
+  $script:hudPanelOpen = $false     # 아래 Edge 패널 열림
+  $script:hudPanelKind = ''         # qv · gs · memo · calc · park · usim · find
+  $script:hudPanelRect = $null
+  $script:hudTimerState = 'idle'    # idle · run · pause · done
+  $script:hudTimerEndAt = [long]0   # Get-HudNowMs 기준 종료 시각
+  $script:hudTimerRemain = [long]0  # 일시정지 남은 ms
+  $script:hudTimerTotal = 0         # 총 초(최대 10800)
   $script:bridgeRetryLeft = 0
   $script:bridgeSpin = 0
   $script:lastBridgeErr = ''
@@ -2974,6 +3020,1082 @@ if (-not $ok) {
     return @{ X = [int]$X; Y = [int]$Y; W = [int]$W; H = [int]$H; Mode = 'hud' }
   }
 
+  # ══════════════════════════════════════════════════════════════════════
+  #  v129 — 순수 Windows WinForms 네이티브 슬림바(HudBarForm)
+  #   · 슬림바를 Edge 창이 아니라 WinForms Form 으로 직접 그립니다(FormBorderStyle=None).
+  #     타이틀바 0px → 위 공백 0px · [✕] Hide() 만 → 흰 사각형 잔상 0px.
+  #   · Edge 창은 아래 패널(퀵뷰·검색·메모·계산기·주차·유심)을 열 때만 바.Bottom+2px 자리에
+  #     bar.Width × 360px 로 보입니다(SetWindowRgn·Set-HudBorderless 를 절대 걸지 않음).
+  # ══════════════════════════════════════════════════════════════════════
+
+  function Get-HudNowMs {
+    try { return [long]([DateTime]::UtcNow.Ticks / 10000) } catch { return [long]0 }
+  }
+
+  # 액션·검색어를 JSON 문자열 안에 넣을 때 쓰는 이스케이프
+  function ConvertTo-HudJsonText {
+    param([string]$s)
+    if ($null -eq $s) { return '' }
+    $out = [string]$s
+    $out = $out.Replace('\', '\\')
+    $out = $out.Replace('"', '\"')
+    $out = $out.Replace("`r", '\r')
+    $out = $out.Replace("`n", '\n')
+    $out = $out.Replace("`t", '\t')
+    $out = $out -replace '[\x00-\x1F]', ''
+    return $out
+  }
+
+  function Get-HudBarScale {
+    param([double]$dprIn = 0)
+    $sc = [double]$script:ui
+    if ($dprIn -ge 0.75 -and $dprIn -le 3.0) { $sc = [double]$dprIn }
+    if ($sc -lt 0.75 -or $sc -gt 3.0) { $sc = 1.0 }
+    return [double]$sc
+  }
+
+  # 논리(CSS) 좌표 → 물리 px 사각형. 검색창이 남는 폭을 다 차지합니다(최소 36 CSS px).
+  function Get-HudBarLayout {
+    param([int]$W = 0, [int]$H = 0, [double]$sc = 0)
+    if ($sc -le 0) { $sc = [double]$script:hudBarSc }
+    if ($sc -lt 0.75 -or $sc -gt 3.0) { $sc = 1.0 }
+    if ($W -le 0) { $W = [int][Math]::Round([double]$script:hudBarBw * $sc) }
+    if ($H -le 0) { $H = [int][Math]::Round(24.0 * $sc) }
+    $ch = 20.0 * $sc
+    $cy = [int][Math]::Round(($H - $ch) / 2.0)
+    $lay = @{}
+    $x = 4.0 * $sc
+    $lay.handle = @{ X = [int][Math]::Round($x); Y = $cy; W = [int][Math]::Round(10 * $sc); H = [int]$ch }
+    $x += 11.0 * $sc
+    $lay.logo = @{ X = [int][Math]::Round($x); Y = $cy; W = [int][Math]::Round(18 * $sc); H = [int]$ch }
+    $x += 18.0 * $sc
+    $searchX = $x + 1.0 * $sc
+    $gripW = 6.0 * $sc
+    $right = @(
+      @{ id = 'hide'; w = 16.0 },
+      @{ id = 'min'; w = 16.0 },
+      @{ id = 'restore'; w = 22.0 },
+      @{ id = 'gear'; w = 20.0 },
+      @{ id = 'pin'; w = 20.0 }
+    )
+    $rx = $W - [int][Math]::Round(2.0 * $sc) - [int][Math]::Round($gripW)
+    $lay.grip = @{ X = $rx; Y = 0; W = [int][Math]::Round($gripW); H = $H }
+    $gap = 2.0 * $sc
+    foreach ($rd in $right) {
+      $rw = [int][Math]::Round([double]$rd.w * $sc)
+      $rx -= $rw
+      $lay[$rd.id] = @{ X = $rx; Y = $cy; W = $rw; H = [int]$ch }
+      $rx -= [int][Math]::Round($gap)
+    }
+    $rightStart = $rx + [int][Math]::Round($gap)
+    $btns = @(
+      @{ id = 'usim'; em = '📱'; tx = '유심'; w = 34.0 },
+      @{ id = 'park'; em = '🅿'; tx = '주차'; w = 34.0 },
+      @{ id = 'calc'; em = '🧮'; tx = '계산기'; w = 48.0 },
+      @{ id = 'memo'; em = '📝'; tx = '메모'; w = 38.0 },
+      @{ id = 'gs'; em = '🔍'; tx = '검색'; w = 38.0 },
+      @{ id = 'qv'; em = '⚡'; tx = '퀵뷰'; w = 38.0 }
+    )
+    $bx = $rightStart - [int][Math]::Round(4.0 * $sc)
+    $btnRects = @{}
+    foreach ($bd in $btns) {
+      $bw2 = [int][Math]::Round([double]$bd.w * $sc)
+      $bx -= $bw2
+      $btnRects[$bd.id] = @{ X = $bx; Y = $cy; W = $bw2; H = [int]$ch; Em = [string]$bd.em; Tx = [string]$bd.tx; Id = [string]$bd.id }
+      $bx -= [int][Math]::Round($gap)
+    }
+    $lay.btns = $btnRects
+    $btnsStart = $bx + [int][Math]::Round($gap)
+    $tx2 = $btnsStart - [int][Math]::Round(4.0 * $sc)
+    $tm2W = [int][Math]::Round(28.0 * $sc)
+    $tx2 -= $tm2W
+    $lay.tm2 = @{ X = $tx2; Y = $cy; W = $tm2W; H = [int]$ch }
+    $tx2 -= [int][Math]::Round(2.0 * $sc)
+    $tm1W = [int][Math]::Round(48.0 * $sc)
+    $tx2 -= $tm1W
+    $lay.tm1 = @{ X = $tx2; Y = $cy; W = $tm1W; H = [int]$ch }
+    $tmStart = $tx2
+    $sw = [int]($tmStart - [int][Math]::Round(3.0 * $sc) - $searchX)
+    if ($sw -lt [int][Math]::Round(36.0 * $sc)) { $sw = [int][Math]::Round(36.0 * $sc) }
+    $lay.search = @{ X = [int][Math]::Round($searchX); Y = $cy; W = $sw; H = [int]$ch }
+    return $lay
+  }
+
+  function Test-HudRect {
+    param($r, [int]$x, [int]$y)
+    if ($null -eq $r) { return $false }
+    $rx = [int]$r.X
+    $ry = [int]$r.Y
+    $rw = [int]$r.W
+    $rh = [int]$r.H
+    if ($x -lt $rx -or $x -ge ($rx + $rw)) { return $false }
+    if ($y -lt $ry -or $y -ge ($ry + $rh)) { return $false }
+    return $true
+  }
+
+  function Get-HudBarHit {
+    param([int]$x, [int]$y)
+    $lay = $script:hudBarLayout
+    if ($null -eq $lay) { $lay = Get-HudBarLayout }
+    if (Test-HudRect $lay.grip $x $y) { return 'grip' }
+    foreach ($idr in @('hide', 'min', 'restore', 'gear', 'pin')) {
+      if (Test-HudRect $lay[$idr] $x $y) { return $idr }
+    }
+    foreach ($k in @('qv', 'gs', 'memo', 'calc', 'park', 'usim')) {
+      if (Test-HudRect $lay.btns[$k] $x $y) { return $k }
+    }
+    if (Test-HudRect $lay.tm1 $x $y) { return 'tm1' }
+    if (Test-HudRect $lay.tm2 $x $y) { return 'tm2' }
+    if (Test-HudRect $lay.search $x $y) { return 'searchbox' }
+    if (Test-HudRect $lay.handle $x $y) { return 'drag' }
+    if (Test-HudRect $lay.logo $x $y) { return 'drag' }
+    return 'drag'
+  }
+
+  # 둥근 상자 하나(채우기·테두리)
+  function Draw-HudBox {
+    param($g, $r, $fillColor, $lineColor, [double]$rad = 4)
+    $p = $null; $br = $null; $pn = $null
+    try {
+      if ($null -eq $r) { return }
+      $x = [double]$r.X + 0.5
+      $y = [double]$r.Y + 0.5
+      $ww = [double]$r.W - 1.0
+      $hh = [double]$r.H - 1.0
+      if ($ww -lt 2.0 -or $hh -lt 2.0) { return }
+      $p = New-RoundPath $x $y $ww $hh $rad
+      if ($null -ne $fillColor) {
+        $br = New-Object System.Drawing.SolidBrush -ArgumentList $fillColor
+        $g.FillPath($br, $p)
+      }
+      if ($null -ne $lineColor) {
+        $pn = New-Object System.Drawing.Pen -ArgumentList $lineColor, ([single]1.0)
+        $g.DrawPath($pn, $p)
+      }
+    } catch { } finally {
+      foreach ($o in @($p, $br, $pn)) { if ($null -ne $o) { try { $o.Dispose() } catch { } } }
+    }
+  }
+
+  # 글자 하나 — 정렬('center' | 'left') · 세로 가운데
+  function Draw-HudTx {
+    param($g, [string]$text, $r, [string]$family, [double]$pt, [bool]$bold, $color, [string]$align = 'center')
+    $ft = $null; $br = $null; $sf = $null
+    try {
+      if ($null -eq $r -or [string]::IsNullOrEmpty($text)) { return }
+      $style = [System.Drawing.FontStyle]::Regular
+      if ($bold) { $style = [System.Drawing.FontStyle]::Bold }
+      if ($pt -lt 4.0) { $pt = 4.0 }
+      $ft = New-Object System.Drawing.Font -ArgumentList $family, ([single]$pt), $style
+      $br = New-Object System.Drawing.SolidBrush -ArgumentList $color
+      $sf = New-Object System.Drawing.StringFormat
+      if ($align -eq 'left') {
+        $sf.Alignment = [System.Drawing.StringAlignment]::Near
+      } else {
+        $sf.Alignment = [System.Drawing.StringAlignment]::Center
+      }
+      $sf.LineAlignment = [System.Drawing.StringAlignment]::Center
+      $sf.FormatFlags = [System.Drawing.StringFormatFlags]::NoWrap
+      $rect = New-Object System.Drawing.RectangleF([single]$r.X, [single]$r.Y, [single]$r.W, [single]$r.H)
+      $g.DrawString($text, $ft, $br, $rect, $sf)
+    } catch { } finally {
+      foreach ($o in @($ft, $br, $sf)) { if ($null -ne $o) { try { $o.Dispose() } catch { } } }
+    }
+  }
+
+  function Invoke-HudBarPaint {
+    param($s, $e)
+    $g = $e.Graphics
+    try { $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias } catch { }
+    try { $g.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality } catch { }
+    $w = [int]$s.ClientSize.Width
+    $h = [int]$s.ClientSize.Height
+    if ($w -lt 60 -or $h -lt 10) { return }
+    $sc = [double]$script:hudBarSc
+    if ($sc -lt 0.75 -or $sc -gt 3.0) { $sc = 1.0 }
+    $lay = Get-HudBarLayout -W $w -H $h -sc $sc
+    $script:hudBarLayout = $lay
+    try { $g.Clear([System.Drawing.Color]::FromArgb(0xE3, 0xF0, 0xFF)) } catch { }
+    # 바탕 그라데이션(#E3F0FF → #D2E6FF) + 1px 파스텔 테두리(#93B8E8)
+    $bgPath = $null; $bg = $null; $pn = $null
+    try {
+      $bgPath = New-RoundPath 0.5 0.5 ($w - 1.0) ($h - 1.0) ([Math]::Max(2.0, 5.0 * $sc))
+      $bg = New-Object System.Drawing.Drawing2D.LinearGradientBrush -ArgumentList (New-Object System.Drawing.Rectangle(0, 0, $w, $h)), ([System.Drawing.Color]::FromArgb(0xE3, 0xF0, 0xFF)), ([System.Drawing.Color]::FromArgb(0xD2, 0xE6, 0xFF)), ([single]90)
+      $g.FillPath($bg, $bgPath)
+      $pn = New-Object System.Drawing.Pen -ArgumentList ([System.Drawing.Color]::FromArgb(0x93, 0xB8, 0xE8)), ([single]1.0)
+      $g.DrawPath($pn, $bgPath)
+    } catch { } finally {
+      foreach ($o in @($bgPath, $bg, $pn)) { if ($null -ne $o) { try { $o.Dispose() } catch { } } }
+    }
+    $ink = [System.Drawing.Color]::FromArgb(0x12, 0x3E, 0x94)
+    $inkDim = [System.Drawing.Color]::FromArgb(0x24, 0x45, 0x7F)
+    $lineCol = [System.Drawing.Color]::FromArgb(0xC7, 0xD9, 0xF2)
+    $white = [System.Drawing.Color]::White
+    # ① ⋮⋮ 드래그 손잡이 — 점 6개(2열 × 3줄)
+    try {
+      $hr = $lay.handle
+      $dot = [Math]::Max(1.5, 2.0 * $sc)
+      $cx0 = [double]$hr.X + ([double]$hr.W / 2.0) - $dot - (0.7 * $sc)
+      $cy0 = [double]$hr.Y + ([double]$hr.H / 2.0) - (1.5 * $dot) - (1.0 * $sc)
+      $dotBrush = New-Object System.Drawing.SolidBrush -ArgumentList ([System.Drawing.Color]::FromArgb(150, 0x1E, 0x56, 0xC4))
+      try {
+        for ($col = 0; $col -lt 2; $col++) {
+          for ($row = 0; $row -lt 3; $row++) {
+            $dx = $cx0 + $col * ($dot + 1.2 * $sc)
+            $dy = $cy0 + $row * ($dot + 1.6 * $sc)
+            $g.FillEllipse($dotBrush, [single]$dx, [single]$dy, [single]$dot, [single]$dot)
+          }
+        }
+      } finally { try { $dotBrush.Dispose() } catch { } }
+    } catch { }
+    # ② 📒 로고
+    Draw-HudTx $g "📒" $lay.logo "Segoe UI Emoji" (9.6 * $sc) $false $ink 'center'
+    # ③ 검색 상자(흰 바탕 · 파란 테두리) + 🔎 — 글자는 TextBox 가 그립니다
+    Draw-HudBox $g $lay.search $white ([System.Drawing.Color]::FromArgb(0x8F, 0xBC, 0xF6)) (5.0 * $sc)
+    $mag = @{ X = ([int]$lay.search.X + [int][Math]::Round(2.5 * $sc)); Y = [int]$lay.search.Y; W = [int][Math]::Round(14.0 * $sc); H = [int]$lay.search.H }
+    Draw-HudTx $g "🔎" $mag "Segoe UI Emoji" (7.6 * $sc) $false ([System.Drawing.Color]::FromArgb(0x6E, 0x7E, 0x96)) 'center'
+    # ④ 타이머 칩 [⏳10m / mm:ss] [20m]
+    $tst = [string]$script:hudTimerState
+    $tLeft = Get-HudTimerLeftMs
+    $tTxt = '⏳10m'
+    $tFill = [System.Drawing.Color]::FromArgb(0xFF, 0xFF, 0xFF)
+    $tLine = $lineCol
+    $tInk = $inkDim
+    if ($tst -eq 'run') {
+      $tTxt = '⏳' + (Format-HudMmSs $tLeft)
+      $tFill = [System.Drawing.Color]::FromArgb(0xEE, 0xF4, 0xFF)
+      $tLine = [System.Drawing.Color]::FromArgb(0x7F, 0xB0, 0xF0)
+      $tInk = [System.Drawing.Color]::FromArgb(0x1E, 0x56, 0xC4)
+    } elseif ($tst -eq 'pause') {
+      $tTxt = '⏸' + (Format-HudMmSs $tLeft)
+      $tFill = [System.Drawing.Color]::FromArgb(0xFF, 0xF8, 0xE6)
+      $tLine = [System.Drawing.Color]::FromArgb(0xD9, 0xBC, 0x70)
+      $tInk = [System.Drawing.Color]::FromArgb(0x8A, 0x6A, 0x12)
+    } elseif ($tst -eq 'done') {
+      $tTxt = '🔔00:00'
+      $tFill = [System.Drawing.Color]::FromArgb(0xFF, 0xF1, 0xDC)
+      $tLine = [System.Drawing.Color]::FromArgb(0xDE, 0x9A, 0x55)
+      $tInk = [System.Drawing.Color]::FromArgb(0x8A, 0x4A, 0x08)
+    }
+    Draw-HudBox $g $lay.tm1 $tFill $tLine (4.5 * $sc)
+    Draw-HudTx $g $tTxt $lay.tm1 "Segoe UI Emoji" (8.0 * $sc) $true $tInk 'center'
+    Draw-HudBox $g $lay.tm2 $white $lineCol (4.5 * $sc)
+    Draw-HudTx $g "20m" $lay.tm2 "Malgun Gothic" (8.0 * $sc) $true $inkDim 'center'
+    # ⑤ 6 단추 — ⚡퀵뷰 🔍검색 📝메모 🧮계산기 🅿주차 📱유심
+    foreach ($bid in @('qv', 'gs', 'memo', 'calc', 'park', 'usim')) {
+      $br = $lay.btns[$bid]
+      if ($null -eq $br) { continue }
+      $active = [bool]($script:hudPanelOpen -and ([string]$script:hudPanelKind -eq $bid))
+      $bFill = $white
+      $bLine = $lineCol
+      $bInk = $ink
+      if ($active) {
+        $bFill = [System.Drawing.Color]::FromArgb(0xEA, 0xF3, 0xFF)
+        $bLine = [System.Drawing.Color]::FromArgb(0x3D, 0x7B, 0xE0)
+        $bInk = [System.Drawing.Color]::FromArgb(0x12, 0x3E, 0x94)
+      }
+      Draw-HudBox $g $br $bFill $bLine (4.5 * $sc)
+      $emR = @{ X = ([int]$br.X + [int][Math]::Round(1.5 * $sc)); Y = [int]$br.Y; W = [int][Math]::Round(13.0 * $sc); H = [int]$br.H }
+      Draw-HudTx $g ([string]$br.Em) $emR "Segoe UI Emoji" (7.8 * $sc) $false $bInk 'center'
+      $txw = [int]([int]$br.W - [int][Math]::Round(15.0 * $sc))
+      if ($txw -lt 8) { $txw = 8 }
+      $txR = @{ X = ([int]$br.X + [int][Math]::Round(14.0 * $sc)); Y = [int]$br.Y; W = $txw; H = [int]$br.H }
+      Draw-HudTx $g ([string]$br.Tx) $txR "Malgun Gothic" (7.9 * $sc) $true $bInk 'left'
+    }
+    # ⑥ 우측 아이콘 — 📌 ⚙ ↗ — ✕
+    $pinOn = [bool]$script:hudTopMost
+    $pinFill = $white
+    $pinLine = $lineCol
+    if ($pinOn) {
+      $pinFill = [System.Drawing.Color]::FromArgb(0xE6, 0xF0, 0xFF)
+      $pinLine = [System.Drawing.Color]::FromArgb(0x6F, 0xA5, 0xF1)
+    }
+    Draw-HudBox $g $lay.pin $pinFill $pinLine (4.5 * $sc)
+    Draw-HudTx $g "📌" $lay.pin "Segoe UI Emoji" (7.8 * $sc) $false $ink 'center'
+    Draw-HudBox $g $lay.gear $white $lineCol (4.5 * $sc)
+    Draw-HudTx $g "⚙" $lay.gear "Segoe UI Symbol" (8.2 * $sc) $false $inkDim 'center'
+    try {
+      $rp = New-RoundPath ([double]$lay.restore.X + 0.5) ([double]$lay.restore.Y + 0.5) ([double]$lay.restore.W - 1.0) ([double]$lay.restore.H - 1.0) (4.5 * $sc)
+      $rb = New-Object System.Drawing.Drawing2D.LinearGradientBrush -ArgumentList (New-Object System.Drawing.Rectangle([int]$lay.restore.X, [int]$lay.restore.Y, [int]$lay.restore.W, [int]$lay.restore.H)), ([System.Drawing.Color]::FromArgb(0x3D, 0x7B, 0xE0)), ([System.Drawing.Color]::FromArgb(0x1D, 0x4F, 0xB6)), ([single]90)
+      try { $g.FillPath($rb, $rp) } finally { try { $rb.Dispose() } catch { } }
+      $rpn = New-Object System.Drawing.Pen -ArgumentList ([System.Drawing.Color]::FromArgb(0x2D, 0x62, 0xC4)), ([single]1.0)
+      try { $g.DrawPath($rpn, $rp) } finally { try { $rpn.Dispose() } catch { } }
+      try { $rp.Dispose() } catch { }
+    } catch { }
+    Draw-HudTx $g "↗" $lay.restore "Segoe UI Symbol" (8.8 * $sc) $true $white 'center'
+    Draw-HudBox $g $lay.min $white $lineCol (4.5 * $sc)
+    Draw-HudTx $g "—" $lay.min "Malgun Gothic" (8.0 * $sc) $true ([System.Drawing.Color]::FromArgb(0x3A, 0x5C, 0x99)) 'center'
+    Draw-HudBox $g $lay.hide $white $lineCol (4.5 * $sc)
+    Draw-HudTx $g "✕" $lay.hide "Segoe UI Symbol" (7.6 * $sc) $true ([System.Drawing.Color]::FromArgb(0x3A, 0x5C, 0x99)) 'center'
+    # ⑦ 우측 끝 6px 폭 조절 손잡이 — 작은 점 6개
+    try {
+      $gr = $lay.grip
+      $gd = [Math]::Max(1.4, 1.8 * $sc)
+      $gx0 = [double]$gr.X + ([double]$gr.W / 2.0) - $gd
+      $gy0 = [double]$gr.Y + ([double]$gr.H / 2.0) - (1.5 * $gd) - (1.0 * $sc)
+      $gb = New-Object System.Drawing.SolidBrush -ArgumentList ([System.Drawing.Color]::FromArgb(140, 0x7F, 0xA3, 0xD8))
+      try {
+        for ($gc = 0; $gc -lt 2; $gc++) {
+          for ($gRow = 0; $gRow -lt 3; $gRow++) {
+            $gx = $gx0 + $gc * ($gd + 0.8 * $sc)
+            $gy = $gy0 + $gRow * ($gd + 1.5 * $sc)
+            $g.FillEllipse($gb, [single]$gx, [single]$gy, [single]$gd, [single]$gd)
+          }
+        }
+      } finally { try { $gb.Dispose() } catch { } }
+    } catch { }
+  }
+
+  # ── 타이머 상태(네이티브 바 ↔ 웹 동기화) ────────────────────────────
+  function Get-HudTimerLeftMs {
+    try {
+      if ($script:hudTimerState -eq 'run') {
+        $left = [long]($script:hudTimerEndAt - (Get-HudNowMs))
+        if ($left -lt 0) { $left = 0 }
+        return [long]$left
+      }
+      if ($script:hudTimerState -eq 'pause') { return [long]$script:hudTimerRemain }
+    } catch { }
+    return [long]0
+  }
+
+  function Format-HudMmSs {
+    param([long]$ms)
+    $total = [int][Math]::Ceiling([Math]::Max(0.0, [double]$ms) / 1000.0)
+    $m = [int][Math]::Floor($total / 60)
+    $r = [int]($total % 60)
+    return ('{0:00}:{1:00}' -f $m, $r)
+  }
+
+  function Get-HudTimerDisplayKey {
+    $st = [string]$script:hudTimerState
+    if ($st -eq 'idle') { return 'idle' }
+    if ($st -eq 'done') { return 'done' }
+    return $st + ':' + (Format-HudMmSs (Get-HudTimerLeftMs))
+  }
+
+  function Set-HudTimerFromWeb {
+    param($t)
+    if ($null -eq $t) { return }
+    $st = ''
+    try { $st = [string]$t.state } catch { $st = '' }
+    if ($st -ne 'run' -and $st -ne 'pause' -and $st -ne 'done') { $st = 'idle' }
+    $left = [long]0
+    $total = 0
+    try { $left = [long]$t.left } catch { $left = 0 }
+    try { $total = [int]$t.total } catch { $total = 0 }
+    if ($left -lt 0) { $left = 0 }
+    if ($left -gt 10800000) { $left = 10800000 }
+    if ($total -lt 0) { $total = 0 }
+    if ($total -gt 10800) { $total = 10800 }
+    $script:hudTimerState = $st
+    $script:hudTimerTotal = $total
+    if ($st -eq 'run') {
+      $script:hudTimerEndAt = (Get-HudNowMs) + $left
+      $script:hudTimerRemain = $left
+    } elseif ($st -eq 'pause') {
+      $script:hudTimerEndAt = [long]0
+      $script:hudTimerRemain = $left
+    } else {
+      $script:hudTimerEndAt = [long]0
+      $script:hudTimerRemain = [long]0
+      if ($st -eq 'idle') { $script:hudTimerTotal = 0 }
+    }
+    $script:hudBarLastTm = ''
+    try { if ($null -ne $script:hudBar) { $script:hudBar.Invalidate() } } catch { }
+  }
+
+  function Add-HudAction {
+    param([string]$t, [string]$id = '', [string]$q = '', [int]$sec = 0)
+    try {
+      [void]$script:hudActList.Add(@{ t = $t; id = $id; q = $q; sec = $sec })
+      while ($script:hudActList.Count -gt 24) { $script:hudActList.RemoveAt(0) }
+    } catch { }
+  }
+
+  function Invoke-HudBarTimerAdd {
+    param([int]$sec = 600)
+    if ($sec -le 0) { return }
+    $now = Get-HudNowMs
+    if ($script:hudTimerState -eq 'run') {
+      $left = Get-HudTimerLeftMs
+      $left2 = [long][Math]::Min(10800000.0, [double]$left + [double]$sec * 1000.0)
+      $script:hudTimerTotal = [Math]::Min(10800, [int]$script:hudTimerTotal + [int]$sec)
+      $script:hudTimerEndAt = $now + $left2
+      $script:hudTimerRemain = $left2
+    } elseif ($script:hudTimerState -eq 'pause') {
+      $left2 = [long][Math]::Min(10800000.0, [double]$script:hudTimerRemain + [double]$sec * 1000.0)
+      $script:hudTimerTotal = [Math]::Min(10800, [int]$script:hudTimerTotal + [int]$sec)
+      $script:hudTimerRemain = $left2
+    } else {
+      $script:hudTimerState = 'run'
+      $script:hudTimerTotal = [int]$sec
+      $script:hudTimerEndAt = $now + ([long]$sec * 1000)
+      $script:hudTimerRemain = [long]$sec * 1000
+    }
+    Add-HudAction -t 'timerAdd' -sec $sec
+    $script:hudBarLastTm = ''
+    try { if ($null -ne $script:hudBar) { $script:hudBar.Invalidate() } } catch { }
+  }
+
+  function Invoke-HudBarTimerPauseToggle {
+    $now = Get-HudNowMs
+    if ($script:hudTimerState -eq 'run') {
+      $left = Get-HudTimerLeftMs
+      $script:hudTimerRemain = [long]$left
+      $script:hudTimerEndAt = [long]0
+      $script:hudTimerState = 'pause'
+      Add-HudAction -t 'timerPause'
+    } elseif ($script:hudTimerState -eq 'pause') {
+      $script:hudTimerEndAt = $now + [long]$script:hudTimerRemain
+      $script:hudTimerState = 'run'
+      Add-HudAction -t 'timerResume'
+    } elseif ($script:hudTimerState -eq 'done') {
+      Invoke-HudBarTimerReset
+      return
+    } else {
+      Invoke-HudBarTimerAdd -sec 600
+      return
+    }
+    $script:hudBarLastTm = ''
+    try { if ($null -ne $script:hudBar) { $script:hudBar.Invalidate() } } catch { }
+  }
+
+  function Invoke-HudBarTimerReset {
+    $script:hudTimerState = 'idle'
+    $script:hudTimerEndAt = [long]0
+    $script:hudTimerRemain = [long]0
+    $script:hudTimerTotal = 0
+    Add-HudAction -t 'timerReset'
+    $script:hudBarLastTm = ''
+    try { if ($null -ne $script:hudBar) { $script:hudBar.Invalidate() } } catch { }
+  }
+
+  function Invoke-HudBarTick {
+    try {
+      if ($null -eq $script:hudBar -or -not $script:hudBar.Visible) { return }
+      if ($script:hudTimerState -eq 'run') {
+        $left = Get-HudTimerLeftMs
+        if ($left -le 0) {
+          $script:hudTimerState = 'done'
+          $script:hudTimerRemain = [long]0
+          $script:hudTimerEndAt = [long]0
+        }
+      }
+      $key = Get-HudTimerDisplayKey
+      if ($key -ne [string]$script:hudBarLastTm) {
+        $script:hudBarLastTm = $key
+        try { $script:hudBar.Invalidate() } catch { }
+      }
+    } catch { }
+  }
+
+  function Stop-HudBarTick {
+    try { if ($null -ne $script:hudBarTick) { $script:hudBarTick.Stop() } } catch { }
+  }
+
+  # ── 자리·폭 파일(winpos-hud.txt) — 네이티브 바의 x · y · w(물리) · bw(논리 CSS px) ──
+  function Read-HudBarPosFile {
+    try {
+      if (-not (Test-Path -LiteralPath $script:WinPosHudFile)) { return $null }
+      $vals = @{}
+      foreach ($line in ([IO.File]::ReadAllText($script:WinPosHudFile) -split "`r?`n")) {
+        $t = $line.Trim()
+        if ($t.Length -eq 0) { continue }
+        $eq = $t.IndexOf('=')
+        if ($eq -lt 1) { continue }
+        $vals[$t.Substring(0, $eq).Trim().ToLower()] = $t.Substring($eq + 1).Trim()
+      }
+      $x = 0; $y = 0; $w = 0; $bw = 570
+      if (-not [int]::TryParse([string]$vals['x'], [ref]$x)) { return $null }
+      if (-not [int]::TryParse([string]$vals['y'], [ref]$y)) { return $null }
+      if (-not [int]::TryParse([string]$vals['w'], [ref]$w)) { $w = 0 }
+      if (-not [int]::TryParse([string]$vals['bw'], [ref]$bw)) { $bw = 570 }
+      if ($bw -lt 520 -or $bw -gt 1400) { $bw = 570 }
+      return @{ X = [int]$x; Y = [int]$y; W = [int]$w; Bw = [int]$bw }
+    } catch { return $null }
+  }
+
+  function Save-HudBarPos {
+    if ($null -eq $script:hudBar) { return }
+    try {
+      $r = $script:hudBar.Bounds
+      Ensure-StateDir
+      $bw = [int]$script:hudBarBw
+      $txt = ('x={0}' -f [int]$r.X) + "`r`n" + ('y={0}' -f [int]$r.Y) + "`r`n" +
+             ('w={0}' -f [int]$r.Width) + "`r`n" + ('h={0}' -f [int]$r.Height) + "`r`n" +
+             ('bw={0}' -f $bw) + "`r`n" + ('mode=hud') + "`r`n" + ('sizeVer={0}' -f 129) + "`r`n"
+      [IO.File]::WriteAllText($script:WinPosHudFile, $txt)
+      $script:HudBarRect = @{ X = [int]$r.X; Y = [int]$r.Y; W = [int]$r.Width; H = [int]$r.Height }
+      $script:HudBarPhysH = [int]$r.Height
+      $script:winPosSig = ('{0},{1},{2},{3}' -f [int]$r.X, [int]$r.Y, [int]$r.Width, [int]$r.Height)
+      $script:winPos = @{ X = [int]$r.X; Y = [int]$r.Y; W = [int]$r.Width; H = [int]$r.Height; Mode = 'hud' }
+    } catch { Write-Log ('슬림바 자리 저장 실패(무시): ' + $_.Exception.Message) }
+  }
+
+  function Set-HudBarBounds {
+    param($bar, [int]$x, [int]$y, [int]$bw, [double]$sc)
+    if ($null -eq $bar) { return }
+    if ($bw -lt 520) { $bw = 520 }
+    if ($bw -gt 1400) { $bw = 1400 }
+    if ($sc -lt 0.75 -or $sc -gt 3.0) { $sc = 1.0 }
+    $script:hudBarBw = [int]$bw
+    $script:hudBarSc = [double]$sc
+    $pw = [int][Math]::Round([double]$bw * $sc)
+    $ph = [int][Math]::Round(24.0 * $sc)
+    if ($pw -lt 320) { $pw = 320 }
+    if ($ph -lt 16) { $ph = 16 }
+    try {
+      $bar.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::None
+      $bar.Bounds = New-Object System.Drawing.Rectangle($x, $y, $pw, $ph)
+    } catch { }
+    $lay = Get-HudBarLayout -W $pw -H $ph -sc $sc
+    $script:hudBarLayout = $lay
+    $offY = [int][Math]::Round(1.0 * $sc)
+    $offX = [int][Math]::Round(16.5 * $sc)
+    $tbW = [int]($lay.search.W - [int][Math]::Round(20.0 * $sc))
+    if ($tbW -lt 16) { $tbW = 16 }
+    $tbH = [int]($lay.search.H - [int][Math]::Round(2.0 * $sc))
+    if ($tbH -lt 12) { $tbH = 12 }
+    $tbX = [int]$lay.search.X + $offX
+    $tbY = [int]$lay.search.Y + $offY
+    $tb = $script:hudBarTb
+    if ($null -ne $tb) {
+      try {
+        $tb.Location = New-Object System.Drawing.Point($tbX, $tbY)
+        $tb.Size = New-Object System.Drawing.Size($tbW, $tbH)
+        $tb.Font = New-Object System.Drawing.Font('Malgun Gothic', ([single](8.6 * $sc)), [System.Drawing.FontStyle]::Regular)
+      } catch { }
+    }
+    $ph2 = $script:hudBarPh
+    if ($null -ne $ph2) {
+      try {
+        $ph2.Location = New-Object System.Drawing.Point($tbX, $tbY)
+        $ph2.Size = New-Object System.Drawing.Size($tbW, $tbH)
+        $ph2.Font = New-Object System.Drawing.Font('Malgun Gothic', ([single](8.6 * $sc)), [System.Drawing.FontStyle]::Regular)
+      } catch { }
+    }
+    # 둥근 모서리 영역
+    try {
+      $formPath = New-RoundPath 0 0 $pw $ph ([Math]::Max(2.0, 5.0 * $sc))
+      $oldRgn = $bar.Region
+      $bar.Region = New-Object System.Drawing.Region -ArgumentList $formPath
+      if ($null -ne $oldRgn) { try { $oldRgn.Dispose() } catch { } }
+      try { $formPath.Dispose() } catch { }
+    } catch { }
+    $script:hudBarLastTm = ''
+    try { $bar.Invalidate() } catch { }
+  }
+
+  function Ensure-HudBarForm {
+    param([double]$sc = 0)
+    if ($null -ne $script:hudBar) { return $script:hudBar }
+    if ($sc -lt 0.75 -or $sc -gt 3.0) { $sc = [double]$script:ui }
+    if ($sc -lt 0.75 -or $sc -gt 3.0) { $sc = 1.0 }
+    $script:hudBarSc = [double]$sc
+    $f = New-Object System.Windows.Forms.Form
+    $f.Text = '똑똑수첩 슬림바'
+    $f.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::None
+    $f.ShowInTaskbar = $false
+    $f.StartPosition = [System.Windows.Forms.FormStartPosition]::Manual
+    $f.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::None
+    $f.MinimizeBox = $false
+    $f.MaximizeBox = $false
+    $f.ControlBox = $false
+    $f.TopMost = [bool]$script:hudTopMost
+    $f.BackColor = [System.Drawing.Color]::FromArgb(0xE3, 0xF0, 0xFF)
+    $f.Font = New-Object System.Drawing.Font('Malgun Gothic', ([single](8.6 * $sc)))
+    try {
+      $pi = $f.GetType().GetProperty('DoubleBuffered', [System.Reflection.BindingFlags]'NonPublic,Instance')
+      if ($null -ne $pi) { $pi.SetValue($f, $true) }
+    } catch { }
+
+    $tb = New-Object System.Windows.Forms.TextBox
+    $tb.BorderStyle = [System.Windows.Forms.BorderStyle]::None
+    $tb.BackColor = [System.Drawing.Color]::White
+    $tb.ForeColor = [System.Drawing.Color]::FromArgb(0x1E, 0x29, 0x3B)
+    $tb.Multiline = $true
+    $tb.WordWrap = $false
+    $tb.AcceptsReturn = $false
+    $tb.ScrollBars = [System.Windows.Forms.ScrollBars]::None
+    $tb.AutoSize = $false
+    $tb.MaxLength = 80
+    $tb.Font = New-Object System.Drawing.Font('Malgun Gothic', ([single](8.6 * $sc)), [System.Drawing.FontStyle]::Regular)
+    $f.Controls.Add($tb)
+    $script:hudBarTb = $tb
+
+    $ph = New-Object System.Windows.Forms.Label
+    $ph.Text = '모델명·유심·검색'
+    $ph.BackColor = [System.Drawing.Color]::White
+    $ph.ForeColor = [System.Drawing.Color]::FromArgb(0x8A, 0x9B, 0xB8)
+    $ph.AutoSize = $false
+    $ph.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
+    $ph.Cursor = [System.Windows.Forms.Cursors]::IBeam
+    $ph.Font = New-Object System.Drawing.Font('Malgun Gothic', ([single](8.6 * $sc)), [System.Drawing.FontStyle]::Regular)
+    $f.Controls.Add($ph)
+    $ph.BringToFront()
+    $script:hudBarPh = $ph
+
+    $ph.Add_Click({
+        try {
+          if ($null -ne $script:hudBarPh) { $script:hudBarPh.Visible = $false }
+          if ($null -ne $script:hudBarTb) { $script:hudBarTb.Focus() }
+        } catch { }
+      })
+    $tb.Add_Enter({
+        try { if ($null -ne $script:hudBarPh) { $script:hudBarPh.Visible = $false } } catch { }
+      })
+    $tb.Add_Leave({
+        try {
+          if ($null -ne $script:hudBarTb -and [string]::IsNullOrEmpty($script:hudBarTb.Text)) {
+            if ($null -ne $script:hudBarPh) { $script:hudBarPh.Visible = $true }
+          }
+        } catch { }
+      })
+    $tb.Add_TextChanged({
+        try {
+          if ($null -eq $script:hudBarPh -or $null -eq $script:hudBarTb) { return }
+          if ($script:hudBarTb.TextLength -gt 0) { $script:hudBarPh.Visible = $false }
+          elseif (-not $script:hudBarTb.Focused) { $script:hudBarPh.Visible = $true }
+        } catch { }
+      })
+    $tb.Add_KeyDown({
+        param($s, $e)
+        try {
+          if ($e.KeyCode -eq [System.Windows.Forms.Keys]::Enter) {
+            $e.SuppressKeyPress = $true
+            Invoke-HudBarSearch
+          } elseif ($e.KeyCode -eq [System.Windows.Forms.Keys]::Escape) {
+            $e.SuppressKeyPress = $true
+            if ($script:hudPanelOpen) { Hide-HudPanel }
+          } elseif ($e.KeyCode -eq [System.Windows.Forms.Keys]::F1) {
+            $e.SuppressKeyPress = $true
+            try { $s.SelectAll() } catch { }
+          } elseif ($e.Alt -and $e.KeyCode -eq [System.Windows.Forms.Keys]::Q) {
+            $e.SuppressKeyPress = $true
+            try { $s.SelectAll() } catch { }
+          }
+        } catch { }
+      })
+
+    $f.Add_Paint({
+        param($s, $e)
+        try { Invoke-HudBarPaint $s $e } catch { }
+      })
+    $f.Add_MouseDown({
+        param($s, $e)
+        try {
+          if ($e.Button -eq [System.Windows.Forms.MouseButtons]::Left) {
+            $hit = Get-HudBarHit $e.X $e.Y
+            if ($hit -eq 'grip') {
+              $script:hudBarResize = $true
+              $script:hudBarRsX0 = [int][System.Windows.Forms.Cursor]::Position.X
+              $script:hudBarRsW0 = [int]$script:hudBarBw
+              $s.Capture = $true
+              return
+            }
+            if ($hit -eq 'drag') {
+              $p = [System.Windows.Forms.Cursor]::Position
+              $script:hudBarDrag = $true
+              $script:hudBarDragX = [int]$p.X - [int]$s.Left
+              $script:hudBarDragY = [int]$p.Y - [int]$s.Top
+              $s.Capture = $true
+              return
+            }
+            if ($hit -eq 'searchbox') {
+              try {
+                if ($null -ne $script:hudBarPh) { $script:hudBarPh.Visible = $false }
+                if ($null -ne $script:hudBarTb) { $script:hudBarTb.Focus() }
+              } catch { }
+              return
+            }
+            if ($hit -eq 'tm1') { Invoke-HudBarTimerPauseToggle; return }
+            if ($hit -eq 'tm2') { Invoke-HudBarTimerAdd -sec 1200; return }
+            if ($hit -eq 'pin') { Invoke-HudBarPinToggle; return }
+            if ($hit -eq 'gear') { Invoke-HudBarGear; return }
+            if ($hit -eq 'restore') { Invoke-HudBarRestore; return }
+            if ($hit -eq 'min') { Hide-HudNative -Why '바 [—]'; return }
+            if ($hit -eq 'hide') { Hide-HudNative -Why '바 [✕]'; return }
+            foreach ($bid in @('qv', 'gs', 'memo', 'calc', 'park', 'usim')) {
+              if ($hit -eq $bid) { Invoke-HudBarButton -id $bid; return }
+            }
+          } elseif ($e.Button -eq [System.Windows.Forms.MouseButtons]::Right) {
+            $hitR = Get-HudBarHit $e.X $e.Y
+            if ($hitR -eq 'tm1' -or $hitR -eq 'tm2') { Invoke-HudBarTimerReset; return }
+            if ($hitR -eq 'pin') { Invoke-HudBarPinToggle; return }
+          }
+        } catch { Write-Log ('슬림바 클릭 처리 오류(무시): ' + $_.Exception.Message) }
+      })
+    $f.Add_MouseMove({
+        param($s, $e)
+        try {
+          if ($script:hudBarDrag) {
+            $p = [System.Windows.Forms.Cursor]::Position
+            $nx = [int]$p.X - [int]$script:hudBarDragX
+            $ny = [int]$p.Y - [int]$script:hudBarDragY
+            if ($s.Left -ne $nx -or $s.Top -ne $ny) {
+              $s.Location = New-Object System.Drawing.Point($nx, $ny)
+            }
+            return
+          }
+          if ($script:hudBarResize) {
+            $p2 = [System.Windows.Forms.Cursor]::Position
+            $dx = [double]($p2.X - [int]$script:hudBarRsX0)
+            $scR = [double]$script:hudBarSc
+            if ($scR -lt 0.75 -or $scR -gt 3.0) { $scR = 1.0 }
+            $nw = [int][Math]::Round([double]$script:hudBarRsW0 + $dx / $scR)
+            if ($nw -lt 520) { $nw = 520 }
+            if ($nw -gt 1400) { $nw = 1400 }
+            if ($nw -ne [int]$script:hudBarBw) {
+              Set-HudBarBounds $s ([int]$s.Left) ([int]$s.Top) $nw $scR
+              if ($script:hudPanelOpen) { try { Update-HudPanelBounds } catch { } }
+            }
+            return
+          }
+        } catch { }
+      })
+    $f.Add_MouseUp({
+        param($s, $e)
+        try {
+          if ($script:hudBarDrag -or $script:hudBarResize) {
+            $wasDrag = [bool]$script:hudBarDrag
+            $wasRs = [bool]$script:hudBarResize
+            $script:hudBarDrag = $false
+            $script:hudBarResize = $false
+            try { $s.Capture = $false } catch { }
+            Save-HudBarPos
+            if ($wasRs -and $script:hudPanelOpen) { try { Update-HudPanelBounds } catch { } }
+            Write-Log ('슬림바 위치·폭 저장: ' + [int]$s.Left + ',' + [int]$s.Top + ' · ' + [int]$script:hudBarBw + 'px' + $(if ($wasRs) { ' (폭 조절)' } else { '' }))
+          }
+        } catch { }
+      })
+
+    $script:hudBar = $f
+    $script:hudBarTick = New-Object System.Windows.Forms.Timer
+    $script:hudBarTick.Interval = 250
+    $script:hudBarTick.Add_Tick({ try { Invoke-HudBarTick } catch { } })
+    $script:hudBarTick.Start()
+    Write-Log '네이티브 슬림바(HudBarForm) 준비 완료 — FormBorderStyle=None · 파스텔 블루 570×24px'
+    return $f
+  }
+
+  function Update-HudPanelBounds {
+    if (-not $script:hudPanelOpen) { return }
+    if ($null -eq $script:hudBar) { return }
+    if (-not $script:hasW32) { return }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return }
+    $br = $script:hudBar.Bounds
+    $sc = [double]$script:hudBarSc
+    if ($sc -lt 0.75 -or $sc -gt 3.0) { $sc = 1.0 }
+    $wa = $script:wa
+    try {
+      $scr = [System.Windows.Forms.Screen]::FromRectangle($br)
+      if ($null -ne $scr) { $wa = $scr.WorkingArea }
+    } catch { $wa = $script:wa }
+    $pw = [int]$br.Width
+    $ph = [int][Math]::Round(360.0 * $sc)
+    $px = [int]$br.Left
+    $py = [int]$br.Bottom + 2
+    if ($px + $pw -gt ([int]$wa.Right - 2)) { $px = [int]$wa.Right - 2 - $pw }
+    if ($px -lt ([int]$wa.Left + 2)) { $px = [int]$wa.Left + 2 }
+    if ($py + $ph -gt ([int]$wa.Bottom - 2)) { $py = [int]$wa.Bottom - 2 - $ph }
+    if ($py -lt ([int]$wa.Top + 2)) { $py = [int]$wa.Top + 2 }
+    try { [void][W32]::MoveWindow($script:hWnd, $px, $py, $pw, $ph, $true) } catch { }
+    $script:hudPanelRect = @{ X = $px; Y = $py; W = $pw; H = $ph }
+  }
+
+  function Show-HudPanel {
+    param([string]$Kind = '')
+    if (-not $script:hudOn) { return $false }
+    if ($null -eq $script:hudBar) { return $false }
+    if (-not $script:hasW32) { return $false }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) {
+      try {
+        $altP = Find-OwnCalcWindow
+        if ($altP -ne [IntPtr]::Zero) { $script:hWnd = $altP }
+      } catch { }
+    }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) {
+      Write-Log '슬림바 아래 패널: 계산기(Edge) 창이 없어 열지 못했습니다'
+      return $false
+    }
+    $script:hudPanelOpen = $true
+    $script:hudPanelKind = [string]$Kind
+    Update-HudPanelBounds
+    try {
+      [void][W32]::ShowWindow($script:hWnd, $SW_RESTORE)
+      [void][W32]::ShowWindow($script:hWnd, $SW_SHOW)
+      $afterP = $HWND_NOTOPMOST
+      if ($script:hudTopMost) { $afterP = $HWND_TOPMOST }
+      [void][W32]::SetWindowPos($script:hWnd, $afterP, 0, 0, 0, 0, ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE))
+      [void][W32]::BringWindowToTop($script:hWnd)
+      [void][W32]::SetForegroundWindow($script:hWnd)
+    } catch { Write-Log ('슬림바 아래 패널 표시 실패(무시): ' + $_.Exception.Message) }
+    $script:calcHidden = $false
+    $script:shown = $true
+    try { $script:hudBar.Invalidate() } catch { }
+    return $true
+  }
+
+  function Hide-HudPanel {
+    if ($script:hasW32 -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+      try {
+        [void][W32]::ShowWindow($script:hWnd, $SW_HIDE)
+        [void][W32]::SetWindowPos($script:hWnd, [IntPtr]::Zero, 0, 0, 0, 0,
+          ($SWP_HIDEWINDOW -bor $SWP_NOZORDER -bor $SWP_NOACTIVATE -bor $SWP_NOMOVE -bor $SWP_NOSIZE))
+        try { [void][W32]::DwmFlush() } catch { }
+      } catch { }
+    }
+    $script:hudPanelOpen = $false
+    $script:hudPanelKind = ''
+    if ($null -ne $script:hudBar) {
+      try { $script:hudBar.Invalidate() } catch { }
+    }
+    Write-Log '슬림바 아래 패널 숨김(네이티브 바는 그대로)'
+  }
+
+  function Hide-HudNative {
+    param([string]$Why = '숨기기')
+    try { Hide-HudPanel } catch { }
+    try { if ($null -ne $script:hudBar) { $script:hudBar.Hide() } } catch { }
+    $script:calcHidden = $true
+    $script:shown = $false
+    try { Stop-HudF2Hotkey } catch { }
+    Write-Log ('네이티브 슬림바 숨김(' + $Why + ') — 바·아래 패널 모두 숨김(영역 절단 자체가 없어 잔상 0)')
+  }
+
+  function Show-HudNative {
+    if ($null -eq $script:hudBar) { return $false }
+    try {
+      if (-not $script:hudBar.Visible) { $script:hudBar.Show() }
+      $script:hudBar.TopMost = [bool]$script:hudTopMost
+      $script:hudBar.Invalidate()
+    } catch { }
+    $script:calcHidden = $false
+    $script:shown = $true
+    try { [void](Start-HudF2Hotkey) } catch { }
+    if ($script:hudPanelOpen) {
+      try { [void](Show-HudPanel -Kind ([string]$script:hudPanelKind)) } catch { }
+    }
+    return $true
+  }
+
+  function Set-HudNativeMode {
+    param([int]$widthPx = 0, [double]$dprIn = 0)
+    $res = @{ ok = $false; reason = ''; x = 0; y = 0; w = 0; h = 0 }
+    if (-not $script:hasW32) { $res.reason = 'no-win32'; return $res }
+    $sc = Get-HudBarScale $dprIn
+    $script:hudDpr = [double]$sc
+    $bw = 570
+    $saved = Read-HudBarPosFile
+    if ($null -ne $saved -and [int]$saved.Bw -ge 520 -and [int]$saved.Bw -le 1400) { $bw = [int]$saved.Bw }
+    if ($widthPx -ge 520) { $bw = [int]$widthPx }
+    if ($bw -lt 520) { $bw = 520 }
+    if ($bw -gt 1400) { $bw = 1400 }
+    $bx = 0
+    $by = 0
+    if ($null -ne $saved) {
+      $bx = [int]$saved.X
+      $by = [int]$saved.Y
+    } else {
+      $scr0 = $script:wa
+      $bwpx0 = [int][Math]::Round([double]$bw * $sc)
+      $bx = [int]$scr0.Left + [int][Math]::Floor(($scr0.Width - $bwpx0) / 2)
+      $by = [int]$scr0.Top + [int][Math]::Round(8.0 * $sc)
+    }
+    $bwpx = [int][Math]::Round([double]$bw * $sc)
+    $bhpx = [int][Math]::Round(24.0 * $sc)
+    $wa = $script:wa
+    try {
+      $ptM = New-Object System.Drawing.Point(($bx + [int]($bwpx / 2)), ($by + [int]($bhpx / 2)))
+      $scrM = [System.Windows.Forms.Screen]::FromPoint($ptM)
+      if ($null -ne $scrM) { $wa = $scrM.WorkingArea }
+    } catch { $wa = $script:wa }
+    if ($bwpx -gt ($wa.Width - 16)) {
+      $bwpx = [int]($wa.Width - 16)
+      $bw = [int][Math]::Floor($bwpx / $sc)
+      if ($bw -lt 520) { $bw = 520; $bwpx = [int][Math]::Round([double]$bw * $sc) }
+    }
+    if ($bx -lt ([int]$wa.Left + 2)) { $bx = [int]$wa.Left + 2 }
+    if (($bx + $bwpx) -gt ([int]$wa.Right - 2)) { $bx = [int]$wa.Right - 2 - $bwpx }
+    if ($by -lt ([int]$wa.Top + 2)) { $by = [int]$wa.Top + 2 }
+    if (($by + $bhpx) -gt ([int]$wa.Bottom - 2)) { $by = [int]$wa.Bottom - 2 - $bhpx }
+    $bar = Ensure-HudBarForm -sc $sc
+    Set-HudBarBounds $bar $bx $by $bw $sc
+    try {
+      $bar.TopMost = [bool]$script:hudTopMost
+      if (-not $bar.Visible) { $bar.Show() }
+      $bar.Invalidate()
+    } catch { $res.reason = 'bar-failed'; return $res }
+    # Edge 창은 숨깁니다(아래 패널은 단추·검색을 눌러야 열립니다) — SetWindowRgn·Set-HudBorderless 를 걸지 않습니다
+    $script:hudPanelOpen = $false
+    $script:hudPanelKind = ''
+    if ($script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+      try {
+        [void][W32]::ShowWindow($script:hWnd, $SW_HIDE)
+        [void][W32]::SetWindowPos($script:hWnd, [IntPtr]::Zero, 0, 0, 0, 0,
+          ($SWP_HIDEWINDOW -bor $SWP_NOZORDER -bor $SWP_NOACTIVATE -bor $SWP_NOMOVE -bor $SWP_NOSIZE))
+        try { [void][W32]::DwmFlush() } catch { }
+      } catch { }
+    }
+    $script:hudOn = $true
+    $script:hudRgnOn = $false
+    $script:hudRgnBand = 0
+    $script:hudCutPhys = 0
+    $script:hudTopCutClient = -1
+    $script:HudBarRect = @{ X = $bx; Y = $by; W = $bwpx; H = $bhpx }
+    $script:HudBarPhysH = $bhpx
+    $script:calcW = $bwpx
+    $script:calcH = $bhpx
+    $script:sizeGuardLeft = 0
+    $script:shown = $true
+    $script:calcHidden = $false
+    $script:hudTopApplied = [bool]$script:hudTopMost
+    try { [void](Start-HudF2Hotkey) } catch { }
+    Save-HudBarPos
+    $res.ok = $true
+    $res.x = $bx
+    $res.y = $by
+    $res.w = $bwpx
+    $res.h = $bhpx
+    Write-Log ('네이티브 슬림바(HudBarForm) 표시: ' + $bx + ',' + $by + ' ' + $bwpx + 'x' + $bhpx +
+      ' (' + $bw + ' CSS px × ' + $sc + ') · Edge 창은 숨김(아래 패널은 단추·검색 때만)')
+    return $res
+  }
+
+  function Invoke-HudBarButton {
+    param([string]$id)
+    if (-not $script:hudOn) { return }
+    if ($null -eq $script:hudBar) { return }
+    if ($id -ne 'qv' -and $id -ne 'gs' -and $id -ne 'memo' -and $id -ne 'calc' -and $id -ne 'park' -and $id -ne 'usim') { return }
+    if ($script:hudPanelOpen -and [string]$script:hudPanelKind -eq $id) {
+      Hide-HudPanel
+      Write-Log ('슬림바 단추 [' + $id + '] 다시 누름 → 아래 패널 숨김(토글)')
+      return
+    }
+    $okP = Show-HudPanel -Kind $id
+    if ($okP) {
+      Add-HudAction -t 'tab' -id $id
+      Write-Log ('슬림바 [' + $id + '] → 아래 Edge 패널 열기 · 액션 tab:' + $id + ' 큐')
+    }
+  }
+
+  function Invoke-HudBarSearch {
+    $tb = $script:hudBarTb
+    if ($null -eq $tb) { return }
+    $q = ''
+    try { $q = ([string]$tb.Text).Trim() } catch { $q = '' }
+    if ([string]::IsNullOrEmpty($q)) { return }
+    $okS = Show-HudPanel -Kind 'find'
+    if ($okS) {
+      Add-HudAction -t 'find' -q $q
+      Write-Log ('슬림바 검색 Enter: "' + $q + '" → 아래 Edge 패널에서 실행')
+    }
+  }
+
+  function Invoke-HudBarPinToggle {
+    $newTop = -not [bool]$script:hudTopMost
+    $script:hudTopMost = [bool]$newTop
+    try { [void](Apply-HudTopMost -on ([bool]$newTop)) } catch { }
+    try { Save-Pos } catch { }
+    try { if ($null -ne $script:hudBar) { $script:hudBar.Invalidate() } } catch { }
+    Write-Log ('슬림바 [📌] 항상 위: ' + $script:hudTopMost)
+  }
+
+  function Invoke-HudBarGear {
+    $tgt = [string]$script:hudPrevMode
+    if ($tgt -ne 'mini' -and $tgt -ne 'full') { $tgt = 'full' }
+    Add-HudAction -t 'gear'
+    [void](Set-CalcWindowMode -target $tgt)
+    Write-Log ('슬림바 [⚙] → 일반 창(' + $tgt + ') 복귀 + 설정 열기 요청')
+  }
+
+  function Invoke-HudBarRestore {
+    Add-HudAction -t 'restore' -id 'mini'
+    [void](Set-CalcWindowMode -target 'mini')
+    Write-Log '슬림바 [↗] → 미니창(376×572) 복원'
+  }
+
+  # ── v129 — 웹(hud.js)이 120ms 마다 부르는 전용 폴: 네이티브 바 액션 큐 + 타이머 + 패널 상태 ──
+  function Invoke-WinHudPollRequest($stream) {
+    $acts = @()
+    try {
+      foreach ($a in @($script:hudActList)) {
+        if ($null -eq $a) { continue }
+        $t = [string]$a.t
+        if ($t -eq 'find') {
+          $acts += '{"t":"find","q":"' + (ConvertTo-HudJsonText ([string]$a.q)) + '"}'
+        } elseif ($t -eq 'tab') {
+          $acts += '{"t":"tab","id":"' + (ConvertTo-HudJsonText ([string]$a.id)) + '"}'
+        } elseif ($t -eq 'timerAdd') {
+          $acts += '{"t":"timerAdd","sec":' + [int]$a.sec + '}'
+        } elseif ($t -eq 'timerPause' -or $t -eq 'timerResume' -or $t -eq 'timerReset') {
+          $acts += '{"t":"' + $t + '"}'
+        } elseif ($t -eq 'gear' -or $t -eq 'restore') {
+          $acts += '{"t":"' + $t + '"}'
+        }
+      }
+      $script:hudActList.Clear()
+    } catch { }
+    if ($script:hudTimerState -eq 'run') {
+      $leftP = Get-HudTimerLeftMs
+      if ($leftP -le 0) {
+        $script:hudTimerState = 'done'
+        $script:hudTimerRemain = [long]0
+        $script:hudTimerEndAt = [long]0
+      }
+    }
+    $tLeft = Get-HudTimerLeftMs
+    $tState = [string]$script:hudTimerState
+    $tTot = [int]$script:hudTimerTotal
+    $js = '{"ok":true,"ver":' + $script:LauncherVer +
+          ',"hud":' + $(if ($script:hudOn) { 'true' } else { 'false' }) +
+          ',"native":' + $(if ($null -ne $script:hudBar) { 'true' } else { 'false' }) +
+          ',"panel":' + $(if ($script:hudPanelOpen) { 'true' } else { 'false' }) +
+          ',"panelKind":"' + (ConvertTo-HudJsonText ([string]$script:hudPanelKind)) + '"' +
+          ',"topmost":' + $(if ($script:hudTopMost) { 'true' } else { 'false' }) +
+          ',"timer":{"state":"' + $tState + '","left":' + [long]$tLeft + ',"total":' + $tTot + '}' +
+          ',"acts":[' + ($acts -join ',') + ']}'
+    Send-BridgeResponse $stream 200 $js
+  }
+
+  function Invoke-WinHudPanelRequest([string]$body, $stream) {
+    $open = $false
+    $kind = [string]$script:hudPanelKind
+    try {
+      $obj = $body | ConvertFrom-Json
+      if ($null -ne $obj -and $null -ne $obj.open) {
+        $ov = $obj.open
+        if ($ov -is [bool]) { $open = [bool]$ov }
+        else {
+          $oi = 0
+          if ([int]::TryParse([string]$ov, [ref]$oi)) { if ($oi -ne 0) { $open = $true } }
+        }
+      }
+      if ($null -ne $obj -and $null -ne $obj.kind) { $kind = [string]$obj.kind }
+    } catch { }
+    $ok = $false
+    if (-not $script:hudOn -or $null -eq $script:hudBar) { $ok = $false }
+    elseif ($open) { $ok = [bool](Show-HudPanel -Kind $kind) }
+    else { Hide-HudPanel; $ok = $true }
+    Send-BridgeResponse $stream 200 ('{"ok":' + $(if ($ok) { 'true' } else { 'false' }) +
+      ',"panel":' + $(if ($script:hudPanelOpen) { 'true' } else { 'false' }) +
+      ',"kind":"' + (ConvertTo-HudJsonText ([string]$script:hudPanelKind)) + '","ver":' + $script:LauncherVer + '}')
+  }
+
+  function Invoke-WinHudSyncRequest([string]$body, $stream) {
+    $ok = $false
+    try {
+      $obj = $body | ConvertFrom-Json
+      if ($null -ne $obj -and $null -ne $obj.timer) {
+        Set-HudTimerFromWeb $obj.timer
+        $ok = $true
+      }
+    } catch { }
+    Send-BridgeResponse $stream 200 ('{"ok":' + $(if ($ok) { 'true' } else { 'false' }) +
+      ',"timerState":"' + [string]$script:hudTimerState + '","ver":' + $script:LauncherVer + '}')
+  }
+
   # ── v118 — 창 테두리·캡션·글자 색을 슬림바 파스텔로 (검은 액자 0) ───────────────
   #  · 승규 님 12-18 사진(`검은색으로는 안나오게해. 너무 눈에띈다`): 한 줄 바는 잘 떴는데 그 둘레에
   #    두꺼운 검은 띠(위·좌·우·아래)가 액자처럼 둘러 있었습니다. 보더리스(WS_POPUP) 창에서
@@ -3266,6 +4388,54 @@ if (-not $ok) {
     } catch { }
     $script:hudF2At = $nowF2
     $script:hudF2Src = [string]$Source
+    # v129 — 네이티브 슬림바(HudBarForm)가 있으면 그 바를 앞으로 올리고 네이티브 검색 TextBox 에 커서를 넣습니다.
+    if ($script:hudOn -and $null -ne $script:hudBar) {
+      $script:hudF2Pending = $false
+      $meThN = [uint32]0
+      $attFgN = [uint32]0
+      $attTgN = [uint32]0
+      try {
+        $barN = $script:hudBar
+        $bhN = $barN.Handle
+        if (-not $barN.Visible) { $barN.Show() }
+        $script:calcHidden = $false
+        $script:shown = $true
+        if ($script:hudTopMost) { try { $barN.TopMost = $true } catch { } }
+        $meThN = [uint32][W32]::GetCurrentThreadId()
+        $fgHn = [W32]::GetForegroundWindow()
+        $fgPidn = [uint32]0
+        $fgThn = [uint32]0
+        if ($fgHn -ne [IntPtr]::Zero) { $fgThn = [uint32][W32]::GetWindowThreadProcessId($fgHn, [ref]$fgPidn) }
+        $tgPidn = [uint32]0
+        $tgThn = [uint32][W32]::GetWindowThreadProcessId($bhN, [ref]$tgPidn)
+        if ($fgThn -ne 0 -and $fgThn -ne $meThN) {
+          if ([W32]::AttachThreadInput($fgThn, $meThN, $true)) { $attFgN = $fgThn }
+        }
+        if ($tgThn -ne 0 -and $tgThn -ne $meThN -and $tgThn -ne $fgThn) {
+          if ([W32]::AttachThreadInput($tgThn, $meThN, $true)) { $attTgN = $tgThn }
+        }
+        try {
+          [W32]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero)
+          [W32]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
+        } catch { }
+        [void][W32]::BringWindowToTop($bhN)
+        [void][W32]::SetForegroundWindow($bhN)
+        try {
+          [W32]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero)
+          [W32]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
+        } catch { }
+        try { $barN.Activate() } catch { }
+        try { if ($null -ne $script:hudBarPh) { $script:hudBarPh.Visible = $false } } catch { }
+        try { if ($null -ne $script:hudBarTb) { $script:hudBarTb.Focus() } } catch { }
+        try { if ($null -ne $script:hudBarTb) { $barN.ActiveControl = $script:hudBarTb } } catch { }
+        try { if ($null -ne $script:hudBarTb) { $script:hudBarTb.SelectAll() } } catch { }
+      } catch { } finally {
+        try { if ($attTgN -ne 0) { [void][W32]::AttachThreadInput($attTgN, $meThN, $false) } } catch { }
+        try { if ($attFgN -ne 0) { [void][W32]::AttachThreadInput($attFgN, $meThN, $false) } } catch { }
+      }
+      Write-Log ('슬림바 검색 핫키(' + [string]$Source + ') 수신 → 네이티브 검색창 포커스(HudBarForm)')
+      return
+    }
     $script:hudF2Pending = $true
     $attFg = [uint32]0
     $attTg = [uint32]0
@@ -3362,9 +4532,15 @@ if (-not $ok) {
         if (($nowK - $script:hudKeyLastHitAt).TotalMilliseconds -lt 300) { return }
       } catch { }
       # 이미 똑똑수첩 창이 포그라운드면 웹 keydown 이 처리하므로 건너뜁니다
+      # v129 — 네이티브 슬림바(HudBarForm)일 때: 바 자신이 포그라운드면 TextBox KeyDown 이 처리하고,
+      #   Edge 패널이 포그라운드여도 F1/Alt+Q 는 네이티브 검색 TextBox 로 커서를 보내야 하므로 발동합니다.
       try {
         $fgK = [IntPtr][W32]::GetForegroundWindow()
-        if ($fgK -ne [IntPtr]::Zero -and $script:hWnd -ne [IntPtr]::Zero -and $fgK -eq $script:hWnd) { return }
+        if ($fgK -ne [IntPtr]::Zero) {
+          if ($null -ne $script:hudBar -and $script:hudOn) {
+            if ($fgK -eq $script:hudBar.Handle) { return }
+          } elseif ($script:hWnd -ne [IntPtr]::Zero -and $fgK -eq $script:hWnd) { return }
+        }
       } catch { }
       $script:hudKeyLastHitAt = $nowK
       if ($f1Edge) { Invoke-HudF2Hit -source 'async:F1' }
@@ -3664,6 +4840,9 @@ if (-not $ok) {
       # v103 — 초슬림 한 줄 바일 때는 바 자리(winpos-hud.txt)에만 적고, 큰 창·미니창 자리는 건드리지 않습니다.
       #  · 높이가 36px 라 아래 '200px 미만은 버림' 검사에 걸리므로 그 앞에서 따로 처리합니다.
       if ($script:hudOn) {
+        # v129 — 네이티브 슬림바(HudBarForm)일 때는 바 자리·폭을 Save-HudBarPos 가 winpos-hud.txt 에 따로 적습니다.
+        #   Edge 창은 아래 패널일 때만 보이므로 그 사각형을 '바 자리'로 저장하지 않습니다.
+        if ($null -ne $script:hudBar) { return }
         if ($w -lt 200 -or $h -lt 16) { return }
         # v107 — 결과 패널(220·420)이 열려 있는 동안의 사각형은 '바 자리'가 아닙니다.
         #   여기서 저장하면 Esc 로 돌아올 때 바가 패널 높이에 밀린 자리(위로 올라간 Y)로 갑니다.
@@ -3804,7 +4983,21 @@ if (-not $ok) {
       }
     }
 
-    # ── v103 — ①-2 초슬림 한 줄 바(HUD)로 줄이기 ─────────────────────────
+    # ── v129 — 순수 WinForms 네이티브 슬림바(HudBarForm) 전환 ─────────────────────
+    #  · Edge 창을 SetWindowRgn 으로 잘라내지 않습니다. 슬림바는 HudBarForm 이 직접 그리고
+    #    Edge 창은 아래 패널(단추·검색)을 열 때만 바 아래에 띄웁니다.
+    if ($target -eq 'hud') {
+      $dprUse = 0.0
+      if ($dprIn -ge 0.75 -and $dprIn -le 3.0) { $dprUse = [double]$dprIn }
+      $nr = Set-HudNativeMode -widthPx $widthPx -dprIn $dprUse
+      if ($nr.ok) {
+        return @{ ok = $true; mode = 'hud'; native = $true; x = [int]$nr.x; y = [int]$nr.y; w = [int]$nr.w; h = [int]$nr.h }
+      }
+      $result.reason = [string]$nr.reason
+      return $result
+    }
+
+    # ── v103 — ①-2 초슬림 한 줄 바(HUD)로 줄이기 (v129 부터는 실행되지 않는 옛 길 — 참고용) ──
     #  · 창 '안쪽'이 정확히 700×36(물리 px = 논리 × 화면 배율)이 되게, 타이틀바·테두리 두께를 재서 더합니다.
     #    (MoveWindow 는 바깥 사각형을 잡습니다. 그래서 안쪽이 36px 이 되게 하려면 테두리만큼 더 키워야 합니다.)
     #  · 자리는 winpos-hud.txt 에 따로 기억합니다 — 타이틀바를 끌어 eZone 빈 자리에 두면 다음에도 그 자리입니다.
@@ -4122,6 +5315,17 @@ if (-not $ok) {
     # 바에서 나가는 길이면 표식만 풀고, 아래 원래 모드(1단·2분할·미니) 복원 길을 그대로 타이트하게 탑니다.
     $script:hudOn = $false
     try { Stop-HudF2Hotkey } catch { }   # v123 — 슬림바를 나가면 F2 핫키 해제
+    # v129 — 네이티브 슬림바(HudBarForm)가 떠 있었으면 바·아래 패널을 정리합니다(Edge 창은 아래에서 다시 보여 줌).
+    $wasNativeHud = $false
+    if ($null -ne $script:hudBar) {
+      $wasNativeHud = $true
+      try { if ($script:hudPanelOpen) { Hide-HudPanel } } catch { }
+      try { if ($script:hudBar.Visible) { $script:hudBar.Hide() } } catch { }
+      try { Stop-HudBarTick } catch { }
+      $script:hudPanelOpen = $false
+      $script:hudPanelKind = ''
+      $script:hudRgnOn = $false
+    }
     # v118 — 잘라내기 기준도 지웁니다(다음에 바를 켜면 웹 calib 또는 34 CSS px 추정으로 다시 잡습니다).
     $script:hudTopCutClient = -1
     $script:hudClientH = 0
@@ -4160,6 +5364,17 @@ if (-not $ok) {
       $result.reason = 'move-failed'
       Write-Log ('모드 전환 MoveWindow 실패: ' + $_.Exception.Message)
       return $result
+    }
+    # v129 — 네이티브 슬림바에서 나왔으면 Edge 창을 다시 보여 줍니다(일반 창·미니창).
+    if ($wasNativeHud -and $script:hasW32 -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+      try {
+        [void][W32]::ShowWindow($script:hWnd, $SW_RESTORE)
+        [void][W32]::ShowWindow($script:hWnd, $SW_SHOW)
+        [void][W32]::BringWindowToTop($script:hWnd)
+        [void][W32]::SetForegroundWindow($script:hWnd)
+      } catch { }
+      $script:calcHidden = $false
+      $script:shown = $true
     }
     $script:calcW = [int]$d.W
     $script:calcH = [int]$d.H
@@ -5681,7 +6896,7 @@ if (-not $ok) {
     if ($dy -lt -400) { $dy = -400 }
     $ok = $false
     $got = @{ X = 0; Y = 0; W = 0; H = 0 }
-    if ($script:hasW32 -and $script:hudOn -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+    if ($script:hasW32 -and $script:hudOn -and $null -eq $script:hudBar -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
       try {
         $cur = New-Object 'W32+RECT'
         if ([W32]::GetWindowRect($script:hWnd, [ref]$cur)) {
@@ -5813,6 +7028,8 @@ if (-not $ok) {
           ',"band":' + [int]$script:HudBandPhys + ',"barTop":' + [int]$script:hudTopExtra +
           ',"edgeTb":' + [int]$script:hudTopCutClient + ',"calib":' + $(if ($calib) { 'true' } else { 'false' }) +
           ',"chrome":' + [int]$script:hudChromePhys + ',"dpr":' + ([double]$script:hudDpr).ToString('0.###', [System.Globalization.CultureInfo]::InvariantCulture) +
+          ',"native":' + $(if ($r.native) { 'true' } else { 'false' }) +
+          ',"barW":' + [int]$script:hudBarBw + ',"barH":' + [int]$script:hudBarH +
           ',"topmost":' + $(if ($script:hudTopMost) { 'true' } else { 'false' }) + '}'
     if (-not $r.ok) { Write-Log ('웹 미니창 전환 요청을 처리하지 못했습니다: ' + $reason) }
     Send-BridgeResponse $stream 200 $js
@@ -5856,6 +7073,32 @@ if (-not $ok) {
         }
       }
     } catch { }
+    if ($script:hasW32 -and $script:hudOn -and $null -ne $script:hudBar) {
+      # v129 — 네이티브 슬림바(HudBarForm) 폭 조절
+      $okN = $false
+      $nGotW = 0
+      $nGotWpx = 0
+      try {
+        if ($wCss -ge 520) {
+          $scN = Get-HudBarScale $dprV
+          $nwN = [int]$wCss
+          if ($nwN -lt 520) { $nwN = 520 }
+          if ($nwN -gt 1400) { $nwN = 1400 }
+          $barRN = $script:hudBar
+          Set-HudBarBounds $barRN ([int]$barRN.Left) ([int]$barRN.Top) $nwN $scN
+          if ($script:hudPanelOpen) { try { Update-HudPanelBounds } catch { } }
+          Save-HudBarPos
+          $nGotW = $nwN
+          $nGotWpx = [int][Math]::Round([double]$nwN * $scN)
+          $okN = $true
+        } else { $why = 'no-width' }
+      } catch { $why = 'error' }
+      $okTxtN = 'false'
+      if ($okN) { $okTxtN = 'true' }
+      Send-BridgeResponse $stream 200 ('{"ok":' + $okTxtN + ',"w":' + [int]$nGotW + ',"wpx":' + [int]$nGotWpx +
+        ',"h":24,"why":"' + $why + '","ver":' + $script:LauncherVer + '}')
+      return
+    }
     if (-not $script:hasW32) { $why = 'no-win32' }
     elseif (-not $script:hudOn) { $why = 'no-hud' }
     elseif ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { $why = 'no-window' }
@@ -5945,6 +7188,11 @@ if (-not $ok) {
     $why = ''
     try {
       if (-not $script:hasW32) { $why = 'no-win32' }
+      elseif ($script:hudOn -and $null -ne $script:hudBar) {
+        Hide-HudNative -Why '바 [—]'
+        $ok = $true
+        Write-Log '바 [—]: 네이티브 슬림바를 숨겼습니다(아이콘 더블클릭으로 다시 열기)'
+      }
       elseif ($script:hasW32) {
         $h = Get-OwnCalcHwnd
         if ($h -ne [IntPtr]::Zero) {
@@ -5965,6 +7213,11 @@ if (-not $ok) {
     $why = ''
     try {
       if (-not $script:hasW32) { $why = 'no-win32' }
+      elseif ($script:hudOn -and $null -ne $script:hudBar) {
+        Hide-HudNative -Why '바 [✕]'
+        $ok = $true
+        Write-Log '바 [✕]: 네이티브 슬림바를 숨겼습니다(바탕화면 아이콘 더블클릭으로 다시 열기)'
+      }
       elseif ($script:hasW32) {
         $h = Get-OwnCalcHwnd
         if ($h -ne [IntPtr]::Zero) {
@@ -6016,6 +7269,8 @@ if (-not $ok) {
         -not $script:calcHidden -and [W32]::IsWindowVisible($script:hWnd))
     } catch { $visTop = $false }
     if ($visTop) { $ok = [bool](Apply-HudTopMost -on $on) }
+    # v129 — 네이티브 슬림바(HudBarForm)가 있으면 그 바와 아래 패널에 바로 적용합니다.
+    if ($null -ne $script:hudBar) { $ok = [bool](Apply-HudTopMost -on $on) }
     try { Save-Pos } catch { }
     Write-Log ('슬림바 항상 위: ' + $script:hudTopMost + ' (적용 ' + $ok + ')')
     $onTxt = 'false'
@@ -6039,6 +7294,7 @@ if (-not $ok) {
     try {
       if (-not $script:hasW32) { $why = 'no-win32' }
       elseif (-not $script:hudOn) { $why = 'no-hud' }
+      elseif ($null -ne $script:hudBar) { $why = 'native-hud' }
       elseif ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { $why = 'no-window' }
       else {
         $ok = [bool](Start-HudDrag)
@@ -6078,6 +7334,14 @@ if (-not $ok) {
     $f2Now = $false
     try { $f2Now = [bool]$script:hudF2Pending } catch { $f2Now = $false }
     $script:hudF2Pending = $false
+    # v129 — 네이티브 슬림바(HudBarForm) 자리·상태
+    $barJson = 'null'
+    if ($null -ne $script:hudBar) {
+      try {
+        $bb = $script:hudBar.Bounds
+        $barJson = '{"x":' + [int]$bb.X + ',"y":' + [int]$bb.Y + ',"w":' + [int]$bb.Width + ',"h":' + [int]$bb.Height + ',"bw":' + [int]$script:hudBarBw + '}'
+      } catch { $barJson = 'null' }
+    }
     # v128 — "hud": 슬림바 상태(불리언) — 웹이 업데이트 재시작 뒤 hud:false 를 보고 재동기화합니다(옛 자리 rect 는 "hudRect").
     $js = '{"ok":true,"ver":' + $script:LauncherVer + ',"f2":' + $(if ($f2Now) { 'true' } else { 'false' }) +
           ',"f2On":' + $(if ($script:hudF2On) { 'true' } else { 'false' }) +
@@ -6090,8 +7354,12 @@ if (-not $ok) {
           ',"hudTopCut":' + [int]$script:hudCutPhys + ',"hudWebH":' + [int]$script:HudWebPhysH +
           ',"hudChrome":' + [int]$script:hudChromePhys + ',"hudChromeSrc":"' + [string]$script:HudChromeSrc +
           '","hudDpr":' + ([double]$script:hudDpr).ToString('0.###', [System.Globalization.CultureInfo]::InvariantCulture) +
-          '","topmost":' + $(if ($script:hudTopMost) { 'true' } else { 'false' }) +
-          '","topmostOn":' + $(if ($script:hudTopApplied) { 'true' } else { 'false' }) +
+          ',"topmost":' + $(if ($script:hudTopMost) { 'true' } else { 'false' }) +
+          ',"topmostOn":' + $(if ($script:hudTopApplied) { 'true' } else { 'false' }) +
+          ',"native":' + $(if ($null -ne $script:hudBar) { 'true' } else { 'false' }) +
+          ',"bar":' + $barJson +
+          ',"panel":' + $(if ($script:hudPanelOpen) { 'true' } else { 'false' }) +
+          ',"panelKind":"' + (ConvertTo-HudJsonText ([string]$script:hudPanelKind)) + '"' +
           ',"w32":' + $(if ($script:hasW32) { 'true' } else { 'false' }) +
           ',"scale":' + $script:ui + '}'
     Send-BridgeResponse $stream 200 $js
@@ -6136,6 +7404,10 @@ if (-not $ok) {
       }
       # v88 — 창 모드(미니/큰 창) 전환과 현재 창 상태
       if ($req.Method -eq 'GET' -and $req.Path -match '^/win/state') { Invoke-WinStateRequest $stream; return }
+      # v129 — 네이티브 슬림바(HudBarForm) 액션 폴 · 아래 패널 열기/닫기 · 타이머 동기화
+      if ($req.Method -eq 'GET' -and $req.Path -match '^/win/hud-poll') { Invoke-WinHudPollRequest $stream; return }
+      if ($req.Method -eq 'POST' -and $req.Path -match '^/win/hud-panel') { Invoke-WinHudPanelRequest $req.Body $stream; return }
+      if ($req.Method -eq 'POST' -and $req.Path -match '^/win/hud-sync') { Invoke-WinHudSyncRequest $req.Body $stream; return }
       # v98 — 웹앱 [새로고침] 과 연동: 지금 런처 업데이트를 백그라운드로 확인합니다.
       #  · 화면은 그대로 두고(별도 스레드) 확인만 시킵니다 — 새 버전이 있으면 새 런처로 다시 뜨고
       #    열려 있던 계산기 창도 자연스럽게 이어집니다(v97 흐름).
@@ -6524,6 +7796,12 @@ if (-not $ok) {
     # v104 — 바에서 뻬어 둔 제목 표시줄이 남아 있으면 같이 되돌립니다.
     $script:hudOn = $false
     try { Stop-HudF2Hotkey } catch { }   # v123 — 일반 창으로 돌아가면 F2 핫키 해제
+    if ($null -ne $script:hudBar) {
+      try { if ($script:hudBar.Visible) { $script:hudBar.Hide() } } catch { }
+      try { Stop-HudBarTick } catch { }
+      $script:hudPanelOpen = $false
+      $script:hudPanelKind = ''
+    }
     Set-HudBorderless -on $false
     # v89 — 최대화(풀모드)면 먼저 풀어야 MoveWindow 로 크기를 바꿀 수 있습니다
     [void](Restore-CalcFromMaximized)
@@ -6593,8 +7871,16 @@ if (-not $ok) {
   #  · 0.8초 감시가 이 함수를 다시 불러, Edge/DWM 이 z 순서를 다시 잡아도 버티게 합니다.
   function Apply-HudTopMost {
     param([bool]$on)
-    if (-not $script:hasW32) { return $false }
-    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return $false }
+    # v129 — 네이티브 슬림바(HudBarForm)가 있으면 그 창의 TopMost 를 직접 켜고 끕니다.
+    $okBar = $false
+    if ($null -ne $script:hudBar) {
+      try { $script:hudBar.TopMost = [bool]$on; $okBar = $true } catch { $okBar = $false }
+    }
+    if (-not $script:hasW32) { return $okBar }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) {
+      $script:hudTopApplied = [bool]$on
+      return $okBar
+    }
     try {
       $after = $HWND_NOTOPMOST
       if ($on) { $after = $HWND_TOPMOST }
@@ -6602,7 +7888,7 @@ if (-not $ok) {
         ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE))
       $script:hudTopApplied = [bool]$on
       return $true
-    } catch { Write-Log ('슬림바 항상 위 적용 실패: ' + $_.Exception.Message); return $false }
+    } catch { Write-Log ('슬림바 항상 위 적용 실패: ' + $_.Exception.Message); return $okBar }
   }
 
   # ── v111 — 슬림바 끌기를 '네이티브'로 (POST /win/drag-start) ────────
@@ -6894,6 +8180,14 @@ if (-not $ok) {
   }
 
   function Show-Calc {
+    # v129 — 네이티브 슬림바(HudBarForm) 모드면 바를 다시 보여 줍니다(Edge 창은 아래 패널 때만).
+    if ($script:hudOn -and $null -ne $script:hudBar) {
+      [void](Show-HudNative)
+      $script:calcHidden = $false
+      $script:shown = $true
+      Write-Log '네이티브 슬림바 다시 표시(아이콘 더블클릭)'
+      return
+    }
     # 이미 열려 있는 창은 위치를 건드리지 않고 보이기만 합니다.
     #  (새 창을 여는 Start-CalcWindow 안에서만 초기 위치를 잡습니다)
     $reused = [bool](Test-OwnCalcAlive)     # v112 — 숨겼던 그 창을 다시 쓰는지(새로 여는지)
@@ -6933,6 +8227,13 @@ if (-not $ok) {
       # Win32 없이 창을 숨길 방법이 없습니다 — 아이콘만(설정대로) 다시 올리고 창은 그대로 둡니다
       try { $script:note.TopMost = $script:topMostIcon } catch { }
       Write-Log '숨기기는 Win32 없이 지원하지 않습니다(창 유지)'
+      return
+    }
+    # v129 — 네이티브 슬림바(HudBarForm) 모드면 바·아래 패널을 Hide() 만 합니다(영역 절단 자체가 없어 잔상 0).
+    if ($script:hudOn -and $null -ne $script:hudBar) {
+      Hide-HudNative -Why '숨기기'
+      try { $script:note.TopMost = $script:topMostIcon } catch { }
+      Assert-IconAlive -Why '숨기기'
       return
     }
     $alive = ($script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd))
@@ -6983,6 +8284,12 @@ if (-not $ok) {
     if (-not $script:hasW32) {
       # 순수 .NET 모드: 숨기기를 지원하지 않으므로 더블클릭은 항상 '열기/앞으로' 입니다
       Show-Calc
+      return
+    }
+    # v129 — 네이티브 슬림바(HudBarForm) 모드면 바가 보이는지로 판단합니다(Edge 창은 숨김이 기본).
+    if ($script:hudOn -and $null -ne $script:hudBar) {
+      if ($script:calcHidden -or -not $script:hudBar.Visible) { [void](Show-HudNative) }
+      else { Hide-HudNative -Why '아이콘 더블클릭' }
       return
     }
     $visible = $false
@@ -7098,6 +8405,8 @@ if (-not $ok) {
     if ($script:closing) { return }
     $script:closing = $true
     try { Stop-HudF2Hotkey } catch { }   # v123 — 종료 시 F2 핫키 해제
+    try { Stop-HudBarTick } catch { }
+    try { if ($null -ne $script:hudBar) { $script:hudBar.Close() } } catch { }
     Write-Log ('완전 종료 시작 (' + $Reason + ') — 아이콘 · 계산기 창 · 백그라운드 프로세스를 함께 정리합니다.')
     Save-WinPos            # 닫기 전에 마지막 자리·크기를 남깁니다(v72)
     Stop-RtfBridge         # 로컬 RTF 브릿지 포트를 닫습니다(v75)
@@ -7138,6 +8447,7 @@ if (-not $ok) {
       if ($script:hasW32 -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
         $visible = [W32]::IsWindowVisible($script:hWnd)
       }
+      if ($script:hudOn -and $null -ne $script:hudBar) { $visible = [bool]$script:hudBar.Visible }
       $script:miToggle.Text = if ($visible) { '숨기기' } else { '열기' }
       # '항상 위' 두 토글의 체크 표시를 지금 저장된 값에 맞춥니다
       if ($null -ne $script:miTopWin -and $script:hasW32) { $script:miTopWin.Checked = [bool]$script:topMostWindow }
@@ -8887,7 +10197,20 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         # v112 — 숨긴 창(calcHidden)이나 화면에 없는 창(IsWindowVisible=false)에는 절대 손대지 않습니다.
         #  · 숨은 창에 SetWindowRgn · SetWindowPos(TOPMOST) 를 걸면 DWM 이 마지막 프레임을 다시 합성해
         #    하얀 빈 사각형이 화면에 남았습니다(승규 님 12-17 사진). 그동안은 그냥 건너뜁니다.
-        if ($script:hudOn -and $script:hasW32 -and -not $script:calcHidden -and -not $script:closing -and $script:hWnd -ne [IntPtr]::Zero) {
+        # v129 — 네이티브 슬림바(HudBarForm)가 있으면 Edge 창 영역 감시는 하지 않습니다.
+        #   바·열린 Edge 패널의 '항상 위'만 0.8초마다 지킵니다(SetWindowRgn 호출 0).
+        if ($script:hudOn -and $script:hasW32 -and $null -ne $script:hudBar -and -not $script:closing) {
+          try {
+            if ($script:hudTopMost) {
+              if (-not $script:hudBar.TopMost) { $script:hudBar.TopMost = $true }
+              if ($script:hudPanelOpen -and -not $script:dragOn -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd) -and [W32]::IsWindowVisible($script:hWnd)) {
+                [void][W32]::SetWindowPos($script:hWnd, $HWND_TOPMOST, 0, 0, 0, 0, ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE))
+              }
+            } elseif ($script:hudBar.TopMost) {
+              $script:hudBar.TopMost = $false
+            }
+          } catch { }
+        } elseif ($script:hudOn -and $script:hasW32 -and -not $script:calcHidden -and -not $script:closing -and $script:hWnd -ne [IntPtr]::Zero) {
           $hudVisible = $false
           try { $hudVisible = [bool][W32]::IsWindowVisible($script:hWnd) } catch { $hudVisible = $false }
           if (-not $hudVisible) { $script:hudWatchSkip = $true }

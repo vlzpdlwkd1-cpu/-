@@ -7471,3 +7471,16 @@ body.hud-on .shell{
   background-image:linear-gradient(180deg,#E3F0FF 0,#E3F0FF 21px,#CBE2FF 21px,#CBE2FF 100%) !important;
 }
 body.hud-on .hudbar{border-top:none !important;background:linear-gradient(180deg,#E3F0FF 0%,#CBE2FF 100%)}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2263 · 런처 v129 — 순수 WinForms 네이티브 슬림바(HudBarForm) + 아래 Edge 패널
+     · 슬림바는 HudBarForm 이 직접 그립니다. 웹은 .hudbar 를 숨기고(body.hud-native),
+       아래 Edge 패널(#hudDrop)만 창을 꽉 채워 보여 줍니다(body.hud-panel).
+   ══════════════════════════════════════════════════════════════════════════ */
+body.hud-on.hud-native .hudbar{display:none!important}
+body.hud-on.hud-native{background-color:#F2F7FF !important;background-image:none !important}
+body.hud-on.hud-native .shell{background-color:#F2F7FF !important;background-image:none !important;
+  padding-top:0;height:100dvh;max-width:none;width:100%}
+body.hud-on.hud-native.hud-panel .huddrop{display:flex!important;flex:1 1 auto!important;
+  width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;
+  margin:0;border:0;border-radius:0;box-shadow:none}

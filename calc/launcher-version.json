@@ -1,10 +1,10 @@
 {
-  "version": 128,
-  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=128",
-  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=128",
-  "note": "런처 v128 — 업데이트 재시작 뒤 슬림바 재동기화 · [📌] 항상 위 · [✕] 흰 사각형 잔상 제거 · 위 흰 공백 파스텔 통일. ① 업데이트로 런처가 다시 뜨면 $script:hudOn=false 로 시작해 웹(body.hud-on)과 어긋나 [📌] 항상 위 '적용 False' · 드래그 'no-hud' · F1/Alt+Q 핫키 미등록이 됐습니다. GET /win/state 에 \"hud\": true|false 를 추가하고(옛 자리 rect 는 \"hudRect\"), 웹 hud.js 의 120ms 확인 타이머가 hud:false 를 보면 askLauncher('hud', dropH|H_BAR, true)를 1회 자동 재전송(1.5초 쿨다운)합니다. 새 런처의 Set-CalcWindowMode('hud')가 Set-CalcWindowRgn(33px 절단) · Start-HudF2Hotkey · Apply-HudTopMost 를 즉시 다시 겁니다. ② [📌] /win/topmost(별칭 /win/hud-topmost) 는 hudOn 만 보지 않고 창이 지금 보이면(숨김 아님) 바로 Apply-HudTopMost 를 적용합니다. Apply-CalcTopMost 도 보이는 창에만 적용하고 hudOn+hudTopMost 면 TOPMOST 유지. ③ [✕] Hide-Calc 에서 창 영역 원복 호출 제거 — 숨긴 창의 영역을 풀면 DWM 이 전체 크기를 다시 합성해 흰 사각형 잔상이 남습니다. Stop-HudF2Hotkey 는 그대로 해제, Show-Calc 로 다시 열 때 hudOn 이면 영역·핫키·항상 위 재적용. ④ Set-HudDwmColors 캡션·테두리 색을 바 상단 #E3F0FF(DWMWA_CAPTION_COLOR 35 · 0x00FFF0E3)로 맞춰 위쪽 어떤 여백도 같은 파스텔 톤. 웹 v2262(v2.2.62)입니다. 570×21px 슬림바·단가표·계산·출력은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [⚙]의 [🔄 런처 업데이트 확인]으로 새 판을 받습니다.",
-  "sha256": "4715ae0a464c345777386b7b3cd5f0fe6e423315f9d7cfde86e8996c4238f2d6",
-  "ps1sha256": "68df49d8024b8ad96411cf4e808d648f8be5a7c2e79d507c058fc3c5d81fb079",
-  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=128",
-  "compatsha256": "4715ae0a464c345777386b7b3cd5f0fe6e423315f9d7cfde86e8996c4238f2d6"
+  "version": 129,
+  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=129",
+  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=129",
+  "note": "런처 v129 · 웹 v2263(v2.2.63) — 순수 Windows WinForms 네이티브 슬림바(HudBarForm · FormBorderStyle=None) 전환. ① 슬림바를 Edge 창 SetWindowRgn 절단 대신 WinForms Form 이 직접 그립니다 — 타이틀바 0px(위 공백 0px) · [✕] Hide() 만(흰 사각형 잔상 0px) · 즉각 드래그 · F1/Alt+Q 뒤 네이티브 TextBox.Focus(). ② HudBarForm 570×24 CSS px × DPI(파스텔 #E3F0FF→#D2E6FF · 1px #93B8E8): ⋮⋮ 끌기 손잡이·📒 로고 · 검색 TextBox(placeholder 모델명·유심·검색, Enter→아래 패널+검색) · ⏳10m/20m 타이머 칩(클릭 누적·일시정지/이어서·우클릭 리셋·웹 타이머 동기화) · 6단추(⚡퀵뷰 🔍검색 📝메모 🧮계산기 🅿주차 📱유심) · 우측 📌(항상 위) ⚙(일반 창 복귀+설정) ↗(미니창 376×572 복원) —(숨김) ✕(숨김) · 우측 끝 6px 손잡이로 520~1400px 폭 조절(winpos-hud.txt 저장). ③ Edge 창은 아래 패널 전용 — hudOn 일 때 SetWindowRgn·Set-HudBorderless 를 걸지 않고 슬림바만 켜져 있으면 숨김. 단추·검색을 누르면 bar.Bottom+2px(화면 안 클램프)에 bar.Width×360px Edge 패널 표시, 같은 단추 다시 누르기/Esc 로 토글. ④ F1(1순위)/Alt+Q(보조) 글로벌 핫키 — UI 스레드 RegisterHotKey + 35ms GetAsyncKeyState 에지 폴링 → HudBarForm 앞으로 + 검색 TextBox 포커스. ⑤ 웹 hud.js v2263 — GET /win/hud-poll 로 액션(find·tab·timerAdd·timerPause/Resume/Reset·gear·restore) 처리, POST /win/hud-panel·/win/hud-sync, POST /win/mode {mode:'hud'} 응답 native:true, body.hud-native 로 웹 #hudBar 숨김 · body.hud-panel 로 #hudDrop 꽉 채움. ⑥ /win/state JSON 의 hudDpr·topmost 허수 따옴표 오타를 고쳐 정상 JSON 으로. 570px 한 줄·단가표·계산·출력은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [⚙]의 [🔄 런처 업데이트 확인]으로 새 판을 받습니다.",
+  "sha256": "fad4fb420f5428b538d5143f2c10520ae84b428194b396e185ecc08dfc5e478e",
+  "ps1sha256": "ac7fa9a7c646ee1604e824b450b33c5d8a9ee5875fc3653b36b22ebddc59faa6",
+  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=129",
+  "compatsha256": "fad4fb420f5428b538d5143f2c10520ae84b428194b396e185ecc08dfc5e478e"
 }
