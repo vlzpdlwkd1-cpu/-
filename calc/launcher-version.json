@@ -1,10 +1,10 @@
 {
-  "version": 113,
-  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=113",
-  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=113",
-  "note": "런처 v113 그대로 · 웹 v2247(v2.2.47) — ① 「처음부터 슬림바로 시작」을 켜 둔 기기에서 위젯을 열 때, 런처(47391)가 아직 뜨기 전 0.9초 만에 슬림바로 줄어들어 웹만 한 줄이고 창은 380×600 그대로인 하얀 빈 사각형이 되던 문제를 고쳤습니다. 이제 런처가 응답할 때까지 600ms 간격으로 최대 10초(약 16회) 기다렸다가 들어가고, 응답한 런처가 v110 미만이면 화면을 줄이지 않고 안내+런처 업데이트를 시도합니다. 10초 동안 응답이 없는 폰·브라우저에서만 브라우저 전용 슬림바로 들어갑니다. ② 수동 [▬ 슬림바] 클릭 때 미연결 캐시(!ok)면 한 번 더 확인해 방금 뜬 런처를 놓치지 않습니다(정상 v110+ 캐시 10분은 그대로). ③ [⚙] 슬림바 설정 — 창 복원(leaveBar)이 끝난 뒤에만 설정 창을 열고, 창이 아직 32px(innerHeight<360)로 안 커졌거나 옛 런처면 슬림바 모드를 강제 해제(body.hud-on 제거)한 뒤 설정 창을 무조건 엽니다. 런처·단가표는 그대로이고 Excel COM 없이 동작합니다. 런처 파일(.bat·mini.ps1)은 v113 그대로 — 이번 판은 웹만 올렸습니다(해시 변화 없음). 켜 둔 위젯은 30분마다 또는 [⚙] 의 [🔄 런처 업데이트 확인]으로 새 판을 받습니다.",
-  "sha256": "acd9ce4f8d8e219e73a4820b899e14d26f3b872ee3b1c96392dce2fd25c8a66c",
-  "ps1sha256": "e1f944f1ceb9bf3c2da6f6e18e03d124b9921f78e0898e68068515435583e450",
-  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=113",
-  "compatsha256": "3d3042fc005a845207542fa483bb8dcecf8efe5370b2147f3279f39c35e34c4a"
+  "version": 114,
+  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=114",
+  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=114",
+  "note": "런처 v114 — ① 클린 .bat 이 회사 프록시나 인증서 때문에 curl 로 위젯 스크립트를 받지 못하면 윈도우 PowerShell 의 웹 클라이언트(시스템 프록시·윈도우 계정·TLS 1.2 · 평문 -Command)로 한 번 더 받아 옵니다. ② 그래도 못 받았는데 PC 에 남아 있던 사본이 옛 판(예: v109)이면 실행하지 않고, 콘솔에 받지 못한 이유와 함께 멈춥니다 — 옛 사본이 조용히 뜨던 문제를 없앴습니다. ③ 내려받기 페이지는 똑똑수첩.bat 버튼 하나로 정리했고, 그 페이지는 늘 서버에서 새로 받습니다(웹 v2248 · v2.2.48). 단가표·계산·출력은 Excel COM 없이 그대로 동작합니다. 켜 둔 위젯은 30분마다, 또는 [⚙] 의 [🔄 런처 업데이트 확인]으로 새 판을 받습니다.",
+  "sha256": "c0b5108067bcff5da27f34372b5a54a1cce4707dd4557ceddb768e4d094f0a33",
+  "ps1sha256": "2263c1a2dcf9b9b45e27a6df679487632301e757dcd9cf24d52a77edb781bee3",
+  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=114",
+  "compatsha256": "14af41084e0cf02aa5cf9eeaa8637942b4d1a940b315587c13dec3d6d91ea441"
 }

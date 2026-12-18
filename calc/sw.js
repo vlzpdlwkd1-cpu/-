@@ -1,4 +1,11 @@
 /* 똑똑수첩 — 오프라인 캐시 */
+/* 2026-12-18 — v2.2.48(v2248): 내려받기 페이지 단일화 · 그 페이지는 늘 서버에서.
+   ① download.html — 단일 파란 버튼이 클린 똑똑수첩.bat?v=114 를 가리킵니다(호환용 버튼 내림).
+   ② ./download.html 요청(주소에 ?v= 가 붙어도)은 네트워크 우선으로 처리합니다 — 페이지를 고치면
+      다음에 열 때 바로 새 화면이 뜨고, 받아 둔 사본은 인터넷이 끊겼을 때만 씁니다(pageFirst).
+      예전엔 화면 이동(navigate)이 ./ · ./index.html 자리에 저장돼, 내려받기 페이지를 열면
+      앱 오프라인 사본이 그 페이지로 덮이기도 했습니다 — 이제 ./download.html 자리에만 저장합니다.
+   ③ 런처는 v114(.bat · mini.ps1) — 화면 코드·단가표·계산·출력은 v2247 그대로입니다. */
 /* 2026-12-18 — v2.2.47(v2247): 부팅 슬림바 타이밍 · [⚙] 설정창 안전 가드.
    ① 「처음부터 슬림바로 시작」 부팅 대기 — 런처(47391)가 응답할 때까지 600ms 간격으로 최대 10초
       기다렸다가 enter() · 구버전(<v110)은 화면을 줄이지 않고 안내+업데이트 · 10초 무응답(폰·브라우저)만
@@ -28,7 +35,7 @@
      용량 칩이 공간이 부족하면 다음 줄로 내려가게 했습니다(넓을 때는 오른쪽 끝에 그대로).
    · .qva-l1 b 의 overflow-wrap:anywhere 를 break-word 로 바꿔 글자가 1~2자씩 잘리지 않게 했습니다.
    · 화면·기능·금액은 v2.2.28 그대로입니다 */
-const CACHE = 'sangrok-calc-v2247';
+const CACHE = 'sangrok-calc-v2248';
 /* v133 — 화면 코드를 역할별 모듈로 나눴습니다. 아래 CORE 가 하나라도 빠지면
    오프라인에서 그 화면만 비어 보입니다. index.html 의 <link>/<script> 순서와 같습니다. */
 const CORE = [
@@ -179,6 +186,27 @@ function dataFirst(req) {
     ));
 }
 
+/* v2248 — 내려받기 페이지는 네트워크 우선 + 오프라인 사본 폴백 */
+function pageFirst(req) {
+  return fetch(req, { cache: 'no-store' })
+    .then(res => {
+      if (res && res.status === 200 && res.type === 'basic') {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put('./download.html', copy)).catch(() => {});
+      }
+      return res;
+    })
+    .catch(() => caches.match('./download.html', { ignoreSearch: true }).then(hit =>
+      hit || new Response(
+        '<!doctype html><meta charset="utf-8"><title>똑똑수첩 · 내려받기</title>' +
+        '<p style="font-family:sans-serif;padding:24px;line-height:1.6">' +
+        '인터넷에 연결한 뒤 이 페이지를 다시 열어 주세요.<br>' +
+        '내려받기 주소: https://vlzpdlwkd1-cpu.github.io/-/calc/download.html</p>',
+        { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+      )
+    ));
+}
+
 /* v133 — 화면 모듈(CSS·JS)은 네트워크 우선.
    · 새 버전을 올리면 index.html(네트워크 우선)이 새 모듈을 부르고, 그 요청이 캐시에 갇히지 않게 합니다.
    · 끊겨 있으면 마지막으로 받아 둔 사본을 씁니다(오프라인에서도 앱이 열립니다). */
@@ -215,6 +243,14 @@ self.addEventListener('fetch', event => {
   /* v133 — 화면 모듈(css/js) : 네트워크 우선(배포 직후 바로 반영) + 오프라인 캐시 폴백 */
   if (/\/js\/[^/]+\.js$/.test(url.pathname) || /\/css\/[^/]+\.css$/.test(url.pathname)) {
     event.respondWith(codeFirst(req));
+    return;
+  }
+
+  /* v2248 — 내려받기 페이지(./download.html, ?v= 가 붙어도) : 네트워크 우선
+     · 옛 페이지(호환용 버튼)가 사본으로 남아 있어도 늘 서버의 새 페이지를 보여 줍니다.
+     · 이 분기가 아래 navigate 분기보다 먼저 와야 ./ · ./index.html 자리를 덮지 않습니다. */
+  if (/\/download\.html$/.test(url.pathname)) {
+    event.respondWith(pageFirst(req));
     return;
   }
 
