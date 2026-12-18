@@ -514,7 +514,11 @@ trap {
 # ── 자동 업데이트 설정 ────────────────────────────────────────────────
 #  · 런처(이 .bat) 버전입니다. .bat 을 새로 배포할 때마다 1씩 올리고,
 #    calc/launcher-version.json 의 version 과 같은 값으로 맞춥니다.
-$script:LauncherVer = 113
+#  · v114 (승규 님 12-18) — 클린 .bat 이 프록시·인증서 때문에 curl 로 이 파일을 못 받으면
+#    PowerShell 웹 클라이언트(같은 시스템 프록시·윈도우 계정·TLS 1.2)로 한 번 더 받아 옵니다.
+#    그리고 %TEMP% 에 남아 있던 옛 사본(예: v109)은 이 값과 다르면 실행하지 않습니다.
+#    → .bat 머리말의 findstr 줄(이 값과 같은 판인지)이 이 줄과 꼭 같아야 합니다.
+$script:LauncherVer = 114
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
