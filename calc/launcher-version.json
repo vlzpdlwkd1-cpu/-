@@ -1,10 +1,10 @@
 {
-  "version": 129,
-  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=129",
-  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=129",
-  "note": "런처 v129 · 웹 v2263(v2.2.63) — 순수 Windows WinForms 네이티브 슬림바(HudBarForm · FormBorderStyle=None) 전환. ① 슬림바를 Edge 창 SetWindowRgn 절단 대신 WinForms Form 이 직접 그립니다 — 타이틀바 0px(위 공백 0px) · [✕] Hide() 만(흰 사각형 잔상 0px) · 즉각 드래그 · F1/Alt+Q 뒤 네이티브 TextBox.Focus(). ② HudBarForm 570×24 CSS px × DPI(파스텔 #E3F0FF→#D2E6FF · 1px #93B8E8): ⋮⋮ 끌기 손잡이·📒 로고 · 검색 TextBox(placeholder 모델명·유심·검색, Enter→아래 패널+검색) · ⏳10m/20m 타이머 칩(클릭 누적·일시정지/이어서·우클릭 리셋·웹 타이머 동기화) · 6단추(⚡퀵뷰 🔍검색 📝메모 🧮계산기 🅿주차 📱유심) · 우측 📌(항상 위) ⚙(일반 창 복귀+설정) ↗(미니창 376×572 복원) —(숨김) ✕(숨김) · 우측 끝 6px 손잡이로 520~1400px 폭 조절(winpos-hud.txt 저장). ③ Edge 창은 아래 패널 전용 — hudOn 일 때 SetWindowRgn·Set-HudBorderless 를 걸지 않고 슬림바만 켜져 있으면 숨김. 단추·검색을 누르면 bar.Bottom+2px(화면 안 클램프)에 bar.Width×360px Edge 패널 표시, 같은 단추 다시 누르기/Esc 로 토글. ④ F1(1순위)/Alt+Q(보조) 글로벌 핫키 — UI 스레드 RegisterHotKey + 35ms GetAsyncKeyState 에지 폴링 → HudBarForm 앞으로 + 검색 TextBox 포커스. ⑤ 웹 hud.js v2263 — GET /win/hud-poll 로 액션(find·tab·timerAdd·timerPause/Resume/Reset·gear·restore) 처리, POST /win/hud-panel·/win/hud-sync, POST /win/mode {mode:'hud'} 응답 native:true, body.hud-native 로 웹 #hudBar 숨김 · body.hud-panel 로 #hudDrop 꽉 채움. ⑥ /win/state JSON 의 hudDpr·topmost 허수 따옴표 오타를 고쳐 정상 JSON 으로. 570px 한 줄·단가표·계산·출력은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [⚙]의 [🔄 런처 업데이트 확인]으로 새 판을 받습니다.",
-  "sha256": "fad4fb420f5428b538d5143f2c10520ae84b428194b396e185ecc08dfc5e478e",
-  "ps1sha256": "ac7fa9a7c646ee1604e824b450b33c5d8a9ee5875fc3653b36b22ebddc59faa6",
-  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=129",
-  "compatsha256": "fad4fb420f5428b538d5143f2c10520ae84b428194b396e185ecc08dfc5e478e"
+  "version": 130,
+  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=130",
+  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=130",
+  "note": "런처 v130 · 웹 v2264(v2.2.64) — 승규 님 12-18 '#64311 밑에 아니면 패널 나오게 해보던가 롤백하기전에' 지시로 v129 네이티브 슬림바 실기 2가지를 수정했습니다. ① 아래 Edge 패널 복구 — 창이 없거나(계산기 창 X 닫기·핸들 무효) 포기하지 않고 Start-EdgeApp 으로 Edge 앱을 즉시 새로 실행해 패널을 엽니다(대기 중 액션은 hudActList 큐에 그대로 남아 웹 hud-poll 이 가져감 · 띄우는 동안 /win/state 가 panel:true·panelKind 를 답함). 숨겨 둔 Edge 창을 다시 띄울 때 하얀 빈 창이 되지 않게 ShowWindow(SW_SHOW) + SetWindowPos(SWP_FRAMECHANGED|SWP_SHOWWINDOW) + RedrawWindow(RDW_INVALIDATE|RDW_UPDATENOW|RDW_ALLCHILDREN) 로 WebView 를 즉시 다시 그립니다. SetWindowRgn 미사용(흰 사각형 잔상 0) · 패널 크기 Math.max(barW, 560)×400 CSS px · /win/mode 응답에 panel·panelKind 추가 · X 닫기 뒤 열린 패널 표식 초기화 · 웹 hud.js v2264 는 /win/state·/win/hud-poll·/win/mode 의 panel·panelKind 를 syncFromLauncher 로 읽어 부팅 즉시 body.hud-panel + 해당 #hudDrop 을 엽니다(패널용 새 Edge 창이 빈 창으로 남지 않게). ② 네이티브 바 글자 잘림 수정 — 기본 폭 570→720 CSS px(winpos-hud.txt 의 bw<680 은 1회 720 자동 상향) · 모든 단추(⚡퀵뷰 🔍검색 📝메모 🧮계산기 🅿주차 📱유심 · ⏳10m/20m · 우측 아이콘)를 TextRenderer.MeasureText(글자, 글꼴).Width + 10 CSS px 실측폭으로 배치(이모지+글자) · 검색창이 남는 폭 flex · 최소 폭은 Get-HudBarMinBw 로 자동 클램프해 1px 도 안 잘립니다. 평문 내장형 .bat · Trellix 우회 유지. 단가표·계산·출력은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다.",
+  "sha256": "84799288575d8e26db23b9fce4548637d2151de12cc3ba598d0cc38b89f278ad",
+  "ps1sha256": "952d5fe45b12bed81b0b4c8a9e7c35d3291b29d70c143530f1774454767e2dc3",
+  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=130",
+  "compatsha256": "84799288575d8e26db23b9fce4548637d2151de12cc3ba598d0cc38b89f278ad"
 }

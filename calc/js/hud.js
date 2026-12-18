@@ -882,8 +882,61 @@
     startNativePoll();
     nativeTimerAt = Date.now();
     postHudSync();
+    /* v2264 — 부팅·재동기화 때 /win/state·/win/mode 가 panel:true, panelKind:… 를 주면
+       그 즉시 body.hud-panel + 해당 #hudDrop 을 엽니다(숨겨 둔 패널이 흰 빈 창으로 남지 않게). */
+    if(j && (j.panel === true || (typeof j.panelKind === 'string' && j.panelKind))) syncFromLauncher(j, false);
     if(window.console && console.info){
       console.info('[hud] 런처 v' + ((j && j.ver) || '') + ' 네이티브 슬림바(HudBarForm) 모드 — 웹 #hudBar 숨김 · 아래 Edge 패널만 표시');
+    }
+  }
+  /* ══════════ v2264 — 런처의 panel·panelKind 를 웹 화면(#hudDrop)과 맞춥니다 ══════════
+     · enableNative(부팅 · /win/mode 응답 · hud-poll) 마다 불립니다.
+     · 패널용 Edge 앱을 런처가 새로 띄우면 웹은 처음부터 부팅합니다 — /win/state 가
+       panel:true, panelKind:'park' 라고 답하면 바로 그 패널을 열어 빈 흰 창이 되지 않게 합니다.
+     · 이 경로로 열 때는 postHudPanel 을 다시 보내지 않습니다(무한 왕복 방지). */
+  var nativeRestoringPanel = false;
+  function nativeDropKindNorm(k){
+    k = String(k || '').toLowerCase();
+    if(k === 'gs') return 'search';
+    if(k === 'usimcode') return 'usim';
+    return k;
+  }
+  function openNativeDropKind(k){
+    k = String(k || '').toLowerCase();
+    if(k === 'qv') return openQuickViewDrop();
+    if(k === 'gs' || k === 'search') return openSearchDrop('');
+    if(k === 'memo') return openMemoDrop();
+    if(k === 'calc') return openCalcDrop();
+    if(k === 'park') return openParkDrop();
+    if(k === 'usim' || k === 'usimcode') return openUsimHomeDrop();
+    return false;
+  }
+  function syncFromLauncher(j, force){
+    if(!nativeOn || !isOn() || !j) return;
+    var panelOn = (j.panel === true);
+    var kind = String(j.panelKind || '');
+    if(panelOn){
+      var wantK = nativeDropKindNorm(kind);
+      var curK = nativeDropKindNorm(dropKind);
+      var needOpen = (!dropOn || (!!wantK && curK !== wantK));
+      if(needOpen){
+        nativeRestoringPanel = true;
+        var opened = false;
+        try{ opened = !!openNativeDropKind(kind); }catch(e){ opened = false; }
+        nativeRestoringPanel = false;
+        if(!opened && !dropOn){
+          try{ document.body.classList.add('hud-panel'); }catch(e){}
+        }
+      } else {
+        try{ document.body.classList.add('hud-panel'); }catch(e){}
+      }
+      /* kind 가 'find'·'repair' 처럼 내용이 필요한 패널이면 대기 중인 find 액션이 화면을 채웁니다 */
+      return;
+    }
+    if(dropOn && force !== false){
+      nativeRestoringPanel = true;
+      try{ closeDrop(false); }catch(e){}
+      nativeRestoringPanel = false;
     }
   }
   function disableNativeLocal(){
@@ -917,7 +970,8 @@
         }
         if(!nativeOn || !isOn()) return;
         if(j.timer && (Date.now() - nativeTimerAt) > 500) adoptNativeTimer(j.timer);
-        if(j.panel === false && dropOn) closeDrop(false);
+        /* v2264 — panel:false 면 닫고, panel:true + panelKind 면 그 패널을 엽니다(빈 흰 창 방지) */
+        syncFromLauncher(j);
         if(j.hud === false && isOn()) syncLauncherHud(false);
       })
       .catch(function(){ nativePollBusy = false; });
@@ -1088,7 +1142,7 @@
           if(modeCtrl === ctrl) modeCtrl = null;
           if(gen !== hudGen){ resolve(null); return; }   /* 그 사이 껐다 켰다 했으면 이 응답은 버립니다 */
           /* v2262 — 런처의 슬림바 상태(hudOn)를 응답 성공으로 맞춰 둡니다(재동기화 판단·드래그 가드) */
-          if(j && j.ok){ LAUNCH.hud = (mode === 'hud'); if(mode === 'hud'){ LAUNCH.mode = 'hud'; LAUNCH.native = (j.native === true); } }
+          if(j && j.ok){ LAUNCH.hud = (mode === 'hud'); if(mode === 'hud'){ LAUNCH.mode = 'hud'; LAUNCH.native = (j.native === true); LAUNCH.panel = (j.panel === true); LAUNCH.panelKind = String(j.panelKind || ''); } }
           resolve((j && j.ok) ? j : null);
           /* v2263 — 네이티브 슬림바(HudBarForm)면 Edge 창 높이 보정(refit·calib)은 필요 없습니다(Edge 는 패널 전용) */
           if(mode === 'hud' && j && j.native === true) return;
@@ -1481,6 +1535,19 @@
     setTimeout(step, BOOT_GAP_MS);
   }
 
+  /* v2264 — 패널용 Edge 창이 새로 부팅했을 때: '처음부터 슬림바로 시작' 설정과 무관하게
+     런처 /win/state 가 native:true · hud:true · panel:true 를 주면 바로 네이티브 패널 모드로 들어갑니다.
+     (런처가 아래 패널을 열려고 새 Edge 창을 띄웠는데 웹이 일반 화면으로 뜨는 것을 막습니다.) */
+  function bootPanelSync(){
+    if(!window.fetch || isOn()) return;
+    probeLauncher(true).then(function(L){
+      if(!L || !L.ok || isOn()) return;
+      if(L.native === true && L.hud === true && L.panel === true){
+        enter(true);
+      }
+    });
+  }
+
   /* ── 바 화면만 닫기(창은 지정한 모드로 되돌림) — 영구 원복·잠깐 펼침·[미니]가 같은 길을 씀 ── */
   function leaveBar(then, mode){
     if(!on){
@@ -1857,7 +1924,7 @@
     /* v2263 — 네이티브 슬림바면 Edge 창은 이미 바 아래 패널 창으로 떠 있습니다(웹이 꽉 채움) */
     if(nativeOn){
       document.body.classList.add('hud-panel');
-      postHudPanel(true, dropKind);
+      if(!nativeRestoringPanel) postHudPanel(true, dropKind);   /* v2264 — 런처 상태로 맞추는 중엔 되쏘지 않음 */
       return true;
     }
     askLauncher('hud', dropH);
@@ -1887,7 +1954,7 @@
     }
     if(nativeOn){
       document.body.classList.remove('hud-panel');
-      if(ask !== false) postHudPanel(false, '');   /* v2263 — 자연스럽게 아래 Edge 패널만 숨김 */
+      if(!nativeRestoringPanel && ask !== false) postHudPanel(false, '');   /* v2263 — 자연스럽게 아래 Edge 패널만 숨김 */
     } else if(ask !== false) askLauncher('hud', H_BAR);   /* Esc → 내 폭·자리의 32px 슬림바로 */
     return true;
   }
@@ -3251,7 +3318,8 @@
             LAUNCH = { checked: true, ok: true, ver: parseInt(j.ver, 10) || 0, at: Date.now(),
                        mode: String(j.mode || ''), rgn: !!j.hudRgn, w32: !!j.w32, top: !!j.topmost,
                        hud: (typeof j.hud === 'boolean') ? j.hud : null,
-                       native: (j.native === true), panel: (j.panel === true) };
+                       native: (j.native === true), panel: (j.panel === true),
+                       panelKind: String(j.panelKind || '') };
           } else {
             LAUNCH = { checked: true, ok: false, ver: 0, at: Date.now() };
           }
@@ -3707,7 +3775,7 @@
   /* 설정에서 '처음부터 슬림바로 시작' 을 켜 두었으면 런처가 응답할 때까지 기다렸다가 한 줄 바(v2247) */
   applyCfg();
   paint();
-  if(CFG.start) bootStartSlimbar();
+  if(CFG.start) bootStartSlimbar(); else bootPanelSync();
   /* v2243 — 화면을 열면 한 번, 런처가 뒤처져 있으면 웹과 함께 조용히 올립니다(세션 1회 · 10분 쿨다운) */
   setTimeout(function(){ try{ autoLauncherUpdate('boot'); }catch(e){} }, 2600);
 
@@ -3791,6 +3859,7 @@
     native: function(){ return { on: nativeOn, poll: !!nativePollT, cls: document.body.className,
       timerAt: nativeTimerAt, panelPosted: lastPanelPosted, syncPosted: lastSyncPosted }; },
     nativeAction: handleNativeAction,
+    panelSync: syncFromLauncher,
     usimHome: openUsimHomeDrop
   };
 })();

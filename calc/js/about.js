@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2263';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2264';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,15 +12,14 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.62 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.64 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🪟 <b>순수 Windows 네이티브 슬림바</b> — Edge 창을 잘라 붙이던 방식에서 WinForms <b>HudBarForm</b>(FormBorderStyle=None)으로 직접 그립니다. 타이틀바 0px → <b>위 공백 0px</b> · [✕] 는 Hide() 만 → <b>흰 사각형 잔상 0px</b>',
-    '🎨 <b>파스텔 블루 한 줄 바</b> — <b>#E3F0FF → #D2E6FF</b> 그라데이션 · 1px 테두리 #93B8E8 · ⋮⋮ 끌어 이동 · 오른쪽 끝 6px 손잡이로 폭 520~1400px 조절 · 위치 기억(winpos-hud.txt)',
-    '⌨️ <b>네이티브 검색창</b> — <b>모델명·유심·검색</b> 입력 후 Enter → 바 바로 아래 Edge 패널이 열리며 유심 변환 · 기종 수리비 · 통합검색을 실행. F1(보조 Alt+Q) 글로벌 핫키가 바를 앞으로 올리고 검색창에 커서를 넣습니다',
-    '⏳ <b>타이머 칩</b> — ⏳10m · 20m 클릭으로 누적(+10m/+20m), 도는 중에는 mm:ss 카운트다운 · 클릭 일시정지/이어서 · 우클릭 리셋 · 웹 타이머와 동기화',
-    '🧰 <b>6단추 · 아래 Edge 패널</b> — ⚡퀵뷰 🔍검색 📝메모 🧮계산기 🅿주차 📱유심을 누르면 바 바로 아래(bar.Width×360px)에 Edge 패널이 열립니다. 같은 단추를 한 번 더 누르거나 Esc 로 닫힘(토글) · 📌 항상 위 · ⚙ 설정 · ↗ 미니창 복원',
-    '🧰 <b>런처 v129</b> — GET /win/hud-poll(액션) · POST /win/hud-panel · /win/hud-sync 추가 · /win/state hudDpr 따옴표 오타 수정(JSON 정상화). 570px 한 줄·단가표·계산·출력은 그대로입니다'
+    '🧩 <b>아래 Edge 패널 복구</b> — 패널 창을 X 로 닫았거나 창이 없어도 포기하지 않고 <b>Start-EdgeApp</b> 으로 Edge 앱을 바로 새로 띄워 슬림바 단추·검색이 그대로 열립니다(대기 중 액션은 큐에 남아 전달)',
+    '🖼️ <b>하얀 빈 창 수정</b> — 숨겨 둔 Edge 패널을 다시 띄울 때 SW_SHOW + SWP_FRAMECHANGED|SWP_SHOWWINDOW + RedrawWindow(INVALIDATE|UPDATENOW|ALLCHILDREN) 로 WebView 를 즉시 다시 그립니다',
+    '📐 <b>아래 패널 크기</b> — Math.max(바 폭, 560) × 400 CSS px · SetWindowRgn 없음(흰 사각형 잔상 0) · 웹은 /win/state·hud-poll·mode 응답의 panel·panelKind 를 보고 부팅 즉시 body.hud-panel 과 해당 패널을 엽니다',
+    '🔤 <b>단추 글자 잘림 수정</b> — 네이티브 바 기본 폭을 570 → <b>720 CSS px</b> 로 넓히고(저장된 폭이 680 미만이면 1회 720 자동 상향), 모든 단추를 TextRenderer.MeasureText(글자, 글꼴).Width + 10 CSS px 실측폭으로 배치해 ⚡퀵뷰 🔍검색 📝메모 🧮계산기 🅿주차 📱유심 이 1px 도 안 잘립니다 · 검색창이 남는 폭을 다 채웁니다',
+    '🧰 <b>런처 v130</b> — /win/mode 응답에 panel·panelKind 추가 · X 닫기 뒤 열린 패널 표식 초기화 · 패널 표시 로그 강화. 단가표·계산·출력은 그대로입니다'
   ];
 
   (function fillNew(){
