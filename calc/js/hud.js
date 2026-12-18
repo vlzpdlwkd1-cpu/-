@@ -283,6 +283,11 @@
   var CFG_KEY = 'sangrokHudConfig';       /* v2234 — 슬림바 커스텀 값 */
   var STATE_URL = 'http://127.0.0.1:47391/win/state';   /* v2237 — 런처 연결·버전 진단 */
   var UPD_URL   = 'http://127.0.0.1:47391/win/update';  /* v2237 — 런처 업데이트 확인(POST) */
+  /* v2263 — 런처 v129 순수 WinForms 네이티브 슬림바(HudBarForm) 연동 */
+  var POLL_URL  = 'http://127.0.0.1:47391/win/hud-poll';   /* 네이티브 바 액션(find·tab·timerAdd·gear·restore) + 상태 */
+  var PANEL_URL = 'http://127.0.0.1:47391/win/hud-panel';  /* 아래 Edge 패널 열기/닫기 */
+  var SYNC_URL  = 'http://127.0.0.1:47391/win/hud-sync';   /* 타이머 상태 → 런처 */
+  var NATIVE_MIN = 129;                                    /* 이 런처부터 슬림바가 HudBarForm */
   var LVER_MIN  = 110;                    /* 슬림바를 켜려면 필요한 런처(v110: Edge 타이틀바 잘라내기) */
   /* v2241 — 네이티브 끌기·[📌] 항상 위는 런처 v111 부터. 그보다 옛 판이면 끌기는 예전 /win/move 로,
      [📌] 는 '런처를 올리면 쓸 수 있다'는 안내만 합니다(바 자체는 그대로 동작합니다). */
@@ -377,6 +382,8 @@
   var wLockRetry = 0;
   /* v2237 — 런처 상태(진단·설정 창 표시용) */
   var LAUNCH = { checked: false, ok: false, ver: 0, at: 0, mode: '', rgn: false, w32: false, top: false, hud: null };
+  /* v2263 — 네이티브 슬림바(HudBarForm) 모드 상태 — 웹 #hudBar 는 숨기고 아래 Edge 패널만 표시합니다 */
+  var nativeOn = false, nativePollT = 0, nativePollBusy = false, nativeTimerAt = 0, nativeSyncT = 0;
   /* v2243 — 껐다 켜기 세대 카운터. enter()·leaveBar() 가 부를 때마다 1씩 올려,
      지난 세대의 되맞춤 타이머·대기 중인 HTTP 요청이 뒤늦게 창을 건드리지 않게 합니다. */
   var hudGen = 0, modeCtrl = null, refitT = 0, leaveT = 0, busyT = 0;
@@ -731,7 +738,7 @@
     }
     return { state: st, endAt: endAt, remain: remain, total: total };
   }
-  function tmrSave(){ try{ localStorage.setItem(TMR_KEY, JSON.stringify(TMR)); }catch(e){} }
+  function tmrSave(){ try{ localStorage.setItem(TMR_KEY, JSON.stringify(TMR)); }catch(e){} if(nativeOn) scheduleHudSync(); }
   function tmrLeft(){
     if(TMR.state === 'run') return Math.max(0, TMR.endAt - Date.now());
     return Math.max(0, TMR.remain || 0);
@@ -863,6 +870,171 @@
   function stopTick(){ if(tick){ clearInterval(tick); tick = 0; } }
   function startTick(){ stopTick(); tick = setInterval(paintDl, 20000); }
 
+  /* ══════════ v2263 — 런처 v129 순수 WinForms 네이티브 슬림바(HudBarForm) ══════════
+     · 슬림바는 WinForms HudBarForm 이 직접 그리고, Edge 창은 아래 패널(퀵뷰·검색·메모·계산기·주차·유심)을
+       열 때만 바 바로 아래에 뜹니다. 웹 #hudBar 는 body.hud-native 로 숨깁니다.
+     · 네이티브 바의 단추·검색·타이머 클릭은 GET /win/hud-poll 의 acts[] 로 옵니다(120ms 폴). */
+  function enableNative(j){
+    if(!isOn()) return;
+    nativeOn = true;
+    try{ document.body.classList.add('hud-native'); document.body.classList.remove('hud-panel'); }catch(e){}
+    stopHudWatches();
+    startNativePoll();
+    nativeTimerAt = Date.now();
+    postHudSync();
+    if(window.console && console.info){
+      console.info('[hud] 런처 v' + ((j && j.ver) || '') + ' 네이티브 슬림바(HudBarForm) 모드 — 웹 #hudBar 숨김 · 아래 Edge 패널만 표시');
+    }
+  }
+  function disableNativeLocal(){
+    nativeOn = false;
+    stopNativePoll();
+    if(nativeSyncT){ clearTimeout(nativeSyncT); nativeSyncT = 0; }
+    try{ document.body.classList.remove('hud-native'); document.body.classList.remove('hud-panel'); }catch(e){}
+  }
+  function startNativePoll(){
+    if(nativePollT) return;
+    nativePollT = setInterval(pollHudNative, 120);
+  }
+  function stopNativePoll(){
+    if(nativePollT){ clearInterval(nativePollT); nativePollT = 0; }
+    nativePollBusy = false;
+  }
+  function pollHudNative(){
+    if(!nativeOn || !isOn()){ stopNativePoll(); return; }
+    if(nativePollBusy || !window.fetch) return;
+    nativePollBusy = true;
+    var hdr = window.bridgeHeaders ? window.bridgeHeaders({}) : {};
+    fetch(POLL_URL, { method: 'GET', headers: hdr, cache: 'no-store' })
+      .then(function(res){ return (res && res.ok) ? res.json() : null; })
+      .then(function(j){
+        nativePollBusy = false;
+        if(!j || !j.ok || !nativeOn) return;
+        var acts = (j.acts && j.acts.length) ? j.acts : [];
+        for(var i = 0; i < acts.length; i++){
+          try{ handleNativeAction(acts[i]); }catch(e){}
+          if(!isOn() || !nativeOn) break;
+        }
+        if(!nativeOn || !isOn()) return;
+        if(j.timer && (Date.now() - nativeTimerAt) > 500) adoptNativeTimer(j.timer);
+        if(j.panel === false && dropOn) closeDrop(false);
+        if(j.hud === false && isOn()) syncLauncherHud(false);
+      })
+      .catch(function(){ nativePollBusy = false; });
+  }
+  function adoptNativeTimer(t){
+    if(!t) return;
+    var st = String(t.state || 'idle');
+    if(st !== 'run' && st !== 'pause' && st !== 'done') st = 'idle';
+    var left = Math.max(0, Number(t.left) || 0);
+    var total = Math.max(0, Math.min(TM_MAX, Number(t.total) || 0));
+    var myLeft = tmrLeft();
+    if(st === TMR.state){
+      if(st === 'idle' || st === 'done') return;
+      if(total === (Number(TMR.total) || 0) && Math.abs(myLeft - left) <= 1500) return;
+    }
+    nativeTimerAt = Date.now();
+    if(st === 'run'){ TMR = { state: 'run', endAt: Date.now() + left, remain: left, total: total }; tmRun(); }
+    else if(st === 'pause'){ TMR = { state: 'pause', endAt: 0, remain: left, total: total }; tmStop(); }
+    else if(st === 'done'){ TMR = { state: 'done', endAt: 0, remain: 0, total: total }; tmStop(); }
+    else { TMR = { state: 'idle', endAt: 0, remain: 0, total: 0 }; tmStop(); }
+    try{ localStorage.setItem(TMR_KEY, JSON.stringify(TMR)); }catch(e){}
+    paintTm(); paint();
+  }
+  function scheduleHudSync(){
+    if(!nativeOn) return;
+    if(nativeSyncT){ clearTimeout(nativeSyncT); }
+    nativeSyncT = setTimeout(function(){ nativeSyncT = 0; postHudSync(); }, 40);
+  }
+  function postHudSync(){
+    if(!nativeOn || !window.fetch) return;
+    var st = TMR.state;
+    var left = (st === 'run') ? Math.max(0, Math.round(TMR.endAt - Date.now())) : Math.max(0, Math.round(TMR.remain || 0));
+    var body = { timer: { state: st, left: left, total: TMR.total || 0 } };
+    var hdr = window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' };
+    nativeTimerAt = Date.now();
+    lastSyncPosted = { timer: body.timer, at: Date.now() };
+    try{ fetch(SYNC_URL, { method: 'POST', headers: hdr, body: JSON.stringify(body) }).catch(function(){}); }catch(e){}
+  }
+  function postHudPanel(open, kind){
+    if(!nativeOn || !window.fetch) return;
+    var hdr = window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' };
+    lastPanelPosted = { open: !!open, kind: String(kind || ''), at: Date.now() };
+    try{
+      fetch(PANEL_URL, { method: 'POST', headers: hdr, body: JSON.stringify({ open: !!open, kind: String(kind || '') }) }).catch(function(){});
+    }catch(e){}
+  }
+  var lastPanelPosted = null, lastSyncPosted = null;
+  function nativeTimerTouch(){ nativeTimerAt = Date.now(); }
+  function nativeTimerAdd(sec){
+    sec = parseInt(sec, 10) || 600;
+    if(TMR.state === 'run' || TMR.state === 'pause') tmAdd(sec); else tmBegin(sec);
+    nativeTimerTouch();
+  }
+  function runNativeFind(q){
+    q = String(q || '').trim();
+    if(!q || !isOn()) return;
+    var code = usimCodeOf(q);
+    if(code){ if(openUsimDrop(q)) return; }
+    var tries = 0;
+    (function step(){
+      if(!isOn()) return;
+      var m = findModel(q);
+      if(m){ if(openRepairDrop(m.model)) return; }
+      if(!repairList().length && tries++ < 10){ setTimeout(step, 200); return; }
+      if(openSearchDrop(q)) return;
+    })();
+  }
+  function handleNativeAction(a){
+    if(!a || !a.t || !isOn()) return;
+    var t = String(a.t);
+    if(t === 'tab'){
+      var id = String(a.id || '');
+      if(id === 'qv') openQuickViewDrop();
+      else if(id === 'gs') openSearchDrop('');
+      else if(id === 'memo') openMemoDrop();
+      else if(id === 'calc') openCalcDrop();
+      else if(id === 'park') openParkDrop();
+      else if(id === 'usim' || id === 'usimcode') openUsimHomeDrop();
+      return;
+    }
+    if(t === 'find'){ runNativeFind(String(a.q || '')); return; }
+    if(t === 'timerAdd'){ nativeTimerAdd(parseInt(a.sec, 10) || 600); return; }
+    if(t === 'timerPause'){ tmPause(); nativeTimerTouch(); return; }
+    if(t === 'timerResume'){ tmResume(); nativeTimerTouch(); return; }
+    if(t === 'timerReset'){ if(TMR.state !== 'idle') tmClear(); nativeTimerTouch(); return; }
+    if(t === 'gear'){ nativeGear(); return; }
+    if(t === 'restore'){ nativeRestore(); return; }
+  }
+  function leaveHudLocal(){
+    cancelHudWork();
+    on = false;
+    tempOn = false;
+    dropOn = false;
+    calibReset();
+    if(rsDrag){ rsDrag = null; }
+    if(bar.classList) bar.classList.remove('rs-drag');
+    document.body.classList.remove('hud-open');
+    document.body.classList.remove('hud-temp');
+    document.body.classList.remove('hud-on');
+    try{ document.documentElement.classList.remove('hud-on'); }catch(e){}
+    toggle.classList.remove('on');
+    toggle.setAttribute('aria-pressed', 'false');
+    stopTick();
+    try{ bar.setAttribute('aria-hidden', 'true'); }catch(e){}
+    disableNativeLocal();
+  }
+  function nativeGear(){
+    leaveHudLocal();
+    setTimeout(function(){
+      try{ if(typeof openCfgSafe === 'function') openCfgSafe(true); else openCfgFromBar(); }catch(e){}
+    }, 80);
+  }
+  function nativeRestore(){
+    leaveHudLocal();
+    prevMode = 'mini';
+  }
+
   /* ── 런처에 창 모드 전환 요청
         hud → 창 안쪽 설정 폭 × 높이(v2235 height: 결과 패널이면 220·420, 슬림바면 32)
         full·mini → 그 모드의 원래 크기 ── */
@@ -916,8 +1088,10 @@
           if(modeCtrl === ctrl) modeCtrl = null;
           if(gen !== hudGen){ resolve(null); return; }   /* 그 사이 껐다 켰다 했으면 이 응답은 버립니다 */
           /* v2262 — 런처의 슬림바 상태(hudOn)를 응답 성공으로 맞춰 둡니다(재동기화 판단·드래그 가드) */
-          if(j && j.ok){ LAUNCH.hud = (mode === 'hud'); if(mode === 'hud') LAUNCH.mode = 'hud'; }
+          if(j && j.ok){ LAUNCH.hud = (mode === 'hud'); if(mode === 'hud'){ LAUNCH.mode = 'hud'; LAUNCH.native = (j.native === true); } }
           resolve((j && j.ok) ? j : null);
+          /* v2263 — 네이티브 슬림바(HudBarForm)면 Edge 창 높이 보정(refit·calib)은 필요 없습니다(Edge 는 패널 전용) */
+          if(mode === 'hud' && j && j.native === true) return;
           /* v2240 — 창을 바꾼 뒤 '안쪽 높이'가 요청값과 3px 넘게 다르면 한 번 더 맞춥니다.
              (화면 배율·Edge 확대가 달라도 슬림바 32px·결과 패널 420px 이 정확해집니다) */
           /* v2252 — 런처 v118 은 위 크롬(calib)으로 창 높이를 정확히 잡습니다. 그때는 비율로 다시
@@ -1019,6 +1193,7 @@
     }
     hudSyncP = askLauncher('hud', dropOn ? dropH : H_BAR, true).then(function(j){
       hudSyncP = null;
+      if(j && j.ok && j.native === true){ enableNative(j); }
       if(j && j.ok && window.console && console.info){
         console.info('[hud] 슬림바 재동기화 완료 — 런처 hudOn·창 영역·핫키·항상 위 복원');
       }
@@ -1028,6 +1203,7 @@
   }
   /* 런처 v124 가 F2 핫키를 받으면 /win/state 의 f2:true(1회 소비)를 남깁니다 — 슬림바 동안 120ms 마다 확인 */
   function pollLauncherF2(){
+    if(nativeOn){ stopF2Watch(); return; }
     if(!isOn()){ stopF2Watch(); return; }
     if(f2Busy) return;
     if(!(LAUNCH.checked && LAUNCH.ok)) return;
@@ -1142,9 +1318,12 @@
     if(btnRestore){ try{ btnRestore.focus({ preventScroll: true }); }catch(e){} }
     var g = (gen === undefined) ? hudGen : gen;
     /* v2243 — [📌] 항상 위는 이 요청(topMost)에 함께 실려 한 번에 끝납니다 */
-    askLauncher('hud', H_BAR).then(function(){
+    askLauncher('hud', H_BAR).then(function(j){
       if(g !== hudGen) return;
-      busy = false; layout(); measureWidth();
+      busy = false;
+      /* v2263 — 런처 v129 네이티브 슬림바(HudBarForm) — 웹 #hudBar 숨김 · 아래 Edge 패널만 · hud-poll 시작 */
+      if(j && j.native === true){ enableNative(j); return; }
+      layout(); measureWidth();
       /* v2251 — 창이 바뀐 '뒤'에 실제로 한 줄 바가 맨 위에 보이는지 한 번 더 봅니다 */
       verifyHudBar(g);
       /* v2252 — 그리고 Edge 타이틀바 두께를 재어 런처(v118)에 알려 줍니다(정확히 그만큼만 자름) */
@@ -1320,6 +1499,7 @@
     toggle.setAttribute('aria-pressed', 'false');
     stopTick();
     bar.setAttribute('aria-hidden', 'true');
+    disableNativeLocal();               /* v2263 — 네이티브 슬림바 폴·표식 정리 */
     var next = then || null;
     var target = mode || prevMode;
     askLauncher(target).then(function(j){
@@ -1674,6 +1854,12 @@
         try{ f.setSelectionRange(fl, fl); }catch(e){}
       }
     }
+    /* v2263 — 네이티브 슬림바면 Edge 창은 이미 바 아래 패널 창으로 떠 있습니다(웹이 꽉 채움) */
+    if(nativeOn){
+      document.body.classList.add('hud-panel');
+      postHudPanel(true, dropKind);
+      return true;
+    }
     askLauncher('hud', dropH);
     return true;
   }
@@ -1699,7 +1885,10 @@
          (연속 조회: Esc → 바로 다음 모델명을 침 · 승규 님 `누가봐도 극효울적으로`) */
       if(findIn && isOn()){ try{ findIn.focus({ preventScroll: true }); }catch(e){} }
     }
-    if(ask !== false) askLauncher('hud', H_BAR);   /* Esc → 내 폭·자리의 32px 슬림바로 */
+    if(nativeOn){
+      document.body.classList.remove('hud-panel');
+      if(ask !== false) postHudPanel(false, '');   /* v2263 — 자연스럽게 아래 Edge 패널만 숨김 */
+    } else if(ask !== false) askLauncher('hud', H_BAR);   /* Esc → 내 폭·자리의 32px 슬림바로 */
     return true;
   }
   function openRepairDrop(code){
@@ -1711,6 +1900,38 @@
   function openUsimDrop(raw){
     dropBase = 0; dropCp = 0;
     if(!renderUsim(raw, '')) return false;
+    showDrop('usim');
+    return true;
+  }
+  /* v2263 — 네이티브 슬림바 [📱 유심] → 4글자 각인 입력 첫 화면 */
+  function renderUsimHome(){
+    dropBase = 0; dropCp = 0; dropCode = ''; dropRaw = '';
+    if(dropName) dropName.innerHTML = '<b>유심 각인</b> <span class="hd-sub">· 유심에 찍힌 4글자를 넣으세요</span>';
+    if(dropBody){
+      dropBody.innerHTML = '<div class="hd-q"><input class="hd-q-in" id="hdUsimQ" type="search" autocomplete="off" spellcheck="false" placeholder="유심 4글자 각인 — 예: FGCA" aria-label="유심 각인 4글자"></div>' +
+        '<div class="hd-tip">유심에 찍힌 네 글자(FGCA · SIJH 등)를 넣으면 기종 코드로 바꿔 드립니다.</div>' +
+        '<div class="hd-foot"><span class="hd-more">Esc 로 닫기</span></div>';
+    }
+    var u = document.getElementById('hdUsimQ');
+    if(u){
+      u.addEventListener('input', function(){
+        var v = String(u.value || '').trim();
+        if(v.length >= 4 && usimCodeOf(v)){ try{ openUsimDrop(v); }catch(e){} }
+      });
+      u.addEventListener('keydown', function(e){
+        if(e.key === 'Enter'){
+          e.preventDefault();
+          var v = String(u.value || '').trim();
+          if(v){ var c = usimCodeOf(v); if(c) openUsimDrop(v); }
+        }
+      });
+      try{ u.focus({ preventScroll: true }); }catch(e){}
+    }
+    return true;
+  }
+  function openUsimHomeDrop(){
+    if(!isOn()) return false;
+    renderUsimHome();
     showDrop('usim');
     return true;
   }
@@ -2633,6 +2854,7 @@
   function forceHudOff(){
     on = false;
     tempOn = false;
+    disableNativeLocal();               /* v2263 — 네이티브 슬림바 폴·표식 정리 */
     if(dropOn){
       dropOn = false;
       document.body.classList.remove('hud-open');
@@ -3028,7 +3250,8 @@
           if(j && j.ok){
             LAUNCH = { checked: true, ok: true, ver: parseInt(j.ver, 10) || 0, at: Date.now(),
                        mode: String(j.mode || ''), rgn: !!j.hudRgn, w32: !!j.w32, top: !!j.topmost,
-                       hud: (typeof j.hud === 'boolean') ? j.hud : null };
+                       hud: (typeof j.hud === 'boolean') ? j.hud : null,
+                       native: (j.native === true), panel: (j.panel === true) };
           } else {
             LAUNCH = { checked: true, ok: false, ver: 0, at: Date.now() };
           }
@@ -3563,6 +3786,11 @@
     focusFind: focusFindInput,
     guard: hudGuardCheck,
     f2: function(){ return { timer: !!f2Timer, guard: !!hudGuardT, busy: !!f2Busy, shrinkBusy: !!shrinkBusy,
-      active: (function(){ try{ return document.activeElement ? document.activeElement.id : ''; }catch(e){ return ''; } })() }; }
+      active: (function(){ try{ return document.activeElement ? document.activeElement.id : ''; }catch(e){ return ''; } })() }; },
+    /* v2263 — 네이티브 슬림바(HudBarForm) 확인·검증용 */
+    native: function(){ return { on: nativeOn, poll: !!nativePollT, cls: document.body.className,
+      timerAt: nativeTimerAt, panelPosted: lastPanelPosted, syncPosted: lastSyncPosted }; },
+    nativeAction: handleNativeAction,
+    usimHome: openUsimHomeDrop
   };
 })();

@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2262';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2263';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -15,11 +15,12 @@
   /* ── v2.2.62 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🔄 <b>업데이트 재시작 뒤에도 슬림바 그대로</b> — 런처가 새 판으로 다시 뜨면 hud 상태가 풀려 [📌] 항상 위 · 드래그 · F1 핫키가 안 되던 문제. 웹이 120ms 확인에서 <b>hud:false</b> 를 보면 슬림바 요청을 1회 자동 재동기화(1.5초 쿨다운)해 창 영역(33px 절단) · F1/Alt+Q 핫키 · 항상 위를 즉시 되살립니다',
-    '📌 <b>항상 위 · 드래그 수정</b> — [📌] 는 hudOn 이 아니라 <b>지금 보이는 창</b>이면 바로 HWND_TOPMOST 를 겁니다. 바 끌기도 재동기화 뒤 /win/drag-start 로 이어집니다',
-    '🫥 <b>[✕] 흰 사각형 잔상 제거</b> — 숨길 때 창 영역을 풀지 않아(창 영역 원복 호출 제거) DWM 이 숨은 창을 다시 그리던 흰 사각형이 사라집니다. 다시 열 때 hudOn 이면 영역·핫키·항상 위를 재적용합니다',
-    '🎨 <b>위 흰 공백 파스텔 통일</b> — Edge 창 캡션·테두리 색(DWMWA_CAPTION_COLOR 35)을 바 상단 색 <b>#E3F0FF</b> 로 맞춰, 위쪽에 어떤 여백이 잠깐 보여도 같은 파스텔 블루입니다',
-    '🧰 <b>런처 v128</b> — /win/state 에 <b>hud: true|false</b> 추가(옛 자리 rect 는 hudRect) · Hide-Calc 영역 유지 · Show-Calc 복원 강화. 570×21px 슬림바·단가표·계산·출력은 그대로입니다'
+    '🪟 <b>순수 Windows 네이티브 슬림바</b> — Edge 창을 잘라 붙이던 방식에서 WinForms <b>HudBarForm</b>(FormBorderStyle=None)으로 직접 그립니다. 타이틀바 0px → <b>위 공백 0px</b> · [✕] 는 Hide() 만 → <b>흰 사각형 잔상 0px</b>',
+    '🎨 <b>파스텔 블루 한 줄 바</b> — <b>#E3F0FF → #D2E6FF</b> 그라데이션 · 1px 테두리 #93B8E8 · ⋮⋮ 끌어 이동 · 오른쪽 끝 6px 손잡이로 폭 520~1400px 조절 · 위치 기억(winpos-hud.txt)',
+    '⌨️ <b>네이티브 검색창</b> — <b>모델명·유심·검색</b> 입력 후 Enter → 바 바로 아래 Edge 패널이 열리며 유심 변환 · 기종 수리비 · 통합검색을 실행. F1(보조 Alt+Q) 글로벌 핫키가 바를 앞으로 올리고 검색창에 커서를 넣습니다',
+    '⏳ <b>타이머 칩</b> — ⏳10m · 20m 클릭으로 누적(+10m/+20m), 도는 중에는 mm:ss 카운트다운 · 클릭 일시정지/이어서 · 우클릭 리셋 · 웹 타이머와 동기화',
+    '🧰 <b>6단추 · 아래 Edge 패널</b> — ⚡퀵뷰 🔍검색 📝메모 🧮계산기 🅿주차 📱유심을 누르면 바 바로 아래(bar.Width×360px)에 Edge 패널이 열립니다. 같은 단추를 한 번 더 누르거나 Esc 로 닫힘(토글) · 📌 항상 위 · ⚙ 설정 · ↗ 미니창 복원',
+    '🧰 <b>런처 v129</b> — GET /win/hud-poll(액션) · POST /win/hud-panel · /win/hud-sync 추가 · /win/state hudDpr 따옴표 오타 수정(JSON 정상화). 570px 한 줄·단가표·계산·출력은 그대로입니다'
   ];
 
   (function fillNew(){
