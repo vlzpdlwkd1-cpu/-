@@ -605,7 +605,7 @@ trap {
 #       `outerHeight − innerHeight`(0~48 CSS px)를 `calib:1` 요청으로 보내면 그 값을 '위 크롬'으로 채택합니다.
 #       보더리스에서는 이 차이가 정확히 '테두리 + Edge 타이틀바'라서 창 높이 = 웹 높이 + 위 크롬,
 #       자르는 두께 = 위 크롬 − 테두리(비클라이언트) — Edge 타이틀바만 정확히 사라지고 아래 32px 만 남습니다.
-#    ③ calib 이 오기 전에도 위 크롬을 0 으로 두지 않고 34 CSS px 로 잡아 둡니다(첫 프레임이 어긋나지 않게).
+      #    ③ calib 이 오기 전에도 위 크롬을 0 으로 두지 않고 '34 CSS px + 테두리'로 잡아 둡니다.
 #    ④ 폭 — 기본 1100 · 상한 1600(웹 슬라이더와 같은 값). 바 오른쪽 끝 손잡이를 끌면 웹이
 #       POST /win/resize {width} 로 창 폭을 그 자리에서 바꿉니다(자리·높이는 그대로).
 #    → .bat 머리말의 TT_LAUNCHER_VER 값이 이 줄과 꼭 같아야 합니다.
@@ -3306,7 +3306,7 @@ if (-not $ok) {
       #  · ① calib:1 — 웹이 '제목 표시줄을 뺀 창'에서 잰 outer−inner(0~48 CSS px)를 그대로 채택합니다.
       #       보더리스에서는 이 차이가 정확히 '테두리 + Edge 타이틀바' 입니다(실측 44 CSS px = 7 + 37).
       #    ② 이번 실행에서 calib 으로 잡아 둔 값이 있으면 그것,
-      #    ③ 그것도 없으면 34 CSS px 추정값 — 0 으로 두면 첫 프레임이 어긋납니다.
+      #    ③ 그것도 없으면 'Edge 타이틀바 34 CSS px + 테두리' 추정값 — 0 으로 두면 첫 프레임이 10px 어긋납니다.
       #  · 비클라이언트 두께($ncV)는 '테두리'로만 씁니다 — 자를 양 = 위 크롬 − 테두리.
       $capC = [int][Math]::Round(48 * $sc)
       if ($capC -lt 16) { $capC = 16 }
@@ -3326,7 +3326,8 @@ if (-not $ok) {
         }
       }
       if ($chrome -lt 0 -and $script:hudChromeCalib -gt 0) { $chrome = [int]$script:hudChromeCalib; $chromeSrc = 'calib-saved' }
-      if ($chrome -lt 0) { $chrome = [int][Math]::Round(34 * $sc); $chromeSrc = 'guess34' }
+      # 34 CSS px 는 'Edge 타이틀바' 추정값 — 위 크롬에는 테두리($ncV)도 들어가므로 더해 둡니다.
+      if ($chrome -lt 0) { $chrome = [int][Math]::Round(34 * $sc) + $ncV; $chromeSrc = 'guess34' }
       # 창 안쪽이 한 줄 바보다 짧아지지 않게: 테두리보다 작은 값은 테두리로 올립니다.
       if ($chrome -lt $ncV) { $chrome = $ncV }
       if ($chrome -gt $capC) {
