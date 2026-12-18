@@ -763,6 +763,8 @@ public class W32 {
   [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
   [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int vKey);
   [DllImport("dwmapi.dll")] public static extern int DwmFlush();
+  // v118 — 창 테두리·캡션 색(검은 액자 방지). Win11 22000+ 에서만 동작하고, 그 아래에서는 그냥 실패합니다.
+  [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
   [DllImport("gdi32.dll")] public static extern IntPtr CreateRectRgn(int left, int top, int right, int bottom);
   [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr obj);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
@@ -865,6 +867,9 @@ public class W32 {
   # v118 — 클라이언트 위쪽에서 Edge 타이틀바만큼 잘라낼 두께(물리 px) = 위 크롬 − 테두리.
   #   창 영역(Set-CalcWindowRgn)과 창 높이가 늘 같은 값을 씁니다.
   $script:hudTopCutClient = -1
+  # v118 — 지난번 슬림바 창의 '클라이언트 높이'(물리 px). 다음 calib 요청에서
+  #   '클라이언트 − 웹 안쪽 높이' = Edge 타이틀바 두께를 정확히 계산하는 데 씁니다.
+  $script:hudClientH = 0
   $script:HudWebPhysH = 0
   $script:hudCutPhys = 0
   $script:hudDpr = 0
@@ -2736,6 +2741,37 @@ if (-not $ok) {
     return @{ X = [int]$X; Y = [int]$Y; W = [int]$W; H = [int]$H; Mode = 'hud' }
   }
 
+  # ── v118 — 창 테두리·캡션·글자 색을 슬림바 파스텔로 (검은 액자 0) ───────────────
+  #  · 승규 님 12-18 사진(`검은색으로는 안나오게해. 너무 눈에띈다`): 한 줄 바는 잘 떴는데 그 둘레에
+  #    두꺼운 검은 띠(위·좌·우·아래)가 액자처럼 둘러 있었습니다. 보더리스(WS_POPUP) 창에서
+  #    Windows/Edge 가 그리는 '캡션·테두리'가 그 PC 의 어두운 테마 색(검정)으로 칠해진 것입니다.
+  #  · Win11 22000+ 는 DwmSetWindowAttribute 로 그 색을 직접 정할 수 있습니다 —
+  #    캡션·테두리를 슬림바와 같은 #EBF3FE 로, 글자를 #1E293B 로, 밝은 모드(다크 끄기)로 맞춥니다.
+  #    (지원하지 않는 Windows 에서는 그냥 실패하고 아무 일도 없습니다.)
+  #  · 색 값은 COLORREF(0x00BBGGRR) 입니다 — #EBF3FE → 0x00FEF3EB.
+  function Set-HudDwmColors {
+    if (-not $script:hasW32) { return }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return }
+    $okAny = $false
+    try {
+      $light = 0                       # DWMWA_USE_IMMERSIVE_DARK_MODE(20) = 0 → 밝은 캡션
+      if ([W32]::DwmSetWindowAttribute($script:hWnd, 20, [ref]$light, 4) -eq 0) { $okAny = $true }
+    } catch { }
+    try {
+      $cap = 0x00FEF3EB                # DWMWA_CAPTION_COLOR(35) = #EBF3FE
+      if ([W32]::DwmSetWindowAttribute($script:hWnd, 35, [ref]$cap, 4) -eq 0) { $okAny = $true }
+    } catch { }
+    try {
+      $bor = 0x00FEF3EB                # DWMWA_BORDER_COLOR(34) = #EBF3FE
+      if ([W32]::DwmSetWindowAttribute($script:hWnd, 34, [ref]$bor, 4) -eq 0) { $okAny = $true }
+    } catch { }
+    try {
+      $tx = 0x003B291E                 # DWMWA_TEXT_COLOR(36) = #1E293B
+      [void][W32]::DwmSetWindowAttribute($script:hWnd, 36, [ref]$tx, 4)
+    } catch { }
+    Write-Log ('슬림바: 창 테두리·캡션 색을 파스텔(#EBF3FE)로 맞춤 — 적용 ' + $okAny)
+  }
+
   # ── v104 — 슬림바 보더리스: 제목 표시줄(WS_CAPTION)을 뺐다가 그대로 되돌리기 ──
   #  · 제목 표시줄이 있으면 창 전체 높이가 약 70px 가 되어 eZone 상단 초록 메뉴를 가립니다.
   #    (승규 님 제보: "기존에는 타이틀바가 남아 있어서 eZone 메뉴를 가린다")
@@ -2771,6 +2807,8 @@ if (-not $ok) {
           $fr2 = Get-CalcFrameSize
           Write-Log ('슬림바: 표시줄이 남아 있어 WS_POPUP 로 한 번 더 (두께 ' + $fr1.H + ' → ' + $fr2.H + ')')
         }
+        # v118 — 남아 있는 캡션·테두리가 '검은 액자'로 보이지 않게 색을 파스텔로 맞춥니다.
+        Set-HudDwmColors
         # v106 — 스타일로도 안 사라지는 PC(Edge 앱 창이 위 프레임을 자체적으로 그리는 경우)를 위해
         #   마지막에 '화면(클라이언트) 영역만 보이게' 창 영역을 잘라 둡니다. 그러면 타이틀바가
         #   그려지더라도 화면에는 한 줄 바만 보입니다.
@@ -2886,7 +2924,15 @@ if (-not $ok) {
         Write-Log ('슬림바: 창 영역 위 잘라냄이 너무 큽니다(' + $cut + 'px · 안쪽 ' + $ch + 'px · 웹 ' + $keep + 'px) — 자르지 않고 맨 위부터 보여 줍니다')
         $cut = 0
       }
-      $hRgn = [W32]::CreateRectRgn($ox, ($oy + $cut), ($ox + $cw), ($oy + $ch))
+      # v118 — 좌·우·아래는 클라이언트 안쪽으로 2px 더 들어가 자릅니다. 창 테두리(비클라이언트)에
+      #   검은 선이 남아도 화면에는 보이지 않습니다(승규 님 12-18 사진: 검은 액자).
+      $rL = $ox + 2
+      $rR = $ox + $cw - 2
+      $rB = $oy + $ch - 2
+      $rT = $oy + $cut
+      if (($rR - $rL) -lt 60) { $rL = $ox; $rR = $ox + $cw }
+      if ($rB -lt ($rT + 12)) { $rB = $oy + $ch }
+      $hRgn = [W32]::CreateRectRgn($rL, $rT, $rR, $rB)
       if ([IntPtr]::Zero.Equals($hRgn)) { return $false }
       if ($redraw) { $set = [W32]::SetWindowRgn($script:hWnd, $hRgn, $true) }
       else { $set = [W32]::SetWindowRgn($script:hWnd, $hRgn, $false) }
@@ -3314,15 +3360,33 @@ if (-not $ok) {
       if ($ncV -lt 0) { $ncV = 0 }
       $chrome = -1
       $chromeSrc = ''
-      if ($calib -and $outerCss -gt 0 -and $innerCss -gt 0) {
-        $diffC = $outerCss - $innerCss
-        if ($diffC -ge 0 -and $diffC -le 48) {
-          $chrome = [int][Math]::Round($diffC * $sc)
-          $chromeSrc = 'calib'
+      if ($calib) {
+        # ① 가장 정확한 길 — 지난번 창의 '클라이언트 높이'에서 웹이 지금 잰 안쪽 높이를 빼면
+        #    그 차이가 곧 'Edge 타이틀바 두께'입니다. Windows·Edge 판이 달라도(outer 가 테두리를
+        #    빼고 보고하든 안 하든) 클라이언트 = 타이틀바 + 웹 화면 이라 언제나 그대로 맞습니다.
+        #    12-18 사진(`검은색으로는 안나오게해`) — 이 값으로 자르면 위 검은 띠가 정확히 0 이 됩니다.
+        $tMeas = -1
+        if ($script:hudClientH -gt 0 -and $innerCss -gt 0) {
+          $tMeas = [int]$script:hudClientH - [int][Math]::Round($innerCss * $sc)
+          if ($tMeas -lt 0 -or $tMeas -gt $capC) { $tMeas = -1 }
+        }
+        if ($tMeas -ge 0) {
+          $chrome = $tMeas + $ncV
+          $chromeSrc = 'cli-inner'
           $script:hudChromeCalib = $chrome
-          Write-Log ('슬림바: calib — 웹 실측 outer−inner ' + $diffC + ' CSS px → 위 크롬 ' + $chrome + 'px')
-        } else {
-          Write-Log ('슬림바: calib 값이 범위 밖(' + $diffC + ' CSS px) — 무시합니다')
+          Write-Log ('슬림바: calib(정밀) — 클라이언트 ' + [int]$script:hudClientH + 'px − 웹 ' +
+            [int][Math]::Round($innerCss * $sc) + 'px = Edge 타이틀바 ' + $tMeas + 'px')
+        } elseif ($outerCss -gt 0 -and $innerCss -gt 0) {
+          # ② 클라이언트를 아직 못 쟀을 때의 옛 길 — 웹의 outer−inner(테두리 + 타이틀바)
+          $diffC = $outerCss - $innerCss
+          if ($diffC -ge 0 -and $diffC -le 48) {
+            $chrome = [int][Math]::Round($diffC * $sc)
+            $chromeSrc = 'calib'
+            $script:hudChromeCalib = $chrome
+            Write-Log ('슬림바: calib — 웹 실측 outer−inner ' + $diffC + ' CSS px → 위 크롬 ' + $chrome + 'px')
+          } else {
+            Write-Log ('슬림바: calib 값이 범위 밖(' + $diffC + ' CSS px) — 무시합니다')
+          }
         }
       }
       if ($chrome -lt 0 -and $script:hudChromeCalib -gt 0) { $chrome = [int]$script:hudChromeCalib; $chromeSrc = 'calib-saved' }
@@ -3474,6 +3538,9 @@ if (-not $ok) {
       }
       $script:calcW = [int]$got.W
       $script:calcH = [int]$got.H
+      # v118 — 다음 calib 이 '클라이언트 − 웹 화면 = Edge 타이틀바'를 정확히 계산하도록 기억합니다.
+      $script:hudClientH = [int]$got.H - $ncV
+      if ($script:hudClientH -lt 0) { $script:hudClientH = 0 }
       $script:winPos = @{ X = [int]$vis.X; Y = [int]$vis.Y; W = [int]$vis.W; H = [int]$vis.H; Mode = 'hud' }
       $script:winPosSig = ('{0},{1},{2},{3}' -f $vis.X, $vis.Y, $vis.W, $vis.H)
       # v107 — 바 높이로 돌아왔으면 그 자리를 '바 자리'로 기억합니다(다음 패널·원복도 여기로).
@@ -3493,6 +3560,7 @@ if (-not $ok) {
     $script:hudOn = $false
     # v118 — 잘라내기 기준도 지웁니다(다음에 바를 켜면 웹 calib 또는 34 CSS px 추정으로 다시 잡습니다).
     $script:hudTopCutClient = -1
+    $script:hudClientH = 0
     $script:HudWebPhysH = 0
     # v111 — 끌던 중이었으면 멈추고, 창을 일반 z 순서로 돌려놓습니다(바에서 나갔으므로).
     Stop-HudDrag
