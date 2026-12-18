@@ -9,8 +9,8 @@ rem    1) copy the embedded script into %TEMP% (local file copy only)
 rem    2) start it with Windows PowerShell, hidden
 rem    3) if it writes no log line, show why here and pause
 rem  A new version replaces this file by itself.
-rem  TT_LAUNCHER_VER=121
-rem  TT_COMPAT_VER=121
+rem  TT_LAUNCHER_VER=122
+rem  TT_COMPAT_VER=122
 rem ============================================================
 setlocal
 set "TT_SELF=%~f0"
@@ -18,7 +18,7 @@ set "TT_DIR=%~dp0."
 set "TT_ARG=%*"
 set "TT_PS1=%TEMP%\sangrok-calc-mini.ps1"
 set "TT_LOG=%TEMP%\sangrok-calc-mini.log"
-set "TT_VER=121"
+set "TT_VER=122"
 set "TT_PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 if not exist "%TT_PS%" set "TT_PS=powershell.exe"
 if exist "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" del "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" >nul 2>nul
@@ -613,7 +613,23 @@ trap {
 #    ② 슬림바 둘레의 '검은 액자' 제거 — Set-HudDwmColors(DWM 밝은 모드 · 캡션/테두리 #EBF3FE),
 #       자르는 두께를 '클라이언트 − 웹 화면' 실측으로 정밀 계산(위 검은 띠 0), 창 영역 좌·우·아래 2px 안쪽.
 #    → .bat 머리말의 TT_LAUNCHER_VER 값이 이 줄과 꼭 같아야 합니다.
-$script:LauncherVer = 121
+#  · v122 (승규 님 12-18 `[#63641] 좀 저 1, 2줄 나누지말로 한칸으로 다 담아서 작게 구현해봐 … 난 얇은 슬림바를 원하니까`)
+#    — 바는 **700×22px 한 줄 그대로**. 대신 사진(`[#63616]`)에서 바 아래에 남던 18~20px 짜리
+#      빈 회색/흰 칸을 런처 쪽에서 '물리적으로' 없앱니다.
+#    ① Set-CalcWindowRgn — 넘겨받은 띠($bandH · 22px×배율 + 1px 안전)가 있으면 아래쪽은 **언제나**
+#       `$rT + $band` 에서 끊습니다. 예전에는 그 값이 클라이언트 끝보다 크면 `$oy+$ch` 로 당겼고,
+#       그 탓에 클라이언트가 40px 남은 PC 에서 바 아래가 그대로 보였습니다.
+#       (영역이 창 밖으로 나가도 Windows 가 창 안으로 잘라 주므로 손해가 없습니다.)
+#       $rB 가 너무 작아지면 창 전체로 되돌리던 폴백도 없애 최소 $rT+8 만 보장하고 끊습니다.
+#    ② 0.8초 감시 — GetWindowRgnBox 로 **지금 실제 영역 높이**를 재서, 목표 띠($script:HudBandPhys)보다
+#       4px 넘게 크거나 영역이 아예 없으면(Edge 가 리페인트하며 영역을 푼 경우) 그 자리에서
+#       `Set-CalcWindowRgn -on $true -redraw $false -quiet $true -bandH <목표>` 로 다시 딱 자릅니다.
+#       영역이 정상이면 아무 것도 하지 않습니다(불필요한 SetWindowRgn·깜박임 0).
+#    ③ 모드 전환 — 창 크기가 그대로여도 **띠가 달라졌거나 영역이 풀렸으면** Set-CalcWindowRgn 을
+#       건너뛰지 않고 다시 겁니다(예전: $sizeSame -and $script:hudRgnOn 이면 건너뜀).
+#    ④ 웹(v2256)은 바탕(html·body·.shell)까지 파스텔 블루로 덮고, 바 둘레 테두리를 없애
+#       '창 = 파스텔 한 덩어리'로 보이게 합니다 — 위 두 고침과 함께 빈 칸이 눈에 띄지 않습니다.
+$script:LauncherVer = 122
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -764,6 +780,9 @@ public class W32 {
   [DllImport("user32.dll")] public static extern bool PostMessageA(IntPtr h, uint msg, IntPtr w, IntPtr l);
   [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
   [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr hRgn, bool redraw);
+  // v122 — 지금 걸려 있는 창 영역(SetWindowRgn)의 상자를 읽습니다. Edge 가 리페인트하며 영역을 풀었는지
+  //   0.8초 감시에서 확인하는 데 씁니다(반환 0=영역 없음 · 1=빈 영역 · 2=단순 · 3=복잡).
+  [DllImport("user32.dll")] public static extern int GetWindowRgnBox(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p);
   [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int vKey);
   [DllImport("dwmapi.dll")] public static extern int DwmFlush();
@@ -862,6 +881,9 @@ public class W32 {
   $script:hudBaseStyle = 0
   # v106 — 창 영역(SetWindowRgn)을 '화면만' 으로 잠가 두었는지(나올 때 전체로 되돌립니다).
   $script:hudRgnOn = $false
+  # v122 — 마지막으로 건 창 영역의 '띠 높이'(물리 px). 모드 전환에서 크기가 같아도 띠가 달라졌으면
+  #   영역을 다시 걸어야 합니다(예전에는 $sizeSame -and $script:hudRgnOn 이면 건너뛰었습니다).
+  $script:hudRgnBand = 0
   # v110 — Edge 앱 창은 '화면(클라이언트) 맨 위'에 자기 타이틀바(똑똑수첩 — □ ✕)를 직접 그립니다.
   #   그래서 창 영역을 '화면 전체'로 잡으면 타이틀바만 남고 우리 한 줄 바는 잘려 나갔습니다(승규 님 12-17 사진).
   #   · $script:hudChromePhys : 창 바깥 높이 − 안쪽 화면 높이 = 타이틀바 + 테두리 두께(물리 px)
@@ -2898,6 +2920,7 @@ if (-not $ok) {
         if (-not $script:hudRgnOn) { return $true }
         [void][W32]::SetWindowRgn($script:hWnd, [IntPtr]::Zero, $true)
         $script:hudRgnOn = $false
+        $script:hudRgnBand = 0
         $script:hudCutPhys = 0
         Write-Log '슬림바: 창 영역 원복(창 전체)'
         return $true
@@ -2948,17 +2971,25 @@ if (-not $ok) {
       $rL = $ox + 2
       $rR = $ox + $cw - 2
       # v120 — 아래쪽 끝: 남길 '띠'($bandH)가 있으면 거기서 끊습니다(바 아래 빈 여백 0).
+      # v122 — 0.8초 감시처럼 bandH 없이 부르는 길이 $script:HudBandPhys 를 쓰는데, 다른 길이 이 값을
+      #   0 으로 되돌려 두면 영역이 '클라이언트 끝 − 2px'(= 바 아래 빈 칸까지)로 잡혔습니다.
+      #   그래서 마지막으로 성공한 띠($script:hudRgnBand)도 함께 봅니다.
       $band = [int]$bandH
       if ($band -le 0) { try { $band = [int]$script:HudBandPhys } catch { $band = 0 } }
+      if ($band -le 0) { try { $band = [int]$script:hudRgnBand } catch { $band = 0 } }
       $rT = $oy + $cut
       if ($band -gt 0) {
+        # v122 — 넘겨받은 띠가 있으면 **언제나** $rT + $band 에서 끊습니다(클라이언트 끝으로 당기지 않음).
+        #   영역이 창 밖으로 나가도 Windows 가 창 안으로 잘라 주므로 손해가 없습니다.
         $rB = $rT + $band
-        if ($rB -gt ($oy + $ch)) { $rB = $oy + $ch }
+        if ($rB -lt ($rT + 8)) { $rB = $rT + 8 }
       } else {
         $rB = $oy + $ch - 2
       }
       if (($rR - $rL) -lt 60) { $rL = $ox; $rR = $ox + $cw }
-      if ($rB -lt ($rT + 12)) { $rB = $oy + $ch }
+      # v122 — 예전에는 여기서 $rB 가 $rT+12 보다 작으면 창 전체로 되돌렸습니다. 그러면 띠를 작게 잡은
+      #   순간에 바 아래 빈 칸이 통째로 되살아났습니다 — 이제는 최소한만 보장하고 그대로 끊습니다.
+      if ($rB -lt ($rT + 4)) { $rB = $rT + 4 }
       $hRgn = [W32]::CreateRectRgn($rL, $rT, $rR, $rB)
       if ([IntPtr]::Zero.Equals($hRgn)) { return $false }
       if ($redraw) { $set = [W32]::SetWindowRgn($script:hWnd, $hRgn, $true) }
@@ -2970,6 +3001,7 @@ if (-not $ok) {
         return $false
       }
       $script:hudRgnOn = $true
+      $script:hudRgnBand = [int]$band
       # 창 위쪽 → 보이는 영역 시작까지의 두께(자리 기억·복원에 씀)
       $script:hudCutPhys = [int]($oy + $cut)
       if (-not $quiet) {
@@ -2981,6 +3013,34 @@ if (-not $ok) {
       Write-Log ('슬림바 창 영역 처리 실패(무시): ' + $_.Exception.Message)
       return $false
     }
+  }
+
+  # ── v122 — 지금 걸려 있는 창 영역이 '목표 띠'와 같은지 봅니다 ──────────────
+  #  · 승규 님 12-18 사진(`[#63616]`)처럼 바 아래 18~20px 이 다시 보이는 일은 대개
+  #    Edge 가 리페인트·프레임 재그리기로 SetWindowRgn 을 풀어 버리거나 더 큰 영역으로 되돌릴 때 생깁니다.
+  #    0.8초 감시가 이 함수로 실제 영역 상자(GetWindowRgnBox)를 재고, 어긋나면 그 자리에서 다시 자릅니다.
+  #  · 반사: $true = 지금 영역이 목표와 같음(손대지 않음) · $false = 다시 걸어야 함
+  #  · 잴 수 없는 PC(GetWindowRgnBox 실패 · Win32 차단)는 $true — 괜히 창을 건드리지 않습니다.
+  function Test-HudRgnOk {
+    param([int]$band = -1)
+    if (-not $script:hasW32) { return $true }
+    if ($null -eq $script:hWnd -or $script:hWnd -eq [IntPtr]::Zero) { return $true }
+    if (-not $script:hudRgnOn) { return $false }      # 영역이 없습니다 — 다시 걸어야 합니다
+    $want = [int]$band
+    if ($want -le 0) { try { $want = [int]$script:HudBandPhys } catch { $want = 0 } }
+    if ($want -le 0) { try { $want = [int]$script:hudRgnBand } catch { $want = 0 } }
+    if ($want -le 0) { return $true }                 # 목표를 모를 때는 그대로 둡니다
+    try {
+      $r = New-Object 'W32+RECT'
+      $kind = 0
+      $kind = [int][W32]::GetWindowRgnBox($script:hWnd, [ref]$r)
+      if ($kind -le 0) { return $false }              # 0 = 영역 없음 · 1 = 빈 영역
+      $h = [int]$r.Bottom - [int]$r.Top
+      if ($h -le 0) { return $false }
+      # 목표보다 4px 넘게 크면 '바 아래 빈 칸'이 보이는 중입니다 — 다시 자릅니다.
+      if (($h * 1.0) -gt ($want + 4)) { return $false }
+      return $true
+    } catch { return $true }
   }
 
   # ── v110 — 창 사각형 → '화면에 보이는 영역' 사각형 ──────────────────
@@ -3560,7 +3620,13 @@ if (-not $ok) {
       #   (MoveWindow 는 영역을 늘려 주지 않으므로 여기서 새 ch 로 다시 잡아야 합니다.)
       # v118 — 자를 양은 topCut(테두리 + Edge 타이틀바) — 정확히 Edge 타이틀바만 사라지고 한 줄 바만 남습니다.
       # v113 — 크기도 높이도 그대로인 다시 켜기면 이미 맞는 영역을 또 걸지 않습니다.
-      if (-not ($sizeSame -and $script:hudRgnOn)) {
+      # v122 — 다만 **띠가 달라졌거나(22 ↔ 패널) 영역이 풀렸으면** 크기가 같아도 반드시 다시 겁니다.
+      #   (예전: $sizeSame -and $script:hudRgnOn 이면 무조건 건너뛰어, Edge 가 풀어 둔 영역이 그대로 남았습니다)
+      $rgnSame = [bool]($sizeSame -and $script:hudRgnOn -and ([int]$script:hudRgnBand -eq [int]($band + 1)))
+      if ($rgnSame) {
+        try { $rgnSame = [bool](Test-HudRgnOk ([int]($band + 1))) } catch { $rgnSame = $true }
+      }
+      if (-not $rgnSame) {
         [void](Set-CalcWindowRgn -on $true -webH $wantWeb -topCut $tbPhys -topExtra $topExtra -bandH ($band + 1))
       }
       # v111 — 슬림바 [📌] 항상 위(기본 켜짐) — eZone 을 클릭해도 바가 뒤로 숨지 않게.
@@ -8330,7 +8396,16 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
           if (-not $hudVisible) { $script:hudWatchSkip = $true }
           if ($hudVisible) {
             if ($script:hudWatchSkip) { $script:hudWatchSkip = $false }   # 다시 떴습니다 — 감시 재개
-            try { [void](Set-CalcWindowRgn -on $true -redraw $false -quiet) } catch { }
+            # v122 — 지금 영역이 목표 띠와 같은지 먼저 봅니다(GetWindowRgnBox).
+            #  · Edge 가 리페인트하며 영역을 풀었거나 더 크게 되돌렸을 때만 다시 딱 자릅니다.
+            #  · 정상이면 SetWindowRgn 을 부르지 않습니다(깜박임·UI 멈춤 0).
+            $rgnOk = $true
+            try { $rgnOk = [bool](Test-HudRgnOk -1) } catch { $rgnOk = $true }
+            if (-not $rgnOk) {
+              try {
+                [void](Set-CalcWindowRgn -on $true -redraw $false -quiet $true -bandH ([int]$script:HudBandPhys) -topCut ([int]$script:hudTopCutClient) -topExtra ([int]$script:hudTopExtra))
+              } catch { }
+            }
             # v111 — 슬림바 [📌] 가 켜져 있으면 0.8초마다 다시 맨 앞으로 고정합니다.
             #  · eZone·전산 창을 클릭해 z 순서가 바뀌어도 32px 바는 그대로 위에 있습니다.
             #  · SWP_NOACTIVATE — 입력 초점은 건드리지 않습니다(전산 창에 그대로 타이핑).
