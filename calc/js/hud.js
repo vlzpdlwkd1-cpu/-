@@ -2,7 +2,7 @@
    머리의 [▬ 슬림바] 로 켭니다. 켜지면 body.hud-on 이 붙고, .shell 안의 화면(머리·탭·본문)은
    잠시 숨긴 채 한 줄 바(#hudBar)만 남습니다 — eZone 메뉴를 가리지 않는 높이(36px)입니다.
 
-   · PC 위젯(런처 v111)에서는 위젯 창 자체도 '안쪽 화면'이 설정한 폭(520~1150, 기본 960)×32 이 되게
+   · PC 위젯(런처 v118)에서는 위젯 창 자체도 '안쪽 화면'이 설정한 폭(520~1600, 기본 1100)×32 이 되게
      줄어듭니다 (POST http://127.0.0.1:47391/win/mode {mode:'hud', width:N, height:H, innerH, outerH, dpr}).
      브라우저에서는 창 크기는 그대로 두고 화면 안에 한 줄 바만 뜹니다.
    · 되돌리기 세 가지 — [⤢ 원복] · 바 빈 곳 더블클릭 · Esc. 셋 다 즉시 원래 화면으로 돌아갑니다.
@@ -14,7 +14,7 @@
    ── v2234 슬림바 커스텀 (바 오른쪽 [⚙] · localStorage 'sangrokHudConfig')
      ① 표시할 정보: 📦 발송 마감 · 📌 메모 수 (각각 켜고 끄기)
      ② 바로가기 단추: 열 가지 중 원하는 것만, 원하는 순서로 (기본 ⚡퀵뷰 · 🔍검색 · 📝메모)
-     ③ 가로 폭: 520~1150px (기본 960) — 웹 바와 PC 위젯 창 폭에 함께 반영
+     ③ 가로 폭: 520~1600px (기본 1100) — 웹 바와 PC 위젯 창 폭에 함께 반영(바 오른쪽 끝을 끌어도 됩니다)
      ④ 처음부터 슬림바로 시작 (기본 꺼짐)
    · 값은 이 기기의 localStorage 에만 남습니다(서버로 보내지 않음).
    · PC 위젯 없이(폰·브라우저)에서도 그대로 동작합니다 — 창 크기만 그대로일 뿐입니다.
@@ -127,6 +127,24 @@
      ③ [⚙] 설정: 창 복원(leaveBar)이 끝난 뒤에만 설정 창을 열고, 창이 아직 32px(innerHeight<360)로
         안 커졌거나 옛 런처면 슬림바 모드를 강제 해제(body.classList.remove('hud-on') · on=false)한
         뒤 설정 창을 무조건 엽니다.
+   ── v2252 · 런처 v118 — 한 줄 바만 남기기(calib) · 폭 1100/1600 · 오른쪽 끝 끌어 넓히기
+     ① 승규 님 12-18 사진: 슬림바를 켜면 Edge 자체 타이틀바(『똑똑수첩 — □ ✕』)만 한 줄 남고
+        우리 검색창·단추 줄은 안 보였습니다. 보더리스(WS_POPUP) 뒤에도 Edge 는 클라이언트 맨 위
+        34~38 CSS px 에 자기 타이틀바를 직접 그리는데, v117 런처는 그 두께를 못 재고 7px(테두리)로
+        창을 32+7 로 짧게 잡았기 때문입니다.
+        · 이제 바에 들어간 '뒤'(창이 바뀐 뒤) 한 번 더 POST /win/mode {calib:1} 을 보냅니다 —
+          런처는 그 요청에 실린 window.outerHeight − window.innerHeight(0~48 CSS px)를 Edge 타이틀바
+          두께로 채택하고, 창 높이를 '웹 높이 + 그 두께'로 다시 잡고 위를 딱 그만큼만 잘라냅니다.
+          → 화면에는 오직 #hudBar 한 줄만 남습니다(2줄 금지).
+     ② 기본 가로 폭 960 → 1100, 상한 1150 → 1600(screen.availWidth − 40 범위).
+        · 저장값이 1050 미만이면 한 번 1100 으로 올립니다(wMigrated1100) — 예전에 585 로 맞춰 둔
+          기기도 넓은 바를 바로 봅니다. 그 뒤에 일부러 1050 미만으로 줄이면 그 선택을 존중합니다.
+     ③ 바 맨 오른쪽에 폭 조절 손잡이([⋮⋮] cursor:ew-resize) — 잡고 오른쪽으로 끌면 창이 그 자리에서
+        넓어집니다(POST /win/resize {width, height, dpr, final} · 끄는 동안 40ms 간격).
+        · 끄는 내내 창 왼쪽·위는 그대로라 바가 흔들리지 않고, 손을 떼면 그 폭이 '내 폭'으로 저장됩니다.
+     ④ 극효율 정렬 — 검색창은 남는 가로 공간을 flex:1 로 다 채우고(최소 240px), 32px 한 줄에서
+        단추·여백·높이를 같은 기준(22px 칩 · 8px 둥근모서리)으로 맞췄습니다. 단 1줄(nowrap) 고정.
+     ⑤ 결과 패널을 Esc 로 닫으면 언제나 바의 찾기 칸에 커서가 남습니다 — 바로 다음 모델명을 칩니다.
 */
 (function(){
   var bar = document.getElementById('hudBar');
@@ -146,8 +164,16 @@
      [📌] 는 '런처를 올리면 쓸 수 있다'는 안내만 합니다(바 자체는 그대로 동작합니다). */
   var TOP_MIN   = 111;
   var MINI_MAX_W = 440;                   /* 이보다 좁았으면 원복도 미니창으로 */
-  var W_MIN = 520, W_MAX = 1150, W_DEF = 960;   /* v2241 — 바 가로 폭 범위·기본값(런처 v111 과 같은 값) */
+  var W_MIN = 520, W_MAX = 1600, W_DEF = 1100;   /* v2252 — 기본 1100 · 상한 1600(런처 v118 과 같은 값) */
   var UW_MIN = 320, UW_MAX = 1600;             /* v2237 — 사용자가 마지막으로 맞춰 둔 바 폭 범위(재는 값) */
+  /* v2252 — 기본 폭은 화면을 보고 정합니다: 1100 을 넘지 않게, 좁은 화면에서는 820 까지 줄입니다. */
+  function defWidth(){
+    var aw = 0;
+    try{ aw = Math.round(Number(window.screen && window.screen.availWidth) || 0); }catch(e){ aw = 0; }
+    if(!aw) aw = 1280;
+    return Math.round(Math.min(W_DEF, Math.max(820, aw - 40)));
+  }
+  W_DEF = defWidth();
 
   /* ── 바로가기 정의 (바에 쓰는 짧은 이름 / 설정 창에 쓰는 이름) ── */
   var BTNS = [
@@ -224,6 +250,10 @@
   var hudGen = 0, modeCtrl = null, refitT = 0, leaveT = 0, busyT = 0;
   /* v2251 — 슬림바가 맨 위에 보이는지 확인하는 타이머·마지막으로 되맞춘 세대 */
   var verifyT = 0, verifyDone = -1;
+  /* v2252 — Edge 타이틀바 두께(calib) 요청 타이머 · 마지막으로 보낸 값 */
+  var chromeT = 0, chromeLast = -1, resizeGripOn = false;
+  /* v2252 — 오른쪽 끝 끌어 넓히기 상태 */
+  var rsDrag = null, rsT = 0, rsWant = 0, rsLast = 0;
   /* v2243 — 런처 확인(probeLauncher) 결과 캐시 — 두 번째 켜기부터는 묻지 않고 바로 전환합니다. */
   var PROBE_MS_OK = 600000, PROBE_MS_OLD = 8000, PROBE_MS_FAIL = 20000;
   var lverWarned = false;
@@ -250,7 +280,10 @@
       userW: num(o.userW, UW_MIN, UW_MAX),
       start: !!o.start,
       top: (o.top === false) ? false : true,   /* v2241 — [📌] 기본 켜짐 */
-      wv: num(o.wv, 0, 99)
+      wv: num(o.wv, 0, 99),
+      /* v2252 — 1050 미만 폭을 1100 으로 '한 번' 올렸는지(wMigrated1100). 플래그가 서면
+         사용자가 그 뒤에 직접 줄인 폭은 그대로 존중합니다. */
+      wm: (o.wm === true)
     };
     if(!isFinite(c.width)) c.width = W_DEF;
     if(!isFinite(c.userW)) c.userW = 0;
@@ -282,6 +315,21 @@
       c.wv = CFG_WV;
       try{ localStorage.setItem(CFG_KEY, JSON.stringify(c)); }catch(e){}
     }
+    /* v2252 — 폭을 한 번 더 넓혔습니다(960 → 1100, 상한 1600). 승규 님 12-18 `[#63145] 오른쪽으로
+       폭 더 키우라고`. 예전에 585 처럼 좁혀 둔 저장값이 남아 있으면 960 으로 올려도 계속 좁게 떴습니다.
+       → '1050 미만' 이면 한 번만 1100 으로 올리고 wm 표식을 세웁니다. 그 뒤에 일부러 줄인 폭은
+       (wm 이 서 있어) 건드리지 않습니다. */
+    if(raw && typeof raw === 'object' && !c.wm){
+      var bumped = false;
+      if(isFinite(c.width) && c.width < 1050){ c.width = W_DEF; bumped = true; }
+      if(isFinite(c.userW) && c.userW > 0 && c.userW < 1050){ c.userW = W_DEF; bumped = true; }
+      c.wm = true;
+      try{ localStorage.setItem(CFG_KEY, JSON.stringify(c)); }catch(e){}
+      if(bumped && window.console && console.info){
+        console.info('[hud] 슬림바 폭을 1100px 로 한 번 넓혔습니다(예전 저장값이 1050 미만)');
+      }
+    }
+    c.wm = true;
     c.wv = CFG_WV;
     return c;
   }
@@ -348,9 +396,14 @@
     if(!bar.classList) return;
     bar.classList.remove('hb-compact');
     bar.classList.remove('hb-narrow');
+    bar.classList.remove('hb-tight');
     var w = isOn() ? Math.round(bar.getBoundingClientRect().width || 0) : hudWidth();
-    if(!w || w < 680) bar.classList.add('hb-compact');
+    /* v2252 — 이름표를 접는 기준을 680 → 900 으로 올렸습니다. 680~900 사이에서도 단추 이름표·발송 글자까지
+       다 켜면 한 줄에 안 들어가 '발송(' 처럼 단어 중간에서 잘렸습니다(승규 님 `두줄로 처키우지말고`). */
+    if(!w || w < 900) bar.classList.add('hb-compact');
     if(!w || w < 560) bar.classList.add('hb-narrow');
+    /* v2252 — 좁은 바에서는 검색창 최소 폭을 줄여 오른쪽 단추가 밀리지 않게(app.css) */
+    if(!w || w < 900) bar.classList.add('hb-tight');
     /* 실제로 넘치면 더 접습니다 — [⚙]·[⤢ 원복]은 언제나 보이게 */
     if(isOn()){
       var bw = bar.clientWidth || 0;
@@ -426,6 +479,7 @@
     if(tl) parts.push(tl);
     bar.setAttribute('aria-label', '똑똑수첩 초슬림 한 줄 바' + (parts.length ? ' · ' + parts.join(' · ') : ''));
     bar.setAttribute('aria-hidden', isOn() ? 'false' : 'true');
+    paintGrip();      /* v2252 — 런처 v118 이면 오른쪽 끝 폭 조절 손잡이를 보입니다 */
     layout();
   }
 
@@ -562,7 +616,7 @@
       var body = { mode: mode };
       var wantH = 0;
       if(mode === 'hud'){
-        /* v2237 — 설정 기본값이 아니라 '내가 마지막으로 맞춰 둔 폭'. 런처가 받는 범위(520~1150)로만 보냅니다 */
+        /* v2237 — 설정 기본값이 아니라 '내가 마지막으로 맞춰 둔 폭'. 런처가 받는 범위(420~1600)로만 보냅니다 */
         body.width = Math.max(W_MIN, Math.min(W_MAX, hudWidth()));
         var hh = num(h, H_BAR, 640);   /* v2235 — 결과 패널 높이(32 ~ 640, 기본 32) */
         wantH = isFinite(hh) ? hh : H_BAR;
@@ -651,6 +705,8 @@
     if(modeCtrl){ try{ modeCtrl.abort(); }catch(e){} modeCtrl = null; }
     if(refitT){ clearTimeout(refitT); refitT = 0; }
     if(verifyT){ clearTimeout(verifyT); verifyT = 0; }   /* v2251 — 지난 세대의 확인 예약도 취소 */
+    if(chromeT){ clearTimeout(chromeT); chromeT = 0; }   /* v2252 — 지난 세대의 calib 예약도 취소 */
+    if(rsT){ clearTimeout(rsT); rsT = 0; }               /* v2252 — 지난 세대의 폭 요청도 취소 */
     if(leaveT){ clearTimeout(leaveT); leaveT = 0; }
     if(busyT){ clearTimeout(busyT); busyT = 0; }
     busy = false;
@@ -687,6 +743,8 @@
       busy = false; layout(); measureWidth();
       /* v2251 — 창이 바뀐 '뒤'에 실제로 한 줄 바가 맨 위에 보이는지 한 번 더 봅니다 */
       verifyHudBar(g);
+      /* v2252 — 그리고 Edge 타이틀바 두께를 재어 런처(v118)에 알려 줍니다(정확히 그만큼만 자름) */
+      calibChrome(g);
     });
     if(busyT) clearTimeout(busyT);
     busyT = setTimeout(function(){ busyT = 0; busy = false; }, 400);
@@ -726,6 +784,36 @@
       askLauncher('hud', H_BAR, true);
     }, 260);
   }
+
+  /* ══════════ v2252 — Edge 자체 타이틀바 두께(calib) ══════════
+     승규 님 12-18 사진: 슬림바를 켜면 Edge 타이틀바(『똑똑수첩 — □ ✕』)만 한 줄 남고 검색창·단추는
+     사라졌습니다. 보더리스(WS_POPUP) 뒤에도 Edge 는 클라이언트 맨 위 34~38 CSS px 에 자기 타이틀바를
+     직접 그리는데, v117 런처는 그 두께를 비클라이언트(7px)로만 재서 창을 32+7 로 짧게 잡았습니다.
+     · 창이 '바뀐 뒤'에 재야 정확합니다 — 그때의 window.outerHeight − window.innerHeight 가 곧
+       '테두리 + Edge 타이틀바'입니다(보더리스라 제목 표시줄 두께는 이미 빠져 있음).
+     · 이 값을 calib:1 로 한 번 보내면 런처(v118)가 창 높이를 '웹 높이 + 그 두께'로 다시 잡고
+       위를 딱 그만큼만 잘라 냅니다 — 화면에는 오직 한 줄 바만 남습니다.
+     · 세대(hudGen)마다 한 번, 잰 값이 지난번과 같으면 보내지 않습니다(왕복·깜박임 방지). */
+  function calibChrome(gen){
+    if(gen === undefined) gen = hudGen;
+    if(chromeT){ clearTimeout(chromeT); chromeT = 0; }
+    chromeT = setTimeout(function(){
+      chromeT = 0;
+      if(gen !== hudGen || !isOn()) return;
+      /* 런처 v118 부터 calib 을 이해합니다 — 옛 런처·브라우저에는 보내지 않습니다(錬된 요청 방지) */
+      if(!(LAUNCH.checked && LAUNCH.ok && (parseInt(LAUNCH.ver, 10) || 0) >= RS_MIN_VER)) return;
+      var ih = Math.round(window.innerHeight || 0);
+      var oh = Math.round(window.outerHeight || 0);
+      if(!ih || !oh) return;
+      var d = oh - ih;
+      if(d < 0 || d > 48) return;                   /* 잴 수 없는 값 — 그대로 둡니다 */
+      if(d === chromeLast) return;                  /* 이미 이 값으로 맞췄습니다 */
+      chromeLast = d;
+      askLauncher('hud', dropOn ? dropH : H_BAR, true);
+    }, 140);
+  }
+  /* 슬림바 밖으로 나가면 다음에 다시 재도록 */
+  function calibReset(){ if(chromeT){ clearTimeout(chromeT); chromeT = 0; } chromeLast = -1; }
 
   /* ══════════ v2247 — '처음부터 슬림바로 시작' 부팅 대기 ══════════
      승규 님 12-18 아침 사진: 위젯을 열자 0.9초 만에 enter() 가 돌았지만 PC 위젯(런처 47391)이
@@ -772,6 +860,9 @@
     /* v2243 — 새 세대: 대기 중인 요청·되맞춤을 끊고, 이 타이머도 마지막 하나만 살아남게 합니다 */
     var gen = cancelHudWork();
     on = false;
+    calibReset();                            /* v2252 — 다음에 켜면 다시 잼 */
+    if(rsDrag){ rsDrag = null; }             /* v2252 — 폭 조절 중이었으면 접습니다 */
+    if(bar.classList) bar.classList.remove('rs-drag');
     document.body.classList.remove('hud-on');
     toggle.classList.remove('on');
     toggle.setAttribute('aria-pressed', 'false');
@@ -1125,8 +1216,10 @@
       drop.setAttribute('aria-hidden', 'true');
       if(inDrop){
         try{ if(ae.blur) ae.blur(); }catch(e){}
-        if(findIn){ try{ findIn.focus({ preventScroll: true }); }catch(e){} }
       }
+      /* v2252 — 어디에 커서가 있었든, 패널이 닫히면 바의 찾기 칸으로 돌려 둡니다.
+         (연속 조회: Esc → 바로 다음 모델명을 침 · 승규 님 `누가봐도 극효울적으로`) */
+      if(findIn && isOn()){ try{ findIn.focus({ preventScroll: true }); }catch(e){} }
     }
     if(ask !== false) askLauncher('hud', H_BAR);   /* Esc → 내 폭·자리의 32px 슬림바로 */
     return true;
@@ -1625,7 +1718,9 @@
     }
     if(elLv) elLv.textContent = 'v' + L.ver + ' 연결';
     elLvTx.textContent = '런처 v' + L.ver + ' 연결됨 · 창 최소화·숨기기 사용 가능' +
-      (L.rgn ? ' · 타이틀바 잘라내기 적용' : '');
+      (L.rgn ? ' · 타이틀바 잘라내기 적용' : '') +
+      ((parseInt(L.ver, 10) || 0) >= 118 ? ' · 오른쪽 끝을 끌어 폭 조절' : '');
+    paintGrip();      /* v2252 — 버전을 확인할 때마다 폭 조절 손잡이를 다시 판단 */
   }
 
   /* [🔄 런처 업데이트 확인] — 새 판이 있으면 위젯이 스스로 갈아탑니다 */
@@ -2292,6 +2387,109 @@
   window.addEventListener('pointerup', endDrag);
   window.addEventListener('pointercancel', endDrag);
 
+  /* ══════════ v2252 — 바 오른쪽 끝을 끌어 폭 넓히기 (런처 v118 · POST /win/resize) ══════════
+     승규 님 12-18 `[#63145] 오른쪽으로 폭 더 키우라고` — 설정 슬라이더를 열지 않고, 바 끝을 잡아
+     그 자리에서 넓힙니다. 런처는 창 왼쪽·위를 그대로 두고 폭만 바꾸므로 바가 흔들리지 않습니다.
+     · 끄는 동안 40ms 간격으로 '원하는 안쪽 폭(CSS px)'만 보냅니다(가벼운 요청 1개).
+     · 손을 떼면 final:1 — 런처가 화면에 맞춰 자른 실제 폭(ok.w)을 '내 폭'으로 저장합니다.
+     · 더블클릭 = 기본 폭(1100)으로. 브라우저·옛 런처에서는 이 손잡이를 숨깁니다. */
+  var RS_URL = 'http://127.0.0.1:47391/win/resize';
+  var RS_MIN_VER = 118;
+  var elGrip = document.getElementById('hbGrip');
+  function resizeAvailable(){
+    return !!(LAUNCH.ok && (parseInt(LAUNCH.ver, 10) || 0) >= RS_MIN_VER);
+  }
+  /* 폭 조절 손잡이를 보일지 — 런처 v118 이 연결돼 있을 때만(눌러도 안 되는 단추는 감춥니다) */
+  function paintGrip(){
+    if(!elGrip) return;
+    var can = resizeAvailable();
+    elGrip.hidden = !can;
+    if(elGrip.classList) elGrip.classList.toggle('hb-grip-on', can);
+    if(bar.classList) bar.classList.toggle('hb-resizable', can);
+  }
+  function postResize(w, final, done){
+    if(!window.fetch){ if(done) done(null); return; }
+    var hdr = window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' })
+                                   : { 'Content-Type': 'application/json' };
+    var body = {
+      width: Math.round(w),
+      height: (dropOn ? dropH : H_BAR),
+      dpr: Math.round((window.devicePixelRatio || 1) * 100) / 100,
+      final: final ? 1 : 0
+    };
+    try{
+      fetch(RS_URL, { method: 'POST', headers: hdr, body: JSON.stringify(body) })
+        .then(function(res){ return (res && res.ok) ? res.json() : null; })
+        .then(function(j){ if(done) done(j); })
+        .catch(function(){ if(done) done(null); });
+    }catch(e){ if(done) done(null); }
+  }
+  /* 런처가 실제로 맞춘 폭을 '내 폭'으로 저장(설정의 가로 폭도 같이) */
+  function adoptWidth(w){
+    var n = Math.round(Number(w) || 0);
+    if(!(n >= UW_MIN && n <= UW_MAX)) return;
+    userW = n; CFG.userW = n;
+    CFG.width = Math.max(W_MIN, Math.min(W_MAX, n));
+    try{ saveCfg(); }catch(e){}
+    wLockT = 0;
+    applyCfgWidth(); layout();
+  }
+  function rsStart(e){
+    if(!isOn() || !resizeAvailable()) return;
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    try{ e.preventDefault(); }catch(err){}
+    try{ e.stopPropagation(); }catch(err){}
+    var w0 = Math.round(window.innerWidth || 0);
+    if(!(w0 >= UW_MIN)) w0 = hudWidth();
+    rsDrag = { x0: e.screenX, w0: w0, w: w0 };
+    rsWant = w0; rsLast = w0;
+    bar.classList.add('rs-drag');
+    try{ if(elGrip && elGrip.setPointerCapture) elGrip.setPointerCapture(e.pointerId); }catch(err){}
+  }
+  function rsMove(e){
+    if(!rsDrag) return;
+    try{ e.preventDefault(); }catch(err){}
+    var w = Math.round(rsDrag.w0 + (e.screenX - rsDrag.x0));
+    if(w < W_MIN) w = W_MIN;
+    if(w > W_MAX) w = W_MAX;
+    rsDrag.w = w;
+    rsWant = w;
+    if(rsT) return;
+    rsT = setTimeout(function(){
+      rsT = 0;
+      var v = rsWant;
+      if(v === rsLast) return;        /* 같은 폭을 또 보내지 않습니다 */
+      rsLast = v;
+      postResize(v, false, null);
+    }, 40);
+  }
+  function rsEnd(e){
+    if(!rsDrag) return;
+    var w = rsDrag.w;
+    var moved = (w !== rsDrag.w0);
+    rsDrag = null;
+    bar.classList.remove('rs-drag');
+    if(rsT){ clearTimeout(rsT); rsT = 0; }
+    rsLast = -1;
+    if(!moved){ return; }            /* 누르기만 하고 안 끌었으면 창을 건드리지 않습니다 */
+    postResize(w, true, function(j){
+      if(j && j.ok && j.w){ adoptWidth(j.w); }
+      else if(!j && window.console && console.warn){ console.warn('[hud] 폭 조절 응답이 없습니다 — 런처 v118 이상이 필요합니다'); }
+    });
+  }
+  if(elGrip){
+    elGrip.addEventListener('pointerdown', rsStart);
+    elGrip.addEventListener('pointermove', rsMove);
+    elGrip.addEventListener('pointerup', rsEnd);
+    elGrip.addEventListener('pointercancel', rsEnd);
+    /* 더블클릭 — 기본 폭(1100)으로 바로 */
+    elGrip.addEventListener('dblclick', function(e){
+      e.preventDefault(); e.stopPropagation();
+      if(!isOn() || !resizeAvailable()) return;
+      postResize(W_DEF, true, function(j){ if(j && j.ok && j.w) adoptWidth(j.w); });
+    });
+  }
+
 
   /* ══════════ v2245 · ⏳ 초미니 타이머 입력 ══════════
      · 30px 바 안의 단추라 pointerdown 드래그에는 걸리지 않습니다(bar 리스너가 button 을 먼저 걸러 냄).
@@ -2411,6 +2609,10 @@
     autoUpdate: autoLauncherUpdate,
     postUpdate: postUpdateCheck,
     latestVer: latestLauncherVer,
-    userW: function(){ return hudWidth(); }
+    userW: function(){ return hudWidth(); },
+    /* v2252 — 폭 조절(확인·검증용) · Edge 타이틀바 두께(calib) 진단 */
+    resize: function(w, final){ return postResize(w, final !== false, function(j){ if(j && j.ok && j.w) adoptWidth(j.w); }); },
+    grip: function(){ return { shown: !!(elGrip && !elGrip.hidden), can: resizeAvailable(), ver: (LAUNCH && LAUNCH.ver) || 0 }; },
+    calib: function(){ return { last: chromeLast, inner: Math.round(window.innerHeight || 0), outer: Math.round(window.outerHeight || 0) }; }
   };
 })();
