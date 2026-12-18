@@ -11032,7 +11032,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2263';
+  var VER = 'v2264';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -14727,7 +14727,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2263</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2264</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -14919,7 +14919,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2263';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2264';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -14930,15 +14930,14 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.62 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.64 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🪟 <b>순수 Windows 네이티브 슬림바</b> — Edge 창을 잘라 붙이던 방식에서 WinForms <b>HudBarForm</b>(FormBorderStyle=None)으로 직접 그립니다. 타이틀바 0px → <b>위 공백 0px</b> · [✕] 는 Hide() 만 → <b>흰 사각형 잔상 0px</b>',
-    '🎨 <b>파스텔 블루 한 줄 바</b> — <b>#E3F0FF → #D2E6FF</b> 그라데이션 · 1px 테두리 #93B8E8 · ⋮⋮ 끌어 이동 · 오른쪽 끝 6px 손잡이로 폭 520~1400px 조절 · 위치 기억(winpos-hud.txt)',
-    '⌨️ <b>네이티브 검색창</b> — <b>모델명·유심·검색</b> 입력 후 Enter → 바 바로 아래 Edge 패널이 열리며 유심 변환 · 기종 수리비 · 통합검색을 실행. F1(보조 Alt+Q) 글로벌 핫키가 바를 앞으로 올리고 검색창에 커서를 넣습니다',
-    '⏳ <b>타이머 칩</b> — ⏳10m · 20m 클릭으로 누적(+10m/+20m), 도는 중에는 mm:ss 카운트다운 · 클릭 일시정지/이어서 · 우클릭 리셋 · 웹 타이머와 동기화',
-    '🧰 <b>6단추 · 아래 Edge 패널</b> — ⚡퀵뷰 🔍검색 📝메모 🧮계산기 🅿주차 📱유심을 누르면 바 바로 아래(bar.Width×360px)에 Edge 패널이 열립니다. 같은 단추를 한 번 더 누르거나 Esc 로 닫힘(토글) · 📌 항상 위 · ⚙ 설정 · ↗ 미니창 복원',
-    '🧰 <b>런처 v129</b> — GET /win/hud-poll(액션) · POST /win/hud-panel · /win/hud-sync 추가 · /win/state hudDpr 따옴표 오타 수정(JSON 정상화). 570px 한 줄·단가표·계산·출력은 그대로입니다'
+    '🧩 <b>아래 Edge 패널 복구</b> — 패널 창을 X 로 닫았거나 창이 없어도 포기하지 않고 <b>Start-EdgeApp</b> 으로 Edge 앱을 바로 새로 띄워 슬림바 단추·검색이 그대로 열립니다(대기 중 액션은 큐에 남아 전달)',
+    '🖼️ <b>하얀 빈 창 수정</b> — 숨겨 둔 Edge 패널을 다시 띄울 때 SW_SHOW + SWP_FRAMECHANGED|SWP_SHOWWINDOW + RedrawWindow(INVALIDATE|UPDATENOW|ALLCHILDREN) 로 WebView 를 즉시 다시 그립니다',
+    '📐 <b>아래 패널 크기</b> — Math.max(바 폭, 560) × 400 CSS px · SetWindowRgn 없음(흰 사각형 잔상 0) · 웹은 /win/state·hud-poll·mode 응답의 panel·panelKind 를 보고 부팅 즉시 body.hud-panel 과 해당 패널을 엽니다',
+    '🔤 <b>단추 글자 잘림 수정</b> — 네이티브 바 기본 폭을 570 → <b>720 CSS px</b> 로 넓히고(저장된 폭이 680 미만이면 1회 720 자동 상향), 모든 단추를 TextRenderer.MeasureText(글자, 글꼴).Width + 10 CSS px 실측폭으로 배치해 ⚡퀵뷰 🔍검색 📝메모 🧮계산기 🅿주차 📱유심 이 1px 도 안 잘립니다 · 검색창이 남는 폭을 다 채웁니다',
+    '🧰 <b>런처 v130</b> — /win/mode 응답에 panel·panelKind 추가 · X 닫기 뒤 열린 패널 표식 초기화 · 패널 표시 로그 강화. 단가표·계산·출력은 그대로입니다'
   ];
 
   (function fillNew(){
@@ -20449,8 +20448,61 @@ var qrcode = function() {
     startNativePoll();
     nativeTimerAt = Date.now();
     postHudSync();
+    /* v2264 — 부팅·재동기화 때 /win/state·/win/mode 가 panel:true, panelKind:… 를 주면
+       그 즉시 body.hud-panel + 해당 #hudDrop 을 엽니다(숨겨 둔 패널이 흰 빈 창으로 남지 않게). */
+    if(j && (j.panel === true || (typeof j.panelKind === 'string' && j.panelKind))) syncFromLauncher(j, false);
     if(window.console && console.info){
       console.info('[hud] 런처 v' + ((j && j.ver) || '') + ' 네이티브 슬림바(HudBarForm) 모드 — 웹 #hudBar 숨김 · 아래 Edge 패널만 표시');
+    }
+  }
+  /* ══════════ v2264 — 런처의 panel·panelKind 를 웹 화면(#hudDrop)과 맞춥니다 ══════════
+     · enableNative(부팅 · /win/mode 응답 · hud-poll) 마다 불립니다.
+     · 패널용 Edge 앱을 런처가 새로 띄우면 웹은 처음부터 부팅합니다 — /win/state 가
+       panel:true, panelKind:'park' 라고 답하면 바로 그 패널을 열어 빈 흰 창이 되지 않게 합니다.
+     · 이 경로로 열 때는 postHudPanel 을 다시 보내지 않습니다(무한 왕복 방지). */
+  var nativeRestoringPanel = false;
+  function nativeDropKindNorm(k){
+    k = String(k || '').toLowerCase();
+    if(k === 'gs') return 'search';
+    if(k === 'usimcode') return 'usim';
+    return k;
+  }
+  function openNativeDropKind(k){
+    k = String(k || '').toLowerCase();
+    if(k === 'qv') return openQuickViewDrop();
+    if(k === 'gs' || k === 'search') return openSearchDrop('');
+    if(k === 'memo') return openMemoDrop();
+    if(k === 'calc') return openCalcDrop();
+    if(k === 'park') return openParkDrop();
+    if(k === 'usim' || k === 'usimcode') return openUsimHomeDrop();
+    return false;
+  }
+  function syncFromLauncher(j, force){
+    if(!nativeOn || !isOn() || !j) return;
+    var panelOn = (j.panel === true);
+    var kind = String(j.panelKind || '');
+    if(panelOn){
+      var wantK = nativeDropKindNorm(kind);
+      var curK = nativeDropKindNorm(dropKind);
+      var needOpen = (!dropOn || (!!wantK && curK !== wantK));
+      if(needOpen){
+        nativeRestoringPanel = true;
+        var opened = false;
+        try{ opened = !!openNativeDropKind(kind); }catch(e){ opened = false; }
+        nativeRestoringPanel = false;
+        if(!opened && !dropOn){
+          try{ document.body.classList.add('hud-panel'); }catch(e){}
+        }
+      } else {
+        try{ document.body.classList.add('hud-panel'); }catch(e){}
+      }
+      /* kind 가 'find'·'repair' 처럼 내용이 필요한 패널이면 대기 중인 find 액션이 화면을 채웁니다 */
+      return;
+    }
+    if(dropOn && force !== false){
+      nativeRestoringPanel = true;
+      try{ closeDrop(false); }catch(e){}
+      nativeRestoringPanel = false;
     }
   }
   function disableNativeLocal(){
@@ -20484,7 +20536,8 @@ var qrcode = function() {
         }
         if(!nativeOn || !isOn()) return;
         if(j.timer && (Date.now() - nativeTimerAt) > 500) adoptNativeTimer(j.timer);
-        if(j.panel === false && dropOn) closeDrop(false);
+        /* v2264 — panel:false 면 닫고, panel:true + panelKind 면 그 패널을 엽니다(빈 흰 창 방지) */
+        syncFromLauncher(j);
         if(j.hud === false && isOn()) syncLauncherHud(false);
       })
       .catch(function(){ nativePollBusy = false; });
@@ -20655,7 +20708,7 @@ var qrcode = function() {
           if(modeCtrl === ctrl) modeCtrl = null;
           if(gen !== hudGen){ resolve(null); return; }   /* 그 사이 껐다 켰다 했으면 이 응답은 버립니다 */
           /* v2262 — 런처의 슬림바 상태(hudOn)를 응답 성공으로 맞춰 둡니다(재동기화 판단·드래그 가드) */
-          if(j && j.ok){ LAUNCH.hud = (mode === 'hud'); if(mode === 'hud'){ LAUNCH.mode = 'hud'; LAUNCH.native = (j.native === true); } }
+          if(j && j.ok){ LAUNCH.hud = (mode === 'hud'); if(mode === 'hud'){ LAUNCH.mode = 'hud'; LAUNCH.native = (j.native === true); LAUNCH.panel = (j.panel === true); LAUNCH.panelKind = String(j.panelKind || ''); } }
           resolve((j && j.ok) ? j : null);
           /* v2263 — 네이티브 슬림바(HudBarForm)면 Edge 창 높이 보정(refit·calib)은 필요 없습니다(Edge 는 패널 전용) */
           if(mode === 'hud' && j && j.native === true) return;
@@ -21048,6 +21101,19 @@ var qrcode = function() {
     setTimeout(step, BOOT_GAP_MS);
   }
 
+  /* v2264 — 패널용 Edge 창이 새로 부팅했을 때: '처음부터 슬림바로 시작' 설정과 무관하게
+     런처 /win/state 가 native:true · hud:true · panel:true 를 주면 바로 네이티브 패널 모드로 들어갑니다.
+     (런처가 아래 패널을 열려고 새 Edge 창을 띄웠는데 웹이 일반 화면으로 뜨는 것을 막습니다.) */
+  function bootPanelSync(){
+    if(!window.fetch || isOn()) return;
+    probeLauncher(true).then(function(L){
+      if(!L || !L.ok || isOn()) return;
+      if(L.native === true && L.hud === true && L.panel === true){
+        enter(true);
+      }
+    });
+  }
+
   /* ── 바 화면만 닫기(창은 지정한 모드로 되돌림) — 영구 원복·잠깐 펼침·[미니]가 같은 길을 씀 ── */
   function leaveBar(then, mode){
     if(!on){
@@ -21424,7 +21490,7 @@ var qrcode = function() {
     /* v2263 — 네이티브 슬림바면 Edge 창은 이미 바 아래 패널 창으로 떠 있습니다(웹이 꽉 채움) */
     if(nativeOn){
       document.body.classList.add('hud-panel');
-      postHudPanel(true, dropKind);
+      if(!nativeRestoringPanel) postHudPanel(true, dropKind);   /* v2264 — 런처 상태로 맞추는 중엔 되쏘지 않음 */
       return true;
     }
     askLauncher('hud', dropH);
@@ -21454,7 +21520,7 @@ var qrcode = function() {
     }
     if(nativeOn){
       document.body.classList.remove('hud-panel');
-      if(ask !== false) postHudPanel(false, '');   /* v2263 — 자연스럽게 아래 Edge 패널만 숨김 */
+      if(!nativeRestoringPanel && ask !== false) postHudPanel(false, '');   /* v2263 — 자연스럽게 아래 Edge 패널만 숨김 */
     } else if(ask !== false) askLauncher('hud', H_BAR);   /* Esc → 내 폭·자리의 32px 슬림바로 */
     return true;
   }
@@ -22818,7 +22884,8 @@ var qrcode = function() {
             LAUNCH = { checked: true, ok: true, ver: parseInt(j.ver, 10) || 0, at: Date.now(),
                        mode: String(j.mode || ''), rgn: !!j.hudRgn, w32: !!j.w32, top: !!j.topmost,
                        hud: (typeof j.hud === 'boolean') ? j.hud : null,
-                       native: (j.native === true), panel: (j.panel === true) };
+                       native: (j.native === true), panel: (j.panel === true),
+                       panelKind: String(j.panelKind || '') };
           } else {
             LAUNCH = { checked: true, ok: false, ver: 0, at: Date.now() };
           }
@@ -23274,7 +23341,7 @@ var qrcode = function() {
   /* 설정에서 '처음부터 슬림바로 시작' 을 켜 두었으면 런처가 응답할 때까지 기다렸다가 한 줄 바(v2247) */
   applyCfg();
   paint();
-  if(CFG.start) bootStartSlimbar();
+  if(CFG.start) bootStartSlimbar(); else bootPanelSync();
   /* v2243 — 화면을 열면 한 번, 런처가 뒤처져 있으면 웹과 함께 조용히 올립니다(세션 1회 · 10분 쿨다운) */
   setTimeout(function(){ try{ autoLauncherUpdate('boot'); }catch(e){} }, 2600);
 
@@ -23358,6 +23425,7 @@ var qrcode = function() {
     native: function(){ return { on: nativeOn, poll: !!nativePollT, cls: document.body.className,
       timerAt: nativeTimerAt, panelPosted: lastPanelPosted, syncPosted: lastSyncPosted }; },
     nativeAction: handleNativeAction,
+    panelSync: syncFromLauncher,
     usimHome: openUsimHomeDrop
   };
 })();
@@ -29217,7 +29285,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2263';
+  var PING_VER = 'v2264';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
