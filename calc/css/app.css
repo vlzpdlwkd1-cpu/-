@@ -7869,3 +7869,39 @@ body.hud-on .oldlv{display:none!important}
   .idt-sec-h h4{font-size:13.5px}
   #idQ{height:44px;font-size:13.5px}
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2271 · 런처 v134 — 네이티브 슬림바 아래 패널의 '탭 화면' + 커스텀 메뉴 안내
+     · 통합검색 결과를 누르거나 인라인 패널이 없는 바로가기 단추를 누르면 미니창으로 튀지 않고,
+       네이티브 슬림바(HudBarForm)는 그대로 둔 채 아래 Edge 패널 안에서 그 탭 화면을 엽니다.
+       body.hud-on.hud-native.hud-panel.hud-panel-tab 이면 #hudTabBar(← 검색으로 · 제목 · ✕ 닫기)
+       와 #pagesStage 의 활성 페이지(.page.on)만 창을 꽉 채워 보입니다.
+     · #hcWarn — 바 가로 폭 안에 자리가 없는데 [+ 추가]를 누르면 뜨는 경고 배너.
+   ══════════════════════════════════════════════════════════════════════════ */
+#hudTabBar{display:none}
+body.hud-on.hud-native.hud-panel.hud-panel-tab{background:#F2F7FF !important}
+body.hud-on.hud-native.hud-panel.hud-panel-tab .shell{
+  background-color:#F2F7FF !important;background-image:none !important;
+  max-width:none !important;width:100%;height:100dvh;padding-top:0}
+body.hud-on.hud-native.hud-panel.hud-panel-tab .shell > *:not(#hudBar):not(#hudDrop){display:none!important}
+body.hud-on.hud-native.hud-panel.hud-panel-tab .shell > #hudTabBar:not(#hudBar):not(#hudDrop){
+  display:flex!important;flex:none;align-items:center;gap:6px;height:32px;padding:0 6px;
+  background:linear-gradient(180deg,#E3F0FF 0%,#D2E6FF 100%);border-bottom:1px solid #96C2F8;
+  font-size:11px;font-weight:800;letter-spacing:-.03em;color:#123E94;
+  -webkit-user-select:none;user-select:none}
+body.hud-on.hud-native.hud-panel.hud-panel-tab .shell > #pagesStage:not(#hudBar):not(#hudDrop){
+  display:flex!important;flex:1 1 auto!important;min-height:0!important;min-width:0!important}
+body.hud-on.hud-native.hud-panel.hud-panel-tab #hudDrop{display:none!important}
+#hudTabBar .hudtab-b{flex:none;height:22px;padding:0 8px;border-radius:7px;cursor:pointer;
+  border:1px solid #9AC4F8;background:#FFFFFF;color:#123E94;font:inherit;font-size:10.5px;font-weight:800;
+  display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#hudTabBar .hudtab-b:hover{background:#EAF4FF}
+#hudTabBar .hudtab-t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  text-align:center;color:#1E56C4;font-size:11px;font-weight:900}
+#hudTabBar .hudtab-x{border-color:#F2B8A8;color:#B4472E;background:#FFF7F4}
+#hudTabBar .hudtab-x:hover{background:#FFE9E0}
+
+.hc-warn{margin:8px 10px 0;padding:8px 10px;border-radius:10px;
+  background:#FFF7ED;border:1.5px solid #F59E0B;color:#9A3412;
+  font-size:11px;font-weight:800;line-height:1.45;letter-spacing:-.02em;word-break:keep-all}
+.hc-warn[hidden]{display:none!important}

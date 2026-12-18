@@ -394,6 +394,11 @@
   var LAUNCH = { checked: false, ok: false, ver: 0, at: 0, mode: '', rgn: false, w32: false, top: false, hud: null };
   /* v2263 — 네이티브 슬림바(HudBarForm) 모드 상태 — 웹 #hudBar 는 숨기고 아래 Edge 패널만 표시합니다 */
   var nativeOn = false, nativePollT = 0, nativePollBusy = false, nativeTimerAt = 0, nativeSyncT = 0;
+  /* v2271 — 네이티브 슬림바 아래 Edge 패널의 '탭 화면' 상태 (통합검색 결과 · 커스텀 바로가기)
+     · 슬림바(HudBarForm)는 그대로 두고, 아래 패널 창 안에서 그 탭 화면을 엽니다(body.hud-panel-tab).
+     · tabPanelSaved = 새 Edge 창이 다시 부팅해 /win/state 가 panelKind:'tab' 을 줄 때 되살릴 기록. */
+  var tabPanelOn = false, tabPanelQ = '', tabPanelTitle = '', tabPanelSaved = null, nativeTabRestoreAt = 0;
+  var TAB_PANEL_KEY = 'sangteol.hudTabPanel.v1';
   /* v2243 — 껐다 켜기 세대 카운터. enter()·leaveBar() 가 부를 때마다 1씩 올려,
      지난 세대의 되맞춤 타이머·대기 중인 HTTP 요청이 뒤늦게 창을 건드리지 않게 합니다. */
   var hudGen = 0, modeCtrl = null, refitT = 0, leaveT = 0, busyT = 0;
@@ -600,6 +605,8 @@
   }
   function saveCfg(){
     try{ localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); }catch(e){}
+    /* v2271 — 설정(메뉴·순서·폭)이 바뀌면 네이티브 슬림바에도 바로 반영합니다 */
+    if(nativeOn) scheduleHudSync();
     return CFG;
   }
 
@@ -944,6 +951,117 @@
        panel:true, panelKind:'park' 라고 답하면 바로 그 패널을 열어 빈 흰 창이 되지 않게 합니다.
      · 이 경로로 열 때는 postHudPanel 을 다시 보내지 않습니다(무한 왕복 방지). */
   var nativeRestoringPanel = false;
+
+  /* ══════════ v2271 — 네이티브 슬림바 아래 패널의 '탭 화면' ══════════
+     · 통합검색 결과를 누르거나 인라인 패널이 없는 바로가기 단추(수리비·발송·정보·QR·MBO·교육 …)를 누를 때
+       미니창(360×560)으로 전환하지 않고, 네이티브 슬림바(HudBarForm)는 그대로 둔 채
+       아래 Edge 패널 창 안에서 그 탭 화면을 바로 엽니다(body.hud-on.hud-native.hud-panel.hud-panel-tab).
+     · 런처 v134 는 panelKind 'tab' 일 때 아래 패널 높이를 520 CSS px 로 띄웁니다(Show-HudPanel).
+     · 머리줄 #hudTabBar — [← 검색으로] 검색 결과 패널로 · [✕ 닫기](Esc) 슬림바 한 줄로 복귀. */
+  var NATIVE_TAB_MAP = {
+    timer:    { tab: 'calc', sub: 'timer', title: '01 계산기·타이머' },
+    repair:   { tab: 'repair', title: '02 예상수리비' },
+    sch:      { tab: 'sch', title: '03 발송 스케줄' },
+    sched:    { tab: 'sch', title: '03 발송 스케줄' },
+    info:     { tab: 'info', title: '04 유용한 정보' },
+    qr:       { tab: 'qr', title: '05 QR 안내' },
+    park:     { tab: 'park', title: '06 주차할인' },
+    mbo:      { tab: 'mbo', title: '07 개인 MBO' },
+    edu:      { tab: 'edu', title: '08 업무교육자료' },
+    usimcode: { tab: 'usimcode', title: '09 유심 각인' }
+  };
+  function nativeTabTitle(id){
+    var m = NATIVE_TAB_MAP[id];
+    if(m && m.title) return m.title;
+    try{
+      var tb = document.querySelector('.tab[data-tab="' + String(id || '').replace(/"/g, '') + '"]');
+      if(tb) return String(tb.textContent || '').replace(/\s+/g, ' ').trim();
+    }catch(e){}
+    return String(id || '');
+  }
+  function nativeTabGo(id, sub){
+    id = String(id || '');
+    if(id === 'timer' || sub === 'timer'){ goTab('calc'); setTimeout(function(){ clickSel('.ctab[data-csub=timer]'); }, 70); return true; }
+    var ok = goTab(id);
+    if(sub && id === 'info' && typeof window.__infoJump === 'function'){
+      setTimeout(function(){ try{ window.__infoJump(sub); }catch(e){} }, 30);
+    }
+    return ok;
+  }
+  function nativeTabSaveSpec(spec){
+    tabPanelSaved = spec || null;
+    try{ if(spec) sessionStorage.setItem(TAB_PANEL_KEY, JSON.stringify(spec)); else sessionStorage.removeItem(TAB_PANEL_KEY); }catch(e){}
+  }
+  function nativeTabClearLocal(){
+    tabPanelOn = false;
+    tabPanelSaved = null;
+    try{ sessionStorage.removeItem(TAB_PANEL_KEY); }catch(e){}
+    try{ document.body.classList.remove('hud-panel-tab'); }catch(e){}
+  }
+  function openNativeTabPanel(title, goFn, q, saved){
+    if(!(nativeOn && isOn())) return false;
+    tabPanelOn = true;
+    if(q !== undefined) tabPanelQ = String(q || '');
+    tabPanelTitle = String(title || '');
+    nativeTabSaveSpec(saved || null);
+    /* 아래 #hudDrop 상태를 접고(창은 닫지 않음 — postHudPanel(false) 안 보냄) 탭 패널로 */
+    dropOn = false;
+    try{ document.body.classList.remove('hud-open'); }catch(e){}
+    try{ document.body.classList.add('hud-panel'); }catch(e){}
+    try{ document.body.classList.add('hud-panel-tab'); }catch(e){}
+    try{ if(drop) drop.setAttribute('aria-hidden', 'true'); }catch(e){}
+    paintPaneActive();
+    var tt = document.getElementById('hdTabTitle');
+    if(tt) tt.textContent = tabPanelTitle;
+    postHudPanel(true, 'tab');
+    if(goFn){ try{ goFn(); }catch(e){} }
+    return true;
+  }
+  /* ✕ 닫기(Esc) — 탭 화면을 닫고 아래 패널을 숨겨 슬림바 한 줄로 복귀(슬림바는 그대로) */
+  function nativeTabClose(){
+    if(!tabPanelOn) return false;
+    nativeTabClearLocal();
+    dropOn = false;
+    try{ document.body.classList.remove('hud-open'); }catch(e){}
+    try{ document.body.classList.remove('hud-panel'); }catch(e){}
+    paintPaneActive();
+    postHudPanel(false, '');
+    return true;
+  }
+  /* ← 검색으로 — 검색 결과 패널로 돌아가기(검색어 유지) */
+  function nativeTabBack(){
+    if(!tabPanelOn) return false;
+    var q = tabPanelQ;
+    nativeTabClearLocal();
+    dropOn = false;
+    return openSearchDrop(q);
+  }
+  /* 인라인 패널이 없는 단추를 아래 패널의 탭 화면으로 엽니다(미니창 전환 0) */
+  function runNativeTab(id){
+    id = String(id || '');
+    if(!(nativeOn && isOn())) return false;
+    var m = NATIVE_TAB_MAP[id] || null;
+    var title = nativeTabTitle(id);
+    return openNativeTabPanel(title, function(){ nativeTabGo(id, m ? m.sub : ''); }, '', { type: 'tab', id: id, title: title });
+  }
+  /* 새 Edge 창이 다시 부팅해 panelKind 'tab' 을 준 경우 — 마지막 탭 화면을 되살립니다 */
+  function restoreNativeTab(){
+    var spec = null;
+    try{ spec = JSON.parse(sessionStorage.getItem(TAB_PANEL_KEY) || 'null'); }catch(e){ spec = null; }
+    if(spec && spec.type === 'gs' && spec.it){
+      return openNativeTabPanel(spec.title || '검색 결과', function(){
+        try{ if(window.__gsGo) window.__gsGo(spec.it); }catch(e){}
+      }, spec.q || '', spec);
+    }
+    if(spec && spec.type === 'tab' && spec.id){
+      var m = NATIVE_TAB_MAP[spec.id] || null;
+      return openNativeTabPanel(spec.title || nativeTabTitle(spec.id), function(){
+        nativeTabGo(spec.id, m ? m.sub : '');
+      }, '', spec);
+    }
+    return openSearchDrop('');
+  }
+
   function nativeDropKindNorm(k){
     k = String(k || '').toLowerCase();
     if(k === 'gs') return 'search';
@@ -952,6 +1070,7 @@
   }
   function openNativeDropKind(k){
     k = String(k || '').toLowerCase();
+    if(k === 'tab') return restoreNativeTab();
     if(k === 'qv') return openQuickViewDrop();
     if(k === 'gs' || k === 'search') return openSearchDrop('');
     if(k === 'memo') return openMemoDrop();
@@ -963,10 +1082,22 @@
   function syncFromLauncher(j, force){
     if(!nativeOn || !isOn() || !j) return;
     var panelOn = (j.panel === true);
-    var kind = String(j.panelKind || '');
+    var kind = String(j.panelKind || '').toLowerCase();
     if(panelOn){
       /* v2265 — panel:true 를 받는 즉시 body.hud-panel 을 붙이고(흰 빈 창 방지) 패널을 맨 위부터 엽니다. */
       try{ document.body.classList.add('hud-panel'); }catch(e){}
+      /* v2271 — 탭 패널(panelKind 'tab'): 슬림바는 그대로, 아래 패널 안 탭 화면 유지 */
+      if(kind === 'tab'){
+        if(!tabPanelOn){
+          if(nativeTabRestoreAt && Date.now() < nativeTabRestoreAt) return;
+          nativeTabRestoreAt = Date.now() + 1500;
+          try{ document.body.classList.add('hud-panel-tab'); }catch(e){}
+          try{ restoreNativeTab(); }catch(e){}
+        }
+        return;
+      }
+      /* 런처가 다른 패널(인라인)을 열었다 — 탭 화면 상태는 벗깁니다 */
+      if(tabPanelOn) nativeTabClearLocal();
       var wantK = nativeDropKindNorm(kind);
       var curK = nativeDropKindNorm(dropKind);
       var needOpen = (!dropOn || (!!wantK && curK !== wantK));
@@ -980,6 +1111,16 @@
       /* kind 가 'find'·'repair' 처럼 내용이 필요한 패널이면 대기 중인 find 액션이 화면을 채웁니다 */
       return;
     }
+    /* 패널 닫힘 */
+    /* v2271 — 방금 우리가 postHudPanel(true, …) 를 보낸 직후의 폴 응답은 아직 옛 panel:false 일 수 있습니다.
+       그 응답으로 방금 연 탭 화면·패널을 닫지 않게 잠깐 무시합니다. */
+    if(lastPanelPosted && lastPanelPosted.open && (Date.now() - lastPanelPosted.at) < 900) return;
+    if(tabPanelOn && force !== false){
+      nativeTabClearLocal();
+      dropOn = false;
+      try{ document.body.classList.remove('hud-open'); }catch(e){}
+      try{ document.body.classList.remove('hud-panel'); }catch(e){}
+    }
     if(dropOn && force !== false){
       nativeRestoringPanel = true;
       try{ closeDrop(false); }catch(e){}
@@ -990,6 +1131,8 @@
     nativeOn = false;
     stopNativePoll();
     if(nativeSyncT){ clearTimeout(nativeSyncT); nativeSyncT = 0; }
+    tabPanelOn = false; tabPanelSaved = null;
+    try{ document.body.classList.remove('hud-panel-tab'); }catch(e){}
     try{ document.body.classList.remove('hud-native'); document.body.classList.remove('hud-panel'); }catch(e){}
   }
   /* v2266 — 미니↔hud 경합 차단 — HUD 표시 클래스 3종(hud-on·hud-native·hud-panel)을 가장 먼저 벗기고
@@ -1003,8 +1146,11 @@
     try{ document.body.classList.remove('hud-on'); }catch(e){}
     try{ document.body.classList.remove('hud-native'); }catch(e){}
     try{ document.body.classList.remove('hud-panel'); }catch(e){}
+    try{ document.body.classList.remove('hud-panel-tab'); }catch(e){}
     try{ document.documentElement.classList.remove('hud-on'); }catch(e){}
     stopNativePoll();
+    tabPanelOn = false; tabPanelSaved = null;
+    try{ sessionStorage.removeItem(TAB_PANEL_KEY); }catch(e){}
     nativeOn = false;
     blockAutoHud(5000);
   }
@@ -1063,14 +1209,27 @@
     if(nativeSyncT){ clearTimeout(nativeSyncT); }
     nativeSyncT = setTimeout(function(){ nativeSyncT = 0; postHudSync(); }, 40);
   }
+  /* v2271 — 지금 CFG.btns 순서 그대로 네이티브 슬림바에 보낼 단추 목록({ id, em, tx }) */
+  function hudBtnsPayload(){
+    var out = [], i, b;
+    for(i = 0; i < CFG.btns.length; i++){
+      b = BTN_BY[CFG.btns[i]];
+      if(b) out.push({ id: String(b.id), em: String(b.em || ''), tx: String(b.tx || '') });
+    }
+    return out;
+  }
   function postHudSync(){
     if(!nativeOn || !window.fetch) return;
     var st = TMR.state;
     var left = (st === 'run') ? Math.max(0, Math.round(TMR.endAt - Date.now())) : Math.max(0, Math.round(TMR.remain || 0));
-    var body = { timer: { state: st, left: left, total: TMR.total || 0 } };
+    /* v2271 — timer 외에 btns(CFG.btns 순서대로) · width(CFG.width)도 함께 보냅니다.
+       런처 v134 가 네이티브 슬림바의 단추와 폭을 이 값으로 그립니다. */
+    var body = { timer: { state: st, left: left, total: TMR.total || 0 },
+                 btns: hudBtnsPayload(),
+                 width: Math.round(Number(CFG.width) || hudWidth()) };
     var hdr = window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' };
     nativeTimerAt = Date.now();
-    lastSyncPosted = { timer: body.timer, at: Date.now() };
+    lastSyncPosted = { timer: body.timer, btns: body.btns, width: body.width, at: Date.now() };
     try{ fetch(SYNC_URL, { method: 'POST', headers: hdr, body: JSON.stringify(body) }).catch(function(){}); }catch(e){}
   }
   function postHudPanel(open, kind){
@@ -1113,6 +1272,9 @@
       else if(id === 'calc') openCalcDrop();
       else if(id === 'park') openParkDrop();
       else if(id === 'usim' || id === 'usimcode') openUsimHomeDrop();
+      /* v2271 — 설정에서 바에 올린 커스텀 단추(수리비·발송·정보·QR·MBO·교육·타이머 …)는
+         미니창으로 튀지 않고 아래 패널 안에서 그 탭 화면을 엽니다 */
+      else runNativeTab(id);
       return;
     }
     if(t === 'find'){ runNativeFind(String(a.q || '')); return; }
@@ -2032,6 +2194,8 @@
   /* 패널 열기 — 런처에 height 를 보내 창을 '아래로만' 늘립니다 */
   function showDrop(kind){
     if(!drop) return false;
+    /* v2271 — 탭 화면(body.hud-panel-tab)이 열려 있었으면 벗기고 아래 패널로 돌아갑니다 */
+    if(tabPanelOn){ nativeTabClearLocal(); }
     dropKind = kind || dropKind;
     if(dropKind === 'repair') dropH = H_DROP_REPAIR;
     else if(dropKind === 'usim') dropH = H_DROP_USIM;
@@ -2691,14 +2855,29 @@
   }
   function openDropInTab(){
     var code = dropCode, m = code ? modelBy(code) : null;
+    /* v2271 — 네이티브 슬림바면 미니창으로 튀지 않고 아래 패널 안에서 02 탭을 엽니다 */
+    if(nativeOn && isOn()){
+      openNativeTabPanel('02 예상수리비', function(){ if(m) openRepair(m); else goTab('repair'); });
+      return;
+    }
     closeDrop(false);
     tempGo(function(){ if(m) openRepair(m); else goTab('repair'); });
   }
 
   /* v2241 — 통합검색 결과 하나를 큰 창에서 엽니다(같은 통합검색 엔진·같은 이동 규칙).
-     · Esc 나 머리의 [← 슬림바] 를 누르면 내 폭·자리의 32px 바로 돌아옵니다. */
+     · Esc 나 머리의 [← 슬림바] 를 누르면 내 폭·자리의 32px 바로 돌아옵니다.
+     · v2271 — 네이티브 슬림바에서는 미니창으로 가지 않고, 슬림바는 그대로 둔 채
+       아래 Edge 패널 안에서 그 탭/내용(예: 04 유용한 정보 > 초기화 증빙서류)을 바로 엽니다. */
   function openSearchItem(it){
     if(!it) return;
+    if(nativeOn && isOn()){
+      var q = '';
+      try{ var qi = byId('hdGsQ'); q = qi ? String(qi.value || '') : ''; }catch(e){ q = ''; }
+      var title = String(it.label || '').trim() || '검색 결과';
+      if(openNativeTabPanel(title, function(){
+        try{ if(window.__gsGo) window.__gsGo(it); }catch(e){}
+      }, q, { type: 'gs', it: it, q: q, title: title })) return;
+    }
     tempGo(function(){
       try{ if(window.__gsGo) window.__gsGo(it); }catch(e){}
     });
@@ -2719,6 +2898,13 @@
   }
 
   function openMemoTab(id){
+    if(nativeOn && isOn()){
+      openNativeTabPanel('00 메모장', function(){
+        goTab('memo');
+        if(id) setTimeout(function(){ try{ if(window.__memoJump) window.__memoJump(id, false); }catch(e){} }, 90);
+      });
+      return;
+    }
     tempGo(function(){
       goTab('memo');
       if(id) setTimeout(function(){ try{ if(window.__memoJump) window.__memoJump(id, false); }catch(e){} }, 90);
@@ -2818,7 +3004,10 @@
       if(v != null && v !== ''){ tmAdd(v); return; }
       /* v2254 — 🅿 인라인 주차할인 */
       v = b.getAttribute('data-ptab');
-      if(v === '1'){ tempGo(function(){ goTab('park'); }); return; }
+      if(v === '1'){
+        if(nativeOn && isOn()){ openNativeTabPanel('06 주차할인', function(){ goTab('park'); }); return; }
+        tempGo(function(){ goTab('park'); }); return;
+      }
       v = b.getAttribute('data-pkgo');
       if(v === '1'){ pkSearch(); return; }
       v = b.getAttribute('data-pki');
@@ -3125,12 +3314,38 @@
         CFG.userW = w;        /* v2237 — 설정에서 고른 폭이 곷 '내 폭'입니다 */
         userW = w;
       }
+      hudWarnFull(false);     /* v2271 — 폭을 바꾸면 경고를 지우고 다시 판단 */
     }
     saveCfg();
     applyCfg();
     if(cfgOpen()) renderCfg();
     paint();
+    /* v2271 — 네이티브 슬림바에도 폭·단추 설정을 바로 반영 */
+    if(nativeOn) postHudSync();
     return CFG;
+  }
+  function addBtn(id){
+    if(!BTN_BY[id] || CFG.btns.indexOf(id) >= 0) return;
+    /* v2271 — 지금 바 가로 폭(CFG.width) 안에 자리가 없으면 추가를 막고 명확히 안내 */
+    if(!hudBtnFits(id)){
+      var msg = '바 길이가 꽉 찼어요! 기존 메뉴를 하나 빼거나 아래 \'바 가로 폭\'을 넓혀 주세요.';
+      hudWarnFull(true);
+      toast(msg, 3600);
+      return;
+    }
+    hudWarnFull(false);
+    CFG.btns.push(id);
+    saveCfg(); applyCfg(); renderCfg();
+    /* v2271 — 바가 바로 갱신되게(네이티브 슬림바면 /win/hud-sync 지금 전송) */
+    if(nativeOn) postHudSync();
+  }
+  function rmBtn(id){
+    var i = CFG.btns.indexOf(id);
+    if(i < 0) return;
+    CFG.btns.splice(i, 1);
+    hudWarnFull(false);
+    saveCfg(); applyCfg(); renderCfg();
+    if(nativeOn) postHudSync();
   }
   function moveBtn(id, dir){
     var i = CFG.btns.indexOf(id);
@@ -3140,17 +3355,7 @@
     CFG.btns.splice(i, 1);
     CFG.btns.splice(j, 0, id);
     saveCfg(); applyCfg(); renderCfg();
-  }
-  function addBtn(id){
-    if(!BTN_BY[id] || CFG.btns.indexOf(id) >= 0) return;
-    CFG.btns.push(id);
-    saveCfg(); applyCfg(); renderCfg();
-  }
-  function rmBtn(id){
-    var i = CFG.btns.indexOf(id);
-    if(i < 0) return;
-    CFG.btns.splice(i, 1);
-    saveCfg(); applyCfg(); renderCfg();
+    if(nativeOn) postHudSync();
   }
 
   var elGear = document.getElementById('hbCfg');
@@ -3201,15 +3406,45 @@
     modal.addEventListener('click', function(e){ if(e.target === modal) closeCfg(); });
   }
 
-  function toast(msg){
+  function toast(msg, ms){
     var t = document.getElementById('toast');
     if(!t) return;
     try{
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(window.__hudToastT);
-      window.__hudToastT = setTimeout(function(){ t.classList.remove('show'); }, 2000);
+      window.__hudToastT = setTimeout(function(){ t.classList.remove('show'); }, Math.max(1200, Number(ms) || 2000));
     }catch(e){}
+  }
+
+  /* v2271 — 탭 화면 머리줄 단추들: [← 검색으로] · [✕ 닫기] */
+  var hdTabBack = document.getElementById('hdTabBack');
+  var hdTabClose = document.getElementById('hdTabClose');
+  if(hdTabBack) hdTabBack.addEventListener('click', function(e){ e.preventDefault(); nativeTabBack(); });
+  if(hdTabClose) hdTabClose.addEventListener('click', function(e){ e.preventDefault(); nativeTabClose(); });
+
+  /* ══════════ v2271 — 슬림바 커스텀 메뉴 폭 검사 ══════════
+     · 지금 CFG.width 안에 [손잡이 · 로고 · 검색창 최소 약 110px · 타이머 두 칸 · 단추들 · 우측 고정 아이콘 5개 · 폭 손잡이]가
+       다 들어가는지 어림합니다. 자리가 없으면 [+ 추가]를 막고 안내 문구를 보여 줍니다.
+     · 어림 기준은 미니.ps1 Get-HudBarLayout 실측 방식(이모지 약 15 + 글자 10.6×n + 여백 10 + 간격 2)입니다. */
+  var HUD_BASE_W = 350, HUD_BTN_MIN = 27, HUD_BTN_CH = 10.6, HUD_BTN_GAP = 2;
+  function hudBtnNeedW(list){
+    var need = HUD_BASE_W, i, b;
+    for(i = 0; i < list.length; i++){
+      b = BTN_BY[list[i]];
+      if(!b) continue;
+      need += HUD_BTN_MIN + Math.ceil(String(b.tx || '').length * HUD_BTN_CH) + HUD_BTN_GAP;
+    }
+    return Math.ceil(need);
+  }
+  function hudBtnFits(id){
+    if(!BTN_BY[id] || CFG.btns.indexOf(id) >= 0) return true;
+    return hudBtnNeedW(CFG.btns.concat([id])) <= (Number(CFG.width) || W_DEF);
+  }
+  function hudWarnFull(show){
+    var el = document.getElementById('hcWarn');
+    if(!el) return;
+    try{ el.hidden = !show; }catch(e){}
   }
 
   /* 모달이 떠 있는지 — Esc 는 모달을 먼저 닫고, 그다음에 바 복귀 */
@@ -3239,6 +3474,15 @@
       e.preventDefault();
       e.stopPropagation();
       closeCfg();
+      return;
+    }
+    /* v2271 — 네이티브 슬림바 아래 패널의 탭 화면(Esc) — 닫고 슬림바 한 줄로 복귀.
+       탭 화면 안에 모달(검색 카드·탭 순서 창 등)이 떠 있으면 그 창의 Esc 를 먼저 살립니다. */
+    if(tabPanelOn){
+      if(anyOverlayOpen()) return;
+      e.preventDefault();
+      e.stopPropagation();
+      nativeTabClose();
       return;
     }
     /* v2235 — 결과 패널이 열려 있으면 Esc 는 '패널만' 닫고 32px 슬림바로 되돌립니다 */
@@ -3984,6 +4228,8 @@
       if(e && e.key === CFG_KEY){ CFG = readCfg(); if(CFG.userW) userW = CFG.userW; }
       applyCfg();
       paint();
+      /* v2271 — 다른 창에서 바꾼 메뉴·폭도 네이티브 슬림바에 반영 */
+      if(e && e.key === CFG_KEY && nativeOn) scheduleHudSync();
     }
   });
 
@@ -4082,6 +4328,16 @@
     nativeAction: handleNativeAction,
     panelSync: syncFromLauncher,
     usimHome: openUsimHomeDrop,
+    /* v2271 — 아래 패널의 탭 화면(통합검색 결과 · 커스텀 단추) · 커스텀 메뉴 폭 검사(확인·검증용) */
+    tabPanel: function(){ return { on: !!tabPanelOn, title: tabPanelTitle, q: tabPanelQ, saved: tabPanelSaved };
+    },
+    runNativeTab: runNativeTab,
+    tabBack: nativeTabBack,
+    tabClose: nativeTabClose,
+    postHudSync: postHudSync,
+    btnsPayload: hudBtnsPayload,
+    btnNeedW: hudBtnNeedW,
+    btnFits: hudBtnFits,
     /* v2265 — ⚡퀵뷰 미니창 전환 · 구버전 배너 확인용 */
     miniQv: openMiniQuickViewFromLauncher,
     oldLvBanner: maybeOldLauncherBanner

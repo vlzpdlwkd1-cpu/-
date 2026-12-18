@@ -680,7 +680,18 @@ trap {
 #       10분 시작 · 20분 시작 · +5분 · +10분 · 직접 입력(1~180분) 칸 + ▶ 시작(Enter) · 리셋.
 #       직접 입력은 hud-poll 액션 timerSet(sec) 으로 웹 타이머에도 즉시 반영됩니다.
 #    ④ 📌 항상 위 고정 ON — ↗ 처럼 진한 파란 바탕(#2563EB→#1D4ED8) + 흰 아이콘 으로 켜짐이 한눈에 보이게.
-$script:LauncherVer = 133
+#  · v134 (승규 님 12-19 실기 `v133 · v2.2.70` 제보) — 웹 v2271 과 함께:
+#    ① 아래 패널의 탭 화면(panelKind='tab') — 통합검색 결과를 누르거나 인라인 패널이 없는 바로가기 단추
+#       (수리비·발송·정보·QR·MBO·교육·타이머 …)를 누를 때 미니창으로 튀지 않고, 슬림바(HudBarForm)는 그대로 둔 채
+#       아래 Edge 패널 창 안에서 그 탭 화면을 엽니다. Get-HudPanelRect 가 kind='tab' 이면 높이를
+#       HudPanelTabH(520 CSS px) 로 잡고 Set-HudPanelRgn 타이틀바 절단 일체형을 그대로 씁니다.
+#    ② 네이티브 슬림바 커스텀 메뉴(CFG.btns) 실제 연동 — 웹 postHudSync 가 /win/hud-sync 로 보내는
+#       btns[{id,em,tx}] · width(CFG.width) 를 받아 $script:hudBarCustomBtns 에 반영하고
+#       %LOCALAPPDATA%\SangrokCalcMini\hud-btns.json 에 캐시(다음 실행에도 유지).
+#       Get-HudBarLayout · Invoke-HudBarPaint · Get-HudBarHit · 단추 클릭이 이 동적 목록(순서 포함)을 그대로 그리고,
+#       인라인 패널이 없는 단추는 hud-poll 액션 tab:id → 웹 runNativeTab 이 탭 화면으로 엽니다.
+#       width 는 웹이 보낸 값이 바뀔 때만 적용(사용자가 오른쪽을 끌어 맞춘 폭은 그대로).
+$script:LauncherVer = 134
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -1006,6 +1017,8 @@ public class F2HostForm : Form {
   # v130 — 아래 Edge 패널 기본 크기(CSS px): 가로 Math.max(barW, 560) × 세로 400
   $script:HudPanelWMin = 560
   $script:HudPanelH = 400
+  # v134 — 아래 패널의 '탭 화면'(kind='tab' — 통합검색 결과·커스텀 바로가기) 높이: 520 CSS px
+  $script:HudPanelTabH = 520
   # v118 — 슬림바 폭 상한(웹 슬라이더·오른쪽 끝 끌기와 같은 값). 이보다 큰 요청은 무시합니다.
   $script:HudWMax = 1600
   $script:HudWMin = 420
@@ -1156,6 +1169,12 @@ public class F2HostForm : Form {
   $script:hudBarTb = $null          # 검색 TextBox
   $script:hudBarPh = $null          # placeholder Label
   $script:hudBarLayout = $null      # 마지막 계산한 단추 사각형(물리 px)
+  # v134 — 설정(CFG.btns)에서 보낸 네이티브 슬림바 커스텀 메뉴(순서대로 @{id;em;tx}) · 폭 동기화
+  $script:hudBarCustomBtns = @()    # v134 — 설정(CFG.btns)에서 보낸 네이티브 슬림바 커스텀 메뉴(순서대로 @{id;em;tx})
+  $script:hudBarCustomSet = $false  # v134 — 캐시·웹 설정을 한 번이라도 받았는지(true 면 빈 목록도 그대로 그림)
+  $script:hudBarBtnsLoaded = $false # 캐시(hud-btns.json)를 한 번 읽었는지
+  $script:hudWebWidthLast = -1      # 웹이 마지막으로 보낸 CFG.width(바뀔 때만 적용 — 손으로 끈 폭을 덮지 않게)
+  $script:HudBtnsFile = ''          # %LOCALAPPDATA%\SangrokCalcMini\hud-btns.json (StateDir 설정 뒤 채움)
   $script:hudTextCache = @{}       # v130 — Measure-HudTextPx 글자폭 캐시(끌기·폭조절 빠르게)
   $script:hudActList = New-Object System.Collections.ArrayList   # 웹에 보낼 액션 큐(1회 소비)
   $script:hudPanelOpen = $false     # 아래 Edge 패널 열림
@@ -1498,6 +1517,8 @@ public class F2HostForm : Form {
   #  · v103 — 초슬림 한 줄 바가 마지막에 서 있던 자리(그대로 다시 열어 드래그 없이 쓰게)
   $script:WinPosHudFile  = Join-Path $script:StateDir 'winpos-hud.txt'
   $script:WinPosLastFile = Join-Path $script:StateDir 'winpos-last.txt'
+  # v134 — 네이티브 슬림바 커스텀 메뉴 캐시(다음 실행에도 유지)
+  $script:HudBtnsFile    = Join-Path $script:StateDir 'hud-btns.json'
   $script:winPos     = $null   # @{ X=..; Y=..; W=..; H=..; Mode='full'|'mini' } — 시작할 때 읽습니다
   $script:winPosSig  = ''      # 방금 저장한 사각형 — 같은 값을 0.8초마다 다시 쓰지 않게
   $script:topMostWindow = $false   # '앱 창 항상 위' 기본값 — 켜면 Edge 앱 창을 HWND_TOPMOST 로 고정
@@ -3090,6 +3111,176 @@ if (-not $ok) {
 
   # 논리(CSS) 좌표 → 물리 px 사각형. 검색창이 남는 폭(flex)을 다 차지합니다(최소 36 CSS px).
   # v130 — 모든 단추 폭 = 이모지 실측 + 글자 실측 + 10 CSS px 여백(MeasureText.Width + 10)
+  # ══════════════════════════════════════════════════════════════════════
+  #  v134 — 네이티브 슬림바 커스텀 메뉴(CFG.btns) · 웹 설정 폭 동기화
+  #   · 웹 js/hud.js postHudSync() 가 /win/hud-sync 로 { btns:[{id,em,tx}], width } 를 보냅니다.
+  #   · %LOCALAPPDATA%\SangrokCalcMini\hud-btns.json 에 캐시해 다음 실행에도 같은 메뉴로 그립니다.
+  #   · 아직 웹 설정을 못 받았으면(업데이트 직후 등) 예전 기본 6단추 그대로 보입니다.
+  # ══════════════════════════════════════════════════════════════════════
+  function Get-HudBtnsDefault {
+    return @(
+      @{ id = 'usim'; em = '📱'; tx = '유심' },
+      @{ id = 'park'; em = '🅿'; tx = '주차' },
+      @{ id = 'calc'; em = '🧮'; tx = '계산기' },
+      @{ id = 'memo'; em = '📝'; tx = '메모' },
+      @{ id = 'gs'; em = '🔍'; tx = '검색' },
+      @{ id = 'qv'; em = '⚡'; tx = '퀵뷰' }
+    )
+  }
+
+  # 웹이 보낸 btns 배열(또는 캐시 JSON)을 안전한 @{id;em;tx} 목록으로 — 이상한 값은 버림
+  function ConvertTo-HudBtnList {
+    param($Obj)
+    if ($null -eq $Obj) { return $null }
+    $list = @()
+    $seen = @{}
+    foreach ($b in @($Obj)) {
+      if ($null -eq $b) { continue }
+      $id = ''
+      $em = ''
+      $tx = ''
+      try { $id = [string]$b.id } catch { $id = '' }
+      try { $em = [string]$b.em } catch { $em = '' }
+      try { $tx = [string]$b.tx } catch { $tx = '' }
+      $id = ($id -replace '[^A-Za-z0-9_]', '')
+      if ($id.Length -lt 1 -or $id.Length -gt 24) { continue }
+      if ($seen.ContainsKey($id)) { continue }
+      $seen[$id] = $true
+      $em = $em.Trim()
+      if ($em.Length -gt 4) { $em = $em.Substring(0, 4) }
+      $tx = ($tx -replace '[\r\n\t]', ' ').Trim()
+      if ($tx.Length -gt 6) { $tx = $tx.Substring(0, 6) }
+      $list += @{ id = $id; em = $em; tx = $tx }
+      if ($list.Count -ge 12) { break }
+    }
+    return ,$list
+  }
+
+  function Import-HudBtnsCache {
+    $fp = [string]$script:HudBtnsFile
+    if ([string]::IsNullOrEmpty($fp)) { return $null }
+    try {
+      if (-not (Test-Path -LiteralPath $fp)) { return $null }
+      $raw = [IO.File]::ReadAllText($fp, [Text.Encoding]::UTF8)
+      if ([string]::IsNullOrEmpty($raw)) { return $null }
+      $obj = $raw | ConvertFrom-Json
+      if ($null -eq $obj) { return $null }
+      $btnsRaw = $null
+      try { if ($null -ne $obj.btns) { $btnsRaw = $obj.btns } } catch { $btnsRaw = $null }
+      try {
+        if ($null -ne $obj.webW) {
+          $wv = 0
+          if ([int]::TryParse([string]$obj.webW, [ref]$wv)) {
+            if ($wv -ge 520 -and $wv -le 1600) { $script:hudWebWidthLast = $wv }
+          }
+        }
+      } catch { }
+      if ($null -eq $btnsRaw) { $btnsRaw = $obj }
+      $list = ConvertTo-HudBtnList $btnsRaw
+      if (-not ($list -is [array])) { return $null }
+      return @{ list = $list }
+    } catch { return $null }
+  }
+
+  function Save-HudBtnsCache {
+    param($List)
+    $fp = [string]$script:HudBtnsFile
+    if ([string]::IsNullOrEmpty($fp)) { return }
+    try {
+      Ensure-StateDir
+      $items = @()
+      foreach ($b in @($List)) {
+        $items += @{ id = [string]$b.id; em = [string]$b.em; tx = [string]$b.tx }
+      }
+      $obj = @{ btns = $items; webW = [int]$script:hudWebWidthLast }
+      $json = ConvertTo-Json -InputObject $obj -Depth 5 -Compress
+      [IO.File]::WriteAllText($fp, $json, (New-Object System.Text.UTF8Encoding $false))
+    } catch { }
+  }
+
+  function Get-HudBarBtns {
+    if (-not $script:hudBarBtnsLoaded) {
+      $script:hudBarBtnsLoaded = $true
+      $loaded = $null
+      try { $loaded = Import-HudBtnsCache } catch { $loaded = $null }
+      if ($null -ne $loaded -and $loaded.list -is [array]) {
+        $script:hudBarCustomBtns = @($loaded.list)
+        $script:hudBarCustomSet = $true
+      }
+    }
+    if ($script:hudBarCustomSet -eq $true -and $script:hudBarCustomBtns -is [array]) {
+      return @($script:hudBarCustomBtns)
+    }
+    return @(Get-HudBtnsDefault)
+  }
+
+  # 지금 열린 아래 패널이 이 단추와 같은 것인지(검색=gs→search · 유심각인=usimcode→usim)
+  function Test-HudBtnIsActive {
+    param([string]$bid)
+    if (-not $script:hudPanelOpen) { return $false }
+    $k = [string]$script:hudPanelKind
+    if ($k -eq $bid) { return $true }
+    if ($bid -eq 'gs' -and ($k -eq 'search' -or $k -eq 'find')) { return $true }
+    if (($bid -eq 'usimcode' -or $bid -eq 'usim') -and $k -eq 'usim') { return $true }
+    return $false
+  }
+
+  # 단추·순서가 바뀌었을 때 지금 바를 다시 재고 그리게 합니다(최소 폭도 새 단추 목록으로 다시 계산)
+  function Apply-HudBarBtnsChange {
+    if ($null -eq $script:hudBar) { return }
+    try { $script:hudBarLayout = $null } catch { }
+    $sc = [double]$script:hudBarSc
+    if ($sc -lt 0.75 -or $sc -gt 3.0) { $sc = 1.0 }
+    $bw = [int]$script:hudBarBw
+    try {
+      $b = $script:hudBar.Bounds
+      Set-HudBarBounds $script:hudBar ([int]$b.Left) ([int]$b.Top) $bw $sc
+      # 필요 폭이 커져 바가 작업영역 밖으로 나가지 않게 자리 보정
+      $bb = $script:hudBar.Bounds
+      $scr = [System.Windows.Forms.Screen]::FromRectangle($bb)
+      if ($null -ne $scr) {
+        $wa = $scr.WorkingArea
+        $nx = [int]$bb.Left
+        if (($nx + [int]$bb.Width) -gt ([int]$wa.Right - 2)) { $nx = [int]$wa.Right - 2 - [int]$bb.Width }
+        if ($nx -lt ([int]$wa.Left + 2)) { $nx = [int]$wa.Left + 2 }
+        if ($nx -ne [int]$bb.Left) { $script:hudBar.Location = New-Object System.Drawing.Point($nx, [int]$bb.Top) }
+      }
+      if ($script:hudPanelOpen) { try { Update-HudPanelBounds } catch { } }
+      try { Save-HudBarPos } catch { }
+      try { $script:hudBar.Invalidate() } catch { }
+    } catch { }
+    $names = @()
+    try { $names = @(Get-HudBarBtns | ForEach-Object { [string]$_.id }) } catch { $names = @() }
+    Write-Log ('슬림바 커스텀 메뉴 반영: ' + ($names -join ',') + ' · 폭 ' + [int]$script:hudBarBw + ' CSS px')
+  }
+
+  # 웹 설정(CFG.width)이 바뀌었을 때만 적용 — 사용자가 바 오른쪽을 끌어 맞춘 폭을 덮지 않게
+  function Apply-HudBarWidthFromWeb {
+    param([int]$cssW)
+    if ($null -eq $script:hudBar) { return }
+    if ($cssW -lt 520) { $cssW = 520 }
+    if ($cssW -gt 1400) { $cssW = 1400 }
+    $sc = [double]$script:hudBarSc
+    if ($sc -lt 0.75 -or $sc -gt 3.0) { $sc = 1.0 }
+    try {
+      $b = $script:hudBar.Bounds
+      Set-HudBarBounds $script:hudBar ([int]$b.Left) ([int]$b.Top) $cssW $sc
+      $bb = $script:hudBar.Bounds
+      $scr = [System.Windows.Forms.Screen]::FromRectangle($bb)
+      if ($null -ne $scr) {
+        $wa = $scr.WorkingArea
+        $nx = [int]$bb.Left
+        if (($nx + [int]$bb.Width) -gt ([int]$wa.Right - 2)) { $nx = [int]$wa.Right - 2 - [int]$bb.Width }
+        if ($nx -lt ([int]$wa.Left + 2)) { $nx = [int]$wa.Left + 2 }
+        if ($nx -ne [int]$bb.Left) { $script:hudBar.Location = New-Object System.Drawing.Point($nx, [int]$bb.Top) }
+      }
+      if ($script:hudPanelOpen) { try { Update-HudPanelBounds } catch { } }
+      try { Save-HudBarPos } catch { }
+      try { $script:hudBar.Invalidate() } catch { }
+      Write-Log ('슬림바 가로 폭을 웹 설정으로 적용: ' + [int]$script:hudBarBw + ' CSS px')
+    } catch { }
+  }
+
   function Get-HudBarLayout {
     param([int]$W = 0, [int]$H = 0, [double]$sc = 0)
     if ($sc -le 0) { $sc = [double]$script:hudBarSc }
@@ -3127,21 +3318,20 @@ if (-not $ok) {
       $rx -= $gap
     }
     $rightStart = $rx + $gap
-    $btns = @(
-      @{ id = 'usim'; em = '📱'; tx = '유심' },
-      @{ id = 'park'; em = '🅿'; tx = '주차' },
-      @{ id = 'calc'; em = '🧮'; tx = '계산기' },
-      @{ id = 'memo'; em = '📝'; tx = '메모' },
-      @{ id = 'gs'; em = '🔍'; tx = '검색' },
-      @{ id = 'qv'; em = '⚡'; tx = '퀵뷰' }
-    )
+    # v134 — 하드코딩 6단추 → 설정(CFG.btns)에서 온 커스텀 메뉴(Get-HudBarBtns)를 순서 그대로 그립니다.
+    #        (아직 설정을 못 받았거나 캐시도 없으면 예전 기본 6단추 — Get-HudBtnsDefault)
+    $btns = @(Get-HudBarBtns)
     $bPt = 7.9 * $sc
     $emPt = 7.8 * $sc
     $leftPad = [int][Math]::Round(2.0 * $sc)
     $midPad = [int][Math]::Round(1.0 * $sc)
     $bx = $rightStart - [int][Math]::Round(4.0 * $sc)
     $btnRects = @{}
-    foreach ($bd in $btns) {
+    $btnOrder = @()
+    foreach ($b0 in $btns) { $btnOrder += [string]$b0.id }
+    # 오른쪽에서 왼쪽으로 폭을 빼며 놓습니다 — 목록의 첫 단추가 맨 왼쪽(순서 그대로).
+    for ($bi = $btns.Count - 1; $bi -ge 0; $bi--) {
+      $bd = $btns[$bi]
       $emW = Measure-HudTextPx ([string]$bd.em) "Segoe UI Emoji" $emPt $false
       $emMin = [int][Math]::Round(13.0 * $sc)
       if ($emW -lt $emMin) { $emW = $emMin }
@@ -3150,12 +3340,14 @@ if (-not $ok) {
       # 왼 여백 2 + 이모지 실측 + 가운데 1 + 글자 실측 + 오른쪽 여백 7 = 이모지 + 글자 + 10 CSS px
       $bw2 = [int]($emW + $txW + $pad)
       $bx -= $bw2
-      $btnRects[$bd.id] = @{ X = $bx; Y = $cy; W = $bw2; H = [int]$ch;
+      $idKey0 = [string]$bd.id
+      $btnRects[$idKey0] = @{ X = $bx; Y = $cy; W = $bw2; H = [int]$ch;
         Em = [string]$bd.em; Tx = [string]$bd.tx; EmW = [int]$emW; TxW = [int]$txW;
         EmX = $leftPad; TxX = ($leftPad + [int]$emW + $midPad); TxRectW = ([int]$txW + ($pad - $leftPad - $midPad)); Id = [string]$bd.id }
       $bx -= $gap
     }
     $lay.btns = $btnRects
+    $lay.btnOrder = @($btnOrder)
     $btnsStart = $bx + $gap
     $tx2 = $btnsStart - [int][Math]::Round(4.0 * $sc)
     # v133 — 20m 뒤에 ▾ 를 붙여 '누르면 타이머 메뉴(10m·20m·+5m·+10m·직접 입력·리셋)' 가 열림을 알립니다.
@@ -3225,8 +3417,10 @@ if (-not $ok) {
     foreach ($idr in @('hide', 'min', 'restore', 'gear', 'pin')) {
       if (Test-HudRect $lay[$idr] $x $y) { return $idr }
     }
-    foreach ($k in @('qv', 'gs', 'memo', 'calc', 'park', 'usim')) {
-      if (Test-HudRect $lay.btns[$k] $x $y) { return $k }
+    foreach ($k in @($lay.btnOrder)) {
+      if ($null -eq $k) { continue }
+      $kk0 = [string]$k
+      if (Test-HudRect $lay.btns[$kk0] $x $y) { return $kk0 }
     }
     if (Test-HudRect $lay.tm1 $x $y) { return 'tm1' }
     if (Test-HudRect $lay.tm2 $x $y) { return 'tm2' }
@@ -3365,11 +3559,12 @@ if (-not $ok) {
     Draw-HudTx $g $tTxt $lay.tm1 "Segoe UI Emoji" (8.0 * $sc) $true $tInk 'center'
     Draw-HudBox $g $lay.tm2 $white $lineCol (4.5 * $sc)
     Draw-HudTx $g "20m▾" $lay.tm2 "Malgun Gothic" (8.0 * $sc) $true $inkDim 'center'
-    # ⑤ 6 단추 — ⚡퀵뷰 🔍검색 📝메모 🧮계산기 🅿주차 📱유심
-    foreach ($bid in @('qv', 'gs', 'memo', 'calc', 'park', 'usim')) {
+    # ⑤ 커스텀 단추들 — 설정(CFG.btns) 순서 그대로(v134)
+    foreach ($bid0 in @($lay.btnOrder)) {
+      $bid = [string]$bid0
       $br = $lay.btns[$bid]
       if ($null -eq $br) { continue }
-      $active = [bool]($script:hudPanelOpen -and ([string]$script:hudPanelKind -eq $bid))
+      $active = [bool](Test-HudBtnIsActive $bid)
       $bFill = $white
       $bLine = $lineCol
       $bInk = $ink
@@ -3958,8 +4153,12 @@ if (-not $ok) {
             if ($hit -eq 'restore') { Invoke-HudBarRestore; return }
             if ($hit -eq 'min') { Hide-HudNative -Why '바 [—]'; return }
             if ($hit -eq 'hide') { Hide-HudNative -Why '바 [✕]'; return }
-            foreach ($bid in @('qv', 'gs', 'memo', 'calc', 'park', 'usim')) {
-              if ($hit -eq $bid) { Invoke-HudBarButton -id $bid; return }
+            # v134 — 설정(CFG.btns)에서 온 단추 목록 순서 그대로(하드코딩 6단추 대신)
+            $btnIds = @()
+            try { if ($null -ne $script:hudBarLayout -and $null -ne $script:hudBarLayout.btnOrder) { $btnIds = @($script:hudBarLayout.btnOrder) } } catch { $btnIds = @() }
+            if ($btnIds.Count -eq 0) { try { $btnIds = @(Get-HudBarBtns | ForEach-Object { [string]$_.id }) } catch { $btnIds = @() } }
+            foreach ($bid in $btnIds) {
+              if ($hit -eq [string]$bid) { Invoke-HudBarButton -id ([string]$bid); return }
             }
           } elseif ($e.Button -eq [System.Windows.Forms.MouseButtons]::Right) {
             $hitR = Get-HudBarHit $e.X $e.Y
@@ -4045,6 +4244,10 @@ if (-not $ok) {
     if ($cssW -lt $cssMin) { $cssW = $cssMin }
     $cssH = 400.0
     try { if ([double]$script:HudPanelH -gt 0) { $cssH = [double]$script:HudPanelH } } catch { }
+    # v134 — 탭 화면 패널(kind='tab' — 통합검색 결과·커스텀 바로가기)은 520 CSS px 로 더 높게
+    try {
+      if ([string]$script:hudPanelKind -eq 'tab' -and [double]$script:HudPanelTabH -gt 0) { $cssH = [double]$script:HudPanelTabH }
+    } catch { }
     $pw = [int][Math]::Round($cssW * $sc)
     $ph = [int][Math]::Round($cssH * $sc)
     $px = [int]$br.Left
@@ -4707,21 +4910,28 @@ if (-not $ok) {
     if (-not $script:hudOn) { return }
     if ($null -eq $script:hudBar) { return }
     if ($script:hudPanelStarting) { Write-Log ('슬림바 [' + [string]$id + '] — 아래 패널 Edge 창을 여는 중이라 클릭을 건너뜁니다'); return }
-    if ($id -ne 'qv' -and $id -ne 'gs' -and $id -ne 'memo' -and $id -ne 'calc' -and $id -ne 'park' -and $id -ne 'usim') { return }
-    # v131 — ⚡퀵뷰 는 아래 패널이 아니라 '미니창 + 퀵뷰 모드' 로 바로 전환(감열 출력 등을 고를 수 있게).
+    $id = [string]$id
+    if ([string]::IsNullOrEmpty($id)) { return }
+    # v134 — qv 는 ⚡퀵뷰 미니창 + 퀵뷰 모드(그대로). 그 밖의 단추는 설정(CFG.btns)에서 온 것도 받습니다.
     if ($id -eq 'qv') {
       Invoke-HudBarQuickViewMini
       return
     }
-    if ($script:hudPanelOpen -and [string]$script:hudPanelKind -eq $id) {
+    # v134 — 인라인 패널이 있는 단추(검색·메모·계산기·주차·유심)는 그 패널로,
+    #        나머지(수리비·발송·정보·QR·MBO·교육·타이머 …)는 아래 패널의 '탭 화면'(kind='tab')으로 엽니다.
+    $isInline = ($id -eq 'gs' -or $id -eq 'search' -or $id -eq 'memo' -or $id -eq 'calc' -or $id -eq 'park' -or $id -eq 'usim' -or $id -eq 'usimcode')
+    $kindArg = $id
+    if ($id -eq 'usimcode') { $kindArg = 'usim' }
+    if (-not $isInline) { $kindArg = 'tab' }
+    if ($isInline -and $script:hudPanelOpen -and (Test-HudBtnIsActive $id)) {
       Hide-HudPanel
       Write-Log ('슬림바 단추 [' + $id + '] 다시 누름 → 아래 패널 숨김(토글)')
       return
     }
-    $okP = Show-HudPanel -Kind $id
+    $okP = Show-HudPanel -Kind $kindArg
     if ($okP) {
       Add-HudAction -t 'tab' -id $id
-      Write-Log ('슬림바 [' + $id + '] → 아래 Edge 패널 열기 · 액션 tab:' + $id + ' 큐')
+      Write-Log ('슬림바 [' + $id + '] → 아래 Edge 패널 열기 [' + $kindArg + '] · 액션 tab:' + $id + ' 큐')
     }
   }
 
@@ -4897,15 +5107,46 @@ if (-not $ok) {
 
   function Invoke-WinHudSyncRequest([string]$body, $stream) {
     $ok = $false
+    $btnN = -1
     try {
       $obj = $body | ConvertFrom-Json
-      if ($null -ne $obj -and $null -ne $obj.timer) {
-        Set-HudTimerFromWeb $obj.timer
-        $ok = $true
+      if ($null -ne $obj) {
+        if ($null -ne $obj.timer) {
+          Set-HudTimerFromWeb $obj.timer
+          $ok = $true
+        }
+        # v134 — 설정(CFG.btns)의 커스텀 메뉴 배열 { id, em, tx } → 네이티브 슬림바에 그대로 반영 + 캐시
+        if ($null -ne $obj.btns) {
+          $list = ConvertTo-HudBtnList $obj.btns
+          if ($list -is [array]) {
+            $script:hudBarCustomBtns = @($list)
+            $script:hudBarCustomSet = $true
+            $script:hudBarBtnsLoaded = $true
+            $btnN = @($list).Count
+            try { Save-HudBtnsCache $list } catch { }
+            try { Apply-HudBarBtnsChange } catch { }
+            $ok = $true
+          }
+        }
+        # v134 — 설정의 가로 폭(CFG.width) — 웹이 보낸 값이 바뀐 경우에만 적용(손으로 끈 폭 보호)
+        if ($null -ne $obj.width) {
+          $cw = 0
+          if ([int]::TryParse([string]$obj.width, [ref]$cw)) {
+            if ($cw -ge 520 -and $cw -le 1600) {
+              if ([int]$script:hudWebWidthLast -ne $cw) {
+                $script:hudWebWidthLast = [int]$cw
+                try { Apply-HudBarWidthFromWeb $cw } catch { }
+                if ($script:hudBarCustomSet) { try { Save-HudBtnsCache $script:hudBarCustomBtns } catch { } }
+              }
+              $ok = $true
+            }
+          }
+        }
       }
     } catch { }
     Send-BridgeResponse $stream 200 ('{"ok":' + $(if ($ok) { 'true' } else { 'false' }) +
-      ',"timerState":"' + [string]$script:hudTimerState + '","ver":' + $script:LauncherVer + '}')
+      ',"timerState":"' + [string]$script:hudTimerState + '","btns":' + [int]$btnN +
+      ',"barBw":' + [int]$script:hudBarBw + ',"ver":' + $script:LauncherVer + '}')
   }
 
   # ── v118 — 창 테두리·캡션·글자 색을 슬림바 파스텔로 (검은 액자 0) ───────────────
