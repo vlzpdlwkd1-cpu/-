@@ -1,7 +1,7 @@
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2265';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2266';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -12,14 +12,13 @@
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.65 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.66 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🪄 <b>아래 Edge 패널 = 네이티브 바와 한 몸</b> — <b>Set-HudPanelRgn</b> 으로 Edge 자체 타이틀바(똑똑수첩 — □ ✕ · ~36 CSS px × 배율)와 좌우하 테두리를 잘라내고 바 바로 아래 <b>0px 틈</b>에 붙입니다 · 바를 끌면 아래 패널도 실시간으로 따라옵니다(SetWindowPos)',
-    '🧱 <b>흰 창 잔상 차단(승규 님 #64409)</b> — 숨길 때 ShowWindow(0) + SetWindowPos(SWP_HIDEWINDOW) + DwmFlush · 0.8초 감시가 패널 닫힘 상태의 보이는 Edge 창을 즉시 숨김 · Start-EdgeApp 은 화면 밖(-32000,-32000)에서 띄워 흰 376×572 네모가 번쩍이지 않습니다',
-    '⚡ <b>퀵뷰 = 미니창 + 퀵뷰 모드</b> — 네이티브 바 [⚡퀵뷰] 를 누르면 슬림바를 숨기고 Edge 창을 일반 미니창(376×572 · SetWindowRgn 해제)으로 되돌려 현장 퀵 뷰(감열 출력 포함)를 바로 엽니다 · 미니창에서 [▬ 슬림바] 를 누르면 네이티브 슬림바로 복귀',
-    '🔍 <b>검색창 +60px</b> — 네이티브 바 기본 폭 720 → <b>780 CSS px</b>(sizeVer&lt;131 · 760 미만은 1회 자동 상향) · 늘어난 폭 전부 검색창으로 · 오른쪽 손잡이 폭 조절 그대로',
-    '⬇️ <b>구버전 v115 미만 안내 배너</b> — 평문 내장형 이전 런처(v88 등) PC 위젯에만 상단에 <b>구버전 v88 · 바로 받기</b> 배너 표시(최신 런처·브라우저는 숨김 · 닫기는 그날 동안) · <b>런처 v131</b>'
+    '🚫 <b>미니 ↔ 슬림바 경합 차단</b> — ⚡퀵뷰·복원 전환 직후 3초 동안 자동 <b>mode:hud</b> 재동기화를 런처가 거절(<b>ignored:true</b>) · 웹은 먼저 hud-on·hud-native·hud-panel 클래스를 벗기고 120ms hud-poll 을 즉시 멈춘 뒤 5초간 자동 hud 요청을 막습니다(사용자가 직접 누른 [▬ 슬림바] 는 force:true 로 통과)',
+    '🪟 <b>흰 빈 창 원천 제거</b> — SW_HIDE 대신 <b>WS_EX_LAYERED + WS_EX_TRANSPARENT + WS_EX_TOOLWINDOW</b> · SetLayeredWindowAttributes(Alpha=0 · 투명 + 클릭 통과 + 작업표시줄 숨김)로 숨기고, 다시 띄울 때 Alpha=255 로 되돌려 GPU 백버퍼를 살린 채 0.001초 만에 선명하게 표시 · 0.8초 감시는 보임이 아니라 알파로 판정',
+    '🧩 <b>Edge 프로세스 중복 방지 락</b> — Start-EdgeApp · Start-CalcWindow 앞에 살아 있는 hWnd 가 있으면 새 프로세스를 절대 띄우지 않고 기존 창만 사용(edgeStartingUntil)',
+    '🏷️ <b>런처 v132</b> · 웹 v2.2.66(v2266) — 슬림바 780 CSS px · 아래 Edge 패널 일체형 · ⚡퀵뷰 미니창 + 퀵뷰 모드 그대로'
   ];
 
   (function fillNew(){

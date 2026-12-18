@@ -1,10 +1,10 @@
 {
-  "version": 131,
-  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=131",
-  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=131",
-  "note": "런처 v131 · 웹 v2265(v2.2.65) — 승규 님 12-18 '#64385' 4가지 + '#64409 잔상버그' + '#64431 검색창 넓히자' + '#64472 구버전 배너' 지시 반영. ① 아래 Edge 패널 일체형 — Set-HudPanelRgn(SetWindowRgn)으로 Edge 자체 타이틀바(똑똑수첩 — □ ✕ · ~36 CSS px × 배율 실측)와 좌우하 테두리를 잘라내고 바 바로 아래 0px 틈(bar.Bottom)에 붙임 · Hide-HudPanel 은 SW_HIDE 만(영역 해제 안 함 → 흰 사각형 잔상 0 · 영역 해제는 ↗·⚙·⚡퀵뷰 미니창 전환 때만) · 바를 끌면 아래 패널이 SetWindowPos 로 실시간 따라옴. ② 흰 창 멈춤·잔상 차단 — Hide-HudEdgeWindow(ShowWindow(0) + SetWindowPos(SWP_HIDEWINDOW|NOMOVE|NOSIZE|NOZORDER|NOACTIVATE) + DwmFlush) · 0.8초 감시가 패널 닫힘 상태의 보이는 Edge 창을 즉시 숨김 · Start-EdgeApp 은 --window-position=-32000,-32000 화면 밖에서 띄워 핸들 즉시 숨김 · Show-HudPanel 뒤 80ms 한 번 더 InvalidateRect+UpdateWindow · 웹은 hud-native 인데 패널이 닫힌 상태도 파스텔 배경+로딩 안내 · panel:true 즉시 hud-panel + scrollTop=0. ③ ⚡퀵뷰 = 미니창 + 퀵뷰 모드 — 네이티브 바 [⚡퀵뷰] 를 누르면 슬림바를 숨기고 Edge 창을 일반 미니창(376×572 · SetWindowRgn 해제)으로 되돌려 현장 퀵 뷰(qvPanel · 감열 출력 포함)를 바로 엶(액션 miniqv / 새 창은 /win/state quickview:true) · 미니창 [▬ 슬림바] 로 복귀. ④ 네이티브 바 기본 폭 720 → 780 CSS px(sizeVer<131 · bw<760 1회 상향 · 늘어난 60px 전부 검색창 · 웹 720 저장값도 1회 780) · 우측 손잡이 조절 유지. ⑤ 구버전 런처(v115 미만: v88 등) PC 위젯에만 상단 안내 배너(구버전 vNN · 새 위젯 한 줄 슬림바·자동 업데이트 안내 · [⬇ 바로 받기] → download.html?v=131 · [닫기] 당일 동안) — 최신 런처·일반 브라우저엔 안 보임. 평문 내장형 .bat · Trellix 우회 유지. 단가표·계산·출력은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다.",
-  "sha256": "e52d3cfa970ace2779004d3f6bc7df9ddc7b5fa3a1b48ba79934c2d6ed59f760",
-  "ps1sha256": "97213c0758e98674d33853ddbe2c225f1d46956ba6587987a908a3c890df803a",
-  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=131",
-  "compatsha256": "e52d3cfa970ace2779004d3f6bc7df9ddc7b5fa3a1b48ba79934c2d6ed59f760"
+  "version": 132,
+  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=132",
+  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=132",
+  "note": "런처 v132 · 웹 v2266(v2.2.66) — 승규 님 12-18 실기 로그·사진으로 규명된 v131 두 결함 수정. ① 미니↔hud 경합 차단 — ⚡퀵뷰·복원·설정 전환 직후 hudModeLockUntil 3초 동안 자동 POST /win/mode {mode:'hud'} 를 거절(ignored:true · 사용자 [▬ 슬림바] force:true 는 통과). 웹 hud.js 는 openMiniQuickViewFromLauncher·leaveHudLocal·restore 처리 시 가장 먼저 hud-on·hud-native·hud-panel 제거 + pollHudNative 120ms 폴 즉시 clearInterval + suppressAutoHudUntil 5초로 어떤 경로로도 자동 askLauncher('hud') 금지. ② 흰 빈 창 원천 제거 — Hide-HudEdgeWindow 는 hudOn 일 때 SW_HIDE 대신 WS_EX_LAYERED|WS_EX_TRANSPARENT|WS_EX_TOOLWINDOW + SetLayeredWindowAttributes(Alpha=0)로 투명·클릭 통과·작업표시줄 숨김(HWND_BOTTOM·NOACTIVATE) · Show-HudPanel/Set-CalcWindowMode(mini/full) 은 TRANSPARENT·TOOLWINDOW 만 빼고 Alpha=255 로 되돌려 GPU 백버퍼 유지(0.001초 선명) · 0.8초 감시는 Get-HudEdgeAlpha 로 알파가 0 이 아니면 즉시 Alpha=0 · 완전 종료·일반 창 ✕ 숨김은 SW_HIDE 그대로. ③ Edge 프로세스 중복 방지 락 edgeStartingUntil — Start-EdgeApp·Start-CalcWindow 앞에 살아 있는 hWnd 면 절대 새 프로세스 금지 · 락 중엔 기존 창만 기다려 이어받음. 평문 내장형 .bat · Trellix 우회 유지. 단가표·계산·출력은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다.",
+  "sha256": "3f47ca2c962dbaa995c9d4a2b4cd3e9e0f9627a6b5f99e0c362059fa7d458117",
+  "ps1sha256": "d2059d9b363fc20e621d8ab21e1c11b7c2199d7d263ffe45f1bc4d13cbeaff78",
+  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=132",
+  "compatsha256": "3f47ca2c962dbaa995c9d4a2b4cd3e9e0f9627a6b5f99e0c362059fa7d458117"
 }

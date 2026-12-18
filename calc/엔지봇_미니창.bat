@@ -9,8 +9,8 @@ rem    1) copy the embedded script into %TEMP% (local file copy only)
 rem    2) start it with Windows PowerShell, hidden
 rem    3) if it writes no log line, show why here and pause
 rem  A new version replaces this file by itself.
-rem  TT_LAUNCHER_VER=131
-rem  TT_COMPAT_VER=131
+rem  TT_LAUNCHER_VER=132
+rem  TT_COMPAT_VER=132
 rem ============================================================
 setlocal
 set "TT_SELF=%~f0"
@@ -18,7 +18,7 @@ set "TT_DIR=%~dp0."
 set "TT_ARG=%*"
 set "TT_PS1=%TEMP%\sangrok-calc-mini.ps1"
 set "TT_LOG=%TEMP%\sangrok-calc-mini.log"
-set "TT_VER=131"
+set "TT_VER=132"
 set "TT_PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 if not exist "%TT_PS%" set "TT_PS=powershell.exe"
 if exist "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" del "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" >nul 2>nul
@@ -733,7 +733,7 @@ trap {
 #       모든 단추(⚡퀵뷰 🔍검색 📝메모 🧮계산기 🅿주차 📱유심 · ⏳10m/20m · 우측 아이콘)를
 #       TextRenderer.MeasureText(글자, 글꼴).Width + 10 CSS px 로 실측해 1px 도 안 잘리게 배치하고
 #       검색창이 남는 폭(flex)을 다 차지합니다(Padding 0 · GDI 측정 = UseCompatibleTextRendering=$false).
-$script:LauncherVer = 131
+$script:LauncherVer = 132
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -875,6 +875,9 @@ public class W32 {
   [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int index);
   [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int index, int newStyle);
+  // v132 — 흰 빈 창 원천 제거: SW_HIDE 대신 레이어 알파(0↔255) + 클릭 통과(WS_EX_TRANSPARENT)
+  [DllImport("user32.dll")] public static extern bool SetLayeredWindowAttributes(IntPtr hwnd, uint crKey, byte bAlpha, uint dwFlags);
+  [DllImport("user32.dll")] public static extern bool GetLayeredWindowAttributes(IntPtr hwnd, out uint pcrKey, out byte pbAlpha, out uint pdwFlags);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
   // v130 — 숨겨 두었던 Edge 패널 창을 다시 띄운 뒤 WebView 를 즉시 다시 그리게 합니다(흰 빈 창 방지).
   [DllImport("user32.dll")] public static extern bool RedrawWindow(IntPtr h, IntPtr lprcUpdate, IntPtr hrgnUpdate, uint flags);
@@ -1063,8 +1066,15 @@ public class F2HostForm : Form {
 
   $HWND_TOPMOST   = [IntPtr]::new(-1)
   $HWND_NOTOPMOST = [IntPtr]::new(-2)
+  $HWND_BOTTOM    = [IntPtr]::new(1)
   # v104 — 슬림바 보더리스(제목 표시줄 제거)에 쓰는 상수
   $GWL_STYLE        = -16
+  # v132 — 투명(Alpha=0) 숨김 + 마우스 클릭 통과 + 작업표시줄 숨김(레이어 창)
+  $GWL_EXSTYLE       = -20
+  $WS_EX_TRANSPARENT = 0x00000020
+  $WS_EX_TOOLWINDOW  = 0x00000080
+  $WS_EX_LAYERED     = 0x00080000
+  $LWA_ALPHA         = 0x00000002
   $WS_CAPTION       = 0x00C00000
   $WS_THICKFRAME    = 0x00040000
   # v105 — 제목 표시줄을 빼고도 두께가 남는 PC(Edge 앱 창이 프레임을 다시 그리는 경우)를 위한 마지막 수단
@@ -1097,6 +1107,12 @@ public class F2HostForm : Form {
   # v103 — 초슬림 한 줄 바(HUD) 모드인지. 켜져 있으면 창 자리는 winpos-hud.txt 에만 적고,
   #        큰 창·미니창 자리 파일은 건드리지 않습니다.
   $script:hudOn = $false
+  # v132 — 미니↔hud 경합 차단: ⚡퀵뷰·복원·설정 전환 직후 3초 동안 자동 POST /win/mode {mode:'hud'} 를 거절(ignored:true)
+  $script:hudModeLockUntil = [DateTime]::MinValue
+  # v132 — Edge 프로세스 중복 누적 방지 락: Start-EdgeApp · Start-CalcWindow 가 새 프로세스를 띄우는 동안 다른 경로 금지
+  $script:edgeStartingUntil = [DateTime]::MinValue
+  # v132 — Edge 창 레이어 알파 마지막 적용값(0=투명 숨김 · 255=불투명 표시)
+  $script:hudEdgeAlpha = 255
   # v104 — 바에 들어가기 전의 모드(mini|full). [⤢ 원복] 이 미니창으로 돌아갈지 큰 창으로
   #        돌아갈지 웹과 같은 답을 갖게 하려고 런처도 이 값을 기억합니다(GET /win/state 의 hudPrev).
   $script:hudPrevMode = 'full'
@@ -4054,20 +4070,74 @@ if (-not $ok) {
     } catch { }
   }
 
-  # ── v131 — Edge 창 숨김 한 길: ShowWindow(SW_HIDE=0) + SetWindowPos(SWP_HIDEWINDOW|NOMOVE|NOSIZE|NOZORDER|NOACTIVATE) + DwmFlush ──
-  #  · 승규 님 `#64409` "잔상버그야?" — 바탕화면 한가운데 흰 376×572 Edge 창이 남지 않게, 숨길 때는 언제나 이 순서로.
+  # ── v131 → v132 — Edge 창 숨김: hudOn 이면 SW_HIDE 금지(백버퍼 보존) · 레이어 Alpha=0 + 클릭 통과 + 작업표시줄 숨김 ──
+  #  · v132 (승규 님 12-18 실기 사진 — 슬림바 아래가 새하얀 빈 창으로 멈춤): Windows Edge(--app) 창을 ShowWindow(SW_HIDE) 로
+  #    숨기면 Chromium GPU 컴포지터 백버퍼가 파괴되어, 다시 SW_SHOW 할 때 하얀 빈 화면만 그려지고 멈춥니다.
+  #  · 그래서 hudOn 상태에서 숨길 때는 SW_HIDE 하지 않고
+  #      WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW  +  SetLayeredWindowAttributes(h, 0, 0, LWA_ALPHA)
+  #    로 '완전 투명(Alpha=0) + 마우스 클릭 통과 + 작업표시줄 숨김' 상태만 만듭니다(HWND_BOTTOM · NOACTIVATE — 포커스 안 뺏음).
+  #    → 창은 살아 있고 GPU 백버퍼도 그대로여서, 다시 보여줄 때 Alpha=255 만 켜면 0.001초 만에 100% 선명하게 뜹니다.
+  #  · hud 밖(비-HUD 일반 창 숨김 등)은 기존처럼 ShowWindow(SW_HIDE) + SWP_HIDEWINDOW + DwmFlush 그대로.
   function Hide-HudEdgeWindow {
     param([string]$Why = '')
     if (-not $script:hasW32) { return $false }
     if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return $false }
+    if ($script:hudOn) {
+      try {
+        $exH = [int][W32]::GetWindowLong($script:hWnd, $GWL_EXSTYLE)
+        $exN = ($exH -bor $WS_EX_LAYERED -bor $WS_EX_TRANSPARENT -bor $WS_EX_TOOLWINDOW)
+        if ($exN -ne $exH) { [void][W32]::SetWindowLong($script:hWnd, $GWL_EXSTYLE, [int]$exN) }
+        [void][W32]::SetLayeredWindowAttributes($script:hWnd, 0, [byte]0, $LWA_ALPHA)
+        [void][W32]::SetWindowPos($script:hWnd, $HWND_BOTTOM, 0, 0, 0, 0,
+          ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOACTIVATE -bor $SWP_FRAMECHANGED))
+        $script:hudEdgeAlpha = 0
+        try { [void][W32]::DwmFlush() } catch { }
+      } catch { }
+      if (-not [string]::IsNullOrEmpty($Why)) { Write-Log ('Edge 창 투명(Alpha=0) 숨김 — ' + $Why) }
+      return $true
+    }
     try { [void][W32]::ShowWindow($script:hWnd, $SW_HIDE) } catch { }
     try {
       [void][W32]::SetWindowPos($script:hWnd, [IntPtr]::Zero, 0, 0, 0, 0,
         ($SWP_HIDEWINDOW -bor $SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOZORDER -bor $SWP_NOACTIVATE))
     } catch { }
     try { [void][W32]::DwmFlush() } catch { }
+    $script:hudEdgeAlpha = 0
     if (-not [string]::IsNullOrEmpty($Why)) { Write-Log ('Edge 창 숨김 — ' + $Why) }
     return $true
+  }
+
+  # ── v132 — 다시 보여줄 때(아래 패널·미니창) 레이어를 불투명(Alpha=255)으로 되돌립니다 ───────────────
+  #  · WS_EX_TRANSPARENT(클릭 통과) · WS_EX_TOOLWINDOW(작업표시줄 숨김)만 빼고, WS_EX_LAYERED 는 유지한 채
+  #    SetLayeredWindowAttributes(h, 0, 255, LWA_ALPHA) 를 적용합니다(창은 계속 살아 있음 — GPU 백버퍼 유지).
+  function Show-HudEdgeOpaque {
+    param([string]$Why = '')
+    if (-not $script:hasW32) { return $false }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return $false }
+    try {
+      $exH2 = [int][W32]::GetWindowLong($script:hWnd, $GWL_EXSTYLE)
+      $exN2 = (($exH2 -band (-bnot $WS_EX_TRANSPARENT)) -band (-bnot $WS_EX_TOOLWINDOW))
+      if ($exN2 -ne $exH2) { [void][W32]::SetWindowLong($script:hWnd, $GWL_EXSTYLE, [int]$exN2) }
+      [void][W32]::SetLayeredWindowAttributes($script:hWnd, 0, [byte]255, $LWA_ALPHA)
+      $script:hudEdgeAlpha = 255
+      if (-not [string]::IsNullOrEmpty($Why)) { Write-Log ('Edge 창 불투명(Alpha=255) 표시 — ' + $Why) }
+    } catch { }
+    return $true
+  }
+
+  # ── v132 — Edge 창의 지금 레이어 알파(0~255)를 읽습니다. 레이어가 아니면 255(불투명)로 봅니다. ──
+  function Get-HudEdgeAlpha {
+    if (-not $script:hasW32) { return -1 }
+    if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return -1 }
+    try {
+      $exG = [int][W32]::GetWindowLong($script:hWnd, $GWL_EXSTYLE)
+      if (($exG -band $WS_EX_LAYERED) -eq 0) { return 255 }
+      $crG = [uint32]0
+      $alG = [byte]0
+      $flG = [uint32]0
+      if ([W32]::GetLayeredWindowAttributes($script:hWnd, [ref]$crG, [ref]$alG, [ref]$flG)) { return [int]$alG }
+      return 255
+    } catch { return -1 }
   }
 
   function Update-HudPanelBounds {
@@ -4123,7 +4193,39 @@ if (-not $ok) {
   #    창 핸들을 잡는 즉시 Hide-HudEdgeWindow 로 숨긴 뒤 Show-HudPanel 이 패널 자리로 옮겨 보여 줍니다.
   function Start-EdgeApp {
     if ($script:hudPanelStarting) { return $false }
+    # v132 — 이미 살아 있는 전용 Edge 창(hWnd)이 있으면 절대 새 프로세스를 띄우지 않고 그 창만 씁니다.
+    if ($script:hasW32 -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+      $script:calcOpen = $true
+      $script:calcHidden = $false
+      $script:shown = $true
+      Write-Log ('슬림바 아래 패널: 살아 있는 전용 Edge 창을 그대로 씁니다(새 프로세스 0) handle=' + $script:hWnd)
+      return $true
+    }
+    # v132 — Edge 중복 실행 방지 락: 다른 경로가 방금 Edge 를 띄우는 중이면 새 프로세스를 띄우지 않고 기존 창만 기다립니다.
+    $nowES = Get-Date
+    if ($script:hasW32 -and $nowES -lt $script:edgeStartingUntil) {
+      $waitES = $nowES.AddSeconds(6.0)
+      if ($waitES -gt $script:edgeStartingUntil) { $waitES = $script:edgeStartingUntil }
+      Write-Log '슬림바 아래 패널: Edge 중복 방지 락 — 새 프로세스를 띄우지 않고 기존 창을 기다립니다'
+      while ((Get-Date) -lt $waitES -and $script:hWnd -eq [IntPtr]::Zero) {
+        Start-Sleep -Milliseconds 200
+        try { [System.Windows.Forms.Application]::DoEvents() } catch { }
+        $altES = [IntPtr]::Zero
+        try { $altES = Find-OwnCalcWindow } catch { $altES = [IntPtr]::Zero }
+        if ($altES -ne [IntPtr]::Zero -and [W32]::IsWindow($altES)) { $script:hWnd = $altES }
+      }
+      if ($script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+        $script:calcOpen = $true
+        $script:calcHidden = $false
+        $script:shown = $true
+        Write-Log ('슬림바 아래 패널: 락 대기 중 기존 Edge 창을 이어받았습니다(새 프로세스 0) handle=' + $script:hWnd)
+        return $true
+      }
+      Write-Log '슬림바 아래 패널: Edge 중복 방지 락 대기 중 창을 찾지 못해 새 프로세스를 띄우지 않고 돌아갑니다'
+      return $false
+    }
     $script:hudPanelStarting = $true
+    $script:edgeStartingUntil = (Get-Date).AddSeconds(10)
     try {
       $edge = Find-EdgePath
       if (-not $edge) { Write-Log '슬림바 아래 패널: Microsoft Edge를 찾지 못했습니다'; return $false }
@@ -4163,6 +4265,7 @@ if (-not $ok) {
                 ' --no-first-run --no-default-browser-check --disable-sync'
       Reset-EdgeWindowState -L $offX -T $offY -R ($offX + $dipW) -B ($offY + $dipH)
       Write-Log ('슬림바 아래 패널: Edge 앱을 새로 실행합니다 ' + $dipW + 'x' + $dipH + ' DIP (화면 밖 ' + $offX + ',' + $offY + ' 에서 숨김 시작)')
+      $script:edgeStartingUntil = (Get-Date).AddSeconds(10)
       $script:starting = $true
       try {
         $script:proc = Start-Process -FilePath $edge -ArgumentList $argStr -PassThru
@@ -4198,6 +4301,7 @@ if (-not $ok) {
         }
       } finally {
         $script:starting = $false
+        $script:edgeStartingUntil = (Get-Date).AddSeconds(2)
       }
       if ($script:hWnd -eq [IntPtr]::Zero) {
         Write-Log '슬림바 아래 패널: Edge 앱 창 핸들을 잡지 못했습니다'
@@ -4215,6 +4319,7 @@ if (-not $ok) {
       return $false
     } finally {
       $script:hudPanelStarting = $false
+      $script:edgeStartingUntil = (Get-Date).AddSeconds(2)
     }
   }
 
@@ -4266,10 +4371,13 @@ if (-not $ok) {
     #        ② Set-HudPanelRgn 으로 Edge 자체 타이틀바(똑똑수첩 — □ ✕)와 좌우하 테두리를 잘라냅니다.
     try { Update-HudPanelBounds } catch { }
     try { [void](Set-HudPanelRgn -on $true -redraw $false -quiet $true) } catch { }
+    # v132 — 투명(Alpha=0)으로 숨겨 둔 Edge 창을 불투명(Alpha=255)으로 되돌립니다(클릭 통과·툴윈도우 해제 — GPU 백버퍼 유지).
+    try { [void](Show-HudEdgeOpaque -Why ('아래 패널 [' + [string]$Kind + ']')) } catch { }
     try {
       # v130 — SW_SHOW 뒤 SWP_FRAMECHANGED|SWP_SHOWWINDOW + RedrawWindow(INVALIDATE|UPDATENOW|ALLCHILDREN)
       #        로 숨겨 두었던 Edge WebView 를 즉시 다시 그립니다(하얀 빈 창 방지).
       #        v131 — 80ms 뒤 InvalidateRect + UpdateWindow 로 GPU 서피스를 한 번 더 강제 갱신합니다.
+      #        v132 — SW_HIDE 를 쓰지 않고 Alpha=0 으로만 숨겨 두므로 백버퍼가 살아 있어 0.001초 만에 선명하게 뜹니다.
       [void][W32]::ShowWindow($script:hWnd, $SW_SHOW)
       try { if ([W32]::IsIconic($script:hWnd)) { [void][W32]::ShowWindow($script:hWnd, $SW_RESTORE) } } catch { }
       $afterP = $HWND_NOTOPMOST
@@ -4298,7 +4406,7 @@ if (-not $ok) {
   }
 
   function Hide-HudPanel {
-    # v131 — 닫기/토글/Esc: SW_HIDE 만(창 영역 Set-HudPanelRgn 은 그대로 둡니다 — 풀면 흰 사각형 잔상).
+    # v132 — 닫기/토글/Esc: SW_HIDE 대신 레이어 Alpha=0(투명·클릭 통과)만 — 백버퍼 보존 · 창 영역 Set-HudPanelRgn 은 그대로.
     if ($script:hasW32) {
       try { [void](Hide-HudEdgeWindow -Why '') } catch { }
     }
@@ -4308,7 +4416,7 @@ if (-not $ok) {
     if ($null -ne $script:hudBar) {
       try { $script:hudBar.Invalidate() } catch { }
     }
-    if ($wasOpen) { Write-Log '슬림바 아래 패널 숨김(네이티브 바 그대로 · 창 영역 유지 · SW_HIDE 만)' }
+    if ($wasOpen) { Write-Log '슬림바 아래 패널 숨김(네이티브 바 그대로 · 창 영역 유지 · 투명 Alpha=0)' }
   }
 
   function Hide-HudNative {
@@ -4516,12 +4624,16 @@ if (-not $ok) {
   function Invoke-HudBarGear {
     $tgt = [string]$script:hudPrevMode
     if ($tgt -ne 'mini' -and $tgt -ne 'full') { $tgt = 'full' }
+    # v132 — 전환 직후 3초 동안 자동 mode:'hud' 재동기화를 거절(미니↔hud 경합 차단 · 명시적 force:true 는 통과)
+    $script:hudModeLockUntil = (Get-Date).AddSeconds(3)
     Add-HudAction -t 'gear'
     [void](Set-CalcWindowMode -target $tgt)
     Write-Log ('슬림바 [⚙] → 일반 창(' + $tgt + ') 복귀 + 설정 열기 요청')
   }
 
   function Invoke-HudBarRestore {
+    # v132 — restore 전환 직후 3초 잠금(웹의 120ms 폴·혼자 커짐 감시가 슬림바로 되돌리지 않게)
+    $script:hudModeLockUntil = (Get-Date).AddSeconds(3)
     Add-HudAction -t 'restore' -id 'mini'
     [void](Set-CalcWindowMode -target 'mini')
     Write-Log '슬림바 [↗] → 미니창(376×572) 복원'
@@ -4534,6 +4646,8 @@ if (-not $ok) {
   #  · 이미 떠 있는 Edge 창이면 hud-poll 액션 'miniqv' 로 알리고,
   #    X 로 닫아 창이 없으면 새 Edge 창을 미니창으로 띄우고 /win/state 의 quickview:true(1회성) 로 알립니다.
   function Invoke-HudBarQuickViewMini {
+    # v132 — 미니↔hud 경합 차단: 전환 직후 3초 동안 자동 POST /win/mode {mode:'hud'} 를 거절합니다(ignored:true).
+    $script:hudModeLockUntil = (Get-Date).AddSeconds(3)
     $hasWin = $false
     try {
       if ($script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) { $hasWin = $true }
@@ -5931,10 +6045,14 @@ if (-not $ok) {
       return $result
     }
     # v129 — 네이티브 슬림바에서 나왔으면 Edge 창을 다시 보여 줍니다(일반 창·미니창).
+    #  · v132 — 투명(Alpha=0)·클릭 통과·툴윈도우로 숨겨 둔 것을 불투명(Alpha=255)으로 되돌리고 프레임을 다시 적용합니다.
     if ($wasNativeHud -and $script:hasW32 -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
       try {
+        [void](Show-HudEdgeOpaque -Why ('모드 전환 → ' + $target))
         [void][W32]::ShowWindow($script:hWnd, $SW_RESTORE)
         [void][W32]::ShowWindow($script:hWnd, $SW_SHOW)
+        [void][W32]::SetWindowPos($script:hWnd, [IntPtr]::Zero, 0, 0, 0, 0,
+          ($SWP_NOMOVE -bor $SWP_NOSIZE -bor $SWP_NOZORDER -bor $SWP_NOACTIVATE -bor $SWP_FRAMECHANGED))
         [void][W32]::BringWindowToTop($script:hWnd)
         [void][W32]::SetForegroundWindow($script:hWnd)
       } catch { }
@@ -7507,6 +7625,8 @@ if (-not $ok) {
     $mode = 'full'
     $width = 0
     $height = 0
+    # v132 — 사용자가 직접 [▬ 슬림바] 를 누른 명시적 요청(force:true)이면 전환 직후 3초 잠금도 통과합니다.
+    $forceReq = $false
     # v110 — 웹이 잰 화면 크기(CSS px). Edge 앱 창이 클라이언트 맨 위에 그리는 자기 타이틀바
     #   두께를 알아내는 데 씁니다(내가 화면에 보여야 하는 만큼만 남기려면 그 두께가 필요합니다).
     $innerH = 0.0
@@ -7568,8 +7688,31 @@ if (-not $ok) {
           }
         }
       }
+      # v132 — force(true/1) — 사용자가 직접 누른 슬림바 복귀 요청
+      if ($null -ne $obj -and $null -ne $obj.force) {
+        $fb = $obj.force
+        if ($fb -is [bool]) { $forceReq = $fb }
+        else {
+          $fi = 0
+          if ([int]::TryParse([string]$fb, [ref]$fi)) { if ($fi -ne 0) { $forceReq = $true } }
+        }
+      }
     } catch { }
     if ($mode -ne 'mini' -and $mode -ne 'hud') { $mode = 'full' }
+    # ── v132 — 미니↔hud 경합 차단: ⚡퀵뷰/복원/설정 전환 직후 3초 동안 자동 mode:'hud' 재동기화는 거절합니다 ──
+    #  · 웹(hud.js)의 120ms 폴링·'혼자 커짐' 감시가 전환이 끝나기 전에 hud 를 다시 쏘면 같은 초에 슬림바로 되돌아갔습니다.
+    #  · 사용자가 직접 [▬ 슬림바] 를 누른 명시적 요청(force:true)만 통과시킵니다.
+    if ($mode -eq 'hud' -and -not $forceReq -and (Get-Date) -lt $script:hudModeLockUntil) {
+      $remMs = 0
+      try { $remMs = [int][Math]::Max(0, ($script:hudModeLockUntil - (Get-Date)).TotalMilliseconds) } catch { }
+      Write-Log ('웹 슬림바 자동 재동기화 거절 — 전환 직후 3초 잠금(ignored:true · 남은 ' + $remMs + 'ms)')
+      $ignJs = '{"ok":false,"ignored":true,"mode":"hud","reason":"hud-mode-locked","ver":' + $script:LauncherVer +
+               ',"native":' + $(if ($null -ne $script:hudBar) { 'true' } else { 'false' }) +
+               ',"panel":' + $(if ($script:hudPanelOpen) { 'true' } else { 'false' }) +
+               ',"panelKind":"' + (ConvertTo-HudJsonText ([string]$script:hudPanelKind)) + '"}'
+      Send-BridgeResponse $stream 200 $ignJs
+      return
+    }
     $topBefore = [bool]$script:hudTopMost
     $r = Set-CalcWindowMode -target $mode -widthPx $width -heightPx $height `
       -innerCss $innerH -outerCss $outerH -dprIn $dprV -topMostMode $topMost -calib $calib -tbAdjCss $tbAdj `
@@ -8536,8 +8679,46 @@ if (-not $ok) {
   }
 
   function Start-CalcWindow {
+    # v132 — 이미 살아 있는 전용 Edge 창(hWnd)이 있으면 절대 새 프로세스를 띄우지 않고 그 창만 씁니다.
+    if ($script:hasW32 -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+      $script:calcOpen = $true
+      $script:calcHidden = $false
+      $script:shown = $true
+      Write-Log ('계산기 창이 이미 살아 있어 새 Edge 프로세스를 띄우지 않습니다(기존 창 사용) handle=' + $script:hWnd)
+      return $true
+    }
     # 우리가 띄워 둔 전용 창이 아직 살아 있으면 그 창만 다시 씁니다 (새 창을 또 띄우지 않음)
     if (Test-OwnCalcAlive) { return $true }
+    # v132 — Edge 중복 실행 방지 락: 다른 경로가 방금 Edge 를 띄우는 중이면 새 프로세스를 띄우지 않고 기존 창만 기다려 이어받습니다.
+    $nowEC = Get-Date
+    if ($script:hasW32 -and $nowEC -lt $script:edgeStartingUntil) {
+      $waitEC = $nowEC.AddSeconds(8.0)
+      if ($waitEC -gt $script:edgeStartingUntil) { $waitEC = $script:edgeStartingUntil }
+      Write-Log '계산기 창: Edge 중복 방지 락 — 새 프로세스를 띄우지 않고 기존 창을 기다립니다'
+      while ((Get-Date) -lt $waitEC) {
+        Start-Sleep -Milliseconds 200
+        try { [System.Windows.Forms.Application]::DoEvents() } catch { }
+        if ($script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+          $script:calcOpen = $true
+          $script:calcHidden = $false
+          $script:shown = $true
+          Write-Log ('계산기 창: 락 대기 중 기존 창을 이어받았습니다(새 프로세스 0) handle=' + $script:hWnd)
+          return $true
+        }
+        $altEC = [IntPtr]::Zero
+        try { $altEC = Find-OwnCalcWindow } catch { $altEC = [IntPtr]::Zero }
+        if ($altEC -ne [IntPtr]::Zero -and [W32]::IsWindow($altEC)) {
+          $script:hWnd = $altEC
+          $script:calcOpen = $true
+          $script:calcHidden = $false
+          $script:shown = $true
+          Write-Log ('계산기 창: 락 대기 중 기존 창을 찾아 이어받았습니다(새 프로세스 0) handle=' + $altEC)
+          return $true
+        }
+      }
+      Write-Log '계산기 창: Edge 중복 방지 락 대기 중 창을 찾지 못해 새 프로세스를 띄우지 않고 돌아갑니다'
+      return $false
+    }
     $script:hWnd = [IntPtr]::Zero
 
     $edge = Find-EdgePath
@@ -8644,6 +8825,7 @@ if (-not $ok) {
     # v89 — Edge 는 전용 프로필의 Preferences 에 저장된 마지막 창 상태("maximized": true)를
     #        먼저 읽어 --window-size 를 무시하고 풀모드로 엽니다. 띄우기 전에 그 값만 지웁니다.
     Reset-EdgeWindowState -L $dipX -T $dipY -R ($dipX + $dipW) -B ($dipY + $dipH)
+    $script:edgeStartingUntil = (Get-Date).AddSeconds(10)
     $script:starting = $true
     try {
       $script:proc = Start-Process -FilePath $edge -ArgumentList $argStr -PassThru
@@ -8660,6 +8842,7 @@ if (-not $ok) {
       }
     } finally {
       $script:starting = $false
+      $script:edgeStartingUntil = (Get-Date).AddSeconds(2)
     }
 
     # 방금 띄운 프로세스가 창을 만들기 전에 끝난 경우(= 전용 프로필의 Edge가 이미 떠 있어
@@ -10790,13 +10973,18 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         #   바·열린 Edge 패널의 '항상 위'만 0.8초마다 지킵니다(SetWindowRgn 호출 0).
         if ($script:hudOn -and $script:hasW32 -and $null -ne $script:hudBar -and -not $script:closing) {
           # v131 — 흰 Edge 창(376×572 잔상) 방치 차단(승규 님 `#64409`).
-          #  · 슬림바 모드인데 아래 패널이 닫혀 있는데도 Edge 창이 화면에 보이면 0.8초 안에 즉시 숨깁니다.
+          #  · v132 — 승규 님 12-18 실기: SW_HIDE 로 숨기면 백버퍼가 파괴돼 다시 뜰 때 흰 빈 창으로 멈춥니다.
+          #    이제 숨김은 '레이어 Alpha=0(투명·클릭 통과)'이므로, 0.8초 감시는 보임이 아니라 '알파'로 판정합니다.
+          #  · 슬림바 모드인데 아래 패널이 닫혀 있는데 Edge 창 알파가 0 이 아니면 0.8초 안에 즉시 Alpha=0 으로 밀어 버립니다.
           #  · 패널을 새로 띄우는 중(hudPanelStarting · starting)에는 건드리지 않습니다.
           if (-not $script:hudPanelOpen -and -not $script:hudPanelStarting -and -not $script:starting) {
             if ($script:hWnd -ne [IntPtr]::Zero) {
               try {
-                if ([W32]::IsWindow($script:hWnd) -and [W32]::IsWindowVisible($script:hWnd)) {
-                  [void](Hide-HudEdgeWindow -Why '감시: 패널 닫힘 상태에서 Edge 창이 보여 즉시 숨김(흰 창 차단)')
+                if ([W32]::IsWindow($script:hWnd)) {
+                  $alWatch = Get-HudEdgeAlpha
+                  if ($alWatch -ne 0) {
+                    [void](Hide-HudEdgeWindow -Why '감시: 패널 닫힘 상태에서 Edge 창 알파가 0 이 아니어서 즉시 투명(Alpha=0) 숨김(흰 창 차단)')
+                  }
                 }
               } catch { }
             }

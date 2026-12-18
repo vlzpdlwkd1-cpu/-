@@ -393,6 +393,8 @@
   var chromeT = 0, chromeLast = -1, resizeGripOn = false;
   /* v2257 — 마지막 hud 요청 시각 · '혼자 커짐' 감시 타이머 · F2 확인 타이머 */
   var lastHudAskAt = 0, hudGuardT = 0, shrinkBusy = false;
+  /* v2266 — 미니↔hud 경합 차단: 전환 직후 5초 동안 어떤 경로로도 자동 askLauncher('hud') 를 보내지 않습니다. */
+  var suppressAutoHudUntil = 0;
   var f2Timer = 0, f2Busy = false, f2FocusBurst = 0;
   /* v2252 — 오른쪽 끝 끌어 넓히기 상태 */
   var rsDrag = null, rsT = 0, rsWant = 0, rsLast = 0;
@@ -962,6 +964,20 @@
     if(nativeSyncT){ clearTimeout(nativeSyncT); nativeSyncT = 0; }
     try{ document.body.classList.remove('hud-native'); document.body.classList.remove('hud-panel'); }catch(e){}
   }
+  /* v2266 — 미니↔hud 경합 차단 — HUD 표시 클래스 3종(hud-on·hud-native·hud-panel)을 가장 먼저 벗기고
+     120ms hud-poll 타이머를 즉시 clearInterval 중단하며, suppressAutoHudUntil = Date.now() + 5000 으로
+     전환 직후 5초간 어떤 경로로도 자동 askLauncher('hud') 가 나가지 않게 막습니다. */
+  function autoHudBlocked(){ return !!(suppressAutoHudUntil && Date.now() < suppressAutoHudUntil); }
+  function blockAutoHud(ms){ suppressAutoHudUntil = Date.now() + (ms || 5000); return suppressAutoHudUntil; }
+  function dropHudNow(){
+    try{ document.body.classList.remove('hud-on'); }catch(e){}
+    try{ document.body.classList.remove('hud-native'); }catch(e){}
+    try{ document.body.classList.remove('hud-panel'); }catch(e){}
+    try{ document.documentElement.classList.remove('hud-on'); }catch(e){}
+    stopNativePoll();
+    nativeOn = false;
+    blockAutoHud(5000);
+  }
   function startNativePoll(){
     if(nativePollT) return;
     nativePollT = setInterval(pollHudNative, 120);
@@ -1088,6 +1104,13 @@
     var now = Date.now();
     if(miniQvAt && (now - miniQvAt) < 800) return;
     miniQvAt = now;
+    /* v2266 — 가장 먼저 HUD 클래스 3종 제거 · 120ms hud-poll 즉시 중단 · 5초 자동 hud 요청 차단(미니↔hud 경합 차단) */
+    try{ document.body.classList.remove('hud-on'); }catch(e){}
+    try{ document.body.classList.remove('hud-native'); }catch(e){}
+    try{ document.body.classList.remove('hud-panel'); }catch(e){}
+    try{ document.documentElement.classList.remove('hud-on'); }catch(e){}
+    stopNativePoll();
+    blockAutoHud(5000);
     try{ leaveHudLocal(); }catch(e){}
     prevMode = 'mini';
     setTimeout(function(){
@@ -1099,6 +1122,8 @@
     }, 150);
   }
   function leaveHudLocal(){
+    /* v2266 — 가장 먼저: hud-on · hud-native · hud-panel 제거 + pollHudNative 120ms 폴 즉시 clearInterval + 5초 자동 hud 차단 */
+    dropHudNow();
     cancelHudWork();
     on = false;
     tempOn = false;
@@ -1123,6 +1148,13 @@
     }, 80);
   }
   function nativeRestore(){
+    /* v2266 — restore 액션: 가장 먼저 HUD 클래스 3종 제거 · 120ms 폴 즉시 중단 · 5초 자동 hud 요청 차단 */
+    try{ document.body.classList.remove('hud-on'); }catch(e){}
+    try{ document.body.classList.remove('hud-native'); }catch(e){}
+    try{ document.body.classList.remove('hud-panel'); }catch(e){}
+    try{ document.documentElement.classList.remove('hud-on'); }catch(e){}
+    stopNativePoll();
+    blockAutoHud(5000);
     leaveHudLocal();
     prevMode = 'mini';
   }
@@ -1130,9 +1162,12 @@
   /* ── 런처에 창 모드 전환 요청
         hud → 창 안쪽 설정 폭 × 높이(v2235 height: 결과 패널이면 220·420, 슬림바면 32)
         full·mini → 그 모드의 원래 크기 ── */
-  function askLauncher(mode, h, calib, tbAdj){
+  function askLauncher(mode, h, calib, tbAdj, force){
     return new Promise(function(resolve){
       if(!window.fetch){ resolve(null); return; }
+      /* v2266 — 전환 직후 5초간 자동 hud 요청 금지(명시적 사용자 요청 force 만 통과) — 미니↔hud 경합 차단 */
+      if(mode === 'hud' && !force && autoHudBlocked()){ resolve(null); return; }
+      if(mode === 'hud' && force) suppressAutoHudUntil = 0;
       /* v2243 — 한 번에 한 요청만: 아직 응답을 기다리는 지난 창 요청은 즉시 끊습니다(마지막 것이 이깁니다) */
       if(modeCtrl){ try{ modeCtrl.abort(); }catch(e){} modeCtrl = null; }
       var gen = hudGen;
@@ -1143,6 +1178,7 @@
       var hdr = window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' })
                                      : { 'Content-Type': 'application/json' };
       var body = { mode: mode };
+      if(mode === 'hud' && force) body.force = true;   /* v2266 — 사용자가 직접 누른 [▬ 슬림바] 명시적 요청 */
       var wantH = 0;
       if(mode === 'hud'){
         /* v2237 — 설정 기본값이 아니라 '내가 마지막으로 맞춰 둔 폭'. 런처가 받는 범위(420~1600)로만 보냅니다 */
@@ -1232,19 +1268,19 @@
      v2240 — 런처 버전을 먼저 확인합니다. 옛 런처(v109 이하)는 Edge 타이틀바를 잘라내지 못해
      '타이틀바만 남은 32px 창'이 되고, 그 상태에서는 바의 단추도 누를 수 없어 되돌리기 어렵습니다.
      그래서 그때는 창을 줄이지 않고 안내만 합니다(위젯이 없으면 — 폰·브라우저 — 그대로 켭니다). ── */
-  function enter(keepPrev){
+  function enter(keepPrev, force){
     if(on || entering) return;
     /* v2243 — 새 세대: 지난 되맞춤·대기 중 요청·이어 열기 타이머를 모두 취소합니다 */
     var gen = cancelHudWork();
     entering = true;
     /* v2247 — 캐시가 '미연결(!ok)'이면 방금 뜬 런처를 놓치지 않게 수동 클릭 때 한 번 더 확인합니다.
        정상(v110+) 캐시는 그대로(10분) 써서 렉이 늘지 않게 합니다. */
-    var force = !!(LAUNCH.checked && !LAUNCH.ok);
-    probeLauncher(force).then(function(L){
+    var probeForce = !!(LAUNCH.checked && !LAUNCH.ok);
+    probeLauncher(probeForce).then(function(L){
       if(gen !== hudGen) return;       /* 확인하는 사이 껐다 켰다 했으면 이 요청은 버립니다 */
       entering = false;
       if(L.ok && ((parseInt(L.ver, 10) || 0) < LVER_MIN)){ oldLauncherBlock(L.ver || 0); return; }
-      doEnter(keepPrev, gen);
+      doEnter(keepPrev, gen, force);
     });
   }
 
@@ -1275,6 +1311,7 @@
   function syncLauncherHud(force){
     if(!isOn()) return Promise.resolve(false);
     if(!window.fetch) return Promise.resolve(false);
+    if(autoHudBlocked()) return Promise.resolve(false);   /* v2266 — 전환 직후 5초 자동 hud 요청 금지 */
     if(hudSyncP) return hudSyncP;   /* 이미 보내는 중 — 그 응답을 기다립니다(중복 전송 0) */
     var now = Date.now();
     if(!force && hudSyncAt && (now - hudSyncAt) < 1500) return Promise.resolve(false);
@@ -1339,6 +1376,7 @@
      (런처 업데이트 재시작·외부 복원으로 창만 미니 크기 376×572 로 커진 경우) */
   function hudGuardCheck(){
     if(!isOn() || tempOn || dropOn) return;
+    if(autoHudBlocked()) return;            /* v2266 — 전환 직후 5초간 '혼자 커짐' 감시의 hud 요청 금지 */
     if(shrinkBusy) return;
     if(Date.now() - lastHudAskAt < 1200) return;
     var ih = Math.round(window.innerHeight || 0);
@@ -1391,7 +1429,7 @@
     lastOldVer = ver;
   }
 
-  function doEnter(keepPrev, gen){
+  function doEnter(keepPrev, gen, force){
     if(on) return;
     if(gen !== undefined && gen !== hudGen) return;
     busy = true;
@@ -1410,7 +1448,7 @@
     if(btnRestore){ try{ btnRestore.focus({ preventScroll: true }); }catch(e){} }
     var g = (gen === undefined) ? hudGen : gen;
     /* v2243 — [📌] 항상 위는 이 요청(topMost)에 함께 실려 한 번에 끝납니다 */
-    askLauncher('hud', H_BAR).then(function(j){
+    askLauncher('hud', H_BAR, undefined, undefined, !!force).then(function(j){
       if(g !== hudGen) return;
       busy = false;
       /* v2263 — 런처 v129 네이티브 슬림바(HudBarForm) — 웹 #hudBar 숨김 · 아래 Edge 패널만 · hud-poll 시작 */
@@ -1439,6 +1477,7 @@
     verifyT = setTimeout(function(){
       verifyT = 0;
       if(gen !== hudGen || !isOn()) return;
+      if(autoHudBlocked()) return;           /* v2266 — 전환 직후 5초간 자동 hud 금지 */
       if(dropOn) return;                    /* 결과 패널·퀵뷰가 열렸으면 그 높이가 정답입니다 */
       if(!document.body.classList.contains('hud-on')){
         try{ document.body.classList.add('hud-on'); }catch(e){}
@@ -1486,10 +1525,12 @@
   function calibChrome(gen, tries){
     if(gen === undefined) gen = hudGen;
     tries = tries || 0;
+    if(autoHudBlocked()) return;          /* v2266 — 전환 직후 5초간 자동 hud 금지 */
     if(chromeT){ clearTimeout(chromeT); chromeT = 0; }
     chromeT = setTimeout(function(){
       chromeT = 0;
       if(gen !== hudGen || !isOn()) return;
+      if(autoHudBlocked()) return;
       /* 런처 v118 부터 calib 을 이해합니다 — 옛 런처·브라우저에는 보내지 않습니다(錬된 요청 방지) */
       if(!(LAUNCH.checked && LAUNCH.ok && (parseInt(LAUNCH.ver, 10) || 0) >= RS_MIN_VER)) return;
       var ih = Math.round(window.innerHeight || 0);
@@ -1525,6 +1566,7 @@
     if(gen === undefined) gen = hudGen;
     setTimeout(function(){
       if(gen !== hudGen || !isOn() || dropOn) return;
+      if(autoHudBlocked()) return;          /* v2266 — 전환 직후 5초간 자동 hud 금지 */
       var ih = Math.round(window.innerHeight || 0);
       if(!ih) return;
       var need = H_BAR - ih;
@@ -1666,7 +1708,7 @@
     document.body.classList.remove('hud-temp');
     if(dropOn) closeDrop(false);
     var g = hudGen;
-    setTimeout(function(){ if(g !== hudGen) return; enter(true); }, 80);
+    setTimeout(function(){ if(g !== hudGen) return; enter(true, true); }, 80);
     return true;
   }
 
@@ -3168,7 +3210,8 @@
 
   toggle.addEventListener('click', function(e){
     e.preventDefault();
-    if(on || tempOn) exit(); else enter();
+    /* v2266 — 사용자가 직접 누른 [▬ 슬림바] — 전환 직후 3초 잠금도 force:true 로 통과합니다. */
+    if(on || tempOn) exit(); else enter(false, true);
   });
 
   /* ══════════ v2254 — 🧮 인라인 계산기 키보드 입력 ══════════
@@ -3951,7 +3994,8 @@
       active: (function(){ try{ return document.activeElement ? document.activeElement.id : ''; }catch(e){ return ''; } })() }; },
     /* v2263 — 네이티브 슬림바(HudBarForm) 확인·검증용 */
     native: function(){ return { on: nativeOn, poll: !!nativePollT, cls: document.body.className,
-      timerAt: nativeTimerAt, panelPosted: lastPanelPosted, syncPosted: lastSyncPosted }; },
+      timerAt: nativeTimerAt, panelPosted: lastPanelPosted, syncPosted: lastSyncPosted,
+      suppressUntil: suppressAutoHudUntil, suppressed: autoHudBlocked() }; },
     nativeAction: handleNativeAction,
     panelSync: syncFromLauncher,
     usimHome: openUsimHomeDrop,
