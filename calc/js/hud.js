@@ -145,6 +145,21 @@
      ④ 극효율 정렬 — 검색창은 남는 가로 공간을 flex:1 로 다 채우고(최소 240px), 32px 한 줄에서
         단추·여백·높이를 같은 기준(22px 칩 · 8px 둥근모서리)으로 맞췄습니다. 단 1줄(nowrap) 고정.
      ⑤ 결과 패널을 Esc 로 닫으면 언제나 바의 찾기 칸에 커서가 남습니다 — 바로 다음 모델명을 칩니다.
+   ── v2254 · 런처 v120 — 26px 초슬림 · 폭 840 · 계산기·주차 인라인 · 이동 손잡이
+     ① 승규 님 12-18 `[#63419] 사이즈 보이지? 주차정도 선에서 폭 맞춰줘`: 기본 폭 1100 → **840**
+        (min(840, max(720, 화면폭−40)) · 상한 1600 그대로). 저장값이 950 초과이거나 700 미만이면
+        한 번만 840 으로 맞춥니다(wm840 표식). 그 뒤 손잡이로 늘리거나 줄이면 그 값을 지킵니다.
+     ② `[#63419] 위아래폭이 너무 큰데 … 더 작게` — 바 자체를 32px → **26px** 로 줄이고(단추·칩 20px,
+        글자·아이콘 한 단계 작게), 슬림바를 켤 때 #hudBar 의 실제 자리와 높이(barTop·barH)를 함께
+        보내 런처(v120)가 **딱 그 띠만** 남기게 합니다 — 바 위·아래의 빈 창 여백 0px(아래 2px 안전).
+     ③ `[#63419] 주차나 계산기 등 누르면 아예 창이 새로 열리는 느낌` — 🧮 계산기 · 🅿 주차 도
+        ⚡퀵뷰·🔍검색·📝메모·예상수리비와 똑같이 **바 아래 #hudDrop 인라인 패널**로 바꿨습니다.
+        · 🧮 계산기(320px): 숫자·연산 단추 + 키보드 입력(0-9 · + - * / . ( ) · Enter · Backspace) +
+          [📋 결과 복사] + 지금 타이머 상태.
+        · 🅿 주차(360px): 4자리 차량번호 조회 → 입차 차량 · 할인 상품 · 매수 · [할인 적용]까지
+          창 전환 없이 이 자리에서(parking.js 의 window.__parkQuick).
+     ④ `[#63435] 드래그해서 잡고 움직일곳이 애매해` — 바 맨 왼쪽에 `⋮⋮` 이동 손잡이(점 6개 · grab/
+        grabbing · title `여기를 끌어 슬림바 이동`)를 두고, 예전처럼 빈 곳 어디를 잡아도 그대로 끌립니다.
 */
 (function(){
   var bar = document.getElementById('hudBar');
@@ -164,14 +179,15 @@
      [📌] 는 '런처를 올리면 쓸 수 있다'는 안내만 합니다(바 자체는 그대로 동작합니다). */
   var TOP_MIN   = 111;
   var MINI_MAX_W = 440;                   /* 이보다 좁았으면 원복도 미니창으로 */
-  var W_MIN = 520, W_MAX = 1600, W_DEF = 1100;   /* v2252 — 기본 1100 · 상한 1600(런처 v118 과 같은 값) */
+  /* v2254 — 기본 폭 1100 → 840(승규 님 `주차정도 선에서 폭 맞춰줘`) · 상한 1600 그대로 */
+  var W_MIN = 520, W_MAX = 1600, W_DEF = 840;
   var UW_MIN = 320, UW_MAX = 1600;             /* v2237 — 사용자가 마지막으로 맞춰 둔 바 폭 범위(재는 값) */
-  /* v2252 — 기본 폭은 화면을 보고 정합니다: 1100 을 넘지 않게, 좁은 화면에서는 820 까지 줄입니다. */
+  /* v2254 — 기본 폭은 화면을 보고 정합니다: 840 을 넘지 않게, 좁은 화면에서는 720 까지 줄입니다. */
   function defWidth(){
     var aw = 0;
     try{ aw = Math.round(Number(window.screen && window.screen.availWidth) || 0); }catch(e){ aw = 0; }
     if(!aw) aw = 1280;
-    return Math.round(Math.min(W_DEF, Math.max(820, aw - 40)));
+    return Math.round(Math.min(W_DEF, Math.max(720, aw - 40)));
   }
   W_DEF = defWidth();
 
@@ -189,9 +205,10 @@
     { id: 'usimcode', em: '📱',  tx: '유심',   name: '📱 09 유심 각인' }
   ];
   var BTN_BY = {};
-  /* v2241 — 폭 기본값 세대 표식. 1 = 700 시절, 2 = 820 시절, 3 = 960 시절(지금) */
+  /* v2241 — 폭 기본값 세대 표식. 1 = 700 시절, 2 = 820 시절, 3 = 960 시절 */
   var CFG_WV = 3;
-  var DEF = { showDl: false, showMemo: false, timer: true, btns: ['qv', 'gs', 'memo'], width: W_DEF, userW: 0, start: false, top: true, wv: CFG_WV };
+  /* v2254 — wm840: '1100 시절' 저장값을 한 번 840 으로 맞췄다는 표식(그 뒤에는 사용자가 고른 폭을 그대로) */
+  var DEF = { showDl: false, showMemo: false, timer: true, btns: ['qv', 'gs', 'memo'], width: W_DEF, userW: 0, start: false, top: true, wv: CFG_WV, wm: true, wm840: true };
   /* 단추 id — data-hb 값과 마크업 id 의 짝 (BTN_BY 는 설정을 읽기 전에 먼저 채웁니다) */
   var DOM_ID = {
     qv: 'hbQv', gs: 'hbGs', memo: 'hbMemoBtn', calc: 'hbCalc', timer: 'hbTimer',
@@ -233,9 +250,11 @@
   /* v2235 — 결과 패널 상태. dropOn 이면 바 아래에 #hudDrop 이 열려 있고 창은 아래로 늘어나 있습니다. */
   var dropOn = false, dropKind = '', dropCode = '', dropCap = '', dropRaw = '';
   var dropBase = 0, dropCp = 0, dropH = 0;
-  var H_BAR = 32, H_DROP_REPAIR = 420, H_DROP_USIM = 220;
+  var H_BAR = 26, H_DROP_REPAIR = 420, H_DROP_USIM = 220;
   /* v2241 — 퀵뷰·통합검색·메모도 같은 패널을 펼칩니다(아래로만 460px). */
   var H_DROP_PANE = 460;
+  /* v2254 — 🧮 계산기(320) · 🅿 주차(360) 인라인 패널 */
+  var H_DROP_CALC = 320, H_DROP_PARK = 360;
   var CFG = readCfg();
   /* v2237 — 사용자가 마지막으로 맞춰 둔 슬림바 안쪽 폭(CSS px). 설정값(CFG.width)과 따로 기억합니다.
      · 창 폭이 바뀌면(런처가 줄이거나 사용자가 맞추면) resize 에서 잼니다.
@@ -283,7 +302,9 @@
       wv: num(o.wv, 0, 99),
       /* v2252 — 1050 미만 폭을 1100 으로 '한 번' 올렸는지(wMigrated1100). 플래그가 서면
          사용자가 그 뒤에 직접 줄인 폭은 그대로 존중합니다. */
-      wm: (o.wm === true)
+      wm: (o.wm === true),
+      /* v2254 — 840 세대 표식. 저장값이 950 초과이거나 700 미만이면 한 번 840 으로 맞춥니다. */
+      wm840: (o.wm840 === true)
     };
     if(!isFinite(c.width)) c.width = W_DEF;
     if(!isFinite(c.userW)) c.userW = 0;
@@ -319,17 +340,22 @@
        폭 더 키우라고`. 예전에 585 처럼 좁혀 둔 저장값이 남아 있으면 960 으로 올려도 계속 좁게 떴습니다.
        → '1050 미만' 이면 한 번만 1100 으로 올리고 wm 표식을 세웁니다. 그 뒤에 일부러 줄인 폭은
        (wm 이 서 있어) 건드리지 않습니다. */
-    if(raw && typeof raw === 'object' && !c.wm){
-      var bumped = false;
-      if(isFinite(c.width) && c.width < 1050){ c.width = W_DEF; bumped = true; }
-      if(isFinite(c.userW) && c.userW > 0 && c.userW < 1050){ c.userW = W_DEF; bumped = true; }
-      c.wm = true;
+    /* v2254 — 기본 폭이 1100 → 840 으로 다시 좁아졌습니다(승규 님 `[#63419] 주차정도 선에서 폭 맞춰줘`).
+       · 1100 세대 저장값(950 초과)과 옛 좁은 값(700 미만)은 **한 번만** 840 으로 맞춥니다(wm840).
+       · 700~950 사이에서 손으로 맞춰 둔 폭은 그 선택을 그대로 지킵니다.
+       · wm840 이 선 뒤에 일부러 늘리거나 줄인 폭은 두 번 다시 건드리지 않습니다. */
+    if(raw && typeof raw === 'object' && !c.wm840){
+      var b84 = false;
+      if(isFinite(c.width) && (c.width > 950 || c.width < 700)){ c.width = W_DEF; b84 = true; }
+      if(isFinite(c.userW) && c.userW > 0 && (c.userW > 950 || c.userW < 700)){ c.userW = W_DEF; b84 = true; }
+      c.wm840 = true;
       try{ localStorage.setItem(CFG_KEY, JSON.stringify(c)); }catch(e){}
-      if(bumped && window.console && console.info){
-        console.info('[hud] 슬림바 폭을 1100px 로 한 번 넓혔습니다(예전 저장값이 1050 미만)');
+      if(b84 && window.console && console.info){
+        console.info('[hud] 슬림바 폭을 840px 로 한 번 맞췄습니다(1100 세대 저장값)');
       }
     }
     c.wm = true;
+    c.wm840 = true;
     c.wv = CFG_WV;
     return c;
   }
@@ -398,18 +424,25 @@
     bar.classList.remove('hb-narrow');
     bar.classList.remove('hb-tight');
     var w = isOn() ? Math.round(bar.getBoundingClientRect().width || 0) : hudWidth();
-    /* v2252 — 이름표를 접는 기준을 680 → 900 으로 올렸습니다. 680~900 사이에서도 단추 이름표·발송 글자까지
-       다 켜면 한 줄에 안 들어가 '발송(' 처럼 단어 중간에서 잘렸습니다(승규 님 `두줄로 처키우지말고`). */
-    if(!w || w < 900) bar.classList.add('hb-compact');
-    if(!w || w < 560) bar.classList.add('hb-narrow');
+    /* v2254 — 이름표를 접는 기준을 900 → 720 으로 내렸습니다. 기본 폭이 840 으로 좁아졌지만
+       6단추(퀵뷰·검색·메모·계산기·주차·유심)까지 올려도 840 한 줄에 이름표가 다 들어갑니다.
+       정말 넘칠 때만(아래 scrollWidth 검사) 아이콘만 남깁니다. */
+    if(!w || w < 720) bar.classList.add('hb-compact');
+    if(!w || w < 600) bar.classList.add('hb-narrow');
     /* v2252 — 좁은 바에서는 검색창 최소 폭을 줄여 오른쪽 단추가 밀리지 않게(app.css) */
-    if(!w || w < 900) bar.classList.add('hb-tight');
+    if(!w || w < 860) bar.classList.add('hb-tight');
     /* 실제로 넘치면 더 접습니다 — [⚙]·[⤢ 원복]은 언제나 보이게 */
     if(isOn()){
       var bw = bar.clientWidth || 0;
-      if(bw && bar.scrollWidth > bw + 1){
+      var bts = elBtns || byId('hbBtns');
+      function spill(){
+        if(bw && bar.scrollWidth > bw + 1) return true;
+        try{ if(bts && bts.scrollWidth > bts.clientWidth + 1) return true; }catch(e){}
+        return false;
+      }
+      if(spill()){
         bar.classList.add('hb-compact');
-        if(bar.scrollWidth > bw + 1) bar.classList.add('hb-narrow');
+        if(spill()) bar.classList.add('hb-narrow');
       }
     }
   }
@@ -475,6 +508,7 @@
     if(CFG.showDl) parts.push(paintDl());
     if(CFG.showMemo) parts.push(paintMemo());
     paintTm();
+    paintCalcTm();
     var tl = tmLabel();
     if(tl) parts.push(tl);
     bar.setAttribute('aria-label', '똑똑수첩 초슬림 한 줄 바' + (parts.length ? ' · ' + parts.join(' · ') : ''));
@@ -553,12 +587,24 @@
     }
   }
   function tmStop(){ if(tmTick){ clearInterval(tmTick); tmTick = 0; } }
+  /* v2254 — 계산기 패널 아래에 지금 타이머 상태를 같이 보여 줍니다 */
+  function paintCalcTm(){
+    if(!dropOn || dropKind !== 'calc') return;
+    var el = document.getElementById('hdCalcTm');
+    if(!el) return;
+    var tl = (CFG.timer && TMR.state !== 'idle')
+      ? ('⏳ ' + (TMR.state === 'done' ? '완료 00:00'
+          : tmrTxt(tmrLeft()) + (TMR.state === 'pause' ? ' 일시정지' : ' 남음')))
+      : '키보드로도 칩니다 · Enter = · Esc 닫기';
+    el.textContent = tl;
+  }
   function tmRun(){
     tmStop();
     tmTick = setInterval(function(){
       if(TMR.state !== 'run'){ tmStop(); return; }
       if(tmrLeft() <= 0){ finishTm(); return; }
       if(elTmT) elTmT.textContent = tmrTxt(tmrLeft());
+      paintCalcTm();
     }, 250);
   }
   function finishTm(){
@@ -627,6 +673,13 @@
         body.outerH = Math.round(window.outerHeight || 0);
         body.dpr = Math.round((window.devicePixelRatio || 1) * 100) / 100;
         if(calib) body.calib = 1;      /* 높이 되맞춤 요청(한 번만) */
+        /* v2254 — 바(#hudBar)의 실제 자리·높이를 함께 보냅니다. 런처(v120)는 클라이언트 위에서
+           `Edge 타이틀바 + barTop` 만큼 잘라내고 딱 `barH`(+아래 2px 안전)만 남깁니다 —
+           슬림바 위·아래에 빈 창 여백이 남지 않습니다(승규 님 `위아래폭이 너무 큰데…`). */
+        var br = null;
+        try{ br = bar ? bar.getBoundingClientRect() : null; }catch(e){ br = null; }
+        body.barTop = br ? Math.max(0, Math.round(br.top)) : 0;
+        body.barH = br ? Math.max(0, Math.round(br.height)) : H_BAR;
         /* v2252 — 창이 목표보다 짧게 나왔을 때(런처가 '테두리'를 outer 에 안 넣는 PC) 딱 한 번
            '자를 양(tb)을 이만큼 더 내려라'를 함께 보냅니다. */
         if(tbAdj) body.tbAdj = Math.round(tbAdj);
@@ -797,6 +850,10 @@
   /* v2252 — 런처 v118 이상인가(calib·/win/resize 를 이해하는 판) */
   function launcher118(){
     return !!(LAUNCH.checked && LAUNCH.ok && (parseInt(LAUNCH.ver, 10) || 0) >= 118);
+  }
+  /* v2254 — 런처 v120 이상인가(barTop·barH 로 '바 띠'만 정확히 남기는 판) */
+  function launcher120(){
+    return !!(LAUNCH.checked && LAUNCH.ok && (parseInt(LAUNCH.ver, 10) || 0) >= 120);
   }
 
   /* ══════════ v2252 — Edge 자체 타이틀바 두께(calib) ══════════
@@ -986,16 +1043,18 @@
     qv:       function(){ openQuickViewDrop(); },
     gs:       function(){ openSearchDrop(''); },
     memo:     function(){ openMemoDrop(); },
-    calc:     function(){ goTab('calc'); },
+    /* v2254 — 계산기 · 주차도 창을 펼치지 않고 바 아래 #hudDrop 안에서 */
+    calc:     function(){ openCalcDrop(); },
     timer:    function(){ goTab('calc'); setTimeout(function(){ clickSel('.ctab[data-csub=timer]'); }, 70); },
     repair:   function(){ goTab('repair'); },
     sch:      function(){ goTab('sch'); },
     info:     function(){ goTab('info'); },
-    park:     function(){ goTab('park'); },
+    park:     function(){ openParkDrop(); },
     usimcode: function(){ goTab('usimcode'); }
   };
-  /* v2241 — pane = true 면 창을 펼치지 않고 아래 패널로(퀵뷰·검색·메모) */
-  var PANE_BTNS = { qv: 1, gs: 1, memo: 1 };
+  /* v2241 — pane = true 면 창을 펼치지 않고 아래 패널로(퀵뷰·검색·메모)
+     v2254 — 계산기 · 주차도 같은 패널입니다. */
+  var PANE_BTNS = { qv: 1, gs: 1, memo: 1, calc: 1, park: 1 };
   function wireBtn(id, fn, pane){
     var b = byId(id);
     if(!b) return;
@@ -1218,16 +1277,21 @@
     dropKind = kind || dropKind;
     if(dropKind === 'repair') dropH = H_DROP_REPAIR;
     else if(dropKind === 'usim') dropH = H_DROP_USIM;
+    else if(dropKind === 'calc') dropH = H_DROP_CALC;      /* v2254 — 🧮 계산기 320px */
+    else if(dropKind === 'park') dropH = H_DROP_PARK;      /* v2254 — 🅿 주차 360px */
     else dropH = H_DROP_PANE;      /* v2241 — 퀵뷰 · 통합검색 · 메모 */
     /* v2241 — 아래 패널 안에서 쓰는 화면은 단추 줄을 내용 바로 밑에 붙입니다(허여 빈 공간 방지) */
-    try{ drop.classList.toggle('hd-pane', (dropKind === 'qv' || dropKind === 'search' || dropKind === 'memo')); }catch(e){}
+    /* v2254 — 계산기·주차도 같은 결(text-align start · 아래 붙임)입니다. */
+    try{ drop.classList.toggle('hd-pane', (dropKind === 'qv' || dropKind === 'search' || dropKind === 'memo' ||
+         dropKind === 'calc' || dropKind === 'park')); }catch(e){}
+    try{ drop.classList.toggle('hd-calc-on', dropKind === 'calc'); }catch(e){}   /* v2254 — 키보드 입력 받기 */
     dropOn = true;
     document.body.classList.add('hud-open');
     if(drop){ drop.setAttribute('aria-hidden', 'false'); try{ drop.scrollTop = 0; }catch(e){} }
     /* v2244 — 패널 안 입력칸에 커서를 넣습니다. 그리는 순간(#hudDrop 이 아직 숨은 상태)에
        넣으면 display:none 이라 무시되므로, 패널이 화면에 붙은 뒤 여기서 넣습니다.
        (검색 패널이 열리면 바로 이어 칠 수 있고, 그 상태에서 Esc 도 그대로 32px 로 돌아갑니다) */
-    var firstIn = { qv: 'hdQvQ', search: 'hdGsQ', memo: 'hdMemoTx' }[dropKind];
+    var firstIn = { qv: 'hdQvQ', search: 'hdGsQ', memo: 'hdMemoTx', park: 'hdPkPlate' }[dropKind];
     if(firstIn){
       var f = document.getElementById(firstIn);
       if(f){
@@ -1243,6 +1307,7 @@
     if(!dropOn) return false;
     dropOn = false;
     document.body.classList.remove('hud-open');
+    try{ if(drop) drop.classList.remove('hd-calc-on'); }catch(e){}   /* v2254 — 계산기 키보드 입력 끄기 */
     if(drop){
       /* v2244 — 패널 안 입력칸(#hdGsQ · #hdQvQ · 메모)에 커서가 있던 채로 닫으면
          사라진 칸이 커서를 쥐고 있어 이어 치는 글자가 어디에도 안 들어갑니다.
@@ -1514,6 +1579,311 @@
     showDrop('memo');
     return true;
   }
+
+  /* ══════════════════ v2254 · 🧮 인라인 계산기 (바 아래 320px) ══════════════════
+     승규 님 12-18 `[#63419] 계산기 등 누르면 아예 창이 새로 열리는 느낌인데 … 수리비처럼 다 똑같이`.
+     · 창을 펼치지 않습니다 — 바는 26px 그대로, 아래 #hudDrop 만 320px 로 열렸다가 Esc 로 닫힙니다.
+     · 숫자·연산 단추 + 키보드(0-9 · + - * / . ( ) · Enter = · Backspace) + [📋 결과 복사].
+     · 사칙연산·괄호·퍼센트를 직접 계산합니다(eval 없음 — 이 파일 안 작은 파서).
+     · 맨 아래에 지금 타이머 상태를 같이 보여 줍니다. */
+  var CALC = { src: '', last: '', eq: false, err: '' };
+
+  function calcEval(src){
+    var s = String(src || '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/\s+/g, '');
+    if(!s) return null;
+    var i = 0;
+    function bad(){ throw new Error('syntax'); }
+    function expr(){
+      var v = term(), t;
+      while(i < s.length && (s.charAt(i) === '+' || s.charAt(i) === '-')){ t = s.charAt(i++); var r = term(); v = (t === '+') ? v + r : v - r; }
+      return v;
+    }
+    function term(){
+      var v = unary(), t;
+      while(i < s.length && (s.charAt(i) === '*' || s.charAt(i) === '/')){
+        t = s.charAt(i++); var r = unary();
+        if(t === '/' && r === 0) throw new Error('div0');
+        v = (t === '*') ? v * r : v / r;
+      }
+      return v;
+    }
+    function unary(){
+      var sign = 1;
+      while(i < s.length && (s.charAt(i) === '-' || s.charAt(i) === '+')){ if(s.charAt(i) === '-') sign = -sign; i++; }
+      return sign * atom();
+    }
+    function atom(){
+      var c = s.charAt(i);
+      if(c === '('){ i++; var v = expr(); if(s.charAt(i) !== ')') bad(); i++; return v; }
+      var st = i;
+      while(i < s.length && /[0-9.]/.test(s.charAt(i))) i++;
+      if(st === i) bad();
+      var n = parseFloat(s.slice(st, i));
+      if(!isFinite(n)) bad();
+      if(s.charAt(i) === '%'){ i++; n = n / 100; }
+      return n;
+    }
+    var v = expr();
+    if(i !== s.length) bad();
+    if(!isFinite(v)) throw new Error('err');
+    return v;
+  }
+  function calcFmt(n){
+    if(n === null || n === undefined || !isFinite(n)) return '';
+    var r = Math.round(n * 1e10) / 1e10;
+    var s = String(r);
+    if(s.indexOf('e') >= 0) return s;
+    var neg = s.charAt(0) === '-';
+    if(neg) s = s.slice(1);
+    var p = s.split('.');
+    p[0] = (p[0] || '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + p.join('.');
+  }
+  function calcShow(txt){
+    return String(txt || '').replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−').replace(/\(/g, ' (').replace(/\)/g, ') ');
+  }
+  function calcValue(){
+    if(CALC.eq) return CALC.last;
+    try{ var v = calcEval(CALC.src); return (v === null) ? '' : calcFmt(v); }catch(e){ return ''; }
+  }
+  function calcPress(k){
+    k = String(k || '');
+    if(!k) return;
+    if(k === 'ac'){ CALC = { src: '', last: '', eq: false, err: '' }; }
+    else if(k === 'back'){ CALC.src = CALC.src.slice(0, -1); CALC.eq = false; CALC.err = ''; }
+    else if(k === 'eq'){
+      try{
+        var v = calcEval(CALC.src);
+        if(v === null){ renderCalc(); return; }
+        CALC.last = calcFmt(v); CALC.src = String(Math.round(v * 1e10) / 1e10); CALC.eq = true; CALC.err = '';
+      }catch(e){
+        CALC.err = (e && e.message === 'div0') ? '0 으로 나눌 수 없습니다' : '식을 확인해 주세요';
+      }
+    }
+    else if(k === 'pm'){
+      if(CALC.eq && CALC.src){ CALC.src = String(-(parseFloat(CALC.src) || 0)); CALC.last = calcFmt(parseFloat(CALC.src)); }
+      else CALC.src = CALC.src ? ('-' + CALC.src) : '-';
+    }
+    else if(/^[0-9.]$/.test(k) || k === '(' || k === ')' || k === '%'){
+      if(CALC.eq && (/^[0-9.]$/.test(k) || k === '(')){ CALC.src = ''; CALC.eq = false; }
+      else CALC.eq = false;
+      CALC.src += k; CALC.err = '';
+    }
+    else if(/^[+\-*/]$/.test(k)){
+      CALC.eq = false;
+      var lastCh = CALC.src.slice(-1);
+      if(/[+\-*/]/.test(lastCh)) CALC.src = CALC.src.slice(0, -1) + k;
+      else if(CALC.src) CALC.src += k;
+      CALC.err = '';
+    }
+    renderCalc();
+  }
+  function calcCopy(){
+    var v = (CALC.eq ? CALC.last : calcValue());
+    if(!v){ toast('복사할 결과가 없습니다 — 먼저 계산해 주세요'); return; }
+    function done(){ toast('계산 결과 ' + v + ' 를 복사했습니다'); }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = v; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); }catch(e){}
+      document.body.removeChild(ta); done();
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done, function(){ fallback(); });
+    else fallback();
+  }
+  var CALC_KEYS = [
+    ['ac', 'C', 'fn'], ['back', '⌫', 'fn'], ['%', '%', 'soft'], ['/', '÷', 'op'],
+    ['7', '7', ''], ['8', '8', ''], ['9', '9', ''], ['*', '×', 'op'],
+    ['4', '4', ''], ['5', '5', ''], ['6', '6', ''], ['-', '−', 'op'],
+    ['1', '1', ''], ['2', '2', ''], ['3', '3', ''], ['+', '+', 'op'],
+    ['pm', '±', 'soft'], ['0', '0', ''], ['.', '.', ''], ['eq', '=', 'eq']
+  ];
+  function renderCalc(){
+    if(!dropBody) return;
+    dropKind = 'calc';
+    dropCode = '';
+    if(dropName) dropName.innerHTML = '<b>계산기</b> <span class="hd-sub">· 숫자·연산 · 키보드 입력 · 결과 복사</span>';
+    var val = CALC.eq ? CALC.last : calcValue();
+    var h = '<div class="hd-calc">' +
+      '<div class="hd-calc-scr">' +
+        '<div class="hd-calc-ex" id="hdCalcEx">' + (esc(calcShow(CALC.src)) || '0') + '</div>' +
+        '<div class="hd-calc-val" id="hdCalcVal">' + (esc(val) || '0') + '</div>' +
+      '</div>' +
+      (CALC.err ? '<div class="hd-calc-err">' + esc(CALC.err) + '</div>' : '') +
+      '<div class="hd-calc-pad">';
+    for(var i = 0; i < CALC_KEYS.length; i++){
+      var k = CALC_KEYS[i];
+      h += '<button class="hd-ck' + (k[2] ? ' ' + k[2] : '') + '" type="button" data-ck="' + esc(k[0]) + '"' +
+           ' aria-label="' + esc(k[1]) + '">' + esc(k[1]) + '</button>';
+    }
+    h += '</div>';
+    var tl = (CFG.timer && TMR.state !== 'idle')
+      ? ('⏳ ' + (TMR.state === 'done' ? '완료 00:00' : tmrTxt(tmrLeft()) + (TMR.state === 'pause' ? ' 일시정지' : ' 남음')))
+      : '키보드로도 칩니다 · Enter = · Esc 닫기';
+    h += '<div class="hd-foot"><button class="hd-b hd-main" type="button" data-chd="copy">📋 결과 복사</button>' +
+         '<span class="hd-more" id="hdCalcTm">' + esc(tl) + '</span></div>' +
+      '</div>';
+    dropBody.innerHTML = h;
+    return true;
+  }
+  function openCalcDrop(){
+    if(!isOn()) return false;
+    renderCalc();
+    showDrop('calc');
+    return true;
+  }
+
+  /* ══════════════════ v2254 · 🅿 인라인 주차할인 (바 아래 360px) ══════════════════
+     승규 님 12-18 `[#63419] 주차도 수리비처럼` — 06 탭으로 넘어가지 않고 여기서:
+       ① 4자리 차량번호 → 입차 중인 차량 ② 할인 상품(남은 매수) ③ 매수 ④ [할인 적용]
+     · 실제 매장 할인권이 차감되므로 [할인 적용]은 **한 번 더** 눌러야 실행됩니다(4초 안).
+     · 로그인·설정을 아직 안 했으면 06 탭으로 가는 단추만 보여 줍니다(아이디·비밀번호는 여기서 받지 않음).
+     · 알림이·토큰 등 실제 처리는 js/parking.js 가 그대로 합니다(window.__parkQuick). */
+  var PK = { st: null, plate: '', sel: {}, cnt: {}, arm: {}, armT: 0, poll: 0, msg: '', kind: '', wait: 0 };
+
+  function pkApi(){ return window.__parkQuick || null; }
+  function pkRefresh(){ try{ PK.st = pkApi() ? pkApi().state() : null; }catch(e){ PK.st = null; } return PK.st; }
+  function pkPlate(){ return String(PK.plate || '').replace(/\D/g, '').slice(0, 4); }
+  function renderPark(){
+    if(!dropBody) return;
+    dropKind = 'park';
+    dropCode = '';
+    var S = pkRefresh() || {};
+    if(dropName) dropName.innerHTML = '<b>주차할인</b> <span class="hd-sub">· 4자리 조회 · 할인권 적용</span>';
+    var h = '';
+    if(!S || !S.config){
+      h += '<div class="hd-empty">주차 콘솔 설정을 서버에서 받아오는 중입니다 — 초대코드 인증이 끝나면 바로 쓸 수 있습니다.</div>' +
+           '<div class="hd-foot"><button class="hd-b hd-main" type="button" data-ptab="1">06 주차할인 탭에서 열기</button>' +
+           '<span class="hd-more">Esc 닫기</span></div>';
+      dropBody.innerHTML = h;
+      return true;
+    }
+    if(!S.login){
+      h += '<div class="hd-empty">06 주차할인 탭에서 한 번만 로그인해 두면, 그다음부터는 여기서 바로 조회·적용합니다.</div>' +
+           '<div class="hd-foot"><button class="hd-b hd-main" type="button" data-ptab="1">06 주차할인 탭에서 로그인</button>' +
+           '<span class="hd-more">Esc 닫기</span></div>';
+      dropBody.innerHTML = h;
+      return true;
+    }
+    h += '<div class="hd-pk-top"><span class="hd-pk-store">' + esc(S.store || '내 매장') + '</span>' +
+         (S.credit ? '<span class="hd-pk-credit">' + esc(String(S.credit).replace(/^.*?크레딧\s*/, '')) + '</span>' : '') +
+         '<button class="hd-b hd-pk-tab" type="button" data-ptab="1">06 탭</button></div>';
+    h += '<form class="hd-q" id="hdPkForm" autocomplete="off">' +
+         '<input class="hd-q-in" id="hdPkPlate" type="text" inputmode="numeric" maxlength="4" spellcheck="false"' +
+         ' placeholder="차량번호 4자리" aria-label="차량번호 4자리" value="' + esc(pkPlate()) + '">' +
+         '<button class="hd-q-b" type="button" data-pkgo="1">조회</button></form>';
+    var msg = PK.msg || S.msg || '';
+    var kind = PK.kind || S.kind || '';
+    if(msg) h += '<div class="hd-pk-msg' + (kind ? ' ' + esc(kind) : '') + '">' + esc(msg) + '</div>';
+    var vs = S.vehicles || [], ds = S.discounts || [];
+    if(!vs.length){
+      h += '<div class="hd-empty">' + (S.lastQuery ? '입차 중인 차량이 없습니다 — 번호를 다시 확인해 주세요.'
+           : '4자리 차량번호를 넣으면 입차 중인 차량과 할인권이 나옵니다.') + '</div>';
+    } else {
+      for(var vi = 0; vi < vs.length && vi < 2; vi++){
+        var v = vs[vi], vid = String(v.id);
+        if(!PK.sel[vid] && ds.length) PK.sel[vid] = String(ds[0].id);
+        if(!PK.cnt[vid]) PK.cnt[vid] = 1;
+        h += '<div class="hd-pk-v">' +
+          '<div class="hd-pk-vh"><b>' + esc(v.plate) + '</b><span class="hd-pk-tag">' + esc(v.type) + '</span>' +
+          '<span class="hd-pk-time">입차 ' + esc(v.inText) + ' · ' + esc(v.dur) + '</span></div>';
+        if(!ds.length){
+          h += '<div class="hd-tip">할인 상품을 불러오지 못했습니다 — 06 탭의 [다시 불러오기]를 눌러 주세요.</div>';
+        } else {
+          h += '<div class="hd-pk-items">';
+          for(var di = 0; di < ds.length && di < 4; di++){
+            var d = ds[di], on = String(PK.sel[vid]) === String(d.id);
+            h += '<button class="hd-pk-chip' + (on ? ' on' : '') + '" type="button" data-pki="' + esc(d.id) + '" data-pkv="' + esc(vid) + '"' +
+                 ' aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(d.name) +
+                 '<span class="u">' + esc(d.unit || '') + '</span><span class="r">' + esc(d.remain || '') + '</span></button>';
+          }
+          h += '</div>';
+          var arm = !!PK.arm[vid];
+          h += '<div class="hd-pk-go">' +
+            '<span class="hd-pk-qty"><button type="button" data-pkc="-1" data-pkv="' + esc(vid) + '" aria-label="줄이기">−</button>' +
+            '<b>' + esc(String(PK.cnt[vid] || 1)) + '</b>' +
+            '<button type="button" data-pkc="1" data-pkv="' + esc(vid) + '" aria-label="늘리기">+</button></span>' +
+            '<button class="hd-b ' + (arm ? 'hd-danger' : 'hd-main') + '" type="button" data-pkapply="1" data-pkv="' + esc(vid) + '">' +
+            (arm ? '정말 적용' : '할인 적용') + '</button>' +
+            '<span class="hd-more">' + (arm ? '한 번 더 누르면 차감됩니다' : (S.busy ? '처리 중…' : 'Esc 닫기')) + '</span></div>';
+        }
+        h += '</div>';
+      }
+    }
+    if(!msg) h += '<div class="hd-foot"><span class="hd-more">실제 매장 할인권이 차감됩니다 · Esc 로 닫기</span></div>';
+    dropBody.innerHTML = h;
+    return true;
+  }
+  function openParkDrop(){
+    if(!isOn()) return false;
+    PK.msg = ''; PK.kind = '';
+    renderPark();
+    showDrop('park');
+    /* 이미 로그인돼 있으면 할인 상품을 새로 받아 오고, 부팅 중이면 조금 기다렸다 다시 그립니다 */
+    var api = pkApi();
+    if(api){
+      try{ api.open(); }catch(e){}
+      pkWait(0);
+    }
+    return true;
+  }
+  function pkWait(n){
+    if(PK.poll){ clearTimeout(PK.poll); PK.poll = 0; }
+    PK.poll = setTimeout(function(){
+      PK.poll = 0;
+      if(!dropOn || dropKind !== 'park') return;
+      renderPark();
+      var S2 = PK.st || {};
+      if(n < 6 && !(S2.login && (S2.discounts || []).length)) pkWait(n + 1);
+      else if(n < 2) pkWait(n + 1);
+    }, 600);
+  }
+  function pkSearch(){
+    var api = pkApi();
+    if(!api) return;
+    var plate = pkPlate();
+    if(plate.length !== 4){ PK.msg = '4자리 차량번호를 넣어 주세요'; PK.kind = 'err'; renderPark(); return; }
+    PK.msg = '조회 중…'; PK.kind = '';
+    renderPark();
+    api.search(plate).then(function(n){
+      if(!dropOn || dropKind !== 'park') return;
+      PK.msg = (n ? (n + '대를 찾았습니다') : '입차 중인 차량이 없습니다'); PK.kind = n ? 'ok' : 'err';
+      renderPark();
+    }).catch(function(){});
+  }
+  function pkApply(vid){
+    var api = pkApi();
+    if(!api) return;
+    var itemId = PK.sel[vid];
+    var S2 = PK.st || {};
+    var name = '';
+    try{ var L = api.label(itemId); if(L) name = L.name + (L.unit ? '(' + L.unit + ')' : ''); }catch(e){}
+    if(!itemId){ PK.msg = '할인 상품을 먼저 고르세요'; PK.kind = 'err'; renderPark(); return; }
+    if(!PK.arm[vid]){
+      PK.arm[vid] = true;
+      PK.msg = (name || '할인') + ' ' + (PK.cnt[vid] || 1) + '매를 적용할까요? — 한 번 더 누르세요';
+      PK.kind = '';
+      renderPark();
+      if(PK.armT) clearTimeout(PK.armT);
+      PK.armT = setTimeout(function(){ PK.arm[vid] = false; PK.armT = 0; if(dropOn && dropKind === 'park') renderPark(); }, 4000);
+      return;
+    }
+    PK.arm[vid] = false;
+    if(PK.armT){ clearTimeout(PK.armT); PK.armT = 0; }
+    PK.msg = '적용 중…'; PK.kind = '';
+    renderPark();
+    api.apply(vid, itemId, PK.cnt[vid] || 1, '').then(function(x){
+      if(!dropOn || dropKind !== 'park') return;
+      PK.msg = (x && x.msg) || '할인권을 적용했습니다.'; PK.kind = 'ok';
+      PK.arm[vid] = false;
+      renderPark();
+    }).catch(function(e){
+      if(!dropOn || dropKind !== 'park') return;
+      PK.msg = (e && (e.parkMsg || e.message)) || '적용하지 못했습니다'; PK.kind = 'err';
+      renderPark();
+    });
+  }
   function openDropInTab(){
     var code = dropCode, m = code ? modelBy(code) : null;
     closeDrop(false);
@@ -1633,6 +2003,49 @@
       if(v === 'tab'){ openMemoTab(''); return; }
       v = b.getAttribute('data-mid');
       if(v != null && v !== ''){ openMemoTab(v); return; }
+      /* v2254 — 🧮 인라인 계산기 */
+      v = b.getAttribute('data-ck');
+      if(v != null && v !== ''){ calcPress(v); return; }
+      v = b.getAttribute('data-chd');
+      if(v === 'copy'){ calcCopy(); return; }
+      /* v2254 — 🅿 인라인 주차할인 */
+      v = b.getAttribute('data-ptab');
+      if(v === '1'){ tempGo(function(){ goTab('park'); }); return; }
+      v = b.getAttribute('data-pkgo');
+      if(v === '1'){ pkSearch(); return; }
+      v = b.getAttribute('data-pki');
+      if(v != null && v !== ''){
+        var pkv = b.getAttribute('data-pkv') || '';
+        if(pkv){ PK.sel[pkv] = v; PK.arm[pkv] = false; PK.msg = ''; PK.kind = ''; renderPark(); }
+        return;
+      }
+      v = b.getAttribute('data-pkc');
+      if(v != null && v !== ''){
+        var pkv2 = b.getAttribute('data-pkv') || '';
+        if(pkv2){
+          var n2 = (PK.cnt[pkv2] || 1) + (parseInt(v, 10) || 0);
+          PK.cnt[pkv2] = Math.max(1, Math.min(20, n2));
+          PK.arm[pkv2] = false;
+          renderPark();
+        }
+        return;
+      }
+      v = b.getAttribute('data-pkapply');
+      if(v === '1'){ pkApply(b.getAttribute('data-pkv') || ''); return; }
+    });
+    /* v2254 — 🅿 주차 패널의 4자리 입력(넣는 순간 조회 · Enter 조회) */
+    if(dropBody) dropBody.addEventListener('input', function(e){
+      var t = e.target;
+      if(!t || t.id !== 'hdPkPlate') return;
+      var v = String(t.value || '').replace(/\D/g, '').slice(0, 4);
+      if(v !== t.value) t.value = v;
+      PK.plate = v;
+      if(v.length === 4 && !PK.st_busy){ PK.st_busy = 1; pkSearch(); setTimeout(function(){ PK.st_busy = 0; }, 700); }
+    });
+    if(dropBody) dropBody.addEventListener('keydown', function(e){
+      var t = e.target;
+      if(!t) return;
+      if(t.id === 'hdPkPlate' && e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); pkSearch(); }
     });
   }
 
@@ -1653,6 +2066,7 @@
     if(!isOn()) return;
     var t = e.target;
     if(t && t.closest && t.closest('button')) return;   /* 단추 위 더블클릭은 그 단추 몫 */
+    if(t && t.closest && t.closest('.hb-move')) return; /* v2254 — 이동 손잡이 더블클릭은 원복이 아닙니다 */
     exit();
   });
 
@@ -2044,6 +2458,23 @@
     if(on || tempOn) exit(); else enter();
   });
 
+  /* ══════════ v2254 — 🧮 인라인 계산기 키보드 입력 ══════════
+     숫자·연산·괄호·Enter(=)·Backspace 를 그대로 받습니다. 바의 찾기 칸에 커서가 있을 때는
+     그 칸의 글자 입력을 빼앗지 않습니다(검색 중 오타 방지). */
+  window.addEventListener('keydown', function(e){
+    if(!dropOn || dropKind !== 'calc') return;
+    if(cfgOpen()) return;
+    var ae = null;
+    try{ ae = document.activeElement; }catch(err){ ae = null; }
+    if(ae && (ae.id === 'hudSearchInput' || ae.tagName === 'TEXTAREA')) return;
+    if(e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key;
+    if(k === 'Enter' || k === '='){ e.preventDefault(); calcPress('eq'); return; }
+    if(k === 'Backspace'){ e.preventDefault(); calcPress('back'); return; }
+    if(k === 'Delete' || k === 'c' || k === 'C'){ e.preventDefault(); calcPress('ac'); return; }
+    if(/^[0-9.()+\-*/%]$/.test(k)){ e.preventDefault(); calcPress(k); return; }
+  }, false);
+
   /* 머리의 [← 슬림바] — 잠깐 펼친 상태에서만 보입니다 */
   var backBtn = document.getElementById('hudBackBtn');
   if(backBtn) backBtn.addEventListener('click', function(e){ e.preventDefault(); backToBar(); });
@@ -2428,6 +2859,20 @@
   /* 창 밖에서 손을 떼도 끌기 상태가 남지 않게 (포인터 캡처가 풀리는 경우 대비) */
   window.addEventListener('pointerup', endDrag);
   window.addEventListener('pointercancel', endDrag);
+  /* v2254 — 이동 손잡이(⋮⋮)는 키보드로도 조금씩 움직입니다(방향키 10px · Shift 40px) —
+     승규 님 `[#63435] 잡고 움직일곳이 애매해` 에 대한 두 번째 길입니다. */
+  var elMove = document.getElementById('hbMove');
+  if(elMove) elMove.addEventListener('keydown', function(e){
+    var dx = 0, dy = 0;
+    if(e.key === 'ArrowLeft') dx = -10;
+    else if(e.key === 'ArrowRight') dx = 10;
+    else if(e.key === 'ArrowUp') dy = -8;
+    else if(e.key === 'ArrowDown') dy = 8;
+    else return;
+    e.preventDefault();
+    if(e.shiftKey){ dx *= 4; dy *= 4; }
+    moveBy(dx, dy);
+  });
 
   /* ══════════ v2252 — 바 오른쪽 끝을 끌어 폭 넓히기 (런처 v118 · POST /win/resize) ══════════
      승규 님 12-18 `[#63145] 오른쪽으로 폭 더 키우라고` — 설정 슬라이더를 열지 않고, 바 끝을 잡아
@@ -2637,6 +3082,16 @@
     dropQv: openQuickViewDrop,
     dropGs: openSearchDrop,
     dropMemo: openMemoDrop,
+    /* v2254 — 계산기 · 주차 인라인 패널(확인·검증용) */
+    dropCalc: openCalcDrop,
+    dropPark: openParkDrop,
+    calc: function(){ return { src: CALC.src, eq: !!CALC.eq, last: CALC.last, val: calcValue(), err: CALC.err }; },
+    calcPress: calcPress,
+    bar: function(){
+      var r = null;
+      try{ r = bar.getBoundingClientRect(); }catch(e){ r = null; }
+      return r ? { top: Math.round(r.top), h: Math.round(r.height), w: Math.round(r.width) } : null;
+    },
     topmost: function(){ return { want: topWanted(), launcher: (LAUNCH && LAUNCH.top) ? true : false, ver: LAUNCH.ver || 0 }; },
     setTop: function(on){ CFG.top = !!on; saveCfg(); paintTop(); postTopmost(CFG.top); return topWanted(); },
     dropClose: closeDrop,

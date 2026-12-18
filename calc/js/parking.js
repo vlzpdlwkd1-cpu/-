@@ -39,7 +39,8 @@
   var S = {
     id:'', pw:'', save:true, at:'', rt:'', exp:0,
     siteId:'', storeId:'', storeName:'', account:'',
-    discounts:[], vehicles:[], history:{}, raw:'', raws:null, discountErr:'', bridge:null, booted:false, busy:false
+    discounts:[], vehicles:[], history:{}, raw:'', raws:null, discountErr:'', bridge:null, booted:false, busy:false,
+    msg:'', msgKind:''   /* v2254 — 슬림바 인라인 주차 패널이 읽어 가는 마지막 안내 */
   };
 
   function $(id){ return document.getElementById(id); }
@@ -73,6 +74,8 @@
     }catch(e){}
   }
   function say(text, kind, second){
+    /* v2254 — 슬림바 인라인 주차 패널도 같은 안내를 보여 줍니다(hud.js 가 state() 로 읽어감) */
+    S.msg = text || ''; S.msgKind = kind || '';
     var el = second ? $('pkMsg2') : $('pkMsg');
     if(!el) return;
     el.textContent = text || '';
@@ -588,11 +591,12 @@
   }
 
   /* ── 조회 ─────────────────────────────────────────────────── */
+  /* v2254 — Promise 를 돌려줍니다(슬림바 인라인 주차 패널이 조회 끝난 뒤 다시 그립니다). */
   function search(){
-    if(S.busy) return;
+    if(S.busy) return Promise.resolve(false);
     var plate = ($('pkPlate').value || '').replace(/\D/g, '').slice(0, 4);
     $('pkPlate').value = plate;
-    if(plate.length !== 4){ say('4자리 차량번호를 입력해 주세요.', 'err', true); $('pkPlate').focus(); return; }
+    if(plate.length !== 4){ say('4자리 차량번호를 입력해 주세요.', 'err', true); $('pkPlate').focus(); return Promise.resolve(false); }
     S.busy = true;
     $('pkSearchBtn').disabled = true;
     say('조회 중입니다…', '', true);
@@ -600,7 +604,7 @@
     var from = new Date(); from.setHours(0,0,0,0);
     var q = '?sortBy=inTime-1&searchType=NOT_OUT&plateNumber=' + encodeURIComponent(plate) +
             '&inTimeGTE=' + from.getTime() + '&inTimeLTE=' + (from.getTime() + 86400000 - 1) + '&rows=20';
-    call('GET', P('traffic') + encodeURIComponent(S.siteId) + q, null, { timeout: 20000 })
+    return call('GET', P('traffic') + encodeURIComponent(S.siteId) + q, null, { timeout: 20000 })
       .then(function(r){
         var d = r.data || {};
         /* v97 — 실제 응답은 { meta:{count}, data:{ content:[...] } } 로 한 겹 더 감싸 옵니다.
@@ -619,7 +623,8 @@
         }
       }).catch(function(e){
         say(e && e.message && e.message.indexOf('HTTP') === 0 ? e.message : bridgeHint(e), 'err', true);
-      }).then(function(){ S.busy = false; $('pkSearchBtn').disabled = false; });
+        return false;
+      }).then(function(){ S.busy = false; $('pkSearchBtn').disabled = false; return (S.vehicles || []).length; });
   }
 
   /* ── v138 — 좁은 미니창에서도 잘리지 않는 확인 창 ──
@@ -671,6 +676,44 @@
   window.__askBox = askBox;      /* 다른 화면에서도 같은 창을 쓸 수 있게 열어 둡니다 */
 
   /* ── 할인 적용 (운영 계정의 할인권을 씁니다 — 한 번 더 확인) ── */
+  /* v2254 — 알맹이를 따로 뺐습니다: 06 탭(onApply)과 슬림바 인라인 주차 패널(window.__parkQuick.apply)
+     이 같은 길을 씁니다. 확인 창은 부르는 쪽이 띄우고, 여기서는 실제 요청만 보냅니다. */
+  function applyCore(vid, itemId, count, memo, btn){
+    var v = null;
+    S.vehicles.forEach(function(x){ if(String(x._id || x.id) === String(vid)) v = x; });
+    if(!v) return Promise.reject(new Error('적용할 차량을 다시 선택해 주세요.'));
+    var it = null;
+    S.discounts.forEach(function(x){ if(String(x.discountItemId) === String(itemId)) it = x; });
+    var L = it ? discountLabel(it) : { name:'할인' };
+    count = Math.max(1, Math.min(20, parseInt(count, 10) || 1));
+    memo = String(memo || '').slice(0, 40);
+    if(S.busy) return Promise.reject(new Error('이미 처리 중입니다 — 잠시 뒤 다시 눌러 주세요.'));
+    S.busy = true;
+    if(btn){ btn.disabled = true; btn.textContent = '적용 중…'; }
+    return call('PUT', P('use') + encodeURIComponent(S.siteId) + '/' + encodeURIComponent(itemId),
+       { inId: v._id || v.id, inOrderId: v.lastOrderId || '', applyCount: count, memo: memo })
+      .then(function(r){
+        var raw = r && r.data;
+        showRaw({ step:'use', status:r ? r.status : 0, result:pickField(raw, ['resultCd','resultCode','resultMessage','message']), data:raw });
+        var cd = String(pickField(raw, ['resultCd','resultCode']) || '');
+        var ok = !!r && (r.status === 200 || r.status === 201) && (!cd || cd.toUpperCase() === 'SUCCESS');
+        if(!ok) throw new Error(errText(r));
+        var msg = L.name + (L.unit ? '(' + L.unit + ')' : '') + ' ' + count + '매를 적용했습니다.';
+        say(msg, 'ok', true);
+        loadHistory(v);
+        loadCredit();
+        return { ok: true, msg: msg, name: L.name, count: count };
+      })
+      .catch(function(e){
+        var m = (e && e.message && e.message.indexOf('HTTP') === 0) ? e.message : bridgeHint(e);
+        say(m, 'err', true);
+        var err = new Error(m); err.parkMsg = m;
+        throw err;
+      })
+      .then(function(x){ S.busy = false; if(btn){ btn.disabled = false; btn.textContent = '할인 적용'; } return x; },
+            function(e){ S.busy = false; if(btn){ btn.disabled = false; btn.textContent = '할인 적용'; } throw e; });
+  }
+
   function onApply(btn){
     var vid = btn.getAttribute('data-vid');
     var card = btn.closest('.pk-v');
@@ -694,26 +737,7 @@
       ok: '할인 적용'
     }).then(function(yes){
       if(!yes) return;
-      if(S.busy) return;
-      S.busy = true;
-      btn.disabled = true;
-      btn.textContent = '적용 중…';
-      call('PUT', P('use') + encodeURIComponent(S.siteId) + '/' + encodeURIComponent(itemId),
-         { inId: v._id || v.id, inOrderId: v.lastOrderId || '', applyCount: count, memo: memo })
-      .then(function(r){
-        var raw = r && r.data;
-        showRaw({ step:'use', status:r ? r.status : 0, result:pickField(raw, ['resultCd','resultCode','resultMessage','message']), data:raw });
-        var cd = String(pickField(raw, ['resultCd','resultCode']) || '');
-        var ok = !!r && (r.status === 200 || r.status === 201) && (!cd || cd.toUpperCase() === 'SUCCESS');
-        if(!ok) throw new Error(errText(r));
-        say(L.name + ' ' + count + '매를 적용했습니다.', 'ok', true);
-        loadHistory(v);
-        loadCredit();
-      }).catch(function(e){
-        say(e && e.message && e.message.indexOf('HTTP') === 0 ? e.message : bridgeHint(e), 'err', true);
-      }).then(function(){
-        S.busy = false; btn.disabled = false; btn.textContent = '할인 적용';
-      });
+      applyCore(vid, itemId, count, memo, btn).catch(function(){});
     });
   }
 
@@ -832,6 +856,64 @@
     if(v.length === 4) search();
   });
   window.__pkBoot = boot;   /* 탭 전환기(show)가 이 화면으로 바꿀 때 부릅니다 */
+
+  /* ══════════ v2254 — 슬림바 인라인 주차 패널용 얇은 창구 ══════════
+     승규 님 12-18 `[#63419] 주차나 계산기 등 누르면 아예 창이 새로 열리는 느낌인데 … 다 똑같이 구현해줘`.
+     hud.js 가 [🅿 주차] 를 눌렀을 때 #hudDrop 안에서 이 화구를 불러 같은 일을 합니다(창 전환 없음).
+     · open() — 아직 부팅 전이면 부팅(토큰 자동 로그인)하고, 로그인돼 있으면 할인 상품을 새로 받아 옵니다
+     · search(plate) — 06 탭과 똑같은 4자리 조회
+     · apply(vid, itemId, count, memo) — 실제 할인권 차감(부르는 쪽이 한 번 더 확인)
+     · 아이디·리프레시 토큰은 이 기기에만 있고 서버로 나가지 않습니다. */
+  function pkVehicles(){
+    return (S.vehicles || []).map(function(v){
+      var id = String(v._id || v.id || '');
+      var t = (v.inCarType && v.inCarType !== 'GENERAL')
+        ? (v.inCarType === 'SEASON' ? '정기권' : String(v.inCarType)) : '입차중';
+      return { id: id, plate: String(v.plateNumber || v.plate || v.vehicleNumber || '-'),
+               inTime: Number(v.inTime) || 0, inText: fmtTime(v.inTime), dur: durText(v.inTime), type: t };
+    });
+  }
+  function pkDiscounts(){
+    return (S.discounts || []).map(function(it){
+      var L = discountLabel(it);
+      return { id: String(it.discountItemId), name: L.name, unit: L.unit || '',
+               price: (L.price == null ? null : Number(L.price)), remain: remainText(it) };
+    });
+  }
+  function pkCredit(){
+    var el = $('pkCredit');
+    var tx = el ? String(el.textContent || '') : '';
+    return tx.trim();
+  }
+  window.__parkQuick = {
+    state: function(){
+      return { config: !!parkCfg(), booted: !!S.booted, login: !!(S.at || S.rt),
+               saved: !!S.id, store: S.storeName || '', account: S.account || '',
+               bridge: !!S.bridge, busy: !!S.busy, lastQuery: !!S.lastQuery,
+               vehicles: pkVehicles(), discounts: pkDiscounts(),
+               msg: String(S.msg || ''), kind: String(S.msgKind || ''), credit: pkCredit() };
+    },
+    open: function(){
+      if(!parkCfg()){
+        try{ if(window.SecureData) window.SecureData.refresh(); }catch(e){}
+        return Promise.resolve(false);
+      }
+      if(!S.booted){ boot(); return Promise.resolve(false); }
+      if(!S.at && !S.rt) return Promise.resolve(false);
+      return loadDiscounts().catch(function(){}).then(function(){ return true; });
+    },
+    search: function(plate){
+      var el = $('pkPlate');
+      if(el) el.value = String(plate || '').replace(/\D/g, '').slice(0, 4);
+      return search();
+    },
+    apply: function(vid, itemId, count, memo){ return applyCore(vid, itemId, count, memo, null); },
+    label: function(itemId){
+      var it = null;
+      S.discounts.forEach(function(x){ if(String(x.discountItemId) === String(itemId)) it = x; });
+      return it ? discountLabel(it) : null;
+    }
+  };
   var tabBtn = document.querySelector('.tab[data-tab="park"]');
   if(tabBtn) tabBtn.addEventListener('click', function(){ setTimeout(boot, 30); });
   if(page.classList.contains('on')) setTimeout(boot, 60);   /* 해시로 바로 열린 경우 */
