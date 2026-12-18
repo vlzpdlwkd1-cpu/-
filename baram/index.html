@@ -199,7 +199,6 @@
     background:linear-gradient(#fffaf0,#f0e3c6);box-shadow:inset 1px 1px 2px #0002;outline:none;
   }
   .nickrow input:focus{border-color:#7a3b2a;box-shadow:inset 0 0 0 1px #c9a24a}
-  .nickrow #guildInput{flex:0 0 80px}
   .chips{display:flex;gap:4px;flex-wrap:wrap}
   .chip{
     font-family:inherit;font-size:11px;padding:5px 8px;border-radius:3px;cursor:pointer;
@@ -519,7 +518,7 @@
   .logall.undo{color:#173d5e;background:linear-gradient(#dcebfa,#c3dbf2);border-color:#8fb4d6;margin-left:auto}
   .logall.undo:hover{background:linear-gradient(#eaf4ff,#d2e6f8)}
   .logall.undo[hidden]{display:none}
-  /* v14 — 오늘의 사냥 결산 카드 버튼·미리보기 모달 */
+  /* v15 — 오늘의 사냥 결산 카드 버튼·미리보기 모달 */
   .logall.card{color:#3a2512;background:linear-gradient(#ffe8a8,#e2bd67);border-color:#c9a24a}
   .logall.card:hover{background:linear-gradient(#fff2c8,#eccd82)}
   .sheet.card-dlg{width:min(820px,96vw)}
@@ -832,7 +831,7 @@
     <div class="brand">
       <div class="crest">⚔️</div>
       <h1>체마 계산기 · 경험치 수첩<small>바람의나라 옛날 감성 계산기</small></h1>
-      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v14</span>
+      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v15</span>
       <button id="btnRefresh" class="btn sm refresh" title="새 버전을 확인해서 바로 적용"><i class="ico">🔄</i> <span class="lbl">새로고침</span></button>
     </div>
     <div class="spacer"></div>
@@ -885,7 +884,6 @@
 
       <div class="nickrow">
         <input id="nickInput" maxlength="12" placeholder="닉네임 입력 (각자)" aria-label="닉네임">
-        <input id="guildInput" maxlength="12" placeholder="길드" aria-label="길드" title="결산 카드 위쪽에 길드처럼 표시돼요">
       </div>
 
       <div class="chips" id="jobRow" role="group" aria-label="직업">
@@ -1116,7 +1114,7 @@
   </div>
 </dialog>
 
-<!-- ══════ v14 오늘의 사냥 결산 카드 미리보기 ══════ -->
+<!-- ══════ v15 오늘의 사냥 결산 카드 미리보기 ══════ -->
 <dialog id="cardDlg" aria-label="오늘의 사냥 결산 카드">
   <div class="sheet card-dlg">
     <h3>📸 오늘의 사냥 결산 카드 <button class="x" data-close aria-label="닫기">✕</button></h3>
@@ -1166,7 +1164,7 @@
 (function () {
   'use strict';
   var E = window.BaramEngine;
-  var APP_VER = 'v14';
+  var APP_VER = 'v15';
 
   var LSKEY = 'baram.chema.v1';
   var $ = function (id) { return document.getElementById(id); };
@@ -1176,12 +1174,10 @@
   function uid() { return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
 
-  var DEFAULT_GUILD = '좋은친구들';   // v14 — 프로필에 길드가 없으면 이 이름으로 시작(입력칸에서 바꿀 수 있음)
   function seedProfile() {
     return {
       id: uid(),
       nick: '',
-      guild: DEFAULT_GUILD,
       job: 'rogue',
       photo: null,
       calc: { che: 260, ma: 65, tche: 270, tma: 65, perHour: 0, perRound: 0 },
@@ -1199,7 +1195,6 @@
     var out = {
       id: p.id || uid(),
       nick: typeof p.nick === 'string' ? p.nick.slice(0, 20) : '',
-      guild: typeof p.guild === 'string' ? p.guild.slice(0, 12) : DEFAULT_GUILD,
       job: E.JOBS[p.job] ? p.job : 'rogue',
       photo: (typeof p.photo === 'string' && /^data:image\//.test(p.photo)) ? p.photo : null,
       calc: {
@@ -1295,10 +1290,10 @@
     };
   }
 
-  /* ───────── v14 오늘의 사냥 결산 카드 ───────── */
-  /* ── v14 결산 카드 — 테스트가 이 블록만 떼어 실행합니다 ──
-     카드에 들어가는 값은 길드·직업(단계)·캐릭터명, 오늘 날짜, 캐릭터 이미지,
-     그리고 '오늘 모은 경험치' 하나뿐입니다. */
+  /* ───────── v15 오늘의 사냥 결산 카드 ───────── */
+  /* ── v15 결산 카드 — 테스트가 이 블록만 떼어 실행합니다 ──
+     카드에 들어가는 값은 직업(단계)·캐릭터명, 오늘 날짜, 캐릭터 이미지,
+     그리고 '오늘 모은 경험치' 하나뿐입니다. 문파(길드)명은 넣지 않습니다(v15). */
   function cardPad2(n) { return (n < 10 ? '0' : '') + n; }
   function cardDateStr(d) {
     d = d || new Date();
@@ -1307,22 +1302,20 @@
   function cardInfo(p, c, now) {
     var stage = c.stage >= 0 ? c.job.stages[c.stage] : c.job.stages[0];
     var nick = (p.nick && p.nick.trim()) ? p.nick.trim() : '캐릭터';
-    var guild = (p.guild && p.guild.trim()) ? p.guild.trim() : '';
     var today = num(c.today);
     return {
-      guild: guild,
       stage: stage,
       nick: nick,
-      head: guild ? guild + ' · ' + stage : stage,
+      head: stage,
       name: nick,
       date: cardDateStr(now),
       today: today,
       value: today > 0 ? '+' + E.formatExp(today) : '0억'
     };
   }
-  /* v14 결산 카드 끝 */
+  /* v15 결산 카드 끝 */
 
-  /* ── v14 결산 카드 그리기 시작 ── (순수 캔버스, 외부 라이브러리 없음) */
+  /* ── v15 결산 카드 그리기 시작 ── (순수 캔버스, 외부 라이브러리 없음) */
   var CARD_W = 760, CARD_H = 420;
   var CARD_FONT = "'Noto Sans KR','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic','Segoe UI',sans-serif";
   var cardLast = null;
@@ -1425,7 +1418,7 @@
     if (!ctx) { cb(null); return; }
     drawCardBase(ctx);
 
-    /* 상단 — 길드·직업(단계) · 캐릭터명 + 우측 날짜 */
+    /* 상단 — 직업(단계) · 캐릭터명 + 우측 날짜 (문파명 없음, v15) */
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     ctx.font = '800 20px ' + CARD_FONT;
     ctx.fillStyle = '#facc15';
@@ -1531,7 +1524,7 @@
       toast('이미지 복사가 막혔어요. [💾 PNG 저장]으로 저장해 주세요.', null, true);
     });
   }
-  /* ── v14 결산 카드 그리기 끝 ── */
+  /* ── v15 결산 카드 그리기 끝 ── */
 
   /* ───────── 렌더 ───────── */
   function setVal(el, v) {
@@ -2347,7 +2340,6 @@
   function renderAll() {
     var p = P(), c = compute(p);
     if (document.activeElement !== $('nickInput')) $('nickInput').value = p.nick;
-    if (document.activeElement !== $('guildInput')) $('guildInput').value = p.guild || '';
     renderProfileSelect();
     renderChar(c);
     renderPromo(c);
@@ -2686,12 +2678,6 @@
       renderProfileSelect();
     });
 
-    // 길드 (v14 — 결산 카드 위쪽 표시)
-    $('guildInput').addEventListener('input', function (e) {
-      P().guild = e.target.value.slice(0, 12);
-      save();
-    });
-
     // 직업
     Array.prototype.forEach.call($('jobRow').children, function (b) {
       b.addEventListener('click', function () {
@@ -2924,7 +2910,7 @@
       handleImageFile(f);
     });
 
-    // v14 — 오늘의 사냥 결산 카드
+    // v15 — 오늘의 사냥 결산 카드
     $('btnCard').addEventListener('click', openSettlementCard);
     $('btnCardSave').addEventListener('click', saveSettlementCard);
     $('btnCardCopy').addEventListener('click', copySettlementCard);
