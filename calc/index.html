@@ -17,23 +17,23 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="똑똑수첩">
-<link rel="stylesheet" href="./css/app.css?v=v2266">
+<link rel="stylesheet" href="./css/app.css?v=v2267">
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
-<link rel="stylesheet" href="./css/v2.css?v=v2266">
+<link rel="stylesheet" href="./css/v2.css?v=v2267">
 
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
-<script src="./js/invite-head.js?v=v2266"></script>
+<script src="./js/invite-head.js?v=v2267"></script>
 <!-- INVITE-GATE:HEAD:END -->
 <!-- BRIDGE-TOKEN:HEAD:START — v122 · 런처가 넘긴 이번 설치의 로컬 브릿지(127.0.0.1:47391) 토큰 -->
-<script src="./js/bridge.js?v=v2266"></script>
+<script src="./js/bridge.js?v=v2267"></script>
 <!-- BRIDGE-TOKEN:HEAD:END -->
 </head>
 <body>
 
-<script src="./js/data.js?v=v2266"></script>
+<script src="./js/data.js?v=v2267"></script>
 <!-- v2211 — 알뜰폰 고객센터 36개 공용 데이터(01 계산기 배경 · 05 카드가 함께 씁니다) -->
-<script src="./js/mvno-data.js?v=v2266"></script>
+<script src="./js/mvno-data.js?v=v2267"></script>
 
 <!-- INVITE-GATE:START — 첫 화면 초대코드 잠금 (통과하면 html.iv-ok 로 숨겨집니다) -->
 <div id="inviteGate" role="dialog" aria-modal="true" aria-labelledby="ivTitle">
@@ -99,6 +99,9 @@
       <span class="hb-tm-pre" id="hbTmPre" hidden>
         <button class="hb-tm-chip" type="button" data-tm="300" title="5분 타이머 시작">5m</button>
         <button class="hb-tm-chip" type="button" data-tm="1800" title="30분 타이머 시작">30m</button>
+        <!-- v2267 — 직접 입력(분 1~180) → [시작] 또는 Enter. 네이티브 바 20m▾ 메뉴의 직접 입력과 같은 기능 -->
+        <input class="hb-tm-in" id="hbTmMin" type="number" inputmode="numeric" min="1" max="180" step="1" placeholder="분" aria-label="타이머 직접 입력 (1~180분)" title="직접 입력할 분 (1~180) — Enter 또는 [시작]">
+        <button class="hb-tm-chip hb-tm-go" type="button" id="hbTmGo" title="입력한 분으로 타이머 시작" aria-label="입력한 분으로 타이머 시작">시작</button>
         <button class="hb-tm-chip hb-tm-back" type="button" id="hbTmBack" aria-label="처음 칩으로" title="처음 칩으로">←</button>
       </span>
       <button class="hb-tm-run" type="button" id="hbTmRun" hidden aria-live="off" title="누르면 일시정지 · 다시 누르면 이어서 · 우클릭(또는 ✕)은 취소">
@@ -141,7 +144,7 @@
          · 런처 v118 의 POST /win/resize {width, height, dpr, final} 를 씁니다(끄는 동안 40ms 간격).
          · 창 왼쪽·위는 그대로라 바가 흔들리지 않고, 손을 떼면 그 폭이 '내 폭'으로 저장됩니다.
          · 브라우저·옛 런처에서는 숨깁니다(눌러도 창을 못 바꾸는 단추를 보여 주지 않음). -->
-    <button class="hb-grip" type="button" id="hbGrip" hidden aria-label="슬림바 폭 조절 — 오른쪽으로 끌면 넓어집니다" title="잡고 오른쪽으로 끌면 바가 넓어집니다 (더블클릭: 570px)" data-tip="폭 조절 — 끌기" data-tip-align="end"><span aria-hidden="true"></span></button>
+    <button class="hb-grip" type="button" id="hbGrip" hidden aria-label="슬림바 폭 조절 — 오른쪽으로 끌면 넓어집니다" title="잡고 오른쪽으로 끌면 바가 넓어집니다 (더블클릭: 940px)" data-tip="폭 조절 — 끌기" data-tip-align="end"><span aria-hidden="true"></span></button>
   </header>
   <!-- v2235 · 슬림바 결과 패널(#hudDrop) — 한 줄 바는 그대로 두고 **바로 아래에만** 펼쳐집니다.
        · 모델명(s928)을 넣고 Enter → 이 안에 그 기종의 부품별 수리비가 바로 뜹니다(창은 아래로만 늘어남).
@@ -165,7 +168,7 @@
   <div class="oldlv" id="oldLvBar" role="status" hidden>
     <span class="oldlv-badge" id="oldLvBadge">구버전</span>
     <span class="oldlv-tx">새 위젯(한 줄 슬림바·자동 업데이트)을 쓰려면 한 번만 다시 받아 실행해 주세요</span>
-    <a class="oldlv-go" id="oldLvGo" href="https://vlzpdlwkd1-cpu.github.io/-/calc/download.html?v=132" target="_blank" rel="noopener"><span aria-hidden="true">⬇</span> 바로 받기</a>
+    <a class="oldlv-go" id="oldLvGo" href="https://vlzpdlwkd1-cpu.github.io/-/calc/download.html?v=133" target="_blank" rel="noopener"><span aria-hidden="true">⬇</span> 바로 받기</a>
     <button class="oldlv-x" id="oldLvClose" type="button">닫기</button>
   </div>
   <!-- util:start — 앱 설치 · 새로고침 · 파일 저장 (다운로드용 단일 HTML 빌드에서는 이 세 단추만 빠집니다) -->
@@ -373,16 +376,16 @@
         <section class="tm-sec">
           <div class="tm-sec-h">
             <b>가로 폭</b>
-            <span class="tm-n" id="hcWv">570px</span>
+            <span class="tm-n" id="hcWv">940px</span>
             <span class="tm-hint">520 ~ 1600px · PC 창 폭도 같이 · 바 오른쪽 끝을 끌어도 됩니다</span>
           </div>
           <div class="hc-w">
-            <input type="range" id="hcW" min="520" max="1600" step="10" value="570" aria-label="슬림바 가로 폭">
+            <input type="range" id="hcW" min="520" max="1600" step="10" value="940" aria-label="슬림바 가로 폭">
             <div class="hc-presets">
               <button class="hc-pre" type="button" data-w="520">520</button>
-              <button class="hc-pre on" type="button" data-w="570">570 기본</button>
               <button class="hc-pre" type="button" data-w="650">650</button>
-              <button class="hc-pre" type="button" data-w="840">840 넓게</button>
+              <button class="hc-pre on" type="button" data-w="940">940 기본</button>
+              <button class="hc-pre" type="button" data-w="1180">1180 넓게</button>
             </div>
           </div>
         </section>
@@ -2985,8 +2988,8 @@
 
       <div class="mb-grid" id="mboGrid">
         <!-- 01 SNPS -->
-        <section class="panel mb-card mb-snps">
-          <div class="phead"><span class="no">01</span><h2>SNPS</h2><span class="side">엔지니어 25 · 서비스 25 · 재구매 50</span></div>
+        <section class="panel mb-card mb-snps" data-mbcard="snps">
+          <div class="phead"><span class="no">01</span><h2>SNPS</h2><span class="side">엔지니어 25 · 서비스 25 · 재구매 50</span><button class="mb-del" type="button" data-mbdel="snps" title="SNPS 기본 항목 숨기기" aria-label="SNPS 기본 항목 숨기기">✕</button></div>
           <div class="mb-tbl" id="mbSnps">
             <div class="mb-row head"><span class="mb-lab">구분</span><span>엔지니어</span><span>서비스</span><span>재구매</span></div>
             <div class="mb-row"><span class="mb-lab">9~10점</span>
@@ -3021,8 +3024,8 @@
         </section>
 
         <!-- 02 재서비스 -->
-        <section class="panel mb-card">
-          <div class="phead"><span class="no">02</span><h2>재서비스</h2><span class="side">목표 이하</span></div>
+        <section class="panel mb-card" data-mbcard="rej">
+          <div class="phead"><span class="no">02</span><h2>재서비스</h2><span class="side">목표 이하</span><button class="mb-del" type="button" data-mbdel="rej" title="재서비스 기본 항목 숨기기" aria-label="재서비스 기본 항목 숨기기">✕</button></div>
           <div class="mb-goal">
             <label for="mbRejTarget">목표</label>
             <input class="tgt" id="mbRejTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tRej" aria-label="재서비스 목표 비율">
@@ -3040,8 +3043,8 @@
         </section>
 
         <!-- 03 신속수리율 · 일반 -->
-        <section class="panel mb-card">
-          <div class="phead"><span class="no">03</span><h2>신속수리율 일반</h2><span class="side">목표 이상</span></div>
+        <section class="panel mb-card" data-mbcard="gen">
+          <div class="phead"><span class="no">03</span><h2>신속수리율 일반</h2><span class="side">목표 이상</span><button class="mb-del" type="button" data-mbdel="gen" title="신속수리율 일반 기본 항목 숨기기" aria-label="신속수리율 일반 기본 항목 숨기기">✕</button></div>
           <div class="mb-goal">
             <label for="mbGenTarget">목표</label>
             <input class="tgt" id="mbGenTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tGen" aria-label="신속수리율 일반 목표">
@@ -3059,8 +3062,8 @@
         </section>
 
         <!-- 04 신속수리율 · 단품 -->
-        <section class="panel mb-card">
-          <div class="phead"><span class="no">04</span><h2>신속수리율 단품</h2><span class="side">목표 이상</span></div>
+        <section class="panel mb-card" data-mbcard="sgl">
+          <div class="phead"><span class="no">04</span><h2>신속수리율 단품</h2><span class="side">목표 이상</span><button class="mb-del" type="button" data-mbdel="sgl" title="신속수리율 단품 기본 항목 숨기기" aria-label="신속수리율 단품 기본 항목 숨기기">✕</button></div>
           <div class="mb-goal">
             <label for="mbSglTarget">목표</label>
             <input class="tgt" id="mbSglTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tSgl" aria-label="신속수리율 단품 목표">
@@ -3078,8 +3081,8 @@
         </section>
 
         <!-- 05 신속수리율 · 총건 -->
-        <section class="panel mb-card">
-          <div class="phead"><span class="no">05</span><h2>신속수리율 총건</h2><span class="side">일반 + 단품</span></div>
+        <section class="panel mb-card" data-mbcard="all">
+          <div class="phead"><span class="no">05</span><h2>신속수리율 총건</h2><span class="side">일반 + 단품</span><button class="mb-del" type="button" data-mbdel="all" title="신속수리율 총건 기본 항목 숨기기" aria-label="신속수리율 총건 기본 항목 숨기기">✕</button></div>
           <div class="mb-goal">
             <label for="mbAllTarget">목표</label>
             <input class="tgt" id="mbAllTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tAll" aria-label="신속수리율 총건 목표">
@@ -3097,10 +3100,37 @@
         </section>
       </div>
 
+      <!-- v2267 — 내 MBO 항목: 항목명 · 목표 수치 · 단위 · 현재 수치를 직접 입력해 추가/수정/삭제.
+           · 추가·수정·삭제 내역은 이 브라우저에 저장됩니다(sangrokMboCustom.v1 · sangrokMboHidden.v1).
+           · 기본 5개 항목의 [✕] 는 숨김 — 아래 [항목 초기화(기본 복원)] 로 언제든 되돌립니다. -->
+      <section class="mb-mine" id="mbMine" aria-label="내가 추가한 MBO 항목">
+        <header class="mb-mine-head">
+          <div class="t"><span class="dot"></span>내 MBO 항목 <span class="mb-mine-n" id="mbMineN">0개</span></div>
+          <button class="btn mb-add-btn" type="button" id="mbAddBtn" aria-expanded="false" aria-controls="mbAddForm">＋ 항목 추가</button>
+        </header>
+        <form class="mb-add-form" id="mbAddForm" hidden autocomplete="off" aria-label="새 MBO 항목 추가">
+          <div class="mb-add-grid">
+            <label for="mbAddName">항목명<input id="mbAddName" type="text" maxlength="40" placeholder="예: 고객 만족도 향상" required></label>
+            <label for="mbAddGoal">목표 수치<input id="mbAddGoal" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 95"></label>
+            <label for="mbAddUnit">단위<input id="mbAddUnit" type="text" maxlength="10" placeholder="예: % · 건 · 점"></label>
+            <label for="mbAddCur">현재 수치<input id="mbAddCur" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
+            <label class="wide" for="mbAddNote">목표 메모 (선택)<input id="mbAddNote" type="text" maxlength="60" placeholder="예: 12월 말까지 달성"></label>
+          </div>
+          <p class="mb-add-err" id="mbAddErr" role="alert" hidden></p>
+          <div class="mb-add-acts">
+            <button class="btn primary" type="submit" id="mbAddSave">추가</button>
+            <button class="btn" type="button" id="mbAddCancel">취소</button>
+          </div>
+        </form>
+        <div class="mb-mine-grid" id="mbMineGrid"></div>
+        <p class="mb-mine-empty" id="mbMineEmpty">아직 추가한 항목이 없습니다 — [＋ 항목 추가]로 내 목표를 직접 만들어 보세요.</p>
+      </section>
+
       <p class="mb-note">※ 엑셀 「MBO 관리 시트.xlsx」 수식 그대로 · 목표치는 센터·개인마다 달라 직접 수정하면 이 브라우저에 저장됩니다.</p>
       <div class="mb-acts">
         <button class="btn" type="button" id="mbResetCounts">건수만 초기화</button>
         <button class="btn" type="button" id="mbResetTargets">목표치 초기화</button>
+        <button class="btn" type="button" id="mbResetItems">항목 초기화(기본 복원)</button>
       </div>
     </div>
 
@@ -3657,7 +3687,7 @@
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2266</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2267</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -3845,42 +3875,42 @@
   </div>
 </div>
 
-<script src="./js/about.js?v=v2266"></script>
+<script src="./js/about.js?v=v2267"></script>
 
 <div class="toast" id="toast" role="status"></div>
 <!-- v117 — 현장 타이머 종료 알림(화면 위쪽). 어느 탭에 있든 이 자리에 뜽니다. -->
 <div class="tm-toast" id="tmrToast" role="status" aria-live="assertive"><span class="tm-toast-tx" id="tmrToastTx"></span></div>
 
-<script src="./js/vendor-qrcode.js?v=v2266"></script>
+<script src="./js/vendor-qrcode.js?v=v2267"></script>
 
 <!-- UI-MOCK:START -->
-<script src="./js/ui-mock.js?v=v2266"></script>
+<script src="./js/ui-mock.js?v=v2267"></script>
 <!-- UI-MOCK:END -->
 
-<script src="./js/tab-order.js?v=v2266"></script>
+<script src="./js/tab-order.js?v=v2267"></script>
 <!-- v2.2.20 — 08 개인 MBO 안의 하위 탭 (🎯 개인 MBO · 📊 SNPS 목표) -->
-<script src="./js/mbo-sub.js?v=v2266"></script>
+<script src="./js/mbo-sub.js?v=v2267"></script>
 
-<script src="./js/core.js?v=v2266"></script>
+<script src="./js/core.js?v=v2267"></script>
 <!-- v2231 — PC 2분할 작업대 (왼쪽 메인 + 오른쪽 고정) -->
-<script src="./js/split.js?v=v2266"></script>
+<script src="./js/split.js?v=v2267"></script>
 <!-- v2233 — 초슬림 한 줄 HUD 바 (머리 [▬ 슬림바] · 원복 3종 · 런처 창 크기 연동) -->
-<script src="./js/hud.js?v=v2266"></script>
-<script src="./js/mbo.js?v=v2266"></script>
-<script src="./js/info.js?v=v2266"></script>
+<script src="./js/hud.js?v=v2267"></script>
+<script src="./js/mbo.js?v=v2267"></script>
+<script src="./js/info.js?v=v2267"></script>
 <!-- v149 — 05 유용한 정보 · 상황별 고객 응대 멘트 자판기 -->
-<script src="./js/ment.js?v=v2266"></script>
+<script src="./js/ment.js?v=v2267"></script>
 <!-- v2216 — 05 응대 멘트 위 · 상황별 멘트 1초 조립기 (태그 → 옆 창 멘트) -->
-<script src="./js/csment.js?v=v2266"></script>
-<script src="./js/calc.js?v=v2266"></script>
-<script src="./js/snps.js?v=v2266"></script>
-<script src="./js/schedule.js?v=v2266"></script>
-<script src="./js/info-data.js?v=v2266"></script>
-<script src="./js/qr.js?v=v2266"></script>
-<script src="./js/wifi.js?v=v2266"></script>
-<script src="./js/util.js?v=v2266"></script>
+<script src="./js/csment.js?v=v2267"></script>
+<script src="./js/calc.js?v=v2267"></script>
+<script src="./js/snps.js?v=v2267"></script>
+<script src="./js/schedule.js?v=v2267"></script>
+<script src="./js/info-data.js?v=v2267"></script>
+<script src="./js/qr.js?v=v2267"></script>
+<script src="./js/wifi.js?v=v2267"></script>
+<script src="./js/util.js?v=v2267"></script>
 <!-- v2.2.19 — 머리 [⋯ 더보기] 메뉴 여닫기(항목 버튼은 각자 원래 파일이 처리) -->
-<script src="./js/more.js?v=v2266"></script>
+<script src="./js/more.js?v=v2267"></script>
 <script>
 /* PWA */
 if('serviceWorker' in navigator){
@@ -3940,52 +3970,52 @@ if('serviceWorker' in navigator){
 
 
 
-<script src="./js/secure-data.js?v=v2266"></script>
-<script src="./js/protected.js?v=v2266"></script>
+<script src="./js/secure-data.js?v=v2267"></script>
+<script src="./js/protected.js?v=v2267"></script>
 
 <!-- INVITE-GATE:START — 초대코드 확인 · 잠금 해제 (서버 판정 · 파일로 열어도 동작) -->
-<script src="./js/invite-gate.js?v=v2266"></script>
+<script src="./js/invite-gate.js?v=v2267"></script>
 <!-- INVITE-GATE:END -->
 
-<script src="./js/visit-ping.js?v=v2266"></script>
+<script src="./js/visit-ping.js?v=v2267"></script>
 
-<script src="./js/receipt.js?v=v2266"></script>
+<script src="./js/receipt.js?v=v2267"></script>
 <!-- v226 — 원불 출력(원자재불량 육안검사 확인서) -->
-<script src="./js/wonbul.js?v=v2266"></script>
-<script src="./js/repair.js?v=v2266"></script>
+<script src="./js/wonbul.js?v=v2267"></script>
+<script src="./js/repair.js?v=v2267"></script>
 
 <!-- v135 — 모바일 한 손 퀵 뷰 (repair.js 의 단가표를 그대로 읽어 그립니다) -->
-<script src="./js/quickview.js?v=v2266"></script>
-<script src="./js/usimcode.js?v=v2266"></script>
-<script src="./js/wcharge.js?v=v2266"></script>
+<script src="./js/quickview.js?v=v2267"></script>
+<script src="./js/usimcode.js?v=v2267"></script>
+<script src="./js/wcharge.js?v=v2267"></script>
 <!-- v2214 — 05 위쪽 현장 즉답 도구: ⚡ 충전 판별 · 🌐 모델코드 판별 -->
-<script src="./js/kq.js?v=v2266"></script>
+<script src="./js/kq.js?v=v2267"></script>
 
-<script src="./js/plain-copy.js?v=v2266"></script>
-
-
-<script src="./js/parking.js?v=v2266"></script>
+<script src="./js/plain-copy.js?v=v2267"></script>
 
 
-<script src="./js/edu.js?v=v2266"></script>
-<script src="./js/memo.js?v=v2266"></script>
-<script src="./js/home.js?v=v2266"></script>
+<script src="./js/parking.js?v=v2267"></script>
 
-<script src="./js/search.js?v=v2266"></script>
+
+<script src="./js/edu.js?v=v2267"></script>
+<script src="./js/memo.js?v=v2267"></script>
+<script src="./js/home.js?v=v2267"></script>
+
+<script src="./js/search.js?v=v2267"></script>
 
 <!-- v139 — 통합검색 카드 안의 [📁 내 PC 폴더 검색] -->
-<script src="./js/pcfolder.js?v=v2266"></script>
+<script src="./js/pcfolder.js?v=v2267"></script>
 
 
-<script src="./js/keys.js?v=v2266"></script>
+<script src="./js/keys.js?v=v2267"></script>
 
 <!-- v138 — 위쪽 [접기] 버튼으로 탭 목록을 접고 펴기 · 홈/앱 정보의 [단축키 · 보안 안내] 카드 -->
-<script src="./js/fold.js?v=v2266"></script>
-<script src="./js/guide.js?v=v2266"></script>
-<script src="./js/newwin.js?v=v2266"></script>
+<script src="./js/fold.js?v=v2267"></script>
+<script src="./js/guide.js?v=v2267"></script>
+<script src="./js/newwin.js?v=v2267"></script>
 
 <!-- v177 — 내 데이터 동기화 (앱 정보 카드의 [⬆ 올리기]/[⬇ 내려받기]) -->
-<script src="./js/sync.js?v=v2266"></script>
+<script src="./js/sync.js?v=v2267"></script>
 
 <!-- v2211 — 01 계산기 · 폰 시트(전체/SKT/KT/LG U+ 칩 + 검색 + 탭하면 복사) -->
 <div class="nw-scrim" id="nwScrim"></div>
@@ -4010,7 +4040,7 @@ if('serviceWorker' in navigator){
   </div>
   <div class="nw-list" id="nwList" role="list"></div>
 </div>
-<script src="./js/mvno-bg.js?v=v2266"></script>
+<script src="./js/mvno-bg.js?v=v2267"></script>
 
 </body>
 </html>

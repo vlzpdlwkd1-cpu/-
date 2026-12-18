@@ -239,6 +239,9 @@
   page.addEventListener('input', function(e){
     var el = e.target;
     if(!el || !el.getAttribute) return;
+    /* v2267 — 내가 추가한 MBO 항목의 입력칸(항목명·목표·단위·현재·메모) */
+    var cf = el.getAttribute('data-cf');
+    if(cf){ onCustomFieldInput(el, cf); return; }
     var mk = el.getAttribute('data-mb');
     if(mk){
       var raw = String(el.value).replace(/[^\d]/g, '');
@@ -261,6 +264,8 @@
   page.addEventListener('blur', function(e){
     var el = e.target;
     if(!el || !el.getAttribute) return;
+    var cf = el.getAttribute('data-cf');
+    if(cf){ onCustomFieldBlur(el, cf); return; }
     var mk = el.getAttribute('data-mb');
     if(mk){ if(String(el.value) === ''){ el.value = '0'; st[mk] = 0; render(); writeStore(); } return; }
     var tk = el.getAttribute('data-tgt');
@@ -283,6 +288,304 @@
     if(!window.confirm('목표치를 기본값(SNPS ' + n2(DEF.tSnps) + ' · 재서비스 ' + n2(DEF.tRej) + '% · 신속수리율 ' + n2(DEF.tGen) + '%)으로 돌릴까요?')) return;
     TGT_KEYS.forEach(function(k){ st[k] = DEF[k]; });
     fillInputs(); render(); writeStore();
+  });
+
+  /* ══════════ v2267 — 내 MBO 항목 추가 · 수정 · 삭제 (기본 5개 숨김 포함) ══════════
+     · 사용자가 직접 항목명 · 목표 수치 · 단위 · 현재 수치 · 목표 메모를 넣어 새 MBO 카드를 만듭니다.
+     · 모든 추가·수정·삭제·숨김은 이 브라우저 localStorage 에 저장되어 새로고침·재실행 뒤에도 그대로 남습니다.
+         sangrokMboCustom.v1  [{ id, name, goal, unit, cur, note }]
+         sangrokMboHidden.v1  ['snps','rej','gen','sgl','all']
+     · 기본 5개 항목의 [✕] 는 숨김이고, [항목 초기화(기본 복원)] 로 모두 되돌립니다. */
+  var CUSTOM_KEY = 'sangrokMboCustom.v1';
+  var HIDDEN_KEY = 'sangrokMboHidden.v1';
+  var DEF_CARDS = ['snps', 'rej', 'gen', 'sgl', 'all'];
+  var custom = [];
+  var hiddenDef = [];
+  var elMineGrid = document.getElementById('mbMineGrid');
+  var elMineN = document.getElementById('mbMineN');
+  var elMineEmpty = document.getElementById('mbMineEmpty');
+  var elAddBtn = document.getElementById('mbAddBtn');
+  var elAddForm = document.getElementById('mbAddForm');
+  var elAddErr = document.getElementById('mbAddErr');
+  var elAddName = document.getElementById('mbAddName');
+  var elAddGoal = document.getElementById('mbAddGoal');
+  var elAddUnit = document.getElementById('mbAddUnit');
+  var elAddCur = document.getElementById('mbAddCur');
+  var elAddNote = document.getElementById('mbAddNote');
+  var elAddCancel = document.getElementById('mbAddCancel');
+
+  try{
+    var rawC = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]');
+    if(Object.prototype.toString.call(rawC) === '[object Array]'){
+      rawC.forEach(function(it){
+        if(!it || typeof it !== 'object') return;
+        custom.push({
+          id: String(it.id || ('c' + Math.random().toString(36).slice(2, 8))),
+          name: String(it.name || '내 항목').slice(0, 40),
+          goal: mbNum(it.goal),
+          unit: String(it.unit || '').slice(0, 10),
+          cur: mbNum(it.cur),
+          note: String(it.note || '').slice(0, 60)
+        });
+      });
+    }
+  }catch(e){ custom = []; }
+  try{
+    var rawH = JSON.parse(localStorage.getItem(HIDDEN_KEY) || '[]');
+    if(Object.prototype.toString.call(rawH) === '[object Array]'){
+      rawH.forEach(function(k){
+        var s = String(k);
+        if(DEF_CARDS.indexOf(s) >= 0 && hiddenDef.indexOf(s) < 0) hiddenDef.push(s);
+      });
+    }
+  }catch(e){ hiddenDef = []; }
+
+  function markMboSaved(){
+    if(!elSaved) return;
+    elSaved.textContent = '저장됨 · 이 브라우저에만';
+    if(saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){ elSaved.textContent = '이 브라우저에 자동 저장'; }, 1400);
+  }
+  function saveCustom(){ try{ localStorage.setItem(CUSTOM_KEY, JSON.stringify(custom)); }catch(e){} markMboSaved(); }
+  function saveHidden(){ try{ localStorage.setItem(HIDDEN_KEY, JSON.stringify(hiddenDef)); }catch(e){} markMboSaved(); }
+
+  function applyHiddenDef(){
+    var cards = page.querySelectorAll('[data-mbcard]');
+    for(var i = 0; i < cards.length; i++){
+      cards[i].hidden = hiddenDef.indexOf(String(cards[i].getAttribute('data-mbcard'))) >= 0;
+    }
+  }
+  function findCustom(id){
+    for(var i = 0; i < custom.length; i++){ if(custom[i].id === id) return custom[i]; }
+    return null;
+  }
+  function fmtCustNum(v){
+    var n = mbNum(v);
+    if(Math.abs(n - Math.round(n)) < 1e-9) return Math.round(n).toLocaleString('ko-KR');
+    return (Math.round(n * 100) / 100).toLocaleString('ko-KR');
+  }
+  function paintCustomCard(card){
+    if(!card) return;
+    var it = findCustom(card.getAttribute('data-cid'));
+    if(!it) return;
+    var goal = mbNum(it.goal), cur = mbNum(it.cur);
+    var unit = it.unit ? (' ' + it.unit) : '';
+    var pct = goal > 0 ? (cur / goal) * 100 : null;
+    var rem = goal > 0 ? Math.max(0, goal - cur) : null;
+    var q = function(k){ return card.querySelector('[data-c-out="' + k + '"]'); };
+    if(q('cur')) q('cur').textContent = fmtCustNum(cur) + unit;
+    if(q('pct')) q('pct').textContent = pct === null ? '-' : (Math.round(pct * 10) / 10).toFixed(1) + '%';
+    if(q('rem')) q('rem').textContent = rem === null ? '-' : (rem <= 0 ? '달성!' : fmtCustNum(rem) + unit);
+    if(q('bar')) q('bar').style.width = pct === null ? '0%' : Math.max(0, Math.min(100, pct)).toFixed(1) + '%';
+    var boxNow = card.querySelector('[data-c-box="now"]');
+    var boxNeed = card.querySelector('[data-c-box="need"]');
+    if(boxNow) boxNow.classList.toggle('warn', goal > 0 && cur < goal);
+    if(boxNeed) boxNeed.classList.toggle('ok', goal > 0 && cur >= goal);
+    var nm = card.querySelector('.mb-c-name');
+    if(nm) nm.textContent = it.name || '내 항목';
+    var no = card.querySelector('.no');
+    if(no) no.textContent = '내' + (custom.indexOf(it) + 1);
+    var note = card.querySelector('.mb-c-noteout');
+    if(note){ note.textContent = it.note || ''; note.hidden = !it.note; }
+  }
+  function mkCustInput(cls, type, cf, id, attrs){
+    var inp = document.createElement('input');
+    inp.className = cls;
+    inp.type = type;
+    inp.setAttribute('data-cf', cf);
+    inp.setAttribute('data-cid', id);
+    if(attrs){ for(var k in attrs){ if(Object.prototype.hasOwnProperty.call(attrs, k)) inp.setAttribute(k, attrs[k]); } }
+    return inp;
+  }
+  function mkCustLabel(text, input){
+    var lb = document.createElement('label');
+    lb.appendChild(document.createTextNode(text));
+    lb.appendChild(input);
+    return lb;
+  }
+  function buildCustomCard(it, idx){
+    var sec = document.createElement('section');
+    sec.className = 'panel mb-card mb-custom';
+    sec.setAttribute('data-cid', it.id);
+
+    var head = document.createElement('div');
+    head.className = 'phead';
+    var no = document.createElement('span'); no.className = 'no'; no.textContent = '내' + (idx + 1);
+    var h2 = document.createElement('h2'); h2.className = 'mb-c-name'; h2.textContent = it.name || '내 항목';
+    var del = document.createElement('button');
+    del.type = 'button'; del.className = 'mb-del'; del.setAttribute('data-cdel', it.id);
+    del.title = '이 항목 삭제'; del.setAttribute('aria-label', (it.name || '내 항목') + ' 삭제'); del.textContent = '✕';
+    head.appendChild(no); head.appendChild(h2); head.appendChild(del);
+    sec.appendChild(head);
+
+    var inName = mkCustInput('mb-c-in', 'text', 'name', it.id, { maxlength: '40', placeholder: '항목명', 'aria-label': '항목명' });
+    inName.value = it.name || '';
+    var inGoal = mkCustInput('tgt', 'number', 'goal', it.id, { min: '0', step: 'any', inputmode: 'decimal', placeholder: '목표', 'aria-label': '목표 수치' });
+    inGoal.value = it.goal ? String(it.goal) : '';
+    var inUnit = mkCustInput('mb-c-unit', 'text', 'unit', it.id, { maxlength: '10', placeholder: '단위', 'aria-label': '단위' });
+    inUnit.value = it.unit || '';
+
+    var row = document.createElement('div');
+    row.className = 'mb-c-row';
+    row.appendChild(mkCustLabel('항목명', inName));
+    row.appendChild(mkCustLabel('목표', inGoal));
+    row.appendChild(mkCustLabel('단위', inUnit));
+    sec.appendChild(row);
+
+    var inCur = mkCustInput('cnt', 'number', 'cur', it.id, { min: '0', step: 'any', inputmode: 'decimal', 'aria-label': '현재 수치' });
+    inCur.value = String(it.cur || 0);
+    var inNote = mkCustInput('mb-c-in', 'text', 'note', it.id, { maxlength: '60', placeholder: '목표 메모(선택)', 'aria-label': '목표 메모' });
+    inNote.value = it.note || '';
+    var in2 = document.createElement('div');
+    in2.className = 'mb-in2';
+    in2.appendChild(mkCustLabel('현재 수치', inCur));
+    in2.appendChild(mkCustLabel('목표 메모', inNote));
+    sec.appendChild(in2);
+
+    var res = document.createElement('div');
+    res.className = 'mb-res';
+    [['now', 'cur', '현재'], ['need', 'pct', '진행률'], ['exp', 'rem', '남은 양']].forEach(function(b){
+      var d = document.createElement('div');
+      d.className = b[0];
+      d.setAttribute('data-c-box', b[0]);
+      var sp = document.createElement('span'); sp.textContent = b[2];
+      var bEl = document.createElement('b'); bEl.setAttribute('data-c-out', b[1]); bEl.textContent = '-';
+      d.appendChild(sp); d.appendChild(bEl); res.appendChild(d);
+    });
+    sec.appendChild(res);
+
+    var barEl = document.createElement('div');
+    barEl.className = 'mb-bar'; barEl.setAttribute('aria-hidden', 'true');
+    var bi = document.createElement('i'); bi.setAttribute('data-c-out', 'bar');
+    barEl.appendChild(bi); sec.appendChild(barEl);
+
+    var nout = document.createElement('p');
+    nout.className = 'mb-c-noteout'; nout.hidden = true;
+    sec.appendChild(nout);
+
+    return sec;
+  }
+  function renderCustom(){
+    if(!elMineGrid) return;
+    elMineGrid.innerHTML = '';
+    custom.forEach(function(it, idx){ elMineGrid.appendChild(buildCustomCard(it, idx)); });
+    if(elMineN) elMineN.textContent = custom.length + '개';
+    if(elMineEmpty) elMineEmpty.hidden = custom.length > 0;
+    var cards = elMineGrid.querySelectorAll('.mb-custom');
+    for(var i = 0; i < cards.length; i++) paintCustomCard(cards[i]);
+  }
+  function onCustomFieldInput(el, cf){
+    var card = el.closest ? el.closest('.mb-custom') : null;
+    if(!card) return;
+    var it = findCustom(card.getAttribute('data-cid'));
+    if(!it) return;
+    if(cf === 'name'){
+      it.name = String(el.value || '').slice(0, 40);
+      if(el.value !== it.name) el.value = it.name;
+    } else if(cf === 'unit'){
+      it.unit = String(el.value || '').slice(0, 10);
+      if(el.value !== it.unit) el.value = it.unit;
+    } else if(cf === 'note'){
+      it.note = String(el.value || '').slice(0, 60);
+      if(el.value !== it.note) el.value = it.note;
+    } else if(cf === 'goal' || cf === 'cur'){
+      var v = parseFloat(String(el.value).replace(',', '.'));
+      if(!isFinite(v) || v < 0) v = 0;
+      if(v > 1e9) v = 1e9;
+      it[cf] = v;
+    }
+    paintCustomCard(card);
+    saveCustom();
+  }
+  function onCustomFieldBlur(el, cf){
+    var card = el.closest ? el.closest('.mb-custom') : null;
+    if(!card) return;
+    var it = findCustom(card.getAttribute('data-cid'));
+    if(!it) return;
+    if(cf === 'goal' || cf === 'cur'){
+      if(String(el.value).trim() === ''){ it[cf] = 0; el.value = '0'; paintCustomCard(card); saveCustom(); }
+    } else if(cf === 'name'){
+      if(String(el.value).trim() === ''){ it.name = '내 항목'; el.value = it.name; paintCustomCard(card); saveCustom(); }
+    }
+  }
+
+  page.addEventListener('click', function(e){
+    var el = e.target;
+    if(!el || !el.closest) return;
+    var cdel = el.closest('[data-cdel]');
+    if(cdel){
+      var id = cdel.getAttribute('data-cdel');
+      var it = findCustom(id);
+      if(!it) return;
+      if(!window.confirm('「' + (it.name || '내 항목') + '」 항목을 삭제할까요?\n삭제한 항목은 되돌릴 수 없습니다.')) return;
+      custom = custom.filter(function(x){ return x.id !== id; });
+      saveCustom(); renderCustom();
+      return;
+    }
+    var ddel = el.closest('[data-mbdel]');
+    if(ddel){
+      var k = String(ddel.getAttribute('data-mbdel'));
+      var card = page.querySelector('[data-mbcard="' + k + '"]');
+      var h2 = card ? card.querySelector('h2') : null;
+      var nm = h2 ? String(h2.textContent || k) : k;
+      if(!window.confirm('「' + nm + '」 기본 항목을 숨길까요?\n아래 [항목 초기화(기본 복원)]으로 되돌릴 수 있습니다.')) return;
+      if(hiddenDef.indexOf(k) < 0) hiddenDef.push(k);
+      saveHidden(); applyHiddenDef();
+      return;
+    }
+  });
+
+  function openAddForm(on){
+    if(!elAddForm) return;
+    elAddForm.hidden = !on;
+    if(elAddBtn) elAddBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    if(elAddErr) elAddErr.hidden = true;
+    if(on){ try{ if(elAddName) elAddName.focus(); }catch(e){} }
+  }
+  if(elAddBtn) elAddBtn.addEventListener('click', function(){ openAddForm(!!(elAddForm && elAddForm.hidden)); });
+  if(elAddCancel) elAddCancel.addEventListener('click', function(){
+    openAddForm(false);
+    if(elAddForm) elAddForm.reset();
+    if(elAddCur) elAddCur.value = '0';
+  });
+  if(elAddForm) elAddForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = String(elAddName ? elAddName.value : '').trim().slice(0, 40);
+    if(!name){
+      if(elAddErr){ elAddErr.textContent = '항목명을 입력해 주세요.'; elAddErr.hidden = false; }
+      try{ if(elAddName) elAddName.focus(); }catch(err){}
+      return;
+    }
+    var goal = parseFloat(String(elAddGoal ? elAddGoal.value : '').replace(',', '.'));
+    if(!isFinite(goal) || goal < 0) goal = 0;
+    var cur = parseFloat(String(elAddCur ? elAddCur.value : '').replace(',', '.'));
+    if(!isFinite(cur) || cur < 0) cur = 0;
+    custom.push({
+      id: 'c' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
+      name: name, goal: goal,
+      unit: String(elAddUnit ? elAddUnit.value : '').trim().slice(0, 10),
+      cur: cur,
+      note: String(elAddNote ? elAddNote.value : '').trim().slice(0, 60)
+    });
+    saveCustom(); renderCustom();
+    if(elAddForm) elAddForm.reset();
+    if(elAddCur) elAddCur.value = '0';
+    if(elAddErr) elAddErr.hidden = true;
+    openAddForm(false);
+    try{
+      var cards = elMineGrid ? elMineGrid.querySelectorAll('.mb-custom') : [];
+      var last = cards[cards.length - 1];
+      if(last && last.scrollIntoView) last.scrollIntoView({ block: 'nearest' });
+    }catch(err){}
+  });
+
+  var btnItems = document.getElementById('mbResetItems');
+  if(btnItems) btnItems.addEventListener('click', function(){
+    if(!window.confirm('내가 추가한 항목과 숨긴 기본 항목을 모두 지우고 기본 5개 항목으로 되돌릴까요?')) return;
+    custom = []; hiddenDef = [];
+    saveCustom(); saveHidden();
+    renderCustom(); applyHiddenDef();
+    openAddForm(false);
   });
 
   /* v169 — SNPS 가중치는 서버 보호 자료(SecureData.snps)에서 받아 채웁니다.
@@ -358,6 +661,8 @@
   try{ if(window.SecureData && window.SecureData.data){ applyWeightsSilent(window.SecureData.data); } }catch(e){}
   st = readStore();
   fillInputs();
+  applyHiddenDef();      /* v2267 — 숨긴 기본 MBO 항목 반영 */
+  renderCustom();        /* v2267 — 내가 추가한 MBO 항목 복원(localStorage) */
   render();
   bindSecure(0);
 })();

@@ -1,10 +1,10 @@
 {
-  "version": 132,
-  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=132",
-  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=132",
-  "note": "런처 v132 · 웹 v2266(v2.2.66) — 승규 님 12-18 실기 로그·사진으로 규명된 v131 두 결함 수정. ① 미니↔hud 경합 차단 — ⚡퀵뷰·복원·설정 전환 직후 hudModeLockUntil 3초 동안 자동 POST /win/mode {mode:'hud'} 를 거절(ignored:true · 사용자 [▬ 슬림바] force:true 는 통과). 웹 hud.js 는 openMiniQuickViewFromLauncher·leaveHudLocal·restore 처리 시 가장 먼저 hud-on·hud-native·hud-panel 제거 + pollHudNative 120ms 폴 즉시 clearInterval + suppressAutoHudUntil 5초로 어떤 경로로도 자동 askLauncher('hud') 금지. ② 흰 빈 창 원천 제거 — Hide-HudEdgeWindow 는 hudOn 일 때 SW_HIDE 대신 WS_EX_LAYERED|WS_EX_TRANSPARENT|WS_EX_TOOLWINDOW + SetLayeredWindowAttributes(Alpha=0)로 투명·클릭 통과·작업표시줄 숨김(HWND_BOTTOM·NOACTIVATE) · Show-HudPanel/Set-CalcWindowMode(mini/full) 은 TRANSPARENT·TOOLWINDOW 만 빼고 Alpha=255 로 되돌려 GPU 백버퍼 유지(0.001초 선명) · 0.8초 감시는 Get-HudEdgeAlpha 로 알파가 0 이 아니면 즉시 Alpha=0 · 완전 종료·일반 창 ✕ 숨김은 SW_HIDE 그대로. ③ Edge 프로세스 중복 방지 락 edgeStartingUntil — Start-EdgeApp·Start-CalcWindow 앞에 살아 있는 hWnd 면 절대 새 프로세스 금지 · 락 중엔 기존 창만 기다려 이어받음. 평문 내장형 .bat · Trellix 우회 유지. 단가표·계산·출력은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다.",
-  "sha256": "3f47ca2c962dbaa995c9d4a2b4cd3e9e0f9627a6b5f99e0c362059fa7d458117",
-  "ps1sha256": "d2059d9b363fc20e621d8ab21e1c11b7c2199d7d263ffe45f1bc4d13cbeaff78",
-  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=132",
-  "compatsha256": "3f47ca2c962dbaa995c9d4a2b4cd3e9e0f9627a6b5f99e0c362059fa7d458117"
+  "version": 133,
+  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=133",
+  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=133",
+  "note": "런처 v133 · 웹 v2267(v2.2.67) — 승규 님 12-18 실기 사진·로그와 #64551 지시 반영. ① 슬림바 가로 폭 780 → 940 CSS px — 늘어난 160px 전부 검색창(flex) · winpos-hud.txt 는 sizeVer<133 && bw<920 이면 1회 940 상향(sizeVer=133) · 웹 저장 폭도 920 미만이면 1회 940(wm940) · Get-HudBarLayout 이 왼쪽 단추 + 오른쪽 아이콘 + 검색창 최소 100px 를 합산한 필요 폭(needW)을 계산해 HudBarForm.MinimumSize 로 잠급니다(어떤 폭에서도 ✕ 잘림 0). ② ⚡퀵뷰 3초 뒤 슬림바 복귀 차단 — hud-poll 액션에 miniqv 누락 수정 + 영구 잠금 hudUserLeft(force:true 없는 자동 mode:hud 는 무조건 거절 reason user-left-hud · 웹 window.__hudUserLeft 영구 표식 · 퀵뷰 준비 전 재시도). ③ 타이머 직접 입력 — 네이티브 20m▾ 단추·쉬는 중 ⏳ 라벨 → 10m·20m·+5m·+10m·직접 입력(1~180분)+Enter·리셋 메뉴 · hud-poll timerSet 액션으로 웹 타이머 동기화 · 웹 ⏱ 팝오버에도 직접 입력 칸 + [시작]. ④ 📌 항상 위 고정 ON — 진한 파란 바탕(#2563EB→#1D4ED8)+흰 아이콘. ⑤ 개인 MBO 내 항목 추가·수정·삭제(기본 항목 숨김·항목 초기화(기본 복원)·localStorage 저장). 평문 내장형 .bat · Trellix 우회 유지. 단가표·계산·출력은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다.",
+  "sha256": "7feee06d29e4b88e6d8812507c70a70a293257b97c4f0662a886423528b1a16f",
+  "ps1sha256": "a3c7d48a58040d2b111e5bc3faefa09684c898303acc41dc15325410f6be111f",
+  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=133",
+  "compatsha256": "7feee06d29e4b88e6d8812507c70a70a293257b97c4f0662a886423528b1a16f"
 }

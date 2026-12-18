@@ -3489,11 +3489,52 @@
   #page-mbo .mb-res>div.exp b{color:#1F7A4D}
   #page-mbo .mb-res>div.now.warn b{color:var(--coral)}
   #page-mbo .mb-note{margin:0;font-size:9px;line-height:1.45;font-weight:600;color:var(--ink-faint);text-align:center}
-  #page-mbo .mb-acts{display:flex;gap:6px}
-  #page-mbo .mb-acts .btn{height:38px;font-size:11.5px}
+  #page-mbo .mb-acts{display:flex;gap:6px;flex-wrap:wrap}
+  #page-mbo .mb-acts .btn{height:38px;font-size:11.5px;flex:1 1 90px}
+  /* ── v2267 — 내 MBO 항목 추가·수정·삭제 · 기본 항목 숨김 [✕] ─────────────────── */
+  #page-mbo .mb-card[hidden]{display:none!important}
+  #page-mbo .mb-card .phead .mb-del{margin-left:auto;flex:none;width:22px;height:22px;padding:0;border-radius:6px;
+    border:1px solid rgba(30,86,196,.16);background:rgba(255,255,255,.85);color:#7E8DA8;font:inherit;font-size:10px;
+    font-weight:900;line-height:1;cursor:pointer}
+  #page-mbo .mb-card .phead .mb-del:hover{color:#B4472E;border-color:rgba(217,107,67,.4);background:#FFF1EC}
+  #page-mbo .mb-card .phead .side+.mb-del{margin-left:6px}
+  #page-mbo .mb-mine{display:flex;flex-direction:column;gap:7px}
+  #page-mbo .mb-mine-head{display:flex;align-items:center;gap:6px}
+  #page-mbo .mb-mine-head .t{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:var(--ink-dim)}
+  #page-mbo .mb-mine-head .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block}
+  #page-mbo .mb-mine-n{font-size:9.5px;font-weight:800;color:var(--ink-faint)}
+  #page-mbo .mb-add-btn{margin-left:auto;height:30px;padding:0 10px;font-size:11px;font-weight:800}
+  #page-mbo .mb-add-form{display:flex;flex-direction:column;gap:7px;padding:10px 11px;border-radius:12px;
+    background:rgba(255,255,255,.86);border:1px solid var(--accent-line)}
+  #page-mbo .mb-add-form[hidden]{display:none!important}
+  #page-mbo .mb-add-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  #page-mbo .mb-add-grid label{display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:800;color:var(--ink-dim);letter-spacing:-.03em}
+  #page-mbo .mb-add-grid label.wide{grid-column:1/-1}
+  #page-mbo .mb-add-grid input{height:31px;font-size:13px;padding:0 8px;border-radius:8px;border:1px solid var(--accent-line);
+    background:#fff;color:var(--ink);font-family:inherit;outline:0;min-width:0}
+  #page-mbo .mb-add-grid input:focus{border-color:#3D7BE0;box-shadow:0 0 0 2px rgba(61,123,224,.16)}
+  #page-mbo .mb-add-err{margin:0;font-size:10.5px;font-weight:800;color:var(--coral)}
+  #page-mbo .mb-add-err[hidden]{display:none!important}
+  #page-mbo .mb-add-acts{display:flex;gap:6px}
+  #page-mbo .mb-add-acts .btn{flex:1 1 0;height:34px;font-size:11.5px}
+  #page-mbo .mb-add-acts .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:800}
+  #page-mbo .mb-mine-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  #page-mbo .mb-mine-empty{margin:0;padding:9px 4px;text-align:center;font-size:10.5px;font-weight:700;color:var(--ink-faint)}
+  #page-mbo .mb-mine-empty[hidden]{display:none!important}
+  #page-mbo .mb-c-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,.9fr);gap:6px;margin-top:2px}
+  #page-mbo .mb-c-row label{display:flex;flex-direction:column;gap:3px;font-size:10px;font-weight:800;color:var(--ink-dim);letter-spacing:-.03em}
+  #page-mbo .mb-c-row input{height:31px;font-size:12.5px;min-width:0}
+  #page-mbo .mb-c-row .mb-c-unit{font-size:13px}
+  #page-mbo .mb-in2 .mb-c-in{height:31px;font-size:12.5px;min-width:0}
+  #page-mbo .mb-bar{height:7px;border-radius:999px;background:rgba(30,86,196,.12);margin-top:8px;overflow:hidden}
+  #page-mbo .mb-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#3D7BE0,#1D4ED8);transition:width .18s ease}
+  #page-mbo .mb-res>div.need.ok b{color:#1F7A4D}
+  #page-mbo .mb-c-noteout{margin:6px 0 0;font-size:10.5px;line-height:1.4;font-weight:700;color:var(--ink-dim);white-space:pre-wrap;word-break:break-word}
+  #page-mbo .mb-c-noteout[hidden]{display:none!important}
   @media (min-width:760px){
     #page-mbo .mb-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
     #page-mbo .mb-snps{grid-row:span 2}
+    #page-mbo .mb-mine-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
 
   /* ── v2.2.20 — 08 개인 MBO 안의 하위 탭 (🎯 개인 MBO · 📊 SNPS 목표) ──────────────
@@ -6838,6 +6879,14 @@ body.hud-on .hudbar.hb-drag,body.hud-on .hudbar.hb-drag .hb-find{cursor:grabbing
 .hudbar .hb-tm-more{width:21px;padding:0;font-size:10px}
 .hudbar .hb-tm-pre{display:inline-flex;align-items:center;gap:3px;flex:none}
 .hudbar .hb-tm-back{width:20px;padding:0;color:var(--ink-faint)}
+/* v2267 — 타이머 직접 입력(분 1~180) — ⏱ 팝오버 안 숫자 칸 + [시작] */
+.hudbar .hb-tm-in{width:34px;height:20px;padding:0 3px;border-radius:6px;border:1px solid rgba(30,86,196,.22);
+  background:#fff;color:var(--ink);font:inherit;font-size:10px;font-weight:900;text-align:center;
+  -webkit-appearance:none;appearance:none;-moz-appearance:textfield;outline:0}
+.hudbar .hb-tm-in::-webkit-outer-spin-button,.hudbar .hb-tm-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.hudbar .hb-tm-in:focus{border-color:#3D7BE0;box-shadow:0 0 0 2px rgba(61,123,224,.18)}
+.hudbar .hb-tm-go{padding:0 5px}
+.hudbar .hb-tm-go:hover{color:var(--accent);background:var(--accent-soft);border-color:rgba(30,86,196,.3)}
 .hudbar .hb-tm-run{color:#1E56C4;background:#EEF4FF;border-color:rgba(30,86,196,.3);
   font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .hudbar .hb-tm-run .hb-tm-t{font-size:10.3px;font-weight:900;padding:0}
@@ -6917,9 +6966,11 @@ body.hud-on{background:linear-gradient(180deg,#E3F0FF,#CBE2FF)}
 .hudbar .hb-pin{width:21px;padding:0;justify-content:center;font-size:10px;line-height:1;
   color:var(--ink-faint);border-color:#DCE7FA;background:#FFFFFF}
 .hudbar .hb-pin:hover{background:#EAF1FF;color:var(--accent)}
-.hudbar .hb-pin.on{color:#1D4FB6;border-color:#BDD3F3;background:linear-gradient(180deg,#EAF1FF,#DCE9FB);
-  box-shadow:inset 0 1px 0 #FFFFFF}
-.hudbar .hb-pin.on:hover{background:linear-gradient(180deg,#E2EDFF,#D2E2F9)}
+/* v2267 — 항상 위 고정 ON: ↗ 버튼처럼 진한 파란 바탕(#2563EB→#1D4ED8) + 흰 아이콘 — 켜짐이 한눈에 보입니다. */
+.hudbar .hb-pin.on{color:#FFFFFF;border-color:#1E40AF;background:linear-gradient(180deg,#2563EB,#1D4ED8);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.hudbar .hb-pin.on:hover{background:linear-gradient(180deg,#3B74EE,#1E56D6);color:#FFFFFF}
+.hudbar .hb-pin.on span{color:#FFFFFF;filter:drop-shadow(0 1px 0 rgba(0,0,0,.18))}
 /* ── v2241 · 툴팁 ────────────────────────────────────────────────
    · 32px 짜리 위젯 창에서는 CSS 말풍선(data-tip)이 창 영역(SetWindowRgn) 밖이라 잘립니다.
    · 그래서 슬림바에서는 브라우저·OS 가 그리는 진짜 title(툴팁)만 씁니다 — 창 밖에도 뜨고
@@ -7245,8 +7296,10 @@ body.hud-on .hudbar .hb-b svg{width:9px;height:9px}
 body.hud-on .hudbar .hb-gear,body.hud-on .hudbar .hb-pin{width:18px;padding:0;justify-content:center;font-size:9.6px;
   color:#1E4FA8;border-color:#9AC4F8;background:linear-gradient(180deg,#FFFFFF,#F2F8FF)}
 body.hud-on .hudbar .hb-gear:hover,body.hud-on .hudbar .hb-pin:hover{background:#EAF4FF;color:#123E94}
-body.hud-on .hudbar .hb-pin.on{color:#123E94;border-color:#6FA5F1;background:linear-gradient(180deg,#FFFFFF,#E2EFFF)}
-body.hud-on .hudbar .hb-pin.on:hover{background:linear-gradient(180deg,#FFFFFF,#D7E8FF)}
+/* v2267 — 항상 위 고정 ON(파스텔 바 위에서도): 진한 파란 바탕 + 흰 아이콘 */
+body.hud-on .hudbar .hb-pin.on{color:#FFFFFF;border-color:#1E40AF;background:linear-gradient(180deg,#2563EB,#1D4ED8);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+body.hud-on .hudbar .hb-pin.on:hover{background:linear-gradient(180deg,#3B74EE,#1E56D6);color:#FFFFFF}
 body.hud-on .hudbar .hb-win{width:16px;padding:0;justify-content:center;color:#3A5C99;border-color:#9AC4F8;
   background:rgba(255,255,255,.8)}
 body.hud-on .hudbar .hb-win:hover{background:#FFFFFF;color:#123E94}
@@ -7269,6 +7322,9 @@ body.hud-on .hudbar .hb-tm-chip,body.hud-on .hudbar .hb-tm-run,body.hud-on .hudb
   font-size:9.4px;border-radius:6px;border-color:#8FBCF6;background:rgba(255,255,255,.95);color:#24457F}
 body.hud-on .hudbar .hb-tm-more{width:18px;padding:0;font-size:9.4px}
 body.hud-on .hudbar .hb-tm-back{width:17px;padding:0}
+body.hud-on .hudbar .hb-tm-in{height:17px;width:32px;font-size:9.4px;border-color:#8FBCF6;border-radius:6px;color:#123E94}
+body.hud-on .hudbar .hb-tm-in:focus{border-color:#3D7BE0;box-shadow:0 0 0 2px rgba(61,123,224,.18)}
+body.hud-on .hudbar .hb-tm-go{padding:0 5px;color:#123E94;background:linear-gradient(180deg,#FFFFFF,#EAF3FF);border-color:#6FA5F1}
 body.hud-on .hudbar .hb-tm-run{padding:0 5px;color:#123E94;background:#FFFFFF;border-color:#5C97EE;
   box-shadow:inset 0 1px 0 #FFF}
 body.hud-on .hudbar .hb-tm-run .hb-tm-t{font-size:9.8px}

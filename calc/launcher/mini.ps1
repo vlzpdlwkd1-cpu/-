@@ -667,7 +667,20 @@ trap {
 #       모든 단추(⚡퀵뷰 🔍검색 📝메모 🧮계산기 🅿주차 📱유심 · ⏳10m/20m · 우측 아이콘)를
 #       TextRenderer.MeasureText(글자, 글꼴).Width + 10 CSS px 로 실측해 1px 도 안 잘리게 배치하고
 #       검색창이 남는 폭(flex)을 다 차지합니다(Padding 0 · GDI 측정 = UseCompatibleTextRendering=$false).
-$script:LauncherVer = 132
+#  · v133 (승규 님 12-18 실기 사진 `camera-a9f8…`·로그 `camera-3d88…` · 사용자 지시 `#64551`) — 웹 v2267 과 함께:
+#    ① 슬림바 가로 폭 780 → **940 CSS px**(늘어난 160px 전부 검색창 flex) · winpos-hud.txt 는
+#       sizeVer<133 && bw<920 이면 1회 940 으로 상향 저장(sizeVer=133) · 웹 hud.js 저장 폭도 <920 이면 1회 940(wm940).
+#       Get-HudBarLayout 이 왼쪽 단추(타이머·+분·6단추) + 오른쪽 아이콘(📌 ⚙ ↗ — ✕) + 검색창 최소 100 CSS px 를
+#       합산한 needW/minBw 를 내고, HudBarForm.MinimumSize 로 잠가 어떤 폭에서도 ✕ 등 오른쪽 끝이 바 밖으로 안 잘립니다.
+#    ② ⚡퀵뷰 가 3초 뒤 슬림바로 되돌아가던 문제 완전 차단 — Invoke-WinHudPollRequest 가 'miniqv' 액션을
+#       acts[] 에 싣지 않아 웹이 퀵뷰를 못 열고 hudGuardCheck 로 hud 를 다시 쏘던 결함 수정 + 시간 잠금(3초) 대신
+#       영구 잠금 $script:hudUserLeft 를 켜서 force:true 없는 자동 POST /win/mode {mode:'hud'} 를 무조건 거절(reason:'user-left-hud').
+#       풀리는 길은 사용자가 웹 [▬ 슬림바] 를 누른 force:true 뿐.
+#    ③ 타이머 직접 입력 — 20m▾ 단추(그리고 쉬는 중 ⏳ 라벨)를 누르면 타이머 메뉴가 열립니다:
+#       10분 시작 · 20분 시작 · +5분 · +10분 · 직접 입력(1~180분) 칸 + ▶ 시작(Enter) · 리셋.
+#       직접 입력은 hud-poll 액션 timerSet(sec) 으로 웹 타이머에도 즉시 반영됩니다.
+#    ④ 📌 항상 위 고정 ON — ↗ 처럼 진한 파란 바탕(#2563EB→#1D4ED8) + 흰 아이콘 으로 켜짐이 한눈에 보이게.
+$script:LauncherVer = 133
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -987,7 +1000,9 @@ public class F2HostForm : Form {
   #  · v124 — 650(승규 님 12-18 `#63772` — 580 은 유심 등이 빠지고 700 은 긴급메시지 칸을 살짝 넘음).
   #  · v125 — 570(승규 님 12-18 실기 사진 — 650 은 eZone `[백승규]` 끝을 지나가고 580 이 거의 딱 맞음).
   #  · v131 — 720 → 780(승규 님 `#64431` "검색창 조금만 더 넓히자") — 늘어난 60px 은 전부 검색창(flex)으로.
-  $script:HudWBase = 780
+  #  · v133 — 780 → 940(승규 님 `#64551` "검색창 더 넓게 940 CSS px" · eZone 긴급메시지 앞까지 공간 충분) —
+  #    늘어난 160px 전부 검색창(flex)으로. winpos-hud.txt sizeVer<133 && bw<920 은 1회 940 으로 상향.
+  $script:HudWBase = 940
   # v130 — 아래 Edge 패널 기본 크기(CSS px): 가로 Math.max(barW, 560) × 세로 400
   $script:HudPanelWMin = 560
   $script:HudPanelH = 400
@@ -1043,6 +1058,13 @@ public class F2HostForm : Form {
   $script:hudOn = $false
   # v132 — 미니↔hud 경합 차단: ⚡퀵뷰·복원·설정 전환 직후 3초 동안 자동 POST /win/mode {mode:'hud'} 를 거절(ignored:true)
   $script:hudModeLockUntil = [DateTime]::MinValue
+  # v133 — 슬림바 영구 잠금: ⚡퀵뷰·복원·설정으로 슬림바를 직접 빠져나가면 $true. 이 동안 force:true 없는
+  #        자동 POST /win/mode {mode:'hud'} 는 시간과 무관하게 무조건 거절(reason:'user-left-hud').
+  #        사용자가 웹 [▬ 슬림바] 를 눌러 force:true 를 보내올 때만 $false 로 풀립니다.
+  $script:hudUserLeft = $false
+  # v133 — 네이티브 타이머 메뉴(10m·20m·+5분·+10분·직접 입력 1~180분·리셋) — ContextMenuStrip 하나를 재사용
+  $script:hudTimerMenu = $null
+  $script:hudTimerMenuTb = $null
   # v132 — Edge 프로세스 중복 누적 방지 락: Start-EdgeApp · Start-CalcWindow 가 새 프로세스를 띄우는 동안 다른 경로 금지
   $script:edgeStartingUntil = [DateTime]::MinValue
   # v132 — Edge 창 레이어 알파 마지막 적용값(0=투명 숨김 · 255=불투명 표시)
@@ -3136,8 +3158,9 @@ if (-not $ok) {
     $lay.btns = $btnRects
     $btnsStart = $bx + $gap
     $tx2 = $btnsStart - [int][Math]::Round(4.0 * $sc)
-    $tm2Tw = Measure-HudTextPx "20m" "Malgun Gothic" (8.0 * $sc) $true
-    $tm2W = [int][Math]::Max([int][Math]::Round(22.0 * $sc), $tm2Tw + $pad)
+    # v133 — 20m 뒤에 ▾ 를 붙여 '누르면 타이머 메뉴(10m·20m·+5m·+10m·직접 입력·리셋)' 가 열림을 알립니다.
+    $tm2Tw = Measure-HudTextPx "20m▾" "Malgun Gothic" (8.0 * $sc) $true
+    $tm2W = [int][Math]::Max([int][Math]::Round(30.0 * $sc), $tm2Tw + $pad)
     $tx2 -= $tm2W
     $lay.tm2 = @{ X = $tx2; Y = $cy; W = $tm2W; H = [int]$ch }
     $tx2 -= $gap
@@ -3150,8 +3173,19 @@ if (-not $ok) {
     $tx2 -= $tm1W
     $lay.tm1 = @{ X = $tx2; Y = $cy; W = $tm1W; H = [int]$ch }
     $tmStart = $tx2
-    $sw = [int]($tmStart - [int][Math]::Round(3.0 * $sc) - $searchX)
-    if ($sw -lt [int][Math]::Round(36.0 * $sc)) { $sw = [int][Math]::Round(36.0 * $sc) }
+    $swRaw = [int]($tmStart - [int][Math]::Round(3.0 * $sc) - $searchX)
+    # v133 — 검색창 최소 폭 100 CSS px. 왼쪽 단추(⏳타이머 · 20m▾ · ⚡퀵뷰 📝메모 🧮계산기 🅿주차 📱유심 🔍검색) +
+    #        오른쪽 아이콘(📌 ⚙ ↗ — ✕) + 검색창 100px 를 합산한 '필요 폭'(needW·minBw)을 여기서 계산합니다.
+    #        HudBarForm.MinimumSize 가 이 minBw 를 잠가 어떤 폭에서도 ✕ 등 오른쪽 끝이 바 밖으로 잘리지 않습니다.
+    $searchMinPx = [int][Math]::Round(100.0 * $sc)
+    if ($searchMinPx -lt 40) { $searchMinPx = 40 }
+    $needW = [int][Math]::Ceiling([double]$W - [double]$swRaw + [double]$searchMinPx)
+    if ($needW -lt 1) { $needW = 1 }
+    $lay.needW = [int]$needW
+    $lay.minBw = [int][Math]::Ceiling([double]$needW / [double]$sc)
+    $lay.searchMin = [int]$searchMinPx
+    $sw = $swRaw
+    if ($sw -lt $searchMinPx) { $sw = $searchMinPx }
     $lay.search = @{ X = [int][Math]::Round($searchX); Y = $cy; W = $sw; H = [int][Math]::Round(20.0 * $sc) }
     return $lay
   }
@@ -3163,7 +3197,8 @@ if (-not $ok) {
     if ($sc -lt 0.75 -or $sc -gt 3.0) { $sc = 1.0 }
     $probeW = 4000
     $lay = Get-HudBarLayout -W $probeW -H ([int][Math]::Round(24.0 * $sc)) -sc $sc
-    $need = $probeW - [int]$lay.search.W + [int][Math]::Round(36.0 * $sc)
+    # v133 — Get-HudBarLayout 이 합산한 필요 폭(왼쪽 단추 + 오른쪽 아이콘 + 검색창 최소 100 CSS px)
+    $need = [int]$lay.needW
     $minBw = [int][Math]::Ceiling([double]$need / [double]$sc)
     if ($minBw -lt 520) { $minBw = 520 }
     if ($minBw -gt 1400) { $minBw = 1400 }
@@ -3329,7 +3364,7 @@ if (-not $ok) {
     Draw-HudBox $g $lay.tm1 $tFill $tLine (4.5 * $sc)
     Draw-HudTx $g $tTxt $lay.tm1 "Segoe UI Emoji" (8.0 * $sc) $true $tInk 'center'
     Draw-HudBox $g $lay.tm2 $white $lineCol (4.5 * $sc)
-    Draw-HudTx $g "20m" $lay.tm2 "Malgun Gothic" (8.0 * $sc) $true $inkDim 'center'
+    Draw-HudTx $g "20m▾" $lay.tm2 "Malgun Gothic" (8.0 * $sc) $true $inkDim 'center'
     # ⑤ 6 단추 — ⚡퀵뷰 🔍검색 📝메모 🧮계산기 🅿주차 📱유심
     foreach ($bid in @('qv', 'gs', 'memo', 'calc', 'park', 'usim')) {
       $br = $lay.btns[$bid]
@@ -3363,11 +3398,21 @@ if (-not $ok) {
     $pinFill = $white
     $pinLine = $lineCol
     if ($pinOn) {
-      $pinFill = [System.Drawing.Color]::FromArgb(0xE6, 0xF0, 0xFF)
-      $pinLine = [System.Drawing.Color]::FromArgb(0x6F, 0xA5, 0xF1)
+      # v133 — 항상 위 고정 ON 은 ↗ 버튼처럼 진한 파란 바탕(#2563EB→#1D4ED8) + 흰 아이콘 — 켜짐이 한눈에 보이게.
+      #        OFF 는 기본 흰 바탕(#FFFFFF) + 파란 아이콘 그대로.
+      try {
+        $pp = New-RoundPath ([double]$lay.pin.X + 0.5) ([double]$lay.pin.Y + 0.5) ([double]$lay.pin.W - 1.0) ([double]$lay.pin.H - 1.0) (4.5 * $sc)
+        $pb = New-Object System.Drawing.Drawing2D.LinearGradientBrush -ArgumentList (New-Object System.Drawing.Rectangle([int]$lay.pin.X, [int]$lay.pin.Y, [int]$lay.pin.W, [int]$lay.pin.H)), ([System.Drawing.Color]::FromArgb(0x25, 0x63, 0xEB)), ([System.Drawing.Color]::FromArgb(0x1D, 0x4E, 0xD8)), ([single]90)
+        try { $g.FillPath($pb, $pp) } finally { try { $pb.Dispose() } catch { } }
+        $ppn = New-Object System.Drawing.Pen -ArgumentList ([System.Drawing.Color]::FromArgb(0x1E, 0x40, 0xAF)), ([single]1.0)
+        try { $g.DrawPath($ppn, $pp) } finally { try { $ppn.Dispose() } catch { } }
+        try { $pp.Dispose() } catch { }
+      } catch { }
+      Draw-HudTx $g "📌" $lay.pin "Segoe UI Emoji" (7.8 * $sc) $false $white 'center'
+    } else {
+      Draw-HudBox $g $lay.pin $pinFill $pinLine (4.5 * $sc)
+      Draw-HudTx $g "📌" $lay.pin "Segoe UI Emoji" (7.8 * $sc) $false $ink 'center'
     }
-    Draw-HudBox $g $lay.pin $pinFill $pinLine (4.5 * $sc)
-    Draw-HudTx $g "📌" $lay.pin "Segoe UI Emoji" (7.8 * $sc) $false $ink 'center'
     Draw-HudBox $g $lay.gear $white $lineCol (4.5 * $sc)
     Draw-HudTx $g "⚙" $lay.gear "Segoe UI Symbol" (8.2 * $sc) $false $inkDim 'center'
     try {
@@ -3494,6 +3539,129 @@ if (-not $ok) {
     try { if ($null -ne $script:hudBar) { $script:hudBar.Invalidate() } } catch { }
   }
 
+  # ── v133 — 타이머 직접 설정(분) — 메뉴의 [직접 입력] · 10분/20분 시작이 씁니다 ──────────────
+  #  · 1~180분(60~10800초) 범위로 자릅니다. 남은 시간과 무관하게 '그 분으로 새로 시작'합니다.
+  #  · 웹 타이머에도 hud-poll 액션 timerSet(sec) 으로 즉시 반영됩니다.
+  function Invoke-HudBarTimerSet {
+    param([int]$min = 10)
+    if ($min -lt 1) { $min = 1 }
+    if ($min -gt 180) { $min = 180 }
+    $sec = [int]($min * 60)
+    $now = Get-HudNowMs
+    $script:hudTimerState = 'run'
+    $script:hudTimerTotal = [int]$sec
+    $script:hudTimerEndAt = $now + ([long]$sec * 1000)
+    $script:hudTimerRemain = [long]$sec * 1000
+    Add-HudAction -t 'timerSet' -sec $sec
+    $script:hudBarLastTm = ''
+    try { if ($null -ne $script:hudBar) { $script:hudBar.Invalidate() } } catch { }
+    Write-Log ('슬림바 타이머 설정: ' + $min + '분(' + $sec + '초) 시작')
+  }
+
+  # ── v133 — 타이머 메뉴의 [▶ 입력한 분으로 시작] / 입력 칸 Enter ─────────────────────────
+  function Invoke-HudBarTimerMenuApply {
+    $raw = ''
+    try { if ($null -ne $script:hudTimerMenuTb) { $raw = ([string]$script:hudTimerMenuTb.Text).Trim() } } catch { $raw = '' }
+    $min = 0
+    if (-not [int]::TryParse($raw, [ref]$min)) { $min = 0 }
+    if ($min -lt 1 -or $min -gt 180) {
+      Write-Log ('슬림바 타이머 직접 입력 무시: "' + $raw + '" (1~180분만)')
+      return
+    }
+    try { if ($null -ne $script:hudTimerMenu) { $script:hudTimerMenu.Close() } } catch { }
+    try { if ($null -ne $script:hudTimerMenuTb) { $script:hudTimerMenuTb.Text = '' } } catch { }
+    Invoke-HudBarTimerSet -min $min
+    Write-Log ('슬림바 타이머 직접 입력 → ' + $min + '분 시작')
+  }
+
+  # ── v133 — 타이머 메뉴(ContextMenuStrip) 한 번만 만들어 재사용 ─────────────────────────
+  function Get-HudTimerMenu {
+    if ($null -ne $script:hudTimerMenu) { return $script:hudTimerMenu }
+    $menu = New-Object System.Windows.Forms.ContextMenuStrip
+    $menu.ShowCheckMargin = $false
+    $menu.ShowImageMargin = $false
+    try { $menu.Font = New-Object System.Drawing.Font('Malgun Gothic', [single]9.0) } catch { }
+
+    $mi10 = New-Object System.Windows.Forms.ToolStripMenuItem('⏳ 10분 시작')
+    $mi10.Add_Click({ try { Invoke-HudBarTimerSet -min 10 } catch { } })
+    [void]$menu.Items.Add($mi10)
+    $mi20 = New-Object System.Windows.Forms.ToolStripMenuItem('⏳ 20분 시작')
+    $mi20.Add_Click({ try { Invoke-HudBarTimerSet -min 20 } catch { } })
+    [void]$menu.Items.Add($mi20)
+    $mi5 = New-Object System.Windows.Forms.ToolStripMenuItem('+5분 더하기 (남은 시간에)')
+    $mi5.Add_Click({ try { Invoke-HudBarTimerAdd -sec 300 } catch { } })
+    [void]$menu.Items.Add($mi5)
+    $mi10a = New-Object System.Windows.Forms.ToolStripMenuItem('+10분 더하기 (남은 시간에)')
+    $mi10a.Add_Click({ try { Invoke-HudBarTimerAdd -sec 600 } catch { } })
+    [void]$menu.Items.Add($mi10a)
+
+    [void]$menu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))
+    $lab = New-Object System.Windows.Forms.ToolStripLabel('직접 입력 (1~180분)')
+    [void]$menu.Items.Add($lab)
+    $tb = New-Object System.Windows.Forms.ToolStripTextBox
+    try {
+      $tb.Width = 72
+      $tb.MaxLength = 3
+      $tb.TextBox.TextAlign = [System.Windows.Forms.HorizontalAlignment]::Center
+    } catch { }
+    $keyHandler = {
+      param($s, $e)
+      try {
+        if ($e.KeyCode -eq [System.Windows.Forms.Keys]::Enter) {
+          $e.SuppressKeyPress = $true
+          Invoke-HudBarTimerMenuApply
+        } elseif ($e.KeyCode -eq [System.Windows.Forms.Keys]::Escape) {
+          $e.SuppressKeyPress = $true
+          try { if ($null -ne $script:hudTimerMenu) { $script:hudTimerMenu.Close() } } catch { }
+        }
+      } catch { }
+    }
+    try { $tb.Add_KeyDown($keyHandler) } catch { }
+    try { if ($null -ne $tb.TextBox) { $tb.TextBox.Add_KeyDown($keyHandler) } } catch { }
+    [void]$menu.Items.Add($tb)
+    $script:hudTimerMenuTb = $tb
+    $go = New-Object System.Windows.Forms.ToolStripMenuItem('▶ 입력한 분으로 시작 (Enter)')
+    $go.Add_Click({ try { Invoke-HudBarTimerMenuApply } catch { } })
+    [void]$menu.Items.Add($go)
+
+    [void]$menu.Items.Add((New-Object System.Windows.Forms.ToolStripSeparator))
+    $miReset = New-Object System.Windows.Forms.ToolStripMenuItem('■ 타이머 리셋')
+    $miReset.Add_Click({ try { Invoke-HudBarTimerReset } catch { } })
+    [void]$menu.Items.Add($miReset)
+
+    $menu.Add_Closed({
+        try { if ($null -ne $script:hudTimerMenuTb) { $script:hudTimerMenuTb.Text = '' } } catch { }
+      })
+    $script:hudTimerMenu = $menu
+    return $menu
+  }
+
+  # ── v133 — 슬림바 20m▾ 단추 · 쉬는 중 타이머 라벨 → 타이머 메뉴 열기(직접 분 입력 포함) ─────
+  function Invoke-HudBarTimerMenu {
+    if ($null -eq $script:hudBar) { return }
+    try {
+      $menu = Get-HudTimerMenu
+      try { if ($null -ne $script:hudTimerMenuTb) { $script:hudTimerMenuTb.Text = '' } } catch { }
+      $br = $script:hudBar.Bounds
+      $sx = [int]$br.Left
+      $sy = [int]$br.Bottom + 2
+      try {
+        $layM = $script:hudBarLayout
+        if ($null -ne $layM -and $null -ne $layM.tm2) { $sx = [int]$br.Left + [int]$layM.tm2.X }
+      } catch { }
+      $waM = $script:wa
+      try { $scM2 = [System.Windows.Forms.Screen]::FromRectangle($br); if ($null -ne $scM2) { $waM = $scM2.WorkingArea } } catch { }
+      $menuW = [int]$menu.GetPreferredSize([System.Drawing.Size]::Empty).Width
+      if ($menuW -lt 160) { $menuW = 190 }
+      if (($sx + $menuW) -gt ([int]$waM.Right - 4)) { $sx = [int]$waM.Right - 4 - $menuW }
+      if ($sx -lt ([int]$waM.Left + 4)) { $sx = [int]$waM.Left + 4 }
+      if (($sy + 260) -gt ([int]$waM.Bottom - 4)) { $sy = [int]$br.Top - 250 }
+      $menu.Show([System.Drawing.Point]::new($sx, $sy))
+      try { if ($null -ne $script:hudTimerMenuTb) { $script:hudTimerMenuTb.Focus() } } catch { }
+      Write-Log '슬림바 타이머 메뉴 열기(10m·20m·+5m·+10m·직접 입력 1~180분·리셋)'
+    } catch { Write-Log ('슬림바 타이머 메뉴 표시 실패(무시): ' + $_.Exception.Message) }
+  }
+
   function Invoke-HudBarTimerPauseToggle {
     $now = Get-HudNowMs
     if ($script:hudTimerState -eq 'run') {
@@ -3562,13 +3730,14 @@ if (-not $ok) {
         if ($eq -lt 1) { continue }
         $vals[$t.Substring(0, $eq).Trim().ToLower()] = $t.Substring($eq + 1).Trim()
       }
-      $x = 0; $y = 0; $w = 0; $bw = 780; $sv = 0
+      # v133 — 기본 폭 780 → 940 CSS px
+      $x = 0; $y = 0; $w = 0; $bw = 940; $sv = 0
       if (-not [int]::TryParse([string]$vals['x'], [ref]$x)) { return $null }
       if (-not [int]::TryParse([string]$vals['y'], [ref]$y)) { return $null }
       if (-not [int]::TryParse([string]$vals['w'], [ref]$w)) { $w = 0 }
-      if (-not [int]::TryParse([string]$vals['bw'], [ref]$bw)) { $bw = 780 }
+      if (-not [int]::TryParse([string]$vals['bw'], [ref]$bw)) { $bw = 940 }
       if (-not [int]::TryParse([string]$vals['sizever'], [ref]$sv)) { $sv = 0 }
-      if ($bw -lt 520 -or $bw -gt 1400) { $bw = 780 }
+      if ($bw -lt 520 -or $bw -gt 1400) { $bw = 940 }
       return @{ X = [int]$x; Y = [int]$y; W = [int]$w; Bw = [int]$bw; SizeVer = [int]$sv }
     } catch { return $null }
   }
@@ -3581,7 +3750,7 @@ if (-not $ok) {
       $bw = [int]$script:hudBarBw
       $txt = ('x={0}' -f [int]$r.X) + "`r`n" + ('y={0}' -f [int]$r.Y) + "`r`n" +
              ('w={0}' -f [int]$r.Width) + "`r`n" + ('h={0}' -f [int]$r.Height) + "`r`n" +
-             ('bw={0}' -f $bw) + "`r`n" + ('mode=hud') + "`r`n" + ('sizeVer={0}' -f 131) + "`r`n"
+             ('bw={0}' -f $bw) + "`r`n" + ('mode=hud') + "`r`n" + ('sizeVer={0}' -f 133) + "`r`n"
       [IO.File]::WriteAllText($script:WinPosHudFile, $txt)
       $script:HudBarRect = @{ X = [int]$r.X; Y = [int]$r.Y; W = [int]$r.Width; H = [int]$r.Height }
       $script:HudBarPhysH = [int]$r.Height
@@ -3608,6 +3777,11 @@ if (-not $ok) {
     $ph = [int][Math]::Round(24.0 * $sc)
     if ($pw -lt 320) { $pw = 320 }
     if ($ph -lt 16) { $ph = 16 }
+    # v133 — 필요 폭(왼쪽 단추 + 오른쪽 아이콘 + 검색창 100 CSS px)을 Form.MinimumSize 로 잠급니다.
+    #        어떤 폭에서도 오른쪽 끝 [✕] 등이 바 밖으로 잘리지 않게 하는 마지막 잠금장치입니다.
+    try {
+      $bar.MinimumSize = New-Object System.Drawing.Size($pw, $ph)
+    } catch { }
     try {
       $bar.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::None
       $bar.Bounds = New-Object System.Drawing.Rectangle($x, $y, $pw, $ph)
@@ -3772,8 +3946,13 @@ if (-not $ok) {
               } catch { }
               return
             }
-            if ($hit -eq 'tm1') { Invoke-HudBarTimerPauseToggle; return }
-            if ($hit -eq 'tm2') { Invoke-HudBarTimerAdd -sec 1200; return }
+            # v133 — 쉬는 중 ⏳ 라벨 · 20m▾ 단추 → 타이머 메뉴(직접 입력 1~180분 포함).
+            #        도는 중·일시정지·완료일 때 ⏳ 라벨은 예전처럼 일시정지/이어서/해제.
+            if ($hit -eq 'tm1') {
+              if ($script:hudTimerState -eq 'run' -or $script:hudTimerState -eq 'pause' -or $script:hudTimerState -eq 'done') { Invoke-HudBarTimerPauseToggle; return }
+              Invoke-HudBarTimerMenu; return
+            }
+            if ($hit -eq 'tm2') { Invoke-HudBarTimerMenu; return }
             if ($hit -eq 'pin') { Invoke-HudBarPinToggle; return }
             if ($hit -eq 'gear') { Invoke-HudBarGear; return }
             if ($hit -eq 'restore') { Invoke-HudBarRestore; return }
@@ -3809,7 +3988,10 @@ if (-not $ok) {
             $scR = [double]$script:hudBarSc
             if ($scR -lt 0.75 -or $scR -gt 3.0) { $scR = 1.0 }
             $nw = [int][Math]::Round([double]$script:hudBarRsW0 + $dx / $scR)
-            if ($nw -lt 520) { $nw = 520 }
+            # v133 — 필요 폭(단추 + 아이콘 + 검색창 100 CSS px) 밑으로는 못 줄입니다(✕ 잘림 방지).
+            $minRs = 520
+            try { $minRs = [int](Get-HudBarMinBw -sc $scR) } catch { }
+            if ($nw -lt $minRs) { $nw = $minRs }
             if ($nw -gt 1400) { $nw = 1400 }
             if ($nw -ne [int]$script:hudBarBw) {
               Set-HudBarBounds $s ([int]$s.Left) ([int]$s.Top) $nw $scR
@@ -4385,9 +4567,10 @@ if (-not $ok) {
     if (-not $script:hasW32) { $res.reason = 'no-win32'; return $res }
     $sc = Get-HudBarScale $dprIn
     $script:hudDpr = [double]$sc
-    $bw = 780
+    $bw = 940
     $saved = Read-HudBarPosFile
     $sv = 0
+    $mig940 = $false
     if ($null -ne $saved -and [int]$saved.Bw -ge 520 -and [int]$saved.Bw -le 1400) {
       $bw = [int]$saved.Bw
       # v130 — 옛 winpos-hud.txt 의 bw < 680(570 시절)은 1회 720 으로 자동 상향합니다.
@@ -4395,11 +4578,14 @@ if (-not $ok) {
       if ($sv -lt 130 -and $bw -lt 680) { $bw = 720 }
       # v131 — 720 세대(sizeVer<131)의 bw<760 은 1회 780 CSS px 로 상향합니다(검색창 +60px).
       if ($sv -lt 131 -and $bw -lt 760) { $bw = 780 }
+      # v133 — 780 세대(sizeVer<133)의 bw<920 은 1회 940 CSS px 로 상향합니다(검색창 더 넓게 · `#64551`).
+      if ($sv -lt 133 -and $bw -lt 920) { $bw = 940; $mig940 = $true }
     }
     # v130 — 웹이 보내는 옛 폭(570 등)은 네이티브 바에서 무시합니다(실측폭 단추가 잘림) — 680 이상만 반영.
     # v131 — sizeVer<131 의 1회 780 상향을 웹의 옛 720 요청이 덮지 않게, 이번 한 번은 760 미만 요청을 무시합니다.
+    # v133 — sizeVer<133 의 1회 940 상향을 웹의 옛 780 요청이 덮지 않게, 이번 한 번은 920 미만 요청을 무시합니다.
     if ($widthPx -ge 680 -and $widthPx -le 1400) {
-      if (-not ($sv -lt 131 -and $widthPx -lt 760)) { $bw = [int]$widthPx }
+      if (-not ($sv -lt 131 -and $widthPx -lt 760) -and -not ($mig940 -and $widthPx -lt 920)) { $bw = [int]$widthPx }
     }
     if ($bw -lt 520) { $bw = 520 }
     if ($bw -gt 1400) { $bw = 1400 }
@@ -4439,6 +4625,13 @@ if (-not $ok) {
     Set-HudBarBounds $bar $bx $by $bw $sc
     # v130 — 최소 폭(Get-HudBarMinBw)으로 클램프된 실제 폭을 다시 읽습니다.
     try { $bw = [int]$script:hudBarBw; $bwpx = [int]$bar.Width; $bhpx = [int]$bar.Height } catch { }
+    # v133 — 최소 폭으로 바가 커진 뒤에도 작업영역 밖으로 나가지 않게 자리를 한 번 더 맞추고,
+    #        늘어난 폭은 전부 검색창(flex)으로 갑니다. (필요 폭은 HudBarForm.MinimumSize 로 잠김)
+    try {
+      if (($bx + $bwpx) -gt ([int]$wa.Right - 2)) { $bx = [int]$wa.Right - 2 - $bwpx }
+      if ($bx -lt ([int]$wa.Left + 2)) { $bx = [int]$wa.Left + 2 }
+      if ([int]$bar.Left -ne $bx -or [int]$bar.Top -ne $by) { $bar.Location = New-Object System.Drawing.Point($bx, $by) }
+    } catch { }
     try {
       $bar.TopMost = [bool]$script:hudTopMost
       if (-not $bar.Visible) { $bar.Show() }
@@ -4560,6 +4753,8 @@ if (-not $ok) {
     if ($tgt -ne 'mini' -and $tgt -ne 'full') { $tgt = 'full' }
     # v132 — 전환 직후 3초 동안 자동 mode:'hud' 재동기화를 거절(미니↔hud 경합 차단 · 명시적 force:true 는 통과)
     $script:hudModeLockUntil = (Get-Date).AddSeconds(3)
+    # v133 — 사용자가 슬림바를 직접 나갔다 — force:true 없이는 자동 hud 재동기화를 영구히 거절합니다.
+    $script:hudUserLeft = $true
     Add-HudAction -t 'gear'
     [void](Set-CalcWindowMode -target $tgt)
     Write-Log ('슬림바 [⚙] → 일반 창(' + $tgt + ') 복귀 + 설정 열기 요청')
@@ -4568,6 +4763,8 @@ if (-not $ok) {
   function Invoke-HudBarRestore {
     # v132 — restore 전환 직후 3초 잠금(웹의 120ms 폴·혼자 커짐 감시가 슬림바로 되돌리지 않게)
     $script:hudModeLockUntil = (Get-Date).AddSeconds(3)
+    # v133 — 슬림바 영구 잠금 — 사용자가 [↗] 로 직접 나갔습니다(force:true 만 허용).
+    $script:hudUserLeft = $true
     Add-HudAction -t 'restore' -id 'mini'
     [void](Set-CalcWindowMode -target 'mini')
     Write-Log '슬림바 [↗] → 미니창(376×572) 복원'
@@ -4582,6 +4779,9 @@ if (-not $ok) {
   function Invoke-HudBarQuickViewMini {
     # v132 — 미니↔hud 경합 차단: 전환 직후 3초 동안 자동 POST /win/mode {mode:'hud'} 를 거절합니다(ignored:true).
     $script:hudModeLockUntil = (Get-Date).AddSeconds(3)
+    # v133 — 슬림바 영구 잠금: 사용자가 ⚡퀵뷰로 직접 나갔습니다. 이 뒤로는 force:true 없는 자동 hud 요청을
+    #        시간과 무관하게 무조건 거절합니다(3초가 지나자마자 슬림바로 되돌아가던 문제의 근본 수정).
+    $script:hudUserLeft = $true
     $hasWin = $false
     try {
       if ($script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) { $hasWin = $true }
@@ -4637,9 +4837,13 @@ if (-not $ok) {
           $acts += '{"t":"tab","id":"' + (ConvertTo-HudJsonText ([string]$a.id)) + '"}'
         } elseif ($t -eq 'timerAdd') {
           $acts += '{"t":"timerAdd","sec":' + [int]$a.sec + '}'
+        } elseif ($t -eq 'timerSet') {
+          # v133 — 타이머 직접 입력(분) → 웹 타이머에도 즉시 반영
+          $acts += '{"t":"timerSet","sec":' + [int]$a.sec + '}'
         } elseif ($t -eq 'timerPause' -or $t -eq 'timerResume' -or $t -eq 'timerReset') {
           $acts += '{"t":"' + $t + '"}'
-        } elseif ($t -eq 'gear' -or $t -eq 'restore') {
+        } elseif ($t -eq 'gear' -or $t -eq 'restore' -or $t -eq 'miniqv') {
+          # v133 — miniqv 가 빠져 있어 웹이 퀵뷰를 못 열고 hud 로 되돌아가던 결함 수정
           $acts += '{"t":"' + $t + '"}'
         }
       }
@@ -7633,6 +7837,23 @@ if (-not $ok) {
       }
     } catch { }
     if ($mode -ne 'mini' -and $mode -ne 'hud') { $mode = 'full' }
+    # ── v133 — 슬림바 영구 잠금: ⚡퀵뷰·복원(↗)·설정(⚙)으로 사용자가 슬림바를 직접 빠져나간 뒤에는 ──
+    #  · force:true 가 없는 자동 POST /win/mode {mode:'hud'} 를 시간과 무관하게 무조건 거절합니다
+    #    (ignored:true · reason:'user-left-hud').
+    #  · 유일하게 풀리는 길은 사용자가 웹의 [▬ 슬림바] 버튼을 눌러 보내는 force:true 입니다.
+    if ($mode -eq 'hud' -and $forceReq) {
+      try { $script:hudUserLeft = $false } catch { }
+      Write-Log '사용자가 [▬ 슬림바] force:true 요청 — 슬림바 영구 잠금 해제'
+    }
+    if ($mode -eq 'hud' -and -not $forceReq -and $script:hudUserLeft) {
+      Write-Log '웹 슬림바 자동 재동기화 거절 — 사용자가 슬림바를 직접 나감(user-left-hud · ignored:true · 영구 잠금)'
+      $ignJs0 = '{"ok":false,"ignored":true,"mode":"hud","reason":"user-left-hud","ver":' + $script:LauncherVer +
+               ',"native":' + $(if ($null -ne $script:hudBar) { 'true' } else { 'false' }) +
+               ',"panel":' + $(if ($script:hudPanelOpen) { 'true' } else { 'false' }) +
+               ',"panelKind":"' + (ConvertTo-HudJsonText ([string]$script:hudPanelKind)) + '"}'
+      Send-BridgeResponse $stream 200 $ignJs0
+      return
+    }
     # ── v132 — 미니↔hud 경합 차단: ⚡퀵뷰/복원/설정 전환 직후 3초 동안 자동 mode:'hud' 재동기화는 거절합니다 ──
     #  · 웹(hud.js)의 120ms 폴링·'혼자 커짐' 감시가 전환이 끝나기 전에 hud 를 다시 쏘면 같은 초에 슬림바로 되돌아갔습니다.
     #  · 사용자가 직접 [▬ 슬림바] 를 누른 명시적 요청(force:true)만 통과시킵니다.
@@ -8017,6 +8238,7 @@ if (-not $ok) {
           ',"panel":' + $(if ($script:hudPanelOpen) { 'true' } else { 'false' }) +
           ',"panelKind":"' + (ConvertTo-HudJsonText ([string]$script:hudPanelKind)) + '"' +
           ',"quickview":' + $(if ($qvNow) { 'true' } else { 'false' }) +
+          ',"userLeft":' + $(if ($script:hudUserLeft) { 'true' } else { 'false' }) +
           ',"w32":' + $(if ($script:hasW32) { 'true' } else { 'false' }) +
           ',"scale":' + $script:ui + '}'
     Send-BridgeResponse $stream 200 $js
