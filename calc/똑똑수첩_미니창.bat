@@ -9,8 +9,8 @@ rem    1) copy the embedded script into %TEMP% (local file copy only)
 rem    2) start it with Windows PowerShell, hidden
 rem    3) if it writes no log line, show why here and pause
 rem  A new version replaces this file by itself.
-rem  TT_LAUNCHER_VER=122
-rem  TT_COMPAT_VER=122
+rem  TT_LAUNCHER_VER=123
+rem  TT_COMPAT_VER=123
 rem ============================================================
 setlocal
 set "TT_SELF=%~f0"
@@ -18,7 +18,7 @@ set "TT_DIR=%~dp0."
 set "TT_ARG=%*"
 set "TT_PS1=%TEMP%\sangrok-calc-mini.ps1"
 set "TT_LOG=%TEMP%\sangrok-calc-mini.log"
-set "TT_VER=122"
+set "TT_VER=123"
 set "TT_PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 if not exist "%TT_PS%" set "TT_PS=powershell.exe"
 if exist "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" del "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" >nul 2>nul
@@ -629,7 +629,15 @@ trap {
 #       건너뛰지 않고 다시 겁니다(예전: $sizeSame -and $script:hudRgnOn 이면 건너뜀).
 #    ④ 웹(v2256)은 바탕(html·body·.shell)까지 파스텔 블루로 덮고, 바 둘레 테두리를 없애
 #       '창 = 파스텔 한 덩어리'로 보이게 합니다 — 위 두 고침과 함께 빈 칸이 눈에 띄지 않습니다.
-$script:LauncherVer = 122
+#  · v123 (승규 님 12-18 `혼자 커짐.` · 첫 실행 글자 잘림 · F2 검색 · 580×19px)
+#    — 웹 v2257 과 함께: ① 580×19px 초슬림(기본 폭 580 · 높이 19 · 띠 하한 14 CSS px ·
+#      HudBandPhys = 띠 그대로(+1 제거) 로 딱 19px 만 남김) ② F2 글로벌 핫키(RegisterHotKey id 9002 ·
+#      VK_F2 0x71 · 수정키 0) — 슬림바일 때만 등록, 누르면 창을 앞으로 올리고 /win/state 에 f2:true(1회 소비)를
+#      남겨 웹이 찾기 칸에 커서를 넣습니다. ③ 첫 추정 위 크롬을 34 → 30 CSS px 로 보수적으로(첫 프레임 글자
+#      잘림 방지 · 곧 웹 calib 실측이 정확히 맞춤 · 창이 아직 클 때의 calib 값은 무시).
+#      ④ 업데이트 재시작으로 떠 있던 창을 이어받을 때는 Place-CalcWindow(winpos-mini 강제 복원)를 부르지
+#      않습니다 — 슬림바 상태인 창이 376×572 로 커지던 '혼자 커짐' 수정.
+$script:LauncherVer = 123
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -778,6 +786,11 @@ public class W32 {
   [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern bool PostMessageA(IntPtr h, uint msg, IntPtr w, IntPtr l);
+  // v123 — 슬림바 F2 글로벌 핫키(RegisterHotKey id 9002 · VK_F2 0x71 · 수정키 0)와
+  //   WM_HOTKEY(0x0312) 만 골라 읽는 PeekMessage(스레드 메시지 큐 · 다른 메시지는 건드리지 않음).
+  [DllImport("user32.dll")] public static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
+  [DllImport("user32.dll")] public static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+  [DllImport("user32.dll")] public static extern bool PeekMessage(out MSG lpMsg, IntPtr hWnd, uint wMsgFilterMin, uint wMsgFilterMax, uint wRemoveMsg);
   [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref POINT p);
   [DllImport("user32.dll")] public static extern int SetWindowRgn(IntPtr h, IntPtr hRgn, bool redraw);
   // v122 — 지금 걸려 있는 창 영역(SetWindowRgn)의 상자를 읽습니다. Edge 가 리페인트하며 영역을 풀었는지
@@ -792,6 +805,7 @@ public class W32 {
   [DllImport("gdi32.dll")] public static extern bool DeleteObject(IntPtr obj);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
   [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X; public int Y; }
+  [StructLayout(LayoutKind.Sequential)] public struct MSG { public IntPtr hwnd; public uint message; public IntPtr wParam; public IntPtr lParam; public uint time; public POINT pt; }
 }
 '@
     }
@@ -835,12 +849,12 @@ public class W32 {
   #  · v120 — 840(승규 님 12-18 `[#63419] 사이즈 보이지? 주차정도 선에서 폭 맞춰줘`).
   #  · v121 — 700(승규 님 12-18 `[#63563]` eZone 긴급메시지 칸을 가리지 않게).
   #    웹이 폭을 늘 보내므로 이 값은 '아무 값도 없을 때'만 쏩니다.
-  $script:HudWBase = 700
+  $script:HudWBase = 580
   # v118 — 슬림바 폭 상한(웹 슬라이더·오른쪽 끝 끌기와 같은 값). 이보다 큰 요청은 무시합니다.
   $script:HudWMax = 1600
   $script:HudWMin = 420
   # v120 — 바 높이 기본 32 → 26 CSS px(웹 #hudBar 와 같은 값).
-  $script:HudHBase = 22
+  $script:HudHBase = 19
 
   $HWND_TOPMOST   = [IntPtr]::new(-1)
   $HWND_NOTOPMOST = [IntPtr]::new(-2)
@@ -921,6 +935,13 @@ public class W32 {
   $script:hudTopApplied = $false
   # v112 — 감시 타이머가 '숨은 창'을 건너뛰고 있는지(다시 떴을 때 한 번만 알기 위한 표식)
   $script:hudWatchSkip = $false
+  # v123 — 슬림바 F2 글로벌 핫키 상태. hudOn 일 때만 등록하고, 누르면 pending 을 세워 /win/state 가 1회 소비합니다.
+  $script:HotkeyF2Id = 9002
+  $script:HotkeyF2Vk = 0x71
+  $script:hudF2On = $false
+  $script:hudF2Pending = $false
+  $script:hudF2At = [DateTime]::MinValue
+  $script:hudF2Timer = $null
   $script:bridgeRetryLeft = 0
   $script:bridgeSpin = 0
   $script:lastBridgeErr = ''
@@ -3043,6 +3064,74 @@ if (-not $ok) {
     } catch { return $true }
   }
 
+  # ── v123 — 슬림바 F2 글로벌 핫키 ───────────────────────────────────────────
+  #  · eZone 등 다른 창을 보다가 F2 를 누르면: ① 창을 앞으로 올리고(SetForegroundWindow)
+  #    ② $script:hudF2Pending = $true — 웹(hud.js)이 /win/state 의 f2:true(1회 소비)를 읽어
+  #       찾기 칸(#hudSearchInput)에 focus() + select() 합니다.
+  #  · RegisterHotKey([IntPtr]::Zero, 9002, 0, 0x71) — WM_HOTKEY(0x0312) 가 이 스레드 메시지 큐에
+  #    들어옵니다. 40ms 타이머가 PeekMessage 로 WM_HOTKEY 만 골라 읽습니다(다른 창 메시지는 그대로).
+  #  · 슬림바($script:hudOn)일 때만 등록하고, 바에서 나가거나 숨기기·종료할 때 해제합니다.
+  function Invoke-HudF2Hit {
+    $nowF2 = [DateTime]::UtcNow
+    try {
+      if (($nowF2 - $script:hudF2At).TotalMilliseconds -lt 180) { return }   # 꾹 누른 반복은 한 번만
+    } catch { }
+    $script:hudF2At = $nowF2
+    $script:hudF2Pending = $true
+    try {
+      if ($null -ne $script:hWnd -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+        [void][W32]::ShowWindow($script:hWnd, $SW_RESTORE)
+        [void][W32]::SetForegroundWindow($script:hWnd)
+        if ($script:hudTopMost) { [void](Apply-HudTopMost -on $true) }
+      }
+    } catch { }
+    Write-Log '슬림바 F2 핫키 — 창을 앞으로 올리고 찾기 칸을 활성화합니다'
+  }
+
+  function Stop-HudF2Hotkey {
+    try { if ($null -ne $script:hudF2Timer) { $script:hudF2Timer.Stop() } } catch { }
+    if ($script:hudF2On) {
+      try { [void][W32]::UnregisterHotKey([IntPtr]::Zero, [int]$script:HotkeyF2Id) } catch { }
+      $script:hudF2On = $false
+      Write-Log ('슬림바 F2 핫키 해제(id ' + $script:HotkeyF2Id + ')')
+    }
+    $script:hudF2Pending = $false
+  }
+
+  function Start-HudF2Hotkey {
+    if (-not $script:hasW32) { return $false }
+    if ($script:hudF2On) { return $true }
+    try {
+      $okF2 = [bool][W32]::RegisterHotKey([IntPtr]::Zero, [int]$script:HotkeyF2Id, 0, [uint32]$script:HotkeyF2Vk)
+      if (-not $okF2) {
+        Write-Log '슬림바 F2 핫키 등록 실패 — 다른 프로그램이 F2 를 쓰고 있을 수 있습니다(바 안 F2 는 그대로)'
+        return $false
+      }
+      $script:hudF2On = $true
+      $script:hudF2Pending = $false
+      if ($null -eq $script:hudF2Timer) {
+        $script:hudF2Timer = New-Object System.Windows.Forms.Timer
+        $script:hudF2Timer.Interval = 40
+        $script:hudF2Timer.Add_Tick({
+            try {
+              if (-not $script:hudF2On) { return }
+              $mF2 = New-Object 'W32+MSG'
+              while ([W32]::PeekMessage([ref]$mF2, [IntPtr]::Zero, 0x0312, 0x0312, 1)) {
+                if ($mF2.wParam.ToInt64() -eq [long]$script:HotkeyF2Id) { Invoke-HudF2Hit }
+                $mF2 = New-Object 'W32+MSG'
+              }
+            } catch { }
+          })
+      }
+      $script:hudF2Timer.Start()
+      Write-Log ('슬림바 F2 핫키 등록 — id ' + $script:HotkeyF2Id + ' · VK_F2(0x71) · 수정키 0')
+      return $true
+    } catch {
+      Write-Log ('슬림바 F2 핫키 등록 오류: ' + $_.Exception.Message)
+      return $false
+    }
+  }
+
   # ── v110 — 창 사각형 → '화면에 보이는 영역' 사각형 ──────────────────
   #  · winpos-hud.txt 와 $script:HudBarRect 에는 언제나 '보이는 영역'을 적습니다.
   #    (창 사각형을 적으면 위 Edge 타이틀바 두께만큼 매번 위로 밀려 올라가 자리가 흘러갑니다.)
@@ -3425,8 +3514,8 @@ if (-not $ok) {
       $barOnly = ($bandCss -gt 0 -and $wantWeb -le [int][Math]::Round(($bandCss + 24) * $sc))
       $band = $wantWeb
       if ($barOnly) { $band = [int][Math]::Round($bandCss * $sc) }
-      # v121 — 띠 하한 20 → 16 CSS px (22px 바를 20 으로 부풀리지 않게)
-      if ($band -lt [int][Math]::Round(16 * $sc)) { $band = [int][Math]::Round(16 * $sc) }
+      # v123 — 띠 하한 16 → 14 CSS px (19px 바를 부풀리지 않게)
+      if ($band -lt [int][Math]::Round(14 * $sc)) { $band = [int][Math]::Round(14 * $sc) }
       # ── v110 — 위쪽 크롬(Edge 타이틀바 + 테두리) 두께 재기 ─────────────
       #  · 승규 님 12-17 사진: 창 높이를 한 줄로 줄였더니 Edge 가 클라이언트 맨 위에 그리는
       #    자기 타이틀바(똑똑수첩 — □ ✕)만 남고 우리 웹 한 줄 바는 아래로 밀려 전부 잘렸습니다.
@@ -3464,6 +3553,11 @@ if (-not $ok) {
       $chrome = -1
       $chromeSrc = ''
       if ($calib) {
+        # v123 — 창이 아직 큰 상태(예: '혼자 커짐' 572px 창 · 첫 진입 잔여값)의 outer−inner 는 '위 크롬'이 아닙니다.
+        #   요청 높이($heightPx)보다 잰 안쪽 높이($innerCss)가 96 CSS px 넘게 크면 이번 calib 은 무시합니다.
+        if ($heightPx -ge 16 -and $innerCss -gt ([double]$heightPx + 96)) {
+          Write-Log ('슬림바: calib 값이 지금 창 높이와 너무 다릅니다(inner ' + [int]$innerCss + ' css · 요청 ' + [int]$heightPx + ' css) — 이번 calib 은 무시합니다')
+        } else {
         # ① 가장 정확한 길 — 지난번 창의 '클라이언트 높이'에서 웹이 지금 잰 안쪽 높이를 빼면
         #    그 차이가 곧 'Edge 타이틀바 두께'입니다. Windows·Edge 판이 달라도(outer 가 테두리를
         #    빼고 보고하든 안 하든) 클라이언트 = 타이틀바 + 웹 화면 이라 언제나 그대로 맞습니다.
@@ -3491,10 +3585,12 @@ if (-not $ok) {
             Write-Log ('슬림바: calib 값이 범위 밖(' + $diffC + ' CSS px) — 무시합니다')
           }
         }
+        }
       }
       if ($chrome -lt 0 -and $script:hudChromeCalib -gt 0) { $chrome = [int]$script:hudChromeCalib; $chromeSrc = 'calib-saved' }
-      # 34 CSS px 는 'Edge 타이틀바' 추정값 — 위 크롬에는 테두리($ncV)도 들어가므로 더해 둡니다.
-      if ($chrome -lt 0) { $chrome = [int][Math]::Round(34 * $sc) + $ncV; $chromeSrc = 'guess34' }
+      # v123 — 첫 추정을 34 → 30 CSS px 로 보수적으로(여전히 위 크롬에는 테두리 $ncV 를 더합니다).
+      #   guess34 가 실제보다 ~10px 크게 잘라 첫 프레임 글자 윗부분이 잘리던 문제 — 곧 웹 calib 실측이 정확히 맞춥니다.
+      if ($chrome -lt 0) { $chrome = [int][Math]::Round(30 * $sc) + $ncV; $chromeSrc = 'guess30' }
       # 창 안쪽이 한 줄 바보다 짧아지지 않게: 테두리보다 작은 값은 테두리로 올립니다.
       if ($chrome -lt $ncV) { $chrome = $ncV }
       if ($chrome -gt $capC) {
@@ -3531,8 +3627,8 @@ if (-not $ok) {
       $script:hudTopExtra = $topExtra
       $script:HudWebPhysH = $wantWeb
       # v120 — 화면에 남길 띠(물리 px). 바 한 줄이면 barH 안전 여백, 패널이면 그 높이.
-      # v121 — 아래 안전 여백을 +2 → +1px 로 줄여 실제 창을 22~23px 급으로 얇게 유지합니다.
-      $script:HudBandPhys = $band + 1
+      # v123 — 아래 안전 여백(+1)을 없애 띠를 딱 19px 그대로 남깁니다.
+      $script:HudBandPhys = $band
       # v107 — '바 높이'인지 '결과 패널 높이'인지 먼저 가릅니다(32 ≈ bar, 220·420 ≈ panel).
       $isBar = ($wantWeb -le [int][Math]::Round(72 * $sc))
       $savedHud = Read-WinPosFile -path (Get-WinPosPath 'hud') -mode 'hud'
@@ -3565,6 +3661,7 @@ if (-not $ok) {
         return $result
       }
       $script:hudOn = $true
+      try { [void](Start-HudF2Hotkey) } catch { }   # v123 — 슬림바일 때만 F2 글로벌 핫키
       $script:sizeGuardLeft = 0          # 최대화 감시가 바 크기를 되돌리지 않게
       # v113 — 150ms → 25ms. MoveWindow 는 창 사각형을 그 자리에서 바꾸므로, 긴 대기는
       #   화면을 멈추게만 했습니다(껐다 켜기 렉). 크게 어긋나면 아래에서 한 번 더 맞춥니다.
@@ -3622,12 +3719,12 @@ if (-not $ok) {
       # v113 — 크기도 높이도 그대로인 다시 켜기면 이미 맞는 영역을 또 걸지 않습니다.
       # v122 — 다만 **띠가 달라졌거나(22 ↔ 패널) 영역이 풀렸으면** 크기가 같아도 반드시 다시 겁니다.
       #   (예전: $sizeSame -and $script:hudRgnOn 이면 무조건 건너뛰어, Edge 가 풀어 둔 영역이 그대로 남았습니다)
-      $rgnSame = [bool]($sizeSame -and $script:hudRgnOn -and ([int]$script:hudRgnBand -eq [int]($band + 1)))
+      $rgnSame = [bool]($sizeSame -and $script:hudRgnOn -and ([int]$script:hudRgnBand -eq [int]$band))
       if ($rgnSame) {
-        try { $rgnSame = [bool](Test-HudRgnOk ([int]($band + 1))) } catch { $rgnSame = $true }
+        try { $rgnSame = [bool](Test-HudRgnOk ([int]$band)) } catch { $rgnSame = $true }
       }
       if (-not $rgnSame) {
-        [void](Set-CalcWindowRgn -on $true -webH $wantWeb -topCut $tbPhys -topExtra $topExtra -bandH ($band + 1))
+        [void](Set-CalcWindowRgn -on $true -webH $wantWeb -topCut $tbPhys -topExtra $topExtra -bandH $band)
       }
       # v111 — 슬림바 [📌] 항상 위(기본 켜짐) — eZone 을 클릭해도 바가 뒤로 숨지 않게.
       #  · SWP_NOACTIVATE 라 eZone·전산 창에 커서를 둔 채로도 그대로 쓰입니다.
@@ -3678,6 +3775,7 @@ if (-not $ok) {
     }
     # 바에서 나가는 길이면 표식만 풀고, 아래 원래 모드(1단·2분할·미니) 복원 길을 그대로 타이트하게 탑니다.
     $script:hudOn = $false
+    try { Stop-HudF2Hotkey } catch { }   # v123 — 슬림바를 나가면 F2 핫키 해제
     # v118 — 잘라내기 기준도 지웁니다(다음에 바를 켜면 웹 calib 또는 34 CSS px 추정으로 다시 잡습니다).
     $script:hudTopCutClient = -1
     $script:hudClientH = 0
@@ -5426,7 +5524,7 @@ if (-not $ok) {
         $wantW = [int][Math]::Round($wCss * $sc)
         $wantWeb = [int]$script:HudWebPhysH
         if ($hCss -ge 16) { $wantWeb = [int][Math]::Round($hCss * $sc) }
-        if ($wantWeb -lt [int][Math]::Round(16 * $sc)) { $wantWeb = [int][Math]::Round(16 * $sc) }
+        if ($wantWeb -lt [int][Math]::Round(14 * $sc)) { $wantWeb = [int][Math]::Round(14 * $sc) }
         $o = New-Object 'W32+RECT'
         if (-not [W32]::GetWindowRect($script:hWnd, [ref]$o)) { $why = 'rect-failed' }
         if ($why -eq '') {
@@ -5623,7 +5721,13 @@ if (-not $ok) {
     try {
       if ($null -ne $script:HudBarRect) { $barW = [int]$script:HudBarRect.W; $barH = [int]$script:HudBarRect.H }
     } catch { }
-    $js = '{"ok":true,"ver":' + $script:LauncherVer + ',"mode":"' + $mode + '","rect":' + $cur +
+    # v123 — F2 핫키가 눌렸으면 f2:true 를 한 번만 싣고 지웁니다(웹이 찾기 칸을 활성화).
+    $f2Now = $false
+    try { $f2Now = [bool]$script:hudF2Pending } catch { $f2Now = $false }
+    $script:hudF2Pending = $false
+    $js = '{"ok":true,"ver":' + $script:LauncherVer + ',"f2":' + $(if ($f2Now) { 'true' } else { 'false' }) +
+          ',"f2On":' + $(if ($script:hudF2On) { 'true' } else { 'false' }) +
+          ',"mode":"' + $mode + '","rect":' + $cur +
           ',"full":' + $full + ',"mini":' + $mini + ',"hud":' + $hud +
           ',"hudPrev":"' + $script:hudPrevMode + '","hudRgn":' + $(if ($script:hudRgnOn) { 'true' } else { 'false' }) +
           ',"hudOn":' + $(if ($script:hudOn) { 'true' } else { 'false' }) +
@@ -6064,6 +6168,7 @@ if (-not $ok) {
     #        (화면도 처음부터 평소 화면으로 열립니다 — 바 켜짐 상태는 저장하지 않습니다).
     # v104 — 바에서 뻬어 둔 제목 표시줄이 남아 있으면 같이 되돌립니다.
     $script:hudOn = $false
+    try { Stop-HudF2Hotkey } catch { }   # v123 — 일반 창으로 돌아가면 F2 핫키 해제
     Set-HudBorderless -on $false
     # v89 — 최대화(풀모드)면 먼저 풀어야 MoveWindow 로 크기를 바꿀 수 있습니다
     [void](Restore-CalcFromMaximized)
@@ -6234,9 +6339,17 @@ if (-not $ok) {
       $script:shown = $true
       $script:calcHidden = $false     # v96 — 창을 받아 왔으니 '숨김' 표식을 풉니다
       Write-Log ('떠 있던 전용 계산기 창을 이어받았습니다(새 창을 열지 않음) handle=' + $adopt)
-      Place-CalcWindow           # 최대화였으면 풀고, 적당한 크기로
+      # v123 — 업데이트 재시작 등으로 '이어받은' 창은 그 크기·모드를 그대로 둡니다('혼자 커짐' 수정).
+      #   예전에는 Place-CalcWindow 로 winpos-mini(376×572)를 강제로 씌워, 슬림바 상태인 창이 세로로 커졌습니다.
+      #   크기·모드는 웹이 곧이어 보내는 /win/mode 에 맡기고, 최대화였을 때만 풀어 줍니다.
+      try {
+        if ([W32]::IsZoomed($script:hWnd)) {
+          [void][W32]::ShowWindow($script:hWnd, $SW_RESTORE)
+          Start-Sleep -Milliseconds 120
+        }
+      } catch { }
       Apply-CalcTopMost
-      $script:sizeGuardLeft = 8
+      $script:sizeGuardLeft = 0
       return $true
     }
 
@@ -6437,6 +6550,7 @@ if (-not $ok) {
       try { [void](Set-CalcWindowRgn -on $true) } catch { }
       if ($script:hudTopMost) { try { [void](Apply-HudTopMost -on $true) } catch { } }
       else { try { [void](Apply-HudTopMost -on $false) } catch { } }
+      try { [void](Start-HudF2Hotkey) } catch { }   # v123 — 다시 보이면 F2 핫키도 다시
     }
     Write-Log ('계산기 창 표시 handle=' + $script:hWnd)
   }
@@ -6461,6 +6575,7 @@ if (-not $ok) {
     #    오해하고 1.6초 뒤 Close-All(아이콘·Edge까지 종료)을 불러 아이콘이 사라졌습니다.
     $script:calcHidden = $true          # ① 감시 타이머가 먼저 '숨김'을 보게 표식을 먼저 세웁니다
     $script:shown = $false
+    try { Stop-HudF2Hotkey } catch { }  # v123 — 숨긴 창에서는 F2 핫키 해제
     try { Stop-HudDrag } catch { }      # 끌던 중이었으면 멈춥니다(숨은 창을 끌지 않음)
     if ($alive) {
       try { Save-WinPos } catch { }                                    # ② 숨기기 전에 지금 자리·크기
@@ -6592,6 +6707,7 @@ if (-not $ok) {
     $script:calcHidden = $true
     $script:watchGoneSpin = 0
     $script:sizeGuardLeft = 0
+    try { Stop-HudF2Hotkey } catch { }   # v123 — 창이 닫히면 F2 핫키 해제
     Write-Log ('계산기 창만 닫혔습니다(' + $Why + ') — 64×64 아이콘은 그대로 두고, 다시 열면 새 창을 엽니다(v97).')
     Assert-IconAlive -Why '창 닫힘'
   }
@@ -6601,6 +6717,7 @@ if (-not $ok) {
     param([string]$Reason = '종료 메뉴')
     if ($script:closing) { return }
     $script:closing = $true
+    try { Stop-HudF2Hotkey } catch { }   # v123 — 종료 시 F2 핫키 해제
     Write-Log ('완전 종료 시작 (' + $Reason + ') — 아이콘 · 계산기 창 · 백그라운드 프로세스를 함께 정리합니다.')
     Save-WinPos            # 닫기 전에 마지막 자리·크기를 남깁니다(v72)
     Stop-RtfBridge         # 로컬 RTF 브릿지 포트를 닫습니다(v75)
@@ -8516,6 +8633,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
   # v109 — 여기부터는 '앱이 떠 있는 상태'입니다. 이후의 잠깐 오류는 trap 이 로그만 남기고 계속합니다.
   $script:GuiUp = $true
   [void][System.Windows.Forms.Application]::Run($note)
+  try { Stop-HudF2Hotkey } catch { }   # v123 — 종료 시 F2 핫키 해제
   Stop-RtfBridge
   $script:watch.Stop()
   $script:bootTimer.Stop()
