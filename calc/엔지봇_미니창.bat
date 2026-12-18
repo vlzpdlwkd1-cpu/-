@@ -57,12 +57,14 @@ goto fresh
 :dlfail
 if exist "%TT_PS1%.new" del "%TT_PS1%.new" >nul 2>nul
 rem  1c) v114 - the download failed. The copy already on this PC may still be used,
-rem      but only when it is this launcher's version. An old copy that an earlier
-rem      launcher left in %TEMP% (v109 and before) is never started.
+rem      but only when its own launcher version is 114 or newer. An old copy that an
+rem      earlier launcher left in %TEMP% (v109 and before) is never started.
 :fresh
 if not exist "%TT_PS1%" goto fail
-findstr /l /c:"$script:LauncherVer = %TT_VER%" "%TT_PS1%" >nul 2>nul
-if errorlevel 1 goto stale
+set "TT_PV="
+for /f "tokens=3" %%A in ('findstr /r /c:"^\$script:LauncherVer = [0-9][0-9]*$" "%TT_PS1%"') do if not defined TT_PV set "TT_PV=%%A"
+if not defined TT_PV goto stale
+if %TT_PV% LSS %TT_VER% goto stale
 rem  2) start the widget - hidden, no profile, single thread apartment
 set "TT_SZ0="
 for %%A in ("%TT_LOG%") do set "TT_SZ0=%%~zA"

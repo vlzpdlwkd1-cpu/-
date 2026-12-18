@@ -3,7 +3,7 @@
   "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=114",
   "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=114",
   "note": "런처 v114 — ① 클린 .bat 이 회사 프록시나 인증서 때문에 curl 로 위젯 스크립트를 받지 못하면 윈도우 PowerShell 의 웹 클라이언트(시스템 프록시·윈도우 계정·TLS 1.2 · 평문 -Command)로 한 번 더 받아 옵니다. ② 그래도 못 받았는데 PC 에 남아 있던 사본이 옛 판(예: v109)이면 실행하지 않고, 콘솔에 받지 못한 이유와 함께 멈춥니다 — 옛 사본이 조용히 뜨던 문제를 없앴습니다. ③ 내려받기 페이지는 똑똑수첩.bat 버튼 하나로 정리했고, 그 페이지는 늘 서버에서 새로 받습니다(웹 v2248 · v2.2.48). 단가표·계산·출력은 Excel COM 없이 그대로 동작합니다. 켜 둔 위젯은 30분마다, 또는 [⚙] 의 [🔄 런처 업데이트 확인]으로 새 판을 받습니다.",
-  "sha256": "1e8f68ade75dd065e06ffcd63c2a45f3442de728484408bc7b998f47979e4a22",
+  "sha256": "c0b5108067bcff5da27f34372b5a54a1cce4707dd4557ceddb768e4d094f0a33",
   "ps1sha256": "2263c1a2dcf9b9b45e27a6df679487632301e757dcd9cf24d52a77edb781bee3",
   "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=114",
   "compatsha256": "14af41084e0cf02aa5cf9eeaa8637942b4d1a940b315587c13dec3d6d91ea441"
