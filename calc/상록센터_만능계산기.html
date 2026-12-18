@@ -7680,6 +7680,168 @@ body.hud-on .oldlv{display:none!important}
   .adg-tx{font-size:12px}
   .adg-vinfo b{font-size:12.5px}
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2269 · 04 유용한 정보 — 📄 초기화 증빙서류 (보호 자료 secureData.initdocs)
+     · 맨 위 결론 히어로(.idt-hero) → 분류 칩(.idt-chip) · 검색(#idQ) → 카드(.idt-card)
+     · 통신사 색: SKT(.idt-c-skt) · KT(.idt-c-kt) · LGU+(.idt-c-lgu)
+     · 잠금 안내(.idt-state) · 검색 결과가 결론 표에만 있을 때(.idt-herohit)
+   ══════════════════════════════════════════════════════════════════════════ */
+#idBody{display:flex;flex-direction:column;gap:8px}
+.idt-hero{
+  position:relative;overflow:hidden;border-radius:15px;padding:11px 11px 10px;
+  background:linear-gradient(155deg,#EEF6FF 0%,#DCEBFF 52%,#EAF2FF 100%);
+  border:1px solid rgba(30,86,196,.22);box-shadow:var(--shadow)
+}
+.idt-hero::after{
+  content:'';position:absolute;right:-34px;top:-34px;width:130px;height:130px;border-radius:50%;
+  background:radial-gradient(circle,rgba(37,99,235,.14),transparent 70%);pointer-events:none
+}
+.idt-hero-top{display:flex;flex-direction:column;gap:3px;margin-bottom:8px;position:relative;z-index:1}
+.idt-kick{
+  align-self:flex-start;font-size:9.5px;font-weight:800;letter-spacing:.01em;color:#fff;
+  background:linear-gradient(180deg,var(--accent-2),var(--accent));border-radius:999px;padding:2px 8px
+}
+.idt-hero-t{margin:0;font-size:15px;font-weight:900;letter-spacing:-.03em;color:#12305f}
+.idt-cars{display:flex;flex-direction:column;gap:6px;position:relative;z-index:1}
+.idt-car{
+  background:rgba(255,255,255,.93);border:1px solid rgba(30,86,196,.16);border-radius:11px;
+  padding:7px 9px;display:flex;flex-direction:column;gap:4px
+}
+.idt-car-h{display:flex;align-items:center}
+.idt-car-h b{
+  font-size:10.5px;font-weight:900;letter-spacing:.02em;color:#fff;border-radius:6px;
+  padding:2px 8px;background:#475569
+}
+.idt-c-skt .idt-car-h b{background:#E11D48}
+.idt-c-kt .idt-car-h b{background:#EA580C}
+.idt-c-lgu .idt-car-h b{background:#C026D3}
+.idt-car-row{display:grid;grid-template-columns:88px minmax(0,1fr);gap:6px;align-items:center}
+.idt-lab{
+  font-size:9px;font-weight:800;letter-spacing:-.01em;border-radius:6px;padding:2px 5px;text-align:center;white-space:nowrap;
+  color:var(--ink-dim);background:rgba(255,255,255,.8);border:1px solid var(--line)
+}
+.idt-lab-live{color:#1B7F4B;background:rgba(34,150,90,.1);border-color:rgba(34,150,90,.26)}
+.idt-car-row strong{font-size:12px;font-weight:800;letter-spacing:-.025em;color:var(--ink);word-break:keep-all}
+.idt-ended strong{font-size:11px;font-weight:700;color:var(--ink-dim)}
+.idt-common{
+  margin-top:7px;padding:7px 9px;border-radius:11px;background:rgba(255,255,255,.88);
+  border:1px dashed rgba(30,86,196,.34);position:relative;z-index:1
+}
+.idt-common-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.idt-common-h b{font-size:12px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.idt-badge{
+  flex:none;font-size:9px;font-weight:800;letter-spacing:.01em;border-radius:999px;padding:2px 7px;white-space:nowrap;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line)
+}
+.idt-lines{margin:5px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
+.idt-lines li{position:relative;padding-left:10px;font-size:10.5px;font-weight:700;line-height:1.45;color:var(--ink-2);letter-spacing:-.015em;word-break:keep-all}
+.idt-lines li::before{content:'';position:absolute;left:2px;top:6px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.idt-checks{list-style:none;margin:7px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px;position:relative;z-index:1}
+.idt-checks li{
+  font-size:9.5px;font-weight:800;color:#1E3A6E;background:rgba(255,255,255,.82);
+  border:1px solid rgba(30,86,196,.18);border-radius:999px;padding:2px 7px;white-space:nowrap
+}
+#idQ{
+  width:100%;height:38px;border-radius:11px;padding:0 32px 0 30px;
+  border:1px solid rgba(30,86,196,.22);background:rgba(255,255,255,.94);color:var(--ink);
+  font:inherit;font-size:12.5px;font-weight:700;letter-spacing:-.01em;
+  -webkit-appearance:none;appearance:none;box-shadow:inset 0 1px 2px rgba(24,52,110,.05)
+}
+#idQ::-webkit-search-cancel-button{display:none}
+#idQ::placeholder{color:var(--ink-faint);font-weight:600;font-size:11px;letter-spacing:-.02em}
+#idQ:focus{outline:none;border-color:rgba(30,86,196,.65);background:#fff;box-shadow:0 0 0 3px rgba(30,86,196,.12)}
+.idt-chips{flex:none;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:1px}
+.idt-chips::-webkit-scrollbar{display:none}
+.idt-chip{
+  flex:none;border:1px solid rgba(30,86,196,.22);background:rgba(255,255,255,.9);color:var(--ink-dim);
+  font:inherit;font-size:10.5px;font-weight:800;letter-spacing:-.02em;border-radius:999px;padding:5px 9px;white-space:nowrap
+}
+.idt-chip.on{
+  background:linear-gradient(180deg,var(--accent-2),var(--accent));border-color:transparent;color:#fff;
+  box-shadow:0 4px 10px -8px rgba(24,52,110,.85)
+}
+.idt-list{display:flex;flex-direction:column;gap:9px}
+.idt-sec{display:flex;flex-direction:column;gap:6px}
+.idt-sec-h{display:flex;align-items:center;gap:6px;padding:0 2px}
+.idt-sec-ic{font-size:14px;line-height:1}
+.idt-sec-h h4{margin:0;flex:1 1 auto;font-size:12.5px;font-weight:900;color:#1E3A6E;letter-spacing:-.02em}
+.idt-sec-n{
+  flex:none;font-size:9.5px;font-weight:800;color:var(--accent);background:var(--accent-soft);
+  border:1px solid var(--accent-line);border-radius:999px;padding:1px 6px
+}
+.idt-sec-d{margin:0 2px;font-size:10.5px;font-weight:600;line-height:1.5;color:var(--ink-faint);letter-spacing:-.01em;word-break:keep-all}
+.idt-sec-notice{
+  margin:0;padding:6px 9px;border-radius:9px;background:rgba(196,132,29,.09);
+  border:1px solid rgba(196,132,29,.26);font-size:10.5px;font-weight:700;line-height:1.5;
+  color:#7A5210;letter-spacing:-.015em;word-break:keep-all
+}
+.idt-cards{display:flex;flex-direction:column;gap:6px}
+.idt-card{
+  background:var(--card);border:1px solid var(--line);border-radius:13px;padding:9px 10px 10px;
+  box-shadow:var(--shadow);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)
+}
+.idt-card[hidden]{display:none!important}
+.idt-card-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.idt-no{
+  flex:none;width:19px;height:19px;border-radius:50%;background:var(--accent);color:#fff;
+  font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center
+}
+.idt-card-t{flex:1 1 auto;min-width:0;margin:0;font-size:12.5px;font-weight:800;letter-spacing:-.025em;color:var(--ink)}
+.idt-tx{margin:5px 0 0;font-size:11px;font-weight:700;line-height:1.5;color:var(--ink-2);letter-spacing:-.015em;word-break:keep-all}
+.idt-bullets{margin:5px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
+.idt-bullets li{
+  position:relative;padding-left:11px;font-size:11px;font-weight:700;line-height:1.5;color:var(--ink-2);
+  letter-spacing:-.015em;word-break:keep-all
+}
+.idt-bullets li::before{content:'';position:absolute;left:2px;top:6px;width:5px;height:5px;border-radius:50%;background:var(--accent-2,#60A5FA)}
+.idt-steps{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;counter-reset:idt}
+.idt-steps li{
+  position:relative;padding:4px 8px 4px 25px;border-radius:8px;background:rgba(232,241,255,.62);
+  border:1px solid rgba(30,86,196,.12);font-size:11px;font-weight:700;line-height:1.45;color:var(--ink-2);
+  letter-spacing:-.015em;word-break:keep-all
+}
+.idt-steps li::before{
+  counter-increment:idt;content:counter(idt);position:absolute;left:6px;top:5px;width:14px;height:14px;
+  border-radius:50%;background:var(--accent);color:#fff;font-size:8.5px;font-weight:900;
+  display:inline-flex;align-items:center;justify-content:center
+}
+.idt-need{
+  margin-top:6px;display:flex;gap:6px;align-items:flex-start;padding:5px 7px;border-radius:9px;
+  background:rgba(232,241,255,.5);border:1px dashed rgba(30,86,196,.22)
+}
+.idt-need-k{flex:none;font-size:9px;font-weight:900;color:#fff;background:var(--accent-2,#3B76B8);border-radius:5px;padding:2px 5px;white-space:nowrap}
+.idt-need ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
+.idt-need li{font-size:10.5px;font-weight:700;line-height:1.4;color:var(--ink-2);letter-spacing:-.01em;word-break:keep-all}
+.idt-items{margin-top:6px;display:flex;flex-direction:column;gap:4px}
+.idt-item{display:flex;gap:7px;padding:5px 7px;border-radius:9px;background:rgba(232,241,255,.52);border:1px solid rgba(30,86,196,.12)}
+.idt-item-no{flex:none;width:18px;font-size:13px;font-weight:900;color:var(--accent);text-align:center;line-height:1.3}
+.idt-item-b{display:flex;flex-direction:column;gap:1px;min-width:0}
+.idt-item-b b{font-size:11.5px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.idt-item-b span{font-size:10.5px;font-weight:600;line-height:1.45;color:var(--ink-dim);letter-spacing:-.01em;word-break:keep-all}
+.idt-note{margin:5px 0 0;font-size:10.5px;font-weight:700;line-height:1.5;color:var(--coral);letter-spacing:-.015em;word-break:keep-all}
+.idt-herohit{
+  display:flex;flex-direction:column;gap:2px;padding:9px 11px;border-radius:11px;
+  background:rgba(232,241,255,.72);border:1px solid rgba(30,86,196,.2)
+}
+.idt-herohit b{font-size:12px;font-weight:800;color:#1E3A6E}
+.idt-herohit span{font-size:10.5px;font-weight:600;color:var(--ink-dim)}
+.idt-state{padding:22px 10px}
+.idt-empty[hidden]{display:none!important}
+@media (min-width:760px){
+  .idt-hero{padding:13px 14px 12px}
+  .idt-hero-t{font-size:17px}
+  .idt-cars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .idt-car-row{grid-template-columns:76px minmax(0,1fr)}
+  .idt-car-row strong{font-size:12.5px}
+  .idt-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #isub-initdocs .idt-sec[data-sec="carrier"] .idt-cards,
+  #isub-initdocs .idt-sec[data-sec="own"] .idt-cards{grid-template-columns:minmax(0,1fr)}
+  .idt-card-t{font-size:13.5px}
+  .idt-bullets li,.idt-steps li,.idt-tx{font-size:12px}
+  .idt-sec-h h4{font-size:13.5px}
+  #idQ{height:44px;font-size:13.5px}
+}
 </style>
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
 <style>
@@ -11218,7 +11380,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2268';
+  var VER = 'v2269';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -12352,6 +12514,8 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="wcharge" title="워치 무선 충전 호환성 · 충전기 17종 × 워치 5기종"><span class="nw">🔋 워치</span><span class="nw">충전</span></button>
         <!-- v2268 — 유튜브·앱 맞춤 광고 끄기 · 광고 ID 삭제 · 확장자별 권장 뷰어 -->
         <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="adguide" title="광고 끄기 · 광고 ID 삭제 · 확장자별 권장 뷰어"><span class="nw">📵 광고</span><span class="nw"> 끄기·뷰어</span></button>
+        <!-- v2269 — 잠금 초기화 증빙서류 (보호 자료 secureData initdocs · 초대코드 인증 기기만) -->
+        <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="initdocs" title="초기화 증빙서류 — 통신사별 필요 서류 · 예외 상황 · 소유 확인 방법"><span class="nw">📄 초기화</span><span class="nw"> 증빙서류</span></button>
         <!-- 새 유용한 정보 서브 탭은 이 줄 위에 추가 -->
       </nav>
 
@@ -14089,6 +14253,19 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         <div class="inf-empty" id="adEmpty" hidden><b>해당 항목이 없습니다</b>다른 키워드로 찾아보세요<span>맞춤 광고 · 광고 ID · 뷰어 · pdf · xlsx · hwp</span></div>
       </div>
 
+      <!-- ══════════ v2269 · 잠금 초기화 증빙서류 (보호 자료 secureData.initdocs) ══════════
+           공개 소스에는 빈 껍데기와 잠금 안내만 있습니다. 초대코드를 통과한 기기만
+           서버 secureData 에서 받아 js/initdocs.js 가 이 자리에 그립니다. -->
+      <div class="isub scroll" id="isub-initdocs" role="tabpanel" aria-label="초기화 증빙서류">
+        <header class="snps-head">
+          <div class="t"><span class="dot"></span>📄 초기화 증빙서류</div>
+          <span class="side" id="idCount">🔒 인증 후 표시</span>
+        </header>
+        <div id="idBody">
+          <div class="inf-empty idt-state"><b>초대코드 인증 후 표시됩니다</b><span>이 기기에서 한 번 인증하면 다음부터 바로 열립니다</span></div>
+        </div>
+      </div>
+
     </div>
 
     <!-- ══ v2214 · ⚡ 초고속 충전(25W·45W) 판별 창 — 05 위쪽 [⚡ 충전 판별] 로 엽니다 ══ -->
@@ -15028,7 +15205,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2268</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2269</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -15220,7 +15397,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2268';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2269';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -15231,13 +15408,13 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.68 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.69 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '📵 <b>04 유용한 정보 · 광고 끄기·뷰어</b> — 유튜브·앱 개인 맞춤 광고 끄기(설정 → Google 서비스 → 로그인된 계정 → Google 계정 관리 → 데이터 및 개인 정보 보호 → 내 광고 센터 → 개인 맞춤 광고 끄기) · <b>광고 ID 삭제</b> · 조치 후 확인(통상 광고가 뜨면 해결 · 즉시~약 30분) · 확장자별 권장 뷰어(.pdf Samsung Notes · .xlsx Google Sheets · .hwp 한컴오피스 Viewer) + 분류 칩·검색',
-    '🎯 <b>폴더블 고객 응대 멘트 24장</b> — 폴더블 화면 불량 유·무상 판정 기준을 고객 눈높이 멘트로 세부화 · 8상황 × 공감형·핵심형·재설명형 3버전 · 초대코드를 통과한 기기만 받는 보호 자료(고정 멘트 목록)에만 들어갑니다',
-    '🔎 <b>통합검색 연결</b> — 폴더블 · 힌지 · UTG · CTC · 스위퍼 · 지그 · 멍 · 광고 ID · 뷰어로 찾으면 응대 멘트 카드·광고 칸으로 바로 이동합니다',
-    '🏷️ <b>런처 v133</b> · 웹 v2.2.68(v2268) — 이번 판은 웹만 올렸습니다(런처 파일 그대로)'
+    '📄 <b>04 유용한 정보 · 초기화 증빙서류</b> — 잠금 초기화 때 필요한 소유증빙을 현장용 카드로 정리 · 맨 위에 <b>통신사별 필요 서류 한눈에</b>(SKT · KT · LGU+ 통신사별 서류 · 개통 해지 단말기 서류 · 모델명·일련번호 포함본 공통 기준)',
+    '🪪 <b>인감증명서 · 본인서명사실확인서</b> · <b>예외 상황별 준비 서류</b>(입원 · 해외유학·이민 · 행방불명 · 사망 · 해지 단말기 · WiFi/BT 전용) · <b>소유증빙 ①~⑥</b> · <b>계정·기기 등록으로 소유 확인 방법</b>(삼성닷컴 · 다른 삼성폰 · 삼성멤버스 · STF/SmartThings · 구글 기기찾기 · 워치 잠금 웨어러블)',
+    '🔒 <b>초대코드를 통과한 기기만</b> 받는 보호 자료로만 들어갑니다(공개 화면에는 잠금 안내만) · 분류 칩·검색 · 통합검색에서 초기화·증빙서류·통신사 서류 이름·인감증명서 등으로 바로 이동',
+    '🏷️ <b>런처 v133</b> · 웹 v2.2.69(v2269) — 이번 판은 웹만 올렸습니다(런처 파일 그대로)'
   ];
 
   (function fillNew(){
@@ -24648,7 +24825,9 @@ var qrcode = function() {
        아래 pick() 이 기본값(water)으로 안전하게 정리합니다. */
     wcharge: document.getElementById('isub-wcharge'),
     /* v2268 — 유튜브·앱 맞춤 광고 끄기 · 광고 ID 삭제 · 권장 뷰어 */
-    adguide: document.getElementById('isub-adguide')
+    adguide: document.getElementById('isub-adguide'),
+    /* v2269 — 잠금 초기화 증빙서류 (보호 자료 initdocs · 초대코드 인증 기기만) */
+    initdocs: document.getElementById('isub-initdocs')
   };
   const SUB_KEY = 'sangrokLastSubtab';
   function readSub(){ try{ return localStorage.getItem(SUB_KEY) || ''; }catch(e){ return ''; } }
@@ -24684,6 +24863,10 @@ var qrcode = function() {
     if(q != null && sub === 'adguide'){
       const a = document.getElementById('adQ');
       if(a){ a.value = q; try{ a.dispatchEvent(new Event('input')); }catch(e){} }
+    }
+    /* v2269 — 초기화 증빙서류도 검색어를 넘겨받아 카드를 걸러 보여 줍니다 */
+    if(q != null && sub === 'initdocs'){
+      try{ if(typeof window.__initdocsFilter === 'function') window.__initdocsFilter(q); }catch(e){}
     }
     /* v225 — 통합검색에서 알뜰폰 사업자를 찾았으면 그 카드(10번)로 바로 내립니다 */
     if(anchor){
@@ -29604,7 +29787,8 @@ var qrcode = function() {
    · v125 — 같은 자료에 임직원 할인 규정(discount rules)과 주차장 접속 설정(parking)이 더해져,
      `04 할인·승인` 화면과 `07 주차할인` 이 서버에서 받은 값으로 채워집니다.
    · v169 — `05 유용한 정보`의 방수 포인트·응대 멘트와 `03 SNPS 목표`의 기준값이
-     같은 자료(waterproof · ment · snps)에서 채워집니다. */
+     같은 자료(waterproof · ment · snps)에서 채워집니다.
+   · v2269 — `04 유용한 정보`의 잠금 초기화 증빙서류(initdocs)도 같은 보호 자료에서 채워집니다. */
 window.SecureData = (function(){
   'use strict';
   var KEY = 'sangteolSecure.v1';
@@ -29622,7 +29806,7 @@ window.SecureData = (function(){
       var d = JSON.parse(s);
       if(d && (d.terms && d.terms.length)) return d;
       if(d && (d.rules || d.parking || (d.links && Object.keys(d.links).length))) return d;  /* v125 */
-      if(d && (d.waterproof || d.ment || d.snps)) return d;                              /* v169 */
+      if(d && (d.waterproof || d.ment || d.snps || d.initdocs)) return d;                    /* v169 · v2269 */
     }catch(e){}
     return null;
   }
@@ -29658,7 +29842,8 @@ window.SecureData = (function(){
 
   function setData(d, source){
     DATA = { terms: d.terms || [], links: d.links || {}, rules: d.rules || null, parking: d.parking || null,
-             waterproof: d.waterproof || null, ment: d.ment || null, snps: d.snps || null };   /* v169 */
+             waterproof: d.waterproof || null, ment: d.ment || null, snps: d.snps || null,
+             initdocs: d.initdocs || null };   /* v169 · v2269 */
     try{
       localStorage.setItem(KEY, JSON.stringify({
         v: 2,
@@ -29670,7 +29855,8 @@ window.SecureData = (function(){
         parking: DATA.parking,
         waterproof: DATA.waterproof,
         ment: DATA.ment,
-        snps: DATA.snps
+        snps: DATA.snps,
+        initdocs: DATA.initdocs
       }));
     }catch(e){}
     fillLinks();
@@ -29730,7 +29916,8 @@ window.SecureData = (function(){
         }
         setData({ terms: res.terms || [], links: res.links || {}, rules: res.rules || null,
                   parking: res.parking || null, waterproof: res.waterproof || null,
-                  ment: res.ment || null, snps: res.snps || null }, res.version || '');
+                  ment: res.ment || null, snps: res.snps || null,
+                  initdocs: res.initdocs || null }, res.version || '');
         resolve(DATA);
       });
     });
@@ -29749,7 +29936,7 @@ window.SecureData = (function(){
     if(cached) DATA = { terms: cached.terms || [], links: cached.links || {},
                         rules: cached.rules || null, parking: cached.parking || null,
                         waterproof: cached.waterproof || null, ment: cached.ment || null,
-                        snps: cached.snps || null };
+                        snps: cached.snps || null, initdocs: cached.initdocs || null };
     fillLinks();
   })();
 
@@ -30158,7 +30345,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2268';
+  var PING_VER = 'v2269';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -33644,6 +33831,319 @@ window.VisitPing = (function(){
 
   paintChips();
   paint();
+})();
+</script>
+<script>
+/* ══════════════════ v2269 · 04 유용한 정보 > 📄 초기화 증빙서류 (보호 자료 initdocs) ══════════════════
+   · 사내 모바일 잠금 초기화 대응 기준을 현장에서 읽기 쉽게 요점 카드로 다시 쓴 자료입니다.
+   · 본문은 공개 소스(index.html · js · css)에 없습니다. 초대코드를 통과한 기기만 받는
+     서버 secureData → SecureData.initdocs 에서만 내려오고, 이 화면은 그릴 틀만 담당합니다.
+   · 맨 위 결론(통신사별 필요 서류) → 분류 칩 · 검색 → 카드(인감·예외 상황·소유증빙 6가지·확인 방법).
+   · 통합검색(search.js)에서 초기화 · 증빙서류 · 통신사 서류 이름 등으로 찾으면
+     이 탭으로 와서 입력한 검색어로 카드가 자동으로 걸러집니다(window.__initdocsFilter). */
+(function(){
+  'use strict';
+  var root = document.getElementById('isub-initdocs');
+  if(!root) return;
+  var body = document.getElementById('idBody');
+  var countEl = document.getElementById('idCount');
+  if(!body) return;
+
+  var DATA = null;          /* 보호 자료 initdocs */
+  var STATE = 'idle';       /* idle(불러오는 중) · ok · locked · error */
+  var cat = 'all';
+  var q = '';
+  var rawQ = '';
+  var bound = false;
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function norm(s){ return String(s || '').toLowerCase().replace(/\s+/g, ''); }
+
+  function emptyHtml(){
+    if(STATE === 'idle')
+      return '<div class="inf-empty idt-state"><b>초기화 증빙서류를 불러오는 중…</b><span>잠시만 기다려 주세요</span></div>';
+    if(STATE === 'locked')
+      return '<div class="inf-empty idt-state"><b>초대코드 인증 후 표시됩니다</b><span>이 기기에서 한 번 인증하면 다음부터 바로 열립니다</span></div>';
+    if(STATE === 'error')
+      return '<div class="inf-empty idt-state"><b>불러오지 못했습니다</b><span>화면을 한 번 새로고침해 주세요</span></div>';
+    return '';
+  }
+
+  /* ── 맨 위 결론 — 통신사별 필요 서류가 한눈에 ─────────────────────── */
+  function heroHtml(){
+    var h = DATA.hero || {};
+    var cs = h.carriers || [];
+    var html = '<section class="idt-hero" aria-label="통신사별 필요 서류 한눈에">';
+    html += '<div class="idt-hero-top">' +
+      '<span class="idt-kick">' + esc(h.kicker || '맨 위 결론') + '</span>' +
+      '<h3 class="idt-hero-t">' + esc(h.title || '통신사별 필요 서류') + '</h3>' +
+    '</div>';
+    html += '<div class="idt-cars">';
+    for(var i = 0; i < cs.length; i++){
+      var c = cs[i];
+      html += '<div class="idt-car idt-c-' + esc(c.id || '') + '">' +
+        '<div class="idt-car-h"><b>' + esc(c.name) + '</b></div>' +
+        '<div class="idt-car-row"><span class="idt-lab idt-lab-live">' + esc(h.liveLabel || '개통 중인 단말') + '</span>' +
+          '<strong>' + esc(c.live || '') + '</strong></div>' +
+        '<div class="idt-car-row idt-ended"><span class="idt-lab">' + esc(h.endedLabel || '개통 해지 단말기') + '</span>' +
+          '<strong>' + esc(c.ended || '') + '</strong></div>' +
+      '</div>';
+    }
+    html += '</div>';
+    var cm = h.common || {};
+    if(cm.title || cm.lines){
+      html += '<div class="idt-common">' +
+        '<div class="idt-common-h"><span class="idt-badge">' + esc(cm.badge || '공통 필수') + '</span>' +
+          '<b>' + esc(cm.title || '') + '</b></div>' +
+        '<ul class="idt-lines">';
+      (cm.lines || []).forEach(function(t){ html += '<li>' + esc(t) + '</li>'; });
+      html += '</ul></div>';
+    }
+    if((h.checks || []).length){
+      html += '<ul class="idt-checks">';
+      (h.checks || []).forEach(function(t){ html += '<li>' + esc(t) + '</li>'; });
+      html += '</ul>';
+    }
+    html += '</section>';
+    return html;
+  }
+
+  function chipHtml(){
+    var chips = DATA.chips || [{ id: 'all', name: '전체' }];
+    var html = '<div class="idt-chips" role="group" aria-label="초기화 증빙서류 분류">';
+    for(var i = 0; i < chips.length; i++){
+      var on = chips[i].id === cat;
+      html += '<button class="idt-chip' + (on ? ' on' : '') + '" type="button" data-idc="' + esc(chips[i].id) + '" ' +
+        'aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(chips[i].name) + '</button>';
+    }
+    return html + '</div>';
+  }
+
+  function toolsHtml(){
+    return '<div class="inf-search idt-search">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>' +
+        '<input id="idQ" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" ' +
+          'placeholder="검색  예: SKT, 해지, 인감증명서, 워치" aria-label="초기화 증빙서류 검색" value="' + esc(rawQ) + '">' +
+        '<button class="inf-clear" type="button" id="idClear" aria-label="검색어 지우기">✕</button>' +
+      '</div>' + chipHtml();
+  }
+
+  function cardHtml(c){
+    var html = '<article class="idt-card" data-cat="' + esc(c.cat || '') + '" data-id="' + esc(c.id || '') + '">';
+    html += '<div class="idt-card-h">';
+    if(c.no) html += '<span class="idt-no">' + esc(c.no) + '</span>';
+    html += '<h3 class="idt-card-t">' + esc(c.title || '') + '</h3>';
+    if(c.badge) html += '<span class="idt-badge">' + esc(c.badge) + '</span>';
+    html += '</div>';
+    if(c.sub) html += '<p class="idt-tx">' + esc(c.sub) + '</p>';
+    if((c.bullets || []).length){
+      html += '<ul class="idt-bullets">';
+      c.bullets.forEach(function(t){ html += '<li>' + esc(t) + '</li>'; });
+      html += '</ul>';
+    }
+    if((c.steps || []).length){
+      html += '<ol class="idt-steps">';
+      c.steps.forEach(function(t){ html += '<li>' + esc(t) + '</li>'; });
+      html += '</ol>';
+    }
+    if((c.need || []).length){
+      html += '<div class="idt-need"><span class="idt-need-k">준비물</span><ul>';
+      c.need.forEach(function(t){ html += '<li>' + esc(t) + '</li>'; });
+      html += '</ul></div>';
+    }
+    if((c.items || []).length){
+      html += '<div class="idt-items">';
+      c.items.forEach(function(it){
+        html += '<div class="idt-item"><span class="idt-item-no">' + esc(it.no || '') + '</span>' +
+          '<div class="idt-item-b"><b>' + esc(it.title || '') + '</b>' +
+          (it.desc ? '<span>' + esc(it.desc) + '</span>' : '') + '</div></div>';
+      });
+      html += '</div>';
+    }
+    if(c.note) html += '<p class="idt-note"><span aria-hidden="true">※</span> ' + esc(c.note) + '</p>';
+    return html + '</article>';
+  }
+
+  function cardHay(c){
+    var parts = [c.title || '', c.badge || '', c.sub || '', c.note || '', c.kw || ''];
+    parts = parts.concat(c.bullets || [], c.steps || [], c.need || []);
+    (c.items || []).forEach(function(it){ parts.push(it.no || '', it.title || '', it.desc || ''); });
+    return norm(parts.join(' '));
+  }
+
+  function matches(c, toks){
+    if(!toks.length) return true;
+    var hay = cardHay(c);
+    for(var i = 0; i < toks.length; i++) if(hay.indexOf(toks[i]) < 0) return false;
+    return true;
+  }
+
+  function heroHay(){
+    var h = (DATA && DATA.hero) || {};
+    var parts = [h.kicker || '', h.title || '', h.liveLabel || '', h.endedLabel || ''];
+    (h.carriers || []).forEach(function(c){ parts.push(c.name || '', c.live || '', c.ended || '', c.kw || ''); });
+    var cm = h.common || {};
+    parts.push(cm.title || '');
+    parts = parts.concat(cm.lines || [], h.checks || []);
+    return norm(parts.join(' '));
+  }
+  function heroMatches(toks){
+    if(!toks.length) return false;
+    var hay = heroHay();
+    for(var i = 0; i < toks.length; i++) if(hay.indexOf(toks[i]) < 0) return false;
+    return true;
+  }
+
+  function paintList(){
+    var secs = DATA.sections || [];
+    var toks = String(q || '').trim().split(/\s+/).filter(Boolean).map(norm).filter(Boolean);
+    var shown = 0, total = 0, html = '';
+    for(var s = 0; s < secs.length; s++){
+      var sec = secs[s];
+      var cards = sec.cards || [];
+      var one = '', n = 0;
+      for(var i = 0; i < cards.length; i++){
+        var c = cards[i];
+        total++;
+        if(cat !== 'all' && (c.cat || sec.id) !== cat) continue;
+        if(!matches(c, toks)) continue;
+        one += cardHtml(c);
+        n++; shown++;
+      }
+      if(!n) continue;
+      html += '<section class="idt-sec" data-sec="' + esc(sec.id || '') + '">' +
+        '<div class="idt-sec-h"><span class="idt-sec-ic" aria-hidden="true">' + esc(sec.icon || '📄') + '</span>' +
+          '<h4>' + esc(sec.name || '') + '</h4><span class="idt-sec-n">' + n + '</span></div>' +
+        (sec.desc ? '<p class="idt-sec-d">' + esc(sec.desc) + '</p>' : '') +
+        (sec.notice ? '<p class="idt-sec-notice">' + esc(sec.notice) + '</p>' : '') +
+        '<div class="idt-cards">' + one + '</div>' +
+      '</section>';
+    }
+    var listEl = document.getElementById('idList');
+    var emptyEl = document.getElementById('idEmpty');
+    var heroHit = (shown === 0 && toks.length && heroMatches(toks));
+    if(listEl){
+      if(heroHit)
+        listEl.innerHTML = '<div class="idt-herohit"><b>✓ 위 결론 표에서 바로 확인하세요</b>' +
+          '<span>통신사별 필요 서류에 ‘' + esc(rawQ) + '’ 가 들어 있어요.</span></div>';
+      else listEl.innerHTML = html;
+    }
+    if(emptyEl){
+      emptyEl.hidden = shown !== 0 || heroHit;
+      if(shown === 0 && !heroHit){
+        emptyEl.innerHTML = '<b>찾는 항목이 없습니다</b><span>다른 키워드로 찾아보세요' +
+          (rawQ ? ' · ' + esc(rawQ) : '') + '</span>';
+      }
+    }
+    if(countEl) countEl.textContent = heroHit ? '위 결론 표 확인' : (shown + ' / ' + total + '개 항목');
+    var clr = document.getElementById('idClear');
+    if(clr) clr.classList.toggle('on', !!q);
+  }
+
+  function render(){
+    if(!DATA){ body.innerHTML = emptyHtml(); if(countEl) countEl.textContent = (STATE === 'locked' ? '🔒 인증 후 표시' : '—'); return; }
+    body.innerHTML = heroHtml() + toolsHtml() +
+      '<div class="idt-list" id="idList" aria-live="polite"></div>' +
+      '<div class="inf-empty idt-empty" id="idEmpty" hidden></div>';
+    var inp = document.getElementById('idQ');
+    if(inp){
+      inp.value = rawQ;
+      inp.addEventListener('input', function(){ rawQ = inp.value; q = inp.value; paintList(); });
+      inp.addEventListener('keydown', function(e){
+        if(e.key === 'Escape' && inp.value){ e.stopPropagation(); inp.value = ''; rawQ = ''; q = ''; paintList(); }
+      });
+    }
+    paintList();
+  }
+
+  /* ── 보호 자료(SecureData.initdocs) 붙이기 ─────────────────────── */
+  function applySecure(d){
+    var x = d && d.initdocs;
+    if(x && x.hero && x.sections && x.sections.length){
+      DATA = x;
+      STATE = 'ok';
+      if(cat !== 'all'){
+        var okCat = false;
+        (DATA.chips || []).forEach(function(c){ if(c.id === cat) okCat = true; });
+        if(!okCat) cat = 'all';
+      }
+      render();
+      return true;
+    }
+    return false;
+  }
+  function bindSecure(tries){
+    if(bound) return;
+    if(window.SecureData && window.SecureData.onData){
+      bound = true;
+      if(!applySecure(window.SecureData.data)){ STATE = 'locked'; render(); }
+      window.SecureData.onData(function(d){ if(!applySecure(d)){ DATA = null; STATE = 'locked'; render(); } });
+      return;
+    }
+    if((tries || 0) < 120) setTimeout(function(){ bindSecure((tries || 0) + 1); }, 50);
+  }
+
+  /* ── 분류 칩 · 검색어 지우기 · 통합검색 연결 ─────────────────────── */
+  body.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('.idt-chip') : null;
+    if(b){
+      cat = b.getAttribute('data-idc') || 'all';
+      var chips = body.querySelectorAll('.idt-chip');
+      Array.prototype.forEach.call(chips, function(x){
+        var on = x === b;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      paintList();
+      var list = document.getElementById('idList');
+      if(list && list.scrollIntoView){ try{ list.scrollIntoView({ block: 'nearest' }); }catch(err){} }
+      var sub = root; if(sub) sub.scrollTop = 0;
+      return;
+    }
+    if(e.target && e.target.id === 'idClear'){
+      var inp = document.getElementById('idQ');
+      if(inp){ inp.value = ''; try{ inp.focus(); }catch(err){} }
+      rawQ = ''; q = ''; paintList();
+    }
+  });
+
+  window.__initdocsFilter = function(query){
+    var raw = query == null ? '' : String(query);
+    rawQ = raw;
+    q = raw;
+    if(!DATA) return false;
+    var inp = document.getElementById('idQ');
+    if(inp) inp.value = raw;
+    cat = 'all';
+    var chips = body.querySelectorAll('.idt-chip');
+    Array.prototype.forEach.call(chips, function(x){
+      var on = x.getAttribute('data-idc') === 'all';
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    paintList();
+    return true;
+  };
+  window.__initdocsIndex = function(){
+    if(!DATA) return [];
+    var out = [];
+    (DATA.sections || []).forEach(function(s){
+      (s.cards || []).forEach(function(c){
+        out.push({ id: c.id, cat: c.cat || s.id, title: c.title || '', badge: c.badge || '',
+                   text: [c.bullets || '', c.steps || '', c.need || [], c.note || '', c.items || ''].join(' '),
+                   kw: c.kw || '' });
+      });
+    });
+    return out;
+  };
+
+  STATE = 'idle';
+  render();
+  bindSecure(0);
 })();
 </script>
 <!-- v2214 — 05 위쪽 현장 즉답 도구: ⚡ 충전 판별 · 🌐 모델코드 판별 -->
@@ -40243,7 +40743,9 @@ window.VisitPing = (function(){
     /* v2268 — 고정 멘트 카드(보호 자료 ment)는 buildMent 가 제목·상황·검색어로 찾고, 자료가 아직 없을 때만 이 줄이 나옵니다 */
     { sub:'ment',      label:'고객 응대 멘트',            keys:'응대 멘트 응대멘트 고객 응대 상황별 멘트 고정 멘트 폴더블 힌지 경첩 UTG PL OCF CTC 스위퍼 지그 울리불리 멍 명점 BIT 빠짐 흑화 S펜 별첨 오판정 단차 다부위 손상 힌지 필름 펼침 각도' },
     /* v2268 — 유튜브·앱 맞춤 광고 끄기 · 광고 ID 삭제 · 확장자별 권장 뷰어 */
-    { sub:'adguide',   label:'광고 끄기 · 광고 ID · 권장 뷰어', keys:'유튜브 광고 맞춤 광고 개인 맞춤 광고 내 광고 센터 광고 센터 광고 id 광고id 광고 아이디 삭제 광고id 삭제 뷰어 권장 뷰어 확장자 pdf xlsx hwp samsung notes google sheets 한컴오피스 viewer 선정적 광고 성인 광고 앱 광고 타깃' }
+    { sub:'adguide',   label:'광고 끄기 · 광고 ID · 권장 뷰어', keys:'유튜브 광고 맞춤 광고 개인 맞춤 광고 내 광고 센터 광고 센터 광고 id 광고id 광고 아이디 삭제 광고id 삭제 뷰어 권장 뷰어 확장자 pdf xlsx hwp samsung notes google sheets 한컴오피스 viewer 선정적 광고 성인 광고 앱 광고 타깃' },
+    /* v2269 — 잠금 초기화 증빙서류 (보호 자료 initdocs · 초대코드 인증 기기만 본문이 내려옵니다) */
+    { sub:'initdocs',  label:'초기화 증빙서류',           keys:'초기화 초기화 증빙 초기화 증빙서류 증빙서류 증빙 서류 소유증빙 잠금 초기화 잠금해제 잠금 해제 이용계약등록사항증명서 이용계약증명서 가입원부증명서 해지원부 가입사실확인서 skt kt lgu lgu+ lg유플러스 유플러스 해지 단말기 해지 단말 구글 기기찾기 smartthings 스마트싱스 stf 웨어러블 워치 잠금 인감증명서 본인서명사실확인서 위임장 모델명 일련번호 imei 삼성닷컴 삼성멤버스 내제품 소리울리기 소리 울리기 위치 확인 예외 입원 사망 행방불명 해외유학 이민 wifi bt' }
   ];
   /* 화면 글자는 한 번만 모아 둡니다(검색할 때마다 05 전체를 다시 읽지 않게).
      서버에서 사내 규정이 새로 오면 비워서 다음 검색에 다시 모읍니다. */
@@ -40271,7 +40773,7 @@ window.VisitPing = (function(){
       var s = matchScore(it.label, hay, q);
       if(s < 0) continue;
       var inLabel = matchScore(it.label, it.label, q) >= 0;
-      out.push({ kind:'info', sub:it.sub, key:'i-' + it.sub, label:it.label, q: (it.sub === 'adguide' ? q : null),
+      out.push({ kind:'info', sub:it.sub, key:'i-' + it.sub, label:it.label, q: ((it.sub === 'adguide' || it.sub === 'initdocs') ? q : null),
                  stext: '05 유용한 정보 · ' + (inLabel ? it.label
                         : (text ? snippet(text, q) : it.keys.split(' ')[0] + ' …')),
                  act:'열기' });
@@ -40591,6 +41093,8 @@ window.VisitPing = (function(){
       if(window.__infoJump){ try{ window.__infoJump(it.sub || 'water', null, it.anchor || ''); }catch(e){} }
       /* v2268 — 광고·뷰어 칸은 화면을 연 뒤 검색어로 걸러 보여 줍니다 */
       if(it.sub === 'adguide' && it.q && window.__adguideFilter){ try{ window.__adguideFilter(it.q); }catch(e){} }
+      /* v2269 — 초기화 증빙서류도 화면을 연 뒤 검색어로 카드를 걸러 보여 줍니다 */
+      if(it.sub === 'initdocs' && it.q && window.__initdocsFilter){ try{ window.__initdocsFilter(it.q); }catch(e){} }
       return;
     }
     /* v2268 — 고객 응대 멘트 카드: 04 > 응대 멘트 > 🗂️ 고정 멘트 목록으로 가서 그 카드로 */

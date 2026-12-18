@@ -12,7 +12,8 @@
    · v125 — 같은 자료에 임직원 할인 규정(discount rules)과 주차장 접속 설정(parking)이 더해져,
      `04 할인·승인` 화면과 `07 주차할인` 이 서버에서 받은 값으로 채워집니다.
    · v169 — `05 유용한 정보`의 방수 포인트·응대 멘트와 `03 SNPS 목표`의 기준값이
-     같은 자료(waterproof · ment · snps)에서 채워집니다. */
+     같은 자료(waterproof · ment · snps)에서 채워집니다.
+   · v2269 — `04 유용한 정보`의 잠금 초기화 증빙서류(initdocs)도 같은 보호 자료에서 채워집니다. */
 window.SecureData = (function(){
   'use strict';
   var KEY = 'sangteolSecure.v1';
@@ -30,7 +31,7 @@ window.SecureData = (function(){
       var d = JSON.parse(s);
       if(d && (d.terms && d.terms.length)) return d;
       if(d && (d.rules || d.parking || (d.links && Object.keys(d.links).length))) return d;  /* v125 */
-      if(d && (d.waterproof || d.ment || d.snps)) return d;                              /* v169 */
+      if(d && (d.waterproof || d.ment || d.snps || d.initdocs)) return d;                    /* v169 · v2269 */
     }catch(e){}
     return null;
   }
@@ -66,7 +67,8 @@ window.SecureData = (function(){
 
   function setData(d, source){
     DATA = { terms: d.terms || [], links: d.links || {}, rules: d.rules || null, parking: d.parking || null,
-             waterproof: d.waterproof || null, ment: d.ment || null, snps: d.snps || null };   /* v169 */
+             waterproof: d.waterproof || null, ment: d.ment || null, snps: d.snps || null,
+             initdocs: d.initdocs || null };   /* v169 · v2269 */
     try{
       localStorage.setItem(KEY, JSON.stringify({
         v: 2,
@@ -78,7 +80,8 @@ window.SecureData = (function(){
         parking: DATA.parking,
         waterproof: DATA.waterproof,
         ment: DATA.ment,
-        snps: DATA.snps
+        snps: DATA.snps,
+        initdocs: DATA.initdocs
       }));
     }catch(e){}
     fillLinks();
@@ -138,7 +141,8 @@ window.SecureData = (function(){
         }
         setData({ terms: res.terms || [], links: res.links || {}, rules: res.rules || null,
                   parking: res.parking || null, waterproof: res.waterproof || null,
-                  ment: res.ment || null, snps: res.snps || null }, res.version || '');
+                  ment: res.ment || null, snps: res.snps || null,
+                  initdocs: res.initdocs || null }, res.version || '');
         resolve(DATA);
       });
     });
@@ -157,7 +161,7 @@ window.SecureData = (function(){
     if(cached) DATA = { terms: cached.terms || [], links: cached.links || {},
                         rules: cached.rules || null, parking: cached.parking || null,
                         waterproof: cached.waterproof || null, ment: cached.ment || null,
-                        snps: cached.snps || null };
+                        snps: cached.snps || null, initdocs: cached.initdocs || null };
     fillLinks();
   })();
 

@@ -313,7 +313,9 @@
     /* v2268 — 고정 멘트 카드(보호 자료 ment)는 buildMent 가 제목·상황·검색어로 찾고, 자료가 아직 없을 때만 이 줄이 나옵니다 */
     { sub:'ment',      label:'고객 응대 멘트',            keys:'응대 멘트 응대멘트 고객 응대 상황별 멘트 고정 멘트 폴더블 힌지 경첩 UTG PL OCF CTC 스위퍼 지그 울리불리 멍 명점 BIT 빠짐 흑화 S펜 별첨 오판정 단차 다부위 손상 힌지 필름 펼침 각도' },
     /* v2268 — 유튜브·앱 맞춤 광고 끄기 · 광고 ID 삭제 · 확장자별 권장 뷰어 */
-    { sub:'adguide',   label:'광고 끄기 · 광고 ID · 권장 뷰어', keys:'유튜브 광고 맞춤 광고 개인 맞춤 광고 내 광고 센터 광고 센터 광고 id 광고id 광고 아이디 삭제 광고id 삭제 뷰어 권장 뷰어 확장자 pdf xlsx hwp samsung notes google sheets 한컴오피스 viewer 선정적 광고 성인 광고 앱 광고 타깃' }
+    { sub:'adguide',   label:'광고 끄기 · 광고 ID · 권장 뷰어', keys:'유튜브 광고 맞춤 광고 개인 맞춤 광고 내 광고 센터 광고 센터 광고 id 광고id 광고 아이디 삭제 광고id 삭제 뷰어 권장 뷰어 확장자 pdf xlsx hwp samsung notes google sheets 한컴오피스 viewer 선정적 광고 성인 광고 앱 광고 타깃' },
+    /* v2269 — 잠금 초기화 증빙서류 (보호 자료 initdocs · 초대코드 인증 기기만 본문이 내려옵니다) */
+    { sub:'initdocs',  label:'초기화 증빙서류',           keys:'초기화 초기화 증빙 초기화 증빙서류 증빙서류 증빙 서류 소유증빙 잠금 초기화 잠금해제 잠금 해제 이용계약등록사항증명서 이용계약증명서 가입원부증명서 해지원부 가입사실확인서 skt kt lgu lgu+ lg유플러스 유플러스 해지 단말기 해지 단말 구글 기기찾기 smartthings 스마트싱스 stf 웨어러블 워치 잠금 인감증명서 본인서명사실확인서 위임장 모델명 일련번호 imei 삼성닷컴 삼성멤버스 내제품 소리울리기 소리 울리기 위치 확인 예외 입원 사망 행방불명 해외유학 이민 wifi bt' }
   ];
   /* 화면 글자는 한 번만 모아 둡니다(검색할 때마다 05 전체를 다시 읽지 않게).
      서버에서 사내 규정이 새로 오면 비워서 다음 검색에 다시 모읍니다. */
@@ -341,7 +343,7 @@
       var s = matchScore(it.label, hay, q);
       if(s < 0) continue;
       var inLabel = matchScore(it.label, it.label, q) >= 0;
-      out.push({ kind:'info', sub:it.sub, key:'i-' + it.sub, label:it.label, q: (it.sub === 'adguide' ? q : null),
+      out.push({ kind:'info', sub:it.sub, key:'i-' + it.sub, label:it.label, q: ((it.sub === 'adguide' || it.sub === 'initdocs') ? q : null),
                  stext: '05 유용한 정보 · ' + (inLabel ? it.label
                         : (text ? snippet(text, q) : it.keys.split(' ')[0] + ' …')),
                  act:'열기' });
@@ -661,6 +663,8 @@
       if(window.__infoJump){ try{ window.__infoJump(it.sub || 'water', null, it.anchor || ''); }catch(e){} }
       /* v2268 — 광고·뷰어 칸은 화면을 연 뒤 검색어로 걸러 보여 줍니다 */
       if(it.sub === 'adguide' && it.q && window.__adguideFilter){ try{ window.__adguideFilter(it.q); }catch(e){} }
+      /* v2269 — 초기화 증빙서류도 화면을 연 뒤 검색어로 카드를 걸러 보여 줍니다 */
+      if(it.sub === 'initdocs' && it.q && window.__initdocsFilter){ try{ window.__initdocsFilter(it.q); }catch(e){} }
       return;
     }
     /* v2268 — 고객 응대 멘트 카드: 04 > 응대 멘트 > 🗂️ 고정 멘트 목록으로 가서 그 카드로 */
