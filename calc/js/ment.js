@@ -240,6 +240,42 @@
   }
   function render(){ paintChips(); paint(); }
 
+  /* ── v2268 — 전역 통합검색(search.js)에서 고정 멘트 카드를 바로 찾고 열기 위한 연결 ──
+     · __mentIndex() 는 보호 자료로 받은 카드(제목·상황·검색어·본문)를 그대로 돌려줍니다(화면 밖으로 나가지 않음).
+     · __mentJump(q, id) 는 [조립기 ↔ 고정 멘트 목록] 을 목록으로 바꾸고 검색어를 넣은 뒤 그 카드로 내려갑니다. */
+  window.__mentIndex = function(){
+    var base = (DATA && DATA.items) || [];
+    return base.map(function(it){
+      return { id: it.id, cat: it.cat, title: it.title, sit: it.sit || '', kw: it.kw || '',
+               talk: it.talk || '', sms: it.sms || '', tip: it.tip || '' };
+    });
+  };
+  window.__mentJump = function(query, id){
+    try{ if(typeof window.__csSetMode === 'function') window.__csSetMode('list'); }catch(e){}
+    function findCard(){
+      if(!id || !listEl) return null;
+      var escId = String(id).replace(/(["\\])/g, '\\$1');
+      return listEl.querySelector('.mn-card[data-id="' + escId + '"]');
+    }
+    if(qEl && query != null){
+      qEl.value = query;
+      try{ qEl.dispatchEvent(new Event('input')); }catch(e){ q = norm(query); paint(); }
+    }
+    cat = 'all'; paintChips(); paint();
+    var el = findCard();
+    if(id && !el && qEl && qEl.value){          /* 검색어로 걸러져 안 보이면 전체 목록에서 그 카드로 */
+      qEl.value = '';
+      try{ qEl.dispatchEvent(new Event('input')); }catch(e){ q = ''; paint(); }
+      paintChips(); paint();
+      el = findCard();
+    }
+    if(el){
+      try{ el.scrollIntoView({ block: 'start' }); }catch(e){}
+      el.classList.add('hit');
+      setTimeout(function(){ el.classList.remove('hit'); }, 1800);
+    }
+  };
+
   /* ── 입력 ──────────────────────────────────────────────────────── */
   if(qEl){
     qEl.addEventListener('input', function(){ q = norm(qEl.value); paint(); });

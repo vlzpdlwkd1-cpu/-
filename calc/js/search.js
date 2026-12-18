@@ -309,7 +309,11 @@
     { sub:'dgopt',     label:'개발자 옵션',              keys:'개발자 옵션 디버그 애니메이션 usb' },
     { sub:'secunlock', label:'보안솔루션해제 (수리모드)', keys:'보안솔루션 해제 수리모드 잠금 frp 녹스' },
     { sub:'watch',     label:'워치 번호공유',            keys:'워치 번호공유 원넘버 웨어러블' },
-    { sub:'wcharge',   label:'워치 충전 호환성',           keys:'워치 무선 충전기 호환성 고속 일반 저속 미지원 ep-ol715 ep-or900 ep-p5400 ep-p6300 or825 magnet 배터리팩 eb-u2510 d2w smapp' }
+    { sub:'wcharge',   label:'워치 충전 호환성',           keys:'워치 무선 충전기 호환성 고속 일반 저속 미지원 ep-ol715 ep-or900 ep-p5400 ep-p6300 or825 magnet 배터리팩 eb-u2510 d2w smapp' },
+    /* v2268 — 고정 멘트 카드(보호 자료 ment)는 buildMent 가 제목·상황·검색어로 찾고, 자료가 아직 없을 때만 이 줄이 나옵니다 */
+    { sub:'ment',      label:'고객 응대 멘트',            keys:'응대 멘트 응대멘트 고객 응대 상황별 멘트 고정 멘트 폴더블 힌지 경첩 UTG PL OCF CTC 스위퍼 지그 울리불리 멍 명점 BIT 빠짐 흑화 S펜 별첨 오판정 단차 다부위 손상 힌지 필름 펼침 각도' },
+    /* v2268 — 유튜브·앱 맞춤 광고 끄기 · 광고 ID 삭제 · 확장자별 권장 뷰어 */
+    { sub:'adguide',   label:'광고 끄기 · 광고 ID · 권장 뷰어', keys:'유튜브 광고 맞춤 광고 개인 맞춤 광고 내 광고 센터 광고 센터 광고 id 광고id 광고 아이디 삭제 광고id 삭제 뷰어 권장 뷰어 확장자 pdf xlsx hwp samsung notes google sheets 한컴오피스 viewer 선정적 광고 성인 광고 앱 광고 타깃' }
   ];
   /* 화면 글자는 한 번만 모아 둡니다(검색할 때마다 05 전체를 다시 읽지 않게).
      서버에서 사내 규정이 새로 오면 비워서 다음 검색에 다시 모읍니다. */
@@ -337,11 +341,37 @@
       var s = matchScore(it.label, hay, q);
       if(s < 0) continue;
       var inLabel = matchScore(it.label, it.label, q) >= 0;
-      out.push({ kind:'info', sub:it.sub, key:'i-' + it.sub, label:it.label,
+      out.push({ kind:'info', sub:it.sub, key:'i-' + it.sub, label:it.label, q: (it.sub === 'adguide' ? q : null),
                  stext: '05 유용한 정보 · ' + (inLabel ? it.label
                         : (text ? snippet(text, q) : it.keys.split(' ')[0] + ' …')),
                  act:'열기' });
       if(out.length > 60) break;
+    }
+  }
+
+  /* ── v2268 · 04 유용한 정보 > 고객 응대 멘트 (보호 자료로 받은 고정 멘트 카드) ──
+     멘트 본문은 초대코드를 통과한 기기에만 내려온 자료(SecureData.ment)라 이 파일에는 없습니다.
+     이미 받아 둔 화면(ment.js)의 __mentIndex() 를 통해 제목·상황·검색어·본문으로 찾고,
+     고르면 04 > 응대 멘트의 고정 멘트 목록으로 가서 그 카드까지 내려갑니다. */
+  function buildMent(q, out){
+    if(!window.__mentIndex) return;
+    var list;
+    try{ list = window.__mentIndex() || []; }catch(e){ return; }
+    if(!list.length) return;
+    var hits = [], i;
+    for(i = 0; i < list.length; i++){
+      var it = list[i];
+      var hay = it.title + ' ' + it.sit + ' ' + it.kw + ' ' + it.talk + ' ' + it.sms + ' ' + it.tip;
+      var s = matchScore(it.title, hay, q);
+      if(s < 0) continue;
+      hits.push({ s:s, i:i, it:it });
+    }
+    hits.sort(function(a, b){ return a.s - b.s || a.i - b.i; });
+    for(i = 0; i < hits.length && i < 5; i++){
+      var m = hits[i].it;
+      out.push({ kind:'ment', key:m.id, q:q, label:m.title,
+                 stext:'고객 응대 멘트 · ' + (m.sit || '상황별 멘트') + (m.talk ? ' · ' + snippet(m.talk, q) : ''),
+                 act:'멘트 보기' });
     }
   }
 
@@ -476,6 +506,15 @@
     buildRepair(qq, part, out);
     buildEdu(qq, out);
     buildInfo(qq, out);
+    /* v2268 — 고정 멘트 카드가 찾아지면 일반 '고객 응대 멘트' 줄은 빼고 카드만 보여 줍니다 */
+    var mt = [];
+    buildMent(qq, mt);
+    if(mt.length){
+      for(var mi = out.length - 1; mi >= 0; mi--){
+        if(out[mi].kind === 'info' && out[mi].sub === 'ment' && !out[mi].anchor) out.splice(mi, 1);
+      }
+      for(var mk = 0; mk < mt.length; mk++) out.push(mt[mk]);
+    }
     buildWonbul(qq, out);
     /* v225 — 알뜰폰 사업자를 찾았으면 '통신사 비교' 한 줄은 빼고(중복), 사업자 줄만 봅니다. */
     var mv = [];
@@ -495,6 +534,7 @@
     if(it.kind === 'repair') return { cls:'k-repair', text:(tabNo('repair') || '02') + ' 예상수리비' };
     if(it.kind === 'edu') return { cls:'k-edu', text:(tabNo('edu') || '08') + ' 교육자료' };
     if(it.kind === 'info') return { cls:'k-info', text:(tabNo('info') || '04') + ' 유용정보' };
+    if(it.kind === 'ment') return { cls:'k-info', text:(tabNo('info') || '04') + ' 응대 멘트' };
     if(it.kind === 'memo') return { cls:'k-memo', text:(tabNo('memo') || '00') + ' 메모장' };
     if(it.kind === 'wonbul') return { cls:'k-repair', text:'원불 출력' };
     if(it.kind === 'subtab') return { cls:'k-tab', text:(tabNo(it.tab || 'mbo') || '07') + ' 개인 MBO' };
@@ -619,6 +659,18 @@
     if(it.kind === 'info'){
       clickTab('info');
       if(window.__infoJump){ try{ window.__infoJump(it.sub || 'water', null, it.anchor || ''); }catch(e){} }
+      /* v2268 — 광고·뷰어 칸은 화면을 연 뒤 검색어로 걸러 보여 줍니다 */
+      if(it.sub === 'adguide' && it.q && window.__adguideFilter){ try{ window.__adguideFilter(it.q); }catch(e){} }
+      return;
+    }
+    /* v2268 — 고객 응대 멘트 카드: 04 > 응대 멘트 > 🗂️ 고정 멘트 목록으로 가서 그 카드로 */
+    if(it.kind === 'ment'){
+      clickTab('info');
+      if(window.__infoJump){ try{ window.__infoJump('ment'); }catch(e){} }
+      setTimeout(function(){
+        try{ if(typeof window.__csSetMode === 'function') window.__csSetMode('list'); }catch(e){}
+        if(window.__mentJump){ try{ window.__mentJump(it.q || '', it.key || ''); }catch(e){} }
+      }, 30);
       return;
     }
     if(it.kind === 'memo'){

@@ -7585,3 +7585,88 @@ body.hud-on.hud-native.hud-panel .huddrop{
   padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 .oldlv-x:hover{background:#EAF2FF;color:#1E3A6E}
 body.hud-on .oldlv{display:none!important}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2268 · 04 유용한 정보 — 유튜브·앱 맞춤 광고 끄기 · 광고 ID 삭제 · 권장 뷰어
+     · 칩: [전체] [맞춤 광고 끄기] [광고 ID 삭제] [권장 뷰어] [조치·확인]
+     · 카드: 단계 순서(.adg-steps) · 확인 메모(.adg-note) · 뷰어 표(.adg-view)
+     · 통합검색에서 내려온 카드 강조(.mn-card.hit)
+   ══════════════════════════════════════════════════════════════════════════ */
+#adQ{
+  width:100%;height:38px;border-radius:11px;padding:0 32px 0 30px;
+  border:1px solid rgba(30,86,196,.22);background:rgba(255,255,255,.94);color:var(--ink);
+  font:inherit;font-size:12.5px;font-weight:700;letter-spacing:-.01em;
+  -webkit-appearance:none;appearance:none;box-shadow:inset 0 1px 2px rgba(24,52,110,.05)
+}
+#adQ::-webkit-search-cancel-button{display:none}
+#adQ::placeholder{color:var(--ink-faint);font-weight:600;font-size:11px;letter-spacing:-.02em}
+#adQ:focus{outline:none;border-color:rgba(30,86,196,.65);background:#fff;box-shadow:0 0 0 3px rgba(30,86,196,.12)}
+.adg-chips{flex:none;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:1px}
+.adg-chips::-webkit-scrollbar{display:none}
+.adg-chip{
+  flex:none;border:1px solid rgba(30,86,196,.22);background:rgba(255,255,255,.9);color:var(--ink-dim);
+  font:inherit;font-size:10.5px;font-weight:800;letter-spacing:-.02em;border-radius:999px;padding:5px 9px;white-space:nowrap
+}
+.adg-chip.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));border-color:transparent;color:#fff;
+  box-shadow:0 4px 10px -8px rgba(24,52,110,.85)}
+.adg-list{
+  flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  display:flex;flex-direction:column;gap:7px;padding:1px 1px 4px;scrollbar-width:none
+}
+.adg-list::-webkit-scrollbar{display:none}
+.adg-card{
+  background:var(--card);border:1px solid var(--line);border-radius:13px;padding:9px 11px 10px;
+  box-shadow:var(--shadow);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)
+}
+.adg-card[hidden]{display:none!important}
+.adg-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.adg-ic{
+  flex:none;width:19px;height:19px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-line);font-size:10.5px;font-weight:900
+}
+.adg-t{flex:1 1 auto;min-width:0;margin:0;font-size:13px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+.adg-b{
+  flex:none;font-size:9px;font-weight:800;letter-spacing:.01em;border-radius:999px;padding:2px 7px;white-space:nowrap;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line)
+}
+.adg-sub{margin:5px 0 0;font-size:10.5px;font-weight:600;line-height:1.5;color:var(--ink-faint);letter-spacing:-.01em}
+.adg-steps{margin:7px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;counter-reset:adg}
+.adg-steps li{
+  position:relative;padding:4px 8px 4px 25px;border-radius:8px;background:rgba(232,241,255,.62);
+  border:1px solid rgba(30,86,196,.12);font-size:11px;font-weight:700;line-height:1.45;color:var(--ink-2);
+  letter-spacing:-.015em;word-break:keep-all
+}
+.adg-steps li::before{
+  counter-increment:adg;content:counter(adg);position:absolute;left:6px;top:5px;width:14px;height:14px;
+  border-radius:50%;background:var(--accent);color:#fff;font-size:8.5px;font-weight:900;
+  display:inline-flex;align-items:center;justify-content:center
+}
+.adg-steps b{color:#1A4AAE;font-weight:800}
+.adg-tx{margin:6px 0 0;font-size:11px;font-weight:700;line-height:1.55;color:var(--ink-2);letter-spacing:-.015em;word-break:keep-all}
+.adg-tx + .adg-tx{margin-top:4px}
+.adg-tx b{color:#1A4AAE}
+.adg-note{margin:5px 0 0;font-size:10.5px;font-weight:700;line-height:1.5;color:var(--coral)}
+.adg-view{margin-top:7px;display:flex;flex-direction:column;gap:5px}
+.adg-vrow{
+  display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:9px;
+  background:rgba(232,241,255,.62);border:1px solid rgba(30,86,196,.12)
+}
+.adg-ext{
+  flex:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;font-weight:800;
+  color:var(--accent);background:#fff;border:1px solid var(--accent-line);border-radius:6px;padding:2px 6px
+}
+.adg-vinfo{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.adg-vinfo b{font-size:11.5px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.adg-vinfo span{font-size:9.5px;font-weight:600;color:var(--ink-faint);letter-spacing:-.01em}
+.adg-adok,.adg-adwarn{flex:none;font-size:9px;font-weight:800;border-radius:999px;padding:2px 6px;white-space:nowrap}
+.adg-adok{color:#1B7F4B;background:rgba(34,150,90,.11);border:1px solid rgba(34,150,90,.28)}
+.adg-adwarn{color:var(--gold);background:rgba(196,132,29,.11);border:1px solid rgba(196,132,29,.28)}
+.mn-card.hit{box-shadow:0 0 0 2px rgba(37,99,235,.65),var(--shadow)}
+@media (min-width:760px){
+  #adQ{height:44px;font-size:13.5px}
+  .adg-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-content:start}
+  .adg-t{font-size:14px}
+  .adg-steps li{font-size:12px}
+  .adg-tx{font-size:12px}
+  .adg-vinfo b{font-size:12.5px}
+}
