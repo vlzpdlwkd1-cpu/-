@@ -6791,7 +6791,7 @@ body.hud-on{overflow:hidden}
 /* v2235 — 바·결과 패널은 '창 폭'을 그대로 썌니다. 아래 .shell 의 max-width(500·860)를 그대로 두면
    520~659px 로 맞춰 둔 커스텀 폭에서 바가 500px 로 줄어 창 안에 여백이 생깁니다. */
 body.hud-on .shell{max-width:none}
-body.hud-on .shell > *:not(#hudBar):not(#hudDrop){display:none!important}
+body.hud-on .shell > *:not(#hudBar):not(#hudDrop):not(#upBar){display:none!important}
 /* 계산기 탭의 배경 벽지·바깥 번호판도 바 뒤로 새어 나오지 않게 접습니다 */
 body.hud-on .nw-wall,body.hud-on .nw-panel{display:none!important}
 body.hud-on .hudbar{display:flex;flex:none;align-items:center;gap:3px;
@@ -7883,7 +7883,7 @@ body.hud-on.hud-native.hud-panel.hud-panel-tab{background:#F2F7FF !important}
 body.hud-on.hud-native.hud-panel.hud-panel-tab .shell{
   background-color:#F2F7FF !important;background-image:none !important;
   max-width:none !important;width:100%;height:100dvh;padding-top:0}
-body.hud-on.hud-native.hud-panel.hud-panel-tab .shell > *:not(#hudBar):not(#hudDrop){display:none!important}
+body.hud-on.hud-native.hud-panel.hud-panel-tab .shell > *:not(#hudBar):not(#hudDrop):not(#upBar){display:none!important}
 body.hud-on.hud-native.hud-panel.hud-panel-tab .shell > #hudTabBar:not(#hudBar):not(#hudDrop){
   display:flex!important;flex:none;align-items:center;gap:6px;height:32px;padding:0 6px;
   background:linear-gradient(180deg,#E3F0FF 0%,#D2E6FF 100%);border-bottom:1px solid #96C2F8;
@@ -7905,3 +7905,38 @@ body.hud-on.hud-native.hud-panel.hud-panel-tab #hudDrop{display:none!important}
   background:#FFF7ED;border:1.5px solid #F59E0B;color:#9A3412;
   font-size:11px;font-weight:800;line-height:1.45;letter-spacing:-.02em;word-break:keep-all}
 .hc-warn[hidden]{display:none!important}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2273 · 새 버전 안내 바(#upBar) — 자동 새로고침 대신 [지금 적용]
+     · v2236 의 controllerchange 자동 새로고침을 걷어내고, 새 버전이 준비되면
+       화면 맨 위 이 얇은 바에 "새 버전이 준비됐어요" + [지금 적용] + [나중에 ✕] 만 띄웁니다.
+     · 평소에는 .shell 의 첫 자식(흐름 안) — 작업 화면을 가리지 않고 아래로 슬쩍 밀어 줍니다.
+       스크롤과 상관없이 창 맨 위에 늘 보입니다.
+     · 슬림바(body.hud-on)일 때는 아래 패널(hud-panel) 안 맨 위에 붙고,
+       패널이 없으면 한 줄 바(21px) 바로 아래에 둥근 띠로 띄웁니다(브라우저 모드).
+   ══════════════════════════════════════════════════════════════════════════ */
+.upbar{flex:none;display:flex;align-items:center;gap:6px;
+  padding:5px 10px;min-height:34px;
+  background:linear-gradient(180deg,#EEF5FF 0%,#DDEBFF 100%);
+  border-bottom:1px solid #B9D2F7;color:#123E94;
+  font-size:12px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.upbar[hidden]{display:none!important}
+.upbar-ic{flex:none;font-size:12px;line-height:1}
+.upbar-tx{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upbar-go{flex:none;height:24px;padding:0 10px;border-radius:7px;border:0;cursor:pointer;
+  background:#2563EB;color:#FFFFFF;font:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.02em;
+  box-shadow:0 2px 6px -3px rgba(37,99,235,.9);white-space:nowrap}
+.upbar-go:hover{background:#1D4ED8}
+.upbar-go:active{transform:scale(.97)}
+.upbar-x{flex:none;height:24px;padding:0 8px;border-radius:7px;cursor:pointer;
+  border:1px solid #B9D2F7;background:#FFFFFF;color:#48608C;
+  font:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.upbar-x:hover{background:#EAF2FF;color:#1E3A6E}
+@media (max-width:400px){
+  .upbar{gap:5px;padding:4px 8px}
+  .upbar-go,.upbar-x{height:23px;padding:0 8px;font-size:11px}
+}
+body.hud-on:not(.hud-panel) #upBar{position:fixed;left:50%;top:24px;transform:translateX(-50%);
+  width:min(calc(100vw - 12px),560px);z-index:95;border:1px solid #B9D2F7;border-radius:9px;
+  box-shadow:0 10px 22px -14px rgba(14,34,70,.65)}
+body.hud-on.hud-panel #upBar{border-radius:0}
