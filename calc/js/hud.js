@@ -378,7 +378,11 @@
   /* v2235 — 결과 패널 상태. dropOn 이면 바 아래에 #hudDrop 이 열려 있고 창은 아래로 늘어나 있습니다. */
   var dropOn = false, dropKind = '', dropCode = '', dropCap = '', dropRaw = '';
   var dropBase = 0, dropCp = 0, dropH = 0;
-  var H_BAR = 21, H_DROP_REPAIR = 420, H_DROP_USIM = 220;   /* v2259 — 19 → 21px (상하 2px 여유 · 글자 안 잘림) */
+  /* v2275 — 슬림바 예상수리비 패널 다중 선택 — 고른 부품 행 id 배열(예: ['main:ret','bat']).
+     · 같은 부품의 다른 옵션(전면 액정 반납 ↔ 미반납 · 서브 액정 반납 ↔ 미반납)은 하나만 남습니다.
+     · 전면 액정 ↔ 옥타 단품은 대체 수리라 함께 고를 수 없습니다(02 예상수리비와 같은 규칙). */
+  var dropSel = [];
+  var H_BAR = 21, H_DROP_REPAIR = 420, H_DROP_REPAIR_SUM = 84, H_DROP_USIM = 220;   /* v2259 — 19 → 21px (상하 2px 여유 · 글자 안 잘림) · v2275 합산 박스 84px 추가 */
   /* v2241 — 퀵뷰·통합검색·메모도 같은 패널을 펼칩니다(아래로만 460px). */
   var H_DROP_PANE = 460;
   /* v2254 — 🧮 계산기(320) · 🅿 주차(360) 인라인 패널 */
@@ -2049,21 +2053,46 @@
     var rows = [];
     if(q.screen){
       if(q.screen.two){
-        rows.push({ lb:'전면 액정', tag:'반납', amt:q.screen.ret });
-        rows.push({ lb:'전면 액정', tag:'미반납', amt:q.screen.keep });
-      } else rows.push({ lb:'전면 액정', tag:'', amt:q.screen.ret });
+        rows.push({ key:'main', id:'main:ret', lb:'전면 액정', tag:'반납', amt:q.screen.ret });
+        rows.push({ key:'main', id:'main:keep', lb:'전면 액정', tag:'미반납', amt:q.screen.keep });
+      } else rows.push({ key:'main', id:'main', lb:'전면 액정', tag:'', amt:q.screen.ret });
     }
     if(q.sub){
       if(q.sub.two){
-        rows.push({ lb:'서브 액정', tag:'반납', amt:q.sub.ret });
-        rows.push({ lb:'서브 액정', tag:'미반납', amt:q.sub.keep });
-      } else rows.push({ lb:'서브 액정', tag:'', amt:q.sub.ret || q.sub.single || 0 });
+        rows.push({ key:'sub', id:'sub:ret', lb:'서브 액정', tag:'반납', amt:q.sub.ret });
+        rows.push({ key:'sub', id:'sub:keep', lb:'서브 액정', tag:'미반납', amt:q.sub.keep });
+      } else rows.push({ key:'sub', id:'sub', lb:'서브 액정', tag:'', amt:q.sub.ret || q.sub.single || 0 });
     }
-    if(q.back > 0) rows.push({ lb:'후면커버', tag:'', amt:q.back });
-    if(q.bat > 0) rows.push({ lb:'배터리', tag:'', amt:q.bat });
-    if(q.mb > 0) rows.push({ lb:'메인보드', tag:q.cap || '', amt:q.mb });
-    if(q.octa > 0) rows.push({ lb:'옥타 단품', tag:'', amt:q.octa });
+    if(q.back > 0) rows.push({ key:'back', id:'back', lb:'후면커버', tag:'', amt:q.back });
+    if(q.bat > 0) rows.push({ key:'bat', id:'bat', lb:'배터리', tag:'', amt:q.bat });
+    if(q.mb > 0) rows.push({ key:'mb', id:'mb', lb:'메인보드', tag:q.cap || '', amt:q.mb });
+    if(q.octa > 0) rows.push({ key:'octa', id:'octa', lb:'옥타 단품', tag:'', amt:q.octa });
     return rows.filter(function(r){ return r.amt > 0; });
+  }
+  /* v2275 — 지금 고른 부품 행(행 순서 그대로) */
+  function repairSelRows(rows){
+    var out = [], i;
+    for(i = 0; i < rows.length; i++){ if(dropSel.indexOf(rows[i].id) >= 0) out.push(rows[i]); }
+    return out;
+  }
+  /* v2275 — 고른 부품 1개 이상의 합계 — 2개 이상이면 02 예상수리비와 같은 계산(__repairComboDetail)으로
+     동시 교체 공임 통합·KIT 제외를 적용합니다. 단품이면 할인 없이 그 부품 금액 그대로입니다. */
+  function repairCalc(q, sel){
+    var gross = 0, keys = [], i, det = null;
+    for(i = 0; i < sel.length; i++){ gross += sel[i].amt; keys.push(sel[i].key); }
+    if(sel.length >= 2 && window.__repairComboDetail){
+      try{ det = window.__repairComboDetail(q.model, keys, q.cap || ''); }catch(e){ det = null; }
+    }
+    if(!det) det = { cut:0, appliedLabor:0, laborSum:0, kit:0, kitLabel:'', kitNote:'' };
+    var cut = Math.max(0, Number(det.cut) || 0);
+    var kit = Math.max(0, Number(det.kit) || 0);
+    var labor = Math.max(0, Number(det.appliedLabor) || 0);
+    if(cut > gross) cut = gross;
+    if(kit > gross - cut) kit = Math.max(0, gross - cut);
+    if(labor > gross - cut - kit) labor = Math.max(0, gross - cut - kit);
+    return { n: sel.length, gross: gross, cut: cut, labor: labor, kit: kit,
+             kitLabel: det.kitLabel || '', kitNote: det.kitNote || '',
+             total: Math.max(0, gross - cut - kit) };
   }
   /* 삼케플 자기부담금 — 02 예상수리비와 같은 규칙(최소 3만 원, 3만 원 미만은 적용 불가) */
   function cpOf(base, rate){
@@ -2078,20 +2107,30 @@
     if(!q) return false;
     var rows = partRows(q);
     if(!rows.length) return false;
+    var sameModel = (dropCode === q.model);
     dropKind = 'repair'; dropCode = q.model; dropCap = q.cap || '';
-    if(!(dropBase >= 0)) dropBase = 0;
-    if(dropBase >= rows.length) dropBase = 0;
+    /* v2275 — 기종이 바뀌면 선택 초기화 · 같은 기종이면 고른 부품(행 id) 유지(용량 칩을 바꿔도 유지) */
+    if(!sameModel) dropSel = [];
+    var ids = [], i, r;
+    for(i = 0; i < rows.length; i++){ if(dropSel.indexOf(rows[i].id) >= 0) ids.push(rows[i].id); }
+    if(!ids.length) ids.push(rows[0].id);    /* 기본값: 첫 부품(전면 액정 반납) — 최소 1개는 늘 선택돼 있습니다 */
+    dropSel = ids;
+    var sel = repairSelRows(rows);
+    var calc = repairCalc(q, sel);
+    var multi = sel.length >= 2;
+    dropBase = rows.indexOf(sel[0]); if(dropBase < 0) dropBase = 0;
     if(dropName){
       dropName.innerHTML = '<b>' + esc(q.model) + '</b> <span class="hd-sub">· ' + esc(q.name) + '</span>';
     }
-    var h = '', i, r;
-    /* ① 부품별 수리비 */
-    h += '<div><div class="hd-h">부품별 수리비<span class="hd-hsub">· 누르면 아래 삼케플 기준</span></div>' +
+    var h = '';
+    /* ① 부품별 수리비 — 여러 개 누르면 합산(같은 부품의 반납 ↔ 미반납은 하나만) */
+    h += '<div><div class="hd-h">부품별 수리비<span class="hd-hsub">· 여러 개 눌러 합산 가능</span></div>' +
          '<div class="hd-rows">';
     for(i = 0; i < rows.length; i++){
       r = rows[i];
-      h += '<button class="hd-row' + (i === dropBase ? ' on' : '') + '" type="button" data-hi="' + i + '"' +
-           ' aria-pressed="' + (i === dropBase ? 'true' : 'false') + '">' +
+      var on = dropSel.indexOf(r.id) >= 0;
+      h += '<button class="hd-row' + (on ? ' on' : '') + '" type="button" data-hi="' + i + '"' +
+           ' aria-pressed="' + (on ? 'true' : 'false') + '">' +
            '<span class="hd-lb">' + esc(r.lb) + '</span>' +
            (r.tag ? '<span class="hd-tag">' + esc(r.tag) + '</span>' : '') +
            '<b>' + wonF(r.amt) + '원</b></button>';
@@ -2112,12 +2151,30 @@
       }
       h += '</div>';
     }
+    /* v2275 — 2개 이상 고르면 합산 요약 박스: 부품명 + 단순 합계 + 동시 교체 할인 + 최종 합산 금액 */
+    if(multi){
+      var names = [];
+      for(i = 0; i < sel.length; i++) names.push(sel[i].lb + (sel[i].tag ? ' ' + sel[i].tag : ''));
+      h += '<div class="hd-sum">' +
+           '<div class="hd-sum-h"><span class="hd-sum-b">합산</span><span class="hd-sum-n">' + esc(names.join(' + ')) + '</span></div>' +
+           '<div class="hd-sum-r"><span>단순 합계</span><b>' + wonF(calc.gross) + '원</b></div>';
+      if(calc.cut > 0){
+        h += '<div class="hd-sum-r hd-sum-cut"><span>동시 교체 할인' +
+             (calc.labor > 0 ? ' <i>통합 공임 ' + wonF(calc.labor) + '원 적용</i>' : '') +
+             '</span><b>−' + wonF(calc.cut) + '원</b></div>';
+      }
+      if(calc.kit > 0){
+        h += '<div class="hd-sum-r hd-sum-cut"><span>' + esc(calc.kitLabel || 'KIT') + ' 제외' +
+             (calc.kitNote ? ' <i>' + esc(calc.kitNote) + '</i>' : '') + '</span><b>−' + wonF(calc.kit) + '원</b></div>';
+      }
+      h += '<div class="hd-sum-r hd-sum-tot"><span>최종 합산 금액</span><b>' + wonF(calc.total) + '원</b></div></div>';
+    }
     h += '</div>';
-    /* ② 삼케플 계산 — 고른 부품 금액 기준 */
-    var base = rows[dropBase];
-    var cp = cpOf(base.amt, dropCp);
-    h += '<div><div class="hd-h">삼케플 계산<span class="hd-hsub">· ' +
-         esc(base.lb + (base.tag ? ' ' + base.tag : '') + ' ' + wonF(base.amt) + '원') + ' 기준</span></div>' +
+    /* ② 삼케플 계산 — 1개면 그 부품 금액, 2개 이상이면 최종 합산 금액 기준 */
+    var cp = cpOf(calc.total, dropCp);
+    var cpSub = multi ? ('최종 합산 ' + wonF(calc.total) + '원')
+                      : (sel[0].lb + (sel[0].tag ? ' ' + sel[0].tag : '') + ' ' + wonF(sel[0].amt) + '원');
+    h += '<div><div class="hd-h">삼케플 계산<span class="hd-hsub">· ' + esc(cpSub) + ' 기준</span></div>' +
          '<div class="hd-cps">';
     for(i = 0; i < CP_RATES.length; i++){
       h += '<button class="hd-cp' + (dropCp === CP_RATES[i] ? ' on' : '') + '" type="button" data-hcp="' + CP_RATES[i] + '"' +
@@ -2137,7 +2194,42 @@
          '<button class="hd-b" type="button" data-hd="tab">02 탭에서 열기</button>' +
          '<span class="hd-more">Esc 로 닫기</span></div>';
     if(dropBody) dropBody.innerHTML = h;
+    dropH = repairDropH();
     return true;
+  }
+  /* v2275 — 다중 선택(합산 박스가 뜰 때)은 슬림바 아래 패널을 조금 더 길게 */
+  function repairDropH(){
+    return H_DROP_REPAIR + (dropSel.length >= 2 ? H_DROP_REPAIR_SUM : 0);
+  }
+  /* v2275 — 부품 행 누름: 이미 고른 행이면 해제(마지막 1개는 유지), 새 행이면 추가.
+     같은 부품의 다른 옵션(전면 액정 반납 ↔ 미반납 · 서브 반납 ↔ 미반납)은 하나만 남기고,
+     전면 액정 ↔ 옥타 단품은 대체 수리라 하나를 고르면 다른 하나가 빠집니다(02 예상수리비와 같음). */
+  function toggleRepairRow(i){
+    var q = quickOf(dropCode, dropCap);
+    if(!q) return;
+    var rows = partRows(q);
+    var r = rows[i];
+    if(!r) return;
+    var at = dropSel.indexOf(r.id);
+    if(at >= 0){
+      if(dropSel.length <= 1) return;   /* 최소 1개는 남깁니다 */
+      dropSel.splice(at, 1);
+    } else {
+      var keep = [];
+      for(var k = 0; k < dropSel.length; k++){
+        var x = dropSel[k], r2 = null;
+        for(var j = 0; j < rows.length; j++){ if(rows[j].id === x){ r2 = rows[j]; break; } }
+        if(!r2) continue;
+        if(r2.key === r.key) continue;   /* 같은 부품의 다른 옵션은 교체 */
+        if((r.key === 'main' && r2.key === 'octa') || (r.key === 'octa' && r2.key === 'main')) continue;
+        keep.push(x);
+      }
+      keep.push(r.id);
+      dropSel = keep;
+    }
+    var prevH = dropH;
+    renderRepair(dropCode, dropCap);
+    if(dropOn && !nativeOn && dropH !== prevH) askLauncher('hud', dropH);
   }
 
   function renderUsim(raw, codeWanted){
@@ -2197,7 +2289,7 @@
     /* v2271 — 탭 화면(body.hud-panel-tab)이 열려 있었으면 벗기고 아래 패널로 돌아갑니다 */
     if(tabPanelOn){ nativeTabClearLocal(); }
     dropKind = kind || dropKind;
-    if(dropKind === 'repair') dropH = H_DROP_REPAIR;
+    if(dropKind === 'repair') dropH = repairDropH();
     else if(dropKind === 'usim') dropH = H_DROP_USIM;
     else if(dropKind === 'calc') dropH = H_DROP_CALC;      /* v2254 — 🧮 계산기 320px */
     else if(dropKind === 'park') dropH = H_DROP_PARK;      /* v2254 — 🅿 주차 360px */
@@ -2261,20 +2353,20 @@
     return true;
   }
   function openRepairDrop(code){
-    dropBase = 0; dropCp = 0;
+    dropBase = 0; dropCp = 0; dropSel = [];
     if(!renderRepair(code, '')) return false;
     showDrop('repair');
     return true;
   }
   function openUsimDrop(raw){
-    dropBase = 0; dropCp = 0;
+    dropBase = 0; dropCp = 0; dropSel = [];
     if(!renderUsim(raw, '')) return false;
     showDrop('usim');
     return true;
   }
   /* v2263 — 네이티브 슬림바 [📱 유심] → 4글자 각인 입력 첫 화면 */
   function renderUsimHome(){
-    dropBase = 0; dropCp = 0; dropCode = ''; dropRaw = '';
+    dropBase = 0; dropCp = 0; dropSel = []; dropCode = ''; dropRaw = '';
     if(dropName) dropName.innerHTML = '<b>유심 각인</b> <span class="hd-sub">· 유심에 찍힌 4글자를 넣으세요</span>';
     if(dropBody){
       dropBody.innerHTML = '<div class="hd-q"><input class="hd-q-in" id="hdUsimQ" type="search" autocomplete="off" spellcheck="false" placeholder="유심 4글자 각인 — 예: FGCA" aria-label="유심 각인 4글자"></div>' +
@@ -2910,25 +3002,60 @@
       if(id) setTimeout(function(){ try{ if(window.__memoJump) window.__memoJump(id, false); }catch(e){} }, 90);
     });
   }
-  /* [📋 안내 복사] — 지금 패널의 부품별 금액과 삼케플 결과를 그대로 문구로 */
+  /* [📋 안내 복사] — 지금 패널의 부품별 금액과 삼케플 결과를 그대로 문구로.
+     v2275 — 슬림바 예상수리비 패널에서 2개 이상 골랐으면 고른 부품·단순 합계·동시 교체 할인·최종 합산 금액을,
+     1개면 기존처럼 이 기종 부품별 금액 전체와 그 부품 기준 삼케플을 적습니다. */
   function copyGuide(){
     var q = quickOf(dropCode, dropCap);
     if(!q) return;
     var rows = partRows(q);
     if(!rows.length) return;
-    if(!(dropBase >= 0) || dropBase >= rows.length) dropBase = 0;
-    var base = rows[dropBase];
+    var isRepair = (dropKind === 'repair');
+    var sel, calc, i, r;
+    if(isRepair){
+      sel = repairSelRows(rows);
+      if(!sel.length){ dropSel = [rows[0].id]; sel = repairSelRows(rows); }
+      calc = repairCalc(q, sel);
+    } else {
+      if(!(dropBase >= 0) || dropBase >= rows.length) dropBase = 0;
+      sel = [rows[dropBase]];
+      calc = { n: 1, gross: sel[0].amt, cut: 0, labor: 0, kit: 0, total: sel[0].amt };
+    }
+    var base = sel[0];
+    var multi = isRepair && sel.length >= 2;
     var lines = ['[똑똑수첩 예상수리비]', q.name + ' (' + q.model + ')'];
-    for(var i = 0; i < rows.length; i++){
-      var r = rows[i];
-      lines.push('· ' + r.lb + (r.tag ? ' ' + r.tag : '') + (r.lb === '메인보드' && q.cap ? ' ' + q.cap : '') +
-        ' ' + wonF(r.amt) + '원');
+    if(multi){
+      for(i = 0; i < sel.length; i++){
+        r = sel[i];
+        lines.push('· ' + r.lb + (r.tag ? ' ' + r.tag : '') + ' ' + wonF(r.amt) + '원');
+      }
+      lines.push('· 단순 합계 ' + wonF(calc.gross) + '원');
+      if(calc.cut > 0 && calc.labor > 0){
+        lines.push('· 동시 교체 통합 공임 +' + wonF(calc.labor) + '원 적용 (−' + wonF(calc.cut) + '원 · 부품 ' +
+          wonF(calc.total - calc.labor) + '원 + 공임 ' + wonF(calc.labor) + '원)');
+      } else if(calc.cut > 0){
+        lines.push('· 동시 교체 공임 할인: −' + wonF(calc.cut) + '원');
+      }
+      if(calc.kit > 0){
+        lines.push('· ' + (calc.kitLabel || 'KIT') + ' −' + wonF(calc.kit) + '원 제외 (' + (calc.kitNote || '동시 교체') + ')');
+      }
+      lines.push('= 최종 합산 ' + wonF(calc.total) + '원');
+    } else {
+      for(i = 0; i < rows.length; i++){
+        r = rows[i];
+        lines.push('· ' + r.lb + (r.tag ? ' ' + r.tag : '') + ' ' + wonF(r.amt) + '원');
+      }
     }
     if(dropCp){
-      var cp = cpOf(base.amt, dropCp);
+      var cp = cpOf(calc.total, dropCp);
       if(cp && cp.ok){
-        lines.push('삼케플 ' + dropCp + '% · ' + base.lb + (base.tag ? ' ' + base.tag : '') +
-          ' 자기부담금 ' + wonF(cp.own) + '원 / 할인 적용가 ' + wonF(cp.net) + '원');
+        if(multi){
+          lines.push('삼케플 ' + dropCp + '% · 최종 합산 ' + wonF(calc.total) +
+            '원 기준 자기부담금 ' + wonF(cp.own) + '원 / 할인 적용가 ' + wonF(cp.net) + '원');
+        } else {
+          lines.push('삼케플 ' + dropCp + '% · ' + base.lb + (base.tag ? ' ' + base.tag : '') +
+            ' 자기부담금 ' + wonF(cp.own) + '원 / 할인 적용가 ' + wonF(cp.net) + '원');
+        }
         if(cp.note) lines.push('※ ' + cp.note);
       } else lines.push('※ 삼케플 ' + dropCp + '% · ' + (cp ? cp.note : '적용 불가'));
     }
@@ -2955,7 +3082,7 @@
       if(!b) return;
       var v;
       v = b.getAttribute('data-hi');
-      if(v != null && v !== ''){ dropBase = parseInt(v, 10) || 0; renderRepair(dropCode, dropCap); return; }
+      if(v != null && v !== ''){ toggleRepairRow(parseInt(v, 10) || 0); return; }
       v = b.getAttribute('data-hcap');
       if(v != null && v !== ''){ dropCap = v; renderRepair(dropCode, v); return; }
       v = b.getAttribute('data-hcp');
@@ -4300,7 +4427,7 @@
     setTop: function(on){ CFG.top = !!on; saveCfg(); paintTop(); postTopmost(CFG.top); return topWanted(); },
     dropClose: closeDrop,
     dropState: function(){
-      return { on: dropOn, kind: dropKind, code: dropCode, cap: dropCap, base: dropBase, cp: dropCp, h: dropH };
+      return { on: dropOn, kind: dropKind, code: dropCode, cap: dropCap, base: dropBase, sel: dropSel.slice(), cp: dropCp, h: dropH };
     },
     /* v2237 — 런처 진단(Playwright·현장 확인용) */
     launcher: function(L){ if(L) renderLauncher(L); return LAUNCH; },

@@ -7032,6 +7032,23 @@ body.hud-on.hud-open .huddrop{
 .huddrop .hd-cut{display:inline-flex;align-items:center;gap:3px;height:18px;padding:0 6px;border-radius:6px;
   background:rgba(30,86,196,.06);color:var(--ink-dim);border:1px solid rgba(30,86,196,.10)}
 .huddrop .hd-cut b{color:var(--accent);font-weight:900}
+/* v2275 — 슬림바 예상수리비 패널 다중 선택 합산 박스 (520px 좁은 폭에서도 한눈에) */
+.huddrop .hd-sum{margin-top:5px;padding:5px 8px 6px;border-radius:8px;
+  border:1px solid rgba(30,86,196,.28);background:linear-gradient(180deg,#EEF4FF 0%,#E6F0FF 100%);
+  display:flex;flex-direction:column;gap:1px}
+.huddrop .hd-sum-h{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0;
+  font-size:9.8px;font-weight:900;color:var(--ink-dim);letter-spacing:-.03em}
+.huddrop .hd-sum-b{flex:none;display:inline-flex;align-items:center;height:15px;padding:0 5px;border-radius:5px;
+  background:var(--accent);color:#fff;font-size:9px;font-weight:900;letter-spacing:-.02em}
+.huddrop .hd-sum-n{flex:1 1 auto;min-width:0;font-weight:900;color:var(--ink);overflow-wrap:anywhere}
+.huddrop .hd-sum-r{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;
+  font-size:9.8px;font-weight:800;color:var(--ink-dim);letter-spacing:-.03em}
+.huddrop .hd-sum-r i{font-style:normal;font-weight:800;color:var(--ink-faint)}
+.huddrop .hd-sum-r b{margin-left:auto;font-size:10.6px;font-weight:900;color:var(--ink);white-space:nowrap}
+.huddrop .hd-sum-cut b{color:var(--accent)}
+.huddrop .hd-sum-tot{margin-top:2px;padding-top:3px;border-top:1px dashed rgba(30,86,196,.28);
+  font-size:10px;font-weight:900;color:var(--ink)}
+.huddrop .hd-sum-tot b{font-size:14.5px;color:var(--accent);letter-spacing:-.04em}
 .huddrop .hd-cap{height:19px;padding:0 7px;border-radius:6px;cursor:pointer;font:inherit;font-size:9.6px;
   font-weight:800;border:1px solid rgba(30,86,196,.16);background:#fff;color:var(--ink-dim)}
 .huddrop .hd-cap.on{color:var(--accent);border-color:rgba(30,86,196,.5);background:rgba(30,86,196,.09)}
