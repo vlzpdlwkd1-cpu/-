@@ -530,7 +530,7 @@
   .cardday .btn{font-size:11px;padding:5px 9px;white-space:nowrap}
   .cardday .btn:disabled{opacity:.4;cursor:default}
   .cardday .btn[hidden]{display:none}
-  /* ───────── v17 상단 화면 탭(체마·사냥 / 격도술 빌드) + 격도술 빌드 수첩 (A안) ───────── */
+  /* ───────── v17 상단 화면 탭(체마·사냥 / 격도술 빌드) + v18/v19 격도술 빌드 수첩 ───────── */
   .viewtabs{display:flex;align-items:center;gap:6px}
   .viewtabs .vtab{
     font-family:inherit;font-size:12px;padding:6px 12px;border-radius:4px;cursor:pointer;white-space:nowrap;
@@ -557,78 +557,62 @@
   }
   .btab:hover{background:#f6e9cd}
   .btab.on{background:linear-gradient(180deg,#6b4a2e,#43291a);color:#f6e2a1;border-color:#2a1a10;box-shadow:inset 0 1px 0 #a07b4d}
-  .btab.add{background:#fff8e6;border-style:dashed;color:var(--wood2)}
-  .bhead-r{display:flex;gap:6px;flex-wrap:wrap}
-  .bpill{
-    font-family:inherit;font-size:11px;font-weight:700;padding:5px 9px;border-radius:4px;cursor:pointer;white-space:nowrap;
-    background:#fffaf0;border:1px solid var(--line);color:var(--ink);box-shadow:0 1px 0 #0002;
-  }
-  .bpill:hover{background:#fff}
-  .bpill.gold{background:linear-gradient(180deg,#e6c979,#c9a24a);border-color:#8f6f42;color:#2b1b0c}
-  .bpill.gold:hover{background:linear-gradient(180deg,#f0d98f,#d4ae58)}
-  .bpill:disabled{opacity:.4;cursor:default}
-  .btagrow{display:flex;gap:8px;align-items:center}
+  .bhead-r{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .bhint{font-size:11px;color:#8a6a3f;white-space:nowrap}
   .bbadge{font-size:11px;padding:2px 7px;border-radius:99px;background:#efe2c4;border:1px solid var(--line2);color:var(--ink2);white-space:nowrap}
-  .btaginput{
-    flex:1;min-width:0;font-family:inherit;font-size:12px;color:var(--ink);padding:6px 10px;border-radius:4px;
-    background:#fffaf0;border:1px solid var(--line2);outline:none;
-  }
-  .btaginput:focus{border-color:#7a3b2a;box-shadow:inset 0 0 0 1px #c9a24a}
-  .bgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1;min-height:0}
-  .bcoll{background:#fffaf0;border:1.5px solid var(--line);border-radius:6px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.1)}
-  .bhd{padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:700;color:#fffaf0}
-  .bhd.dps{background:linear-gradient(180deg,#b84242,#8c2a2a)}
-  .bhd.heal{background:linear-gradient(180deg,#4a8a58,#32643c)}
-  .bhd.mage{background:linear-gradient(180deg,#3d6fb8,#274d84)}
-  .bhd-sub{font-size:11px;opacity:.9;font-weight:400;white-space:nowrap}
-  .bmemo{
-    flex:1;min-height:0;width:100%;display:block;border:0;outline:none;resize:none;color:var(--ink);
-    font-family:inherit;font-size:12px;line-height:23.4px;padding:9px 12px;background-color:transparent;
-    background-image:repeating-linear-gradient(to bottom, transparent 0, transparent 22.4px, rgba(183,154,107,.3) 22.4px, rgba(183,154,107,.3) 23.4px);
-    background-origin:content-box;background-attachment:local;
-  }
-  .bmemo::placeholder{color:#a48a63}
-  .bmemo:focus{background-color:#fffdf6}
-  .bft{padding:5px 10px;background:var(--paper2);border-top:1px solid var(--line2);font-size:11px;color:var(--ink2);display:flex;justify-content:space-between;align-items:center;gap:6px}
-  .bcopy{font-family:inherit;font-size:11px;padding:3px 8px;border-radius:3px;cursor:pointer;background:#fffaf0;border:1px solid var(--line);color:var(--ink)}
-  .bcopy:hover{background:#fff}
-  .bmemo-bar{background:var(--paper2);border:1px solid var(--line2);border-radius:5px;padding:7px 12px;font-size:12px;line-height:1.6;display:flex;gap:8px;align-items:flex-start}
-  .bmemo-bar b{color:var(--wood);white-space:nowrap}
-  .bmemo-bar textarea{
-    flex:1;min-width:0;font-family:inherit;font-size:12px;line-height:1.55;color:var(--ink);border:0;outline:none;resize:none;
-    background:transparent;padding:0;min-height:19px;max-height:140px;display:block;
-  }
-  .bmemo-bar textarea::placeholder{color:#a48a63}
-  .cardnote{font-size:10.5px;color:#8a6a3f;line-height:1.5;margin:0}
-  /* ───────── v18 격도술 빌드 수첩 — 직업 탭 안 다중 빌드 아코디언 ───────── */
-  .bhead-r .bcount{background:#fff3d0;border-color:#c9a24a;color:#6b3416;font-weight:700}
-  .bacc{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:1px 2px 2px 1px;min-width:0}
-  .bcard{flex:0 0 auto;background:#fffaf0;border:1.5px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.08);min-width:0}
-  .bcard.open{border-color:#a5834f;box-shadow:0 2px 0 rgba(0,0,0,.08),inset 0 0 0 1px #fff8e6}
-  .bcard-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;padding:7px 9px;cursor:pointer;user-select:none;
-    background:linear-gradient(180deg,#f6e7c6,#e7d2a5);border-bottom:1px solid var(--line2)}
-  .bcard.closed .bcard-head{border-bottom-color:transparent}
-  .bcard-head:hover{background:linear-gradient(180deg,#fbf0d6,#eddcb4)}
-  .bcard-head:focus-visible{outline:2px solid #c9a24a;outline-offset:-2px}
-  .bcard-caret{flex:0 0 auto;width:14px;text-align:center;font-size:11px;color:#7a5636}
-  .bcard-icon{flex:0 0 auto;font-size:14px;line-height:1}
-  .bcard-name{flex:0 1 auto;min-width:0;font-size:13px;font-weight:700;color:var(--wood);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-  .bcard-tag{flex:0 1 auto;min-width:0;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;padding:1px 7px;border-radius:99px;background:#e6c97966;border:1px solid #c9a24a;color:#7a3b2a}
-  .bcard-tag[hidden]{display:none}
-  .bcard-sp{flex:1 1 8px}
-  .bcard-btns{display:flex;align-items:center;gap:4px;flex:0 0 auto;margin-left:auto;flex-wrap:nowrap}
-  .bcard-btn{font-family:inherit;font-size:10.5px;font-weight:700;line-height:1.2;padding:4px 7px;border-radius:4px;cursor:pointer;white-space:nowrap;
-    background:#fffaf0;border:1px solid var(--line);color:var(--ink);box-shadow:0 1px 0 #0002}
-  .bcard-btn:hover{background:#fff}
-  .bcard-btn.del{color:#8a3b2a}
-  .bcard-btn:disabled{opacity:.38;cursor:default}
-  .bcard-body{display:grid;grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .22s ease,opacity .18s ease}
-  .bcard.closed .bcard-body{grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .22s ease,opacity .18s ease,visibility 0s linear .22s}
-  .bcard-inner{min-height:0;overflow:hidden}
-  .bcard-content{display:flex;flex-direction:column;gap:9px;padding:9px 10px 10px;min-width:0}
-  .bcard-content .bgrid{flex:none;min-height:0;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .bcard-content .bcoll{height:200px}
-  .bcard-content .bcopy{white-space:nowrap}
+  .bsaved{background:#fff3d0;border-color:#c9a24a;color:#6b3416;font-weight:700}
+  /* ───────── v19 격도술 빌드 수첩 — 고정 3열 보드 · 스티커 메모 접기 · 역할 칸 통째로 접기 ───────── */
+  .bboard{flex:1;min-height:0;display:flex;gap:10px;min-width:0;align-items:stretch}
+  .bcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;background:#fcf6e5;border:2px solid #b59862;border-radius:8px;overflow:hidden;box-shadow:0 2px 0 rgba(74,50,34,.12);transition:flex-basis .18s ease,flex-grow .18s ease}
+  .bcol.folded{flex:0 0 46px;max-width:46px;cursor:pointer;background:#f6ecd4}
+  .col-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;font-size:13px;font-weight:700;color:#fffaf0;flex:0 0 auto;min-width:0}
+  .bcol.folded .col-head,.bcol.folded .col-body{display:none}
+  .col-head.dps,.col-bar.dps{background:linear-gradient(180deg,#b84242,#8c2a2a)}
+  .col-head.heal,.col-bar.heal{background:linear-gradient(180deg,#4a8a58,#32643c)}
+  .col-head.mage,.col-bar.mage{background:linear-gradient(180deg,#3d6fb8,#274d84)}
+  .col-title{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .col-btns{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+  .col-add,.col-fold{font-family:inherit;font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:4px;cursor:pointer;white-space:nowrap;color:#fffaf0;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.5)}
+  .col-add:hover,.col-fold:hover{background:rgba(255,255,255,.30)}
+  .col-fold{background:rgba(0,0,0,.14);border-color:rgba(255,255,255,.35)}
+  .col-fold:disabled{opacity:.4;cursor:default}
+  .col-body{flex:1;min-height:0;display:flex;flex-direction:column;background:#efe3c6}
+  .bnotes{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:8px;min-width:0}
+  .col-bar{display:none;border:0;font-family:inherit;color:#fffaf0;font-weight:700;cursor:pointer;padding:0;width:100%}
+  .bcol.folded .col-bar{display:flex;flex-direction:column;align-items:center;gap:10px;flex:1;min-height:0;padding:10px 0}
+  .col-bar-arrow{font-size:10px;opacity:.9;line-height:1}
+  .col-bar-name{writing-mode:vertical-rl;text-orientation:mixed;letter-spacing:2px;font-size:13px;white-space:nowrap;line-height:1.2}
+  /* 스티커 메모 한 장 */
+  .sticky{flex:0 0 auto;display:flex;flex-direction:column;min-width:0;background:#fff9e6;border:1.5px solid #cbb37d;border-radius:7px;box-shadow:0 2px 0 rgba(74,50,34,.12);overflow:hidden}
+  .sticky.closed{background:#fff3cc}
+  .sticky.closed .sticky-head{background:#f3de9f;border-bottom-color:transparent}
+  .sticky.open{flex:1 1 150px;min-height:150px;border-color:#b78d39;box-shadow:0 3px 8px rgba(74,50,34,.16)}
+  .sticky-head{display:flex;align-items:center;gap:5px;padding:6px 7px;background:#f8e5ad;border-bottom:1px solid #dfd0a0;cursor:pointer;user-select:none;min-width:0;flex:0 0 auto}
+  .sticky-head:hover{background:#fbeec2}
+  .sticky-head:focus-visible{outline:2px solid #c9a24a;outline-offset:-2px}
+  .sticky-caret{flex:0 0 auto;width:12px;text-align:center;font-size:10px;color:#7a5636}
+  .sticky-title{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:#3c2715;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sticky-tag{flex:0 1 auto;min-width:0;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;padding:1px 6px;border-radius:99px;background:#e6c97966;border:1px solid #c9a24a;color:#7a3b2a}
+  .sticky-tag[hidden]{display:none}
+  .sticky-sp{flex:0 0 2px}
+  .sticky-btns{display:flex;align-items:center;gap:3px;flex:0 0 auto;margin-left:auto}
+  .sbtn{font-family:inherit;font-size:10px;font-weight:700;line-height:1.2;padding:2px 6px;border-radius:4px;cursor:pointer;white-space:nowrap;background:#fffaf0;border:1px solid #c3ab75;color:#543b20}
+  .sbtn:hover{background:#fff}
+  .sbtn.del{color:#9c2b23;border-color:#d8a7a3;background:#fff3f2;font-size:11px;padding:1px 6px}
+  .sbtn:disabled{opacity:.38;cursor:default}
+  .sticky.closed .sticky-body,.sticky.closed .sticky-foot{display:none}
+  .sticky-body{flex:1;min-height:0;display:flex}
+  .sticky-ta{flex:1;width:100%;display:block;border:0;outline:none;resize:none;min-height:110px;color:#3a2415;font-family:inherit;font-size:12px;line-height:24px;padding:6px 10px;background-color:transparent;
+    background-image:repeating-linear-gradient(to bottom, transparent 0, transparent 23px, #eadfbd 23px, #eadfbd 24px);
+    background-origin:content-box;background-attachment:local}
+  .sticky-ta::placeholder{color:#a48a63}
+  .sticky-ta:focus{background-color:#fffdf6}
+  .sticky-foot{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 8px;background:#f5ebd0;border-top:1px solid #dfd0a0;font-size:10.5px;color:#7b603d}
+  /* 하단 공통 메모 한 줄 */
+  .bcommon{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:#e8d8b3;border:1.5px solid #c1a673;border-radius:8px;padding:6px 12px;min-width:0}
+  .bcommon b{flex:0 0 auto;font-size:12px;color:#4c331c;white-space:nowrap}
+  .bcommon textarea{flex:1;min-width:0;font-family:inherit;font-size:12px;line-height:1.55;color:#3a241c;border:0;outline:none;resize:none;background:transparent;padding:0;min-height:19px;max-height:140px;display:block}
+  .bcommon textarea::placeholder{color:#907449}
   .mergebar{
     display:flex;align-items:center;gap:5px;padding:4px 6px;border-radius:3px;font-size:10px;line-height:1.4;
     color:#6b3416;background:linear-gradient(#fff3d0,#f0dca8);border:1px solid #c9a24a;
@@ -742,7 +726,7 @@
     }
     .mtabs button.on{color:#ffe9b0;background:linear-gradient(#7a3b2a,#4d2117);border-color:#c9a24a}
     .mtabs button b{font-size:10px;background:#00000055;padding:1px 5px;border-radius:8px;margin-left:4px}
-    /* v17 — 상단 화면 탭·격도술 빌드 수첩을 폰 폭에 */
+    /* v19 — 상단 화면 탭·격도술 빌드 수첩(3열 스티커·칸 접기)을 폰 폭에 */
     .viewtabs{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
     .viewtabs .vtab{font-size:12px;padding:8px 4px;text-align:center}
     main.buildboard{flex:none;display:block;min-width:0}
@@ -750,25 +734,18 @@
     .bhead{align-items:flex-start;min-width:0}
     .btabs{min-width:0}
     .btitle{font-size:13px}
-    .bhead-r{width:100%;justify-content:flex-end}
-    .btagrow{flex-wrap:wrap;gap:6px;min-width:0}
-    .btaginput{flex:1 1 140px}
-    .bgrid{grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
-    .bcoll{min-width:0}
-    .bmemo{flex:none;height:150px;min-height:150px;min-width:0}
-    .bmemo-bar{padding:7px 9px;gap:6px;min-width:0}
-    /* v18 — 빌드 아코디언 카드를 폰 폭에 */
-    .bhead-r{gap:5px}
-    .bhead-r .bpill{font-size:11px;padding:6px 8px}
-    .bacc{overflow:visible;flex:none;gap:9px}
-    .bcard-head{gap:5px;padding:7px 7px}
-    .bcard-name{font-size:12px}
-    .bcard-tag{max-width:120px}
-    .bcard-btns{gap:3px}
-    .bcard-btn{font-size:10px;padding:4px 6px}
-    .bcard-content{padding:8px 7px 9px;gap:8px}
-    .bcard-content .bgrid{grid-template-columns:minmax(0,1fr);gap:8px}
-    .bcard-content .bcoll{height:auto;min-height:0}
+    .bhint{display:none}
+    .bboard{flex:none;min-height:0;flex-direction:column;gap:8px;min-width:0}
+    .bcol{flex:none;width:100%}
+    .bcol.folded{flex:none;max-width:none;width:100%}
+    .bcol.folded .col-bar{flex-direction:row;justify-content:flex-start;align-items:center;gap:6px;padding:8px 10px;min-height:0;height:auto}
+    .col-bar-name{writing-mode:horizontal-tb;text-orientation:initial;letter-spacing:0;font-size:12.5px}
+    .bnotes{overflow:visible;flex:none}
+    .sticky.open{flex:none;min-height:0}
+    .sticky-ta{min-height:130px;height:130px}
+    .col-head{padding:7px 7px}
+    .col-add,.col-fold{font-size:10px;padding:3px 6px}
+    .bcommon{padding:6px 9px;gap:6px}
     header.top{display:grid;grid-template-columns:1fr;gap:6px;padding:6px 8px}
     .top .spacer{display:none}
     .brand h1{font-size:13px}
@@ -966,7 +943,7 @@
     <div class="brand">
       <div class="crest">⚔️</div>
       <h1>체마 계산기 · 경험치 수첩<small>바람의나라 옛날 감성 계산기</small></h1>
-      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v18</span>
+      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v19</span>
       <button id="btnRefresh" class="btn sm refresh" title="새 버전을 확인해서 바로 적용"><i class="ico">🔄</i> <span class="lbl">새로고침</span></button>
     </div>
     <nav class="viewtabs" aria-label="화면 전환">
@@ -1224,20 +1201,23 @@
 
   </main>
 
-  <!-- ══════ v18 📜 격도술 빌드 수첩 (직업 탭 분리 · 빌드 카드 접기/펼치기) ══════ -->
+  <!-- ══════ v19 📜 격도술 빌드 수첩 (스티커 메모 접기 + 역할 칸 통째로 접기) ══════ -->
   <main class="buildboard" id="buildView" aria-label="격도술 빌드 수첩" hidden>
     <div class="bpanel">
       <div class="bhead">
         <div class="btabs" id="buildTabs" role="tablist" aria-label="직업별 빌드 탭"></div>
         <div class="bhead-r">
-          <span class="bbadge bcount" id="buildCount" title="지금 직업 탭의 빌드 수">1개</span>
-          <button type="button" class="bpill gold" id="btnBuildAdd" title="지금 직업 탭에 빈 빌드 추가">+ 태성 빌드 추가</button>
-          <button type="button" class="bpill" id="btnBuildFoldAll" title="지금 직업 탭의 빌드 카드 모두 접기">모두 접기</button>
-          <button type="button" class="bpill" id="btnBuildUnfoldAll" title="지금 직업 탭의 빌드 카드 모두 펼치기">모두 펼치기</button>
+          <span class="bhint">각 칸 안에서 스티커 메모처럼 접고 펼쳐요</span>
+          <span class="bbadge bsaved" id="buildSaved" title="적는 대로 이 브라우저에 자동 저장">자동 저장됨</span>
         </div>
       </div>
 
-      <div class="bacc" id="buildAcc"></div>
+      <div class="bboard" id="buildBoard"></div>
+
+      <div class="bcommon">
+        <b>📝 공통 메모</b>
+        <textarea id="buildCommonMemo" rows="1" spellcheck="false" aria-label="공통 메모" placeholder="공통 메모를 적어 두세요 (자동 저장)"></textarea>
+      </div>
     </div>
   </main>
 </div>
@@ -1321,16 +1301,16 @@
   </div>
 </dialog>
 
-<!-- ══════ v17 빌드 이름 변경 ══════ -->
+<!-- ══════ v19 메모 이름 변경 ══════ -->
 <dialog id="buildNameDlg" aria-label="빌드 이름 변경">
   <div class="sheet tiny">
-    <h3>✏️ 빌드 이름 변경 <button class="x" data-close aria-label="닫기">✕</button></h3>
+    <h3>✏️ 메모 이름 변경 <button class="x" data-close aria-label="닫기">✕</button></h3>
     <div class="body">
       <div class="daybox">
         <div class="dayrow">
-          <input id="buildNameInput" maxlength="24" placeholder="빌드 이름 (예: 흉노 빌드)" aria-label="빌드 이름">
+          <input id="buildNameInput" maxlength="24" placeholder="메모 이름 (예: 3인 기본)" aria-label="메모 이름">
         </div>
-        <div class="dayhint" id="buildNameHint">빌드 카드에 이 이름이 보여요 · 비우면 바뀌지 않아요</div>
+        <div class="dayhint" id="buildNameHint">메모 제목 줄에 이 이름이 보여요 · 비우면 바뀌지 않아요</div>
       </div>
     </div>
     <div class="foot">
@@ -1345,7 +1325,7 @@
 (function () {
   'use strict';
   var E = window.BaramEngine;
-  var APP_VER = 'v18';
+  var APP_VER = 'v19';
 
   var LSKEY = 'baram.chema.v1';
   var $ = function (id) { return document.getElementById(id); };
@@ -1555,84 +1535,139 @@
   }
   /* v16 결산 카드 끝 */
 
-  /* ───────── v18 격도술 빌드 수첩 ───────── */
-  /* ── v18 격도술 빌드 수첩 — 테스트가 이 블록만 떼어 실행합니다 ──
-     직업 카테고리(⚔️ 태성 빌드 / 🗡️ 검성 빌드) 안에 빌드 카드를 여러 개 두고,
-     각 빌드 카드는 헤더(이름·태그 요약·이름변경·전체복사·삭제)와 접히는 본문
-     (격수/도사/주술사 줄선 메모·사냥터 태그·공통 메모)으로 나뉩니다.
-     v17 저장분({ activeId, items: [...] })은 데이터를 잃지 않고 자동으로 옮깁니다. */
+  /* ───────── v19 격도술 빌드 수첩 ───────── */
+  /* ── v19 격도술 빌드 수첩 — 테스트가 이 블록만 떼어 실행합니다 ──
+     직업 카테고리(⚔️ 태성 빌드 / 🗡️ 검성 빌드)마다 3열 보드(격수 · 도사 · 주술사)와
+     하단 공통 메모 한 줄이 있습니다. 각 역할 칸 안에는 스티커 메모가 세로로 쌓이고
+     메모마다 따로 접고 펼칩니다. 역할 칸 자체도 통째로 접어 얇은 막대로 만들 수 있어요.
+     v17·v18 저장분은 내용을 잃지 않고 v19 구조(역할 칸 스티커 메모)로 자동 변환합니다. */
   var BUILD_CATS = [
     { id: 'taeseong', icon: '⚔️', name: '태성 빌드', short: '태성' },
     { id: 'geomseong', icon: '🗡️', name: '검성 빌드', short: '검성' }
   ];
   var BUILD_LEGACY_CAT = { id: 'other', icon: '📝', name: '기타 빌드', short: '기타' };
-  var BUILD_MAX = 30;
+  var BUILD_MAX = 30;           /* 칸(역할)마다 스티커 메모 최대 30장 (최소 1장) */
+  var BUILD_NOTE_MAX = 20000;   /* 메모 한 장 최대 글자 */
+  var BUILD_ROLES = [
+    { key: 'dps', cls: 'dps', icon: '⚔️', name: '격수' },
+    { key: 'heal', cls: 'heal', icon: '💚', name: '도사' },
+    { key: 'mage', cls: 'mage', icon: '🔮', name: '주술사' }
+  ];
+  var BUILD_ROLE_KEYS = ['dps', 'heal', 'mage'];
 
-  function buildCleanText(v) { return String(v == null ? '' : v).replace(/\r\n?/g, '\n').slice(0, 20000); }
+  function buildCleanText(v) { return String(v == null ? '' : v).replace(/\r\n?/g, '\n').slice(0, BUILD_NOTE_MAX); }
   function buildCatMeta(id) {
     for (var i = 0; i < BUILD_CATS.length; i++) if (BUILD_CATS[i].id === id) return BUILD_CATS[i];
     if (id === BUILD_LEGACY_CAT.id) return BUILD_LEGACY_CAT;
     return null;
   }
-  function buildNameOf(b, i) {
-    var n = String((b && b.name) || '').trim().slice(0, 24);
-    return n || ('새 빌드 ' + ((i || 0) + 1));
+  function buildRoleMeta(role) {
+    for (var i = 0; i < BUILD_ROLES.length; i++) if (BUILD_ROLES[i].key === role) return BUILD_ROLES[i];
+    return BUILD_ROLES[0];
   }
-  function buildDefaultItem(catId) {
-    var meta = buildCatMeta(catId) || BUILD_CATS[0];
-    var known = meta.id === 'taeseong' || meta.id === 'geomseong';
-    return {
-      id: known ? ('b_' + meta.id) : ('b_' + meta.id + '_1'),
-      icon: meta.icon,
-      name: meta.short + ' 빌드 1',
-      tag: '', dps: '', heal: '', mage: '', memo: '',
-      open: true
-    };
+  /* '태성 빌드 1'·'태성 빌드' → '태성' */
+  function buildShortName(name) {
+    var s = String(name == null ? '' : name).trim();
+    var m = s.match(/^(.*?)\s*빌드\s*\d+\s*$/);
+    if (m && m[1] && m[1] !== '새') return m[1];
+    var short = s.replace(/\s*빌드\s*$/, '').trim();
+    return short || s || '격수';
   }
+  /* 칸 머리말 — 격수 칸은 지금 직업 탭(태성/검성)을 따라감 */
+  function buildRoleLabel(cat, role) {
+    if (role === 'heal') return '💚 도사';
+    if (role === 'mage') return '🔮 주술사';
+    var id = (cat && typeof cat.id === 'string') ? cat.id : '';
+    var meta = buildCatMeta(id);
+    var icon = (cat && cat.icon) ? cat.icon : (meta ? meta.icon : '⚔️');
+    var short = meta ? meta.short : buildShortName(cat && cat.name);
+    return icon + ' 격수 (' + short + ')';
+  }
+  function noteNameOf(n, i) {
+    var t = String((n && n.title) || '').replace(/\s+/g, ' ').trim().slice(0, 30);
+    return t || ('메모 ' + ((i || 0) + 1));
+  }
+  function noteDefault(role, idx, open) {
+    return { id: 'n' + ((idx || 0) + 1), title: '메모 ' + ((idx || 0) + 1), tag: '', body: '', open: open !== false };
+  }
+  function buildEmptyNotes(role) { return [noteDefault(role, 0, true)]; }
+  function buildEmptyColOpen() { return { dps: true, heal: true, mage: true }; }
   function buildEmptyCat(catId) {
     var meta = buildCatMeta(catId) || BUILD_CATS[0];
-    return { id: meta.id, icon: meta.icon, name: meta.name, items: [buildDefaultItem(meta.id)] };
-  }
-  /* 저장분이 없을 때: 태성 탭에 '태성 빌드 1', 검성 탭에 '검성 빌드 1' — 둘 다 펼쳐진 빈 빌드 */
-  function buildDefaults() {
     return {
-      ver: 2,
-      activeCat: 'taeseong',
-      cats: [buildEmptyCat('taeseong'), buildEmptyCat('geomseong')]
+      id: meta.id, icon: meta.icon, name: meta.name,
+      colOpen: buildEmptyColOpen(),
+      notes: { dps: buildEmptyNotes('dps'), heal: buildEmptyNotes('heal'), mage: buildEmptyNotes('mage') },
+      commonMemo: ''
     };
   }
-  function normalizeBuild(b, i, defaultOpen) {
-    b = b || {};
-    var id = (typeof b.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(b.id)) ? b.id : ('b' + ((i || 0) + 1));
+  /* 저장분이 없을 때: 태성 탭·검성 탭 각각 빈 '메모 1' 한 장씩, 3칸 모두 펼침 */
+  function buildDefaults() {
+    return { ver: 3, activeCat: 'taeseong', cats: [buildEmptyCat('taeseong'), buildEmptyCat('geomseong')] };
+  }
+  function normalizeNote(n, i, defaultOpen) {
+    n = n || {};
+    var id = (typeof n.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(n.id)) ? n.id : ('n' + ((i || 0) + 1));
     return {
       id: id,
-      icon: String(b.icon == null ? '' : b.icon).trim().slice(0, 4) || '📝',
-      name: buildNameOf(b, i),
-      tag: buildCleanText(b.tag).split('\n')[0].slice(0, 200),
-      dps: buildCleanText(b.dps),
-      heal: buildCleanText(b.heal),
-      mage: buildCleanText(b.mage),
-      memo: buildCleanText(b.memo),
-      open: (b.open === undefined || b.open === null) ? !!defaultOpen : !!b.open
+      title: noteNameOf(n, i),
+      tag: buildCleanText(n.tag).split('\n')[0].slice(0, 200),
+      body: buildCleanText(n.body),
+      open: (n.open === undefined || n.open === null) ? !!defaultOpen : !!n.open
     };
   }
-  function normalizeBuildList(arr, catId, defaultOpen) {
-    var items = [];
-    if (!Array.isArray(arr)) return items;
-    arr.slice(0, BUILD_MAX).forEach(function (b) {
-      if (!b || typeof b !== 'object') return;
-      var nb = normalizeBuild(b, items.length, defaultOpen === undefined ? true : defaultOpen);
-      var base = nb.id, k = 1;
-      while (items.some(function (x) { return x.id === nb.id; })) { k++; nb.id = base + '_' + k; }
-      items.push(nb);
+  function normalizeNoteList(arr, role, defaultOpen) {
+    var out = [];
+    if (!Array.isArray(arr)) return out;
+    arr.slice(0, BUILD_MAX).forEach(function (n) {
+      if (!n || typeof n !== 'object') return;
+      var nn = normalizeNote(n, out.length, defaultOpen === undefined ? true : defaultOpen);
+      var base = nn.id, k = 1;
+      while (out.some(function (x) { return x.id === nn.id; })) { k++; nn.id = base + '_' + k; }
+      out.push(nn);
     });
-    return items;
+    return out;
+  }
+  function normalizeColOpen(src) {
+    var out = buildEmptyColOpen();
+    if (src && typeof src === 'object') {
+      BUILD_ROLE_KEYS.forEach(function (k) { if (src[k] !== undefined) out[k] = !!src[k]; });
+    }
+    if (!out.dps && !out.heal && !out.mage) out.dps = true;   /* 최소 한 칸은 펼쳐 둠 */
+    return out;
+  }
+  function normalizeCatV19(c, cid) {
+    var meta = buildCatMeta(cid);
+    var src = (c && c.notes && typeof c.notes === 'object') ? c.notes : {};
+    var notes = {};
+    BUILD_ROLE_KEYS.forEach(function (k) {
+      var list = normalizeNoteList(src[k], k, true);
+      if (!list.length) list = buildEmptyNotes(k);
+      notes[k] = list;
+    });
+    return {
+      id: meta.id, icon: meta.icon, name: meta.name,
+      colOpen: normalizeColOpen(c && c.colOpen),
+      notes: notes,
+      commonMemo: buildCleanText(c && c.commonMemo)
+    };
+  }
+  function noteUniqueId(list, base) {
+    var b = String(base || 'n').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 34) || 'n';
+    var id = b, k = 1;
+    while (list.some(function (x) { return x.id === id; })) { k++; id = b + '_' + k; }
+    return id;
+  }
+  function assembleCats(byCat, activeCat) {
+    var cats = [];
+    ['taeseong', 'geomseong'].forEach(function (cid) { cats.push(byCat[cid] || buildEmptyCat(cid)); });
+    if (byCat.other) cats.push(byCat.other);
+    var ac = (typeof activeCat === 'string' && cats.some(function (c) { return c.id === activeCat; })) ? activeCat : 'taeseong';
+    return { ver: 3, activeCat: ac, cats: cats };
   }
   /* v17 저장분 { activeId, items:[{ id, icon, name, tag, dps, heal, mage, memo }] } → v18 카테고리 구조
-     - b_taeseong → taeseong 첫 번째 빌드(원래 이름·아이콘 유지)
-     - b_geomseong → geomseong 첫 번째 빌드(원래 이름·아이콘 유지)
-     - v17에서 더 추가한 빌드(b_new_… 등) → 잃지 않도록 보존(원래 이름 유지)
-       이름에 '검성'이 있으면 geomseong, 그 외에는 taeseong 에 넣습니다. */
+     - b_taeseong → taeseong 첫 빌드, b_geomseong → geomseong 첫 빌드 (원래 이름·아이콘 유지)
+     - v17에서 더 추가한 빌드(b_new_… 등)는 잃지 않도록 보존. 이름에 '검성'이 있으면 geomseong */
   function migrateBuildsV17(src) {
     var tae = [], geo = [];
     var items = (src && Array.isArray(src.items)) ? src.items : [];
@@ -1644,14 +1679,14 @@
       var name = String(b.name == null ? '' : b.name);
       var toGeo = (id === 'b_geomseong') || (id !== 'b_taeseong' && name.indexOf('검성') >= 0 && name.indexOf('태성') < 0);
       var list = toGeo ? geo : tae;
-      var nb = normalizeBuild(b, list.length, false);
+      var nb = normalizeBuildV18Item(b, list.length, false);
       var base = nb.id, k = 1;
       while (list.some(function (x) { return x.id === nb.id; })) { k++; nb.id = base + '_' + k; }
       if (id === activeId) activeCat = toGeo ? 'geomseong' : 'taeseong';
       list.push(nb);
     });
-    if (!tae.length) tae.push(buildDefaultItem('taeseong'));
-    if (!geo.length) geo.push(buildDefaultItem('geomseong'));
+    if (!tae.length) tae.push(buildDefaultItemV18('taeseong'));
+    if (!geo.length) geo.push(buildDefaultItemV18('geomseong'));
     [tae, geo].forEach(function (list) {
       list.forEach(function (b, i) { b.open = (i === 0) || (b.id === activeId); });
     });
@@ -1664,27 +1699,90 @@
       ]
     };
   }
+  /* v18 빌드 카드 한 장(마이그레이션용 정규화) */
+  function buildDefaultItemV18(catId) {
+    var meta = buildCatMeta(catId) || BUILD_CATS[0];
+    var known = meta.id === 'taeseong' || meta.id === 'geomseong';
+    return {
+      id: known ? ('b_' + meta.id) : ('b_' + meta.id + '_1'),
+      icon: meta.icon,
+      name: meta.short + ' 빌드 1',
+      tag: '', dps: '', heal: '', mage: '', memo: '', open: true
+    };
+  }
+  function normalizeBuildV18Item(b, i, defaultOpen) {
+    b = b || {};
+    var id = (typeof b.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(b.id)) ? b.id : ('b' + ((i || 0) + 1));
+    var n = String(b.name == null ? '' : b.name).trim().slice(0, 24);
+    return {
+      id: id,
+      icon: String(b.icon == null ? '' : b.icon).trim().slice(0, 4) || '📝',
+      name: n || ('새 빌드 ' + ((i || 0) + 1)),
+      tag: buildCleanText(b.tag).split('\n')[0].slice(0, 200),
+      dps: buildCleanText(b.dps),
+      heal: buildCleanText(b.heal),
+      mage: buildCleanText(b.mage),
+      memo: buildCleanText(b.memo),
+      open: (b.open === undefined || b.open === null) ? !!defaultOpen : !!b.open
+    };
+  }
+  /* v18 저장분 cats[].items[] → v19 스티커 메모
+     - 빌드마다 내용이 있는 역할 칸(dps/heal/mage)은 그 칸의 스티커 메모로 (제목=빌드 이름, 태그 유지)
+     - memo 는 카테고리 공통 메모(commonMemo)로 병합 — 내용이 여럿이면 빈 줄로 구분
+     - 내용이 없던 칸은 빈 '메모 1' 한 장으로 시작 */
+  function migrateBuildsV18(src) {
+    var byCat = {};
+    var items = Array.isArray(src && src.cats) ? src.cats : [];
+    items.forEach(function (c) {
+      if (!c || typeof c !== 'object') return;
+      var cid = (typeof c.id === 'string') ? c.id : '';
+      var meta = buildCatMeta(cid);
+      if (!meta || byCat[cid]) return;
+      var notes = { dps: [], heal: [], mage: [] };
+      var memos = [];
+      var list = Array.isArray(c.items) ? c.items.slice(0, BUILD_MAX) : [];
+      list.forEach(function (b, bi) {
+        if (!b || typeof b !== 'object') return;
+        var bname = String(b.name == null ? '' : b.name).replace(/\s+/g, ' ').trim().slice(0, 30) || ('빌드 ' + (bi + 1));
+        var btag = buildCleanText(b.tag).split('\n')[0].slice(0, 200);
+        BUILD_ROLE_KEYS.forEach(function (role) {
+          var body = buildCleanText(b[role]);
+          if (!body.trim() || notes[role].length >= BUILD_MAX) return;
+          notes[role].push({
+            id: noteUniqueId(notes[role], 'bn' + (bi + 1) + '_' + role),
+            title: bname, tag: btag, body: body,
+            open: notes[role].length === 0
+          });
+        });
+        var memo = buildCleanText(b.memo).replace(/\s+$/, '');
+        if (memo.trim()) memos.push(memo);
+      });
+      var outNotes = {};
+      BUILD_ROLE_KEYS.forEach(function (role) {
+        outNotes[role] = notes[role].length ? notes[role] : buildEmptyNotes(role);
+      });
+      byCat[cid] = {
+        id: meta.id, icon: meta.icon, name: meta.name,
+        colOpen: buildEmptyColOpen(), notes: outNotes,
+        commonMemo: memos.join('\n\n').slice(0, BUILD_NOTE_MAX)
+      };
+    });
+    return assembleCats(byCat, src && src.activeCat);
+  }
   function normalizeBuilds(src) {
     if (src && Array.isArray(src.cats)) {
+      var is19 = src.cats.some(function (c) { return c && typeof c === 'object' && c.notes && typeof c.notes === 'object'; });
+      if (!is19) return migrateBuildsV18(src);
       var byCat = {};
       src.cats.forEach(function (c) {
         if (!c || typeof c !== 'object') return;
         var cid = (typeof c.id === 'string') ? c.id : '';
         if (!buildCatMeta(cid) || byCat[cid]) return;
-        var list = normalizeBuildList(c.items, cid, true);
-        if (!list.length) list = [buildDefaultItem(cid)];
-        byCat[cid] = { id: cid, icon: buildCatMeta(cid).icon, name: buildCatMeta(cid).name, items: list };
+        byCat[cid] = normalizeCatV19(c, cid);
       });
-      var cats = [];
-      ['taeseong', 'geomseong'].forEach(function (cid) {
-        cats.push(byCat[cid] || buildEmptyCat(cid));
-      });
-      if (byCat.other) cats.push(byCat.other);
-      var activeCat = (typeof src.activeCat === 'string' && cats.some(function (c) { return c.id === src.activeCat; }))
-        ? src.activeCat : 'taeseong';
-      return { ver: 2, activeCat: activeCat, cats: cats };
+      return assembleCats(byCat, src.activeCat);
     }
-    if (src && Array.isArray(src.items)) return migrateBuildsV17(src);
+    if (src && Array.isArray(src.items)) return migrateBuildsV18(migrateBuildsV17(src));
     return buildDefaults();
   }
   function buildCat(builds, catId) {
@@ -1695,124 +1793,100 @@
   function buildFindCat(builds, id) {
     var cats = (builds && builds.cats) || [];
     for (var i = 0; i < cats.length; i++) {
-      var items = cats[i].items || [];
-      for (var j = 0; j < items.length; j++) if (items[j].id === id) return cats[i];
-    }
-    return null;
-  }
-  function buildLookup(builds, id) {
-    var cat = buildFindCat(builds, id);
-    if (!cat) return null;
-    for (var j = 0; j < cat.items.length; j++) if (cat.items[j].id === id) return cat.items[j];
-    return null;
-  }
-  /* id 로 빌드 찾기 — 없으면 지금 카테고리 첫 빌드(없으면 첫 카테고리 첫 빌드) */
-  function buildFind(builds, id) {
-    var hit = buildLookup(builds, id);
-    if (hit) return hit;
-    var cats = (builds && builds.cats) || [];
-    var ac = null;
-    for (var i = 0; i < cats.length; i++) if (cats[i].id === (builds && builds.activeCat)) ac = cats[i];
-    if (!ac) ac = cats[0];
-    return (ac && ac.items && ac.items[0]) || null;
-  }
-  function buildIndexInCat(cat, id) {
-    var list = (cat && cat.items) || [];
-    for (var i = 0; i < list.length; i++) if (list[i].id === id) return i;
-    return 0;
-  }
-  /* 카테고리를 넘나드는 전체 순서에서의 위치 */
-  function buildIndex(builds, id) {
-    var cats = (builds && builds.cats) || [];
-    var n = 0;
-    for (var i = 0; i < cats.length; i++) {
-      var list = cats[i].items || [];
-      for (var j = 0; j < list.length; j++) {
-        if (list[j].id === id) return n;
-        n++;
+      var notes = (cats[i] && cats[i].notes) || {};
+      for (var r = 0; r < BUILD_ROLE_KEYS.length; r++) {
+        var list = notes[BUILD_ROLE_KEYS[r]] || [];
+        for (var j = 0; j < list.length; j++) if (list[j].id === id) return cats[i];
       }
     }
-    return 0;
+    return null;
   }
-  /* 빌드 이름에서 짧은 이름 — '태성 빌드'·'태성 빌드 1' → '태성' */
-  function buildShortName(name) {
-    var s = String(name == null ? '' : name).trim();
-    var m = s.match(/^(.*?)\s*빌드\s*\d+\s*$/);
-    if (m && m[1] && m[1] !== '새') return m[1];
-    var short = s.replace(/\s*빌드\s*$/, '').trim();
-    return short || s || '격수';
+  function noteList(cat, role) {
+    if (!cat) return [];
+    if (!cat.notes) cat.notes = {};
+    if (!Array.isArray(cat.notes[role]) || !cat.notes[role].length) cat.notes[role] = buildEmptyNotes(role);
+    return cat.notes[role];
   }
-  /* 칸 머리말 — 격수 칸은 빌드 아이콘·이름을 따라감(태성 빌드엔 태성만, 검성 빌드엔 검성만) */
-  function buildRoleLabel(build, role) {
-    if (role === 'heal') return '💚 도사';
-    if (role === 'mage') return '🔮 주술사';
-    var icon = (build && build.icon) ? build.icon : '⚔️';
-    return icon + ' 격수 (' + buildShortName(build && build.name) + ')';
+  function noteLookup(cat, role, id) {
+    var list = noteList(cat, role);
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
   }
-  /* 새 빌드 추가 — 그 카테고리 안에서 겹치지 않는 이름('태성 빌드 2'…)·아이디, 내용은 빈 채로, 펼쳐진 상태 */
-  function buildNewItem(builds, catId) {
-    catId = catId || (builds && builds.activeCat) || 'taeseong';
-    var cat = buildCat(builds, catId);
-    var list = (cat && cat.items) || [];
-    var meta = buildCatMeta(catId) || BUILD_CATS[0];
-    var n = list.length + 1, name = meta.short + ' 빌드 ' + n;
+  function noteCount(cat, role) { return noteList(cat, role).length; }
+  function noteOpenCount(cat, role) {
+    return noteList(cat, role).filter(function (n) { return !!n.open; }).length;
+  }
+  function noteIsOpen(note) { return !!(note && note.open); }
+  function noteSetOpen(note, open) { if (note) note.open = !!open; return !!(note && note.open); }
+  function noteToggle(note) { if (!note) return false; note.open = !note.open; return note.open; }
+  function noteNextTitle(list) {
     var used = {};
-    list.forEach(function (b) { used[b.name] = true; });
-    while (used[name]) { n++; name = meta.short + ' 빌드 ' + n; }
-    var id = 'b_' + meta.id + '_' + n, k = 1;
-    while (list.some(function (b) { return b.id === id; })) { k++; id = 'b_' + meta.id + '_' + n + '_' + k; }
-    return { id: id, icon: meta.icon, name: name, tag: '', dps: '', heal: '', mage: '', memo: '', open: true };
+    list.forEach(function (n, i) { used[noteNameOf(n, i)] = true; });
+    var k = list.length + 1;
+    while (used['메모 ' + k]) k++;
+    return '메모 ' + k;
   }
-  /* 헤더 태그 요약 배지 — 태그가 있을 때만 짧게 */
-  function buildTagSummary(b) {
-    var t = String((b && b.tag) || '').replace(/\s+/g, ' ').trim();
-    return t.length > 18 ? t.slice(0, 18) + '…' : t;
+  function noteNextId(list) {
+    var k = 1;
+    while (list.some(function (n) { return n.id === 'n' + k; })) k++;
+    return 'n' + k;
   }
-  /* 접힘/펼침 상태 — 저장 데이터와 함께 localStorage에도 남음 */
-  function buildIsOpen(builds, id) {
-    var b = buildLookup(builds, id);
-    return !!(b && b.open);
+  /* 새 스티커 메모 — 그 칸 맨 아래에 붙고 자동으로 펼쳐짐(다른 메모 접힘 상태는 그대로) */
+  function noteAdd(cat, role) {
+    if (!cat) return null;
+    var list = noteList(cat, role);
+    if (list.length >= BUILD_MAX) return null;
+    var n = { id: noteNextId(list), title: noteNextTitle(list), tag: '', body: '', open: true };
+    list.push(n);
+    return n;
   }
-  function buildSetOpen(builds, id, open) {
-    var b = buildLookup(builds, id);
-    if (b) b.open = !!open;
-    return !!(b && b.open);
+  function noteDelete(cat, role, id) {
+    if (!cat) return false;
+    var list = noteList(cat, role);
+    if (list.length <= 1) return false;                 /* 칸마다 메모 최소 1장 */
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) { list.splice(i, 1); return true; }
+    return false;
   }
-  function buildToggle(builds, id) {
-    var b = buildLookup(builds, id);
-    if (!b) return false;
-    b.open = !b.open;
-    return b.open;
+  /* 역할 칸 접기/펼치기 — 마지막으로 펼쳐진 1칸은 접지 않음 */
+  function colIsOpen(cat, role) {
+    if (!cat) return true;
+    if (!cat.colOpen) cat.colOpen = buildEmptyColOpen();
+    return cat.colOpen[role] !== false;
   }
-  function buildSetAllOpen(builds, catId, open) {
-    var cat = buildCat(builds, catId);
-    if (!cat) return;
-    (cat.items || []).forEach(function (b) { b.open = !!open; });
-  }
-  function buildOpenCount(builds, catId) {
-    var cat = buildCat(builds, catId);
+  function colOpenCount(cat) {
     if (!cat) return 0;
-    return (cat.items || []).filter(function (b) { return !!b.open; }).length;
+    return BUILD_ROLE_KEYS.filter(function (k) { return colIsOpen(cat, k); }).length;
   }
-  /* 빌드 하나를 톡방·디코에 붙여넣을 글자로 — 머리말·태그·역할 3칸·공통 메모 */
-  function buildPlainText(b) {
-    b = b || {};
+  function colCanFold(cat, role) {
+    return !(colIsOpen(cat, role) && colOpenCount(cat) <= 1);
+  }
+  function colSetOpen(cat, role, open) {
+    if (!cat) return false;
+    if (!cat.colOpen) cat.colOpen = buildEmptyColOpen();
+    if (!open && !colCanFold(cat, role)) return false;
+    cat.colOpen[role] = !!open;
+    return true;
+  }
+  function colToggle(cat, role) {
+    if (!cat) return false;
+    return colSetOpen(cat, role, !colIsOpen(cat, role));
+  }
+  function buildIsOpen(cat, role, id) {
+    var n = noteLookup(cat, role, id);
+    return !!(n && n.open);
+  }
+  /* 스티커 메모 한 장을 톡방에 붙여넣을 글자로 */
+  function notePlainText(n) {
+    n = n || {};
     var out = [];
-    out.push('📜 ' + (String(b.name || '').trim() || '빌드'));
-    var tag = String(b.tag || '').trim();
-    if (tag) out.push('사냥터/태그: ' + tag);
-    [['dps', buildRoleLabel(b, 'dps')], ['heal', buildRoleLabel(b, 'heal')], ['mage', buildRoleLabel(b, 'mage')]].forEach(function (r) {
-      var t = String(b[r[0]] == null ? '' : b[r[0]]).replace(/\s+$/, '');
-      out.push('');
-      out.push('[' + r[1] + ']');
-      out.push(t || '(비어 있음)');
-    });
-    var memo = String(b.memo == null ? '' : b.memo).replace(/\s+$/, '');
+    out.push('📒 ' + (String(n.title || '').trim() || '메모'));
+    var tag = String(n.tag || '').trim();
+    if (tag) out.push('🏷 ' + tag);
     out.push('');
-    out.push('[📝 공통 메모 / 호흡 체크]');
-    out.push(memo || '(비어 있음)');
+    out.push(String(n.body == null ? '' : n.body).replace(/\s+$/, ''));
     return out.join('\n');
   }
+  /* v19 격도술 빌드 수첩 끝 */
   /* v18 격도술 빌드 수첩 끝 */
 
   /* ── v16 결산 카드 그리기 시작 ── (순수 캔버스, 외부 라이브러리 없음) */
@@ -2071,16 +2145,14 @@
   }
   /* ── v16 결산 카드 그리기 끝 ── */
 
-  /* ───────── v18 격도술 빌드 수첩 — 화면·저장 (접기/펼치기 아코디언) ───────── */
+  /* ───────── v19 격도술 빌드 수첩 — 화면·저장 (스티커 메모 접기 · 역할 칸 접기) ───────── */
   var buildSaveTimer = null;
-  var buildEls = {};         // 빌드 id → 카드 안 요소들(테스트·화면 갱신용)
-  var buildRenameId = null;  // [✏️ 이름]으로 이름을 바꾸는 중인 빌드 id
+  var buildCols = {};            // role → 칸 요소 모음
+  var noteEls = {};              // role + ':' + noteId → 스티커 메모 요소 모음
+  var noteRenameTarget = null;   // { role, id } — [이름]으로 제목을 바꾸는 중인 메모
+
   function activeCatId() { return (state && state.builds && state.builds.activeCat) || 'taeseong'; }
   function activeCat() { return state && state.builds ? buildCat(state.builds, activeCatId()) : null; }
-  function activeBuild() {
-    var cat = activeCat();
-    return (cat && cat.items && cat.items[0]) || null;
-  }
   function scheduleBuildSave() {
     if (buildSaveTimer) clearTimeout(buildSaveTimer);
     buildSaveTimer = setTimeout(function () { buildSaveTimer = null; save(); }, 150);
@@ -2096,7 +2168,7 @@
     if (h > 0) el.style.height = Math.min(140, Math.max(34, h)) + 'px';
   }
 
-  /* 상단 화면 탭 — 체마·사냥(기존 3열) ↔ 📜 격도술 빌드(넓은 빌드 수첩) */
+  /* 상단 화면 탭 — 체마·사냥 ↔ 📜 격도술 빌드 */
   function setView(v) {
     ui.view = (v === 'build') ? 'build' : 'calc';
     document.body.setAttribute('data-view', ui.view);
@@ -2113,7 +2185,7 @@
     if (window.scrollTo) { try { window.scrollTo(0, 0); } catch (e) { /* noop */ } }
   }
 
-  /* 상단 직업 카테고리 탭 — ⚔️ 태성 빌드 / 🗡️ 검성 빌드 (필요 시 📝 기타 빌드) */
+  /* 상단 직업 카테고리 탭 — ⚔️ 태성 빌드 / 🗡️ 검성 빌드 */
   function renderBuildTabs() {
     var box = $('buildTabs');
     if (!box) return;
@@ -2138,287 +2210,270 @@
     });
   }
 
-  /* 탭 상단 바 — [+ 태성 빌드 추가] · [모두 접기] · [모두 펼치기] · 빌드 개수 배지 */
-  function renderBuildHead() {
-    var cat = activeCat();
-    if (!cat) return;
-    var meta = buildCatMeta(cat.id) || BUILD_LEGACY_CAT;
-    var add = $('btnBuildAdd');
-    if (add) {
-      add.textContent = '+ ' + meta.short + ' 빌드 추가';
-      add.title = meta.name + ' 탭에 빈 빌드 카드 추가';
-      add.disabled = (cat.items || []).length >= BUILD_MAX;
-    }
-    if ($('buildCount')) $('buildCount').textContent = (cat.items || []).length + '개';
-    if ($('btnBuildFoldAll')) $('btnBuildFoldAll').title = meta.name + ' 카드 모두 접기';
-    if ($('btnBuildUnfoldAll')) $('btnBuildUnfoldAll').title = meta.name + ' 카드 모두 펼치기';
+  function renderBuildView() {
+    if (!state || !state.builds) return;
+    renderBuildTabs();
+    renderBuildBoard();
   }
 
-  /* 빌드 카드 하나 만들기 — 헤더 바(▶/▼·이름·태그 요약·이름변경·전체복사·삭제) + 접히는 본문 */
-  function buildCardMake(b, cat) {
-    var id = b.id;
-    var isOpen = !!b.open;
-    var disabledDel = (cat.items || []).length <= 1;
+  /* 지금 직업 탭의 3열 보드(격수·도사·주술사)와 하단 공통 메모를 통째로 그림 */
+  function renderBuildBoard() {
+    var box = $('buildBoard');
+    if (!box) return;
+    box.innerHTML = '';
+    buildCols = {};
+    noteEls = {};
+    var cat = activeCat();
+    if (!cat) return;
+    BUILD_ROLE_KEYS.forEach(function (role) { box.appendChild(buildColMake(cat, role)); });
+    refreshColState();
+    var cm = $('buildCommonMemo');
+    if (cm) { cm.value = cat.commonMemo || ''; autoGrowMemo(cm); }
+  }
 
-    var card = document.createElement('section');
-    card.className = 'bcard ' + (isOpen ? 'open' : 'closed');
-    card.id = 'buildCard_' + id;
-    card.setAttribute('data-build', id);
-    card.setAttribute('data-open', isOpen ? '1' : '0');
+  /* 역할 칸 하나 — 머리말(이름 · [+ 메모 추가] · [◀ 접기]) + 스티커 메모 목록 + 접힘 막대 */
+  function buildColMake(cat, role) {
+    var meta = buildRoleMeta(role);
+    var open = colIsOpen(cat, role);
+
+    var col = document.createElement('section');
+    col.className = 'bcol ' + meta.cls + (open ? ' open' : ' folded');
+    col.id = 'buildCol_' + role;
+    col.setAttribute('data-role', role);
+    col.setAttribute('data-col-open', open ? '1' : '0');
+    col.setAttribute('aria-label', buildRoleLabel(cat, role) + ' 칸');
 
     var head = document.createElement('div');
-    head.className = 'bcard-head';
-    head.id = 'buildHead_' + id;
+    head.className = 'col-head ' + meta.cls;
+    var title = document.createElement('span');
+    title.className = 'col-title';
+    title.textContent = buildRoleLabel(cat, role);
+
+    var btns = document.createElement('span');
+    btns.className = 'col-btns';
+
+    var addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'col-add';
+    addBtn.id = 'colAdd_' + role;
+    addBtn.textContent = '+ 메모 추가';
+    addBtn.title = meta.name + ' 칸에 스티커 메모 한 장 더 추가';
+    addBtn.addEventListener('click', function (e) { if (e && e.stopPropagation) e.stopPropagation(); addNote(role); });
+
+    var foldBtn = document.createElement('button');
+    foldBtn.type = 'button';
+    foldBtn.className = 'col-fold';
+    foldBtn.id = 'colFold_' + role;
+    foldBtn.textContent = '◀ 접기';
+    foldBtn.title = meta.name + ' 칸 접기';
+    foldBtn.addEventListener('click', function (e) { if (e && e.stopPropagation) e.stopPropagation(); if (!foldBtn.disabled) toggleCol(role); });
+
+    btns.appendChild(addBtn); btns.appendChild(foldBtn);
+    head.appendChild(title); head.appendChild(btns);
+
+    var body = document.createElement('div');
+    body.className = 'col-body';
+    var notesBox = document.createElement('div');
+    notesBox.className = 'bnotes';
+    notesBox.id = 'notes_' + role;
+    var list = noteList(cat, role);
+    list.forEach(function (n, i) { notesBox.appendChild(stickyMake(cat, role, n, i, list.length)); });
+    body.appendChild(notesBox);
+
+    /* 접혔을 때 보이는 얇은 막대 (PC: 세로 46px / 폰: 가로 1줄) — 누르면 다시 펼침 */
+    var bar = document.createElement('button');
+    bar.type = 'button';
+    bar.className = 'col-bar ' + meta.cls;
+    bar.id = 'colBar_' + role;
+    bar.title = buildRoleLabel(cat, role) + ' 칸 펼치기';
+    bar.setAttribute('aria-label', buildRoleLabel(cat, role) + ' 칸 펼치기');
+    var barArrow = document.createElement('span');
+    barArrow.className = 'col-bar-arrow';
+    barArrow.textContent = '▶';
+    var barName = document.createElement('span');
+    barName.className = 'col-bar-name';
+    barName.textContent = buildRoleLabel(cat, role);
+    bar.appendChild(barArrow); bar.appendChild(barName);
+    bar.addEventListener('click', function () {
+      var cur = activeCat();
+      if (cur && !colIsOpen(cur, role)) toggleCol(role);
+    });
+
+    col.appendChild(head); col.appendChild(body); col.appendChild(bar);
+    buildCols[role] = {
+      col: col, head: head, title: title, addBtn: addBtn, foldBtn: foldBtn,
+      body: body, notesBox: notesBox, bar: bar, barArrow: barArrow, barName: barName
+    };
+    return col;
+  }
+
+  /* 스티커 메모 한 장 — 접힌 상태(제목 줄) / 펼친 상태(줄선 메모장 + 자동 저장됨 · 글자수) */
+  function stickyMake(cat, role, note, idx, total) {
+    var open = !!note.open;
+    var canDel = total > 1;
+
+    var wrap = document.createElement('div');
+    wrap.className = 'sticky ' + (open ? 'open' : 'closed');
+    wrap.id = 'noteCard_' + role + '_' + note.id;
+    wrap.setAttribute('data-note', note.id);
+    wrap.setAttribute('data-role', role);
+    wrap.setAttribute('data-open', open ? '1' : '0');
+
+    var head = document.createElement('div');
+    head.className = 'sticky-head';
+    head.id = 'noteHead_' + role + '_' + note.id;
     head.setAttribute('role', 'button');
     head.setAttribute('tabindex', '0');
-    head.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-    head.setAttribute('aria-controls', 'buildBody_' + id);
+    head.setAttribute('aria-expanded', open ? 'true' : 'false');
+    head.setAttribute('aria-controls', 'noteBody_' + role + '_' + note.id);
 
     var caret = document.createElement('span');
-    caret.className = 'bcard-caret';
+    caret.className = 'sticky-caret';
     caret.setAttribute('aria-hidden', 'true');
-    caret.textContent = isOpen ? '▼' : '▶';
+    caret.textContent = open ? '▼' : '▶';
 
-    var icon = document.createElement('span');
-    icon.className = 'bcard-icon';
-    icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = b.icon || '📝';
+    var title = document.createElement('span');
+    title.className = 'sticky-title';
+    title.textContent = noteNameOf(note, idx);
 
-    var name = document.createElement('span');
-    name.className = 'bcard-name';
-    name.textContent = b.name;
-
-    var tagSum = document.createElement('span');
-    tagSum.className = 'bcard-tag';
-    var sumTxt = buildTagSummary(b);
-    tagSum.textContent = sumTxt;
-    if (!sumTxt) tagSum.hidden = true;
+    var tag = document.createElement('span');
+    tag.className = 'sticky-tag';
+    tag.textContent = note.tag || '';
+    if (!note.tag) tag.hidden = true;
 
     var sp = document.createElement('span');
-    sp.className = 'bcard-sp';
+    sp.className = 'sticky-sp';
 
-    var btns = document.createElement('div');
-    btns.className = 'bcard-btns';
+    var btns = document.createElement('span');
+    btns.className = 'sticky-btns';
 
-    function mkBtn(extraCls, idSuffix, label, title, fn, disabled) {
-      var bt = document.createElement('button');
-      bt.type = 'button';
-      bt.className = 'bcard-btn' + (extraCls ? ' ' + extraCls : '');
-      bt.id = 'bc_' + id + '_' + idSuffix;
-      bt.textContent = label;
-      bt.title = title;
-      bt.disabled = !!disabled;
-      bt.setAttribute('data-cardbtn', '1');
-      bt.addEventListener('click', function (e) {
-        if (e && e.stopPropagation) e.stopPropagation();   // 헤더 접기/펼치기와 충돌 방지
-        if (bt.disabled) return;
+    function mkBtn(cls, suffix, label, tip, fn, disabled) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sbtn' + (cls ? ' ' + cls : '');
+      b.id = 'note_' + role + '_' + note.id + '_' + suffix;
+      b.textContent = label;
+      b.title = tip;
+      b.disabled = !!disabled;
+      b.setAttribute('data-sbtn', '1');
+      b.addEventListener('click', function (e) {
+        if (e && e.stopPropagation) e.stopPropagation();   // 메모 접기/펼치기와 충돌 방지
+        if (b.disabled) return;
         fn();
       });
-      return bt;
+      return b;
     }
-    var btnRename = mkBtn('', 'rename', '✏️ 이름', '이 빌드 이름 바꾸기', function () { openBuildRename(id); });
-    var btnCopy = mkBtn('', 'copy', '📋 전체 복사', '이 빌드 전체를 글로 복사해 톡방·디코에 붙여넣기', function () { copyBuildAll(id); });
-    var btnDel = mkBtn('del', 'del', '🗑️ 삭제', disabledDel ? '빌드가 1개만 있으면 지울 수 없어요' : '이 빌드와 그 안의 메모 지우기', function () { deleteBuild(id); }, disabledDel);
-    btns.appendChild(btnRename); btns.appendChild(btnCopy); btns.appendChild(btnDel);
+    var copyBtn = mkBtn('', 'copy', '복사', '이 메모 글을 복사해 톡방에 붙여넣기', function () { copyNote(role, note.id); });
+    var renBtn = mkBtn('', 'rename', '이름', '이 메모 이름 바꾸기', function () { openNoteRename(role, note.id); });
+    var delBtn = mkBtn('del', 'del', '×', canDel ? '이 메모 지우기' : '메모가 1장만 있으면 지울 수 없어요', function () { deleteNote(role, note.id); }, !canDel);
+    btns.appendChild(copyBtn); btns.appendChild(renBtn); btns.appendChild(delBtn);
 
-    head.appendChild(caret); head.appendChild(icon); head.appendChild(name);
-    head.appendChild(tagSum);
-    head.appendChild(sp); head.appendChild(btns);
+    head.appendChild(caret); head.appendChild(title); head.appendChild(tag); head.appendChild(sp); head.appendChild(btns);
     head.addEventListener('click', function (e) {
-      if (e && e.target && e.target.closest && e.target.closest('[data-cardbtn]')) return;
-      toggleBuild(id);
+      if (e && e.target && e.target.closest && e.target.closest('[data-sbtn]')) return;
+      toggleNote(role, note.id);
     });
     head.addEventListener('keydown', function (e) {
       if (!e) return;
       if (e.key === 'Enter' || e.key === ' ') {
         if (e.preventDefault) e.preventDefault();
-        if (e.target && e.target.closest && e.target.closest('[data-cardbtn]')) return;
-        toggleBuild(id);
+        if (e.target && e.target.closest && e.target.closest('[data-sbtn]')) return;
+        toggleNote(role, note.id);
       }
     });
 
-    /* 접히는 본문 */
     var body = document.createElement('div');
-    body.className = 'bcard-body';
-    body.id = 'buildBody_' + id;
-    var inner = document.createElement('div');
-    inner.className = 'bcard-inner';
-    var content = document.createElement('div');
-    content.className = 'bcard-content';
+    body.className = 'sticky-body';
+    body.id = 'noteBody_' + role + '_' + note.id;
 
-    var tagrow = document.createElement('div');
-    tagrow.className = 'btagrow';
-    var tb = document.createElement('span');
-    tb.className = 'bbadge';
-    tb.textContent = '사냥터 / 메모 태그';
-    var tagInput = document.createElement('input');
-    tagInput.type = 'text';
-    tagInput.className = 'btaginput';
-    tagInput.id = 'bc_' + id + '_tag';
-    tagInput.maxLength = 120;
-    tagInput.placeholder = '사냥터 · 메모 태그 (예: 갑판 · 흉노 3인 호흡)';
-    tagInput.setAttribute('aria-label', '사냥터 / 메모 태그');
-    tagInput.value = b.tag || '';
+    var ta = document.createElement('textarea');
+    ta.className = 'sticky-ta';
+    ta.id = 'noteTa_' + role + '_' + note.id;
+    ta.spellcheck = false;
+    ta.placeholder = '메모를 자유롭게 적어 두세요 (자동 저장)';
+    ta.setAttribute('aria-label', buildRoleLabel(cat, role) + ' ' + noteNameOf(note, idx) + ' 메모');
+    ta.value = note.body || '';
+
+    var foot = document.createElement('div');
+    foot.className = 'sticky-foot';
     var saved = document.createElement('span');
-    saved.className = 'bbadge bsave';
     saved.textContent = '자동 저장됨';
-    tagrow.appendChild(tb); tagrow.appendChild(tagInput); tagrow.appendChild(saved);
+    var cntEl = document.createElement('span');
+    cntEl.className = 'sticky-count';
+    cntEl.textContent = '글자수 ' + String(note.body || '').length;
+    foot.appendChild(saved); foot.appendChild(cntEl);
 
-    var grid = document.createElement('div');
-    grid.className = 'bgrid';
+    ta.addEventListener('input', function (e) {
+      var cur = findNote(role, note.id);
+      if (cur) cur.body = String(e.target.value == null ? '' : e.target.value).replace(/\r\n?/g, '\n').slice(0, BUILD_NOTE_MAX);
+      cntEl.textContent = '글자수 ' + (cur ? cur.body.length : 0);
+      scheduleBuildSave();
+    });
+    ta.addEventListener('blur', function () { flushBuildSave(); });
 
-    var parts = {
-      card: card, head: head, body: body, inner: inner, caret: caret, name: name,
-      tagSummary: tagSum, tagInput: tagInput, saved: saved,
-      dps: null, heal: null, mage: null, memo: null,
-      hd: {}, copy: {},
-      btns: { rename: btnRename, copy: btnCopy, del: btnDel }
+    body.appendChild(ta);
+    wrap.appendChild(head); wrap.appendChild(body); wrap.appendChild(foot);
+    noteEls[role + ':' + note.id] = {
+      card: wrap, head: head, caret: caret, title: title, tagEl: tag,
+      body: body, ta: ta, saved: saved, count: cntEl,
+      btns: { copy: copyBtn, rename: renBtn, del: delBtn }
     };
-
-    var roles = [
-      { key: 'dps', cls: 'dps', aria: '격수 빌드 메모', ph: '격수 빌드 메모를 자유롭게 적어 두세요 (자동 저장)', copySuffix: 'copyDps' },
-      { key: 'heal', cls: 'heal', aria: '도사 빌드 메모', ph: '도사 빌드 메모를 자유롭게 적어 두세요 (자동 저장)', copySuffix: 'copyHeal' },
-      { key: 'mage', cls: 'mage', aria: '주술사 빌드 메모', ph: '주술사 빌드 메모를 자유롭게 적어 두세요 (자동 저장)', copySuffix: 'copyMage' }
-    ];
-    roles.forEach(function (r) {
-      var sec = document.createElement('section');
-      sec.className = 'bcoll';
-      sec.setAttribute('aria-label', r.aria);
-      var hd = document.createElement('div');
-      hd.className = 'bhd ' + r.cls;
-      var hdL = document.createElement('span');
-      hdL.textContent = buildRoleLabel(b, r.key);
-      var hdSub = document.createElement('span');
-      hdSub.className = 'bhd-sub';
-      hdSub.textContent = '자유 메모';
-      hd.appendChild(hdL); hd.appendChild(hdSub);
-
-      var ta = document.createElement('textarea');
-      ta.className = 'bmemo';
-      ta.id = 'bc_' + id + '_' + r.key;
-      ta.spellcheck = false;
-      ta.placeholder = r.ph;
-      ta.setAttribute('aria-label', buildRoleLabel(b, r.key) + ' 빌드 메모');
-      ta.value = b[r.key] || '';
-
-      var ft = document.createElement('div');
-      ft.className = 'bft';
-      var ftL = document.createElement('span');
-      ftL.textContent = '글자 자동 저장';
-      var cp = document.createElement('button');
-      cp.type = 'button';
-      cp.className = 'bcopy';
-      cp.id = 'bc_' + id + '_' + r.copySuffix;
-      cp.textContent = '복사';
-      cp.addEventListener('click', function () { copyBuildRole(r.key, id); });
-      ft.appendChild(ftL); ft.appendChild(cp);
-
-      sec.appendChild(hd); sec.appendChild(ta); sec.appendChild(ft);
-      grid.appendChild(sec);
-      parts[r.key] = ta;
-      parts.hd[r.key] = hdL;
-      parts.copy[r.key] = cp;
-
-      ta.addEventListener('input', function (e) {
-        var cur = buildLookup(state.builds, id) || b;
-        cur[r.key] = String(e.target.value == null ? '' : e.target.value).slice(0, 20000);
-        scheduleBuildSave();
-      });
-      ta.addEventListener('blur', function () { flushBuildSave(); });
-    });
-
-    var mbar = document.createElement('div');
-    mbar.className = 'bmemo-bar';
-    var mb = document.createElement('b');
-    mb.textContent = '📝 공통 메모 / 호흡 체크:';
-    var memo = document.createElement('textarea');
-    memo.id = 'bc_' + id + '_memo';
-    memo.setAttribute('rows', '1');
-    memo.setAttribute('aria-label', '공통 메모 / 호흡 체크');
-    memo.placeholder = '공통 메모 · 호흡 체크를 자유롭게 적어 두세요';
-    memo.value = b.memo || '';
-    memo.addEventListener('input', function (e) {
-      var cur = buildLookup(state.builds, id) || b;
-      cur.memo = String(e.target.value == null ? '' : e.target.value).slice(0, 20000);
-      autoGrowMemo(e.target);
-      scheduleBuildSave();
-    });
-    memo.addEventListener('blur', function () { flushBuildSave(); });
-    mbar.appendChild(mb); mbar.appendChild(memo);
-    parts.memo = memo;
-
-    tagInput.addEventListener('input', function (e) {
-      var cur = buildLookup(state.builds, id) || b;
-      cur.tag = String(e.target.value == null ? '' : e.target.value).replace(/\n/g, ' ').slice(0, 200);
-      var s = buildTagSummary(cur);
-      tagSum.textContent = s;
-      tagSum.hidden = !s;
-      scheduleBuildSave();
-    });
-    tagInput.addEventListener('blur', function () { flushBuildSave(); });
-
-    content.appendChild(tagrow); content.appendChild(grid); content.appendChild(mbar);
-    inner.appendChild(content);
-    body.appendChild(inner);
-    card.appendChild(head); card.appendChild(body);
-    buildEls[id] = parts;
-    return card;
+    return wrap;
   }
 
-  /* 지금 직업 탭의 빌드 카드 목록을 통째로 그림 (탭 전환·추가·이름 변경·삭제 때) */
-  function renderBuildCards() {
-    var box = $('buildAcc');
-    if (!box) return;
-    box.innerHTML = '';
-    buildEls = {};
+  function findNote(role, id) {
     var cat = activeCat();
-    if (!cat) return;
-    (cat.items || []).forEach(function (b) {
-      box.appendChild(buildCardMake(b, cat));
-    });
-    (cat.items || []).forEach(function (b) {
-      var els = buildEls[b.id];
-      if (els && b.open) autoGrowMemo(els.memo);
-    });
+    return cat ? noteLookup(cat, role, id) : null;
   }
 
-  function renderBuildView() {
-    if (!state || !state.builds) return;
-    renderBuildTabs();
-    renderBuildHead();
-    renderBuildCards();
-  }
-
-  /* 카드 하나만 접기/펼치기 — 화면을 다시 그리지 않고 상태만 바꿔 스크롤·입력이 끊기지 않게 */
-  function applyCardOpen(id, open) {
-    var b = buildLookup(state.builds, id);
-    if (!b) return null;
-    b.open = !!open;
-    var els = buildEls[id];
-    if (els) {
-      els.card.classList.toggle('open', b.open);
-      els.card.classList.toggle('closed', !b.open);
-      els.card.setAttribute('data-open', b.open ? '1' : '0');
-      els.head.setAttribute('aria-expanded', b.open ? 'true' : 'false');
-      els.caret.textContent = b.open ? '▼' : '▶';
-      if (b.open) autoGrowMemo(els.memo);
+  /* 메모 한 장만 접기/펼치기 — 화면을 다시 그리지 않고 상태만 바꿔 스크롤·입력이 끊기지 않게 */
+  function applyNoteOpen(role, id, open) {
+    var n = findNote(role, id);
+    if (!n) return null;
+    n.open = !!open;
+    var e = noteEls[role + ':' + id];
+    if (e) {
+      e.card.classList.toggle('open', n.open);
+      e.card.classList.toggle('closed', !n.open);
+      e.card.setAttribute('data-open', n.open ? '1' : '0');
+      e.head.setAttribute('aria-expanded', n.open ? 'true' : 'false');
+      e.caret.textContent = n.open ? '▼' : '▶';
     }
-    return b.open;
+    return n.open;
   }
-  function toggleBuild(id) {
-    var b = buildLookup(state.builds, id);
-    if (!b) return false;
-    var next = !b.open;
-    applyCardOpen(id, next);
+  function toggleNote(role, id) {
+    var n = findNote(role, id);
+    if (!n) return false;
+    var next = !n.open;
+    applyNoteOpen(role, id, next);
     flushBuildSave();
     return next;
   }
-  /* [모두 접기] / [모두 펼치기] — 지금 직업 탭의 빌드 카드 전체 */
-  function setAllBuildOpen(open) {
+
+  /* 역할 칸 접기 상태를 화면에 반영 — 마지막 1칸의 [접기]는 비활성 */
+  function refreshColState() {
     var cat = activeCat();
     if (!cat) return;
-    (cat.items || []).forEach(function (b) { applyCardOpen(b.id, open); });
-    flushBuildSave();
+    BUILD_ROLE_KEYS.forEach(function (role) {
+      var e = buildCols[role];
+      if (!e) return;
+      var open = colIsOpen(cat, role);
+      e.col.classList.toggle('open', open);
+      e.col.classList.toggle('folded', !open);
+      e.col.setAttribute('data-col-open', open ? '1' : '0');
+      var can = open && colCanFold(cat, role);
+      e.foldBtn.disabled = !can;
+      e.foldBtn.title = can ? (buildRoleMeta(role).name + ' 칸 접기') : '한 칸은 펼쳐져 있어야 해요';
+      e.bar.title = e.barName.textContent + ' 칸 펼치기';
+    });
+  }
+  function toggleCol(role) {
+    var cat = activeCat();
+    if (!cat) return false;
+    var ok = colToggle(cat, role);
+    refreshColState();
+    if (ok) flushBuildSave();
+    return ok;
   }
 
   /* 직업 카테고리 탭 전환 */
@@ -2432,72 +2487,62 @@
     renderBuildView();
   }
 
-  /* 빌드 지정 선택 — 그 직업 탭으로 옮기고 카드를 펼침 (없으면 그대로) */
-  function selectBuild(id) {
-    var b = buildLookup(state.builds, id);
-    if (!b) return;
-    var cat = buildFindCat(state.builds, id);
-    if (!cat) return;
-    flushBuildSave();
-    var changed = false;
-    if (state.builds.activeCat !== cat.id) { state.builds.activeCat = cat.id; changed = true; }
-    if (!b.open) { b.open = true; changed = true; }
-    if (!changed) return;
-    save();
-    renderBuildView();
-  }
-
-  /* [+ 태성 빌드 추가] / [+ 검성 빌드 추가] — 새 카드는 펼쳐진 상태, 다른 카드 상태는 그대로 */
-  function addBuild() {
+  /* [+ 메모 추가] — 그 칸 맨 아래에 새 스티커 메모(펼쳐진 채), 다른 메모 접힘 상태는 유지 */
+  function addNote(role) {
     var cat = activeCat();
-    if (!cat) return;
-    if ((cat.items || []).length >= BUILD_MAX) { toast('빌드는 한 탭에 ' + BUILD_MAX + '개까지 만들 수 있어요.', null, true); return; }
-    flushBuildSave();
-    var nb = buildNewItem(state.builds, cat.id);
-    cat.items.push(nb);
+    if (!cat) return null;
+    var n = noteAdd(cat, role);
+    if (!n) { toast('메모는 한 칸에 ' + BUILD_MAX + '장까지 만들 수 있어요.', null, true); return null; }
     save();
-    renderBuildView();
-    var els = buildEls[nb.id];
-    if (els && els.card && els.card.scrollIntoView) { try { els.card.scrollIntoView({ block: 'nearest' }); } catch (e) { /* noop */ } }
-    toast('“' + nb.name + '” 빌드를 추가했어요. [✏️ 이름]으로 이름을 바꿀 수 있어요.');
+    renderBuildBoard();
+    var e = noteEls[role + ':' + n.id];
+    if (e && e.card && e.card.scrollIntoView) { try { e.card.scrollIntoView({ block: 'nearest' }); } catch (err) { /* noop */ } }
+    toast('“' + n.title + '” 메모를 ' + buildRoleMeta(role).name + ' 칸에 추가했어요. [이름]으로 이름을 바꿀 수 있어요.');
+    return n;
   }
 
-  function openBuildRename(id) {
-    var b = (id ? buildLookup(state.builds, id) : null) || activeBuild();
-    if (!b) return;
-    buildRenameId = b.id;
-    $('buildNameInput').value = b.name;
-    if ($('buildNameHint')) $('buildNameHint').textContent = '“' + b.name + '” 카드에 이 이름이 보여요 · 비우면 바뀌지 않아요';
+  function openNoteRename(role, id) {
+    var cat = activeCat();
+    var n = cat ? noteLookup(cat, role, id) : null;
+    if (!n) return;
+    noteRenameTarget = { role: role, id: id };
+    $('buildNameInput').value = n.title || '';
+    if ($('buildNameHint')) $('buildNameHint').textContent = '“' + n.title + '” 메모에 이 이름이 보여요 · 비우면 바뀌지 않아요';
     try { $('buildNameDlg').showModal(); } catch (e) { $('buildNameDlg').setAttribute('open', ''); }
     setTimeout(function () { try { $('buildNameInput').focus(); $('buildNameInput').select(); } catch (e) { /* noop */ } }, 40);
   }
 
   function saveBuildName() {
-    var b = buildLookup(state.builds, buildRenameId) || activeBuild();
-    if (!b) return;
-    var v = String($('buildNameInput').value || '').trim().slice(0, 24);
-    if (!v) { toast('빌드 이름을 넣어 주세요.', null, true); try { $('buildNameInput').focus(); } catch (e) {} return; }
-    b.name = v;
-    buildRenameId = null;
+    var t = noteRenameTarget;
+    var cat = activeCat();
+    var n = (t && cat) ? noteLookup(cat, t.role, t.id) : null;
+    if (!n) { try { $('buildNameDlg').close(); } catch (e) { /* noop */ } return; }
+    var v = String($('buildNameInput').value || '').replace(/\s+/g, ' ').trim().slice(0, 30);
+    if (!v) { toast('메모 이름을 넣어 주세요.', null, true); try { $('buildNameInput').focus(); } catch (e) { /* noop */ } return; }
+    var clean = v;
+    n.title = clean;
+    noteRenameTarget = null;
     save();
-    renderBuildView();
+    renderBuildBoard();
     try { $('buildNameDlg').close(); } catch (e) { /* noop */ }
-    toast('빌드 이름을 “' + v + '”(으)로 바꿨어요.');
+    toast('메모 이름을 “' + clean + '”(으)로 바꿨어요.');
   }
 
-  function deleteBuild(id) {
-    var b = (id ? buildLookup(state.builds, id) : null) || activeBuild();
-    if (!b) return;
-    var cat = buildFindCat(state.builds, b.id);
-    if (!cat) return;
-    if ((cat.items || []).length <= 1) { toast('빌드는 탭마다 최소 1개는 있어야 해요.', null, true); return; }
-    if (typeof confirm === 'function' && !confirm('“' + b.name + '” 빌드와 그 안에 적은 메모를 지울까요?')) return;
-    var i = buildIndexInCat(cat, b.id);
-    cat.items.splice(i, 1);
-    if (buildRenameId === b.id) buildRenameId = null;
+  function deleteNote(role, id) {
+    var cat = activeCat();
+    if (!cat) return false;
+    var list = noteList(cat, role);
+    if (list.length <= 1) { toast('칸마다 메모는 최소 1장은 있어야 해요.', null, true); return false; }
+    var n = noteLookup(cat, role, id);
+    if (!n) return false;
+    if (typeof confirm === 'function' && !confirm('“' + n.title + '” 메모를 지울까요?')) return false;
+    var ok = noteDelete(cat, role, id);
+    if (!ok) return false;
+    if (noteRenameTarget && noteRenameTarget.role === role && noteRenameTarget.id === id) noteRenameTarget = null;
     save();
-    renderBuildView();
-    toast('“' + b.name + '” 빌드를 지웠어요.');
+    renderBuildBoard();
+    toast('“' + n.title + '” 메모를 지웠어요.');
+    return true;
   }
 
   /* 글자 복사 — 클립보드 API 우선, 막히면 임시 textarea 복사 */
@@ -2518,19 +2563,14 @@
       navigator.clipboard.writeText(text).then(function () { toast(okMsg); }).catch(fallback);
     } else fallback();
   }
-  function copyBuildRole(role, buildId) {
-    var b = (buildId ? buildLookup(state.builds, buildId) : null) || activeBuild();
-    if (!b) return;
-    var t = String(b[role] || '');
-    if (!t.trim()) { toast('복사할 메모가 비어 있어요.', null, true); return; }
-    var name = role === 'dps' ? '격수' : (role === 'heal' ? '도사' : '주술사');
-    copyBuildText(t, name + ' 메모를 복사했어요. 톡방에 붙여넣기(Ctrl+V) 하세요.');
+  function copyNote(role, id) {
+    var cat = activeCat();
+    var n = cat ? noteLookup(cat, role, id) : null;
+    if (!n) return;
+    if (!String(n.body || '').trim() && !String(n.tag || '').trim()) { toast('복사할 메모가 비어 있어요.', null, true); return; }
+    copyBuildText(notePlainText(n), '“' + n.title + '” 메모를 복사했어요. 톡방에 붙여넣기(Ctrl+V) 하세요.');
   }
-  function copyBuildAll(buildId) {
-    var b = (buildId ? buildLookup(state.builds, buildId) : null) || activeBuild();
-    if (!b) return;
-    copyBuildText(buildPlainText(b), '“' + b.name + '” 빌드 전체를 복사했어요. 톡방에 붙여넣기(Ctrl+V) 하세요.');
-  }
+  /* ── v19 격도술 빌드 수첩 화면·저장 끝 ── */
   /* ── v18 격도술 빌드 수첩 화면·저장 끝 ── */
 
   /* ───────── 렌더 ───────── */
@@ -3353,7 +3393,7 @@
     renderCalc(c);
     renderLogs(c);
     renderCalendar();
-    renderBuildView();          // v18 — 지금 직업 탭의 빌드 카드(접기/펼치기)를 그림
+    renderBuildView();          // v19 — 지금 직업 탭의 3열 스티커 보드(메모 접기·칸 접기)를 그림
   }
 
   /* ───────── 경험치 기록 ───────── */
@@ -3930,16 +3970,22 @@
     // v18 — 상단 화면 탭(체마 · 사냥 / 📜 격도술 빌드)
     if ($('viewCalc')) $('viewCalc').addEventListener('click', function () { setView('calc'); });
     if ($('viewBuild')) $('viewBuild').addEventListener('click', function () { setView('build'); });
-    // v18 — 격도술 빌드 수첩: 직업 탭 안 빌드 카드 추가 · 모두 접기/펼치기
-    // (카드 안 태그·메모 입력과 [복사]·[이름]·[전체 복사]·[삭제] 버튼은 카드를 만들 때 붙습니다)
-    if ($('btnBuildAdd')) $('btnBuildAdd').addEventListener('click', addBuild);
-    if ($('btnBuildFoldAll')) $('btnBuildFoldAll').addEventListener('click', function () { setAllBuildOpen(false); });
-    if ($('btnBuildUnfoldAll')) $('btnBuildUnfoldAll').addEventListener('click', function () { setAllBuildOpen(true); });
+    // v19 — 격도술 빌드 수첩: 메모 이름 변경 창 · 하단 공통 메모
     if ($('buildNameSave')) $('buildNameSave').addEventListener('click', saveBuildName);
     if ($('buildNameInput')) $('buildNameInput').addEventListener('keydown', function (e) {
       if (e && e.key === 'Enter') { e.preventDefault(); saveBuildName(); }
     });
-    if ($('buildNameDlg')) $('buildNameDlg').addEventListener('close', function () { buildRenameId = null; });
+    if ($('buildNameDlg')) $('buildNameDlg').addEventListener('close', function () { noteRenameTarget = null; });
+    if ($('buildCommonMemo')) {
+      $('buildCommonMemo').addEventListener('input', function (e) {
+        var cat = activeCat();
+        if (!cat) return;
+        cat.commonMemo = String(e.target.value == null ? '' : e.target.value).replace(/\r\n?/g, '\n').slice(0, BUILD_NOTE_MAX);
+        autoGrowMemo(e.target);
+        scheduleBuildSave();
+      });
+      $('buildCommonMemo').addEventListener('blur', function () { flushBuildSave(); });
+    }
 
     // 모달 열기/닫기
     $('btnOpenTable').addEventListener('click', openTable);    document.querySelectorAll('[data-close]').forEach(function (b) {
@@ -4097,7 +4143,7 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     toast('백업 파일을 내려받았어요.');
   }
-  /* 백업 JSON의 state 부분을 현재 상태로 적용 — 기존 프로필·사냥기록·달력과 함께 빌드도 복원(v18 구조 · v17 백업은 자동 변환) */
+  /* 백업 JSON의 state 부분을 현재 상태로 적용 — 기존 프로필·사냥기록·달력과 함께 빌드도 복원(v19 구조 · v17/v18 백업은 자동 변환) */
   function applyBackup(src) {
     if (!src || !Array.isArray(src.profiles) || !src.profiles.length) return false;
     var profiles = src.profiles.map(normalizeProfile);
@@ -4389,7 +4435,7 @@
   showRefreshNotice();
   bind();
   initInstall();
-  setView('calc');            // v18 — 시작 화면은 체마·사냥(격도술 빌드 수첩은 숨김)
+  setView('calc');            // v19 — 시작 화면은 체마·사냥(격도술 빌드 수첩은 숨김)
   renderAll();
   $('nickInput').value = P().nick;
   // 자정 지나면 '오늘' 표시·달력 날짜 갱신
