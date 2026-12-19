@@ -6801,7 +6801,7 @@ body.hud-on{overflow:hidden}
 /* v2235 — 바·결과 패널은 '창 폭'을 그대로 썌니다. 아래 .shell 의 max-width(500·860)를 그대로 두면
    520~659px 로 맞춰 둔 커스텀 폭에서 바가 500px 로 줄어 창 안에 여백이 생깁니다. */
 body.hud-on .shell{max-width:none}
-body.hud-on .shell > *:not(#hudBar):not(#hudDrop){display:none!important}
+body.hud-on .shell > *:not(#hudBar):not(#hudDrop):not(#upBar){display:none!important}
 /* 계산기 탭의 배경 벽지·바깥 번호판도 바 뒤로 새어 나오지 않게 접습니다 */
 body.hud-on .nw-wall,body.hud-on .nw-panel{display:none!important}
 body.hud-on .hudbar{display:flex;flex:none;align-items:center;gap:3px;
@@ -7893,7 +7893,7 @@ body.hud-on.hud-native.hud-panel.hud-panel-tab{background:#F2F7FF !important}
 body.hud-on.hud-native.hud-panel.hud-panel-tab .shell{
   background-color:#F2F7FF !important;background-image:none !important;
   max-width:none !important;width:100%;height:100dvh;padding-top:0}
-body.hud-on.hud-native.hud-panel.hud-panel-tab .shell > *:not(#hudBar):not(#hudDrop){display:none!important}
+body.hud-on.hud-native.hud-panel.hud-panel-tab .shell > *:not(#hudBar):not(#hudDrop):not(#upBar){display:none!important}
 body.hud-on.hud-native.hud-panel.hud-panel-tab .shell > #hudTabBar:not(#hudBar):not(#hudDrop){
   display:flex!important;flex:none;align-items:center;gap:6px;height:32px;padding:0 6px;
   background:linear-gradient(180deg,#E3F0FF 0%,#D2E6FF 100%);border-bottom:1px solid #96C2F8;
@@ -7915,6 +7915,41 @@ body.hud-on.hud-native.hud-panel.hud-panel-tab #hudDrop{display:none!important}
   background:#FFF7ED;border:1.5px solid #F59E0B;color:#9A3412;
   font-size:11px;font-weight:800;line-height:1.45;letter-spacing:-.02em;word-break:keep-all}
 .hc-warn[hidden]{display:none!important}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2273 · 새 버전 안내 바(#upBar) — 자동 새로고침 대신 [지금 적용]
+     · v2236 의 controllerchange 자동 새로고침을 걷어내고, 새 버전이 준비되면
+       화면 맨 위 이 얇은 바에 "새 버전이 준비됐어요" + [지금 적용] + [나중에 ✕] 만 띄웁니다.
+     · 평소에는 .shell 의 첫 자식(흐름 안) — 작업 화면을 가리지 않고 아래로 슬쩍 밀어 줍니다.
+       스크롤과 상관없이 창 맨 위에 늘 보입니다.
+     · 슬림바(body.hud-on)일 때는 아래 패널(hud-panel) 안 맨 위에 붙고,
+       패널이 없으면 한 줄 바(21px) 바로 아래에 둥근 띠로 띄웁니다(브라우저 모드).
+   ══════════════════════════════════════════════════════════════════════════ */
+.upbar{flex:none;display:flex;align-items:center;gap:6px;
+  padding:5px 10px;min-height:34px;
+  background:linear-gradient(180deg,#EEF5FF 0%,#DDEBFF 100%);
+  border-bottom:1px solid #B9D2F7;color:#123E94;
+  font-size:12px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.upbar[hidden]{display:none!important}
+.upbar-ic{flex:none;font-size:12px;line-height:1}
+.upbar-tx{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upbar-go{flex:none;height:24px;padding:0 10px;border-radius:7px;border:0;cursor:pointer;
+  background:#2563EB;color:#FFFFFF;font:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.02em;
+  box-shadow:0 2px 6px -3px rgba(37,99,235,.9);white-space:nowrap}
+.upbar-go:hover{background:#1D4ED8}
+.upbar-go:active{transform:scale(.97)}
+.upbar-x{flex:none;height:24px;padding:0 8px;border-radius:7px;cursor:pointer;
+  border:1px solid #B9D2F7;background:#FFFFFF;color:#48608C;
+  font:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.upbar-x:hover{background:#EAF2FF;color:#1E3A6E}
+@media (max-width:400px){
+  .upbar{gap:5px;padding:4px 8px}
+  .upbar-go,.upbar-x{height:23px;padding:0 8px;font-size:11px}
+}
+body.hud-on:not(.hud-panel) #upBar{position:fixed;left:50%;top:24px;transform:translateX(-50%);
+  width:min(calc(100vw - 12px),560px);z-index:95;border:1px solid #B9D2F7;border-radius:9px;
+  box-shadow:0 10px 22px -14px rgba(14,34,70,.65)}
+body.hud-on.hud-panel #upBar{border-radius:0}
 </style>
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
 <style>
@@ -11463,7 +11498,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2272';
+  var VER = 'v2273';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -11584,6 +11619,18 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 <aside class="nw-rail nw-panel nw-panel-l" id="panL" aria-label="알뜰폰 고객센터 — 배경 왼쪽"></aside>
 <aside class="nw-rail nw-panel nw-panel-r" id="panR" aria-label="알뜰폰 고객센터 — 배경 오른쪽"></aside>
 <div class="shell">
+  <!-- v2273 — 새 버전 안내 바(자동 새로고침 대신 [지금 적용]).
+       · 서비스워커 controllerchange 로 새 버전이 준비돼도 화면·입력값을 절대 스스로 새로 열지 않고
+         이 얇은 바만 맨 위에 띄웁니다(스크롤 없이 한눈에 · 작업 화면을 가리지 않고 아래로 밀어 줌).
+       · [지금 적용] 을 직접 눌렀을 때만 슬림바를 먼저 원복하고 주소에 t= 를 붙여 새로 엽니다.
+       · [나중에 ✕] 로 닫으면 이 세션에서는 다시 띄우지 않습니다. 첫 설치에서는 뜨지 않습니다.
+       · 위치·모양은 css/app.css 의 .upbar (v2273) — 보임/숨김·동작은 아래 index.html PWA 스크립트. -->
+  <div class="upbar" id="upBar" role="region" aria-label="새 버전 안내" hidden>
+    <span class="upbar-ic" aria-hidden="true">🔄</span>
+    <span class="upbar-tx" id="upBarTx">새 버전이 준비됐어요</span>
+    <button class="upbar-go" type="button" id="upBarGo" title="새 버전을 지금 적용합니다 — 입력하던 값은 새 화면에서 다시 넣어 주세요">지금 적용</button>
+    <button class="upbar-x" type="button" id="upBarX" aria-label="새 버전 안내 닫기 (나중에)" title="나중에 — 이 세션에서는 다시 띄우지 않습니다">나중에 ✕</button>
+  </div>
   <!-- v2233 · 초슬림 한 줄 HUD 바 (body.hud-on 일 때만 보입니다) ══════════
        · 왼쪽: 📒 똑똑수첩 · 📦 발송 마감(남은 시간) · 📌 메모 수 — 설정에서 각각 켜고 끕니다.
        · 오른쪽: 바로가기 단추(기본 ⚡퀵뷰 · 🔍검색 · 📝메모) · [⚙ 설정] · [⤢ 원복] —
@@ -15300,7 +15347,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2272</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2273</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -15492,7 +15539,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2272';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2273';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -15503,13 +15550,13 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.72 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.73 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🔧 <b>갤럭시 S24(SM-S921N) 전면 액정 반납가</b>를 200,000원 → <b>202,000원</b>으로 바로잡았습니다 (현장 확정)',
-    '💡 02 계산·안내 복사·감열지·퀵 뷰 모두 반납가 202,000원으로 나옵니다 — 미반납가 263,000원은 그대로',
-    '🛡️ 이 기종의 액정 반납가만 바뀝니다 — 배터리 78,000원 · 후면커버 56,500원 · 메인보드와 다른 126종은 그대로입니다',
-    '🏷️ 웹 v2.2.72(v2272) — 런처와 화면 기능은 v2.2.71 그대로입니다'
+    '🛑 <b>새 버전이 준비돼도 화면을 스스로 새로 열지 않습니다</b> — 미니창에서 계산기를 쓰다가 업데이트 때문에 입력값이 날아가던 문제를 없앴습니다',
+    '📌 대신 화면 맨 위에 <b>“새 버전이 준비됐어요” + [지금 적용] · [나중에 ✕]</b> 얇은 안내 바만 띄웁니다 — [지금 적용]을 직접 눌렀을 때만 새로 엽니다',
+    '🔕 [나중에 ✕] 로 닫으면 이 세션에서는 다시 띄우지 않습니다 — 10분마다 새 버전 확인은 그대로 합니다',
+    '🏷️ 웹 v2.2.73(v2273) — 런처 v134 · 화면 기능 · 단가표는 v2.2.72 그대로입니다'
   ];
 
 
@@ -30697,7 +30744,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2272';
+  var PING_VER = 'v2273';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
