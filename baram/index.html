@@ -530,6 +530,75 @@
   .cardday .btn{font-size:11px;padding:5px 9px;white-space:nowrap}
   .cardday .btn:disabled{opacity:.4;cursor:default}
   .cardday .btn[hidden]{display:none}
+  /* ───────── v17 상단 화면 탭(체마·사냥 / 격도술 빌드) + 격도술 빌드 수첩 (A안) ───────── */
+  .viewtabs{display:flex;align-items:center;gap:6px}
+  .viewtabs .vtab{
+    font-family:inherit;font-size:12px;padding:6px 12px;border-radius:4px;cursor:pointer;white-space:nowrap;
+    border:1px solid #8f6f42;background:linear-gradient(180deg,#7a5636,#51351f);color:#f2e2bf;
+    box-shadow:inset 0 1px 0 #a07b4d;
+  }
+  .viewtabs .vtab:hover{background:linear-gradient(180deg,#8a6440,#5b3d25)}
+  .viewtabs .vtab.on{background:linear-gradient(180deg,#e6c979,#c9a24a);color:#2f1d12;border-color:#f6e2a1;font-weight:700;box-shadow:inset 0 1px 0 #fff3cf}
+  body[data-view="build"] .mtabs,
+  body[data-view="build"] main.board{display:none}
+  main.buildboard{flex:1;min-height:0;display:flex}
+  main.buildboard[hidden]{display:none}
+  .bpanel{
+    flex:1;min-height:0;display:flex;flex-direction:column;gap:9px;
+    padding:10px 12px;border-radius:6px;background:linear-gradient(180deg,var(--paper),var(--paper2));
+    border:1px solid #7a5a33;box-shadow:inset 0 0 0 1px #fff8e6, 0 3px 10px #0005;
+  }
+  .bhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px dashed var(--line2);padding-bottom:7px}
+  .btabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+  .btitle{font-size:14px;font-weight:700;color:var(--wood);margin-right:6px;white-space:nowrap}
+  .btab{
+    font-family:inherit;font-size:12px;padding:6px 12px;border-radius:5px;cursor:pointer;white-space:nowrap;
+    background:var(--paper2);border:1px solid var(--line);color:var(--ink2);font-weight:700;
+  }
+  .btab:hover{background:#f6e9cd}
+  .btab.on{background:linear-gradient(180deg,#6b4a2e,#43291a);color:#f6e2a1;border-color:#2a1a10;box-shadow:inset 0 1px 0 #a07b4d}
+  .btab.add{background:#fff8e6;border-style:dashed;color:var(--wood2)}
+  .bhead-r{display:flex;gap:6px;flex-wrap:wrap}
+  .bpill{
+    font-family:inherit;font-size:11px;font-weight:700;padding:5px 9px;border-radius:4px;cursor:pointer;white-space:nowrap;
+    background:#fffaf0;border:1px solid var(--line);color:var(--ink);box-shadow:0 1px 0 #0002;
+  }
+  .bpill:hover{background:#fff}
+  .bpill.gold{background:linear-gradient(180deg,#e6c979,#c9a24a);border-color:#8f6f42;color:#2b1b0c}
+  .bpill.gold:hover{background:linear-gradient(180deg,#f0d98f,#d4ae58)}
+  .bpill:disabled{opacity:.4;cursor:default}
+  .btagrow{display:flex;gap:8px;align-items:center}
+  .bbadge{font-size:11px;padding:2px 7px;border-radius:99px;background:#efe2c4;border:1px solid var(--line2);color:var(--ink2);white-space:nowrap}
+  .btaginput{
+    flex:1;min-width:0;font-family:inherit;font-size:12px;color:var(--ink);padding:6px 10px;border-radius:4px;
+    background:#fffaf0;border:1px solid var(--line2);outline:none;
+  }
+  .btaginput:focus{border-color:#7a3b2a;box-shadow:inset 0 0 0 1px #c9a24a}
+  .bgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1;min-height:0}
+  .bcoll{background:#fffaf0;border:1.5px solid var(--line);border-radius:6px;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.1)}
+  .bhd{padding:7px 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:700;color:#fffaf0}
+  .bhd.dps{background:linear-gradient(180deg,#b84242,#8c2a2a)}
+  .bhd.heal{background:linear-gradient(180deg,#4a8a58,#32643c)}
+  .bhd.mage{background:linear-gradient(180deg,#3d6fb8,#274d84)}
+  .bhd-sub{font-size:11px;opacity:.9;font-weight:400;white-space:nowrap}
+  .bmemo{
+    flex:1;min-height:0;width:100%;display:block;border:0;outline:none;resize:none;color:var(--ink);
+    font-family:inherit;font-size:12px;line-height:23.4px;padding:9px 12px;background-color:transparent;
+    background-image:repeating-linear-gradient(to bottom, transparent 0, transparent 22.4px, rgba(183,154,107,.3) 22.4px, rgba(183,154,107,.3) 23.4px);
+    background-origin:content-box;background-attachment:local;
+  }
+  .bmemo::placeholder{color:#a48a63}
+  .bmemo:focus{background-color:#fffdf6}
+  .bft{padding:5px 10px;background:var(--paper2);border-top:1px solid var(--line2);font-size:11px;color:var(--ink2);display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .bcopy{font-family:inherit;font-size:11px;padding:3px 8px;border-radius:3px;cursor:pointer;background:#fffaf0;border:1px solid var(--line);color:var(--ink)}
+  .bcopy:hover{background:#fff}
+  .bmemo-bar{background:var(--paper2);border:1px solid var(--line2);border-radius:5px;padding:7px 12px;font-size:12px;line-height:1.6;display:flex;gap:8px;align-items:flex-start}
+  .bmemo-bar b{color:var(--wood);white-space:nowrap}
+  .bmemo-bar textarea{
+    flex:1;min-width:0;font-family:inherit;font-size:12px;line-height:1.55;color:var(--ink);border:0;outline:none;resize:none;
+    background:transparent;padding:0;min-height:19px;max-height:140px;display:block;
+  }
+  .bmemo-bar textarea::placeholder{color:#a48a63}
   .cardnote{font-size:10.5px;color:#8a6a3f;line-height:1.5;margin:0}
   .mergebar{
     display:flex;align-items:center;gap:5px;padding:4px 6px;border-radius:3px;font-size:10px;line-height:1.4;
@@ -644,6 +713,21 @@
     }
     .mtabs button.on{color:#ffe9b0;background:linear-gradient(#7a3b2a,#4d2117);border-color:#c9a24a}
     .mtabs button b{font-size:10px;background:#00000055;padding:1px 5px;border-radius:8px;margin-left:4px}
+    /* v17 — 상단 화면 탭·격도술 빌드 수첩을 폰 폭에 */
+    .viewtabs{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .viewtabs .vtab{font-size:12px;padding:8px 4px;text-align:center}
+    main.buildboard{flex:none;display:block;min-width:0}
+    .bpanel{padding:8px 8px 9px;gap:8px;min-width:0;width:100%}
+    .bhead{align-items:flex-start;min-width:0}
+    .btabs{min-width:0}
+    .btitle{font-size:13px}
+    .bhead-r{width:100%;justify-content:flex-end}
+    .btagrow{flex-wrap:wrap;gap:6px;min-width:0}
+    .btaginput{flex:1 1 140px}
+    .bgrid{grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+    .bcoll{min-width:0}
+    .bmemo{flex:none;height:150px;min-height:150px;min-width:0}
+    .bmemo-bar{padding:7px 9px;gap:6px;min-width:0}
     header.top{display:grid;grid-template-columns:1fr;gap:6px;padding:6px 8px}
     .top .spacer{display:none}
     .brand h1{font-size:13px}
@@ -834,16 +918,20 @@
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
-<body data-tab="calc">
+<body data-tab="calc" data-view="calc">
 <div class="frame">
 
   <header class="top">
     <div class="brand">
       <div class="crest">⚔️</div>
       <h1>체마 계산기 · 경험치 수첩<small>바람의나라 옛날 감성 계산기</small></h1>
-      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v16</span>
+      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v17</span>
       <button id="btnRefresh" class="btn sm refresh" title="새 버전을 확인해서 바로 적용"><i class="ico">🔄</i> <span class="lbl">새로고침</span></button>
     </div>
+    <nav class="viewtabs" aria-label="화면 전환">
+      <button type="button" class="vtab on" id="viewCalc" aria-pressed="true" title="체마 계산 · 사냥 기록 화면">체마 · 사냥</button>
+      <button type="button" class="vtab" id="viewBuild" aria-pressed="false" title="격수·도사·주술사 빌드 수첩">📜 격도술 빌드</button>
+    </nav>
     <div class="spacer"></div>
     <div class="tools">
       <button id="btnInstall" class="btn sm install" title="이 앱을 폰 홈 화면·PC 바탕화면에 설치">📲 <span class="lbl">앱 설치</span></button>
@@ -1094,6 +1182,49 @@
     </section>
 
   </main>
+
+  <!-- ══════ v17 📜 격도술 빌드 수첩 (A안 · 상단 탭 분리) ══════ -->
+  <main class="buildboard" id="buildView" aria-label="격도술 빌드 수첩" hidden>
+    <div class="bpanel">
+      <div class="bhead">
+        <div class="btabs" id="buildTabs" role="tablist" aria-label="빌드 탭"></div>
+        <div class="bhead-r">
+          <button type="button" class="bpill" id="btnBuildRename" title="지금 빌드 탭 이름 바꾸기">✏️ 이름 변경</button>
+          <button type="button" class="bpill gold" id="btnBuildCopyAll" title="지금 빌드 전체를 글로 복사해 톡방·디코에 붙여넣기">📋 빌드 전체 복사</button>
+          <button type="button" class="bpill" id="btnBuildDel" title="지금 빌드 탭과 그 안의 메모 지우기">🗑️ 삭제</button>
+        </div>
+      </div>
+
+      <div class="btagrow">
+        <span class="bbadge">사냥터 / 메모 태그</span>
+        <input type="text" id="buildTag" class="btaginput" maxlength="120" placeholder="사냥터 · 메모 태그 (예: 갑판 · 흉노 3인 호흡)" aria-label="사냥터 / 메모 태그">
+        <span class="bbadge" id="buildSaved">자동 저장됨</span>
+      </div>
+
+      <div class="bgrid">
+        <section class="bcoll" aria-label="격수 빌드 메모">
+          <div class="bhd dps"><span id="hdDps">⚔️ 격수 (태성)</span><span class="bhd-sub">자유 메모</span></div>
+          <textarea id="buildDps" class="bmemo" spellcheck="false" placeholder="격수 빌드 메모를 자유롭게 적어 두세요 (자동 저장)"></textarea>
+          <div class="bft"><span>글자 자동 저장</span><button type="button" class="bcopy" id="btnCopyDps">복사</button></div>
+        </section>
+        <section class="bcoll" aria-label="도사 빌드 메모">
+          <div class="bhd heal"><span id="hdHeal">💚 도사</span><span class="bhd-sub">자유 메모</span></div>
+          <textarea id="buildHeal" class="bmemo" spellcheck="false" placeholder="도사 빌드 메모를 자유롭게 적어 두세요 (자동 저장)"></textarea>
+          <div class="bft"><span>글자 자동 저장</span><button type="button" class="bcopy" id="btnCopyHeal">복사</button></div>
+        </section>
+        <section class="bcoll" aria-label="주술사 빌드 메모">
+          <div class="bhd mage"><span id="hdMage">🔮 주술사</span><span class="bhd-sub">자유 메모</span></div>
+          <textarea id="buildMage" class="bmemo" spellcheck="false" placeholder="주술사 빌드 메모를 자유롭게 적어 두세요 (자동 저장)"></textarea>
+          <div class="bft"><span>글자 자동 저장</span><button type="button" class="bcopy" id="btnCopyMage">복사</button></div>
+        </section>
+      </div>
+
+      <div class="bmemo-bar">
+        <b>📝 공통 메모 / 호흡 체크:</b>
+        <textarea id="buildMemo" rows="1" aria-label="공통 메모 / 호흡 체크" placeholder="공통 메모 · 호흡 체크를 자유롭게 적어 두세요"></textarea>
+      </div>
+    </div>
+  </main>
 </div>
 
 <!-- ══════ 체마표 ══════ -->
@@ -1175,16 +1306,35 @@
   </div>
 </dialog>
 
+<!-- ══════ v17 빌드 이름 변경 ══════ -->
+<dialog id="buildNameDlg" aria-label="빌드 이름 변경">
+  <div class="sheet tiny">
+    <h3>✏️ 빌드 이름 변경 <button class="x" data-close aria-label="닫기">✕</button></h3>
+    <div class="body">
+      <div class="daybox">
+        <div class="dayrow">
+          <input id="buildNameInput" maxlength="24" placeholder="빌드 이름 (예: 흉노 빌드)" aria-label="빌드 이름">
+        </div>
+        <div class="dayhint" id="buildNameHint">탭에 이 이름이 보여요 · 비우면 바뀌지 않아요</div>
+      </div>
+    </div>
+    <div class="foot">
+      <button class="btn sm dark" data-close>취소</button>
+      <button class="btn sm primary" id="buildNameSave">저장</button>
+    </div>
+  </div>
+</dialog>
+
 <script src="engine.js"></script>
 <script>
 (function () {
   'use strict';
   var E = window.BaramEngine;
-  var APP_VER = 'v16';
+  var APP_VER = 'v17';
 
   var LSKEY = 'baram.chema.v1';
   var $ = function (id) { return document.getElementById(id); };
-  var state, ui = { tab: 'calc', promo: 'chal', tableTab: 'promo', calY: 0, calM: 0, dayMergeMode: null, openDays: {}, mergeMode: false, picked: {}, dragOn: false, undoSeq: 0, mergePushed: false, mergeGuard: false };
+  var state, ui = { tab: 'calc', view: 'calc', promo: 'chal', tableTab: 'promo', calY: 0, calM: 0, dayMergeMode: null, openDays: {}, mergeMode: false, picked: {}, dragOn: false, undoSeq: 0, mergePushed: false, mergeGuard: false };
 
   /* ───────── 저장/불러오기 ───────── */
   function uid() { return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -1203,7 +1353,7 @@
   }
   function seedState() {
     var p = seedProfile();
-    return { v: 1, activeId: p.id, profiles: [p] };
+    return { v: 1, activeId: p.id, profiles: [p], builds: normalizeBuilds(null) };
   }
   function normalizeProfile(p) {
     var d = seedProfile();
@@ -1267,7 +1417,7 @@
       if (!data || !Array.isArray(data.profiles) || !data.profiles.length) return seedState();
       var profiles = data.profiles.map(normalizeProfile);
       var activeId = profiles.some(function (p) { return p.id === data.activeId; }) ? data.activeId : profiles[0].id;
-      return { v: 1, activeId: activeId, profiles: profiles };
+      return { v: 1, activeId: activeId, profiles: profiles, builds: normalizeBuilds(data.builds) };
     } catch (e) { return seedState(); }
   }
   function save() {
@@ -1389,6 +1539,107 @@
     };
   }
   /* v16 결산 카드 끝 */
+
+  /* ───────── v17 격도술 빌드 수첩 ───────── */
+  /* ── v17 격도술 빌드 수첩 — 테스트가 이 블록만 떼어 실행합니다 ──
+     빌드마다 사냥터 태그·격수/도사/주술사 메모·공통 메모를 따로 저장합니다.
+     기본 빌드는 ⚔️ 태성 빌드 · 🗡️ 검성 빌드 두 개이고, 빌드끼리 내용이 절대 섞이지 않습니다.
+     초기값은 비어 있고(예시 문구를 데이터로 넣지 않음), 탭으로 빌드를 더하고·이름 바꾸고·지웁니다. */
+  function buildCleanText(v) { return String(v == null ? '' : v).replace(/\r\n?/g, '\n').slice(0, 20000); }
+  function buildDefaults() {
+    return [
+      { id: 'b_taeseong', icon: '⚔️', name: '태성 빌드', tag: '', dps: '', heal: '', mage: '', memo: '' },
+      { id: 'b_geomseong', icon: '🗡️', name: '검성 빌드', tag: '', dps: '', heal: '', mage: '', memo: '' }
+    ];
+  }
+  function buildNameOf(b, i) {
+    var n = String((b && b.name) || '').trim().slice(0, 24);
+    return n || ('새 빌드 ' + ((i || 0) + 1));
+  }
+  function normalizeBuild(b, i) {
+    b = b || {};
+    var id = (typeof b.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(b.id)) ? b.id : ('b' + ((i || 0) + 1));
+    return {
+      id: id,
+      icon: String(b.icon == null ? '' : b.icon).trim().slice(0, 4) || '📝',
+      name: buildNameOf(b, i),
+      tag: buildCleanText(b.tag).split('\n')[0].slice(0, 200),
+      dps: buildCleanText(b.dps),
+      heal: buildCleanText(b.heal),
+      mage: buildCleanText(b.mage),
+      memo: buildCleanText(b.memo)
+    };
+  }
+  function normalizeBuilds(src) {
+    var items = [];
+    if (src && Array.isArray(src.items)) {
+      src.items.slice(0, 30).forEach(function (b) {
+        if (!b || typeof b !== 'object') return;
+        var nb = normalizeBuild(b, items.length);
+        var base = nb.id, k = 1;
+        while (items.some(function (x) { return x.id === nb.id; })) { k++; nb.id = base + '_' + k; }
+        items.push(nb);
+      });
+    }
+    if (!items.length) items = buildDefaults();
+    var ids = items.map(function (b) { return b.id; });
+    var activeId = (src && ids.indexOf(src.activeId) >= 0) ? src.activeId : items[0].id;
+    return { activeId: activeId, items: items };
+  }
+  function buildFind(builds, id) {
+    var list = (builds && builds.items) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return list[0] || null;
+  }
+  function buildIndex(builds, id) {
+    var list = (builds && builds.items) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return i;
+    return 0;
+  }
+  /* 빌드 이름에서 짧은 이름 — '태성 빌드' → '태성' (격수 칸 머리말에만 씀) */
+  function buildShortName(name) {
+    var s = String(name == null ? '' : name).trim();
+    var short = s.replace(/\s*빌드\s*$/, '').trim();
+    return short || s || '격수';
+  }
+  /* 칸 머리말 — 격수 칸은 빌드 아이콘·이름을 따라감(태성 빌드엔 태성만, 검성 빌드엔 검성만) */
+  function buildRoleLabel(build, role) {
+    if (role === 'heal') return '💚 도사';
+    if (role === 'mage') return '🔮 주술사';
+    var icon = (build && build.icon) ? build.icon : '⚔️';
+    return icon + ' 격수 (' + buildShortName(build && build.name) + ')';
+  }
+  /* 새 빌드 추가 — 지금 목록과 겹치지 않는 이름·아이디, 내용은 비운 채로 */
+  function buildNewItem(builds) {
+    var list = (builds && builds.items) || [];
+    var n = list.length + 1, name = '새 빌드 ' + n;
+    var used = {};
+    list.forEach(function (b) { used[b.name] = true; });
+    while (used[name]) { n++; name = '새 빌드 ' + n; }
+    var id = 'b_new_' + n, k = 1;
+    while (list.some(function (b) { return b.id === id; })) { k++; id = 'b_new_' + n + '_' + k; }
+    return { id: id, icon: '📝', name: name, tag: '', dps: '', heal: '', mage: '', memo: '' };
+  }
+  /* 빌드 하나를 톡방·디코에 붙여넣을 글자로 — 머리말·태그·역할 3칸·공통 메모 */
+  function buildPlainText(b) {
+    b = b || {};
+    var out = [];
+    out.push('📜 ' + (String(b.name || '').trim() || '빌드'));
+    var tag = String(b.tag || '').trim();
+    if (tag) out.push('사냥터/태그: ' + tag);
+    [['dps', buildRoleLabel(b, 'dps')], ['heal', buildRoleLabel(b, 'heal')], ['mage', buildRoleLabel(b, 'mage')]].forEach(function (r) {
+      var t = String(b[r[0]] == null ? '' : b[r[0]]).replace(/\s+$/, '');
+      out.push('');
+      out.push('[' + r[1] + ']');
+      out.push(t || '(비어 있음)');
+    });
+    var memo = String(b.memo == null ? '' : b.memo).replace(/\s+$/, '');
+    out.push('');
+    out.push('[📝 공통 메모 / 호흡 체크]');
+    out.push(memo || '(비어 있음)');
+    return out.join('\n');
+  }
+  /* v17 격도술 빌드 수첩 끝 */
 
   /* ── v16 결산 카드 그리기 시작 ── (순수 캔버스, 외부 라이브러리 없음) */
   var CARD_W = 760, CARD_H = 420;
@@ -1645,6 +1896,184 @@
     });
   }
   /* ── v16 결산 카드 그리기 끝 ── */
+
+  /* ───────── v17 격도술 빌드 수첩 — 화면·저장 ───────── */
+  var buildSaveTimer = null;
+  function activeBuild() {
+    return state && state.builds ? buildFind(state.builds, state.builds.activeId) : null;
+  }
+  function scheduleBuildSave() {
+    if (buildSaveTimer) clearTimeout(buildSaveTimer);
+    buildSaveTimer = setTimeout(function () { buildSaveTimer = null; save(); }, 150);
+  }
+  function flushBuildSave() {
+    if (buildSaveTimer) { clearTimeout(buildSaveTimer); buildSaveTimer = null; }
+    if (state) save();
+  }
+  function autoGrowMemo(el) {
+    if (!el || !el.style) return;
+    el.style.height = 'auto';
+    var h = el.scrollHeight || 0;
+    if (h > 0) el.style.height = Math.min(140, Math.max(34, h)) + 'px';
+  }
+
+  /* 상단 화면 탭 — 체마·사냥(기존 3열) ↔ 📜 격도술 빌드(넓은 빌드 수첩) */
+  function setView(v) {
+    ui.view = (v === 'build') ? 'build' : 'calc';
+    document.body.setAttribute('data-view', ui.view);
+    if ($('buildView')) $('buildView').hidden = (ui.view !== 'build');
+    if ($('viewCalc')) {
+      $('viewCalc').classList.toggle('on', ui.view === 'calc');
+      $('viewCalc').setAttribute('aria-pressed', ui.view === 'calc' ? 'true' : 'false');
+    }
+    if ($('viewBuild')) {
+      $('viewBuild').classList.toggle('on', ui.view === 'build');
+      $('viewBuild').setAttribute('aria-pressed', ui.view === 'build' ? 'true' : 'false');
+    }
+    if (ui.view === 'build') renderBuildView();
+    if (window.scrollTo) { try { window.scrollTo(0, 0); } catch (e) { /* noop */ } }
+  }
+
+  function renderBuildTabs() {
+    var box = $('buildTabs');
+    if (!box) return;
+    box.innerHTML = '';
+    var title = document.createElement('span');
+    title.className = 'btitle';
+    title.textContent = '📜 격도술 빌드 수첩';
+    box.appendChild(title);
+    state.builds.items.forEach(function (b) {
+      var on = b.id === state.builds.activeId;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btab' + (on ? ' on' : '');
+      btn.id = 'buildTab_' + b.id;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.setAttribute('data-build', b.id);
+      btn.textContent = b.icon + ' ' + b.name;
+      btn.title = b.name + ' 탭 보기' + (on ? ' (지금 보고 있음)' : '');
+      btn.addEventListener('click', function () { selectBuild(b.id); });
+      box.appendChild(btn);
+    });
+    var add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'btab add';
+    add.id = 'btnBuildAdd';
+    add.textContent = '+ 빌드 추가';
+    add.title = '새 빌드 탭 만들기 (비어 있는 새 빌드)';
+    add.addEventListener('click', addBuild);
+    box.appendChild(add);
+  }
+
+  /* 지금 고른 빌드의 내용만 칸에 채움 — 다른 빌드 내용은 보이지 않음 */
+  function renderBuildView() {
+    if (!state || !state.builds) return;
+    var b = activeBuild();
+    if (!b) return;
+    renderBuildTabs();
+    $('buildTag').value = b.tag || '';
+    $('buildDps').value = b.dps || '';
+    $('buildHeal').value = b.heal || '';
+    $('buildMage').value = b.mage || '';
+    $('buildMemo').value = b.memo || '';
+    $('hdDps').textContent = buildRoleLabel(b, 'dps');
+    $('hdHeal').textContent = buildRoleLabel(b, 'heal');
+    $('hdMage').textContent = buildRoleLabel(b, 'mage');
+    $('buildDps').setAttribute('aria-label', buildRoleLabel(b, 'dps') + ' 빌드 메모');
+    $('buildHeal').setAttribute('aria-label', buildRoleLabel(b, 'heal') + ' 빌드 메모');
+    $('buildMage').setAttribute('aria-label', buildRoleLabel(b, 'mage') + ' 빌드 메모');
+    if ($('btnBuildDel')) $('btnBuildDel').disabled = state.builds.items.length <= 1;
+    autoGrowMemo($('buildMemo'));
+  }
+
+  function selectBuild(id) {
+    if (!state.builds.items.some(function (b) { return b.id === id; })) return;
+    if (state.builds.activeId === id) return;
+    flushBuildSave();
+    state.builds.activeId = id;
+    save();
+    renderBuildView();
+  }
+
+  function addBuild() {
+    if (state.builds.items.length >= 30) { toast('빌드는 30개까지 만들 수 있어요.', null, true); return; }
+    flushBuildSave();
+    var nb = buildNewItem(state.builds);
+    state.builds.items.push(nb);
+    state.builds.activeId = nb.id;
+    save();
+    renderBuildView();
+    toast('새 빌드 “' + nb.name + '” 탭을 만들었어요. [✏️ 이름 변경]으로 이름을 바꿔 보세요.');
+  }
+
+  function openBuildRename() {
+    var b = activeBuild();
+    if (!b) return;
+    $('buildNameInput').value = b.name;
+    $('buildNameHint').textContent = '탭에 이 이름이 보여요 · 비우면 바뀌지 않아요';
+    try { $('buildNameDlg').showModal(); } catch (e) { $('buildNameDlg').setAttribute('open', ''); }
+    setTimeout(function () { try { $('buildNameInput').focus(); $('buildNameInput').select(); } catch (e) { /* noop */ } }, 40);
+  }
+
+  function saveBuildName() {
+    var b = activeBuild();
+    if (!b) return;
+    var v = String($('buildNameInput').value || '').trim().slice(0, 24);
+    if (!v) { toast('빌드 이름을 넣어 주세요.', null, true); try { $('buildNameInput').focus(); } catch (e) {} return; }
+    b.name = v;
+    save();
+    renderBuildView();
+    try { $('buildNameDlg').close(); } catch (e) { /* noop */ }
+    toast('빌드 이름을 “' + v + '”(으)로 바꿨어요.');
+  }
+
+  function deleteBuild() {
+    var list = state.builds.items;
+    if (list.length <= 1) { toast('빌드는 최소 1개는 있어야 해요.', null, true); return; }
+    var b = activeBuild();
+    if (!b) return;
+    if (typeof confirm === 'function' && !confirm('“' + b.name + '” 빌드와 그 안에 적은 메모를 지울까요?')) return;
+    var i = buildIndex(state.builds, b.id);
+    list.splice(i, 1);
+    state.builds.activeId = list[Math.max(0, i - 1)].id;
+    save();
+    renderBuildView();
+    toast('“' + b.name + '” 빌드를 지웠어요.');
+  }
+
+  /* 글자 복사 — 클립보드 API 우선, 막히면 임시 textarea 복사 */
+  function copyBuildText(text, okMsg) {
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand && document.execCommand('copy');
+        ta.remove();
+        if (ok) toast(okMsg); else toast('복사가 막혔어요. 메모를 길게 눌러 직접 복사해 주세요.', null, true);
+      } catch (e) { toast('복사가 막혔어요. 메모를 길게 눌러 직접 복사해 주세요.', null, true); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg); }).catch(fallback);
+    } else fallback();
+  }
+  function copyBuildRole(role) {
+    var b = activeBuild();
+    if (!b) return;
+    var t = String(b[role] || '');
+    if (!t.trim()) { toast('복사할 메모가 비어 있어요.', null, true); return; }
+    var name = role === 'dps' ? '격수' : (role === 'heal' ? '도사' : '주술사');
+    copyBuildText(t, name + ' 메모를 복사했어요. 톡방에 붙여넣기(Ctrl+V) 하세요.');
+  }
+  function copyBuildAll() {
+    var b = activeBuild();
+    if (!b) return;
+    copyBuildText(buildPlainText(b), '“' + b.name + '” 빌드 전체를 복사했어요. 톡방에 붙여넣기(Ctrl+V) 하세요.');
+  }
+  /* ── v17 격도술 빌드 수첩 화면·저장 끝 ── */
 
   /* ───────── 렌더 ───────── */
   function setVal(el, v) {
@@ -2466,6 +2895,7 @@
     renderCalc(c);
     renderLogs(c);
     renderCalendar();
+    renderBuildView();          // v17 — 지금 고른 빌드 탭의 메모를 칸에 채움
   }
 
   /* ───────── 경험치 기록 ───────── */
@@ -3039,6 +3469,37 @@
     if ($('btnCardToday')) $('btnCardToday').addEventListener('click', todaySettlementCard);
     if ($('cardDlg')) $('cardDlg').addEventListener('close', function () { cardDay = null; cardRenderSeq++; });
 
+    // v17 — 상단 화면 탭(체마 · 사냥 / 📜 격도술 빌드)
+    if ($('viewCalc')) $('viewCalc').addEventListener('click', function () { setView('calc'); });
+    if ($('viewBuild')) $('viewBuild').addEventListener('click', function () { setView('build'); });
+    // v17 — 격도술 빌드 수첩: 지금 고른 빌드에만 쓰고 저장
+    if ($('buildTag')) $('buildTag').addEventListener('input', function (e) {
+      var b = activeBuild(); if (!b) return;
+      b.tag = String(e.target.value == null ? '' : e.target.value).replace(/\n/g, ' ').slice(0, 200);
+      scheduleBuildSave();
+    });
+    [['buildDps', 'dps'], ['buildHeal', 'heal'], ['buildMage', 'mage'], ['buildMemo', 'memo']].forEach(function (pair) {
+      var el = $(pair[0]);
+      if (!el) return;
+      el.addEventListener('input', function (e) {
+        var b = activeBuild(); if (!b) return;
+        b[pair[1]] = String(e.target.value == null ? '' : e.target.value).slice(0, 20000);
+        if (pair[1] === 'memo') autoGrowMemo(e.target);
+        scheduleBuildSave();
+      });
+      el.addEventListener('blur', function () { flushBuildSave(); });
+    });
+    if ($('btnCopyDps')) $('btnCopyDps').addEventListener('click', function () { copyBuildRole('dps'); });
+    if ($('btnCopyHeal')) $('btnCopyHeal').addEventListener('click', function () { copyBuildRole('heal'); });
+    if ($('btnCopyMage')) $('btnCopyMage').addEventListener('click', function () { copyBuildRole('mage'); });
+    if ($('btnBuildCopyAll')) $('btnBuildCopyAll').addEventListener('click', copyBuildAll);
+    if ($('btnBuildRename')) $('btnBuildRename').addEventListener('click', openBuildRename);
+    if ($('btnBuildDel')) $('btnBuildDel').addEventListener('click', deleteBuild);
+    if ($('buildNameSave')) $('buildNameSave').addEventListener('click', saveBuildName);
+    if ($('buildNameInput')) $('buildNameInput').addEventListener('keydown', function (e) {
+      if (e && e.key === 'Enter') { e.preventDefault(); saveBuildName(); }
+    });
+
     // 모달 열기/닫기
     $('btnOpenTable').addEventListener('click', openTable);    document.querySelectorAll('[data-close]').forEach(function (b) {
       b.addEventListener('click', function () { b.closest('dialog').close(); });
@@ -3181,8 +3642,11 @@
   }
 
   /* ───────── 백업 ───────── */
+  function backupData() {
+    return { app: 'baram-chema', v: 1, exportedAt: new Date().toISOString(), state: state };
+  }
   function exportJson() {
-    var data = JSON.stringify({ app: 'baram-chema', v: 1, exportedAt: new Date().toISOString(), state: state }, null, 2);
+    var data = JSON.stringify(backupData(), null, 2);
     var blob = new Blob([data], { type: 'application/json' });
     var a = document.createElement('a');
     var d = new Date();
@@ -3191,6 +3655,16 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     toast('백업 파일을 내려받았어요.');
+  }
+  /* 백업 JSON의 state 부분을 현재 상태로 적용 — 기존 프로필·사냥기록·달력과 함께 v17 빌드도 복원 */
+  function applyBackup(src) {
+    if (!src || !Array.isArray(src.profiles) || !src.profiles.length) return false;
+    var profiles = src.profiles.map(normalizeProfile);
+    var activeId = profiles.some(function (p) { return p.id === src.activeId; }) ? src.activeId : profiles[0].id;
+    state = { v: 1, activeId: activeId, profiles: profiles, builds: normalizeBuilds(src.builds) };
+    clearMergeUndo();          // v13 — 복원하면 되돌리기 스택은 비움
+    fillTodayCells();          // v11 — 복원한 기록의 오늘 달력 칸도 맞춰 둠
+    return true;
   }
   function importJson(e) {
     var f = e.target.files && e.target.files[0];
@@ -3203,11 +3677,7 @@
         var src = data && data.state ? data.state : data;
         if (!src || !Array.isArray(src.profiles) || !src.profiles.length) throw new Error('bad');
         if (!confirm('지금 캐릭터 ' + state.profiles.length + '개를 백업 파일의 캐릭터 ' + src.profiles.length + '개로 바꿀까요?\n(지금 내용은 사라져요)')) return;
-        var profiles = src.profiles.map(normalizeProfile);
-        var activeId = profiles.some(function (p) { return p.id === src.activeId; }) ? src.activeId : profiles[0].id;
-        state = { v: 1, activeId: activeId, profiles: profiles };
-        clearMergeUndo();          // v13 — 복원하면 되돌리기 스택은 비움
-        fillTodayCells();          // v11 — 복원한 기록의 오늘 달력 칸도 맞춰 둠
+        applyBackup(src);
         save(); clearEntry(); renderAll(); toast('백업을 복원했어요.');
       } catch (err) {
         toast('백업 파일을 읽지 못했어요. (JSON 확인)', null, true);
@@ -3478,6 +3948,7 @@
   showRefreshNotice();
   bind();
   initInstall();
+  setView('calc');            // v17 — 시작 화면은 체마·사냥(격도술 빌드 수첩은 숨김)
   renderAll();
   $('nickInput').value = P().nick;
   // 자정 지나면 '오늘' 표시·달력 날짜 갱신
