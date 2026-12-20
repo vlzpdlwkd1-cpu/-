@@ -2798,10 +2798,19 @@
   /* ══════════════════ v2254 · 🅿 인라인 주차할인 (바 아래 360px) ══════════════════
      승규 님 12-18 `[#63419] 주차도 수리비처럼` — 06 탭으로 넘어가지 않고 여기서:
        ① 4자리 차량번호 → 입차 중인 차량 ② 할인 상품(남은 매수) ③ 매수 ④ [할인 적용]
-     · 실제 매장 할인권이 차감되므로 [할인 적용]은 **한 번 더** 눌러야 실행됩니다(4초 안).
+     · v2277 (승규 님 12-21 `그냥 한번누르면 적용하게 해주고 전에입력되었던 건은 등록완료하면 안나오게해줘`):
+       [할인 적용]은 **한 번 누르면 바로** 적용됩니다(예전의 '정말 적용' 두 번 누르기 없음).
+       등록(적용)이 성공하면 차량번호·차량·할인 선택·매수를 비우고, 패널을 새로 열 때도 이전 입력이
+       비어 있게 초기화합니다(실패·오류 때는 다시 칠 필요 없게 그대로 둡니다).
      · 로그인·설정을 아직 안 했으면 06 탭으로 가는 단추만 보여 줍니다(아이디·비밀번호는 여기서 받지 않음).
      · 알림이·토큰 등 실제 처리는 js/parking.js 가 그대로 합니다(window.__parkQuick). */
-  var PK = { st: null, plate: '', sel: {}, cnt: {}, arm: {}, armT: 0, poll: 0, msg: '', kind: '', wait: 0 };
+  var PK = { st: null, plate: '', sel: {}, cnt: {}, poll: 0, msg: '', kind: '', busy: false, wait: 0 };
+  /* v2277 — 패널을 새로 열거나 등록을 마쳤을 때 이전 입력값을 비웁니다(06 탭 입력칸·조회 결과도 함께) */
+  function pkClearInputs(){
+    PK.plate = ''; PK.sel = {}; PK.cnt = {}; PK.busy = false;
+    var api = pkApi();
+    if(api && typeof api.reset === 'function'){ try{ api.reset(); }catch(e){} }
+  }
 
   function pkApi(){ return window.__parkQuick || null; }
   function pkRefresh(){ try{ PK.st = pkApi() ? pkApi().state() : null; }catch(e){ PK.st = null; } return PK.st; }
@@ -2860,14 +2869,14 @@
                  '<span class="u">' + esc(d.unit || '') + '</span><span class="r">' + esc(d.remain || '') + '</span></button>';
           }
           h += '</div>';
-          var arm = !!PK.arm[vid];
           h += '<div class="hd-pk-go">' +
             '<span class="hd-pk-qty"><button type="button" data-pkc="-1" data-pkv="' + esc(vid) + '" aria-label="줄이기">−</button>' +
             '<b>' + esc(String(PK.cnt[vid] || 1)) + '</b>' +
             '<button type="button" data-pkc="1" data-pkv="' + esc(vid) + '" aria-label="늘리기">+</button></span>' +
-            '<button class="hd-b ' + (arm ? 'hd-danger' : 'hd-main') + '" type="button" data-pkapply="1" data-pkv="' + esc(vid) + '">' +
-            (arm ? '정말 적용' : '할인 적용') + '</button>' +
-            '<span class="hd-more">' + (arm ? '한 번 더 누르면 차감됩니다' : (S.busy ? '처리 중…' : 'Esc 닫기')) + '</span></div>';
+            '<button class="hd-b hd-main" type="button" data-pkapply="1" data-pkv="' + esc(vid) + '"' +
+            (PK.busy ? ' disabled' : '') + '>' +
+            (PK.busy ? '적용 중…' : '할인 적용') + '</button>' +
+            '<span class="hd-more">' + (PK.busy ? '처리 중…' : 'Esc 닫기') + '</span></div>';
         }
         h += '</div>';
       }
@@ -2879,6 +2888,8 @@
   function openParkDrop(){
     if(!isOn()) return false;
     PK.msg = ''; PK.kind = '';
+    /* v2277 — 새로 열 때 이전에 등록(적용)했던 차량번호·차량이 미리 채워져 있지 않게 초기화 */
+    pkClearInputs();
     renderPark();
     showDrop('park');
     /* 이미 로그인돼 있으면 할인 상품을 새로 받아 오고, 부팅 중이면 조금 기다렸다 다시 그립니다 */
@@ -2915,31 +2926,28 @@
   }
   function pkApply(vid){
     var api = pkApi();
-    if(!api) return;
+    if(!api || PK.busy) return;
     var itemId = PK.sel[vid];
-    var S2 = PK.st || {};
-    var name = '';
-    try{ var L = api.label(itemId); if(L) name = L.name + (L.unit ? '(' + L.unit + ')' : ''); }catch(e){}
     if(!itemId){ PK.msg = '할인 상품을 먼저 고르세요'; PK.kind = 'err'; renderPark(); return; }
-    if(!PK.arm[vid]){
-      PK.arm[vid] = true;
-      PK.msg = (name || '할인') + ' ' + (PK.cnt[vid] || 1) + '매를 적용할까요? — 한 번 더 누르세요';
-      PK.kind = '';
-      renderPark();
-      if(PK.armT) clearTimeout(PK.armT);
-      PK.armT = setTimeout(function(){ PK.arm[vid] = false; PK.armT = 0; if(dropOn && dropKind === 'park') renderPark(); }, 4000);
-      return;
-    }
-    PK.arm[vid] = false;
-    if(PK.armT){ clearTimeout(PK.armT); PK.armT = 0; }
+    /* v2277 — 한 번 누르면 바로 적용합니다(예전의 '정말 적용' 두 번째 누르기 없음) */
+    PK.busy = true;
     PK.msg = '적용 중…'; PK.kind = '';
     renderPark();
     api.apply(vid, itemId, PK.cnt[vid] || 1, '').then(function(x){
+      /* v2277 — 등록(적용) 성공: 차량번호·차량·할인 선택·매수를 비워 이전 입력이 남지 않게 합니다 */
+      PK.plate = ''; PK.sel = {}; PK.cnt = {}; PK.busy = false;
+      if(typeof api.reset === 'function'){ try{ api.reset(); }catch(e){} }
+      /* 남은 매수·크레딧을 다시 읽어 옵니다 */
+      try{
+        var op = api.open();
+        if(op && op.then) op.then(function(){ if(dropOn && dropKind === 'park') renderPark(); }, function(){});
+      }catch(e){}
       if(!dropOn || dropKind !== 'park') return;
       PK.msg = (x && x.msg) || '할인권을 적용했습니다.'; PK.kind = 'ok';
-      PK.arm[vid] = false;
       renderPark();
     }).catch(function(e){
+      /* 실패·오류 때는 입력을 지우지 않습니다 — 다시 치지 않고 그대로 다시 시도 */
+      PK.busy = false;
       if(!dropOn || dropKind !== 'park') return;
       PK.msg = (e && (e.parkMsg || e.message)) || '적용하지 못했습니다'; PK.kind = 'err';
       renderPark();
@@ -3140,16 +3148,15 @@
       v = b.getAttribute('data-pki');
       if(v != null && v !== ''){
         var pkv = b.getAttribute('data-pkv') || '';
-        if(pkv){ PK.sel[pkv] = v; PK.arm[pkv] = false; PK.msg = ''; PK.kind = ''; renderPark(); }
+        if(pkv && !PK.busy){ PK.sel[pkv] = v; PK.msg = ''; PK.kind = ''; renderPark(); }
         return;
       }
       v = b.getAttribute('data-pkc');
       if(v != null && v !== ''){
         var pkv2 = b.getAttribute('data-pkv') || '';
-        if(pkv2){
+        if(pkv2 && !PK.busy){
           var n2 = (PK.cnt[pkv2] || 1) + (parseInt(v, 10) || 0);
           PK.cnt[pkv2] = Math.max(1, Math.min(20, n2));
-          PK.arm[pkv2] = false;
           renderPark();
         }
         return;
@@ -3158,6 +3165,7 @@
       if(v === '1'){ pkApply(b.getAttribute('data-pkv') || ''); return; }
     });
     /* v2254 — 🅿 주차 패널의 4자리 입력(넣는 순간 조회 · Enter 조회) */
+    /* v2277 — '정말 적용' 두 번 누르기(PK.arm) 제거: data-pkapply 첫 누름에 바로 적용 */
     if(dropBody) dropBody.addEventListener('input', function(e){
       var t = e.target;
       if(!t || t.id !== 'hdPkPlate') return;
