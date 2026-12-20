@@ -1,10 +1,10 @@
 {
-  "version": 134,
-  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=134",
-  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=134",
-  "note": "런처 v134 · 웹 v2271(v2.2.71 · 슬림바 아래 패널 탭 화면 · 커스텀 메뉴 연동) — 승규 님 12-19 실기(v133 · v2.2.70) 제보 반영. ① 통합검색 결과를 누르면 미니창으로 튀지 않고, 슬림바(HudBarForm)는 그대로 둔 채 아래 Edge 패널(520 CSS px) 안에서 그 탭/내용(04 유용한 정보 > 초기화 증빙서류 · 02 예상수리비 · 05 QR 등)을 바로 엽니다 — 머리줄 [← 검색으로] · [✕ 닫기], Esc 로 슬림바 한 줄 복귀. ② 네이티브 슬림바가 설정(⚙)의 CFG.btns(메뉴 추가·제거·순서)와 가로 폭을 그대로 그립니다 — /win/hud-sync 로 btns·width 를 받아 반영하고 %LOCALAPPDATA%\\SangrokCalcMini\\hud-btns.json 에 캐시(다음 실행에도 유지) · 인라인 패널이 없는 커스텀 단추(수리비·발송·정보·QR·MBO·교육·타이머)는 아래 패널의 탭 화면으로 엽니다. ③ 설정에서 바 길이가 꽉 차면 \"바 길이가 꽉 찼어요! 기존 메뉴를 하나 빼거나 아래 '바 가로 폭'을 넓혀 주세요.\" 안내 후 추가를 막습니다. 평문 내장형 .bat · Trellix 우회 유지. 단가표·계산·출력은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다.",
-  "sha256": "b08fca82ab9a600c7941f3ecc23edaf4f1f7160b6a0f1911c3d3caf3026097e8",
-  "ps1sha256": "f95619d84674ddd626a1ccf05eed72ce445270ebc86f6aa3c3da7b63519e1cb5",
-  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=134",
-  "compatsha256": "b08fca82ab9a600c7941f3ecc23edaf4f1f7160b6a0f1911c3d3caf3026097e8"
+  "version": 135,
+  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=135",
+  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=135",
+  "note": "런처 v135 · 웹 v2.2.78(v2278) — 승규 님 12-21 제보(\"슬림바 본인이 조절가능하게도 가능한가? 길이? 좌우길이. 어느정도 줄여도 좀 글씨는 안깨지게\") 반영. ① 슬림바 좌우 폭 조절 버그 수정 — Set-HudBarBounds 가 HudBarForm.MinimumSize 를 실제 최소 폭(minBw)이 아니라 현재 폭으로 잠가 두어, 오른쪽 끝 손잡이를 왼쪽으로 끌어도 현재 폭 밑으로 줄지 않던 문제를 고쳤습니다. 이제 MinimumSize = minBw × 화면 배율(하한 320px) 고정이라 minBw ~ 1400 CSS px 사이에서 늘리기·줄이기 모두 자유롭고, 최소 폭에서도 왼쪽 단추·타이머·검색창·오른쪽 아이콘(📌 ⚙ ↗ — ✕)·손잡이가 겹치거나 잘리지 않음을 레이아웃 시뮬레이션으로 확인했습니다. ② 오른쪽 끝 6px 손잡이 위에서 좌우 조절 커서(↔ SizeWE)로 바뀝니다(끄는 동안·뗀 뒤·바 밖으로 나갈 때 자동 복귀). ③ 최소 폭 경계에서 검색창 placeholder('모델명·유심·검색')가 잘리지 않도록 검색창 최소 폭을 100 → 116 CSS px 로 올리고, 글자 실측이 더 크면(MeasureText 폴백 등) 그 실측 + 22 CSS px 을 하한으로 씁니다. 평문 내장형 .bat · 웹 v2.2.78(v2278) · 단가표·계산·출력은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다.",
+  "sha256": "758f83436042a261d6c38400915a5cd39764dbc07cc9ea3cdd9d4cc77b0459f3",
+  "ps1sha256": "efbea57a257f18cf63c8c7b61001be2dbd6bafa5b10907319d04c29d25be6210",
+  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=135",
+  "compatsha256": "758f83436042a261d6c38400915a5cd39764dbc07cc9ea3cdd9d4cc77b0459f3"
 }

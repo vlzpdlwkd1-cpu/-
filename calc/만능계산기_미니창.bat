@@ -9,8 +9,8 @@ rem    1) copy the embedded script into %TEMP% (local file copy only)
 rem    2) start it with Windows PowerShell, hidden
 rem    3) if it writes no log line, show why here and pause
 rem  A new version replaces this file by itself.
-rem  TT_LAUNCHER_VER=134
-rem  TT_COMPAT_VER=134
+rem  TT_LAUNCHER_VER=135
+rem  TT_COMPAT_VER=135
 rem ============================================================
 setlocal
 set "TT_SELF=%~f0"
@@ -18,7 +18,7 @@ set "TT_DIR=%~dp0."
 set "TT_ARG=%*"
 set "TT_PS1=%TEMP%\sangrok-calc-mini.ps1"
 set "TT_LOG=%TEMP%\sangrok-calc-mini.log"
-set "TT_VER=134"
+set "TT_VER=135"
 set "TT_PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 if not exist "%TT_PS%" set "TT_PS=powershell.exe"
 if exist "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" del "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" >nul 2>nul
@@ -757,7 +757,16 @@ trap {
 #       Get-HudBarLayout · Invoke-HudBarPaint · Get-HudBarHit · 단추 클릭이 이 동적 목록(순서 포함)을 그대로 그리고,
 #       인라인 패널이 없는 단추는 hud-poll 액션 tab:id → 웹 runNativeTab 이 탭 화면으로 엽니다.
 #       width 는 웹이 보낸 값이 바뀔 때만 적용(사용자가 오른쪽을 끌어 맞춘 폭은 그대로).
-$script:LauncherVer = 134
+#  · v135 (승규 님 12-21 `슬림바 본인이 조절가능하게도 가능한가? 길이? 좌우길이. 어느정도 줄여도 좀 글씨는 안깨지게` · `ㅇㅇ`):
+#    ① 슬림바 좌우 폭 조절 버그 수정 — Set-HudBarBounds 가 HudBarForm.MinimumSize 를 실제 최소 폭(minBw)이
+#       아니라 '지금 폭($pw)'으로 잠가 두어, 오른쪽 끝 손잡이(grip)를 왼쪽으로 끌어도 현재 폭 밑으로 줄지 않던 문제를
+#       고쳤습니다. 이제 MinimumSize = minBw × 화면 배율(≥320px)로 고정이라 minBw ~ 1400 CSS px 사이에서
+#       늘리기·줄이기 모두 자유롭고, 어떤 폭에서도 글씨·검색창·[✕] 가 겹치거나 잘리지 않습니다.
+#    ② 오른쪽 끝 6px 손잡이 위에 커서를 올리면 좌우 조절 커서(SizeWE ↔)로 바뀝니다(끄는 동안·손을 뗀 뒤에도 맞춤).
+#    ③ 최소 폭 경계에서 검색창 placeholder '모델명·유심·검색'(8.6pt ≈ 84~92px)가 잘리지 않도록
+#       Get-HudBarLayout 검색창 최소 폭을 100 → 116 CSS px 로 올렸습니다(입력칸 = 96 CSS px).
+#       평문 내장형 .bat · 웹 v2.2.78(v2278) · 단가표·계산·출력은 그대로입니다.
+$script:LauncherVer = 135
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -3435,7 +3444,14 @@ if (-not $ok) {
     # v133 — 검색창 최소 폭 100 CSS px. 왼쪽 단추(⏳타이머 · 20m▾ · ⚡퀵뷰 📝메모 🧮계산기 🅿주차 📱유심 🔍검색) +
     #        오른쪽 아이콘(📌 ⚙ ↗ — ✕) + 검색창 100px 를 합산한 '필요 폭'(needW·minBw)을 여기서 계산합니다.
     #        HudBarForm.MinimumSize 가 이 minBw 를 잠가 어떤 폭에서도 ✕ 등 오른쪽 끝이 바 밖으로 잘리지 않습니다.
-    $searchMinPx = [int][Math]::Round(100.0 * $sc)
+    # v135 — 최소 폭에서 검색창 placeholder '모델명·유심·검색'(Malgun Gothic 8.6pt ≈ 84 CSS px)가
+    #        잘리지 않도록 검색창 최소 폭을 100 → 116 CSS px 로 올립니다(입력칸 = 116 - 20 = 96 CSS px).
+    #        글자 실측이 더 크게 나오면(MeasureText 폴백 등) 그 실측 + 여유 22 CSS px 이하로는 안 줄입니다.
+    $phMinW = 0
+    try { $phMinW = [int](Measure-HudTextPx "모델명·유심·검색" "Malgun Gothic" (8.6 * $sc) $false) } catch { $phMinW = 0 }
+    $searchMinPx = [int][Math]::Round(116.0 * $sc)
+    $phNeedPx = [int]$phMinW + [int][Math]::Round(22.0 * $sc)
+    if ($searchMinPx -lt $phNeedPx) { $searchMinPx = [int]$phNeedPx }
     if ($searchMinPx -lt 40) { $searchMinPx = 40 }
     $needW = [int][Math]::Ceiling([double]$W - [double]$swRaw + [double]$searchMinPx)
     if ($needW -lt 1) { $needW = 1 }
@@ -3455,7 +3471,7 @@ if (-not $ok) {
     if ($sc -lt 0.75 -or $sc -gt 3.0) { $sc = 1.0 }
     $probeW = 4000
     $lay = Get-HudBarLayout -W $probeW -H ([int][Math]::Round(24.0 * $sc)) -sc $sc
-    # v133 — Get-HudBarLayout 이 합산한 필요 폭(왼쪽 단추 + 오른쪽 아이콘 + 검색창 최소 100 CSS px)
+    # v133 — Get-HudBarLayout 이 합산한 필요 폭(왼쪽 단추 + 오른쪽 아이콘 + 검색창 최소 116 CSS px · v135)
     $need = [int]$lay.needW
     $minBw = [int][Math]::Ceiling([double]$need / [double]$sc)
     if ($minBw -lt 520) { $minBw = 520 }
@@ -4027,6 +4043,7 @@ if (-not $ok) {
     if ($bw -gt 1400) { $bw = 1400 }
     if ($sc -lt 0.75 -or $sc -gt 3.0) { $sc = 1.0 }
     # v130 — 단추 글자가 1px 도 안 잘리는 최소 폭 밑으로는 줄이지 않습니다(기본 720).
+    $minBw = 520
     try {
       $minBw = [int](Get-HudBarMinBw -sc $sc)
       if ($bw -lt $minBw) { $bw = $minBw }
@@ -4038,10 +4055,16 @@ if (-not $ok) {
     $ph = [int][Math]::Round(24.0 * $sc)
     if ($pw -lt 320) { $pw = 320 }
     if ($ph -lt 16) { $ph = 16 }
-    # v133 — 필요 폭(왼쪽 단추 + 오른쪽 아이콘 + 검색창 100 CSS px)을 Form.MinimumSize 로 잠급니다.
-    #        어떤 폭에서도 오른쪽 끝 [✕] 등이 바 밖으로 잘리지 않게 하는 마지막 잠금장치입니다.
+    # v135 — Form.MinimumSize 는 '지금 폭($pw)'이 아니라 실제 최소 폭(minBw × 화면 배율)으로 잠급니다.
+    #        v133 은 $pw(현재 폭)를 넣어 두어 손잡이로 줄일 때마다 MinimumSize 가 직전 폭에 묶여,
+    #        WinForms 가 그 폭 밑으로 Bounds 를 줄이지 않는 버그가 있었습니다(승규 님 12-21 제보).
+    #        이제 minBw ~ 1400 CSS px 사이에서 늘리기·줄이기 모두 자유롭고, 어떤 폭에서도
+    #        오른쪽 끝 [✕] 등이 바 밖으로 잘리지 않습니다(하한 320px).
+    $minPw = [int][Math]::Round([double]$minBw * $sc)
+    if ($minPw -lt 320) { $minPw = 320 }
+    if ($minPw -gt $pw) { $minPw = $pw }
     try {
-      $bar.MinimumSize = New-Object System.Drawing.Size($pw, $ph)
+      $bar.MinimumSize = New-Object System.Drawing.Size($minPw, $ph)
     } catch { }
     try {
       $bar.AutoScaleMode = [System.Windows.Forms.AutoScaleMode]::None
@@ -4189,6 +4212,7 @@ if (-not $ok) {
               $script:hudBarResize = $true
               $script:hudBarRsX0 = [int][System.Windows.Forms.Cursor]::Position.X
               $script:hudBarRsW0 = [int]$script:hudBarBw
+              try { $s.Cursor = [System.Windows.Forms.Cursors]::SizeWE } catch { }
               $s.Capture = $true
               return
             }
@@ -4253,7 +4277,7 @@ if (-not $ok) {
             $scR = [double]$script:hudBarSc
             if ($scR -lt 0.75 -or $scR -gt 3.0) { $scR = 1.0 }
             $nw = [int][Math]::Round([double]$script:hudBarRsW0 + $dx / $scR)
-            # v133 — 필요 폭(단추 + 아이콘 + 검색창 100 CSS px) 밑으로는 못 줄입니다(✕ 잘림 방지).
+            # v133 — 필요 폭(단추 + 아이콘 + 검색창 최소 폭 · v135 116 CSS px) 밑으로는 못 줄입니다(✕·placeholder 잘림 방지).
             $minRs = 520
             try { $minRs = [int](Get-HudBarMinBw -sc $scR) } catch { }
             if ($nw -lt $minRs) { $nw = $minRs }
@@ -4264,6 +4288,10 @@ if (-not $ok) {
             }
             return
           }
+          # v135 — 오른쪽 끝 손잡이(grip) 위에서는 좌우 조절 커서(↔ SizeWE)로 바뀌게 합니다.
+          $wantCur = [System.Windows.Forms.Cursors]::Default
+          try { if ((Get-HudBarHit $e.X $e.Y) -eq 'grip') { $wantCur = [System.Windows.Forms.Cursors]::SizeWE } } catch { }
+          try { if (-not [object]::ReferenceEquals($s.Cursor, $wantCur)) { $s.Cursor = $wantCur } } catch { }
         } catch { }
       })
     $f.Add_MouseUp({
@@ -4275,10 +4303,22 @@ if (-not $ok) {
             $script:hudBarDrag = $false
             $script:hudBarResize = $false
             try { $s.Capture = $false } catch { }
+            # v135 — 손을 뗀 자리에 맞춰 커서를 되돌립니다(손잡이 위면 ↔ 그대로).
+            try {
+              if ((Get-HudBarHit $e.X $e.Y) -eq 'grip') { $s.Cursor = [System.Windows.Forms.Cursors]::SizeWE }
+              else { $s.Cursor = [System.Windows.Forms.Cursors]::Default }
+            } catch { }
             Save-HudBarPos
             if (($wasRs -or $wasDrag) -and $script:hudPanelOpen) { try { Update-HudPanelBounds } catch { } }
             Write-Log ('슬림바 위치·폭 저장: ' + [int]$s.Left + ',' + [int]$s.Top + ' · ' + [int]$script:hudBarBw + 'px' + $(if ($wasRs) { ' (폭 조절)' } else { '' }))
           }
+        } catch { }
+      })
+    # v135 — 바 밖으로 커서가 나가면 좌우 조절 커서를 기본 커서로 되돌립니다.
+    $f.Add_MouseLeave({
+        param($s, $e)
+        try {
+          if (-not $script:hudBarResize -and -not $script:hudBarDrag) { $s.Cursor = [System.Windows.Forms.Cursors]::Default }
         } catch { }
       })
 
