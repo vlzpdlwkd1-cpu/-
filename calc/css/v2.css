@@ -138,6 +138,13 @@
 .tab[data-tab="home"]::after{
   content:"›";margin-left:auto;flex:none;font-size:12px;font-weight:800;opacity:.7;
 }
+/* v2276 — 월요일 A안 홈 문구가 길어져, 좁은 창(폰·미니창)에서도 한 줄로 다 보이게 글씨만 살짝 줄입니다 */
+@media (max-width:430px){
+  .tab[data-tab="home"]{font-size:9px;gap:2px;letter-spacing:-.03em}
+}
+@media (max-width:344px){
+  .tab[data-tab="home"]{font-size:8px}
+}
 
 /* ══════════════ 큰 창 (1280×800) — 상단만 ══════════════ */
 @media (min-width:760px){
