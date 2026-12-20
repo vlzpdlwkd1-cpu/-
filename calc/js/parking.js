@@ -902,6 +902,15 @@
       if(!S.at && !S.rt) return Promise.resolve(false);
       return loadDiscounts().catch(function(){}).then(function(){ return true; });
     },
+    /* v2277 — 슬림바에서 등록(적용)을 마쳤거나 주차 패널을 새로 열 때: 이전 차량번호·조회 결과·안내를
+       비워 다시 열어도 전에 입력한 차량이 미리 채워져 있지 않게 합니다(06 탭 입력칸·목록도 함께).
+       실패·오류 때는 부르지 않아 다시 치지 않아도 되게 합니다. */
+    reset: function(){
+      S.vehicles = []; S.history = {}; S.lastQuery = false; S.msg = ''; S.msgKind = '';
+      var el = $('pkPlate'); if(el) el.value = '';
+      try{ renderList(); }catch(e){}
+      return true;
+    },
     search: function(plate){
       var el = $('pkPlate');
       if(el) el.value = String(plate || '').replace(/\D/g, '').slice(0, 4);
