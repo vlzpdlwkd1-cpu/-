@@ -3029,7 +3029,8 @@
     PK.poll = setTimeout(function(){
       PK.poll = 0;
       if(!dropOn || dropKind !== 'park') return;
-      renderPark();
+      /* v2281 — 패널을 연 직후 자동 갱신이 검색창에 치던 글자를 끊지 않게 repaintPark(초점·커서 보존) */
+      repaintPark();
       var S2 = PK.st || {};
       if(n < 6 && !(S2.login && (S2.discounts || []).length)) pkWait(n + 1);
       else if(n < 2) pkWait(n + 1);
@@ -3045,7 +3046,7 @@
     api.search(plate).then(function(n){
       if(!dropOn || dropKind !== 'park') return;
       PK.msg = (n ? (n + '대를 찾았습니다') : '입차 중인 차량이 없습니다'); PK.kind = n ? 'ok' : 'err';
-      renderPark();
+      repaintPark();      /* v2281 — 조회 결과가 오는 사이 다음 번호를 치고 있어도 초점·커서 유지 */
     }).catch(function(){});
   }
   function pkApply(vid){
