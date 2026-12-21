@@ -1,4 +1,15 @@
 /* 똑똑수첩 — 오프라인 캐시 */
+/* 2026-12-21 — v2.2.80(v2280): 슬림바 수동 폭 유지 — 오른쪽 끝 손잡이로 줄인 폭이 940px 로 덮어쓰이던 문제 수정(런처 v136).
+   · 승규 님 12-21 실기 로그: 손잡이로 788px 로 줄여 winpos-hud.txt 에 저장 → [▬ 슬림바] 로 돌아오면 940 CSS px 로 다시 커짐.
+     ① 런처 v136 — Set-HudNativeMode 가 winpos-hud.txt 저장 폭($saved.Bw)을 우선. 웹의 width(기본 940)는
+        widthExplicit:true · userWidth:1 로 설정창에서 직접 바꿨다고 명시했거나 저장 폭이 없을 때만 적용.
+        /win/hud-sync 도 widthExplicit · userWidth 가 참일 때만 Apply-HudBarWidthFromWeb 호출.
+        Save-HudBarPos 가 손잡이·설정창으로 정한 폭을 manualBw=1 로 기억하고, /win/state · /win/hud-poll · /win/mode
+        응답에 지금 실제 폭 barBw(논리 CSS px)를 싣습니다.
+     ② js/hud.js — 런처 응답의 barBw(520~1400)가 오면 CFG.width · CFG.userW 를 그 값으로 조용히 맞춥니다.
+        postHudSync() 는 설정창 슬라이더·프리셋·[기본값으로] 로 직접 바꿀 때만 width · widthExplicit:true 를 보내고,
+        부팅·재연결·[▬ 슬림바] 진입에서는 보내지 않습니다. askLauncher('hud') 는 nativeOn 일 때 width 를 싣지 않습니다.
+   · 그 밖의 화면·단가·계산·출력·주차 패널은 v2.2.79 그대로입니다 */
 /* 2026-12-21 — v2.2.79(v2279): 슬림바 🅿 주차 패널 — 비우는 것은 검색창만 · 아래 차량·등록(적용) 내역 유지.
    · 승규 님 12-21: "밑에 그래도 차번호 나오고 등록된거 유지되는게 나을듯.
      내가말한건 저 검색창에 전에 등록한 차번호가 계속 떠잇음".
@@ -94,7 +105,7 @@
      용량 칩이 공간이 부족하면 다음 줄로 내려가게 했습니다(넓을 때는 오른쪽 끝에 그대로).
    · .qva-l1 b 의 overflow-wrap:anywhere 를 break-word 로 바꿔 글자가 1~2자씩 잘리지 않게 했습니다.
    · 화면·기능·금액은 v2.2.28 그대로입니다 */
-const CACHE = 'sangrok-calc-v2279';
+const CACHE = 'sangrok-calc-v2280';
 /* v133 — 화면 코드를 역할별 모듈로 나눴습니다. 아래 CORE 가 하나라도 빠지면
    오프라인에서 그 화면만 비어 보입니다. index.html 의 <link>/<script> 순서와 같습니다. */
 const CORE = [

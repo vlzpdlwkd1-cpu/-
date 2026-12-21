@@ -700,7 +700,18 @@ trap {
 #    ③ 최소 폭 경계에서 검색창 placeholder '모델명·유심·검색'(8.6pt ≈ 84~92px)가 잘리지 않도록
 #       Get-HudBarLayout 검색창 최소 폭을 100 → 116 CSS px 로 올렸습니다(입력칸 = 96 CSS px).
 #       평문 내장형 .bat · 웹 v2.2.78(v2278) · 단가표·계산·출력은 그대로입니다.
-$script:LauncherVer = 135
+#  · v136 (승규 님 12-21 실기 로그 — 오른쪽 끝 손잡이로 788px 로 줄였는데 [▬ 슬림바] 로 돌아오면 940 CSS px 로 다시 커짐):
+#    ① 원인 — 사용자가 손잡이로 줄여 winpos-hud.txt 에 저장된 폭(788)을, 웹(hud.js)이 슬림바로 돌아올 때
+#       POST /win/mode {mode:'hud', width:940} · /win/hud-sync {width:940} 으로 보내 덮어썼습니다.
+#    ② Set-HudNativeMode — winpos-hud.txt 의 저장 폭($saved.Bw)을 우선합니다. 웹이 widthExplicit(true/1) ·
+#       userWidth(true/1)로 '설정창에서 직접 바꿨다'고 명시한 경우와 저장 폭이 아예 없을 때만 웹의 width 를 적용합니다.
+#       → [▬ 슬림바] 진입·재부팅·재동기화가 함께 보내는 기본 width(940)는 손으로 줄인 저장 폭을 덮지 않습니다.
+#    ③ Save-HudBarPos — 손잡이로 직접 조절(manualBw=1 · 설정창 명시 변경 포함)했는지 winpos-hud.txt 에 함께 적어 기억하고,
+#       /win/hud-sync 는 widthExplicit · userWidth 가 참일 때만 Apply-HudBarWidthFromWeb 로 폭을 바꿉니다.
+#    ④ /win/state · /win/hud-poll · /win/mode 응답에 지금 실제 폭 barBw(논리 CSS px)를 실어
+#       웹 v2.2.80(v2280)이 CFG.width·CFG.userW 를 조용히 맞출 수 있게 합니다.
+#       평문 내장형 .bat · 웹 v2.2.79(v2279) · 단가표·계산·출력은 그대로입니다.
+$script:LauncherVer = 136
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -1165,6 +1176,7 @@ public class F2HostForm : Form {
   $script:hudBar = $null            # HudBarForm (System.Windows.Forms.Form)
   $script:hudBarSc = 1.0            # 배율(devicePixelRatio · 96 DPI = 1.0)
   $script:hudBarBw = 780            # 논리(CSS) 폭 — v131 기본 780 · 우측 끝 6px 손잡이로 조절
+  $script:hudBarManualBw = $false   # v136 — 저장 폭을 사용자가 직접(손잡이·설정창) 정했는지(winpos-hud.txt manualBw)
   $script:hudBarH = 24              # 논리 높이(1줄 고정)
   $script:hudBarDrag = $false       # 바 끌기 중
   $script:hudBarDragX = 0
@@ -3266,9 +3278,27 @@ if (-not $ok) {
   # 웹 설정(CFG.width)이 바뀌었을 때만 적용 — 사용자가 바 오른쪽을 끌어 맞춘 폭을 덮지 않게
   function Apply-HudBarWidthFromWeb {
     param([int]$cssW)
-    if ($null -eq $script:hudBar) { return }
     if ($cssW -lt 520) { $cssW = 520 }
     if ($cssW -gt 1400) { $cssW = 1400 }
+    if ($null -eq $script:hudBar) {
+      # v136 — 아직 바 폼을 만들기 전이면 winpos-hud.txt 에 수동 저장 폭(manualBw=1)으로 적어 둡니다.
+      try {
+        $old = Read-HudBarPosFile
+        $ox = 0; $oy = 0; $ow = 0
+        if ($null -ne $old) { $ox = [int]$old.X; $oy = [int]$old.Y; $ow = [int]$old.W }
+        $sc0 = 1.0
+        try { if ([double]$script:hudDpr -ge 0.75 -and [double]$script:hudDpr -le 3.0) { $sc0 = [double]$script:hudDpr } } catch { $sc0 = 1.0 }
+        $pw0 = [int][Math]::Round([double]$cssW * $sc0)
+        $ph0 = [int][Math]::Round(24.0 * $sc0)
+        Ensure-StateDir
+        $txt0 = ('x={0}' -f $ox) + "`r`n" + ('y={0}' -f $oy) + "`r`n" + ('w={0}' -f $pw0) + "`r`n" + ('h={0}' -f $ph0) + "`r`n" +
+                ('bw={0}' -f $cssW) + "`r`n" + ('manualBw=1') + "`r`n" + ('mode=hud') + "`r`n" + ('sizeVer={0}' -f 133) + "`r`n"
+        [IO.File]::WriteAllText($script:WinPosHudFile, $txt0)
+        $script:hudBarBw = [int]$cssW
+        $script:hudBarManualBw = $true
+      } catch { }
+      return
+    }
     $sc = [double]$script:hudBarSc
     if ($sc -lt 0.75 -or $sc -gt 3.0) { $sc = 1.0 }
     try {
@@ -3284,9 +3314,11 @@ if (-not $ok) {
         if ($nx -ne [int]$bb.Left) { $script:hudBar.Location = New-Object System.Drawing.Point($nx, [int]$bb.Top) }
       }
       if ($script:hudPanelOpen) { try { Update-HudPanelBounds } catch { } }
+      # v136 — 설정창에서 사용자가 직접 바꾼 폭(명시 요청) — 수동 저장 폭으로 기억합니다.
+      $script:hudBarManualBw = $true
       try { Save-HudBarPos } catch { }
       try { $script:hudBar.Invalidate() } catch { }
-      Write-Log ('슬림바 가로 폭을 웹 설정으로 적용: ' + [int]$script:hudBarBw + ' CSS px')
+      Write-Log ('슬림바 가로 폭을 웹 설정으로 적용: ' + [int]$script:hudBarBw + ' CSS px (manualBw=1)')
     } catch { }
   }
 
@@ -3929,6 +3961,16 @@ if (-not $ok) {
     try { if ($null -ne $script:hudBarTick) { $script:hudBarTick.Stop() } } catch { }
   }
 
+  # v136 — JSON 의 true/false · 1/0 · "true"/"1" 를 bool 로 읽습니다(명시 플래그용: widthExplicit · userWidth).
+  function Test-HudFlagTrue {
+    param($v)
+    if ($null -eq $v) { return $false }
+    if ($v -is [bool]) { return [bool]$v }
+    $s = ([string]$v).Trim().ToLower()
+    if ($s -eq 'true' -or $s -eq '1' -or $s -eq 'yes' -or $s -eq 'on') { return $true }
+    return $false
+  }
+
   # ── 자리·폭 파일(winpos-hud.txt) — 네이티브 바의 x · y · w(물리) · bw(논리 CSS px) ──
   function Read-HudBarPosFile {
     try {
@@ -3942,14 +3984,16 @@ if (-not $ok) {
         $vals[$t.Substring(0, $eq).Trim().ToLower()] = $t.Substring($eq + 1).Trim()
       }
       # v133 — 기본 폭 780 → 940 CSS px
-      $x = 0; $y = 0; $w = 0; $bw = 940; $sv = 0
+      $x = 0; $y = 0; $w = 0; $bw = 940; $sv = 0; $mbw = 0
       if (-not [int]::TryParse([string]$vals['x'], [ref]$x)) { return $null }
       if (-not [int]::TryParse([string]$vals['y'], [ref]$y)) { return $null }
       if (-not [int]::TryParse([string]$vals['w'], [ref]$w)) { $w = 0 }
       if (-not [int]::TryParse([string]$vals['bw'], [ref]$bw)) { $bw = 940 }
       if (-not [int]::TryParse([string]$vals['sizever'], [ref]$sv)) { $sv = 0 }
+      # v136 — 사용자가 손잡이·설정창으로 직접 정한 폭인지(manualBw=1). 없으면 0(옛 파일 호환).
+      if (-not [int]::TryParse([string]$vals['manualbw'], [ref]$mbw)) { $mbw = 0 }
       if ($bw -lt 520 -or $bw -gt 1400) { $bw = 940 }
-      return @{ X = [int]$x; Y = [int]$y; W = [int]$w; Bw = [int]$bw; SizeVer = [int]$sv }
+      return @{ X = [int]$x; Y = [int]$y; W = [int]$w; Bw = [int]$bw; SizeVer = [int]$sv; ManualBw = [int]$mbw }
     } catch { return $null }
   }
 
@@ -3959,9 +4003,13 @@ if (-not $ok) {
       $r = $script:hudBar.Bounds
       Ensure-StateDir
       $bw = [int]$script:hudBarBw
+      # v136 — 손잡이·설정창으로 직접 정한 폭이면 manualBw=1 로 함께 적어 다음에도 기억합니다.
+      $mb = 0
+      if ($script:hudBarManualBw) { $mb = 1 }
       $txt = ('x={0}' -f [int]$r.X) + "`r`n" + ('y={0}' -f [int]$r.Y) + "`r`n" +
              ('w={0}' -f [int]$r.Width) + "`r`n" + ('h={0}' -f [int]$r.Height) + "`r`n" +
-             ('bw={0}' -f $bw) + "`r`n" + ('mode=hud') + "`r`n" + ('sizeVer={0}' -f 133) + "`r`n"
+             ('bw={0}' -f $bw) + "`r`n" + ('manualBw={0}' -f $mb) + "`r`n" +
+             ('mode=hud') + "`r`n" + ('sizeVer={0}' -f 133) + "`r`n"
       [IO.File]::WriteAllText($script:WinPosHudFile, $txt)
       $script:HudBarRect = @{ X = [int]$r.X; Y = [int]$r.Y; W = [int]$r.Width; H = [int]$r.Height }
       $script:HudBarPhysH = [int]$r.Height
@@ -4242,6 +4290,8 @@ if (-not $ok) {
               if ((Get-HudBarHit $e.X $e.Y) -eq 'grip') { $s.Cursor = [System.Windows.Forms.Cursors]::SizeWE }
               else { $s.Cursor = [System.Windows.Forms.Cursors]::Default }
             } catch { }
+            # v136 — 손잡이로 폭을 직접 조절했으면 수동 저장 폭(manualBw=1)으로 기억합니다.
+            if ($wasRs) { $script:hudBarManualBw = $true }
             Save-HudBarPos
             if (($wasRs -or $wasDrag) -and $script:hudPanelOpen) { try { Update-HudPanelBounds } catch { } }
             Write-Log ('슬림바 위치·폭 저장: ' + [int]$s.Left + ',' + [int]$s.Top + ' · ' + [int]$script:hudBarBw + 'px' + $(if ($wasRs) { ' (폭 조절)' } else { '' }))
@@ -4805,7 +4855,7 @@ if (-not $ok) {
   }
 
   function Set-HudNativeMode {
-    param([int]$widthPx = 0, [double]$dprIn = 0)
+    param([int]$widthPx = 0, [double]$dprIn = 0, [bool]$widthExplicit = $false)
     $res = @{ ok = $false; reason = ''; x = 0; y = 0; w = 0; h = 0 }
     if (-not $script:hasW32) { $res.reason = 'no-win32'; return $res }
     $sc = Get-HudBarScale $dprIn
@@ -4814,8 +4864,12 @@ if (-not $ok) {
     $saved = Read-HudBarPosFile
     $sv = 0
     $mig940 = $false
+    $hasSaved = $false
     if ($null -ne $saved -and [int]$saved.Bw -ge 520 -and [int]$saved.Bw -le 1400) {
+      $hasSaved = $true
       $bw = [int]$saved.Bw
+      # v136 — 저장 폭이 손잡이·설정창으로 직접 정한 폭인지 기억(manualBw=1)해 Save-HudBarPos 에서 그대로 유지합니다.
+      try { $script:hudBarManualBw = ([int]$saved.ManualBw -eq 1) } catch { $script:hudBarManualBw = $false }
       # v130 — 옛 winpos-hud.txt 의 bw < 680(570 시절)은 1회 720 으로 자동 상향합니다.
       try { $sv = [int]$saved.SizeVer } catch { $sv = 0 }
       if ($sv -lt 130 -and $bw -lt 680) { $bw = 720 }
@@ -4823,12 +4877,27 @@ if (-not $ok) {
       if ($sv -lt 131 -and $bw -lt 760) { $bw = 780 }
       # v133 — 780 세대(sizeVer<133)의 bw<920 은 1회 940 CSS px 로 상향합니다(검색창 더 넓게 · `#64551`).
       if ($sv -lt 133 -and $bw -lt 920) { $bw = 940; $mig940 = $true }
+    } else {
+      $script:hudBarManualBw = $false
     }
     # v130 — 웹이 보내는 옛 폭(570 등)은 네이티브 바에서 무시합니다(실측폭 단추가 잘림) — 680 이상만 반영.
     # v131 — sizeVer<131 의 1회 780 상향을 웹의 옛 720 요청이 덮지 않게, 이번 한 번은 760 미만 요청을 무시합니다.
     # v133 — sizeVer<133 의 1회 940 상향을 웹의 옛 780 요청이 덮지 않게, 이번 한 번은 920 미만 요청을 무시합니다.
+    # v136 — winpos-hud.txt 의 저장 폭($saved.Bw)이 우선입니다. 웹의 width(기본 940)는 '설정창에서 직접 바꿨다'
+    #        (widthExplicit · userWidth)고 명시했거나 저장 폭이 아예 없을 때만 적용합니다 —
+    #        [▬ 슬림바]·재부팅·재동기화의 기본 width(940)가 손으로 줄인 저장 폭(788 등)을 덮어쓰지 않습니다.
     if ($widthPx -ge 680 -and $widthPx -le 1400) {
-      if (-not ($sv -lt 131 -and $widthPx -lt 760) -and -not ($mig940 -and $widthPx -lt 920)) { $bw = [int]$widthPx }
+      if ($widthExplicit -or (-not $hasSaved)) {
+        if (-not ($sv -lt 131 -and $widthPx -lt 760) -and -not ($mig940 -and $widthPx -lt 920)) {
+          $bw = [int]$widthPx
+          if ($widthExplicit) { $script:hudBarManualBw = $true }
+        }
+      }
+    }
+    if ($hasSaved -and -not $widthExplicit) {
+      $mbTx = '0'
+      if ($script:hudBarManualBw) { $mbTx = '1' }
+      Write-Log ('슬림바 폭: winpos-hud.txt 저장 폭 ' + [int]$saved.Bw + ' CSS px 우선 (웹 요청 width=' + [int]$widthPx + ' 은 덮지 않음 · manualBw=' + $mbTx + ')')
     }
     if ($bw -lt 520) { $bw = 520 }
     if ($bw -gt 1400) { $bw = 1400 }
@@ -5116,6 +5185,7 @@ if (-not $ok) {
           ',"panel":' + $(if ($script:hudPanelOpen) { 'true' } else { 'false' }) +
           ',"panelKind":"' + (ConvertTo-HudJsonText ([string]$script:hudPanelKind)) + '"' +
           ',"topmost":' + $(if ($script:hudTopMost) { 'true' } else { 'false' }) +
+          ',"barBw":' + [int]$script:hudBarBw +
           ',"timer":{"state":"' + $tState + '","left":' + [long]$tLeft + ',"total":' + $tTot + '}' +
           ',"acts":[' + ($acts -join ',') + ']}'
     Send-BridgeResponse $stream 200 $js
@@ -5169,17 +5239,25 @@ if (-not $ok) {
           }
         }
         # v134 — 설정의 가로 폭(CFG.width) — 웹이 보낸 값이 바뀐 경우에만 적용(손으로 끈 폭 보호)
+        # v136 — 부팅·재연결·재동기화가 함께 보내는 기본 width(940)가 winpos-hud.txt 의 수동 저장 폭(788 등)을
+        #        덮지 않게, 사용자가 설정창에서 직접 바꿨다고 명시한 경우(widthExplicit:true · userWidth:1)에만 적용합니다.
         if ($null -ne $obj.width) {
-          $cw = 0
-          if ([int]::TryParse([string]$obj.width, [ref]$cw)) {
-            if ($cw -ge 520 -and $cw -le 1600) {
-              if ([int]$script:hudWebWidthLast -ne $cw) {
+          $wExp = $false
+          try { $wExp = Test-HudFlagTrue $obj.widthExplicit } catch { $wExp = $false }
+          if (-not $wExp) { try { $wExp = Test-HudFlagTrue $obj.userWidth } catch { $wExp = $false } }
+          if ($wExp) {
+            $cw = 0
+            if ([int]::TryParse([string]$obj.width, [ref]$cw)) {
+              if ($cw -ge 520 -and $cw -le 1600) {
                 $script:hudWebWidthLast = [int]$cw
                 try { Apply-HudBarWidthFromWeb $cw } catch { }
                 if ($script:hudBarCustomSet) { try { Save-HudBtnsCache $script:hudBarCustomBtns } catch { } }
+                $ok = $true
               }
-              $ok = $true
             }
+          } else {
+            # v136 — 명시 플래그 없는 width 는 무시(저장 폭 유지). 요청 자체는 정상 처리로 답합니다.
+            $ok = $true
           }
         }
       }
@@ -6015,7 +6093,7 @@ if (-not $ok) {
     param([string]$target, [int]$widthPx = 0, [int]$heightPx = 0,
           [double]$innerCss = 0, [double]$outerCss = 0, [double]$dprIn = 0,
           [int]$topMostMode = -1, [bool]$calib = $false, [double]$tbAdjCss = 0,
-          [double]$barTopCss = -1, [double]$barHCss = 0)
+          [double]$barTopCss = -1, [double]$barHCss = 0, [bool]$widthExplicit = $false)
     # v103 — 'hud'(초슬림 한 줄 바)도 하나의 창 모드입니다.
     # v104 — 웹 슬림바 설정의 가로 폭(0 이면 기본값 — v118 기본 1100)
     # v111·v118 — 상한 900 → 1150 → 1600(웹 설정 슬라이더와 같은 값), 하한 420.
@@ -6082,7 +6160,7 @@ if (-not $ok) {
     if ($target -eq 'hud') {
       $dprUse = 0.0
       if ($dprIn -ge 0.75 -and $dprIn -le 3.0) { $dprUse = [double]$dprIn }
-      $nr = Set-HudNativeMode -widthPx $widthPx -dprIn $dprUse
+      $nr = Set-HudNativeMode -widthPx $widthPx -dprIn $dprUse -widthExplicit $widthExplicit
       if ($nr.ok) {
         return @{ ok = $true; mode = 'hud'; native = $true; x = [int]$nr.x; y = [int]$nr.y; w = [int]$nr.w; h = [int]$nr.h }
       }
@@ -8046,6 +8124,9 @@ if (-not $ok) {
     $height = 0
     # v132 — 사용자가 직접 [▬ 슬림바] 를 누른 명시적 요청(force:true)이면 전환 직후 3초 잠금도 통과합니다.
     $forceReq = $false
+    # v136 — widthExplicit(true/1) · userWidth(true/1): 사용자가 설정창에서 바 가로 폭을 직접 바꿨다는 명시.
+    #        이 플래그가 없으면 웹의 width(기본 940)는 winpos-hud.txt 의 저장 폭을 덮지 않습니다.
+    $widthExplicitReq = $false
     # v110 — 웹이 잰 화면 크기(CSS px). Edge 앱 창이 클라이언트 맨 위에 그리는 자기 타이틀바
     #   두께를 알아내는 데 씁니다(내가 화면에 보여야 하는 만큼만 남기려면 그 두께가 필요합니다).
     $innerH = 0.0
@@ -8116,6 +8197,9 @@ if (-not $ok) {
           if ([int]::TryParse([string]$fb, [ref]$fi)) { if ($fi -ne 0) { $forceReq = $true } }
         }
       }
+      # v136 — widthExplicit · userWidth 명시 플래그(설정창에서 폭을 직접 바꿈)
+      if ($null -ne $obj -and $null -ne $obj.widthExplicit) { $widthExplicitReq = Test-HudFlagTrue $obj.widthExplicit }
+      if (-not $widthExplicitReq -and $null -ne $obj -and $null -ne $obj.userWidth) { $widthExplicitReq = Test-HudFlagTrue $obj.userWidth }
     } catch { }
     if ($mode -ne 'mini' -and $mode -ne 'hud') { $mode = 'full' }
     # ── v133 — 슬림바 영구 잠금: ⚡퀵뷰·복원(↗)·설정(⚙)으로 사용자가 슬림바를 직접 빠져나간 뒤에는 ──
@@ -8152,7 +8236,7 @@ if (-not $ok) {
     $topBefore = [bool]$script:hudTopMost
     $r = Set-CalcWindowMode -target $mode -widthPx $width -heightPx $height `
       -innerCss $innerH -outerCss $outerH -dprIn $dprV -topMostMode $topMost -calib $calib -tbAdjCss $tbAdj `
-      -barTopCss $barTop -barHCss $barH
+      -barTopCss $barTop -barHCss $barH -widthExplicit $widthExplicitReq
     # v113 — [📌] 선택이 바뀌었을 때만 설정을 적어 둡니다(바꿀 때마다 디스크를 건드리지 않게).
     if ($topMost -ge 0 -and [bool]$script:hudTopMost -ne $topBefore) {
       try { Save-Pos } catch { }
@@ -8174,6 +8258,7 @@ if (-not $ok) {
           ',"chrome":' + [int]$script:hudChromePhys + ',"dpr":' + ([double]$script:hudDpr).ToString('0.###', [System.Globalization.CultureInfo]::InvariantCulture) +
           ',"native":' + $(if ($r.native) { 'true' } else { 'false' }) +
           ',"barW":' + [int]$script:hudBarBw + ',"barH":' + [int]$script:hudBarH +
+          ',"barBw":' + [int]$script:hudBarBw +
           ',"panel":' + $(if ($script:hudPanelOpen) { 'true' } else { 'false' }) +
           ',"panelKind":"' + (ConvertTo-HudJsonText ([string]$script:hudPanelKind)) + '"' +
           ',"topmost":' + $(if ($script:hudTopMost) { 'true' } else { 'false' }) + '}'
@@ -8233,6 +8318,8 @@ if (-not $ok) {
           $barRN = $script:hudBar
           Set-HudBarBounds $barRN ([int]$barRN.Left) ([int]$barRN.Top) $nwN $scN
           if ($script:hudPanelOpen) { try { Update-HudPanelBounds } catch { } }
+          # v136 — 웹 손잡이로 폭을 바꾼 것도 직접 조절한 수동 저장 폭입니다.
+          $script:hudBarManualBw = $true
           Save-HudBarPos
           $nGotW = [int]$script:hudBarBw
           $nGotWpx = [int]$barRN.Width
@@ -8480,6 +8567,14 @@ if (-not $ok) {
     $f2Now = $false
     try { $f2Now = [bool]$script:hudF2Pending } catch { $f2Now = $false }
     $script:hudF2Pending = $false
+    # v136 — barBw: 지금 실제 슬림바 논리 폭(CSS px). 슬림바가 아직 안 떠 있으면 winpos-hud.txt 저장 폭.
+    $barBwOut = [int]$script:hudBarBw
+    try {
+      if (-not $script:hudOn) {
+        $savedSt = Read-HudBarPosFile
+        if ($null -ne $savedSt -and [int]$savedSt.Bw -ge 520 -and [int]$savedSt.Bw -le 1400) { $barBwOut = [int]$savedSt.Bw }
+      }
+    } catch { $barBwOut = [int]$script:hudBarBw }
     # v129 — 네이티브 슬림바(HudBarForm) 자리·상태
     $barJson = 'null'
     if ($null -ne $script:hudBar) {
@@ -8508,7 +8603,7 @@ if (-not $ok) {
           ',"hud":' + $(if ($script:hudOn -eq $true) { 'true' } else { 'false' }) +
           ',"hudPrev":"' + $script:hudPrevMode + '","hudRgn":' + $(if ($script:hudRgnOn) { 'true' } else { 'false' }) +
           ',"hudOn":' + $(if ($script:hudOn) { 'true' } else { 'false' }) +
-          ',"barW":' + [int]$barW + ',"barH":' + [int]$barH +
+          ',"barW":' + [int]$barW + ',"barH":' + [int]$barH + ',"barBw":' + [int]$barBwOut +
           ',"hudTopCut":' + [int]$script:hudCutPhys + ',"hudWebH":' + [int]$script:HudWebPhysH +
           ',"hudChrome":' + [int]$script:hudChromePhys + ',"hudChromeSrc":"' + [string]$script:HudChromeSrc +
           '","hudDpr":' + ([double]$script:hudDpr).ToString('0.###', [System.Globalization.CultureInfo]::InvariantCulture) +
