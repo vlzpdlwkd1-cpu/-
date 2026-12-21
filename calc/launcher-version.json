@@ -1,10 +1,10 @@
 {
-  "version": 136,
-  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=136",
-  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=136",
-  "note": "런처 v136 · 웹 v2.2.82(v2282) — 승규 님 12-21 동료 제보(미니창 계산기 긴 숫자에서 숫자·기호 영역 글씨가 출렁출렁) 반영. ① 01 계산기 표시창 높이 고정 — 미니창(max-height:640px) .display 60px · .val 줄높이 58px, 큰 창(min-height:641px) .display 99px · .val 줄높이 63px · 수식 줄 23px. 긴 숫자·긴 수식·계산 결과(=)·오류 문구에서도 결과 글자만 칸에 맞게 한 번에 줄어들고 아래 키패드는 1px도 움직이지 않습니다. ② .val 의 transition:font-size .12s 제거(색 전환만 유지) — 키를 누를 때마다 0.12초 글자 크기 애니메이션이 키패드를 흔들던 원인을 없앴습니다. ③ 슬림바 인라인 계산기는 별도 컴포넌트로 원래 흔들림 없음(그대로). 런처 v136 · 단가표·계산·출력·주차 패널은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다.",
-  "sha256": "91ee6f6b21e1b8470bdab85bc5f7a7a9e0e857c9baf2f1767cca2b70f6f6312b",
-  "ps1sha256": "b8e317bed698b551bbcd34dd5ba13dd0f2ecfa59671c081d45b753d151691d06",
-  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=136",
-  "compatsha256": "91ee6f6b21e1b8470bdab85bc5f7a7a9e0e857c9baf2f1767cca2b70f6f6312b"
+  "version": 137,
+  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=137",
+  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=137",
+  "note": "런처 v137 · 웹 v2.2.83(v2283) — 12-21 현장·동료 제보 반영. ① 슬림바에서 주차 누른 직후 유심을 누르면 주차 패널만 뜨거나 패널이 사라지던 문제: 런처가 아래 패널 Edge 창을 여는 동안(Start-EdgeApp) 들어온 단추 클릭을 버리지 않고 마지막으로 누른 패널로 열도록 고쳤습니다(hudPendingPanelKind · 검색 Enter 포함). 아래 패널 단추의 열기/닫기(토글)는 런처의 hudPanelKind 가 아니라 웹이 지금 실제로 보여 주는 패널 기준으로 판정합니다(04 유용한 정보 화면에서 주차를 누르면 패널이 닫히던 문제). 웹은 패널 열기/닫기 요청을 보낸 순서대로 하나씩 보내고, 방금 보낸 패널과 다른 옛 panelKind 폴 응답은 무시합니다. 표시 직후·80ms 재그리기·0.8초 감시에서 레이어 알파가 255 가 아니면 불투명으로 복원합니다. ② 슬림바 커스텀 메뉴 [뺀 단추]와 04 유용한 정보 하위 메뉴에 05 QR 안내(🔳 QR)를 추가했습니다. 아래 패널 QR 화면에서 공식 QR 5종이 보이고 카드를 누르면 크게 보기로 열립니다. ③ 메뉴 항목 커서를 손바닥(grab) 대신 검지 손가락(pointer)으로 통일했습니다(드래그 전용 손잡이는 grab 유지). v2.2.77·v2.2.79·v2.2.81·v2.2.82 동작은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다.",
+  "sha256": "713cb159e831da8b69d37b83fdb0d5ac83d111903598974b4c4c86414441dc75",
+  "ps1sha256": "cf7c4c3913ffa793e873f7fc2b262cc2be13ca9300b4a3e8691cac934d1e6e34",
+  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=137",
+  "compatsha256": "713cb159e831da8b69d37b83fdb0d5ac83d111903598974b4c4c86414441dc75"
 }

@@ -9,8 +9,8 @@ rem    1) copy the embedded script into %TEMP% (local file copy only)
 rem    2) start it with Windows PowerShell, hidden
 rem    3) if it writes no log line, show why here and pause
 rem  A new version replaces this file by itself.
-rem  TT_LAUNCHER_VER=136
-rem  TT_COMPAT_VER=136
+rem  TT_LAUNCHER_VER=137
+rem  TT_COMPAT_VER=137
 rem ============================================================
 setlocal
 set "TT_SELF=%~f0"
@@ -18,7 +18,7 @@ set "TT_DIR=%~dp0."
 set "TT_ARG=%*"
 set "TT_PS1=%TEMP%\sangrok-calc-mini.ps1"
 set "TT_LOG=%TEMP%\sangrok-calc-mini.log"
-set "TT_VER=136"
+set "TT_VER=137"
 set "TT_PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 if not exist "%TT_PS%" set "TT_PS=powershell.exe"
 if exist "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" del "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" >nul 2>nul
@@ -777,7 +777,14 @@ trap {
 #    ④ /win/state · /win/hud-poll · /win/mode 응답에 지금 실제 폭 barBw(논리 CSS px)를 실어
 #       웹 v2.2.80(v2280)이 CFG.width·CFG.userW 를 조용히 맞출 수 있게 합니다.
 #       평문 내장형 .bat · 웹 v2.2.79(v2279) · 단가표·계산·출력은 그대로입니다.
-$script:LauncherVer = 136
+#  · v137 (12-21 동료 PC 제보 — "주차누르다가 유심누르면 주차사이트만 떠잇네?"):
+#    ① 원인 — 아래 패널용 Edge 창을 새로 띄우는 동안(Start-EdgeApp · DoEvents 로 클릭을 받음) Invoke-HudBarButton 이
+#       클릭을 그냥 버렸습니다. 주차를 누른 직후 유심을 누르면 유심 클릭이 사라져 먼저 누른 주차 패널만 떴습니다.
+#    ② 고침 — 창을 여는 동안 누른 단추는 $script:hudPendingPanelKind 에 '마지막 클릭'으로 기억하고 액션도 큐에 넣습니다.
+#       Show-HudPanel 은 Edge 창이 준비되면 기억해 둔 마지막 패널로 엽니다(검색 Enter 도 find 로 기억).
+#    ③ 웹 v2.2.83(v2283) — 아래 패널 열기/닫기 POST 를 보낸 순서대로 하나씩 보내고(늦게 도착한 주차가 유심을 덮던
+#       순서 뒤바뀜 차단), 방금 보낸 패널과 다른 옛 panelKind 폴 응답은 무시합니다. 슬림바 메뉴에 05 QR 안내 추가.
+$script:LauncherVer = 137
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -1251,6 +1258,7 @@ public class F2HostForm : Form {
   $script:hudBarRsX0 = 0
   $script:hudBarRsW0 = 780
   $script:hudPanelStarting = $false # v130 — 아래 패널용 Edge 앱 새로 띄우는 중(재진입 방지)
+  $script:hudPendingPanelKind = ''   # v137 — Edge 창을 여는 동안 누른 슬림바 단추의 패널(마지막 클릭)
   $script:hudBarLastTm = ''         # 마지막으로 그린 타이머 글자(바뀔 때만 Invalidate)
   $script:hudBarTick = $null        # 250ms 카운트다운 타이머
   $script:hudBarTb = $null          # 검색 TextBox
@@ -4534,6 +4542,8 @@ if (-not $ok) {
               $script:hudPanelRefreshTimer.Stop()
               if (-not $script:hudPanelOpen) { return }
               if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return }
+              # v137 — 12-21 영상: 04 유용한 정보 패널이 반투명하게 보임 — 레이어 알파가 255 가 아니면 불투명으로 복원
+              try { $alNow = Get-HudEdgeAlpha; if ($alNow -ge 0 -and $alNow -ne 255) { [void](Show-HudEdgeOpaque -Why ('아래 패널 재그리기 — 레이어 알파 ' + [string]$alNow + ' → 255 복원')) } } catch { }
               try { [void][W32]::InvalidateRect($script:hWnd, [IntPtr]::Zero, $true) } catch { }
               try { [void][W32]::UpdateWindow($script:hWnd) } catch { }
               try { [void][W32]::RedrawWindow($script:hWnd, [IntPtr]::Zero, [IntPtr]::Zero, ($RDW_INVALIDATE -bor $RDW_UPDATENOW -bor $RDW_ALLCHILDREN)) } catch { }
@@ -4820,13 +4830,24 @@ if (-not $ok) {
         #        (새 Edge 창의 웹이 부팅하자마자 읽어 흰 빈 창 대신 해당 패널을 엽니다)
         $script:hudPanelOpen = $true
         $script:hudPanelKind = [string]$Kind
+        $script:hudPendingPanelKind = ''
         Write-Log '슬림바 아래 패널: 계산기(Edge) 창이 없어 새 Edge 앱 창을 엽니다'
         $okL = $false
         try { $okL = [bool](Start-EdgeApp) } catch { $okL = $false }
-        if ($okL) { $launchedNow = $true }
-        else {
+        if ($okL) {
+          $launchedNow = $true
+          # v137 — Edge 창을 여는 동안(DoEvents) 슬림바에서 다른 단추를 눌렀으면 그 마지막 패널로 엽니다
+          $pendK = [string]$script:hudPendingPanelKind
+          if (-not [string]::IsNullOrEmpty($pendK) -and $pendK -ne [string]$Kind) {
+            $Kind = $pendK
+            $script:hudPanelKind = $pendK
+            Write-Log ('슬림바 아래 패널: 창을 여는 동안 누른 단추로 전환 [' + $pendK + ']')
+          }
+          $script:hudPendingPanelKind = ''
+        } else {
           $script:hudPanelOpen = $false
           $script:hudPanelKind = ''
+          $script:hudPendingPanelKind = ''
         }
       }
     }
@@ -5084,7 +5105,6 @@ if (-not $ok) {
     param([string]$id)
     if (-not $script:hudOn) { return }
     if ($null -eq $script:hudBar) { return }
-    if ($script:hudPanelStarting) { Write-Log ('슬림바 [' + [string]$id + '] — 아래 패널 Edge 창을 여는 중이라 클릭을 건너뜁니다'); return }
     $id = [string]$id
     if ([string]::IsNullOrEmpty($id)) { return }
     # v134 — qv 는 ⚡퀵뷰 미니창 + 퀵뷰 모드(그대로). 그 밖의 단추는 설정(CFG.btns)에서 온 것도 받습니다.
@@ -5098,10 +5118,24 @@ if (-not $ok) {
     $kindArg = $id
     if ($id -eq 'usimcode') { $kindArg = 'usim' }
     if (-not $isInline) { $kindArg = 'tab' }
-    if ($isInline -and $script:hudPanelOpen -and (Test-HudBtnIsActive $id)) {
-      Hide-HudPanel
-      Write-Log ('슬림바 단추 [' + $id + '] 다시 누름 → 아래 패널 숨김(토글)')
+    # v137 — 12-21 동료 제보: "주차누르다가 유심누르면 주차사이트만 떠잇네?"
+    #   Start-EdgeApp 이 아래 패널용 Edge 창을 새로 띄우는 동안(최대 몇 초 · DoEvents 로 클릭을 받음)에는
+    #   예전에 클릭을 그냥 버렸습니다 — 주차를 누른 직후 유심을 누르면 유심 클릭이 사라져 주차만 떴습니다.
+    #   이제 버리지 않고 '마지막으로 누른 단추의 패널'로 기억해 두고 액션도 큐에 넣습니다(Show-HudPanel 이 창을 연 뒤 그 패널로).
+    if ($script:hudPanelStarting) {
+      $script:hudPendingPanelKind = $kindArg
+      Add-HudAction -t 'tab' -id $id
+      Write-Log ('슬림바 [' + $id + '] — 아래 패널 Edge 창을 여는 중 · 마지막 클릭으로 기억 [' + $kindArg + '] · 액션 tab:' + $id + ' 큐')
       return
+    }
+    # v137 — 12-21 영상 제보: 아래 패널이 04 유용한 정보 탭 화면인데 [🅿 주차]를 누르면
+    #   주차 패널이 아니라 패널이 통째로 사라지던 문제 — 런처의 hudPanelKind 가 옛 값('park')으로 남아
+    #   Test-HudBtnIsActive('park') 이 참이 되어 Hide-HudPanel(토글) 로 빠졌습니다.
+    #   이제 인라인 단추는 '다시 눌러 닫기' 도 런처가 결정하지 않고, 누른 단추를 항상 웹으로 넘겨
+    #   웹(hud.js nativeInlineToggle)이 지금 실제로 보여 주는 패널(dropKind · tabPanelOn)을 보고 토글합니다.
+    #   (닫을 때는 웹이 POST /win/hud-panel {open:false} → Hide-HudPanel)
+    if ($isInline -and $script:hudPanelOpen -and (Test-HudBtnIsActive $id)) {
+      Write-Log ('슬림바 단추 [' + $id + '] — 열려 있는 패널과 같은 단추 · 웹이 보고 닫기를 결정(액션 tab:' + $id + ' 큐)')
     }
     $okP = Show-HudPanel -Kind $kindArg
     if ($okP) {
@@ -5113,10 +5147,16 @@ if (-not $ok) {
   function Invoke-HudBarSearch {
     $tb = $script:hudBarTb
     if ($null -eq $tb) { return }
-    if ($script:hudPanelStarting) { return }
     $q = ''
     try { $q = ([string]$tb.Text).Trim() } catch { $q = '' }
     if ([string]::IsNullOrEmpty($q)) { return }
+    # v137 — 패널 Edge 창을 여는 중 Enter 도 버리지 않고 마지막 패널(find)로 기억 + 액션 큐
+    if ($script:hudPanelStarting) {
+      $script:hudPendingPanelKind = 'find'
+      Add-HudAction -t 'find' -q $q
+      Write-Log ('슬림바 검색 Enter: "' + $q + '" — 아래 패널 Edge 창을 여는 중 · 기억해 두었다가 실행')
+      return
+    }
     $okS = Show-HudPanel -Kind 'find'
     if ($okS) {
       Add-HudAction -t 'find' -q $q
@@ -11588,6 +11628,11 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
             }
           }
           try {
+            if ($script:hudPanelOpen -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd)) {
+              # v137 — 아래 패널이 보임 상태인데 레이어 알파가 255 가 아니면(반투명·투명으로 남음) 불투명으로 되돌립니다
+              $alW = Get-HudEdgeAlpha
+              if ($alW -ge 0 -and $alW -ne 255) { [void](Show-HudEdgeOpaque -Why ('감시: 아래 패널 레이어 알파 ' + [string]$alW + ' → 255 복원')) }
+            }
             if ($script:hudTopMost) {
               if (-not $script:hudBar.TopMost) { $script:hudBar.TopMost = $true }
               if ($script:hudPanelOpen -and -not $script:dragOn -and $script:hWnd -ne [IntPtr]::Zero -and [W32]::IsWindow($script:hWnd) -and [W32]::IsWindowVisible($script:hWnd)) {

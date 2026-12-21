@@ -289,6 +289,15 @@
      ③ postHudSync() 는 사용자가 설정창 슬라이더·프리셋·[기본값으로] 로 폭을 직접 바꿀 때만
         width · widthExplicit:true 를 싣습니다. 부팅·재연결·[▬ 슬림바] 진입 때는 폭을 보내지 않습니다.
      ④ askLauncher('hud') — 네이티브 슬림바(nativeOn)에서는 width 를 싣지 않고 런처 저장 폭을 따릅니다. */
+/* ── v2283 · 런처 v137 — 슬림바 주차→유심 전환 · 슬림바 메뉴에 05 QR 안내
+     12-21 동료 제보: ① "주차누르다가 유심누르면 주차사이트만 떠잇네?" ② "슬림바에서 유용한정보 추가해뒀는데 qr코드 항목도 안보여"
+     ① postHudPanel — 패널 열기/닫기 POST 를 보낸 순서대로 하나씩(중간값은 마지막 것만) 보냅니다. 주차→유심을
+        잇달아 누르면 한 폴 응답에 액션 둘이 와 POST 두 개가 동시에 나가 런처에서 늦게 도착한 park 이 이겨
+        주차 패널로 되돌아가던 순서 뒤바뀜을 막습니다.
+     ② syncFromLauncher — 방금 우리가 보낸 패널(lastPanelPosted)과 다른 kind 를 말하는 폴 응답(그 전에 만들어진 것)은
+        무시합니다 — 옛 park kind 로 주차 패널이 유심 위에 다시 열리지 않게.
+     ③ 슬림바 커스텀 메뉴 BTNS 에 { id:'qr', em:'🔳', tx:'QR', name:'🔳 05 QR 안내' } 추가 · DOM_ID.qr='hbQr' · GO.qr=goTab('qr') ·
+        index.html #hbQr. 런처 v137 은 아래 패널 Edge 창을 여는 동안 누른 단추를 버리지 않고 마지막 클릭 패널로 엽니다. */
 (function(){
   var bar = document.getElementById('hudBar');
   var toggle = document.getElementById('hudToggle');
@@ -334,6 +343,8 @@
     { id: 'repair',   em: '💰',  tx: '수리비', name: '💰 02 예상수리비' },
     { id: 'sch',      em: '📅',  tx: '발송',   name: '📅 03 발송 스케줄' },
     { id: 'info',     em: 'ℹ️',  tx: '정보',   name: 'ℹ️ 04 유용한 정보' },
+    /* v2283 — 슬림바 커스텀 메뉴에 05 QR 안내가 빠져 있어 [뺀 단추]에서 고를 수 없었습니다 */
+    { id: 'qr',       em: '🔳',  tx: 'QR',   name: '🔳 05 QR 안내' },
     { id: 'park',     em: '🅿️',  tx: '주차',   name: '🅿️ 06 주차할인' },
     { id: 'usimcode', em: '📱',  tx: '유심',   name: '📱 09 유심 각인' }
   ];
@@ -346,7 +357,7 @@
   /* 단추 id — data-hb 값과 마크업 id 의 짝 (BTN_BY 는 설정을 읽기 전에 먼저 채웁니다) */
   var DOM_ID = {
     qv: 'hbQv', gs: 'hbGs', memo: 'hbMemoBtn', calc: 'hbCalc', timer: 'hbTimer',
-    repair: 'hbRepair', sch: 'hbSch', info: 'hbInfo', park: 'hbPark', usimcode: 'hbUsim'
+    repair: 'hbRepair', sch: 'hbSch', info: 'hbInfo', qr: 'hbQr', park: 'hbPark', usimcode: 'hbUsim'
   };
   (function(){ for(var bi = 0; bi < BTNS.length; bi++) BTN_BY[BTNS[bi].id] = BTNS[bi]; })();
 
@@ -1080,6 +1091,18 @@
     var title = nativeTabTitle(id);
     return openNativeTabPanel(title, function(){ nativeTabGo(id, m ? m.sub : ''); }, '', { type: 'tab', id: id, title: title });
   }
+  /* v2283 — 탭 화면 안에서 다른 화면으로 이동(예: 04 유용한 정보 → 🔳 QR 안내) — 탭 화면 머리 제목과
+     새 Edge 창 부팅 시 되살릴 기록도 그 화면으로 맞춥니다. 탭 화면이 아니면 아무 일도 하지 않습니다. */
+  function hudTabFollow(id){
+    if(!(nativeOn && isOn() && tabPanelOn)) return false;
+    id = String(id || '');
+    if(!NATIVE_TAB_MAP[id]) return false;
+    var title = nativeTabTitle(id);
+    tabPanelTitle = title;
+    try{ var tt = document.getElementById('hdTabTitle'); if(tt) tt.textContent = title; }catch(e){}
+    nativeTabSaveSpec({ type: 'tab', id: id, title: title });
+    return true;
+  }
   /* 새 Edge 창이 다시 부팅해 panelKind 'tab' 을 준 경우 — 마지막 탭 화면을 되살립니다 */
   function restoreNativeTab(){
     var spec = null;
@@ -1120,6 +1143,10 @@
     var panelOn = (j.panel === true);
     var kind = String(j.panelKind || '').toLowerCase();
     if(panelOn){
+      /* v2283 — 방금 우리가 패널을 닫아 open:false 를 보냈는데 그 응답(런처 반영 확인)을 받기 전에 만들어진
+         폴 응답이면 아직 옛 panel:true 입니다 — 방금 닫은 패널(또는 탭 화면)을 다시 열지 않게 무시합니다. */
+      if(lastPanelPosted && !lastPanelPosted.open && !lastPanelPosted.acked
+         && (Date.now() - lastPanelPosted.at) < 2000) return;
       /* v2265 — panel:true 를 받는 즉시 body.hud-panel 을 붙이고(흰 빈 창 방지) 패널을 맨 위부터 엽니다. */
       try{ document.body.classList.add('hud-panel'); }catch(e){}
       /* v2271 — 탭 패널(panelKind 'tab'): 슬림바는 그대로, 아래 패널 안 탭 화면 유지 */
@@ -1137,6 +1164,13 @@
       var wantK = nativeDropKindNorm(kind);
       var curK = nativeDropKindNorm(dropKind);
       var needOpen = (!dropOn || (!!wantK && curK !== wantK));
+      /* v2283 — 방금 우리가 다른 패널을 열어 런처에 보낸 직후의 폴 응답은 그 전의 옛 panelKind 일 수 있습니다.
+         (주차→유심을 빠르게 누를 때 늦게 도착한 park kind 로 주차 패널이 다시 덮어쓰던 문제)
+         우리가 보낸 패널과 다른 kind 를 말하면 옛 응답으로 보고 무시합니다 — 다음 폴에서 맞춰집니다. */
+      if(needOpen && lastPanelPosted && lastPanelPosted.open && (Date.now() - lastPanelPosted.at) < 1200
+         && nativeDropKindNorm(lastPanelPosted.kind) !== wantK){
+        return;
+      }
       if(needOpen){
         nativeRestoringPanel = true;
         var opened = false;
@@ -1283,13 +1317,34 @@
         .catch(function(){});
     }catch(e){}
   }
+  /* v2283 — 아래 패널 열기/닫기 요청은 한 번에 하나씩 '보낸 순서 그대로' 보냅니다.
+     · 12-21 동료 제보: "주차누르다가 유심누르면 주차사이트만 떠잇네?"
+     · 주차·유심 단추를 잇달아 누르면 한 번의 폴 응답에 액션 둘이 함께 와서 showDrop('park')→showDrop('usim') 이
+       곧바로 두 개의 POST 를 동시에 쏩니다. 런처는 받은 순서대로 kind 를 바꾸므로 늦게 도착한 'park' 이 이겨
+       주차 패널로 되돌아갈 수 있었습니다(취소 중간값은 마지막 값 하나만 남기고, 앞 요청의 응답 뒤에 보냅니다). */
+  var panelPostBusy = false, panelPostQueue = [];
   function postHudPanel(open, kind){
     if(!nativeOn || !window.fetch) return;
-    var hdr = window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' };
-    lastPanelPosted = { open: !!open, kind: String(kind || ''), at: Date.now() };
-    try{
-      fetch(PANEL_URL, { method: 'POST', headers: hdr, body: JSON.stringify({ open: !!open, kind: String(kind || '') }) }).catch(function(){});
-    }catch(e){}
+    var msg = { open: !!open, kind: String(kind || '') };
+    lastPanelPosted = { open: msg.open, kind: msg.kind, at: Date.now(), acked: false, msg: msg };
+    panelPostQueue.push(msg);
+    if(panelPostQueue.length > 1) panelPostQueue = [panelPostQueue[panelPostQueue.length - 1]];
+    if(panelPostBusy) return;
+    panelPostBusy = true;
+    (function send(){
+      if(!nativeOn){ panelPostBusy = false; panelPostQueue = []; return; }
+      var m = panelPostQueue.shift();
+      if(!m){ panelPostBusy = false; return; }
+      var hdr = window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' };
+      try{
+        fetch(PANEL_URL, { method: 'POST', headers: hdr, body: JSON.stringify(m) })
+          .then(function(res){ return (res && res.ok) ? res.json() : null; }, function(){ return null; })
+          .then(function(){
+            try{ if(lastPanelPosted && lastPanelPosted.msg === m) lastPanelPosted.acked = true; }catch(e){}
+            send();
+          }, function(){ send(); });
+      }catch(e){ send(); }
+    })();
   }
   var lastPanelPosted = null, lastSyncPosted = null;
   function nativeTimerTouch(){ nativeTimerAt = Date.now(); }
@@ -1312,17 +1367,26 @@
       if(openSearchDrop(q)) return;
     })();
   }
+  /* v2283 — 네이티브 바의 인라인 단추를 '다시' 누를 때는 같은 패널이 실제로 열려 있을 때만 닫습니다(토글).
+     · 런처의 hudPanelKind 가 옛 값으로 남아 있으면([주차]를 누르면 열리는 게 아니라 패널이 닫히던 제보)처럼
+       어깋날 때가 있어, 지금 웹이 보여 주는 패널(dropKind · tabPanelOn)을 기준으로 판정합니다. */
+  function nativeInlineToggle(wantK){
+    if(tabPanelOn) return false;                 /* 탭 화면(04 유용한 정보 등)이면 닫지 말고 그 패널로 전환 */
+    if(!dropOn || nativeDropKindNorm(dropKind) !== wantK) return false;
+    closeDrop();                                 /* postHudPanel(false) → 런처 Hide-HudPanel */
+    return true;
+  }
   function handleNativeAction(a){
     if(!a || !a.t || !isOn()) return;
     var t = String(a.t);
     if(t === 'tab'){
       var id = String(a.id || '');
-      if(id === 'qv') openQuickViewDrop();
-      else if(id === 'gs') openSearchDrop('');
-      else if(id === 'memo') openMemoDrop();
-      else if(id === 'calc') openCalcDrop();
-      else if(id === 'park') openParkDrop();
-      else if(id === 'usim' || id === 'usimcode') openUsimHomeDrop();
+      if(id === 'qv'){ if(nativeInlineToggle('qv')) return; openQuickViewDrop(); }
+      else if(id === 'gs'){ if(nativeInlineToggle('search')) return; openSearchDrop(''); }
+      else if(id === 'memo'){ if(nativeInlineToggle('memo')) return; openMemoDrop(); }
+      else if(id === 'calc'){ if(nativeInlineToggle('calc')) return; openCalcDrop(); }
+      else if(id === 'park'){ if(nativeInlineToggle('park')) return; openParkDrop(); }
+      else if(id === 'usim' || id === 'usimcode'){ if(nativeInlineToggle('usim')) return; openUsimHomeDrop(); }
       /* v2271 — 설정에서 바에 올린 커스텀 단추(수리비·발송·정보·QR·MBO·교육·타이머 …)는
          미니창으로 튀지 않고 아래 패널 안에서 그 탭 화면을 엽니다 */
       else runNativeTab(id);
@@ -2008,6 +2072,7 @@
     repair:   function(){ goTab('repair'); },
     sch:      function(){ goTab('sch'); },
     info:     function(){ goTab('info'); },
+    qr:       function(){ goTab('qr'); },     /* v2283 — 05 QR 안내 */
     park:     function(){ openParkDrop(); },
     usimcode: function(){ goTab('usimcode'); }
   };
@@ -4607,6 +4672,8 @@
     /* v2271 — 아래 패널의 탭 화면(통합검색 결과 · 커스텀 단추) · 커스텀 메뉴 폭 검사(확인·검증용) */
     tabPanel: function(){ return { on: !!tabPanelOn, title: tabPanelTitle, q: tabPanelQ, saved: tabPanelSaved };
     },
+    /* v2283 — 아래 패널 탭 화면 안에서 다른 화면으로 옮겨 갔을 때(예: 04 유용한 정보 → 🔳 QR 안내) 머리 제목·복원 기록을 그 화면으로 */
+    tabFollow: function(id){ return hudTabFollow(id); },
     runNativeTab: runNativeTab,
     tabBack: nativeTabBack,
     tabClose: nativeTabClose,
