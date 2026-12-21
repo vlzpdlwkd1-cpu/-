@@ -2378,6 +2378,7 @@
   function closeDrop(ask){
     if(!dropOn) return false;
     dropOn = false;
+    if(PK.elTick){ clearTimeout(PK.elTick); PK.elTick = 0; }   /* v2281 — 주차 경과 시간 갱신 멈춤 */
     document.body.classList.remove('hud-open');
     paintPaneActive();
     try{ if(drop) drop.classList.remove('hd-calc-on'); }catch(e){}   /* v2254 — 계산기 키보드 입력 끄기 */
@@ -2859,7 +2860,17 @@
        실패·오류 때는 검색창·차량 카드를 모두 그대로 두어 바로 다시 시도할 수 있습니다.
      · 로그인·설정을 아직 안 했으면 06 탭으로 가는 단추만 보여 줍니다(아이디·비밀번호는 여기서 받지 않음).
      · 알림이·토큰 등 실제 처리는 js/parking.js 가 그대로 합니다(window.__parkQuick). */
-  var PK = { st: null, plate: '', sel: {}, cnt: {}, poll: 0, msg: '', kind: '', busy: false, wait: 0 };
+  var PK = { st: null, plate: '', sel: {}, cnt: {}, poll: 0, msg: '', kind: '', busy: false, wait: 0, elTick: 0 };
+  /* v2281 — 경과 시간('1시간 10분 경과')이 카드에 머무는 동안 저절로 늘어나게 30초마다 다시 그립니다 */
+  function pkElapsedTick(){
+    if(PK.elTick){ clearTimeout(PK.elTick); PK.elTick = 0; }
+    if(!dropOn || dropKind !== 'park') return;
+    PK.elTick = setTimeout(function(){
+      PK.elTick = 0;
+      if(!dropOn || dropKind !== 'park' || PK.busy) return;
+      repaintPark();
+    }, 30000);
+  }
   /* v2279 — 패널을 새로 열 때 비우는 것은 검색창(PK.plate)뿐입니다.
      v2277 의 api.reset() 은 차량 카드·적용 내역까지 지워 버려 더 이상 부르지 않습니다. */
   function pkClearInputs(){
@@ -2932,10 +2943,27 @@
           if(String(hist[hi].state) !== 'CANCEL') applied = true;
           if(la && String(hist[hi].name) === String(la.name) && String(hist[hi].time) === String(la.at)) laShown = true;
         }
+        /* v2281 — 미니창(06 주차할인) 카드처럼 차종·입차 시각·경과 시간·입차 사진을 보여 줍니다.
+           · 오른쪽 위: '1시간 10분 경과' (v2281 이전 모사 상태처럼 elapsed 없이 dur 만 있으면 dur + ' 경과')
+           · 아래 줄: 입차 사진(있으면) · '입차 2026.12.21 (월) 09:23' · '차종 …'(데이터에 있을 때만)
+           · 값이 없는 항목은 빈 값·NaN 없이 줄째 조용히 생략 */
+        var elTx = String(v.elapsed || (v.dur ? (v.dur + ' 경과') : '') || '');
+        var inTx = String(v.inText || '');
+        var ctTx = String(v.carType || '');
+        var imgTx = String(v.img || '');
         h += '<div class="hd-pk-v' + (applied ? ' done' : '') + '">' +
           '<div class="hd-pk-vh"><b>' + esc(v.plate) + '</b><span class="hd-pk-tag">' + esc(v.type) + '</span>' +
           (applied ? '<span class="hd-pk-done">✓ 적용 완료</span>' : '') +
-          '<span class="hd-pk-time">입차 ' + esc(v.inText) + ' · ' + esc(v.dur) + '</span></div>';
+          (elTx ? '<span class="hd-pk-time">' + esc(elTx) + '</span>' : '') + '</div>';
+        if(inTx || ctTx || imgTx){
+          h += '<div class="hd-pk-meta">' +
+            (imgTx ? '<img class="hd-pk-img" src="' + esc(imgTx) + '" alt="입차 사진" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
+            ((inTx || ctTx) ? '<div class="hd-pk-minfo">' +
+              (inTx ? '<span class="hd-pk-in">입차 <b>' + esc(inTx) + '</b></span>' : '') +
+              (ctTx ? '<span class="hd-pk-ct">차종 <b>' + esc(ctTx) + '</b></span>' : '') +
+            '</div>' : '') +
+          '</div>';
+        }
         if(!ds.length){
           h += '<div class="hd-tip">할인 상품을 불러오지 못했습니다 — 06 탭의 [다시 불러오기]를 눌러 주세요.</div>';
         } else {
@@ -2978,6 +3006,7 @@
     }
     if(!msg) h += '<div class="hd-foot"><span class="hd-more">실제 매장 할인권이 차감됩니다 · Esc 로 닫기</span></div>';
     dropBody.innerHTML = h;
+    pkElapsedTick();       /* v2281 — 경과 시간 30초마다 갱신 */
     return true;
   }
   function openParkDrop(){

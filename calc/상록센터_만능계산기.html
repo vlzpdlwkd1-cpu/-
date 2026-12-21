@@ -7171,7 +7171,15 @@ body.hud-on.hud-open .huddrop{
 .huddrop .hd-pk-vh b{font-size:12px;font-weight:900;color:var(--ink);letter-spacing:-.03em}
 .huddrop .hd-pk-tag{font-size:9px;font-weight:900;color:var(--accent);background:#EAF1FF;
   border-radius:5px;padding:1px 5px;white-space:nowrap}
-.huddrop .hd-pk-time{margin-left:auto;font-size:9.4px;font-weight:800;color:var(--ink-faint);white-space:nowrap}
+.huddrop .hd-pk-time{margin-left:auto;font-size:10.4px;font-weight:900;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* v2281 — 슬림바 주차 카드 둘째 줄: 입차 사진 썸네일 · 입차 시각 · 차종(데이터에 있을 때만) */
+.huddrop .hd-pk-meta{display:flex;align-items:center;gap:7px;min-width:0}
+.huddrop .hd-pk-img{flex:none;display:block;width:54px;max-height:41px;object-fit:cover;border-radius:6px;
+  border:1px solid #DCE7FA;background:#EFF3FA}
+.huddrop .hd-pk-minfo{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-width:0;
+  font-size:10.2px;font-weight:800;color:var(--ink-dim);line-height:1.3}
+.huddrop .hd-pk-minfo b{font-size:10.6px;font-weight:900;color:var(--ink);letter-spacing:-.02em}
+.huddrop .hd-pk-in,.huddrop .hd-pk-ct{white-space:nowrap}
 .huddrop .hd-pk-items{display:flex;gap:4px;flex-wrap:wrap}
 .huddrop .hd-pk-chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:7px;
   border:1px solid #DCE7FA;background:#FFFFFF;color:var(--ink);cursor:pointer;
@@ -11576,7 +11584,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2280';
+  var VER = 'v2281';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -15425,7 +15433,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2280</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2281</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -15617,7 +15625,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2280';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2281';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -15628,13 +15636,13 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.80 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.81 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '📏 <b>슬림바 오른쪽 끝 손잡이로 줄인 폭(예: 788px)이 [▬ 슬림바]로 돌아오거나 재부팅·재동기화할 때 940px 로 다시 커지던 문제를 고쳤습니다</b> — 런처 v136 이 winpos-hud.txt 에 저장된 수동 폭을 우선합니다',
-    '⚙️ <b>설정창에서 바 가로 폭을 직접 바꿀 때만</b> 런처에 폭 변경을 보내고, 그 밖에는 지금 실제 폭(barBw)을 웹이 조용히 따라갑니다',
-    '🧰 <b>런처 v136</b> — /win/state · /win/hud-poll · /win/mode 응답에 현재 바 폭(barBw) 추가 · 손으로 조절한 폭(manualBw)을 기억',
-    '🏷️ 웹 v2.2.80(v2280) — 단가표·계산·출력·주차 패널은 v2.2.79 그대로입니다'
+    '🅿️ <b>슬림바 주차 패널 차량 카드에 입차 후 얼마나 지났는지(예: 1시간 10분 경과)가 크게 보이고, 30초마다 저절로 갱신됩니다</b>',
+    '🚗 <b>미니창(06 주차할인) 카드처럼 입차 사진 썸네일 · 입차 시각(2026.12.21 (월) 09:23) · 차종을 함께 보여 줍니다</b> — 차종은 주차 콘솔 응답에 있을 때만 나오고 없으면 생략합니다',
+    '🛠️ 입차 시각이 비어 있어도 NaN분·1970년 같은 깨진 글자가 나오지 않게 했고, 정기권 차량 배지를 정확히 표시합니다',
+    '🏷️ 웹 v2.2.81(v2281) — 런처는 v136 그대로 · 검색창만 비우고 차량 카드·✓ 적용 완료를 남기는 동작도 그대로입니다'
   ];
 
   (function fillNew(){
@@ -22641,6 +22649,7 @@ var qrcode = function() {
   function closeDrop(ask){
     if(!dropOn) return false;
     dropOn = false;
+    if(PK.elTick){ clearTimeout(PK.elTick); PK.elTick = 0; }   /* v2281 — 주차 경과 시간 갱신 멈춤 */
     document.body.classList.remove('hud-open');
     paintPaneActive();
     try{ if(drop) drop.classList.remove('hd-calc-on'); }catch(e){}   /* v2254 — 계산기 키보드 입력 끄기 */
@@ -23122,7 +23131,17 @@ var qrcode = function() {
        실패·오류 때는 검색창·차량 카드를 모두 그대로 두어 바로 다시 시도할 수 있습니다.
      · 로그인·설정을 아직 안 했으면 06 탭으로 가는 단추만 보여 줍니다(아이디·비밀번호는 여기서 받지 않음).
      · 알림이·토큰 등 실제 처리는 js/parking.js 가 그대로 합니다(window.__parkQuick). */
-  var PK = { st: null, plate: '', sel: {}, cnt: {}, poll: 0, msg: '', kind: '', busy: false, wait: 0 };
+  var PK = { st: null, plate: '', sel: {}, cnt: {}, poll: 0, msg: '', kind: '', busy: false, wait: 0, elTick: 0 };
+  /* v2281 — 경과 시간('1시간 10분 경과')이 카드에 머무는 동안 저절로 늘어나게 30초마다 다시 그립니다 */
+  function pkElapsedTick(){
+    if(PK.elTick){ clearTimeout(PK.elTick); PK.elTick = 0; }
+    if(!dropOn || dropKind !== 'park') return;
+    PK.elTick = setTimeout(function(){
+      PK.elTick = 0;
+      if(!dropOn || dropKind !== 'park' || PK.busy) return;
+      repaintPark();
+    }, 30000);
+  }
   /* v2279 — 패널을 새로 열 때 비우는 것은 검색창(PK.plate)뿐입니다.
      v2277 의 api.reset() 은 차량 카드·적용 내역까지 지워 버려 더 이상 부르지 않습니다. */
   function pkClearInputs(){
@@ -23195,10 +23214,27 @@ var qrcode = function() {
           if(String(hist[hi].state) !== 'CANCEL') applied = true;
           if(la && String(hist[hi].name) === String(la.name) && String(hist[hi].time) === String(la.at)) laShown = true;
         }
+        /* v2281 — 미니창(06 주차할인) 카드처럼 차종·입차 시각·경과 시간·입차 사진을 보여 줍니다.
+           · 오른쪽 위: '1시간 10분 경과' (v2281 이전 모사 상태처럼 elapsed 없이 dur 만 있으면 dur + ' 경과')
+           · 아래 줄: 입차 사진(있으면) · '입차 2026.12.21 (월) 09:23' · '차종 …'(데이터에 있을 때만)
+           · 값이 없는 항목은 빈 값·NaN 없이 줄째 조용히 생략 */
+        var elTx = String(v.elapsed || (v.dur ? (v.dur + ' 경과') : '') || '');
+        var inTx = String(v.inText || '');
+        var ctTx = String(v.carType || '');
+        var imgTx = String(v.img || '');
         h += '<div class="hd-pk-v' + (applied ? ' done' : '') + '">' +
           '<div class="hd-pk-vh"><b>' + esc(v.plate) + '</b><span class="hd-pk-tag">' + esc(v.type) + '</span>' +
           (applied ? '<span class="hd-pk-done">✓ 적용 완료</span>' : '') +
-          '<span class="hd-pk-time">입차 ' + esc(v.inText) + ' · ' + esc(v.dur) + '</span></div>';
+          (elTx ? '<span class="hd-pk-time">' + esc(elTx) + '</span>' : '') + '</div>';
+        if(inTx || ctTx || imgTx){
+          h += '<div class="hd-pk-meta">' +
+            (imgTx ? '<img class="hd-pk-img" src="' + esc(imgTx) + '" alt="입차 사진" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
+            ((inTx || ctTx) ? '<div class="hd-pk-minfo">' +
+              (inTx ? '<span class="hd-pk-in">입차 <b>' + esc(inTx) + '</b></span>' : '') +
+              (ctTx ? '<span class="hd-pk-ct">차종 <b>' + esc(ctTx) + '</b></span>' : '') +
+            '</div>' : '') +
+          '</div>';
+        }
         if(!ds.length){
           h += '<div class="hd-tip">할인 상품을 불러오지 못했습니다 — 06 탭의 [다시 불러오기]를 눌러 주세요.</div>';
         } else {
@@ -23241,6 +23277,7 @@ var qrcode = function() {
     }
     if(!msg) h += '<div class="hd-foot"><span class="hd-more">실제 매장 할인권이 차감됩니다 · Esc 로 닫기</span></div>';
     dropBody.innerHTML = h;
+    pkElapsedTick();       /* v2281 — 경과 시간 30초마다 갱신 */
     return true;
   }
   function openParkDrop(){
@@ -31068,7 +31105,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2280';
+  var PING_VER = 'v2281';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -35834,16 +35871,58 @@ window.VisitPing = (function(){
   }
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   var WD = ['일','월','화','수','목','금','토'];
+  /* v2281 — 시각 값이 없거나 이상하면 0 으로 돌려줍니다(숫자 ms · 숫자 문자열 · 날짜 문자열 모두 허용).
+     전에는 입차 시각이 비면 durText 가 'NaN분' · fmtTime 이 1970년 을 찍어 화면이 깨졌습니다. */
+  function toMs(v){
+    if(v === null || v === undefined || v === '') return 0;
+    if(typeof v === 'number') return (isFinite(v) && v > 0) ? v : 0;
+    var s = String(v).trim();
+    if(!s) return 0;
+    if(/^\d+$/.test(s)){ var n = Number(s); return (isFinite(n) && n > 0) ? n : 0; }
+    var t = new Date(s).getTime();
+    return (isFinite(t) && t > 0) ? t : 0;
+  }
   function fmtTime(ms){
-    var d = new Date(Number(ms));
+    var t = toMs(ms);
+    if(!t) return '-';
+    var d = new Date(t);
     if(isNaN(d.getTime())) return '-';
     return d.getFullYear() + '.' + pad(d.getMonth()+1) + '.' + pad(d.getDate()) + ' (' + WD[d.getDay()] + ') ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
   }
   function durText(ms){
-    var m = Math.max(0, Math.floor((Date.now() - Number(ms)) / 60000));
+    var t = toMs(ms);
+    if(!t) return '';
+    var m = Math.max(0, Math.floor((Date.now() - t) / 60000));
     var h = Math.floor(m / 60);
     m = m % 60;
     return (h > 0 ? h + '시간 ' : '') + m + '분';
+  }
+  /* v2281 — 차종(차량 모델) — 주차 콘솔 차량 조회 응답에 차종·모델 계열 필드가 오면 그대로 보여 줍니다.
+     지금까지 확인된 응답과 MHP 콘솔 0.26.51 번들에는 차종 필드가 없고 inCarType 은
+     입차유형(GENERAL/PERIOD)뿐이라, 없으면 빈 값으로 두어 화면에서 조용히 생략합니다. */
+  var PK_CAR_KEYS = ['carTypeName','carModelName','vehicleModelName','carModel','vehicleModel',
+                     'carKindName','carKind','modelName','carType','vehicleType','carName'];
+  function carTypeOf(v){
+    if(!v) return '';
+    var inT = String(v.inCarType || '').toUpperCase();
+    for(var i = 0; i < PK_CAR_KEYS.length; i++){
+      var x = v[PK_CAR_KEYS[i]];
+      if(x && typeof x === 'object') x = x.name || x.label || x.code || '';
+      x = String(x == null ? '' : x).trim();
+      if(!x) continue;
+      var u = x.toUpperCase();
+      if(u === inT || u === 'GENERAL' || u === 'PERIOD' || u === 'SEASON' || u === 'NONE') continue;
+      return x;
+    }
+    return '';
+  }
+  /* v2281 — 입차유형 배지 글자. GENERAL → '입차중'(기존), SEASON/PERIOD → '정기권'.
+     MHP 콘솔은 GENERAL/PERIOD 를 일반 차량 · 정기권 차량으로 부릅니다. */
+  function inTypeLabel(v){
+    var t = String((v && v.inCarType) || '').toUpperCase();
+    if(!t || t === 'GENERAL' || t === 'NONE') return '입차중';
+    if(t === 'SEASON' || t === 'PERIOD') return '정기권';
+    return String(v.inCarType);
   }
   function jwtExp(tk){
     try{
@@ -36141,7 +36220,10 @@ window.VisitPing = (function(){
       var id = v._id || v.id || ('v' + idx);
       var plate = v.plateNumber || v.plate || v.vehicleNumber || '-';
       var img = v.inImageUri || v.imageUri || v.inImageUrl || '';
-      var tag = (v.inCarType && v.inCarType !== 'GENERAL') ? '<span class="pk-tag">' + esc(v.inCarType === 'SEASON' ? '정기권' : v.inCarType) + '</span>' : '<span class="pk-tag gray">입차중</span>';
+      var isGen = !v.inCarType || v.inCarType === 'GENERAL' || v.inCarType === 'NONE';
+      var tag = '<span class="pk-tag' + (isGen ? ' gray' : '') + '">' + esc(inTypeLabel(v)) + '</span>';
+      var inMs = toMs(v.inTime);
+      var ct = carTypeOf(v);
       var oneOpen = (S.vehicles.length === 1);
       html += '<div class="pk-v' + (oneOpen ? ' open' : '') + '" data-id="' + esc(id) + '">' +
         '<div class="pk-vh"><span class="pk-plate">' + esc(plate) + '</span>' + tag +
@@ -36149,8 +36231,9 @@ window.VisitPing = (function(){
         '<div class="pk-vbody">' +
           (img ? '<img class="pk-img" src="' + esc(img) + '" alt="입차 사진" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
           '<div class="pk-vmeta">' +
-            '<div>입차 <b>' + fmtTime(v.inTime) + '</b></div>' +
-            '<div>주차 <b>' + durText(v.inTime) + '</b></div>' +
+            (inMs ? '<div>입차 <b>' + fmtTime(inMs) + '</b></div>' : '') +
+            (inMs ? '<div>주차 <b>' + durText(inMs) + '</b></div>' : '') +
+            (ct ? '<div>차종 <b>' + esc(ct) + '</b></div>' : '') +
           '</div>' +
         '</div>' +
         '<div class="pk-dl" data-dl="' + esc(id) + '">' + discountBoxHtml(id) + '</div>' +
@@ -36525,10 +36608,16 @@ window.VisitPing = (function(){
   function pkVehicles(){
     return (S.vehicles || []).map(function(v){
       var id = String(v._id || v.id || '');
-      var t = (v.inCarType && v.inCarType !== 'GENERAL')
-        ? (v.inCarType === 'SEASON' ? '정기권' : String(v.inCarType)) : '입차중';
+      var inMs = toMs(v.inTime);
+      var dur = inMs ? durText(inMs) : '';
+      var img = String(v.inImageUri || v.imageUri || v.inImageUrl || '');
+      /* v2281 — 차종(carType) · 경과 시간(elapsed '1시간 10분 경과') · 입차 시각(inText) · 입차 사진(img)을
+         슬림바 주차 패널 카드가 미니창(06 주차할인)과 같은 내용으로 그릴 수 있게 넘깁니다.
+         값이 없으면 빈 문자열 · 0 으로 두어 hud.js 가 조용히 생략합니다. */
       return { id: id, plate: String(v.plateNumber || v.plate || v.vehicleNumber || '-'),
-               inTime: Number(v.inTime) || 0, inText: fmtTime(v.inTime), dur: durText(v.inTime), type: t };
+               inTime: inMs, inText: inMs ? fmtTime(inMs) : '',
+               dur: dur, elapsed: dur ? (dur + ' 경과') : '',
+               type: inTypeLabel(v), carType: carTypeOf(v), img: img };
     });
   }
   function pkDiscounts(){
