@@ -6872,7 +6872,8 @@ body.hud-on .hudbar.hb-narrow #hbDl,body.hud-on .hudbar.hb-narrow #hbSepA{displa
 .hudbar .hb-find-in::-webkit-search-cancel-button{display:none}
 /* 드래그(타이틀바가 없는 슬림바 창을 옮기는 길) */
 body.hud-on .hudbar{cursor:grab}
-body.hud-on .hudbar .hb-b,body.hud-on .hudbar .hb-find-in{cursor:pointer}
+body.hud-on .hudbar .hb-b{cursor:pointer}
+body.hud-on .hudbar .hb-find-in{cursor:text}
 body.hud-on .hudbar .hb-find{cursor:grab}
 body.hud-on .hudbar.hb-drag,body.hud-on .hudbar.hb-drag .hb-find{cursor:grabbing}
 /* v2234 — 바 폭이 좁으면(설정 520~680px·브라우저) 이름표를 접어 아이콘만 남깁니다.
@@ -11593,7 +11594,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2283';
+  var VER = 'v2284';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -15446,7 +15447,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2283</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2284</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -15638,7 +15639,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2283';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2284';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -15649,12 +15650,12 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.83 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.84 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🅿️→📱 <b>슬림바에서 주차를 누른 직후 유심을 눌러도 유심 패널이 바로 열립니다</b> — 패널을 여는 동안 누른 단추를 버리지 않고 마지막으로 누른 단추의 패널로 열도록 고쳤습니다',
-    '🔳 <b>슬림바 커스텀 메뉴에 05 QR 안내가 추가됐습니다</b> — [⚙ 설정] → [뺀 단추] 목록에서 골라 바에 올리면 아래 패널에서 QR 화면이 바로 열립니다',
-    '🏷️ 웹 v2.2.83(v2283) · 런처 v137 — 주차·계산·단가·출력은 그대로입니다'
+    '▬ <b>슬림바로 바꾸는 게 한 번에 안 되던 오류를 고쳤습니다</b> — [지금 적용]·새로고침·업데이트 재시작 뒤 첫 클릭이 mini 창으로 빠지거나 새로 열린 화면이 슬림바를 몰랐던 문제 · 첫 클릭에 바로 슬림바로 들어갑니다',
+    '🖱️ <b>슬림바 위에서도 마우스 커서가 영역을 알려 줍니다</b> — 단추·아이콘은 검지 손가락 · 오른쪽 끝 손잡이는 ↔ · 검색창은 글자 입력(I) 커서',
+    '🏷️ 웹 v2.2.84(v2284) · 런처 v138 — 주차·계산·단가·출력은 그대로입니다'
   ];
 
   (function fillNew(){
@@ -21525,6 +21526,7 @@ var qrcode = function() {
       .then(function(j){
         nativePollBusy = false;
         if(!j || !j.ok || !nativeOn) return;
+        if(typeof j.hud === 'boolean') LAUNCH.hud = j.hud;   /* v2284 — 런처가 지금 슬림바인지 늘 최신으로(업데이트 재시작 감지) */
         adoptLauncherBw(j);   /* v2280 — barBw 로 실제 바 폭 동기화 */
         var acts = (j.acts && j.acts.length) ? j.acts : [];
         for(var i = 0; i < acts.length; i++){
@@ -21938,7 +21940,9 @@ var qrcode = function() {
     if(window.console && console.warn){
       console.warn('[hud] 런처 슬림바 상태(hud:false) 감지 — hud 요청을 다시 보냅니다(업데이트 재시작 재동기화)');
     }
-    hudSyncP = askLauncher('hud', dropOn ? dropH : H_BAR, true).then(function(j){
+    /* v2284 — 웹은 슬림바(on)인데 런처가 hudOn 을 잃었을 때(업데이트 재시작)는 사용자가 이미 슬림바 안에 있으므로
+       force:true 로 복원합니다 — 전환 직후 3초 잠금·영구 잠금(autoHudBlocked)에 막혀 첫 클릭을 기다리던 일을 없앱니다. */
+    hudSyncP = askLauncher('hud', dropOn ? dropH : H_BAR, true, undefined, true).then(function(j){
       hudSyncP = null;
       if(j && j.ok && j.native === true){ enableNative(j); }
       if(j && j.ok && window.console && console.info){
@@ -22220,6 +22224,7 @@ var qrcode = function() {
             try{ autoLauncherUpdate('boot'); }catch(e){}
             return;                       /* 구버전 런처 — 절대 화면을 줄이지 않습니다 */
           }
+          readHudResume();                /* v2284 — 부팅 슬림바로 들어가므로 [지금 적용] 복귀 표식은 지웁니다 */
           enter();                        /* 방금 확인한 정상 런처 — 캐시로 바로 진입 */
           return;
         }
@@ -22238,15 +22243,39 @@ var qrcode = function() {
   /* v2264 — 패널용 Edge 창이 새로 부팅했을 때: '처음부터 슬림바로 시작' 설정과 무관하게
      런처 /win/state 가 native:true · hud:true · panel:true 를 주면 바로 네이티브 패널 모드로 들어갑니다.
      (런처가 아래 패널을 열려고 새 Edge 창을 띄웠는데 웹이 일반 화면으로 뜨는 것을 막습니다.) */
+  /* v2284 — [지금 적용]/새로고침으로 페이지가 새로 열리기 직전, 슬림바였다면 그 표식을 남겨 둡니다
+     (sessionStorage 'sangrokHudResumeAfterReload': 'native' | 'web'). 새 페이지가 읽고 지웁니다. */
+  var HUD_RESUME_KEY = 'sangrokHudResumeAfterReload';
+  function readHudResume(){
+    var v = '';
+    try{ v = String(sessionStorage.getItem(HUD_RESUME_KEY) || ''); }catch(e){ v = ''; }
+    try{ sessionStorage.removeItem(HUD_RESUME_KEY); }catch(e){}
+    return v;
+  }
   function bootPanelSync(){
     if(!window.fetch || isOn()) return;
     probeLauncher(true).then(function(L){
-      if(!L || !L.ok || isOn()) return;
+      if(isOn()) return;
+      var resume = readHudResume();
+      if(!L || !L.ok){
+        /* v2284 — 브라우저 슬림바(런처 없음)였는데 새로 열었으면 다시 슬림바로 */
+        if(resume === 'web') enter(false, true);
+        return;
+      }
       /* v2265 — 런처가 ⚡퀵뷰 → 미니창 + 퀵뷰 모드로 띄운 새 창이면 현장 퀵 뷰 패널을 바로 엽니다. */
       if(L.qv === true){ L.qv = false; openMiniQuickViewFromLauncher(); return; }
-      if(L.native === true && L.hud === true && L.panel === true){
-        enter(true);
+      /* v2284 — 승규 님 12-21 "슬림바변경이 한번에 안되는 오류":
+         예전에는 panel:true(아래 패널용 Edge 창)일 때만 슬림바에 붙었습니다. 그래서 [지금 적용]·새로고침·런처
+         업데이트 재시작으로 페이지가 새로 열리면, 런처에는 슬림바(HudBarForm)가 그대로 떠 있는데도 새 페이지는
+         그걸 모른 채(on=false) 따로 놀았습니다 → 새 페이지는 native:true · hud:true 면 panel 과 무관하게 슬림바에
+         바로 다시 붙습니다(force 로 요청해 전환 잠금·영구 잠금도 함께 풉니다). */
+      if(L.native === true && L.hud === true){
+        if(L.hudPrev === 'mini' || L.hudPrev === 'full') prevMode = L.hudPrev;
+        enter(true, true);
+        return;
       }
+      /* v2284 — 직전에 슬림바였는데 런처가 슬림바를 잃었으면(업데이트 직후 등) 첫 클릭을 기다리지 않고 바로 복귀 */
+      if(resume){ enter(false, true); return; }
     });
   }
 
@@ -23860,7 +23889,7 @@ var qrcode = function() {
     modal.hidden = true;
     var back = backToHud;
     backToHud = false;
-    if(back && !on){ tempOn = false; document.body.classList.remove('hud-temp'); enter(); }
+    if(back && !on){ tempOn = false; document.body.classList.remove('hud-temp'); enter(true, true); }
   }
   /* v2247 — 슬림바 모드를 즉시 벗깁니다(설정 모달이 .shell 숨김 규칙에 가려지지 않게) */
   function forceHudOff(){
@@ -24127,10 +24156,31 @@ var qrcode = function() {
     }
   }, true);
 
+  var toggleBusy = false;   /* v2284 — [▬ 슬림바] 클릭 시 런처 상태 확인 중복 방지 */
   toggle.addEventListener('click', function(e){
     e.preventDefault();
     /* v2266 — 사용자가 직접 누른 [▬ 슬림바] — 전환 직후 3초 잠금도 force:true 로 통과합니다. */
-    if(on || tempOn) exit(); else enter(false, true);
+    if(!(on || tempOn)){ enter(false, true); return; }
+    /* v2284 — 승규 님 12-21 "슬림바변경이 한번에 안되는 오류" (로그: [지금 적용]/업데이트 재시작 뒤 첫 클릭이
+       exit() → POST /win/mode {mode:'mini'} 로 빠져 mini 창만 다시 놓였습니다):
+       · 로컬(on·tempOn)이 슬림바라 해도 런처가 지금 슬림바가 아니면(업데이트 재시작·페이지 새로 열림 등으로
+         상태가 어긋남) exit 가 아니라 '슬림바로 들어가기(force)'를 합니다 — 첫 클릭에 바로 슬림바.
+       · 로컬 상태만 믿지 않고 /win/state 로 런처 상태를 한 번 새로 확인한 뒤 결정합니다. */
+    if(toggleBusy) return;
+    toggleBusy = true;
+    probeLauncher(true).then(function(L){
+      toggleBusy = false;
+      if(L && L.ok && L.hud === false){
+        /* 런처는 슬림바가 아닙니다 — 낡은 로컬 상태를 벗기고 첫 클릭으로 바로 슬림바로 들어갑니다 */
+        try{ cancelHudWork(); }catch(err){}
+        try{ forceHudOff(); }catch(err){}
+        on = false; tempOn = false; entering = false;
+        prevMode = isMiniNow() ? 'mini' : 'full';
+        enter(false, true);
+        return;
+      }
+      exit();
+    });
   });
 
   /* ══════════ v2254 — 🧮 인라인 계산기 키보드 입력 ══════════
@@ -24362,6 +24412,7 @@ var qrcode = function() {
                        hud: (typeof j.hud === 'boolean') ? j.hud : null,
                        native: (j.native === true), panel: (j.panel === true),
                        panelKind: String(j.panelKind || ''),
+                       hudPrev: String(j.hudPrev || ''),
                        barBw: (typeof j.barBw === 'number') ? j.barBw : 0,
                        qv: (j.quickview === true) };
             /* v2280 — 슬림바 실제 폭(barBw)을 웹 설정에 맞춥니다 — 손으로 줄인 폭이 다음 진입에서도 유지되게 */
@@ -31199,7 +31250,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2283';
+  var PING_VER = 'v2284';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }

@@ -1242,6 +1242,7 @@
       .then(function(j){
         nativePollBusy = false;
         if(!j || !j.ok || !nativeOn) return;
+        if(typeof j.hud === 'boolean') LAUNCH.hud = j.hud;   /* v2284 — 런처가 지금 슬림바인지 늘 최신으로(업데이트 재시작 감지) */
         adoptLauncherBw(j);   /* v2280 — barBw 로 실제 바 폭 동기화 */
         var acts = (j.acts && j.acts.length) ? j.acts : [];
         for(var i = 0; i < acts.length; i++){
@@ -1655,7 +1656,9 @@
     if(window.console && console.warn){
       console.warn('[hud] 런처 슬림바 상태(hud:false) 감지 — hud 요청을 다시 보냅니다(업데이트 재시작 재동기화)');
     }
-    hudSyncP = askLauncher('hud', dropOn ? dropH : H_BAR, true).then(function(j){
+    /* v2284 — 웹은 슬림바(on)인데 런처가 hudOn 을 잃었을 때(업데이트 재시작)는 사용자가 이미 슬림바 안에 있으므로
+       force:true 로 복원합니다 — 전환 직후 3초 잠금·영구 잠금(autoHudBlocked)에 막혀 첫 클릭을 기다리던 일을 없앱니다. */
+    hudSyncP = askLauncher('hud', dropOn ? dropH : H_BAR, true, undefined, true).then(function(j){
       hudSyncP = null;
       if(j && j.ok && j.native === true){ enableNative(j); }
       if(j && j.ok && window.console && console.info){
@@ -1937,6 +1940,7 @@
             try{ autoLauncherUpdate('boot'); }catch(e){}
             return;                       /* 구버전 런처 — 절대 화면을 줄이지 않습니다 */
           }
+          readHudResume();                /* v2284 — 부팅 슬림바로 들어가므로 [지금 적용] 복귀 표식은 지웁니다 */
           enter();                        /* 방금 확인한 정상 런처 — 캐시로 바로 진입 */
           return;
         }
@@ -1955,15 +1959,39 @@
   /* v2264 — 패널용 Edge 창이 새로 부팅했을 때: '처음부터 슬림바로 시작' 설정과 무관하게
      런처 /win/state 가 native:true · hud:true · panel:true 를 주면 바로 네이티브 패널 모드로 들어갑니다.
      (런처가 아래 패널을 열려고 새 Edge 창을 띄웠는데 웹이 일반 화면으로 뜨는 것을 막습니다.) */
+  /* v2284 — [지금 적용]/새로고침으로 페이지가 새로 열리기 직전, 슬림바였다면 그 표식을 남겨 둡니다
+     (sessionStorage 'sangrokHudResumeAfterReload': 'native' | 'web'). 새 페이지가 읽고 지웁니다. */
+  var HUD_RESUME_KEY = 'sangrokHudResumeAfterReload';
+  function readHudResume(){
+    var v = '';
+    try{ v = String(sessionStorage.getItem(HUD_RESUME_KEY) || ''); }catch(e){ v = ''; }
+    try{ sessionStorage.removeItem(HUD_RESUME_KEY); }catch(e){}
+    return v;
+  }
   function bootPanelSync(){
     if(!window.fetch || isOn()) return;
     probeLauncher(true).then(function(L){
-      if(!L || !L.ok || isOn()) return;
+      if(isOn()) return;
+      var resume = readHudResume();
+      if(!L || !L.ok){
+        /* v2284 — 브라우저 슬림바(런처 없음)였는데 새로 열었으면 다시 슬림바로 */
+        if(resume === 'web') enter(false, true);
+        return;
+      }
       /* v2265 — 런처가 ⚡퀵뷰 → 미니창 + 퀵뷰 모드로 띄운 새 창이면 현장 퀵 뷰 패널을 바로 엽니다. */
       if(L.qv === true){ L.qv = false; openMiniQuickViewFromLauncher(); return; }
-      if(L.native === true && L.hud === true && L.panel === true){
-        enter(true);
+      /* v2284 — 승규 님 12-21 "슬림바변경이 한번에 안되는 오류":
+         예전에는 panel:true(아래 패널용 Edge 창)일 때만 슬림바에 붙었습니다. 그래서 [지금 적용]·새로고침·런처
+         업데이트 재시작으로 페이지가 새로 열리면, 런처에는 슬림바(HudBarForm)가 그대로 떠 있는데도 새 페이지는
+         그걸 모른 채(on=false) 따로 놀았습니다 → 새 페이지는 native:true · hud:true 면 panel 과 무관하게 슬림바에
+         바로 다시 붙습니다(force 로 요청해 전환 잠금·영구 잠금도 함께 풉니다). */
+      if(L.native === true && L.hud === true){
+        if(L.hudPrev === 'mini' || L.hudPrev === 'full') prevMode = L.hudPrev;
+        enter(true, true);
+        return;
       }
+      /* v2284 — 직전에 슬림바였는데 런처가 슬림바를 잃었으면(업데이트 직후 등) 첫 클릭을 기다리지 않고 바로 복귀 */
+      if(resume){ enter(false, true); return; }
     });
   }
 
@@ -3577,7 +3605,7 @@
     modal.hidden = true;
     var back = backToHud;
     backToHud = false;
-    if(back && !on){ tempOn = false; document.body.classList.remove('hud-temp'); enter(); }
+    if(back && !on){ tempOn = false; document.body.classList.remove('hud-temp'); enter(true, true); }
   }
   /* v2247 — 슬림바 모드를 즉시 벗깁니다(설정 모달이 .shell 숨김 규칙에 가려지지 않게) */
   function forceHudOff(){
@@ -3844,10 +3872,31 @@
     }
   }, true);
 
+  var toggleBusy = false;   /* v2284 — [▬ 슬림바] 클릭 시 런처 상태 확인 중복 방지 */
   toggle.addEventListener('click', function(e){
     e.preventDefault();
     /* v2266 — 사용자가 직접 누른 [▬ 슬림바] — 전환 직후 3초 잠금도 force:true 로 통과합니다. */
-    if(on || tempOn) exit(); else enter(false, true);
+    if(!(on || tempOn)){ enter(false, true); return; }
+    /* v2284 — 승규 님 12-21 "슬림바변경이 한번에 안되는 오류" (로그: [지금 적용]/업데이트 재시작 뒤 첫 클릭이
+       exit() → POST /win/mode {mode:'mini'} 로 빠져 mini 창만 다시 놓였습니다):
+       · 로컬(on·tempOn)이 슬림바라 해도 런처가 지금 슬림바가 아니면(업데이트 재시작·페이지 새로 열림 등으로
+         상태가 어긋남) exit 가 아니라 '슬림바로 들어가기(force)'를 합니다 — 첫 클릭에 바로 슬림바.
+       · 로컬 상태만 믿지 않고 /win/state 로 런처 상태를 한 번 새로 확인한 뒤 결정합니다. */
+    if(toggleBusy) return;
+    toggleBusy = true;
+    probeLauncher(true).then(function(L){
+      toggleBusy = false;
+      if(L && L.ok && L.hud === false){
+        /* 런처는 슬림바가 아닙니다 — 낡은 로컬 상태를 벗기고 첫 클릭으로 바로 슬림바로 들어갑니다 */
+        try{ cancelHudWork(); }catch(err){}
+        try{ forceHudOff(); }catch(err){}
+        on = false; tempOn = false; entering = false;
+        prevMode = isMiniNow() ? 'mini' : 'full';
+        enter(false, true);
+        return;
+      }
+      exit();
+    });
   });
 
   /* ══════════ v2254 — 🧮 인라인 계산기 키보드 입력 ══════════
@@ -4079,6 +4128,7 @@
                        hud: (typeof j.hud === 'boolean') ? j.hud : null,
                        native: (j.native === true), panel: (j.panel === true),
                        panelKind: String(j.panelKind || ''),
+                       hudPrev: String(j.hudPrev || ''),
                        barBw: (typeof j.barBw === 'number') ? j.barBw : 0,
                        qv: (j.quickview === true) };
             /* v2280 — 슬림바 실제 폭(barBw)을 웹 설정에 맞춥니다 — 손으로 줄인 폭이 다음 진입에서도 유지되게 */
