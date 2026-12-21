@@ -1,4 +1,21 @@
 /* 똑똑수첩 — 오프라인 캐시 */
+/* 2026-12-21 — v2.2.84(v2284) · 런처 v138: 슬림바 전환이 첫 클릭에 안 되던 오류 수정 · 네이티브 슬림바 마우스 커서.
+   · 제보(승규 님 12-21 16:01 v137 로그 사진): "슬림바변경이 한번에 안되는 오류가 있음".
+   · 로그 — [16:00:59] 창 모드 전환 → mini (요청 전 /win/state 확인 없음 = 웹이 로컬 on 상태로 exit() → leaveBar → /win/mode mini)
+     → [16:01:00] /win/state 확인(enter) → 사용자가 [▬ 슬림바] force:true → 네이티브 슬림바 표시.
+     첫 클릭은 mini 로 빠지고 두 번째 클릭에서야 슬림바로 들어갔습니다. 직전 [지금 적용] 배너(index.html applyNow)가
+     슬림바 중에 exit() 로 mini 로 내린 뒤 600ms 뒤 페이지를 새로 열었고, 새로 열린 페이지는 /win/state 의 panel:true 일 때만
+     슬림바에 붙어(native:true·hud:true·panel:false 는 무시) 따로 놀았습니다.
+   · 고침 — 웹 hud.js: ① [▬ 슬림바] 클릭은 로컬 on/tempOn 만 믿지 않고 /win/state 로 런처 상태를 확인해, 런처가 슬림바가
+     아니면(hud:false) exit 대신 첫 클릭에 바로 enter(force) → 슬림바. ② bootPanelSync 는 native:true·hud:true 면 panel 과
+     무관하게 슬림바에 다시 붙음(enter(true,true)) · 직전 슬림바였다는 resume 표식(sessionStorage)도 읽음.
+     ③ 업데이트 재시작 재동기화(syncLauncherHud)는 force:true · hud-poll 응답의 hud 로 LAUNCH.hud 를 늘 최신으로.
+     ④ [⚙] 설정 닫고 돌아오기(closeCfg)는 enter(true,true) — 영구 잠금(__hudUserLeft)에 막히지 않게.
+     ⑤ index.html applyNow: 네이티브 슬림바 중이면 슬림바를 내리지 않고 바로 새로 엶(새 페이지가 다시 붙음).
+     ⑥ css/app.css: 슬림바 검색 입력칸(.hb-find-in) 커서 pointer → text.
+   · 런처 v138(mini.ps1): Get-HudBarCursor — 오른쪽 끝 손잡이 ↔(SizeWE) · 단추·아이콘 검지 손가락(Hand) · 검색창 IBeam ·
+     빈 배경 기본(Default) 커서를 MouseMove·MouseUp 마다 적용.
+   · 기존 v2.2.77·v2.2.79·v2.2.81·v2.2.82·v2.2.83 동작(주차→유심 전환·05 QR 안내·합산 등)은 그대로입니다. */
 /* 2026-12-21 — v2.2.83(v2283) · 런처 v137: 슬림바 주차→유심 전환 버그 · 슬림바 메뉴에 05 QR 안내 추가.
    · 12-21 동료 제보 2건: "주차누르다가 유심누르면 주차사이트만 떠잇네?" · "슬림바에서 유용한정보 추가해뒀는데 qr코드 항목도 안보여".
    · 원인 — ① 런처 v136 이 아래 패널 Edge 창을 새로 띄우는 동안(Start-EdgeApp · DoEvents) 들어온 슬림바 단추 클릭을
@@ -140,7 +157,7 @@
      용량 칩이 공간이 부족하면 다음 줄로 내려가게 했습니다(넓을 때는 오른쪽 끝에 그대로).
    · .qva-l1 b 의 overflow-wrap:anywhere 를 break-word 로 바꿔 글자가 1~2자씩 잘리지 않게 했습니다.
    · 화면·기능·금액은 v2.2.28 그대로입니다 */
-const CACHE = 'sangrok-calc-v2283';
+const CACHE = 'sangrok-calc-v2284';
 /* v133 — 화면 코드를 역할별 모듈로 나눴습니다. 아래 CORE 가 하나라도 빠지면
    오프라인에서 그 화면만 비어 보입니다. index.html 의 <link>/<script> 순서와 같습니다. */
 const CORE = [

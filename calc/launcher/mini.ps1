@@ -718,7 +718,13 @@ trap {
 #       Show-HudPanel 은 Edge 창이 준비되면 기억해 둔 마지막 패널로 엽니다(검색 Enter 도 find 로 기억).
 #    ③ 웹 v2.2.83(v2283) — 아래 패널 열기/닫기 POST 를 보낸 순서대로 하나씩 보내고(늦게 도착한 주차가 유심을 덮던
 #       순서 뒤바뀜 차단), 방금 보낸 패널과 다른 옛 panelKind 폴 응답은 무시합니다. 슬림바 메뉴에 05 QR 안내 추가.
-$script:LauncherVer = 137
+#  · v138 (승규 님 12-21 — "슬림바상태에서도 마우스커서 적용해" · "슬림바변경이 한번에 안되는 오류가 있음"):
+#    ① 네이티브 슬림바 마우스 커서 — Get-HudBarCursor: 오른쪽 끝 크기 조절 손잡이(grip) = ↔ SizeWE · 클릭 단추/아이콘 =
+#       검지 손가락(Hand) · 검색창 = IBeam · 빈 배경(끌기 영역) = 기본. MouseMove·MouseUp 마다 적용합니다.
+#    ② 웹 v2.2.84(v2284) — [지금 적용]/새로고침·런처 업데이트 재시작 뒤 페이지가 새로 열리면 /win/state 의
+#       native:true · hud:true 를 보고 슬림바에 스스로 다시 붙고(bootPanelSync), [▬ 슬림바] 첫 클릭은 런처 상태를
+#       확인해 로컬 상태가 낡았으면 곧바로 슬림바로 들어갑니다. 평문 내장형 .bat · 단가표·계산·출력은 그대로입니다.
+$script:LauncherVer = 138
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -3486,6 +3492,21 @@ if (-not $ok) {
     return 'drag'
   }
 
+  # v138 — 슬림바 위 마우스 커서를 영역에 맞춰 돌려줍니다(승규 님 "슬림바상태에서도 마우스커서 적용해").
+  #   · 오른쪽 끝 크기 조절 손잡이(grip) → ↔ SizeWE
+  #   · 클릭할 수 있는 단추·아이콘(단추 목록 · 타이머 칩 tm1·tm2 · pin · gear · restore · min · hide) → 검지 손가락(Hand)
+  #   · 검색창(searchbox) → IBeam (실제 입력은 그 위의 투명 TextBox 가 맡고, placeholder 라벨도 IBeam)
+  #   · 그 밖의 빈 배경(끌기 영역) → 기본 커서(Default)
+  function Get-HudBarCursor {
+    param([int]$x, [int]$y)
+    $h = 'drag'
+    try { $h = [string](Get-HudBarHit $x $y) } catch { $h = 'drag' }
+    if ($h -eq 'grip') { return [System.Windows.Forms.Cursors]::SizeWE }
+    if ($h -eq 'searchbox') { return [System.Windows.Forms.Cursors]::IBeam }
+    if ($h -eq 'drag') { return [System.Windows.Forms.Cursors]::Default }
+    return [System.Windows.Forms.Cursors]::Hand
+  }
+
   # 둥근 상자 하나(채우기·테두리)
   function Draw-HudBox {
     param($g, $r, $fillColor, $lineColor, [double]$rad = 4)
@@ -4279,8 +4300,9 @@ if (-not $ok) {
             return
           }
           # v135 — 오른쪽 끝 손잡이(grip) 위에서는 좌우 조절 커서(↔ SizeWE)로 바뀌게 합니다.
+          # v138 — 단추·아이콘 위에서는 검지 손가락(Hand) · 검색창은 IBeam · 빈 배경(끌기)은 기본 커서.
           $wantCur = [System.Windows.Forms.Cursors]::Default
-          try { if ((Get-HudBarHit $e.X $e.Y) -eq 'grip') { $wantCur = [System.Windows.Forms.Cursors]::SizeWE } } catch { }
+          try { $wantCur = Get-HudBarCursor $e.X $e.Y } catch { }
           try { if (-not [object]::ReferenceEquals($s.Cursor, $wantCur)) { $s.Cursor = $wantCur } } catch { }
         } catch { }
       })
@@ -4294,9 +4316,9 @@ if (-not $ok) {
             $script:hudBarResize = $false
             try { $s.Capture = $false } catch { }
             # v135 — 손을 뗀 자리에 맞춰 커서를 되돌립니다(손잡이 위면 ↔ 그대로).
+            # v138 — 단추·아이콘 위면 검지 손가락 · 검색창은 IBeam · 빈 배경은 기본 커서.
             try {
-              if ((Get-HudBarHit $e.X $e.Y) -eq 'grip') { $s.Cursor = [System.Windows.Forms.Cursors]::SizeWE }
-              else { $s.Cursor = [System.Windows.Forms.Cursors]::Default }
+              $s.Cursor = Get-HudBarCursor $e.X $e.Y
             } catch { }
             # v136 — 손잡이로 폭을 직접 조절했으면 수동 저장 폭(manualBw=1)으로 기억합니다.
             if ($wasRs) { $script:hudBarManualBw = $true }
