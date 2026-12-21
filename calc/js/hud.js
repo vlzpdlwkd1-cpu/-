@@ -2800,19 +2800,37 @@
        ① 4자리 차량번호 → 입차 중인 차량 ② 할인 상품(남은 매수) ③ 매수 ④ [할인 적용]
      · v2277 (승규 님 12-21 `그냥 한번누르면 적용하게 해주고 전에입력되었던 건은 등록완료하면 안나오게해줘`):
        [할인 적용]은 **한 번 누르면 바로** 적용됩니다(예전의 '정말 적용' 두 번 누르기 없음).
-       등록(적용)이 성공하면 차량번호·차량·할인 선택·매수를 비우고, 패널을 새로 열 때도 이전 입력이
-       비어 있게 초기화합니다(실패·오류 때는 다시 칠 필요 없게 그대로 둡니다).
+     · v2279 (승규 님 12-21 `밑에 그래도 차번호 나오고 등록된거 유지되는게 나을듯. 내가말한건 저 검색창에
+       전에 등록한 차번호가 계속 떠잇음`): 비우는 것은 **검색창(PK.plate) 한 곳**뿐입니다.
+       적용을 마치거나 패널을 새로 열어도 검색창은 빈값으로 시작하고, 아래쪽 입차 차량 카드·
+       '✓ 적용 완료' 표시·할인권 적용 내역·성공 안내는 parking.js 의 S.vehicles·S.lastApply·S.history
+       그대로 남아 계속 보입니다(새 차량번호를 조회하면 새 차량 결과로 바뀝니다).
+       실패·오류 때는 검색창·차량 카드를 모두 그대로 두어 바로 다시 시도할 수 있습니다.
      · 로그인·설정을 아직 안 했으면 06 탭으로 가는 단추만 보여 줍니다(아이디·비밀번호는 여기서 받지 않음).
      · 알림이·토큰 등 실제 처리는 js/parking.js 가 그대로 합니다(window.__parkQuick). */
   var PK = { st: null, plate: '', sel: {}, cnt: {}, poll: 0, msg: '', kind: '', busy: false, wait: 0 };
-  /* v2277 — 패널을 새로 열거나 등록을 마쳤을 때 이전 입력값을 비웁니다(06 탭 입력칸·조회 결과도 함께) */
+  /* v2279 — 패널을 새로 열 때 비우는 것은 검색창(PK.plate)뿐입니다.
+     v2277 의 api.reset() 은 차량 카드·적용 내역까지 지워 버려 더 이상 부르지 않습니다. */
   function pkClearInputs(){
     PK.plate = ''; PK.sel = {}; PK.cnt = {}; PK.busy = false;
-    var api = pkApi();
-    if(api && typeof api.reset === 'function'){ try{ api.reset(); }catch(e){} }
   }
 
   function pkApi(){ return window.__parkQuick || null; }
+  /* v2279 — 뒤늦게 도착한 상태(할인 재조회·적용 내역)로 다시 그릴 때, 사용자가 검색창에
+     다음 차량번호를 치고 있으면 초점과 커서를 그대로 돌려줍니다 */
+  function repaintPark(){
+    if(!dropOn || dropKind !== 'park') return;
+    var ae = document.activeElement;
+    var inIn = !!(ae && ae.id === 'hdPkPlate' && dropBody && dropBody.contains(ae));
+    var pos = inIn ? String(ae.value || '').length : 0;
+    renderPark();
+    if(inIn){
+      try{
+        var el = byId('hdPkPlate');
+        if(el){ el.focus(); try{ el.setSelectionRange(pos, pos); }catch(e){} }
+      }catch(e){}
+    }
+  }
   function pkRefresh(){ try{ PK.st = pkApi() ? pkApi().state() : null; }catch(e){ PK.st = null; } return PK.st; }
   function pkPlate(){ return String(PK.plate || '').replace(/\D/g, '').slice(0, 4); }
   function renderPark(){
@@ -2855,8 +2873,17 @@
         var v = vs[vi], vid = String(v.id);
         if(!PK.sel[vid] && ds.length) PK.sel[vid] = String(ds[0].id);
         if(!PK.cnt[vid]) PK.cnt[vid] = 1;
-        h += '<div class="hd-pk-v">' +
+        /* v2279 — 이 차량의 적용 완료 표시·적용 내역(방금 적용한 S.lastApply 포함)을 카드에 남깁니다 */
+        var hist = (S.history && S.history[vid]) ? S.history[vid] : [];
+        var la = (S.lastApply && String(S.lastApply.vid) === vid) ? S.lastApply : null;
+        var laShown = false, applied = !!la, hi;
+        for(hi = 0; hi < hist.length; hi++){
+          if(String(hist[hi].state) !== 'CANCEL') applied = true;
+          if(la && String(hist[hi].name) === String(la.name) && String(hist[hi].time) === String(la.at)) laShown = true;
+        }
+        h += '<div class="hd-pk-v' + (applied ? ' done' : '') + '">' +
           '<div class="hd-pk-vh"><b>' + esc(v.plate) + '</b><span class="hd-pk-tag">' + esc(v.type) + '</span>' +
+          (applied ? '<span class="hd-pk-done">✓ 적용 완료</span>' : '') +
           '<span class="hd-pk-time">입차 ' + esc(v.inText) + ' · ' + esc(v.dur) + '</span></div>';
         if(!ds.length){
           h += '<div class="hd-tip">할인 상품을 불러오지 못했습니다 — 06 탭의 [다시 불러오기]를 눌러 주세요.</div>';
@@ -2878,6 +2905,23 @@
             (PK.busy ? '적용 중…' : '할인 적용') + '</button>' +
             '<span class="hd-more">' + (PK.busy ? '처리 중…' : 'Esc 닫기') + '</span></div>';
         }
+        if(la || hist.length){
+          h += '<div class="hd-pk-hist">';
+          if(la && !laShown){
+            h += '<div class="hd-pk-hrow"><span class="hd-pk-st done">적용 완료</span>' +
+                 '<span class="hd-pk-hn">' + esc(la.name) + (la.unit ? '(' + esc(la.unit) + ')' : '') +
+                 ' ×' + esc(String(la.count || 1)) + '</span>' +
+                 '<span class="hd-pk-ht">' + esc(la.at) + '</span></div>';
+          }
+          for(hi = 0; hi < hist.length && hi < 3; hi++){
+            var hr = hist[hi], stc = String(hr.state || '');
+            var stl = stc === 'FINISH' ? '사용완료' : (stc === 'WAIT' ? '미사용' : (stc === 'CANCEL' ? '적용 취소' : (stc || '적용')));
+            h += '<div class="hd-pk-hrow"><span class="hd-pk-st ' + esc(stc) + '">' + esc(stl) + '</span>' +
+                 '<span class="hd-pk-hn">' + esc(hr.name) + ' ×' + esc(String(hr.count || 1)) + '</span>' +
+                 '<span class="hd-pk-ht">' + esc(hr.time) + '</span></div>';
+          }
+          h += '</div>';
+        }
         h += '</div>';
       }
     }
@@ -2888,7 +2932,7 @@
   function openParkDrop(){
     if(!isOn()) return false;
     PK.msg = ''; PK.kind = '';
-    /* v2277 — 새로 열 때 이전에 등록(적용)했던 차량번호·차량이 미리 채워져 있지 않게 초기화 */
+    /* v2279 — 새로 열 때 검색창(PK.plate)만 비웁니다 — 아래 차량 카드·적용 내역은 그대로 남습니다 */
     pkClearInputs();
     renderPark();
     showDrop('park');
@@ -2934,17 +2978,25 @@
     PK.msg = '적용 중…'; PK.kind = '';
     renderPark();
     api.apply(vid, itemId, PK.cnt[vid] || 1, '').then(function(x){
-      /* v2277 — 등록(적용) 성공: 차량번호·차량·할인 선택·매수를 비워 이전 입력이 남지 않게 합니다 */
-      PK.plate = ''; PK.sel = {}; PK.cnt = {}; PK.busy = false;
-      if(typeof api.reset === 'function'){ try{ api.reset(); }catch(e){} }
+      /* v2277 — 한 번 누름 → 바로 적용(위).
+         v2279 — 성공하면 **검색창(PK.plate)만** 비웁니다. 아래 차량 카드·적용 완료 내역·성공 안내는
+         parking.js 의 S.vehicles·S.lastApply·S.history 에 그대로 남아 계속 보입니다.
+         06 탭의 검색창(#pkPlate)도 clearPlate() 로 비우되 차량 목록·적용 내역은 유지됩니다. */
+      PK.plate = ''; PK.cnt = {}; PK.busy = false;
+      if(typeof api.clearPlate === 'function'){ try{ api.clearPlate(); }catch(e){} }
       /* 남은 매수·크레딧을 다시 읽어 옵니다 */
       try{
         var op = api.open();
-        if(op && op.then) op.then(function(){ if(dropOn && dropKind === 'park') renderPark(); }, function(){});
+        if(op && op.then) op.then(function(){ repaintPark(); }, function(){});
       }catch(e){}
       if(!dropOn || dropKind !== 'park') return;
       PK.msg = (x && x.msg) || '할인권을 적용했습니다.'; PK.kind = 'ok';
       renderPark();
+      /* 비워진 검색창에 바로 다음 차량번호를 칠 수 있게 초점을 줍니다 */
+      setTimeout(function(){
+        if(!dropOn || dropKind !== 'park') return;
+        try{ var el = byId('hdPkPlate'); if(el) el.focus(); }catch(e){}
+      }, 30);
     }).catch(function(e){
       /* 실패·오류 때는 입력을 지우지 않습니다 — 다시 치지 않고 그대로 다시 시도 */
       PK.busy = false;
@@ -3179,6 +3231,8 @@
       if(!t) return;
       if(t.id === 'hdPkPlate' && e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); pkSearch(); }
     });
+    /* v2279 — parking.js 가 적용 내역(loadHistory)을 받아 오면 슬림바 주차 패널을 다시 그립니다 */
+    window.addEventListener('parkquick:state', function(){ repaintPark(); });
   }
 
   (function initBtns(){

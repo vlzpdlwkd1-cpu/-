@@ -40,7 +40,8 @@
     id:'', pw:'', save:true, at:'', rt:'', exp:0,
     siteId:'', storeId:'', storeName:'', account:'',
     discounts:[], vehicles:[], history:{}, raw:'', raws:null, discountErr:'', bridge:null, booted:false, busy:false,
-    msg:'', msgKind:''   /* v2254 — 슬림바 인라인 주차 패널이 읽어 가는 마지막 안내 */
+    msg:'', msgKind:'',   /* v2254 — 슬림바 인라인 주차 패널이 읽어 가는 마지막 안내 */
+    lastApply:null       /* v2279 — 방금 적용한 할인(슬림바 패널에 '적용 완료' 로 남겨 둡니다) */
   };
 
   function $(id){ return document.getElementById(id); }
@@ -587,7 +588,12 @@
           showRaw({ step:'useList', status:r.status, inId:vid, raw:r.data });
         }
         renderHistory(vid);
+        pkNotify();      /* v2279 — 슬림바 패널이 적용 내역을 다시 그리게 알립니다 */
       }).catch(function(){});
+  }
+  /* v2279 — 슬림바 인라인 주차 패널(hud.js)이 다시 그리도록 알리는 신호 */
+  function pkNotify(){
+    try{ if(typeof CustomEvent === 'function') window.dispatchEvent(new CustomEvent('parkquick:state')); }catch(e){}
   }
 
   /* ── 조회 ─────────────────────────────────────────────────── */
@@ -700,6 +706,10 @@
         if(!ok) throw new Error(errText(r));
         var msg = L.name + (L.unit ? '(' + L.unit + ')' : '') + ' ' + count + '매를 적용했습니다.';
         say(msg, 'ok', true);
+        /* v2279 — 마지막 적용 기록을 남겨 슬림바 패널 차량 카드에 '적용 완료' 로 계속 보여 줍니다 */
+        S.lastApply = { vid: String(vid), plate: String(v.plateNumber || v.plate || v.vehicleNumber || ''),
+                        name: L.name, unit: L.unit || '', count: count, at: Date.now(), msg: msg };
+        pkNotify();
         loadHistory(v);
         loadCredit();
         return { ok: true, msg: msg, name: L.name, count: count };
@@ -770,7 +780,7 @@
     var tk = S.at;
     var done = function(){
       S.at = ''; S.rt = ''; S.exp = 0;
-      S.siteId = ''; S.storeId = ''; S.storeName = ''; S.discounts = []; S.vehicles = []; S.history = {};
+      S.siteId = ''; S.storeId = ''; S.storeName = ''; S.discounts = []; S.vehicles = []; S.history = {}; S.lastApply = null;
       persist();
       if(!S.save) { /* 저장하지 않기로 했으면 지금 지웁니다 */ }
       try{ localStorage.removeItem(SK); }catch(e){}
@@ -885,12 +895,35 @@
     var tx = el ? String(el.textContent || '') : '';
     return tx.trim();
   }
+  function pkHM(ms){
+    var d = new Date(Number(ms));
+    if(isNaN(d.getTime())) return '';
+    return pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  /* v2279 — 차량별 적용 내역(06 탭의 적용 내역과 같은 S.history)을 슬림바 패널에 넘깁니다 */
+  function pkHistory(){
+    var out = {};
+    Object.keys(S.history || {}).forEach(function(k){
+      out[k] = (S.history[k] || []).map(function(r){
+        return { state: String(r.discountUseState || ''), name: String(r.discountItemName || '할인'),
+                 count: Number(r.applyCount || 1), time: pkHM(r.applyTime) };
+      });
+    });
+    return out;
+  }
+  function pkLastApply(){
+    var a = S.lastApply;
+    if(!a) return null;
+    return { vid: String(a.vid), plate: String(a.plate || ''), name: String(a.name || '할인'),
+             unit: String(a.unit || ''), count: Number(a.count || 1), at: pkHM(a.at), text: String(a.msg || '') };
+  }
   window.__parkQuick = {
     state: function(){
       return { config: !!parkCfg(), booted: !!S.booted, login: !!(S.at || S.rt),
                saved: !!S.id, store: S.storeName || '', account: S.account || '',
                bridge: !!S.bridge, busy: !!S.busy, lastQuery: !!S.lastQuery,
                vehicles: pkVehicles(), discounts: pkDiscounts(),
+               history: pkHistory(), lastApply: pkLastApply(),
                msg: String(S.msg || ''), kind: String(S.msgKind || ''), credit: pkCredit() };
     },
     open: function(){
@@ -902,13 +935,12 @@
       if(!S.at && !S.rt) return Promise.resolve(false);
       return loadDiscounts().catch(function(){}).then(function(){ return true; });
     },
-    /* v2277 — 슬림바에서 등록(적용)을 마쳤거나 주차 패널을 새로 열 때: 이전 차량번호·조회 결과·안내를
-       비워 다시 열어도 전에 입력한 차량이 미리 채워져 있지 않게 합니다(06 탭 입력칸·목록도 함께).
-       실패·오류 때는 부르지 않아 다시 치지 않아도 되게 합니다. */
-    reset: function(){
-      S.vehicles = []; S.history = {}; S.lastQuery = false; S.msg = ''; S.msgKind = '';
+    /* v2279 — 슬림바에서 할인 적용을 마치면 검색창(06 탭 #pkPlate 입력칸)만 비웁니다.
+       v2277 의 reset() 은 입차 차량(S.vehicles)·적용 내역(S.history)·안내(S.msg)까지 지워
+       아래쪽 차량 카드가 사라졌으므로, 이제 검색창만 비우고 아래 등록 결과는 그대로 둡니다.
+       슬림바 패널의 검색창(PK.plate)은 hud.js 가 따로 비웁니다. 실패·오류 때는 부르지 않습니다. */
+    clearPlate: function(){
       var el = $('pkPlate'); if(el) el.value = '';
-      try{ renderList(); }catch(e){}
       return true;
     },
     search: function(plate){

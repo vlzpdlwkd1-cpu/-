@@ -7177,6 +7177,20 @@ body.hud-on.hud-open .huddrop{
 .huddrop .hd-pk-qty button{width:19px;height:22px;border:0;background:transparent;cursor:pointer;
   font:inherit;font-size:12px;font-weight:900;color:var(--accent)}
 .huddrop .hd-pk-qty b{min-width:16px;text-align:center;font-size:10.4px;font-weight:900;font-variant-numeric:tabular-nums}
+/* v2279 — 적용 완료 표시·적용 내역(슬림바 주차 패널 카드 안에 남김) */
+.huddrop .hd-pk-v.done{border-color:#BFE3CD;background:#F7FDF9}
+.huddrop .hd-pk-done{font-size:8.8px;font-weight:900;color:#1B7A46;background:#E6F6EC;
+  border-radius:5px;padding:1px 5px;white-space:nowrap}
+.huddrop .hd-pk-hist{display:flex;flex-direction:column;gap:2px;padding-top:3px;border-top:1px dashed #DCE7FA}
+.huddrop .hd-pk-hrow{display:flex;align-items:center;gap:5px;font-size:9.4px;font-weight:800;
+  color:var(--ink-dim);white-space:nowrap;overflow:hidden}
+.huddrop .hd-pk-st{flex:none;font-size:8.6px;font-weight:900;border-radius:4px;padding:0 4px;
+  background:#EEF2F8;color:var(--ink-dim)}
+.huddrop .hd-pk-st.done,.huddrop .hd-pk-st.FINISH{background:#E6F6EC;color:#1B7A46}
+.huddrop .hd-pk-st.WAIT{background:#FFF4E0;color:#8A5A12}
+.huddrop .hd-pk-st.CANCEL{background:#F6E9E6;color:#B4472E}
+.huddrop .hd-pk-hn{overflow:hidden;text-overflow:ellipsis}
+.huddrop .hd-pk-ht{margin-left:auto;flex:none;color:var(--ink-faint);font-variant-numeric:tabular-nums}
 .huddrop .hd-b.hd-danger{background:linear-gradient(180deg,#E0705A,#C0503F);color:#fff;
   border-color:rgba(192,80,63,.6);box-shadow:0 3px 9px -7px rgba(192,80,63,.9)}
 
