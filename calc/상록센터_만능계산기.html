@@ -470,7 +470,9 @@
   .val{
     margin-top:6px;font-size:52px;line-height:1.1;font-weight:600;letter-spacing:-.02em;
     font-variant-numeric:tabular-nums;white-space:nowrap;overflow-x:auto;scrollbar-width:none;
-    transition:font-size .12s ease;color:var(--ink);
+    /* v2282 — font-size 는 transition 하지 않습니다. 긴 숫자로 줄일 때 0.12s 애니메이션이 걸리면
+       그 동안 줄 높이가 매 프레임 바뀌어 아래 키패드가 출렁입니다(제보 12-21). 색 변화만 부드럽게. */
+    transition:color .12s ease;color:var(--ink);
   }
   .val::-webkit-scrollbar{display:none}
   .val.preview{color:rgba(24,34,52,.58)}
@@ -4726,8 +4728,11 @@
     #page-calc .icon-btn svg{width:16px;height:16px}
     #page-calc .expr{order:0;flex:1 1 auto;min-width:0;min-height:0;height:20px;margin:0 4px;
       font-size:13px;line-height:20px;text-align:right;overflow:hidden}
-    #page-calc .display{min-height:0;padding:0 6px 2px}
-    #page-calc .val{font-size:54px;line-height:1.06;margin-top:0}
+    /* v2282 — 표시창 높이를 고정합니다. 예전에는 .val 높이가 font-size × line-height 라
+       긴 숫자에서 글자를 줄이면(54→43→…) 표시창이 59→33px 로 줄어 키패드가 위로 밀려 올라갔습니다(출렁).
+       display 60px(= val 58 + 아래 여백 2) 를 못 박아 숫자 길이·글자 크기·오류 문구와 무관하게 고정. */
+    #page-calc .display{min-height:0;height:60px;padding:0 6px 2px;overflow:hidden}
+    #page-calc .val{font-size:54px;height:58px;line-height:58px;margin-top:0}
     #page-calc .pad{gap:6px}
     #page-calc .k{font-size:30px;border-radius:20px}
     #page-calc .k.op{font-size:31px}
@@ -4737,9 +4742,10 @@
 
   /* ── 큰 창(높이 641 이상) — 배치는 그대로, 크기만 한 단계 위로 ── */
   @media (min-height:641px){
-    #page-calc .display{min-height:99px}
-    #page-calc .expr{font-size:17px}
-    #page-calc .val{font-size:58px;line-height:1.08}
+    /* v2282 — 큰 창도 표시창·수식 줄 높이를 고정 (글자 크기 축소·수식 유무와 무관하게 0px 변화) */
+    #page-calc .display{min-height:99px;height:99px;overflow:hidden}
+    #page-calc .expr{font-size:17px;height:23px;line-height:23px;min-height:0}
+    #page-calc .val{font-size:58px;height:63px;line-height:63px}
     #page-calc .k{font-size:28px;border-radius:22px}
     #page-calc .k.op{font-size:30px}
     #page-calc .k.fn,#page-calc .k.soft{font-size:19px}
@@ -11584,7 +11590,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2281';
+  var VER = 'v2282';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -15433,7 +15439,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2281</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2282</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -15625,7 +15631,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2281';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2282';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -15636,13 +15642,13 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.81 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.82 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🅿️ <b>슬림바 주차 패널 차량 카드에 입차 후 얼마나 지났는지(예: 1시간 10분 경과)가 크게 보이고, 30초마다 저절로 갱신됩니다</b>',
-    '🚗 <b>미니창(06 주차할인) 카드처럼 입차 사진 썸네일 · 입차 시각(2026.12.21 (월) 09:23) · 차종을 함께 보여 줍니다</b> — 차종은 주차 콘솔 응답에 있을 때만 나오고 없으면 생략합니다',
-    '🛠️ 입차 시각이 비어 있어도 NaN분·1970년 같은 깨진 글자가 나오지 않게 했고, 정기권 차량 배지를 정확히 표시합니다',
-    '🏷️ 웹 v2.2.81(v2281) — 런처는 v136 그대로 · 검색창만 비우고 차량 카드·✓ 적용 완료를 남기는 동작도 그대로입니다'
+    '🧮 <b>미니창 계산기에서 숫자가 길어져도 아래 숫자·기호 키패드가 출렁이지 않습니다</b> — 결과 표시창 높이를 고정하고 글자 크기 축소 애니메이션을 없앴습니다',
+    '🔢 <b>긴 숫자·긴 수식·계산 결과(=) 모두에서 키패드 버튼 위치와 크기가 1px도 움직이지 않습니다</b> — 숫자가 길면 결과 글자만 한 번에 칸에 맞게 줄어듭니다',
+    '🛠️ <b>0으로 나누기 같은 오류 문구·최근 계산 기록을 열어도 키패드가 밀리지 않습니다</b> (큰 창에서도 수식 줄 높이를 고정)',
+    '🏷️ 웹 v2.2.82(v2282) — 런처 v136 그대로 · 계산·단가·출력·주차 패널은 그대로입니다'
   ];
 
   (function fillNew(){
@@ -31106,7 +31112,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2281';
+  var PING_VER = 'v2282';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }

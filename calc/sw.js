@@ -1,4 +1,16 @@
 /* 똑똑수첩 — 오프라인 캐시 */
+/* 2026-12-21 — v2.2.82(v2282): 미니창 계산기 키패드 출렁임 수정(동료 제보).
+   · 제보: "미니창 계산기로 수 계산할때 숫자 길이가 길어지면 입력 또는 값이 나올때 하단에 숫자및기호영역의 글씨가 출렁출렁함".
+   · 원인 — ① 결과 글자가 칸을 넘으면 calc.js fitValue() 가 글자 크기를 54px→51→46→43px 로 줄이는데,
+     .val 높이가 font-size × line-height 였고 미니창 .display 는 min-height:0 이라 표시창 높이가 59→33px 로 줄면서
+     남은 높이를 받는 키패드(.pad flex:1)가 통째로 위로 밀려 올라갔습니다.
+     ② .val 에 걸린 transition:font-size .12s 가 fitValue() 뒤에도 살아 있어, 키를 누를 때마다 글자 크기가 0.12초 동안
+     애니메이션되며 그 매 프레임 키패드가 따라 움직였습니다.
+   · css/app.css — 미니창(max-height:640px): .display height:60px 고정 · .val height/line-height:58px 고정.
+     큰 창(min-height:641px): .display height:99px 고정 · .val height/line-height:63px 고정 · .expr height/line-height:23px 고정.
+     .val transition 은 color .12s 만 남기고 font-size 전환 제거.
+   · 슬림바 인라인 계산기(hud.js .hd-calc)는 별도 컴포넌트로 글자 축소·줄바꿈이 없어 긴 숫자에서도 0px 변화(그대로).
+   · 런처는 v136 그대로입니다 */
 /* 2026-12-21 — v2.2.81(v2281): 슬림바 🅿 주차 패널 카드에도 차종·입차 경과 시간·입차 사진을 미니창(06 주차할인)처럼 표시.
    · 승규 님 12-21: "주차등록하면 슬림바에서 눌러서할때 차종이랑 들어온지 몇분됫는지 나오게해줘 미니창상태에서등록할때처럼".
    · js/parking.js — __parkQuick.state().vehicles 에 carType(차종, 응답에 있을 때만) · elapsed('1시간 10분 경과') ·
@@ -117,7 +129,7 @@
      용량 칩이 공간이 부족하면 다음 줄로 내려가게 했습니다(넓을 때는 오른쪽 끝에 그대로).
    · .qva-l1 b 의 overflow-wrap:anywhere 를 break-word 로 바꿔 글자가 1~2자씩 잘리지 않게 했습니다.
    · 화면·기능·금액은 v2.2.28 그대로입니다 */
-const CACHE = 'sangrok-calc-v2281';
+const CACHE = 'sangrok-calc-v2282';
 /* v133 — 화면 코드를 역할별 모듈로 나눴습니다. 아래 CORE 가 하나라도 빠지면
    오프라인에서 그 화면만 비어 보입니다. index.html 의 <link>/<script> 순서와 같습니다. */
 const CORE = [

@@ -460,7 +460,9 @@
   .val{
     margin-top:6px;font-size:52px;line-height:1.1;font-weight:600;letter-spacing:-.02em;
     font-variant-numeric:tabular-nums;white-space:nowrap;overflow-x:auto;scrollbar-width:none;
-    transition:font-size .12s ease;color:var(--ink);
+    /* v2282 — font-size 는 transition 하지 않습니다. 긴 숫자로 줄일 때 0.12s 애니메이션이 걸리면
+       그 동안 줄 높이가 매 프레임 바뀌어 아래 키패드가 출렁입니다(제보 12-21). 색 변화만 부드럽게. */
+    transition:color .12s ease;color:var(--ink);
   }
   .val::-webkit-scrollbar{display:none}
   .val.preview{color:rgba(24,34,52,.58)}
@@ -4716,8 +4718,11 @@
     #page-calc .icon-btn svg{width:16px;height:16px}
     #page-calc .expr{order:0;flex:1 1 auto;min-width:0;min-height:0;height:20px;margin:0 4px;
       font-size:13px;line-height:20px;text-align:right;overflow:hidden}
-    #page-calc .display{min-height:0;padding:0 6px 2px}
-    #page-calc .val{font-size:54px;line-height:1.06;margin-top:0}
+    /* v2282 — 표시창 높이를 고정합니다. 예전에는 .val 높이가 font-size × line-height 라
+       긴 숫자에서 글자를 줄이면(54→43→…) 표시창이 59→33px 로 줄어 키패드가 위로 밀려 올라갔습니다(출렁).
+       display 60px(= val 58 + 아래 여백 2) 를 못 박아 숫자 길이·글자 크기·오류 문구와 무관하게 고정. */
+    #page-calc .display{min-height:0;height:60px;padding:0 6px 2px;overflow:hidden}
+    #page-calc .val{font-size:54px;height:58px;line-height:58px;margin-top:0}
     #page-calc .pad{gap:6px}
     #page-calc .k{font-size:30px;border-radius:20px}
     #page-calc .k.op{font-size:31px}
@@ -4727,9 +4732,10 @@
 
   /* ── 큰 창(높이 641 이상) — 배치는 그대로, 크기만 한 단계 위로 ── */
   @media (min-height:641px){
-    #page-calc .display{min-height:99px}
-    #page-calc .expr{font-size:17px}
-    #page-calc .val{font-size:58px;line-height:1.08}
+    /* v2282 — 큰 창도 표시창·수식 줄 높이를 고정 (글자 크기 축소·수식 유무와 무관하게 0px 변화) */
+    #page-calc .display{min-height:99px;height:99px;overflow:hidden}
+    #page-calc .expr{font-size:17px;height:23px;line-height:23px;min-height:0}
+    #page-calc .val{font-size:58px;height:63px;line-height:63px}
     #page-calc .k{font-size:28px;border-radius:22px}
     #page-calc .k.op{font-size:30px}
     #page-calc .k.fn,#page-calc .k.soft{font-size:19px}
