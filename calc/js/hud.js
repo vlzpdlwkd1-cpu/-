@@ -280,6 +280,15 @@
      ③ ⏳ 타이머 직접 입력 — #hbTmMore(⏱) 팝오버 안에 '직접 입력(1~180분)' 칸 + [시작] · Enter.
         네이티브 바의 timerSet 액션도 받아 웹 타이머를 그 분으로 시작합니다.
      ④ 📌 항상 위 ON — 진한 파란 바탕(#2563EB→#1D4ED8) + 흰 아이콘(app.css). */
+/* ── v2280 · 런처 v136 — 슬림바 수동 폭 유지 (940 덮어쓰기 방지)
+     승규 님 12-21 실기 로그 — 오른쪽 끝 손잡이로 788px 로 줄였는데 [▬ 슬림바] 로 돌아오면 940 CSS px 로 다시 커짐:
+     ① 런처 v136 — Set-HudNativeMode 가 winpos-hud.txt 의 저장 폭($saved.Bw)을 우선합니다. 웹의 width(기본 940)는
+        설정창에서 직접 바꿨다고 명시(widthExplicit:true · userWidth:1)했거나 저장 폭이 없을 때만 적용합니다.
+     ② 웹 hud.js — 런처 응답(/win/mode · /win/hud-poll · /win/hud-sync · /win/state)의 barBw(520~1400)를 받으면
+        CFG.width · CFG.userW 를 그 값으로 조용히 맞춥니다(adoptLauncherBw) — 940 으로 덮어쓰지 않습니다.
+     ③ postHudSync() 는 사용자가 설정창 슬라이더·프리셋·[기본값으로] 로 폭을 직접 바꿀 때만
+        width · widthExplicit:true 를 싣습니다. 부팅·재연결·[▬ 슬림바] 진입 때는 폭을 보내지 않습니다.
+     ④ askLauncher('hud') — 네이티브 슬림바(nativeOn)에서는 width 를 싣지 않고 런처 저장 폭을 따릅니다. */
 (function(){
   var bar = document.getElementById('hudBar');
   var toggle = document.getElementById('hudToggle');
@@ -392,6 +401,8 @@
      · 창 폭이 바뀌면(런처가 줄이거나 사용자가 맞추면) resize 에서 잼니다.
      · 결과 패널을 펼치거나 Esc 로 닫을 때 이 폭을 그대로 보내, 700 같은 기본값으로 튀지 않게 합니다. */
   var userW = CFG.userW || 0;
+  /* v2280 — 설정창에서 사용자가 폭을 직접 바꿨을 때만 /win/hud-sync 에 widthExplicit:true 를 싣습니다. */
+  var widthExplicitPending = false, widthExplicitAt = 0;
   var wLockT = 0;          /* 방금 우리가 창을 바꿨을 때의 되튀는 폭은 재지 않습니다 */
   var wLockRetry = 0;
   /* v2237 — 런처 상태(진단·설정 창 표시용) */
@@ -644,6 +655,25 @@
     try{ saveCfg(); }catch(e){}
     applyCfgWidth();
     layout();
+  }
+  /* v2280 — 런처가 알려 준 지금 실제 슬림바 폭(barBw · 520~1400 CSS px)을 설정에 조용히 맞춥니다.
+     · 손잡이로 줄인 폭(788 등)을 웹이 940 으로 덮어쓰지 않게, 런처의 실제 폭이 기준입니다.
+     · 설정창에서 직접 바꾼 폭(widthExplicit)은 반대 방향(웹 → 런처)으로 적용되고, 그 응답(force)만
+       0.6초 동안 먼저 받습니다(그 사이 폴 응답의 옛 barBw 가 방금 고른 폭을 되돌리지 않게). */
+  function adoptLauncherBw(j, force){
+    if(!j) return false;
+    var n = Math.round(Number(j.barBw) || 0);
+    if(!(n >= 520 && n <= 1400)) return false;
+    if(!force && (widthExplicitPending || (widthExplicitAt && (Date.now() - widthExplicitAt) < 600))) return false;
+    LAUNCH.barBw = n;
+    if(Math.abs(n - hudWidth()) < 1 && Math.abs(n - CFG.width) < 1 && userW === n) return false;
+    userW = n; CFG.userW = n;
+    CFG.width = Math.max(W_MIN, Math.min(W_MAX, n));
+    try{ localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); }catch(e){}
+    wLockT = Date.now() + 400;
+    applyCfgWidth(); layout();
+    if(window.console && console.info){ console.info('[hud] 런처 슬림바 폭 ' + n + 'px 를 설정에 맞췄습니다(barBw)'); }
+    return true;
   }
 
   /* ══════════ 바 모양 반영 ══════════ */
@@ -934,6 +964,8 @@
   function enableNative(j){
     if(!isOn()) return;
     nativeOn = true;
+    /* v2280 — 런처가 알려 준 실제 바 폭(barBw)을 설정(CFG.width·CFG.userW)에 먼저 맞춥니다 */
+    adoptLauncherBw(j);
     try{ document.body.classList.add('hud-native'); document.body.classList.remove('hud-panel'); }catch(e){}
     /* v2265 — ⚡퀵뷰 미니창에서 돌아올 때 현장 퀵 뷰 오버레이(qvPanel)가 열려 있으면 닫습니다
        (네이티브 슬림바 위를 덮지 않게). */
@@ -1176,6 +1208,7 @@
       .then(function(j){
         nativePollBusy = false;
         if(!j || !j.ok || !nativeOn) return;
+        adoptLauncherBw(j);   /* v2280 — barBw 로 실제 바 폭 동기화 */
         var acts = (j.acts && j.acts.length) ? j.acts : [];
         for(var i = 0; i < acts.length; i++){
           try{ handleNativeAction(acts[i]); }catch(e){}
@@ -1226,15 +1259,29 @@
     if(!nativeOn || !window.fetch) return;
     var st = TMR.state;
     var left = (st === 'run') ? Math.max(0, Math.round(TMR.endAt - Date.now())) : Math.max(0, Math.round(TMR.remain || 0));
-    /* v2271 — timer 외에 btns(CFG.btns 순서대로) · width(CFG.width)도 함께 보냅니다.
-       런처 v134 가 네이티브 슬림바의 단추와 폭을 이 값으로 그립니다. */
+    /* v2271 — timer 외에 btns(CFG.btns 순서대로)도 함께 보냅니다. 런처 v134 가 네이티브 슬림바의 단추로 그립니다.
+       v2280 — width 는 사용자가 설정창 슬라이더·프리셋·[기본값으로]로 폭을 직접 바꿨을 때(widthExplicitPending)만
+       싣습니다. 부팅·재연결·[▬ 슬림바] 진입의 기본 width(940)가 런처 winpos-hud.txt 의 수동 저장 폭(788 등)을
+       덮지 않게 — 지금 실제 폭은 런처 응답의 barBw 로 웹이 맞춥니다. */
     var body = { timer: { state: st, left: left, total: TMR.total || 0 },
-                 btns: hudBtnsPayload(),
-                 width: Math.round(Number(CFG.width) || hudWidth()) };
+                 btns: hudBtnsPayload() };
+    if(widthExplicitPending){
+      body.width = Math.round(Number(CFG.width) || hudWidth());
+      body.widthExplicit = true;
+      body.userWidth = 1;
+      widthExplicitPending = false;
+      widthExplicitAt = Date.now();
+    }
     var hdr = window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' };
     nativeTimerAt = Date.now();
-    lastSyncPosted = { timer: body.timer, btns: body.btns, width: body.width, at: Date.now() };
-    try{ fetch(SYNC_URL, { method: 'POST', headers: hdr, body: JSON.stringify(body) }).catch(function(){}); }catch(e){}
+    lastSyncPosted = { timer: body.timer, btns: body.btns, width: body.width || null,
+                       widthExplicit: !!body.widthExplicit, at: Date.now() };
+    try{
+      fetch(SYNC_URL, { method: 'POST', headers: hdr, body: JSON.stringify(body) })
+        .then(function(res){ return (res && res.ok) ? res.json() : null; })
+        .then(function(j){ if(j && j.ok && typeof j.barBw === 'number') adoptLauncherBw(j, true); })
+        .catch(function(){});
+    }catch(e){}
   }
   function postHudPanel(open, kind){
     if(!nativeOn || !window.fetch) return;
@@ -1399,8 +1446,10 @@
       if(mode === 'hud' && force) body.force = true;   /* v2266 — 사용자가 직접 누른 [▬ 슬림바] 명시적 요청 */
       var wantH = 0;
       if(mode === 'hud'){
-        /* v2237 — 설정 기본값이 아니라 '내가 마지막으로 맞춰 둔 폭'. 런처가 받는 범위(420~1600)로만 보냅니다 */
-        body.width = Math.max(W_MIN, Math.min(W_MAX, hudWidth()));
+        /* v2237 — 설정 기본값이 아니라 '내가 마지막으로 맞춰 둔 폭'. 런처가 받는 범위(420~1600)로만 보냅니다.
+           v2280 — 네이티브 슬림바(nativeOn)에서는 width 를 싣지 않습니다: 런처 v136 이 winpos-hud.txt 의
+           저장 폭(손잡이로 줄인 788 등)을 우선하므로, 기본 940 이 그 폭을 덮어쓰지 않게 합니다. */
+        if(!nativeOn) body.width = Math.max(W_MIN, Math.min(W_MAX, hudWidth()));
         var hh = num(h, H_BAR, 640);   /* v2235 — 결과 패널 높이(32 ~ 640, 기본 32) */
         wantH = isFinite(hh) ? hh : H_BAR;
         body.height = wantH;
@@ -1435,6 +1484,8 @@
           if(gen !== hudGen){ resolve(null); return; }   /* 그 사이 껐다 켰다 했으면 이 응답은 버립니다 */
           /* v2262 — 런처의 슬림바 상태(hudOn)를 응답 성공으로 맞춰 둡니다(재동기화 판단·드래그 가드) */
           if(j && j.ok){ LAUNCH.hud = (mode === 'hud'); if(mode === 'hud'){ LAUNCH.mode = 'hud'; LAUNCH.native = (j.native === true); LAUNCH.panel = (j.panel === true); LAUNCH.panelKind = String(j.panelKind || ''); } }
+          /* v2280 — 런처가 알려 준 실제 바 폭(barBw)을 설정에 조용히 맞춥니다(940 으로 덮어쓰지 않음) */
+          if(j && j.ok && mode === 'hud' && typeof j.barBw === 'number'){ adoptLauncherBw(j); }
           resolve((j && j.ok) ? j : null);
           /* v2263 — 네이티브 슬림바(HudBarForm)면 Edge 창 높이 보정(refit·calib)은 필요 없습니다(Edge 는 패널 전용) */
           if(mode === 'hud' && j && j.native === true) return;
@@ -3500,8 +3551,9 @@
       var w = num(patch.width, W_MIN, W_MAX);
       if(isFinite(w)){
         CFG.width = w;
-        CFG.userW = w;        /* v2237 — 설정에서 고른 폭이 곷 '내 폭'입니다 */
+        CFG.userW = w;        /* v2237 — 설정에서 고른 폭이 곧 '내 폭'입니다 */
         userW = w;
+        widthExplicitPending = true;   /* v2280 — 설정창에서 직접 바꾼 폭 — 런처에만 명시적으로 전달 */
       }
       hudWarnFull(false);     /* v2271 — 폭을 바꾸면 경고를 지우고 다시 판단 */
     }
@@ -3589,7 +3641,9 @@
     if(bReset) bReset.addEventListener('click', function(){
       CFG = normCfg(DEF);
       userW = 0;
+      widthExplicitPending = true;   /* v2280 — 기본값으로 되돌림도 설정창에서 직접 바꾼 폭 */
       saveCfg(); applyCfg(); renderCfg(); paint();
+      if(nativeOn) postHudSync();
       toast('슬림바를 기본값으로 되돌렸습니다');
     });
     modal.addEventListener('click', function(e){ if(e.target === modal) closeCfg(); });
@@ -3930,7 +3984,10 @@
                        hud: (typeof j.hud === 'boolean') ? j.hud : null,
                        native: (j.native === true), panel: (j.panel === true),
                        panelKind: String(j.panelKind || ''),
+                       barBw: (typeof j.barBw === 'number') ? j.barBw : 0,
                        qv: (j.quickview === true) };
+            /* v2280 — 슬림바 실제 폭(barBw)을 웹 설정에 맞춥니다 — 손으로 줄인 폭이 다음 진입에서도 유지되게 */
+            try{ if(LAUNCH.barBw >= 520 && LAUNCH.barBw <= 1400) adoptLauncherBw(LAUNCH); }catch(e){}
           } else {
             LAUNCH = { checked: true, ok: false, ver: 0, at: Date.now() };
           }
@@ -4524,6 +4581,7 @@
     tabBack: nativeTabBack,
     tabClose: nativeTabClose,
     postHudSync: postHudSync,
+    adoptBw: adoptLauncherBw,
     btnsPayload: hudBtnsPayload,
     btnNeedW: hudBtnNeedW,
     btnFits: hudBtnFits,

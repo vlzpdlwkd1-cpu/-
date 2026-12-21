@@ -1,10 +1,10 @@
 {
-  "version": 135,
-  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=135",
-  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=135",
-  "note": "런처 v135 · 웹 v2.2.78(v2278) — 승규 님 12-21 제보(\"슬림바 본인이 조절가능하게도 가능한가? 길이? 좌우길이. 어느정도 줄여도 좀 글씨는 안깨지게\") 반영. ① 슬림바 좌우 폭 조절 버그 수정 — Set-HudBarBounds 가 HudBarForm.MinimumSize 를 실제 최소 폭(minBw)이 아니라 현재 폭으로 잠가 두어, 오른쪽 끝 손잡이를 왼쪽으로 끌어도 현재 폭 밑으로 줄지 않던 문제를 고쳤습니다. 이제 MinimumSize = minBw × 화면 배율(하한 320px) 고정이라 minBw ~ 1400 CSS px 사이에서 늘리기·줄이기 모두 자유롭고, 최소 폭에서도 왼쪽 단추·타이머·검색창·오른쪽 아이콘(📌 ⚙ ↗ — ✕)·손잡이가 겹치거나 잘리지 않음을 레이아웃 시뮬레이션으로 확인했습니다. ② 오른쪽 끝 6px 손잡이 위에서 좌우 조절 커서(↔ SizeWE)로 바뀝니다(끄는 동안·뗀 뒤·바 밖으로 나갈 때 자동 복귀). ③ 최소 폭 경계에서 검색창 placeholder('모델명·유심·검색')가 잘리지 않도록 검색창 최소 폭을 100 → 116 CSS px 로 올리고, 글자 실측이 더 크면(MeasureText 폴백 등) 그 실측 + 22 CSS px 을 하한으로 씁니다. 평문 내장형 .bat · 웹 v2.2.78(v2278) · 단가표·계산·출력은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다.",
-  "sha256": "758f83436042a261d6c38400915a5cd39764dbc07cc9ea3cdd9d4cc77b0459f3",
-  "ps1sha256": "efbea57a257f18cf63c8c7b61001be2dbd6bafa5b10907319d04c29d25be6210",
-  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=135",
-  "compatsha256": "758f83436042a261d6c38400915a5cd39764dbc07cc9ea3cdd9d4cc77b0459f3"
+  "version": 136,
+  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=136",
+  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=136",
+  "note": "런처 v136 · 웹 v2.2.80(v2280) — 승규 님 12-21 실기 로그 제보(오른쪽 끝 손잡이로 788px 로 줄였는데 [▬ 슬림바] 로 돌아오면 940 CSS px 로 다시 커짐) 반영. ① 슬림바 수동 폭 유지 — Set-HudNativeMode 가 winpos-hud.txt 의 저장 폭($saved.Bw)을 우선합니다. 웹의 width(기본 940)는 widthExplicit:true · userWidth:1 로 설정창에서 직접 바꿨다고 명시했거나 저장 폭이 없을 때만 적용해, [▬ 슬림바] 진입·재부팅·재동기화가 손으로 줄인 폭을 덮지 않습니다. ② /win/hud-sync 는 widthExplicit · userWidth 가 참일 때만 Apply-HudBarWidthFromWeb 로 폭을 바꾸고, Save-HudBarPos 가 손잡이·설정창으로 정한 폭을 manualBw=1 로 함께 기억합니다. ③ /win/state · /win/hud-poll · /win/mode 응답에 지금 실제 폭 barBw(논리 CSS px)를 실어 웹이 CFG.width·CFG.userW 를 조용히 맞추게 했습니다. ④ 웹 v2.2.80(v2280) — barBw 로 폭 동기화 · postHudSync 가 설정창에서 직접 바꿀 때만 width(widthExplicit:true) 전송 · askLauncher(hud) 는 nativeOn 에서 width 를 싣지 않음. 평문 내장형 .bat · 단가표·계산·출력·주차 패널은 그대로입니다. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다.",
+  "sha256": "91ee6f6b21e1b8470bdab85bc5f7a7a9e0e857c9baf2f1767cca2b70f6f6312b",
+  "ps1sha256": "b8e317bed698b551bbcd34dd5ba13dd0f2ecfa59671c081d45b753d151691d06",
+  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=136",
+  "compatsha256": "91ee6f6b21e1b8470bdab85bc5f7a7a9e0e857c9baf2f1767cca2b70f6f6312b"
 }
