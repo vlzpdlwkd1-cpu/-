@@ -520,3 +520,17 @@
   iChips.forEach(function(c){ c.addEventListener('click', function(){ iSel = c.dataset.it; paint(); }); });
   paint();
 })();
+
+/* ══════════════ v2283 — 04 유용한 정보 → 🔳 QR 안내 바로가기 ══════════════
+   12-21 "슬림바에서 유용한정보 추가해뒀는데 qr코드 항목도 안보여"
+   · 유용한 정보 하위 메뉴 맨 끝에 QR 안내 항목을 두고, 누르면 05 QR 안내 화면을 엽니다.
+   · 네이티브 슬림바 아래 탭 화면(hud-panel-tab)으로 04 유용한 정보를 보고 있을 때는
+     아래 패널 탭 화면 머리 제목도 '05 QR 안내'로 따라갑니다(window.__hudBar.tabFollow). */
+(function(){
+  var b = document.getElementById('itabQr');
+  if(!b) return;
+  b.addEventListener('click', function(){
+    try{ if(typeof window.goTab === 'function') window.goTab('qr'); }catch(e){}
+    try{ if(window.__hudBar && window.__hudBar.tabFollow) window.__hudBar.tabFollow('qr'); }catch(e){}
+  });
+})();

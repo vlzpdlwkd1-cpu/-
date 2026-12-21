@@ -245,8 +245,9 @@
   @media (min-width:431px) and (max-width:620px){ .tab.t-long{font-size:10.6px;letter-spacing:-.05em;padding-right:4px} }
   @media (max-width:430px){ .tab.t-long{font-size:10.2px} }
 
-  /* ══════════ v105 · 마우스로 잡아 끌어 탭 순서 바꾸기 ══════════ */
-  .tabs .tab{cursor:grab}
+  /* ══════════ v105 · 마우스로 잡아 끌어 탭 순서 바꾸기 ══════════
+     v2283 — 메뉴 항목 위 커서는 손바닥(grab) 대신 검지 손가락 하나(pointer)로 (끄는 중에만 grabbing) */
+  .tabs .tab{cursor:pointer}
   .tabs.dragging{-webkit-user-select:none;user-select:none}
   .tabs.dragging .tab{cursor:grabbing}
   /* v107 — 잡은 탭은 점선 테두리로 또렷하게, 들어갈 칸은 진한 파란 박스로 */
@@ -306,7 +307,9 @@
   .tm-list.dragging{-webkit-user-select:none;user-select:none}
   .tm-list.dragging .tm-row{cursor:grabbing}
   .tm-row{display:flex;align-items:center;gap:8px;height:39px;padding:0 8px 0 10px;background:#fff;
-    border-top:1px solid var(--line-soft);cursor:grab}
+    border-top:1px solid var(--line-soft);cursor:pointer}
+  /* v2283 — 탭 순서 목록(#tmList)만 행 전체가 순서 이동 끌기 손잡이(grab 유지). 슬림바 단추 목록(#hcList)은 클릭형 → pointer */
+  #tmList .tm-row:not(.fixed){cursor:grab}
   .tm-row:first-child{border-top:0}
   .tm-row:hover{background:rgba(30,86,196,.045)}
   .tm-row.fixed{background:linear-gradient(90deg,rgba(30,86,196,.05),rgba(30,86,196,.015));cursor:default}
@@ -1854,7 +1857,7 @@
   .memo-tabs.searching .mtab{opacity:.55}
   /* v120 — 폴더 탭을 마우스로 끌어 순서 바꾸기 (전체 탭만 맨 앞 고정 · × 삭제 버튼은 드래그 제외) */
   .memo-tabs.dragging{-webkit-user-select:none;user-select:none}
-  .memo-tabs .mtab:not(.all):not(.add){cursor:grab}
+  .memo-tabs .mtab:not(.all):not(.add){cursor:pointer}
   .memo-tabs.dragging .mtab{cursor:grabbing}
   .mtab.dragging{opacity:.88;transform:scale(1.06);background:#EEF4FF;border-color:#1D4ED8;color:#1D4ED8;
     box-shadow:0 8px 16px -10px rgba(29,78,216,.9)}
