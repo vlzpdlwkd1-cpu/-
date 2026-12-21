@@ -11594,7 +11594,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2286';
+  var VER = 'v2287';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -15447,7 +15447,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2286</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2287</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -15639,7 +15639,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2286';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2287';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -15650,13 +15650,12 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.86 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.87 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🧹 <b>슬림바 설정 [기본값] 을 누른 뒤 설정을 다시 열거나 새로고침하면 브라우저 슬림바가 320px 로 쪼그라들던 오류를 고쳤습니다</b> — 초기화가 「내가 맞춘 폭 없음」을 320px 로 바꿔 저장하던 문제 · 이제 기본 폭 940px 그대로 돌아옵니다',
-    '⌨️ <b>탭 순서 설정에서 키보드 ↑ 로 두 번째 탭을 맨 위로 올리면 ★홈이 밀려나던 오류를 고쳤습니다</b> — 홈은 끌기·버튼·키보드 어느 쪽으로도 맨 앞에 고정됩니다',
-    '⚠️ <b>슬림바 단추가 꽉 차서 나온 경고가 [기본값] 복구·설정 다시 열기 뒤에도 남아 있던 문제를 고쳤습니다</b> — 설정을 다시 그릴 때 함께 지웁니다',
-    '🏷️ 웹 v2.2.86(v2286) · 런처 v138 — 슬림바 단추 추가·제거·순서·초기화, 탭 숨김·복원, 메모 폴더·설정 토글 전수 점검에서 나온 3건만 고쳤고 기존 동작은 그대로입니다'
+    '🌡️ <b>04 유용한 정보 → 응대 멘트에 「발열」 멘트 2장을 추가했습니다</b> — 정상적인 발열(고속충전·영상·게임·업데이트 직후·백그라운드 앱·신호가 약한 곳)과 점검 필요한 발열(대기 중 지속·배터리 부풀음·충전 단자 발열)을 나눠, 바로 해볼 조치까지 말로·문자로 복사합니다',
+    '🔋 <b>「급방전」 멘트 2장도 추가했습니다</b> — 배터리 노화·화면 밝기/주사율·신호가 약한 곳·업데이트 직후·백그라운드 앱 같은 원인과, 설정 → 디바이스 케어 → 배터리에서 소모 앱 확인·배터리 교체 기준을 안내합니다',
+    '🏷️ 웹 v2.2.87(v2287) · 런처 v138 — 고정 멘트 목록의 새 분류 칩 「발열·배터리」에서 모아 볼 수 있고, 검색어 「발열」·「급방전」으로도 바로 찾아집니다'
   ];
 
   (function fillNew(){
@@ -26312,6 +26311,9 @@ var qrcode = function() {
     fold: '<path d="M11 4.2H7a2.6 2.6 0 0 0-2.6 2.6v10.4A2.6 2.6 0 0 0 7 19.8h4z"/><path d="M13 4.2h4a2.6 2.6 0 0 1 2.6 2.6v10.4a2.6 2.6 0 0 1-2.6 2.6h-4z"/><path d="M12 4.4v15.2" stroke-dasharray="1.5 2"/>',
     box: '<path d="M4.2 7.8 12 4l7.8 3.8v8.4L12 20 4.2 16.2z"/><path d="M4.2 7.8 12 11.6l7.8-3.8M12 11.6V20"/>',
     drop: '<path d="M12 3.6c3.4 4 5.6 6.7 5.6 9.7a5.6 5.6 0 0 1-11.2 0c0-3 2.2-5.7 5.6-9.7z"/><path d="M9.6 13.6a2.7 2.7 0 0 0 2.3 2.4"/>',
+    /* v2287 — 발열(온도계) · 급방전(배터리) 아이콘 */
+    thermo: '<path d="M9.8 14.2V5.4a2.2 2.2 0 0 1 4.4 0v8.8a4 4 0 1 1-4.4 0z"/><path d="M12 8.4v7.2"/><path d="M16.6 6.4h3.2M16.6 9.6h2.2"/>',
+    battery: '<rect x="3.4" y="7.6" width="15.2" height="8.8" rx="2.2"/><path d="M21 10.4v3.2"/><path d="M6.4 10.4v3.2M9.6 10.4v3.2"/>',
     note: '<path d="M6 3.6h8.6L19 8v12.4H6z"/><path d="M14.2 3.8V8H19"/><path d="M9 12.4h7M9 15.6h5"/>'
   };
   function svg(name){
@@ -31286,7 +31288,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2286';
+  var PING_VER = 'v2287';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -41805,7 +41807,7 @@ window.VisitPing = (function(){
     { sub:'watch',     label:'워치 번호공유',            keys:'워치 번호공유 원넘버 웨어러블' },
     { sub:'wcharge',   label:'워치 충전 호환성',           keys:'워치 무선 충전기 호환성 고속 일반 저속 미지원 ep-ol715 ep-or900 ep-p5400 ep-p6300 or825 magnet 배터리팩 eb-u2510 d2w smapp' },
     /* v2268 — 고정 멘트 카드(보호 자료 ment)는 buildMent 가 제목·상황·검색어로 찾고, 자료가 아직 없을 때만 이 줄이 나옵니다 */
-    { sub:'ment',      label:'고객 응대 멘트',            keys:'응대 멘트 응대멘트 고객 응대 상황별 멘트 고정 멘트 폴더블 힌지 경첩 UTG PL OCF CTC 스위퍼 지그 울리불리 멍 명점 BIT 빠짐 흑화 S펜 별첨 오판정 단차 다부위 손상 힌지 필름 펼침 각도' },
+    { sub:'ment',      label:'고객 응대 멘트',            keys:'응대 멘트 응대멘트 고객 응대 상황별 멘트 고정 멘트 폴더블 힌지 경첩 UTG PL OCF CTC 스위퍼 지그 울리불리 멍 명점 BIT 빠짐 흑화 S펜 별첨 오판정 단차 다부위 손상 힌지 필름 펼침 각도 발열 급방전 뜨거움 배터리 부풀음 충전 단자 디바이스 케어 배터리 교체' },
     /* v2268 — 유튜브·앱 맞춤 광고 끄기 · 광고 ID 삭제 · 확장자별 권장 뷰어 */
     { sub:'adguide',   label:'광고 끄기 · 광고 ID · 권장 뷰어', keys:'유튜브 광고 맞춤 광고 개인 맞춤 광고 내 광고 센터 광고 센터 광고 id 광고id 광고 아이디 삭제 광고id 삭제 뷰어 권장 뷰어 확장자 pdf xlsx hwp samsung notes google sheets 한컴오피스 viewer 선정적 광고 성인 광고 앱 광고 타깃' },
     /* v2269 — 잠금 초기화 증빙서류 (보호 자료 initdocs · 초대코드 인증 기기만 본문이 내려옵니다) */
