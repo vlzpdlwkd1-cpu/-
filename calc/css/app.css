@@ -6064,6 +6064,36 @@ body.nw-on .nw-wall{display:block;position:fixed;inset:0;z-index:0;pointer-event
   #page-home .sg-v{font-size:10.5px}
 }
 
+/* ── v2.2.89 — 홈 첫 카드("오늘 챙길 일정 · 해피콜")가 낮은 PC 창에서도 들어가게 ──
+   v2.2.13 S/N · 보증 판별기(기본 194px)가 들어간 뒤로 위젯 860×760(기본 창)에서는 카드 내용이
+   253px 카드보다 60~100px 길어, 발송 마감 띠 아래의 '오늘 챙길 일정' 줄(#homeSched)이 높이 0으로
+   짜부라져 보이지 않고 S/N 판별기의 맨 아래 줄(본체 무상보증)도 다음 카드에 가려 잘렸습니다.
+   → 넓은 창(≥700px)이면서 높이가 낮을 때(≤979px)만 첫 카드를 촘촘하게: 여백·줄 높이를 줄이고
+     도움말 두 줄(foot·need)을 접어 '일정 1줄 이상 + S/N 판별기 4줄'이 다 들어가게 합니다.
+     (안내 문구를 빼도 값·날짜 줄은 그대로입니다. 넓고 높은 창에서는 예전 모습 그대로.)
+   → 그래도 못 들어가는 아주 낮은 창에서는 #homeSched 가 0 으로 짜부라지지 않고(최소 26px)
+     첫 카드 안에서만 스크롤됩니다(스크롤바 숨김). */
+@media (min-width:700px) and (max-height:979px){
+  #page-home .home-grid > .hcard:first-child{padding:8px 14px;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+  #page-home .home-grid > .hcard:first-child::-webkit-scrollbar{display:none}
+  #page-home .home-grid > .hcard:first-child .hcard-h{margin-bottom:2px}
+  #page-home .home-grid > .hcard:first-child #homeSched{min-height:26px}
+  #page-home .hs-dl{margin-bottom:2px;padding:2px 10px 2px 9px}
+  #page-home .hs-dl-bar{margin:1px 0 1px}
+  #page-home .hs-dl-sub{line-height:1.15}
+  #page-home .hs-wt.sg{margin-top:2px;padding:2px 9px 1px}
+  #page-home .hs-wt.sg .hs-wt-h{height:18px;line-height:18px;margin-bottom:1px}
+  #page-home .hs-wt.sg .sg-in{margin-top:1px}
+  #page-home .sg-fld{height:20px}
+  #page-home .sg-inp{height:18px}
+  #page-home .sg-rows{margin-top:1px;padding-top:0}
+  #page-home .sg-row{min-height:13px}
+  #page-home .sg-k{font-size:9.5px}
+  #page-home .sg-v{font-size:10px;line-height:13px}
+  #page-home .hs-wt.sg .sg-foot,#page-home .hs-wt.sg .sg-need{display:none}
+  #page-home .hbody.tight .hempty{padding:4px 8px;font-size:10px;line-height:1.3}
+}
+
 /* ══════════ 시안 2 · 02 예상수리비 `모델 핵심 스펙 한 줄` ══════════
    모델 선택 줄 바로 아래, 저장용량 칩(.rp-caps) 위에 한 줄로 붙습니다.
    (탭 id 대신 고유 클래스만 — 새 규칙이 다른 탭으로 새지 않게) */
