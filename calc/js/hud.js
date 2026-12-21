@@ -998,6 +998,9 @@
        panel:true, panelKind:'park' 라고 답하면 바로 그 패널을 열어 빈 흰 창이 되지 않게 합니다.
      · 이 경로로 열 때는 postHudPanel 을 다시 보내지 않습니다(무한 왕복 방지). */
   var nativeRestoringPanel = false;
+  /* v2285 — 부팅·재연결 때 런처 /win/state 로 방금 연 패널 { kind, at, used }. 그 패널을 열게 한 클릭 액션이
+     폴 큐에 중복으로 남아 곧바로 토글(닫기)되던 문제를 한 번만 건너뛰기 위한 표식. */
+  var stateRestored = null;
 
   /* ══════════ v2271 — 네이티브 슬림바 아래 패널의 '탭 화면' ══════════
      · 통합검색 결과를 누르거나 인라인 패널이 없는 바로가기 단추(수리비·발송·정보·QR·MBO·교육 …)를 누를 때
@@ -1060,7 +1063,7 @@
     paintPaneActive();
     var tt = document.getElementById('hdTabTitle');
     if(tt) tt.textContent = tabPanelTitle;
-    postHudPanel(true, 'tab');
+    if(!nativeRestoringPanel) postHudPanel(true, 'tab');   /* v2285 — 런처 상태로 되살리는 중에는 되쏘지 않음 */
     if(goFn){ try{ goFn(); }catch(e){} }
     return true;
   }
@@ -1155,12 +1158,15 @@
           if(nativeTabRestoreAt && Date.now() < nativeTabRestoreAt) return;
           nativeTabRestoreAt = Date.now() + 1500;
           try{ document.body.classList.add('hud-panel-tab'); }catch(e){}
+          /* v2285 — 런처 상태로 탭 화면을 되살릴 때는 launcher 에 패널 종류를 되쏘지 않습니다.
+             (되살릴 기록이 없는 새 창에서 restoreNativeTab 이 검색 패널로 대체하며 런처 kind 를 'search' 로
+              바꿔 버려, 곧바로 도착한 단추 액션의 탭 화면이 옛 응답에 지워지던 문제) */
+          nativeRestoringPanel = true;
           try{ restoreNativeTab(); }catch(e){}
+          nativeRestoringPanel = false;
         }
         return;
       }
-      /* 런처가 다른 패널(인라인)을 열었다 — 탭 화면 상태는 벗깁니다 */
-      if(tabPanelOn) nativeTabClearLocal();
       var wantK = nativeDropKindNorm(kind);
       var curK = nativeDropKindNorm(dropKind);
       var needOpen = (!dropOn || (!!wantK && curK !== wantK));
@@ -1171,11 +1177,16 @@
          && nativeDropKindNorm(lastPanelPosted.kind) !== wantK){
         return;
       }
+      /* 런처가 다른 패널(인라인)을 열었다 — 탭 화면 상태는 벗깁니다(v2285 — 옛 응답 무시 뒤에 해야 방금 연 탭 화면을 지우지 않음) */
+      if(tabPanelOn) nativeTabClearLocal();
       if(needOpen){
         nativeRestoringPanel = true;
         var opened = false;
         try{ opened = !!openNativeDropKind(kind); }catch(e){ opened = false; }
         nativeRestoringPanel = false;
+        /* v2285 — 런처 /win/state 로 방금 연 패널 — 이 창을 열게 한 단추 클릭 액션이 폴 큐에 함께 남아 있어
+           같은 단추를 한 번 더 누른 것으로 처리(토글 닫기)되지 않게 표시해 둡니다(handleNativeAction). */
+        if(opened && wantK) stateRestored = { kind: wantK, at: Date.now(), used: false };
       }
       try{ if(drop) drop.scrollTop = 0; }catch(e){}
       /* kind 가 'find'·'repair' 처럼 내용이 필요한 패널이면 대기 중인 find 액션이 화면을 채웁니다 */
@@ -1199,6 +1210,7 @@
   }
   function disableNativeLocal(){
     nativeOn = false;
+    stateRestored = null;
     stopNativePoll();
     if(nativeSyncT){ clearTimeout(nativeSyncT); nativeSyncT = 0; }
     tabPanelOn = false; tabPanelSaved = null;
@@ -1382,6 +1394,21 @@
     var t = String(a.t);
     if(t === 'tab'){
       var id = String(a.id || '');
+      var kd = '';
+      if(id === 'qv') kd = 'qv';
+      else if(id === 'gs') kd = 'search';
+      else if(id === 'memo') kd = 'memo';
+      else if(id === 'calc') kd = 'calc';
+      else if(id === 'park') kd = 'park';
+      else if(id === 'usim' || id === 'usimcode') kd = 'usim';
+      /* v2285 — 새 패널창이 부팅하며 런처 /win/state(panel=true·kind)로 이미 이 패널을 열었는데,
+         그 창을 열게 한 바로 그 클릭의 액션이 폴 큐에 남아 곧바로 토글(닫기)로 처리되던 문제.
+         복원 직후 처음 도착한 같은 종류의 인라인 단추 액션 하나만 중복으로 보고 건너뜁니다. */
+      if(stateRestored){
+        var dup = (!!kd && !stateRestored.used && kd === stateRestored.kind && (Date.now() - stateRestored.at) < 2500);
+        stateRestored.used = true;
+        if(dup) return;
+      }
       if(id === 'qv'){ if(nativeInlineToggle('qv')) return; openQuickViewDrop(); }
       else if(id === 'gs'){ if(nativeInlineToggle('search')) return; openSearchDrop(''); }
       else if(id === 'memo'){ if(nativeInlineToggle('memo')) return; openMemoDrop(); }
@@ -1926,6 +1953,9 @@
      · 10초 동안 전혀 응답이 없을 때(폰·브라우저)만 브라우저 전용 슬림바(doEnter)로 들어갑니다. */
   function bootStartSlimbar(){
     if(!CFG.start) return;
+    /* v2285 — '처음부터 슬림바로 시작' 부팅은 어차피 slimbar 로 간다 — [지금 적용] 복귀 표식을 여기서 소비해,
+       이 경로에서 표식이 소비되지 않고 남아 나중에 일반 새로고침 때 슬림바가 저절로 켜지던 일을 없앱니다. */
+    readHudResume();
     var started = Date.now(), tries = 0;
     function step(){
       if(!CFG.start || isOn() || entering) return;
@@ -1940,7 +1970,6 @@
             try{ autoLauncherUpdate('boot'); }catch(e){}
             return;                       /* 구버전 런처 — 절대 화면을 줄이지 않습니다 */
           }
-          readHudResume();                /* v2284 — 부팅 슬림바로 들어가므로 [지금 적용] 복귀 표식은 지웁니다 */
           enter();                        /* 방금 확인한 정상 런처 — 캐시로 바로 진입 */
           return;
         }
@@ -1969,10 +1998,11 @@
     return v;
   }
   function bootPanelSync(){
+    var bootResume = readHudResume();   /* v2285 — 어느 부팅 경로든 표식은 부팅 때 한 번만 소비·제거 */
     if(!window.fetch || isOn()) return;
     probeLauncher(true).then(function(L){
       if(isOn()) return;
-      var resume = readHudResume();
+      var resume = bootResume;
       if(!L || !L.ok){
         /* v2284 — 브라우저 슬림바(런처 없음)였는데 새로 열었으면 다시 슬림바로 */
         if(resume === 'web') enter(false, true);
