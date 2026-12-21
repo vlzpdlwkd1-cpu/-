@@ -464,7 +464,9 @@
       timer: (o.timer === false) ? false : true,   /* v2245 — 초미니 타이머(기본 켜짐) */
       btns: [],
       width: num(o.width, W_MIN, W_MAX),
-      userW: num(o.userW, UW_MIN, UW_MAX),
+      /* v2286 — userW 0 = '내가 따로 맞춘 폭 없음(설정의 가로 폭 그대로)'. 예전에는 num(0, 320, 1600) 이 0 을 320 으로
+         올려 버려, [기본값] 복구 뒤 설정을 다시 열거나 새로고침하면 브라우저 슬림바가 320px 로 쪼그라들었습니다. */
+      userW: (o.userW === 0 || o.userW === '0') ? 0 : num(o.userW, UW_MIN, UW_MAX),
       start: !!o.start,
       top: (o.top === false) ? false : true,   /* v2241 — [📌] 기본 켜짐 */
       wv: num(o.wv, 0, 99),
@@ -3530,6 +3532,7 @@
     }
   }
   function renderCfg(){
+    hudWarnFull(false);     /* v2286 — 설정을 다시 그리면(열기·초기화·폭 변경·빼기) '바 길이가 꽉 찼어요' 경고도 지웁니다 */
     if(elShowDl) elShowDl.checked = !!CFG.showDl;
     if(elShowMemo) elShowMemo.checked = !!CFG.showMemo;
     if(elTimer) elTimer.checked = !!CFG.timer;

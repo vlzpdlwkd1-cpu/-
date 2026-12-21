@@ -319,6 +319,8 @@
   function move(i, dir, keepRow){
     var j = i + dir;
     if(j < 0 || j >= prefs.order.length) return;
+    /* v2286 — ★홈은 맨 앞 고정 — 키보드 ↑ 로 첫 이동 가능 행(2번째 행)을 올려도 홈과 자리를 바꾸지 않습니다 */
+    if(prefs.order[i] === 'home' || prefs.order[j] === 'home') return;
     var t = prefs.order[i];
     prefs.order[i] = prefs.order[j];
     prefs.order[j] = t;
