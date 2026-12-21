@@ -186,16 +186,58 @@
   }
   function pad(n){ return (n < 10 ? '0' : '') + n; }
   var WD = ['일','월','화','수','목','금','토'];
+  /* v2281 — 시각 값이 없거나 이상하면 0 으로 돌려줍니다(숫자 ms · 숫자 문자열 · 날짜 문자열 모두 허용).
+     전에는 입차 시각이 비면 durText 가 'NaN분' · fmtTime 이 1970년 을 찍어 화면이 깨졌습니다. */
+  function toMs(v){
+    if(v === null || v === undefined || v === '') return 0;
+    if(typeof v === 'number') return (isFinite(v) && v > 0) ? v : 0;
+    var s = String(v).trim();
+    if(!s) return 0;
+    if(/^\d+$/.test(s)){ var n = Number(s); return (isFinite(n) && n > 0) ? n : 0; }
+    var t = new Date(s).getTime();
+    return (isFinite(t) && t > 0) ? t : 0;
+  }
   function fmtTime(ms){
-    var d = new Date(Number(ms));
+    var t = toMs(ms);
+    if(!t) return '-';
+    var d = new Date(t);
     if(isNaN(d.getTime())) return '-';
     return d.getFullYear() + '.' + pad(d.getMonth()+1) + '.' + pad(d.getDate()) + ' (' + WD[d.getDay()] + ') ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
   }
   function durText(ms){
-    var m = Math.max(0, Math.floor((Date.now() - Number(ms)) / 60000));
+    var t = toMs(ms);
+    if(!t) return '';
+    var m = Math.max(0, Math.floor((Date.now() - t) / 60000));
     var h = Math.floor(m / 60);
     m = m % 60;
     return (h > 0 ? h + '시간 ' : '') + m + '분';
+  }
+  /* v2281 — 차종(차량 모델) — 주차 콘솔 차량 조회 응답에 차종·모델 계열 필드가 오면 그대로 보여 줍니다.
+     지금까지 확인된 응답과 MHP 콘솔 0.26.51 번들에는 차종 필드가 없고 inCarType 은
+     입차유형(GENERAL/PERIOD)뿐이라, 없으면 빈 값으로 두어 화면에서 조용히 생략합니다. */
+  var PK_CAR_KEYS = ['carTypeName','carModelName','vehicleModelName','carModel','vehicleModel',
+                     'carKindName','carKind','modelName','carType','vehicleType','carName'];
+  function carTypeOf(v){
+    if(!v) return '';
+    var inT = String(v.inCarType || '').toUpperCase();
+    for(var i = 0; i < PK_CAR_KEYS.length; i++){
+      var x = v[PK_CAR_KEYS[i]];
+      if(x && typeof x === 'object') x = x.name || x.label || x.code || '';
+      x = String(x == null ? '' : x).trim();
+      if(!x) continue;
+      var u = x.toUpperCase();
+      if(u === inT || u === 'GENERAL' || u === 'PERIOD' || u === 'SEASON' || u === 'NONE') continue;
+      return x;
+    }
+    return '';
+  }
+  /* v2281 — 입차유형 배지 글자. GENERAL → '입차중'(기존), SEASON/PERIOD → '정기권'.
+     MHP 콘솔은 GENERAL/PERIOD 를 일반 차량 · 정기권 차량으로 부릅니다. */
+  function inTypeLabel(v){
+    var t = String((v && v.inCarType) || '').toUpperCase();
+    if(!t || t === 'GENERAL' || t === 'NONE') return '입차중';
+    if(t === 'SEASON' || t === 'PERIOD') return '정기권';
+    return String(v.inCarType);
   }
   function jwtExp(tk){
     try{
@@ -493,7 +535,10 @@
       var id = v._id || v.id || ('v' + idx);
       var plate = v.plateNumber || v.plate || v.vehicleNumber || '-';
       var img = v.inImageUri || v.imageUri || v.inImageUrl || '';
-      var tag = (v.inCarType && v.inCarType !== 'GENERAL') ? '<span class="pk-tag">' + esc(v.inCarType === 'SEASON' ? '정기권' : v.inCarType) + '</span>' : '<span class="pk-tag gray">입차중</span>';
+      var isGen = !v.inCarType || v.inCarType === 'GENERAL' || v.inCarType === 'NONE';
+      var tag = '<span class="pk-tag' + (isGen ? ' gray' : '') + '">' + esc(inTypeLabel(v)) + '</span>';
+      var inMs = toMs(v.inTime);
+      var ct = carTypeOf(v);
       var oneOpen = (S.vehicles.length === 1);
       html += '<div class="pk-v' + (oneOpen ? ' open' : '') + '" data-id="' + esc(id) + '">' +
         '<div class="pk-vh"><span class="pk-plate">' + esc(plate) + '</span>' + tag +
@@ -501,8 +546,9 @@
         '<div class="pk-vbody">' +
           (img ? '<img class="pk-img" src="' + esc(img) + '" alt="입차 사진" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
           '<div class="pk-vmeta">' +
-            '<div>입차 <b>' + fmtTime(v.inTime) + '</b></div>' +
-            '<div>주차 <b>' + durText(v.inTime) + '</b></div>' +
+            (inMs ? '<div>입차 <b>' + fmtTime(inMs) + '</b></div>' : '') +
+            (inMs ? '<div>주차 <b>' + durText(inMs) + '</b></div>' : '') +
+            (ct ? '<div>차종 <b>' + esc(ct) + '</b></div>' : '') +
           '</div>' +
         '</div>' +
         '<div class="pk-dl" data-dl="' + esc(id) + '">' + discountBoxHtml(id) + '</div>' +
@@ -877,10 +923,16 @@
   function pkVehicles(){
     return (S.vehicles || []).map(function(v){
       var id = String(v._id || v.id || '');
-      var t = (v.inCarType && v.inCarType !== 'GENERAL')
-        ? (v.inCarType === 'SEASON' ? '정기권' : String(v.inCarType)) : '입차중';
+      var inMs = toMs(v.inTime);
+      var dur = inMs ? durText(inMs) : '';
+      var img = String(v.inImageUri || v.imageUri || v.inImageUrl || '');
+      /* v2281 — 차종(carType) · 경과 시간(elapsed '1시간 10분 경과') · 입차 시각(inText) · 입차 사진(img)을
+         슬림바 주차 패널 카드가 미니창(06 주차할인)과 같은 내용으로 그릴 수 있게 넘깁니다.
+         값이 없으면 빈 문자열 · 0 으로 두어 hud.js 가 조용히 생략합니다. */
       return { id: id, plate: String(v.plateNumber || v.plate || v.vehicleNumber || '-'),
-               inTime: Number(v.inTime) || 0, inText: fmtTime(v.inTime), dur: durText(v.inTime), type: t };
+               inTime: inMs, inText: inMs ? fmtTime(inMs) : '',
+               dur: dur, elapsed: dur ? (dur + ' 경과') : '',
+               type: inTypeLabel(v), carType: carTypeOf(v), img: img };
     });
   }
   function pkDiscounts(){

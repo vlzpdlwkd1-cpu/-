@@ -7161,7 +7161,15 @@ body.hud-on.hud-open .huddrop{
 .huddrop .hd-pk-vh b{font-size:12px;font-weight:900;color:var(--ink);letter-spacing:-.03em}
 .huddrop .hd-pk-tag{font-size:9px;font-weight:900;color:var(--accent);background:#EAF1FF;
   border-radius:5px;padding:1px 5px;white-space:nowrap}
-.huddrop .hd-pk-time{margin-left:auto;font-size:9.4px;font-weight:800;color:var(--ink-faint);white-space:nowrap}
+.huddrop .hd-pk-time{margin-left:auto;font-size:10.4px;font-weight:900;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* v2281 — 슬림바 주차 카드 둘째 줄: 입차 사진 썸네일 · 입차 시각 · 차종(데이터에 있을 때만) */
+.huddrop .hd-pk-meta{display:flex;align-items:center;gap:7px;min-width:0}
+.huddrop .hd-pk-img{flex:none;display:block;width:54px;max-height:41px;object-fit:cover;border-radius:6px;
+  border:1px solid #DCE7FA;background:#EFF3FA}
+.huddrop .hd-pk-minfo{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;min-width:0;
+  font-size:10.2px;font-weight:800;color:var(--ink-dim);line-height:1.3}
+.huddrop .hd-pk-minfo b{font-size:10.6px;font-weight:900;color:var(--ink);letter-spacing:-.02em}
+.huddrop .hd-pk-in,.huddrop .hd-pk-ct{white-space:nowrap}
 .huddrop .hd-pk-items{display:flex;gap:4px;flex-wrap:wrap}
 .huddrop .hd-pk-chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:7px;
   border:1px solid #DCE7FA;background:#FFFFFF;color:var(--ink);cursor:pointer;
