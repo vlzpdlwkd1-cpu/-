@@ -17,23 +17,23 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="똑똑수첩">
-<link rel="stylesheet" href="./css/app.css?v=v2293">
+<link rel="stylesheet" href="./css/app.css?v=v2294">
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
-<link rel="stylesheet" href="./css/v2.css?v=v2293">
+<link rel="stylesheet" href="./css/v2.css?v=v2294">
 
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
-<script src="./js/invite-head.js?v=v2293"></script>
+<script src="./js/invite-head.js?v=v2294"></script>
 <!-- INVITE-GATE:HEAD:END -->
 <!-- BRIDGE-TOKEN:HEAD:START — v122 · 런처가 넘긴 이번 설치의 로컬 브릿지(127.0.0.1:47391) 토큰 -->
-<script src="./js/bridge.js?v=v2293"></script>
+<script src="./js/bridge.js?v=v2294"></script>
 <!-- BRIDGE-TOKEN:HEAD:END -->
 </head>
 <body>
 
-<script src="./js/data.js?v=v2293"></script>
+<script src="./js/data.js?v=v2294"></script>
 <!-- v2211 — 알뜰폰 고객센터 36개 공용 데이터(01 계산기 배경 · 05 카드가 함께 씁니다) -->
-<script src="./js/mvno-data.js?v=v2293"></script>
+<script src="./js/mvno-data.js?v=v2294"></script>
 
 <!-- INVITE-GATE:START — 첫 화면 초대코드 잠금 (통과하면 html.iv-ok 로 숨겨집니다) -->
 <div id="inviteGate" role="dialog" aria-modal="true" aria-labelledby="ivTitle">
@@ -3876,7 +3876,7 @@
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2293</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2294</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -3988,6 +3988,35 @@
   </div>
 </div>
 
+<!-- v2294 — 🚩 단가 제보 깃발: 02 예상수리비 부품 카드의 [🚩 제보]를 누르면 지금 화면(모델·부품·지금 단가)을
+     그대로 채운 초간단 단가 제보 창. 유형은 '단가 오류 제보' 고정이고, 서버 전송은 일반 제보(#rpRepModal)와
+     같은 action=reportprice 경로(js/repair.js repPost)를 그대로 씁니다. 일반 [✍️ 제보하기] 창은 그대로입니다. -->
+<div class="rpr rpr-flag" id="rpFlagModal" hidden role="dialog" aria-modal="true" aria-labelledby="rpFlagTitle">
+  <div class="rpr-box rprf-box">
+    <div class="rpr-head">
+      <h3 id="rpFlagTitle"><span aria-hidden="true">🚩</span> 단가 제보</h3>
+      <button class="rpr-x" type="button" id="rpFlagClose" aria-label="단가 제보 창 닫기">닫기</button>
+    </div>
+    <p class="rpr-sub">깃발을 누르면 지금 화면 그대로 채워져요. 바뀐 금액(선택)과 한 줄 메모만 적으면 끝!</p>
+    <div class="rprf-auto" role="group" aria-label="자동으로 채워진 값">
+      <div class="rprf-auto-h"><span class="rprf-c" aria-hidden="true">✓</span> 자동 입력됨 <em>· 지금 화면 그대로</em></div>
+      <div class="rprf-row"><span class="rprf-l">모델</span><b id="rpFlagModel">–</b></div>
+      <div class="rprf-row"><span class="rprf-l">부품</span><b id="rpFlagPart">–</b></div>
+      <div class="rprf-row"><span class="rprf-l">지금 단가</span><b class="rprf-price" id="rpFlagShown">–</b></div>
+    </div>
+    <label class="rprf-lab" for="rpFlagAmount">바뀐 금액 <em>(선택)</em></label>
+    <div class="rpr-amt"><input class="rpr-in" id="rpFlagAmount" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="모르면 비워두세요 · 예: 350000"><span>원</span></div>
+    <label class="rprf-lab" for="rpFlagMemo">한 줄 메모</label>
+    <textarea class="rpr-ta" id="rpFlagMemo" rows="3" maxlength="1000" placeholder="예: 오늘 반납가 35만 원으로 바뀌었어요"></textarea>
+    <div class="rpr-msg" id="rpFlagMsg" role="status" aria-live="polite"></div>
+    <p class="rprf-note">※ 모델·부품·지금 단가는 자동으로 함께 전달됩니다.</p>
+    <div class="rpr-foot">
+      <button class="rpr-cancel" type="button" id="rpFlagCancel">취소</button>
+      <button class="rpr-send" type="button" id="rpFlagSend"><span aria-hidden="true">🚩</span> 제보 보내기</button>
+    </div>
+  </div>
+</div>
+
 <!-- v208 — 80mm 감열지 예상수리비 출력 (미리보기 + 바로 인쇄)
      · 02 예상수리비·⚡ 현장 퀵 뷰의 [🖨️ 감열 출력]이 이 창을 엽니다.
      · 화면에서는 실제 인쇄 폭(72mm) 그대로 보여 주고, [🖨️ 바로 인쇄]가 window.print() 를 부릅니다.
@@ -4064,42 +4093,42 @@
   </div>
 </div>
 
-<script src="./js/about.js?v=v2293"></script>
+<script src="./js/about.js?v=v2294"></script>
 
 <div class="toast" id="toast" role="status"></div>
 <!-- v117 — 현장 타이머 종료 알림(화면 위쪽). 어느 탭에 있든 이 자리에 뜽니다. -->
 <div class="tm-toast" id="tmrToast" role="status" aria-live="assertive"><span class="tm-toast-tx" id="tmrToastTx"></span></div>
 
-<script src="./js/vendor-qrcode.js?v=v2293"></script>
+<script src="./js/vendor-qrcode.js?v=v2294"></script>
 
 <!-- UI-MOCK:START -->
-<script src="./js/ui-mock.js?v=v2293"></script>
+<script src="./js/ui-mock.js?v=v2294"></script>
 <!-- UI-MOCK:END -->
 
-<script src="./js/tab-order.js?v=v2293"></script>
+<script src="./js/tab-order.js?v=v2294"></script>
 <!-- v2.2.20 — 08 개인 MBO 안의 하위 탭 (🎯 개인 MBO · 📊 SNPS 목표) -->
-<script src="./js/mbo-sub.js?v=v2293"></script>
+<script src="./js/mbo-sub.js?v=v2294"></script>
 
-<script src="./js/core.js?v=v2293"></script>
+<script src="./js/core.js?v=v2294"></script>
 <!-- v2231 — PC 2분할 작업대 (왼쪽 메인 + 오른쪽 고정) -->
-<script src="./js/split.js?v=v2293"></script>
+<script src="./js/split.js?v=v2294"></script>
 <!-- v2233 — 초슬림 한 줄 HUD 바 (머리 [▬ 슬림바] · 원복 3종 · 런처 창 크기 연동) -->
-<script src="./js/hud.js?v=v2293"></script>
-<script src="./js/mbo.js?v=v2293"></script>
-<script src="./js/info.js?v=v2293"></script>
+<script src="./js/hud.js?v=v2294"></script>
+<script src="./js/mbo.js?v=v2294"></script>
+<script src="./js/info.js?v=v2294"></script>
 <!-- v149 — 05 유용한 정보 · 상황별 고객 응대 멘트 자판기 -->
-<script src="./js/ment.js?v=v2293"></script>
+<script src="./js/ment.js?v=v2294"></script>
 <!-- v2216 — 05 응대 멘트 위 · 상황별 멘트 1초 조립기 (태그 → 옆 창 멘트) -->
-<script src="./js/csment.js?v=v2293"></script>
-<script src="./js/calc.js?v=v2293"></script>
-<script src="./js/snps.js?v=v2293"></script>
-<script src="./js/schedule.js?v=v2293"></script>
-<script src="./js/info-data.js?v=v2293"></script>
-<script src="./js/qr.js?v=v2293"></script>
-<script src="./js/wifi.js?v=v2293"></script>
-<script src="./js/util.js?v=v2293"></script>
+<script src="./js/csment.js?v=v2294"></script>
+<script src="./js/calc.js?v=v2294"></script>
+<script src="./js/snps.js?v=v2294"></script>
+<script src="./js/schedule.js?v=v2294"></script>
+<script src="./js/info-data.js?v=v2294"></script>
+<script src="./js/qr.js?v=v2294"></script>
+<script src="./js/wifi.js?v=v2294"></script>
+<script src="./js/util.js?v=v2294"></script>
 <!-- v2.2.19 — 머리 [⋯ 더보기] 메뉴 여닫기(항목 버튼은 각자 원래 파일이 처리) -->
-<script src="./js/more.js?v=v2293"></script>
+<script src="./js/more.js?v=v2294"></script>
 <script>
 /* PWA */
 if('serviceWorker' in navigator){
@@ -4183,54 +4212,54 @@ if('serviceWorker' in navigator){
 
 
 
-<script src="./js/secure-data.js?v=v2293"></script>
-<script src="./js/protected.js?v=v2293"></script>
+<script src="./js/secure-data.js?v=v2294"></script>
+<script src="./js/protected.js?v=v2294"></script>
 
 <!-- INVITE-GATE:START — 초대코드 확인 · 잠금 해제 (서버 판정 · 파일로 열어도 동작) -->
-<script src="./js/invite-gate.js?v=v2293"></script>
+<script src="./js/invite-gate.js?v=v2294"></script>
 <!-- INVITE-GATE:END -->
 
-<script src="./js/visit-ping.js?v=v2293"></script>
+<script src="./js/visit-ping.js?v=v2294"></script>
 
-<script src="./js/receipt.js?v=v2293"></script>
+<script src="./js/receipt.js?v=v2294"></script>
 <!-- v226 — 원불 출력(원자재불량 육안검사 확인서) -->
-<script src="./js/wonbul.js?v=v2293"></script>
-<script src="./js/repair.js?v=v2293"></script>
+<script src="./js/wonbul.js?v=v2294"></script>
+<script src="./js/repair.js?v=v2294"></script>
 
 <!-- v135 — 모바일 한 손 퀵 뷰 (repair.js 의 단가표를 그대로 읽어 그립니다) -->
-<script src="./js/quickview.js?v=v2293"></script>
-<script src="./js/usimcode.js?v=v2293"></script>
-<script src="./js/wcharge.js?v=v2293"></script>
-<script src="./js/adguide.js?v=v2293"></script>
-<script src="./js/initdocs.js?v=v2293"></script>
+<script src="./js/quickview.js?v=v2294"></script>
+<script src="./js/usimcode.js?v=v2294"></script>
+<script src="./js/wcharge.js?v=v2294"></script>
+<script src="./js/adguide.js?v=v2294"></script>
+<script src="./js/initdocs.js?v=v2294"></script>
 <!-- v2214 — 05 위쪽 현장 즉답 도구: ⚡ 충전 판별 · 🌐 모델코드 판별 -->
-<script src="./js/kq.js?v=v2293"></script>
+<script src="./js/kq.js?v=v2294"></script>
 
-<script src="./js/plain-copy.js?v=v2293"></script>
-
-
-<script src="./js/parking.js?v=v2293"></script>
+<script src="./js/plain-copy.js?v=v2294"></script>
 
 
-<script src="./js/edu.js?v=v2293"></script>
-<script src="./js/memo.js?v=v2293"></script>
-<script src="./js/home.js?v=v2293"></script>
+<script src="./js/parking.js?v=v2294"></script>
 
-<script src="./js/search.js?v=v2293"></script>
+
+<script src="./js/edu.js?v=v2294"></script>
+<script src="./js/memo.js?v=v2294"></script>
+<script src="./js/home.js?v=v2294"></script>
+
+<script src="./js/search.js?v=v2294"></script>
 
 <!-- v139 — 통합검색 카드 안의 [📁 내 PC 폴더 검색] -->
-<script src="./js/pcfolder.js?v=v2293"></script>
+<script src="./js/pcfolder.js?v=v2294"></script>
 
 
-<script src="./js/keys.js?v=v2293"></script>
+<script src="./js/keys.js?v=v2294"></script>
 
 <!-- v138 — 위쪽 [접기] 버튼으로 탭 목록을 접고 펴기 · 홈/앱 정보의 [단축키 · 보안 안내] 카드 -->
-<script src="./js/fold.js?v=v2293"></script>
-<script src="./js/guide.js?v=v2293"></script>
-<script src="./js/newwin.js?v=v2293"></script>
+<script src="./js/fold.js?v=v2294"></script>
+<script src="./js/guide.js?v=v2294"></script>
+<script src="./js/newwin.js?v=v2294"></script>
 
 <!-- v177 — 내 데이터 동기화 (앱 정보 카드의 [⬆ 올리기]/[⬇ 내려받기]) -->
-<script src="./js/sync.js?v=v2293"></script>
+<script src="./js/sync.js?v=v2294"></script>
 
 <!-- v2211 — 01 계산기 · 폰 시트(전체/SKT/KT/LG U+ 칩 + 검색 + 탭하면 복사) -->
 <div class="nw-scrim" id="nwScrim"></div>
@@ -4255,7 +4284,7 @@ if('serviceWorker' in navigator){
   </div>
   <div class="nw-list" id="nwList" role="list"></div>
 </div>
-<script src="./js/mvno-bg.js?v=v2293"></script>
+<script src="./js/mvno-bg.js?v=v2294"></script>
 
 </body>
 </html>

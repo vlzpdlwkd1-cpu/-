@@ -290,9 +290,19 @@
     return null;
   }
 
+  /* v2294 — 🚩 단가 제보 깃발. 부품 카드 오른쪽 끝에 작은 알약 단추를 붙입니다.
+     · button 안에 button 을 넣으면 HTML 이 바깥 button 을 먼저 닫아 버려서, 카드 자체는
+       role="button" 인 div(.rp-part) 로 바꾸고 그 안에 체크 표시·글·가격(.rp-pc)과
+       별도 <button class="rp-flag"> 를 둡니다(모양·체크 동작·기존 선택자 [data-part] 그대로).
+     · 금액이 있는 부품 카드에만 붙습니다 — '액정 반납' 토글(retCard)에는 붙이지 않습니다.
+     · 깃발을 누르면 elParts 클릭 처리에서 [data-flag] 를 먼저 보고 stopPropagation() 하므로
+       카드 체크(상위 .rp-part)는 같이 눌리지 않습니다. */
   function part(key,label,price,note){
-    return '<button class="rp-part'+(picked[key]?' on':'')+'" type="button" data-part="'+key+'">'+
-      '<em></em><b>'+label+'</b><i>'+won(price)+'원</i>'+(note||'')+'</button>';
+    var on = !!picked[key];
+    return '<div class="rp-part'+(on?' on':'')+'" role="button" tabindex="0" aria-pressed="'+(on?'true':'false')+'" data-part="'+key+'">'+
+      '<span class="rp-pc"><em></em><b>'+label+'</b><i>'+won(price)+'원</i>'+(note||'')+'</span>'+
+      '<button class="rp-flag" type="button" data-flag="'+key+'" aria-label="'+label+' 단가 제보" title="단가가 다르면 알려 주세요">🚩 제보</button>'+
+    '</div>';
   }
 
   /* 전면/서브 액정 카드 아래 반납가 · 미반납가 두 줄 (현재 적용되는 쪽을 진하게) */
@@ -586,6 +596,15 @@
   });
 
   elParts.addEventListener('click', function(e){
+    /* v2294 — 🚩 제보 깃발: 카드 체크 토글보다 먼저 보고 여기서 끝냅니다(상위 체크박스가 같이 눌리지 않게) */
+    var fl = e.target.closest('[data-flag]');
+    if(fl){
+      e.stopPropagation();
+      e.preventDefault();
+      var fk = fl.getAttribute('data-flag') || '';
+      if(fk) repFlagOpen(fk);
+      return;
+    }
     var r = e.target.closest('[data-ret]');
     if(r){ doReturn = !doReturn; render(); return; }
     var p = e.target.closest('.rp-part'); if(!p) return;
@@ -600,7 +619,20 @@
        다시 켜면 기본값인 반납가 적용으로 돌아옵니다. */
     if(k === 'main' || k === 'octa'){ doReturn = !!picked.main; render(); return; }
     p.classList.toggle('on', picked[k]);
+    if(p.getAttribute('role') === 'button') p.setAttribute('aria-pressed', picked[k] ? 'true' : 'false');
     updateTotal();
+  });
+
+  /* v2294 — 카드(.rp-part)가 role="button" 인 div 라서 키보드 Enter·스페이스로도 체크를 토글합니다.
+     깃발 버튼(.rp-flag)은 진짜 <button> 이라 자기 Enter·스페이스 클릭을 그대로 씁니다. */
+  elParts.addEventListener('keydown', function(e){
+    if(e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(t.closest('[data-flag]')) return;
+    var p = t.closest('.rp-part[data-part]'); if(!p) return;
+    e.preventDefault();
+    p.click();
   });
 
   elCaps.addEventListener('click', function(e){
@@ -979,6 +1011,44 @@
     }catch(e){}
   }
   function repClose(){ if(repModal) repModal.hidden = true; }
+  /* v2294 — 제보 보내기 공통부. 일반 제보창(repSend)과 🚩 깃발 초간단 창(repFlagSend)이
+     같은 서버 경로(action=reportprice · text/plain POST 본문 · 12초 타임아웃 · 잠금/폐기/구버전 응답 처리)를
+     그대로 같이 씁니다. 성공하면 closeFn 으로 창을 닫습니다. */
+  function repPost(payload, btn, msgFn, closeFn){
+    function done(ok, msg){
+      if(btn) btn.disabled = false;
+      if(ok){ msgFn(msg || '보냈습니다 · 반영해 주셔서 고맙습니다'); setTimeout(closeFn, 1200); }
+      else msgFn(msg || '보내지 못했습니다 · 잠시 뒤 다시 시도해 주세요', true);
+    }
+    if(btn) btn.disabled = true;
+    msgFn('보내는 중…');
+    if(!(window.fetch && window.Promise)){ done(false, '이 브라우저에서는 제보를 보낼 수 없습니다'); return; }
+    var ctrl = null;
+    var opts = { method: 'POST', cache: 'no-store', redirect: 'follow',
+                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                 body: JSON.stringify(payload) };
+    try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
+    var timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} done(false, '서버 응답이 없습니다 · 잠시 뒤 다시 시도해 주세요'); }, 12000);
+    fetch(window.INVITE_API || '', opts)
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        clearTimeout(timer);
+        var body = String(txt).replace(/^\s*\)\]\}'[^\n]*\n/, '');
+        var obj = null;
+        try{ obj = JSON.parse(body); }catch(e){}
+        if(obj && obj.ok){ done(true); return; }
+        if(obj && obj.reason === 'locked'){ done(false, obj.message || '잠시 뒤 다시 시도해 주세요'); return; }
+        if(obj && (obj.reason === 'invalid' || obj.reason === 'already_used')){
+          done(false, '초대코드 인증이 풀렸습니다 · 앱을 새로고침한 뒤 다시 시도해 주세요'); return;
+        }
+        /* 서버가 아직 예전 버전(doPost 에 reportprice 없음)이면 새로고침을 안내합니다. */
+        if(obj && obj.reason === 'bad_action'){
+          done(false, '서버가 예전 버전입니다 · 잠시 뒤 앱을 새로고침한 뒤 다시 시도해 주세요'); return;
+        }
+        done(false);
+      })
+      .catch(function(){ clearTimeout(timer); done(false); });
+  }
   function repSend(){
     var c = repCurrent();
     var amount = String(repAmountEl.value || '').replace(/[^0-9]/g, '');
@@ -1021,39 +1091,94 @@
     var payload = { action: 'reportprice', code: code, deviceId: dev, model: sendModel,
                     part: sendPart, partKey: sendPartKey, shown: sendShown, amount: sendAmount,
                     memo: sendMemo, category: repType, ver: repVer() };
-    function done(ok, msg){
-      if(repSendEl) repSendEl.disabled = false;
-      if(ok){ repSetMsg(msg || '보냈습니다 · 반영해 주셔서 고맙습니다'); setTimeout(repClose, 1200); }
-      else repSetMsg(msg || '보내지 못했습니다 · 잠시 뒤 다시 시도해 주세요', true);
-    }
-    if(repSendEl) repSendEl.disabled = true;
-    repSetMsg('보내는 중…');
-    if(!(window.fetch && window.Promise)){ done(false, '이 브라우저에서는 제보를 보낼 수 없습니다'); return; }
-    var ctrl = null;
-    var opts = { method: 'POST', cache: 'no-store', redirect: 'follow',
-                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                 body: JSON.stringify(payload) };
-    try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
-    var timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} done(false, '서버 응답이 없습니다 · 잠시 뒤 다시 시도해 주세요'); }, 12000);
-    fetch(api, opts)
-      .then(function(r){ return r.text(); })
-      .then(function(txt){
-        clearTimeout(timer);
-        var body = String(txt).replace(/^\s*\)\]\}'[^\n]*\n/, '');
-        var obj = null;
-        try{ obj = JSON.parse(body); }catch(e){}
-        if(obj && obj.ok){ done(true); return; }
-        if(obj && obj.reason === 'locked'){ done(false, obj.message || '잠시 뒤 다시 시도해 주세요'); return; }
-        if(obj && (obj.reason === 'invalid' || obj.reason === 'already_used')){
-          done(false, '초대코드 인증이 풀렸습니다 · 앱을 새로고침한 뒤 다시 시도해 주세요'); return;
-        }
-        /* 서버가 아직 예전 버전(doPost 에 reportprice 없음)이면 새로고침을 안내합니다. */
-        if(obj && obj.reason === 'bad_action'){
-          done(false, '서버가 예전 버전입니다 · 잠시 뒤 앱을 새로고침한 뒤 다시 시도해 주세요'); return;
-        }
-        done(false);
-      })
-      .catch(function(){ clearTimeout(timer); done(false); });
+    repPost(payload, repSendEl, repSetMsg, repClose);
+  }
+  /* ── v2294 — 🚩 단가 제보 깃발: 초간단 자동 채움 제보 창 ─────────────────────
+     · 02 예상수리비 부품 카드의 [🚩 제보]를 누르면 지금 화면의 모델·부품·지금 단가를 그대로
+       자동으로 채워 이 창을 엽니다('단가 오류 제보' 유형 고정 · 유형 탭 없음).
+     · 입력은 [바뀐 금액 (선택)] · [한 줄 메모] 두 칸뿐입니다 — 금액이나 메모 중 하나만 있으면
+       기존 제보와 같은 action=reportprice 로 보냅니다(서버도 amount·memo 중 하나는 필수).
+     · 보내는 일은 일반 제보창과 같은 repPost() 를 그대로 씁니다(같은 주소·헤더·본문·응답 처리).
+     · 일반 [✍️ 제보하기] 창(#rpRepModal)은 그대로 보존합니다. */
+  var flagModal = document.getElementById('rpFlagModal');
+  var flagModelEl = document.getElementById('rpFlagModel');
+  var flagPartEl = document.getElementById('rpFlagPart');
+  var flagShownEl = document.getElementById('rpFlagShown');
+  var flagAmountEl = document.getElementById('rpFlagAmount');
+  var flagMemoEl = document.getElementById('rpFlagMemo');
+  var flagMsgEl = document.getElementById('rpFlagMsg');
+  var flagSendEl = document.getElementById('rpFlagSend');
+  var flagKey = '';
+  function flagSetMsg(text, bad){
+    if(!flagMsgEl) return;
+    flagMsgEl.textContent = text || '';
+    flagMsgEl.classList.toggle('err', !!bad);
+  }
+  /* 부품 이름 — '전면(메인) 액정' 처럼 반납/미반납 꼬리표 없이(지금 단가 칸에 반납가를 따로 적음) */
+  function flagNameOf(key){
+    if(key === 'main') return '전면(메인) 액정';
+    if(key === 'sub') return '서브(커버) 액정';
+    if(key === 'octa') return '옥타 단품수리';
+    if(key === 'deco') return 'DECO';
+    if(key === 'back') return '후면커버';
+    if(key === 'bat') return '배터리';
+    if(key === 'mb') return '메인보드' + (capKey ? ' ' + capKey : '');
+    if(key.indexOf('x:') === 0){ var ex = extraOf(key); return ex ? ex.label : key; }
+    return key;
+  }
+  /* 지금 단가 — 화면에 지금 보이는 기준 그대로 (반납가/미반납가 꼬리표 포함) */
+  function flagShownText(key){
+    var p = priceOf(key) || 0;
+    if(key === 'main' && model && hasPair(model.d)) return (doReturn ? '반납가 ' : '미반납가 ') + won(p) + '원';
+    if(key === 'sub' && model && hasPair(model.sub)) return (doReturn ? '반납가 ' : '미반납가 ') + won(p) + '원';
+    return won(p) + '원';
+  }
+  function repFlagOpen(key){
+    if(!flagModal || !model || !key) return;
+    var p = priceOf(key) || 0;
+    if(!(p > 0)) return;
+    flagKey = key;
+    if(flagModelEl) flagModelEl.textContent = model.model + ' · ' + model.name;
+    if(flagPartEl) flagPartEl.textContent = flagNameOf(key);
+    if(flagShownEl) flagShownEl.textContent = flagShownText(key);
+    if(flagAmountEl) flagAmountEl.value = '';
+    if(flagMemoEl) flagMemoEl.value = '';
+    flagSetMsg('');
+    if(flagSendEl) flagSendEl.disabled = false;
+    flagModal.hidden = false;
+    try{ if(flagMemoEl) flagMemoEl.focus(); }catch(e){}
+  }
+  function repFlagClose(){ if(flagModal) flagModal.hidden = true; }
+  function repFlagSend(){
+    var key = flagKey, price = (model && key) ? (priceOf(key) || 0) : 0;
+    if(!model || !key || !(price > 0)){ flagSetMsg('부품을 찾지 못했습니다 · 창을 닫고 다시 시도해 주세요', true); return; }
+    var amount = String((flagAmountEl && flagAmountEl.value) || '').replace(/[^0-9]/g, '');
+    var memo = String((flagMemoEl && flagMemoEl.value) || '').trim().slice(0, 1000);
+    if(!amount && !memo){ flagSetMsg('바뀐 금액이나 한 줄 메모 중 하나는 적어 주세요', true); return; }
+    var api = window.INVITE_API || '';
+    var code = '', dev = '';
+    try{
+      code = localStorage.getItem(window.INVITE_CODE_KEY || 'sangrokInviteCode') || '';
+      dev = localStorage.getItem(window.INVITE_DEVICE_KEY || 'sangrokDeviceId') || '';
+    }catch(e){}
+    if(!api || !code || !dev){ flagSetMsg('초대코드 인증 후 보낼 수 있습니다', true); return; }
+    /* 일반 제보와 같은 본문 모양 — 유형(category)은 '단가 오류 제보'(price) 고정 */
+    var payload = { action: 'reportprice', code: code, deviceId: dev, model: model.model,
+                    part: labelOf(key), partKey: key, shown: price, amount: amount || 0,
+                    memo: memo, category: 'price', ver: repVer() };
+    repPost(payload, flagSendEl, flagSetMsg, repFlagClose);
+  }
+  if(flagModal && !flagModal.dataset.bound){
+    flagModal.dataset.bound = '1';
+    var flagCloseEl = document.getElementById('rpFlagClose');
+    var flagCancelEl = document.getElementById('rpFlagCancel');
+    if(flagCloseEl) flagCloseEl.addEventListener('click', repFlagClose);
+    if(flagCancelEl) flagCancelEl.addEventListener('click', repFlagClose);
+    if(flagSendEl) flagSendEl.addEventListener('click', repFlagSend);
+    flagModal.addEventListener('click', function(e){ if(e.target === flagModal) repFlagClose(); });
+    document.addEventListener('keydown', function(e){
+      if(!flagModal.hidden && (e.key === 'Escape' || e.key === 'Esc')){ e.preventDefault(); repFlagClose(); }
+    });
   }
   if(repBtnEl && repPartEl && !repBtnEl.dataset.bound){
     repBtnEl.dataset.bound = '1';
