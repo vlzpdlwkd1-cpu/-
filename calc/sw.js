@@ -1,4 +1,12 @@
 /* 똑똑수첩 — 오프라인 캐시 */
+/* 2026-12-22 — v2.2.94(v2294) · 런처 v139 유지: 02 예상수리비 가격 행 우측 끝 🚩 단가 제보 깃발 + 초간단 자동 채움 제보창.
+   · ① 부품 카드(.rp-part) 오른쪽 아래에 작은 [🚩 제보] 알약(.rp-flag · 높이 19px) — 금액이 있는 부품 카드에만 붙고 '액정 반납' 토글(retCard)에는 없음.
+     카드 안에 button 을 또 넣을 수 없어(HTML 파서가 바깥 button 을 먼저 닫음) 카드는 role="button" div 로 바꾸고 안쪽 글·가격은 .rp-pc 로 묶었습니다(기존 선택자 [data-part]·.on 그대로).
+   · ② 깃발 클릭은 elParts 클릭 처리에서 [data-flag] 를 먼저 보고 stopPropagation() — 상위 카드 체크(선택)는 바뀌지 않음.
+     #rpFlagModal(.rpr-flag) 이 열리고 모델(SM-S928N · 갤럭시 S24 Ultra) · 부품(전면(메인) 액정) · 지금 단가(반납가 323,000원 등 현재 표시 기준)가 자동 입력됨.
+     입력은 바뀐 금액(선택) + 한 줄 메모 두 칸 · [취소] [🚩 제보 보내기] · 유형은 '단가 오류 제보'(price) 고정.
+   · ③ 전송은 일반 제보와 같은 repPost() — action=reportprice · text/plain POST 본문 · 같은 초대코드/기기ID · 12초 타임아웃 · 잠금/폐기/구버전 응답 처리 그대로.
+     기존 [✍️ 제보하기] 버튼·일반 제보창(#rpRepModal)은 그대로입니다. 런처 v139 · mini.ps1 · .bat 해시 · 단가표는 그대로입니다. */
 /* 2026-12-22 — v2.2.93(v2293) · 런처 v139 유지: V·A 「W 자동」 세로 정중앙 보정 · Ctrl+K Enter ↵ 즉시 실행 · 주차 카드 인라인 조회·할인 등록.
    · ① V·A 출력 판정 .vf-w{align-items:center} + .vf-w-in{display:inline-flex;align-items:baseline} — 「25W 자동」 위·아래 여백 동일.
    · ② 즉시 답 카드가 있으면 Enter = 1차 버튼 실행(복사 또는 열기·등록) · 1차 버튼에 Enter ↵ 배지 · 하단 안내 「Enter 바로 실행 · 탭/화살표 이동 · Esc 닫기」.
@@ -183,7 +191,7 @@
      용량 칩이 공간이 부족하면 다음 줄로 내려가게 했습니다(넓을 때는 오른쪽 끝에 그대로).
    · .qva-l1 b 의 overflow-wrap:anywhere 를 break-word 로 바꿔 글자가 1~2자씩 잘리지 않게 했습니다.
    · 화면·기능·금액은 v2.2.28 그대로입니다 */
-const CACHE = 'sangrok-calc-v2293';
+const CACHE = 'sangrok-calc-v2294';
 /* v133 — 화면 코드를 역할별 모듈로 나눴습니다. 아래 CORE 가 하나라도 빠지면
    오프라인에서 그 화면만 비어 보입니다. index.html 의 <link>/<script> 순서와 같습니다. */
 const CORE = [

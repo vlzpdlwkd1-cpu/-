@@ -3185,15 +3185,28 @@
     padding:4px 8px;border-radius:999px;font-variant-numeric:tabular-nums}
   .rp-cap.on{background:rgba(30,86,196,.12);border-color:var(--accent-line);color:var(--accent)}
   .rp-parts{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:dense;gap:5px;flex:none}
-  .rp-part{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid var(--line);
-    background:rgba(255,255,255,.82);border-radius:10px;padding:6px 7px 7px;font:inherit;text-align:left;min-height:46px}
+  .rp-part{position:relative;display:flex;flex-direction:row;align-items:flex-end;justify-content:space-between;gap:4px;border:1px solid var(--line);
+    background:rgba(255,255,255,.82);border-radius:10px;padding:6px 7px 7px;font:inherit;text-align:left;min-height:47px;cursor:pointer}
+  .rp-part:focus-visible{outline:2px solid rgba(30,86,196,.45);outline-offset:1px}
+  /* v2294 — 부품 카드 글 묶음(체크 표시·이름·금액·반납가 줄)과 🚩 제보 깃발 알약(높이 19px)
+     · 카드(.rp-part) 안에 button 을 또 넣을 수 없어(HTML 파서가 바깥 button 을 먼저 닫음)
+       카드는 role="button" div 로, 깃발은 그 안 오른쪽 아래 별도 <button class="rp-flag"> 로 둡니다. */
+  .rp-pc{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;flex:1 1 auto}
+  .rp-flag{flex:none;align-self:flex-end;display:inline-flex;align-items:center;justify-content:center;gap:2px;
+    height:19px;padding:0 6px 0 5px;border:1px solid var(--accent-line);border-radius:999px;background:#fff;
+    color:var(--accent);font:inherit;font-size:9px;font-weight:800;letter-spacing:-.04em;line-height:1;white-space:nowrap;cursor:pointer}
+  .rp-flag:hover{background:var(--accent-soft)}
+  .rp-flag:active{transform:scale(.96)}
+  .rp-flag:focus-visible{outline:2px solid rgba(30,86,196,.45);outline-offset:1px}
+  /* '액정 반납' 토글(rp-ret)은 금액이 없는 카드라 깃발이 없고 예전처럼 세로 배치 그대로 */
+  .rp-part.rp-ret{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1px}
   .rp-part b{font-size:11px;font-weight:800;letter-spacing:-.03em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .rp-part i{font-style:normal;font-size:11px;font-weight:800;color:var(--ink-dim);font-variant-numeric:tabular-nums}
   .rp-part u{display:block;text-decoration:none;font-size:9px;font-weight:700;line-height:1.25;color:var(--ink-faint);
     font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
   .rp-part u.hl{color:var(--accent);font-weight:900}
   .rp-part u.wrap{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}
-  .rp-part em{position:absolute;top:6px;right:6px;width:13px;height:13px;border-radius:4px;border:1.5px solid var(--line);background:#fff}
+  .rp-part em{position:absolute;top:5px;right:6px;width:13px;height:13px;border-radius:4px;border:1.5px solid var(--line);background:#fff}
   .rp-part.on{border-color:var(--accent-line);background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(233,241,254,.95))}
   .rp-part.on em{background:var(--accent);border-color:var(--accent)}
   .rp-part.on em::after{content:"";position:absolute;left:3px;top:0.5px;width:4px;height:7px;border:solid #fff;border-width:0 1.6px 1.6px 0;transform:rotate(42deg)}
@@ -3381,7 +3394,7 @@
     .rp-part b{font-size:10px}
     .rp-amt b{font-size:23px}
     #page-repair{gap:5px}
-    .rp-part{min-height:42px;padding:5px 6px 6px}
+    .rp-part{min-height:46px;padding:5px 6px 6px}
     .rp-total{padding:6px 9px 7px}
     .rp-pin{height:32px;font-size:9px;padding:0 6px}
     .rp-pgo{max-width:86px;font-size:9.5px}
@@ -4085,6 +4098,26 @@
   .rpr-amt-wrap,.rpr-subj{display:flex;flex-direction:column;gap:4px}
   .rpr-amt-wrap[hidden],.rpr-subj[hidden]{display:none!important}
   .rpr [hidden]{display:none!important}
+  /* ── v2294 — 🚩 단가 제보 깃발 초간단 자동 채움 창 (#rpFlagModal · .rpr-flag) ──
+     · 기존 .rpr / .rpr-box / .rpr-head / .rpr-in / .rpr-ta / .rpr-foot 를 그대로 쓰고
+       자동 입력 박스(.rprf-auto)와 라벨(.rprf-lab)만 이 결로 더합니다. */
+  .rprf-box{gap:8px}
+  .rpr-flag .rpr-head h3{display:flex;align-items:center;gap:5px}
+  .rprf-auto{border:1px solid var(--accent-line);background:linear-gradient(180deg,#F7FAFF,#EEF4FF);border-radius:12px;
+    padding:9px 11px 10px;display:flex;flex-direction:column;gap:4px;min-width:0}
+  .rprf-auto-h{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:900;color:var(--accent);letter-spacing:-.02em}
+  .rprf-auto-h em{font-style:normal;font-weight:700;color:var(--ink-dim)}
+  .rprf-c{flex:none;width:14px;height:14px;border-radius:50%;background:var(--accent);color:#fff;font-size:9px;font-weight:900;
+    display:inline-flex;align-items:center;justify-content:center;line-height:1}
+  .rprf-row{display:flex;align-items:baseline;gap:10px;font-size:11.5px;min-width:0}
+  .rprf-l{flex:none;width:48px;font-size:10.5px;font-weight:800;color:var(--ink-faint);letter-spacing:-.02em}
+  .rprf-row b{min-width:0;font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rprf-row b.rprf-price{color:var(--accent);font-weight:900;font-variant-numeric:tabular-nums}
+  .rprf-lab{font-size:11px;font-weight:800;color:var(--ink-dim);letter-spacing:-.02em}
+  .rprf-lab em{font-style:normal;font-weight:700;color:var(--ink-faint)}
+  .rprf-note{margin:0;font-size:9.5px;font-weight:600;color:var(--ink-faint);line-height:1.4}
+  .rpr-flag .rpr-in:focus,.rpr-flag .rpr-ta:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(30,86,196,.12)}
+  .rpr-flag .rpr-msg:empty{display:none}
   @media (max-width:380px){
     .rpr-type{font-size:10.5px;padding:7px 4px}
     .qv-card b{font-size:21px}
@@ -6852,6 +6885,10 @@ body.split-on .pages > .page.sp-pane .sch-grid{grid-template-columns:minmax(0,1f
   body.split-on .pages > .page.sp-pane .rp-part{padding:5px 6px 6px;min-height:44px}
   body.split-on .pages > .page.sp-pane .rp-part b{font-size:10.4px}
   body.split-on .pages > .page.sp-pane .rp-part em{top:5px;right:5px}
+  body.split-on .pages > .page.sp-pane .rp-part{flex-wrap:wrap;justify-content:flex-end}
+  body.split-on .pages > .page.sp-pane .rp-part .rp-pc{flex:1 1 100%}
+  body.split-on .pages > .page.sp-pane .rp-part.rp-ret{flex-wrap:nowrap;justify-content:flex-start}
+  body.split-on .pages > .page.sp-pane .rp-flag{height:18px}
   /* 모델 줄 — [📌 고정] 이 select 를 밀어내지 않게 */
   body.split-on .pages > .page.sp-pane .rp-field{gap:4px}
   body.split-on .pages > .page.sp-pane .rp-sel{min-width:0}
