@@ -24,6 +24,12 @@
   var recentEl = document.getElementById('gsRecent');
   var btn = document.getElementById('gsBtn');
   if(!input || !resEl || !introEl) return;
+  /* v2292 — 답 카드(말로 읽기 · 즉시 답 · 추천 검색어) */
+  var sayEl = document.getElementById('gsSay');
+  var sayChipsEl = document.getElementById('gsSayChips');
+  var ansEl = document.getElementById('gsAns');
+  var ansChipsEl = document.getElementById('gsAnsChips');
+  var ansChipListEl = document.getElementById('gsAnsChipList');
 
   var RECENT_KEY = 'sangteol.searchRecent.v1';
   var CHIPS = ['배터리', '액정', '동시교체', '충전·급방전', '해피콜', '주차', '수리모드'];
@@ -41,6 +47,10 @@
   var recentRows = [];  /* 최근 본 항목 */
   var sel = -1;
   var eduCache = null;
+  var curAns = null;    /* v2292 — 지금 입력에서 읽어 낸 즉시 답 카드 */
+  var curQ = '';
+  var PMETA = null;     /* v2292 — 단가 기준일(data/price-meta.json) */
+  var PMETA_TRIED = false;
 
   /* ── 글자 다듬기 ── */
   function esc(s){
@@ -603,8 +613,27 @@
   }
   function renderResults(q){
     rows = search(q);
+    /* v2292 — 즉시 답 카드가 있으면 서로 어긋나는 목록 줄은 거둡니다
+       · 예상수리비 카드: 다른 모델(단가표 맨 앞 기종으로 대체된 줄 등)은 카드와 어긋나므로 뺍니다
+       · 날짜 카드: 날짜 숫자로 단가표·탭이 우연히 걸리는 소음은 뺍니다
+       · 주차 카드·멘트 카드 등은 기존 검색 목록을 그대로 아래에 둡니다 */
+    if(curAns){
+      if(curAns.kind === 'repair'){
+        rows = rows.filter(function(r){ return !(r.kind === 'repair' && r.key !== curAns.model); });
+      } else if(curAns.kind === 'date'){
+        rows = [];
+      }
+    }
     sel = rows.length ? 0 : -1;
     var toks = rawTokens(q), html = '', i;
+    /* v2292 — 즉시 답 카드가 있고 기존 목록에 맞는 항목이 없으면 '0건' 상자 대신 카드만 보여 줍니다 */
+    if(curAns && !rows.length){
+      resEl.innerHTML = '';
+      resEl.hidden = true;
+      introEl.hidden = true;
+      hitEl.textContent = 'Ctrl+K';
+      return;
+    }
     for(i = 0; i < rows.length; i++) html += rowHtml(rows[i], i, toks);
     if(!rows.length){
       html = '<div class="gs-empty"><b>‘' + esc(clean(q)) + '’에 맞는 항목이 없습니다</b>' +
@@ -641,7 +670,10 @@
   function syncView(){
     var q = input.value;
     clearEl.classList.toggle('on', !!q);
-    if(!clean(q)){ rows = []; sel = -1; renderIntro(); return; }
+    if(!clean(q)){ rows = []; sel = -1; curQ = ''; renderAnswer(null); renderIntro(); return; }
+    curQ = q;
+    /* v2292 — 먼저 말로 읽어 답 카드를 그린 뒤, 기존 검색 목록을 그 아래에 그립니다 */
+    renderAnswer(answerFor(q));
     renderResults(q);
   }
 
@@ -708,12 +740,622 @@
     jump(it);
   }
 
+  /* ══════════════ v2292 · ✨ 말하듯 치면 바로 답 — 통합 커맨드 창 ══════════════
+     · 입력할 때마다 이 기기 안에서만(브라우저 로컬 · AI·서버 호출 0) 바로 읽어,
+       기존 결과 목록 바로 위에 「말로 읽기」 해석 칩 + 즉시 답 카드를 그립니다.
+       ① 예상수리비  : window.__repairQuote + window.__cpCalc (repair.js 계산 그대로)
+       ② 충전 V·A·W : window.__kqJudgeV (kq.js judgeV 규칙 그대로)
+       ③ 응대 멘트  : window.__mentIndex (초대코드 통과 기기에만 내려온 메모리 자료만 — 원문 하드코딩 없음)
+       ④ 개통 14일  : window.__homeWarranty.calc (home.js 착하기간 로직 · 공휴일 데이터 그대로)
+       ⑤ 주차 4자리 : 06 주차할인 탭으로 번호 전달
+     · 일반 검색어면 카드를 숨기고 기존 검색 목록·추천 검색어·최근 본 항목을 그대로 씁니다. */
+  var ANS_RECS = ['주차', '유심', '발열', '단가'];
+  var WD_KO = ['일', '월', '화', '수', '목', '금', '토'];
+  var ansToastTimer = 0;
+
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function isoOf(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function dateOfIso(iso){
+    var p = String(iso || '').split('-').map(Number);
+    return (p.length === 3) ? new Date(p[0], p[1] - 1, p[2]) : null;
+  }
+  function dotW(iso){
+    var p = String(iso || '').split('-').map(Number);
+    if(p.length !== 3 || !p[0] || !p[1] || !p[2]) return String(iso || '');
+    var d = new Date(p[0], p[1] - 1, p[2]);
+    return p[0] + '.' + pad2(p[1]) + '.' + pad2(p[2]) + '(' + WD_KO[d.getDay()] + ')';
+  }
+  function ansToast(msg){
+    var t = document.getElementById('toast');
+    if(!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(ansToastTimer);
+    ansToastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1700);
+  }
+  function copyAns(text, btn){
+    if(!text) return;
+    function done(){
+      ansToast('복사됨');
+      if(!btn) return;
+      if(!btn.getAttribute('data-lb')) btn.setAttribute('data-lb', btn.textContent);
+      btn.classList.add('on');
+      btn.textContent = '✓ 복사됨';
+      clearTimeout(btn.__t);
+      btn.__t = setTimeout(function(){
+        btn.classList.remove('on');
+        btn.textContent = btn.getAttribute('data-lb');
+      }, 1200);
+    }
+    function fallback(){
+      try{
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:-999px;left:0;opacity:0';
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); }catch(e){}
+        document.body.removeChild(ta);
+      }catch(e){}
+      done();
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  }
+
+  /* ── ① 예상수리비 즉시 카드 ── */
+  var ANS_PART_DEFS = [
+    { key:'sub',  re:/(서브\s*액정|커버\s*액정|서브)/, label:'서브(커버) 액정', tag:'서브' },
+    { key:'octa', re:/(옥타\s*단품|옥타)/, label:'옥타 단품수리', tag:'옥타' },
+    { key:'deco', re:/(데코|deco)/, label:'DECO', tag:'데코' },
+    { key:'main', re:/(액정|전면|디스플레이|패널)/, label:'전면(메인) 액정', tag:'액정' },
+    { key:'bat',  re:/(배터리|밧데리|밧대리)/, label:'배터리', tag:'배터리' },
+    { key:'back', re:/(후면\s*커버|뒷판|백커버|백글라스|후면)/, label:'후면커버', tag:'후면' },
+    { key:'mb',   re:/(메인보드|보드|fpcb)/, label:'메인보드', tag:'보드' }
+  ];
+  function ansPartOf(q){
+    var s = String(q || '').toLowerCase();
+    for(var i = 0; i < ANS_PART_DEFS.length; i++){ if(ANS_PART_DEFS[i].re.test(s)) return ANS_PART_DEFS[i]; }
+    return null;
+  }
+  function ansModelWords(q, part){
+    var s = String(q || '').toLowerCase();
+    s = s.replace(/삼케플|자부담|자기부담|임직원|할인|예상수리비|수리비|견적|단가|금액|얼마/g, ' ');
+    if(part) s = s.replace(part.re, ' ');
+    var arr = s.split(/[\s·,\/]+/).filter(function(t){ return !!t; });
+    return arr.map(function(t){
+      var disp = t;
+      var n = t.replace(/울트라/g, 'ultra').replace(/플러스/g, 'plus').replace(/갤럭시/g, '');
+      if(/^s\d{2}u$/.test(n)) n = n.slice(0, -1) + 'ultra';
+      return { disp:disp, n:n.replace(/\s+/g, '') };
+    }).filter(function(w){ return !!w.n; });
+  }
+  function ansFindModel(q, part){
+    if(!window.__repairIndex) return null;
+    var list;
+    try{ list = window.__repairIndex() || []; }catch(e){ return null; }
+    var words = ansModelWords(q, part);
+    if(!words.length) return null;
+    var toks = words.map(function(w){ return w.n; });
+    var joined = toks.join('');
+    var best = null;
+    for(var i = 0; i < list.length; i++){
+      var m = list[i];
+      var hay = norm(String(m.name || '').replace(/울트라/g, 'ultra').replace(/플러스/g, 'plus') + ' ' + m.model + ' ' + (m.series || ''));
+      var ok = true;
+      for(var j = 0; j < toks.length; j++){ if(hay.indexOf(norm(toks[j])) < 0){ ok = false; break; } }
+      if(!ok) continue;
+      var shortN = norm(String(m.name || '').replace(/^갤럭시\s*/, '').replace(/울트라/g, 'ultra').replace(/플러스/g, 'plus'));
+      var score;
+      if(norm(m.model) === joined || shortN === joined || shortN === ('z' + joined)) score = 0;
+      else score = 10 + Math.max(0, shortN.length - joined.length);
+      if(!best || score < best.score || (score === best.score && i < best.i)) best = { m:m, score:score, i:i };
+    }
+    return best ? best.m : null;
+  }
+  function ansBasis(){
+    if(!PMETA || !PMETA.basis) return null;
+    var raw = String(PMETA.basis);
+    var mm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+    return { raw:raw, short: mm ? ((+mm[2]) + '.' + mm[3]) : raw };
+  }
+  function ansCareRows(base){
+    var rates = [15, 20, 25, 30, 35], out = [];
+    for(var i = 0; i < rates.length; i++){
+      var c = null;
+      try{ c = window.__cpCalc ? window.__cpCalc(base, rates[i], false) : null; }catch(e){ c = null; }
+      if(!c) c = { applied: base >= 30000, left: Math.max(30000, Math.round(base * rates[i] / 100)), net:0, note:'' };
+      out.push({ rate:rates[i], own:c.left, net:c.net, applied:c.applied, note:c.note });
+    }
+    return out;
+  }
+  function buildRepairAns(q){
+    var part = ansPartOf(q);
+    if(!part || !window.__repairQuote) return null;
+    var m = ansFindModel(q, part);
+    if(!m) return null;
+    var qd;
+    try{ qd = window.__repairQuote(m.model, part.key); }catch(e){ qd = null; }
+    if(!qd || !(qd.base > 0)) return null;
+    var care = /(삼케플|자부담|자기부담)/.test(q);
+    var careRows = care ? ansCareRows(qd.base) : [];
+    var words = ansModelWords(q, part);
+    var rawModel = words.map(function(w){ return w.disp; }).join(' ');
+    var partLabel = (part.key === 'mb' && qd.cap) ? ('메인보드 ' + qd.cap) : part.label;
+    var chips = [];
+    if(rawModel) chips.push(rawModel + ' → ' + String(m.name || ''));
+    chips.push(part.tag + ' → ' + partLabel);
+    if(care) chips.push('삼케플 → 자기부담 15~35%');
+
+    var basis = ansBasis();
+    var metaHtml = basis
+      ? '<span class="gsc-meta" data-basis="' + esc(basis.raw) + '" title="단가 기준일 ' + esc(basis.raw) + '">단가 ' + esc(basis.short) + ' 기준</span>'
+      : '<span class="gsc-meta">단가 기준일 확인 중</span>';
+    var subLabel = partLabel + (qd.alt ? ' · 반납가' : '');
+    var altHtml = qd.alt ? '<div class="gsc-alt"><i>미반납가</i><b>' + won(qd.alt) + '원</b></div>' : '';
+    var careHtml = '';
+    if(care){
+      var cells = '';
+      for(var r = 0; r < careRows.length; r++){
+        var cr = careRows[r];
+        cells += '<div class="gsc-care-c' + (cr.applied ? '' : ' off') + '"><i>' + cr.rate + '%</i><b>' +
+                 (cr.applied ? (won(cr.own) + '원') : '적용 불가') + '</b></div>';
+      }
+      var baseTxt = (qd.alt ? '반납가 ' : '') + won(qd.base) + '원 기준';
+      careHtml = '<div class="gsc-care"><div class="gsc-care-h">삼케플 자기부담금 <span>' + esc(baseTxt) +
+                 ' · 최소 3만원</span></div><div class="gsc-care-g">' + cells + '</div></div>';
+    }
+    var html = '<div class="gsc gsc-repair" data-gs-kind="repair" data-model="' + esc(m.model) + '" data-part="' + esc(part.key) + '">' +
+      '<div class="gsc-top"><span class="gsc-badge">' + (tabNo('repair') || '02') + ' 예상수리비</span>' +
+        '<b class="gsc-title">' + esc(m.model + ' · ' + m.name) + '</b>' + metaHtml + '</div>' +
+      '<div class="gsc-sub"><span class="gsc-tag">' + esc(part.tag) + '</span> ' + esc(subLabel) + '</div>' +
+      '<div class="gsc-price"><div class="gsc-amts"><b>' + won(qd.base) + '</b><span>원</span></div>' + altHtml + '</div>' +
+      careHtml +
+      '<div class="gsc-btns"><button class="gsc-btn primary" type="button" data-gs-act="copy">📋 멘트 복사</button>' +
+        '<button class="gsc-btn" type="button" data-gs-act="open">탭 열기 →</button></div>' +
+      '</div>';
+    function copyText(){
+      var out = ['[똑똑수첩 예상수리비] ' + m.name + ' (' + m.model + ')'];
+      out.push('· ' + partLabel + ' ' + (qd.alt
+        ? ('반납가 ' + won(qd.base) + '원 (미반납가 ' + won(qd.alt) + '원)')
+        : (won(qd.base) + '원')));
+      if(care){
+        var ps = [];
+        for(var z = 0; z < careRows.length; z++){
+          var c2 = careRows[z];
+          ps.push(c2.rate + '% ' + (c2.applied ? (won(c2.own) + '원') : '적용 불가'));
+        }
+        out.push('· 삼케플 자기부담금(' + (qd.alt ? '반납가 ' : '') + won(qd.base) + '원 기준 · 최소 3만원): ' + ps.join(' · '));
+      }
+      out.push('※ ' + (basis ? ('단가 기준일 ' + basis.raw + ' · ') : '') + '삼성전자서비스 AI CS Bot 공개 단가 · 실제 수리 시 변동 가능');
+      return out.join('\n');
+    }
+    return {
+      kind:'repair', q:q, chips:chips, html:function(){ return html; }, copy:copyText,
+      open:function(){
+        clickTab('repair');
+        if(window.__repairJump){ try{ window.__repairJump(m.model, [part.key]); }catch(e){} }
+      }
+    };
+  }
+
+  /* ── ② 충전 V·A·W 즉시 판정 카드 (kq.js judgeV 규칙 그대로) ── */
+  function ansExplicitCab(s){
+    if(/(5\s*a)[\s·]*(e-?marker|이마커)|e-?marker|이마커/.test(s)) return 'c5';
+    if(/케이블\s*(?:은|이|:)?\s*5\s*a|5\s*a\s*케이블/.test(s)) return 'c5';
+    if(/케이블\s*(?:은|이|:)?\s*3\s*a|3\s*a\s*케이블/.test(s)) return 'c3';
+    if(/케이블\s*(?:은|이|:)?\s*모름|모름/.test(s)) return 'unk';
+    return '';
+  }
+  function ansCabFromAmp(n){ return (n >= 5) ? 'c5' : 'c3'; }
+  function ansVaForWatt(w){
+    var table = { '10':[5, 2], '15':[9, 1.67], '20':[9, 2.22], '25':[9, 2.77], '30':[9, 3.33],
+                  '33':[11, 3], '45':[15, 3], '60':[20, 3], '65':[20, 3.25], '100':[20, 5] };
+    var k = String(w);
+    if(table[k]) return { v:table[k][0], a:table[k][1] };
+    if(w >= 45){
+      var a2 = Math.round((w / 20) * 100) / 100;
+      if(a2 <= 5) return { v:20, a:a2 };
+      return { v:Math.round((w / 5) * 10) / 10, a:5 };
+    }
+    if(w >= 25) return { v:9, a:Math.round((w / 9) * 100) / 100 };
+    return { v:5, a:Math.round((w / 5) * 100) / 100 };
+  }
+  function buildChargeAns(q){
+    if(!window.__kqJudgeV) return null;
+    var s = String(q || '').toLowerCase();
+    var wm = /(\d+(?:\.\d+)?)\s*(?:w|와트)(?![a-z])/.exec(s);
+    var vm = /(\d+(?:\.\d+)?)\s*(?:v|볼트)(?![a-z])/.exec(s);
+    var ams = [], amRaw = [], are = /(\d+(?:\.\d+)?)\s*(?:a|암페어)(?![a-z])/g, x;
+    while((x = are.exec(s))){ ams.push(parseFloat(x[1])); amRaw.push(x[1] + 'a'); }
+    if(!wm && !vm) return null;
+    var v = 0, a = 0, cable = '', cableRaw = '', usedAmpAsCable = false;
+    var expCab = ansExplicitCab(s);
+    if(vm){
+      v = parseFloat(vm[1]);
+      if(ams.length){
+        a = ams[0];
+        if(ams.length > 1){ cable = ansCabFromAmp(ams[1]); cableRaw = amRaw[1]; usedAmpAsCable = true; }
+      }
+      if(!(a > 0)) return null;
+    } else {
+      var w = parseFloat(wm[1]);
+      if(!(w > 0)) return null;
+      var va = ansVaForWatt(w);
+      v = va.v; a = va.a;
+      if(ams.length){ cable = ansCabFromAmp(ams[0]); cableRaw = amRaw[0]; usedAmpAsCable = true; }
+    }
+    if(expCab){
+      cable = expCab;
+      cableRaw = expCab === 'c5' ? '5A' : (expCab === 'unk' ? '모름' : '3A');
+      usedAmpAsCable = true;
+    }
+    if(!cable) cable = 'c3';
+    var pps = null;
+    if(/pps\s*(?:없|없음)|no\s*pps|피피에스\s*없/.test(s)) pps = false;
+    else if(/pps|피피에스/.test(s)) pps = true;
+    else if(/(^|\s)pd(\s|$)|피디/.test(s)) pps = false;
+    if(pps === null) pps = (v * a) >= 24.9;
+    var dev = 's24u';
+    if(/s24\s*울트라|s24울트라|s24u|s24\s*ultra/.test(s)) dev = 's24u';
+    else if(/s24/.test(s)) dev = 's24';
+    else if(/(폴드|플립|z\s*fold|z\s*flip|fold|flip)/.test(s)) dev = 'zfold';
+    var r;
+    try{ r = window.__kqJudgeV({ v:v, a:a, pps:pps, cab:cable, dev:dev }); }catch(e){ r = null; }
+    if(!r || r.blank) return null;
+
+    var hp = r.headPost || '';
+    var headTxt = r.headPre + ' · ' + r.headW + 'W' + (hp.indexOf('까지만') === 0 ? '까지만' : (hp ? ' ' + hp : ''));
+    var sumTxt = '어댑터 ' + r.adapterW + 'W' + (r.pps ? '(PPS)' : '') + ' · 케이블 ' + r.cab.short + ' · 기기 ' + r.devW + 'W';
+    var bTitles = {
+      adapter:'어댑터 ' + r.adapterW + 'W' + (r.pps ? ' · PPS' : ''),
+      cable:'케이블 ' + (r.cab.key === 'unk' ? '모름→3A' : r.cab.short),
+      dev:'기기 ' + r.dev.short
+    };
+    var bVals = { adapter:r.adapterW + 'W', cable:r.cableW + 'W까지', dev:r.devW + 'W' };
+    var order = ['adapter', 'cable', 'dev'], flow = '';
+    for(var i = 0; i < order.length; i++){
+      var k = order[i], on = (k === r.bneck), cls = on ? (r.warn ? ' hit' : ' on') : '';
+      flow += (i ? '<span class="vr-ar" aria-hidden="true">→</span>' : '') +
+        '<div class="vr-box' + cls + '" data-vr-box="' + k + '"><i>' + esc(bTitles[k]) + '</i><b>' + esc(bVals[k]) + '</b></div>';
+    }
+    var tipHead = '';
+    if(r.tip){
+      if(r.warn && r.bneck === 'cable') tipHead = '케이블 ' + r.cab.short + ' 병목 → 5A 교체 필요';
+      else if(r.warn && !r.pps) tipHead = 'PPS 없음 → PPS 어댑터 필요';
+      else if(r.tier === 'low') tipHead = '어댑터 한계 → 25W 이상 PPS 어댑터 필요';
+      else tipHead = '해결 방법';
+    }
+    var chips = [];
+    var adRaw = wm ? (wm[1] + 'w') : (vm[1] + 'v ' + amRaw[0]);
+    chips.push(adRaw + ' → 어댑터 ' + r.adapterW + 'W' + (r.pps ? ' · PPS' : (r.adapterW >= 25 ? ' · PPS 없음' : '')));
+    if(usedAmpAsCable && cableRaw){
+      var cap = r.cab.key === 'c3' ? ' · 25W 한계' : (r.cab.key === 'c5' ? ' · 100W까지' : '');
+      chips.push(cableRaw + ' → 케이블 ' + r.cab.short + cap);
+    }
+    var clsCard = r.warn ? 'warn' : (r.tier === 'low' ? 'slow' : 'ok');
+    var pillCls = 'gsc-pill' + (r.warn ? ' warn' : (r.tier === 'low' ? ' low' : ''));
+    var html = '<div class="gsc gsc-charge ' + clsCard + '" data-gs-kind="charge">' +
+      '<div class="gsc-top"><span class="gsc-badge">' + (tabNo('info') || '05') + ' 충전 판별</span>' +
+        '<b class="gsc-kicker">🔌 V·A 출력 판정</b>' +
+        '<span class="gsc-meta">' + esc(sumTxt) + '</span></div>' +
+      '<div class="gsc-ch-head"><span class="gsc-ic" aria-hidden="true">' + r.ic + '</span><b>' + esc(headTxt) + '</b>' +
+        '<span class="' + pillCls + '">' + esc(r.badge) + '</span></div>' +
+      '<div class="vr-flow">' + flow + '</div>' +
+      '<div class="vr-why"><b>이유</b><div>' + esc(r.reason) + '</div></div>' +
+      (r.tip ? '<div class="gsc-tipbox"><b>' + esc(tipHead) + '</b><span>' + esc(r.tip) + '</span></div>' : '') +
+      '<div class="gsc-btns"><button class="gsc-btn primary" type="button" data-gs-act="open">⚡ 판별기 열기 →</button>' +
+        '<button class="gsc-btn" type="button" data-gs-act="copy">📋 멘트 복사</button></div>' +
+      '</div>';
+    return {
+      kind:'charge', q:q, chips:chips, html:function(){ return html; },
+      copy:function(){ return r.ment || ''; },
+      open:function(){
+        if(window.__kqOpenVA){ try{ window.__kqOpenVA({ v:v, a:a, pps:pps, cab:cable, dev:dev }); }catch(e){} }
+      }
+    };
+  }
+
+  /* ── ④ 개통 14일 · 날짜 계산 즉시 카드 (home.js 착하기간 로직 그대로) ── */
+  function buildDateAns(q){
+    var s = String(q || '').trim();
+    if(!s) return null;
+    var y = null, mo = null, da = null, rawDate = '';
+    var mm = /(\d{4})\s*[.\-\/]\s*(\d{1,2})\s*[.\-\/]\s*(\d{1,2})/.exec(s);
+    if(mm){ y = +mm[1]; mo = +mm[2]; da = +mm[3]; rawDate = mm[0]; s = s.replace(mm[0], ' '); }
+    else if((mm = /(?:^|\s)(\d{4})(\d{2})(\d{2})(?=\s|$|[^\d])/.exec(s))){
+      y = +mm[1]; mo = +mm[2]; da = +mm[3]; rawDate = mm[1] + mm[2] + mm[3]; s = s.replace(mm[0], ' ');
+    } else if((mm = /(\d{1,2})\s*월\s*(\d{1,2})\s*일/.exec(s))){
+      mo = +mm[1]; da = +mm[2]; rawDate = mm[0].replace(/\s+/g, ''); s = s.replace(mm[0], ' ');
+    } else if((mm = /(?:^|\s)(\d{1,2})\s*[\/.\-]\s*(\d{1,2})(?=\s|$|[^\d])/.exec(s))){
+      mo = +mm[1]; da = +mm[2]; rawDate = mm[1] + '/' + mm[2]; s = s.replace(mm[0], ' ');
+    }
+    if(mo == null || da == null) return null;
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if(y == null){
+      y = today.getFullYear();
+      var dt0 = new Date(y, mo - 1, da);
+      if(dt0.getFullYear() !== y || dt0.getMonth() !== mo - 1 || dt0.getDate() !== da) return null;
+      if(dt0.getTime() < today.getTime() - 30 * 86400000) y = y + 1;
+    }
+    var dt = new Date(y, mo - 1, da);
+    if(dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== da) return null;
+    var days = 14, hasDays = false;
+    var dm = /(?:^|\s)[+＋]?\s*(\d{1,3})\s*(?:일|일간|일짜리)?(?=\s|$)/.exec(s);
+    if(dm){ days = +dm[1]; hasDays = true; s = s.replace(dm[0], ' '); }
+    if(days !== 14) return null;
+    var rest = s.replace(/(착하기간|착하|개통일|개통|불량판정서|불량|기간|계산|언제까지|까지|며칠|날짜|더하기|후에|후)/g, ' ')
+                .replace(/\s+/g, ' ').trim();
+    if(rest) return null;
+    if(!window.__homeWarranty || !window.__homeWarranty.calc) return null;
+    var iso = isoOf(dt);
+    var r;
+    try{ r = window.__homeWarranty.calc(iso); }catch(e){ r = null; }
+    if(!r || !r.exp) return null;
+    var expIso = r.exp, rawIso = r.raw || r.exp, pickIso = r.pick || iso;
+    var hm = (window.SANGTEOL_HOL && window.SANGTEOL_HOL.map) ? window.SANGTEOL_HOL.map : null;
+    var hol = hm ? hm.get(rawIso) : '';
+    var expW = dotW(expIso), pickW = dotW(pickIso), rawW = dotW(rawIso);
+    /* 이월 사유 — 막날부터 막힌 날(일요일·공휴일)을 하루씩 보며 마지막으로 막은 날을 적습니다 */
+    var reason = '';
+    if(r.rolled){
+      var dd = dateOfIso(rawIso), guard = 0;
+      while(dd && guard++ < 60){
+        var kk = isoOf(dd);
+        if(kk === expIso) break;
+        var nm = hm ? hm.get(kk) : '';
+        if(nm) reason = nm;
+        else if(dd.getDay() === 0 && !reason) reason = '일요일';
+        dd.setDate(dd.getDate() + 1);
+      }
+    }
+    var note = r.rolled
+      ? ('원래 ' + rawW + ' 마감 → ' + expW + ' ' + (reason ? reason + ' 이월' : (hol ? hol + ' 이월' : '휴일 이월')))
+      : '막날이 일·공휴일이 아니어서 그대로 마감';
+    if(r.unknown) note += ' · 2028년 공휴일 미반영';
+    if(r.over) note += ' · ' + Math.abs(r.left) + '일 지남';
+    var pillCls = 'gsc-pill' + (r.over ? ' over' : (r.future ? ' wait' : ((r.left <= 3) ? ' soon' : '')));
+    var chips = [rawDate + ' → ' + pickW];
+    chips.push(hasDays ? ('+' + days + '일 → 착하기간 막날') : '개통 +14일 → 착하기간 막날');
+    var todayIso = r.today || isoOf(today);
+    var html = '<div class="gsc gsc-date" data-gs-kind="date" data-iso="' + esc(iso) + '">' +
+      '<div class="gsc-top"><span class="gsc-badge">📅 날짜 계산</span><b class="gsc-title">착하기간 · 개통 +14일</b>' +
+        '<span class="gsc-meta">오늘 ' + esc(dotW(todayIso)) + ' 기준</span></div>' +
+      '<div class="gsc-date-row">' +
+        '<div><div class="gsc-date-k">개통일</div><div class="gsc-date-in">' + esc(pickW) + '</div></div>' +
+        '<span class="gsc-date-ar" aria-hidden="true">→</span>' +
+        '<div><div class="gsc-date-k">착하기간 막날</div><div class="gsc-date-out">' + esc(expW) + '</div></div>' +
+        '<span class="' + pillCls + '">' + esc(r.pill || '') + '</span>' +
+      '</div>' +
+      '<div class="gsc-date-note' + (r.rolled ? ' roll' : '') + '">' + esc(note) + '</div>' +
+      '<div class="gsc-btns"><button class="gsc-btn primary" type="button" data-gs-act="copy">📋 멘트 복사</button>' +
+        '<button class="gsc-btn" type="button" data-gs-act="open">날짜 계산 열기 →</button></div>' +
+      '</div>';
+    function copyText(){
+      var t = '[착하기간] ' + expW + (r.over ? '까지였음' : '까지') + ' (개통일 ' + pickW + ' 기준 · 개통 +14일';
+      if(r.rolled) t += ' · 휴일 이월(원래 ' + rawW + ' 마감)';
+      if(r.unknown) t += ' · 2028년 공휴일 미반영';
+      t += ')';
+      return t;
+    }
+    return {
+      kind:'date', q:q, chips:chips, html:function(){ return html; }, copy:copyText,
+      open:function(){
+        clickTab('home');
+        setTimeout(function(){
+          var el = document.getElementById('actDateInput');
+          if(!el) return;
+          el.value = iso;
+          try{ el.dispatchEvent(new Event('input', { bubbles:true })); }catch(e){}
+          try{ el.dispatchEvent(new Event('change', { bubbles:true })); }catch(e){}
+          try{ el.scrollIntoView({ block:'center' }); }catch(e){}
+          try{ el.focus({ preventScroll:true }); }catch(e){}
+        }, 80);
+      }
+    };
+  }
+
+  /* ── ⑤ 차량번호 4자리 → 주차할인 즉시 연결 카드 ── */
+  function buildParkAns(q){
+    var raw = clean(q);
+    var plate = '';
+    var m = /(?:차량|차번|차번호|주차|번호)\s*[:：]?\s*(\d{4})(?![0-9])/.exec(raw);
+    if(m) plate = m[1];
+    if(!plate && /^\d{4}$/.test(raw)) plate = raw;
+    if(!plate){
+      var m2 = /^(\d{4})\s*(?:차량|차번|차번호|주차|번|호)$/.exec(raw);
+      if(m2) plate = m2[1];
+    }
+    if(!plate) return null;
+    var chips = [plate + ' → 🚗 차량번호 4자리'];
+    var html = '<div class="gsc gsc-park" data-gs-kind="park" data-plate="' + esc(plate) + '">' +
+      '<div class="gsc-top"><span class="gsc-badge green">🚗 주차할인</span>' +
+        '<b class="gsc-title">차량번호 ' + esc(plate) + ' · 입차 조회</b>' +
+        '<span class="gsc-meta">' + (tabNo('park') || '06') + ' 주차할인</span></div>' +
+      '<div class="gsc-park-row"><div class="gsc-park-num">' + esc(plate) + '</div>' +
+        '<p>4자리 차량번호로 읽었어요. 주차할인 탭을 열면 입력칸에 <b>' + esc(plate) + '</b>가 들어가고, 로그인되어 있으면 오늘 입차 차량을 바로 조회합니다.<br>비밀번호는 저장하지 않습니다.</p></div>' +
+      '<div class="gsc-btns"><button class="gsc-btn primary" type="button" data-gs-act="open">🚗 주차 조회 열기 →</button></div>' +
+      '</div>';
+    return {
+      kind:'park', q:q, chips:chips, html:function(){ return html; }, copy:function(){ return plate; },
+      open:function(){
+        clickTab('park');
+        setTimeout(function(){
+          var el = document.getElementById('pkPlate');
+          if(el) el.value = plate;
+          try{
+            var st = (window.__parkQuick && window.__parkQuick.state) ? window.__parkQuick.state() : null;
+            if(st && st.config && st.login && window.__parkQuick.search) window.__parkQuick.search(plate);
+          }catch(e){}
+        }, 80);
+      }
+    };
+  }
+
+  /* ── ③ 응대 멘트 즉시 카드 (보호 자료는 초대코드 통과 기기의 런타임 메모리만) ── */
+  function mentHtml(a){
+    var it = a.item;
+    var tabs = '';
+    if(it.talk) tabs += '<button class="gsc-tab' + (a.mode === 'talk' ? ' on' : '') + '" type="button" data-gs-ment="talk" role="tab" aria-selected="' + (a.mode === 'talk') + '">말로 안내</button>';
+    if(it.sms) tabs += '<button class="gsc-tab' + (a.mode === 'sms' ? ' on' : '') + '" type="button" data-gs-ment="sms" role="tab" aria-selected="' + (a.mode === 'sms') + '">카톡·문자</button>';
+    var body = a.mode === 'sms' ? (it.sms || '') : (it.talk || '');
+    return '<div class="gsc gsc-ment" data-gs-kind="ment" data-id="' + esc(it.id) + '">' +
+      '<div class="gsc-top"><span class="gsc-badge pink">응대 멘트</span><b class="gsc-title">' + esc(it.title) + '</b>' +
+        (it.sit ? '<span class="gsc-meta">' + esc(it.sit) + '</span>' : '') + '</div>' +
+      '<div class="gsc-tabs" role="tablist" aria-label="멘트 버전">' + tabs + '</div>' +
+      '<div class="gsc-ment-body"><p>' + esc(body) + '</p></div>' +
+      (it.tip ? '<p class="gsc-ment-tip">⚠️ ' + esc(it.tip) + '</p>' : '') +
+      '<div class="gsc-btns"><button class="gsc-btn primary" type="button" data-gs-act="copy">📋 복사</button>' +
+        '<button class="gsc-btn" type="button" data-gs-act="open">응대 멘트 열기 →</button></div>' +
+      '</div>';
+  }
+  function buildMentAns(q){
+    if(!window.__mentIndex) return null;
+    var list;
+    try{ list = window.__mentIndex() || []; }catch(e){ return null; }
+    if(!list.length) return null;
+    var raw = clean(q);
+    var qual = /(멘트|응대|안내|설명|화법|말로|문자|카톡)/.test(raw);
+    var core = raw.replace(/(응대|고객|멘트|안내문|안내|설명|화법|말로|문자|카톡|해줘|해 줘|좀)/g, ' ')
+                  .replace(/\s+/g, ' ').trim();
+    if(!core && !qual) return null;
+    if(!qual && /^(수리|수리비|단가|주차|유심|해피콜|일정|계산기|메모|홈|교육|자료|배터리|밧데리|액정|전면|후면|뒷판|백커버|메인보드|보드|서브|서브액정|커버액정|옥타|데코|deco)$/.test(core)) return null;
+    var probe = core || raw;
+    var hits = [];
+    for(var i = 0; i < list.length; i++){
+      var it = list[i];
+      var hay = it.title + ' ' + (it.sit || '') + ' ' + (it.kw || '');
+      var sc = matchScore(it.title, hay, probe);
+      if(sc < 0) continue;
+      if(!qual && sc > 2) continue;
+      hits.push({ s:sc, i:i, it:it });
+    }
+    if(!hits.length) return null;
+    hits.sort(function(a, b){ return a.s - b.s || a.i - b.i; });
+    var item = hits[0].it;
+    var mode = item.talk ? 'talk' : (item.sms ? 'sms' : '');
+    if(!mode) return null;
+    var ans = { kind:'ment', q:raw, item:item, mode:mode, core:probe, chips:[], html:null, copy:null, open:null };
+    ans.html = function(){ return mentHtml(ans); };
+    ans.copy = function(){ return ans.mode === 'sms' ? (ans.item.sms || '') : (ans.item.talk || ans.item.sms || ''); };
+    ans.open = function(){
+      clickTab('info');
+      if(window.__infoJump){ try{ window.__infoJump('ment'); }catch(e){} }
+      setTimeout(function(){
+        try{ if(typeof window.__csSetMode === 'function') window.__csSetMode('list'); }catch(e){}
+        if(window.__mentJump){ try{ window.__mentJump(ans.core || raw, ans.item.id); }catch(e){} }
+      }, 30);
+    };
+    var shortT = String(item.title || '').replace(/\s*\([^)]*\)\s*$/, '');
+    if(probe) ans.chips.push(probe + ' → ' + shortT);
+    ans.chips.push((qual && /멘트/.test(raw) ? '멘트' : (qual ? '안내' : '응대 멘트')) +
+                   ' → 응대 멘트 · ' + (item.talk ? '말로 안내' : '카톡·문자'));
+    return ans;
+  }
+
+  function answerFor(q){
+    var qq = clean(q);
+    if(!qq) return null;
+    var a = buildRepairAns(qq);
+    if(a) return a;
+    a = buildChargeAns(qq);
+    if(a) return a;
+    a = buildDateAns(qq);
+    if(a) return a;
+    a = buildParkAns(qq);
+    if(a) return a;
+    a = buildMentAns(qq);
+    if(a) return a;
+    return null;
+  }
+
+  function renderAnswer(a){
+    if(!ansEl) return;
+    if(!a){
+      curAns = null;
+      if(sayEl) sayEl.hidden = true;
+      ansEl.hidden = true; ansEl.innerHTML = '';
+      if(ansChipsEl) ansChipsEl.hidden = true;
+      return;
+    }
+    curAns = a;
+    if(sayEl && sayChipsEl){
+      var ch = '';
+      for(var i = 0; i < (a.chips || []).length; i++) ch += '<span class="gs-say-chip">' + esc(a.chips[i]) + '</span>';
+      sayChipsEl.innerHTML = ch;
+      sayEl.hidden = !(a.chips && a.chips.length);
+    }
+    ansEl.innerHTML = a.html();
+    ansEl.hidden = false;
+    if(ansChipsEl && ansChipListEl){
+      var rc = '';
+      for(var j = 0; j < ANS_RECS.length; j++){
+        rc += '<button class="gs-chip" type="button" data-gs-rec="' + esc(ANS_RECS[j]) + '">' + esc(ANS_RECS[j]) + '</button>';
+      }
+      ansChipListEl.innerHTML = rc;
+      ansChipsEl.hidden = false;
+    }
+  }
+
+  function loadAnsMeta(){
+    if(PMETA_TRIED) return;
+    PMETA_TRIED = true;
+    if(!(window.SB && SB.get)) return;
+    try{
+      SB.get('price-meta').then(function(d){
+        PMETA = d || null;
+        if(curAns && curAns.kind === 'repair' && curQ){
+          var a2 = answerFor(curQ);
+          if(a2 && a2.kind === 'repair'){
+            renderAnswer(a2);
+            renderResults(curQ);
+          }
+        }
+      }).catch(function(){});
+    }catch(e){}
+  }
+
+  if(ansEl){
+    ansEl.addEventListener('click', function(e){
+      var t = e.target;
+      if(!t || !t.closest) return;
+      var mb = t.closest('[data-gs-ment]');
+      if(mb && curAns && curAns.kind === 'ment'){
+        curAns.mode = mb.getAttribute('data-gs-ment') || 'talk';
+        ansEl.innerHTML = curAns.html();
+        return;
+      }
+      var b = t.closest('[data-gs-act]');
+      if(!b || !curAns) return;
+      var act = b.getAttribute('data-gs-act');
+      if(act === 'copy'){ copyAns(curAns.copy(), b); return; }
+      if(act === 'open'){
+        var fn = curAns.open;
+        close();
+        if(typeof fn === 'function'){ try{ fn(); }catch(err){} }
+      }
+    });
+  }
+  if(ansChipListEl){
+    ansChipListEl.addEventListener('click', function(e){
+      var b = e.target && e.target.closest ? e.target.closest('[data-gs-rec]') : null;
+      if(!b) return;
+      input.value = b.getAttribute('data-gs-rec') || '';
+      syncView();
+      try{ input.focus(); }catch(err){}
+    });
+  }
+  loadAnsMeta();
+
   /* ── 열기 · 닫기 ── */
   function open(){
     modal.hidden = false;
     input.value = '';
     clearEl.classList.remove('on');
     rows = []; sel = -1;
+    curQ = '';
+    renderAnswer(null);
     renderIntro();
     /* v139 — 내 PC 폴더 검색 탭을 마지막에 쓰고 있었으면 그 화면 그대로 엽니다 */
     if(window.__pcOpen){ try{ window.__pcOpen(); }catch(e){} }
@@ -786,7 +1428,10 @@
       /* v139 — 내 PC 폴더 검색 탭에서는 그 목록이 직접 받습니다 */
       if(window.__pcMode && window.__pcMode()) return;
       /* 입력창 안에서는 input 쪽 keydown 이 처리하므로 여기서는 초점이 밖에 있을 때만 */
-      if(document.activeElement !== input){
+      /* v2292 — 답 카드·추천 검색어 단추에 초점이 있을 때는 Enter 를 그 단추가 받습니다 */
+      var inAns = !!(ansEl && ansEl.contains(document.activeElement)) ||
+                  !!(ansChipsEl && ansChipsEl.contains(document.activeElement));
+      if(document.activeElement !== input && !inAns){
         if(k === 'ArrowDown'){ e.preventDefault(); e.stopPropagation(); move(1); }
         else if(k === 'ArrowUp'){ e.preventDefault(); e.stopPropagation(); move(-1); }
         else if(k === 'Enter' && sel >= 0 && rows[sel]){ e.preventDefault(); e.stopPropagation(); openItem(rows[sel]); }

@@ -487,16 +487,20 @@
     return '';
   }
 
-  function judgeV(){
-    var v = vfNum(stV.v), a = vfNum(stV.a);
+  /* v2292 — Ctrl+K 통합 커맨드 창(js/search.js)도 같은 판정 규칙을 쓰도록
+     V·A·PPS·케이블·기기를 인자로 받는 형태로 꺼내 둡니다(기존 judgeV 는 이 함수를 부릅니다). */
+  function judgeVFor(S){
+    S = S || stV;
+    var v = vfNum(S.v), a = vfNum(S.a);
     if(!(v > 0) || !(a > 0)) return { blank:true };
     var adapterW = Math.round(v * a);            /* W = V × A (소수 첫째 자리에서 반올림) */
     if(!(adapterW > 0)) return { blank:true };
-    var cab = VF_CAB[stV.cab] || VF_CAB.c3;
-    var dev = vfDev(stV.dev);
+    var cab = VF_CAB[S.cab] || VF_CAB.c3;
+    var dev = vfDev(S.dev);
     var devW = dev.watt || 0;
     var cableW = cab.cap;
-    var pps = !!stV.pps;
+    var pps = !!S.pps;
+
     var raw = Math.min(adapterW, cableW, devW);  /* 어댑터 · 케이블 · 기기 만의 한계 */
     var eff = pps ? raw : Math.min(raw, 15);     /* PPS 표기가 없으면 일반 고속(15W) 상한 */
     var vaTxt = vfFmt(v) + 'V·' + vfFmt(a) + 'A';
@@ -608,6 +612,8 @@
     }
     return r;
   }
+
+  function judgeV(){ return judgeVFor(stV); }
 
   function renderV(){
     if(!boxC || !paneVa) return;
@@ -1029,6 +1035,32 @@
     var gr = b.getAttribute('data-kq-grade');
     if(gr != null){ stW.grade = gr; renderW(); return; }
   });
+
+  /* ══════════ v2292 — Ctrl+K 통합 커맨드 창(js/search.js)이 부르는 문 ══════════
+     · __kqJudgeV(cfg) : 화면을 열지 않고 judgeVFor 로 판정 결과만 돌려줍니다.
+       cfg = { v, a, pps, cab, dev } — kq.js 안의 프리셋·케이블·기기 표를 그대로 씁니다.
+     · __kqOpenVA(cfg): 충전 판별기 창을 「🔌 V·A 출력 판정」 탭으로 열고 값을 채워 판정합니다. */
+  window.__kqJudgeV = function(cfg){
+    cfg = cfg || {};
+    var S = { v: cfg.v != null ? String(cfg.v) : '',
+              a: cfg.a != null ? String(cfg.a) : '',
+              pps: !!cfg.pps, cab: cfg.cab || 'c3', dev: cfg.dev || 's24u' };
+    try{ return judgeVFor(S); }catch(e){ return { blank:true }; }
+  };
+  window.__kqOpenVA = function(cfg){
+    if(!boxC || !paneVa) return false;
+    if(cfg){
+      if(cfg.v != null) stV.v = String(cfg.v);
+      if(cfg.a != null) stV.a = String(cfg.a);
+      if(cfg.pps != null) stV.pps = !!cfg.pps;
+      if(cfg.cab) stV.cab = cfg.cab;
+      if(cfg.dev) stV.dev = cfg.dev;
+    }
+    setKqTab('va');
+    openBox(boxC, elOpenC);
+    renderV();
+    return true;
+  };
 
   /* ══════════ 시작 ══════════ */
   loadDevices();
