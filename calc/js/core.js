@@ -17,9 +17,10 @@
     mbo: document.getElementById('page-mbo'),
     edu: document.getElementById('page-edu'),
     usimcode: document.getElementById('page-usimcode'),
+    tips: document.getElementById('page-tips'),   /* v2.2.95 — 10 실전 꿀팁 */
     memo: document.getElementById('page-memo')
   };
-  const HASH = {home: '#home', repair: '#repair', sch: '#schedule', info: '#info', qr: '#qr', park: '#park', mbo: '#mbo', edu: '#edu', usimcode: '#usimcode', memo: '#memo'};
+  const HASH = {home: '#home', repair: '#repair', sch: '#schedule', info: '#info', qr: '#qr', park: '#park', mbo: '#mbo', edu: '#edu', usimcode: '#usimcode', tips: '#tips', memo: '#memo'};
   /* 마지막으로 보던 화면 기억 — 해시 없이 다시 열면 그 화면으로 복원합니다 */
   const VIEW_KEY = 'sangrokLastView';
   function readView(){ try{ return localStorage.getItem(VIEW_KEY) || ''; }catch(e){ return ''; } }
@@ -50,6 +51,8 @@
     }
     if(name === 'park' && window.__pkBoot){ try{ window.__pkBoot(); }catch(e){} }
     if(name === 'home' && window.__homeRender){ try{ window.__homeRender(); }catch(e){} }
+    /* v2.2.95 — 10 실전 꿀팁: 처음 열 때 서버(v17)에서 목록·내 이름을 불러옵니다 */
+    if(name === 'tips' && window.__ftOnShow){ try{ window.__ftOnShow(); }catch(e){} }
     if(history.replaceState){
       history.replaceState(null, '', HASH[name] || (location.pathname + location.search));
     }
@@ -72,6 +75,7 @@
   else if(/^#(mbo|tab8|8)$/.test(h)) show('mbo');
   else if(/^#(edu|tab9|9)$/.test(h)) show('edu');
   else if(/^#(usimcode|tab11|11)$/.test(h)) show('usimcode');   /* v2.2.30 — 09 유심 각인 */
+  else if(/^#(tips|fieldtips|tab12|12)$/.test(h)) show('tips');   /* v2.2.95 — 10 실전 꿀팁 */
   else if(/^#(memo|tab00|00|tab10|10)$/.test(h)) show('memo');
   else if(/^#(tel|call|tab6|6)$/.test(h)){ window.__startSubtab = 'ops'; show('info'); }   /* 옛 통화 탭 링크는 유용한 정보 > 통신사 비교로 */
   else if(h && h !== '#' && !/^#(calc|tab1|1)$/.test(h)) show('calc');   /* 모르는 해시 → 기본 화면 */
