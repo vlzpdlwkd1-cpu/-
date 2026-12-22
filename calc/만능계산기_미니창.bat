@@ -9,8 +9,8 @@ rem    1) copy the embedded script into %TEMP% (local file copy only)
 rem    2) start it with Windows PowerShell, hidden
 rem    3) if it writes no log line, show why here and pause
 rem  A new version replaces this file by itself.
-rem  TT_LAUNCHER_VER=138
-rem  TT_COMPAT_VER=138
+rem  TT_LAUNCHER_VER=139
+rem  TT_COMPAT_VER=139
 rem ============================================================
 setlocal
 set "TT_SELF=%~f0"
@@ -18,7 +18,7 @@ set "TT_DIR=%~dp0."
 set "TT_ARG=%*"
 set "TT_PS1=%TEMP%\sangrok-calc-mini.ps1"
 set "TT_LOG=%TEMP%\sangrok-calc-mini.log"
-set "TT_VER=138"
+set "TT_VER=139"
 set "TT_PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 if not exist "%TT_PS%" set "TT_PS=powershell.exe"
 if exist "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" del "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" >nul 2>nul
@@ -790,7 +790,15 @@ trap {
 #    ② 웹 v2.2.84(v2284) — [지금 적용]/새로고침·런처 업데이트 재시작 뒤 페이지가 새로 열리면 /win/state 의
 #       native:true · hud:true 를 보고 슬림바에 스스로 다시 붙고(bootPanelSync), [▬ 슬림바] 첫 클릭은 런처 상태를
 #       확인해 로컬 상태가 낡았으면 곧바로 슬림바로 들어갑니다. 평문 내장형 .bat · 단가표·계산·출력은 그대로입니다.
-$script:LauncherVer = 138
+#  · v139 (승규 님 12-22 — 4번 시안 「네이티브 슬림바 초미니 타이머 ON/OFF 연동」 · "3번은 제외하자 4번만해"):
+#    ① 설정창(⚙)의 '⏳ 초미니 타이머' 토글(웹 CFG.timer)을 네이티브 슬림바에도 연결합니다.
+#       웹 v2.2.90(hud.js)이 /win/hud-sync 에 timerOn(true/false)을 함께 실어 보내고, 런처는 그 값을
+#       %LOCALAPPDATA%\SangrokCalcMini\hud-timer.txt 에 기억합니다(다음 실행에도 유지 · 기본 ON).
+#    ② OFF 면 네이티브 슬림바에서 10m·20m▾ 칩 두 개(⏳10m · 20m▾)를 그리지 않아 최소 가로 폭이 그 두 칸만큼
+#       (약 86~100 CSS px) 줄어듭니다(676 → 약 580px · 바가 최소 폭 상태였으면 바로 따라 줄어듦).
+#       바가 더 넓을 때는 폭을 그대로 두고 남은 자리가 전부 검색창으로 갑니다. 다시 ON 이면 예전처럼 표시·최소 폭 회복.
+#    ③ 타이머 자체(웹 타이머·누적·완료)는 그대로 굴러가고 칩만 숨깁니다(다시 켜면 남은 시간 그대로 보임).
+$script:LauncherVer = 139
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -1292,6 +1300,8 @@ public class F2HostForm : Form {
   $script:hudTimerEndAt = [long]0   # Get-HudNowMs 기준 종료 시각
   $script:hudTimerRemain = [long]0  # 일시정지 남은 ms
   $script:hudTimerTotal = 0         # 총 초(최대 10800)
+  $script:hudTimerShow = $true      # v139 — ⏳ 초미니 타이머 칩 표시(웹 설정 CFG.timer · 기본 켜짐 · hud-timer.txt)
+  $script:hudTimerShowLoaded = $false   # v139 — hud-timer.txt 를 한 번만 읽습니다
   $script:bridgeRetryLeft = 0
   $script:bridgeSpin = 0
   $script:lastBridgeErr = ''
@@ -1620,6 +1630,8 @@ public class F2HostForm : Form {
   $script:WinPosLastFile = Join-Path $script:StateDir 'winpos-last.txt'
   # v134 — 네이티브 슬림바 커스텀 메뉴 캐시(다음 실행에도 유지)
   $script:HudBtnsFile    = Join-Path $script:StateDir 'hud-btns.json'
+  # v139 — ⏳ 초미니 타이머 ON/OFF(웹 설정창 토글) 기억 파일 — '1' 표시 · '0' 숨김
+  $script:HudTimerFile   = Join-Path $script:StateDir 'hud-timer.txt'
   $script:winPos     = $null   # @{ X=..; Y=..; W=..; H=..; Mode='full'|'mini' } — 시작할 때 읽습니다
   $script:winPosSig  = ''      # 방금 저장한 사각형 — 같은 값을 0.8초마다 다시 쓰지 않게
   $script:topMostWindow = $false   # '앱 창 항상 위' 기본값 — 켜면 Edge 앱 창을 HWND_TOPMOST 로 고정
@@ -3402,8 +3414,98 @@ if (-not $ok) {
     } catch { }
   }
 
+  # ══════════ v139 · ⏳ 초미니 타이머 ON/OFF (웹 설정창 토글 → 네이티브 슬림바) ══════════
+  #  · 웹 v2.2.90(hud.js)이 /win/hud-sync 에 timerOn(true/false)을 실어 보냅니다(설정창 CFG.timer).
+  #  · 지금 보이는지는 $script:hudTimerShow (기본 $true). hud-timer.txt 에 1/0 으로 기억해 다음 실행에도 유지합니다.
+  function Ensure-HudTimerShowLoaded {
+    if ($script:hudTimerShowLoaded) { return }
+    $script:hudTimerShowLoaded = $true
+    try {
+      $fp = [string]$script:HudTimerFile
+      if (-not [string]::IsNullOrEmpty($fp) -and (Test-Path -LiteralPath $fp -PathType Leaf)) {
+        $txt = ([IO.File]::ReadAllText($fp)).Trim().ToLower()
+        if ($txt -eq '0' -or $txt -eq 'off' -or $txt -eq 'false') { $script:hudTimerShow = $false }
+        elseif ($txt -eq '1' -or $txt -eq 'on' -or $txt -eq 'true') { $script:hudTimerShow = $true }
+      }
+    } catch { }
+  }
+
+  function Save-HudTimerShow {
+    try {
+      Ensure-StateDir
+      $v = '1'
+      if (-not $script:hudTimerShow) { $v = '0' }
+      [IO.File]::WriteAllText($script:HudTimerFile, ($v + "`r`n"))
+    } catch { }
+  }
+
+  # 웹의 timerOn(true/false · 1/0 · "true"/"false")을 bool 로 읽습니다.
+  function Test-HudFlagFalse {
+    param($v)
+    if ($null -eq $v) { return $false }
+    if ($v -is [bool]) { return (-not [bool]$v) }
+    $s = ([string]$v).Trim().ToLower()
+    if ($s -eq 'false' -or $s -eq '0' -or $s -eq 'no' -or $s -eq 'off') { return $true }
+    return $false
+  }
+
+  # 웹 설정의 timerOn 을 반영합니다 — 바뀌었으면 기억하고 바를 다시 잽니다.
+  function Set-HudTimerShow {
+    param($v)
+    Ensure-HudTimerShowLoaded
+    $nv = $true
+    if (Test-HudFlagFalse $v) { $nv = $false }
+    $old = [bool]$script:hudTimerShow
+    if ($old -eq $nv) { return $false }
+    $sc = [double]$script:hudBarSc
+    if ($sc -lt 0.75 -or $sc -gt 3.0) { $sc = 1.0 }
+    $oldMin = 520
+    try { $oldMin = [int](Get-HudBarMinBw -sc $sc) } catch { $oldMin = 520 }
+    $script:hudTimerShow = $nv
+    Save-HudTimerShow
+    $newMin = 520
+    try { $newMin = [int](Get-HudBarMinBw -sc $sc) } catch { $newMin = 520 }
+    try { Apply-HudBarTimerChange $oldMin $newMin $sc } catch { }
+    $wNow = 0
+    try { $wNow = [int]$script:hudBarBw } catch { $wNow = 0 }
+    Write-Log ('슬림바 초미니 타이머 ' + $(if ($nv) { 'ON — 10m·20m▾ 표시' } else { 'OFF — 10m·20m▾ 숨김' }) + ' · 최소 폭 ' + $oldMin + ' → ' + $newMin + ' CSS px · 지금 폭 ' + $wNow)
+    return $true
+  }
+
+  # 토글 직후 바를 다시 잽니다 — 최소 폭 상태였으면 새 최소 폭으로 따라 줄이고(늘고), 더 넓으면 폭은 그대로 둔 채
+  # 레이아웃만 다시 그립니다(남은 자리는 전부 검색창으로). MinimumSize 도 새 최소 폭으로 갱신됩니다.
+  function Apply-HudBarTimerChange {
+    param([int]$oldMin, [int]$newMin, [double]$sc)
+    if ($null -eq $script:hudBar) { return }
+    if ($sc -lt 0.75 -or $sc -gt 3.0) { $sc = 1.0 }
+    $bw = [int]$script:hudBarBw
+    $target = $bw
+    if ($bw -le ($oldMin + 3)) { $target = $newMin }
+    if ($target -lt $newMin) { $target = $newMin }
+    if ($target -lt 520) { $target = 520 }
+    if ($target -gt 1400) { $target = 1400 }
+    try {
+      $b = $script:hudBar.Bounds
+      Set-HudBarBounds $script:hudBar ([int]$b.Left) ([int]$b.Top) $target $sc
+      $bb = $script:hudBar.Bounds
+      $scr = [System.Windows.Forms.Screen]::FromRectangle($bb)
+      if ($null -ne $scr) {
+        $wa = $scr.WorkingArea
+        $nx = [int]$bb.Left
+        if (($nx + [int]$bb.Width) -gt ([int]$wa.Right - 2)) { $nx = [int]$wa.Right - 2 - [int]$bb.Width }
+        if ($nx -lt ([int]$wa.Left + 2)) { $nx = [int]$wa.Left + 2 }
+        if ($nx -ne [int]$bb.Left) { $script:hudBar.Location = New-Object System.Drawing.Point($nx, [int]$bb.Top) }
+      }
+      if ($script:hudPanelOpen) { try { Update-HudPanelBounds } catch { } }
+      $script:hudBarLastTm = ''
+      try { Save-HudBarPos } catch { }
+      try { $script:hudBar.Invalidate() } catch { }
+    } catch { }
+  }
+
   function Get-HudBarLayout {
     param([int]$W = 0, [int]$H = 0, [double]$sc = 0)
+    try { Ensure-HudTimerShowLoaded } catch { }
     if ($sc -le 0) { $sc = [double]$script:hudBarSc }
     if ($sc -lt 0.75 -or $sc -gt 3.0) { $sc = 1.0 }
     if ($W -le 0) { $W = [int][Math]::Round([double]$script:hudBarBw * $sc) }
@@ -3471,21 +3573,30 @@ if (-not $ok) {
     $lay.btnOrder = @($btnOrder)
     $btnsStart = $bx + $gap
     $tx2 = $btnsStart - [int][Math]::Round(4.0 * $sc)
-    # v133 — 20m 뒤에 ▾ 를 붙여 '누르면 타이머 메뉴(10m·20m·+5m·+10m·직접 입력·리셋)' 가 열림을 알립니다.
-    $tm2Tw = Measure-HudTextPx "20m▾" "Malgun Gothic" (8.0 * $sc) $true
-    $tm2W = [int][Math]::Max([int][Math]::Round(30.0 * $sc), $tm2Tw + $pad)
-    $tx2 -= $tm2W
-    $lay.tm2 = @{ X = $tx2; Y = $cy; W = $tm2W; H = [int]$ch }
-    $tx2 -= $gap
-    $tm1Max = 0
-    foreach ($tcase in @('⏳10m', '⏳00:00', '⏸00:00', '🔔00:00')) {
-      $twc = Measure-HudTextPx $tcase "Segoe UI Emoji" (8.0 * $sc) $true
-      if ($twc -gt $tm1Max) { $tm1Max = $twc }
-    }
-    $tm1W = [int][Math]::Max([int][Math]::Round(28.0 * $sc), $tm1Max + $pad)
-    $tx2 -= $tm1W
-    $lay.tm1 = @{ X = $tx2; Y = $cy; W = $tm1W; H = [int]$ch }
     $tmStart = $tx2
+    # v139 — ⏳ 초미니 타이머 OFF 면 10m·20m▾ 두 칸을 아예 그리지 않습니다(그만큼 최소 폭이 줄어듦).
+    if ($script:hudTimerShow) {
+      # v133 — 20m 뒤에 ▾ 를 붙여 '누르면 타이머 메뉴(10m·20m·+5m·+10m·직접 입력·리셋)' 가 열림을 알립니다.
+      $tm2Tw = Measure-HudTextPx "20m▾" "Malgun Gothic" (8.0 * $sc) $true
+      $tm2W = [int][Math]::Max([int][Math]::Round(30.0 * $sc), $tm2Tw + $pad)
+      $tx2 -= $tm2W
+      $lay.tm2 = @{ X = $tx2; Y = $cy; W = $tm2W; H = [int]$ch }
+      $tx2 -= $gap
+      $tm1Max = 0
+      foreach ($tcase in @('⏳10m', '⏳00:00', '⏸00:00', '🔔00:00')) {
+        $twc = Measure-HudTextPx $tcase "Segoe UI Emoji" (8.0 * $sc) $true
+        if ($twc -gt $tm1Max) { $tm1Max = $twc }
+      }
+      $tm1W = [int][Math]::Max([int][Math]::Round(28.0 * $sc), $tm1Max + $pad)
+      $tx2 -= $tm1W
+      $lay.tm1 = @{ X = $tx2; Y = $cy; W = $tm1W; H = [int]$ch }
+      $tmStart = $tx2
+    } else {
+      # v139 — 칩이 없으니 그 자리는 통째로 검색창 몫 — 첫 단추와는 기존 타이머↔단추 간격(4 CSS px)만 둡니다.
+      $lay.tm1 = $null
+      $lay.tm2 = $null
+      $tmStart = $tx2 + [int][Math]::Round(3.0 * $sc)
+    }
     $swRaw = [int]($tmStart - [int][Math]::Round(3.0 * $sc) - $searchX)
     # v133 — 검색창 최소 폭 100 CSS px. 왼쪽 단추(⏳타이머 · 20m▾ · ⚡퀵뷰 📝메모 🧮계산기 🅿주차 📱유심 🔍검색) +
     #        오른쪽 아이콘(📌 ⚙ ↗ — ✕) + 검색창 100px 를 합산한 '필요 폭'(needW·minBw)을 여기서 계산합니다.
@@ -3675,7 +3786,8 @@ if (-not $ok) {
     Draw-HudBox $g $lay.search $white ([System.Drawing.Color]::FromArgb(0x8F, 0xBC, 0xF6)) (5.0 * $sc)
     $mag = @{ X = ([int]$lay.search.X + [int][Math]::Round(2.5 * $sc)); Y = [int]$lay.search.Y; W = [int][Math]::Round(14.0 * $sc); H = [int]$lay.search.H }
     Draw-HudTx $g "🔎" $mag "Segoe UI Emoji" (7.6 * $sc) $false ([System.Drawing.Color]::FromArgb(0x6E, 0x7E, 0x96)) 'center'
-    # ④ 타이머 칩 [⏳10m / mm:ss] [20m]
+    # ④ 타이머 칩 [⏳10m / mm:ss] [20m] — v139 · 웹 설정 '⏳ 초미니 타이머' OFF 면 그리지 않습니다.
+    if ($script:hudTimerShow -and $null -ne $lay.tm1 -and $null -ne $lay.tm2) {
     $tst = [string]$script:hudTimerState
     $tLeft = Get-HudTimerLeftMs
     $tTxt = '⏳10m'
@@ -3702,6 +3814,7 @@ if (-not $ok) {
     Draw-HudTx $g $tTxt $lay.tm1 "Segoe UI Emoji" (8.0 * $sc) $true $tInk 'center'
     Draw-HudBox $g $lay.tm2 $white $lineCol (4.5 * $sc)
     Draw-HudTx $g "20m▾" $lay.tm2 "Malgun Gothic" (8.0 * $sc) $true $inkDim 'center'
+    }
     # ⑤ 커스텀 단추들 — 설정(CFG.btns) 순서 그대로(v134)
     foreach ($bid0 in @($lay.btnOrder)) {
       $bid = [string]$bid0
@@ -4045,6 +4158,7 @@ if (-not $ok) {
         }
       }
       $key = Get-HudTimerDisplayKey
+      if (-not $script:hudTimerShow) { $script:hudBarLastTm = ''; return }   # v139 — 칩을 숨겼으면 다시 그리지 않음
       if ($key -ne [string]$script:hudBarLastTm) {
         $script:hudBarLastTm = $key
         try { $script:hudBar.Invalidate() } catch { }
@@ -5313,6 +5427,7 @@ if (-not $ok) {
           ',"panel":' + $(if ($script:hudPanelOpen) { 'true' } else { 'false' }) +
           ',"panelKind":"' + (ConvertTo-HudJsonText ([string]$script:hudPanelKind)) + '"' +
           ',"topmost":' + $(if ($script:hudTopMost) { 'true' } else { 'false' }) +
+          ',"timerShow":' + $(if ($script:hudTimerShow) { 'true' } else { 'false' }) +
           ',"barBw":' + [int]$script:hudBarBw +
           ',"timer":{"state":"' + $tState + '","left":' + [long]$tLeft + ',"total":' + $tTot + '}' +
           ',"acts":[' + ($acts -join ',') + ']}'
@@ -5353,6 +5468,11 @@ if (-not $ok) {
           Set-HudTimerFromWeb $obj.timer
           $ok = $true
         }
+        # v139 — 설정창의 '⏳ 초미니 타이머' 토글(웹 CFG.timer) → 네이티브 슬림바 10m·20m▾ 표시/숨김
+        if ($null -ne $obj.timerOn) {
+          try { [void](Set-HudTimerShow $obj.timerOn) } catch { }
+          $ok = $true
+        }
         # v134 — 설정(CFG.btns)의 커스텀 메뉴 배열 { id, em, tx } → 네이티브 슬림바에 그대로 반영 + 캐시
         if ($null -ne $obj.btns) {
           $list = ConvertTo-HudBtnList $obj.btns
@@ -5391,7 +5511,8 @@ if (-not $ok) {
       }
     } catch { }
     Send-BridgeResponse $stream 200 ('{"ok":' + $(if ($ok) { 'true' } else { 'false' }) +
-      ',"timerState":"' + [string]$script:hudTimerState + '","btns":' + [int]$btnN +
+      ',"timerState":"' + [string]$script:hudTimerState + '","timerShow":' + $(if ($script:hudTimerShow) { 'true' } else { 'false' }) +
+      ',"btns":' + [int]$btnN +
       ',"barBw":' + [int]$script:hudBarBw + ',"ver":' + $script:LauncherVer + '}')
   }
 
