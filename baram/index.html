@@ -456,6 +456,92 @@
   .tm-yt{position:absolute;right:0;bottom:0;width:120px;height:68px;overflow:hidden;opacity:.02;pointer-events:none;border-radius:2px}
   .tm-yt iframe{display:block;width:120px!important;height:68px!important;border:0}
 
+  /* ───────── v21 📌 드래그 플로팅 미니 타이머 + Document PIP 창 ───────── */
+  .tm-pinbtn{
+    flex:0 0 auto;font-family:inherit;font-size:9px;line-height:1;padding:3px 6px;border-radius:8px;cursor:pointer;white-space:nowrap;
+    color:#2a1c11;background:linear-gradient(#ffe9b0,#d8b35c);border:1px solid #7a5a33;
+    box-shadow:inset 1px 1px 0 #fff3cf, 0 1px 0 #0004;
+  }
+  .tm-pinbtn:hover{background:linear-gradient(#fff3c8,#e6c270)}
+  .tm-pinbtn:active{transform:translateY(1px)}
+  .tm-docked-note{
+    display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;
+    font-size:10.5px;line-height:1.4;color:#f6e2a1;text-shadow:0 1px 0 #000;padding:3px 2px;
+  }
+  .tm-docked-note[hidden]{display:none}
+  .tm-docked-note .tm-btn{font-size:10px;padding:5px 8px}
+  /* 플로팅 중에는 원래 자리 카드 안 내용을 접고 안내만 보여 줍니다 */
+  .tm.floating > *:not(.tm-docked-note){display:none!important}
+  .tm.floating{gap:0}
+  .tm.floating .tm-docked-note{display:flex}
+
+  .tmfloat{
+    position:fixed;left:0;top:0;z-index:90;
+    width:min(304px, calc(100vw - 12px));
+    display:flex;flex-direction:column;gap:4px;
+    padding:6px 7px 7px;border-radius:5px;
+    background:radial-gradient(circle at 50% -20%, #6b4a2e 0%, #43291a 55%, #2b1b10 100%);
+    border:1px solid #c9a24a;
+    box-shadow:inset 0 0 0 1px #c9a24a55, inset 0 0 18px #0009, 0 6px 22px #000a;
+    touch-action:none;
+  }
+  .tmfloat[hidden]{display:none}
+  .tmfloat::before{content:"";position:absolute;inset:3px;border:1px dashed #c9a24a3d;border-radius:4px;pointer-events:none}
+  .tmfloat > *{position:relative}
+  .tmfloat.dragging{opacity:.97;box-shadow:inset 0 0 0 1px #e6c97988, inset 0 0 18px #0009, 0 12px 30px #000c}
+  .tmf-bar{
+    display:flex;align-items:center;gap:5px;font-size:10px;line-height:1.1;color:#e6c979;letter-spacing:.2px;
+    cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:1px 2px 2px;
+  }
+  .tmf-bar .orn{font-size:8px;color:#c9a24a}
+  .tmf-bar .tmf-title{display:flex;align-items:center;gap:4px;white-space:nowrap}
+  .tmf-bar .tm-badge{margin-left:0}
+  .tmf-grip{margin-left:auto;font-size:12px;line-height:1;color:#c9b58c;letter-spacing:-1px}
+  .tmfloat.dragging .tmf-bar,.tmfloat.dragging .tmf-clock{cursor:grabbing}
+  .tmf-clock{
+    display:flex;align-items:baseline;justify-content:center;gap:2px;
+    font-size:34px;line-height:1.05;letter-spacing:1px;color:#ffe9b0;
+    padding:3px 0 4px;border-radius:4px;
+    background:linear-gradient(180deg,#20140a,#120b05);border:1px solid #8a6a35;
+    box-shadow:inset 0 0 9px #000, inset 0 0 0 1px #c9a24a33;
+    text-shadow:0 1px 0 #000, 0 0 10px #e6c97944;font-variant-numeric:tabular-nums;
+    cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .tmfloat.final .tmf-clock{color:#fff2c0;border-color:#e6c979;text-shadow:0 0 12px #ffd34d99,0 1px 0 #000}
+  .tmfloat.done .tmf-clock{color:#ffe08a;animation:tm-glowed 1s 2}
+  .tmf-add{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+  .tmf-ctrl{display:grid;grid-template-columns:1.15fr .92fr 1fr;gap:3px}
+  .tmf-btn{font-size:11px;padding:7px 2px}
+  .tmf-foot{display:flex;align-items:center;gap:5px;margin-top:1px;min-width:0}
+  .tmf-bgm{
+    flex:0 0 auto;font-family:inherit;font-size:9.5px;line-height:1;padding:4px 6px;border-radius:3px;cursor:pointer;white-space:nowrap;
+    color:#ffd9cf;background:linear-gradient(#5a3d26,#3a2718);border:1px solid #241508;box-shadow:inset 1px 1px 0 #8a6a42;
+  }
+  .tmf-bgm.on{color:#2a1c11;background:linear-gradient(#ffe08a,#d8b35c);border-color:#7a5a33}
+  .tmf-bgm.off{color:#9c8b74;background:linear-gradient(#efe4cd,#cdb995)}
+  .tmf-vol{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0;line-height:1;font-size:10px}
+  .tmf-vol input[type=range]{-webkit-appearance:none;appearance:none;flex:1 1 auto;min-width:0;width:100%;height:14px;margin:0;background:transparent;cursor:pointer}
+  .tmf-vol input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;border:1px solid #8a6a35;background:linear-gradient(#16100a,#2e1e11);box-shadow:inset 0 1px 0 #000}
+  .tmf-vol input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:10px;height:12px;margin-top:-5px;border-radius:2px;background:linear-gradient(#ffe9b0,#d8b35c);border:1px solid #5f401d;box-shadow:0 1px 0 #0006}
+  .tmf-vol input[type=range]::-moz-range-track{height:4px;border-radius:2px;border:1px solid #8a6a35;background:#1c120a;box-shadow:inset 0 1px 0 #000}
+  .tmf-vol input[type=range]::-moz-range-thumb{width:10px;height:12px;border-radius:2px;background:linear-gradient(#ffe9b0,#d8b35c);border:1px solid #5f401d;box-shadow:0 1px 0 #0006}
+  .tmf-vol input[type=range]:focus-visible{outline:1px dotted #e6c979;outline-offset:2px}
+  .tmf-vol b{flex:0 0 26px;text-align:right;font-size:9px;color:#e6c979;font-variant-numeric:tabular-nums;text-shadow:0 1px 0 #000}
+  .tmf-pip{
+    flex:0 0 auto;font-family:inherit;font-size:9.5px;line-height:1;padding:4px 6px;border-radius:3px;cursor:pointer;white-space:nowrap;
+    color:#4a3520;background:linear-gradient(#f8ecd2,#dcc49a);border:1px solid #7a5a33;box-shadow:inset 1px 1px 0 #fff8ea;
+  }
+  .tmf-pip:hover{background:linear-gradient(#fff6e0,#e6d0a8)}
+  .tmf-pip:active{transform:translateY(1px)}
+  .tmf-pip[hidden]{display:none}
+  @media (max-width: 980px){
+    .tmfloat{width:min(296px, calc(100vw - 12px));padding:7px 8px 8px}
+    .tmf-clock{font-size:32px}
+    .tmf-btn{font-size:11.5px;padding:9px 2px}
+    .tmf-bgm,.tmf-pip{font-size:10.5px;padding:9px 7px}
+    .tmf-foot{gap:4px}
+  }
+
   /* ───────── 기록 카드 ───────── */
   .logsum{display:flex;gap:6px;font-size:10px;color:#6b4a2e;flex-wrap:wrap}
   .logsum b{color:#7a3b2a}
@@ -701,7 +787,7 @@
   /* ───────── 모바일 탭 ───────── */
   @media (max-width: 980px){
     .frame{height:auto;min-height:100dvh;padding:6px 8px 10px}
-    main.board{grid-template-columns:1fr;flex:none}
+    main.board{grid-template-columns:minmax(0,1fr);flex:none}
     .card{overflow:visible}
     .scene{max-height:none}
     .card-log{display:none}
@@ -932,7 +1018,7 @@
     <div class="brand">
       <div class="crest">⚔️</div>
       <h1>체마 계산기 · 경험치 수첩<small>바람의나라 옛날 감성 계산기</small></h1>
-      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v20</span>
+      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v21</span>
       <button id="btnRefresh" class="btn sm refresh" title="새 버전을 확인해서 바로 적용"><i class="ico">🔄</i> <span class="lbl">새로고침</span></button>
     </div>
     <nav class="viewtabs" aria-label="화면 전환">
@@ -1006,9 +1092,14 @@
 
       <!-- ⏳ 바람의나라 감성 미니 타이머 -->
       <div class="tm" id="tmBox" aria-label="사냥 타이머">
+        <div class="tm-docked-note" id="tmDockNote" hidden>
+          <span>타이머가 화면에 떠 있어요</span>
+          <button type="button" class="tm-btn" id="tmDockBack">↩ 다시 붙이기</button>
+        </div>
         <div class="tm-top">
           <span class="tm-title"><span class="orn">❖</span> 사냥 타이머</span>
           <span class="tm-badge" id="tmBadge">1분 전 BGM</span>
+          <button type="button" class="tm-pinbtn" id="tmFloatBtn" title="타이머를 화면 위에 띄워 드래그로 옮기기">📌 빼기</button>
         </div>
         <div class="tm-stage">
           <div class="tm-petcell" title="다람쥐"><canvas class="tm-pet" width="20" height="20" data-pet="squirrel" role="img" aria-label="다람쥐"></canvas><span class="tm-name">다람쥐</span></div>
@@ -1032,6 +1123,8 @@
           <button type="button" class="tm-link" id="tmPreview">▶ 미리듣기</button>
           <span aria-hidden="true">·</span>
           <a class="tm-link" id="tmYtLink" href="https://youtu.be/9QmC_ue4-Po" target="_blank" rel="noopener">유튜브 열기</a>
+          <span aria-hidden="true" id="tmPipSep" hidden>·</span>
+          <button type="button" class="tm-link" id="tmPipBtn" hidden title="항상 위에 뜨는 별도 창으로 열기">⧉ 창으로</button>
         </div>
         <div class="tm-vol">
           <span class="tm-vol-ico" aria-hidden="true">🔊</span>
@@ -1259,6 +1352,37 @@
   </div>
 </dialog>
 
+<!-- ══════ v21 📌 드래그 플로팅 미니 타이머 (앱 안 어디서나 떠 있음 · PC 는 ⧉ 별도 창) ══════ -->
+<div class="tmfloat" id="tmFloat" role="dialog" aria-label="떠 있는 사냥 타이머" hidden>
+  <div class="tmf-bar" id="tmfBar" title="드래그해서 옮기기">
+    <span class="tmf-title"><span class="orn">❖</span> 사냥 타이머</span>
+    <span class="tm-badge" id="tmfBadge">1분 전 BGM</span>
+    <span class="tmf-grip" aria-hidden="true">⠿</span>
+  </div>
+  <div class="tmf-clock" id="tmfClock" role="timer" aria-live="off" title="드래그해서 옮기기">00:00</div>
+  <div class="tmf-add" role="group" aria-label="시간 추가">
+    <button type="button" class="tm-btn tmf-btn" data-tmfadd="1">+1분</button>
+    <button type="button" class="tm-btn tmf-btn" data-tmfadd="5">+5분</button>
+    <button type="button" class="tm-btn tmf-btn" data-tmfadd="10">+10분</button>
+    <button type="button" class="tm-btn tmf-btn" data-tmfadd="30">+30분</button>
+  </div>
+  <div class="tmf-ctrl">
+    <button type="button" class="tm-btn tmf-btn start" id="tmfStart">▶ 시작</button>
+    <button type="button" class="tm-btn tmf-btn" id="tmfReset">↺ 초기화</button>
+    <button type="button" class="tm-btn tmf-btn" id="tmfDock" title="원래 타이머 자리로 붙이기">↩ 도킹</button>
+  </div>
+  <div class="tmf-foot">
+    <button type="button" class="tmf-bgm on" id="tmfBgm" aria-pressed="true" title="1분 전 BGM 켜기/끄기">♪ BGM</button>
+    <span class="tmf-vol" title="BGM 소리 크기">
+      <span aria-hidden="true">🔊</span>
+      <input type="range" id="tmfVol" min="0" max="100" step="5" value="35" aria-label="떠 있는 창 BGM 소리 크기">
+      <b id="tmfVolPct">35%</b>
+    </span>
+    <button type="button" class="tmf-pip" id="tmfPip" hidden title="항상 위에 뜨는 별도 창으로 열기">⧉ 창으로</button>
+  </div>
+  <p class="sr" id="tmfStatus" aria-live="polite"></p>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <!-- ══════ 날짜별 경험치 입력 ══════ -->
@@ -1294,7 +1418,7 @@
 (function () {
   'use strict';
   var E = window.BaramEngine;
-  var APP_VER = 'v20';
+  var APP_VER = 'v21';
 
   var LSKEY = 'baram.chema.v1';
   var $ = function (id) { return document.getElementById(id); };
@@ -4511,7 +4635,86 @@
     }
   };
 
+  /* ── v21 플로팅 미니 타이머 — 테스트가 이 블록만 떼어 실행합니다 ──
+     앱 안에 떠 있는 미니 타이머 창의 상태({ on, x, y })·화면 안 위치 보정(clamp)·
+     복원 규칙과, 원래 카드·떠 있는 창·별도 창(PIP)이 똑같이 쓰는 화면 표시 모델만
+     순수 함수로 둡니다. (DOM·저장소 없음) */
+  var TMF_MARGIN = 6;          /* 화면 가장자리 최소 여백(px) */
+  var TMF_DEFAULT_GAP = 14;    /* 처음 띄울 때 오른쪽 아래 여백(px) */
+  function tmFloatDefaults() { return { on: false, x: null, y: null }; }
+  function tmIsNum(v) { return v !== null && v !== undefined && v !== '' && isFinite(Number(v)); }
+  function tmPad(n) { return (n < 10 ? '0' : '') + n; }
+  function tmFmt(ms) {
+    var s = Math.ceil(Math.max(0, Number(ms) || 0) / 1000);
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+    return h > 0 ? h + ':' + tmPad(m) + ':' + tmPad(ss) : tmPad(m) + ':' + tmPad(ss);
+  }
+  /* 창 왼쪽 위 좌표 (x, y) 를 화면(뷰포트) 안으로 보정 — 밖으로 나가지 않게 clamp */
+  function tmClampPos(x, y, w, h, vw, vh) {
+    var m = TMF_MARGIN;
+    w = Math.max(0, Number(w) || 0); h = Math.max(0, Number(h) || 0);
+    vw = Math.max(0, Number(vw) || 0); vh = Math.max(0, Number(vh) || 0);
+    var maxX = Math.max(m, vw - w - m);
+    var maxY = Math.max(m, vh - h - m);
+    var cx = Math.min(maxX, Math.max(m, Number(x) || 0));
+    var cy = Math.min(maxY, Math.max(m, Number(y) || 0));
+    return { x: Math.round(cx), y: Math.round(cy) };
+  }
+  /* 처음 띄우거나 저장 위치가 없을 때: 오른쪽 아래 구석 */
+  function tmFloatDefaultPos(w, h, vw, vh) {
+    return tmClampPos(vw - w - TMF_DEFAULT_GAP, vh - h - TMF_DEFAULT_GAP, w, h, vw, vh);
+  }
+  /* 저장소에서 읽은 float 값 정리 (잘못된 값은 null 로) */
+  function tmNormalizeFloat(f) {
+    var src = (f && typeof f === 'object') ? f : {};
+    var has = tmIsNum(src.x) && tmIsNum(src.y);
+    return { on: !!src.on, x: has ? Math.round(Number(src.x)) : null, y: has ? Math.round(Number(src.y)) : null };
+  }
+  /* 저장된 플로팅 상태·위치를 지금 화면 크기 안으로 복원 — 꺼져 있으면 그대로 꺼짐 */
+  function tmRestoreFloat(f, w, h, vw, vh) {
+    var n = tmNormalizeFloat(f);
+    if (!n.on) return tmFloatDefaults();
+    var p = (n.x === null) ? tmFloatDefaultPos(w, h, vw, vh) : tmClampPos(n.x, n.y, w, h, vw, vh);
+    return { on: true, x: p.x, y: p.y };
+  }
+  /* 안내 배지(1분 전 BGM 등) — 카드·플로팅·PIP 가 같은 값을 씁니다 */
+  function tmBadgeInfo(st) {
+    if (!st.bgm) return { text: 'BGM 꺼짐', cls: 'warn' };
+    if (st.failed) return { text: 'BGM 연결 실패', cls: 'warn' };
+    if (st.want) return { text: '♪ BGM 재생 중', cls: 'on' };
+    if (st.final) return { text: '♪ 곧 BGM', cls: 'on' };
+    if (st.done && !st.running) return { text: '끝!', cls: '' };
+    return { text: '1분 전 BGM', cls: '' };
+  }
+  /* 타이머 상태(S) → 화면 표시 모델. 모든 타이머 창이 이 하나의 결과만 그립니다 */
+  function tmViewInfo(st, ms, ytState) {
+    ms = Math.max(0, Number(ms) || 0);
+    var running = !!st.running;
+    var finalOn = running && ms > 0 && ms <= 60000 && !!st.bgm;
+    var b = tmBadgeInfo({
+      bgm: !!st.bgm, failed: !!(ytState && ytState.failed), want: !!(ytState && ytState.want),
+      final: finalOn, done: !!st.done, running: running
+    });
+    return {
+      clock: tmFmt(ms),
+      startText: running ? '❚❚ 일시정지' : '▶ 시작',
+      startOn: running,
+      running: running,
+      final: finalOn,
+      done: !!(st.done && !running),
+      badgeText: b.text,
+      badgeClass: 'tm-badge' + (b.cls ? ' ' + b.cls : ''),
+      bgmOn: !!st.bgm,
+      bgmText: st.bgm ? '♪ BGM ON' : '♪ BGM OFF',
+      vol: st.vol
+    };
+  }
+  /* v21 플로팅 미니 타이머 끝 */
+
   var S = { remain: 0, endAt: 0, running: false, bgm: true, fired: false, done: false, vol: DEFAULT_VOL };
+  var F = tmFloatDefaults();       /* v21 플로팅 창 상태 { on, x, y } — localStorage 에 함께 저장 */
+  var SUPPORT_PIP = ('documentPictureInPicture' in window) && !!window.documentPictureInPicture
+    && typeof window.documentPictureInPicture.requestWindow === 'function';
   var tickId = 0;
   var actx = null;
   var yt = { player: null, ready: false, failed: false, want: false, loading: false, prevTimer: 0, blockNoticed: false };
@@ -4520,8 +4723,18 @@
   var el = {
     clock: $('tmClock'), start: $('tmStart'), reset: $('tmReset'), bgm: $('tmBgm'),
     badge: $('tmBadge'), status: $('tmStatus'), preview: $('tmPreview'), ytLink: $('tmYtLink'),
-    vol: $('tmVol'), volPct: $('tmVolPct')
+    vol: $('tmVol'), volPct: $('tmVolPct'),
+    floatBtn: $('tmFloatBtn'), dockNote: $('tmDockNote'), dockBack: $('tmDockBack'),
+    pipSep: $('tmPipSep'), pipBtn: $('tmPipBtn')
   };
+  var fl = {
+    box: $('tmFloat'), bar: $('tmfBar'), clock: $('tmfClock'), start: $('tmfStart'), reset: $('tmfReset'),
+    dock: $('tmfDock'), bgm: $('tmfBgm'), badge: $('tmfBadge'), vol: $('tmfVol'), volPct: $('tmfVolPct'),
+    pip: $('tmfPip'), status: $('tmfStatus')
+  };
+  var tmfDrag = { on: false, pid: null, dx: 0, dy: 0 };
+  /* PC 크롬·엣지 Document Picture-in-Picture 창 */
+  var pip = { win: null, doc: null, root: null, clock: null, start: null, reset: null, add5: null, badge: null };
 
   /* ── 안내 토스트(이 계산기의 것과 같은 모양) ── */
   var sayTimer = 0;
@@ -4540,7 +4753,10 @@
     clearTimeout(sayTimer);
     sayTimer = setTimeout(function () { t.classList.remove('on'); }, action ? 6000 : 2600);
   }
-  function announce(msg) { if (el.status) el.status.textContent = msg; }
+  function announce(msg) {
+    if (el.status) el.status.textContent = msg;
+    if (fl.status) fl.status.textContent = msg;
+  }
 
   /* ── 도트 그리기 ── */
   function drawSprite(canvas, data) {
@@ -4591,7 +4807,8 @@
         running: S.running,
         bgm: S.bgm,
         fired: S.fired,
-        vol: S.vol
+        vol: S.vol,
+        float: { on: F.on, x: F.x, y: F.y }
       }));
     } catch (e) { /* 저장 공간 없음 */ }
   }
@@ -4601,6 +4818,7 @@
       if (!d || typeof d !== 'object') return;
       S.bgm = d.bgm !== false;
       if (d.vol !== undefined && d.vol !== null) S.vol = clampVol(d.vol);
+      F = tmNormalizeFloat(d.float);
       var endAt = Number(d.endAt) || 0;
       if (d.running && endAt > Date.now()) {
         S.running = true;
@@ -4616,42 +4834,264 @@
     } catch (e) { /* 첫 실행 */ }
   }
 
-  /* ── 화면 그리기 ── */
+  /* ── 화면 그리기 — 원래 카드·떠 있는 미니창·PIP 창이 같은 S 와 같은 표시 모델(v) 하나만 그립니다 ── */
   function render() {
-    var ms = remainMs();
-    var txt = fmt(ms);
-    if (el.clock.textContent !== txt) el.clock.textContent = txt;
-    var final = S.running && ms > 0 && ms <= 60000 && S.bgm;
-    box.classList.toggle('run', S.running);
-    box.classList.toggle('final', final);
-    box.classList.toggle('done', S.done && !S.running);
+    var v = tmViewInfo(S, remainMs(), yt);
 
-    el.start.textContent = S.running ? '❚❚ 일시정지' : '▶ 시작';
-    el.start.classList.toggle('on', S.running);
-    el.start.setAttribute('aria-pressed', S.running ? 'true' : 'false');
-
-    el.bgm.classList.toggle('on', S.bgm);
-    el.bgm.classList.toggle('off', !S.bgm);
-    el.bgm.setAttribute('aria-pressed', S.bgm ? 'true' : 'false');
-    el.bgm.textContent = S.bgm ? '♪ BGM ON' : '♪ BGM OFF';
-
-    el.badge.className = 'tm-badge';
-    if (!S.bgm) { el.badge.textContent = 'BGM 꺼짐'; el.badge.classList.add('warn'); }
-    else if (yt.failed) { el.badge.textContent = 'BGM 연결 실패'; el.badge.classList.add('warn'); }
-    else if (yt.want) { el.badge.textContent = '♪ BGM 재생 중'; el.badge.classList.add('on'); }
-    else if (final) { el.badge.textContent = '♪ 곧 BGM'; el.badge.classList.add('on'); }
-    else if (S.done && !S.running) { el.badge.textContent = '끝!'; }
-    else { el.badge.textContent = '1분 전 BGM'; }
-
-    el.preview.classList.toggle('blocked', yt.failed);
+    /* ① 원래 타이머 카드 */
+    if (el.clock.textContent !== v.clock) el.clock.textContent = v.clock;
+    box.classList.toggle('run', v.running);
+    box.classList.toggle('final', v.final);
+    box.classList.toggle('done', v.done);
+    el.start.textContent = v.startText;
+    el.start.classList.toggle('on', v.startOn);
+    el.start.setAttribute('aria-pressed', v.startOn ? 'true' : 'false');
+    el.bgm.classList.toggle('on', v.bgmOn);
+    el.bgm.classList.toggle('off', !v.bgmOn);
+    el.bgm.setAttribute('aria-pressed', v.bgmOn ? 'true' : 'false');
+    el.bgm.textContent = v.bgmText;
+    el.badge.className = v.badgeClass;
+    el.badge.textContent = v.badgeText;
+    el.preview.classList.toggle('blocked', !!yt.failed);
     el.preview.textContent = yt.failed ? 'BGM 연결 실패 · 유튜브로' : '▶ 미리듣기';
 
+    var pct = S.vol + '%';
     if (el.vol && String(el.vol.value) !== String(S.vol)) el.vol.value = String(S.vol);
-    if (el.volPct) {
-      var pct = S.vol + '%';
-      if (el.volPct.textContent !== pct) el.volPct.textContent = pct;
-    }
+    if (el.volPct && el.volPct.textContent !== pct) el.volPct.textContent = pct;
     if (el.vol) el.vol.setAttribute('aria-valuetext', 'BGM 소리 ' + S.vol + '%');
+
+    /* ② 떠 있는 미니 타이머 — 같은 v 를 그대로 비춥니다 (이중 타이머 없음) */
+    if (fl.box) {
+      fl.box.classList.toggle('run', v.running);
+      fl.box.classList.toggle('final', v.final);
+      fl.box.classList.toggle('done', v.done);
+      if (fl.clock.textContent !== v.clock) fl.clock.textContent = v.clock;
+      fl.start.textContent = v.startText;
+      fl.start.classList.toggle('on', v.startOn);
+      fl.start.setAttribute('aria-pressed', v.startOn ? 'true' : 'false');
+      fl.bgm.classList.toggle('on', v.bgmOn);
+      fl.bgm.classList.toggle('off', !v.bgmOn);
+      fl.bgm.setAttribute('aria-pressed', v.bgmOn ? 'true' : 'false');
+      fl.bgm.textContent = v.bgmOn ? '♪ BGM' : '♪ OFF';
+      fl.badge.className = v.badgeClass;
+      fl.badge.textContent = v.badgeText;
+      if (String(fl.vol.value) !== String(S.vol)) fl.vol.value = String(S.vol);
+      if (fl.volPct.textContent !== pct) fl.volPct.textContent = pct;
+      fl.vol.setAttribute('aria-valuetext', 'BGM 소리 ' + S.vol + '%');
+    }
+
+    /* ③ PC 별도 창(Document PIP) */
+    renderPip();
+  }
+
+  /* ── v21 플로팅 미니 타이머: 띄우기 · 도킹 · 드래그 · 화면 안 위치 보정 ── */
+  function viewportSize() {
+    var d = document.documentElement || {};
+    var vv = window.visualViewport;
+    var w = window.innerWidth || d.clientWidth || 0;
+    var h = window.innerHeight || d.clientHeight || 0;
+    if (vv && vv.width > 0 && vv.width < w) w = vv.width;      /* 폰에서 내용이 넓어도 보이는 화면 안으로 */
+    if (vv && vv.height > 0 && vv.height < h) h = vv.height;
+    return { w: Math.max(0, w), h: Math.max(0, h) };
+  }
+  function floatSize() {
+    var r = fl.box.getBoundingClientRect();
+    return { w: r.width, h: r.height };
+  }
+  function applyFloatPos() {
+    fl.box.style.left = Math.round(F.x) + 'px';
+    fl.box.style.top = Math.round(F.y) + 'px';
+  }
+  function clampFloatNow(persist) {
+    if (!F.on || !fl.box || fl.box.hidden) return;
+    var fs = floatSize(), vp = viewportSize();
+    var p = tmClampPos(F.x, F.y, fs.w, fs.h, vp.w, vp.h);
+    var changed = (p.x !== F.x || p.y !== F.y);
+    F.x = p.x; F.y = p.y;
+    applyFloatPos();
+    if (changed && persist) save();
+  }
+  function setFloatPos(x, y) {
+    var fs = floatSize(), vp = viewportSize();
+    var p = tmClampPos(x, y, fs.w, fs.h, vp.w, vp.h);
+    F.x = p.x; F.y = p.y;
+    applyFloatPos();
+  }
+  function showFloatFromState() {
+    if (!fl.box) return;
+    fl.box.hidden = false;
+    var fs = floatSize(), vp = viewportSize();
+    var r = tmRestoreFloat({ on: true, x: F.x, y: F.y }, fs.w, fs.h, vp.w, vp.h);
+    F.on = true; F.x = r.x; F.y = r.y;
+    applyFloatPos();
+  }
+  function openFloat(silent) {
+    if (!fl.box) return;
+    if (F.on && !fl.box.hidden) { clampFloatNow(true); return; }
+    showFloatFromState();
+    box.classList.add('floating');
+    if (el.dockNote) el.dockNote.hidden = false;
+    render();
+    save();
+    if (!silent) announce('타이머를 화면에 띄웠어요. 위쪽을 드래그해 옮길 수 있어요.');
+  }
+  function floatDock() {
+    if (!F.on || !fl.box) return;
+    F.on = false;
+    fl.box.hidden = true;
+    fl.box.classList.remove('dragging');
+    tmfDrag.on = false;
+    box.classList.remove('floating');
+    if (el.dockNote) el.dockNote.hidden = true;
+    render();
+    save();
+    announce('타이머를 원래 자리로 붙였어요.');
+  }
+  function bindFloatDrag() {
+    if (!fl.box || !fl.bar || !fl.clock) return;
+    function onDown(e) {
+      if (!F.on) return;
+      if (e.pointerType === 'mouse' && e.button !== undefined && e.button !== 0) return;
+      if (e.target && e.target.closest && e.target.closest('button,input,a,select,textarea')) return;
+      tmfDrag.on = true;
+      tmfDrag.pid = e.pointerId;
+      var r = fl.box.getBoundingClientRect();
+      tmfDrag.dx = (Number(e.clientX) || 0) - r.left;
+      tmfDrag.dy = (Number(e.clientY) || 0) - r.top;
+      try {
+        var h = e.currentTarget || fl.bar;
+        if (h && h.setPointerCapture && e.pointerId !== undefined) h.setPointerCapture(e.pointerId);
+      } catch (err) { /* 포인터 캡처 미지원 */ }
+      fl.box.classList.add('dragging');
+      if (e.cancelable && e.preventDefault) e.preventDefault();
+    }
+    function onMove(e) {
+      if (!tmfDrag.on || e.pointerId !== tmfDrag.pid) return;
+      setFloatPos((Number(e.clientX) || 0) - tmfDrag.dx, (Number(e.clientY) || 0) - tmfDrag.dy);
+      if (e.cancelable && e.preventDefault) e.preventDefault();
+    }
+    function onUp(e) {
+      if (!tmfDrag.on) return;
+      if (e.pointerId !== undefined && tmfDrag.pid !== undefined && e.pointerId !== tmfDrag.pid) return;
+      tmfDrag.on = false;
+      fl.box.classList.remove('dragging');
+      clampFloatNow(false);
+      save();
+    }
+    fl.bar.addEventListener('pointerdown', onDown);
+    fl.clock.addEventListener('pointerdown', onDown);
+    window.addEventListener('pointermove', onMove, { passive: false });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    window.addEventListener('resize', function () { if (F.on) clampFloatNow(true); });
+    window.addEventListener('orientationchange', function () { if (F.on) clampFloatNow(true); });
+    if (window.visualViewport && window.visualViewport.addEventListener) {
+      window.visualViewport.addEventListener('resize', function () { if (F.on) clampFloatNow(true); });
+    }
+  }
+
+  /* ── v21 PC 크롬·엣지 Document Picture-in-Picture (항상 위 작은 창) ── */
+  var PIP_CSS = ''
+    + '*{box-sizing:border-box}'
+    + 'html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#2b1b10;color:#ffe9b0;'
+    + 'font-family:"Galmuri11","Galmuri9","Malgun Gothic","Noto Sans KR",sans-serif;user-select:none;-webkit-user-select:none}'
+    + '.pip{height:100%;display:flex;flex-direction:column;gap:3px;padding:5px 7px 7px;border-radius:4px;'
+    + 'background:radial-gradient(circle at 50% -20%, #6b4a2e 0%, #43291a 55%, #2b1b10 100%);'
+    + 'border:1px solid #c9a24a;box-shadow:inset 0 0 0 1px #c9a24a55, inset 0 0 16px #0009}'
+    + '.pbar{display:flex;align-items:center;gap:5px;font-size:9.5px;line-height:1.1;color:#e6c979}'
+    + '.pbar .orn{font-size:8px;color:#c9a24a}'
+    + '.pbar .tm-badge{margin-left:auto;font-size:8.5px;line-height:1;padding:2px 5px;border-radius:8px;white-space:nowrap;color:#c9b58c;background:#00000066;border:1px solid #8a6a35}'
+    + '.pbar .tm-badge.on{color:#2a1c11;background:linear-gradient(#ffe08a,#d8b35c);border-color:#f0d68a;font-weight:700}'
+    + '.pbar .tm-badge.warn{color:#ffd9cf;border-color:#c05a4a;background:#3a120e}'
+    + '.pclock{flex:1 1 auto;display:flex;align-items:center;justify-content:center;font-size:36px;line-height:1;letter-spacing:1px;'
+    + 'color:#ffe9b0;border-radius:4px;background:linear-gradient(180deg,#20140a,#120b05);border:1px solid #8a6a35;'
+    + 'box-shadow:inset 0 0 9px #000;text-shadow:0 1px 0 #000,0 0 10px #e6c97944;font-variant-numeric:tabular-nums}'
+    + '.pip.final .pclock{color:#fff2c0;border-color:#e6c979;text-shadow:0 0 12px #ffd34d99,0 1px 0 #000}'
+    + '.pip.done .pclock{color:#ffe08a}'
+    + '.prow{display:grid;grid-template-columns:1.15fr .92fr .7fr;gap:4px}'
+    + '.prow button{font-family:inherit;font-size:10.5px;line-height:1;padding:6px 2px;border-radius:3px;cursor:pointer;white-space:nowrap;'
+    + 'color:#4a3520;background:linear-gradient(#f8ecd2,#dcc49a);border:1px solid #7a5a33;box-shadow:inset 1px 1px 0 #fff8ea,0 1px 0 #0004}'
+    + '.prow button:hover{background:linear-gradient(#fff6e0,#e6d0a8)}'
+    + '.prow button.start{color:#ffefd0;background:linear-gradient(#8a3f2a,#5f2a1c);border-color:#3a1a11;box-shadow:inset 1px 1px 0 #c07a55}'
+    + '.prow button.start.on{background:linear-gradient(#6b4a2e,#43291a);color:#ffe9b0}';
+  var PIP_HTML = ''
+    + '<div class="pip" id="pipRoot">'
+    + '<div class="pbar"><span><span class="orn">❖</span> 사냥 타이머</span><span class="tm-badge" id="pipBadge">1분 전 BGM</span></div>'
+    + '<div class="pclock" id="pipClock" role="timer">00:00</div>'
+    + '<div class="prow">'
+    + '<button type="button" class="start" id="pipStart">▶ 시작</button>'
+    + '<button type="button" id="pipReset">↺ 초기화</button>'
+    + '<button type="button" id="pipAdd5">+5분</button>'
+    + '</div></div>';
+  function openPip() {
+    if (!SUPPORT_PIP) {
+      say('이 브라우저는 별도 창(⧉)을 지원하지 않아요. [📌 빼기]로 화면에 띄워 드래그해 보세요.');
+      return;
+    }
+    if (pip.win) { try { pip.win.focus(); } catch (e) { /* noop */ } return; }
+    var req;
+    try { req = window.documentPictureInPicture.requestWindow({ width: 260, height: 148 }); }
+    catch (e) { req = null; }
+    if (req && typeof req.then === 'function') req.then(attachPip, pipFail);
+    else if (req) attachPip(req);
+    else pipFail();
+  }
+  function pipFail() {
+    pip.win = null; pip.doc = null;
+    say('별도 창을 열지 못했어요. [📌 빼기]로 화면에 띄워 드래그해 보세요.');
+  }
+  function attachPip(win) {
+    try {
+      if (!win || !win.document) throw new Error('pip window unavailable');
+      pip.win = win;
+      var doc = win.document;
+      pip.doc = doc;
+      try { doc.title = '사냥 타이머'; } catch (e) { /* noop */ }
+      var st = doc.createElement('style');
+      st.textContent = PIP_CSS;
+      (doc.head || doc.documentElement).appendChild(st);
+      doc.body.innerHTML = PIP_HTML;
+      pip.root = doc.getElementById('pipRoot');
+      pip.clock = doc.getElementById('pipClock');
+      pip.start = doc.getElementById('pipStart');
+      pip.reset = doc.getElementById('pipReset');
+      pip.add5 = doc.getElementById('pipAdd5');
+      pip.badge = doc.getElementById('pipBadge');
+      pip.start.addEventListener('click', function () { S.running ? pause() : start(); });
+      pip.reset.addEventListener('click', reset);
+      pip.add5.addEventListener('click', function () { addMin(5); });
+      win.addEventListener('pagehide', function () { onPipClosed(win); });
+      render();
+      announce('별도 창을 열었어요. 게임 화면 위에 떠 있을 수 있어요.');
+    } catch (e) {
+      pip.win = null; pip.doc = null;
+      pipFail();
+    }
+  }
+  function onPipClosed(win) {
+    if (pip.win && win && pip.win !== win) return;
+    pip.win = null; pip.doc = null; pip.root = null; pip.clock = null;
+    pip.start = null; pip.reset = null; pip.add5 = null; pip.badge = null;
+    render();
+  }
+  function renderPip() {
+    if (!pip.win || !pip.root) return;
+    var v = tmViewInfo(S, remainMs(), yt);
+    if (pip.clock.textContent !== v.clock) pip.clock.textContent = v.clock;
+    pip.start.textContent = v.startText;
+    pip.start.classList.toggle('on', v.startOn);
+    pip.start.setAttribute('aria-pressed', v.startOn ? 'true' : 'false');
+    pip.root.classList.toggle('run', v.running);
+    pip.root.classList.toggle('final', v.final);
+    pip.root.classList.toggle('done', v.done);
+    pip.badge.className = v.badgeClass;
+    pip.badge.textContent = v.badgeText;
+  }
+  function applyPipSupport() {
+    if (!SUPPORT_PIP) return;
+    if (el.pipSep) el.pipSep.hidden = false;
+    if (el.pipBtn) el.pipBtn.hidden = false;
+    if (fl.pip) fl.pip.hidden = false;
   }
 
   /* 슬라이더 음량을 BGM 플레이어에 바로 적용 (음소거 예열 중에도 적용됨) */
@@ -4908,15 +5348,16 @@
   }
 
   /* ── 버튼 연결 ── */
+  function toggleBgm() {
+    S.bgm = !S.bgm;
+    if (!S.bgm) { stopBGM(); } else if (S.running && remainMs() <= 60000) { S.fired = true; playBGM(true); }
+    announce('1분 전 BGM을 ' + (S.bgm ? '켰어요.' : '껐어요.'));
+    render(); save();
+  }
   function bind() {
     el.start.addEventListener('click', function () { S.running ? pause() : start(); });
     el.reset.addEventListener('click', reset);
-    el.bgm.addEventListener('click', function () {
-      S.bgm = !S.bgm;
-      if (!S.bgm) { stopBGM(); } else if (S.running && remainMs() <= 60000) { S.fired = true; playBGM(true); }
-      announce('1분 전 BGM을 ' + (S.bgm ? '켰어요.' : '껐어요.'));
-      render(); save();
-    });
+    el.bgm.addEventListener('click', toggleBgm);
     if (el.vol) {
       var onVol = function () {
         S.vol = clampVol(el.vol.value);
@@ -4941,6 +5382,36 @@
       playBGM(true);
       setTimeout(function () { if (yt.want && !(S.running && remainMs() <= 60000)) stopBGM(); }, 8000);
     });
+
+    /* v21 — 📌 빼기 · 떠 있는 미니창 제어 · ↩ 도킹 · ⧉ 별도 창 */
+    if (el.floatBtn) el.floatBtn.addEventListener('click', function () { openFloat(false); });
+    if (el.dockBack) el.dockBack.addEventListener('click', floatDock);
+    if (fl.start) fl.start.addEventListener('click', function () { S.running ? pause() : start(); });
+    if (fl.reset) fl.reset.addEventListener('click', reset);
+    if (fl.bgm) fl.bgm.addEventListener('click', toggleBgm);
+    if (fl.dock) fl.dock.addEventListener('click', floatDock);
+    if (fl.box) {
+      Array.prototype.forEach.call(fl.box.querySelectorAll('[data-tmfadd]'), function (b) {
+        b.addEventListener('click', function () { addMin(Number(b.getAttribute('data-tmfadd')) || 1); });
+      });
+    }
+    if (fl.vol) {
+      var onFlVol = function () {
+        S.vol = clampVol(fl.vol.value);
+        applyVolume();
+        render(); save();
+      };
+      fl.vol.addEventListener('input', onFlVol);
+      fl.vol.addEventListener('change', function () {
+        onFlVol();
+        announce('BGM 소리 크기를 ' + S.vol + '%로 맞췄어요.');
+      });
+    }
+    if (el.pipBtn) el.pipBtn.addEventListener('click', openPip);
+    if (fl.pip) fl.pip.addEventListener('click', openPip);
+    applyPipSupport();
+    bindFloatDrag();
+
     /* 페이지 어디든 처음 클릭하면 잠금 해제 */
     document.addEventListener('pointerdown', function once() {
       unlockAudio();
@@ -4960,6 +5431,7 @@
   drawPets();
   render();
   bind();
+  if (F.on) openFloat(true);        /* 저장된 플로팅 상태면 화면 안으로 보정해 다시 띄움 */
   if (S.running) startTick();
 })();
 </script>
