@@ -65,7 +65,8 @@
     opened = box;
     box.hidden = false;
     if(opener) opener.setAttribute('aria-expanded', 'true');
-    var first = box.querySelector('.mk-box [data-kq-chg], .mc-in input, .mk-x');
+    /* v2291 — 지금 보이는 탭 안의 칩부터 포커스를 줍니다(숨긴 탭의 칸으로 가지 않게) */
+    var first = box.querySelector('.mk-box .vk-pane:not([hidden]) [data-kq-chg], .mk-box .vk-pane:not([hidden]) [data-vf-preset], .mc-in input, .mk-x');
     if(first && first.focus){ try{ first.focus(); }catch(e){} }
   }
   function closeBox(box){
@@ -131,10 +132,13 @@
       });
       devState = 1;
       renderDevChips(); fillDevSel();
+      fillVfDevSel();
       renderC();
+      renderV();
     }).catch(function(){
       devState = -1;
       renderDevChips(); renderC();
+      renderV();
     });
   }
 
@@ -318,7 +322,7 @@
     if(lab) lab.innerHTML = stC.dev && DEV_BY[stC.dev] ? '최대 <b>' + DEV_BY[stC.dev].watt + 'W</b>' : '최대 충전 —';
 
     var res = I('kqCRes'), ment = I('kqCMent');
-    var cp = boxC.querySelector('[data-kq-copy]');
+    var cp = boxC.querySelector('#kqPaneDx [data-kq-copy]');
     var r = judgeC();
 
     if(r.blank){
@@ -372,6 +376,335 @@
   });
   var selC = document.getElementById('kqCSel');
   if(selC) selC.addEventListener('change', function(){ stC.dev = selC.value || ''; renderC(); });
+
+  /* ══════════════════════════════════════════════════════════════
+     v2291 · 상단 2탭 — ⚡ 증상 진단(위 기존 코드 그대로) / 🔌 V·A 출력 판정
+     · 어댑터에 적힌 V × A = W(소수 첫째 자리에서 반올림) 를 자동 계산해
+       어댑터 · 케이블 · 기기 세 칸 중 병목 한 곳을 짚고 등급을 배지 한 줄로 냅니다.
+     · 프리셋 5종 + 직접 입력(V · A · PPS 토글) + 케이블 3종 + 기기(빠른 칩 3 + 단가표 전체) .
+     · 판정은 화면 안에서만 계산합니다 — 서버로 보내는 값이 없습니다.
+     ══════════════════════════════════════════════════════════════ */
+  var tabsBox = document.getElementById('kqTabs');
+  var paneDx = document.getElementById('kqPaneDx');
+  var paneVa = document.getElementById('kqPaneVa');
+  var kqTab = 'dx';
+  function setKqTab(name){
+    kqTab = (name === 'va') ? 'va' : 'dx';
+    if(tabsBox){
+      [].forEach.call(tabsBox.querySelectorAll('[data-kq-tab]'), function(b){
+        var on = b.getAttribute('data-kq-tab') === kqTab;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+        b.tabIndex = on ? 0 : -1;
+      });
+    }
+    if(paneDx) paneDx.hidden = (kqTab !== 'dx');
+    if(paneVa) paneVa.hidden = (kqTab !== 'va');
+    var box = boxC.querySelector('.mk-box');
+    if(box) box.scrollTop = 0;
+  }
+  if(tabsBox){
+    tabsBox.addEventListener('click', function(e){
+      var b = e.target.closest ? e.target.closest('[data-kq-tab]') : null;
+      if(b) setKqTab(b.getAttribute('data-kq-tab'));
+    });
+    tabsBox.addEventListener('keydown', function(e){
+      if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      setKqTab(kqTab === 'dx' ? 'va' : 'dx');
+      var cur = tabsBox.querySelector('[data-kq-tab="' + kqTab + '"]');
+      if(cur && cur.focus){ try{ cur.focus(); }catch(err){} }
+    });
+  }
+
+  /* 프리셋 — V · A · PPS 를 채웁니다(누르면 바로 판정) */
+  var VF_PRESETS = {
+    p10:  { v:5,  a:2,    pps:false },   /* 5V·2A 10W 구형 */
+    p15:  { v:9,  a:1.67, pps:false },   /* 9V·1.67A 15W AFC */
+    p25:  { v:9,  a:2.77, pps:true  },   /* 9V·2.77A 25W PPS (EP-TA800) */
+    p45:  { v:15, a:3,    pps:false },   /* 15V·3A 45W 일반 PD(PPS 없음) */
+    pps45:{ v:15, a:3,    pps:true  }    /* 15V·3A 45W PPS (EP-T4510) */
+  };
+  var VF_CAB = {
+    c3:  { key:'c3',  short:'3A', cap:25,  label:'일반 3A' },
+    c5:  { key:'c5',  short:'5A', cap:100, label:'5A(E-Marker)' },
+    unk: { key:'unk', short:'3A', cap:25,  label:'모름(3A 보수)' }
+  };
+  var VF_QDEV = {
+    s24u: { key:'s24u', label:'S24 울트라', short:'S24U', watt:45 },
+    s24:  { key:'s24',  label:'S24', short:'S24', watt:25 },
+    zfold:{ key:'zfold', label:'Z 플립·폴드', short:'Z 플립·폴드', watt:25 }
+  };
+  /* 첫 화면 = 시안 왼쪽 예시 그대로 (9V·2.77A 25W PPS · 일반 3A · S24 울트라 45W) */
+  var stV = { v:'9', a:'2.77', pps:true, cab:'c3', dev:'s24u' };
+
+  function vfClean(s){
+    var t = String(s == null ? '' : s).replace(',', '.').replace(/[^0-9.]/g, '');
+    var i = t.indexOf('.');
+    if(i >= 0) t = t.slice(0, i + 1) + t.slice(i + 1).replace(/\./g, '');
+    if(t.length > 5) t = t.slice(0, 5);
+    return t;
+  }
+  function vfNum(s){
+    var t = String(s == null ? '' : s).replace(',', '.').trim();
+    if(!/^\d{0,3}(\.\d{0,3})?$/.test(t)) return 0;
+    var n = parseFloat(t);
+    return (isFinite(n) && n > 0) ? n : 0;
+  }
+  function vfFmt(n){ return String(Math.round(n * 1000) / 1000); }
+
+  function vfDev(key){
+    if(VF_QDEV[key]) return VF_QDEV[key];
+    if(DEV_BY[key]){
+      var nm = shortName(DEV_BY[key].name);
+      return { key:key, label:nm, short:nm, watt:DEV_BY[key].watt };
+    }
+    return VF_QDEV.s24u;
+  }
+  function fillVfDevSel(){
+    var sel = document.getElementById('vfDevSel');
+    if(!sel) return;
+    var html = '<option value="">다른 기종 고르기…</option>';
+    SER_ORDER.forEach(function(ser){
+      var rows = DEV.filter(function(d){ return d.series === ser; });
+      if(!rows.length) return;
+      html += '<optgroup label="' + esc(SER_NAME[ser] || ser) + '">';
+      rows.forEach(function(d){
+        html += '<option value="' + esc(d.code) + '">' + esc(shortName(d.name)) + ' · ' + d.watt + 'W</option>';
+      });
+      html += '</optgroup>';
+    });
+    sel.innerHTML = html;
+    sel.value = DEV_BY[stV.dev] ? stV.dev : '';
+  }
+  function vfPresetOf(){
+    var v = vfNum(stV.v), a = vfNum(stV.a);
+    if(!(v > 0) || !(a > 0)) return '';
+    for(var k in VF_PRESETS){
+      var p = VF_PRESETS[k];
+      if(Math.abs(p.v - v) < 0.001 && Math.abs(p.a - a) < 0.001 && p.pps === !!stV.pps) return k;
+    }
+    return '';
+  }
+
+  function judgeV(){
+    var v = vfNum(stV.v), a = vfNum(stV.a);
+    if(!(v > 0) || !(a > 0)) return { blank:true };
+    var adapterW = Math.round(v * a);            /* W = V × A (소수 첫째 자리에서 반올림) */
+    if(!(adapterW > 0)) return { blank:true };
+    var cab = VF_CAB[stV.cab] || VF_CAB.c3;
+    var dev = vfDev(stV.dev);
+    var devW = dev.watt || 0;
+    var cableW = cab.cap;
+    var pps = !!stV.pps;
+    var raw = Math.min(adapterW, cableW, devW);  /* 어댑터 · 케이블 · 기기 만의 한계 */
+    var eff = pps ? raw : Math.min(raw, 15);     /* PPS 표기가 없으면 일반 고속(15W) 상한 */
+    var vaTxt = vfFmt(v) + 'V·' + vfFmt(a) + 'A';
+    var r = {
+      blank:false, v:v, a:a, adapterW:adapterW, dev:dev, devW:devW,
+      cab:cab, cableW:cableW, pps:pps, raw:raw, eff:eff,
+      bneck:'adapter', cls:'ok', warn:false, tier:'',
+      headPre:'', headW:eff, headPost:'가능', ic:'⚡',
+      badge:'', reason:'', tip:'', ment:''
+    };
+
+    /* ① 저속(10W 등) — 어댑터 자체가 15W 미만 */
+    if(eff < 15){
+      r.tier = 'low'; r.cls = 'slow'; r.ic = '🐢';
+      r.headPre = '저속 충전'; r.headW = eff; r.headPost = '';
+      r.badge = '저속 · 어댑터 ' + adapterW + 'W';
+      r.bneck = 'adapter';
+      r.reason = '어댑터가 ' + vaTxt + '(' + adapterW + 'W)' + (adapterW < 15 ? ' 구형 어댑터라' : '라') +
+        ' 초고속 충전(25W 이상) 기준에 못 미쳐요';
+      if(devW <= 15){
+        r.tip = '기기 최대가 ' + devW + 'W라 어댑터를 바꿔도 일반 고속(' + devW + 'W)까지만이에요';
+        r.ment = '고객님, 지금 ' + vaTxt + '(' + adapterW + 'W) 어댑터는 저속 충전입니다. 이 기기의 최대 충전이 ' + devW + 'W라 지금 조건이 최선이에요.';
+      } else if(devW >= 45){
+        r.tip = 'PPS 45W 어댑터와 5A(E-Marker) 케이블로 바꾸면 45W 초고속충전 2.0까지 올라가요';
+        r.ment = '고객님, 지금 ' + vaTxt + '(' + adapterW + 'W) 어댑터는 저속 충전입니다. 초고속 충전을 원하시면 45W PPS 어댑터와 5A(E-Marker) 케이블로 바꿔 주세요.';
+      } else {
+        r.tip = '25W PPS 어댑터(EP-TA800)와 3A 케이블로 바꾸면 25W 초고속충전 1.0까지 올라가요';
+        r.ment = '고객님, 지금 ' + vaTxt + '(' + adapterW + 'W) 어댑터는 저속 충전입니다. 초고속 충전을 원하시면 25W PPS 어댑터로 바꿔 주세요.';
+      }
+      return r;
+    }
+
+    /* ② PPS 는 있는데 3A 케이블이 병목 — 45W 어댑터 + 45W 기기인데 케이블이 3A */
+    if(pps && cableW < adapterW && cableW < devW){
+      r.warn = true; r.cls = 'warn'; r.ic = '⚠️'; r.tier = 't1';
+      r.headPre = '초고속충전 1.0'; r.headW = cableW; r.headPost = '까지만 가능';
+      r.badge = '주의 · 케이블 ' + (cab.key === 'unk' ? '모름(3A)' : cab.short) + ' 병목';
+      r.bneck = 'cable';
+      r.reason = '어댑터는 ' + adapterW + 'W지만 케이블이 ' + (cab.key === 'unk' ? '모름이라 3A로 보수 계산해 ' : '3A라 ') +
+        cableW + 'W로 제한됩니다';
+      var after5a = Math.min(adapterW, devW);
+      var afterTxt = after5a >= 45 ? '45W 초고속충전 2.0' : (after5a + 'W');
+      r.tip = '5A(E-Marker) 케이블로 바꾸면 ' + afterTxt + '까지 올라가요';
+      r.ment = '고객님, 어댑터는 ' + adapterW + 'W인데 ' +
+        (cab.key === 'unk' ? '케이블에 5A·E-Marker 표기가 없어 3A로 계산하면 ' : '케이블이 3A라 ') +
+        cableW + 'W 초고속충전 1.0까지만 나옵니다. 5A(E-Marker) 케이블로 바꾸시면 ' + afterTxt + '까지 가능해요.';
+      return r;
+    }
+
+    /* ③ PPS 표기 없음 — 어댑터·케이블·기기는 25W 이상인데 일반 고속(15W)으로 떨어짐 */
+    if(!pps && raw > 15){
+      r.warn = true; r.cls = 'warn'; r.ic = '⚠️'; r.tier = 'fast';
+      r.headPre = '일반 고속'; r.headW = eff; r.headPost = '까지만 가능';
+      r.badge = '주의 · PPS 없음';
+      r.bneck = 'adapter';
+      r.reason = '어댑터(' + adapterW + 'W)에 PPS 표기가 없으면 삼성 초고속 규격(PPS)으로 들어가지 못해 일반 고속(15W)으로 떨어져요';
+      if(devW >= 45 && cableW >= 100){
+        r.tip = 'PPS 45W 어댑터로 바꾸면 45W 초고속충전 2.0까지 나옵니다';
+        r.ment = '고객님, 어댑터에 PPS 표기가 없어서 지금은 일반 고속(15W)으로 들어갑니다. 45W PPS 어댑터로 바꾸시면 45W 초고속충전 2.0까지 나옵니다.';
+      } else if(devW >= 45){
+        r.tip = 'PPS 45W 어댑터와 5A(E-Marker) 케이블로 함께 바꾸면 45W 초고속충전 2.0까지 나옵니다 (3A 케이블이면 25W까지)';
+        r.ment = '고객님, 어댑터에 PPS 표기가 없어서 지금은 일반 고속(15W)으로 들어갑니다. 45W PPS 어댑터와 5A(E-Marker) 케이블로 바꾸시면 45W 초고속충전 2.0까지 나옵니다.';
+      } else if(devW >= 25){
+        r.tip = 'PPS 25W 어댑터(EP-TA800)로 바꾸면 25W 초고속충전 1.0까지 나옵니다';
+        r.ment = '고객님, 어댑터에 PPS 표기가 없어서 지금은 일반 고속(15W)으로 들어갑니다. 25W PPS 어댑터로 바꾸시면 25W 초고속충전 1.0까지 나옵니다.';
+      } else {
+        r.tip = '기기 최대가 ' + devW + 'W라 어댑터를 바꿔도 ' + devW + 'W까지예요';
+        r.ment = '고객님, 어댑터에 PPS 표기가 없어서 지금은 일반 고속(15W)으로 들어갑니다. 이 기기의 최대 충전이 ' + devW + 'W예요.';
+      }
+      return r;
+    }
+
+    /* ④ 정상 — 어댑터 · 케이블 · 기기 중 가장 낮은 칸이 지금 조건의 최선 */
+    r.warn = false; r.cls = 'ok'; r.ic = '⚡';
+    r.tier = eff >= 45 ? 't2' : (eff >= 25 ? 't1' : 'fast');
+    r.headPre = r.tier === 't2' ? '초고속충전 2.0' : (r.tier === 't1' ? '초고속충전 1.0' : '일반 고속');
+    r.headW = eff; r.headPost = '가능';
+    if(devW === raw) r.bneck = 'dev';
+    else if(adapterW === raw) r.bneck = 'adapter';
+    else r.bneck = 'cable';
+    if(r.tier === 't2' && eff === 45 && adapterW >= 45 && cableW >= 100 && devW >= 45){
+      r.badge = '정상 · 조건 모두 충족';
+    } else if(r.bneck === 'dev'){
+      r.badge = '정상 · 기기 ' + devW + 'W 한계';
+    } else if(r.bneck === 'adapter'){
+      r.badge = '정상 · 어댑터 ' + adapterW + 'W 한계';
+    } else {
+      r.badge = '정상 · 케이블 ' + cab.short + ' 한계';
+    }
+    var ppsTxt = pps ? '(PPS)' : '';
+    if(r.bneck === 'adapter'){
+      r.reason = '어댑터 ' + adapterW + 'W' + ppsTxt + ' · 케이블 ' + cab.short + '(' + cableW + 'W까지)' +
+        (devW > eff ? ' 모두 ' + eff + 'W를 커버 — 기기(' + devW + 'W)가 더 받을 수 있어도 지금 조건의 최선은 ' + eff + 'W예요'
+                    : ' — 어댑터 출력이 지금 조건의 최선이에요');
+      r.ment = '고객님, 지금 어댑터·케이블 조합이면 ' + eff + 'W ' + r.headPre + '으로 정상 충전됩니다.' +
+        (devW > eff ? ' 더 빠르게 원하시면 ' + (devW >= 45 ? '45W PPS 어댑터와 5A(E-Marker) 케이블이 함께' : '25W PPS 어댑터(EP-TA800)가') + ' 필요해요.' : '');
+    } else if(r.bneck === 'dev'){
+      r.reason = '어댑터 ' + adapterW + 'W' + ppsTxt + ' · 케이블 ' + cab.short + '(' + cableW + 'W까지) 모두 충분 — 기기의 최대 충전이 ' + devW + 'W라 지금 조건의 최선은 ' + devW + 'W예요';
+      if(r.tier === 't2' && eff === 45 && adapterW >= 45 && cableW >= 100 && devW >= 45){
+        r.ment = '고객님, 지금 조건이면 ' + eff + 'W 초고속충전 2.0으로 정상 충전됩니다. 어댑터·케이블·기기가 모두 초고속충전 2.0 조건을 충족해요.';
+      } else if(r.tier === 'fast'){
+        r.ment = '고객님, 지금 조건이면 ' + eff + 'W 일반 고속으로 충전됩니다. 이 기기의 최대 충전이 ' + devW + 'W예요.';
+      } else {
+        r.ment = '고객님, 어댑터·케이블 조건은 충분하고 이 기기의 최대 충전이 ' + devW + 'W라 지금 ' + eff + 'W ' + r.headPre + '이 최선입니다. 더 높은 충전기를 쓰셔도 기기 한계라 올라가지 않습니다.';
+      }
+    } else {
+      r.reason = '어댑터 ' + adapterW + 'W' + ppsTxt + ' · 기기 ' + devW + 'W — 케이블 ' + cab.short + '(' + cableW + 'W까지)까지가 한계예요';
+      r.ment = '고객님, 지금 조건이면 ' + eff + 'W ' + r.headPre + '으로 충전됩니다.';
+    }
+    return r;
+  }
+
+  function renderV(){
+    if(!boxC || !paneVa) return;
+    var preset = vfPresetOf();
+    [].forEach.call(paneVa.querySelectorAll('[data-vf-preset]'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-vf-preset') === preset);
+    });
+    [].forEach.call(paneVa.querySelectorAll('[data-vf-cab]'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-vf-cab') === stV.cab);
+    });
+    [].forEach.call(paneVa.querySelectorAll('[data-vf-dev]'), function(b){
+      b.classList.toggle('on', b.getAttribute('data-vf-dev') === stV.dev);
+    });
+    var sel = document.getElementById('vfDevSel');
+    if(sel) sel.value = DEV_BY[stV.dev] ? stV.dev : '';
+    var ppsBtn = document.getElementById('vfPps');
+    if(ppsBtn){
+      ppsBtn.classList.toggle('on', !!stV.pps);
+      ppsBtn.setAttribute('aria-pressed', stV.pps ? 'true' : 'false');
+      ppsBtn.textContent = stV.pps ? '✓ PPS 있음' : 'PPS 없음';
+    }
+    var vEl = document.getElementById('vfV'), aEl = document.getElementById('vfA');
+    if(vEl && vEl.value !== stV.v) vEl.value = stV.v;
+    if(aEl && aEl.value !== stV.a) aEl.value = stV.a;
+    var v = vfNum(stV.v), a = vfNum(stV.a);
+    var wEl = document.getElementById('vfW');
+    if(wEl) wEl.textContent = (v > 0 && a > 0) ? String(Math.round(v * a)) : '—';
+
+    var res = document.getElementById('vfRes'), ment = document.getElementById('vfMent');
+    var cp = paneVa.querySelector('[data-kq-copy]');
+    var r = judgeV();
+
+    if(r.blank){
+      if(res){
+        res.className = 'vr-card blank';
+        res.innerHTML = '<div class="cg-void"><span aria-hidden="true">🔌</span><div><b>V와 A를 넣으면 바로 판정합니다</b> — 위 프리셋을 눌러도 되고, 충전기에 적힌 숫자를 그대로 넣어도 됩니다</div></div>';
+      }
+      if(ment) ment.textContent = 'V·A와 케이블·기기를 고르면 안내 멘트가 나옵니다.';
+      if(cp) cp.disabled = true;
+      return;
+    }
+
+    res.className = 'vr-card ' + r.cls;
+    var bTitles = {
+      adapter: '어댑터' + (r.warn && r.badge.indexOf('PPS') >= 0 ? ' · PPS 없음' : ''),
+      cable: '케이블 ' + (r.cab.key === 'unk' ? '모름→3A' : r.cab.short),
+      dev: '기기 ' + r.dev.short
+    };
+    var bVals = { adapter: r.adapterW + 'W', cable: r.cableW + 'W까지', dev: r.devW + 'W' };
+    var order = ['adapter', 'cable', 'dev'];
+    var flow = order.map(function(k, i){
+      var on = (k === r.bneck);
+      var cls = on ? (r.warn ? ' hit' : ' on') : '';
+      return (i ? '<span class="vr-ar" aria-hidden="true">→</span>' : '') +
+        '<div class="vr-box' + cls + '" data-vr-box="' + k + '"><i>' + esc(bTitles[k]) + '</i><b>' + esc(bVals[k]) + '</b></div>';
+    }).join('');
+    var headCls = r.warn ? ' warn' : (r.tier === 'low' ? ' low' : '');
+    res.innerHTML =
+      '<div class="vr-top"><span class="vr-ttl">판정</span><span class="vr-badge' + headCls + '">' + esc(r.badge) + '</span></div>' +
+      '<div class="vr-head' + headCls + '"><span class="vr-ic" aria-hidden="true">' + r.ic + '</span>' + esc(r.headPre) +
+        ' (<u>' + r.headW + 'W</u>)' + (r.headPost ? (r.headPost.indexOf('까지만') === 0 ? '' : ' ') + esc(r.headPost) : '') + '</div>' +
+      '<div class="vr-flow">' + flow + '</div>' +
+      '<div class="vr-why"><b>이유</b><div>' + esc(r.reason) +
+        (r.tip ? '<span class="vr-tip">→ ' + esc(r.tip) + '</span>' : '') + '</div></div>';
+    if(ment) ment.textContent = r.ment;
+    if(cp) cp.disabled = false;
+  }
+
+  if(paneVa){
+    paneVa.addEventListener('click', function(e){
+      var p = e.target.closest ? e.target.closest('[data-vf-preset]') : null;
+      if(p){
+        var pre = VF_PRESETS[p.getAttribute('data-vf-preset')];
+        if(pre){ stV.v = String(pre.v); stV.a = String(pre.a); stV.pps = !!pre.pps; renderV(); }
+        return;
+      }
+      var c = e.target.closest ? e.target.closest('[data-vf-cab]') : null;
+      if(c){ stV.cab = c.getAttribute('data-vf-cab'); renderV(); return; }
+      var d = e.target.closest ? e.target.closest('[data-vf-dev]') : null;
+      if(d){ stV.dev = d.getAttribute('data-vf-dev'); renderV(); return; }
+    });
+    function bindVA(el, key){
+      if(!el) return;
+      el.addEventListener('input', function(){
+        var clean = vfClean(el.value);
+        if(clean !== el.value) el.value = clean;
+        stV[key] = clean;
+        renderV();
+      });
+    }
+    bindVA(document.getElementById('vfV'), 'v');
+    bindVA(document.getElementById('vfA'), 'a');
+    var ppsB = document.getElementById('vfPps');
+    if(ppsB) ppsB.addEventListener('click', function(){ stV.pps = !stV.pps; renderV(); });
+    var selV = document.getElementById('vfDevSel');
+    if(selV) selV.addEventListener('change', function(){ if(selV.value) stV.dev = selV.value; renderV(); });
+  }
 
   /* ══════════════════════════════════════════════════════════════
      🌐 모델코드 · 해외판 · 통신사 1초 판별
@@ -699,7 +1032,9 @@
 
   /* ══════════ 시작 ══════════ */
   loadDevices();
+  setKqTab('dx');
   renderC();
+  renderV();
   renderM();
   renderW();
 })();

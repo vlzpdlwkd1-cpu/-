@@ -6398,6 +6398,118 @@ button.mk-chip{font:inherit}
 }
 
 /* ══════════════════════════════════════════════════════════════════
+   v2291 · ⚡ 초고속 충전 판별기 > 상단 2탭
+   — 탭 1 ⚡ 증상 진단(기존 그대로) / 탭 2 🔌 V·A 출력 판정(어댑터 V × A → W 3초 호환 판정)
+   — 새 클래스(.vk- · .vf- · .vr-)만 쓰고 기존 .mk-* · .cg-* 는 건드리지 않습니다.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* 탭 줄 */
+.vk-tabs{flex:none;display:flex;gap:3px;padding:3px;border-radius:12px;
+  background:#E9F0FA;box-shadow:inset 0 0 0 1px rgba(30,86,196,.10)}
+.vk-tab{flex:1 1 0;min-width:0;height:29px;border:0;border-radius:9px;background:transparent;
+  color:#5B6E8B;font:inherit;font-size:11px;font-weight:900;letter-spacing:-.03em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vk-tab.on{background:linear-gradient(180deg,#2F6BE0,#1E56C4);color:#fff;
+  box-shadow:0 5px 12px -8px rgba(30,86,196,.95)}
+.vk-tab:active{background:rgba(30,86,196,.12)}
+.vk-tab.on:active{background:#1E56C4}
+/* 탭 판 — mk-box 와 같은 간격으로 이어 붙임 */
+.vk-pane{flex:none;display:flex;flex-direction:column;gap:9px;min-width:0}
+.vk-pane[hidden]{display:none!important}
+
+/* 1 어댑터 출력 — V × A = W 자동 · PPS 토글 */
+.vf-calc{display:flex;align-items:center;gap:4px;margin-top:2px;min-width:0}
+.vf-in{flex:1 1 0;min-width:0;display:flex;align-items:center;height:36px;padding:0 7px 0 9px;
+  border:1px solid #D5E1F2;border-radius:10px;background:#fff;
+  box-shadow:inset 0 1px 2px rgba(24,52,110,.04)}
+.vf-in:focus-within{border-color:rgba(30,86,196,.55);box-shadow:0 0 0 3px rgba(30,86,196,.10)}
+.vf-in input{flex:1 1 auto;min-width:0;width:100%;padding:0;border:0;outline:none;background:transparent;
+  color:#12325F;font:inherit;font-size:16px;font-weight:900;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;text-align:right}
+.vf-in input::placeholder{color:#B6C3D4}
+.vf-in span{flex:none;margin-left:3px;font-size:10px;font-weight:900;color:#8FA0B8}
+.vf-op{flex:none;padding:0 1px;font-size:11px;font-weight:900;color:#9AA8BC}
+.vf-w{flex:none;display:flex;align-items:baseline;justify-content:center;gap:2px;min-width:76px;height:36px;
+  padding:0 8px;border-radius:10px;border:1px solid rgba(30,86,196,.24);
+  background:linear-gradient(180deg,#EEF5FF,#DFEBFD)}
+.vf-w b{font-size:18px;font-weight:900;letter-spacing:-.04em;color:#1E56C4;font-variant-numeric:tabular-nums}
+.vf-w span{font-size:10px;font-weight:900;color:#3E63A6}
+.vf-w em{margin-left:2px;padding:1px 4px;border-radius:5px;background:rgba(30,86,196,.10);
+  font-style:normal;font-size:8px;font-weight:900;letter-spacing:0;color:#3E63A6}
+.vf-pps{flex:none;height:36px;padding:0 8px;border-radius:10px;border:1px solid #D5E1F2;
+  background:#fff;color:#7E8FA8;font:inherit;font-size:10px;font-weight:900;letter-spacing:-.03em;white-space:nowrap}
+.vf-pps.on{background:linear-gradient(180deg,#EEF5FF,#DFEBFD);border-color:rgba(30,86,196,.34);color:#1D4ED8}
+
+/* 판정 카드 — 정상(초록) · 주의(호박) · 저속(회색) · 빈 상태 */
+.vr-card{flex:none;margin-top:1px;padding:9px 10px 8px;border-radius:13px;
+  border:1px solid rgba(31,122,77,.28);background:linear-gradient(180deg,#F4FBF7,#E7F5EC);
+  box-shadow:inset 0 1px 0 #fff;font-size:10.5px;font-weight:700;line-height:1.45;
+  letter-spacing:-.02em;color:#2F4A3C}
+.vr-card.warn{border-color:rgba(196,132,29,.34);background:linear-gradient(180deg,#FFFAF0,#FFF3DF);color:#5F4A20}
+.vr-card.slow{border-color:rgba(30,86,196,.16);background:linear-gradient(180deg,#FAFCFF,#F2F6FC);color:#4A5A73}
+.vr-card.blank{border-color:rgba(30,86,196,.26);border-style:dashed;background:linear-gradient(180deg,#FAFCFF,#F2F6FC);box-shadow:none}
+.vr-top{display:flex;align-items:center;gap:6px;min-width:0}
+.vr-ttl{flex:none;font-size:9px;font-weight:900;letter-spacing:.02em;color:#5B7BB0}
+.vr-badge{margin-left:auto;flex:none;display:inline-flex;align-items:center;height:21px;padding:0 9px;
+  border-radius:999px;background:#E9F7EF;font-size:9.5px;font-weight:900;letter-spacing:-.02em;
+  color:#1F7A4D;box-shadow:inset 0 0 0 1px rgba(31,122,77,.24);white-space:nowrap}
+.vr-badge.warn{background:#FFF3E4;color:#8A5E10;box-shadow:inset 0 0 0 1px rgba(196,132,29,.30)}
+.vr-badge.low{background:#EEF2F8;color:#7A8CA6;box-shadow:inset 0 0 0 1px #DDE6F2}
+.vr-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px;margin-top:3px;
+  font-size:14.5px;font-weight:900;letter-spacing:-.04em;color:#14603B}
+.vr-head .vr-ic{flex:none;font-size:13px;line-height:1}
+.vr-head u{text-decoration:none;font-size:20px;font-weight:900;letter-spacing:-.05em;
+  color:#1F7A4D;font-variant-numeric:tabular-nums}
+.vr-head.warn{color:#8A5E10}
+.vr-head.warn u{color:#B5560C}
+.vr-head.low{color:#3E5878}
+.vr-head.low u{color:#1E56C4}
+.vr-flow{display:flex;align-items:stretch;gap:4px;margin-top:7px}
+.vr-box{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;
+  padding:5px 4px 6px;border-radius:9px;background:#fff;
+  box-shadow:inset 0 0 0 1px rgba(30,86,196,.14)}
+.vr-box i{font-style:normal;font-size:8.5px;font-weight:900;letter-spacing:-.02em;color:#7E8FA8;
+  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vr-box b{font-size:12px;font-weight:900;letter-spacing:-.03em;color:#12325F;white-space:nowrap}
+.vr-box.on{background:linear-gradient(180deg,#EFF6FF,#E1EDFE);box-shadow:inset 0 0 0 1px rgba(30,86,196,.34)}
+.vr-box.on i{color:#3E63A6}
+.vr-box.on b{color:#1D4ED8}
+.vr-box.hit{background:linear-gradient(180deg,#FFF8EC,#FFEFD8);box-shadow:inset 0 0 0 1px rgba(196,132,29,.36)}
+.vr-box.hit i{color:#8A5E10}
+.vr-box.hit b{color:#8A5E10}
+.vr-ar{flex:none;align-self:center;font-size:10px;font-weight:900;color:#9AA8BC}
+.vr-why{display:flex;align-items:flex-start;gap:5px;margin-top:6px;padding-top:6px;
+  border-top:1px dashed rgba(30,86,196,.16);font-size:10px;font-weight:700;line-height:1.45;
+  letter-spacing:-.02em;color:#4A5A73;word-break:keep-all}
+.vr-why>b{flex:none;margin-top:1px;padding:0 5px;border-radius:5px;height:15px;display:inline-flex;
+  align-items:center;background:rgba(30,86,196,.10);color:#3E63A6;font-size:8.5px;font-weight:900;letter-spacing:0}
+.vr-tip{display:block;margin-top:1px;font-weight:900;color:#1D4ED8}
+
+/* 좁은 폭 — 한 단계 줄임 */
+@media (max-width:470px){
+  .vk-pane{gap:8px}
+  .vk-tab{font-size:10px;height:28px}
+  .vf-in{height:34px;padding:0 6px 0 8px}
+  .vf-in input{font-size:15px}
+  .vf-w{height:34px;min-width:66px;padding:0 6px}
+  .vf-w b{font-size:16px}
+  .vf-pps{height:34px;padding:0 7px;font-size:9.5px}
+  .vr-head{font-size:13.5px}
+  .vr-head u{font-size:18px}
+  .vr-box b{font-size:11px}
+  .vr-box i{font-size:8px}
+}
+@media (max-height:660px){
+  .vk-pane{gap:6px}
+  .vk-tab{height:26px}
+  .vf-in,.vf-w,.vf-pps{height:32px}
+  .vf-w b{font-size:15px}
+  .vr-card{padding:7px 9px 6px}
+  .vr-flow{margin-top:5px}
+  .vr-why{margin-top:5px;padding-top:5px}
+}
+
+/* ══════════════════════════════════════════════════════════════════
    v2216 · 05 유용한 정보 > 응대 멘트 — 상황별 멘트 1초 조립기
    · 위쪽 [💬 멘트 1초 조립기] ↔ [🗂️ 고정 멘트 목록] 로 같은 탭 안에서 오갑니다.
    · 넓은 화면: 왼쪽 상황 태그 / 오른쪽 옆 창(태그를 스크롤해도 따라옴)
