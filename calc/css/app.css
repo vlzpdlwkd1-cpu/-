@@ -8282,3 +8282,61 @@ body.hud-on.hud-panel #upBar{border-radius:0}
   .gsc-btn{height:29px;padding:0 9px;font-size:10px}
   .gsc-ch-head b{font-size:13px}
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2293 · ① V·A 「W 자동」 세로 정중앙 보정 · ② Enter ↵ 즉시 실행 배지 ·
+           ③ Ctrl+K 주차 카드 — 그 자리에서 입차 조회 · 1시간/2시간 할인 등록
+   · 기존 규칙(.vf-* · .gsc-* · .gs-foot)은 지우지 않고 바뀐 값만 새 규칙으로 덮습니다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ① 「W 자동」 칸 — 바깥 칸은 가운데 정렬, 안쪽 묶음은 숫자·W·자동 기준선 유지 ── */
+.vf-w{align-items:center}
+.vf-w-in{display:inline-flex;align-items:baseline;justify-content:center;gap:2px;min-width:0}
+
+/* ── ② 1차 버튼 Enter ↵ 배지 · 하단 안내 강조 ── */
+.gsc-btn .gsc-kbd{display:inline-flex;align-items:center;height:17px;margin-left:5px;padding:0 5px;
+  border-radius:5px;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.20);
+  font-size:8.5px;font-weight:900;letter-spacing:-.01em;line-height:1;vertical-align:middle;white-space:nowrap}
+.gs-foot-l b{color:#1E56C4}
+
+/* ── ③ Ctrl+K 주차 카드 — 인라인 입차 조회 · 할인 등록 ── */
+.gsc-park{border-color:rgba(31,122,77,.26);background:linear-gradient(180deg,#FFFFFF 0%,#F1FAF5 100%)}
+.gsc-park-guide{margin-top:6px;padding:9px 10px;border-radius:10px;border:1px dashed rgba(30,86,196,.22);background:#fff}
+.gsc-park-guide b{display:block;font-size:11.5px;font-weight:900;color:#12253F;letter-spacing:-.02em}
+.gsc-park-guide p{margin:3px 0 0;font-size:10px;font-weight:700;color:#5F7089;line-height:1.5;white-space:pre-line}
+.gsc-park-guide.err{border-color:rgba(196,132,29,.38);background:#FFFBF3}
+.gsc-park-guide.err b{color:#8A5E10}
+.gsc-park-loading{display:flex;align-items:center;gap:10px;margin-top:6px;min-width:0}
+.gsc-park-loading p{margin:0;font-size:10.5px;font-weight:800;color:#5F7089}
+.gsc-park-v{margin-top:7px;padding:8px 9px;border-radius:11px;border:1px solid rgba(31,122,77,.18);background:#fff;min-width:0}
+.gsc-park-v + .gsc-park-v{margin-top:6px}
+.gsc-park-vh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.gsc-park-plate{font-size:15px;font-weight:900;letter-spacing:-.02em;color:#12253F;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gsc-park-tag{flex:none;display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:6px;
+  border:1px solid rgba(31,122,77,.26);background:#EAF7EF;color:#1F7A4D;font-size:8.5px;font-weight:900;white-space:nowrap}
+.gsc-park-el{margin-left:auto;flex:none;font-size:10.5px;font-weight:900;color:#1E56C4;letter-spacing:-.02em;white-space:nowrap}
+.gsc-park-meta{display:flex;align-items:center;gap:9px;margin-top:6px;min-width:0}
+.gsc-park-img{flex:none;width:96px;height:70px;object-fit:cover;border-radius:9px;border:1px solid rgba(30,86,196,.16);background:#EAF1FB}
+.gsc-park-minfo{flex:1 1 140px;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:10.5px;font-weight:800;color:#4A5A73}
+.gsc-park-in b,.gsc-park-ct b{font-weight:900;color:#12253F;letter-spacing:-.01em}
+.gsc-park-busy{margin-top:6px;font-size:10.5px;font-weight:900;color:#1E56C4}
+.gsc-park-ok{margin-top:6px;padding:5px 8px;border-radius:8px;background:#EAF7EF;border:1px solid rgba(31,122,77,.26);
+  font-size:10.5px;font-weight:900;color:#1F7A4D}
+.gsc-park-err{margin-top:6px;padding:5px 8px;border-radius:8px;background:#FFF4E5;border:1px solid rgba(196,132,29,.34);
+  font-size:10px;font-weight:800;color:#8A4E0A;white-space:pre-line;line-height:1.45}
+.gsc-park-btns{margin-top:7px}
+.gsc-park-btns .gsc-btn.primary{margin-right:0}
+.gsc-park-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:7px;min-width:0}
+.gsc-park-link{flex:none;padding:2px 4px;border:0;background:none;color:#1E56C4;font:inherit;font-size:10px;
+  font-weight:900;letter-spacing:-.02em;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.gsc-park-link:hover{color:#12325F}
+.gsc-park-link:focus-visible{outline:2px solid rgba(30,86,196,.55);outline-offset:1px;border-radius:5px}
+.gsc-park-hint{font-size:9px;font-weight:700;color:#7A8CA6}
+.gsc-park-nodisc{font-size:10px;font-weight:700;color:#8A5E10}
+
+@media (max-width:470px){
+  .gsc-park-img{width:82px;height:60px}
+  .gsc-park-plate{font-size:14px}
+  .gsc-park-el{font-size:10px}
+  .gsc-btn .gsc-kbd{height:16px;padding:0 4px;font-size:8px}
+}
