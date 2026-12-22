@@ -1312,7 +1312,10 @@
        v2280 — width 는 사용자가 설정창 슬라이더·프리셋·[기본값으로]로 폭을 직접 바꿨을 때(widthExplicitPending)만
        싣습니다. 부팅·재연결·[▬ 슬림바] 진입의 기본 width(940)가 런처 winpos-hud.txt 의 수동 저장 폭(788 등)을
        덮지 않게 — 지금 실제 폭은 런처 응답의 barBw 로 웹이 맞춥니다. */
+    /* v2290 — 설정창의 '⏳ 초미니 타이머' 토글(CFG.timer)을 런처 네이티브 슬림바에도 함께 보냅니다.
+       런처 v139 는 timerOn:false 를 받으면 10m·20m▾ 칩을 숨기고 최소 폭을 그만큼 줄입니다(기본 true = 표시). */
     var body = { timer: { state: st, left: left, total: TMR.total || 0 },
+                 timerOn: (CFG.timer !== false),
                  btns: hudBtnsPayload() };
     if(widthExplicitPending){
       body.width = Math.round(Number(CFG.width) || hudWidth());
@@ -1323,7 +1326,7 @@
     }
     var hdr = window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' };
     nativeTimerAt = Date.now();
-    lastSyncPosted = { timer: body.timer, btns: body.btns, width: body.width || null,
+    lastSyncPosted = { timer: body.timer, timerOn: body.timerOn, btns: body.btns, width: body.width || null,
                        widthExplicit: !!body.widthExplicit, at: Date.now() };
     try{
       fetch(SYNC_URL, { method: 'POST', headers: hdr, body: JSON.stringify(body) })
