@@ -473,23 +473,25 @@
      · 삼케플 : 자기부담금 = max(3만 원, 합계 x 비율) / 할인 적용가 = 합계 - 자기부담금
        합계가 3만 원 미만이면 사내 전산 규정상 혜택 적용 불가(원가 그대로 + 안내).
      · 임직원 : 할인액 = 합계 x 25%, 할인 적용가 = round(합계 x 0.75) — 최소 3만 원 제한 없음 */
-  function cpCalc(base){
+  /* v2292 — Ctrl+K 통합 커맨드 창(js/search.js)의 즉시 답 카드도 같은 계산을 쓰도록
+     비율·임직원 여부를 인자로 받는 순수 함수로 꺼내 둡니다(계산식·문구 100% 그대로). */
+  function cpCalcWith(base, rate, emp){
     var out = { applied:false, emp:false, left:0, net:base, note:'' };
     if(!(base > 0)) return out;
-    if(cpEmp){
+    if(emp){
       out.applied = true; out.emp = true;
       out.net = Math.round(base * EMP_FACTOR);
       out.left = base - out.net;
       out.note = '임직원 25% 할인 적용';
       return out;
     }
-    if(cpRate > 0){
+    if(rate > 0){
       if(base < CP_MIN){
         out.net = base;
         out.note = '3만 원 미만은 삼케플 적용 불가';
         return out;
       }
-      var own = Math.round(base * cpRate / 100);
+      var own = Math.round(base * rate / 100);
       out.applied = true;
       out.left = Math.max(CP_MIN, own);
       out.net = base - out.left;
@@ -498,6 +500,8 @@
     }
     return out;
   }
+  function cpCalc(base){ return cpCalcWith(base, cpRate, cpEmp); }
+  window.__cpCalc = cpCalcWith;
 
   function updateTotal(){
     var total = 0, names = [];
@@ -1284,6 +1288,33 @@
     return true;
   };
   window.__repairSelected = function(){ return (model && model.model) || ''; };
+  /* v2292 — Ctrl+K 통합 커맨드 창의 「예상수리비 즉시 카드」가 쓰는 읽기 전용 견적.
+     화면의 model·picked·doReturn 상태는 건드리지 않고, 단가표에서 금액만 계산합니다.
+     main·sub 는 [반납가, 미반납가] 쌍을 그대로 돌려줍니다(반납가 = 화면 기본값). */
+  window.__repairQuote = function(code, partKey){
+    var m = modelByCode(code);
+    if(!m || !partKey) return null;
+    var pair = null, base = 0, cap = '';
+    if(partKey === 'main'){
+      pair = (m.d && (m.d[0] || m.d[1])) ? [m.d[0] || m.d[1], m.d[1] || m.d[0]] : null;
+      base = pair ? pair[0] : 0;
+    } else if(partKey === 'sub'){
+      if(m.sub && (m.sub[0] || m.sub[1])){
+        pair = [m.sub[0] || m.sub[1], m.sub[1] || m.sub[0]];
+        base = pair[0];
+      } else base = m.subSingle || 0;
+    } else if(partKey === 'octa') base = m.octa || 0;
+    else if(partKey === 'deco') base = m.deco || 0;
+    else if(partKey === 'back') base = m.back || 0;
+    else if(partKey === 'bat')  base = m.bat || 0;
+    else if(partKey === 'mb'){
+      var ks = capsOf(m); cap = ks[0] || '';
+      base = (m.mb && cap) ? (m.mb[cap] || 0) : 0;
+    }
+    var alt = (pair && pair[1] && pair[0] !== pair[1]) ? pair[1] : 0;
+    return { model:m.model, name:m.name, series:m.series, part:partKey, base:base, alt:alt,
+             pair:pair, cap:cap };
+  };
   /* v152 — 삼케플·임직원 토글 상태(자동 점검용) */
   window.__repairCp = {
     state: function(){
