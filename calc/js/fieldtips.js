@@ -43,7 +43,7 @@
   var elModalWho = document.getElementById('ftModalWho');
   var toastEl = document.getElementById('toast');
 
-  var VER = 'v2295';
+  var VER = 'v2296';
   var BODY_MAX = 1000;
   var CMT_MAX = 300;
   var NAME_FALLBACK = '상록센터 동료';
