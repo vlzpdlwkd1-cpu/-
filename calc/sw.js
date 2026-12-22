@@ -1,4 +1,15 @@
 /* 똑똑수첩 — 오프라인 캐시 */
+/* 2026-12-23 — v2.2.95(v2295) · 런처 v139 유지: 💡 10 실전 꿀팁 — 새 탭(홈 + 00~10 = 12개).
+   · 현장에서 겪은 노하우를 실명(초대코드 기준 서버 자동 표기)으로 나누는 단일 피드 — 카테고리 칩 없음,
+     정렬 칩(도움돼요 순 · 최신순) · 검색 · [+ 팁 등록] 만. 여러 줄 본문(최대 1,000자, textarea · 줄바꿈 유지) ·
+     모델명은 선택(자동완성/자유 입력) · 노란 주의 띠(목록 하단 + 등록 창 상단) · 하단 우측 '제작 · 상록센터 백승규'((개인 개발) 없음).
+   · 👍 따봉(글·댓글·답글 각각 1기기/초대코드 1표 토글) · 댓글 + └ 답글 · 본인 글만 삭제(두 번 눌러 확인) ·
+     댓글 입력칸에 '{내 이름} 이름으로 자동 입력됨' 배지(이름은 서버 tipsWho 로만 받음).
+   · Ctrl+K — 이 탭이 활성이면 통합 커맨드 창 대신 #ftSearch 로 바로 포커스 · 다른 탭(홈·00~09)에서는 기존 창 그대로.
+   · 서버 v17(tipsWho·tipsList·tipsAdd·tipsLike·tipsReply·tipsDelete) — 서버가 17 미만(bad_action)이면
+     친절한 '서버 v17 준비 중' 안내 배너를 띄우고 등록·따봉·댓글을 잠급니다. 실명은 서버 비공개 CODE_NAMES 에만(공개 소스 0건).
+   · 이번 버전에 함께 붙은 것: js/fieldtips.js · index.html #page-tips·#ftModal · css/app.css .ft-* · core.js(tips 탭·해시) ·
+     tab-order.js(10 실전 꿀팁) · search.js(TAB_KEYS · Ctrl+K 분기) · 표 넓은 창 탭 6열(홈 + 11탭 = 2줄). 런처 v139 · 단가표 그대로. */
 /* 2026-12-22 — v2.2.94(v2294) · 런처 v139 유지: 02 예상수리비 가격 행 우측 끝 🚩 단가 제보 깃발 + 초간단 자동 채움 제보창.
    · ① 부품 카드(.rp-part) 오른쪽 아래에 작은 [🚩 제보] 알약(.rp-flag · 높이 19px) — 금액이 있는 부품 카드에만 붙고 '액정 반납' 토글(retCard)에는 없음.
      카드 안에 button 을 또 넣을 수 없어(HTML 파서가 바깥 button 을 먼저 닫음) 카드는 role="button" div 로 바꾸고 안쪽 글·가격은 .rp-pc 로 묶었습니다(기존 선택자 [data-part]·.on 그대로).
@@ -191,7 +202,7 @@
      용량 칩이 공간이 부족하면 다음 줄로 내려가게 했습니다(넓을 때는 오른쪽 끝에 그대로).
    · .qva-l1 b 의 overflow-wrap:anywhere 를 break-word 로 바꿔 글자가 1~2자씩 잘리지 않게 했습니다.
    · 화면·기능·금액은 v2.2.28 그대로입니다 */
-const CACHE = 'sangrok-calc-v2294';
+const CACHE = 'sangrok-calc-v2295';
 /* v133 — 화면 코드를 역할별 모듈로 나눴습니다. 아래 CORE 가 하나라도 빠지면
    오프라인에서 그 화면만 비어 보입니다. index.html 의 <link>/<script> 순서와 같습니다. */
 const CORE = [
@@ -240,6 +251,7 @@ const CORE = [
   './js/memo.js',
   './js/home.js',
   './js/search.js',
+  './js/fieldtips.js',
   './js/pcfolder.js',
   './js/keys.js',
   './js/fold.js',

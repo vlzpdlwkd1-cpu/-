@@ -482,7 +482,9 @@
     qr:'qr 코드 안내', park:'주차 할인 주차할인', mbo:'mbo 개인 목표 실적',
     edu:'업무교육자료 교육 자료',
     /* v2.2.30 — 04 유용한 정보의 서브 탭이 메인 탭 09 로 승격 */
-    usimcode:'유심 각인 유심각인 유심트레이 각인 모델확인 기종확인 모델코드 4글자 변환 fgca f731 플립5 sijh s908'
+    usimcode:'유심 각인 유심각인 유심트레이 각인 모델확인 기종확인 모델코드 4글자 변환 fgca f731 플립5 sijh s908',
+    /* v2.2.95 — 10 실전 꿀팁 */
+    tips:'실전 꿀팁 실전꿀팁 팁 노하우 현장 경험 공유 도움돼요 따봉 댓글'
   };
   /* v2.2.20 — 03 SNPS 목표 탭이 08 개인 MBO 안의 하위 탭으로 들어갔습니다.
      'SNPS'·'점수'·'기술교류회' 같은 말로 찾으면 [개인 MBO › SNPS 목표] 칸을 바로 열립니다. */
@@ -1763,6 +1765,13 @@
     /* v139 — 내 PC 폴더 검색 탭(본문 보기·결과 이동)이 먼저 받습니다 */
     if(!modal.hidden && window.__pcKey && window.__pcKey(e)) return;
     if((e.ctrlKey || e.metaKey) && !e.altKey && (k === 'k' || k === 'K')){
+      /* v2.2.95 — 10 실전 꿀팁 탭이 활성이면 통합 커맨드 창 대신 이 화면의 꿀팁 검색창(#ftSearch)으로.
+         다른 탭(홈 · 00~09)에서는 예전처럼 통합 커맨드 창이 열립니다. */
+      if(modal.hidden && window.__ftCtrlK && window.__ftCtrlK()){
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
       toggle();

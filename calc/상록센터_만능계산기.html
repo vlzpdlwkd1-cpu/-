@@ -8387,6 +8387,224 @@ body.hud-on.hud-panel #upBar{border-radius:0}
   .gsc-park-el{font-size:10px}
   .gsc-btn .gsc-kbd{height:16px;padding:0 4px;font-size:8px}
 }
+
+/* ══════════ v2.2.95 — 💡 10 실전 꿀팁 (서버 v17 · 단일 피드 · 실명 자동 표기) ══════════
+   · 카테고리 칩 없음 — 정렬 칩(도움돼요 순 · 최신순) · 검색 · [+ 팁 등록] 만.
+   · 표 넓은 창에서는 홈 + 11탭(00~10)이 6열 × 2줄로 떨어지게 합니다(탭 칸이 5열일 때는 마지막 10번 탭이
+     혼자 세 번째 줄로 내려가 세로를 더 먹었습니다). 폰·미니창(760 미만)은 기존 5열 그대로. */
+@media (min-width:760px){
+  .tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+
+.ft-info{padding-top:2px}
+.ft-wrap{width:100%;max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:8px;min-height:0}
+
+/* ── 머리 ── */
+.ft-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:2px 2px 0}
+.ft-title{display:flex;align-items:center;gap:8px;min-width:0}
+.ft-em{font-size:21px;line-height:1;flex:none}
+.ft-title h2{margin:0;font-size:20px;font-weight:900;letter-spacing:-.045em;color:var(--ink);line-height:1.2;white-space:nowrap}
+.ft-sub{font-size:11px;font-weight:700;color:var(--ink-faint);letter-spacing:-.02em;line-height:1.35}
+.ft-who{flex:none;display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:999px;
+  background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);
+  font-size:10px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.ft-who[hidden]{display:none}
+.ft-who b{font-size:11.5px;font-weight:900;color:#12325F}
+
+/* ── 검색 + 등록 ── */
+.ft-bar{display:flex;align-items:center;gap:8px}
+.ft-search{position:relative;flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;height:44px;
+  padding:0 10px 0 35px;border-radius:13px;background:#fff;border:1.5px solid var(--accent-line);
+  box-shadow:inset 0 1px 2px rgba(24,52,110,.05);transition:border-color .15s,box-shadow .15s}
+.ft-search > svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:17px;height:17px;flex:none;
+  stroke:var(--accent);fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ft-search:focus-within{border-color:rgba(30,86,196,.65);box-shadow:0 0 0 3px rgba(30,86,196,.12)}
+.ft-search.hit{animation:ftHit .8s ease-out}
+@keyframes ftHit{0%{box-shadow:0 0 0 0 rgba(37,99,235,.5)}100%{box-shadow:0 0 0 9px rgba(37,99,235,0)}}
+.ft-search input{flex:1 1 auto;min-width:0;height:100%;border:0;background:transparent;outline:none;
+  font:inherit;font-size:13px;font-weight:700;color:var(--ink);letter-spacing:-.01em;
+  -webkit-appearance:none;appearance:none}
+.ft-search input::-webkit-search-cancel-button{display:none}
+.ft-search input::placeholder{color:var(--ink-faint);font-weight:600;font-size:12px}
+.ft-clear{flex:none;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:rgba(30,86,196,.1);
+  color:var(--ink-dim);font:inherit;font-size:11px;font-weight:800;line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ft-clear[hidden]{display:none}
+.ft-khint{flex:none;font-size:10px;font-weight:800;color:var(--ink-faint);letter-spacing:-.02em;white-space:nowrap}
+.ft-kbd{flex:none;display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:6px;
+  background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);
+  font-family:inherit;font-size:10px;font-weight:900;letter-spacing:.01em;white-space:nowrap}
+.ft-add{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:44px;padding:0 16px;
+  border:0;border-radius:13px;background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;
+  font:inherit;font-size:13px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;
+  box-shadow:0 6px 14px -10px rgba(30,86,196,.95)}
+.ft-add-em{font-size:16px;font-weight:700;line-height:1;margin-top:-1px}
+.ft-add:active{background:linear-gradient(180deg,#1D4FB6,#163F8C)}
+.ft-add:disabled{opacity:.48;box-shadow:none;cursor:default}
+
+/* ── 정렬 칩 (카테고리 칩 없음) ── */
+.ft-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px;min-height:26px}
+.ft-count{font-size:10.5px;font-weight:800;color:var(--ink-faint);letter-spacing:-.01em}
+.ft-sort{display:inline-flex;align-items:center;gap:4px}
+.ft-sort-lab{font-size:10px;font-weight:700;color:var(--ink-faint);margin-right:2px}
+.ft-sortb{height:26px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.75);
+  color:var(--ink-dim);font:inherit;font-size:10.5px;font-weight:800;letter-spacing:-.02em;cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s}
+.ft-sortb.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;border-color:transparent;
+  box-shadow:0 4px 10px -8px rgba(30,86,196,.95)}
+.ft-sortb:active{transform:scale(.98)}
+
+/* ── 서버 안내 배너 ── */
+.ft-banner{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:11px;
+  border:1px solid #F2D48A;background:#FFF8E6;color:#7A5A12;
+  font-size:11.5px;font-weight:700;line-height:1.5;letter-spacing:-.02em;word-break:keep-all}
+.ft-banner[hidden]{display:none}
+.ft-banner b{font-weight:900}
+.ft-banner.err{border-color:rgba(192,80,63,.28);background:#FFF4EF;color:#8A3B2E}
+.ft-banner-em{flex:none;font-size:14px;line-height:1}
+.ft-retry{flex:none;margin-left:auto;height:28px;padding:0 11px;border-radius:9px;border:1px solid rgba(30,86,196,.28);
+  background:#fff;color:var(--accent);font:inherit;font-size:10.5px;font-weight:800;white-space:nowrap;cursor:pointer}
+
+/* ── 피드 카드 ── */
+.ft-feed{display:flex;flex-direction:column;gap:9px}
+.ft-empty{padding:26px 10px 20px;text-align:center;font-size:11.5px;font-weight:700;line-height:1.7;color:var(--ink-faint)}
+.ft-empty[hidden]{display:none}
+.ft-empty b{display:block;font-size:12.5px;font-weight:900;color:var(--ink-dim);margin-bottom:3px}
+.ft-card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:12px 14px 11px;
+  box-shadow:var(--shadow);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ft-card-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.ft-model{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:7px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;font-weight:800;letter-spacing:.01em;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);white-space:nowrap}
+.ft-auth{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px 0 3px;border-radius:999px;
+  background:rgba(255,255,255,.9);border:1px solid var(--line);min-width:0}
+.ft-av{flex:none;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;font-size:9px;font-weight:900;line-height:1}
+.ft-av.sm{width:17px;height:17px;font-size:8.5px}
+.ft-name{font-size:11.5px;font-weight:800;color:var(--ink);letter-spacing:-.02em;white-space:nowrap}
+.ft-time{margin-left:auto;font-size:10px;font-weight:700;color:var(--ink-faint);white-space:nowrap}
+.ft-body{margin:8px 0 0;font-size:13px;line-height:1.62;font-weight:600;color:var(--ink);letter-spacing:-.015em;
+  white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.ft-acts{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap}
+.ft-sp{flex:1 1 auto}
+.ft-like{display:inline-flex;align-items:center;gap:4px;height:29px;padding:0 11px;border-radius:999px;
+  border:1px solid var(--accent-line);background:#fff;color:var(--accent);
+  font:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.01em;cursor:pointer;
+  transition:background .14s,color .14s,border-color .14s}
+.ft-like b{font-weight:900;font-variant-numeric:tabular-nums}
+.ft-like.on{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;border-color:transparent;
+  box-shadow:0 4px 10px -8px rgba(30,86,196,.95)}
+.ft-like.sm{height:24px;padding:0 8px;font-size:10.5px}
+.ft-like:disabled{opacity:.55;cursor:default}
+.ft-like-em{font-size:12px;line-height:1}
+.ft-cbtn{display:inline-flex;align-items:center;gap:4px;height:29px;padding:0 11px;border-radius:999px;
+  border:1px solid var(--line);background:#fff;color:var(--ink-dim);
+  font:inherit;font-size:11px;font-weight:800;letter-spacing:-.02em;cursor:pointer}
+.ft-cbtn.on{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
+.ft-del{height:26px;padding:0 8px;border:0;border-radius:7px;background:transparent;color:var(--ink-faint);
+  font:inherit;font-size:10px;font-weight:800;cursor:pointer}
+.ft-del:hover{color:var(--danger);background:rgba(192,80,63,.08)}
+.ft-del.on{color:#fff;background:var(--danger);padding:0 10px}
+
+/* ── 댓글 · 답글 ── */
+.ft-thread{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(30,86,196,.18);
+  display:flex;flex-direction:column;gap:9px}
+.ft-comment{display:flex;flex-direction:column;gap:4px}
+.ft-c-head{display:flex;align-items:center;gap:5px;min-width:0}
+.ft-comment .ft-time,.ft-reply .ft-time{margin-left:2px}
+.ft-c-body{font-size:12px;line-height:1.55;font-weight:600;color:var(--ink-2);letter-spacing:-.01em;
+  white-space:pre-wrap;overflow-wrap:anywhere}
+.ft-c-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ft-reply-to{border:0;background:transparent;padding:2px 4px;border-radius:5px;color:var(--accent);
+  font:inherit;font-size:10.5px;font-weight:800;cursor:pointer}
+.ft-reply-to:hover{background:var(--accent-soft)}
+.ft-reply{position:relative;margin-left:6px;padding-left:12px;border-left:2px solid rgba(30,86,196,.18);
+  display:flex;flex-direction:column;gap:4px}
+.ft-reply .ft-c-head::before{content:'└';color:#9DB5E0;font-weight:800;font-size:11px;margin-right:1px}
+.ft-cform{margin-top:2px;padding-top:10px;border-top:1px dashed rgba(30,86,196,.18);
+  display:flex;flex-direction:column;gap:6px}
+.ft-cwho{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;height:22px;padding:0 8px;
+  border-radius:7px;background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);
+  font-size:10px;font-weight:800;letter-spacing:-.01em}
+.ft-cwho b{font-weight:900;color:#12325F}
+.ft-repto{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:2px 4px 2px 8px;
+  border-radius:7px;border:1px dashed var(--accent-line);background:#fff;color:var(--accent);
+  font-size:10.5px;font-weight:800}
+.ft-repto-x{width:18px;height:18px;padding:0;border:0;border-radius:50%;background:var(--accent-soft);
+  color:var(--accent);font:inherit;font-size:9px;font-weight:900;cursor:pointer}
+.ft-crow{display:flex;align-items:center;gap:6px}
+.ft-cin{flex:1 1 auto;min-width:0;height:37px;padding:0 11px;border-radius:10px;border:1.5px solid var(--accent-line);
+  background:#fff;color:var(--ink);font:inherit;font-size:12px;font-weight:700;outline:none}
+.ft-cin:focus{border-color:rgba(30,86,196,.65);box-shadow:0 0 0 3px rgba(30,86,196,.12)}
+.ft-cin.bad{border-color:rgba(192,80,63,.6);box-shadow:0 0 0 3px rgba(192,80,63,.12)}
+.ft-cin::placeholder{color:var(--ink-faint);font-weight:600}
+.ft-csend{flex:none;height:37px;padding:0 15px;border:0;border-radius:10px;
+  background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;
+  font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.ft-csend:disabled{opacity:.5;cursor:default}
+
+/* ── 노란 주의 띠 · 하단(제작 표기) ── */
+.ft-warn{display:flex;align-items:flex-start;gap:7px;padding:9px 12px;border-radius:11px;
+  border:1px solid #F2D48A;background:#FFF8E6;color:#7A5A12;
+  font-size:11px;font-weight:700;line-height:1.55;letter-spacing:-.02em;word-break:keep-all}
+.ft-foot{display:flex;align-items:center;gap:8px;padding:2px 2px 4px;
+  font-size:10px;font-weight:700;color:var(--ink-faint);letter-spacing:-.02em}
+.ft-foot-l{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ft-maker{margin-left:auto;flex:none;font-size:10.5px;font-weight:800;color:var(--ink-dim);white-space:nowrap}
+
+/* ── 팁 등록 창 ── */
+.ftm{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:rgba(12,28,56,.46);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.ftm[hidden]{display:none}
+.ftm-box{width:100%;max-width:480px;max-height:92vh;overflow-y:auto;padding:16px 16px 14px;border-radius:18px;
+  background:linear-gradient(180deg,#FFFFFF,#F3F8FE);border:1px solid rgba(255,255,255,.94);
+  box-shadow:0 24px 50px -22px rgba(10,26,58,.6),0 1px 2px rgba(24,52,110,.08);
+  display:flex;flex-direction:column;gap:6px}
+.ftm-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ftm-head h3{margin:0;font-size:16px;font-weight:900;letter-spacing:-.03em;color:var(--ink)}
+.ftm-x{height:28px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--ink-faint);
+  font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+.ftm-who{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:2px;font-size:11px;font-weight:700;color:var(--ink-dim)}
+.ftm-who b{font-size:12px;font-weight:900;color:#12325F;padding:1px 7px;border-radius:7px;
+  background:var(--accent-soft);border:1px solid var(--accent-line)}
+.ftm-who em{font-style:normal;font-size:10px;font-weight:700;color:var(--ink-faint);margin-left:2px}
+.ftm-who-ic{font-size:12px}
+.ftm-lab{display:block;margin:8px 0 0;font-size:11px;font-weight:800;color:var(--ink-dim);letter-spacing:-.01em}
+.ftm-lab em{font-style:normal;font-weight:700;color:var(--ink-faint);font-size:10px}
+.ftm-in{width:100%;height:40px;padding:0 11px;border-radius:11px;border:1.5px solid var(--accent-line);
+  background:#fff;color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;outline:none}
+.ftm-in:focus{border-color:rgba(30,86,196,.65);box-shadow:0 0 0 3px rgba(30,86,196,.12)}
+.ftm-ta{width:100%;min-height:130px;padding:9px 11px;border-radius:11px;border:1.5px solid var(--accent-line);
+  background:#fff;color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;line-height:1.55;
+  resize:vertical;outline:none}
+.ftm-ta:focus{border-color:rgba(30,86,196,.65);box-shadow:0 0 0 3px rgba(30,86,196,.12)}
+.ftm-count{text-align:right;font-size:10px;font-weight:700;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+.ftm-msg{min-height:15px;font-size:11px;font-weight:800;color:var(--danger);letter-spacing:-.01em}
+.ftm-foot{display:flex;justify-content:flex-end;gap:6px;margin-top:2px}
+.ftm-cancel{height:38px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;
+  color:var(--ink-dim);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.ftm-send{height:38px;padding:0 20px;border:0;border-radius:10px;
+  background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;
+  font:inherit;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 6px 14px -10px rgba(30,86,196,.95)}
+.ftm-send:disabled{opacity:.6;cursor:default}
+
+@media (max-width:720px){
+  .ft-khint{display:none}
+}
+@media (max-width:560px){
+  .ft-sub{display:none}
+  .ft-add{padding:0 12px;font-size:12px}
+  .ft-body{font-size:12.5px}
+  .ft-foot-l{display:none}
+  .ft-warn{font-size:10.5px}
+  .ft-sort-lab{display:none}
+}
+@media (max-width:400px){
+  .ft-search{padding:0 8px 0 30px;gap:4px}
+  .ft-search > svg{left:9px;width:15px;height:15px}
+  .ft-kbd{font-size:9px;padding:0 5px}
+  .ft-card{padding:11px 11px 10px}
+}
 </style>
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
 <style>
@@ -11982,7 +12200,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2294';
+  var VER = 'v2295';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -12323,6 +12541,8 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <button class="tab" type="button" data-tab="edu" role="tab" aria-selected="false"><span class="tnum">08</span>업무교육자료</button>
     <!-- v2.2.30 — 04 유용한 정보의 '유심 각인 모델 확인' 서브 탭을 메인 탭으로 승격 -->
     <button class="tab" type="button" data-tab="usimcode" role="tab" aria-selected="false" aria-label="09 유심 각인 · 유심트레이 각인으로 기종 확인"><span class="tnum">09</span>유심 각인</button>
+    <!-- v2.2.95 — 10 실전 꿀팁: 현장에서 겪은 노하우를 실명(초대코드 자동 표기)으로 나누는 단일 피드 -->
+    <button class="tab" type="button" data-tab="tips" role="tab" aria-selected="false" aria-label="10 실전 꿀팁 · 현장에서 겪은 노하우 공유"><span class="tnum">10</span>실전 꿀팁</button>
   </nav>
 
   <!-- v104 · 탭 순서 · 시작 탭 설정 (이 기기에만 저장)
@@ -15607,6 +15827,62 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     </div>
   </section>
 
+  <!-- ══════════ 10 실전 꿀팁 (v2.2.95 · 서버 버전 17) ══════════
+       · 현장에서 겪은 노하우를 실명(초대코드 기준 서버 자동 표기)으로 나누는 단일 피드.
+       · 카테고리 칩 없음 — 정렬 칩(도움돼요 순 · 최신순) · 검색 · [+ 팁 등록] 만 있습니다.
+       · Ctrl+K 는 이 탭이 활성일 때 통합 커맨드 창 대신 이 화면의 검색창(#ftSearch)으로 (js/search.js).
+       · 서버 v17(tipsWho·tipsList·tipsAdd·tipsLike·tipsReply·tipsDelete) — 미배포면 준비 안내 배너.
+       · 실명은 서버 비공개 CODE_NAMES 에만 있습니다 — 공개 소스에 이름 0건. -->
+  <section class="page" id="page-tips" role="tabpanel" aria-label="실전 꿀팁">
+    <div class="info ft-info">
+      <div class="isub scroll on" id="isub-tips">
+        <div class="ft-wrap">
+          <header class="ft-head">
+            <div class="ft-title">
+              <span class="ft-em" aria-hidden="true">💡</span>
+              <h2>실전 꿀팁</h2>
+              <span class="ft-sub">현장에서 겪은 노하우를 실명으로 나누는 곳 · 여러 줄 자유 작성</span>
+            </div>
+            <span class="ft-who" id="ftWho" hidden><span class="ft-who-lab">내 이름</span> <b id="ftWhoName">—</b> <span class="ft-who-lab">자동 표기</span></span>
+          </header>
+
+          <div class="ft-bar">
+            <div class="ft-search" id="ftSearchBox">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+              <input id="ftSearch" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"
+                     placeholder="모델명·증상 검색 예: A55 충전" aria-label="실전 꿀팁 검색 (Ctrl+K)">
+              <button class="ft-clear" id="ftClear" type="button" aria-label="검색어 지우기" hidden>✕</button>
+              <span class="ft-khint" id="ftKHint">이 창에서는 꿀팁만 검색</span>
+              <kbd class="ft-kbd" aria-hidden="true">Ctrl+K</kbd>
+            </div>
+            <button class="ft-add" id="ftAdd" type="button"><span class="ft-add-em" aria-hidden="true">+</span> 팁 등록</button>
+          </div>
+
+          <div class="ft-tools">
+            <span class="ft-count" id="ftCount">불러오는 중…</span>
+            <div class="ft-sort" role="group" aria-label="정렬">
+              <span class="ft-sort-lab">정렬</span>
+              <button class="ft-sortb on" type="button" data-ftsort="help" aria-pressed="true">도움돼요 순</button>
+              <button class="ft-sortb" type="button" data-ftsort="new" aria-pressed="false">최신순</button>
+            </div>
+          </div>
+
+          <div class="ft-banner" id="ftBanner" role="status" hidden></div>
+
+          <div class="ft-feed" id="ftFeed" role="list" aria-live="polite"></div>
+          <div class="ft-empty" id="ftEmpty" hidden></div>
+
+          <div class="ft-warn" id="ftWarn" role="note">⚠️ 고객 이름·연락처·S/N·사내 대외비 및 kzone 게시물·SPM 그대로 복붙 시 삭제될 수 있습니다. 직접 겪은 경험 위주로 요약해 주세요. (예: S25 카메라 교환했으나 메인보드인 경우 등)</div>
+
+          <footer class="ft-foot">
+            <span class="ft-foot-l">초대코드 기준 서버 자동 실명 표기 · 공개 저장소에 이름 노출 0건</span>
+            <span class="ft-maker">제작 · 상록센터 백승규</span>
+          </footer>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ══════════ 10페이지 · 메모장 (v102 · v113 다중 폴더 · v112 목록 헤더/배치) ══════════ -->
   <section class="page" id="page-memo" role="tabpanel">
     <div class="memo-wrap">
@@ -15906,7 +16182,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2294</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2295</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -15955,7 +16231,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
           </div>
           <div class="gd-row">
             <dt><kbd>Ctrl</kbd>+<kbd>K</kbd></dt>
-            <dd><b>통합 검색</b> 열기 (모델·단가·자료·내 메모)</dd>
+            <dd><b>통합 검색</b> 열기 (모델·단가·자료·내 메모) · <b>10 실전 꿀팁</b> 탭에서는 이 탭의 꿀팁 검색창으로 이동</dd>
           </div>
           <div class="gd-row">
             <dt><kbd>Esc</kbd></dt>
@@ -16047,6 +16323,31 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   </div>
 </div>
 
+<!-- v2.2.95 — 10 실전 꿀팁 · 팁 등록 창 (페이지 밖 문서 끝에 둡니다).
+     · 상단에 노란 주의 띠(목록 하단과 같은 문구) · 작성자 이름은 서버(tipsWho)가 초대코드로 자동 표기.
+     · 본문은 여러 줄 textarea(최대 1,000자) · 모델명은 선택(자동완성 또는 자유 입력). -->
+<div class="ftm" id="ftModal" hidden role="dialog" aria-modal="true" aria-labelledby="ftmTitle">
+  <div class="ftm-box">
+    <div class="ftm-head">
+      <h3 id="ftmTitle"><span aria-hidden="true">💡</span> 팁 등록</h3>
+      <button class="ftm-x" type="button" id="ftClose" aria-label="팁 등록 창 닫기">닫기</button>
+    </div>
+    <div class="ft-warn" id="ftWarnModal" role="note">⚠️ 고객 이름·연락처·S/N·사내 대외비 및 kzone 게시물·SPM 그대로 복붙 시 삭제될 수 있습니다. 직접 겪은 경험 위주로 요약해 주세요. (예: S25 카메라 교환했으나 메인보드인 경우 등)</div>
+    <div class="ftm-who"><span class="ftm-who-ic" aria-hidden="true">👤</span> 작성자 <b id="ftModalWho">—</b> <em>초대코드로 이름 자동 표기</em></div>
+    <label class="ftm-lab" for="ftModel">모델명 <em>(선택)</em></label>
+    <input class="ftm-in" id="ftModel" type="text" maxlength="24" autocomplete="off" spellcheck="false" list="ftModelList" placeholder="예: SM-A556S · 모르면 비워두세요">
+    <datalist id="ftModelList"></datalist>
+    <label class="ftm-lab" for="ftBody">어떤 경험이었나요?</label>
+    <textarea class="ftm-ta" id="ftBody" rows="7" maxlength="1000" placeholder="예: 충전 안 될 때 메인보드 교체 먼저 잡지 말고 서브보드 연결 커넥터부터 확인해 보세요."></textarea>
+    <div class="ftm-count"><span id="ftCountC">0</span> / 1,000자 · 줄바꿈 그대로 표시</div>
+    <div class="ftm-msg" id="ftMsg" role="status" aria-live="polite"></div>
+    <div class="ftm-foot">
+      <button class="ftm-cancel" type="button" id="ftCancel">취소</button>
+      <button class="ftm-send" type="button" id="ftSend">등록</button>
+    </div>
+  </div>
+</div>
+
 <!-- v208 — 80mm 감열지 예상수리비 출력 (미리보기 + 바로 인쇄)
      · 02 예상수리비·⚡ 현장 퀵 뷰의 [🖨️ 감열 출력]이 이 창을 엽니다.
      · 화면에서는 실제 인쇄 폭(72mm) 그대로 보여 주고, [🖨️ 바로 인쇄]가 window.print() 를 부릅니다.
@@ -16127,7 +16428,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2294';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2295';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -16138,13 +16439,15 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.94 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.95 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🚩 <b>02 예상수리비 — 가격 행 우측 끝 [🚩 제보] 단가 제보 깃발</b> — 단가가 표시되는 부품 카드(전면·서브 액정, 후면커버, 배터리, 메인보드, SUB+FPCB 등) 오른쪽 아래에 작은 깃발 알약(높이 19px)이 붙습니다. 금액이 없는 「액정 반납」 토글에는 붙지 않고, 깃발을 눌러도 카드 체크(선택)는 바뀌지 않습니다',
-    '⚡ <b>깃발을 누르면 초간단 자동 채움 제보창</b> — 지금 화면의 <b>모델 · 부품 · 지금 단가(반납가 323,000원 등)</b>가 그대로 채워지고, <b>바뀐 금액(선택)</b>과 <b>한 줄 메모</b>만 적어 [🚩 제보 보내기]를 누르면 됩니다(기존 ✍️ 제보하기와 같은 전송 경로 · 단가 오류 제보)',
-    '✍️ 기존 <b>[✍️ 제보하기] 버튼과 일반 제보창</b>(단가 오류 / 모델 누락 / 정보·기능 제안)은 그대로입니다',
-    '🏷️ 웹 v2.2.94(v2294) · 런처 v139 그대로 — 다른 탭·단가표·Ctrl+K 통합검색은 그대로이고, 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
+    '💡 <b>10 실전 꿀팁 — 새 탭</b> — 현장에서 겪은 노하우를 <b>실명</b>(초대코드 기준 서버 자동 표기)으로 나누는 단일 피드입니다. 카테고리 칩 없이 <b>정렬 칩(도움돼요 순 · 최신순)</b> · 검색 · <b>[+ 팁 등록]</b>만 있습니다',
+    '📝 <b>1줄 제한 없는 여러 줄 본문</b>(최대 1,000자 · 줄바꿈 그대로 표시) · 모델명은 선택 입력(단가표 기종 자동완성 또는 자유 입력) · 노란 주의 띠 안내(고객 이름·연락처·S/N·사내 대외비·kzone·SPM 그대로 복붙 금지)',
+    '👍 <b>따봉 · 댓글 · 답글</b> — 글·댓글·답글 각각 1기기(초대코드) 1표 토글 · 댓글 아래 └ 답글 · 본인 글만 삭제 · 댓글 입력칸에 내 이름이 자동 입력됨',
+    '⌨️ <b>Ctrl+K</b> — 10 실전 꿀팁 탭에서는 통합 커맨드 창 대신 이 화면의 <b>꿀팁 검색창</b>으로 바로! 다른 탭에서는 기존 통합 커맨드 창 그대로',
+    '🔒 <b>실명은 서버 비공개(초대코드 → 이름)에만</b> — 공개 저장소에 이름 0건 · 서버 v17(tips*) 배포 후 열립니다(미배포 시 준비 안내 배너)',
+    '🏷️ 웹 v2.2.95(v2295) · 런처 v139 그대로 — 다른 탭·단가표·런처는 그대로이고, 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
   ];
 
   (function fillNew(){
@@ -19799,7 +20102,8 @@ var qrcode = function() {
   var KEY = 'sangrokTabOrder.v1';
   /* v2.2.20 — 「SNPS 목표」는 메인 탭에서 빠져 08 개인 MBO 안의 하위 탭이 됐습니다.
      남은 탭 번호를 00~08 로 다시 매겼습니다.
-     v2.2.30 — 04 유용한 정보의 '유심 각인 모델 확인' 서브 탭을 메인 탭 09 로 승격(홈 + 00~09 = 11개). */
+     v2.2.30 — 04 유용한 정보의 '유심 각인 모델 확인' 서브 탭을 메인 탭 09 로 승격(홈 + 00~09 = 11개).
+     v2.2.95 — 10 실전 꿀팁 추가(홈 + 00~10 = 12개). */
   var DEFS = [
     ['home', '', '홈(이번주는 공휴일이 있습니다!! 메리크리스마스🎄 오늘하루도 화이팅 하세요!)'],
     ['memo', '00', '메모장'],
@@ -19811,7 +20115,8 @@ var qrcode = function() {
     ['park', '06', '주차할인'],
     ['mbo', '07', '개인 MBO'],
     ['edu', '08', '업무교육자료'],
-    ['usimcode', '09', '유심 각인']
+    ['usimcode', '09', '유심 각인'],
+    ['tips', '10', '실전 꿀팁']          /* v2.2.95 — 10 실전 꿀팁 */
   ];
   var META = {};
   var DEFAULT_ORDER = [];
@@ -20449,9 +20754,10 @@ var qrcode = function() {
     mbo: document.getElementById('page-mbo'),
     edu: document.getElementById('page-edu'),
     usimcode: document.getElementById('page-usimcode'),
+    tips: document.getElementById('page-tips'),   /* v2.2.95 — 10 실전 꿀팁 */
     memo: document.getElementById('page-memo')
   };
-  const HASH = {home: '#home', repair: '#repair', sch: '#schedule', info: '#info', qr: '#qr', park: '#park', mbo: '#mbo', edu: '#edu', usimcode: '#usimcode', memo: '#memo'};
+  const HASH = {home: '#home', repair: '#repair', sch: '#schedule', info: '#info', qr: '#qr', park: '#park', mbo: '#mbo', edu: '#edu', usimcode: '#usimcode', tips: '#tips', memo: '#memo'};
   /* 마지막으로 보던 화면 기억 — 해시 없이 다시 열면 그 화면으로 복원합니다 */
   const VIEW_KEY = 'sangrokLastView';
   function readView(){ try{ return localStorage.getItem(VIEW_KEY) || ''; }catch(e){ return ''; } }
@@ -20482,6 +20788,8 @@ var qrcode = function() {
     }
     if(name === 'park' && window.__pkBoot){ try{ window.__pkBoot(); }catch(e){} }
     if(name === 'home' && window.__homeRender){ try{ window.__homeRender(); }catch(e){} }
+    /* v2.2.95 — 10 실전 꿀팁: 처음 열 때 서버(v17)에서 목록·내 이름을 불러옵니다 */
+    if(name === 'tips' && window.__ftOnShow){ try{ window.__ftOnShow(); }catch(e){} }
     if(history.replaceState){
       history.replaceState(null, '', HASH[name] || (location.pathname + location.search));
     }
@@ -20504,6 +20812,7 @@ var qrcode = function() {
   else if(/^#(mbo|tab8|8)$/.test(h)) show('mbo');
   else if(/^#(edu|tab9|9)$/.test(h)) show('edu');
   else if(/^#(usimcode|tab11|11)$/.test(h)) show('usimcode');   /* v2.2.30 — 09 유심 각인 */
+  else if(/^#(tips|fieldtips|tab12|12)$/.test(h)) show('tips');   /* v2.2.95 — 10 실전 꿀팁 */
   else if(/^#(memo|tab00|00|tab10|10)$/.test(h)) show('memo');
   else if(/^#(tel|call|tab6|6)$/.test(h)){ window.__startSubtab = 'ops'; show('info'); }   /* 옛 통화 탭 링크는 유용한 정보 > 통신사 비교로 */
   else if(h && h !== '#' && !/^#(calc|tab1|1)$/.test(h)) show('calc');   /* 모르는 해시 → 기본 화면 */
@@ -31877,7 +32186,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2294';
+  var PING_VER = 'v2295';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -43090,7 +43399,9 @@ window.VisitPing = (function(){
     qr:'qr 코드 안내', park:'주차 할인 주차할인', mbo:'mbo 개인 목표 실적',
     edu:'업무교육자료 교육 자료',
     /* v2.2.30 — 04 유용한 정보의 서브 탭이 메인 탭 09 로 승격 */
-    usimcode:'유심 각인 유심각인 유심트레이 각인 모델확인 기종확인 모델코드 4글자 변환 fgca f731 플립5 sijh s908'
+    usimcode:'유심 각인 유심각인 유심트레이 각인 모델확인 기종확인 모델코드 4글자 변환 fgca f731 플립5 sijh s908',
+    /* v2.2.95 — 10 실전 꿀팁 */
+    tips:'실전 꿀팁 실전꿀팁 팁 노하우 현장 경험 공유 도움돼요 따봉 댓글'
   };
   /* v2.2.20 — 03 SNPS 목표 탭이 08 개인 MBO 안의 하위 탭으로 들어갔습니다.
      'SNPS'·'점수'·'기술교류회' 같은 말로 찾으면 [개인 MBO › SNPS 목표] 칸을 바로 열립니다. */
@@ -44371,6 +44682,13 @@ window.VisitPing = (function(){
     /* v139 — 내 PC 폴더 검색 탭(본문 보기·결과 이동)이 먼저 받습니다 */
     if(!modal.hidden && window.__pcKey && window.__pcKey(e)) return;
     if((e.ctrlKey || e.metaKey) && !e.altKey && (k === 'k' || k === 'K')){
+      /* v2.2.95 — 10 실전 꿀팁 탭이 활성이면 통합 커맨드 창 대신 이 화면의 꿀팁 검색창(#ftSearch)으로.
+         다른 탭(홈 · 00~09)에서는 예전처럼 통합 커맨드 창이 열립니다. */
+      if(modal.hidden && window.__ftCtrlK && window.__ftCtrlK()){
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
       toggle();
@@ -44430,6 +44748,666 @@ window.VisitPing = (function(){
   /* v133 — 09 업무교육자료는 인증 기기만 서버에서 받습니다.
      본문이 붙은 뒤 색인을 다시 만들도록 초기화 고리를 내놓습니다(붙기 전 색인은 비어 있습니다). */
   window.__gsEduReset = function(){ eduCache = null; };
+})();
+</script>
+<!-- v2.2.95 — 10 실전 꿀팁 (서버 v17 tips* · Ctrl+K 는 이 탭에서 꿀팁 검색창으로) -->
+<script>
+/* ══════════════ 10 실전 꿀팁 (v2.2.95 · 서버 버전 17) ══════════════
+   · 현장에서 겪은 노하우를 실명(초대코드 기준 서버 자동 표기)으로 나누는 단일 피드.
+   · 실명은 서버 비공개 Script Properties(CODE_NAMES)에만 있습니다 — 이 파일·공개 소스에 이름 0건.
+     서버가 요청자의 초대코드를 검증해 tipsWho(내 이름)·tipsList(작성자 이름)로 돌려줍니다.
+   · 서버 API(모두 POST 본문 · window.INVITE_API · 초대코드/기기ID는 주소가 아니라 본문):
+       tipsWho    { code, deviceId }                    → { ok, name }
+       tipsList   { code, deviceId }                    → { ok, server, tips:[…] }
+       tipsAdd    { code, deviceId, model, body, ver }  → { ok, id }
+       tipsLike   { code, deviceId, tid [, cid [, rid]] } → { ok, liked, likes }
+       tipsReply  { code, deviceId, tid, cid?, body }   → { ok, id }
+       tipsDelete { code, deviceId, tid [, cid [, rid]] } → { ok, removed }
+   · 서버 버전이 17 미만(bad_action)이면 친절한 준비 안내 배너를 띄우고 입력을 잠가 둡니다.
+   · 이 탭이 활성일 때 Ctrl+K 는 통합 커맨드 창 대신 이 화면의 검색창(#ftSearch)으로 —
+     js/search.js 가 toggle() 전에 window.__ftCtrlK() 를 먼저 봅니다.
+   · 카테고리 칩 없음 — 정렬 칩(도움돼요 순 · 최신순) · 검색 · [+ 팁 등록] 만.
+   · 본문은 여러 줄(최대 1,000자, textarea · 줄바꿈 유지) · 모델명은 선택(자동완성/자유 입력).
+   · 👍 따봉은 글·댓글·답글 각각 1기기(초대코드) 1표 토글 · 댓글/답글은 └ 들여쓰기 · 본인만 삭제. */
+(function(){
+  'use strict';
+  var page = document.getElementById('page-tips');
+  if(!page) return;
+
+  var elSearch = document.getElementById('ftSearch');
+  var elSearchBox = document.getElementById('ftSearchBox');
+  var elClear = document.getElementById('ftClear');
+  var elAdd = document.getElementById('ftAdd');
+  var elCount = document.getElementById('ftCount');
+  var elBanner = document.getElementById('ftBanner');
+  var elFeed = document.getElementById('ftFeed');
+  var elEmpty = document.getElementById('ftEmpty');
+  var elWho = document.getElementById('ftWho');
+  var elWhoName = document.getElementById('ftWhoName');
+  var sortBtns = Array.prototype.slice.call(page.querySelectorAll('.ft-sortb'));
+  var elModal = document.getElementById('ftModal');
+  var elClose = document.getElementById('ftClose');
+  var elCancel = document.getElementById('ftCancel');
+  var elSend = document.getElementById('ftSend');
+  var elBody = document.getElementById('ftBody');
+  var elModel = document.getElementById('ftModel');
+  var elModelList = document.getElementById('ftModelList');
+  var elMsg = document.getElementById('ftMsg');
+  var elCountC = document.getElementById('ftCountC');
+  var elModalWho = document.getElementById('ftModalWho');
+  var toastEl = document.getElementById('toast');
+
+  var VER = 'v2295';
+  var BODY_MAX = 1000;
+  var CMT_MAX = 300;
+  var NAME_FALLBACK = '상록센터 동료';
+
+  var S = {
+    loaded: false, loading: false, ready: false,
+    serverBad: false, netErr: false, authErr: '',
+    tips: [], sort: 'help', q: '',
+    who: '',
+    expanded: {},    /* tid -> true (댓글 펼침) */
+    replyTo: {},     /* tid -> { cid, name } (답글 대상) */
+    draft: {},       /* tid -> 댓글 입력 중 글 */
+    delArm: {},      /* key -> 삭제 확인 만료 시각(ms) */
+    busy: {},        /* key -> true (중복 클릭 방지) */
+    sendingTip: false
+  };
+
+  function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
+
+  /* HTML 에 넣는 모든 글자 — 태그·따옴표를 그대로 글자로만 보이게 */
+  function safeHtml(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function toast(msg, ms){
+    if(!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(window.__ftToastTimer);
+    window.__ftToastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, ms || 2200);
+  }
+
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  function timeOf(o){ if(o && o.ts) return Number(o.ts); var t = Date.parse((o && o.at) || ''); return isFinite(t) ? t : 0; }
+  function fmtTime(o){
+    var t = timeOf(o);
+    if(!t) return '';
+    var d = new Date(t), now = new Date();
+    var day0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    var hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    if(t >= day0) return '오늘 ' + hm;
+    if(t >= day0 - 86400000) return '어제 ' + hm;
+    var days = Math.floor((day0 - t) / 86400000);
+    if(days >= 2 && days <= 6) return days + '일 전';
+    if(d.getFullYear() === now.getFullYear()) return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+    return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate();
+  }
+  function initial(name){
+    var s = String(name == null ? '' : name).replace(/^\s+/, '');
+    return s ? s.charAt(0) : '?';
+  }
+
+  /* ── 서버 호출 — invite-gate.js 와 같은 POST(JSON 본문 · text/plain · 8초 타임아웃) ── */
+  function api(action, params, cb){
+    var apiUrl = window.INVITE_API || '';
+    var code = ls(window.INVITE_CODE_KEY || 'sangrokInviteCode');
+    var dev = ls(window.INVITE_DEVICE_KEY || 'sangrokDeviceId');
+    if(!apiUrl || !code || !dev){ cb(new Error('no_code')); return; }
+    if(!(window.fetch && window.Promise)){ cb(new Error('no_fetch')); return; }
+    var body = { action: action, code: code, deviceId: dev }, k;
+    if(params){
+      for(k in params){
+        if(Object.prototype.hasOwnProperty.call(params, k) && params[k] !== undefined && params[k] !== null) body[k] = params[k];
+      }
+    }
+    var settled = false;
+    function done(err, obj){ if(settled) return; settled = true; cb(err, obj); }
+    var opts = { method: 'POST', cache: 'no-store', redirect: 'follow',
+                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                 body: JSON.stringify(body) };
+    var ctrl = null;
+    try{ if(window.AbortController){ ctrl = new AbortController(); opts.signal = ctrl.signal; } }catch(e){}
+    var timer = setTimeout(function(){ try{ if(ctrl) ctrl.abort(); }catch(e){} }, 8000);
+    fetch(apiUrl, opts)
+      .then(function(r){ return r.text(); })
+      .then(function(txt){
+        clearTimeout(timer);
+        var b = String(txt).replace(/^\s*\)\]\}'[^\n]*\n/, ''), obj = null;
+        try{ obj = JSON.parse(b); }catch(e){}
+        if(obj && typeof obj === 'object'){ done(null, obj); return; }
+        done(new Error('bad_response'));
+      })
+      .catch(function(err){ clearTimeout(timer); done(err || new Error('net')); });
+  }
+
+  /* ── 목록에서 찾기 ── */
+  function findTip(tid){
+    for(var i = 0; i < S.tips.length; i++) if(S.tips[i].id === tid) return S.tips[i];
+    return null;
+  }
+  function findComment(tip, cid){
+    if(!tip || !tip.comments) return null;
+    for(var i = 0; i < tip.comments.length; i++) if(tip.comments[i].id === cid) return tip.comments[i];
+    return null;
+  }
+  function findReply(comment, rid){
+    if(!comment || !comment.replies) return null;
+    for(var i = 0; i < comment.replies.length; i++) if(comment.replies[i].id === rid) return comment.replies[i];
+    return null;
+  }
+
+  function normQ(s){ return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
+  function hay(t){
+    var parts = [t.model || '', t.body || '', t.author || ''];
+    var cs = t.comments || [], i, j, rs;
+    for(i = 0; i < cs.length; i++){
+      parts.push(cs[i].author || '', cs[i].body || '');
+      rs = cs[i].replies || [];
+      for(j = 0; j < rs.length; j++) parts.push(rs[j].author || '', rs[j].body || '');
+    }
+    return normQ(parts.join(' '));
+  }
+  function viewList(){
+    var q = normQ(S.q), out = [], i;
+    for(i = 0; i < S.tips.length; i++){
+      if(q && hay(S.tips[i]).indexOf(q) < 0) continue;
+      out.push(S.tips[i]);
+    }
+    out.sort(function(a, b){
+      if(S.sort === 'help'){
+        var d = (b.likes || 0) - (a.likes || 0);
+        if(d) return d;
+      }
+      return timeOf(b) - timeOf(a);
+    });
+    return out;
+  }
+  function commentCount(t){
+    var cs = t.comments || [], n = cs.length, i;
+    for(i = 0; i < cs.length; i++) n += (cs[i].replies || []).length;
+    return n;
+  }
+
+  /* ── 그리기 ── */
+  function likeBtn(kind, t, c, r, likes, liked, disabled){
+    var attrs = 'data-ftlike="' + kind + '" data-tid="' + safeHtml(t.id) + '"';
+    if(c) attrs += ' data-cid="' + safeHtml(c.id) + '"';
+    if(r) attrs += ' data-rid="' + safeHtml(r.id) + '"';
+    return '<button class="ft-like' + (liked ? ' on' : '') + (kind === 'tip' ? '' : ' sm') + '" type="button" ' + attrs +
+      ' aria-pressed="' + (liked ? 'true' : 'false') + '"' + (disabled ? ' disabled' : '') +
+      ' title="따봉 — 1기기(초대코드) 1표"><span class="ft-like-em" aria-hidden="true">👍</span> <b>' + (likes || 0) + '</b></button>';
+  }
+  function delKey(kind, tid, cid, rid){ return 'd:' + kind + ':' + tid + (cid ? ':' + cid : '') + (rid ? ':' + rid : ''); }
+  function delBtn(kind, t, c, r, disabled){
+    var key = delKey(kind, t.id, c ? c.id : '', r ? r.id : '');
+    var armed = (S.delArm[key] || 0) > Date.now();
+    var attrs = 'data-ftdel="' + kind + '" data-tid="' + safeHtml(t.id) + '" data-dkey="' + safeHtml(key) + '"';
+    if(c) attrs += ' data-cid="' + safeHtml(c.id) + '"';
+    if(r) attrs += ' data-rid="' + safeHtml(r.id) + '"';
+    return '<button class="ft-del' + (armed ? ' on' : '') + '" type="button" ' + attrs + (disabled ? ' disabled' : '') + '>' +
+      (armed ? '삭제 확인' : '삭제') + '</button>';
+  }
+  function avHtml(name, small){
+    return '<span class="ft-av' + (small ? ' sm' : '') + '" aria-hidden="true">' + safeHtml(initial(name)) + '</span>';
+  }
+
+  function renderThread(t){
+    var tid = safeHtml(t.id);
+    var h = '<div class="ft-thread">';
+    var cs = t.comments || [], i, j, c, r, rs;
+    for(i = 0; i < cs.length; i++){
+      c = cs[i];
+      h += '<div class="ft-comment" data-cid="' + safeHtml(c.id) + '">';
+      h += '<div class="ft-c-head">' + avHtml(c.author, true) + '<b class="ft-name">' + safeHtml(c.author || NAME_FALLBACK) + '</b><span class="ft-time">' + safeHtml(fmtTime(c)) + '</span></div>';
+      h += '<div class="ft-c-body">' + safeHtml(c.body) + '</div>';
+      h += '<div class="ft-c-acts">';
+      h += likeBtn('comment', t, c, null, c.likes, c.liked, !S.ready || !!S.busy['like:' + t.id + ':' + c.id]);
+      if(S.ready) h += '<button class="ft-reply-to" type="button" data-ftreplyto="' + tid + '" data-cid="' + safeHtml(c.id) + '">답글 달기</button>';
+      if(c.mine) h += delBtn('comment', t, c, null, !S.ready);
+      h += '</div>';
+      rs = c.replies || [];
+      for(j = 0; j < rs.length; j++){
+        r = rs[j];
+        h += '<div class="ft-reply" data-rid="' + safeHtml(r.id) + '">';
+        h += '<div class="ft-c-head">' + avHtml(r.author, true) + '<b class="ft-name">' + safeHtml(r.author || NAME_FALLBACK) + '</b><span class="ft-time">' + safeHtml(fmtTime(r)) + '</span></div>';
+        h += '<div class="ft-c-body">' + safeHtml(r.body) + '</div>';
+        h += '<div class="ft-c-acts">';
+        h += likeBtn('reply', t, c, r, r.likes, r.liked, !S.ready || !!S.busy['like:' + t.id + ':' + c.id + ':' + r.id]);
+        if(r.mine) h += delBtn('reply', t, c, r, !S.ready);
+        h += '</div></div>';
+      }
+      h += '</div>';
+    }
+    /* 댓글 입력칸 — 내 이름은 서버(tipsWho)가 초대코드로 자동 조회 */
+    var rt = S.replyTo[t.id] || null;
+    h += '<div class="ft-cform">';
+    h += '<div class="ft-cwho"><span aria-hidden="true">👤</span> <b>' + safeHtml(S.who || NAME_FALLBACK) + '</b> 이름으로 자동 입력됨</div>';
+    if(rt) h += '<div class="ft-repto"><span>↳ <b>' + safeHtml(rt.name) + '</b> 님에게 답글</span><button class="ft-repto-x" type="button" data-ftrepto-cancel="' + tid + '" aria-label="답글 대상 취소">✕</button></div>';
+    h += '<div class="ft-crow">';
+    h += '<input class="ft-cin" data-ftcin="' + tid + '" type="text" maxlength="' + CMT_MAX + '" autocomplete="off" placeholder="' +
+      (rt ? safeHtml(rt.name) + ' 님에게 답글…' : '댓글을 입력하세요…') + '" value="' + safeHtml(S.draft[t.id] || '') + '"' +
+      (S.ready ? '' : ' disabled') + ' aria-label="댓글 입력">';
+    h += '<button class="ft-csend" type="button" data-ftcsend="' + tid + '"' + (S.ready && !S.busy['reply:' + t.id] ? '' : ' disabled') + '>등록</button>';
+    h += '</div></div>';
+    h += '</div>';
+    return h;
+  }
+
+  function renderCard(t){
+    var tid = safeHtml(t.id);
+    var open = !!S.expanded[t.id];
+    var h = '<article class="ft-card" role="listitem" data-tid="' + tid + '">';
+    h += '<div class="ft-card-h">';
+    if(t.model) h += '<span class="ft-model">' + safeHtml(t.model) + '</span>';
+    h += '<span class="ft-auth">' + avHtml(t.author) + '<b class="ft-name">' + safeHtml(t.author || NAME_FALLBACK) + '</b></span>';
+    h += '<span class="ft-time">' + safeHtml(fmtTime(t)) + '</span>';
+    h += '</div>';
+    h += '<div class="ft-body">' + safeHtml(t.body) + '</div>';
+    h += '<div class="ft-acts">';
+    h += likeBtn('tip', t, null, null, t.likes, t.liked, !S.ready || !!S.busy['like:' + t.id]);
+    h += '<button class="ft-cbtn' + (open ? ' on' : '') + '" type="button" data-ftthread="' + tid + '" aria-expanded="' + (open ? 'true' : 'false') + '"><span aria-hidden="true">💬</span> 댓글 ' + commentCount(t) + '</button>';
+    if(t.mine) h += '<span class="ft-sp"></span>' + delBtn('tip', t, null, null, !S.ready);
+    h += '</div>';
+    if(open) h += renderThread(t);
+    h += '</article>';
+    return h;
+  }
+
+  function render(){
+    /* 내 이름 배지 */
+    if(S.who){ elWho.hidden = false; elWhoName.textContent = S.who; }
+    else elWho.hidden = true;
+    if(elModalWho) elModalWho.textContent = S.who || NAME_FALLBACK;
+
+    /* 서버 상태 배너 */
+    if(S.serverBad){
+      elBanner.hidden = false;
+      elBanner.className = 'ft-banner';
+      elBanner.innerHTML = '<span class="ft-banner-em" aria-hidden="true">⏳</span><span><b>서버 v17 준비 중</b> — 10 실전 꿀팁은 서버를 <b>v17</b>로 배포하면 열립니다. 배포 뒤 <b>[다시 확인]</b>을 눌러 주세요.</span><button class="ft-retry" type="button" data-ftretry="1">다시 확인</button>';
+    } else if(S.netErr){
+      elBanner.hidden = false;
+      elBanner.className = 'ft-banner err';
+      elBanner.innerHTML = '<span class="ft-banner-em" aria-hidden="true">📡</span><span>서버에 연결하지 못했어요. 잠시 뒤 <b>[다시 확인]</b>을 눌러 주세요.</span><button class="ft-retry" type="button" data-ftretry="1">다시 확인</button>';
+    } else if(S.authErr){
+      elBanner.hidden = false;
+      elBanner.className = 'ft-banner err';
+      elBanner.innerHTML = '<span class="ft-banner-em" aria-hidden="true">🔒</span><span>초대코드 확인이 필요해요 — 잠시 뒤 다시 열어 주세요.</span>';
+    } else {
+      elBanner.hidden = true; elBanner.innerHTML = '';
+    }
+    elAdd.disabled = !S.ready;
+
+    /* 목록 */
+    var list = viewList();
+    if(!S.loaded && S.loading) elCount.textContent = '불러오는 중…';
+    else if(!S.ready && S.serverBad) elCount.textContent = '준비 중';
+    else if(!S.ready) elCount.textContent = '—';
+    else if(S.q) elCount.textContent = '검색 결과 ' + list.length + '개 · 전체 ' + S.tips.length + '개';
+    else elCount.textContent = '팁 ' + list.length + '개';
+
+    if((!S.loaded && S.loading) || !S.ready){
+      elFeed.innerHTML = '';
+      elEmpty.hidden = true;
+    } else if(!list.length){
+      elFeed.innerHTML = '';
+      elEmpty.hidden = false;
+      elEmpty.innerHTML = S.q
+        ? '<b>해당하는 꿀팁이 없어요</b>다른 말로 검색해 보세요.'
+        : '<b>아직 등록된 꿀팁이 없어요</b>첫 번째 꿀팁을 [+ 팁 등록]으로 남겨 주세요.';
+    } else {
+      elEmpty.hidden = true;
+      var html = '', i;
+      for(i = 0; i < list.length; i++) html += renderCard(list[i]);
+      elFeed.innerHTML = html;
+    }
+
+    for(var s = 0; s < sortBtns.length; s++){
+      var on = sortBtns[s].getAttribute('data-ftsort') === S.sort;
+      sortBtns[s].classList.toggle('on', on);
+      sortBtns[s].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    if(elClear) elClear.hidden = !S.q;
+  }
+
+  /* ── 서버에서 불러오기 ── */
+  function refresh(){
+    if(S.loading) return;
+    S.loading = true;
+    S.netErr = false; S.authErr = '';
+    if(!S.loaded) render();
+    var pending = 2;
+    function one(){ pending--; if(pending <= 0){ S.loading = false; S.loaded = true; render(); } }
+    api('tipsWho', null, function(err, res){
+      if(!err && res && res.ok){ S.who = String(res.name || ''); }
+      else if(res && res.reason === 'bad_action'){ S.serverBad = true; S.ready = false; }
+      one();
+    });
+    api('tipsList', null, function(err, res){
+      if(!err && res && res.ok){
+        S.serverBad = false; S.ready = true; S.netErr = false; S.authErr = '';
+        S.tips = res.tips || [];
+      } else if(res && res.reason === 'bad_action'){
+        S.serverBad = true; S.ready = false;
+      } else if(res && (res.reason === 'invalid' || res.reason === 'locked' || res.reason === 'throttle')){
+        S.ready = false; S.authErr = res.reason;
+      } else {
+        S.ready = false; S.netErr = true;
+      }
+      one();
+    });
+  }
+  function reload(cb){
+    api('tipsList', null, function(err, res){
+      if(err || !res || !res.ok){
+        if(res && res.reason === 'bad_action'){ S.serverBad = true; S.ready = false; render(); }
+        else if(cb) cb(false);
+        return;
+      }
+      S.tips = res.tips || [];
+      S.ready = true; S.serverBad = false; S.netErr = false; S.authErr = '';
+      render();
+      if(cb) cb(true);
+    });
+  }
+
+  /* ── 검색 ── */
+  function focusSearch(){
+    try{ elSearch.focus({ preventScroll: true }); elSearch.select(); }
+    catch(e){ try{ elSearch.focus(); }catch(e2){} }
+    try{ if(elSearch.scrollIntoView) elSearch.scrollIntoView({ block: 'nearest' }); }catch(e){}
+    if(elSearchBox){
+      elSearchBox.classList.add('hit');
+      setTimeout(function(){ elSearchBox.classList.remove('hit'); }, 800);
+    }
+  }
+
+  elSearch.addEventListener('input', function(){
+    S.q = elSearch.value || '';
+    render();
+  });
+  elSearch.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){
+      e.preventDefault(); e.stopPropagation();
+      if(elSearch.value){ elSearch.value = ''; S.q = ''; render(); }
+      else { try{ elSearch.blur(); }catch(err){} }
+    }
+  });
+  if(elClear) elClear.addEventListener('click', function(){
+    elSearch.value = ''; S.q = ''; render();
+    try{ elSearch.focus(); }catch(e){}
+  });
+  for(var si = 0; si < sortBtns.length; si++){
+    sortBtns[si].addEventListener('click', function(){
+      S.sort = this.getAttribute('data-ftsort') || 'help';
+      render();
+    });
+  }
+
+  /* Ctrl+K — 이 탭이 활성일 때만 가로챕니다(search.js 가 먼저 부름). */
+  window.__ftCtrlK = function(){
+    if(!page.classList.contains('on')) return false;
+    focusSearch();
+    return true;
+  };
+  window.__ftFocusSearch = focusSearch;
+  window.__ftOnShow = function(){
+    if(!S.loaded && !S.loading){ refresh(); return; }
+    if((S.serverBad || S.netErr) && !S.loading) refresh();   /* 배포 뒤 탭을 다시 열면 자동 재확인 */
+  };
+
+  /* ── [+ 팁 등록] · 배너 [다시 확인] ── */
+  page.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    if(t.closest('#ftAdd')){ openModal(); return; }
+    if(t.closest('[data-ftretry]')){ S.loaded = false; S.loading = false; refresh(); return; }
+  });
+
+  /* ── 피드 — 클릭·입력 위임 ── */
+  elFeed.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var lb = t.closest('[data-ftlike]');
+    if(lb){ doLike(lb); return; }
+    var th = t.closest('[data-ftthread]');
+    if(th){
+      var id = th.getAttribute('data-ftthread');
+      S.expanded[id] = !S.expanded[id];
+      render();
+      return;
+    }
+    var rp = t.closest('[data-ftreplyto]');
+    if(rp){
+      var tid = rp.getAttribute('data-ftreplyto'), cid = rp.getAttribute('data-cid');
+      var tip = findTip(tid), c = findComment(tip, cid);
+      S.replyTo[tid] = { cid: cid, name: (c && c.author) || NAME_FALLBACK };
+      render();
+      var inp = elFeed.querySelector('.ft-cin[data-ftcin="' + tid + '"]');
+      if(inp){ try{ inp.focus(); }catch(err){} }
+      return;
+    }
+    var rc = t.closest('[data-ftrepto-cancel]');
+    if(rc){
+      var tid2 = rc.getAttribute('data-ftrepto-cancel');
+      delete S.replyTo[tid2];
+      render();
+      return;
+    }
+    var sb = t.closest('[data-ftcsend]');
+    if(sb){ doReply(sb.getAttribute('data-ftcsend')); return; }
+    var db = t.closest('[data-ftdel]');
+    if(db){ doDelete(db); return; }
+  });
+  elFeed.addEventListener('input', function(e){
+    var t = e.target;
+    if(t && t.classList && t.classList.contains('ft-cin')) S.draft[t.getAttribute('data-ftcin')] = t.value;
+  });
+  elFeed.addEventListener('keydown', function(e){
+    var t = e.target;
+    if(t && t.classList && t.classList.contains('ft-cin') && e.key === 'Enter' && !e.isComposing){
+      e.preventDefault();
+      doReply(t.getAttribute('data-ftcin'));
+    }
+  });
+
+  function doLike(btn){
+    if(!S.ready) return;
+    var kind = btn.getAttribute('data-ftlike');
+    var tid = btn.getAttribute('data-tid');
+    var cid = btn.getAttribute('data-cid') || '';
+    var rid = btn.getAttribute('data-rid') || '';
+    var key = 'like:' + tid + (cid ? ':' + cid : '') + (rid ? ':' + rid : '');
+    if(S.busy[key]) return;
+    S.busy[key] = true;
+    btn.disabled = true;
+    var params = { tid: tid };
+    if(cid) params.cid = cid;
+    if(rid) params.rid = rid;
+    api('tipsLike', params, function(err, res){
+      delete S.busy[key];
+      btn.disabled = false;
+      if(err || !res || !res.ok){
+        if(res && res.reason === 'bad_action'){ S.serverBad = true; S.ready = false; render(); return; }
+        toast('따봉을 저장하지 못했어요' + (res && res.reason === 'forbidden' ? ' (권한 없음)' : ''));
+        return;
+      }
+      var on = !!res.liked;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var b = btn.querySelector('b');
+      if(b) b.textContent = String(res.likes || 0);
+      var tip = findTip(tid);
+      if(tip){
+        if(kind === 'tip'){ tip.likes = res.likes; tip.liked = on; }
+        else {
+          var c = findComment(tip, cid);
+          if(c){
+            if(kind === 'comment'){ c.likes = res.likes; c.liked = on; }
+            else { var r = findReply(c, rid); if(r){ r.likes = res.likes; r.liked = on; } }
+          }
+        }
+      }
+    });
+  }
+
+  function doReply(tid){
+    if(!S.ready) return;
+    if(S.busy['reply:' + tid]) return;
+    var inp = elFeed.querySelector('.ft-cin[data-ftcin="' + tid + '"]');
+    var text = inp ? String(inp.value || '').trim() : '';
+    if(!text){
+      if(inp){
+        inp.classList.add('bad');
+        try{ inp.focus(); }catch(e){}
+        setTimeout(function(){ try{ inp.classList.remove('bad'); }catch(e2){} }, 900);
+      }
+      return;
+    }
+    if(text.length > CMT_MAX) text = text.slice(0, CMT_MAX);
+    var rt = S.replyTo[tid] || null;
+    var params = { tid: tid, body: text };
+    if(rt && rt.cid) params.cid = rt.cid;
+    S.busy['reply:' + tid] = true;
+    var sendBtn = elFeed.querySelector('.ft-csend[data-ftcsend="' + tid + '"]');
+    if(sendBtn) sendBtn.disabled = true;
+    api('tipsReply', params, function(err, res){
+      delete S.busy['reply:' + tid];
+      if(err || !res || !res.ok){
+        if(sendBtn) sendBtn.disabled = false;
+        if(res && res.reason === 'bad_action'){ S.serverBad = true; S.ready = false; render(); return; }
+        var msg = res && res.reason === 'no_body' ? '내용을 적어 주세요'
+                : res && res.reason === 'full' ? '댓글이 가득 찼어요'
+                : '댓글을 보내지 못했어요';
+        toast(msg);
+        return;
+      }
+      S.draft[tid] = '';
+      if(S.replyTo[tid]) delete S.replyTo[tid];
+      S.expanded[tid] = true;
+      reload();
+    });
+  }
+
+  function doDelete(btn){
+    if(!S.ready) return;
+    var kind = btn.getAttribute('data-ftdel');
+    var tid = btn.getAttribute('data-tid');
+    var cid = btn.getAttribute('data-cid') || '';
+    var rid = btn.getAttribute('data-rid') || '';
+    var key = btn.getAttribute('data-dkey') || delKey(kind, tid, cid, rid);
+    /* 두 번 눌러 삭제 — 처음 누르면 [삭제 확인], 4초 안에 다시 누르면 삭제 */
+    if((S.delArm[key] || 0) <= Date.now()){
+      S.delArm[key] = Date.now() + 4000;
+      btn.classList.add('on');
+      btn.textContent = '삭제 확인';
+      setTimeout(function(){
+        if((S.delArm[key] || 0) <= Date.now()){
+          var cur = elFeed.querySelector('[data-dkey="' + key + '"]');
+          if(cur){ cur.classList.remove('on'); cur.textContent = '삭제'; }
+        }
+      }, 4100);
+      return;
+    }
+    S.delArm[key] = 0;
+    if(S.busy['del:' + key]) return;
+    S.busy['del:' + key] = true;
+    btn.disabled = true;
+    var params = { tid: tid };
+    if(cid) params.cid = cid;
+    if(rid) params.rid = rid;
+    api('tipsDelete', params, function(err, res){
+      delete S.busy['del:' + key];
+      btn.disabled = false;
+      if(err || !res || !res.ok){
+        if(res && res.reason === 'bad_action'){ S.serverBad = true; S.ready = false; render(); return; }
+        toast(res && res.reason === 'forbidden' ? '본인이 쓴 것만 삭제할 수 있어요' : '삭제하지 못했어요');
+        return;
+      }
+      if(kind === 'tip' && S.expanded[tid]) delete S.expanded[tid];
+      toast('삭제했어요');
+      reload();
+    });
+  }
+
+  /* ── 팁 등록 창 ── */
+  function setMsg(text){ if(elMsg) elMsg.textContent = text || ''; }
+  function updateCountC(){ if(elCountC && elBody) elCountC.textContent = String((elBody.value || '').length); }
+  function fillModels(){
+    if(!elModelList) return;
+    var arr = [];
+    try{ if(typeof window.__repairIndex === 'function') arr = window.__repairIndex() || []; }catch(e){ arr = []; }
+    var h = '';
+    for(var i = 0; i < arr.length && i < 400; i++){
+      var m = arr[i]; if(!m || !m.model) continue;
+      h += '<option value="' + safeHtml(m.model) + '">' + safeHtml(m.name || '') + '</option>';
+    }
+    elModelList.innerHTML = h;
+  }
+  function openModal(){
+    if(!S.ready){
+      toast(S.serverBad ? '서버 v17 배포 후 등록할 수 있어요' : '서버에 연결된 뒤 등록할 수 있어요');
+      return;
+    }
+    if(!elModal) return;
+    if(elModelList && !elModelList.childNodes.length) fillModels();
+    elBody.value = ''; elModel.value = ''; setMsg(''); updateCountC();
+    elModalWho.textContent = S.who || NAME_FALLBACK;
+    elModal.hidden = false;
+    try{ elBody.focus(); }catch(e){}
+  }
+  function closeModal(){ if(elModal) elModal.hidden = true; }
+
+  function sendTip(){
+    if(S.sendingTip || !S.ready) return;
+    var body = String(elBody.value || '').trim();
+    if(!body){ setMsg('경험을 한 줄 이상 적어 주세요'); try{ elBody.focus(); }catch(e){} return; }
+    if(body.length > BODY_MAX) body = body.slice(0, BODY_MAX);
+    var model = String(elModel.value || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+    S.sendingTip = true; elSend.disabled = true; elSend.textContent = '등록 중…'; setMsg('');
+    api('tipsAdd', { model: model, body: body, ver: VER }, function(err, res){
+      S.sendingTip = false; elSend.disabled = false; elSend.textContent = '등록';
+      if(err || !res || !res.ok){
+        if(res && res.reason === 'bad_action'){ S.serverBad = true; S.ready = false; render(); setMsg('서버 v17 배포 후 등록할 수 있어요'); return; }
+        var m = res && res.reason === 'no_body' ? '경험을 한 줄 이상 적어 주세요'
+              : res && res.reason === 'full' ? '꿀팁이 가득 찼어요 — 오래된 글을 정리한 뒤 다시 시도해 주세요'
+              : res && res.reason === 'quota' ? '서버 저장 공간이 가득 찼어요'
+              : '등록하지 못했어요 · 잠시 뒤 다시 시도해 주세요';
+        setMsg(m);
+        return;
+      }
+      closeModal();
+      toast('팁을 등록했어요');
+      S.sort = 'new';
+      reload();
+    });
+  }
+
+  if(elAdd) elAdd.addEventListener('click', openModal);
+  if(elClose) elClose.addEventListener('click', closeModal);
+  if(elCancel) elCancel.addEventListener('click', closeModal);
+  if(elModal){
+    elModal.addEventListener('click', function(e){ if(e.target === elModal) closeModal(); });
+  }
+  if(elBody) elBody.addEventListener('input', updateCountC);
+  if(elSend) elSend.addEventListener('click', sendTip);
+  if(elModel) elModel.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); try{ elBody.focus(); }catch(err){} }
+  });
+  document.addEventListener('keydown', function(e){
+    if(elModal && !elModal.hidden && e.key === 'Escape'){
+      e.preventDefault(); e.stopPropagation();
+      closeModal();
+    }
+  }, true);
+
+  render();
+  /* 해시로 바로 들어와 이미 이 탭이 켜져 있으면 바로 불러옵니다 */
+  if(page.classList.contains('on')) refresh();
 })();
 </script>
 
