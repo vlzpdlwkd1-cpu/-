@@ -778,13 +778,13 @@
     function done(){
       ansToast('복사됨');
       if(!btn) return;
-      if(!btn.getAttribute('data-lb')) btn.setAttribute('data-lb', btn.textContent);
+      if(!btn.getAttribute('data-lb')) btn.setAttribute('data-lb', btn.innerHTML);
       btn.classList.add('on');
       btn.textContent = '✓ 복사됨';
       clearTimeout(btn.__t);
       btn.__t = setTimeout(function(){
         btn.classList.remove('on');
-        btn.textContent = btn.getAttribute('data-lb');
+        btn.innerHTML = btn.getAttribute('data-lb');
       }, 1200);
     }
     function fallback(){
@@ -911,7 +911,7 @@
       '<div class="gsc-sub"><span class="gsc-tag">' + esc(part.tag) + '</span> ' + esc(subLabel) + '</div>' +
       '<div class="gsc-price"><div class="gsc-amts"><b>' + won(qd.base) + '</b><span>원</span></div>' + altHtml + '</div>' +
       careHtml +
-      '<div class="gsc-btns"><button class="gsc-btn primary" type="button" data-gs-act="copy">📋 멘트 복사</button>' +
+      '<div class="gsc-btns"><button class="gsc-btn primary" type="button" data-gs-act="copy">📋 멘트 복사 <span class="gsc-kbd">Enter ↵</span></button>' +
         '<button class="gsc-btn" type="button" data-gs-act="open">탭 열기 →</button></div>' +
       '</div>';
     function copyText(){
@@ -1044,7 +1044,7 @@
       '<div class="vr-flow">' + flow + '</div>' +
       '<div class="vr-why"><b>이유</b><div>' + esc(r.reason) + '</div></div>' +
       (r.tip ? '<div class="gsc-tipbox"><b>' + esc(tipHead) + '</b><span>' + esc(r.tip) + '</span></div>' : '') +
-      '<div class="gsc-btns"><button class="gsc-btn primary" type="button" data-gs-act="open">⚡ 판별기 열기 →</button>' +
+      '<div class="gsc-btns"><button class="gsc-btn primary" type="button" data-gs-act="open">⚡ 판별기 열기 → <span class="gsc-kbd">Enter ↵</span></button>' +
         '<button class="gsc-btn" type="button" data-gs-act="copy">📋 멘트 복사</button></div>' +
       '</div>';
     return {
@@ -1129,7 +1129,7 @@
         '<span class="' + pillCls + '">' + esc(r.pill || '') + '</span>' +
       '</div>' +
       '<div class="gsc-date-note' + (r.rolled ? ' roll' : '') + '">' + esc(note) + '</div>' +
-      '<div class="gsc-btns"><button class="gsc-btn primary" type="button" data-gs-act="copy">📋 멘트 복사</button>' +
+      '<div class="gsc-btns"><button class="gsc-btn primary" type="button" data-gs-act="copy">📋 멘트 복사 <span class="gsc-kbd">Enter ↵</span></button>' +
         '<button class="gsc-btn" type="button" data-gs-act="open">날짜 계산 열기 →</button></div>' +
       '</div>';
     function copyText(){
@@ -1156,7 +1156,149 @@
     };
   }
 
-  /* ── ⑤ 차량번호 4자리 → 주차할인 즉시 연결 카드 ── */
+  /* ── ⑤ 차량번호 4자리 → 주차할인 즉시 카드 (v2293 · 그 자리에서 인라인 조회·등록) ──
+     승규 님 12-22: "그냥 저기 화면에서 바로 차량이미지 나오고 입차시간 언제이고
+     1시간등록 2시간등록 일케 뜨게못해? 엔터눌러서 또 들어가지게말고"
+     · 기존 06 주차할인 · 슬림바 주차 패널과 같은 창구(window.__parkQuick)를 그대로 씁니다.
+       __parkQuick.state()  — 설정·로그인·차량(사진/입차 시각/경과 시간/차량번호)·할인 상품
+       __parkQuick.search() — 06 탭·슬림바와 같은 4자리 입차 조회(같은 로컬 브릿지 경로)
+       __parkQuick.apply()  — 06 탭·슬림바와 같은 할인 등록(원클릭 · 1매)
+     · 할인 상품 이름·단위는 주차 콘솔이 주는 값을 그대로 읽어
+       60분(1시간) → [1시간 등록] · 120분(2시간) → [2시간 등록] 으로 맞춥니다.
+       그 밖의 상품은 실제 이름 그대로 [상품이름 등록] 버튼으로 나옵니다.
+     · 비밀번호·토큰은 읽지도 쓰지도 않습니다(state() 의 로그인 여부만 확인). */
+  var parkCache = null;   /* 같은 검색 세션에서 같은 번호를 다시 그릴 때 조회·등록 상태를 유지 */
+
+  function pkStateNow(){
+    try{
+      var api = window.__parkQuick;
+      return (api && typeof api.state === 'function') ? (api.state() || null) : null;
+    }catch(e){ return null; }
+  }
+  function pkItemsOf(discounts){
+    var d = discounts || [], one = null, two = null, others = [], i;
+    for(i = 0; i < d.length; i++){
+      var it = d[i];
+      if(!it || it.id == null) continue;
+      var nm = String(it.name || '');
+      var un = String(it.unit || '');
+      var is1 = /(^|\D)1\s*시간/.test(nm) || un === '60분';
+      var is2 = /(^|\D)2\s*시간/.test(nm) || un === '120분';
+      if(is1 && !one) one = it;
+      else if(is2 && !two) two = it;
+      else others.push(it);
+    }
+    var out = [];
+    if(one) out.push({ item:one, label:'1시간 등록' });
+    if(two) out.push({ item:two, label:'2시간 등록' });
+    if(!out.length){
+      for(i = 0; i < d.length && out.length < 3; i++){
+        if(!d[i] || d[i].id == null) continue;
+        out.push({ item:d[i], label:(String(d[i].name || '할인') + ' 등록') });
+      }
+      return out;
+    }
+    for(i = 0; i < others.length && out.length < 4; i++){
+      out.push({ item:others[i], label:(String(others[i].name || '할인') + ' 등록') });
+    }
+    return out;
+  }
+  function pkHm(ms){
+    ms = Number(ms) || 0;
+    if(!(ms > 0)) return '';
+    var d = new Date(ms);
+    if(isNaN(d.getTime())) return '';
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function parkCardHtml(a){
+    var P = a.P, s = pkStateNow() || {};
+    var plate = a.plate;
+    var head = '<div class="gsc-top"><span class="gsc-badge green">🚗 주차할인</span>' +
+      '<b class="gsc-title">차량번호 ' + esc(plate) + ' · 입차 조회</b>' +
+      '<span class="gsc-meta">' + (tabNo('park') || '06') + ' 주차할인</span></div>';
+    function guide(cls, title, msg, btn){
+      return '<div class="gsc-park-guide' + (cls ? ' ' + cls : '') + '"><b>' + esc(title) + '</b>' +
+        (msg ? '<p>' + esc(msg) + '</p>' : '') + '</div>' +
+        '<div class="gsc-btns"><button class="gsc-btn primary" type="button" data-gs-act="open">' +
+        esc(btn) + ' <span class="gsc-kbd">Enter ↵</span></button></div>';
+    }
+    var body = '';
+    if(P.phase === 'noconfig'){
+      body = guide('', '주차 콘솔 설정을 서버에서 받아오는 중이에요',
+        '초대코드 인증이 끝나면 바로 사진·시간이 뜹니다.', (tabNo('park') || '06') + ' 주차할인 탭 열기 →');
+    } else if(P.phase === 'nologin'){
+      body = guide('', '주차 로그인 후 바로 사진·시간이 뜹니다',
+        (tabNo('park') || '06') + ' 주차할인 탭에서 한 번만 로그인해 두면, 그다음부터는 여기서 바로 조회하고 1시간·2시간 등록까지 합니다.',
+        '주차 로그인/탭 열기 →');
+    } else if(P.phase === 'unavailable' || P.phase === 'error'){
+      body = guide('err', P.phase === 'unavailable' ? '주차 조회를 쓸 수 없습니다' : '입차 조회를 하지 못했습니다',
+        P.err || ((tabNo('park') || '06') + ' 주차할인 탭에서 확인해 주세요.'), (tabNo('park') || '06') + ' 주차할인 탭 열기 →');
+    } else if(P.phase === 'booting' || P.phase === 'loading' || !P.done){
+      body = '<div class="gsc-park-loading"><div class="gsc-park-num">' + esc(plate) + '</div><p>입차 차량을 찾는 중…</p></div>';
+    } else {
+      var vs = s.vehicles || [];
+      if(!vs.length){
+        var emsg = P.err || (s.kind === 'err' ? String(s.msg || '') : '');
+        var noCar = !emsg || /입차 중인 차량이 없습니다/.test(emsg);
+        if(noCar) emsg = '';
+        body = '<div class="gsc-park-guide' + (emsg ? ' err' : '') + '"><b>' +
+          (emsg ? '입차 조회를 하지 못했습니다' : '입차 중인 차량이 없습니다') + '</b>' +
+          '<p>' + esc(emsg || '4자리 번호를 다시 확인해 주세요.') + '</p></div>' +
+          '<div class="gsc-btns"><button class="gsc-btn" type="button" data-gs-park="retry">다시 조회</button>' +
+          '<button class="gsc-btn primary" type="button" data-gs-act="open">' + (tabNo('park') || '06') +
+          ' 주차할인 탭 열기 → <span class="gsc-kbd">Enter ↵</span></button></div>';
+      } else {
+        var items = pkItemsOf(s.discounts);
+        var cards = '';
+        for(var i = 0; i < vs.length && i < 3; i++){
+          var v = vs[i], vid = String(v.id || '');
+          var img = String(v.img || '');
+          var elTx = String(v.elapsed || (v.dur ? (v.dur + ' 경과') : ''));
+          var inTx = pkHm(v.inTime) || String(v.inText || '');
+          var fullPlate = String(v.plate || plate);
+          var btns = '';
+          if(!items.length){
+            btns = '<span class="gsc-park-nodisc">할인 상품을 불러오지 못했습니다 — ' +
+              (tabNo('park') || '06') + ' 주차할인 탭에서 다시 불러와 주세요.</span>';
+          } else {
+            for(var k = 0; k < items.length; k++){
+              var it = items[k];
+              var prim = (k === 0 && !P.applied && !P.busy);
+              btns += '<button class="gsc-btn' + (prim ? ' primary' : '') + '" type="button" data-gs-park="apply"' +
+                ' data-vid="' + esc(vid) + '" data-item="' + esc(String(it.item.id)) + '" data-label="' + esc(it.label) + '"' +
+                (P.busy ? ' disabled' : '') + '>' + esc(it.label) +
+                (prim ? ' <span class="gsc-kbd">Enter ↵</span>' : '') + '</button>';
+            }
+          }
+          cards += '<div class="gsc-park-v" data-vid="' + esc(vid) + '">' +
+            '<div class="gsc-park-vh"><span class="gsc-park-plate">' + esc(fullPlate) + '</span>' +
+              (v.type ? '<span class="gsc-park-tag">' + esc(v.type) + '</span>' : '') +
+              (elTx ? '<span class="gsc-park-el">' + esc(elTx) + '</span>' : '') + '</div>' +
+            ((img || inTx || v.carType) ?
+              '<div class="gsc-park-meta">' +
+                (img ? '<img class="gsc-park-img" src="' + esc(img) + '" alt="입차 사진" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
+                '<div class="gsc-park-minfo">' +
+                  (inTx ? '<span class="gsc-park-in">입차 <b' + (v.inText ? ' title="' + esc(v.inText) + '"' : '') + '>' + esc(inTx) + '</b></span>' : '') +
+                  (v.carType ? '<span class="gsc-park-ct">차종 <b>' + esc(v.carType) + '</b></span>' : '') +
+                '</div>' +
+              '</div>' : '') +
+            (P.busy ? '<div class="gsc-park-busy">등록 중…</div>' : '') +
+            (P.applied ? '<div class="gsc-park-ok">✓ 등록 완료' + (P.appliedMsg ? ' · ' + esc(P.appliedMsg) : '') + '</div>' : '') +
+            (P.err ? '<div class="gsc-park-err">' + esc(P.err) + '</div>' : '') +
+            '<div class="gsc-btns gsc-park-btns">' + btns + '</div>' +
+            '</div>';
+        }
+        body = cards +
+          '<div class="gsc-park-foot"><button class="gsc-park-link" type="button" data-gs-act="open">' +
+          (tabNo('park') || '06') + ' 주차할인 탭 →</button>' +
+          (items.length && !P.applied ? '<span class="gsc-park-hint">누르면 바로 등록 · 할인권 1매 차감</span>' : '') + '</div>';
+      }
+    }
+    return '<div class="gsc gsc-park" data-gs-kind="park" data-plate="' + esc(plate) + '" data-phase="' + esc(P.phase) + '">' +
+      head + body + '</div>';
+  }
+
   function buildParkAns(q){
     var raw = clean(q);
     var plate = '';
@@ -1168,29 +1310,186 @@
       if(m2) plate = m2[1];
     }
     if(!plate) return null;
+    if(parkCache && parkCache.plate === plate && parkCache.ans) return parkCache.ans;
+
     var chips = [plate + ' → 🚗 차량번호 4자리'];
-    var html = '<div class="gsc gsc-park" data-gs-kind="park" data-plate="' + esc(plate) + '">' +
-      '<div class="gsc-top"><span class="gsc-badge green">🚗 주차할인</span>' +
-        '<b class="gsc-title">차량번호 ' + esc(plate) + ' · 입차 조회</b>' +
-        '<span class="gsc-meta">' + (tabNo('park') || '06') + ' 주차할인</span></div>' +
-      '<div class="gsc-park-row"><div class="gsc-park-num">' + esc(plate) + '</div>' +
-        '<p>4자리 차량번호로 읽었어요. 주차할인 탭을 열면 입력칸에 <b>' + esc(plate) + '</b>가 들어가고, 로그인되어 있으면 오늘 입차 차량을 바로 조회합니다.<br>비밀번호는 저장하지 않습니다.</p></div>' +
-      '<div class="gsc-btns"><button class="gsc-btn primary" type="button" data-gs-act="open">🚗 주차 조회 열기 →</button></div>' +
-      '</div>';
-    return {
-      kind:'park', q:q, chips:chips, html:function(){ return html; }, copy:function(){ return plate; },
-      open:function(){
+    var P = { phase:'init', busy:false, err:'', done:false, applied:null, appliedMsg:'',
+              started:false, searching:false, timer:0, tick:0, count:0 };
+    var ans = null;
+
+    function paint(){
+      if(!ans || curAns !== ans || !ansEl) return;
+      try{ ansEl.innerHTML = ans.html(); }catch(e){}
+    }
+    function stopTimers(){
+      if(P.timer){ clearTimeout(P.timer); P.timer = 0; }
+      if(P.tick){ clearTimeout(P.tick); P.tick = 0; }
+    }
+    function tickAgain(){
+      if(P.tick){ clearTimeout(P.tick); P.tick = 0; }
+      P.tick = setTimeout(function(){
+        P.tick = 0;
+        if(curAns !== ans || P.phase !== 'searched') return;
+        paint();
+        tickAgain();
+      }, 30000);
+    }
+    function doSearch(){
+      var api = window.__parkQuick;
+      if(!api || typeof api.search !== 'function'){
+        P.phase = 'error'; P.err = '주차 조회를 쓸 수 없습니다 — 06 주차할인 탭에서 확인해 주세요.'; paint(); return;
+      }
+      if(P.searching) return;
+      P.searching = true; P.done = false; P.phase = 'loading'; P.err = ''; paint();
+      var pr;
+      try{ pr = api.search(plate); }catch(e){ pr = Promise.reject(e); }
+      Promise.resolve(pr).then(function(n){
+        P.searching = false;
+        if(n === false){
+          var sb = pkStateNow();
+          if(sb && sb.busy){
+            setTimeout(function(){ if(curAns === ans) doSearch(); }, 500);
+            return;
+          }
+        }
+        P.done = true; P.phase = 'searched';
+        var s = pkStateNow() || {};
+        P.count = (typeof n === 'number') ? n : ((s.vehicles || []).length);
+        if(!P.count && s.kind === 'err' && s.msg) P.err = String(s.msg);
+        paint();
+        tickAgain();
+      }, function(e){
+        P.searching = false; P.done = true; P.phase = 'searched'; P.count = 0;
+        P.err = (e && (e.parkMsg || e.message)) || '입차 조회를 하지 못했습니다.';
+        paint();
+      });
+    }
+    function poll(n){
+      P.timer = setTimeout(function(){
+        P.timer = 0;
+        if(curAns !== ans) return;
+        var s = pkStateNow();
+        if(!s){ P.phase = 'unavailable'; paint(); return; }
+        if(!s.config){
+          P.phase = 'noconfig'; paint();
+          if(n < 10) poll(n + 1);
+          return;
+        }
+        if(s.login && (s.store || (s.discounts && s.discounts.length))){ doSearch(); return; }
+        if(s.booted && !s.login){
+          P.phase = 'nologin'; paint();
+          if(n < 3) poll(n + 1);
+          return;
+        }
+        if(s.kind === 'err' && s.msg){
+          P.phase = 'error'; P.err = String(s.msg); paint();
+          if(n < 4) poll(n + 1);
+          return;
+        }
+        P.phase = (!s.booted && n === 0) ? 'booting' : 'loading';
+        paint();
+        if(n < 14) poll(n + 1);
+        else {
+          if(s.login){ P.phase = 'error'; P.err = s.msg || '주차 조회를 준비하지 못했습니다 — 06 주차할인 탭에서 확인해 주세요.'; }
+          else P.phase = 'nologin';
+          paint();
+        }
+      }, 450);
+    }
+    function begin(){
+      if(P.started) return;
+      P.started = true;
+      var api = window.__parkQuick;
+      var s = pkStateNow();
+      if(!api || !s || typeof api.state !== 'function'){
+        P.phase = 'unavailable'; P.err = '주차 조회를 쓸 수 없습니다 — 06 주차할인 탭에서 확인해 주세요.'; paint(); return;
+      }
+      if(!s.config){
+        P.phase = 'noconfig'; paint();
+        try{ if(typeof api.open === 'function') api.open(); }catch(e){}
+        poll(0);
+        return;
+      }
+      if(!s.booted || (!s.login && s.saved) || (s.login && !s.store && !(s.discounts && s.discounts.length))){
+        /* 아직 부팅 전이거나 저장된 토큰으로 자동 로그인 중 — __parkQuick.open() 이 그 길을 그대로 탑니다 */
+        P.phase = (!s.booted) ? 'booting' : 'loading';
+        paint();
+        try{ if(typeof api.open === 'function') api.open(); }catch(e){}
+        poll(0);
+        return;
+      }
+      if(!s.login){
+        P.phase = 'nologin'; paint();
+        return;
+      }
+      doSearch();
+    }
+    function applyItem(vid, itemId, label){
+      if(P.busy) return;
+      var api = window.__parkQuick;
+      if(!api || typeof api.apply !== 'function'){
+        P.err = '주차 할인 등록을 쓸 수 없습니다 — 06 주차할인 탭에서 확인해 주세요.'; paint(); return;
+      }
+      P.busy = true; P.err = ''; P.applied = null; P.appliedMsg = ''; paint();
+      var pr;
+      try{ pr = api.apply(vid, itemId, 1, ''); }catch(e){ pr = Promise.reject(e); }
+      Promise.resolve(pr).then(function(x){
+        P.busy = false;
+        P.applied = x || { ok:true };
+        var msg = (x && x.msg) ? String(x.msg) : '';
+        if(!msg && x && x.name){
+          msg = x.name + (x.unit ? '(' + x.unit + ')' : '') + ' ' + (x.count || 1) + '매를 적용했습니다.';
+        }
+        P.appliedMsg = msg || ((label || '할인') + ' 등록 완료');
+        ansToast(msg || ((label || '할인') + ' 등록 완료'));
+        paint();
+        try{
+          var op = api.open();
+          if(op && op.then) op.then(function(){ if(curAns === ans) paint(); }, function(){});
+        }catch(e){}
+      }, function(e){
+        P.busy = false;
+        P.err = (e && (e.parkMsg || e.message)) || '할인을 등록하지 못했습니다.';
+        paint();
+      });
+    }
+    function retry(){
+      P.done = false; P.searching = false; P.err = ''; P.applied = null; P.appliedMsg = '';
+      var s = pkStateNow() || {};
+      if(s.config && s.login){
+        if(P.timer){ clearTimeout(P.timer); P.timer = 0; }
+        doSearch();
+      } else {
+        P.started = false;
+        begin();
+      }
+    }
+
+    ans = {
+      kind: 'park', q: q, plate: plate, chips: chips, P: P,
+      html: function(){ return parkCardHtml(ans); },
+      copy: function(){ return plate; },
+      open: function(){
         clickTab('park');
         setTimeout(function(){
           var el = document.getElementById('pkPlate');
           if(el) el.value = plate;
           try{
-            var st = (window.__parkQuick && window.__parkQuick.state) ? window.__parkQuick.state() : null;
-            if(st && st.config && st.login && window.__parkQuick.search) window.__parkQuick.search(plate);
+            var st = pkStateNow();
+            if(st && st.config && st.login && window.__parkQuick && window.__parkQuick.search){
+              window.__parkQuick.search(plate);
+            }
           }catch(e){}
         }, 80);
-      }
+      },
+      start: begin,
+      stop: function(){ stopTimers(); },
+      refresh: function(){ paint(); },
+      applyItem: applyItem,
+      retry: retry
     };
+    parkCache = { plate: plate, ans: ans };
+    return ans;
   }
 
   /* ── ③ 응대 멘트 즉시 카드 (보호 자료는 초대코드 통과 기기의 런타임 메모리만) ── */
@@ -1206,7 +1505,7 @@
       '<div class="gsc-tabs" role="tablist" aria-label="멘트 버전">' + tabs + '</div>' +
       '<div class="gsc-ment-body"><p>' + esc(body) + '</p></div>' +
       (it.tip ? '<p class="gsc-ment-tip">⚠️ ' + esc(it.tip) + '</p>' : '') +
-      '<div class="gsc-btns"><button class="gsc-btn primary" type="button" data-gs-act="copy">📋 복사</button>' +
+      '<div class="gsc-btns"><button class="gsc-btn primary" type="button" data-gs-act="copy">📋 복사 <span class="gsc-kbd">Enter ↵</span></button>' +
         '<button class="gsc-btn" type="button" data-gs-act="open">응대 멘트 열기 →</button></div>' +
       '</div>';
   }
@@ -1272,6 +1571,7 @@
 
   function renderAnswer(a){
     if(!ansEl) return;
+    if(curAns && curAns !== a && curAns.stop){ try{ curAns.stop(); }catch(e){} }
     if(!a){
       curAns = null;
       if(sayEl) sayEl.hidden = true;
@@ -1296,6 +1596,16 @@
       ansChipListEl.innerHTML = rc;
       ansChipsEl.hidden = false;
     }
+    /* v2293 — 주차 카드처럼 그린 뒤 조회를 시작하는 카드는 start() 가 이어 받습니다 */
+    if(typeof a.start === 'function'){ try{ a.start(); }catch(e){} }
+  }
+
+  /* v2293 — Enter 바로 실행: 지금 답 카드의 1차 버튼(.primary)을 그대로 누릅니다(복사 또는 열기·등록) */
+  function runAnsPrimary(){
+    if(!curAns || !ansEl || ansEl.hidden) return false;
+    var b = ansEl.querySelector('.gsc-btn.primary:not([disabled])');
+    if(!b) return false;
+    try{ b.click(); return true; }catch(e){ return false; }
   }
 
   function loadAnsMeta(){
@@ -1326,6 +1636,17 @@
         ansEl.innerHTML = curAns.html();
         return;
       }
+      var pk = t.closest('[data-gs-park]');
+      if(pk && curAns && curAns.kind === 'park'){
+        var pact = pk.getAttribute('data-gs-park');
+        if(pact === 'apply' && curAns.applyItem){
+          curAns.applyItem(pk.getAttribute('data-vid') || '', pk.getAttribute('data-item') || '',
+                           pk.getAttribute('data-label') || '');
+        } else if(pact === 'retry' && curAns.retry){
+          curAns.retry();
+        }
+        return;
+      }
       var b = t.closest('[data-gs-act]');
       if(!b || !curAns) return;
       var act = b.getAttribute('data-gs-act');
@@ -1336,7 +1657,24 @@
         if(typeof fn === 'function'){ try{ fn(); }catch(err){} }
       }
     });
+    /* v2293 — 카드 안 단추 사이 화살표 이동(탭 이동과 함께) */
+    ansEl.addEventListener('keydown', function(e){
+      var k = e.key;
+      if(k !== 'ArrowDown' && k !== 'ArrowUp' && k !== 'ArrowLeft' && k !== 'ArrowRight') return;
+      var bs = qsa('.gsc-btn:not([disabled]), .gsc-tab', ansEl);
+      if(!bs.length) return;
+      var i = bs.indexOf(document.activeElement);
+      if(i < 0) return;
+      e.preventDefault(); e.stopPropagation();
+      var d = (k === 'ArrowDown' || k === 'ArrowRight') ? 1 : -1;
+      var nx = bs[(i + d + bs.length) % bs.length];
+      try{ nx.focus({ preventScroll: true }); }catch(err){ try{ nx.focus(); }catch(e2){} }
+    });
   }
+  /* v2293 — 주차 상태가 바뀌면(등록 내역 도착 등) 열린 주차 카드를 다시 그립니다 */
+  window.addEventListener('parkquick:state', function(){
+    if(curAns && curAns.kind === 'park' && curAns.refresh){ try{ curAns.refresh(); }catch(e){} }
+  });
   if(ansChipListEl){
     ansChipListEl.addEventListener('click', function(e){
       var b = e.target && e.target.closest ? e.target.closest('[data-gs-rec]') : null;
@@ -1351,6 +1689,7 @@
   /* ── 열기 · 닫기 ── */
   function open(){
     modal.hidden = false;
+    parkCache = null;
     input.value = '';
     clearEl.classList.remove('on');
     rows = []; sel = -1;
@@ -1367,6 +1706,8 @@
   function close(){
     if(window.__pcClose){ try{ window.__pcClose(); }catch(e){} }
     modal.hidden = true;
+    parkCache = null;
+    if(curAns && curAns.stop){ try{ curAns.stop(); }catch(e){} }
     try{ input.blur(); }catch(e){}
   }
   function toggle(){ if(modal.hidden) open(); else close(); }
@@ -1378,7 +1719,11 @@
     var k = e.key;
     if(k === 'ArrowDown'){ e.preventDefault(); move(1); }
     else if(k === 'ArrowUp'){ e.preventDefault(); move(-1); }
-    else if(k === 'Enter'){ e.preventDefault(); if(sel >= 0 && rows[sel]) openItem(rows[sel]); }
+    else if(k === 'Enter'){
+      e.preventDefault();
+      if(curAns){ runAnsPrimary(); }
+      else if(sel >= 0 && rows[sel]) openItem(rows[sel]);
+    }
     else if(k === 'Escape'){ e.preventDefault(); close(); }
   });
   clearEl.addEventListener('click', function(){
@@ -1434,7 +1779,10 @@
       if(document.activeElement !== input && !inAns){
         if(k === 'ArrowDown'){ e.preventDefault(); e.stopPropagation(); move(1); }
         else if(k === 'ArrowUp'){ e.preventDefault(); e.stopPropagation(); move(-1); }
-        else if(k === 'Enter' && sel >= 0 && rows[sel]){ e.preventDefault(); e.stopPropagation(); openItem(rows[sel]); }
+        else if(k === 'Enter'){
+          if(curAns){ if(runAnsPrimary()){ e.preventDefault(); e.stopPropagation(); } }
+          else if(sel >= 0 && rows[sel]){ e.preventDefault(); e.stopPropagation(); openItem(rows[sel]); }
+        }
       }
     }
   }, true);
