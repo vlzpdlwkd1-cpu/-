@@ -42,7 +42,7 @@
   var elModalWho = document.getElementById('ftModalWho');
   var toastEl = document.getElementById('toast');
 
-  var VER = 'v2298';
+  var VER = 'v2299';
   var BODY_MAX = 1000;
   var CMT_MAX = 300;
   var NAME_FALLBACK = '동료';
