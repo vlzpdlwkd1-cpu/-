@@ -755,6 +755,7 @@
   .rtags .tg{font-size:9.5px;font-weight:800;border-radius:6px;padding:2px 6px;letter-spacing:.01em}
   .tg.gold{color:var(--gold);background:rgba(196,132,29,.12);border:1px solid rgba(196,132,29,.3)}
   .tg.orange{color:#B54F28;background:rgba(217,107,67,.12);border:1px solid rgba(217,107,67,.3)}
+  .tg.blue{color:var(--accent);background:rgba(30,86,196,.12);border:1px solid rgba(30,86,196,.3)}
   .rbump{
     margin-top:6px;font-size:10px;font-weight:700;line-height:1.4;color:#A9530F;
     background:rgba(217,107,67,.1);border:1px solid rgba(217,107,67,.22);
@@ -813,6 +814,13 @@
   .wrow em{font-style:normal;font-size:9.5px;font-weight:700;color:var(--ink-faint)}
   .wrow.gold em{color:var(--gold)}
   .wrow .hb{font-size:8.5px;font-weight:800;color:#B54F28;background:rgba(217,107,67,.14);border-radius:4px;padding:1px 4px;white-space:nowrap}
+  .wrow .hb.chg{color:#1B4CB0;background:rgba(30,86,196,.14)}
+  .chnote{margin-top:8px;padding:7px 9px;border-radius:8px;border:1px solid rgba(30,86,196,.26);background:#EEF3FC}
+  .chnote[hidden]{display:none}
+  .chnote-t{font-size:10px;font-weight:800;letter-spacing:.03em;color:var(--accent);margin-bottom:4px}
+  .chnote-g{display:flex;flex-wrap:wrap;gap:4px 10px}
+  .chnote-g span{font-size:10px;font-weight:700;color:var(--ink-dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .chnote-g b{color:var(--ink);font-weight:800}
   .wrow .hh{font-size:8.5px;font-weight:700;color:#B54F28;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
   .hol .hlist{columns:2;column-gap:8px}

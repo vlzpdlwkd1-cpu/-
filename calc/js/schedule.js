@@ -1,4 +1,10 @@
 /* ══════════════════ 3페이지 · SNPS 발송 스케줄 ══════════════════ */
+/* v2299 — 2026-12-28 ~ 12-31 변경 일정만 예외로 적용합니다(그 밖의 날짜는 기존 규칙 그대로).
+   · 12/28(월) → 11/24(화) 완결건
+   · 12/29(화) 조사 → 11/25(수) 완결건
+   · 12/30(수) 조사 → 11/26(목) ~ 11/29(일) 완결건
+   · 12/31(목) 조사 → 11/30(월) 완결건
+   이 4일 밖의 날짜(12/24 이전 · 2027-01 이후 포함)는 기존 규칙(요일별 기본 발송일 + 주말·공휴일 이월) 그대로입니다. */
 (function(){
   'use strict';
   const WD = ['일','월','화','수','목','금','토'];
@@ -34,6 +40,19 @@
   /* 월(1)+31=목 · 화(2)+31=금 · 수(3)+33=월 · 목(4)+33=화 · 금(5)+33=수 · 토(6)+32=수 · 일(0)+31=수 */
   const OFF = [31, 31, 31, 33, 33, 33, 32];
 
+  /* ── v2299 · 2026-12-28 ~ 12-31 조사일정 변경 (이 4일만 예외) ─────────────
+     조사일(발송일) → 그 날 나가는 완결일 목록. 날짜만 있고 다른 정보는 없습니다. */
+  const SCHED_CHANGE = {
+    '2026-12-28': ['2026-11-24'],
+    '2026-12-29': ['2026-11-25'],
+    '2026-12-30': ['2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29'],
+    '2026-12-31': ['2026-11-30']
+  };
+  /* 완결일 → 바뀐 발송일 (위 4일의 완결일 7일만 들어 있습니다) */
+  const CHG_SEND_BY_COMP = new Map();
+  Object.keys(SCHED_CHANGE).forEach(k => SCHED_CHANGE[k].forEach(c => CHG_SEND_BY_COMP.set(c, k)));
+  function isChangedSend(k){ return Object.prototype.hasOwnProperty.call(SCHED_CHANGE, k); }
+
   const pad2 = n => (n < 10 ? '0' : '') + n;
   const keyOf = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   const parseKey = s => { const p = String(s).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
@@ -48,7 +67,7 @@
      (home.js 는 이 스크립트가 먼저 실행된 뒤에 그리므로 항상 채워져 있습니다.) */
   window.SANGTEOL_HOL = { list: HOLIDAYS, map: HMAP, last: LAST_KNOWN };
 
-  /* 완결일자 → 발송 예정일 (기본 + 공휴일·주말 이월) */
+  /* 완결일자 → 발송 예정일 (기본 + 공휴일·주말 이월 + v2299 12/28~31 변경) */
   function plan(k){
     const comp = parseKey(k);
     const base = addDays(comp, OFF[comp.getDay()]);
@@ -60,7 +79,12 @@
       if(hn) hols.push(hn);
       cur = addDays(cur, 1);
     }
-    return {comp, base, send: cur, hols, pushed: keyOf(base) !== keyOf(cur), off: OFF[comp.getDay()] };
+    /* v2299 — 12/28~31 조사일정 변경: 이 완결일들만 바뀐 발송일로 보냅니다 */
+    const chg = CHG_SEND_BY_COMP.get(k);
+    if(chg){
+      return {comp, base, send: parseKey(chg), hols, pushed: keyOf(base) !== keyOf(cur), off: OFF[comp.getDay()], changed: true };
+    }
+    return {comp, base, send: cur, hols, pushed: keyOf(base) !== keyOf(cur), off: OFF[comp.getDay()], changed: false };
   }
 
   /* 발송일 → 대상 완결일 (역방향) ─ 정방향 plan()을 그대로 돌려 역산한다 */
@@ -115,7 +139,8 @@
   function chipsHtml(ms){
     return ms.map(p => {
       const note = keyOf(p.comp) + '(' + WD[p.comp.getDay()] + ') 완결 → 기본 ' + md(p.base) + '(' + WD[p.base.getDay()] + ')' +
-        (p.hols.length ? ' · ' + p.hols.join('·') + ' 이월' : p.pushed ? ' · 주말 이월' : '');
+        (p.hols.length ? ' · ' + p.hols.join('·') + ' 이월' : p.pushed ? ' · 주말 이월' : '') +
+        (p.changed ? ' · 변경 ' + md(p.send) + '(' + WD[p.send.getDay()] + ')' : '');
       return '<button class="chip' + (p.pushed ? ' gold' : '') + '" type="button" data-copy="' + keyOf(p.comp) + '" title="' + note + '">' +
         '<b>' + mdp(p.comp) + '</b><em>' + WD[p.comp.getDay()] + '</em>' +
         (p.pushed ? '<i class="pv">이월</i>' : '') + '</button>';
@@ -146,6 +171,7 @@
       elRevChips.innerHTML = chipsHtml(ms);
       elRevChips.hidden = false;
       if(ms.length > 1) tags += '<span class="tg gold">' + ms.length + '일치 일괄</span>';
+      if(ms.some(p => p.changed)) tags += '<span class="tg blue">일정 변경</span>';
       if(ms.some(p => p.pushed)) tags += '<span class="tg orange">공휴일 이월 포함</span>';
       if(ms.some(p => { const w = p.comp.getDay(); return w === 5 || w === 6 || w === 0; })) tags += '<span class="tg gold">금·토·일 묶음</span>';
       if(sendKey > LAST_KNOWN) tags += '<span class="tg">2028년 공휴일 미반영</span>';
@@ -794,7 +820,8 @@
         const cls = ' ' + (tg.className || '') + ' ';
         const gold = cls.indexOf(' gold ') >= 0;
         const orange = cls.indexOf(' orange ') >= 0;
-        return { t:t, w:Math.round(px(6) * 2 + 2 + tw(t, 800, 9.5)), h:h, gold:gold, orange:orange };
+        const blue = cls.indexOf(' blue ') >= 0;
+        return { t:t, w:Math.round(px(6) * 2 + 2 + tw(t, 800, 9.5)), h:h, gold:gold, orange:orange, blue:blue };
       });
       const f = flow(items, y, gap, lineGap, h);
       ops.push(ctx => f.pos.forEach(p => {
@@ -802,8 +829,9 @@
         cvRound(ctx2, p.x, p.y, it.w, it.h, px(6));
         if(it.gold){ ctx2.fillStyle = 'rgba(196,132,29,.12)'; ctx2.fill(); ctx2.strokeStyle = 'rgba(196,132,29,.30)'; ctx2.lineWidth = 1; ctx2.stroke(); }
         else if(it.orange){ ctx2.fillStyle = 'rgba(217,107,67,.12)'; ctx2.fill(); ctx2.strokeStyle = 'rgba(217,107,67,.30)'; ctx2.lineWidth = 1; ctx2.stroke(); }
+        else if(it.blue){ ctx2.fillStyle = 'rgba(30,86,196,.12)'; ctx2.fill(); ctx2.strokeStyle = 'rgba(30,86,196,.30)'; ctx2.lineWidth = 1; ctx2.stroke(); }
         setF(ctx2, 800, 9.5, 0);
-        ctx2.fillStyle = it.gold ? CVC.gold : (it.orange ? '#B54F28' : CVC.dim);
+        ctx2.fillStyle = it.gold ? CVC.gold : (it.orange ? '#B54F28' : (it.blue ? CVC.accent : CVC.dim));
         ctx2.textBaseline = 'middle'; ctx2.textAlign = 'left';
         ctx2.fillText(it.t, p.x + px(6) + 1, p.y + it.h / 2 + 0.5);
         ctx2.textBaseline = 'alphabetic';
@@ -924,6 +952,7 @@
         (ms.length > 1 ? ' ~ ' + keyOf(b) + '(' + WD[b.getDay()] + ')' : '');
       rows.push({ label:'수리 완결일', val: span, tail:' · ' + ms.length + '일치', color:'#B54F28', bg:'#FBEFE9' });
       const notes = [];
+      if(ms.some(p => p.changed)) notes.push('일정 변경(12/28~31)');
       if(ms.some(p => p.pushed)) notes.push('공휴일·주말 이월');
       if(ms.some(p => { const w = p.comp.getDay(); return w === 5 || w === 6 || w === 0; })) notes.push('금·토·일 묶음');
       if(sendKey > LAST_KNOWN) notes.push('2028년 공휴일 미반영');
@@ -994,10 +1023,10 @@
     if(!host) return '';
     return Array.prototype.slice.call(host.querySelectorAll('.tg')).map(function(tg){
       const cls = ' ' + (tg.className || '') + ' ';
-      const gold = cls.indexOf(' gold ') >= 0, orange = cls.indexOf(' orange ') >= 0;
-      const fg = gold ? RC.gold : (orange ? '#B54F28' : RC.dim);
-      const bg = gold ? '#FBF3E3' : (orange ? '#FBEEE7' : '#EEF2F8');
-      const bd = gold ? '#E8D3A8' : (orange ? '#EFC9B4' : '#D8E1EE');
+      const gold = cls.indexOf(' gold ') >= 0, orange = cls.indexOf(' orange ') >= 0, blue = cls.indexOf(' blue ') >= 0;
+      const fg = gold ? RC.gold : (orange ? '#B54F28' : (blue ? RC.accent : RC.dim));
+      const bg = gold ? '#FBF3E3' : (orange ? '#FBEEE7' : (blue ? '#EAF1FE' : '#EEF2F8'));
+      const bd = gold ? '#E8D3A8' : (orange ? '#EFC9B4' : (blue ? '#C9DAF3' : '#D8E1EE'));
       return '<span style="' + RC_F + 'display:inline-block;margin:5px 4px 0 0;padding:2px 6px;border:1px solid ' + bd +
         ';background:' + bg + ';border-radius:6px;font-size:9.5px;font-weight:800;color:' + fg + ';">' +
         rcEsc(tg.textContent.trim()) + '</span>';
@@ -1147,10 +1176,29 @@
       const hn = HMAP.get(keyOf(d)) || '';
       html += '<div class="wrow' + (gold ? ' gold' : '') + (sel ? ' sel' : '') + '">' +
         '<span class="wc"><b>' + md(d) + '</b><em>' + WD[wd] + '</em>' + (hn ? '<span class="hh">' + hn + '</span>' : '') + '</span>' +
-        '<span class="ws"><b>' + md(p.send) + '</b><em>' + WD[p.send.getDay()] + '</em>' + (p.pushed ? '<span class="hb">이월</span>' : '') + '</span>' +
+        '<span class="ws"><b>' + md(p.send) + '</b><em>' + WD[p.send.getDay()] + '</em>' +
+          (p.changed ? '<span class="hb chg">변경</span>' : p.pushed ? '<span class="hb">이월</span>' : '') + '</span>' +
       '</div>';
     }
     elBody.innerHTML = html;
+  }
+
+  /* v2299 — 12/28~31 조사일정 변경 안내 상자 (날짜만 표기) */
+  function renderChange(){
+    const box = document.getElementById('schChg');
+    const list = document.getElementById('schChgList');
+    if(!box || !list) return;
+    const cells = Object.keys(SCHED_CHANGE).sort().map(sendK => {
+      const sd = parseKey(sendK);
+      const comps = SCHED_CHANGE[sendK].map(parseKey);
+      const a = comps[0], b = comps[comps.length - 1];
+      const span = comps.length > 1
+        ? mdp(a) + '(' + WD[a.getDay()] + ')~' + mdp(b) + '(' + WD[b.getDay()] + ')'
+        : mdp(a) + '(' + WD[a.getDay()] + ')';
+      return '<span><b>' + mdp(sd) + '(' + WD[sd.getDay()] + ') 조사</b> → ' + span + ' 완결건</span>';
+    });
+    list.innerHTML = cells.join('');
+    box.hidden = false;
   }
 
   function renderHolidays(){
@@ -1221,6 +1269,18 @@
     weekOffset++; renderWeek();
   });
 
+  /* v2299 — 검증용 읽기 전용 문 (날짜 계산 결과만) */
+  window.SANGTEOL_SCHED = {
+    change: SCHED_CHANGE,
+    isChangedSend: isChangedSend,
+    plan: function(k){
+      const p = plan(k);
+      return { comp: keyOf(p.comp), base: keyOf(p.base), send: keyOf(p.send), changed: !!p.changed, pushed: !!p.pushed, hols: p.hols.slice() };
+    },
+    matchesOf: function(k){ return matchesOf(k).map(p => keyOf(p.comp)); }
+  };
+
+  renderChange();
   renderHolidays();
   render();
 })();
