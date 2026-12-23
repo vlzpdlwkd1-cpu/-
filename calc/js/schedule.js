@@ -196,14 +196,17 @@
     elRevTags.innerHTML = tags;
   }
 
-  /* ── 재서비스 90일 內 기간 (기준일 = 금일 고정) ── */
+  /* ── 재서비스 90일 內 기간 (기준일 = 발송 기준일(sendKey)과 자동 동기화 — v2.2.102) ──
+     · 발송 예정일 계산기의 [오늘]·[내일]·[−1일]·[+1일] 또는 기준일 입력을 바꿔도
+       아래 재서비스 90일 기준일·결과 날짜가 같은 날짜 기준으로 즉시 다시 계산됩니다. */
   const elRvToday = document.getElementById('rvToday');
   const elRv90 = document.getElementById('rv90');
   const elRv60 = document.getElementById('rv60');
   const elRv14 = document.getElementById('rv14');
+  function resvBase(){ return sendKey ? parseKey(sendKey) : TODAY; }
   function renderResv(){
-    const base = TODAY;
-    elRvToday.textContent = keyOf(TODAY);
+    const base = resvBase();
+    elRvToday.textContent = keyOf(base);
     elRv90.textContent = keyOf(addDays(base, -91));
     elRv60.textContent = keyOf(addDays(base, -61));
     elRv14.textContent = keyOf(addDays(base, -15));
@@ -512,7 +515,7 @@
 
   /* ── 4행 표 데이터 (화면에 실제로 칠해진 색을 읽어 씁니다) ── */
   const RV_ROWS = [
-    { id:'rvToday', label:'금일',              tail:' 입니다',        fallback:'#1E56C4', bg:'#EEF3FC' },
+    { id:'rvToday', label:'기준일',            tail:' 입니다',        fallback:'#1E56C4', bg:'#EEF3FC' },
     { id:'rv90',    label:'90일초과 재서비스', tail:' 부터 입니다.', fallback:'#B54F28', bg:'#FBEFE9' },
     { id:'rv60',    label:'60일초과 재서비스', tail:' 부터 입니다.', fallback:'#C4841D', bg:'#FDF5E6' },
     { id:'rv14',    label:'14일초과 재서비스', tail:' 부터 입니다.', fallback:'#2563EB', bg:'#EAF1FE' }
@@ -560,7 +563,7 @@
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    /* 헤더 — 왼쪽 제목 · 오른쪽 '금일 기준 자동' */
+    /* 헤더 — 왼쪽 제목 · 오른쪽 '발송일 기준 자동' */
     ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'left';
     ctx.font = '800 15px ' + CVF;
@@ -569,7 +572,7 @@
     ctx.textAlign = 'right';
     ctx.font = '600 11.5px ' + CVF;
     ctx.fillStyle = '#8A97AB';
-    ctx.fillText('금일 기준 자동', W - PAD, PAD + 16);
+    ctx.fillText('발송일 기준 자동', W - PAD, PAD + 16);
     ctx.textAlign = 'left';
     ctx.strokeStyle = '#E7EEF8';
     ctx.lineWidth = 1;
@@ -1273,6 +1276,7 @@
   window.SANGTEOL_SCHED = {
     change: SCHED_CHANGE,
     isChangedSend: isChangedSend,
+    resvBase: function(){ return keyOf(resvBase()); },
     plan: function(k){
       const p = plan(k);
       return { comp: keyOf(p.comp), base: keyOf(p.base), send: keyOf(p.send), changed: !!p.changed, pushed: !!p.pushed, hols: p.hols.slice() };

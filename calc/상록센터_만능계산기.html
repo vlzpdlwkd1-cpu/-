@@ -4134,6 +4134,16 @@
   .rprf-lab{font-size:11px;font-weight:800;color:var(--ink-dim);letter-spacing:-.02em}
   .rprf-lab em{font-style:normal;font-weight:700;color:var(--ink-faint)}
   .rprf-note{margin:0;font-size:9.5px;font-weight:600;color:var(--ink-faint);line-height:1.4}
+  /* v2.2.102 — [모델명 빼기]/[모델명 넣기] · 자유 제보(모델명 없음) 결 */
+  .rprf-off{margin-left:auto;flex:none;height:19px;padding:0 7px;border-radius:6px;cursor:pointer;font:inherit;
+    font-size:9.5px;font-weight:900;letter-spacing:-.02em;color:var(--accent);border:1px solid var(--accent-line);background:#fff}
+  .rprf-off:hover{background:var(--accent-soft)}
+  .rpr-flag.free .rprf-auto{background:linear-gradient(180deg,#FFFDF8,#FFF5E3);border-color:#F0D9A4}
+  .rpr-flag.free .rprf-auto-h{color:#9A6B12}
+  .rpr-flag.free .rprf-c{display:none}
+  .rpr-flag.free .rprf-off{color:#9A6B12;border-color:#EBD29A;background:#fff}
+  .rpr-flag.free .rprf-off:hover{background:#FFF3D8}
+  .rprf-off[hidden]{display:none!important}
   .rpr-flag .rpr-in:focus,.rpr-flag .rpr-ta:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(30,86,196,.12)}
   .rpr-flag .rpr-msg:empty{display:none}
   /* v22101 — 슬림바(HUD) 패널 창(높이 420px)에서도 🚩 단가 제보 창의 [제보 보내기]까지 스크롤 없이 보이게 */
@@ -7288,6 +7298,12 @@ body.hud-on.hud-open .huddrop{
 /* v22101 — 슬림바 예상수리비 패널의 [🚩 제보] (02 예상수리비 깃발과 같은 결) */
 .huddrop .hd-b.hd-flagb{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
 .huddrop .hd-b.hd-flagb:hover{background:#E3EEFF}
+/* v2.2.102 — 슬림바 모든 패널 머리줄의 [🚩 제보] (모델명 없이 자유 제보) · 패널 자체에 제보 단추가 있으면 숨김 */
+.huddrop .hd-flagfree{flex:none;height:19px;padding:0 7px;border-radius:6px;cursor:pointer;font:inherit;
+  font-size:10px;font-weight:900;letter-spacing:-.02em;color:var(--accent);border:1px solid var(--accent-line);
+  background:var(--accent-soft);display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.huddrop .hd-flagfree:hover{background:#E3EEFF}
+.huddrop.hd-ownflag .hd-flagfree{display:none}
 .huddrop .hd-more{margin-left:auto;font-size:9.8px;font-weight:800;color:var(--ink-dim);
   background:transparent;border:0;cursor:pointer;padding:0 2px}
 .huddrop .hd-more:hover{color:var(--accent)}
@@ -12253,7 +12269,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v22101';
+  var VER = 'v22102';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -12485,6 +12501,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <div class="hd-head">
       <span class="hd-name" id="hdName">결과</span>
       <span class="hd-tools">
+        <button class="hd-flagfree" type="button" id="hdFlagFree" aria-label="제보 — 모델명 없이도 보낼 수 있어요" title="제보 — 모델명 없이 오타 · 기능 제안 · 새 모델 요청 · 일반 메모" data-tip="제보 (모델명 없이도)" data-tip-align="end"><span aria-hidden="true">🚩</span> 제보</button>
         <button class="hd-x" type="button" id="hdClose" aria-label="결과 닫기 (Esc)" data-tip="결과 닫기 (Esc)" data-tip-align="end"><span aria-hidden="true">✕</span></button>
       </span>
     </div>
@@ -13361,14 +13378,14 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         </section>
 
         <section class="panel" id="resvPanel">
-          <div class="phead"><span class="no">02</span><h2>재서비스 90일 內 기간</h2><span class="side">금일 기준 자동</span><button class="rv-copy" type="button" id="rvCopyAll" aria-label="재서비스 기간 4행 전체 복사">전체 복사</button></div>
+          <div class="phead"><span class="no">02</span><h2>재서비스 90일 內 기간</h2><span class="side">발송일 기준 자동</span><button class="rv-copy" type="button" id="rvCopyAll" aria-label="재서비스 기간 4행 전체 복사">전체 복사</button></div>
           <div class="rvt" role="table" aria-label="재서비스 90일 이내 기간">
-            <button class="rvr now" type="button" data-copy="rvToday" role="row"><span class="rvk" role="cell">금일</span><span class="rvv" role="cell"><b id="rvToday">-</b> 입니다</span></button>
+            <button class="rvr now" type="button" data-copy="rvToday" role="row"><span class="rvk" role="cell">기준일</span><span class="rvv" role="cell"><b id="rvToday">-</b> 입니다</span></button>
             <button class="rvr d90" type="button" data-copy="rv90" role="row"><span class="rvk" role="cell">90일초과 재서비스</span><span class="rvv" role="cell"><b id="rv90">-</b> 부터 입니다.</span></button>
             <button class="rvr d60" type="button" data-copy="rv60" role="row"><span class="rvk" role="cell">60일초과 재서비스</span><span class="rvv" role="cell"><b id="rv60">-</b> 부터 입니다.</span></button>
             <button class="rvr d14" type="button" data-copy="rv14" role="row"><span class="rvk" role="cell">14일초과 재서비스</span><span class="rvv" role="cell"><b id="rv14">-</b> 부터 입니다.</span></button>
           </div>
-          <div class="rvnote">금일에서 91·61·15일 전 날짜 · 날짜를 누르면 복사됩니다. <b>전체 복사</b>는 엑셀 서식(색상 유지)으로 복사됩니다.</div>
+          <div class="rvnote">기준일(발송일)에서 91·61·15일 전 날짜 · 발송 예정일을 바꾸면 기준일도 함께 바뀝니다. 날짜를 누르면 복사됩니다. <b>전체 복사</b>는 엑셀 서식(색상 유지)으로 복사됩니다.</div>
         </section>
 
         <section class="panel">
@@ -16238,7 +16255,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v22101</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v22102</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -16352,26 +16369,28 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 <!-- v2294 — 🚩 단가 제보 깃발: 02 예상수리비 부품 카드의 [🚩 제보]를 누르면 지금 화면(모델·부품·지금 단가)을
      그대로 채운 초간단 단가 제보 창. 유형은 '단가 오류 제보' 고정이고, 서버 전송은 일반 제보(#rpRepModal)와
-     같은 action=reportprice 경로(js/repair.js repPost)를 그대로 씁니다. 일반 [✍️ 제보하기] 창은 그대로입니다. -->
+     같은 action=reportprice 경로(js/repair.js repPost)를 그대로 씁니다. 일반 [✍️ 제보하기] 창은 그대로입니다.
+     v2.2.102 — [모델명 빼기] 로 모델명 없이 자유 제보(오타·기능 제안·새 모델 요청·일반 메모)로 바꿀 수 있고,
+     슬림바 어느 패널의 머리줄 [🚩 제보]는 처음부터 모델명 없는 자유 제보로 이 창을 엽니다. -->
 <div class="rpr rpr-flag" id="rpFlagModal" hidden role="dialog" aria-modal="true" aria-labelledby="rpFlagTitle">
   <div class="rpr-box rprf-box">
     <div class="rpr-head">
-      <h3 id="rpFlagTitle"><span aria-hidden="true">🚩</span> 단가 제보</h3>
+      <h3 id="rpFlagTitle"><span aria-hidden="true">🚩</span> <span id="rpFlagTitleTx">단가 제보</span></h3>
       <button class="rpr-x" type="button" id="rpFlagClose" aria-label="단가 제보 창 닫기">닫기</button>
     </div>
-    <p class="rpr-sub">깃발을 누르면 지금 화면 그대로 채워져요. 바뀐 금액(선택)과 한 줄 메모만 적으면 끝!</p>
-    <div class="rprf-auto" role="group" aria-label="자동으로 채워진 값">
-      <div class="rprf-auto-h"><span class="rprf-c" aria-hidden="true">✓</span> 자동 입력됨 <em>· 지금 화면 그대로</em></div>
-      <div class="rprf-row"><span class="rprf-l">모델</span><b id="rpFlagModel">–</b></div>
-      <div class="rprf-row"><span class="rprf-l">부품</span><b id="rpFlagPart">–</b></div>
-      <div class="rprf-row"><span class="rprf-l">지금 단가</span><b class="rprf-price" id="rpFlagShown">–</b></div>
+    <p class="rpr-sub" id="rpFlagSub">깃발을 누르면 지금 화면 그대로 채워져요. 바뀐 금액(선택)과 한 줄 메모만 적으면 끝!</p>
+    <div class="rprf-auto" id="rpFlagAuto" role="group" aria-label="자동으로 채워진 값">
+      <div class="rprf-auto-h"><span class="rprf-c" aria-hidden="true">✓</span> <span id="rpFlagAutoH">자동 입력됨</span> <em id="rpFlagAutoEm">· 지금 화면 그대로</em><button class="rprf-off" type="button" id="rpFlagFreeToggle" aria-pressed="false" title="모델명을 빼고 일반 제보로 보내기">모델명 빼기</button></div>
+      <div class="rprf-row" id="rpFlagRowModel"><span class="rprf-l">모델</span><b id="rpFlagModel">–</b></div>
+      <div class="rprf-row" id="rpFlagRowPart"><span class="rprf-l">부품</span><b id="rpFlagPart">–</b></div>
+      <div class="rprf-row" id="rpFlagRowShown"><span class="rprf-l">지금 단가</span><b class="rprf-price" id="rpFlagShown">–</b></div>
     </div>
-    <label class="rprf-lab" for="rpFlagAmount">바뀐 금액 <em>(선택)</em></label>
-    <div class="rpr-amt"><input class="rpr-in" id="rpFlagAmount" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="모르면 비워두세요 · 예: 350000"><span>원</span></div>
-    <label class="rprf-lab" for="rpFlagMemo">한 줄 메모</label>
+    <label class="rprf-lab" for="rpFlagAmount" id="rpFlagAmtLab">바뀐 금액 <em>(선택)</em></label>
+    <div class="rpr-amt" id="rpFlagAmtRow"><input class="rpr-in" id="rpFlagAmount" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="모르면 비워두세요 · 예: 350000"><span>원</span></div>
+    <label class="rprf-lab" for="rpFlagMemo" id="rpFlagMemoLab">한 줄 메모</label>
     <textarea class="rpr-ta" id="rpFlagMemo" rows="3" maxlength="1000" placeholder="예: 오늘 반납가 35만 원으로 바뀌었어요"></textarea>
     <div class="rpr-msg" id="rpFlagMsg" role="status" aria-live="polite"></div>
-    <p class="rprf-note">※ 모델·부품·지금 단가는 자동으로 함께 전달됩니다.</p>
+    <p class="rprf-note" id="rpFlagNote">※ 모델·부품·지금 단가는 자동으로 함께 전달됩니다.</p>
     <div class="rpr-foot">
       <button class="rpr-cancel" type="button" id="rpFlagCancel">취소</button>
       <button class="rpr-send" type="button" id="rpFlagSend"><span aria-hidden="true">🚩</span> 제보 보내기</button>
@@ -16484,7 +16503,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v22101';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v22102';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -16495,12 +16514,14 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.101 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.102 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🔋 <b>갤럭시 S23 Ultra(SM-S918N) 배터리</b> 단가를 79,000원 → <b>81,000원</b>으로 올렸습니다 · 최근 단가 변동 내역에도 1건 추가(다른 부품·다른 기종 값은 그대로)',
-    '🚩 <b>슬림바에서도 제보</b> — 바 아래 예상수리비 패널(그리고 ⚡ 퀵뷰 패널) 아래에 <b>[🚩 제보]</b> 버튼을 늘렸습니다. 누르면 지금 보고 있는 기종·부품·금액이 그대로 채워진 단가 제보 창이 열립니다',
-    '🏷️ 웹 v2.2.101(v22101) · 런처 v139 · 서버 v17 그대로 — 단가표 128종 · 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
+    '🗑️ <b>10 실전 꿀팁 삭제 즉시 반영</b> — [삭제 확인]을 누르는 순간 화면에서 바로 사라집니다. 서버 응답을 기다리지 않고 먼저 지우고, 실패하면 원래 자리 그대로 되살립니다',
+    '🚩 <b>제보는 모델명 없이도</b> — 🚩 단가 제보 창의 <b>[모델명 빼기]</b>로 모델명 없이 오타·기능 제안·새 모델 요청·일반 메모를 보낼 수 있고, 슬림바 모든 패널 머리줄의 <b>[🚩 제보]</b>로 어디서든 자유 제보 창이 열립니다(기존 기종·부품 단가 제보는 그대로)',
+    '🔄 <b>03 발송 스케줄 재서비스 90일</b> — 발송 예정일 계산기의 [오늘]·[내일]이나 기준일을 바꾸면, 아래 재서비스 90일 기준일과 90/60/14일 날짜도 같은 날짜 기준으로 바로 바뀝니다',
+    '🔐 <b>초대코드 재확인 안전화</b> — 서버가 잠시 바쁘거나 일시적 오류일 때는 인증을 풀지 않습니다. 회수·다른 기기 사용·5회 실패 잠금일 때만 잠급니다',
+    '🏷️ 웹 v2.2.102(v22102) · 런처 v139 · 서버 v17 그대로 — 단가표 128종 · 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
   ];
 
   (function fillNew(){
@@ -21526,6 +21547,8 @@ var qrcode = function() {
   var dropName = document.getElementById('hdName');
   var dropBody = document.getElementById('hdBody');
   var btnDropClose = document.getElementById('hdClose');
+  /* v2.2.102 — 슬림바 모든 패널 머리줄의 [🚩 제보](모델명 없이 자유 제보) */
+  var btnFlagFree = document.getElementById('hdFlagFree');
   var CP_RATES = [15, 20, 25, 30, 35];      /* 02 예상수리비와 같은 삼케플 자기부담 비율 */
   var CP_MIN = 30000;                       /* 사내 전산 규정 — 3만 원 미만은 삼케플 불가 */
 
@@ -21546,6 +21569,9 @@ var qrcode = function() {
   var H_DROP_PANE = 460;
   /* v2254 — 🧮 계산기(320) · 🅿 주차(360) 인라인 패널 */
   var H_DROP_CALC = 320, H_DROP_PARK = 360;
+  /* v2.2.102 — 슬림바에서 연 자유 제보 창(#rpFlagModal)이 다 들어가는 최소 높이 */
+  var H_FLAG = 420;
+  var flagGrew = false;
   var CFG = readCfg();
   /* v2237 — 사용자가 마지막으로 맞춰 둔 슬림바 안쪽 폭(CSS px). 설정값(CFG.width)과 따로 기억합니다.
      · 창 폭이 바뀌면(런처가 줄이거나 사용자가 맞추면) resize 에서 잼니다.
@@ -23429,6 +23455,8 @@ var qrcode = function() {
     if(!rows.length) return false;
     var sameModel = (dropCode === q.model);
     dropKind = 'repair'; dropCode = q.model; dropCap = q.cap || '';
+    /* v2.2.102 — 예상수리비 패널은 자기 [🚩 제보]가 있으므로 머리줄 자유 제보 단추는 숨김 */
+    try{ if(drop) drop.classList.add('hd-ownflag'); }catch(e){}
     /* v2275 — 기종이 바뀌면 선택 초기화 · 같은 기종이면 고른 부품(행 id) 유지(용량 칩을 바꿔도 유지) */
     if(!sameModel) dropSel = [];
     var ids = [], i, r;
@@ -23616,6 +23644,9 @@ var qrcode = function() {
     dropKind = kind || dropKind;
     /* v2298 — 통합검색 패널을 벗어나면(퀵뷰·주차·계산기…) 그 안 주차 카드의 타이머를 멈춥니다 */
     if(dropKind !== 'search' && hdPark) hdParkStop();
+    /* v2.2.102 — 머리줄 [🚩 제보](모델명 없이)는 패널 자체에 제보 단추가 없는 패널에서만 보입니다
+       (예상수리비 패널 · 부품이 있는 퀵뷰 패널은 자기 [🚩 제보]가 있으므로 숨김) */
+    if(dropKind !== 'repair' && dropKind !== 'qv'){ try{ drop.classList.remove('hd-ownflag'); }catch(e){} }
     if(dropKind === 'repair') dropH = repairDropH();
     else if(dropKind === 'usim') dropH = H_DROP_USIM;
     else if(dropKind === 'calc') dropH = H_DROP_CALC;      /* v2254 — 🧮 계산기 320px */
@@ -23758,6 +23789,7 @@ var qrcode = function() {
     if(!list.length){
       if(dropName) dropName.innerHTML = '<b>현장 퀵 뷰</b>';
       if(dropBody) dropBody.innerHTML = '<div class="hd-empty">단가표를 아직 읽지 못했습니다 — 02 예상수리비를 한 번 열고 다시 눌러 주세요.</div>';
+      try{ if(drop) drop.classList.remove('hd-ownflag'); }catch(e){}
       return true;
     }
     if(!qvModel || !modelBy(qvModel)){
@@ -23828,6 +23860,8 @@ var qrcode = function() {
       h += '<div class="hd-empty">기종을 검색해 고르면 액정 · 후면 · 배터리 · 메인보드 수리비가 바로 나옵니다.</div>';
     }
     if(dropBody) dropBody.innerHTML = h;
+    /* v2.2.102 — 퀵뷰에 부품 줄이 있으면 자기 [🚩 제보]가 있으니 머리줄 자유 제보는 숨김(없으면 보임) */
+    try{ if(drop) drop.classList.toggle('hd-ownflag', !!(q && rows.length)); }catch(e){}
     wirePaneInputs();
     return true;
   }
@@ -24617,8 +24651,25 @@ var qrcode = function() {
     if(!ok) toast('이 부품은 지금 금액이 없어 제보 창을 열 수 없습니다');
   }
 
+  /* v2.2.102 — 슬림바 어느 패널에서든 [🚩 제보]: 모델을 고르지 않았어도(일반 검색·메모·계산기·주차·유심)
+     모델명 없이 자유 제보 창(repair.js __priceReport.free)을 열어 memo 한 줄이면 보낼 수 있게 합니다. */
+  function openFreeFlag(){
+    var rep = window.__priceReport;
+    if(!(rep && rep.free)){ toast('잠시 뒤 다시 눌러 주세요'); return; }
+    if(!rep.free()){ toast('제보 창을 열지 못했습니다'); return; }
+    /* 비네이티브 슬림바에서 짧은 패널(계산기 320·주차 360·유심 220)도 제보 창이 다 보이게 잠시 420px */
+    if(!nativeOn && dropOn && dropH < H_FLAG){ flagGrew = true; askLauncher('hud', H_FLAG); }
+  }
+  /* 제보 창이 닫히면(repair.js repFlagClose) 잠시 키운 패널 높이를 원래대로 */
+  window.__hudFlagClosed = function(){
+    if(!flagGrew) return;
+    flagGrew = false;
+    if(!nativeOn && dropOn) askLauncher('hud', dropH);
+  };
+
   if(drop){
     if(btnDropClose) btnDropClose.addEventListener('click', function(e){ e.preventDefault(); closeDrop(); });
+    if(btnFlagFree) btnFlagFree.addEventListener('click', function(e){ e.preventDefault(); openFreeFlag(); });
     if(dropBody) dropBody.addEventListener('click', function(e){
       var t = e.target;
       var b = (t && t.closest) ? t.closest('button') : null;
@@ -29890,14 +29941,17 @@ var qrcode = function() {
     elRevTags.innerHTML = tags;
   }
 
-  /* ── 재서비스 90일 內 기간 (기준일 = 금일 고정) ── */
+  /* ── 재서비스 90일 內 기간 (기준일 = 발송 기준일(sendKey)과 자동 동기화 — v2.2.102) ──
+     · 발송 예정일 계산기의 [오늘]·[내일]·[−1일]·[+1일] 또는 기준일 입력을 바꿔도
+       아래 재서비스 90일 기준일·결과 날짜가 같은 날짜 기준으로 즉시 다시 계산됩니다. */
   const elRvToday = document.getElementById('rvToday');
   const elRv90 = document.getElementById('rv90');
   const elRv60 = document.getElementById('rv60');
   const elRv14 = document.getElementById('rv14');
+  function resvBase(){ return sendKey ? parseKey(sendKey) : TODAY; }
   function renderResv(){
-    const base = TODAY;
-    elRvToday.textContent = keyOf(TODAY);
+    const base = resvBase();
+    elRvToday.textContent = keyOf(base);
     elRv90.textContent = keyOf(addDays(base, -91));
     elRv60.textContent = keyOf(addDays(base, -61));
     elRv14.textContent = keyOf(addDays(base, -15));
@@ -30206,7 +30260,7 @@ var qrcode = function() {
 
   /* ── 4행 표 데이터 (화면에 실제로 칠해진 색을 읽어 씁니다) ── */
   const RV_ROWS = [
-    { id:'rvToday', label:'금일',              tail:' 입니다',        fallback:'#1E56C4', bg:'#EEF3FC' },
+    { id:'rvToday', label:'기준일',            tail:' 입니다',        fallback:'#1E56C4', bg:'#EEF3FC' },
     { id:'rv90',    label:'90일초과 재서비스', tail:' 부터 입니다.', fallback:'#B54F28', bg:'#FBEFE9' },
     { id:'rv60',    label:'60일초과 재서비스', tail:' 부터 입니다.', fallback:'#C4841D', bg:'#FDF5E6' },
     { id:'rv14',    label:'14일초과 재서비스', tail:' 부터 입니다.', fallback:'#2563EB', bg:'#EAF1FE' }
@@ -30254,7 +30308,7 @@ var qrcode = function() {
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    /* 헤더 — 왼쪽 제목 · 오른쪽 '금일 기준 자동' */
+    /* 헤더 — 왼쪽 제목 · 오른쪽 '발송일 기준 자동' */
     ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'left';
     ctx.font = '800 15px ' + CVF;
@@ -30263,7 +30317,7 @@ var qrcode = function() {
     ctx.textAlign = 'right';
     ctx.font = '600 11.5px ' + CVF;
     ctx.fillStyle = '#8A97AB';
-    ctx.fillText('금일 기준 자동', W - PAD, PAD + 16);
+    ctx.fillText('발송일 기준 자동', W - PAD, PAD + 16);
     ctx.textAlign = 'left';
     ctx.strokeStyle = '#E7EEF8';
     ctx.lineWidth = 1;
@@ -30967,6 +31021,7 @@ var qrcode = function() {
   window.SANGTEOL_SCHED = {
     change: SCHED_CHANGE,
     isChangedSend: isChangedSend,
+    resvBase: function(){ return keyOf(resvBase()); },
     plan: function(k){
       const p = plan(k);
       return { comp: keyOf(p.comp), base: keyOf(p.base), send: keyOf(p.send), changed: !!p.changed, pushed: !!p.pushed, hols: p.hols.slice() };
@@ -32427,6 +32482,10 @@ window.Protected = (function(){
         try{ if(window.Protected) window.Protected.refresh(); }catch(e){}
         return;
       }
+      /* v2.2.102 — 일시적 서버 응답(busy · throttle · codes_corrupt · error 등)으로는 로그아웃하지 않습니다.
+         오프라인(err)과 마찬가지로 이 기기의 기존 인증을 그대로 유지합니다.
+         회수·다른 기기 사용(invalid · already_used) · 5회 실패 잠금(locked)일 때만 잠급니다. */
+      if(res.reason !== 'invalid' && res.reason !== 'already_used' && res.reason !== 'locked') return;
       input.value = saved;                 // 회수됐거나 다른 기기에서 쓰였으면 즉시 잠급니다
       lock(reasonText(res.reason));
       if(res.reason === 'locked'){
@@ -32466,7 +32525,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v22101';
+  var PING_VER = 'v22102';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -34170,6 +34229,30 @@ window.VisitPing = (function(){
   /* v22101 — 슬림바(HUD)에서 연 제보는 02 화면 상태(model·capKey·doReturn) 대신 이 값을 씁니다.
      null 이면 02 예상수리비 [🚩 제보] 그대로(model·priceOf(key) 사용). */
   var flagCtx = null;
+  /* v2.2.102 — 모델명 없이도 자유 제보(오타·기능 제안·새 모델 요청·일반 메모).
+     · flagFree=true 이면 모델·부품·지금 단가 없이 메모(내용)만으로 보냅니다.
+     · flagAuto 는 [모델명 빼기] ↔ [모델명 넣기] 로 되돌릴 자동 채움 값(모델 문맥이 있을 때만). */
+  var flagFree = false;
+  var flagAuto = null;
+  var flagTitleTx = document.getElementById('rpFlagTitleTx');
+  var flagSubEl = document.getElementById('rpFlagSub');
+  var flagAutoEl = document.getElementById('rpFlagAuto');
+  var flagAutoH = document.getElementById('rpFlagAutoH');
+  var flagAutoEm = document.getElementById('rpFlagAutoEm');
+  var flagRowModel = document.getElementById('rpFlagRowModel');
+  var flagRowPart = document.getElementById('rpFlagRowPart');
+  var flagRowShown = document.getElementById('rpFlagRowShown');
+  var flagFreeToggle = document.getElementById('rpFlagFreeToggle');
+  var flagAmtLab = document.getElementById('rpFlagAmtLab');
+  var flagAmtRow = document.getElementById('rpFlagAmtRow');
+  var flagMemoLab = document.getElementById('rpFlagMemoLab');
+  var flagNote = document.getElementById('rpFlagNote');
+  var FLAG_SUB_N = '깃발을 누르면 지금 화면 그대로 채워져요. 바뀐 금액(선택)과 한 줄 메모만 적으면 끝!';
+  var FLAG_SUB_F = '모델명 없이도 보낼 수 있어요. 오타·기능 제안·새 모델 요청·일반 메모를 자유롭게 적어 주세요.';
+  var FLAG_PH_N = '예: 오늘 반납가 35만 원으로 바뀌었어요';
+  var FLAG_PH_F = '예: 04 유용한 정보에 eSIM 절차가 빠져 있어요 · 유심 각인 오타 등';
+  var FLAG_NOTE_N = '※ 모델·부품·지금 단가는 자동으로 함께 전달됩니다.';
+  var FLAG_NOTE_F = '※ 모델명 없이 일반 제보로 접수됩니다 — 오타·기능 제안·새 모델 요청 모두 좋아요.';
   function flagSetMsg(text, bad){
     if(!flagMsgEl) return;
     flagMsgEl.textContent = text || '';
@@ -34242,12 +34325,49 @@ window.VisitPing = (function(){
     if(key === 'sub' && hasPair(m.sub)) return (doRet ? '반납가 ' : '미반납가 ') + won(p) + '원';
     return won(p) + '원';
   }
-  function flagFill(modelTxt, partTxt, shownTxt){
-    if(flagModelEl) flagModelEl.textContent = modelTxt;
-    if(flagPartEl) flagPartEl.textContent = partTxt;
-    if(flagShownEl) flagShownEl.textContent = shownTxt;
+  /* v2.2.102 — 자유 제보(모델명 없음) ↔ 단가 제보(자동 채움) 화면 전환 */
+  function flagSyncFree(){
+    if(!flagModal) return;
+    flagModal.classList.toggle('free', flagFree);
+    if(flagTitleTx) flagTitleTx.textContent = flagFree ? '일반 제보' : '단가 제보';
+    if(flagSubEl) flagSubEl.textContent = flagFree ? FLAG_SUB_F : FLAG_SUB_N;
+    if(flagAutoEl){
+      flagAutoEl.classList.toggle('free', flagFree);
+      flagAutoEl.setAttribute('aria-label', flagFree ? '모델명 없이 자유 제보' : '자동으로 채워진 값');
+    }
+    if(flagAutoH) flagAutoH.textContent = flagFree ? '모델명 없이 자유 제보' : '자동 입력됨';
+    if(flagAutoEm) flagAutoEm.textContent = flagFree ? '· 메모 한 줄이면 접수' : '· 지금 화면 그대로';
+    if(flagRowModel) flagRowModel.hidden = flagFree;
+    if(flagRowPart) flagRowPart.hidden = flagFree;
+    if(flagRowShown) flagRowShown.hidden = flagFree;
+    if(flagFreeToggle){
+      flagFreeToggle.hidden = !flagAuto;
+      flagFreeToggle.textContent = flagFree ? '모델명 넣기' : '모델명 빼기';
+      flagFreeToggle.setAttribute('aria-pressed', flagFree ? 'true' : 'false');
+      flagFreeToggle.title = flagFree ? '보던 기종·부품 단가 제보로 돌아가기' : '모델명을 빼고 일반 제보로 보내기';
+    }
+    if(flagAmtLab) flagAmtLab.hidden = flagFree;
+    if(flagAmtRow) flagAmtRow.hidden = flagFree;
+    if(flagMemoLab) flagMemoLab.textContent = flagFree ? '제보 내용' : '한 줄 메모';
+    if(flagMemoEl) flagMemoEl.setAttribute('placeholder', flagFree ? FLAG_PH_F : FLAG_PH_N);
+    if(flagNote) flagNote.textContent = flagFree ? FLAG_NOTE_F : FLAG_NOTE_N;
+    if(!flagFree && flagAuto){
+      if(flagModelEl) flagModelEl.textContent = flagAuto.model;
+      if(flagPartEl) flagPartEl.textContent = flagAuto.part;
+      if(flagShownEl) flagShownEl.textContent = flagAuto.shown;
+    }
+  }
+  function flagFill(auto, freeMode){
+    flagAuto = auto || null;
+    flagFree = !!freeMode || !flagAuto;
+    if(flagAuto && !flagFree){
+      if(flagModelEl) flagModelEl.textContent = flagAuto.model;
+      if(flagPartEl) flagPartEl.textContent = flagAuto.part;
+      if(flagShownEl) flagShownEl.textContent = flagAuto.shown;
+    }
     if(flagAmountEl) flagAmountEl.value = '';
     if(flagMemoEl) flagMemoEl.value = '';
+    flagSyncFree();
     flagSetMsg('');
     if(flagSendEl) flagSendEl.disabled = false;
     flagModal.hidden = false;
@@ -34259,7 +34379,7 @@ window.VisitPing = (function(){
     var p = priceOf(key) || 0;
     if(!(p > 0)) return;
     flagKey = key;
-    flagFill(model.model + ' · ' + model.name, flagNameOf(key), flagShownText(key));
+    flagFill({ model: model.model + ' · ' + model.name, part: flagNameOf(key), shown: flagShownText(key) }, false);
   }
   /* v22101 — 슬림바(HUD) 예상수리비 패널의 [🚩 제보]가 부르는 창: 그 패널에서 보고 있는 기종·부품·
      금액을 그대로 채워 엽니다(02 화면의 model·picked·capKey·doReturn 은 건드리지 않습니다).
@@ -34276,24 +34396,47 @@ window.VisitPing = (function(){
     if(!(p > 0)) return false;
     flagCtx = { model: m.model, partKey: key, part: flagLabelFor(m, key, cap, doRet), shown: p, cap: cap, ret: doRet };
     flagKey = key;
-    flagFill(m.model + ' · ' + m.name, flagNameFor(m, key, cap), flagShownFor(m, key, doRet, p));
+    flagFill({ model: m.model + ' · ' + m.name, part: flagNameFor(m, key, cap), shown: flagShownFor(m, key, doRet, p) }, false);
     return true;
   }
-  function repFlagClose(){ if(flagModal) flagModal.hidden = true; }
+  /* v2.2.102 — 모델명 없이 여는 자유 제보 창(슬림바 일반 검색·메모·계산기 등 모든 패널의 머리줄 [🚩 제보]) */
+  function repFlagOpenFree(){
+    if(!flagModal) return false;
+    flagCtx = null;
+    flagKey = '';
+    flagFill(null, true);
+    return true;
+  }
+  function repFlagClose(){
+    if(flagModal) flagModal.hidden = true;
+    try{ if(typeof window.__hudFlagClosed === 'function') window.__hudFlagClosed(); }catch(e){}
+  }
   function repFlagSend(){
     var ext = flagCtx;
-    var key = ext ? ext.partKey : flagKey;
-    var price = ext ? ext.shown : ((model && key) ? (priceOf(key) || 0) : 0);
-    if((!ext && !model) || !key || !(price > 0)){ flagSetMsg('부품을 찾지 못했습니다 · 창을 닫고 다시 시도해 주세요', true); return; }
     var amount = String((flagAmountEl && flagAmountEl.value) || '').replace(/[^0-9]/g, '');
     var memo = String((flagMemoEl && flagMemoEl.value) || '').trim().slice(0, 1000);
-    if(!amount && !memo){ flagSetMsg('바뀐 금액이나 한 줄 메모 중 하나는 적어 주세요', true); return; }
     var api = window.INVITE_API || '';
     var code = '', dev = '';
     try{
       code = localStorage.getItem(window.INVITE_CODE_KEY || 'sangrokInviteCode') || '';
       dev = localStorage.getItem(window.INVITE_DEVICE_KEY || 'sangrokDeviceId') || '';
     }catch(e){}
+    /* v2.2.102 — 모델명 없이 자유 제보: 메모(내용)만 있으면 보냅니다.
+       서버 v17 reportprice 는 model 이 비면 no_model 로 거절하므로, 일반 제보창(repSend)과 같은
+       '자유제보' · '부품 미선택' 형식으로 보냅니다(서버는 category 를 무시 — 'free' 로 표시해 둡니다). */
+    if(flagFree){
+      if(!memo){ flagSetMsg('제보할 내용을 한 줄 이상 적어 주세요', true); return; }
+      if(!api || !code || !dev){ flagSetMsg('초대코드 인증 후 보낼 수 있습니다', true); return; }
+      var freePayload = { action: 'reportprice', code: code, deviceId: dev, model: '자유제보',
+                          part: '부품 미선택', partKey: '', shown: 0, amount: 0,
+                          memo: memo, category: 'free', ver: repVer() };
+      repPost(freePayload, flagSendEl, flagSetMsg, repFlagClose);
+      return;
+    }
+    var key = ext ? ext.partKey : flagKey;
+    var price = ext ? ext.shown : ((model && key) ? (priceOf(key) || 0) : 0);
+    if((!ext && !model) || !key || !(price > 0)){ flagSetMsg('부품을 찾지 못했습니다 · 창을 닫고 다시 시도해 주세요', true); return; }
+    if(!amount && !memo){ flagSetMsg('바뀐 금액이나 한 줄 메모 중 하나는 적어 주세요', true); return; }
     if(!api || !code || !dev){ flagSetMsg('초대코드 인증 후 보낼 수 있습니다', true); return; }
     if(ext){
       /* v22101 — 슬림바에서 연 제보도 같은 본문 모양(action=reportprice · 유형 '단가 오류 제보' 고정) */
@@ -34316,6 +34459,14 @@ window.VisitPing = (function(){
     if(flagCloseEl) flagCloseEl.addEventListener('click', repFlagClose);
     if(flagCancelEl) flagCancelEl.addEventListener('click', repFlagClose);
     if(flagSendEl) flagSendEl.addEventListener('click', repFlagSend);
+    /* v2.2.102 — [모델명 빼기] ↔ [모델명 넣기]: 모델명 없이 일반 제보로 전환 */
+    if(flagFreeToggle) flagFreeToggle.addEventListener('click', function(){
+      if(!flagAuto) return;
+      flagFree = !flagFree;
+      flagSyncFree();
+      flagSetMsg('');
+      if(flagFree && flagMemoEl){ try{ flagMemoEl.focus(); }catch(e){} }
+    });
     flagModal.addEventListener('click', function(e){ if(e.target === flagModal) repFlagClose(); });
     document.addEventListener('keydown', function(e){
       if(!flagModal.hidden && (e.key === 'Escape' || e.key === 'Esc')){ e.preventDefault(); repFlagClose(); }
@@ -34343,7 +34494,14 @@ window.VisitPing = (function(){
     open: repOpen, close: repClose, send: repSend,
     /* v22101 — 슬림바(HUD) [🚩 제보]: 기종 코드·부품 key·{ret, cap} 로 같은 🚩 제보 창을 엽니다 */
     flag: repFlagOpenFor,
-    flagState: function(){ return flagCtx ? { model: flagCtx.model, key: flagCtx.partKey, part: flagCtx.part, shown: flagCtx.shown, cap: flagCtx.cap, ret: flagCtx.ret, open: !!(flagModal && !flagModal.hidden) } : (flagKey ? { model: model && model.model, key: flagKey, open: !!(flagModal && !flagModal.hidden), screen: true } : null); },
+    /* v2.2.102 — 모델명 없이 여는 자유 제보 창(슬림바 모든 패널 머리줄 [🚩 제보]) */
+    free: repFlagOpenFree,
+    flagState: function(){
+      var open = !!(flagModal && !flagModal.hidden);
+      if(flagCtx) return { model: flagCtx.model, key: flagCtx.partKey, part: flagCtx.part, shown: flagCtx.shown, cap: flagCtx.cap, ret: flagCtx.ret, open: open, free: flagFree };
+      if(flagKey) return { model: model && model.model, key: flagKey, open: open, screen: true, free: flagFree };
+      return { model: '', key: '', part: '', shown: 0, open: open, free: flagFree };
+    },
     type: function(t){ repSetType(t); },
     state: function(){ return { type: repType, model: model && model.model, part: repCurrent(), last: lastPartKey }; }
   };
@@ -45160,7 +45318,9 @@ window.VisitPing = (function(){
 </script>
 <!-- v2.2.95 — 10 실전 꿀팁 (서버 v17 tips* · Ctrl+K 는 이 탭에서 꿀팁 검색창으로) -->
 <script>
-/* ══════════════ 10 실전 꿀팁 (v2.2.97 · 서버 버전 17) ══════════════
+/* ══════════════ 10 실전 꿀팁 (v2.2.102 · 서버 버전 17) ══════════════
+   · v2.2.102 — 삭제 확인([삭제 확인])을 누르는 순간 로컬 목록에서 먼저 지우고(optimistic delete) 바로 다시 그립니다.
+     서버 tipsDelete 는 그 뒤에 보내고, 실패(!ok · 네트워크 오류)하면 지우기 전 위치 그대로 되살려 짧게 알려 줍니다.
    · v2.2.97 — 우측 상단 '내 이름 … 자동 표기' 배지(#ftWho) 제거 · 서버 기본 표기('상록센터 동료')는 화면에 '동료' 로 표시.
    · 현장에서 겪은 노하우를 실명(초대코드 기준 서버 자동 표기)으로 나누는 단일 피드.
    · 실명은 서버 비공개 Script Properties(CODE_NAMES)에만 있습니다 — 이 파일·공개 소스에 이름 0건.
@@ -45204,7 +45364,7 @@ window.VisitPing = (function(){
   var elModalWho = document.getElementById('ftModalWho');
   var toastEl = document.getElementById('toast');
 
-  var VER = 'v22101';
+  var VER = 'v22102';
   var BODY_MAX = 1000;
   var CMT_MAX = 300;
   var NAME_FALLBACK = '동료';
@@ -45726,21 +45886,83 @@ window.VisitPing = (function(){
     S.delArm[key] = 0;
     if(S.busy['del:' + key]) return;
     S.busy['del:' + key] = true;
-    btn.disabled = true;
+
+    /* v2.2.102 — 삭제 확인을 누른 순간 화면에서 먼저 지웁니다(optimistic delete).
+       서버 왕복을 기다리느라 항목이 잠깐 남아 있던 현상을 없앱니다.
+       실패(네트워크 · 권한 · 서버 오류)하면 지우기 전 위치 그대로 되살립니다. */
+    var backup = null, i;
+    if(kind === 'tip'){
+      var at = -1;
+      for(i = 0; i < S.tips.length; i++){ if(S.tips[i].id === tid){ at = i; break; } }
+      if(at >= 0){
+        backup = { kind: 'tip', at: at, item: S.tips[at], expanded: !!S.expanded[tid],
+                   replyTo: S.replyTo[tid] || null, draft: S.draft[tid] };
+        S.tips.splice(at, 1);
+      }
+    } else {
+      var tip = findTip(tid);
+      var c = findComment(tip, cid);
+      if(c){
+        if(kind === 'reply'){
+          var r = findReply(c, rid);
+          if(r){
+            var rat = (c.replies || []).indexOf(r);
+            backup = { kind: 'reply', tip: tip, comment: c, at: rat, item: r };
+            c.replies.splice(rat, 1);
+          }
+        } else {
+          var cat = (tip.comments || []).indexOf(c);
+          backup = { kind: 'comment', tip: tip, at: cat, item: c,
+                     replyTo: (S.replyTo[tid] && S.replyTo[tid].cid === cid) ? S.replyTo[tid] : null,
+                     draft: S.draft[tid] };
+          tip.comments.splice(cat, 1);
+        }
+      }
+    }
+    if(backup){
+      if(kind === 'tip'){
+        delete S.expanded[tid]; delete S.replyTo[tid]; delete S.draft[tid];
+      } else if(kind === 'comment' && backup.replyTo){
+        delete S.replyTo[tid];
+      }
+      render();     /* 서버 응답을 기다리지 않고 화면에서 즉시 사라짐 */
+    }
+
+    function restore(){
+      if(!backup) return;
+      if(backup.kind === 'tip'){
+        var at2 = Math.max(0, Math.min(backup.at, S.tips.length));
+        S.tips.splice(at2, 0, backup.item);
+        if(backup.expanded) S.expanded[tid] = true;
+        if(backup.replyTo) S.replyTo[tid] = backup.replyTo;
+        if(backup.draft != null) S.draft[tid] = backup.draft;
+      } else if(backup.kind === 'comment'){
+        var cs = backup.tip.comments || (backup.tip.comments = []);
+        var ca = Math.max(0, Math.min(backup.at, cs.length));
+        cs.splice(ca, 0, backup.item);
+        if(backup.replyTo) S.replyTo[tid] = backup.replyTo;
+        if(backup.draft != null) S.draft[tid] = backup.draft;
+      } else if(backup.kind === 'reply'){
+        var rs = backup.comment.replies || (backup.comment.replies = []);
+        var ra = Math.max(0, Math.min(backup.at, rs.length));
+        rs.splice(ra, 0, backup.item);
+      }
+      render();
+    }
+
     var params = { tid: tid };
     if(cid) params.cid = cid;
     if(rid) params.rid = rid;
     api('tipsDelete', params, function(err, res){
       delete S.busy['del:' + key];
-      btn.disabled = false;
       if(err || !res || !res.ok){
-        if(res && res.reason === 'bad_action'){ S.serverBad = true; S.ready = false; render(); return; }
-        toast(res && res.reason === 'forbidden' ? '본인이 쓴 것만 삭제할 수 있어요' : '삭제하지 못했어요');
+        if(res && res.reason === 'bad_action'){ S.serverBad = true; S.ready = false; }
+        restore();
+        if(res && res.reason === 'bad_action'){ toast('서버를 확인할 수 없어 삭제를 되돌렸어요'); return; }
+        toast(res && res.reason === 'forbidden' ? '본인이 쓴 것만 삭제할 수 있어요 · 되돌렸어요' : '삭제하지 못했어요 · 되돌렸어요');
         return;
       }
-      if(kind === 'tip' && S.expanded[tid]) delete S.expanded[tid];
       toast('삭제했어요');
-      reload();
     });
   }
 

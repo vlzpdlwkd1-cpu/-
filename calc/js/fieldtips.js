@@ -1,4 +1,6 @@
-/* ══════════════ 10 실전 꿀팁 (v2.2.97 · 서버 버전 17) ══════════════
+/* ══════════════ 10 실전 꿀팁 (v2.2.102 · 서버 버전 17) ══════════════
+   · v2.2.102 — 삭제 확인([삭제 확인])을 누르는 순간 로컬 목록에서 먼저 지우고(optimistic delete) 바로 다시 그립니다.
+     서버 tipsDelete 는 그 뒤에 보내고, 실패(!ok · 네트워크 오류)하면 지우기 전 위치 그대로 되살려 짧게 알려 줍니다.
    · v2.2.97 — 우측 상단 '내 이름 … 자동 표기' 배지(#ftWho) 제거 · 서버 기본 표기('상록센터 동료')는 화면에 '동료' 로 표시.
    · 현장에서 겪은 노하우를 실명(초대코드 기준 서버 자동 표기)으로 나누는 단일 피드.
    · 실명은 서버 비공개 Script Properties(CODE_NAMES)에만 있습니다 — 이 파일·공개 소스에 이름 0건.
@@ -42,7 +44,7 @@
   var elModalWho = document.getElementById('ftModalWho');
   var toastEl = document.getElementById('toast');
 
-  var VER = 'v22101';
+  var VER = 'v22102';
   var BODY_MAX = 1000;
   var CMT_MAX = 300;
   var NAME_FALLBACK = '동료';
@@ -564,21 +566,83 @@
     S.delArm[key] = 0;
     if(S.busy['del:' + key]) return;
     S.busy['del:' + key] = true;
-    btn.disabled = true;
+
+    /* v2.2.102 — 삭제 확인을 누른 순간 화면에서 먼저 지웁니다(optimistic delete).
+       서버 왕복을 기다리느라 항목이 잠깐 남아 있던 현상을 없앱니다.
+       실패(네트워크 · 권한 · 서버 오류)하면 지우기 전 위치 그대로 되살립니다. */
+    var backup = null, i;
+    if(kind === 'tip'){
+      var at = -1;
+      for(i = 0; i < S.tips.length; i++){ if(S.tips[i].id === tid){ at = i; break; } }
+      if(at >= 0){
+        backup = { kind: 'tip', at: at, item: S.tips[at], expanded: !!S.expanded[tid],
+                   replyTo: S.replyTo[tid] || null, draft: S.draft[tid] };
+        S.tips.splice(at, 1);
+      }
+    } else {
+      var tip = findTip(tid);
+      var c = findComment(tip, cid);
+      if(c){
+        if(kind === 'reply'){
+          var r = findReply(c, rid);
+          if(r){
+            var rat = (c.replies || []).indexOf(r);
+            backup = { kind: 'reply', tip: tip, comment: c, at: rat, item: r };
+            c.replies.splice(rat, 1);
+          }
+        } else {
+          var cat = (tip.comments || []).indexOf(c);
+          backup = { kind: 'comment', tip: tip, at: cat, item: c,
+                     replyTo: (S.replyTo[tid] && S.replyTo[tid].cid === cid) ? S.replyTo[tid] : null,
+                     draft: S.draft[tid] };
+          tip.comments.splice(cat, 1);
+        }
+      }
+    }
+    if(backup){
+      if(kind === 'tip'){
+        delete S.expanded[tid]; delete S.replyTo[tid]; delete S.draft[tid];
+      } else if(kind === 'comment' && backup.replyTo){
+        delete S.replyTo[tid];
+      }
+      render();     /* 서버 응답을 기다리지 않고 화면에서 즉시 사라짐 */
+    }
+
+    function restore(){
+      if(!backup) return;
+      if(backup.kind === 'tip'){
+        var at2 = Math.max(0, Math.min(backup.at, S.tips.length));
+        S.tips.splice(at2, 0, backup.item);
+        if(backup.expanded) S.expanded[tid] = true;
+        if(backup.replyTo) S.replyTo[tid] = backup.replyTo;
+        if(backup.draft != null) S.draft[tid] = backup.draft;
+      } else if(backup.kind === 'comment'){
+        var cs = backup.tip.comments || (backup.tip.comments = []);
+        var ca = Math.max(0, Math.min(backup.at, cs.length));
+        cs.splice(ca, 0, backup.item);
+        if(backup.replyTo) S.replyTo[tid] = backup.replyTo;
+        if(backup.draft != null) S.draft[tid] = backup.draft;
+      } else if(backup.kind === 'reply'){
+        var rs = backup.comment.replies || (backup.comment.replies = []);
+        var ra = Math.max(0, Math.min(backup.at, rs.length));
+        rs.splice(ra, 0, backup.item);
+      }
+      render();
+    }
+
     var params = { tid: tid };
     if(cid) params.cid = cid;
     if(rid) params.rid = rid;
     api('tipsDelete', params, function(err, res){
       delete S.busy['del:' + key];
-      btn.disabled = false;
       if(err || !res || !res.ok){
-        if(res && res.reason === 'bad_action'){ S.serverBad = true; S.ready = false; render(); return; }
-        toast(res && res.reason === 'forbidden' ? '본인이 쓴 것만 삭제할 수 있어요' : '삭제하지 못했어요');
+        if(res && res.reason === 'bad_action'){ S.serverBad = true; S.ready = false; }
+        restore();
+        if(res && res.reason === 'bad_action'){ toast('서버를 확인할 수 없어 삭제를 되돌렸어요'); return; }
+        toast(res && res.reason === 'forbidden' ? '본인이 쓴 것만 삭제할 수 있어요 · 되돌렸어요' : '삭제하지 못했어요 · 되돌렸어요');
         return;
       }
-      if(kind === 'tip' && S.expanded[tid]) delete S.expanded[tid];
       toast('삭제했어요');
-      reload();
     });
   }
 

@@ -4124,6 +4124,16 @@
   .rprf-lab{font-size:11px;font-weight:800;color:var(--ink-dim);letter-spacing:-.02em}
   .rprf-lab em{font-style:normal;font-weight:700;color:var(--ink-faint)}
   .rprf-note{margin:0;font-size:9.5px;font-weight:600;color:var(--ink-faint);line-height:1.4}
+  /* v2.2.102 — [모델명 빼기]/[모델명 넣기] · 자유 제보(모델명 없음) 결 */
+  .rprf-off{margin-left:auto;flex:none;height:19px;padding:0 7px;border-radius:6px;cursor:pointer;font:inherit;
+    font-size:9.5px;font-weight:900;letter-spacing:-.02em;color:var(--accent);border:1px solid var(--accent-line);background:#fff}
+  .rprf-off:hover{background:var(--accent-soft)}
+  .rpr-flag.free .rprf-auto{background:linear-gradient(180deg,#FFFDF8,#FFF5E3);border-color:#F0D9A4}
+  .rpr-flag.free .rprf-auto-h{color:#9A6B12}
+  .rpr-flag.free .rprf-c{display:none}
+  .rpr-flag.free .rprf-off{color:#9A6B12;border-color:#EBD29A;background:#fff}
+  .rpr-flag.free .rprf-off:hover{background:#FFF3D8}
+  .rprf-off[hidden]{display:none!important}
   .rpr-flag .rpr-in:focus,.rpr-flag .rpr-ta:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(30,86,196,.12)}
   .rpr-flag .rpr-msg:empty{display:none}
   /* v22101 — 슬림바(HUD) 패널 창(높이 420px)에서도 🚩 단가 제보 창의 [제보 보내기]까지 스크롤 없이 보이게 */
@@ -7278,6 +7288,12 @@ body.hud-on.hud-open .huddrop{
 /* v22101 — 슬림바 예상수리비 패널의 [🚩 제보] (02 예상수리비 깃발과 같은 결) */
 .huddrop .hd-b.hd-flagb{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
 .huddrop .hd-b.hd-flagb:hover{background:#E3EEFF}
+/* v2.2.102 — 슬림바 모든 패널 머리줄의 [🚩 제보] (모델명 없이 자유 제보) · 패널 자체에 제보 단추가 있으면 숨김 */
+.huddrop .hd-flagfree{flex:none;height:19px;padding:0 7px;border-radius:6px;cursor:pointer;font:inherit;
+  font-size:10px;font-weight:900;letter-spacing:-.02em;color:var(--accent);border:1px solid var(--accent-line);
+  background:var(--accent-soft);display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.huddrop .hd-flagfree:hover{background:#E3EEFF}
+.huddrop.hd-ownflag .hd-flagfree{display:none}
 .huddrop .hd-more{margin-left:auto;font-size:9.8px;font-weight:800;color:var(--ink-dim);
   background:transparent;border:0;cursor:pointer;padding:0 2px}
 .huddrop .hd-more:hover{color:var(--accent)}

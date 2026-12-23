@@ -230,6 +230,10 @@
         try{ if(window.Protected) window.Protected.refresh(); }catch(e){}
         return;
       }
+      /* v2.2.102 — 일시적 서버 응답(busy · throttle · codes_corrupt · error 등)으로는 로그아웃하지 않습니다.
+         오프라인(err)과 마찬가지로 이 기기의 기존 인증을 그대로 유지합니다.
+         회수·다른 기기 사용(invalid · already_used) · 5회 실패 잠금(locked)일 때만 잠급니다. */
+      if(res.reason !== 'invalid' && res.reason !== 'already_used' && res.reason !== 'locked') return;
       input.value = saved;                 // 회수됐거나 다른 기기에서 쓰였으면 즉시 잠급니다
       lock(reasonText(res.reason));
       if(res.reason === 'locked'){

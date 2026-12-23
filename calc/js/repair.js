@@ -1112,6 +1112,30 @@
   /* v22101 — 슬림바(HUD)에서 연 제보는 02 화면 상태(model·capKey·doReturn) 대신 이 값을 씁니다.
      null 이면 02 예상수리비 [🚩 제보] 그대로(model·priceOf(key) 사용). */
   var flagCtx = null;
+  /* v2.2.102 — 모델명 없이도 자유 제보(오타·기능 제안·새 모델 요청·일반 메모).
+     · flagFree=true 이면 모델·부품·지금 단가 없이 메모(내용)만으로 보냅니다.
+     · flagAuto 는 [모델명 빼기] ↔ [모델명 넣기] 로 되돌릴 자동 채움 값(모델 문맥이 있을 때만). */
+  var flagFree = false;
+  var flagAuto = null;
+  var flagTitleTx = document.getElementById('rpFlagTitleTx');
+  var flagSubEl = document.getElementById('rpFlagSub');
+  var flagAutoEl = document.getElementById('rpFlagAuto');
+  var flagAutoH = document.getElementById('rpFlagAutoH');
+  var flagAutoEm = document.getElementById('rpFlagAutoEm');
+  var flagRowModel = document.getElementById('rpFlagRowModel');
+  var flagRowPart = document.getElementById('rpFlagRowPart');
+  var flagRowShown = document.getElementById('rpFlagRowShown');
+  var flagFreeToggle = document.getElementById('rpFlagFreeToggle');
+  var flagAmtLab = document.getElementById('rpFlagAmtLab');
+  var flagAmtRow = document.getElementById('rpFlagAmtRow');
+  var flagMemoLab = document.getElementById('rpFlagMemoLab');
+  var flagNote = document.getElementById('rpFlagNote');
+  var FLAG_SUB_N = '깃발을 누르면 지금 화면 그대로 채워져요. 바뀐 금액(선택)과 한 줄 메모만 적으면 끝!';
+  var FLAG_SUB_F = '모델명 없이도 보낼 수 있어요. 오타·기능 제안·새 모델 요청·일반 메모를 자유롭게 적어 주세요.';
+  var FLAG_PH_N = '예: 오늘 반납가 35만 원으로 바뀌었어요';
+  var FLAG_PH_F = '예: 04 유용한 정보에 eSIM 절차가 빠져 있어요 · 유심 각인 오타 등';
+  var FLAG_NOTE_N = '※ 모델·부품·지금 단가는 자동으로 함께 전달됩니다.';
+  var FLAG_NOTE_F = '※ 모델명 없이 일반 제보로 접수됩니다 — 오타·기능 제안·새 모델 요청 모두 좋아요.';
   function flagSetMsg(text, bad){
     if(!flagMsgEl) return;
     flagMsgEl.textContent = text || '';
@@ -1184,12 +1208,49 @@
     if(key === 'sub' && hasPair(m.sub)) return (doRet ? '반납가 ' : '미반납가 ') + won(p) + '원';
     return won(p) + '원';
   }
-  function flagFill(modelTxt, partTxt, shownTxt){
-    if(flagModelEl) flagModelEl.textContent = modelTxt;
-    if(flagPartEl) flagPartEl.textContent = partTxt;
-    if(flagShownEl) flagShownEl.textContent = shownTxt;
+  /* v2.2.102 — 자유 제보(모델명 없음) ↔ 단가 제보(자동 채움) 화면 전환 */
+  function flagSyncFree(){
+    if(!flagModal) return;
+    flagModal.classList.toggle('free', flagFree);
+    if(flagTitleTx) flagTitleTx.textContent = flagFree ? '일반 제보' : '단가 제보';
+    if(flagSubEl) flagSubEl.textContent = flagFree ? FLAG_SUB_F : FLAG_SUB_N;
+    if(flagAutoEl){
+      flagAutoEl.classList.toggle('free', flagFree);
+      flagAutoEl.setAttribute('aria-label', flagFree ? '모델명 없이 자유 제보' : '자동으로 채워진 값');
+    }
+    if(flagAutoH) flagAutoH.textContent = flagFree ? '모델명 없이 자유 제보' : '자동 입력됨';
+    if(flagAutoEm) flagAutoEm.textContent = flagFree ? '· 메모 한 줄이면 접수' : '· 지금 화면 그대로';
+    if(flagRowModel) flagRowModel.hidden = flagFree;
+    if(flagRowPart) flagRowPart.hidden = flagFree;
+    if(flagRowShown) flagRowShown.hidden = flagFree;
+    if(flagFreeToggle){
+      flagFreeToggle.hidden = !flagAuto;
+      flagFreeToggle.textContent = flagFree ? '모델명 넣기' : '모델명 빼기';
+      flagFreeToggle.setAttribute('aria-pressed', flagFree ? 'true' : 'false');
+      flagFreeToggle.title = flagFree ? '보던 기종·부품 단가 제보로 돌아가기' : '모델명을 빼고 일반 제보로 보내기';
+    }
+    if(flagAmtLab) flagAmtLab.hidden = flagFree;
+    if(flagAmtRow) flagAmtRow.hidden = flagFree;
+    if(flagMemoLab) flagMemoLab.textContent = flagFree ? '제보 내용' : '한 줄 메모';
+    if(flagMemoEl) flagMemoEl.setAttribute('placeholder', flagFree ? FLAG_PH_F : FLAG_PH_N);
+    if(flagNote) flagNote.textContent = flagFree ? FLAG_NOTE_F : FLAG_NOTE_N;
+    if(!flagFree && flagAuto){
+      if(flagModelEl) flagModelEl.textContent = flagAuto.model;
+      if(flagPartEl) flagPartEl.textContent = flagAuto.part;
+      if(flagShownEl) flagShownEl.textContent = flagAuto.shown;
+    }
+  }
+  function flagFill(auto, freeMode){
+    flagAuto = auto || null;
+    flagFree = !!freeMode || !flagAuto;
+    if(flagAuto && !flagFree){
+      if(flagModelEl) flagModelEl.textContent = flagAuto.model;
+      if(flagPartEl) flagPartEl.textContent = flagAuto.part;
+      if(flagShownEl) flagShownEl.textContent = flagAuto.shown;
+    }
     if(flagAmountEl) flagAmountEl.value = '';
     if(flagMemoEl) flagMemoEl.value = '';
+    flagSyncFree();
     flagSetMsg('');
     if(flagSendEl) flagSendEl.disabled = false;
     flagModal.hidden = false;
@@ -1201,7 +1262,7 @@
     var p = priceOf(key) || 0;
     if(!(p > 0)) return;
     flagKey = key;
-    flagFill(model.model + ' · ' + model.name, flagNameOf(key), flagShownText(key));
+    flagFill({ model: model.model + ' · ' + model.name, part: flagNameOf(key), shown: flagShownText(key) }, false);
   }
   /* v22101 — 슬림바(HUD) 예상수리비 패널의 [🚩 제보]가 부르는 창: 그 패널에서 보고 있는 기종·부품·
      금액을 그대로 채워 엽니다(02 화면의 model·picked·capKey·doReturn 은 건드리지 않습니다).
@@ -1218,24 +1279,47 @@
     if(!(p > 0)) return false;
     flagCtx = { model: m.model, partKey: key, part: flagLabelFor(m, key, cap, doRet), shown: p, cap: cap, ret: doRet };
     flagKey = key;
-    flagFill(m.model + ' · ' + m.name, flagNameFor(m, key, cap), flagShownFor(m, key, doRet, p));
+    flagFill({ model: m.model + ' · ' + m.name, part: flagNameFor(m, key, cap), shown: flagShownFor(m, key, doRet, p) }, false);
     return true;
   }
-  function repFlagClose(){ if(flagModal) flagModal.hidden = true; }
+  /* v2.2.102 — 모델명 없이 여는 자유 제보 창(슬림바 일반 검색·메모·계산기 등 모든 패널의 머리줄 [🚩 제보]) */
+  function repFlagOpenFree(){
+    if(!flagModal) return false;
+    flagCtx = null;
+    flagKey = '';
+    flagFill(null, true);
+    return true;
+  }
+  function repFlagClose(){
+    if(flagModal) flagModal.hidden = true;
+    try{ if(typeof window.__hudFlagClosed === 'function') window.__hudFlagClosed(); }catch(e){}
+  }
   function repFlagSend(){
     var ext = flagCtx;
-    var key = ext ? ext.partKey : flagKey;
-    var price = ext ? ext.shown : ((model && key) ? (priceOf(key) || 0) : 0);
-    if((!ext && !model) || !key || !(price > 0)){ flagSetMsg('부품을 찾지 못했습니다 · 창을 닫고 다시 시도해 주세요', true); return; }
     var amount = String((flagAmountEl && flagAmountEl.value) || '').replace(/[^0-9]/g, '');
     var memo = String((flagMemoEl && flagMemoEl.value) || '').trim().slice(0, 1000);
-    if(!amount && !memo){ flagSetMsg('바뀐 금액이나 한 줄 메모 중 하나는 적어 주세요', true); return; }
     var api = window.INVITE_API || '';
     var code = '', dev = '';
     try{
       code = localStorage.getItem(window.INVITE_CODE_KEY || 'sangrokInviteCode') || '';
       dev = localStorage.getItem(window.INVITE_DEVICE_KEY || 'sangrokDeviceId') || '';
     }catch(e){}
+    /* v2.2.102 — 모델명 없이 자유 제보: 메모(내용)만 있으면 보냅니다.
+       서버 v17 reportprice 는 model 이 비면 no_model 로 거절하므로, 일반 제보창(repSend)과 같은
+       '자유제보' · '부품 미선택' 형식으로 보냅니다(서버는 category 를 무시 — 'free' 로 표시해 둡니다). */
+    if(flagFree){
+      if(!memo){ flagSetMsg('제보할 내용을 한 줄 이상 적어 주세요', true); return; }
+      if(!api || !code || !dev){ flagSetMsg('초대코드 인증 후 보낼 수 있습니다', true); return; }
+      var freePayload = { action: 'reportprice', code: code, deviceId: dev, model: '자유제보',
+                          part: '부품 미선택', partKey: '', shown: 0, amount: 0,
+                          memo: memo, category: 'free', ver: repVer() };
+      repPost(freePayload, flagSendEl, flagSetMsg, repFlagClose);
+      return;
+    }
+    var key = ext ? ext.partKey : flagKey;
+    var price = ext ? ext.shown : ((model && key) ? (priceOf(key) || 0) : 0);
+    if((!ext && !model) || !key || !(price > 0)){ flagSetMsg('부품을 찾지 못했습니다 · 창을 닫고 다시 시도해 주세요', true); return; }
+    if(!amount && !memo){ flagSetMsg('바뀐 금액이나 한 줄 메모 중 하나는 적어 주세요', true); return; }
     if(!api || !code || !dev){ flagSetMsg('초대코드 인증 후 보낼 수 있습니다', true); return; }
     if(ext){
       /* v22101 — 슬림바에서 연 제보도 같은 본문 모양(action=reportprice · 유형 '단가 오류 제보' 고정) */
@@ -1258,6 +1342,14 @@
     if(flagCloseEl) flagCloseEl.addEventListener('click', repFlagClose);
     if(flagCancelEl) flagCancelEl.addEventListener('click', repFlagClose);
     if(flagSendEl) flagSendEl.addEventListener('click', repFlagSend);
+    /* v2.2.102 — [모델명 빼기] ↔ [모델명 넣기]: 모델명 없이 일반 제보로 전환 */
+    if(flagFreeToggle) flagFreeToggle.addEventListener('click', function(){
+      if(!flagAuto) return;
+      flagFree = !flagFree;
+      flagSyncFree();
+      flagSetMsg('');
+      if(flagFree && flagMemoEl){ try{ flagMemoEl.focus(); }catch(e){} }
+    });
     flagModal.addEventListener('click', function(e){ if(e.target === flagModal) repFlagClose(); });
     document.addEventListener('keydown', function(e){
       if(!flagModal.hidden && (e.key === 'Escape' || e.key === 'Esc')){ e.preventDefault(); repFlagClose(); }
@@ -1285,7 +1377,14 @@
     open: repOpen, close: repClose, send: repSend,
     /* v22101 — 슬림바(HUD) [🚩 제보]: 기종 코드·부품 key·{ret, cap} 로 같은 🚩 제보 창을 엽니다 */
     flag: repFlagOpenFor,
-    flagState: function(){ return flagCtx ? { model: flagCtx.model, key: flagCtx.partKey, part: flagCtx.part, shown: flagCtx.shown, cap: flagCtx.cap, ret: flagCtx.ret, open: !!(flagModal && !flagModal.hidden) } : (flagKey ? { model: model && model.model, key: flagKey, open: !!(flagModal && !flagModal.hidden), screen: true } : null); },
+    /* v2.2.102 — 모델명 없이 여는 자유 제보 창(슬림바 모든 패널 머리줄 [🚩 제보]) */
+    free: repFlagOpenFree,
+    flagState: function(){
+      var open = !!(flagModal && !flagModal.hidden);
+      if(flagCtx) return { model: flagCtx.model, key: flagCtx.partKey, part: flagCtx.part, shown: flagCtx.shown, cap: flagCtx.cap, ret: flagCtx.ret, open: open, free: flagFree };
+      if(flagKey) return { model: model && model.model, key: flagKey, open: open, screen: true, free: flagFree };
+      return { model: '', key: '', part: '', shown: 0, open: open, free: flagFree };
+    },
     type: function(t){ repSetType(t); },
     state: function(){ return { type: repType, model: model && model.model, part: repCurrent(), last: lastPartKey }; }
   };

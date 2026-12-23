@@ -389,6 +389,8 @@
   var dropName = document.getElementById('hdName');
   var dropBody = document.getElementById('hdBody');
   var btnDropClose = document.getElementById('hdClose');
+  /* v2.2.102 — 슬림바 모든 패널 머리줄의 [🚩 제보](모델명 없이 자유 제보) */
+  var btnFlagFree = document.getElementById('hdFlagFree');
   var CP_RATES = [15, 20, 25, 30, 35];      /* 02 예상수리비와 같은 삼케플 자기부담 비율 */
   var CP_MIN = 30000;                       /* 사내 전산 규정 — 3만 원 미만은 삼케플 불가 */
 
@@ -409,6 +411,9 @@
   var H_DROP_PANE = 460;
   /* v2254 — 🧮 계산기(320) · 🅿 주차(360) 인라인 패널 */
   var H_DROP_CALC = 320, H_DROP_PARK = 360;
+  /* v2.2.102 — 슬림바에서 연 자유 제보 창(#rpFlagModal)이 다 들어가는 최소 높이 */
+  var H_FLAG = 420;
+  var flagGrew = false;
   var CFG = readCfg();
   /* v2237 — 사용자가 마지막으로 맞춰 둔 슬림바 안쪽 폭(CSS px). 설정값(CFG.width)과 따로 기억합니다.
      · 창 폭이 바뀌면(런처가 줄이거나 사용자가 맞추면) resize 에서 잼니다.
@@ -2292,6 +2297,8 @@
     if(!rows.length) return false;
     var sameModel = (dropCode === q.model);
     dropKind = 'repair'; dropCode = q.model; dropCap = q.cap || '';
+    /* v2.2.102 — 예상수리비 패널은 자기 [🚩 제보]가 있으므로 머리줄 자유 제보 단추는 숨김 */
+    try{ if(drop) drop.classList.add('hd-ownflag'); }catch(e){}
     /* v2275 — 기종이 바뀌면 선택 초기화 · 같은 기종이면 고른 부품(행 id) 유지(용량 칩을 바꿔도 유지) */
     if(!sameModel) dropSel = [];
     var ids = [], i, r;
@@ -2479,6 +2486,9 @@
     dropKind = kind || dropKind;
     /* v2298 — 통합검색 패널을 벗어나면(퀵뷰·주차·계산기…) 그 안 주차 카드의 타이머를 멈춥니다 */
     if(dropKind !== 'search' && hdPark) hdParkStop();
+    /* v2.2.102 — 머리줄 [🚩 제보](모델명 없이)는 패널 자체에 제보 단추가 없는 패널에서만 보입니다
+       (예상수리비 패널 · 부품이 있는 퀵뷰 패널은 자기 [🚩 제보]가 있으므로 숨김) */
+    if(dropKind !== 'repair' && dropKind !== 'qv'){ try{ drop.classList.remove('hd-ownflag'); }catch(e){} }
     if(dropKind === 'repair') dropH = repairDropH();
     else if(dropKind === 'usim') dropH = H_DROP_USIM;
     else if(dropKind === 'calc') dropH = H_DROP_CALC;      /* v2254 — 🧮 계산기 320px */
@@ -2621,6 +2631,7 @@
     if(!list.length){
       if(dropName) dropName.innerHTML = '<b>현장 퀵 뷰</b>';
       if(dropBody) dropBody.innerHTML = '<div class="hd-empty">단가표를 아직 읽지 못했습니다 — 02 예상수리비를 한 번 열고 다시 눌러 주세요.</div>';
+      try{ if(drop) drop.classList.remove('hd-ownflag'); }catch(e){}
       return true;
     }
     if(!qvModel || !modelBy(qvModel)){
@@ -2691,6 +2702,8 @@
       h += '<div class="hd-empty">기종을 검색해 고르면 액정 · 후면 · 배터리 · 메인보드 수리비가 바로 나옵니다.</div>';
     }
     if(dropBody) dropBody.innerHTML = h;
+    /* v2.2.102 — 퀵뷰에 부품 줄이 있으면 자기 [🚩 제보]가 있으니 머리줄 자유 제보는 숨김(없으면 보임) */
+    try{ if(drop) drop.classList.toggle('hd-ownflag', !!(q && rows.length)); }catch(e){}
     wirePaneInputs();
     return true;
   }
@@ -3480,8 +3493,25 @@
     if(!ok) toast('이 부품은 지금 금액이 없어 제보 창을 열 수 없습니다');
   }
 
+  /* v2.2.102 — 슬림바 어느 패널에서든 [🚩 제보]: 모델을 고르지 않았어도(일반 검색·메모·계산기·주차·유심)
+     모델명 없이 자유 제보 창(repair.js __priceReport.free)을 열어 memo 한 줄이면 보낼 수 있게 합니다. */
+  function openFreeFlag(){
+    var rep = window.__priceReport;
+    if(!(rep && rep.free)){ toast('잠시 뒤 다시 눌러 주세요'); return; }
+    if(!rep.free()){ toast('제보 창을 열지 못했습니다'); return; }
+    /* 비네이티브 슬림바에서 짧은 패널(계산기 320·주차 360·유심 220)도 제보 창이 다 보이게 잠시 420px */
+    if(!nativeOn && dropOn && dropH < H_FLAG){ flagGrew = true; askLauncher('hud', H_FLAG); }
+  }
+  /* 제보 창이 닫히면(repair.js repFlagClose) 잠시 키운 패널 높이를 원래대로 */
+  window.__hudFlagClosed = function(){
+    if(!flagGrew) return;
+    flagGrew = false;
+    if(!nativeOn && dropOn) askLauncher('hud', dropH);
+  };
+
   if(drop){
     if(btnDropClose) btnDropClose.addEventListener('click', function(e){ e.preventDefault(); closeDrop(); });
+    if(btnFlagFree) btnFlagFree.addEventListener('click', function(e){ e.preventDefault(); openFreeFlag(); });
     if(dropBody) dropBody.addEventListener('click', function(e){
       var t = e.target;
       var b = (t && t.closest) ? t.closest('button') : null;
