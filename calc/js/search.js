@@ -1216,6 +1216,8 @@
   function parkCardHtml(a){
     var P = a.P, s = pkStateNow() || {};
     var plate = a.plate;
+    /* v2298 — 슬림바 통합검색 패널에서 그린 카드(noKbd)에는 Enter ↵ 배지를 붙이지 않습니다(Enter 등록 없음) */
+    var KBD = a.noKbd ? '' : ' <span class="gsc-kbd">Enter ↵</span>';
     var head = '<div class="gsc-top"><span class="gsc-badge green">🚗 주차할인</span>' +
       '<b class="gsc-title">차량번호 ' + esc(plate) + ' · 입차 조회</b>' +
       '<span class="gsc-meta">' + (tabNo('park') || '06') + ' 주차할인</span></div>';
@@ -1223,7 +1225,7 @@
       return '<div class="gsc-park-guide' + (cls ? ' ' + cls : '') + '"><b>' + esc(title) + '</b>' +
         (msg ? '<p>' + esc(msg) + '</p>' : '') + '</div>' +
         '<div class="gsc-btns"><button class="gsc-btn primary" type="button" data-gs-act="open">' +
-        esc(btn) + ' <span class="gsc-kbd">Enter ↵</span></button></div>';
+        esc(btn) + KBD + '</button></div>';
     }
     var body = '';
     if(P.phase === 'noconfig'){
@@ -1249,7 +1251,7 @@
           '<p>' + esc(emsg || '4자리 번호를 다시 확인해 주세요.') + '</p></div>' +
           '<div class="gsc-btns"><button class="gsc-btn" type="button" data-gs-park="retry">다시 조회</button>' +
           '<button class="gsc-btn primary" type="button" data-gs-act="open">' + (tabNo('park') || '06') +
-          ' 주차할인 탭 열기 → <span class="gsc-kbd">Enter ↵</span></button></div>';
+          ' 주차할인 탭 열기 →' + KBD + '</button></div>';
       } else {
         var items = pkItemsOf(s.discounts);
         var cards = '';
@@ -1270,7 +1272,7 @@
               btns += '<button class="gsc-btn' + (prim ? ' primary' : '') + '" type="button" data-gs-park="apply"' +
                 ' data-vid="' + esc(vid) + '" data-item="' + esc(String(it.item.id)) + '" data-label="' + esc(it.label) + '"' +
                 (P.busy ? ' disabled' : '') + '>' + esc(it.label) +
-                (prim ? ' <span class="gsc-kbd">Enter ↵</span>' : '') + '</button>';
+                (prim ? KBD : '') + '</button>';
             }
           }
           cards += '<div class="gsc-park-v" data-vid="' + esc(vid) + '">' +
@@ -1301,8 +1303,8 @@
       head + body + '</div>';
   }
 
-  function buildParkAns(q){
-    var raw = clean(q);
+  /* v2298 — 4자리 차량번호 매칭 (Ctrl+K · 슬림바 통합검색 공통) */
+  function parkPlateOf(raw){
     var plate = '';
     var m = /(?:차량|차번|차번호|주차|번호)\s*[:：]?\s*(\d{4})(?![0-9])/.exec(raw);
     if(m) plate = m[1];
@@ -1311,17 +1313,27 @@
       var m2 = /^(\d{4})\s*(?:차량|차번|차번호|주차|번|호)$/.exec(raw);
       if(m2) plate = m2[1];
     }
-    if(!plate) return null;
-    if(parkCache && parkCache.plate === plate && parkCache.ans) return parkCache.ans;
+    return plate;
+  }
 
+  /* v2298 — 주차 인라인 카드 상태기계(makeParkCard) — Ctrl+K 통합 커맨드 창과
+     슬림바 통합검색 패널(hud.js)이 같은 코드를 그대로 빌려 씁니다(중복 0).
+     host = { paint(ans), isCur(ans), toast(msg), openTab(plate), noKbd }
+       · paint(ans)  : 이 카드를 그릴 자리에 ans.html() 을 그립니다
+       · isCur(ans)  : 그 카드가 아직 그 자리에 살아 있는지 (타이머·늦게 온 응답이 다른 화면을 덮지 않게)
+       · toast(msg)  : 등록·오류 안내 한 줄
+       · openTab(pl) : 06 주차할인 탭 열기(번호 전달)
+       · noKbd       : Enter ↵ 배지를 붙이지 않음 (슬림바 패널 — Enter 등록 없음) */
+  function makeParkCard(q, plate, host){
     var chips = [plate + ' → 🚗 차량번호 4자리'];
     var P = { phase:'init', busy:false, err:'', done:false, applied:null, appliedMsg:'',
               started:false, searching:false, timer:0, tick:0, count:0 };
     var ans = null;
 
+    function alive(){ return !!(ans && host && host.isCur && host.isCur(ans)); }
     function paint(){
-      if(!ans || curAns !== ans || !ansEl) return;
-      try{ ansEl.innerHTML = ans.html(); }catch(e){}
+      if(!alive()) return;
+      try{ host.paint(ans); }catch(e){}
     }
     function stopTimers(){
       if(P.timer){ clearTimeout(P.timer); P.timer = 0; }
@@ -1331,7 +1343,7 @@
       if(P.tick){ clearTimeout(P.tick); P.tick = 0; }
       P.tick = setTimeout(function(){
         P.tick = 0;
-        if(curAns !== ans || P.phase !== 'searched') return;
+        if(!alive() || P.phase !== 'searched') return;
         paint();
         tickAgain();
       }, 30000);
@@ -1350,7 +1362,7 @@
         if(n === false){
           var sb = pkStateNow();
           if(sb && sb.busy){
-            setTimeout(function(){ if(curAns === ans) doSearch(); }, 500);
+            setTimeout(function(){ if(alive()) doSearch(); }, 500);
             return;
           }
         }
@@ -1369,7 +1381,7 @@
     function poll(n){
       P.timer = setTimeout(function(){
         P.timer = 0;
-        if(curAns !== ans) return;
+        if(!alive()) return;
         var s = pkStateNow();
         if(!s){ P.phase = 'unavailable'; paint(); return; }
         if(!s.config){
@@ -1443,11 +1455,11 @@
           msg = x.name + (x.unit ? '(' + x.unit + ')' : '') + ' ' + (x.count || 1) + '매를 적용했습니다.';
         }
         P.appliedMsg = msg || ((label || '할인') + ' 등록 완료');
-        ansToast(msg || ((label || '할인') + ' 등록 완료'));
+        if(host && host.toast){ try{ host.toast(msg || ((label || '할인') + ' 등록 완료')); }catch(e){} }
         paint();
         try{
           var op = api.open();
-          if(op && op.then) op.then(function(){ if(curAns === ans) paint(); }, function(){});
+          if(op && op.then) op.then(function(){ if(alive()) paint(); }, function(){});
         }catch(e){}
       }, function(e){
         P.busy = false;
@@ -1469,20 +1481,11 @@
 
     ans = {
       kind: 'park', q: q, plate: plate, chips: chips, P: P,
+      noKbd: !!(host && host.noKbd),
       html: function(){ return parkCardHtml(ans); },
       copy: function(){ return plate; },
       open: function(){
-        clickTab('park');
-        setTimeout(function(){
-          var el = document.getElementById('pkPlate');
-          if(el) el.value = plate;
-          try{
-            var st = pkStateNow();
-            if(st && st.config && st.login && window.__parkQuick && window.__parkQuick.search){
-              window.__parkQuick.search(plate);
-            }
-          }catch(e){}
-        }, 80);
+        if(host && typeof host.openTab === 'function'){ try{ host.openTab(plate); }catch(e){} }
       },
       start: begin,
       stop: function(){ stopTimers(); },
@@ -1490,6 +1493,32 @@
       applyItem: applyItem,
       retry: retry
     };
+    return ans;
+  }
+
+  function buildParkAns(q){
+    var raw = clean(q);
+    var plate = parkPlateOf(raw);
+    if(!plate) return null;
+    if(parkCache && parkCache.plate === plate && parkCache.ans) return parkCache.ans;
+    var ans = makeParkCard(q, plate, {
+      paint: function(a){ if(ansEl){ try{ ansEl.innerHTML = a.html(); }catch(e){} } },
+      isCur: function(a){ return curAns === a && !!ansEl; },
+      toast: function(msg){ ansToast(msg); },
+      openTab: function(pl){
+        clickTab('park');
+        setTimeout(function(){
+          var el = document.getElementById('pkPlate');
+          if(el) el.value = pl;
+          try{
+            var st = pkStateNow();
+            if(st && st.config && st.login && window.__parkQuick && window.__parkQuick.search){
+              window.__parkQuick.search(pl);
+            }
+          }catch(e){}
+        }, 80);
+      }
+    });
     parkCache = { plate: plate, ans: ans };
     return ans;
   }
@@ -1820,6 +1849,19 @@
      · __gsGo(it)  : 큰 창에서 그 항목을 바로 열기 — 기억(최근 본 항목)도 같이 남깁니다. */
   window.__gsFind = function(q){ return search(q); };
   window.__gsBadge = function(it){ return badgeOf(it || {}); };
+  /* ── v2298 — 슬림바 통합검색 패널(#hudDrop)도 같은 주차 카드를 쓰는 문 ──
+     · __gsParkPlate(q) : 4자리 차량번호(2206 · 7769 · 차량 2206)면 그 4자리, 아니면 ''.
+     · __gsParkCard(q, host) : Ctrl+K 의 buildParkAns 와 같은 카드(같은 makeParkCard · 같은 __parkQuick)를
+       host 쪽에 그리는 카드 객체로 돌려줍니다.
+       host = { paint(ans), isCur(ans), toast(msg), openTab(plate), noKbd } */
+  window.__gsParkPlate = function(q){ return parkPlateOf(clean(q)); };
+  window.__gsParkCard = function(q, host){
+    if(!host) return null;
+    var qq = clean(q);
+    var plate = parkPlateOf(qq);
+    if(!plate) return null;
+    return makeParkCard(qq, plate, host);
+  };
   window.__gsGo = function(it){
     if(!it) return false;
     try{ remember(it); }catch(e){}

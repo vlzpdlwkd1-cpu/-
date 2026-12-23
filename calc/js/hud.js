@@ -1052,6 +1052,7 @@
   }
   function openNativeTabPanel(title, goFn, q, saved){
     if(!(nativeOn && isOn())) return false;
+    if(hdPark) hdParkStop();   /* v2298 — 검색 패널의 주차 카드는 여기서 접습니다 */
     tabPanelOn = true;
     if(q !== undefined) tabPanelQ = String(q || '');
     tabPanelTitle = String(title || '');
@@ -1486,6 +1487,7 @@
     on = false;
     tempOn = false;
     dropOn = false;
+    if(hdPark) hdParkStop();   /* v2298 */
     calibReset();
     if(rsDrag){ rsDrag = null; }
     if(bar.classList) bar.classList.remove('rs-drag');
@@ -2468,6 +2470,8 @@
     /* v2271 — 탭 화면(body.hud-panel-tab)이 열려 있었으면 벗기고 아래 패널로 돌아갑니다 */
     if(tabPanelOn){ nativeTabClearLocal(); }
     dropKind = kind || dropKind;
+    /* v2298 — 통합검색 패널을 벗어나면(퀵뷰·주차·계산기…) 그 안 주차 카드의 타이머를 멈춥니다 */
+    if(dropKind !== 'search' && hdPark) hdParkStop();
     if(dropKind === 'repair') dropH = repairDropH();
     else if(dropKind === 'usim') dropH = H_DROP_USIM;
     else if(dropKind === 'calc') dropH = H_DROP_CALC;      /* v2254 — 🧮 계산기 320px */
@@ -2506,6 +2510,7 @@
   function closeDrop(ask){
     if(!dropOn) return false;
     dropOn = false;
+    if(hdPark) hdParkStop();                                   /* v2298 — 통합검색 안 주차 카드 타이머 멈춤 */
     if(PK.elTick){ clearTimeout(PK.elTick); PK.elTick = 0; }   /* v2281 — 주차 경과 시간 갱신 멈춤 */
     document.body.classList.remove('hud-open');
     paintPaneActive();
@@ -2682,6 +2687,77 @@
     return true;
   }
 
+  /* ── v2298 · 슬림바 통합검색 안 주차할인 카드 (4자리 차량번호 2206 · 7769) ──
+     승규 님 12-23 제보 사진: 슬림바 통합검색에 2206 을 넣었더니 “찾은 것이 없습니다”.
+     · Ctrl+K 통합 커맨드 창의 4자리 차량번호 인라인 카드를 그대로 빌려 씁니다
+       (search.js makeParkCard ↔ window.__gsParkCard · 같은 __parkQuick.state/search/apply).
+       입차 사진 · 차량번호 전체 · 입차 시각 · 경과 시간 · [1시간 등록]/[2시간 등록] 이 그대로 나오고
+       누르면 그 자리에서 실제 할인 등록(1매)까지 합니다.
+     · 카드만 #hdParkCard 안에 다시 그리고, 입력칸(#hdGsQ)/바 찾기 칸은 건드리지 않습니다(v2244 구조 유지).
+     · 다른 검색어는 그대로 — 주차 카드가 없을 때만 예전과 같은 결과 목록입니다. */
+  var hdPark = null;
+
+  function hdParkStop(){
+    if(!hdPark) return;
+    var a = hdPark.ans;
+    hdPark = null;
+    if(a && a.stop){ try{ a.stop(); }catch(e){} }
+  }
+  function hdParkPaint(a){
+    var el = document.getElementById('hdParkCard');
+    if(el) el.innerHTML = a.html();
+  }
+  function hdParkKick(){
+    if(hdPark && hdPark.ans && !hdPark.started){
+      hdPark.started = true;
+      try{ hdPark.ans.start(); }catch(e){}
+    }
+  }
+  /* [06 주차할인 탭 열기 →] — 네이티브 슬림바면 아래 탭 패널 안에서, 브라우저면 잠깐 창을 펼쳐 06 탭으로 */
+  function hdParkOpenTab(pl){
+    function go(){
+      goTab('park');
+      setTimeout(function(){
+        try{
+          var st = (window.__parkQuick && typeof window.__parkQuick.state === 'function')
+                   ? window.__parkQuick.state() : null;
+          if(st && st.config && st.login && window.__parkQuick && typeof window.__parkQuick.search === 'function'){
+            window.__parkQuick.search(pl);
+          }
+        }catch(e){}
+      }, 120);
+    }
+    hdParkStop();
+    if(nativeOn && isOn()){
+      openNativeTabPanel('06 주차할인', go);
+    } else {
+      tempGo(go);
+    }
+  }
+  /* 4자리 차량번호면 카드 HTML(과 #hdParkCard)을 준비하고, 아니면 이전 카드를 멈춥니다 */
+  function hdParkRows(q){
+    var plate = '';
+    try{ plate = (window.__gsParkPlate && window.__gsParkPlate(q)) || ''; }catch(e){ plate = ''; }
+    if(!plate){ hdParkStop(); return ''; }
+    if(hdPark && hdPark.plate === plate && hdPark.ans){
+      return '<div class="hd-park" id="hdParkCard">' + hdPark.ans.html() + '</div>';
+    }
+    hdParkStop();
+    var ans = null;
+    try{
+      ans = window.__gsParkCard(q, {
+        paint: function(a){ hdParkPaint(a); },
+        isCur: function(a){ return !!(hdPark && hdPark.ans === a); },
+        toast: function(msg){ try{ toast(msg); }catch(e){} },
+        openTab: function(pl2){ hdParkOpenTab(pl2); },
+        noKbd: true
+      });
+    }catch(e){ ans = null; }
+    if(!ans) return '';
+    hdPark = { plate: plate, ans: ans, started: false };
+    return '<div class="hd-park" id="hdParkCard">' + ans.html() + '</div>';
+  }
+
   /* ── 통합검색 (검색엔진은 js/search.js 를 그대로 씀) ── */
   /* v2244 — 결과 목록 HTML 만 따로 만듭니다. 입력칸을 통째로 다시 그리면
      한글을 조합하던 중에 칸이 사라져 글자·커서가 끊깁니다. */
@@ -2692,8 +2768,13 @@
       try{ gsRows = (window.__gsFind && window.__gsFind(q)) || []; }catch(e){ gsRows = []; }
     }
     var h = '';
+    /* v2298 — 4자리 차량번호(2206 · 7769)면 주차 인라인 카드를 맨 먼저 (없으면 지금까지와 같은 화면) */
+    var pkHtml = hdParkRows(q);
+    if(pkHtml) h += pkHtml;
     if(!q.trim()) h += '<div class="hd-tip">찾고 싶은 말을 넣으세요 — 결과를 누르면 그 화면을 큰 창에서 바로 엽니다.</div>';
-    else if(!gsRows.length) h += '<div class="hd-tip">“' + esc(q) + '” 로는 찾은 것이 없습니다 — 다른 말로 다시 적어 보세요.</div>';
+    else if(!gsRows.length){
+      if(!pkHtml) h += '<div class="hd-tip">“' + esc(q) + '” 로는 찾은 것이 없습니다 — 다른 말로 다시 적어 보세요.</div>';
+    }
     else{
       for(var i = 0; i < gsRows.length && i < 12; i++){
         var it = gsRows[i];
@@ -2713,21 +2794,29 @@
     var live = !!(dropOn && dropKind === 'search' && byId('hdGsQ') && byId('hdGsRes'));
     dropKind = 'search';
     dropCode = '';
-    if(dropName) dropName.innerHTML = '<b>통합검색</b> <span class="hd-sub">· 수리비 · 교육자료 · 정보 · 메모 · 탭</span>';
+    if(dropName) dropName.innerHTML = '<b>통합검색</b> <span class="hd-sub">· 수리비 · 차량번호 · 교육자료 · 정보 · 메모 · 탭</span>';
     if(live){
       var in0 = byId('hdGsQ'), res0 = byId('hdGsRes');
       /* 바의 찾기 칸에서 이어 친 경우 — 패널 검색칸에도 같은 낱말을 보여 줍니다(칸은 그대로 둡니다) */
       if(in0 && String(in0.value || '') !== s) in0.value = s;
-      if(res0) res0.innerHTML = searchRowsHtml(s);
+      if(res0){
+        res0.innerHTML = searchRowsHtml(s);
+        try{ res0.classList.toggle('hd-list-park', !!hdPark); }catch(e){}
+        hdParkKick();     /* v2298 — 새 카드면 그릴 자리에 붙은 뒤 조회 시작 */
+      }
       return true;
     }
     var h = '<div class="hd-q"><input class="hd-q-in" id="hdGsQ" type="search" autocomplete="off" spellcheck="false"' +
             ' placeholder="배터리 · 충전 · 주차 · 수리모드 · 메모 …" aria-label="통합검색" value="' + esc(s) + '">' +
             '<button class="hd-q-b" type="button" data-shd="go">검색</button></div>';
-    h += '<div class="hd-list" id="hdGsRes">' + searchRowsHtml(s) + '</div>' +
-         '<div class="hd-foot"><span class="hd-more">결과를 누르면 큰 창에서 열립니다 · Esc 로 닫기</span></div>';
+    var rowsHtml = searchRowsHtml(s);
+    h += '<div class="hd-list' + (hdPark ? ' hd-list-park' : '') + '" id="hdGsRes">' + rowsHtml + '</div>' +
+         '<div class="hd-foot"><span class="hd-more">' +
+         (hdPark ? '카드 단추를 누르면 바로 할인 등록 · Esc 로 닫기' : '결과를 누르면 큰 창에서 열립니다 · Esc 로 닫기') +
+         '</span></div>';
     if(dropBody) dropBody.innerHTML = h;
     wirePaneInputs();
+    hdParkKick();
     return true;
   }
 
@@ -2783,7 +2872,11 @@
         paneT = setTimeout(function(){
           if(dropKind !== 'search') return;
           var res = byId('hdGsRes');
-          if(res) res.innerHTML = searchRowsHtml(v);
+          if(res){
+            res.innerHTML = searchRowsHtml(v);
+            try{ res.classList.toggle('hd-list-park', !!hdPark); }catch(e){}
+            hdParkKick();    /* v2298 — 4자리 차량번호면 그 자리에서 입차 조회 시작 */
+          }
         }, 220);
       });
       gs.addEventListener('keydown', function(e){
@@ -3349,6 +3442,23 @@
       var t = e.target;
       var b = (t && t.closest) ? t.closest('button') : null;
       if(!b) return;
+      /* v2298 — 슬림바 통합검색 안 주차 카드(4자리 차량번호) — Ctrl+K 카드와 같은 단추들 */
+      var pga = b.getAttribute('data-gs-park');
+      if(pga){
+        if(hdPark && hdPark.ans){
+          if(pga === 'apply' && hdPark.ans.applyItem){
+            hdPark.ans.applyItem(b.getAttribute('data-vid') || '', b.getAttribute('data-item') || '',
+                                 b.getAttribute('data-label') || '');
+          } else if(pga === 'retry' && hdPark.ans.retry){
+            hdPark.ans.retry();
+          }
+        }
+        return;
+      }
+      if(b.getAttribute('data-gs-act') === 'open' && hdPark && hdPark.ans && hdPark.ans.open){
+        hdPark.ans.open();
+        return;
+      }
       var v;
       v = b.getAttribute('data-hi');
       if(v != null && v !== ''){ toggleRepairRow(parseInt(v, 10) || 0); return; }
@@ -3441,7 +3551,11 @@
       if(t.id === 'hdPkPlate' && e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); pkSearch(); }
     });
     /* v2279 — parking.js 가 적용 내역(loadHistory)을 받아 오면 슬림바 주차 패널을 다시 그립니다 */
-    window.addEventListener('parkquick:state', function(){ repaintPark(); });
+    window.addEventListener('parkquick:state', function(){
+      repaintPark();
+      /* v2298 — 통합검색 안 주차 카드도 같은 상태 이벤트로 다시 그립니다 */
+      if(hdPark && hdPark.ans && hdPark.ans.refresh){ try{ hdPark.ans.refresh(); }catch(e){} }
+    });
   }
 
   (function initBtns(){
@@ -4068,6 +4182,10 @@
     /* v2244 — 통합검색 패널이 열려 있으면 바에 이어 치는 글자도 그 패널 안에서 다시 찾습니다
        (예전에는 패널이 접혀 32px 로 줄었다가 Enter 를 눌러야 다시 열렸습니다) */
     if(dropOn && dropKind === 'search'){ autoLast = q; renderSearch(q); return; }
+    /* v2298 — 4자리 차량번호(2206 · 7769 · 차량 2206) → Ctrl+K 와 같은 주차 인라인 카드 (Enter 없이 바로) */
+    var pkPlateNow = '';
+    try{ pkPlateNow = (window.__gsParkPlate && window.__gsParkPlate(q)) || ''; }catch(e2){ pkPlateNow = ''; }
+    if(pkPlateNow && openSearchDrop(q)){ autoLast = q; return; }
     /* 아직 기종·각인으로 안 잡히면: 열려 있던 패널은 접고, 넣던 글자는 그대로 둡니다 */
     autoLast = '';
     if(dropOn) closeDrop();

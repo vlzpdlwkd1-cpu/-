@@ -7313,6 +7313,11 @@ body.hud-on.hud-open .huddrop{
 .huddrop.hd-pane .hd-body{align-content:start}
 .huddrop.hd-pane .hd-foot{margin-top:0}
 .huddrop.hd-pane .hd-list{max-height:220px}
+/* v2298 — 슬림바 통합검색 안 주차 카드(4자리 차량번호) — Ctrl+K 카드(.gsc-park)를 그대로 씁니다.
+   카드가 220px 를 넘어도 잘리지 않게 이 목록만 제한을 풉니다. */
+.huddrop.hd-pane .hd-list.hd-list-park{max-height:none}
+.huddrop .hd-park{display:block;min-width:0}
+.huddrop .hd-park + .hd-li{margin-top:3px}
 .huddrop.hd-pane .hd-memo-tx{min-height:70px;max-height:120px}
 
 /* ═══════ v2254 · 🧮 인라인 계산기 · 🅿 인라인 주차할인 — 바 아래에서만 펼쳐집니다 ═══════
