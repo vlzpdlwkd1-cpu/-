@@ -402,6 +402,8 @@
      · 같은 부품의 다른 옵션(전면 액정 반납 ↔ 미반납 · 서브 액정 반납 ↔ 미반납)은 하나만 남습니다.
      · 전면 액정 ↔ 옥타 단품은 대체 수리라 함께 고를 수 없습니다(02 예상수리비와 같은 규칙). */
   var dropSel = [];
+  /* v22101 — 슬림바 [🚩 제보]의 기본 부품 = 마지막으로 누른(켠) 부품 행 id */
+  var dropLastSel = '';
   var H_BAR = 21, H_DROP_REPAIR = 420, H_DROP_REPAIR_SUM = 84, H_DROP_USIM = 220;   /* v2259 — 19 → 21px (상하 2px 여유 · 글자 안 잘림) · v2275 합산 박스 84px 추가 */
   /* v2241 — 퀵뷰·통합검색·메모도 같은 패널을 펼칩니다(아래로만 460px). */
   var H_DROP_PANE = 460;
@@ -2296,6 +2298,8 @@
     for(i = 0; i < rows.length; i++){ if(dropSel.indexOf(rows[i].id) >= 0) ids.push(rows[i].id); }
     if(!ids.length) ids.push(rows[0].id);    /* 기본값: 첫 부품(전면 액정 반납) — 최소 1개는 늘 선택돼 있습니다 */
     dropSel = ids;
+    /* v22101 — [🚩 제보] 기본 부품: 마지막으로 누른 부품(없으면 고른 것 중 마지막) */
+    if(!dropLastSel || dropSel.indexOf(dropLastSel) < 0) dropLastSel = dropSel[dropSel.length - 1] || '';
     var sel = repairSelRows(rows);
     var calc = repairCalc(q, sel);
     var multi = sel.length >= 2;
@@ -2369,9 +2373,10 @@
               '<span class="hd-obox"><span class="hd-ok">할인 적용가</span><b>' + wonF(cp.net) + '원</b></span>' +
               (cp.note ? '<span class="hd-note">' + esc(cp.note) + '</span>' : '') + '</div>';
     h += '</div>';
-    /* ③ 복사 · 02 탭 */
+    /* ③ 복사 · 🚩 제보 · 02 탭 */
     h += '<div class="hd-foot">' +
          '<button class="hd-b hd-main" type="button" data-hd="copy">📋 안내 복사</button>' +
+         '<button class="hd-b hd-flagb" type="button" data-hd="flag" title="지금 부품 단가가 다르면 알려 주세요">🚩 제보</button>' +
          '<button class="hd-b" type="button" data-hd="tab">02 탭에서 열기</button>' +
          '<span class="hd-more">Esc 로 닫기</span></div>';
     if(dropBody) dropBody.innerHTML = h;
@@ -2395,6 +2400,7 @@
     if(at >= 0){
       if(dropSel.length <= 1) return;   /* 최소 1개는 남깁니다 */
       dropSel.splice(at, 1);
+      if(dropLastSel === r.id) dropLastSel = dropSel[dropSel.length - 1] || '';
     } else {
       var keep = [];
       for(var k = 0; k < dropSel.length; k++){
@@ -2407,6 +2413,7 @@
       }
       keep.push(r.id);
       dropSel = keep;
+      dropLastSel = r.id;   /* v22101 — [🚩 제보]는 방금 켠 부품을 기본으로 */
     }
     var prevH = dropH;
     renderRepair(dropCode, dropCap);
@@ -2538,20 +2545,20 @@
     return true;
   }
   function openRepairDrop(code){
-    dropBase = 0; dropCp = 0; dropSel = [];
+    dropBase = 0; dropCp = 0; dropSel = []; dropLastSel = '';
     if(!renderRepair(code, '')) return false;
     showDrop('repair');
     return true;
   }
   function openUsimDrop(raw){
-    dropBase = 0; dropCp = 0; dropSel = [];
+    dropBase = 0; dropCp = 0; dropSel = []; dropLastSel = '';
     if(!renderUsim(raw, '')) return false;
     showDrop('usim');
     return true;
   }
   /* v2263 — 네이티브 슬림바 [📱 유심] → 4글자 각인 입력 첫 화면 */
   function renderUsimHome(){
-    dropBase = 0; dropCp = 0; dropSel = []; dropCode = ''; dropRaw = '';
+    dropBase = 0; dropCp = 0; dropSel = []; dropLastSel = ''; dropCode = ''; dropRaw = '';
     if(dropName) dropName.innerHTML = '<b>유심 각인</b> <span class="hd-sub">· 유심에 찍힌 4글자를 넣으세요</span>';
     if(dropBody){
       dropBody.innerHTML = '<div class="hd-q"><input class="hd-q-in" id="hdUsimQ" type="search" autocomplete="off" spellcheck="false" placeholder="유심 4글자 각인 — 예: FGCA" aria-label="유심 각인 4글자"></div>' +
@@ -2677,6 +2684,7 @@
                 '<span class="hd-obox"><span class="hd-ok">할인 적용가</span><b>' + wonF(cp.net) + '원</b></span>' +
                 (cp.note ? '<span class="hd-note">' + esc(cp.note) + '</span>' : '') + '</div>';
       h += '<div class="hd-foot"><button class="hd-b hd-main" type="button" data-qhd="copy">📋 안내 복사</button>' +
+           '<button class="hd-b hd-flagb" type="button" data-qhd="flag" title="지금 부품 단가가 다르면 알려 주세요">🚩 제보</button>' +
            '<button class="hd-b" type="button" data-qhd="tab">02 탭에서 열기</button>' +
            '<span class="hd-more">Esc 로 닫기</span></div>';
     } else {
@@ -3436,6 +3444,42 @@
     } else fallback();
   }
 
+  /* v22101 — 슬림바(HUD) [🚩 제보]: 지금 패널에서 보고 있는 기종·부품(마지막으로 누른 부품)을 그대로 채워
+     기존 🚩 단가 제보 창(#rpFlagModal · repair.js __priceReport.flag)을 엽니다. 02 화면 상태는 건드리지 않습니다. */
+  function dropFlagTarget(){
+    var isQv = (dropKind === 'qv');
+    var q = quickOf(dropCode, (isQv ? qvCap : dropCap) || '');
+    if(!q) return null;
+    var rows = partRows(q);
+    if(!rows.length) return null;
+    var row = null, i;
+    if(isQv){
+      var bi = (qvBase >= 0 && qvBase < rows.length) ? qvBase : 0;
+      row = rows[bi];
+    } else {
+      if(dropLastSel){
+        for(i = 0; i < rows.length; i++){
+          if(rows[i].id === dropLastSel && dropSel.indexOf(rows[i].id) >= 0){ row = rows[i]; break; }
+        }
+      }
+      if(!row){
+        var sel = repairSelRows(rows);
+        row = sel[0] || rows[0];
+      }
+    }
+    return row ? { q: q, row: row } : null;
+  }
+  function openDropFlag(){
+    var t = dropFlagTarget();
+    if(!t){ toast('기종을 먼저 찾아 주세요'); return; }
+    var rep = window.__priceReport;
+    if(!(rep && rep.flag)){ toast('단가표를 불러오는 중입니다 · 잠시 뒤 다시 눌러 주세요'); return; }
+    var r = t.row;
+    var ret = !/:keep$/.test(r.id);   /* 'main:keep' · 'sub:keep' = 미반납가, 나머지는 반납가 */
+    var ok = rep.flag(t.q.model, r.key, { cap: t.q.cap || '', ret: ret });
+    if(!ok) toast('이 부품은 지금 금액이 없어 제보 창을 열 수 없습니다');
+  }
+
   if(drop){
     if(btnDropClose) btnDropClose.addEventListener('click', function(e){ e.preventDefault(); closeDrop(); });
     if(dropBody) dropBody.addEventListener('click', function(e){
@@ -3470,6 +3514,7 @@
       if(v != null && v !== ''){ renderUsim(dropRaw, v); return; }
       v = b.getAttribute('data-hd');
       if(v === 'copy'){ copyGuide(); return; }
+      if(v === 'flag'){ openDropFlag(); return; }
       if(v === 'go'){ if(renderRepair(dropCode, '')) showDrop('repair'); return; }
       if(v === 'tab'){ openDropInTab(); return; }
       if(v === 'close'){ closeDrop(); return; }
@@ -3484,6 +3529,7 @@
       if(v != null && v !== ''){ var qr = parseInt(v, 10) || 0; qvCp = (qvCp === qr) ? 0 : qr; renderQuickView(''); return; }
       v = b.getAttribute('data-qhd');
       if(v === 'copy'){ copyGuide(); return; }
+      if(v === 'flag'){ openDropFlag(); return; }
       if(v === 'tab'){ openDropInTab(); return; }
       /* v2241 — 통합검색 결과 — 누르면 그 화면을 큰 창에서 엽니다 */
       v = b.getAttribute('data-gsi');
@@ -3973,7 +4019,9 @@
   }
   function anyOverlayOpen(){
     /* 떠 있는 창(모달)만 — #tmrPanel 같은 화면 안 카드는 늘 켜져 있으므로 넣지 않습니다. */
-    var ids = ['qvPanel', 'gsModal', 'hudCfgModal', 'tabModal', 'aboutModal', 'wifiModal', 'moreMenu'];
+    /* v22101 — 슬림바에서 연 제보 창(🚩 제보 · ✍️ 제보하기)도 Esc 는 그 창이 먼저 닫습니다 */
+    var ids = ['qvPanel', 'gsModal', 'hudCfgModal', 'tabModal', 'aboutModal', 'wifiModal', 'moreMenu',
+               'rpFlagModal', 'rpRepModal'];
     for(var i = 0; i < ids.length; i++){ if(isVisual(document.getElementById(ids[i]))) return true; }
     return false;
   }
@@ -4003,6 +4051,7 @@
     }
     /* v2235 — 결과 패널이 열려 있으면 Esc 는 '패널만' 닫고 32px 슬림바로 되돌립니다 */
     if(dropOn){
+      if(anyOverlayOpen()) return;   /* v22101 — 제보 창이 떠 있으면 그 창의 Esc 가 먼저 닫습니다 */
       e.preventDefault();
       e.stopPropagation();
       closeDrop();

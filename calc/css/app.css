@@ -4126,6 +4126,10 @@
   .rprf-note{margin:0;font-size:9.5px;font-weight:600;color:var(--ink-faint);line-height:1.4}
   .rpr-flag .rpr-in:focus,.rpr-flag .rpr-ta:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(30,86,196,.12)}
   .rpr-flag .rpr-msg:empty{display:none}
+  /* v22101 — 슬림바(HUD) 패널 창(높이 420px)에서도 🚩 단가 제보 창의 [제보 보내기]까지 스크롤 없이 보이게 */
+  body.hud-on .rpr-flag{padding:8px;align-items:flex-start}
+  body.hud-on .rpr-flag .rpr-box{max-height:calc(100dvh - 16px);padding:12px 14px;gap:6px}
+  body.hud-on .rpr-flag .rpr-sub{display:none}
   @media (max-width:380px){
     .rpr-type{font-size:10.5px;padding:7px 4px}
     .qv-card b{font-size:21px}
@@ -7271,6 +7275,9 @@ body.hud-on.hud-open .huddrop{
   background:linear-gradient(180deg,var(--accent-2),var(--accent));
   box-shadow:0 3px 9px -7px rgba(30,86,196,.95)}
 .huddrop .hd-b.hd-main:hover{background:linear-gradient(180deg,#2F6DF0,#1D4FB6)}
+/* v22101 — 슬림바 예상수리비 패널의 [🚩 제보] (02 예상수리비 깃발과 같은 결) */
+.huddrop .hd-b.hd-flagb{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
+.huddrop .hd-b.hd-flagb:hover{background:#E3EEFF}
 .huddrop .hd-more{margin-left:auto;font-size:9.8px;font-weight:800;color:var(--ink-dim);
   background:transparent;border:0;cursor:pointer;padding:0 2px}
 .huddrop .hd-more:hover{color:var(--accent)}

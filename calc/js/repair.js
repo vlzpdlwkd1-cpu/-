@@ -1109,6 +1109,9 @@
   var flagMsgEl = document.getElementById('rpFlagMsg');
   var flagSendEl = document.getElementById('rpFlagSend');
   var flagKey = '';
+  /* v22101 — 슬림바(HUD)에서 연 제보는 02 화면 상태(model·capKey·doReturn) 대신 이 값을 씁니다.
+     null 이면 02 예상수리비 [🚩 제보] 그대로(model·priceOf(key) 사용). */
+  var flagCtx = null;
   function flagSetMsg(text, bad){
     if(!flagMsgEl) return;
     flagMsgEl.textContent = text || '';
@@ -1133,14 +1136,58 @@
     if(key === 'sub' && model && hasPair(model.sub)) return (doReturn ? '반납가 ' : '미반납가 ') + won(p) + '원';
     return won(p) + '원';
   }
-  function repFlagOpen(key){
-    if(!flagModal || !model || !key) return;
-    var p = priceOf(key) || 0;
-    if(!(p > 0)) return;
-    flagKey = key;
-    if(flagModelEl) flagModelEl.textContent = model.model + ' · ' + model.name;
-    if(flagPartEl) flagPartEl.textContent = flagNameOf(key);
-    if(flagShownEl) flagShownEl.textContent = flagShownText(key);
+  /* v22101 — 모델을 인자로 받는 같은 규칙(슬림바용 · 02 화면 상태를 건드리지 않음) */
+  function flagExtraOf(m, key){
+    if(!m || key.indexOf('x:') !== 0) return null;
+    var list = m.extras || [];
+    for(var i = 0; i < list.length; i++){ if('x:' + list[i].key === key) return list[i]; }
+    return null;
+  }
+  function flagNameFor(m, key, cap){
+    if(key === 'main') return '전면(메인) 액정';
+    if(key === 'sub') return '서브(커버) 액정';
+    if(key === 'octa') return '옥타 단품수리';
+    if(key === 'deco') return 'DECO';
+    if(key === 'back') return '후면커버';
+    if(key === 'bat') return '배터리';
+    if(key === 'mb') return '메인보드' + (cap ? ' ' + cap : '');
+    if(key.indexOf('x:') === 0){ var ex = flagExtraOf(m, key); return ex ? ex.label : key; }
+    return key;
+  }
+  function flagLabelFor(m, key, cap, doRet){
+    if(key === 'main') return '전면(메인) 액정' + (hasPair(m.d) ? (doRet ? '(반납가)' : '(미반납가)') : '');
+    if(key === 'sub') return '서브(커버) 액정' + (hasPair(m.sub) ? (doRet ? '(반납가)' : '(미반납가)') : '');
+    if(key === 'octa') return '옥타 단품수리';
+    if(key === 'deco') return 'DECO';
+    if(key === 'back') return '후면커버';
+    if(key === 'bat') return '배터리';
+    if(key === 'mb') return '메인보드 ' + (cap || '');
+    if(key.indexOf('x:') === 0){ var ex = flagExtraOf(m, key); return ex ? ex.label : key; }
+    return key;
+  }
+  function flagPriceFor(m, key, cap, doRet){
+    if(key === 'main') return m.d ? (doRet ? (m.d[0] || m.d[1]) : (m.d[1] || m.d[0])) : 0;
+    if(key === 'sub'){
+      if(m.sub && (m.sub[0] || m.sub[1])) return doRet ? (m.sub[0] || m.sub[1]) : (m.sub[1] || m.sub[0]);
+      return m.subSingle || 0;
+    }
+    if(key === 'octa') return m.octa || 0;
+    if(key === 'deco') return m.deco || 0;
+    if(key === 'back') return m.back || 0;
+    if(key === 'bat') return m.bat || 0;
+    if(key === 'mb') return (m.mb && cap) ? (m.mb[cap] || 0) : 0;
+    if(key.indexOf('x:') === 0){ var ex = flagExtraOf(m, key); return ex ? (ex.price || 0) : 0; }
+    return 0;
+  }
+  function flagShownFor(m, key, doRet, p){
+    if(key === 'main' && hasPair(m.d)) return (doRet ? '반납가 ' : '미반납가 ') + won(p) + '원';
+    if(key === 'sub' && hasPair(m.sub)) return (doRet ? '반납가 ' : '미반납가 ') + won(p) + '원';
+    return won(p) + '원';
+  }
+  function flagFill(modelTxt, partTxt, shownTxt){
+    if(flagModelEl) flagModelEl.textContent = modelTxt;
+    if(flagPartEl) flagPartEl.textContent = partTxt;
+    if(flagShownEl) flagShownEl.textContent = shownTxt;
     if(flagAmountEl) flagAmountEl.value = '';
     if(flagMemoEl) flagMemoEl.value = '';
     flagSetMsg('');
@@ -1148,10 +1195,38 @@
     flagModal.hidden = false;
     try{ if(flagMemoEl) flagMemoEl.focus(); }catch(e){}
   }
+  function repFlagOpen(key){
+    flagCtx = null;
+    if(!flagModal || !model || !key) return;
+    var p = priceOf(key) || 0;
+    if(!(p > 0)) return;
+    flagKey = key;
+    flagFill(model.model + ' · ' + model.name, flagNameOf(key), flagShownText(key));
+  }
+  /* v22101 — 슬림바(HUD) 예상수리비 패널의 [🚩 제보]가 부르는 창: 그 패널에서 보고 있는 기종·부품·
+     금액을 그대로 채워 엽니다(02 화면의 model·picked·capKey·doReturn 은 건드리지 않습니다).
+     opts = { ret: 반납가인지(true/false — 행 id 'main:keep'·'sub:keep' 은 미반납가), cap: 메인보드 용량 } */
+  function repFlagOpenFor(code, key, opts){
+    if(!flagModal || !code || !key) return false;
+    var m = modelByCode(code);
+    if(!m) return false;
+    var o = opts || {};
+    var caps = capsOf(m);
+    var cap = (o.cap && caps.indexOf(o.cap) >= 0) ? o.cap : (caps[0] || '');
+    var doRet = (o.ret !== false);
+    var p = flagPriceFor(m, key, cap, doRet) || 0;
+    if(!(p > 0)) return false;
+    flagCtx = { model: m.model, partKey: key, part: flagLabelFor(m, key, cap, doRet), shown: p, cap: cap, ret: doRet };
+    flagKey = key;
+    flagFill(m.model + ' · ' + m.name, flagNameFor(m, key, cap), flagShownFor(m, key, doRet, p));
+    return true;
+  }
   function repFlagClose(){ if(flagModal) flagModal.hidden = true; }
   function repFlagSend(){
-    var key = flagKey, price = (model && key) ? (priceOf(key) || 0) : 0;
-    if(!model || !key || !(price > 0)){ flagSetMsg('부품을 찾지 못했습니다 · 창을 닫고 다시 시도해 주세요', true); return; }
+    var ext = flagCtx;
+    var key = ext ? ext.partKey : flagKey;
+    var price = ext ? ext.shown : ((model && key) ? (priceOf(key) || 0) : 0);
+    if((!ext && !model) || !key || !(price > 0)){ flagSetMsg('부품을 찾지 못했습니다 · 창을 닫고 다시 시도해 주세요', true); return; }
     var amount = String((flagAmountEl && flagAmountEl.value) || '').replace(/[^0-9]/g, '');
     var memo = String((flagMemoEl && flagMemoEl.value) || '').trim().slice(0, 1000);
     if(!amount && !memo){ flagSetMsg('바뀐 금액이나 한 줄 메모 중 하나는 적어 주세요', true); return; }
@@ -1162,6 +1237,14 @@
       dev = localStorage.getItem(window.INVITE_DEVICE_KEY || 'sangrokDeviceId') || '';
     }catch(e){}
     if(!api || !code || !dev){ flagSetMsg('초대코드 인증 후 보낼 수 있습니다', true); return; }
+    if(ext){
+      /* v22101 — 슬림바에서 연 제보도 같은 본문 모양(action=reportprice · 유형 '단가 오류 제보' 고정) */
+      var extPayload = { action: 'reportprice', code: code, deviceId: dev, model: ext.model,
+                         part: ext.part, partKey: ext.partKey, shown: ext.shown, amount: amount || 0,
+                         memo: memo, category: 'price', ver: repVer() };
+      repPost(extPayload, flagSendEl, flagSetMsg, repFlagClose);
+      return;
+    }
     /* 일반 제보와 같은 본문 모양 — 유형(category)은 '단가 오류 제보'(price) 고정 */
     var payload = { action: 'reportprice', code: code, deviceId: dev, model: model.model,
                     part: labelOf(key), partKey: key, shown: price, amount: amount || 0,
@@ -1200,6 +1283,9 @@
   }
   window.__priceReport = {
     open: repOpen, close: repClose, send: repSend,
+    /* v22101 — 슬림바(HUD) [🚩 제보]: 기종 코드·부품 key·{ret, cap} 로 같은 🚩 제보 창을 엽니다 */
+    flag: repFlagOpenFor,
+    flagState: function(){ return flagCtx ? { model: flagCtx.model, key: flagCtx.partKey, part: flagCtx.part, shown: flagCtx.shown, cap: flagCtx.cap, ret: flagCtx.ret, open: !!(flagModal && !flagModal.hidden) } : (flagKey ? { model: model && model.model, key: flagKey, open: !!(flagModal && !flagModal.hidden), screen: true } : null); },
     type: function(t){ repSetType(t); },
     state: function(){ return { type: repType, model: model && model.model, part: repCurrent(), last: lastPartKey }; }
   };
