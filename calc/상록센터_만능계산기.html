@@ -4136,6 +4136,10 @@
   .rprf-note{margin:0;font-size:9.5px;font-weight:600;color:var(--ink-faint);line-height:1.4}
   .rpr-flag .rpr-in:focus,.rpr-flag .rpr-ta:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(30,86,196,.12)}
   .rpr-flag .rpr-msg:empty{display:none}
+  /* v22101 — 슬림바(HUD) 패널 창(높이 420px)에서도 🚩 단가 제보 창의 [제보 보내기]까지 스크롤 없이 보이게 */
+  body.hud-on .rpr-flag{padding:8px;align-items:flex-start}
+  body.hud-on .rpr-flag .rpr-box{max-height:calc(100dvh - 16px);padding:12px 14px;gap:6px}
+  body.hud-on .rpr-flag .rpr-sub{display:none}
   @media (max-width:380px){
     .rpr-type{font-size:10.5px;padding:7px 4px}
     .qv-card b{font-size:21px}
@@ -7281,6 +7285,9 @@ body.hud-on.hud-open .huddrop{
   background:linear-gradient(180deg,var(--accent-2),var(--accent));
   box-shadow:0 3px 9px -7px rgba(30,86,196,.95)}
 .huddrop .hd-b.hd-main:hover{background:linear-gradient(180deg,#2F6DF0,#1D4FB6)}
+/* v22101 — 슬림바 예상수리비 패널의 [🚩 제보] (02 예상수리비 깃발과 같은 결) */
+.huddrop .hd-b.hd-flagb{color:var(--accent);border-color:var(--accent-line);background:var(--accent-soft)}
+.huddrop .hd-b.hd-flagb:hover{background:#E3EEFF}
 .huddrop .hd-more{margin-left:auto;font-size:9.8px;font-weight:800;color:var(--ink-dim);
   background:transparent;border:0;cursor:pointer;padding:0 2px}
 .huddrop .hd-more:hover{color:var(--accent)}
@@ -9122,7 +9129,7 @@ window.__SB_DATA__ = {"repair-prices":[
    308000,
    384000
   ],
-  "bat": 79000,
+  "bat": 81000,
   "back": 77500,
   "extras": [
    {
@@ -11309,7 +11316,7 @@ window.__SB_DATA__ = {"repair-prices":[
 },"price-changes":{
   "basis": "2026-12-23",
   "checked": "2026-12-23",
-  "summary": "2026.12.14 주간 대조(40종) · 신규 1종(SM-F968N 갤럭시 Z 트라이폴드, AI CS Bot 공개 단가) · 2026.12.09 SM-M 시리즈 6종 신규 편입(SM-M446K 점프3 · SM-M236L 버디2 · SM-M205N M20 · SM-M176S 와이드9 · SM-M156S 와이드7 · SM-M127N M12) · 변동 17건(폴드·플립 6종 UB·리퍼 R UB · DECO 6건) · SM-A156L 갤럭시 A15 5G 신설 · SM-A165N 액정 82,000/135,000 · SM-A546S 배터리 79,000(모두 사용자 확정) · 2026.12.16 SM-S901N(갤럭시 S22) 배터리 74,500(현장 확정 · 배터리 KIT 3,000원 포함) · 2026.12.16 SM-X806N·SM-X808N(갤럭시 탭 S8+ 5G) 2종 신규 편입 · 2026.12.19 SM-S921N(갤럭시 S24) 전면 액정 반납가 202,000(현장 확정) · 2026.12.19 SM-A165N(갤럭시 A16 LTE) 전면 액정 반납가 82,500(현장 확정) · 2026.12.21 주간 대조(40종) · SM-A566S 퀀텀6 메인보드 128GB 428,000 · SM-A556S 퀀텀5 메인보드 128GB 411,000 · SM-M536S 퀀텀3 메인보드 128GB 253,000 (AI CS Bot 공개 단가) · 2026.12.23 SM-A376N(갤럭시 A37 5G) 신규 편입(AI CS Bot 공개 단가)",
+  "summary": "2026.12.14 주간 대조(40종) · 신규 1종(SM-F968N 갤럭시 Z 트라이폴드, AI CS Bot 공개 단가) · 2026.12.09 SM-M 시리즈 6종 신규 편입(SM-M446K 점프3 · SM-M236L 버디2 · SM-M205N M20 · SM-M176S 와이드9 · SM-M156S 와이드7 · SM-M127N M12) · 변동 17건(폴드·플립 6종 UB·리퍼 R UB · DECO 6건) · SM-A156L 갤럭시 A15 5G 신설 · SM-A165N 액정 82,000/135,000 · SM-A546S 배터리 79,000(모두 사용자 확정) · 2026.12.16 SM-S901N(갤럭시 S22) 배터리 74,500(현장 확정 · 배터리 KIT 3,000원 포함) · 2026.12.16 SM-X806N·SM-X808N(갤럭시 탭 S8+ 5G) 2종 신규 편입 · 2026.12.19 SM-S921N(갤럭시 S24) 전면 액정 반납가 202,000(현장 확정) · 2026.12.19 SM-A165N(갤럭시 A16 LTE) 전면 액정 반납가 82,500(현장 확정) · 2026.12.21 주간 대조(40종) · SM-A566S 퀀텀6 메인보드 128GB 428,000 · SM-A556S 퀀텀5 메인보드 128GB 411,000 · SM-M536S 퀀텀3 메인보드 128GB 253,000 (AI CS Bot 공개 단가) · 2026.12.23 SM-A376N(갤럭시 A37 5G) 신규 편입(AI CS Bot 공개 단가) · 2026.12.23 SM-S918N(갤럭시 S23 Ultra) 배터리 81,000(현장 확정)",
   "changes": [
     {
       "model": "SM-F776N",
@@ -12084,6 +12091,16 @@ window.__SB_DATA__ = {"repair-prices":[
       "after": 132500,
       "diff": null,
       "note": "AI CS Bot 공식 단가"
+    },
+    {
+      "model": "SM-S918N",
+      "name": "갤럭시 S23 Ultra",
+      "part": "배터리",
+      "type": "up",
+      "before": 79000,
+      "after": 81000,
+      "diff": 2000,
+      "note": "사용자 확정"
     }
   ]
 },"model-specs":{
@@ -12236,7 +12253,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v22100';
+  var VER = 'v22101';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -16221,7 +16238,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v22100</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v22101</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -16467,7 +16484,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v22100';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v22101';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -16478,12 +16495,12 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.100 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.101 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '📱 <b>02 예상수리비에 갤럭시 A37 5G(SM-A376N)</b>를 추가했습니다 — 전면 액정 반납 132,500원 / 미반납 197,500원 · 후면커버 38,500원 · 메인보드 128GB 393,000원',
-    '🛡️ 삼성케어플러스 자기부담금 — 일반 49,375원 · 프리미엄 30,000원 (전면 액정 기준) · 배터리 단가는 공식 공개 자료에 없어 넣지 않았습니다',
-    '🏷️ 웹 v2.2.100(v22100) · 런처 v139 · 서버 v17 그대로 — 단가표 128종 · 다른 탭·런처는 그대로이고, 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
+    '🔋 <b>갤럭시 S23 Ultra(SM-S918N) 배터리</b> 단가를 79,000원 → <b>81,000원</b>으로 올렸습니다 · 최근 단가 변동 내역에도 1건 추가(다른 부품·다른 기종 값은 그대로)',
+    '🚩 <b>슬림바에서도 제보</b> — 바 아래 예상수리비 패널(그리고 ⚡ 퀵뷰 패널) 아래에 <b>[🚩 제보]</b> 버튼을 늘렸습니다. 누르면 지금 보고 있는 기종·부품·금액이 그대로 채워진 단가 제보 창이 열립니다',
+    '🏷️ 웹 v2.2.101(v22101) · 런처 v139 · 서버 v17 그대로 — 단가표 128종 · 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
   ];
 
   (function fillNew(){
@@ -21522,6 +21539,8 @@ var qrcode = function() {
      · 같은 부품의 다른 옵션(전면 액정 반납 ↔ 미반납 · 서브 액정 반납 ↔ 미반납)은 하나만 남습니다.
      · 전면 액정 ↔ 옥타 단품은 대체 수리라 함께 고를 수 없습니다(02 예상수리비와 같은 규칙). */
   var dropSel = [];
+  /* v22101 — 슬림바 [🚩 제보]의 기본 부품 = 마지막으로 누른(켠) 부품 행 id */
+  var dropLastSel = '';
   var H_BAR = 21, H_DROP_REPAIR = 420, H_DROP_REPAIR_SUM = 84, H_DROP_USIM = 220;   /* v2259 — 19 → 21px (상하 2px 여유 · 글자 안 잘림) · v2275 합산 박스 84px 추가 */
   /* v2241 — 퀵뷰·통합검색·메모도 같은 패널을 펼칩니다(아래로만 460px). */
   var H_DROP_PANE = 460;
@@ -23416,6 +23435,8 @@ var qrcode = function() {
     for(i = 0; i < rows.length; i++){ if(dropSel.indexOf(rows[i].id) >= 0) ids.push(rows[i].id); }
     if(!ids.length) ids.push(rows[0].id);    /* 기본값: 첫 부품(전면 액정 반납) — 최소 1개는 늘 선택돼 있습니다 */
     dropSel = ids;
+    /* v22101 — [🚩 제보] 기본 부품: 마지막으로 누른 부품(없으면 고른 것 중 마지막) */
+    if(!dropLastSel || dropSel.indexOf(dropLastSel) < 0) dropLastSel = dropSel[dropSel.length - 1] || '';
     var sel = repairSelRows(rows);
     var calc = repairCalc(q, sel);
     var multi = sel.length >= 2;
@@ -23489,9 +23510,10 @@ var qrcode = function() {
               '<span class="hd-obox"><span class="hd-ok">할인 적용가</span><b>' + wonF(cp.net) + '원</b></span>' +
               (cp.note ? '<span class="hd-note">' + esc(cp.note) + '</span>' : '') + '</div>';
     h += '</div>';
-    /* ③ 복사 · 02 탭 */
+    /* ③ 복사 · 🚩 제보 · 02 탭 */
     h += '<div class="hd-foot">' +
          '<button class="hd-b hd-main" type="button" data-hd="copy">📋 안내 복사</button>' +
+         '<button class="hd-b hd-flagb" type="button" data-hd="flag" title="지금 부품 단가가 다르면 알려 주세요">🚩 제보</button>' +
          '<button class="hd-b" type="button" data-hd="tab">02 탭에서 열기</button>' +
          '<span class="hd-more">Esc 로 닫기</span></div>';
     if(dropBody) dropBody.innerHTML = h;
@@ -23515,6 +23537,7 @@ var qrcode = function() {
     if(at >= 0){
       if(dropSel.length <= 1) return;   /* 최소 1개는 남깁니다 */
       dropSel.splice(at, 1);
+      if(dropLastSel === r.id) dropLastSel = dropSel[dropSel.length - 1] || '';
     } else {
       var keep = [];
       for(var k = 0; k < dropSel.length; k++){
@@ -23527,6 +23550,7 @@ var qrcode = function() {
       }
       keep.push(r.id);
       dropSel = keep;
+      dropLastSel = r.id;   /* v22101 — [🚩 제보]는 방금 켠 부품을 기본으로 */
     }
     var prevH = dropH;
     renderRepair(dropCode, dropCap);
@@ -23658,20 +23682,20 @@ var qrcode = function() {
     return true;
   }
   function openRepairDrop(code){
-    dropBase = 0; dropCp = 0; dropSel = [];
+    dropBase = 0; dropCp = 0; dropSel = []; dropLastSel = '';
     if(!renderRepair(code, '')) return false;
     showDrop('repair');
     return true;
   }
   function openUsimDrop(raw){
-    dropBase = 0; dropCp = 0; dropSel = [];
+    dropBase = 0; dropCp = 0; dropSel = []; dropLastSel = '';
     if(!renderUsim(raw, '')) return false;
     showDrop('usim');
     return true;
   }
   /* v2263 — 네이티브 슬림바 [📱 유심] → 4글자 각인 입력 첫 화면 */
   function renderUsimHome(){
-    dropBase = 0; dropCp = 0; dropSel = []; dropCode = ''; dropRaw = '';
+    dropBase = 0; dropCp = 0; dropSel = []; dropLastSel = ''; dropCode = ''; dropRaw = '';
     if(dropName) dropName.innerHTML = '<b>유심 각인</b> <span class="hd-sub">· 유심에 찍힌 4글자를 넣으세요</span>';
     if(dropBody){
       dropBody.innerHTML = '<div class="hd-q"><input class="hd-q-in" id="hdUsimQ" type="search" autocomplete="off" spellcheck="false" placeholder="유심 4글자 각인 — 예: FGCA" aria-label="유심 각인 4글자"></div>' +
@@ -23797,6 +23821,7 @@ var qrcode = function() {
                 '<span class="hd-obox"><span class="hd-ok">할인 적용가</span><b>' + wonF(cp.net) + '원</b></span>' +
                 (cp.note ? '<span class="hd-note">' + esc(cp.note) + '</span>' : '') + '</div>';
       h += '<div class="hd-foot"><button class="hd-b hd-main" type="button" data-qhd="copy">📋 안내 복사</button>' +
+           '<button class="hd-b hd-flagb" type="button" data-qhd="flag" title="지금 부품 단가가 다르면 알려 주세요">🚩 제보</button>' +
            '<button class="hd-b" type="button" data-qhd="tab">02 탭에서 열기</button>' +
            '<span class="hd-more">Esc 로 닫기</span></div>';
     } else {
@@ -24556,6 +24581,42 @@ var qrcode = function() {
     } else fallback();
   }
 
+  /* v22101 — 슬림바(HUD) [🚩 제보]: 지금 패널에서 보고 있는 기종·부품(마지막으로 누른 부품)을 그대로 채워
+     기존 🚩 단가 제보 창(#rpFlagModal · repair.js __priceReport.flag)을 엽니다. 02 화면 상태는 건드리지 않습니다. */
+  function dropFlagTarget(){
+    var isQv = (dropKind === 'qv');
+    var q = quickOf(dropCode, (isQv ? qvCap : dropCap) || '');
+    if(!q) return null;
+    var rows = partRows(q);
+    if(!rows.length) return null;
+    var row = null, i;
+    if(isQv){
+      var bi = (qvBase >= 0 && qvBase < rows.length) ? qvBase : 0;
+      row = rows[bi];
+    } else {
+      if(dropLastSel){
+        for(i = 0; i < rows.length; i++){
+          if(rows[i].id === dropLastSel && dropSel.indexOf(rows[i].id) >= 0){ row = rows[i]; break; }
+        }
+      }
+      if(!row){
+        var sel = repairSelRows(rows);
+        row = sel[0] || rows[0];
+      }
+    }
+    return row ? { q: q, row: row } : null;
+  }
+  function openDropFlag(){
+    var t = dropFlagTarget();
+    if(!t){ toast('기종을 먼저 찾아 주세요'); return; }
+    var rep = window.__priceReport;
+    if(!(rep && rep.flag)){ toast('단가표를 불러오는 중입니다 · 잠시 뒤 다시 눌러 주세요'); return; }
+    var r = t.row;
+    var ret = !/:keep$/.test(r.id);   /* 'main:keep' · 'sub:keep' = 미반납가, 나머지는 반납가 */
+    var ok = rep.flag(t.q.model, r.key, { cap: t.q.cap || '', ret: ret });
+    if(!ok) toast('이 부품은 지금 금액이 없어 제보 창을 열 수 없습니다');
+  }
+
   if(drop){
     if(btnDropClose) btnDropClose.addEventListener('click', function(e){ e.preventDefault(); closeDrop(); });
     if(dropBody) dropBody.addEventListener('click', function(e){
@@ -24590,6 +24651,7 @@ var qrcode = function() {
       if(v != null && v !== ''){ renderUsim(dropRaw, v); return; }
       v = b.getAttribute('data-hd');
       if(v === 'copy'){ copyGuide(); return; }
+      if(v === 'flag'){ openDropFlag(); return; }
       if(v === 'go'){ if(renderRepair(dropCode, '')) showDrop('repair'); return; }
       if(v === 'tab'){ openDropInTab(); return; }
       if(v === 'close'){ closeDrop(); return; }
@@ -24604,6 +24666,7 @@ var qrcode = function() {
       if(v != null && v !== ''){ var qr = parseInt(v, 10) || 0; qvCp = (qvCp === qr) ? 0 : qr; renderQuickView(''); return; }
       v = b.getAttribute('data-qhd');
       if(v === 'copy'){ copyGuide(); return; }
+      if(v === 'flag'){ openDropFlag(); return; }
       if(v === 'tab'){ openDropInTab(); return; }
       /* v2241 — 통합검색 결과 — 누르면 그 화면을 큰 창에서 엽니다 */
       v = b.getAttribute('data-gsi');
@@ -25093,7 +25156,9 @@ var qrcode = function() {
   }
   function anyOverlayOpen(){
     /* 떠 있는 창(모달)만 — #tmrPanel 같은 화면 안 카드는 늘 켜져 있으므로 넣지 않습니다. */
-    var ids = ['qvPanel', 'gsModal', 'hudCfgModal', 'tabModal', 'aboutModal', 'wifiModal', 'moreMenu'];
+    /* v22101 — 슬림바에서 연 제보 창(🚩 제보 · ✍️ 제보하기)도 Esc 는 그 창이 먼저 닫습니다 */
+    var ids = ['qvPanel', 'gsModal', 'hudCfgModal', 'tabModal', 'aboutModal', 'wifiModal', 'moreMenu',
+               'rpFlagModal', 'rpRepModal'];
     for(var i = 0; i < ids.length; i++){ if(isVisual(document.getElementById(ids[i]))) return true; }
     return false;
   }
@@ -25123,6 +25188,7 @@ var qrcode = function() {
     }
     /* v2235 — 결과 패널이 열려 있으면 Esc 는 '패널만' 닫고 32px 슬림바로 되돌립니다 */
     if(dropOn){
+      if(anyOverlayOpen()) return;   /* v22101 — 제보 창이 떠 있으면 그 창의 Esc 가 먼저 닫습니다 */
       e.preventDefault();
       e.stopPropagation();
       closeDrop();
@@ -32400,7 +32466,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v22100';
+  var PING_VER = 'v22101';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -34101,6 +34167,9 @@ window.VisitPing = (function(){
   var flagMsgEl = document.getElementById('rpFlagMsg');
   var flagSendEl = document.getElementById('rpFlagSend');
   var flagKey = '';
+  /* v22101 — 슬림바(HUD)에서 연 제보는 02 화면 상태(model·capKey·doReturn) 대신 이 값을 씁니다.
+     null 이면 02 예상수리비 [🚩 제보] 그대로(model·priceOf(key) 사용). */
+  var flagCtx = null;
   function flagSetMsg(text, bad){
     if(!flagMsgEl) return;
     flagMsgEl.textContent = text || '';
@@ -34125,14 +34194,58 @@ window.VisitPing = (function(){
     if(key === 'sub' && model && hasPair(model.sub)) return (doReturn ? '반납가 ' : '미반납가 ') + won(p) + '원';
     return won(p) + '원';
   }
-  function repFlagOpen(key){
-    if(!flagModal || !model || !key) return;
-    var p = priceOf(key) || 0;
-    if(!(p > 0)) return;
-    flagKey = key;
-    if(flagModelEl) flagModelEl.textContent = model.model + ' · ' + model.name;
-    if(flagPartEl) flagPartEl.textContent = flagNameOf(key);
-    if(flagShownEl) flagShownEl.textContent = flagShownText(key);
+  /* v22101 — 모델을 인자로 받는 같은 규칙(슬림바용 · 02 화면 상태를 건드리지 않음) */
+  function flagExtraOf(m, key){
+    if(!m || key.indexOf('x:') !== 0) return null;
+    var list = m.extras || [];
+    for(var i = 0; i < list.length; i++){ if('x:' + list[i].key === key) return list[i]; }
+    return null;
+  }
+  function flagNameFor(m, key, cap){
+    if(key === 'main') return '전면(메인) 액정';
+    if(key === 'sub') return '서브(커버) 액정';
+    if(key === 'octa') return '옥타 단품수리';
+    if(key === 'deco') return 'DECO';
+    if(key === 'back') return '후면커버';
+    if(key === 'bat') return '배터리';
+    if(key === 'mb') return '메인보드' + (cap ? ' ' + cap : '');
+    if(key.indexOf('x:') === 0){ var ex = flagExtraOf(m, key); return ex ? ex.label : key; }
+    return key;
+  }
+  function flagLabelFor(m, key, cap, doRet){
+    if(key === 'main') return '전면(메인) 액정' + (hasPair(m.d) ? (doRet ? '(반납가)' : '(미반납가)') : '');
+    if(key === 'sub') return '서브(커버) 액정' + (hasPair(m.sub) ? (doRet ? '(반납가)' : '(미반납가)') : '');
+    if(key === 'octa') return '옥타 단품수리';
+    if(key === 'deco') return 'DECO';
+    if(key === 'back') return '후면커버';
+    if(key === 'bat') return '배터리';
+    if(key === 'mb') return '메인보드 ' + (cap || '');
+    if(key.indexOf('x:') === 0){ var ex = flagExtraOf(m, key); return ex ? ex.label : key; }
+    return key;
+  }
+  function flagPriceFor(m, key, cap, doRet){
+    if(key === 'main') return m.d ? (doRet ? (m.d[0] || m.d[1]) : (m.d[1] || m.d[0])) : 0;
+    if(key === 'sub'){
+      if(m.sub && (m.sub[0] || m.sub[1])) return doRet ? (m.sub[0] || m.sub[1]) : (m.sub[1] || m.sub[0]);
+      return m.subSingle || 0;
+    }
+    if(key === 'octa') return m.octa || 0;
+    if(key === 'deco') return m.deco || 0;
+    if(key === 'back') return m.back || 0;
+    if(key === 'bat') return m.bat || 0;
+    if(key === 'mb') return (m.mb && cap) ? (m.mb[cap] || 0) : 0;
+    if(key.indexOf('x:') === 0){ var ex = flagExtraOf(m, key); return ex ? (ex.price || 0) : 0; }
+    return 0;
+  }
+  function flagShownFor(m, key, doRet, p){
+    if(key === 'main' && hasPair(m.d)) return (doRet ? '반납가 ' : '미반납가 ') + won(p) + '원';
+    if(key === 'sub' && hasPair(m.sub)) return (doRet ? '반납가 ' : '미반납가 ') + won(p) + '원';
+    return won(p) + '원';
+  }
+  function flagFill(modelTxt, partTxt, shownTxt){
+    if(flagModelEl) flagModelEl.textContent = modelTxt;
+    if(flagPartEl) flagPartEl.textContent = partTxt;
+    if(flagShownEl) flagShownEl.textContent = shownTxt;
     if(flagAmountEl) flagAmountEl.value = '';
     if(flagMemoEl) flagMemoEl.value = '';
     flagSetMsg('');
@@ -34140,10 +34253,38 @@ window.VisitPing = (function(){
     flagModal.hidden = false;
     try{ if(flagMemoEl) flagMemoEl.focus(); }catch(e){}
   }
+  function repFlagOpen(key){
+    flagCtx = null;
+    if(!flagModal || !model || !key) return;
+    var p = priceOf(key) || 0;
+    if(!(p > 0)) return;
+    flagKey = key;
+    flagFill(model.model + ' · ' + model.name, flagNameOf(key), flagShownText(key));
+  }
+  /* v22101 — 슬림바(HUD) 예상수리비 패널의 [🚩 제보]가 부르는 창: 그 패널에서 보고 있는 기종·부품·
+     금액을 그대로 채워 엽니다(02 화면의 model·picked·capKey·doReturn 은 건드리지 않습니다).
+     opts = { ret: 반납가인지(true/false — 행 id 'main:keep'·'sub:keep' 은 미반납가), cap: 메인보드 용량 } */
+  function repFlagOpenFor(code, key, opts){
+    if(!flagModal || !code || !key) return false;
+    var m = modelByCode(code);
+    if(!m) return false;
+    var o = opts || {};
+    var caps = capsOf(m);
+    var cap = (o.cap && caps.indexOf(o.cap) >= 0) ? o.cap : (caps[0] || '');
+    var doRet = (o.ret !== false);
+    var p = flagPriceFor(m, key, cap, doRet) || 0;
+    if(!(p > 0)) return false;
+    flagCtx = { model: m.model, partKey: key, part: flagLabelFor(m, key, cap, doRet), shown: p, cap: cap, ret: doRet };
+    flagKey = key;
+    flagFill(m.model + ' · ' + m.name, flagNameFor(m, key, cap), flagShownFor(m, key, doRet, p));
+    return true;
+  }
   function repFlagClose(){ if(flagModal) flagModal.hidden = true; }
   function repFlagSend(){
-    var key = flagKey, price = (model && key) ? (priceOf(key) || 0) : 0;
-    if(!model || !key || !(price > 0)){ flagSetMsg('부품을 찾지 못했습니다 · 창을 닫고 다시 시도해 주세요', true); return; }
+    var ext = flagCtx;
+    var key = ext ? ext.partKey : flagKey;
+    var price = ext ? ext.shown : ((model && key) ? (priceOf(key) || 0) : 0);
+    if((!ext && !model) || !key || !(price > 0)){ flagSetMsg('부품을 찾지 못했습니다 · 창을 닫고 다시 시도해 주세요', true); return; }
     var amount = String((flagAmountEl && flagAmountEl.value) || '').replace(/[^0-9]/g, '');
     var memo = String((flagMemoEl && flagMemoEl.value) || '').trim().slice(0, 1000);
     if(!amount && !memo){ flagSetMsg('바뀐 금액이나 한 줄 메모 중 하나는 적어 주세요', true); return; }
@@ -34154,6 +34295,14 @@ window.VisitPing = (function(){
       dev = localStorage.getItem(window.INVITE_DEVICE_KEY || 'sangrokDeviceId') || '';
     }catch(e){}
     if(!api || !code || !dev){ flagSetMsg('초대코드 인증 후 보낼 수 있습니다', true); return; }
+    if(ext){
+      /* v22101 — 슬림바에서 연 제보도 같은 본문 모양(action=reportprice · 유형 '단가 오류 제보' 고정) */
+      var extPayload = { action: 'reportprice', code: code, deviceId: dev, model: ext.model,
+                         part: ext.part, partKey: ext.partKey, shown: ext.shown, amount: amount || 0,
+                         memo: memo, category: 'price', ver: repVer() };
+      repPost(extPayload, flagSendEl, flagSetMsg, repFlagClose);
+      return;
+    }
     /* 일반 제보와 같은 본문 모양 — 유형(category)은 '단가 오류 제보'(price) 고정 */
     var payload = { action: 'reportprice', code: code, deviceId: dev, model: model.model,
                     part: labelOf(key), partKey: key, shown: price, amount: amount || 0,
@@ -34192,6 +34341,9 @@ window.VisitPing = (function(){
   }
   window.__priceReport = {
     open: repOpen, close: repClose, send: repSend,
+    /* v22101 — 슬림바(HUD) [🚩 제보]: 기종 코드·부품 key·{ret, cap} 로 같은 🚩 제보 창을 엽니다 */
+    flag: repFlagOpenFor,
+    flagState: function(){ return flagCtx ? { model: flagCtx.model, key: flagCtx.partKey, part: flagCtx.part, shown: flagCtx.shown, cap: flagCtx.cap, ret: flagCtx.ret, open: !!(flagModal && !flagModal.hidden) } : (flagKey ? { model: model && model.model, key: flagKey, open: !!(flagModal && !flagModal.hidden), screen: true } : null); },
     type: function(t){ repSetType(t); },
     state: function(){ return { type: repType, model: model && model.model, part: repCurrent(), last: lastPartKey }; }
   };
@@ -45052,7 +45204,7 @@ window.VisitPing = (function(){
   var elModalWho = document.getElementById('ftModalWho');
   var toastEl = document.getElementById('toast');
 
-  var VER = 'v22100';
+  var VER = 'v22101';
   var BODY_MAX = 1000;
   var CMT_MAX = 300;
   var NAME_FALLBACK = '동료';
