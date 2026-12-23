@@ -8405,11 +8405,7 @@ body.hud-on.hud-panel #upBar{border-radius:0}
 .ft-em{font-size:21px;line-height:1;flex:none}
 .ft-title h2{margin:0;font-size:20px;font-weight:900;letter-spacing:-.045em;color:var(--ink);line-height:1.2;white-space:nowrap}
 .ft-sub{font-size:11px;font-weight:700;color:var(--ink-faint);letter-spacing:-.02em;line-height:1.35}
-.ft-who{flex:none;display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:999px;
-  background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent);
-  font-size:10px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
-.ft-who[hidden]{display:none}
-.ft-who b{font-size:11.5px;font-weight:900;color:#12325F}
+/* v2.2.97 — 우측 상단 '내 이름 … 자동 표기' 배지(.ft-who) 제거 */
 
 /* ── 검색 + 등록 ── */
 .ft-bar{display:flex;align-items:center;gap:8px}
@@ -12200,7 +12196,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v2296';
+  var VER = 'v2297';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -15843,7 +15839,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
               <h2>실전 꿀팁</h2>
               <span class="ft-sub">현장에서 겪은 노하우를 실명으로 나누는 곳 · 여러 줄 자유 작성</span>
             </div>
-            <span class="ft-who" id="ftWho" hidden><span class="ft-who-lab">내 이름</span> <b id="ftWhoName">—</b> <span class="ft-who-lab">자동 표기</span></span>
+            <!-- v2.2.97 — 우측 상단 내 이름 배지(#ftWho) 제거 (다른 센터·지점 동료도 함께 쓰는 곳) -->
           </header>
 
           <div class="ft-bar">
@@ -16181,7 +16177,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v2296</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v2297</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -16427,7 +16423,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v2296';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v2297';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -16438,12 +16434,12 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.96 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.97 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '✂️ <b>10 실전 꿀팁 화면 우측 하단의 제작자 표기 문구를 제거</b>했습니다',
-    '🔒 <b>초대코드 기준 서버 자동 실명 표기 · 공개 저장소에 이름 노출 0건</b> 안내는 그대로입니다',
-    '🏷️ 웹 v2.2.96(v2296) · 런처 v139 · 서버 v17 그대로 — 다른 탭·단가표·런처는 그대로이고, 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
+    '✂️ <b>10 실전 꿀팁 우측 상단의 「내 이름 … 자동 표기」 배지(chip)를 제거</b>했습니다',
+    '👥 <b>상록센터 소속이 아닌 동료도 함께 쓰는 곳</b> — 초대코드에 이름이 없으면 화면에 <b>「동료」</b>로 표시됩니다(카드·댓글·등록 창)',
+    '🏷️ 웹 v2.2.97(v2297) · 런처 v139 · 서버 v17 그대로 — 다른 탭·단가표·런처는 그대로이고, 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
   ];
 
   (function fillNew(){
@@ -32182,7 +32178,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v2296';
+  var PING_VER = 'v2297';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -44748,7 +44744,8 @@ window.VisitPing = (function(){
 </script>
 <!-- v2.2.95 — 10 실전 꿀팁 (서버 v17 tips* · Ctrl+K 는 이 탭에서 꿀팁 검색창으로) -->
 <script>
-/* ══════════════ 10 실전 꿀팁 (v2.2.95 · 서버 버전 17) ══════════════
+/* ══════════════ 10 실전 꿀팁 (v2.2.97 · 서버 버전 17) ══════════════
+   · v2.2.97 — 우측 상단 '내 이름 … 자동 표기' 배지(#ftWho) 제거 · 서버 기본 표기('상록센터 동료')는 화면에 '동료' 로 표시.
    · 현장에서 겪은 노하우를 실명(초대코드 기준 서버 자동 표기)으로 나누는 단일 피드.
    · 실명은 서버 비공개 Script Properties(CODE_NAMES)에만 있습니다 — 이 파일·공개 소스에 이름 0건.
      서버가 요청자의 초대코드를 검증해 tipsWho(내 이름)·tipsList(작성자 이름)로 돌려줍니다.
@@ -44778,8 +44775,6 @@ window.VisitPing = (function(){
   var elBanner = document.getElementById('ftBanner');
   var elFeed = document.getElementById('ftFeed');
   var elEmpty = document.getElementById('ftEmpty');
-  var elWho = document.getElementById('ftWho');
-  var elWhoName = document.getElementById('ftWhoName');
   var sortBtns = Array.prototype.slice.call(page.querySelectorAll('.ft-sortb'));
   var elModal = document.getElementById('ftModal');
   var elClose = document.getElementById('ftClose');
@@ -44793,10 +44788,11 @@ window.VisitPing = (function(){
   var elModalWho = document.getElementById('ftModalWho');
   var toastEl = document.getElementById('toast');
 
-  var VER = 'v2296';
+  var VER = 'v2297';
   var BODY_MAX = 1000;
   var CMT_MAX = 300;
-  var NAME_FALLBACK = '상록센터 동료';
+  var NAME_FALLBACK = '동료';
+  var NAME_SERVER_DEFAULT = '상록센터 동료';   /* 서버 v17 CODE_NAMES 미등록 코드의 기본 표기 → 화면에는 '동료' 로 */
 
   var S = {
     loaded: false, loading: false, ready: false,
@@ -44846,6 +44842,11 @@ window.VisitPing = (function(){
   function initial(name){
     var s = String(name == null ? '' : name).replace(/^\s+/, '');
     return s ? s.charAt(0) : '?';
+  }
+  /* 화면에 보이는 이름 — 비어 있거나 서버 기본 표기('상록센터 동료')면 중립 '동료' 로 */
+  function dispName(name){
+    var s = String(name == null ? '' : name).trim();
+    return (!s || s === NAME_SERVER_DEFAULT) ? NAME_FALLBACK : s;
   }
 
   /* ── 서버 호출 — invite-gate.js 와 같은 POST(JSON 본문 · text/plain · 8초 타임아웃) ── */
@@ -44949,7 +44950,7 @@ window.VisitPing = (function(){
       (armed ? '삭제 확인' : '삭제') + '</button>';
   }
   function avHtml(name, small){
-    return '<span class="ft-av' + (small ? ' sm' : '') + '" aria-hidden="true">' + safeHtml(initial(name)) + '</span>';
+    return '<span class="ft-av' + (small ? ' sm' : '') + '" aria-hidden="true">' + safeHtml(initial(dispName(name))) + '</span>';
   }
 
   function renderThread(t){
@@ -44959,7 +44960,7 @@ window.VisitPing = (function(){
     for(i = 0; i < cs.length; i++){
       c = cs[i];
       h += '<div class="ft-comment" data-cid="' + safeHtml(c.id) + '">';
-      h += '<div class="ft-c-head">' + avHtml(c.author, true) + '<b class="ft-name">' + safeHtml(c.author || NAME_FALLBACK) + '</b><span class="ft-time">' + safeHtml(fmtTime(c)) + '</span></div>';
+      h += '<div class="ft-c-head">' + avHtml(c.author, true) + '<b class="ft-name">' + safeHtml(dispName(c.author)) + '</b><span class="ft-time">' + safeHtml(fmtTime(c)) + '</span></div>';
       h += '<div class="ft-c-body">' + safeHtml(c.body) + '</div>';
       h += '<div class="ft-c-acts">';
       h += likeBtn('comment', t, c, null, c.likes, c.liked, !S.ready || !!S.busy['like:' + t.id + ':' + c.id]);
@@ -44970,7 +44971,7 @@ window.VisitPing = (function(){
       for(j = 0; j < rs.length; j++){
         r = rs[j];
         h += '<div class="ft-reply" data-rid="' + safeHtml(r.id) + '">';
-        h += '<div class="ft-c-head">' + avHtml(r.author, true) + '<b class="ft-name">' + safeHtml(r.author || NAME_FALLBACK) + '</b><span class="ft-time">' + safeHtml(fmtTime(r)) + '</span></div>';
+        h += '<div class="ft-c-head">' + avHtml(r.author, true) + '<b class="ft-name">' + safeHtml(dispName(r.author)) + '</b><span class="ft-time">' + safeHtml(fmtTime(r)) + '</span></div>';
         h += '<div class="ft-c-body">' + safeHtml(r.body) + '</div>';
         h += '<div class="ft-c-acts">';
         h += likeBtn('reply', t, c, r, r.likes, r.liked, !S.ready || !!S.busy['like:' + t.id + ':' + c.id + ':' + r.id]);
@@ -44982,7 +44983,7 @@ window.VisitPing = (function(){
     /* 댓글 입력칸 — 내 이름은 서버(tipsWho)가 초대코드로 자동 조회 */
     var rt = S.replyTo[t.id] || null;
     h += '<div class="ft-cform">';
-    h += '<div class="ft-cwho"><span aria-hidden="true">👤</span> <b>' + safeHtml(S.who || NAME_FALLBACK) + '</b> 이름으로 자동 입력됨</div>';
+    h += '<div class="ft-cwho"><span aria-hidden="true">👤</span> <b>' + safeHtml(dispName(S.who)) + '</b> 이름으로 자동 입력됨</div>';
     if(rt) h += '<div class="ft-repto"><span>↳ <b>' + safeHtml(rt.name) + '</b> 님에게 답글</span><button class="ft-repto-x" type="button" data-ftrepto-cancel="' + tid + '" aria-label="답글 대상 취소">✕</button></div>';
     h += '<div class="ft-crow">';
     h += '<input class="ft-cin" data-ftcin="' + tid + '" type="text" maxlength="' + CMT_MAX + '" autocomplete="off" placeholder="' +
@@ -45000,7 +45001,7 @@ window.VisitPing = (function(){
     var h = '<article class="ft-card" role="listitem" data-tid="' + tid + '">';
     h += '<div class="ft-card-h">';
     if(t.model) h += '<span class="ft-model">' + safeHtml(t.model) + '</span>';
-    h += '<span class="ft-auth">' + avHtml(t.author) + '<b class="ft-name">' + safeHtml(t.author || NAME_FALLBACK) + '</b></span>';
+    h += '<span class="ft-auth">' + avHtml(t.author) + '<b class="ft-name">' + safeHtml(dispName(t.author)) + '</b></span>';
     h += '<span class="ft-time">' + safeHtml(fmtTime(t)) + '</span>';
     h += '</div>';
     h += '<div class="ft-body">' + safeHtml(t.body) + '</div>';
@@ -45015,10 +45016,7 @@ window.VisitPing = (function(){
   }
 
   function render(){
-    /* 내 이름 배지 */
-    if(S.who){ elWho.hidden = false; elWhoName.textContent = S.who; }
-    else elWho.hidden = true;
-    if(elModalWho) elModalWho.textContent = S.who || NAME_FALLBACK;
+    if(elModalWho) elModalWho.textContent = dispName(S.who);
 
     /* 서버 상태 배너 */
     if(S.serverBad){
@@ -45181,7 +45179,7 @@ window.VisitPing = (function(){
     if(rp){
       var tid = rp.getAttribute('data-ftreplyto'), cid = rp.getAttribute('data-cid');
       var tip = findTip(tid), c = findComment(tip, cid);
-      S.replyTo[tid] = { cid: cid, name: (c && c.author) || NAME_FALLBACK };
+      S.replyTo[tid] = { cid: cid, name: dispName(c && c.author) };
       render();
       var inp = elFeed.querySelector('.ft-cin[data-ftcin="' + tid + '"]');
       if(inp){ try{ inp.focus(); }catch(err){} }
@@ -45352,7 +45350,7 @@ window.VisitPing = (function(){
     if(!elModal) return;
     if(elModelList && !elModelList.childNodes.length) fillModels();
     elBody.value = ''; elModel.value = ''; setMsg(''); updateCountC();
-    elModalWho.textContent = S.who || NAME_FALLBACK;
+    elModalWho.textContent = dispName(S.who);
     elModal.hidden = false;
     try{ elBody.focus(); }catch(e){}
   }

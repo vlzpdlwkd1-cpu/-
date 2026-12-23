@@ -1,4 +1,5 @@
-/* ══════════════ 10 실전 꿀팁 (v2.2.95 · 서버 버전 17) ══════════════
+/* ══════════════ 10 실전 꿀팁 (v2.2.97 · 서버 버전 17) ══════════════
+   · v2.2.97 — 우측 상단 '내 이름 … 자동 표기' 배지(#ftWho) 제거 · 서버 기본 표기('상록센터 동료')는 화면에 '동료' 로 표시.
    · 현장에서 겪은 노하우를 실명(초대코드 기준 서버 자동 표기)으로 나누는 단일 피드.
    · 실명은 서버 비공개 Script Properties(CODE_NAMES)에만 있습니다 — 이 파일·공개 소스에 이름 0건.
      서버가 요청자의 초대코드를 검증해 tipsWho(내 이름)·tipsList(작성자 이름)로 돌려줍니다.
@@ -28,8 +29,6 @@
   var elBanner = document.getElementById('ftBanner');
   var elFeed = document.getElementById('ftFeed');
   var elEmpty = document.getElementById('ftEmpty');
-  var elWho = document.getElementById('ftWho');
-  var elWhoName = document.getElementById('ftWhoName');
   var sortBtns = Array.prototype.slice.call(page.querySelectorAll('.ft-sortb'));
   var elModal = document.getElementById('ftModal');
   var elClose = document.getElementById('ftClose');
@@ -43,10 +42,11 @@
   var elModalWho = document.getElementById('ftModalWho');
   var toastEl = document.getElementById('toast');
 
-  var VER = 'v2296';
+  var VER = 'v2297';
   var BODY_MAX = 1000;
   var CMT_MAX = 300;
-  var NAME_FALLBACK = '상록센터 동료';
+  var NAME_FALLBACK = '동료';
+  var NAME_SERVER_DEFAULT = '상록센터 동료';   /* 서버 v17 CODE_NAMES 미등록 코드의 기본 표기 → 화면에는 '동료' 로 */
 
   var S = {
     loaded: false, loading: false, ready: false,
@@ -96,6 +96,11 @@
   function initial(name){
     var s = String(name == null ? '' : name).replace(/^\s+/, '');
     return s ? s.charAt(0) : '?';
+  }
+  /* 화면에 보이는 이름 — 비어 있거나 서버 기본 표기('상록센터 동료')면 중립 '동료' 로 */
+  function dispName(name){
+    var s = String(name == null ? '' : name).trim();
+    return (!s || s === NAME_SERVER_DEFAULT) ? NAME_FALLBACK : s;
   }
 
   /* ── 서버 호출 — invite-gate.js 와 같은 POST(JSON 본문 · text/plain · 8초 타임아웃) ── */
@@ -199,7 +204,7 @@
       (armed ? '삭제 확인' : '삭제') + '</button>';
   }
   function avHtml(name, small){
-    return '<span class="ft-av' + (small ? ' sm' : '') + '" aria-hidden="true">' + safeHtml(initial(name)) + '</span>';
+    return '<span class="ft-av' + (small ? ' sm' : '') + '" aria-hidden="true">' + safeHtml(initial(dispName(name))) + '</span>';
   }
 
   function renderThread(t){
@@ -209,7 +214,7 @@
     for(i = 0; i < cs.length; i++){
       c = cs[i];
       h += '<div class="ft-comment" data-cid="' + safeHtml(c.id) + '">';
-      h += '<div class="ft-c-head">' + avHtml(c.author, true) + '<b class="ft-name">' + safeHtml(c.author || NAME_FALLBACK) + '</b><span class="ft-time">' + safeHtml(fmtTime(c)) + '</span></div>';
+      h += '<div class="ft-c-head">' + avHtml(c.author, true) + '<b class="ft-name">' + safeHtml(dispName(c.author)) + '</b><span class="ft-time">' + safeHtml(fmtTime(c)) + '</span></div>';
       h += '<div class="ft-c-body">' + safeHtml(c.body) + '</div>';
       h += '<div class="ft-c-acts">';
       h += likeBtn('comment', t, c, null, c.likes, c.liked, !S.ready || !!S.busy['like:' + t.id + ':' + c.id]);
@@ -220,7 +225,7 @@
       for(j = 0; j < rs.length; j++){
         r = rs[j];
         h += '<div class="ft-reply" data-rid="' + safeHtml(r.id) + '">';
-        h += '<div class="ft-c-head">' + avHtml(r.author, true) + '<b class="ft-name">' + safeHtml(r.author || NAME_FALLBACK) + '</b><span class="ft-time">' + safeHtml(fmtTime(r)) + '</span></div>';
+        h += '<div class="ft-c-head">' + avHtml(r.author, true) + '<b class="ft-name">' + safeHtml(dispName(r.author)) + '</b><span class="ft-time">' + safeHtml(fmtTime(r)) + '</span></div>';
         h += '<div class="ft-c-body">' + safeHtml(r.body) + '</div>';
         h += '<div class="ft-c-acts">';
         h += likeBtn('reply', t, c, r, r.likes, r.liked, !S.ready || !!S.busy['like:' + t.id + ':' + c.id + ':' + r.id]);
@@ -232,7 +237,7 @@
     /* 댓글 입력칸 — 내 이름은 서버(tipsWho)가 초대코드로 자동 조회 */
     var rt = S.replyTo[t.id] || null;
     h += '<div class="ft-cform">';
-    h += '<div class="ft-cwho"><span aria-hidden="true">👤</span> <b>' + safeHtml(S.who || NAME_FALLBACK) + '</b> 이름으로 자동 입력됨</div>';
+    h += '<div class="ft-cwho"><span aria-hidden="true">👤</span> <b>' + safeHtml(dispName(S.who)) + '</b> 이름으로 자동 입력됨</div>';
     if(rt) h += '<div class="ft-repto"><span>↳ <b>' + safeHtml(rt.name) + '</b> 님에게 답글</span><button class="ft-repto-x" type="button" data-ftrepto-cancel="' + tid + '" aria-label="답글 대상 취소">✕</button></div>';
     h += '<div class="ft-crow">';
     h += '<input class="ft-cin" data-ftcin="' + tid + '" type="text" maxlength="' + CMT_MAX + '" autocomplete="off" placeholder="' +
@@ -250,7 +255,7 @@
     var h = '<article class="ft-card" role="listitem" data-tid="' + tid + '">';
     h += '<div class="ft-card-h">';
     if(t.model) h += '<span class="ft-model">' + safeHtml(t.model) + '</span>';
-    h += '<span class="ft-auth">' + avHtml(t.author) + '<b class="ft-name">' + safeHtml(t.author || NAME_FALLBACK) + '</b></span>';
+    h += '<span class="ft-auth">' + avHtml(t.author) + '<b class="ft-name">' + safeHtml(dispName(t.author)) + '</b></span>';
     h += '<span class="ft-time">' + safeHtml(fmtTime(t)) + '</span>';
     h += '</div>';
     h += '<div class="ft-body">' + safeHtml(t.body) + '</div>';
@@ -265,10 +270,7 @@
   }
 
   function render(){
-    /* 내 이름 배지 */
-    if(S.who){ elWho.hidden = false; elWhoName.textContent = S.who; }
-    else elWho.hidden = true;
-    if(elModalWho) elModalWho.textContent = S.who || NAME_FALLBACK;
+    if(elModalWho) elModalWho.textContent = dispName(S.who);
 
     /* 서버 상태 배너 */
     if(S.serverBad){
@@ -431,7 +433,7 @@
     if(rp){
       var tid = rp.getAttribute('data-ftreplyto'), cid = rp.getAttribute('data-cid');
       var tip = findTip(tid), c = findComment(tip, cid);
-      S.replyTo[tid] = { cid: cid, name: (c && c.author) || NAME_FALLBACK };
+      S.replyTo[tid] = { cid: cid, name: dispName(c && c.author) };
       render();
       var inp = elFeed.querySelector('.ft-cin[data-ftcin="' + tid + '"]');
       if(inp){ try{ inp.focus(); }catch(err){} }
@@ -602,7 +604,7 @@
     if(!elModal) return;
     if(elModelList && !elModelList.childNodes.length) fillModels();
     elBody.value = ''; elModel.value = ''; setMsg(''); updateCountC();
-    elModalWho.textContent = S.who || NAME_FALLBACK;
+    elModalWho.textContent = dispName(S.who);
     elModal.hidden = false;
     try{ elBody.focus(); }catch(e){}
   }
