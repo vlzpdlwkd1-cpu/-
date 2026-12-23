@@ -1,4 +1,11 @@
 /* 똑똑수첩 — 오프라인 캐시 */
+/* 2026-12-23 — v2.2.103(v22103) · 런처 v139 · 서버 v18 유지: 🗑️ 10 실전 꿀팁 탭 완전 제거.
+   · 상단 탭바의 [10 실전 꿀팁] 버튼 · #page-tips 화면 · #ftModal 팁 등록 창 · 노란 주의 띠를 삭제.
+   · js/fieldtips.js 삭제(오프라인 캐시 ASSETS 에서도 뺌) · css/app.css .ft-* 스타일 삭제.
+   · js/core.js(tips 화면·해시·__ftOnShow) · js/tab-order.js(10 실전 꿀팁, 옛 저장본의 tips 는 버림) ·
+     js/search.js(TAB_KEYS tips · Ctrl+K 꿀팁 검색창 분기) 삭제 — Ctrl+K 는 모든 탭에서 통합 검색창 하나로.
+   · 표 넓은 창의 6열 탭(@media min-width:760px)을 빼서 홈 + 00~09 10탭이 5열 × 2줄로 돌아옵니다.
+   · v2.2.98~102 기능(SM-S918N 81,000원 · 자유 제보 · 03 재서비스 90일 동기화 · invite-gate 일시 오류 유지)은 그대로. */
 /* 2026-12-23 — v2.2.102(v22102) · 런처 v139 유지: ① 10 실전 꿀팁 삭제 확인을 누르는 순간 화면에서 바로 삭제
    (optimistic delete — 서버 tipsDelete 는 뒤에 보내고, 실패하면 원래 자리대로 복원) ·
    ② 🚩 제보는 모델명 없이도 — #rpFlagModal 에 [모델명 빼기]↔[모델명 넣기] 전환 추가(메모 한 줄이면 자유 제보로 접수 ·
@@ -238,7 +245,7 @@
      용량 칩이 공간이 부족하면 다음 줄로 내려가게 했습니다(넓을 때는 오른쪽 끝에 그대로).
    · .qva-l1 b 의 overflow-wrap:anywhere 를 break-word 로 바꿔 글자가 1~2자씩 잘리지 않게 했습니다.
    · 화면·기능·금액은 v2.2.28 그대로입니다 */
-const CACHE = 'sangrok-calc-v22102';
+const CACHE = 'sangrok-calc-v22103';
 /* v133 — 화면 코드를 역할별 모듈로 나눴습니다. 아래 CORE 가 하나라도 빠지면
    오프라인에서 그 화면만 비어 보입니다. index.html 의 <link>/<script> 순서와 같습니다. */
 const CORE = [
@@ -287,7 +294,6 @@ const CORE = [
   './js/memo.js',
   './js/home.js',
   './js/search.js',
-  './js/fieldtips.js',
   './js/pcfolder.js',
   './js/keys.js',
   './js/fold.js',

@@ -17,23 +17,23 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="똑똑수첩">
-<link rel="stylesheet" href="./css/app.css?v=v22102">
+<link rel="stylesheet" href="./css/app.css?v=v22103">
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
-<link rel="stylesheet" href="./css/v2.css?v=v22102">
+<link rel="stylesheet" href="./css/v2.css?v=v22103">
 
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
-<script src="./js/invite-head.js?v=v22102"></script>
+<script src="./js/invite-head.js?v=v22103"></script>
 <!-- INVITE-GATE:HEAD:END -->
 <!-- BRIDGE-TOKEN:HEAD:START — v122 · 런처가 넘긴 이번 설치의 로컬 브릿지(127.0.0.1:47391) 토큰 -->
-<script src="./js/bridge.js?v=v22102"></script>
+<script src="./js/bridge.js?v=v22103"></script>
 <!-- BRIDGE-TOKEN:HEAD:END -->
 </head>
 <body>
 
-<script src="./js/data.js?v=v22102"></script>
+<script src="./js/data.js?v=v22103"></script>
 <!-- v2211 — 알뜰폰 고객센터 36개 공용 데이터(01 계산기 배경 · 05 카드가 함께 씁니다) -->
-<script src="./js/mvno-data.js?v=v22102"></script>
+<script src="./js/mvno-data.js?v=v22103"></script>
 
 <!-- INVITE-GATE:START — 첫 화면 초대코드 잠금 (통과하면 html.iv-ok 로 숨겨집니다) -->
 <div id="inviteGate" role="dialog" aria-modal="true" aria-labelledby="ivTitle">
@@ -294,8 +294,6 @@
     <button class="tab" type="button" data-tab="edu" role="tab" aria-selected="false"><span class="tnum">08</span>업무교육자료</button>
     <!-- v2.2.30 — 04 유용한 정보의 '유심 각인 모델 확인' 서브 탭을 메인 탭으로 승격 -->
     <button class="tab" type="button" data-tab="usimcode" role="tab" aria-selected="false" aria-label="09 유심 각인 · 유심트레이 각인으로 기종 확인"><span class="tnum">09</span>유심 각인</button>
-    <!-- v2.2.95 — 10 실전 꿀팁: 현장에서 겪은 노하우를 실명(초대코드 자동 표기)으로 나누는 단일 피드 -->
-    <button class="tab" type="button" data-tab="tips" role="tab" aria-selected="false" aria-label="10 실전 꿀팁 · 현장에서 겪은 노하우 공유"><span class="tnum">10</span>실전 꿀팁</button>
   </nav>
 
   <!-- v104 · 탭 순서 · 시작 탭 설정 (이 기기에만 저장)
@@ -3584,61 +3582,6 @@
     </div>
   </section>
 
-  <!-- ══════════ 10 실전 꿀팁 (v2.2.95 · 서버 버전 17) ══════════
-       · 현장에서 겪은 노하우를 실명(초대코드 기준 서버 자동 표기)으로 나누는 단일 피드.
-       · 카테고리 칩 없음 — 정렬 칩(도움돼요 순 · 최신순) · 검색 · [+ 팁 등록] 만 있습니다.
-       · Ctrl+K 는 이 탭이 활성일 때 통합 커맨드 창 대신 이 화면의 검색창(#ftSearch)으로 (js/search.js).
-       · 서버 v17(tipsWho·tipsList·tipsAdd·tipsLike·tipsReply·tipsDelete) — 미배포면 준비 안내 배너.
-       · 실명은 서버 비공개 CODE_NAMES 에만 있습니다 — 공개 소스에 이름 0건. -->
-  <section class="page" id="page-tips" role="tabpanel" aria-label="실전 꿀팁">
-    <div class="info ft-info">
-      <div class="isub scroll on" id="isub-tips">
-        <div class="ft-wrap">
-          <header class="ft-head">
-            <div class="ft-title">
-              <span class="ft-em" aria-hidden="true">💡</span>
-              <h2>실전 꿀팁</h2>
-              <span class="ft-sub">현장에서 겪은 노하우를 실명으로 나누는 곳 · 여러 줄 자유 작성</span>
-            </div>
-            <!-- v2.2.97 — 우측 상단 내 이름 배지(#ftWho) 제거 (다른 센터·지점 동료도 함께 쓰는 곳) -->
-          </header>
-
-          <div class="ft-bar">
-            <div class="ft-search" id="ftSearchBox">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
-              <input id="ftSearch" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"
-                     placeholder="모델명·증상 검색 예: A55 충전" aria-label="실전 꿀팁 검색 (Ctrl+K)">
-              <button class="ft-clear" id="ftClear" type="button" aria-label="검색어 지우기" hidden>✕</button>
-              <span class="ft-khint" id="ftKHint">이 창에서는 꿀팁만 검색</span>
-              <kbd class="ft-kbd" aria-hidden="true">Ctrl+K</kbd>
-            </div>
-            <button class="ft-add" id="ftAdd" type="button"><span class="ft-add-em" aria-hidden="true">+</span> 팁 등록</button>
-          </div>
-
-          <div class="ft-tools">
-            <span class="ft-count" id="ftCount">불러오는 중…</span>
-            <div class="ft-sort" role="group" aria-label="정렬">
-              <span class="ft-sort-lab">정렬</span>
-              <button class="ft-sortb on" type="button" data-ftsort="help" aria-pressed="true">도움돼요 순</button>
-              <button class="ft-sortb" type="button" data-ftsort="new" aria-pressed="false">최신순</button>
-            </div>
-          </div>
-
-          <div class="ft-banner" id="ftBanner" role="status" hidden></div>
-
-          <div class="ft-feed" id="ftFeed" role="list" aria-live="polite"></div>
-          <div class="ft-empty" id="ftEmpty" hidden></div>
-
-          <div class="ft-warn" id="ftWarn" role="note">⚠️ 고객 이름·연락처·S/N·사내 대외비 및 kzone 게시물·SPM 그대로 복붙 시 삭제될 수 있습니다. 직접 겪은 경험 위주로 요약해 주세요. (예: S25 카메라 교환했으나 메인보드인 경우 등)</div>
-
-          <footer class="ft-foot">
-            <span class="ft-foot-l">초대코드 기준 서버 자동 실명 표기 · 공개 저장소에 이름 노출 0건</span>
-          </footer>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- ══════════ 10페이지 · 메모장 (v102 · v113 다중 폴더 · v112 목록 헤더/배치) ══════════ -->
   <section class="page" id="page-memo" role="tabpanel">
     <div class="memo-wrap">
@@ -3938,7 +3881,7 @@
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v22102</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v22103</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -3987,7 +3930,7 @@
           </div>
           <div class="gd-row">
             <dt><kbd>Ctrl</kbd>+<kbd>K</kbd></dt>
-            <dd><b>통합 검색</b> 열기 (모델·단가·자료·내 메모) · <b>10 실전 꿀팁</b> 탭에서는 이 탭의 꿀팁 검색창으로 이동</dd>
+            <dd><b>통합 검색</b> 열기 (모델·단가·자료·내 메모)</dd>
           </div>
           <div class="gd-row">
             <dt><kbd>Esc</kbd></dt>
@@ -4081,31 +4024,6 @@
   </div>
 </div>
 
-<!-- v2.2.95 — 10 실전 꿀팁 · 팁 등록 창 (페이지 밖 문서 끝에 둡니다).
-     · 상단에 노란 주의 띠(목록 하단과 같은 문구) · 작성자 이름은 서버(tipsWho)가 초대코드로 자동 표기.
-     · 본문은 여러 줄 textarea(최대 1,000자) · 모델명은 선택(자동완성 또는 자유 입력). -->
-<div class="ftm" id="ftModal" hidden role="dialog" aria-modal="true" aria-labelledby="ftmTitle">
-  <div class="ftm-box">
-    <div class="ftm-head">
-      <h3 id="ftmTitle"><span aria-hidden="true">💡</span> 팁 등록</h3>
-      <button class="ftm-x" type="button" id="ftClose" aria-label="팁 등록 창 닫기">닫기</button>
-    </div>
-    <div class="ft-warn" id="ftWarnModal" role="note">⚠️ 고객 이름·연락처·S/N·사내 대외비 및 kzone 게시물·SPM 그대로 복붙 시 삭제될 수 있습니다. 직접 겪은 경험 위주로 요약해 주세요. (예: S25 카메라 교환했으나 메인보드인 경우 등)</div>
-    <div class="ftm-who"><span class="ftm-who-ic" aria-hidden="true">👤</span> 작성자 <b id="ftModalWho">—</b> <em>초대코드로 이름 자동 표기</em></div>
-    <label class="ftm-lab" for="ftModel">모델명 <em>(선택)</em></label>
-    <input class="ftm-in" id="ftModel" type="text" maxlength="24" autocomplete="off" spellcheck="false" list="ftModelList" placeholder="예: SM-A556S · 모르면 비워두세요">
-    <datalist id="ftModelList"></datalist>
-    <label class="ftm-lab" for="ftBody">어떤 경험이었나요?</label>
-    <textarea class="ftm-ta" id="ftBody" rows="7" maxlength="1000" placeholder="예: 충전 안 될 때 메인보드 교체 먼저 잡지 말고 서브보드 연결 커넥터부터 확인해 보세요."></textarea>
-    <div class="ftm-count"><span id="ftCountC">0</span> / 1,000자 · 줄바꿈 그대로 표시</div>
-    <div class="ftm-msg" id="ftMsg" role="status" aria-live="polite"></div>
-    <div class="ftm-foot">
-      <button class="ftm-cancel" type="button" id="ftCancel">취소</button>
-      <button class="ftm-send" type="button" id="ftSend">등록</button>
-    </div>
-  </div>
-</div>
-
 <!-- v208 — 80mm 감열지 예상수리비 출력 (미리보기 + 바로 인쇄)
      · 02 예상수리비·⚡ 현장 퀵 뷰의 [🖨️ 감열 출력]이 이 창을 엽니다.
      · 화면에서는 실제 인쇄 폭(72mm) 그대로 보여 주고, [🖨️ 바로 인쇄]가 window.print() 를 부릅니다.
@@ -4182,42 +4100,42 @@
   </div>
 </div>
 
-<script src="./js/about.js?v=v22102"></script>
+<script src="./js/about.js?v=v22103"></script>
 
 <div class="toast" id="toast" role="status"></div>
 <!-- v117 — 현장 타이머 종료 알림(화면 위쪽). 어느 탭에 있든 이 자리에 뜽니다. -->
 <div class="tm-toast" id="tmrToast" role="status" aria-live="assertive"><span class="tm-toast-tx" id="tmrToastTx"></span></div>
 
-<script src="./js/vendor-qrcode.js?v=v22102"></script>
+<script src="./js/vendor-qrcode.js?v=v22103"></script>
 
 <!-- UI-MOCK:START -->
-<script src="./js/ui-mock.js?v=v22102"></script>
+<script src="./js/ui-mock.js?v=v22103"></script>
 <!-- UI-MOCK:END -->
 
-<script src="./js/tab-order.js?v=v22102"></script>
+<script src="./js/tab-order.js?v=v22103"></script>
 <!-- v2.2.20 — 08 개인 MBO 안의 하위 탭 (🎯 개인 MBO · 📊 SNPS 목표) -->
-<script src="./js/mbo-sub.js?v=v22102"></script>
+<script src="./js/mbo-sub.js?v=v22103"></script>
 
-<script src="./js/core.js?v=v22102"></script>
+<script src="./js/core.js?v=v22103"></script>
 <!-- v2231 — PC 2분할 작업대 (왼쪽 메인 + 오른쪽 고정) -->
-<script src="./js/split.js?v=v22102"></script>
+<script src="./js/split.js?v=v22103"></script>
 <!-- v2233 — 초슬림 한 줄 HUD 바 (머리 [▬ 슬림바] · 원복 3종 · 런처 창 크기 연동) -->
-<script src="./js/hud.js?v=v22102"></script>
-<script src="./js/mbo.js?v=v22102"></script>
-<script src="./js/info.js?v=v22102"></script>
+<script src="./js/hud.js?v=v22103"></script>
+<script src="./js/mbo.js?v=v22103"></script>
+<script src="./js/info.js?v=v22103"></script>
 <!-- v149 — 05 유용한 정보 · 상황별 고객 응대 멘트 자판기 -->
-<script src="./js/ment.js?v=v22102"></script>
+<script src="./js/ment.js?v=v22103"></script>
 <!-- v2216 — 05 응대 멘트 위 · 상황별 멘트 1초 조립기 (태그 → 옆 창 멘트) -->
-<script src="./js/csment.js?v=v22102"></script>
-<script src="./js/calc.js?v=v22102"></script>
-<script src="./js/snps.js?v=v22102"></script>
-<script src="./js/schedule.js?v=v22102"></script>
-<script src="./js/info-data.js?v=v22102"></script>
-<script src="./js/qr.js?v=v22102"></script>
-<script src="./js/wifi.js?v=v22102"></script>
-<script src="./js/util.js?v=v22102"></script>
+<script src="./js/csment.js?v=v22103"></script>
+<script src="./js/calc.js?v=v22103"></script>
+<script src="./js/snps.js?v=v22103"></script>
+<script src="./js/schedule.js?v=v22103"></script>
+<script src="./js/info-data.js?v=v22103"></script>
+<script src="./js/qr.js?v=v22103"></script>
+<script src="./js/wifi.js?v=v22103"></script>
+<script src="./js/util.js?v=v22103"></script>
 <!-- v2.2.19 — 머리 [⋯ 더보기] 메뉴 여닫기(항목 버튼은 각자 원래 파일이 처리) -->
-<script src="./js/more.js?v=v22102"></script>
+<script src="./js/more.js?v=v22103"></script>
 <script>
 /* PWA */
 if('serviceWorker' in navigator){
@@ -4301,56 +4219,53 @@ if('serviceWorker' in navigator){
 
 
 
-<script src="./js/secure-data.js?v=v22102"></script>
-<script src="./js/protected.js?v=v22102"></script>
+<script src="./js/secure-data.js?v=v22103"></script>
+<script src="./js/protected.js?v=v22103"></script>
 
 <!-- INVITE-GATE:START — 초대코드 확인 · 잠금 해제 (서버 판정 · 파일로 열어도 동작) -->
-<script src="./js/invite-gate.js?v=v22102"></script>
+<script src="./js/invite-gate.js?v=v22103"></script>
 <!-- INVITE-GATE:END -->
 
-<script src="./js/visit-ping.js?v=v22102"></script>
+<script src="./js/visit-ping.js?v=v22103"></script>
 
-<script src="./js/receipt.js?v=v22102"></script>
+<script src="./js/receipt.js?v=v22103"></script>
 <!-- v226 — 원불 출력(원자재불량 육안검사 확인서) -->
-<script src="./js/wonbul.js?v=v22102"></script>
-<script src="./js/repair.js?v=v22102"></script>
+<script src="./js/wonbul.js?v=v22103"></script>
+<script src="./js/repair.js?v=v22103"></script>
 
 <!-- v135 — 모바일 한 손 퀵 뷰 (repair.js 의 단가표를 그대로 읽어 그립니다) -->
-<script src="./js/quickview.js?v=v22102"></script>
-<script src="./js/usimcode.js?v=v22102"></script>
-<script src="./js/wcharge.js?v=v22102"></script>
-<script src="./js/adguide.js?v=v22102"></script>
-<script src="./js/initdocs.js?v=v22102"></script>
+<script src="./js/quickview.js?v=v22103"></script>
+<script src="./js/usimcode.js?v=v22103"></script>
+<script src="./js/wcharge.js?v=v22103"></script>
+<script src="./js/adguide.js?v=v22103"></script>
+<script src="./js/initdocs.js?v=v22103"></script>
 <!-- v2214 — 05 위쪽 현장 즉답 도구: ⚡ 충전 판별 · 🌐 모델코드 판별 -->
-<script src="./js/kq.js?v=v22102"></script>
+<script src="./js/kq.js?v=v22103"></script>
 
-<script src="./js/plain-copy.js?v=v22102"></script>
-
-
-<script src="./js/parking.js?v=v22102"></script>
+<script src="./js/plain-copy.js?v=v22103"></script>
 
 
-<script src="./js/edu.js?v=v22102"></script>
-<script src="./js/memo.js?v=v22102"></script>
-<script src="./js/home.js?v=v22102"></script>
+<script src="./js/parking.js?v=v22103"></script>
 
-<script src="./js/search.js?v=v22102"></script>
-<!-- v2.2.95 — 10 실전 꿀팁 (서버 v17 tips* · Ctrl+K 는 이 탭에서 꿀팁 검색창으로) -->
-<script src="./js/fieldtips.js?v=v22102"></script>
 
+<script src="./js/edu.js?v=v22103"></script>
+<script src="./js/memo.js?v=v22103"></script>
+<script src="./js/home.js?v=v22103"></script>
+
+<script src="./js/search.js?v=v22103"></script>
 <!-- v139 — 통합검색 카드 안의 [📁 내 PC 폴더 검색] -->
-<script src="./js/pcfolder.js?v=v22102"></script>
+<script src="./js/pcfolder.js?v=v22103"></script>
 
 
-<script src="./js/keys.js?v=v22102"></script>
+<script src="./js/keys.js?v=v22103"></script>
 
 <!-- v138 — 위쪽 [접기] 버튼으로 탭 목록을 접고 펴기 · 홈/앱 정보의 [단축키 · 보안 안내] 카드 -->
-<script src="./js/fold.js?v=v22102"></script>
-<script src="./js/guide.js?v=v22102"></script>
-<script src="./js/newwin.js?v=v22102"></script>
+<script src="./js/fold.js?v=v22103"></script>
+<script src="./js/guide.js?v=v22103"></script>
+<script src="./js/newwin.js?v=v22103"></script>
 
 <!-- v177 — 내 데이터 동기화 (앱 정보 카드의 [⬆ 올리기]/[⬇ 내려받기]) -->
-<script src="./js/sync.js?v=v22102"></script>
+<script src="./js/sync.js?v=v22103"></script>
 
 <!-- v2211 — 01 계산기 · 폰 시트(전체/SKT/KT/LG U+ 칩 + 검색 + 탭하면 복사) -->
 <div class="nw-scrim" id="nwScrim"></div>
@@ -4375,7 +4290,7 @@ if('serviceWorker' in navigator){
   </div>
   <div class="nw-list" id="nwList" role="list"></div>
 </div>
-<script src="./js/mvno-bg.js?v=v22102"></script>
+<script src="./js/mvno-bg.js?v=v22103"></script>
 
 </body>
 </html>
