@@ -23,7 +23,9 @@
     /* v2268 — 유튜브·앱 맞춤 광고 끄기 · 광고 ID 삭제 · 권장 뷰어 */
     adguide: document.getElementById('isub-adguide'),
     /* v2269 — 잠금 초기화 증빙서류 (보호 자료 initdocs · 초대코드 인증 기기만) */
-    initdocs: document.getElementById('isub-initdocs')
+    initdocs: document.getElementById('isub-initdocs'),
+    /* v22109 — USB 업로드모드 제한 (04 유용한 정보 하위 메뉴 · 100% 로컬) */
+    usb: document.getElementById('isub-usb')
   };
   const SUB_KEY = 'sangrokLastSubtab';
   function readSub(){ try{ return localStorage.getItem(SUB_KEY) || ''; }catch(e){ return ''; } }
