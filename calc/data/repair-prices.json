@@ -179,8 +179,9 @@
    323000,
    396000
   ],
-  "bat": 76000,
+  "bat": 69000,
   "back": 77500,
+  "batBackKit": 2000,
   "extras": [
    {
     "key": "subfpcb",
