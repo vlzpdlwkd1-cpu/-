@@ -868,6 +868,78 @@
   }
   .rv-copy:active{background:rgba(30,86,196,.2)}
   .rv-copy.done{color:#fff;background:var(--accent);border-color:var(--accent)}
+  /* ── v22107 · 03 자급제폰 27개월 초과 (100% 로컬 계산 · 외부 요청 0건) ──
+     · 02 재서비스 90일 카드와 한 줄에 나란히(.sch-pair). 좁은 화면에서는 02 바로 아래에 03 이 1열로 쌓입니다. */
+  .sch-pair{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start;min-width:0}
+  .jm-now{
+    display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;
+    padding:8px 10px;border-radius:11px;
+    background:linear-gradient(90deg,rgba(30,86,196,.11),rgba(30,86,196,.02));
+    border:1px solid rgba(30,86,196,.16);
+  }
+  .jm-k{flex:none;font-size:10px;font-weight:800;color:#fff;background:var(--accent);border-radius:6px;padding:2px 6px;letter-spacing:.01em;white-space:nowrap}
+  .jm-cut{font-size:21px;font-weight:900;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+  .jm-eq{font-size:11.5px;font-weight:800;color:var(--ink-dim);white-space:nowrap}
+  .jm-badge{
+    flex:none;display:inline-flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:900;border-radius:7px;padding:3px 8px;letter-spacing:.02em;white-space:nowrap;
+  }
+  .jm-badge.over{color:#B4372C;background:#FDECE9;border:1px solid rgba(192,80,63,.42)}
+  .jm-badge.within{color:#1F7A4D;background:#E9F7EF;border:1px solid rgba(31,122,77,.36)}
+  .jm-now .jm-badge{margin-left:auto}
+  .jm-sub{margin-top:6px;font-size:10px;font-weight:600;line-height:1.45;color:var(--ink-faint);word-break:keep-all;overflow-wrap:anywhere}
+  .jm-inrow{position:relative;display:flex;align-items:center;gap:6px;margin-top:9px;min-width:0}
+  .jm-lab{flex:none;font-size:10.5px;font-weight:800;color:var(--ink-dim);white-space:nowrap}
+  .jm-in{
+    flex:1 1 auto;min-width:0;height:38px;border-radius:10px;padding:0 9px;
+    border:1px solid rgba(30,86,196,.26);background:rgba(255,255,255,.96);
+    font:inherit;font-size:14px;font-weight:800;letter-spacing:.01em;color:var(--ink);
+    font-variant-numeric:tabular-nums;
+    box-shadow:inset 0 1px 2px rgba(24,52,110,.05);
+  }
+  .jm-in::placeholder{color:rgba(110,126,150,.66);font-weight:600;font-size:10.5px;letter-spacing:-.01em}
+  .jm-in:focus{outline:none;border-color:rgba(30,86,196,.65);background:#fff;box-shadow:0 0 0 3px rgba(30,86,196,.12)}
+  .jm-in.bad{border-color:rgba(192,80,63,.55);background:#FFF8F6}
+  .jm-cal{
+    flex:none;height:38px;padding:0 9px;border-radius:10px;cursor:pointer;
+    border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);
+    font:inherit;font-size:11px;font-weight:800;white-space:nowrap;-webkit-tap-highlight-color:transparent;
+  }
+  .jm-cal:active{background:rgba(30,86,196,.2)}
+  .jm-date{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+  .jm-note{margin-top:5px;font-size:9.5px;font-weight:600;line-height:1.4;color:var(--ink-faint);word-break:keep-all;overflow-wrap:anywhere}
+  .jm-res{margin-top:8px}
+  .jm-res[hidden]{display:none!important}
+  .jm-rbox{
+    display:flex;align-items:center;flex-wrap:wrap;gap:5px 7px;padding:9px 10px;border-radius:12px;
+    border:1px solid rgba(192,80,63,.30);background:linear-gradient(180deg,#FFF7F5,#FDEFEB);
+  }
+  .jm-rbox.within{border-color:rgba(31,122,77,.30);background:linear-gradient(180deg,#F4FBF7,#E9F7EF)}
+  .jm-rtx{flex:1 1 120px;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .jm-big{font-size:15.5px;font-weight:900;letter-spacing:-.01em;line-height:1.2;color:#B4372C;word-break:keep-all}
+  .jm-rbox.within .jm-big{color:#1F7A4D}
+  .jm-small{font-size:10px;font-weight:700;color:var(--ink-dim);font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+  .jm-copy{
+    flex:none;height:32px;padding:0 10px;border-radius:9px;border:0;cursor:pointer;
+    background:var(--accent);color:#fff;font:inherit;font-size:10.5px;font-weight:800;white-space:nowrap;
+    box-shadow:0 2px 6px -3px rgba(30,86,196,.8);-webkit-tap-highlight-color:transparent;
+  }
+  .jm-copy:active{background:#1746A6}
+  .jm-copy.done{background:#1F7A4D}
+  .jm-msg{
+    margin-top:8px;padding:8px 10px;border-radius:10px;
+    background:#FFF7EA;border:1px solid rgba(196,132,29,.34);color:#7A5212;
+    font-size:11px;font-weight:700;line-height:1.4;word-break:keep-all;
+  }
+  .jm-msg[hidden]{display:none!important}
+  .jm-eg{
+    margin-top:6px;display:flex;flex-wrap:wrap;gap:2px 10px;padding:6px 9px;border-radius:10px;
+    background:rgba(233,247,239,.72);border:1px solid rgba(31,122,77,.22);
+    font-size:9.5px;font-weight:700;color:var(--ink-dim);font-variant-numeric:tabular-nums;
+  }
+  .jm-eg[hidden]{display:none!important}
+  .jm-eg b{font-weight:800;color:#1F7A4D}
+  .jm-eg .o b{color:#B4372C}
   @media (max-width:360px){
     .hrow .hn{font-size:9.5px}
     .rdate b{font-size:26px}
@@ -1032,6 +1104,15 @@
     .rvr .rvv{font-size:12px}
     .rvr .rvv b{font-size:13px}
     .rvnote{font-size:9.5px}
+    /* v22107 — 자급제폰 27개월 카드 (02 옆 한 줄) */
+    .sch-pair{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px}
+    .jm-cut{font-size:23px}
+    .jm-sub{font-size:10.5px}
+    .jm-note{font-size:10px}
+    .jm-in{height:42px;font-size:15px}
+    .jm-cal{height:42px;font-size:11.5px;padding:0 11px}
+    .jm-big{font-size:16.5px}
+    .jm-small{font-size:10.5px}
   }
 
   /* ══════════ 4페이지 · 유용한 정보 ══════════ */
@@ -6876,6 +6957,7 @@ body.split-on .pages > .page.sp-pane .memo-folder .mf-note{display:none}
 body.split-on #page-memo.sp-pane .memo-chips{flex-wrap:wrap;row-gap:4px;overflow-x:hidden}
 /* 03 발송 스케줄 — 창이 넓어도 페인 폭에서는 한 줄로(두 칸이 짜부라지지 않게) */
 body.split-on .pages > .page.sp-pane .sch-grid{grid-template-columns:minmax(0,1fr)}
+body.split-on .pages > .page.sp-pane .sch-pair{grid-template-columns:minmax(0,1fr)}
 
 /* ══════════════════════════════════════════════════════════════════════════
    v2232 · 좁은 PC 창(500~719px)의 2분할 보정 — 미니창(540~680px)·배율 걸린 기본 위젯(~688px)
