@@ -879,7 +879,8 @@
   .rv-copy:active{background:rgba(30,86,196,.2)}
   .rv-copy.done{color:#fff;background:var(--accent);border-color:var(--accent)}
   /* ── v22107 · 03 자급제폰 27개월 초과 (100% 로컬 계산 · 외부 요청 0건) ──
-     · 02 재서비스 90일 카드와 한 줄에 나란히(.sch-pair). 좁은 화면에서는 02 바로 아래에 03 이 1열로 쌓입니다. */
+     · 02 재서비스 90일 카드와 한 줄에 나란히(.sch-pair). 좁은 화면에서는 02 바로 아래에 03 이 1열로 쌓입니다.
+     · v22108 — .sch-grid 안에서 .sch-pair 를 맨 뒤로 옮겨(01+04 · 05 가 맨 위, 02·03 은 아래 한 줄) grid-column:1 / -1 이 아래 줄 전체를 씁니다. */
   .sch-pair{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start;min-width:0}
   .jm-now{
     display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;
@@ -12168,7 +12169,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v22107';
+  var VER = 'v22108';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -13245,48 +13246,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     </header>
 
     <div class="sch-grid">
-      <!-- v22107 — 날짜 계산 카드 둘(02 재서비스 90일 · 03 자급제폰 27개월)을 한 줄에 나란히.
-           좁은 화면에서는 02 바로 아래에 03 이 1열로 자연스럽게 쌓입니다. -->
-      <div class="sch-pair">
-        <section class="panel" id="resvPanel">
-          <div class="phead"><span class="no">02</span><h2>재서비스 90일 內 기간</h2><span class="side">발송일 기준 자동</span><button class="rv-copy" type="button" id="rvCopyAll" aria-label="재서비스 기간 4행 전체 복사">전체 복사</button></div>
-          <div class="rvt" role="table" aria-label="재서비스 90일 이내 기간">
-            <button class="rvr now" type="button" data-copy="rvToday" role="row"><span class="rvk" role="cell">기준일</span><span class="rvv" role="cell"><b id="rvToday">-</b> 입니다</span></button>
-            <button class="rvr d90" type="button" data-copy="rv90" role="row"><span class="rvk" role="cell">90일초과 재서비스</span><span class="rvv" role="cell"><b id="rv90">-</b> 부터 입니다.</span></button>
-            <button class="rvr d60" type="button" data-copy="rv60" role="row"><span class="rvk" role="cell">60일초과 재서비스</span><span class="rvv" role="cell"><b id="rv60">-</b> 부터 입니다.</span></button>
-            <button class="rvr d14" type="button" data-copy="rv14" role="row"><span class="rvk" role="cell">14일초과 재서비스</span><span class="rvv" role="cell"><b id="rv14">-</b> 부터 입니다.</span></button>
-          </div>
-          <div class="rvnote">기준일(발송일)에서 91·61·15일 전 날짜 · 발송 예정일을 바꾸면 기준일도 함께 바뀝니다. 날짜를 누르면 복사됩니다. <b>전체 복사</b>는 엑셀 서식(색상 유지)으로 복사됩니다.</div>
-        </section>
-
-        <!-- v22107 — 03 자급제폰 27개월 초과 · 100% 로컬 계산 (외부 서버 요청 0건 · 입력값 저장 안 함) -->
-        <section class="panel" id="jmPanel">
-          <div class="phead"><span class="no">03</span><h2>자급제폰 27개월 초과</h2><span class="side">오늘 자동 기준</span></div>
-          <div class="jm-now">
-            <span class="jm-k">상시 기준일</span>
-            <b class="jm-cut" id="jmCut">-</b><span class="jm-eq">이전 =</span>
-            <span class="jm-badge over" id="jmCutBadge">초과</span>
-          </div>
-          <div class="jm-sub" id="jmCutNote">오늘 − 27개월로 매일 자동 계산</div>
-          <div class="jm-inrow">
-            <label class="jm-lab" for="jmInput">제조일·개통일</label>
-            <input class="jm-in" type="text" id="jmInput" inputmode="numeric" maxlength="12" autocomplete="off" spellcheck="false" placeholder="예: 20240701 또는 240701" aria-label="제조일·개통일">
-            <button class="jm-cal" type="button" id="jmCalBtn" aria-label="달력에서 제조일·개통일 고르기">📅 달력</button>
-            <input class="jm-date" type="date" id="jmDate" tabindex="-1" aria-hidden="true">
-          </div>
-          <div class="jm-note">8자리 · 6자리(240701 → 2024-07-01) · 구분자(− . / 공백) 무시 · 입력 즉시 판정</div>
-          <div class="jm-res" id="jmRes" hidden>
-            <div class="jm-rbox" id="jmRBox">
-              <span class="jm-badge over" id="jmBadge">초과</span>
-              <div class="jm-rtx"><b class="jm-big" id="jmBig">-</b><span class="jm-small" id="jmSmall">-</span></div>
-              <button class="jm-copy" type="button" id="jmCopy" aria-label="27개월 안내 문구 복사">📋 안내 복사</button>
-            </div>
-          </div>
-          <div class="jm-msg" id="jmMsg" hidden>올바른 날짜를 입력해 주세요</div>
-          <div class="jm-eg" id="jmEg" hidden></div>
-        </section>
-      </div>
-
+      <!-- v22108 — 03 발송 스케줄 맨 위: 왼쪽 01 발송 예정일 계산기 + 04 주간 발송표 · 오른쪽 05 2027년 공휴일 -->
       <div class="sch-col">
         <section class="panel" id="schCalc">
           <div class="phead"><span class="no">01</span><h2>발송 예정일 계산기</h2><span class="side" id="schSide">발송일 기준 · 해피콜</span><button class="rv-copy" type="button" id="revCopyAll" aria-label="발송 예정일·수리 완결일 전체 복사">전체 복사</button><button class="rv-copy rv-img" type="button" id="revImg" aria-label="이 카드를 그림으로 복사 (붙여넣기가 안 되면 PNG 파일로 저장)">🖼️ 그림</button></div>
@@ -13347,6 +13307,49 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         </div>
         <div class="hnote" id="hnote">2026-12-25(금) 성탄절 포함 · 공휴일이면 발송이 다음 영업일로 밀립니다.</div>
       </section>
+
+      <!-- v22108 — 날짜 계산 카드 둘(02 재서비스 90일 · 03 자급제폰 27개월)은 맨 아래 한 줄에 나란히.
+           좁은 화면에서는 02 바로 아래에 03 이 1열로 자연스럽게 쌓입니다. -->
+      <div class="sch-pair">
+        <section class="panel" id="resvPanel">
+          <div class="phead"><span class="no">02</span><h2>재서비스 90일 內 기간</h2><span class="side">발송일 기준 자동</span><button class="rv-copy" type="button" id="rvCopyAll" aria-label="재서비스 기간 4행 전체 복사">전체 복사</button></div>
+          <div class="rvt" role="table" aria-label="재서비스 90일 이내 기간">
+            <button class="rvr now" type="button" data-copy="rvToday" role="row"><span class="rvk" role="cell">기준일</span><span class="rvv" role="cell"><b id="rvToday">-</b> 입니다</span></button>
+            <button class="rvr d90" type="button" data-copy="rv90" role="row"><span class="rvk" role="cell">90일초과 재서비스</span><span class="rvv" role="cell"><b id="rv90">-</b> 부터 입니다.</span></button>
+            <button class="rvr d60" type="button" data-copy="rv60" role="row"><span class="rvk" role="cell">60일초과 재서비스</span><span class="rvv" role="cell"><b id="rv60">-</b> 부터 입니다.</span></button>
+            <button class="rvr d14" type="button" data-copy="rv14" role="row"><span class="rvk" role="cell">14일초과 재서비스</span><span class="rvv" role="cell"><b id="rv14">-</b> 부터 입니다.</span></button>
+          </div>
+          <div class="rvnote">기준일(발송일)에서 91·61·15일 전 날짜 · 발송 예정일을 바꾸면 기준일도 함께 바뀝니다. 날짜를 누르면 복사됩니다. <b>전체 복사</b>는 엑셀 서식(색상 유지)으로 복사됩니다.</div>
+        </section>
+
+        <!-- v22107 — 03 자급제폰 27개월 초과 · 100% 로컬 계산 (외부 서버 요청 0건 · 입력값 저장 안 함) -->
+        <section class="panel" id="jmPanel">
+          <div class="phead"><span class="no">03</span><h2>자급제폰 27개월 초과</h2><span class="side">오늘 자동 기준</span></div>
+          <div class="jm-now">
+            <span class="jm-k">상시 기준일</span>
+            <b class="jm-cut" id="jmCut">-</b><span class="jm-eq">이전 =</span>
+            <span class="jm-badge over" id="jmCutBadge">초과</span>
+          </div>
+          <div class="jm-sub" id="jmCutNote">오늘 − 27개월로 매일 자동 계산</div>
+          <div class="jm-inrow">
+            <label class="jm-lab" for="jmInput">제조일·개통일</label>
+            <input class="jm-in" type="text" id="jmInput" inputmode="numeric" maxlength="12" autocomplete="off" spellcheck="false" placeholder="예: 20240701 또는 240701" aria-label="제조일·개통일">
+            <button class="jm-cal" type="button" id="jmCalBtn" aria-label="달력에서 제조일·개통일 고르기">📅 달력</button>
+            <input class="jm-date" type="date" id="jmDate" tabindex="-1" aria-hidden="true">
+          </div>
+          <div class="jm-note">8자리 · 6자리(240701 → 2024-07-01) · 구분자(− . / 공백) 무시 · 입력 즉시 판정</div>
+          <div class="jm-res" id="jmRes" hidden>
+            <div class="jm-rbox" id="jmRBox">
+              <span class="jm-badge over" id="jmBadge">초과</span>
+              <div class="jm-rtx"><b class="jm-big" id="jmBig">-</b><span class="jm-small" id="jmSmall">-</span></div>
+              <button class="jm-copy" type="button" id="jmCopy" aria-label="27개월 안내 문구 복사">📋 안내 복사</button>
+            </div>
+          </div>
+          <div class="jm-msg" id="jmMsg" hidden>올바른 날짜를 입력해 주세요</div>
+          <div class="jm-eg" id="jmEg" hidden></div>
+        </section>
+      </div>
+
     </div>
   </section>
 
@@ -16128,7 +16131,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v22107</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v22108</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -16351,7 +16354,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v22107';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v22108';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -16362,13 +16365,12 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.107 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.108 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '📱 <b>03 발송 스케줄 — 자급제폰 27개월 초과</b> 카드를 02 재서비스 90일 바로 옆에 넣었습니다 · 제조일·개통일만 넣으면 27개월 초과/이내를 바로 판정합니다',
-    '📅 <b>상시 기준일</b>은 오늘 − 27개월로 매일 자동 계산(오늘 기준 <b>2024-09-24</b> 이전이면 <b>초과</b> · 구입증빙 필요) · 8자리·6자리·구분자(− . /) 아무거나 · 월말은 그 달 마지막 날로 보정',
-    '📋 <b>안내 복사</b> 버튼 — “2024-07-01 제조·개통 기준 27개월 초과입니다. 만료일 2026-10-01 · 오늘 기준 +84일 — 구입증빙이 필요합니다.” 그대로 복사',
-    '🏷️ 웹 v2.2.107(v22107) · 런처 v139 · 서버 v18 그대로 — 100% 로컬 계산(외부 서버 요청 0건) · 기존 발송 예정일·재서비스 90일·주간 발송표·공휴일·02 예상수리비 그대로'
+    '📐 <b>03 발송 스케줄 — 카드 순서 정리</b> · 탭을 열면 맨 위에 <b>01 발송 예정일 계산기 · 04 주간 발송표</b>(왼쪽)와 <b>05 2027년 공휴일</b>(오른쪽)이 바로 보입니다',
+    '📱 <b>02 재서비스 90일 內 기간 · 03 자급제폰 27개월 초과</b> 카드는 그 아래 한 줄에 나란히(폰 390px에서는 1열로 자연스럽게 쌓임) · 계산식·기능·문구는 그대로',
+    '🏷️ 웹 v2.2.108(v22108) · 런처 v139 · 서버 v18 그대로 — 100% 로컬 계산(외부 서버 요청 0건) · 기존 발송 예정일·재서비스 90일·주간 발송표·공휴일·02 예상수리비 그대로'
   ];
 
   (function fillNew(){
@@ -32537,7 +32539,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v22107';
+  var PING_VER = 'v22108';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }

@@ -869,7 +869,8 @@
   .rv-copy:active{background:rgba(30,86,196,.2)}
   .rv-copy.done{color:#fff;background:var(--accent);border-color:var(--accent)}
   /* ── v22107 · 03 자급제폰 27개월 초과 (100% 로컬 계산 · 외부 요청 0건) ──
-     · 02 재서비스 90일 카드와 한 줄에 나란히(.sch-pair). 좁은 화면에서는 02 바로 아래에 03 이 1열로 쌓입니다. */
+     · 02 재서비스 90일 카드와 한 줄에 나란히(.sch-pair). 좁은 화면에서는 02 바로 아래에 03 이 1열로 쌓입니다.
+     · v22108 — .sch-grid 안에서 .sch-pair 를 맨 뒤로 옮겨(01+04 · 05 가 맨 위, 02·03 은 아래 한 줄) grid-column:1 / -1 이 아래 줄 전체를 씁니다. */
   .sch-pair{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start;min-width:0}
   .jm-now{
     display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;
