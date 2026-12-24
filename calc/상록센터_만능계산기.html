@@ -878,6 +878,78 @@
   }
   .rv-copy:active{background:rgba(30,86,196,.2)}
   .rv-copy.done{color:#fff;background:var(--accent);border-color:var(--accent)}
+  /* ── v22107 · 03 자급제폰 27개월 초과 (100% 로컬 계산 · 외부 요청 0건) ──
+     · 02 재서비스 90일 카드와 한 줄에 나란히(.sch-pair). 좁은 화면에서는 02 바로 아래에 03 이 1열로 쌓입니다. */
+  .sch-pair{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start;min-width:0}
+  .jm-now{
+    display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;
+    padding:8px 10px;border-radius:11px;
+    background:linear-gradient(90deg,rgba(30,86,196,.11),rgba(30,86,196,.02));
+    border:1px solid rgba(30,86,196,.16);
+  }
+  .jm-k{flex:none;font-size:10px;font-weight:800;color:#fff;background:var(--accent);border-radius:6px;padding:2px 6px;letter-spacing:.01em;white-space:nowrap}
+  .jm-cut{font-size:21px;font-weight:900;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+  .jm-eq{font-size:11.5px;font-weight:800;color:var(--ink-dim);white-space:nowrap}
+  .jm-badge{
+    flex:none;display:inline-flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:900;border-radius:7px;padding:3px 8px;letter-spacing:.02em;white-space:nowrap;
+  }
+  .jm-badge.over{color:#B4372C;background:#FDECE9;border:1px solid rgba(192,80,63,.42)}
+  .jm-badge.within{color:#1F7A4D;background:#E9F7EF;border:1px solid rgba(31,122,77,.36)}
+  .jm-now .jm-badge{margin-left:auto}
+  .jm-sub{margin-top:6px;font-size:10px;font-weight:600;line-height:1.45;color:var(--ink-faint);word-break:keep-all;overflow-wrap:anywhere}
+  .jm-inrow{position:relative;display:flex;align-items:center;gap:6px;margin-top:9px;min-width:0}
+  .jm-lab{flex:none;font-size:10.5px;font-weight:800;color:var(--ink-dim);white-space:nowrap}
+  .jm-in{
+    flex:1 1 auto;min-width:0;height:38px;border-radius:10px;padding:0 9px;
+    border:1px solid rgba(30,86,196,.26);background:rgba(255,255,255,.96);
+    font:inherit;font-size:14px;font-weight:800;letter-spacing:.01em;color:var(--ink);
+    font-variant-numeric:tabular-nums;
+    box-shadow:inset 0 1px 2px rgba(24,52,110,.05);
+  }
+  .jm-in::placeholder{color:rgba(110,126,150,.66);font-weight:600;font-size:10.5px;letter-spacing:-.01em}
+  .jm-in:focus{outline:none;border-color:rgba(30,86,196,.65);background:#fff;box-shadow:0 0 0 3px rgba(30,86,196,.12)}
+  .jm-in.bad{border-color:rgba(192,80,63,.55);background:#FFF8F6}
+  .jm-cal{
+    flex:none;height:38px;padding:0 9px;border-radius:10px;cursor:pointer;
+    border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);
+    font:inherit;font-size:11px;font-weight:800;white-space:nowrap;-webkit-tap-highlight-color:transparent;
+  }
+  .jm-cal:active{background:rgba(30,86,196,.2)}
+  .jm-date{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+  .jm-note{margin-top:5px;font-size:9.5px;font-weight:600;line-height:1.4;color:var(--ink-faint);word-break:keep-all;overflow-wrap:anywhere}
+  .jm-res{margin-top:8px}
+  .jm-res[hidden]{display:none!important}
+  .jm-rbox{
+    display:flex;align-items:center;flex-wrap:wrap;gap:5px 7px;padding:9px 10px;border-radius:12px;
+    border:1px solid rgba(192,80,63,.30);background:linear-gradient(180deg,#FFF7F5,#FDEFEB);
+  }
+  .jm-rbox.within{border-color:rgba(31,122,77,.30);background:linear-gradient(180deg,#F4FBF7,#E9F7EF)}
+  .jm-rtx{flex:1 1 120px;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .jm-big{font-size:15.5px;font-weight:900;letter-spacing:-.01em;line-height:1.2;color:#B4372C;word-break:keep-all}
+  .jm-rbox.within .jm-big{color:#1F7A4D}
+  .jm-small{font-size:10px;font-weight:700;color:var(--ink-dim);font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+  .jm-copy{
+    flex:none;height:32px;padding:0 10px;border-radius:9px;border:0;cursor:pointer;
+    background:var(--accent);color:#fff;font:inherit;font-size:10.5px;font-weight:800;white-space:nowrap;
+    box-shadow:0 2px 6px -3px rgba(30,86,196,.8);-webkit-tap-highlight-color:transparent;
+  }
+  .jm-copy:active{background:#1746A6}
+  .jm-copy.done{background:#1F7A4D}
+  .jm-msg{
+    margin-top:8px;padding:8px 10px;border-radius:10px;
+    background:#FFF7EA;border:1px solid rgba(196,132,29,.34);color:#7A5212;
+    font-size:11px;font-weight:700;line-height:1.4;word-break:keep-all;
+  }
+  .jm-msg[hidden]{display:none!important}
+  .jm-eg{
+    margin-top:6px;display:flex;flex-wrap:wrap;gap:2px 10px;padding:6px 9px;border-radius:10px;
+    background:rgba(233,247,239,.72);border:1px solid rgba(31,122,77,.22);
+    font-size:9.5px;font-weight:700;color:var(--ink-dim);font-variant-numeric:tabular-nums;
+  }
+  .jm-eg[hidden]{display:none!important}
+  .jm-eg b{font-weight:800;color:#1F7A4D}
+  .jm-eg .o b{color:#B4372C}
   @media (max-width:360px){
     .hrow .hn{font-size:9.5px}
     .rdate b{font-size:26px}
@@ -1042,6 +1114,15 @@
     .rvr .rvv{font-size:12px}
     .rvr .rvv b{font-size:13px}
     .rvnote{font-size:9.5px}
+    /* v22107 — 자급제폰 27개월 카드 (02 옆 한 줄) */
+    .sch-pair{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:12px}
+    .jm-cut{font-size:23px}
+    .jm-sub{font-size:10.5px}
+    .jm-note{font-size:10px}
+    .jm-in{height:42px;font-size:15px}
+    .jm-cal{height:42px;font-size:11.5px;padding:0 11px}
+    .jm-big{font-size:16.5px}
+    .jm-small{font-size:10.5px}
   }
 
   /* ══════════ 4페이지 · 유용한 정보 ══════════ */
@@ -6886,6 +6967,7 @@ body.split-on .pages > .page.sp-pane .memo-folder .mf-note{display:none}
 body.split-on #page-memo.sp-pane .memo-chips{flex-wrap:wrap;row-gap:4px;overflow-x:hidden}
 /* 03 발송 스케줄 — 창이 넓어도 페인 폭에서는 한 줄로(두 칸이 짜부라지지 않게) */
 body.split-on .pages > .page.sp-pane .sch-grid{grid-template-columns:minmax(0,1fr)}
+body.split-on .pages > .page.sp-pane .sch-pair{grid-template-columns:minmax(0,1fr)}
 
 /* ══════════════════════════════════════════════════════════════════════════
    v2232 · 좁은 PC 창(500~719px)의 2분할 보정 — 미니창(540~680px)·배율 걸린 기본 위젯(~688px)
@@ -12086,7 +12168,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v22106';
+  var VER = 'v22107';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -13163,6 +13245,48 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     </header>
 
     <div class="sch-grid">
+      <!-- v22107 — 날짜 계산 카드 둘(02 재서비스 90일 · 03 자급제폰 27개월)을 한 줄에 나란히.
+           좁은 화면에서는 02 바로 아래에 03 이 1열로 자연스럽게 쌓입니다. -->
+      <div class="sch-pair">
+        <section class="panel" id="resvPanel">
+          <div class="phead"><span class="no">02</span><h2>재서비스 90일 內 기간</h2><span class="side">발송일 기준 자동</span><button class="rv-copy" type="button" id="rvCopyAll" aria-label="재서비스 기간 4행 전체 복사">전체 복사</button></div>
+          <div class="rvt" role="table" aria-label="재서비스 90일 이내 기간">
+            <button class="rvr now" type="button" data-copy="rvToday" role="row"><span class="rvk" role="cell">기준일</span><span class="rvv" role="cell"><b id="rvToday">-</b> 입니다</span></button>
+            <button class="rvr d90" type="button" data-copy="rv90" role="row"><span class="rvk" role="cell">90일초과 재서비스</span><span class="rvv" role="cell"><b id="rv90">-</b> 부터 입니다.</span></button>
+            <button class="rvr d60" type="button" data-copy="rv60" role="row"><span class="rvk" role="cell">60일초과 재서비스</span><span class="rvv" role="cell"><b id="rv60">-</b> 부터 입니다.</span></button>
+            <button class="rvr d14" type="button" data-copy="rv14" role="row"><span class="rvk" role="cell">14일초과 재서비스</span><span class="rvv" role="cell"><b id="rv14">-</b> 부터 입니다.</span></button>
+          </div>
+          <div class="rvnote">기준일(발송일)에서 91·61·15일 전 날짜 · 발송 예정일을 바꾸면 기준일도 함께 바뀝니다. 날짜를 누르면 복사됩니다. <b>전체 복사</b>는 엑셀 서식(색상 유지)으로 복사됩니다.</div>
+        </section>
+
+        <!-- v22107 — 03 자급제폰 27개월 초과 · 100% 로컬 계산 (외부 서버 요청 0건 · 입력값 저장 안 함) -->
+        <section class="panel" id="jmPanel">
+          <div class="phead"><span class="no">03</span><h2>자급제폰 27개월 초과</h2><span class="side">오늘 자동 기준</span></div>
+          <div class="jm-now">
+            <span class="jm-k">상시 기준일</span>
+            <b class="jm-cut" id="jmCut">-</b><span class="jm-eq">이전 =</span>
+            <span class="jm-badge over" id="jmCutBadge">초과</span>
+          </div>
+          <div class="jm-sub" id="jmCutNote">오늘 − 27개월로 매일 자동 계산</div>
+          <div class="jm-inrow">
+            <label class="jm-lab" for="jmInput">제조일·개통일</label>
+            <input class="jm-in" type="text" id="jmInput" inputmode="numeric" maxlength="12" autocomplete="off" spellcheck="false" placeholder="예: 20240701 또는 240701" aria-label="제조일·개통일">
+            <button class="jm-cal" type="button" id="jmCalBtn" aria-label="달력에서 제조일·개통일 고르기">📅 달력</button>
+            <input class="jm-date" type="date" id="jmDate" tabindex="-1" aria-hidden="true">
+          </div>
+          <div class="jm-note">8자리 · 6자리(240701 → 2024-07-01) · 구분자(− . / 공백) 무시 · 입력 즉시 판정</div>
+          <div class="jm-res" id="jmRes" hidden>
+            <div class="jm-rbox" id="jmRBox">
+              <span class="jm-badge over" id="jmBadge">초과</span>
+              <div class="jm-rtx"><b class="jm-big" id="jmBig">-</b><span class="jm-small" id="jmSmall">-</span></div>
+              <button class="jm-copy" type="button" id="jmCopy" aria-label="27개월 안내 문구 복사">📋 안내 복사</button>
+            </div>
+          </div>
+          <div class="jm-msg" id="jmMsg" hidden>올바른 날짜를 입력해 주세요</div>
+          <div class="jm-eg" id="jmEg" hidden></div>
+        </section>
+      </div>
+
       <div class="sch-col">
         <section class="panel" id="schCalc">
           <div class="phead"><span class="no">01</span><h2>발송 예정일 계산기</h2><span class="side" id="schSide">발송일 기준 · 해피콜</span><button class="rv-copy" type="button" id="revCopyAll" aria-label="발송 예정일·수리 완결일 전체 복사">전체 복사</button><button class="rv-copy rv-img" type="button" id="revImg" aria-label="이 카드를 그림으로 복사 (붙여넣기가 안 되면 PNG 파일로 저장)">🖼️ 그림</button></div>
@@ -13192,19 +13316,8 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
           </div>
         </section>
 
-        <section class="panel" id="resvPanel">
-          <div class="phead"><span class="no">02</span><h2>재서비스 90일 內 기간</h2><span class="side">발송일 기준 자동</span><button class="rv-copy" type="button" id="rvCopyAll" aria-label="재서비스 기간 4행 전체 복사">전체 복사</button></div>
-          <div class="rvt" role="table" aria-label="재서비스 90일 이내 기간">
-            <button class="rvr now" type="button" data-copy="rvToday" role="row"><span class="rvk" role="cell">기준일</span><span class="rvv" role="cell"><b id="rvToday">-</b> 입니다</span></button>
-            <button class="rvr d90" type="button" data-copy="rv90" role="row"><span class="rvk" role="cell">90일초과 재서비스</span><span class="rvv" role="cell"><b id="rv90">-</b> 부터 입니다.</span></button>
-            <button class="rvr d60" type="button" data-copy="rv60" role="row"><span class="rvk" role="cell">60일초과 재서비스</span><span class="rvv" role="cell"><b id="rv60">-</b> 부터 입니다.</span></button>
-            <button class="rvr d14" type="button" data-copy="rv14" role="row"><span class="rvk" role="cell">14일초과 재서비스</span><span class="rvv" role="cell"><b id="rv14">-</b> 부터 입니다.</span></button>
-          </div>
-          <div class="rvnote">기준일(발송일)에서 91·61·15일 전 날짜 · 발송 예정일을 바꾸면 기준일도 함께 바뀝니다. 날짜를 누르면 복사됩니다. <b>전체 복사</b>는 엑셀 서식(색상 유지)으로 복사됩니다.</div>
-        </section>
-
         <section class="panel">
-          <div class="phead"><span class="no">03</span><h2>주간 발송표</h2>
+          <div class="phead"><span class="no">04</span><h2>주간 발송표</h2>
             <span class="side wknav">
               <button class="wkb" type="button" id="wkPrev" aria-label="이전 주">‹</button>
               <span id="wkLabel">12.14 – 12.20</span>
@@ -13223,7 +13336,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
       </div>
 
       <section class="panel hol">
-        <div class="phead"><span class="no">04</span><h2>2027년 공휴일</h2><span class="side">총 24일 · 평일 15일</span></div>
+        <div class="phead"><span class="no">05</span><h2>2027년 공휴일</h2><span class="side">총 24일 · 평일 15일</span></div>
         <div class="hlist" id="hlist"></div>
         <div class="ruleblock">
           <div class="rule-t">완결 요일 → 기본 발송일</div>
@@ -16015,7 +16128,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v22106</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v22107</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -16238,7 +16351,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v22106';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v22107';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -16249,13 +16362,13 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.106 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.107 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🔋 <b>갤럭시 S24 Ultra(SM-S928N) 배터리</b>를 76,000원 → <b>69,000원</b>으로 내렸습니다 · 최근 단가 변동 내역에도 1건 추가했습니다',
-    '🧰 <b>후면커버 + 배터리 동시 교체</b> — 공임 통합 14,500원에 배터리 KIT 2,000원까지 빼서 <b>130,000원</b>(후면커버 77,500원 + 배터리 69,000원 기준)',
-    '🔖 다른 값은 그대로 — 전면 액정 반납 323,000원 · 미반납 396,000원 · 후면커버 77,500원 · 메인보드 256/512GB 996,000원 · 1TB 1,318,000원 · 삼성케어 자기부담금 99,000/59,400원',
-    '🏷️ 웹 v2.2.106(v22106) · 런처 v139 · 서버 v18 그대로 — 단가표 128종 · 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
+    '📱 <b>03 발송 스케줄 — 자급제폰 27개월 초과</b> 카드를 02 재서비스 90일 바로 옆에 넣었습니다 · 제조일·개통일만 넣으면 27개월 초과/이내를 바로 판정합니다',
+    '📅 <b>상시 기준일</b>은 오늘 − 27개월로 매일 자동 계산(오늘 기준 <b>2024-09-24</b> 이전이면 <b>초과</b> · 구입증빙 필요) · 8자리·6자리·구분자(− . /) 아무거나 · 월말은 그 달 마지막 날로 보정',
+    '📋 <b>안내 복사</b> 버튼 — “2024-07-01 제조·개통 기준 27개월 초과입니다. 만료일 2026-10-01 · 오늘 기준 +84일 — 구입증빙이 필요합니다.” 그대로 복사',
+    '🏷️ 웹 v2.2.107(v22107) · 런처 v139 · 서버 v18 그대로 — 100% 로컬 계산(외부 서버 요청 0건) · 기존 발송 예정일·재서비스 90일·주간 발송표·공휴일·02 예상수리비 그대로'
   ];
 
   (function fillNew(){
@@ -30746,6 +30859,156 @@ var qrcode = function() {
     weekOffset++; renderWeek();
   });
 
+  /* ══ v22107 · 03 자급제폰 27개월 초과 — 100% 로컬 계산 (외부 요청 0건 · 입력값 저장 안 함) ══════════
+     · 제조일·개통일 + 27개월(월말 클램프)이 오늘보다 전이거나 같으면 초과(구입증빙 필요), 이후면 이내.
+     · '오늘'은 이 스크립트가 열릴 때의 브라우저 날짜(TODAY)를 그대로 씁니다. */
+  const jmEls = {
+    cut: document.getElementById('jmCut'),
+    cutBadge: document.getElementById('jmCutBadge'),
+    cutNote: document.getElementById('jmCutNote'),
+    input: document.getElementById('jmInput'),
+    cal: document.getElementById('jmCalBtn'),
+    date: document.getElementById('jmDate'),
+    res: document.getElementById('jmRes'),
+    box: document.getElementById('jmRBox'),
+    badge: document.getElementById('jmBadge'),
+    big: document.getElementById('jmBig'),
+    small: document.getElementById('jmSmall'),
+    copy: document.getElementById('jmCopy'),
+    msg: document.getElementById('jmMsg'),
+    eg: document.getElementById('jmEg')
+  };
+  function jmIso(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function jmDays(a, b){  /* b − a (일) — 시간대·서머타임 영향 없는 순수 날짜 차이 */
+    return Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000);
+  }
+  /* 월 더하기 — 그 달에 같은 날이 없으면 그 달 마지막 날로 클램프 (setMonth 오버플로 버그 방지)
+     예) 2024-07-31 + 27개월 → 2026-10-31 · 2024-05-31 + 27개월 → 2026-08-31 · 2023-11-30 + 27개월 → 2026-02-28 */
+  function jmAddMonths(date, months){
+    const y = date.getFullYear(), m = date.getMonth() + months, d = date.getDate();
+    const first = new Date(y, m, 1);
+    const ty = first.getFullYear(), tm = first.getMonth();
+    const last = new Date(ty, tm + 1, 0).getDate();
+    return new Date(ty, tm, Math.min(d, last));
+  }
+  /* '20240701' · '240701' · '2024-07-01' · '2024.7.1' · '2024/07/01' · '2024 07 01' → Date (없으면 null) */
+  function jmParse(raw){
+    const text = String(raw == null ? '' : raw).trim();
+    if(!text) return null;
+    let y, mo, da;
+    const parts = text.split(/[\s\-./]+/).filter(Boolean);
+    if(parts.length === 3){
+      if(!/^\d{2}$|^\d{4}$/.test(parts[0]) || !/^\d{1,2}$/.test(parts[1]) || !/^\d{1,2}$/.test(parts[2])) return null;
+      y = parseInt(parts[0], 10); if(parts[0].length === 2) y += 2000;
+      mo = parseInt(parts[1], 10); da = parseInt(parts[2], 10);
+    } else if(parts.length === 1){
+      const s = parts[0];
+      if(!/^\d{6}$/.test(s) && !/^\d{8}$/.test(s)) return null;
+      if(s.length === 6){ y = 2000 + parseInt(s.slice(0, 2), 10); mo = parseInt(s.slice(2, 4), 10); da = parseInt(s.slice(4, 6), 10); }
+      else { y = parseInt(s.slice(0, 4), 10); mo = parseInt(s.slice(4, 6), 10); da = parseInt(s.slice(6, 8), 10); }
+    } else return null;
+    if(y < 2000 || y > 2100 || mo < 1 || mo > 12 || da < 1) return null;
+    if(da > new Date(y, mo, 0).getDate()) return null;
+    return new Date(y, mo - 1, da);
+  }
+  /* 오늘 기준 경계일 = '이 날 이전(당일 포함)' 이면 초과인 가장 늦은 날짜.
+     보통 오늘 − 27개월 그대로지만, 오늘이 31일이고 27개월 전 달이 짧으면(예: 2026-12-31 → 9월 30일)
+     +1일 보정해 만료일이 오늘과 같은 날(경계일)이 되게 맞춥니다. */
+  function jmCutoff(today){
+    let c = jmAddMonths(today, -27), guard = 0;
+    while(jmDays(jmAddMonths(addDays(c, 1), 27), today) >= 0 && guard++ < 4) c = addDays(c, 1);
+    return c;
+  }
+  /* 판정 — 오늘(today) 기준 27개월 경과 여부 */
+  function jmJudge(raw, today){
+    const t = today || TODAY;
+    const d = jmParse(raw);
+    if(!d) return { ok: false };
+    const exp = jmAddMonths(d, 27);
+    const diff = jmDays(exp, t);   /* +면 만료일이 오늘보다 지남(초과) · 0이면 경계일(초과) · −면 아직 이내 */
+    const iso = jmIso(d), expIso = jmIso(exp);
+    if(diff >= 0){
+      const big = diff === 0 ? '27개월 경계일 (초과)' : '27개월 초과 +' + diff + '일';
+      const copy = diff === 0
+        ? iso + ' 제조·개통 기준 27개월 경계일(초과)입니다. 만료일 ' + expIso + ' — 구입증빙이 필요합니다.'
+        : iso + ' 제조·개통 기준 27개월 초과입니다. 만료일 ' + expIso + ' · 오늘 기준 +' + diff + '일 — 구입증빙이 필요합니다.';
+      return { ok: true, cls: 'over', iso: iso, expiry: expIso, diff: diff, big: big,
+               small: '만료일 ' + expIso + ' · ' + iso + ' + 27개월', copy: copy };
+    }
+    const dd = -diff;
+    return { ok: true, cls: 'within', iso: iso, expiry: expIso, diff: diff, big: '27개월 이내 (D-' + dd + ')',
+             small: '만료일 ' + expIso + ' · ' + iso + ' + 27개월',
+             copy: iso + ' 제조·개통 기준 27개월 이내입니다. 만료일 ' + expIso + ' · 오늘 기준 D-' + dd };
+  }
+  let jmCur = null;   /* 마지막 판정 결과 (복사 버튼용) */
+  let jmCopyTimer = null;
+  function jmRender(){
+    if(!jmEls.input) return;
+    const raw = jmEls.input.value.trim();
+    jmCur = null;
+    jmEls.msg.hidden = true;
+    jmEls.res.hidden = true;
+    jmEls.input.classList.remove('bad');
+    if(!raw) return;
+    const r = jmJudge(raw);
+    if(!r.ok){
+      jmEls.input.classList.add('bad');
+      jmEls.msg.hidden = false;
+      return;
+    }
+    jmCur = r;
+    const within = r.cls === 'within';
+    jmEls.box.classList.toggle('within', within);
+    jmEls.badge.className = 'jm-badge ' + (within ? 'within' : 'over');
+    jmEls.badge.textContent = within ? '이내' : '초과';
+    jmEls.big.textContent = r.big;
+    jmEls.small.textContent = r.small;
+    jmEls.res.hidden = false;
+    const pd = jmParse(raw);
+    if(pd) jmEls.date.value = jmIso(pd);
+  }
+  function jmInit(){
+    if(!jmEls.cut || !jmEls.input) return;
+    const cut = jmCutoff(TODAY), cutIso = jmIso(cut), nextIso = jmIso(addDays(cut, 1));
+    jmEls.cut.textContent = cutIso;
+    jmEls.cutNote.textContent = '오늘 − 27개월로 매일 자동 계산 · ' + cutIso + ' 이전(당일 포함)이면 구입증빙 필요 (' + nextIso + ' 이후는 이내)';
+    /* 오늘 날짜 기준 예시 두 줄 (초과·이내) — 매일 다시 계산됩니다 */
+    const parts = [];
+    ['20240701', '20241115'].forEach(function(raw){
+      const r = jmJudge(raw);
+      if(!r.ok) return;
+      const o = r.cls !== 'within';
+      parts.push('<span class="' + (o ? 'o' : 'i') + '"><b>' + (o ? '초과' : '이내') + ' 예</b> ' + r.iso.replace(/-/g, '') + ' → ' + (o ? '+' + r.diff + '일' : 'D-' + (-r.diff)) + '</span>');
+    });
+    jmEls.eg.innerHTML = parts.join('');
+    jmEls.eg.hidden = !parts.length;
+    jmEls.input.addEventListener('input', jmRender);
+    jmEls.input.addEventListener('change', jmRender);
+    jmEls.cal.addEventListener('click', function(){
+      try { if(jmEls.date.showPicker){ jmEls.date.showPicker(); return; } } catch(e){}
+      try { jmEls.date.focus(); jmEls.date.click(); } catch(e){}
+    });
+    jmEls.date.addEventListener('change', function(){
+      if(!jmEls.date.value) return;
+      jmEls.input.value = jmEls.date.value;   /* YYYY-MM-DD → 그대로 판정 */
+      jmRender();
+    });
+    jmEls.copy.addEventListener('click', function(){
+      if(!jmCur) return;
+      const txt = jmCur.copy;
+      const done = function(){
+        toast('📋 안내 복사됨');
+        jmEls.copy.classList.add('done');
+        jmEls.copy.textContent = '✓ 복사됨';
+        clearTimeout(jmCopyTimer);
+        jmCopyTimer = setTimeout(function(){ jmEls.copy.classList.remove('done'); jmEls.copy.textContent = '📋 안내 복사'; }, 1400);
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(done).catch(function(){ fallbackCopy(txt, done); });
+      } else fallbackCopy(txt, done);
+    });
+  }
+
   /* v2299 — 검증용 읽기 전용 문 (날짜 계산 결과만) */
   window.SANGTEOL_SCHED = {
     change: SCHED_CHANGE,
@@ -30757,7 +31020,27 @@ var qrcode = function() {
     },
     matchesOf: function(k){ return matchesOf(k).map(p => keyOf(p.comp)); }
   };
+  /* v22107 — 자급제폰 27개월 검증용 문 (읽기 전용 · 날짜만) */
+  window.SANGTEOL_SCHED.jm = {
+    today: function(){ return keyOf(TODAY); },
+    parse: function(raw){ const d = jmParse(raw); return d ? jmIso(d) : null; },
+    addMonths: function(iso, n){
+      const p = String(iso).split('-').map(Number);
+      return jmIso(jmAddMonths(new Date(p[0], p[1] - 1, p[2]), n));
+    },
+    cutoff: function(iso){
+      const p = String(iso || jmIso(TODAY)).split('-').map(Number);
+      return jmIso(jmCutoff(new Date(p[0], p[1] - 1, p[2])));
+    },
+    judge: function(raw, todayIso){
+      let t = TODAY;
+      if(todayIso){ const p = String(todayIso).split('-').map(Number); t = new Date(p[0], p[1] - 1, p[2]); }
+      const r = jmJudge(raw, t);
+      return r.ok ? { ok: true, cls: r.cls, iso: r.iso, expiry: r.expiry, diff: r.diff, big: r.big, small: r.small, copy: r.copy } : { ok: false };
+    }
+  };
 
+  jmInit();
   renderChange();
   renderHolidays();
   render();
@@ -32254,7 +32537,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v22106';
+  var PING_VER = 'v22107';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }

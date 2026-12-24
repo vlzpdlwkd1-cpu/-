@@ -1272,6 +1272,156 @@
     weekOffset++; renderWeek();
   });
 
+  /* ══ v22107 · 03 자급제폰 27개월 초과 — 100% 로컬 계산 (외부 요청 0건 · 입력값 저장 안 함) ══════════
+     · 제조일·개통일 + 27개월(월말 클램프)이 오늘보다 전이거나 같으면 초과(구입증빙 필요), 이후면 이내.
+     · '오늘'은 이 스크립트가 열릴 때의 브라우저 날짜(TODAY)를 그대로 씁니다. */
+  const jmEls = {
+    cut: document.getElementById('jmCut'),
+    cutBadge: document.getElementById('jmCutBadge'),
+    cutNote: document.getElementById('jmCutNote'),
+    input: document.getElementById('jmInput'),
+    cal: document.getElementById('jmCalBtn'),
+    date: document.getElementById('jmDate'),
+    res: document.getElementById('jmRes'),
+    box: document.getElementById('jmRBox'),
+    badge: document.getElementById('jmBadge'),
+    big: document.getElementById('jmBig'),
+    small: document.getElementById('jmSmall'),
+    copy: document.getElementById('jmCopy'),
+    msg: document.getElementById('jmMsg'),
+    eg: document.getElementById('jmEg')
+  };
+  function jmIso(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function jmDays(a, b){  /* b − a (일) — 시간대·서머타임 영향 없는 순수 날짜 차이 */
+    return Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000);
+  }
+  /* 월 더하기 — 그 달에 같은 날이 없으면 그 달 마지막 날로 클램프 (setMonth 오버플로 버그 방지)
+     예) 2024-07-31 + 27개월 → 2026-10-31 · 2024-05-31 + 27개월 → 2026-08-31 · 2023-11-30 + 27개월 → 2026-02-28 */
+  function jmAddMonths(date, months){
+    const y = date.getFullYear(), m = date.getMonth() + months, d = date.getDate();
+    const first = new Date(y, m, 1);
+    const ty = first.getFullYear(), tm = first.getMonth();
+    const last = new Date(ty, tm + 1, 0).getDate();
+    return new Date(ty, tm, Math.min(d, last));
+  }
+  /* '20240701' · '240701' · '2024-07-01' · '2024.7.1' · '2024/07/01' · '2024 07 01' → Date (없으면 null) */
+  function jmParse(raw){
+    const text = String(raw == null ? '' : raw).trim();
+    if(!text) return null;
+    let y, mo, da;
+    const parts = text.split(/[\s\-./]+/).filter(Boolean);
+    if(parts.length === 3){
+      if(!/^\d{2}$|^\d{4}$/.test(parts[0]) || !/^\d{1,2}$/.test(parts[1]) || !/^\d{1,2}$/.test(parts[2])) return null;
+      y = parseInt(parts[0], 10); if(parts[0].length === 2) y += 2000;
+      mo = parseInt(parts[1], 10); da = parseInt(parts[2], 10);
+    } else if(parts.length === 1){
+      const s = parts[0];
+      if(!/^\d{6}$/.test(s) && !/^\d{8}$/.test(s)) return null;
+      if(s.length === 6){ y = 2000 + parseInt(s.slice(0, 2), 10); mo = parseInt(s.slice(2, 4), 10); da = parseInt(s.slice(4, 6), 10); }
+      else { y = parseInt(s.slice(0, 4), 10); mo = parseInt(s.slice(4, 6), 10); da = parseInt(s.slice(6, 8), 10); }
+    } else return null;
+    if(y < 2000 || y > 2100 || mo < 1 || mo > 12 || da < 1) return null;
+    if(da > new Date(y, mo, 0).getDate()) return null;
+    return new Date(y, mo - 1, da);
+  }
+  /* 오늘 기준 경계일 = '이 날 이전(당일 포함)' 이면 초과인 가장 늦은 날짜.
+     보통 오늘 − 27개월 그대로지만, 오늘이 31일이고 27개월 전 달이 짧으면(예: 2026-12-31 → 9월 30일)
+     +1일 보정해 만료일이 오늘과 같은 날(경계일)이 되게 맞춥니다. */
+  function jmCutoff(today){
+    let c = jmAddMonths(today, -27), guard = 0;
+    while(jmDays(jmAddMonths(addDays(c, 1), 27), today) >= 0 && guard++ < 4) c = addDays(c, 1);
+    return c;
+  }
+  /* 판정 — 오늘(today) 기준 27개월 경과 여부 */
+  function jmJudge(raw, today){
+    const t = today || TODAY;
+    const d = jmParse(raw);
+    if(!d) return { ok: false };
+    const exp = jmAddMonths(d, 27);
+    const diff = jmDays(exp, t);   /* +면 만료일이 오늘보다 지남(초과) · 0이면 경계일(초과) · −면 아직 이내 */
+    const iso = jmIso(d), expIso = jmIso(exp);
+    if(diff >= 0){
+      const big = diff === 0 ? '27개월 경계일 (초과)' : '27개월 초과 +' + diff + '일';
+      const copy = diff === 0
+        ? iso + ' 제조·개통 기준 27개월 경계일(초과)입니다. 만료일 ' + expIso + ' — 구입증빙이 필요합니다.'
+        : iso + ' 제조·개통 기준 27개월 초과입니다. 만료일 ' + expIso + ' · 오늘 기준 +' + diff + '일 — 구입증빙이 필요합니다.';
+      return { ok: true, cls: 'over', iso: iso, expiry: expIso, diff: diff, big: big,
+               small: '만료일 ' + expIso + ' · ' + iso + ' + 27개월', copy: copy };
+    }
+    const dd = -diff;
+    return { ok: true, cls: 'within', iso: iso, expiry: expIso, diff: diff, big: '27개월 이내 (D-' + dd + ')',
+             small: '만료일 ' + expIso + ' · ' + iso + ' + 27개월',
+             copy: iso + ' 제조·개통 기준 27개월 이내입니다. 만료일 ' + expIso + ' · 오늘 기준 D-' + dd };
+  }
+  let jmCur = null;   /* 마지막 판정 결과 (복사 버튼용) */
+  let jmCopyTimer = null;
+  function jmRender(){
+    if(!jmEls.input) return;
+    const raw = jmEls.input.value.trim();
+    jmCur = null;
+    jmEls.msg.hidden = true;
+    jmEls.res.hidden = true;
+    jmEls.input.classList.remove('bad');
+    if(!raw) return;
+    const r = jmJudge(raw);
+    if(!r.ok){
+      jmEls.input.classList.add('bad');
+      jmEls.msg.hidden = false;
+      return;
+    }
+    jmCur = r;
+    const within = r.cls === 'within';
+    jmEls.box.classList.toggle('within', within);
+    jmEls.badge.className = 'jm-badge ' + (within ? 'within' : 'over');
+    jmEls.badge.textContent = within ? '이내' : '초과';
+    jmEls.big.textContent = r.big;
+    jmEls.small.textContent = r.small;
+    jmEls.res.hidden = false;
+    const pd = jmParse(raw);
+    if(pd) jmEls.date.value = jmIso(pd);
+  }
+  function jmInit(){
+    if(!jmEls.cut || !jmEls.input) return;
+    const cut = jmCutoff(TODAY), cutIso = jmIso(cut), nextIso = jmIso(addDays(cut, 1));
+    jmEls.cut.textContent = cutIso;
+    jmEls.cutNote.textContent = '오늘 − 27개월로 매일 자동 계산 · ' + cutIso + ' 이전(당일 포함)이면 구입증빙 필요 (' + nextIso + ' 이후는 이내)';
+    /* 오늘 날짜 기준 예시 두 줄 (초과·이내) — 매일 다시 계산됩니다 */
+    const parts = [];
+    ['20240701', '20241115'].forEach(function(raw){
+      const r = jmJudge(raw);
+      if(!r.ok) return;
+      const o = r.cls !== 'within';
+      parts.push('<span class="' + (o ? 'o' : 'i') + '"><b>' + (o ? '초과' : '이내') + ' 예</b> ' + r.iso.replace(/-/g, '') + ' → ' + (o ? '+' + r.diff + '일' : 'D-' + (-r.diff)) + '</span>');
+    });
+    jmEls.eg.innerHTML = parts.join('');
+    jmEls.eg.hidden = !parts.length;
+    jmEls.input.addEventListener('input', jmRender);
+    jmEls.input.addEventListener('change', jmRender);
+    jmEls.cal.addEventListener('click', function(){
+      try { if(jmEls.date.showPicker){ jmEls.date.showPicker(); return; } } catch(e){}
+      try { jmEls.date.focus(); jmEls.date.click(); } catch(e){}
+    });
+    jmEls.date.addEventListener('change', function(){
+      if(!jmEls.date.value) return;
+      jmEls.input.value = jmEls.date.value;   /* YYYY-MM-DD → 그대로 판정 */
+      jmRender();
+    });
+    jmEls.copy.addEventListener('click', function(){
+      if(!jmCur) return;
+      const txt = jmCur.copy;
+      const done = function(){
+        toast('📋 안내 복사됨');
+        jmEls.copy.classList.add('done');
+        jmEls.copy.textContent = '✓ 복사됨';
+        clearTimeout(jmCopyTimer);
+        jmCopyTimer = setTimeout(function(){ jmEls.copy.classList.remove('done'); jmEls.copy.textContent = '📋 안내 복사'; }, 1400);
+      };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(done).catch(function(){ fallbackCopy(txt, done); });
+      } else fallbackCopy(txt, done);
+    });
+  }
+
   /* v2299 — 검증용 읽기 전용 문 (날짜 계산 결과만) */
   window.SANGTEOL_SCHED = {
     change: SCHED_CHANGE,
@@ -1283,7 +1433,27 @@
     },
     matchesOf: function(k){ return matchesOf(k).map(p => keyOf(p.comp)); }
   };
+  /* v22107 — 자급제폰 27개월 검증용 문 (읽기 전용 · 날짜만) */
+  window.SANGTEOL_SCHED.jm = {
+    today: function(){ return keyOf(TODAY); },
+    parse: function(raw){ const d = jmParse(raw); return d ? jmIso(d) : null; },
+    addMonths: function(iso, n){
+      const p = String(iso).split('-').map(Number);
+      return jmIso(jmAddMonths(new Date(p[0], p[1] - 1, p[2]), n));
+    },
+    cutoff: function(iso){
+      const p = String(iso || jmIso(TODAY)).split('-').map(Number);
+      return jmIso(jmCutoff(new Date(p[0], p[1] - 1, p[2])));
+    },
+    judge: function(raw, todayIso){
+      let t = TODAY;
+      if(todayIso){ const p = String(todayIso).split('-').map(Number); t = new Date(p[0], p[1] - 1, p[2]); }
+      const r = jmJudge(raw, t);
+      return r.ok ? { ok: true, cls: r.cls, iso: r.iso, expiry: r.expiry, diff: r.diff, big: r.big, small: r.small, copy: r.copy } : { ok: false };
+    }
+  };
 
+  jmInit();
   renderChange();
   renderHolidays();
   render();
