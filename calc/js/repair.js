@@ -431,17 +431,29 @@
        아니라 부품값 — 그 기종 `mainSubKit` 값이 있을 때만 메인+서브 조합에서 뺍니다.
        값이 있는 기종은 지금 SM-F956N 2,000원 하나이고, 다른 124종은 1원도 바뀌지 않습니다.
      · 예) 폴드6 전면 739,000 + 서브 123,000 = 862,000 − 공임 통합 22,000 − KIT 2,000 = 838,000원 */
+  /* ── v22106 — 후면커버 + 배터리를 함께 갈면 배터리 KIT 값을 뺍니다 ──
+     · 후면커버(백글라스)를 새 부품으로 갈면 방수·접착 테이프가 이미 붙어 나와 배터리 교체용
+       배터리 KIT 를 다시 사지 않습니다 — 사용자 확정(2026-12-24, SM-S928N 갤럭시 S24 Ultra 2,000원).
+     · 그 기종 `batBackKit` 값이 있을 때만 후면+배터리 조합에서 뺍니다(지금은 SM-S928N 하나).
+       다른 기종은 값이 없어 예전 그대로라 금액이 1원도 바뀌지 않습니다.
+     · 예) SM-S928N 후면커버 77,500 + 배터리 69,000 = 146,500 − 공임 통합 14,500 − KIT 2,000 = 130,000원
+     · 앞의 백글라스 KIT(후면+서브)·메인+서브 KIT 규칙을 그대로 먼저 적용하고, 한 조합에서
+       KIT 차감은 한 번만 합니다(전면+후면+배터리 등 3개 이상이어도 2,000원 한 번). */
   function kitCut(m, sel){
     var none = { amt: 0, label: '', note: '' };
     if(!m) return none;
     var hasBack = sel.indexOf('back') >= 0;
     var hasSub  = sel.indexOf('sub') >= 0;
     var hasMain = sel.indexOf('main') >= 0;
+    var hasBat  = sel.indexOf('bat') >= 0;
     if(hasBack && hasSub && m.backKit > 0){
       return { amt: m.backKit, label: '후면커버 KIT', note: '백글라스 동시 교체' };
     }
     if(hasMain && hasSub && m.mainSubKit > 0){
       return { amt: m.mainSubKit, label: '메인+서브 KIT', note: '메인·서브 동시 교체' };
+    }
+    if(hasBack && hasBat && m.batBackKit > 0){
+      return { amt: m.batBackKit, label: '배터리 KIT', note: '후면 동시 교체' };
     }
     return none;
   }
