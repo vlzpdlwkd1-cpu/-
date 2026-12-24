@@ -8496,3 +8496,299 @@ body.hud-on.hud-panel #upBar{border-radius:0}
   .gsc-park-el{font-size:10px}
   .gsc-btn .gsc-kbd{height:16px;padding:0 4px;font-size:8px}
 }
+
+/* ══════════ v22109 — 04 유용한 정보 · 🔌 USB 업로드모드 제한 (100% 로컬) ══════════
+   화면 색 3초 판별 · 버튼 조합 · 문의 전 체크 4종 · OTP 순서 · 적용 모델 요약.
+   모든 규칙은 #isub-usb 안에서만 듣습니다(다른 탭·화면으로 새지 않게). */
+#isub-usb{gap:7px}
+#isub-usb .usb-card{
+  flex:none;display:flex;flex-direction:column;min-width:0;
+  background:#fff;border:1px solid #D3DFF0;border-radius:16px;overflow:hidden;
+  box-shadow:0 14px 30px -24px rgba(20,45,100,.55);
+}
+#isub-usb .usb-hero{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:11px 13px;color:#fff;
+  background:linear-gradient(118deg,#0F2A5C 0%,#1E3A8A 48%,#2563EB 100%);
+}
+#isub-usb .usb-hero .usb-uh-em{
+  flex:none;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  font-size:19px;line-height:1;background:rgba(255,255,255,.13);box-shadow:inset 0 0 0 1px rgba(255,255,255,.26);
+}
+#isub-usb .usb-hero .usb-uh-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 170px}
+#isub-usb .usb-hero .usb-uh-ttl{margin:0;font-size:16.5px;font-weight:900;letter-spacing:-.03em;line-height:1.2;color:#fff}
+#isub-usb .usb-hero .usb-uh-sub{font-size:10.5px;font-weight:700;color:#C7DBFA;letter-spacing:-.02em;line-height:1.35}
+#isub-usb .usb-hero .usb-uh-r{margin-left:auto;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#isub-usb .usb-uh-badge{
+  display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:999px;
+  background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);color:#E6F0FF;
+  font-size:10px;font-weight:800;white-space:nowrap;
+}
+
+/* 배경 한 줄 스트립 */
+#isub-usb .usb-factbar{
+  display:flex;flex-wrap:wrap;align-items:stretch;
+  padding:7px 12px;background:#F5F9FF;border-bottom:1px solid #DFE9F8;
+}
+#isub-usb .usb-fact{
+  flex:1 1 170px;display:flex;align-items:flex-start;gap:5px;min-width:0;padding:1px 8px;
+  border-left:1px solid #DCE6F5;
+}
+#isub-usb .usb-fact:first-child{border-left:0;padding-left:0}
+#isub-usb .usb-fact .usb-fi{flex:none;font-size:11px;line-height:1.45}
+#isub-usb .usb-fact .usb-ft{font-size:10.5px;font-weight:700;color:#33496F;line-height:1.4;letter-spacing:-.025em;word-break:keep-all}
+#isub-usb .usb-fact .usb-ft b{font-weight:900;color:#12275C}
+#isub-usb .usb-fact.hot .usb-ft b{color:#B42318}
+
+/* 카드 바디 */
+#isub-usb .usb-body{display:flex;flex-direction:column;gap:9px;padding:10px 11px 11px;min-width:0}
+
+#isub-usb .usb-step{
+  border-radius:13px;border:1px solid #DCE6F5;background:#fff;padding:9px 10px 10px;min-width:0;
+}
+#isub-usb .usb-step.usb-col{display:flex;flex-direction:column}
+#isub-usb .usb-step.usb-col .usb-otp-flow{flex:1 1 auto}
+#isub-usb .usb-step.usb-band{background:linear-gradient(180deg,#F7FAFF 0%,#EEF5FF 100%);border-color:#C9DBFB}
+#isub-usb .usb-step-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;margin-bottom:8px}
+#isub-usb .usb-step-no{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;height:21px;padding:0 8px;border-radius:7px;
+  background:var(--accent-2);color:#fff;font-size:10px;font-weight:900;letter-spacing:.02em;white-space:nowrap;
+  box-shadow:0 4px 8px -5px rgba(37,99,235,.8);
+}
+#isub-usb .usb-step-ttl{font-size:12.5px;font-weight:900;color:#12275C;letter-spacing:-.025em}
+#isub-usb .usb-step-sub{font-size:10px;font-weight:700;color:var(--ink-faint);letter-spacing:-.015em;min-width:0}
+#isub-usb .usb-step-head .usb-sh-r{margin-left:auto;display:flex;align-items:center;gap:5px;flex:none}
+#isub-usb .usb-tinypill{
+  display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;
+  background:#EEF4FE;color:#1D4ED8;font-size:9.5px;font-weight:800;white-space:nowrap;
+  box-shadow:inset 0 0 0 1px #CDDDF9;
+}
+
+/* ── STEP 1 · 판별 카드 3개 ── */
+#isub-usb .usb-judge{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+#isub-usb .usb-jcard{
+  display:flex;align-items:center;gap:10px;min-width:0;padding:8px 9px;border-radius:12px;
+  background:#FBFDFF;border:1.5px solid #D9E4F4;
+}
+#isub-usb .usb-jcard.usb-blue{border-color:#BED4FA;background:linear-gradient(180deg,#F8FBFF,#EDF4FF)}
+#isub-usb .usb-jcard.usb-red{border-color:#F3C4C4;background:linear-gradient(180deg,#FFFBFB,#FDEDED)}
+#isub-usb .usb-scr{
+  flex:none;width:84px;height:66px;border-radius:11px;background:#0B1220;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 6px 12px -10px #000;
+}
+#isub-usb .usb-scr .usb-code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:20px;font-weight:900;letter-spacing:.02em;line-height:1;
+}
+#isub-usb .usb-scr .usb-code.usb-sm{font-size:12px;letter-spacing:-.02em;font-family:inherit}
+#isub-usb .usb-scr .usb-capsub{font-size:8px;font-weight:800;color:#7E8DA3;letter-spacing:.02em}
+#isub-usb .usb-scr.usb-blue .usb-code{color:#63A4FF}
+#isub-usb .usb-scr.usb-red .usb-code{color:#FF6B6B}
+#isub-usb .usb-jc-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+#isub-usb .usb-jc-tag{font-size:10.5px;font-weight:800;color:#51627C;letter-spacing:-.015em}
+#isub-usb .usb-jc-tag b{font-weight:900}
+#isub-usb .usb-jc-tag .usb-blue{color:#1D4ED8}
+#isub-usb .usb-jc-tag .usb-red{color:#DC2626}
+#isub-usb .usb-jc-res{font-size:14px;font-weight:900;color:#12275C;letter-spacing:-.03em;line-height:1.22}
+#isub-usb .usb-jc-res.usb-red{color:#B42318}
+#isub-usb .usb-jc-pill{
+  display:inline-flex;align-items:center;align-self:flex-start;gap:4px;height:21px;padding:0 8px;border-radius:7px;
+  font-size:10px;font-weight:900;letter-spacing:-.015em;white-space:nowrap;
+}
+#isub-usb .usb-jc-pill.usb-ok{background:#EAF1FE;color:#1D4ED8;box-shadow:inset 0 0 0 1px #C5D8FB}
+#isub-usb .usb-jc-pill.usb-warn{background:#FFF7E6;color:#B45309;box-shadow:inset 0 0 0 1px #F1D9A8}
+#isub-usb .usb-jc-pill.usb-bad{background:#FEF2F2;color:#DC2626;box-shadow:inset 0 0 0 1px #F8C9C9}
+
+#isub-usb .usb-foldtip{
+  margin-top:8px;display:flex;align-items:center;gap:7px;min-width:0;
+  padding:7px 10px;border-radius:10px;background:#FFF8E9;border:1px solid #F1DDB3;
+}
+#isub-usb .usb-foldtip .usb-em{flex:none;font-size:12px}
+#isub-usb .usb-foldtip .usb-fx{font-size:11px;font-weight:800;color:#7A4D05;letter-spacing:-.02em;line-height:1.4;word-break:keep-all}
+#isub-usb .usb-foldtip .usb-fx b{font-weight:900;color:#5E3900}
+#isub-usb .usb-foldtip .usb-fx .usb-arrow{color:#B45309;font-weight:900}
+
+/* ── STEP 2 · 키 조합 ── */
+#isub-usb .usb-combo{display:flex;align-items:stretch;gap:4px;min-width:0}
+#isub-usb .usb-cstep{
+  flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  padding:7px 3px 6px;border-radius:12px;background:#fff;border:1.5px solid #C9DBFB;
+}
+#isub-usb .usb-cstep.usb-pw{background:linear-gradient(180deg,#1E3A8A,#2563EB);border-color:#1E3A8A;color:#fff}
+#isub-usb .usb-cstep .usb-keycap{
+  display:flex;align-items:center;justify-content:center;gap:3px;height:30px;min-width:0;max-width:100%;padding:0 5px;
+  border-radius:9px;background:#F2F7FF;border:1.5px solid #BFD3F4;box-shadow:0 3px 0 #BFD3F4;
+  font-size:10.5px;font-weight:900;color:#12275C;letter-spacing:-.02em;white-space:nowrap;
+}
+#isub-usb .usb-cstep .usb-keycap .usb-arr{font-size:11px;color:#1D4ED8}
+#isub-usb .usb-cstep .usb-keycap .usb-arr.usb-dn{color:#7C3AED}
+#isub-usb .usb-cstep.usb-pw .usb-keycap{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);box-shadow:0 3px 0 rgba(0,0,0,.28);color:#fff}
+#isub-usb .usb-cstep.usb-pw .usb-keycap svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#isub-usb .usb-cstep .usb-clbl{font-size:9.5px;font-weight:800;color:#33496F;letter-spacing:-.02em;white-space:nowrap}
+#isub-usb .usb-cstep.usb-pw .usb-clbl{color:#DCE9FF}
+#isub-usb .usb-cstep .usb-times{font-size:16px;font-weight:900;color:#1D4ED8;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+#isub-usb .usb-cstep .usb-times.usb-dn{color:#7C3AED}
+#isub-usb .usb-cstep.usb-pw .usb-times{font-size:11px;color:#fff}
+#isub-usb .usb-cstep .usb-dots{display:flex;gap:2px;align-items:center;justify-content:center;flex-wrap:nowrap}
+#isub-usb .usb-cstep .usb-dots i{width:5px;height:5px;border-radius:50%;background:#3B82F6;display:block;flex:none}
+#isub-usb .usb-cstep .usb-dots i.usb-dn{background:#7C3AED}
+#isub-usb .usb-combo .usb-carr{flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#93B4F0;width:9px}
+#isub-usb .usb-combo-note{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:10.5px;font-weight:800;color:#1B3D7C;letter-spacing:-.02em;word-break:keep-all}
+#isub-usb .usb-combo-note .usb-em{font-size:11px;flex:none}
+#isub-usb .usb-combo-note b{color:#1D4ED8;font-weight:900}
+
+/* ── STEP 3 · 체크 4종 + 복사 ── */
+#isub-usb .usb-s3-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;align-items:stretch}
+#isub-usb .usb-check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#isub-usb .usb-chk{
+  display:flex;align-items:flex-start;gap:7px;min-width:0;padding:7px 8px;border-radius:11px;
+  background:#F8FBFF;border:1px solid #DCE6F5;
+}
+#isub-usb .usb-chk .usb-cno{
+  flex:none;width:19px;height:19px;border-radius:50%;background:var(--accent-2);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:900;line-height:1;margin-top:1px;
+}
+#isub-usb .usb-chk .usb-ct{display:flex;flex-direction:column;gap:2px;min-width:0}
+#isub-usb .usb-chk .usb-ct .usb-k{font-size:11.5px;font-weight:900;color:#12275C;letter-spacing:-.02em}
+#isub-usb .usb-chk .usb-ct .usb-v{font-size:10px;font-weight:700;color:#51627C;letter-spacing:-.02em;line-height:1.35;word-break:keep-all}
+#isub-usb .usb-chk .usb-ct .usb-v b{font-weight:900;color:#1D4ED8}
+#isub-usb .usb-chk .usb-ct .usb-v .usb-no{color:#DC2626;font-weight:900}
+
+#isub-usb .usb-copybox{
+  display:flex;flex-direction:column;gap:7px;min-width:0;margin-top:8px;padding:8px 9px;border-radius:12px;
+  background:#0F2A5C;color:#DCE9FF;
+}
+#isub-usb .usb-cb-h{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#isub-usb .usb-cb-h .usb-t{font-size:10px;font-weight:900;letter-spacing:.01em;color:#9FC0F8}
+#isub-usb .usb-copy-btn{
+  display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border:0;border-radius:8px;
+  background:linear-gradient(180deg,#FFFFFF,#DDEAFF);color:#0F2A5C;font:inherit;font-size:10.5px;font-weight:900;
+  letter-spacing:-.02em;white-space:nowrap;box-shadow:0 5px 12px -7px rgba(0,0,0,.8);cursor:pointer;
+}
+#isub-usb .usb-copy-btn.on{background:linear-gradient(180deg,#D9F7E3,#A9E8BF);color:#0B4A2A}
+#isub-usb .usb-copytext{
+  margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;line-height:1.6;
+  font-weight:600;color:#D6E4FF;white-space:pre-wrap;word-break:break-word;letter-spacing:0;
+}
+#isub-usb .usb-copytext b{color:#fff;font-weight:800}
+
+#isub-usb .usb-helpdesk{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding:7px 9px;border-radius:11px;
+  background:#EAF1FE;border:1px solid #C5D8FB;
+}
+#isub-usb .usb-helpdesk .usb-hd-em{
+  flex:none;width:28px;height:28px;border-radius:9px;background:#2563EB;color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+}
+#isub-usb .usb-helpdesk .usb-hd-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+#isub-usb .usb-helpdesk .usb-hd-t .usb-l1{font-size:10px;font-weight:800;color:#3B5280;letter-spacing:-.01em}
+#isub-usb .usb-helpdesk .usb-hd-t .usb-l2{display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:900;color:#0F2A5C;letter-spacing:-.02em;white-space:nowrap}
+#isub-usb .usb-helpdesk .usb-hd-t .usb-l2 .usb-num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.01em}
+#isub-usb .usb-helpdesk .usb-hd-t .usb-l2 .usb-keys{
+  font-size:9.5px;font-weight:900;color:#1D4ED8;background:#fff;border-radius:6px;padding:2px 6px;box-shadow:inset 0 0 0 1px #C5D8FB;
+}
+#isub-usb .usb-helpdesk .usb-hd-r{
+  margin-left:auto;flex:none;font-size:10px;font-weight:800;color:#6A5232;text-align:right;line-height:1.4;
+  letter-spacing:-.02em;
+}
+
+/* ── STEP 4 · OTP 미니 일러스트 (세로 3단) ── */
+#isub-usb .usb-otp-flow{display:flex;flex-direction:column;gap:0;min-width:0}
+#isub-usb .usb-otp-row{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;padding:7px 9px;border-radius:11px;
+  background:#F8FBFF;border:1px solid #DCE6F5;
+}
+#isub-usb .usb-otp-row .usb-rno{
+  flex:none;width:19px;height:19px;border-radius:50%;background:#12275C;color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;line-height:1;
+}
+#isub-usb .usb-otp-slots{display:flex;gap:4px;align-items:center;flex:none}
+#isub-usb .usb-otp-slot{
+  width:25px;height:30px;border-radius:7px;background:#fff;border:1.5px solid #C9DBFB;color:#12275C;
+  display:flex;align-items:center;justify-content:center;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:13px;font-weight:900;
+}
+#isub-usb .usb-otp-slot.usb-filled{background:#EAF1FE;border-color:#A9C6F9;color:#1D4ED8}
+#isub-usb .usb-otp-slot.usb-active{border-color:var(--accent-2);background:#fff;color:#1D4ED8;box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+#isub-usb .usb-otp-slot.usb-dim{color:#B6C3D6;border-style:dashed}
+#isub-usb .usb-done-btn{
+  display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 11px;border-radius:8px;flex:none;
+  background:#2563EB;color:#fff;font-size:11px;font-weight:900;letter-spacing:.02em;box-shadow:0 4px 9px -5px rgba(37,99,235,.9);
+}
+#isub-usb .usb-otp-ok{
+  width:32px;height:32px;border-radius:50%;background:#EAF8EF;border:1.5px solid #BFE6CC;flex:none;
+  display:flex;align-items:center;justify-content:center;font-size:16px;color:#15803D;font-weight:900;
+}
+#isub-usb .usb-otp-cap{flex:1 1 110px;min-width:0;font-size:10.5px;font-weight:800;color:#33496F;letter-spacing:-.02em;line-height:1.35;word-break:keep-all}
+#isub-usb .usb-otp-cap b{color:#1D4ED8;font-weight:900}
+#isub-usb .usb-otp-down{height:13px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#93B4F0;line-height:1}
+#isub-usb .usb-otp-tip{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:10px;font-weight:800;color:#1B3D7C;letter-spacing:-.02em;word-break:keep-all}
+#isub-usb .usb-otp-tip .usb-em{font-size:11px;flex:none}
+#isub-usb .usb-otp-tip b{color:#1D4ED8;font-weight:900}
+
+/* ── 적용 모델 빠른 참고 (접기/펼치기) ── */
+#isub-usb .usb-models{
+  border-radius:13px;border:1px solid #DCE6F5;background:#FBFDFF;padding:8px 10px 9px;
+  display:flex;flex-direction:column;gap:7px;min-width:0;
+}
+#isub-usb .usb-mh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+#isub-usb .usb-mh .usb-mt{font-size:12px;font-weight:900;color:#12275C;letter-spacing:-.02em}
+#isub-usb .usb-mh .usb-ms{font-size:10px;font-weight:700;color:var(--ink-faint);letter-spacing:-.02em}
+#isub-usb .usb-mfold{
+  margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 9px;border:0;border-radius:999px;
+  background:#EEF4FE;color:#1D4ED8;font:inherit;font-size:10px;font-weight:800;box-shadow:inset 0 0 0 1px #CDDDF9;white-space:nowrap;cursor:pointer;
+}
+#isub-usb .usb-models-body{display:flex;flex-direction:column;gap:7px;min-width:0}
+#isub-usb .usb-models-body[hidden]{display:none}
+#isub-usb .usb-mrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+#isub-usb .usb-mrow + .usb-mrow{padding-top:7px;border-top:1px dashed #D5E1F2}
+#isub-usb .usb-mtag{
+  flex:none;display:inline-flex;align-items:center;gap:4px;height:23px;padding:0 8px;border-radius:8px;
+  font-size:10px;font-weight:900;letter-spacing:-.015em;white-space:nowrap;
+}
+#isub-usb .usb-mtag.dl{background:#EAF1FE;color:#1D4ED8;box-shadow:inset 0 0 0 1px #C5D8FB}
+#isub-usb .usb-mtag.up{background:#FEF2F2;color:#DC2626;box-shadow:inset 0 0 0 1px #F8C9C9}
+#isub-usb .usb-chips{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0}
+#isub-usb .usb-mchip{
+  display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:7px;background:#fff;
+  border:1px solid #D5E1F2;color:#22365C;font-size:10px;font-weight:800;letter-spacing:-.015em;white-space:nowrap;
+}
+#isub-usb .usb-mchip.usb-hi{background:#EAF1FE;border-color:#BED4FA;color:#1D4ED8}
+#isub-usb .usb-mchip.usb-later{background:#F4F7FC;color:#51627C;border-style:dashed}
+#isub-usb .usb-mstep{display:inline-flex;align-items:center;gap:4px;min-width:0}
+#isub-usb .usb-mstep .usb-sn{
+  display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;
+  background:#FDE8E8;color:#C02626;font-size:9px;font-weight:900;flex:none;
+}
+#isub-usb .usb-mstep .usb-sn.usb-two{background:#FEF3E2;color:#B45309}
+#isub-usb .usb-mstep .usb-sn.usb-three{background:#EDF2FA;color:#51627C}
+#isub-usb .usb-mar{font-size:11px;font-weight:900;color:#B7C5DA;flex:none}
+
+/* ── 넓은 창(PC 앱 창·와이드) ── */
+@media (min-width:640px){
+  #isub-usb .usb-body{padding:11px 13px 12px;gap:10px}
+  #isub-usb .usb-judge{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #isub-usb .usb-scr{width:90px;height:70px}
+  #isub-usb .usb-combo{gap:6px}
+  #isub-usb .usb-combo .usb-carr{width:16px;font-size:16px}
+  #isub-usb .usb-cstep{padding:9px 6px 8px;gap:5px}
+  #isub-usb .usb-cstep .usb-keycap{height:34px;padding:0 10px;min-width:70px;font-size:12px}
+  #isub-usb .usb-cstep .usb-times{font-size:18px}
+  #isub-usb .usb-cstep .usb-clbl{font-size:10.5px}
+  #isub-usb .usb-cstep .usb-dots{gap:3px}
+  #isub-usb .usb-cstep .usb-dots i{width:6px;height:6px}
+  #isub-usb .usb-mrow{flex-wrap:nowrap;align-items:flex-start}
+  #isub-usb .usb-mrow .usb-mtag{margin-top:1px}
+}
+@media (min-width:760px){
+  #isub-usb .usb-s3-grid{grid-template-columns:minmax(0,1.18fr) minmax(0,1fr)}
+  #isub-usb .usb-hero .usb-uh-ttl{font-size:18px}
+  #isub-usb .usb-hero .usb-uh-sub{font-size:11px}
+  #isub-usb .usb-fact{flex:1 1 0}
+  #isub-usb .usb-step{padding:10px 12px 11px}
+}
+@media (max-width:400px){
+  #isub-usb .usb-hero .usb-uh-r{margin-left:0}
+  #isub-usb .usb-helpdesk .usb-hd-r{margin-left:0;text-align:left}
+}
