@@ -19,6 +19,9 @@
   var cpEmp = false;       /* v152 — 임직원 25% 할인(삼케플 비율과 서로 배타) */
   var CP_MIN = 30000;      /* v152 — 삼케플 최소 자기부담금 3만 원 */
   var EMP_FACTOR = 0.75;   /* v152 — 임직원 25% 할인 */
+  /* v2.2.110 — 100원 절사(버림): 삼케플 자기부담금 · 임직원 할인가의 100원 미만 끝자리를 버립니다.
+     예) 삼케플 25% 118,125원 → 118,100원 · 임직원 118,125원 → 118,100원 */
+  function floor100(n){ return Math.floor(n / 100) * 100; }
   /* v220 — 리퍼(리퍼 단품·리퍼 액정)는 화면·합계·감열지 어디에서도 다루지 않습니다.
      단가 데이터(refurbD·refurbDMain)는 주간·월간 대조 호환을 위해 그대로 두고 표시만 하지 않습니다. */
   var picked = { main:false, sub:false, deco:false, octa:false, back:false, bat:false, mb:false };
@@ -492,9 +495,11 @@
   function comboCut(m){ return comboDetail(m).cut; }
 
   /* ── v152 — 삼케플 자기부담금(최소 3만 원) · 임직원 25% 할인 ──
-     · 삼케플 : 자기부담금 = max(3만 원, 합계 x 비율) / 할인 적용가 = 합계 - 자기부담금
+     · 삼케플 : 자기부담금 = max(3만 원, 100원 절사(합계 x 비율)) / 할인 적용가 = 합계 - 자기부담금
        합계가 3만 원 미만이면 사내 전산 규정상 혜택 적용 불가(원가 그대로 + 안내).
-     · 임직원 : 할인액 = 합계 x 25%, 할인 적용가 = round(합계 x 0.75) — 최소 3만 원 제한 없음 */
+     · 임직원 : 할인액 = 합계 - 할인 적용가, 할인 적용가 = 100원 절사(합계 x 0.75) — 최소 3만 원 제한 없음
+     · v2.2.110 — 고객이 내는 금액(삼케플 자기부담금 · 임직원 할인가)을 100원 절사(버림)하고
+       나머지 한쪽은 합계에서 빼서 둘의 합이 합계와 딱 맞아떨어지게 합니다. */
   /* v2292 — Ctrl+K 통합 커맨드 창(js/search.js)의 즉시 답 카드도 같은 계산을 쓰도록
      비율·임직원 여부를 인자로 받는 순수 함수로 꺼내 둡니다(계산식·문구 100% 그대로). */
   function cpCalcWith(base, rate, emp){
@@ -502,7 +507,7 @@
     if(!(base > 0)) return out;
     if(emp){
       out.applied = true; out.emp = true;
-      out.net = Math.round(base * EMP_FACTOR);
+      out.net = floor100(base * EMP_FACTOR);
       out.left = base - out.net;
       out.note = '임직원 25% 할인 적용';
       return out;
@@ -513,7 +518,7 @@
         out.note = '3만 원 미만은 삼케플 적용 불가';
         return out;
       }
-      var own = Math.round(base * rate / 100);
+      var own = floor100(base * rate / 100);
       out.applied = true;
       out.left = Math.max(CP_MIN, own);
       out.net = base - out.left;

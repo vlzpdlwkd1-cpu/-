@@ -61,6 +61,8 @@
   /* v152 — 삼케플(최소 자기부담금 3만 원) · 임직원 25% 할인 · 서로 배타 토글(다시 누르면 해제) */
   var CP_MIN = 30000, EMP_FACTOR = 0.75;
   var cpRate = 0, cpEmp = false;
+  /* v2.2.110 — 100원 절사(버림): 02 예상수리비(repair.js floor100)와 같은 규칙 */
+  function floor100(n){ return Math.floor(n / 100) * 100; }
   /* v204 — 고른 카드(누른 순서)와 지금 그려 둔 기종 값 */
   var picks = [];
   var pickOn = {};
@@ -206,20 +208,20 @@
   }
 
   /* ── v152 — 부품 금액을 고객 부담금으로 바꾸기 ──
-     · 삼케플 : 자기부담금 = max(3만 원, 금액 x 비율) · 금액이 3만 원 미만이면 적용 불가(원가)
-     · 임직원 : 할인가 = round(금액 x 0.75) — 최소 3만 원 제한 없음 */
+     · 삼케플 : 자기부담금 = max(3만 원, 100원 절사(금액 x 비율)) · 금액이 3만 원 미만이면 적용 불가(원가)
+     · 임직원 : 할인가 = 100원 절사(금액 x 0.75) — 최소 3만 원 제한 없음 (v2.2.110) */
   function applyFor(n){
     n = Number(n) || 0;
     var out = { v:n, tag:'', why:'' };
     if(!(n > 0)) return out;
     if(cpEmp){
-      out.v = Math.round(n * EMP_FACTOR);
+      out.v = floor100(n * EMP_FACTOR);
       out.tag = '임직원 25%';
       out.why = '임직원 25% 할인가';
       return out;
     }
     if(cpRate > 0 && n >= CP_MIN){
-      out.v = Math.max(CP_MIN, Math.round(n * cpRate / 100));
+      out.v = Math.max(CP_MIN, floor100(n * cpRate / 100));
       out.tag = '삼케플 ' + cpRate + '%';
       out.why = '삼케플 ' + cpRate + '% 자기부담금';
       return out;

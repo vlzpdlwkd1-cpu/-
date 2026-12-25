@@ -864,7 +864,11 @@
     for(var i = 0; i < rates.length; i++){
       var c = null;
       try{ c = window.__cpCalc ? window.__cpCalc(base, rates[i], false) : null; }catch(e){ c = null; }
-      if(!c) c = { applied: base >= 30000, left: Math.max(30000, Math.round(base * rates[i] / 100)), net:0, note:'' };
+      if(!c){
+        var fOwn = Math.max(30000, Math.floor(base * rates[i] / 10000) * 100);
+        c = base >= 30000 ? { applied:true, left:fOwn, net:base - fOwn, note:'' }
+                          : { applied:false, left:0, net:base, note:'3만 원 미만은 삼케플 적용 불가' };
+      }
       out.push({ rate:rates[i], own:c.left, net:c.net, applied:c.applied, note:c.note });
     }
     return out;
