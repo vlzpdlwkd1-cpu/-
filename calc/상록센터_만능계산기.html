@@ -12465,7 +12465,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v22109';
+  var VER = 'v22110';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -16732,7 +16732,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v22109</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v22110</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -16955,7 +16955,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v22109';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v22110';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -16966,12 +16966,12 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.109 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.110 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🔌 <b>04 유용한 정보 — USB 업로드모드 제한</b> · 하위 메뉴에 새 카드를 넣었습니다 — <b>화면 색으로 3초 판별</b>(파란 D2 · 파란 Dxxx 4자리 · 빨간 글씨)',
-    '🔑 <b>QR 화면 열기 버튼 조합</b>(전원 꾹 유지 → 볼륨↑ ×8 → 볼륨↓ ×5 → 볼륨↑ ×9) · 문의 전 체크 4종과 <b>📋 요청 문구 복사</b> · OTP 입력 순서 · 적용 모델 요약',
-    '🏷️ 웹 v2.2.109(v22109) · 런처 v139 · 서버 v18 그대로 — 100% 로컬(외부 요청 0건) · 다른 탭·메뉴 그대로'
+    '🧮 <b>삼케플 · 임직원 계산 — 100원 절사</b> · 고객이 내는 금액(삼케플 자기부담금 · 임직원 25% 할인가)의 100원 미만 끝자리를 버립니다 — 예: <b>118,125원 → 118,100원</b>',
+    '🔄 <b>02 예상수리비 · 퀵 뷰 · 슬림바 · 안내 복사 · 감열 출력</b>까지 같은 규칙 — 자기부담금과 할인 적용가의 합이 원가 합계와 딱 맞아떨어집니다(최소 자기부담금 30,000원 · 단가표 128종 그대로)',
+    '🏷️ 웹 v2.2.110(v22110) · 런처 v139 · 서버 v18 그대로 — 100% 로컬(외부 요청 0건) · 다른 탭·메뉴 그대로'
   ];
 
   (function fillNew(){
@@ -21996,6 +21996,8 @@ var qrcode = function() {
   var btnFlagFree = document.getElementById('hdFlagFree');
   var CP_RATES = [15, 20, 25, 30, 35];      /* 02 예상수리비와 같은 삼케플 자기부담 비율 */
   var CP_MIN = 30000;                       /* 사내 전산 규정 — 3만 원 미만은 삼케플 불가 */
+  /* v2.2.110 — 100원 절사(버림): 02 예상수리비 · 퀵 뷰와 같은 규칙 */
+  function floor100(n){ return Math.floor(n / 100) * 100; }
 
   var on = false, prevMode = 'full', tick = 0, busy = false, rzT = 0;
   /* v2234 — tempOn: 바로가기·검색으로 '잠깐 펼친' 상태. Esc · [← 슬림바]면 이 바 자리로 돌아옵니다. */
@@ -23885,11 +23887,11 @@ var qrcode = function() {
              kitLabel: det.kitLabel || '', kitNote: det.kitNote || '',
              total: Math.max(0, gross - cut - kit) };
   }
-  /* 삼케플 자기부담금 — 02 예상수리비와 같은 규칙(최소 3만 원, 3만 원 미만은 적용 불가) */
+  /* 삼케플 자기부담금 — 02 예상수리비와 같은 규칙(최소 3만 원, 3만 원 미만은 적용 불가, v2.2.110 100원 절사) */
   function cpOf(base, rate){
     if(!(base > 0) || !rate) return null;
     if(base < CP_MIN) return { ok:false, own:0, net:base, note:'3만 원 미만은 삼케플 적용 불가' };
-    var own = Math.max(CP_MIN, Math.round(base * rate / 100));
+    var own = Math.max(CP_MIN, floor100(base * rate / 100));
     return { ok:true, own:own, net:base - own, note:(base * rate / 100) < CP_MIN ? '최소 자기부담금 30,000원 적용' : '' };
   }
 
@@ -33142,7 +33144,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v22109';
+  var PING_VER = 'v22110';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -33753,6 +33755,9 @@ window.VisitPing = (function(){
   var cpEmp = false;       /* v152 — 임직원 25% 할인(삼케플 비율과 서로 배타) */
   var CP_MIN = 30000;      /* v152 — 삼케플 최소 자기부담금 3만 원 */
   var EMP_FACTOR = 0.75;   /* v152 — 임직원 25% 할인 */
+  /* v2.2.110 — 100원 절사(버림): 삼케플 자기부담금 · 임직원 할인가의 100원 미만 끝자리를 버립니다.
+     예) 삼케플 25% 118,125원 → 118,100원 · 임직원 118,125원 → 118,100원 */
+  function floor100(n){ return Math.floor(n / 100) * 100; }
   /* v220 — 리퍼(리퍼 단품·리퍼 액정)는 화면·합계·감열지 어디에서도 다루지 않습니다.
      단가 데이터(refurbD·refurbDMain)는 주간·월간 대조 호환을 위해 그대로 두고 표시만 하지 않습니다. */
   var picked = { main:false, sub:false, deco:false, octa:false, back:false, bat:false, mb:false };
@@ -34226,9 +34231,11 @@ window.VisitPing = (function(){
   function comboCut(m){ return comboDetail(m).cut; }
 
   /* ── v152 — 삼케플 자기부담금(최소 3만 원) · 임직원 25% 할인 ──
-     · 삼케플 : 자기부담금 = max(3만 원, 합계 x 비율) / 할인 적용가 = 합계 - 자기부담금
+     · 삼케플 : 자기부담금 = max(3만 원, 100원 절사(합계 x 비율)) / 할인 적용가 = 합계 - 자기부담금
        합계가 3만 원 미만이면 사내 전산 규정상 혜택 적용 불가(원가 그대로 + 안내).
-     · 임직원 : 할인액 = 합계 x 25%, 할인 적용가 = round(합계 x 0.75) — 최소 3만 원 제한 없음 */
+     · 임직원 : 할인액 = 합계 - 할인 적용가, 할인 적용가 = 100원 절사(합계 x 0.75) — 최소 3만 원 제한 없음
+     · v2.2.110 — 고객이 내는 금액(삼케플 자기부담금 · 임직원 할인가)을 100원 절사(버림)하고
+       나머지 한쪽은 합계에서 빼서 둘의 합이 합계와 딱 맞아떨어지게 합니다. */
   /* v2292 — Ctrl+K 통합 커맨드 창(js/search.js)의 즉시 답 카드도 같은 계산을 쓰도록
      비율·임직원 여부를 인자로 받는 순수 함수로 꺼내 둡니다(계산식·문구 100% 그대로). */
   function cpCalcWith(base, rate, emp){
@@ -34236,7 +34243,7 @@ window.VisitPing = (function(){
     if(!(base > 0)) return out;
     if(emp){
       out.applied = true; out.emp = true;
-      out.net = Math.round(base * EMP_FACTOR);
+      out.net = floor100(base * EMP_FACTOR);
       out.left = base - out.net;
       out.note = '임직원 25% 할인 적용';
       return out;
@@ -34247,7 +34254,7 @@ window.VisitPing = (function(){
         out.note = '3만 원 미만은 삼케플 적용 불가';
         return out;
       }
-      var own = Math.round(base * rate / 100);
+      var own = floor100(base * rate / 100);
       out.applied = true;
       out.left = Math.max(CP_MIN, own);
       out.net = base - out.left;
@@ -35640,6 +35647,8 @@ window.VisitPing = (function(){
   /* v152 — 삼케플(최소 자기부담금 3만 원) · 임직원 25% 할인 · 서로 배타 토글(다시 누르면 해제) */
   var CP_MIN = 30000, EMP_FACTOR = 0.75;
   var cpRate = 0, cpEmp = false;
+  /* v2.2.110 — 100원 절사(버림): 02 예상수리비(repair.js floor100)와 같은 규칙 */
+  function floor100(n){ return Math.floor(n / 100) * 100; }
   /* v204 — 고른 카드(누른 순서)와 지금 그려 둔 기종 값 */
   var picks = [];
   var pickOn = {};
@@ -35785,20 +35794,20 @@ window.VisitPing = (function(){
   }
 
   /* ── v152 — 부품 금액을 고객 부담금으로 바꾸기 ──
-     · 삼케플 : 자기부담금 = max(3만 원, 금액 x 비율) · 금액이 3만 원 미만이면 적용 불가(원가)
-     · 임직원 : 할인가 = round(금액 x 0.75) — 최소 3만 원 제한 없음 */
+     · 삼케플 : 자기부담금 = max(3만 원, 100원 절사(금액 x 비율)) · 금액이 3만 원 미만이면 적용 불가(원가)
+     · 임직원 : 할인가 = 100원 절사(금액 x 0.75) — 최소 3만 원 제한 없음 (v2.2.110) */
   function applyFor(n){
     n = Number(n) || 0;
     var out = { v:n, tag:'', why:'' };
     if(!(n > 0)) return out;
     if(cpEmp){
-      out.v = Math.round(n * EMP_FACTOR);
+      out.v = floor100(n * EMP_FACTOR);
       out.tag = '임직원 25%';
       out.why = '임직원 25% 할인가';
       return out;
     }
     if(cpRate > 0 && n >= CP_MIN){
-      out.v = Math.max(CP_MIN, Math.round(n * cpRate / 100));
+      out.v = Math.max(CP_MIN, floor100(n * cpRate / 100));
       out.tag = '삼케플 ' + cpRate + '%';
       out.why = '삼케플 ' + cpRate + '% 자기부담금';
       return out;
@@ -45005,7 +45014,11 @@ window.VisitPing = (function(){
     for(var i = 0; i < rates.length; i++){
       var c = null;
       try{ c = window.__cpCalc ? window.__cpCalc(base, rates[i], false) : null; }catch(e){ c = null; }
-      if(!c) c = { applied: base >= 30000, left: Math.max(30000, Math.round(base * rates[i] / 100)), net:0, note:'' };
+      if(!c){
+        var fOwn = Math.max(30000, Math.floor(base * rates[i] / 10000) * 100);
+        c = base >= 30000 ? { applied:true, left:fOwn, net:base - fOwn, note:'' }
+                          : { applied:false, left:0, net:base, note:'3만 원 미만은 삼케플 적용 불가' };
+      }
       out.push({ rate:rates[i], own:c.left, net:c.net, applied:c.applied, note:c.note });
     }
     return out;

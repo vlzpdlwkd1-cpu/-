@@ -393,6 +393,8 @@
   var btnFlagFree = document.getElementById('hdFlagFree');
   var CP_RATES = [15, 20, 25, 30, 35];      /* 02 예상수리비와 같은 삼케플 자기부담 비율 */
   var CP_MIN = 30000;                       /* 사내 전산 규정 — 3만 원 미만은 삼케플 불가 */
+  /* v2.2.110 — 100원 절사(버림): 02 예상수리비 · 퀵 뷰와 같은 규칙 */
+  function floor100(n){ return Math.floor(n / 100) * 100; }
 
   var on = false, prevMode = 'full', tick = 0, busy = false, rzT = 0;
   /* v2234 — tempOn: 바로가기·검색으로 '잠깐 펼친' 상태. Esc · [← 슬림바]면 이 바 자리로 돌아옵니다. */
@@ -2282,11 +2284,11 @@
              kitLabel: det.kitLabel || '', kitNote: det.kitNote || '',
              total: Math.max(0, gross - cut - kit) };
   }
-  /* 삼케플 자기부담금 — 02 예상수리비와 같은 규칙(최소 3만 원, 3만 원 미만은 적용 불가) */
+  /* 삼케플 자기부담금 — 02 예상수리비와 같은 규칙(최소 3만 원, 3만 원 미만은 적용 불가, v2.2.110 100원 절사) */
   function cpOf(base, rate){
     if(!(base > 0) || !rate) return null;
     if(base < CP_MIN) return { ok:false, own:0, net:base, note:'3만 원 미만은 삼케플 적용 불가' };
-    var own = Math.max(CP_MIN, Math.round(base * rate / 100));
+    var own = Math.max(CP_MIN, floor100(base * rate / 100));
     return { ok:true, own:own, net:base - own, note:(base * rate / 100) < CP_MIN ? '최소 자기부담금 30,000원 적용' : '' };
   }
 
