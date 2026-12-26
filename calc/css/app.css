@@ -5577,13 +5577,20 @@ body.nw-on .nw-wall{display:block;position:fixed;inset:0;z-index:0;pointer-event
 
   .qv-bottom{flex:none;display:flex;flex-direction:column;gap:6px;margin-top:auto}
   .qv-bottom .qv-acts{margin-top:0}
-  .qv-print{flex:none}
-  .qv-pr{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;height:34px;
+  .qv-print{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .qv-pr{width:100%;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;height:34px;padding:0 8px;
     border:1px solid var(--accent-line);border-radius:11px;background:rgba(255,255,255,.92);
-    font:inherit;font-size:12px;font-weight:900;letter-spacing:-.03em;color:var(--accent)}
-  .qv-pr span{font-size:13.5px;line-height:1}
+    font:inherit;font-size:12px;font-weight:900;letter-spacing:-.03em;color:var(--accent);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .qv-pr span{flex:none;font-size:13.5px;line-height:1}
   .qv-pr em{font-style:normal;font-size:9.5px;font-weight:800;color:var(--ink-faint);letter-spacing:-.03em}
   .qv-pr:active{background:var(--accent-soft);transform:scale(.99)}
+  /* v22112 — 🧾 원불 출력(원자재불량 육안검사 확인서): 02 예상수리비 [🧾 원불 출력]과 같은 보라 계열 · 감열 출력과 같은 높이(34px) ·
+     좁은 팝업 너비에서도 2열 나란히, 글자가 넘치지 않게(줄바꿈 없음 · 말줄임).
+     ※ 클래스 이름은 .wb 가 아닌 .qv-wb — 원불 창 루트(#wbModal 의 .wb{position:fixed;inset:0})와 겹치지 않게. */
+  .qv-pr.qv-wb{border-color:transparent;background:linear-gradient(180deg,#8E7BE8,#5B45C6);color:#fff;
+    box-shadow:0 6px 14px -10px rgba(70,48,170,.95)}
+  .qv-pr.qv-wb:active{background:linear-gradient(180deg,#8270E0,#523EB8);color:#fff}
 
   /* ── 미리보기 창 ── */
   .rcpt{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;padding:10px}
