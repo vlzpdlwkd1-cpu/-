@@ -5587,13 +5587,20 @@ body.nw-on .nw-wall{display:block;position:fixed;inset:0;z-index:0;pointer-event
 
   .qv-bottom{flex:none;display:flex;flex-direction:column;gap:6px;margin-top:auto}
   .qv-bottom .qv-acts{margin-top:0}
-  .qv-print{flex:none}
-  .qv-pr{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;height:34px;
+  .qv-print{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .qv-pr{width:100%;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;height:34px;padding:0 8px;
     border:1px solid var(--accent-line);border-radius:11px;background:rgba(255,255,255,.92);
-    font:inherit;font-size:12px;font-weight:900;letter-spacing:-.03em;color:var(--accent)}
-  .qv-pr span{font-size:13.5px;line-height:1}
+    font:inherit;font-size:12px;font-weight:900;letter-spacing:-.03em;color:var(--accent);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .qv-pr span{flex:none;font-size:13.5px;line-height:1}
   .qv-pr em{font-style:normal;font-size:9.5px;font-weight:800;color:var(--ink-faint);letter-spacing:-.03em}
   .qv-pr:active{background:var(--accent-soft);transform:scale(.99)}
+  /* v22112 — 🧾 원불 출력(원자재불량 육안검사 확인서): 02 예상수리비 [🧾 원불 출력]과 같은 보라 계열 · 감열 출력과 같은 높이(34px) ·
+     좁은 팝업 너비에서도 2열 나란히, 글자가 넘치지 않게(줄바꿈 없음 · 말줄임).
+     ※ 클래스 이름은 .wb 가 아닌 .qv-wb — 원불 창 루트(#wbModal 의 .wb{position:fixed;inset:0})와 겹치지 않게. */
+  .qv-pr.qv-wb{border-color:transparent;background:linear-gradient(180deg,#8E7BE8,#5B45C6);color:#fff;
+    box-shadow:0 6px 14px -10px rgba(70,48,170,.95)}
+  .qv-pr.qv-wb:active{background:linear-gradient(180deg,#8270E0,#523EB8);color:#fff}
 
   /* ── 미리보기 창 ── */
   .rcpt{position:fixed;inset:0;z-index:140;display:flex;align-items:center;justify-content:center;padding:10px}
@@ -12475,7 +12482,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v22111';
+  var VER = 'v22112';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -16608,9 +16615,11 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     </div>
 
     <div class="qv-bottom">
-      <!-- v208 — 고른 카드로 80mm 감열지 예상수리비 출력 -->
+      <!-- v208 — 고른 카드로 80mm 감열지 예상수리비 출력 · v22112 — 원불 출력(원자재불량 육안검사 확인서) 2열 나란히 -->
       <div class="qv-print">
-        <button class="qv-pr" type="button" id="qvPrint" aria-haspopup="dialog" aria-controls="rcptWrap" title="고른 부품으로 80mm 감열지 예상수리비를 인쇄합니다"><span aria-hidden="true">🖨️</span> 감열 출력 <em>80mm 영수증</em></button>
+        <button class="qv-pr" type="button" id="qvPrint" aria-haspopup="dialog" aria-controls="rcptWrap" title="고른 부품으로 80mm 감열지 예상수리비 영수증을 인쇄합니다"><span aria-hidden="true">🖨️</span> 감열 출력</button>
+        <!-- v22112 — 02 예상수리비 [🧾 원불 출력]과 같은 창 · 같은 여는 고리(data-wb-open → js/wonbul.js)를 그대로 씁니다 -->
+        <button class="qv-pr qv-wb" type="button" id="qvWb" data-wb-open aria-haspopup="dialog" aria-controls="wbModal" title="원자재불량 육안검사 확인서를 적어 80mm 감열지로 인쇄합니다"><span aria-hidden="true">🧾</span> 원불 출력</button>
       </div>
       <div class="qv-acts">
         <button class="qv-act" type="button" data-qv="secunlock"><span aria-hidden="true">🔧</span><b>수리모드</b></button>
@@ -16742,7 +16751,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v22111</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v22112</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -16911,7 +16920,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 </div>
 
 <!-- v226 — 원불 출력 · 원자재불량 육안검사 확인서 (동료 제보: "원불 출력 해주세요")
-     · 02 예상수리비 [🧾 원불 출력](data-wb-open)이 이 창을 엽니다 — 다른 자리로 옮겨도 같은 속성만 붙이면 됩니다.
+     · 02 예상수리비 [🧾 원불 출력]과 퀵 뷰 [🧾 원불 출력](v22112 · data-wb-open)이 이 창을 엽니다 — 다른 자리로 옮겨도 같은 속성만 붙이면 됩니다.
      · 왼쪽(폰은 위)에 본인이 적는 칸, 오른쪽(아래)에 80mm 종이 미리보기 — 적는 대로 바로 바뀝니다.
      · 인쇄는 이 종이만(body.wb-print · js/wonbul.js) · 80mm 감열지 / A4. -->
 <div class="wb" id="wbModal" hidden>
@@ -16965,7 +16974,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v22111';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v22112';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -16976,12 +16985,12 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.111 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.112 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🔋 <b>갤럭시 S21 Ultra(SM-G998N) 배터리</b>를 79,000원 → <b>82,000원</b>으로 올렸습니다 · 최근 단가 변동 내역에도 1건 추가했습니다',
-    '🔖 다른 값은 그대로 — 전면 액정 반납 379,000원 · 미반납 491,000원 · 후면커버 78,500원 · 메인보드 256/512GB(458,000/511,000원) · 삼성케어 자기부담금 122,750/73,650원',
-    '🏷️ 웹 v2.2.111(v22111) · 런처 v139 · 서버 v18 그대로 — v2.2.110 100원 절사 계산 그대로 · 단가표 128종 · 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
+    '🧾 <b>퀵 뷰</b> 아래 [🖨️ 감열 출력] 옆에 <b>[🧾 원불 출력]</b> 버튼을 2열로 나란히 추가했습니다 — 02 예상수리비의 원불 출력(원자재불량 육안검사 확인서)과 같은 창을 바로 엽니다',
+    '🔋 v2.2.111의 <b>갤럭시 S21 Ultra(SM-G998N) 배터리 82,000원</b> · 100원 절사(v2.2.110) 계산은 그대로입니다',
+    '🏷️ 웹 v2.2.112(v22112) · 런처 v139 · 서버 v18 그대로 — 단가표 128종 · 100% 로컬 동작 · 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
   ];
 
   (function fillNew(){
@@ -33154,7 +33163,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v22111';
+  var PING_VER = 'v22112';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -33465,7 +33474,7 @@ window.VisitPing = (function(){
      80mm 프린터의 실제 인쇄 가능 폭은 좌우 hardware 여백 약 4mm 씩을 뺀 72mm 입니다.
      종이를 76mm → 72mm 로 줄이고 @page 여백을 위 2mm · 좌우 4mm · 아래 6mm 로 바꿨습니다
      (js/receipt.js 예상수리비 감열지와 같은 안전 여백). 글씨 크기는 한 자리도 바꾸지 않았습니다.
-   · 02 예상수리비 [🖨️ 감열 출력] 옆의 [🧾 원불 출력]이 이 창을 엽니다.
+   · 02 예상수리비 [🖨️ 감열 출력] 옆의 [🧾 원불 출력]과 퀵 뷰(v22112) 아래 [🧾 원불 출력]이 이 창을 엽니다.
      (어느 화면에서든 `data-wb-open` 이 붙은 버튼이면 이 창을 엽니다 — 자리를 옮겨도 코드는 그대로)
    · 동료가 "원불 출력 해주세요"로 제보한 엑셀 양식을 그대로 옮겼습니다:
        원자재불량 육안검사 확인서 / 센터·CSP 명 / 접수번호 / 자재코드 / 반품일자
@@ -36203,6 +36212,8 @@ window.VisitPing = (function(){
 
   /* ── v208 — 고른 카드로 80mm 감열지 예상수리비 출력 ──────────────────
      · 표는 js/receipt.js 가 그립니다. 여기서는 02 와 같은 금액(카드에 보이는 고객 부담액)만 넘깁니다.
+     · v22112 — 바로 옆 [🧾 원불 출력](index.html #qvWb · data-wb-open)은 js/wonbul.js 의 같은 창을
+       그대로 엽니다(02 예상수리비 원불 출력과 같은 고리 · 금액·모델·부품 선택과 무관한 확인서 양식).
      · 카드를 하나도 안 골랐으면 빈 종이 대신 [카드를 먼저 선택해 주세요]로 안내합니다.
      · 단품은 이 기종에 값이 있으면 같은 할인(삼케플/임직원) 기준 금액, 없으면 0(표에서 빠짐).
      · v220 — 리퍼 금액은 넘기지 않습니다(표·주석 어디에도 나오지 않음).
