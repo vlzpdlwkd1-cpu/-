@@ -3549,6 +3549,28 @@
   #page-park .pk-vmeta{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--ink-dim);line-height:1.35}
   #page-park .pk-vmeta b{color:var(--ink);font-weight:800}
   #page-park .pk-vact{margin-left:auto;align-self:center}
+  /* v22115 — 기본 무료 설정(작은 select) · 적용 전/후 총 무료 시간 요약 · 계정 할인 한도 */
+  #page-park .pk-base{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:var(--ink-faint);white-space:nowrap}
+  #page-park .pk-base select{font:inherit;font-size:11px;font-weight:800;color:var(--accent);border:1px solid var(--accent-line);border-radius:8px;background:#fff;padding:2px 4px;cursor:pointer}
+  #page-park .pk-ft{margin:0 11px 9px;padding:8px 10px 7px;border:1.5px dashed #9DBBEF;border-radius:11px;background:#F4F8FF;display:flex;flex-direction:column;gap:3px;min-width:0}
+  #page-park .pk-ft-r1{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;min-width:0}
+  #page-park .pk-ft-tag{flex:none;font-size:10.5px;font-weight:900;color:#fff;background:#1E56C4;border-radius:999px;padding:3px 8px;white-space:nowrap}
+  #page-park .pk-ft-pair{display:inline-flex;flex-direction:column;line-height:1.12;min-width:0}
+  #page-park .pk-ft-pair i{font-style:normal;font-size:9.5px;font-weight:800;color:var(--ink-faint)}
+  #page-park .pk-ft-pair b{font-size:14px;font-weight:900;color:var(--ink);letter-spacing:-.03em;white-space:nowrap}
+  #page-park .pk-ft-pair.aft i{color:var(--accent)}
+  #page-park .pk-ft-pair.aft b{font-size:20px;font-weight:900;color:#1E56C4;letter-spacing:-.04em}
+  #page-park .pk-ft-arr{flex:none;font-size:13px;font-weight:900;color:#8C9AB2}
+  #page-park .pk-ft-pill{margin-left:auto;flex:none;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:900;white-space:nowrap}
+  #page-park .pk-ft-pill.ok{color:#1B7A46;background:#E8F6EE;border:1px solid #BFE3CD}
+  #page-park .pk-ft-pill.over{color:#C0261C;background:#FDECEC;border:1px solid #F2B8B3}
+  #page-park .pk-ft-pill.wait{color:var(--ink-faint);background:#EEF2F8;border:1px solid #DCE7FA}
+  #page-park .pk-ft-sub{font-size:11px;font-weight:800;color:var(--ink-dim);line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+  #page-park .pk-ft-quota{display:flex;flex-wrap:wrap;gap:1px 8px;font-size:10.5px;font-weight:800;color:var(--ink-faint);line-height:1.4}
+  #page-park .pk-ft-quota .pk-ft-left{font-weight:900;color:var(--accent)}
+  #page-park .pk-ft-quota.done .pk-ft-left{color:#1B7A46}
+  #page-park .pk-ft-quota.warn{background:#FFF4F1;border-radius:7px;padding:1px 6px;margin:0 -6px}
+  #page-park .pk-ft-quota.warn .pk-ft-left{color:#C0261C}
   #page-park .pk-dl{border-top:1px dashed var(--accent-line);background:#F7FAFF;padding:9px 11px;display:none}
   #page-park .pk-v.open .pk-dl{display:block}
   #page-park .pk-dl label.pk-opt{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:9px;background:#fff;border:1px solid var(--accent-line);margin-bottom:6px;cursor:pointer}
@@ -3573,6 +3595,8 @@
   @media (max-width:560px){
     #page-park .pk-img{width:84px}
     #page-park .pk-search input{font-size:18px}
+    #page-park .pk-ft-pair.aft b{font-size:18px}
+    #page-park .pk-ft{padding:8px 9px 7px}
   }
 
   /* ── 08 개인 MBO (MBO 관리 시트.xlsx 수식 · v100) ────────────────── */
@@ -7504,6 +7528,26 @@ body.hud-on.hud-open .huddrop{
   font-size:10.2px;font-weight:800;color:var(--ink-dim);line-height:1.3}
 .huddrop .hd-pk-minfo b{font-size:10.6px;font-weight:900;color:var(--ink);letter-spacing:-.02em}
 .huddrop .hd-pk-in,.huddrop .hd-pk-ct{white-space:nowrap}
+/* v22115 — 슬림바 주차 카드: 적용 전/후 총 무료 시간 + 계정 할인 한도(최대 3시간 · 2시간×1 + 1시간×1) */
+.huddrop .hd-pk-ft{display:flex;flex-direction:column;gap:2px;min-width:0;padding:4px 6px;border-radius:8px;
+  border:1.5px dashed #9DBBEF;background:#F4F8FF}
+.huddrop .hd-pk-ft-r1{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;min-width:0}
+.huddrop .hd-pk-ft-tag{flex:none;font-size:8.6px;font-weight:900;color:#fff;background:#1E56C4;border-radius:999px;padding:1px 5px;white-space:nowrap}
+.huddrop .hd-pk-ft-pair{display:inline-flex;flex-direction:column;line-height:1.08;min-width:0}
+.huddrop .hd-pk-ft-pair i{font-style:normal;font-size:7.8px;font-weight:800;color:var(--ink-faint)}
+.huddrop .hd-pk-ft-pair b{font-size:10.6px;font-weight:900;color:var(--ink);letter-spacing:-.03em;white-space:nowrap}
+.huddrop .hd-pk-ft-pair.aft i{color:var(--accent)}
+.huddrop .hd-pk-ft-pair.aft b{font-size:13.4px;font-weight:900;color:#1E56C4;letter-spacing:-.04em}
+.huddrop .hd-pk-ft-arr{flex:none;font-size:9.6px;font-weight:900;color:#8C9AB2}
+.huddrop .hd-pk-ft-pill{margin-left:auto;flex:none;border-radius:999px;padding:1px 6px;font-size:8.8px;font-weight:900;white-space:nowrap}
+.huddrop .hd-pk-ft-pill.ok{color:#1B7A46;background:#E8F6EE;border:1px solid #BFE3CD}
+.huddrop .hd-pk-ft-pill.over{color:#C0261C;background:#FDECEC;border:1px solid #F2B8B3}
+.huddrop .hd-pk-ft-pill.wait{color:var(--ink-faint);background:#EEF2F8;border:1px solid #DCE7FA}
+.huddrop .hd-pk-ft-sub{font-size:8.8px;font-weight:800;color:var(--ink-dim);line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.huddrop .hd-pk-ft-q{display:flex;flex-wrap:wrap;gap:0 6px;font-size:8.8px;font-weight:800;color:var(--ink-faint);line-height:1.4}
+.huddrop .hd-pk-ft-left{font-weight:900;color:var(--accent)}
+.huddrop .hd-pk-ft-q.done .hd-pk-ft-left{color:#1B7A46}
+.huddrop .hd-pk-ft-q.warn .hd-pk-ft-left,.huddrop .hd-pk-ft-q.warn .hd-pk-ft-cap{color:#C0261C}
 .huddrop .hd-pk-items{display:flex;gap:4px;flex-wrap:wrap}
 .huddrop .hd-pk-chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:7px;
   border:1px solid #DCE7FA;background:#FFFFFF;color:var(--ink);cursor:pointer;
@@ -12574,7 +12618,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v22114';
+  var VER = 'v22115';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -16110,7 +16154,14 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         </div>
 
         <div class="pk-card">
-          <div class="pk-h"><span class="dot"></span>차량 · 할인 적용</div>
+          <div class="pk-h"><span class="dot"></span>차량 · 할인 적용
+            <label class="pk-base" title="기본 무료 시간(분) — 차량 요금에 늘 포함되는 무료 시간 · 이 기기에만 저장">기본 무료
+              <select id="pkBaseFree" aria-label="기본 무료 시간(분)">
+                <option value="0">0분</option><option value="10">10분</option><option value="15">15분</option>
+                <option value="20">20분</option><option value="30">30분</option><option value="45">45분</option><option value="60">60분</option>
+              </select>
+            </label>
+          </div>
           <div id="pkList"><div class="pk-empty">4자리 차량번호를 입력하면 입차 중인 차량이 나옵니다.</div></div>
         </div>
       </div>
@@ -16843,7 +16894,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v22114</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v22115</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -17066,7 +17117,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v22114';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v22115';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -17077,12 +17128,13 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.114 · 이번 버전에 담긴 것 ──
-     판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
+  /* ── v2.2.115 · 이번 버전에 담긴 것 ──
+     v2.2.115 — 06 주차할인 적용 전/후 총 무료 시간 1줄 + 계정 할인 한도(최대 3시간 · 2시간×1 + 1시간×1) · 슬림바 동일 적용 */
   var NEW_IN = [
-    '🏷️ <b>02 예상수리비</b> 부품 카드 <b>가격 옆에</b> 최근 7일 안에 바뀐 값이면 작은 알약 배지가 붙습니다 — 인상 <b>▲+3,000</b>(빨강) · 인하 <b>▼-7,000</b>(파랑)',
-    '🖱️ 배지에 마우스를 올리면 <b>12.26 변경: 79,000원 → 82,000원 (7일간 표시)</b> 처럼 언제·얼마가 바뀌었는지 1줄로 보여 줍니다 · <b>7일이 지나면 저절로 사라집니다</b> · v2.2.113(v22113)의 홈 연말 문구(마지막 주 #D92D20 · 연말 마무리 잘 하세요🎆) · v2.2.112의 퀵 뷰 [🧾 원불 출력] · v2.2.111의 SM-G998N 배터리 82,000원 · 100원 절사(v2.2.110) 계산은 그대로입니다',
-    '🏷️ 웹 v2.2.114(v22114) · 런처 v139 · 서버 v18 그대로 — 단가표 128종 · 100% 로컬 동작 · 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
+    '🅿️ <b>06 주차할인</b> 차량 카드에 <b>적용 전 → 적용 후 총 무료 시간</b> 1줄이 생겼습니다 — 예: <b>무료 30분 → 총 2시간 30분 무료</b> · 오른쪽 알약 <b>추가 요금 0원</b>(초록) / <b>무료 초과 N분</b>(빨강) · 할인권을 고르거나 매수 −/＋ 를 누르면 <b>적용 후</b> 가 미리보기로 바로 바뀝니다',
+    '⏱️ <b>계정 할인 한도</b> 도 함께 보여 줍니다 — <b>최대 3시간 · 2시간×1 + 1시간×1</b> · 2시간을 적용하면 <b>남은 할인: 1시간×1</b>, 둘 다 적용하면 <b>한도 완료 (3시간)</b>, 이미 적용한 할인을 또 고르면 빨간 안내(적용은 막지 않음) · <b>기본 무료</b> 시간은 차량·할인 적용 머리의 작은 설정(기본 0분 · 이 기기에만 저장)',
+    '📱 <b>슬림바 🅿 주차 패널</b> 차량 카드에도 같은 요약줄이 잘림·넘침 없이 들어갔습니다 · 적용 내역 매수 표시를 <b>appliedCount</b> 기준으로 고쳤습니다(2매 적용 시 ×2) · v2.2.114(v22114)의 02 단가 변경 알약 배지(▲+3,000 · ▼-7,000 · 7일이 지나면 자동 소멸) · v2.2.113(v22113)의 홈 연말 문구(마지막 주 #D92D20 · 연말 마무리 잘 하세요🎆) · v2.2.112의 퀵 뷰 [🧾 원불 출력] · v2.2.111의 SM-G998N 배터리 82,000원 · 100원 절사(v2.2.110) 계산은 그대로입니다',
+    '🅿️ 웹 v2.2.115(v22115) · 런처 v139 · 서버 v18 그대로 — 단가표 128종 · 100% 로컬 동작 · 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
   ];
 
   (function fillNew(){
@@ -24853,6 +24905,30 @@ var qrcode = function() {
   }
   function pkRefresh(){ try{ PK.st = pkApi() ? pkApi().state() : null; }catch(e){ PK.st = null; } return PK.st; }
   function pkPlate(){ return String(PK.plate || '').replace(/\D/g, '').slice(0, 4); }
+  /* v22115 — 슬림바 주차 카드의 '적용 전 → 적용 후 총 무료 시간' 요약 + 계정 할인 한도
+     (최대 3시간 · 2시간×1 + 1시간×1). 계산은 parking.js 의 freeInfo 가 합니다. */
+  function hdParkFoot(fi){
+    if(!fi) return '';
+    var pill = fi.loading
+      ? '<span class="hd-pk-ft-pill wait">내역 확인 중…</span>'
+      : (fi.pillTx ? '<span class="hd-pk-ft-pill ' + esc(fi.pillCls) + '">' + esc(fi.pillTx) + '</span>' : '');
+    var sub = fi.loading ? '할인 내역 불러오는 중…' : fi.subTx;
+    var quota = fi.loading
+      ? '<div class="hd-pk-ft-q"><span class="hd-pk-ft-cap">' + esc(fi.quotaCapTx) + '</span></div>'
+      : '<div class="hd-pk-ft-q ' + esc(fi.quotaState) + '"><span class="hd-pk-ft-cap">' + esc(fi.quotaCapTx) + '</span>' +
+        '<span class="hd-pk-ft-left">' + esc(fi.quotaLeftTx) + '</span></div>';
+    return '<div class="hd-pk-ft">' +
+      '<div class="hd-pk-ft-r1">' +
+        '<span class="hd-pk-ft-tag">무료 시간</span>' +
+        '<span class="hd-pk-ft-pair bef"><i>적용 전</i><b>' + esc(fi.beforeTx) + '</b></span>' +
+        '<span class="hd-pk-ft-arr" aria-hidden="true">→</span>' +
+        '<span class="hd-pk-ft-pair aft"><i>적용 후</i><b>' + esc(fi.afterTx) + '</b></span>' +
+        pill +
+      '</div>' +
+      '<div class="hd-pk-ft-sub">' + esc(sub) + '</div>' +
+      quota +
+    '</div>';
+  }
   function renderPark(){
     if(!dropBody) return;
     dropKind = 'park';
@@ -24921,6 +24997,13 @@ var qrcode = function() {
               (ctTx ? '<span class="hd-pk-ct">차종 <b>' + esc(ctTx) + '</b></span>' : '') +
             '</div>' : '') +
           '</div>';
+        }
+        /* v22115 — 입차 정보 바로 아래에 적용 전/후 총 무료 시간 + 계정 할인 한도 요약 */
+        var pqf = pkApi();
+        if(pqf && typeof pqf.freeInfo === 'function'){
+          var fi = null;
+          try{ fi = pqf.freeInfo(vid, PK.sel[vid], PK.cnt[vid]); }catch(e){ fi = null; }
+          if(fi) h += hdParkFoot(fi);
         }
         if(!ds.length){
           h += '<div class="hd-tip">할인 상품을 불러오지 못했습니다 — 06 탭의 [다시 불러오기]를 눌러 주세요.</div>';
@@ -25311,7 +25394,14 @@ var qrcode = function() {
       v = b.getAttribute('data-pki');
       if(v != null && v !== ''){
         var pkv = b.getAttribute('data-pkv') || '';
-        if(pkv && !PK.busy){ PK.sel[pkv] = v; PK.msg = ''; PK.kind = ''; renderPark(); }
+        if(pkv && !PK.busy){
+          /* v22115 — 다른 할인권을 고르면 '방금 적용' 표시를 풀고 새 선택 미리보기로 */
+          if(String(PK.sel[pkv] || '') !== String(v)){
+            var pqc = pkApi();
+            if(pqc && typeof pqc.clearGlow === 'function'){ try{ pqc.clearGlow(pkv); }catch(e){} }
+          }
+          PK.sel[pkv] = v; PK.msg = ''; PK.kind = ''; renderPark();
+        }
         return;
       }
       v = b.getAttribute('data-pkc');
@@ -25319,7 +25409,12 @@ var qrcode = function() {
         var pkv2 = b.getAttribute('data-pkv') || '';
         if(pkv2 && !PK.busy){
           var n2 = (PK.cnt[pkv2] || 1) + (parseInt(v, 10) || 0);
-          PK.cnt[pkv2] = Math.max(1, Math.min(20, n2));
+          n2 = Math.max(1, Math.min(20, n2));
+          if(n2 !== (PK.cnt[pkv2] || 1)){
+            var pqc2 = pkApi();
+            if(pqc2 && typeof pqc2.clearGlow === 'function'){ try{ pqc2.clearGlow(pkv2); }catch(e){} }
+          }
+          PK.cnt[pkv2] = n2;
           renderPark();
         }
         return;
@@ -33255,7 +33350,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v22114';
+  var PING_VER = 'v22115';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -38779,7 +38874,9 @@ window.VisitPing = (function(){
     siteId:'', storeId:'', storeName:'', account:'',
     discounts:[], vehicles:[], history:{}, raw:'', raws:null, discountErr:'', bridge:null, booted:false, busy:false,
     msg:'', msgKind:'',   /* v2254 — 슬림바 인라인 주차 패널이 읽어 가는 마지막 안내 */
-    lastApply:null       /* v2279 — 방금 적용한 할인(슬림바 패널에 '적용 완료' 로 남겨 둡니다) */
+    lastApply:null,      /* v2279 — 방금 적용한 할인(슬림바 패널에 '적용 완료' 로 남겨 둡니다) */
+    baseFree:0,          /* v22115 — 기본 무료 분(이 기기 localStorage · 기본 0분) */
+    glow:{}              /* v22115 — 방금 적용 직후 표시(적용 전 → 적용 후 확정) */
   };
 
   function $(id){ return document.getElementById(id); }
@@ -39257,6 +39354,219 @@ window.VisitPing = (function(){
     return '제한없음';
   }
 
+  /* ══════════ v22115 — 무료 시간 요약(적용 전 → 적용 후) · 계정 할인 한도 ══════════
+     · 'use.list'(적용 내역) 행의 ratioType/ratioValue × 적용 매수(appliedCount) 를 합쳐
+       실제 적용된 무료 분을 계산합니다(CANCEL 행은 뺌 · ratioType 'T' = 분만).
+     · '적용 후' 는 지금 고른 할인권 × 매수 미리보기를 더한 값 — 적용이 끝나면 loadHistory 합으로 확정됩니다.
+     · 기본 무료 분은 API 에 없는 값이라 이 기기의 localStorage(기본 0분)에서만 읽습니다.
+     · 우리 계정 한도: 최대 3시간 — 2시간 할인 1회 + 1시간 할인 1회. 초과 선택은 막지 않고 안내만 합니다. */
+  var BASE_FREE_KEY = 'sangrokParkBaseFree';
+  var QUOTA_MAX_MIN = 180;
+  var QUOTA_CAP_TX = '계정 할인 한도 최대 3시간 · 2시간×1 + 1시간×1';
+  function loadBaseFree(){
+    var n = 0;
+    try{ n = parseInt(localStorage.getItem(BASE_FREE_KEY), 10); }catch(e){ n = 0; }
+    if(!isFinite(n) || n < 0) n = 0;
+    if(n > 600) n = 600;
+    S.baseFree = Math.floor(n);
+    return S.baseFree;
+  }
+  function saveBaseFree(v){
+    var n = parseInt(v, 10);
+    if(!isFinite(n) || n < 0) n = 0;
+    if(n > 600) n = 600;
+    S.baseFree = Math.floor(n);
+    try{ localStorage.setItem(BASE_FREE_KEY, String(S.baseFree)); }catch(e){}
+    return S.baseFree;
+  }
+  function fmtMin(m){
+    m = Math.max(0, Math.round(Number(m) || 0));
+    var h = Math.floor(m / 60), r = m % 60;
+    if(h && r) return h + '시간 ' + r + '분';
+    if(h) return h + '시간';
+    return r + '분';
+  }
+  /* 적용 매수 — 실제 응답은 appliedCount, 옛 모사·다른 판은 applyCount (v22115: appliedCount 우선) */
+  function rowCount(r){
+    var raw = (r && r.appliedCount != null && r.appliedCount !== '') ? r.appliedCount : (r && r.applyCount);
+    var n = Number(raw);
+    if(!isFinite(n) || n < 1) n = 1;
+    return Math.max(1, Math.floor(n));
+  }
+  function discountById(itemId){
+    var list = S.discounts || [];
+    for(var i = 0; i < list.length; i++){
+      if(String(list[i].discountItemId) === String(itemId)) return list[i];
+    }
+    return null;
+  }
+  function itemMinutes(it){
+    var b = (it && it.discountBases && it.discountBases[0]) || {};
+    return b.ratioType === 'T' ? (Number(b.ratioValue) || 0) : 0;
+  }
+  /* 적용 내역 한 행의 무료 분 타입·값 — 행에 직접 있으면 그것, 없으면 같은 이름의 할인 상품에서 찾습니다 */
+  function ratioOf(r){
+    if(!r || typeof r !== 'object') return { type:'', value:0 };
+    if(r.ratioType){ return { type:String(r.ratioType), value:Number(r.ratioValue) || 0 }; }
+    var bs = r.discountBases || r.bases || null;
+    if(Array.isArray(bs) && bs.length && bs[0]){
+      return { type:String(bs[0].ratioType || ''), value:Number(bs[0].ratioValue) || 0 };
+    }
+    if(r.discountBase && typeof r.discountBase === 'object'){
+      return { type:String(r.discountBase.ratioType || ''), value:Number(r.discountBase.ratioValue) || 0 };
+    }
+    var nm = String(r.discountItemName || r.name || '');
+    var list = S.discounts || [];
+    for(var i = 0; i < list.length; i++){
+      if(String(list[i].discountItemName || '') === nm){
+        var b = (list[i].discountBases && list[i].discountBases[0]) || {};
+        return { type:String(b.ratioType || ''), value:Number(b.ratioValue) || 0 };
+      }
+    }
+    return { type:'', value:0 };
+  }
+  function clearGlow(vid){
+    if(S.glow && S.glow[String(vid)]){ delete S.glow[String(vid)]; }
+  }
+  function freeInfo(vid, selItemId, selCount, nowMs){
+    vid = String(vid == null ? '' : vid);
+    var v = null;
+    (S.vehicles || []).forEach(function(x){ if(String(x._id || x.id) === vid) v = x; });
+    var inMs = v ? toMs(v.inTime) : 0;
+    var known = inMs > 0;
+    var now = (nowMs != null && isFinite(nowMs)) ? Number(nowMs) : Date.now();
+    var parked = known ? Math.max(0, Math.floor((now - inMs) / 60000)) : 0;
+    var rows = S.history ? S.history[vid] : null;
+    var loading = (rows === undefined || rows === null);
+    rows = rows || [];
+    var base = Number(S.baseFree) || 0;
+    var applied = 0, used120 = 0, used60 = 0, lines = [];
+    rows.forEach(function(r){
+      if(String((r && r.discountUseState) || '') === 'CANCEL') return;
+      var ra = ratioOf(r), c = rowCount(r);
+      var nm = String((r && r.discountItemName) || '할인');
+      if(ra.type === 'T' && ra.value > 0){
+        applied += ra.value * c;
+        if(ra.value === 120) used120 += c;
+        if(ra.value === 60) used60 += c;
+        lines.push({ name:nm, min:ra.value, count:c });
+      } else {
+        lines.push({ name:nm, min:0, count:c });
+      }
+    });
+    var sel = null, add = 0, sel120 = 0, sel60 = 0;
+    var it = selItemId ? discountById(selItemId) : null;
+    if(it){
+      var L = discountLabel(it);
+      var val = itemMinutes(it);
+      var cnt = Math.max(1, Math.min(20, parseInt(selCount, 10) || 1));
+      sel = { id:String(selItemId), name:L.name, min:val, count:cnt };
+      add = val * cnt;
+      if(val === 120) sel120 = cnt;
+      if(val === 60) sel60 = cnt;
+    }
+    /* 방금 적용한 직후: '적용 전' = 적용 직전 합, '적용 후' = 적용 내역 합 — 같은 선택을 또 더하지 않습니다 */
+    var gl = S.glow ? S.glow[vid] : null;
+    var just = !!(gl && sel && String(gl.itemId) === String(sel.id) && Number(gl.count) === Number(sel.count)
+                  && applied >= Number(gl.add || 0));
+    var before = just ? Number(gl.pre || 0) : (base + applied);
+    var after = just ? (base + applied) : (base + applied + add);
+    if(just){ add = 0; sel120 = 0; sel60 = 0; }
+    var remain = known ? (after - parked) : null;
+    var over = (remain != null && remain < 0) ? -remain : 0;
+    var pillTx = '', pillCls = '';
+    if(remain != null){
+      if(over > 0){ pillTx = '무료 초과 ' + fmtMin(over); pillCls = 'over'; }
+      else { pillTx = '추가 요금 0원'; pillCls = 'ok'; }
+    }
+    var parts = ['기본 무료 ' + fmtMin(base)];
+    lines.forEach(function(x){ parts.push(x.name + ' ×' + x.count); });
+    if(sel && !just) parts.push('선택 ' + sel.name + ' ×' + sel.count);
+    if(known){
+      parts.push('주차 ' + fmtMin(parked));
+      parts.push(over > 0 ? ('무료 초과 ' + fmtMin(over)) : ('남은 무료 ' + fmtMin(Math.max(0, remain))));
+    }
+    var subTx = parts.join(' · ');
+    /* 계정 할인 한도 — 최대 3시간(2시간×1 + 1시간×1). 막지 않고 안내만 */
+    var t120 = used120 + sel120, t60 = used60 + sel60;
+    var overQuota = (t120 > 1) || (t60 > 1) || ((applied + add) > QUOTA_MAX_MIN);
+    var doneAll = (used120 >= 1 && used60 >= 1);
+    var rem120 = Math.max(0, 1 - used120), rem60 = Math.max(0, 1 - used60);
+    var leftParts = [];
+    if(rem120 > 0) leftParts.push('2시간×' + rem120);
+    if(rem60 > 0) leftParts.push('1시간×' + rem60);
+    var quotaState, quotaLeftTx;
+    if(doneAll){
+      quotaState = overQuota ? 'warn' : 'done';
+      quotaLeftTx = '한도 완료 (3시간)' + (overQuota ? ' · 추가 선택은 한도 초과예요' : '');
+    } else if(overQuota){
+      quotaState = 'warn';
+      var why;
+      if(sel120 > 0 && used120 >= 1) why = '이미 2시간 할인을 적용했어요';
+      else if(sel60 > 0 && used60 >= 1) why = '이미 1시간 할인을 적용했어요';
+      else if(sel120 > 1) why = '2시간 할인은 1번만 가능해요';
+      else if(sel60 > 1) why = '1시간 할인은 1번만 가능해요';
+      else why = '계정 한도 3시간을 넘는 선택이에요';
+      quotaLeftTx = why + ' — 남은 할인: ' + leftParts.join(' + ');
+    } else {
+      quotaState = 'ok';
+      quotaLeftTx = '남은 할인: ' + leftParts.join(' + ');
+    }
+    return { vid:vid, known:known, loading:loading, base:base, applied:applied, add:add,
+             before:before, after:after, parked:parked, remain:remain, over:over,
+             beforeTx:('무료 ' + fmtMin(before)), afterTx:('총 ' + fmtMin(after) + ' 무료'),
+             pillTx:pillTx, pillCls:pillCls, subTx:subTx,
+             quotaCapTx:QUOTA_CAP_TX, quotaLeftTx:quotaLeftTx, quotaState:quotaState,
+             quotaOver:overQuota, quotaDone:doneAll, used120:used120, used60:used60,
+             sel:sel, just:just };
+  }
+  function footHtml(fi){
+    var pill = fi.loading
+      ? '<span class="pk-ft-pill wait">내역 확인 중…</span>'
+      : (fi.pillTx ? '<span class="pk-ft-pill ' + esc(fi.pillCls) + '">' + esc(fi.pillTx) + '</span>' : '');
+    var sub = fi.loading ? '할인 내역 불러오는 중…' : fi.subTx;
+    var quota = fi.loading
+      ? '<div class="pk-ft-quota"><span class="pk-ft-cap">' + esc(fi.quotaCapTx) + '</span></div>'
+      : '<div class="pk-ft-quota ' + esc(fi.quotaState) + '"><span class="pk-ft-cap">' + esc(fi.quotaCapTx) + '</span>' +
+        '<span class="pk-ft-left">' + esc(fi.quotaLeftTx) + '</span></div>';
+    return '<div class="pk-ft-r1">' +
+        '<span class="pk-ft-tag">무료 시간</span>' +
+        '<span class="pk-ft-pair bef"><i>적용 전</i><b>' + esc(fi.beforeTx) + '</b></span>' +
+        '<span class="pk-ft-arr" aria-hidden="true">→</span>' +
+        '<span class="pk-ft-pair aft"><i>적용 후</i><b>' + esc(fi.afterTx) + '</b></span>' +
+        pill + '</div>' +
+      '<div class="pk-ft-sub">' + esc(sub) + '</div>' + quota;
+  }
+  function footFor(vid, itemId, count){ return footHtml(freeInfo(vid, itemId, count)); }
+  function updateFoot(card){
+    if(!card) return;
+    var el = card.querySelector('.pk-ft');
+    if(!el) return;
+    var vid = card.getAttribute('data-id') || '';
+    var radio = card.querySelector('input[type="radio"]:checked');
+    var inp = card.querySelector('.pk-count');
+    el.innerHTML = footFor(vid, radio ? radio.value : '', inp ? inp.value : 1);
+  }
+  function updateFootVid(vid){
+    var list = $('pkList');
+    if(!list) return;
+    list.querySelectorAll('.pk-v').forEach(function(card){
+      if(String(card.getAttribute('data-id')) === String(vid)) updateFoot(card);
+    });
+  }
+  function refreshBaseFreeUI(){
+    var bf = $('pkBaseFree');
+    if(!bf) return;
+    var v = String(S.baseFree);
+    var has = false;
+    for(var i = 0; i < bf.options.length; i++){ if(bf.options[i].value === v){ has = true; break; } }
+    if(!has){ var o = document.createElement('option'); o.value = v; o.textContent = v + '분'; bf.appendChild(o); }
+    bf.value = v;
+  }
+  function refreshAllFeet(){
+    (S.vehicles || []).forEach(function(x){ updateFootVid(x._id || x.id); });
+  }
+
   /* ── 화면 ─────────────────────────────────────────────────── */
   function renderShell(){
     $('pkStore').textContent = S.storeName || '내 매장';
@@ -39278,6 +39588,7 @@ window.VisitPing = (function(){
       var inMs = toMs(v.inTime);
       var ct = carTypeOf(v);
       var oneOpen = (S.vehicles.length === 1);
+      var firstId = (S.discounts && S.discounts.length) ? S.discounts[0].discountItemId : '';
       html += '<div class="pk-v' + (oneOpen ? ' open' : '') + '" data-id="' + esc(id) + '">' +
         '<div class="pk-vh"><span class="pk-plate">' + esc(plate) + '</span>' + tag +
           '<button class="pk-mini pk-vact" type="button" data-act="toggle">' + (oneOpen ? '할인 닫기' : '할인 열기') + '</button></div>' +
@@ -39289,6 +39600,7 @@ window.VisitPing = (function(){
             (ct ? '<div>차종 <b>' + esc(ct) + '</b></div>' : '') +
           '</div>' +
         '</div>' +
+        '<div class="pk-ft" data-ft="' + esc(id) + '">' + footFor(id, firstId, 1) + '</div>' +
         '<div class="pk-dl" data-dl="' + esc(id) + '">' + discountBoxHtml(id) + '</div>' +
       '</div>';
     });
@@ -39316,12 +39628,23 @@ window.VisitPing = (function(){
     box.querySelectorAll('.pk-apply-btn').forEach(function(btn){
       btn.addEventListener('click', function(){ onApply(btn); });
     });
+    /* v22115 — 선택 상품·매수 변경 → '적용 후' 미리보기 실시간 갱신 */
+    box.querySelectorAll('.pk-v').forEach(function(card){
+      var cid = card.getAttribute('data-id') || '';
+      card.querySelectorAll('input[type="radio"]').forEach(function(r){
+        r.addEventListener('change', function(){ clearGlow(cid); updateFoot(card); });
+      });
+      var ci = card.querySelector('.pk-count');
+      if(ci) ci.addEventListener('input', function(){ clearGlow(cid); updateFoot(card); });
+    });
     box.querySelectorAll('.pk-qty button').forEach(function(btn){
       btn.addEventListener('click', function(){
         var inp = btn.parentNode.querySelector('input');
         var n = parseInt(inp.value, 10) || 1;
         n = btn.getAttribute('data-d') === '-' ? Math.max(1, n - 1) : Math.min(20, n + 1);
         inp.value = String(n);
+        var card = btn.closest('.pk-v');
+        if(card){ clearGlow(card.getAttribute('data-id')); updateFoot(card); }
       });
     });
   }
@@ -39356,7 +39679,7 @@ window.VisitPing = (function(){
     rows.forEach(function(r){
       var st = r.discountUseState || '';
       h += '<div class="pk-hrow"><span class="st ' + esc(st) + '">' + esc(ST[st] || st) + '</span>' +
-        '<span>' + esc(r.discountItemName || '할인') + ' ×' + esc(r.applyCount || 1) + '</span>' +
+        '<span>' + esc(r.discountItemName || '할인') + ' ×' + esc(rowCount(r)) + '</span>' +
         '<span style="margin-left:auto">' + fmtTime(r.applyTime) + '</span></div>';
     });
     box.innerHTML = h;
@@ -39372,6 +39695,7 @@ window.VisitPing = (function(){
           showRaw({ step:'useList', status:r.status, inId:vid, raw:r.data });
         }
         renderHistory(vid);
+        updateFootVid(vid);   /* v22115 — 적용 내역이 오면 '적용 전/후 총 무료 시간' 확정 */
         pkNotify();      /* v2279 — 슬림바 패널이 적용 내역을 다시 그리게 알립니다 */
       }).catch(function(){});
   }
@@ -39403,6 +39727,7 @@ window.VisitPing = (function(){
         var list = inner.content || inner.items || d.content || d.items ||
                    (Array.isArray(inner) ? inner : (Array.isArray(d) ? d : []));
         S.vehicles = list.map(function(v){ return v; });
+        S.glow = {};      /* v22115 — 새 조회에서는 '방금 적용' 표시를 비웁니다 */
         showRaw({ step:'traffic', status:r.status, meta:d.meta || null, content:list, raw: list.length ? undefined : d });
         if(r.status !== 200) throw new Error(errText(r));
         renderList();
@@ -39478,6 +39803,9 @@ window.VisitPing = (function(){
     count = Math.max(1, Math.min(20, parseInt(count, 10) || 1));
     memo = String(memo || '').slice(0, 40);
     if(S.busy) return Promise.reject(new Error('이미 처리 중입니다 — 잠시 뒤 다시 눌러 주세요.'));
+    /* v22115 — 적용 직전 합('적용 전')을 기억해 두었다가, 성공 뒤 loadHistory 합을 '적용 후' 로 확정합니다 */
+    var preTotal = 0;
+    try{ preTotal = freeInfo(String(vid), null, 1).before; }catch(e){ preTotal = 0; }
     S.busy = true;
     if(btn){ btn.disabled = true; btn.textContent = '적용 중…'; }
     return call('PUT', P('use') + encodeURIComponent(S.siteId) + '/' + encodeURIComponent(itemId),
@@ -39493,6 +39821,8 @@ window.VisitPing = (function(){
         /* v2279 — 마지막 적용 기록을 남겨 슬림바 패널 차량 카드에 '적용 완료' 로 계속 보여 줍니다 */
         S.lastApply = { vid: String(vid), plate: String(v.plateNumber || v.plate || v.vehicleNumber || ''),
                         name: L.name, unit: L.unit || '', count: count, at: Date.now(), msg: msg };
+        S.glow[String(vid)] = { itemId: String(itemId), count: count, pre: preTotal,
+                                add: (itemMinutes(it) || 0) * count };
         pkNotify();
         loadHistory(v);
         loadCredit();
@@ -39581,6 +39911,8 @@ window.VisitPing = (function(){
   /* ── 시작 ─────────────────────────────────────────────────── */
   function boot(){
     if(S.booted) return;
+    loadBaseFree();
+    refreshBaseFreeUI();
     /* v125 — 주차 콘솔 호출 경로는 초대코드 인증 기기만 서버에서 받습니다.
        아직 없으면(받는 중) 화면을 채우지 않고, 받아 오면 그때 이어서 시작합니다. */
     if(!parkCfg()){
@@ -39651,6 +39983,16 @@ window.VisitPing = (function(){
   });
   window.__pkBoot = boot;   /* 탭 전환기(show)가 이 화면으로 바꿀 때 부릅니다 */
 
+  /* v22115 — 기본 무료 시간(분) 설정: 이 기기에만 저장 · 기본 0분(운영 기본값을 바꾸지 않음) */
+  loadBaseFree();
+  refreshBaseFreeUI();
+  if($('pkBaseFree')) $('pkBaseFree').addEventListener('change', function(){
+    saveBaseFree(this.value);
+    refreshBaseFreeUI();
+    refreshAllFeet();
+    pkNotify();
+  });
+
   /* ══════════ v2254 — 슬림바 인라인 주차 패널용 얇은 창구 ══════════
      승규 님 12-18 `[#63419] 주차나 계산기 등 누르면 아예 창이 새로 열리는 느낌인데 … 다 똑같이 구현해줘`.
      hud.js 가 [🅿 주차] 를 눌렀을 때 #hudDrop 안에서 이 화구를 불러 같은 일을 합니다(창 전환 없음).
@@ -39696,7 +40038,7 @@ window.VisitPing = (function(){
     Object.keys(S.history || {}).forEach(function(k){
       out[k] = (S.history[k] || []).map(function(r){
         return { state: String(r.discountUseState || ''), name: String(r.discountItemName || '할인'),
-                 count: Number(r.applyCount || 1), time: pkHM(r.applyTime) };
+                 count: rowCount(r), time: pkHM(r.applyTime) };
       });
     });
     return out;
@@ -39712,10 +40054,14 @@ window.VisitPing = (function(){
       return { config: !!parkCfg(), booted: !!S.booted, login: !!(S.at || S.rt),
                saved: !!S.id, store: S.storeName || '', account: S.account || '',
                bridge: !!S.bridge, busy: !!S.busy, lastQuery: !!S.lastQuery,
+               baseFree: Number(S.baseFree) || 0,
                vehicles: pkVehicles(), discounts: pkDiscounts(),
                history: pkHistory(), lastApply: pkLastApply(),
                msg: String(S.msg || ''), kind: String(S.msgKind || ''), credit: pkCredit() };
     },
+    /* v22115 — 슬림바 주차 카드의 '적용 전/후 총 무료 시간' 과 계정 할인 한도 */
+    freeInfo: function(vid, itemId, count){ return freeInfo(vid, itemId, count); },
+    clearGlow: function(vid){ clearGlow(vid); return true; },
     open: function(){
       if(!parkCfg()){
         try{ if(window.SecureData) window.SecureData.refresh(); }catch(e){}
