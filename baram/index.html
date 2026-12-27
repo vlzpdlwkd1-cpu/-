@@ -305,6 +305,10 @@
   .bar span{position:absolute;inset:0;text-align:center;font-size:9px;line-height:12px;color:#fff;text-shadow:0 1px 0 #000}
   .hero .sub{display:flex;gap:8px;margin-top:5px;font-size:10px;color:#c9b58c;flex-wrap:wrap}
   .hero .sub b{color:#ffe9b0;font-weight:400}
+  /* v22 — 기준선(baseSeq) 안내 한 줄 · [현재 스탯 기준으로 다시 재기] */
+  .hero .bnote{margin-top:4px;font-size:9.5px;line-height:1.35;color:#c9b58c;opacity:.92}
+  .baserow{display:flex}
+  .baserow .btn{flex:1;min-width:0;font-size:11px;padding:5px 7px;text-align:center;white-space:nowrap}
 
   .addpanel{display:flex;flex-direction:column;gap:5px}
   .addrow{display:flex;gap:5px}
@@ -1018,7 +1022,7 @@
     <div class="brand">
       <div class="crest">⚔️</div>
       <h1>체마 계산기 · 경험치 수첩<small>바람의나라 옛날 감성 계산기</small></h1>
-      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v21</span>
+      <span class="ver" id="appVer" title="앱 버전 (자동 업데이트)">v22</span>
       <button id="btnRefresh" class="btn sm refresh" title="새 버전을 확인해서 바로 적용"><i class="ico">🔄</i> <span class="lbl">새로고침</span></button>
     </div>
     <nav class="viewtabs" aria-label="화면 전환">
@@ -1197,10 +1201,14 @@
         <div class="big" id="remainBig">20조</div>
         <div class="bar"><i id="barFill"></i><span id="barPct">0%</span></div>
         <div class="sub">
-          <span>기록 누적 <b id="cumBig">0억</b></span>
+          <span>기준 이후 기록 <b id="sinceBig">0억</b></span>
           <span>오늘 <b id="todayBig">0억</b></span>
           <span class="sp" style="margin-left:auto">체력 먼저 반영</span>
         </div>
+        <div class="bnote" id="baseNote" hidden></div>
+      </div>
+      <div class="baserow">
+        <button type="button" class="btn sm" id="btnBaseReset" title="지금 입력한 체력·마력 기준으로 남은 경험치를 다시 재요 · 사냥 기록·달력·총 누적은 그대로">현재 스탯 기준으로 다시 재기</button>
       </div>
 
       <div class="addpanel">
@@ -1418,7 +1426,7 @@
 (function () {
   'use strict';
   var E = window.BaramEngine;
-  var APP_VER = 'v21';
+  var APP_VER = 'v22';
 
   var LSKEY = 'baram.chema.v1';
   var $ = function (id) { return document.getElementById(id); };
@@ -1434,7 +1442,8 @@
       nick: '',
       job: 'rogue',
       photo: null,
-      calc: { che: 260, ma: 65, tche: 270, tma: 65, perHour: 0, perRound: 0 },
+      calc: { che: 260, ma: 65, tche: 270, tma: 65, perHour: 0, perRound: 0, baseSeq: 0 },   // v22 — baseSeq: 기준선(이 번호까지의 기록은 현재 스탯에 반영됨)
+      logSeq: 0,   // v22 — 마지막으로 발급한 기록 일련번호
       logs: [],
       calendar: {}
     };
@@ -1446,6 +1455,24 @@
   function normalizeProfile(p) {
     var d = seedProfile();
     p = p || {};
+    // v22 — 기록마다 일련번호 seq. 옛 저장분(seq 없음)은 배열 순서대로 1..N
+    var logs = [], maxSq = 0;
+    if (Array.isArray(p.logs)) {
+      p.logs.forEach(function (l) {
+        if (!l || !isFinite(num(l.eok)) || !(num(l.eok) > 0)) return;
+        var o = { id: l.id || uid(), ts: num(l.ts) || Date.now(), eok: num(l.eok) };
+        var n = Math.round(num(l.n));                     // v12 — 합쳐진 기록이면 몇 건인지
+        if (n > 1) o.n = n;
+        var t0 = num(l.t0);                               // v12 — 합쳐진 범위의 첫 시각
+        if (t0 > 0 && t0 !== o.ts) o.t0 = t0;
+        var sq = Math.round(num(l.seq));                  // v22 — 이미 있던 번호는 그대로 보존
+        if (sq > 0) { o.seq = sq; if (sq > maxSq) maxSq = sq; }
+        logs.push(o);
+      });
+    }
+    logs.forEach(function (l) { if (!(l.seq > 0)) l.seq = ++maxSq; });   // seq 없던 옛 기록 → 배열 순서대로
+    logs = logs.slice(-500);
+    var logSeq = Math.max(maxSq, Math.round(num(p.logSeq)));             // v22 — 마지막 발급 번호
     var out = {
       id: p.id || uid(),
       nick: typeof p.nick === 'string' ? p.nick.slice(0, 20) : '',
@@ -1457,16 +1484,11 @@
         tche: clamp(num(p.calc && p.calc.tche), d.calc.tche),
         tma: clamp(num(p.calc && p.calc.tma), d.calc.tma),
         perHour: Math.max(0, num(p.calc && p.calc.perHour)),
-        perRound: Math.max(0, num(p.calc && p.calc.perRound))
+        perRound: Math.max(0, num(p.calc && p.calc.perRound)),
+        baseSeq: Math.max(0, Math.round(num(p.calc && p.calc.baseSeq)))   // v22 — 옛 저장분은 0
       },
-      logs: Array.isArray(p.logs) ? p.logs.filter(function (l) { return l && isFinite(num(l.eok)) && num(l.eok) > 0; }).map(function (l) {
-        var o = { id: l.id || uid(), ts: num(l.ts) || Date.now(), eok: num(l.eok) };
-        var n = Math.round(num(l.n));                     // v12 — 합쳐진 기록이면 몇 건인지
-        if (n > 1) o.n = n;
-        var t0 = num(l.t0);                               // v12 — 합쳐진 범위의 첫 시각
-        if (t0 > 0 && t0 !== o.ts) o.t0 = t0;
-        return o;
-      }).slice(-500) : [],
+      logSeq: logSeq,
+      logs: logs,
       calendar: normCalendar(p.calendar)
     };
     return out;
@@ -1497,13 +1519,22 @@
     keys.slice(0, keys.length - 4000).forEach(function (k) { delete p.calendar[k]; });
   }
 
+  /* v22 — 프로필 목록 정규화. calc.baseSeq 가 없던(v21 이하) 저장분이면 _baseCheck 만 표시해 두고,
+     부팅 직후 migrateBaselineV22() 에서 '기록 누적 > 총 필요' 인 것만 1회 자동 기준선 보정합니다. */
+  function normalizeProfiles(list) {
+    return (list || []).map(function (rawP) {
+      var p = normalizeProfile(rawP);
+      if (!(rawP && rawP.calc && typeof rawP.calc.baseSeq === 'number')) p._baseCheck = true;
+      return p;
+    });
+  }
   function load() {
     try {
       var raw = localStorage.getItem(LSKEY);
       if (!raw) return seedState();
       var data = JSON.parse(raw);
       if (!data || !Array.isArray(data.profiles) || !data.profiles.length) return seedState();
-      var profiles = data.profiles.map(normalizeProfile);
+      var profiles = normalizeProfiles(data.profiles);
       var activeId = profiles.some(function (p) { return p.id === data.activeId; }) ? data.activeId : profiles[0].id;
       return { v: 1, activeId: activeId, profiles: profiles, builds: normalizeBuilds(data.builds) };
     } catch (e) { return seedState(); }
@@ -1516,6 +1547,48 @@
     return state.profiles.find(function (p) { return p.id === state.activeId; }) || state.profiles[0];
   }
 
+  /* ───────── v22 기준선(baseSeq) — 지금 스탯 기준으로 남은 경험치를 다시 재기 ─────────
+     사냥 기록·달력·'총 누적'은 그대로 두고, calc.baseSeq 보다 큰 seq 의 기록만 '남은 필요 경험치'에서 뺍니다.
+     기준선을 잡는 순간: ① v21 이하에서 올라온 프로필 중 이미 '기록 누적 > 총 필요' 로 '목표 달성!' 이라고
+        잘못 보이던 것(첫 로드 1회 자동 · [되돌리기] 토스트)
+     ② 현재 체력/마력 입력을 확정(blur·Enter)했는데 값이 바뀌었을 때 자동
+     ③ [현재 스탯 기준으로 다시 재기] 버튼 */
+  function migrateBaselineV22() {
+    var activeHit = false;
+    (state.profiles || []).forEach(function (p) {
+      var check = !!p._baseCheck;
+      delete p._baseCheck;          // 저장 데이터에 남기지 않음
+      if (!check || !p.calc) return;
+      var c = compute(p);
+      if (Math.round(num(p.calc.baseSeq)) === 0 && c.need.total > 0 && c.cum > c.need.total) {
+        p.calc.baseSeq = Math.round(num(p.logSeq));
+        if (p.id === state.activeId) activeHit = true;
+      }
+    });
+    return activeHit;
+  }
+  var baseToastUntil = 0;
+  function baseToast(c, prevSeq, p) {
+    var txt = '현재 스탯 기준으로 다시 쟀어요' +
+      (c.need.total > 0 ? ' · 남은 ' + (c.done ? '목표 달성!' : E.formatExp(c.remain)) : '');
+    baseToastUntil = Date.now() + 5600;
+    toast(txt, function () {            // [되돌리기] → 기준선을 누르기 전 값으로
+      p.calc.baseSeq = prevSeq;
+      save(); renderAll();
+      var c2 = compute(p);
+      toast('기준선을 되돌렸어요 · 남은 ' + (c2.need.total > 0 ? (c2.done ? '목표 달성!' : E.formatExp(c2.remain)) : '—'));
+    }, false, '되돌리기');
+  }
+  function resetBaseline() {
+    var p = P();
+    var prev = Math.round(num(p.calc.baseSeq));
+    var next = Math.max(prev, Math.round(num(p.logSeq)));
+    p.calc.baseSeq = next;
+    save(); renderAll();
+    baseToast(compute(p), prev, p);
+    return next;
+  }
+
   /* ───────── 계산 ───────── */
   function needs(p) { return E.needExp(p.job, p.calc.che, p.calc.ma, p.calc.tche, p.calc.tma); }
   function todayStr(d) {
@@ -1525,11 +1598,15 @@
   function compute(p) {
     var job = E.JOBS[p.job];
     var need = needs(p);
-    var cum = p.logs.reduce(function (s, l) { return s + num(l.eok); }, 0);
-    var remain = Math.max(0, +(need.total - cum).toFixed(4));
-    var pct = need.total > 0 ? Math.min(100, cum / need.total * 100) : (cum > 0 ? 100 : 0);
-    var gChe = Math.min(cum, need.che);
-    var gMa = Math.max(0, Math.min(cum - need.che, need.ma));
+    var baseSeq = Math.round(num(p.calc.baseSeq));
+    var cum = p.logs.reduce(function (s, l) { return s + num(l.eok); }, 0);        // 전체 기록 합계 — 사냥 기록 카드 '총 누적'
+    // v22 — 기준선(baseSeq) 이후에 넣은 기록만 '남은 필요 경험치'에서 차감
+    var since = p.logs.reduce(function (s, l) { return s + (num(l.seq) > baseSeq ? num(l.eok) : 0); }, 0);
+    var before = Math.max(0, Math.round((cum - since) * 10000) / 10000);           // 기준 이전 기록 합계(현재 스탯에 이미 반영)
+    var remain = Math.max(0, +(need.total - since).toFixed(4));
+    var pct = need.total > 0 ? Math.min(100, since / need.total * 100) : (since > 0 ? 100 : 0);
+    var gChe = Math.min(since, need.che);
+    var gMa = Math.max(0, Math.min(since - need.che, need.ma));
     var effChe = E.addExp(job.type, 'che', p.calc.che, gChe).value;
     var effMa = E.addExp(job.type, 'ma', p.calc.ma, gMa).value;
     var t = todayStr();
@@ -1538,7 +1615,7 @@
     // 여태 누적: 구간표 처음(0만)부터 지금 입력한 체력·마력까지 쌓아 온 경험치
     var life = E.totalExp(p.job, p.calc.che, p.calc.ma);
     return {
-      job: job, need: need, cum: cum, remain: remain, pct: pct,
+      job: job, need: need, cum: cum, since: since, before: before, baseSeq: baseSeq, remain: remain, pct: pct,
       effChe: effChe, effMa: effMa, today: today, stage: stage, life: life,
       done: remain <= 0 && need.total > 0
     };
@@ -2779,7 +2856,11 @@
     $('remainTag').textContent = noTarget ? '목표 없음' : (c.done ? '완료' : '진행 중');
     $('barFill').style.width = (noTarget ? 0 : c.pct).toFixed(2) + '%';
     $('barPct').textContent = noTarget ? '목표 체마를 현재보다 높게' : c.pct.toFixed(c.pct > 0 && c.pct < 10 ? 1 : 0) + '%';
-    $('cumBig').textContent = E.formatExp(c.cum);
+    $('sinceBig').textContent = E.formatExp(c.since);   // v22 — 기준선 이후에 쌓은 기록만
+    $('baseNote').hidden = !(c.before > 0);
+    $('baseNote').textContent = c.before > 0
+      ? '기준 이전 ' + E.formatExp(c.before) + '은 현재 스탯에 반영됨'
+      : '';
     $('todayBig').textContent = E.formatExp(c.today);
 
     // 시간/바퀴
@@ -3002,16 +3083,16 @@
   function logTotalOf(p) {
     return Math.round((p.logs || []).reduce(function (s, l) { return s + num(l.eok); }, 0) * 10000) / 10000;
   }
-  /* 되돌리기용 — 기록 배열과 달력 칸을 통째로 복사 */
+  /* 되돌리기용 — 기록 배열과 달력 칸을 통째로 복사 (v22 — seq 보존) */
   function snapshotLogs(p) {
     return {
-      logs: (p.logs || []).map(function (l) { return { id: l.id, ts: l.ts, eok: l.eok, n: l.n, t0: l.t0 }; }),
+      logs: (p.logs || []).map(function (l) { return { id: l.id, ts: l.ts, eok: l.eok, n: l.n, t0: l.t0, seq: l.seq }; }),
       calendar: JSON.parse(JSON.stringify(p.calendar || {}))
     };
   }
   function restoreLogs(p, snap) {
     if (!p || !snap) return false;
-    p.logs = (snap.logs || []).map(function (l) { return { id: l.id, ts: l.ts, eok: l.eok, n: l.n, t0: l.t0 }; });
+    p.logs = (snap.logs || []).map(function (l) { return { id: l.id, ts: l.ts, eok: l.eok, n: l.n, t0: l.t0, seq: l.seq }; });
     sortLogs(p);
     p.calendar = JSON.parse(JSON.stringify(snap.calendar || {}));
     trimCalendar(p);
@@ -3112,6 +3193,10 @@
     var total = Math.round((num(target.eok) + add) * 10000) / 10000;
     var n = logCountOf(target);
     var t0 = num(target.t0) || target.ts;
+    // v22 — 합친 기록의 seq 는 고른 기록들의 최댓값(기준 이후 기록이 하나라도 섞이면 계속 계산)
+    var seqMax = 0;
+    picked.forEach(function (l) { var sq = Math.round(num(l.seq)); if (sq > seqMax) seqMax = sq; });
+    if (seqMax > 0) target.seq = seqMax;
     var targetKey = calKey(new Date(target.ts));
     var moved = {};
     sources.forEach(function (l) {
@@ -3485,7 +3570,11 @@
   function addLog(eok, label) {
     if (!(eok > 0)) return false;
     var p = P();
-    var l = { id: uid(), ts: Date.now(), eok: Math.round(eok * 10000) / 10000 };
+    var seqMax = 0;
+    (p.logs || []).forEach(function (x) { var sq = Math.round(num(x.seq)); if (sq > seqMax) seqMax = sq; });
+    var nextSeq = Math.max(seqMax, Math.round(num(p.logSeq))) + 1;   // v22 — 기록마다 일련번호
+    p.logSeq = nextSeq;
+    var l = { id: uid(), ts: Date.now(), eok: Math.round(eok * 10000) / 10000, seq: nextSeq };
     p.logs.push(l);
     if (p.logs.length > 500) p.logs = p.logs.slice(-500);
     calAdd(p, calKey(new Date(l.ts)), l.eok);   // v11 — 달력 같은 날 칸에도 바로 합산
@@ -3847,8 +3936,11 @@
         E.formatStat(value) + ' · 만 단위로 자동 변환';
       el.classList.add('on');
     }
+    var baseFrom = {};   // v22 — 현재 체력·마력 입력칸에 focus 한 시점의 값(확정 때 비교)
     [['curChe', 'che'], ['curMa', 'ma'], ['tgtChe', 'tche'], ['tgtMa', 'tma']].forEach(function (pair) {
       var el = $(pair[0]);
+      var isCur = pair[1] === 'che' || pair[1] === 'ma';    // v22 — 현재 체력·마력이 바뀌면 기준선을 지금으로
+      el.addEventListener('focus', function () { baseFrom[pair[0]] = P().calc[pair[1]]; });
       el.addEventListener('input', function () {
         var info = E.parseStatInfo ? E.parseStatInfo(el.value) : null;
         if (!info) { setStatHint(null); return; }
@@ -3859,9 +3951,17 @@
       });
       el.addEventListener('blur', function () {
         el.value = String(P().calc[pair[1]]);
+        if (!isCur) return;
+        var from = baseFrom[pair[0]];
+        baseFrom[pair[0]] = undefined;
+        if (from === undefined || from === null) return;
+        if (num(from) !== num(P().calc[pair[1]])) resetBaseline();   // v22 — focus 때와 값이 다르면 자동으로 다시 재기 + [되돌리기]
       });
       el.addEventListener('keydown', function (e) { if (e.key === 'Enter') el.blur(); });
     });
+
+    // v22 — [현재 스탯 기준으로 다시 재기]
+    if ($('btnBaseReset')) $('btnBaseReset').addEventListener('click', function () { resetBaseline(); });
 
     // 경험치 추가
     $('btnAdd').addEventListener('click', function () { addFromInput(); });
@@ -4216,9 +4316,10 @@
   /* 백업 JSON의 state 부분을 현재 상태로 적용 — 기존 프로필·사냥기록·달력과 함께 빌드도 복원(v20 구조 · v17/v18/v19 백업은 자동 변환) */
   function applyBackup(src) {
     if (!src || !Array.isArray(src.profiles) || !src.profiles.length) return false;
-    var profiles = src.profiles.map(normalizeProfile);
+    var profiles = normalizeProfiles(src.profiles);
     var activeId = profiles.some(function (p) { return p.id === src.activeId; }) ? src.activeId : profiles[0].id;
     state = { v: 1, activeId: activeId, profiles: profiles, builds: normalizeBuilds(src.builds) };
+    migrateBaselineV22();      // v22 — 옛 백업(baseSeq 없음) 중 '목표 달성!' 오표시 상태도 같은 기준으로 보정
     clearMergeUndo();          // v13 — 복원하면 되돌리기 스택은 비움
     fillTodayCells();          // v11 — 복원한 기록의 오늘 달력 칸도 맞춰 둠
     return true;
@@ -4321,6 +4422,7 @@
     if (!auto && !manual) return;
     window.addEventListener('load', function () {
       setTimeout(function () {
+        if (Date.now() < baseToastUntil) return;   // v22 — 기준선 안내([되돌리기])를 덮어쓰지 않음
         toast(auto ? '새 버전(' + APP_VER + ')으로 자동 업데이트했어요.'
                    : '최신 버전(' + APP_VER + ')으로 새로고침했어요.');
       }, 450);
@@ -4497,6 +4599,8 @@
 
   /* ───────── 시작 ───────── */
   state = load();
+  var autoBaseActive = migrateBaselineV22();   // v22 — v21 이하에서 올라온 '목표 달성!' 오표시 프로필 1회 자동 보정
+  if (autoBaseActive) save();
   if (fillTodayCells()) save();    // v11 — 오늘 위 기록은 있는데 달력 오늘 칸이 비어 있으면 채움
   if ($('appVer')) $('appVer').textContent = APP_VER;
   var startNow = new Date();
@@ -4508,6 +4612,7 @@
   setView('calc');            // v20 — 시작 화면은 체마·사냥(사냥터 빌드 수첩은 숨김)
   renderAll();
   $('nickInput').value = P().nick;
+  if (autoBaseActive) baseToast(compute(P()), 0, P());   // v22 — '현재 스탯 기준으로 다시 쟀어요 · 남은 2조 2,000억' + [되돌리기]
   // 자정 지나면 '오늘' 표시·달력 날짜 갱신
   var lastToday = E.dayKey(startNow);
   setInterval(function () {
