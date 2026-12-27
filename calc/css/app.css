@@ -3423,8 +3423,10 @@
   /* ── v134 — 최근 단가 변동 내역 (02 헤더 [📋 변동 내역] · 모달) ─────────
      · 시안(downloads/시안-최근-단가변동내역-모달.png) 그대로: 흰 카드 · 분류 칩 · 목록.
      · 값은 data/price-changes.json 에서만 오고, 화면에는 실제 기록만 그립니다. */
-  .rp-head-r{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}
-  .rp-head-r .side.rp-basis-side{margin-left:0}
+  /* v22116 — 02 머리: 제목 없이 [📋 변동 내역] 왼쪽 · 기준일 오른쪽 한 줄 (space-between) */
+  .rp-head{flex-wrap:nowrap}
+  .rp-head .rp-chg-btn{flex:none}
+  .rp-head .side.rp-basis-side{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .rp-chg-btn{border:1px solid var(--accent-line);background:var(--accent-soft);color:var(--accent);
     border-radius:999px;padding:4px 10px;font-size:10.5px;font-weight:800;line-height:1.5;white-space:nowrap;
     cursor:pointer;font-family:inherit}
@@ -7022,8 +7024,8 @@ body.split-on .pages > .page.sp-pane .sch-pair{grid-template-columns:minmax(0,1f
   body.split-on .pages > .page.sp-pane > .snps-head .t{flex:1 1 100%;white-space:normal;line-height:1.35;min-width:0;
     align-items:flex-start}
   body.split-on .pages > .page.sp-pane > .snps-head .t .dot{margin-top:4px}
-  body.split-on .pages > .page.sp-pane > .snps-head .rp-head-r{flex:0 1 auto;min-width:0;margin-left:auto;
-    flex-wrap:wrap;row-gap:3px;justify-content:flex-end}
+  body.split-on .pages > .page.sp-pane > .snps-head.rp-head{flex-wrap:wrap;row-gap:3px}
+  body.split-on .pages > .page.sp-pane > .snps-head.rp-head .side.rp-basis-side{flex:0 1 auto;min-width:0;margin-left:auto}
 
   /* ③ 02 예상수리비 — 부품 카드가 페인 폭에 맞춰 1~2열로 자연히 접히고, 이름은 말줄임 */
   body.split-on .pages > .page.sp-pane .rp-parts{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
