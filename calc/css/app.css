@@ -3301,6 +3301,15 @@
   .rp-part.on em{background:var(--accent);border-color:var(--accent)}
   .rp-part.on em::after{content:"";position:absolute;left:3px;top:0.5px;width:4px;height:7px;border:solid #fff;border-width:0 1.6px 1.6px 0;transform:rotate(42deg)}
   .rp-part.on i{color:var(--accent)}
+  /* v22114 — 최근 7일 단가 변경 알약 배지 — 부품 카드 가격 옆에만 작게 (인상 빨강 · 인하 파랑) */
+  .rp-pr{display:inline-flex;align-items:center;gap:3px;min-width:0;max-width:100%;flex-wrap:nowrap}
+  .rp-chg{flex:none;display:inline-flex;align-items:center;height:14px;padding:0 4px;border-radius:999px;
+    font-size:8.5px;font-weight:900;letter-spacing:-.03em;line-height:1;white-space:nowrap;
+    font-variant-numeric:tabular-nums}
+  .rp-chg.up{background:#FEF2F2;color:#DC2626}
+  .rp-chg.down{background:#EFF6FF;color:#2563EB}
+  .rp-part u.rp-ul{display:flex;align-items:center;gap:3px;overflow:visible;max-width:100%}
+  .rp-part u.rp-ul .rp-ut{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .rp-total{position:sticky;bottom:0;z-index:6;flex:none;display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;border-radius:12px;padding:8px 10px 9px;
     background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(230,240,253,.96));border:1px solid var(--accent-line);box-shadow:0 10px 24px -22px rgba(16,42,90,.8)}
   .rp-sum{grid-column:1/-1;font-size:10px;font-weight:700;color:var(--ink-dim);line-height:1.35;max-height:2.7em;overflow:hidden}

@@ -241,6 +241,7 @@
     [].forEach.call(elSer.children, function(b){ b.classList.toggle('on', b.dataset.ser===selSeries); });
     renderPins();
     renderSpec();
+    curBadges = badgeMap(model);   /* v22114 — 최근 7일(오늘 KST 기준) 변경만 부품 가격 옆 배지로 */
 
     /* 용량 칩 */
     var caps = model ? capsOf(model) : [];
@@ -256,13 +257,13 @@
     var m = model, html = '';
     /* 메인 액정 (반납가 / 미반납가 함께 표기) */
     if(m.d && (m.d[0] || m.d[1])){
-      html += part('main','전면(메인) 액정', doReturn ? (m.d[0]||m.d[1]) : (m.d[1]||m.d[0]), retLines(m.d));
+      html += part('main','전면(메인) 액정', doReturn ? (m.d[0]||m.d[1]) : (m.d[1]||m.d[0]), retLines(m.d, 'main'));
     }
     /* 액정 반납 체크 항목 — 메인·서브 액정 금액을 함께 반납가/미반납가로 전환 */
     /* v152 — 액정을 하나도 안 골랐으면 '액정 반납'도 함께 빠집니다(전면 액정을 끄면 자동 해제) */
     if((hasPair(m.d) || hasPair(m.sub)) && (picked.main || picked.sub)) html += retCard();
     /* 서브 액정 */
-    if(m.sub && (m.sub[0] || m.sub[1])) html += part('sub','서브(커버) 액정', doReturn ? (m.sub[0]||m.sub[1]) : (m.sub[1]||m.sub[0]), retLines(m.sub));
+    if(m.sub && (m.sub[0] || m.sub[1])) html += part('sub','서브(커버) 액정', doReturn ? (m.sub[0]||m.sub[1]) : (m.sub[1]||m.sub[0]), retLines(m.sub, 'sub'));
     else if(m.subSingle) html += part('sub','서브(커버) 액정', m.subSingle, '');
     /* DECO — 폴드·플립 6종에만 값이 있어 그 기종에만 한 칸 나옵니다 (v205) */
     if(m.deco) html += part('deco','DECO', m.deco, '');
@@ -300,19 +301,42 @@
      · 금액이 있는 부품 카드에만 붙습니다 — '액정 반납' 토글(retCard)에는 붙이지 않습니다.
      · 깃발을 누르면 elParts 클릭 처리에서 [data-flag] 를 먼저 보고 stopPropagation() 하므로
        카드 체크(상위 .rp-part)는 같이 눌리지 않습니다. */
+  /* v22114 — 부품 카드 가격 옆 '최근 7일 단가 변경' 알약 배지 (render() 가 만든 curBadges 사용)
+     · 인상 ▲+3,000(#FEF2F2 · #DC2626) / 인하 ▼-7,000(#EFF6FF · #2563EB)
+     · 7일이 지나면 chgFresh() 에서 빠져 저절로 사라집니다. title 로 변경 전→후를 1줄 안내.
+     · 반납가/미반납가 두 줄이 있는 액정은 그 줄 옆(retLines)에, 단일가일 때만 가격 옆에 붙입니다. */
   function part(key,label,price,note){
     var on = !!picked[key];
+    var badge = '';
+    if(key === 'main' || key === 'sub'){
+      var pr = key === 'main' ? (model && model.d) : ((model && model.sub && (model.sub[0] || model.sub[1])) ? model.sub : null);
+      if(!hasPair(pr)){
+        var one = curBadges[key + '|'] || curBadges[key + '|ret'] || curBadges[key + '|nore'];
+        if(one) badge = chgPill(one);
+      }
+    } else if(key === 'mb'){
+      badge = badgePill('mb|' + (capKey || ''));
+    } else {
+      badge = badgePill(key + '|');
+    }
     return '<div class="rp-part'+(on?' on':'')+'" role="button" tabindex="0" aria-pressed="'+(on?'true':'false')+'" data-part="'+key+'">'+
-      '<span class="rp-pc"><em></em><b>'+label+'</b><i>'+won(price)+'원</i>'+(note||'')+'</span>'+
+      '<span class="rp-pc"><em></em><b>'+label+'</b>'+
+      '<span class="rp-pr"><i>'+won(price)+'원</i>'+badge+'</span>'+(note||'')+'</span>'+
       '<button class="rp-flag" type="button" data-flag="'+key+'" aria-label="'+label+' 단가 제보" title="단가가 다르면 알려 주세요">🚩 제보</button>'+
     '</div>';
   }
+  function badgePill(id){ var c = curBadges[id]; return c ? chgPill(c) : ''; }
 
-  /* 전면/서브 액정 카드 아래 반납가 · 미반납가 두 줄 (현재 적용되는 쪽을 진하게) */
-  function retLines(p){
+  /* 전면/서브 액정 카드 아래 반납가 · 미반납가 두 줄 (현재 적용되는 쪽을 진하게 · v22114 줄마다 변경 배지) */
+  function retLines(p, key){
     if(!hasPair(p)) return '';
-    return '<u class="'+(doReturn?'hl':'')+'">반납 '+won(p[0])+'</u>'+
-           '<u class="'+(doReturn?'':'hl')+'">미반납 '+won(p[1])+'</u>';
+    key = key || 'main';
+    return retLine('반납', won(p[0]), doReturn, curBadges[key + '|ret']) +
+           retLine('미반납', won(p[1]), !doReturn, curBadges[key + '|nore']);
+  }
+  function retLine(tag, amt, hl, c){
+    if(c) return '<u class="rp-ul'+(hl?' hl':'')+'"><span class="rp-ut">'+tag+' '+amt+'</span>'+chgPill(c)+'</u>';
+    return '<u class="'+(hl?'hl':'')+'">'+tag+' '+amt+'</u>';
   }
 
   function retCard(){
@@ -1437,6 +1461,80 @@
     if(!isFinite(d)) d = (Number(c && c.after) || 0) - (Number(c && c.before) || 0);
     return d || 0;
   }
+
+  /* ── v22114 — 최근 7일 단가 변경 알약 배지 ─────────────────────────────
+     · data/price-changes.json 각 항목의 date(YYYY-MM-DD · 한국 날짜)를 기준으로
+       0 <= 오늘(KST) − date < 7 인 변경만 부품 카드 가격 옆에 붙입니다.
+     · 인상 ▲+3,000 / 인하 ▼-7,000 — 7일이 지나면 age 가 7 이상이 되어 자동으로 사라집니다.
+     · 같은 모델·부품에 여러 건이면 가장 최근(date) 1건만. type 'new'(신규 편입)는 배지 없음. */
+  var curBadges = {};
+  var KST_SHIFT = 9 * 60 * 60 * 1000;
+  function kstToday(){
+    try{ return new Date(Date.now() + KST_SHIFT).toISOString().slice(0, 10); }catch(e){ return ''; }
+  }
+  function ymdNum(s){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if(!m) return NaN;
+    return Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000);
+  }
+  function chgAge(dateStr){
+    var d = ymdNum(dateStr);
+    return isFinite(d) ? (ymdNum(kstToday()) - d) : NaN;
+  }
+  function chgFresh(c){
+    if(!c) return false;
+    var t = String(c.type || '').toLowerCase();
+    if(t !== 'up' && t !== 'down') return false;
+    var age = chgAge(c.date);
+    return isFinite(age) && age >= 0 && age < 7;
+  }
+  function chgTarget(c){
+    var p = String((c && c.part) || '').trim();
+    if(!p) return null;
+    if(p === '배터리') return { key:'bat', slot:'' };
+    if(p === '후면커버') return { key:'back', slot:'' };
+    if(p === 'DECO') return { key:'deco', slot:'' };
+    if(p === '옥타 단품수리') return { key:'octa', slot:'' };
+    if(p === '전면 액정 반납가' || p === '전면(메인) 액정 반납가') return { key:'main', slot:'ret' };
+    if(p === '전면 액정 미반납가' || p === '전면(메인) 액정 미반납가') return { key:'main', slot:'nore' };
+    if(p === '전면 액정' || p === '전면(메인) 액정') return { key:'main', slot:'' };
+    if(p === '서브 액정 반납가' || p === '서브(커버) 액정 반납가') return { key:'sub', slot:'ret' };
+    if(p === '서브 액정 미반납가' || p === '서브(커버) 액정 미반납가') return { key:'sub', slot:'nore' };
+    if(p === '서브 액정' || p === '서브(커버) 액정') return { key:'sub', slot:'' };
+    var mm = /^메인보드\s*(.*)$/.exec(p);
+    if(mm) return { key:'mb', slot:'', cap:(mm[1] || '').trim() };
+    return null;
+  }
+  /* 지금 고른 모델의 '부품 → 가장 최근 변경 1건' 표. 7일 지난 건 여기서 탈락합니다. */
+  function badgeMap(m){
+    var out = {}, i, c, tg, id, prev;
+    if(!m || !chgAll.length) return out;
+    for(i = 0; i < chgAll.length; i++){
+      c = chgAll[i];
+      if(!c || c.model !== m.model) continue;
+      tg = chgTarget(c);
+      if(!tg) continue;
+      if(tg.key === 'mb'){
+        var cap = tg.cap || capKey || '';
+        if(capKey && cap && cap !== capKey) continue;
+        tg.cap = cap;
+      }
+      id = tg.key + '|' + (tg.cap || tg.slot || '');
+      prev = out[id];
+      if(prev && !(ymdNum(c.date) >= ymdNum(prev.date))) continue;   /* 더 새로운 기록이면 바꿔 끼움(같은 날이면 뒤 항목) */
+      out[id] = c;
+    }
+    Object.keys(out).forEach(function(k){ if(!chgFresh(out[k])) delete out[k]; });
+    return out;
+  }
+  function chgPill(c){
+    var d = chgGap(c);
+    if(!d) return '';
+    var up = d > 0;
+    var title = mdDate(c.date) + ' 변경: ' + won(Number(c.before)) + '원 → ' + won(Number(c.after)) + '원 (7일간 표시)';
+    return '<span class="rp-chg ' + (up ? 'up' : 'down') + '" title="' + tx(title) + '">' +
+      (up ? '▲+' : '▼-') + won(Math.abs(d)) + '</span>';
+  }
   function chgCounts(){
     var n = { all: chgAll.length, up: 0, down: 0, 'new': 0 };
     chgAll.forEach(function(c){ n[chgKind(c)] += 1; });
@@ -1515,6 +1613,7 @@
   }
   function chgLoad(){
     if(!(window.SB && SB.get)){ chgState = 'error'; chgRender(); return; }
+    if(chgState === 'loading' || chgState === 'ok') return;
     chgState = 'loading'; chgRender();
     SB.get('price-changes').then(function(d){
       chgMeta = (d && typeof d === 'object') ? d : {};
@@ -1522,6 +1621,7 @@
       chgAll = raw.filter(function(c){ return c && (c.model || c.name); });
       chgState = 'ok';
       chgRender();
+      if(model) render();   /* v22114 — 최근 7일 변경 배지를 부품 카드에 다시 그립니다 */
     }).catch(function(){ chgState = 'error'; chgRender(); });
   }
   function rpToastMsg(msg){
@@ -1786,6 +1886,9 @@
 
   /* 단가표가 준비됐다고 알립니다 — 모바일 퀵 뷰(js/quickview.js)가 이때 처음 금액을 그립니다. */
   try{ document.dispatchEvent(new Event('repair:ready')); }catch(e){}
+
+  /* v22114 — 02 화면 첫 진입부터 최근 7일 변경 배지가 보이게 변동 내역을 미리 한 번 받아 둡니다 */
+  if(chgState === 'idle') chgLoad();
   }
 
   /* ── v131 — 단가 기준일 · 최근 대조일 (data/price-meta.json) ──
