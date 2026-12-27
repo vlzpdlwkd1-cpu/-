@@ -3311,6 +3311,15 @@
   .rp-part.on em{background:var(--accent);border-color:var(--accent)}
   .rp-part.on em::after{content:"";position:absolute;left:3px;top:0.5px;width:4px;height:7px;border:solid #fff;border-width:0 1.6px 1.6px 0;transform:rotate(42deg)}
   .rp-part.on i{color:var(--accent)}
+  /* v22114 — 최근 7일 단가 변경 알약 배지 — 부품 카드 가격 옆에만 작게 (인상 빨강 · 인하 파랑) */
+  .rp-pr{display:inline-flex;align-items:center;gap:3px;min-width:0;max-width:100%;flex-wrap:nowrap}
+  .rp-chg{flex:none;display:inline-flex;align-items:center;height:14px;padding:0 4px;border-radius:999px;
+    font-size:8.5px;font-weight:900;letter-spacing:-.03em;line-height:1;white-space:nowrap;
+    font-variant-numeric:tabular-nums}
+  .rp-chg.up{background:#FEF2F2;color:#DC2626}
+  .rp-chg.down{background:#EFF6FF;color:#2563EB}
+  .rp-part u.rp-ul{display:flex;align-items:center;gap:3px;overflow:visible;max-width:100%}
+  .rp-part u.rp-ul .rp-ut{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .rp-total{position:sticky;bottom:0;z-index:6;flex:none;display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;border-radius:12px;padding:8px 10px 9px;
     background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(230,240,253,.96));border:1px solid var(--accent-line);box-shadow:0 10px 24px -22px rgba(16,42,90,.8)}
   .rp-sum{grid-column:1/-1;font-size:10px;font-weight:700;color:var(--ink-dim);line-height:1.35;max-height:2.7em;overflow:hidden}
@@ -11511,6 +11520,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-F776N",
       "name": "갤럭시 Z 플립8",
       "part": "옥타 단품수리",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 264000,
@@ -11520,6 +11530,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-T736N",
       "name": "갤럭시 탭 S7 FE 5G",
       "part": "신규 모델 편입",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 222000,
@@ -11529,6 +11540,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X210",
       "name": "갤럭시 탭 A9+ Wi-Fi",
       "part": "신규 모델 편입",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 153000,
@@ -11538,6 +11550,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X205N",
       "name": "갤럭시 탭 A8 LTE",
       "part": "신규 모델 편입",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 139500,
@@ -11547,6 +11560,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-A155N",
       "name": "갤럭시 A15 LTE",
       "part": "배터리",
+      "date": "2026-12-07",
       "type": "up",
       "before": 59000,
       "after": 61500,
@@ -11556,6 +11570,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-N986N",
       "name": "갤럭시 노트20 Ultra",
       "part": "배터리",
+      "date": "2026-12-07",
       "type": "up",
       "before": 76500,
       "after": 79500,
@@ -11565,6 +11580,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X936N",
       "name": "갤럭시 탭 S11 Ultra 5G",
       "part": "메인보드 256GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 1091000,
@@ -11575,6 +11591,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X936N",
       "name": "갤럭시 탭 S11 Ultra 5G",
       "part": "메인보드 512GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 750000,
@@ -11585,6 +11602,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X930",
       "name": "갤럭시 탭 S11 Ultra Wi-Fi",
       "part": "메인보드 256GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 660000,
@@ -11595,6 +11613,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X930",
       "name": "갤럭시 탭 S11 Ultra Wi-Fi",
       "part": "메인보드 512GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 690000,
@@ -11605,6 +11624,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X736N",
       "name": "갤럭시 탭 S11 5G",
       "part": "메인보드 256GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 787000,
@@ -11615,6 +11635,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X736N",
       "name": "갤럭시 탭 S11 5G",
       "part": "메인보드 512GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 770000,
@@ -11625,6 +11646,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X730",
       "name": "갤럭시 탭 S11 Wi-Fi",
       "part": "메인보드 256GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 933000,
@@ -11635,6 +11657,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X730",
       "name": "갤럭시 탭 S11 Wi-Fi",
       "part": "메인보드 512GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 690000,
@@ -11645,6 +11668,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X406N",
       "name": "갤럭시 탭 S10 Lite 5G",
       "part": "메인보드 256GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 497000,
@@ -11655,6 +11679,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X400",
       "name": "갤럭시 탭 S10 Lite Wi-Fi",
       "part": "메인보드 256GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 221000,
@@ -11665,6 +11690,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X910N",
       "name": "갤럭시 탭 S9 Ultra Wi-Fi",
       "part": "메인보드 256GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 594000,
@@ -11675,6 +11701,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X910N",
       "name": "갤럭시 탭 S9 Ultra Wi-Fi",
       "part": "메인보드 512GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 633000,
@@ -11685,6 +11712,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X810N",
       "name": "갤럭시 탭 S9+ Wi-Fi",
       "part": "메인보드 512GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 632000,
@@ -11695,6 +11723,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X710N",
       "name": "갤럭시 탭 S9 Wi-Fi",
       "part": "메인보드 256GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 712000,
@@ -11705,6 +11734,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X900N",
       "name": "갤럭시 탭 S8 Ultra Wi-Fi",
       "part": "메인보드 256GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 507000,
@@ -11715,6 +11745,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X900N",
       "name": "갤럭시 탭 S8 Ultra Wi-Fi",
       "part": "메인보드 512GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 585000,
@@ -11725,6 +11756,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X800N",
       "name": "갤럭시 탭 S8+ Wi-Fi",
       "part": "메인보드 256GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 472000,
@@ -11735,6 +11767,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X700N",
       "name": "갤럭시 탭 S8 Wi-Fi",
       "part": "메인보드 256GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 514000,
@@ -11745,6 +11778,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-T976N",
       "name": "갤럭시 탭 S7+ 5G",
       "part": "메인보드 512GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 640000,
@@ -11755,6 +11789,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-T970N",
       "name": "갤럭시 탭 S7+ Wi-Fi",
       "part": "메인보드 256GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 372000,
@@ -11765,6 +11800,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-T970N",
       "name": "갤럭시 탭 S7+ Wi-Fi",
       "part": "메인보드 512GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 434000,
@@ -11775,6 +11811,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-T870N",
       "name": "갤럭시 탭 S7 Wi-Fi",
       "part": "메인보드 256GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 389000,
@@ -11785,6 +11822,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-T870N",
       "name": "갤럭시 탭 S7 Wi-Fi",
       "part": "메인보드 512GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 452000,
@@ -11795,6 +11833,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-T733N",
       "name": "갤럭시 탭 S7 FE Wi-Fi",
       "part": "메인보드 64GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 358000,
@@ -11805,6 +11844,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-T865N",
       "name": "갤럭시 탭 S6 LTE",
       "part": "메인보드 256GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 390000,
@@ -11815,6 +11855,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-T860N",
       "name": "갤럭시 탭 S6 Wi-Fi",
       "part": "메인보드 256GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 355000,
@@ -11825,6 +11866,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-P615N",
       "name": "갤럭시 탭 S6 Lite LTE",
       "part": "메인보드 64GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 150000,
@@ -11835,6 +11877,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-T725N",
       "name": "갤럭시 탭 S5e LTE",
       "part": "메인보드 64GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 193000,
@@ -11845,6 +11888,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-T720N",
       "name": "갤럭시 탭 S5e Wi-Fi",
       "part": "메인보드 64GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 197000,
@@ -11855,6 +11899,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-T835N",
       "name": "갤럭시 탭 S4 LTE",
       "part": "메인보드 64GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 386000,
@@ -11865,6 +11910,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X200N",
       "name": "갤럭시 탭 A8 Wi-Fi",
       "part": "메인보드 64GB",
+      "date": "2026-12-07",
       "type": "new",
       "before": null,
       "after": 308000,
@@ -11875,6 +11921,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-F731N",
       "name": "갤럭시 Z 플립5",
       "part": "배터리",
+      "date": "2026-12-07",
       "type": "up",
       "before": 118500,
       "after": 120500,
@@ -11885,6 +11932,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-F761N",
       "name": "갤럭시 Z 플립7 FE",
       "part": "후면커버",
+      "date": "2026-12-08",
       "type": "down",
       "before": 31500,
       "after": 17000,
@@ -11895,6 +11943,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-S921N",
       "name": "갤럭시 S24",
       "part": "배터리",
+      "date": "2026-12-08",
       "type": "up",
       "before": 76000,
       "after": 78000,
@@ -11905,6 +11954,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-S931N",
       "name": "갤럭시 S25",
       "part": "배터리",
+      "date": "2026-12-08",
       "type": "up",
       "before": 76000,
       "after": 78000,
@@ -11915,6 +11965,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-F731N",
       "name": "갤럭시 Z 플립5",
       "part": "옥타 단품수리",
+      "date": "2026-12-09",
       "type": "up",
       "before": 259000,
       "after": 261000,
@@ -11925,6 +11976,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-F731N",
       "name": "갤럭시 Z 플립5",
       "part": "리퍼 단품",
+      "date": "2026-12-09",
       "type": "new",
       "before": null,
       "after": 203000,
@@ -11935,6 +11987,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-F741N",
       "name": "갤럭시 Z 플립6",
       "part": "옥타 단품수리",
+      "date": "2026-12-09",
       "type": "up",
       "before": 259000,
       "after": 261000,
@@ -11945,6 +11998,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-F741N",
       "name": "갤럭시 Z 플립6",
       "part": "리퍼 단품",
+      "date": "2026-12-09",
       "type": "up",
       "before": 201000,
       "after": 203000,
@@ -11955,6 +12009,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-F766N",
       "name": "갤럭시 Z 플립7",
       "part": "옥타 단품수리",
+      "date": "2026-12-09",
       "type": "up",
       "before": 264000,
       "after": 265000,
@@ -11965,6 +12020,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-F766N",
       "name": "갤럭시 Z 플립7",
       "part": "리퍼 단품",
+      "date": "2026-12-09",
       "type": "new",
       "before": null,
       "after": 207000,
@@ -11975,6 +12031,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-F946N",
       "name": "갤럭시 Z 폴드5",
       "part": "리퍼 단품",
+      "date": "2026-12-09",
       "type": "up",
       "before": 408000,
       "after": 412000,
@@ -11985,6 +12042,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-F956N",
       "name": "갤럭시 Z 폴드6",
       "part": "옥타 단품수리",
+      "date": "2026-12-09",
       "type": "up",
       "before": 566000,
       "after": 571000,
@@ -11995,6 +12053,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-F956N",
       "name": "갤럭시 Z 폴드6",
       "part": "리퍼 단품",
+      "date": "2026-12-09",
       "type": "up",
       "before": 422000,
       "after": 427000,
@@ -12005,6 +12064,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-F966N",
       "name": "갤럭시 Z 폴드7",
       "part": "옥타 단품수리",
+      "date": "2026-12-09",
       "type": "up",
       "before": 622000,
       "after": 624000,
@@ -12015,6 +12075,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-F966N",
       "name": "갤럭시 Z 폴드7",
       "part": "리퍼 단품",
+      "date": "2026-12-09",
       "type": "up",
       "before": 463000,
       "after": 465000,
@@ -12025,6 +12086,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-F731N",
       "name": "갤럭시 Z 플립5",
       "part": "DECO",
+      "date": "2026-12-09",
       "type": "new",
       "before": null,
       "after": 35500,
@@ -12035,6 +12097,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-F741N",
       "name": "갤럭시 Z 플립6",
       "part": "DECO",
+      "date": "2026-12-09",
       "type": "new",
       "before": null,
       "after": 35500,
@@ -12045,6 +12108,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-F766N",
       "name": "갤럭시 Z 플립7",
       "part": "DECO",
+      "date": "2026-12-09",
       "type": "new",
       "before": null,
       "after": 39500,
@@ -12055,6 +12119,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-F946N",
       "name": "갤럭시 Z 폴드5",
       "part": "DECO",
+      "date": "2026-12-09",
       "type": "new",
       "before": null,
       "after": 43500,
@@ -12065,6 +12130,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-F956N",
       "name": "갤럭시 Z 폴드6",
       "part": "DECO",
+      "date": "2026-12-09",
       "type": "new",
       "before": null,
       "after": 43500,
@@ -12075,6 +12141,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-F966N",
       "name": "갤럭시 Z 폴드7",
       "part": "DECO",
+      "date": "2026-12-09",
       "type": "new",
       "before": null,
       "after": 48500,
@@ -12085,6 +12152,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-A156L",
       "name": "갤럭시 A15 5G",
       "part": "신규 모델 편입",
+      "date": "2026-12-09",
       "type": "new",
       "before": null,
       "after": 90500,
@@ -12095,6 +12163,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-A165N",
       "name": "갤럭시 A16 LTE",
       "part": "전면 액정 반납가",
+      "date": "2026-12-09",
       "type": "down",
       "before": 121500,
       "after": 82000,
@@ -12105,6 +12174,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-A165N",
       "name": "갤럭시 A16 LTE",
       "part": "전면 액정 미반납가",
+      "date": "2026-12-09",
       "type": "up",
       "before": 121500,
       "after": 135000,
@@ -12115,6 +12185,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-A546S",
       "name": "갤럭시 퀀텀4",
       "part": "배터리",
+      "date": "2026-12-09",
       "type": "up",
       "before": 76000,
       "after": 79000,
@@ -12125,6 +12196,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-M446K",
       "name": "갤럭시 점프3",
       "part": "신규 모델 편입",
+      "date": "2026-12-09",
       "type": "new",
       "before": null,
       "after": 118500,
@@ -12135,6 +12207,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-M236L",
       "name": "갤럭시 버디2",
       "part": "신규 모델 편입",
+      "date": "2026-12-09",
       "type": "new",
       "before": null,
       "after": 103500,
@@ -12145,6 +12218,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-M205N",
       "name": "갤럭시 M20",
       "part": "신규 모델 편입",
+      "date": "2026-12-09",
       "type": "new",
       "before": null,
       "after": 98000,
@@ -12155,6 +12229,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-M176S",
       "name": "갤럭시 와이드9",
       "part": "신규 모델 편입",
+      "date": "2026-12-09",
       "type": "new",
       "before": null,
       "after": 96500,
@@ -12165,6 +12240,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-M156S",
       "name": "갤럭시 와이드7",
       "part": "신규 모델 편입",
+      "date": "2026-12-09",
       "type": "new",
       "before": null,
       "after": 98500,
@@ -12175,6 +12251,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-M127N",
       "name": "갤럭시 M12",
       "part": "신규 모델 편입",
+      "date": "2026-12-09",
       "type": "new",
       "before": null,
       "after": 121500,
@@ -12185,6 +12262,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-F968N",
       "name": "갤럭시 Z 트라이폴드",
       "part": "신규 모델 편입",
+      "date": "2026-12-14",
       "type": "new",
       "before": null,
       "after": 1738500,
@@ -12195,6 +12273,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-S901N",
       "name": "갤럭시 S22",
       "part": "배터리",
+      "date": "2026-12-16",
       "type": "up",
       "before": 71500,
       "after": 74500,
@@ -12205,6 +12284,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X806N",
       "name": "갤럭시 탭 S8+ 5G",
       "part": "신규 모델 편입",
+      "date": "2026-12-16",
       "type": "new",
       "before": null,
       "after": 387000,
@@ -12215,6 +12295,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-X808N",
       "name": "갤럭시 탭 S8+ (X808N)",
       "part": "신규 모델 편입",
+      "date": "2026-12-16",
       "type": "new",
       "before": null,
       "after": 387000,
@@ -12225,6 +12306,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-S921N",
       "name": "갤럭시 S24",
       "part": "전면 액정 반납가",
+      "date": "2026-12-19",
       "type": "up",
       "before": 200000,
       "after": 202000,
@@ -12235,6 +12317,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-A165N",
       "name": "갤럭시 A16 LTE",
       "part": "전면 액정 반납가",
+      "date": "2026-12-19",
       "type": "up",
       "before": 82000,
       "after": 82500,
@@ -12245,6 +12328,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-A566S",
       "name": "갤럭시 퀀텀6",
       "part": "메인보드 128GB",
+      "date": "2026-12-21",
       "type": "up",
       "before": 379000,
       "after": 428000,
@@ -12255,6 +12339,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-A556S",
       "name": "갤럭시 퀀텀5",
       "part": "메인보드 128GB",
+      "date": "2026-12-21",
       "type": "up",
       "before": 398000,
       "after": 411000,
@@ -12265,6 +12350,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-M536S",
       "name": "갤럭시 퀀텀3",
       "part": "메인보드 128GB",
+      "date": "2026-12-21",
       "type": "up",
       "before": 223000,
       "after": 253000,
@@ -12275,6 +12361,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-A376N",
       "name": "갤럭시 A37 5G",
       "part": "신규 모델 편입",
+      "date": "2026-12-23",
       "type": "new",
       "before": null,
       "after": 132500,
@@ -12285,6 +12372,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-S918N",
       "name": "갤럭시 S23 Ultra",
       "part": "배터리",
+      "date": "2026-12-23",
       "type": "up",
       "before": 79000,
       "after": 81000,
@@ -12295,6 +12383,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-T870N",
       "name": "갤럭시 탭 S7 Wi-Fi",
       "part": "전면 액정 반납가",
+      "date": "2026-12-24",
       "type": "down",
       "before": 214500,
       "after": 212000,
@@ -12305,6 +12394,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-S916N",
       "name": "갤럭시 S23+",
       "part": "배터리",
+      "date": "2026-12-24",
       "type": "up",
       "before": 76000,
       "after": 78000,
@@ -12315,6 +12405,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-S928N",
       "name": "갤럭시 S24 Ultra",
       "part": "배터리",
+      "date": "2026-12-24",
       "type": "down",
       "before": 76000,
       "after": 69000,
@@ -12325,6 +12416,7 @@ window.__SB_DATA__ = {"repair-prices":[
       "model": "SM-G998N",
       "name": "갤럭시 S21 Ultra",
       "part": "배터리",
+      "date": "2026-12-26",
       "type": "up",
       "before": 79000,
       "after": 82000,
@@ -12482,7 +12574,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v22113';
+  var VER = 'v22114';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -16751,7 +16843,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v22113</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v22114</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -16974,7 +17066,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v22113';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v22114';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -16985,12 +17077,12 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.2.113 · 이번 버전에 담긴 것 ──
+  /* ── v2.2.114 · 이번 버전에 담긴 것 ──
      판을 올릴 때 이 목록만 새 버전 내용으로 갈아 끼우면 됩니다(카드의 버전 배지는 자동. */
   var NEW_IN = [
-    '🎆 <b>홈</b> 맨 위 캡슐 문구를 연말 버전으로 바꿨습니다 — <b>홈(이번 주가 올해 마지막 주!! 연말 마무리 잘 하세요🎆)</b>',
-    '🔴 <b>마지막 주</b>만 빨간 굵은 글씨(#D92D20)로 강조했습니다 · v2.2.112의 <b>퀵 뷰 [🧾 원불 출력]</b> · v2.2.111의 갤럭시 S21 Ultra(SM-G998N) 배터리 82,000원 · 100원 절사(v2.2.110) 계산은 그대로입니다',
-    '🏷️ 웹 v2.2.113(v22113) · 런처 v139 · 서버 v18 그대로 — 단가표 128종 · 100% 로컬 동작 · 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
+    '🏷️ <b>02 예상수리비</b> 부품 카드 <b>가격 옆에</b> 최근 7일 안에 바뀐 값이면 작은 알약 배지가 붙습니다 — 인상 <b>▲+3,000</b>(빨강) · 인하 <b>▼-7,000</b>(파랑)',
+    '🖱️ 배지에 마우스를 올리면 <b>12.26 변경: 79,000원 → 82,000원 (7일간 표시)</b> 처럼 언제·얼마가 바뀌었는지 1줄로 보여 줍니다 · <b>7일이 지나면 저절로 사라집니다</b> · v2.2.113(v22113)의 홈 연말 문구(마지막 주 #D92D20 · 연말 마무리 잘 하세요🎆) · v2.2.112의 퀵 뷰 [🧾 원불 출력] · v2.2.111의 SM-G998N 배터리 82,000원 · 100원 절사(v2.2.110) 계산은 그대로입니다',
+    '🏷️ 웹 v2.2.114(v22114) · 런처 v139 · 서버 v18 그대로 — 단가표 128종 · 100% 로컬 동작 · 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
   ];
 
   (function fillNew(){
@@ -33163,7 +33255,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v22113';
+  var PING_VER = 'v22114';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -33996,6 +34088,7 @@ window.VisitPing = (function(){
     [].forEach.call(elSer.children, function(b){ b.classList.toggle('on', b.dataset.ser===selSeries); });
     renderPins();
     renderSpec();
+    curBadges = badgeMap(model);   /* v22114 — 최근 7일(오늘 KST 기준) 변경만 부품 가격 옆 배지로 */
 
     /* 용량 칩 */
     var caps = model ? capsOf(model) : [];
@@ -34011,13 +34104,13 @@ window.VisitPing = (function(){
     var m = model, html = '';
     /* 메인 액정 (반납가 / 미반납가 함께 표기) */
     if(m.d && (m.d[0] || m.d[1])){
-      html += part('main','전면(메인) 액정', doReturn ? (m.d[0]||m.d[1]) : (m.d[1]||m.d[0]), retLines(m.d));
+      html += part('main','전면(메인) 액정', doReturn ? (m.d[0]||m.d[1]) : (m.d[1]||m.d[0]), retLines(m.d, 'main'));
     }
     /* 액정 반납 체크 항목 — 메인·서브 액정 금액을 함께 반납가/미반납가로 전환 */
     /* v152 — 액정을 하나도 안 골랐으면 '액정 반납'도 함께 빠집니다(전면 액정을 끄면 자동 해제) */
     if((hasPair(m.d) || hasPair(m.sub)) && (picked.main || picked.sub)) html += retCard();
     /* 서브 액정 */
-    if(m.sub && (m.sub[0] || m.sub[1])) html += part('sub','서브(커버) 액정', doReturn ? (m.sub[0]||m.sub[1]) : (m.sub[1]||m.sub[0]), retLines(m.sub));
+    if(m.sub && (m.sub[0] || m.sub[1])) html += part('sub','서브(커버) 액정', doReturn ? (m.sub[0]||m.sub[1]) : (m.sub[1]||m.sub[0]), retLines(m.sub, 'sub'));
     else if(m.subSingle) html += part('sub','서브(커버) 액정', m.subSingle, '');
     /* DECO — 폴드·플립 6종에만 값이 있어 그 기종에만 한 칸 나옵니다 (v205) */
     if(m.deco) html += part('deco','DECO', m.deco, '');
@@ -34055,19 +34148,42 @@ window.VisitPing = (function(){
      · 금액이 있는 부품 카드에만 붙습니다 — '액정 반납' 토글(retCard)에는 붙이지 않습니다.
      · 깃발을 누르면 elParts 클릭 처리에서 [data-flag] 를 먼저 보고 stopPropagation() 하므로
        카드 체크(상위 .rp-part)는 같이 눌리지 않습니다. */
+  /* v22114 — 부품 카드 가격 옆 '최근 7일 단가 변경' 알약 배지 (render() 가 만든 curBadges 사용)
+     · 인상 ▲+3,000(#FEF2F2 · #DC2626) / 인하 ▼-7,000(#EFF6FF · #2563EB)
+     · 7일이 지나면 chgFresh() 에서 빠져 저절로 사라집니다. title 로 변경 전→후를 1줄 안내.
+     · 반납가/미반납가 두 줄이 있는 액정은 그 줄 옆(retLines)에, 단일가일 때만 가격 옆에 붙입니다. */
   function part(key,label,price,note){
     var on = !!picked[key];
+    var badge = '';
+    if(key === 'main' || key === 'sub'){
+      var pr = key === 'main' ? (model && model.d) : ((model && model.sub && (model.sub[0] || model.sub[1])) ? model.sub : null);
+      if(!hasPair(pr)){
+        var one = curBadges[key + '|'] || curBadges[key + '|ret'] || curBadges[key + '|nore'];
+        if(one) badge = chgPill(one);
+      }
+    } else if(key === 'mb'){
+      badge = badgePill('mb|' + (capKey || ''));
+    } else {
+      badge = badgePill(key + '|');
+    }
     return '<div class="rp-part'+(on?' on':'')+'" role="button" tabindex="0" aria-pressed="'+(on?'true':'false')+'" data-part="'+key+'">'+
-      '<span class="rp-pc"><em></em><b>'+label+'</b><i>'+won(price)+'원</i>'+(note||'')+'</span>'+
+      '<span class="rp-pc"><em></em><b>'+label+'</b>'+
+      '<span class="rp-pr"><i>'+won(price)+'원</i>'+badge+'</span>'+(note||'')+'</span>'+
       '<button class="rp-flag" type="button" data-flag="'+key+'" aria-label="'+label+' 단가 제보" title="단가가 다르면 알려 주세요">🚩 제보</button>'+
     '</div>';
   }
+  function badgePill(id){ var c = curBadges[id]; return c ? chgPill(c) : ''; }
 
-  /* 전면/서브 액정 카드 아래 반납가 · 미반납가 두 줄 (현재 적용되는 쪽을 진하게) */
-  function retLines(p){
+  /* 전면/서브 액정 카드 아래 반납가 · 미반납가 두 줄 (현재 적용되는 쪽을 진하게 · v22114 줄마다 변경 배지) */
+  function retLines(p, key){
     if(!hasPair(p)) return '';
-    return '<u class="'+(doReturn?'hl':'')+'">반납 '+won(p[0])+'</u>'+
-           '<u class="'+(doReturn?'':'hl')+'">미반납 '+won(p[1])+'</u>';
+    key = key || 'main';
+    return retLine('반납', won(p[0]), doReturn, curBadges[key + '|ret']) +
+           retLine('미반납', won(p[1]), !doReturn, curBadges[key + '|nore']);
+  }
+  function retLine(tag, amt, hl, c){
+    if(c) return '<u class="rp-ul'+(hl?' hl':'')+'"><span class="rp-ut">'+tag+' '+amt+'</span>'+chgPill(c)+'</u>';
+    return '<u class="'+(hl?'hl':'')+'">'+tag+' '+amt+'</u>';
   }
 
   function retCard(){
@@ -35192,6 +35308,80 @@ window.VisitPing = (function(){
     if(!isFinite(d)) d = (Number(c && c.after) || 0) - (Number(c && c.before) || 0);
     return d || 0;
   }
+
+  /* ── v22114 — 최근 7일 단가 변경 알약 배지 ─────────────────────────────
+     · data/price-changes.json 각 항목의 date(YYYY-MM-DD · 한국 날짜)를 기준으로
+       0 <= 오늘(KST) − date < 7 인 변경만 부품 카드 가격 옆에 붙입니다.
+     · 인상 ▲+3,000 / 인하 ▼-7,000 — 7일이 지나면 age 가 7 이상이 되어 자동으로 사라집니다.
+     · 같은 모델·부품에 여러 건이면 가장 최근(date) 1건만. type 'new'(신규 편입)는 배지 없음. */
+  var curBadges = {};
+  var KST_SHIFT = 9 * 60 * 60 * 1000;
+  function kstToday(){
+    try{ return new Date(Date.now() + KST_SHIFT).toISOString().slice(0, 10); }catch(e){ return ''; }
+  }
+  function ymdNum(s){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if(!m) return NaN;
+    return Math.floor(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) / 86400000);
+  }
+  function chgAge(dateStr){
+    var d = ymdNum(dateStr);
+    return isFinite(d) ? (ymdNum(kstToday()) - d) : NaN;
+  }
+  function chgFresh(c){
+    if(!c) return false;
+    var t = String(c.type || '').toLowerCase();
+    if(t !== 'up' && t !== 'down') return false;
+    var age = chgAge(c.date);
+    return isFinite(age) && age >= 0 && age < 7;
+  }
+  function chgTarget(c){
+    var p = String((c && c.part) || '').trim();
+    if(!p) return null;
+    if(p === '배터리') return { key:'bat', slot:'' };
+    if(p === '후면커버') return { key:'back', slot:'' };
+    if(p === 'DECO') return { key:'deco', slot:'' };
+    if(p === '옥타 단품수리') return { key:'octa', slot:'' };
+    if(p === '전면 액정 반납가' || p === '전면(메인) 액정 반납가') return { key:'main', slot:'ret' };
+    if(p === '전면 액정 미반납가' || p === '전면(메인) 액정 미반납가') return { key:'main', slot:'nore' };
+    if(p === '전면 액정' || p === '전면(메인) 액정') return { key:'main', slot:'' };
+    if(p === '서브 액정 반납가' || p === '서브(커버) 액정 반납가') return { key:'sub', slot:'ret' };
+    if(p === '서브 액정 미반납가' || p === '서브(커버) 액정 미반납가') return { key:'sub', slot:'nore' };
+    if(p === '서브 액정' || p === '서브(커버) 액정') return { key:'sub', slot:'' };
+    var mm = /^메인보드\s*(.*)$/.exec(p);
+    if(mm) return { key:'mb', slot:'', cap:(mm[1] || '').trim() };
+    return null;
+  }
+  /* 지금 고른 모델의 '부품 → 가장 최근 변경 1건' 표. 7일 지난 건 여기서 탈락합니다. */
+  function badgeMap(m){
+    var out = {}, i, c, tg, id, prev;
+    if(!m || !chgAll.length) return out;
+    for(i = 0; i < chgAll.length; i++){
+      c = chgAll[i];
+      if(!c || c.model !== m.model) continue;
+      tg = chgTarget(c);
+      if(!tg) continue;
+      if(tg.key === 'mb'){
+        var cap = tg.cap || capKey || '';
+        if(capKey && cap && cap !== capKey) continue;
+        tg.cap = cap;
+      }
+      id = tg.key + '|' + (tg.cap || tg.slot || '');
+      prev = out[id];
+      if(prev && !(ymdNum(c.date) >= ymdNum(prev.date))) continue;   /* 더 새로운 기록이면 바꿔 끼움(같은 날이면 뒤 항목) */
+      out[id] = c;
+    }
+    Object.keys(out).forEach(function(k){ if(!chgFresh(out[k])) delete out[k]; });
+    return out;
+  }
+  function chgPill(c){
+    var d = chgGap(c);
+    if(!d) return '';
+    var up = d > 0;
+    var title = mdDate(c.date) + ' 변경: ' + won(Number(c.before)) + '원 → ' + won(Number(c.after)) + '원 (7일간 표시)';
+    return '<span class="rp-chg ' + (up ? 'up' : 'down') + '" title="' + tx(title) + '">' +
+      (up ? '▲+' : '▼-') + won(Math.abs(d)) + '</span>';
+  }
   function chgCounts(){
     var n = { all: chgAll.length, up: 0, down: 0, 'new': 0 };
     chgAll.forEach(function(c){ n[chgKind(c)] += 1; });
@@ -35270,6 +35460,7 @@ window.VisitPing = (function(){
   }
   function chgLoad(){
     if(!(window.SB && SB.get)){ chgState = 'error'; chgRender(); return; }
+    if(chgState === 'loading' || chgState === 'ok') return;
     chgState = 'loading'; chgRender();
     SB.get('price-changes').then(function(d){
       chgMeta = (d && typeof d === 'object') ? d : {};
@@ -35277,6 +35468,7 @@ window.VisitPing = (function(){
       chgAll = raw.filter(function(c){ return c && (c.model || c.name); });
       chgState = 'ok';
       chgRender();
+      if(model) render();   /* v22114 — 최근 7일 변경 배지를 부품 카드에 다시 그립니다 */
     }).catch(function(){ chgState = 'error'; chgRender(); });
   }
   function rpToastMsg(msg){
@@ -35541,6 +35733,9 @@ window.VisitPing = (function(){
 
   /* 단가표가 준비됐다고 알립니다 — 모바일 퀵 뷰(js/quickview.js)가 이때 처음 금액을 그립니다. */
   try{ document.dispatchEvent(new Event('repair:ready')); }catch(e){}
+
+  /* v22114 — 02 화면 첫 진입부터 최근 7일 변경 배지가 보이게 변동 내역을 미리 한 번 받아 둡니다 */
+  if(chgState === 'idle') chgLoad();
   }
 
   /* ── v131 — 단가 기준일 · 최근 대조일 (data/price-meta.json) ──
