@@ -136,6 +136,7 @@
   var elTotal = document.getElementById('rpTotal');
   var elSpec = document.getElementById('rpSpec');
   var elCombo = document.getElementById('rpCombo');
+  var elPipe = document.getElementById('rpPipe');   /* v2.3.0 — 연계성 파이프라인 한 줄 */
   var elToast = document.getElementById('rpToast');
 
   /* ══════════ v2213 · 모델 핵심 스펙 띠 (data/model-specs.json) ══════════
@@ -596,6 +597,23 @@
       }
     }
     elSum.textContent = model ? (names.length ? model.name+' · '+names.join(' + ') : '부품을 체크하면 합계가 바로 나옵니다') : '계열을 고르고 모델을 선택하세요';
+    /* v2.3.0 — 연계성 파이프라인 한 줄: ● N건 선택 ─ 부품 ─ 공임 ─ KIT ─ 합계.
+       표시용으로만 계산합니다(위 합계·cut·kit·base 금액은 1원도 바꾸지 않음).
+       부품 + 공임 − KIT = 합계 가 그대로 맞아떨어지게 앞의 부품 값을 역산합니다. */
+    if(elPipe){
+      var pCnt = names.length;
+      var pLab = (cut > 0 && cd.appliedLabor > 0) ? cd.appliedLabor : 0;
+      var pCutOnly = (cut > 0 && !pLab) ? cut : 0;
+      var pPart = pLab ? (base - pLab + kit) : total;   /* pLab: (부품=base−공임+KIT) + 공임 − KIT = base · 그밖: total − 공임(−cut) − KIT = base */
+      var ph = '<span class="pn first' + (pCnt ? '' : ' dim') + '"><i class="pdot"></i>' + pCnt + '건 선택</span>';
+      ph += '<span class="plink' + (pCnt ? ' on' : '') + '"></span><span class="pn' + (pCnt ? '' : ' dim') + '">부품 ' + won(pPart) + '</span>';
+      if(pLab) ph += '<span class="plink on"></span><span class="pn">공임 +' + won(pLab) + '</span>';
+      else if(pCutOnly) ph += '<span class="plink on"></span><span class="pn">공임 −' + won(pCutOnly) + '</span>';
+      if(kit > 0) ph += '<span class="plink on"></span><span class="pn">KIT −' + won(kit) + '</span>';
+      ph += '<span class="plink' + (pCnt ? ' on' : '') + '"></span><span class="pn last">합계 ' + won(base) + '</span>';
+      elPipe.innerHTML = ph;
+      elPipe.hidden = false;
+    }
   }
 
   /* 이벤트 */
