@@ -79,13 +79,13 @@
     if(pins.length !== before) savePins();
     if(!pins.length){ elPins.hidden = true; elPins.innerHTML = ''; syncPinBtn(); return; }
     elPins.hidden = false;
-    elPins.innerHTML = '<span class="rp-pins-l" title="자주 보는 기종">📌</span>' + pins.map(function(code){
+    elPins.innerHTML = '<span class="rp-pins-l" title="자주 보는 기종">' + IC('pin', 'xs') + ' 자주 보는 기종</span>' + pins.map(function(code){
       var m = modelByCode(code);
       if(!m) return '';
       var on = !!(model && model.model === code);
       return '<span class="rp-pch' + (on ? ' on' : '') + '">' +
         '<button class="rp-pgo" type="button" data-pin="' + chgEsc(code) + '" title="' + chgEsc(m.name + ' (' + code + ')') + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + chgEsc(pinName(m)) + '</button>' +
-        '<button class="rp-px" type="button" data-unpin="' + chgEsc(code) + '" title="고정 해제" aria-label="' + chgEsc(m.name) + ' 고정 해제">✕</button>' +
+        '<button class="rp-px" type="button" data-unpin="' + chgEsc(code) + '" title="고정 해제" aria-label="' + chgEsc(m.name) + ' 고정 해제">' + IC('x', 'xs') + '</button>' +
       '</span>';
     }).join('');
     syncPinBtn();
@@ -95,7 +95,9 @@
     var on = !!(model && pins.indexOf(model.model) >= 0);
     elPin.classList.toggle('on', on);
     elPin.setAttribute('aria-pressed', on ? 'true' : 'false');
-    elPin.textContent = on ? '📌 고정됨' : '📌 고정';
+    var pinTx = elPin.querySelector('.rp-pin-tx');
+    var pinNameTx = on ? '고정됨' : '고정';
+    if(pinTx) pinTx.textContent = pinNameTx; else elPin.textContent = pinNameTx;
     elPin.title = on ? '누르면 이 기종의 고정을 풉니다' : '지금 고른 기종을 자주 보는 기종에 고정합니다';
   }
   function togglePin(){
@@ -138,6 +140,11 @@
   var elCombo = document.getElementById('rpCombo');
   var elPipe = document.getElementById('rpPipe');   /* v2.3.0 — 연계성 파이프라인 한 줄 */
   var elToast = document.getElementById('rpToast');
+  /* v2.4.0 — 이모지 대신 공통 선형 SVG 아이콘(js/icons.js 의 window.__IC) */
+  function IC(name, cls){
+    if(window.__IC) return window.__IC(name, cls);
+    return '<svg class="ic' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+  }
 
   /* ══════════ v2213 · 모델 핵심 스펙 띠 (data/model-specs.json) ══════════
      · 모델을 고르면 모델 줄 바로 아래에 한 줄로 붙습니다(시안 2).
@@ -322,8 +329,11 @@
     }
     return '<div class="rp-part'+(on?' on':'')+'" role="button" tabindex="0" aria-pressed="'+(on?'true':'false')+'" data-part="'+key+'">'+
       '<span class="rp-pc"><em></em><b>'+label+'</b>'+
-      '<span class="rp-pr"><i>'+won(price)+'원</i>'+badge+'</span>'+(note||'')+'</span>'+
-      '<button class="rp-flag" type="button" data-flag="'+key+'" aria-label="'+label+' 단가 제보" title="단가가 다르면 알려 주세요">🚩 제보</button>'+
+      /* v2.4.0 — 제보 깃발은 가격 왼쪽(같은 줄)에 선형 SVG 로 */
+      '<button class="rp-flag" type="button" data-flag="'+key+'" aria-label="'+label+' 단가 제보" title="단가가 다르면 알려 주세요">'+IC('flag','xs')+'제보</button>'+
+      '<span class="rp-pr"><i>'+won(price)+'<span class="rp-won">원</span></i>'+badge+'</span>'+
+      /* v2.4.0 — 반납/미납 · 공임 내역(u)은 이름 아래 둘째 줄에 한 묶음으로 */
+      (note ? '<span class="rp-us">' + note + '</span>' : '')+'</span>'+
     '</div>';
   }
   function badgePill(id){ var c = curBadges[id]; return c ? chgPill(c) : ''; }
@@ -582,9 +592,10 @@
     if(elCombo){
       if(cut > 0 && cd.appliedLabor > 0){
         elCombo.hidden = false;
-        elCombo.innerHTML = '<span>부품 합계 '+won(base - cd.appliedLabor)+'원 + 통합 공임 <b>+'+won(cd.appliedLabor)+'원</b></span>' +
-          /* v2222 — 부품 합계는 KIT 를 뺀 금액이라 그 이유를 옆에 적습니다 */
-          (kit > 0 ? '<span class="rp-kit">· '+(cd.kitLabel||'KIT')+' <b>−'+won(kit)+'원</b> 제외</span>' : '');
+        elCombo.innerHTML = '<span>부품 합계 '+won(base - cd.appliedLabor + kit)+'원 + 통합 공임 <b>+'+won(cd.appliedLabor)+'원</b></span>' +
+          /* v2.4.0 — 부품 합계 = KIT 차감 전(파이프라인의 '부품'과 같은 값) · 옆에 KIT 차감을 그대로 적어
+             부품 합계 + 통합 공임 − KIT = 합계 가 한 눈에 맞아떨어집니다. */
+          (kit > 0 ? '<span class="rp-kit"> · '+(cd.kitLabel||'KIT')+' <b>−'+won(kit)+'원</b> 제외</span>' : '');
       } else if(cut > 0){
         elCombo.hidden = false;
         elCombo.innerHTML = '동시 교체 공임 통합 <b>-'+won(cut)+'원</b>';
@@ -606,11 +617,13 @@
       var pCutOnly = (cut > 0 && !pLab) ? cut : 0;
       var pPart = pLab ? (base - pLab + kit) : total;   /* pLab: (부품=base−공임+KIT) + 공임 − KIT = base · 그밖: total − 공임(−cut) − KIT = base */
       var ph = '<span class="pn first' + (pCnt ? '' : ' dim') + '"><i class="pdot"></i>' + pCnt + '건 선택</span>';
-      ph += '<span class="plink' + (pCnt ? ' on' : '') + '"></span><span class="pn' + (pCnt ? '' : ' dim') + '">부품 ' + won(pPart) + '</span>';
-      if(pLab) ph += '<span class="plink on"></span><span class="pn">공임 +' + won(pLab) + '</span>';
-      else if(pCutOnly) ph += '<span class="plink on"></span><span class="pn">공임 −' + won(pCutOnly) + '</span>';
-      if(kit > 0) ph += '<span class="plink on"></span><span class="pn">KIT −' + won(kit) + '</span>';
-      ph += '<span class="plink' + (pCnt ? ' on' : '') + '"></span><span class="pn last">합계 ' + won(base) + '</span>';
+      ph += '<span class="plink' + (pCnt ? ' on' : '') + '"></span><span class="pn' + (pCnt ? '' : ' dim') + '">부품 <b>' + won(pPart) + '</b></span>';
+      if(pLab) ph += '<span class="plink on"></span><span class="pn">공임 <b>+' + won(pLab) + '</b></span>';
+      else if(pCutOnly) ph += '<span class="plink on"></span><span class="pn">공임 <b>−' + won(pCutOnly) + '</b></span>';
+      /* v2.4.0 — 좁은 폰(≤430px)에서 두 줄로 나뉘는 지점(넓을 때는 display:none) */
+      ph += '<span class="pbrk" aria-hidden="true"></span>';
+      if(kit > 0) ph += '<span class="plink on"></span><span class="pn">KIT <b>−' + won(kit) + '</b></span>';
+      ph += '<span class="plink' + (pCnt ? ' on' : '') + '"></span><span class="pn last">합계 <b>' + won(base) + '</b></span>';
       elPipe.innerHTML = ph;
       elPipe.hidden = false;
     }
@@ -749,7 +762,7 @@
     var base = Math.max(0, total - cut - kit);
     /* v229 — 차감액(-)이 아니라 적용 통합 공임(+)으로 적습니다. 뒤의 합계(원가)와 이어져 읽힙니다. */
     if(cut > 0 && cd.appliedLabor > 0){
-      lines.push('· 동시 교체 통합 공임 +'+won(cd.appliedLabor)+'원 적용 (부품 '+won(base - cd.appliedLabor)+'원 + 공임 '+won(cd.appliedLabor)+'원)');
+      lines.push('· 동시 교체 통합 공임 +'+won(cd.appliedLabor)+'원 적용 (부품 '+won(base - cd.appliedLabor + kit)+'원 + 공임 '+won(cd.appliedLabor)+'원)');
     } else if(cut > 0) lines.push('· 동시 교체 공임 할인: -'+won(cut)+'원');
     /* v2222·v2224 — 동시 교체로 필요 없어진 KIT 값은 부품값에서 뺀 김입니다 */
     if(kit > 0) lines.push('· '+(cd.kitLabel||'KIT')+' -'+won(kit)+'원 제외 ('+(cd.kitNote||'동시 교체')+')');

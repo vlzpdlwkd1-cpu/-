@@ -392,11 +392,32 @@
     return out;
   }
 
+  /* v2.4.0 — 이모지 대신 공통 선형 SVG 아이콘(js/icons.js) */
+  function IC(name, cls){
+    if(window.__IC) return window.__IC(name, cls);
+    return '<svg class="ic' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+  }
+  /* v2.4.0 — 핵심 강조: 첫 문장의 핵심 구절에만 은은한 2px 밑줄(.em)을 긋습니다.
+     · 쉼표가 있는 긴 문장이면 마지막 쉼표 뒤 구절만(예: '사진과 연락처 같은 중요한 데이터는 … 백업해 주셔야 합니다.')
+     · 아니면 첫 문장 전체(예: '초기 불량 여부부터 꼼꼼하게 점검해 드렸습니다.')
+     문장 나누기는 첫 '. ' 까지 — 나머지 문장은 그대로 둡니다. */
+  function emph(text){
+    var t = String(text || '');
+    var m = t.match(/^(.+?[.!?…])(\s+|$)([\s\S]*)$/);
+    var sent = m ? m[1] : t, rest = m ? m[3] : '';
+    var lead = '', core = sent;
+    var ci = sent.lastIndexOf(',');
+    if(ci > 0 && sent.length - ci - 1 >= 12){ lead = sent.slice(0, ci + 1); core = sent.slice(ci + 1); }
+    var out = (lead ? esc(lead) : '') + '<span class="em">' + esc(core) + '</span>';
+    if(rest) out += ' ' + esc(rest);
+    return out;
+  }
+
   function drawPreview(){
     rows = buildRows();
     if(bodyEl){
       if(!rows.length){
-        bodyEl.innerHTML = '<div class="csw-empty"><em aria-hidden="true">💬</em>' +
+        bodyEl.innerHTML = '<div class="csw-empty">' + IC('message', 'empty-ic') +
           '<b>상황 태그를 하나 이상 골라 주세요</b>' +
           '<span>고객께 말할 문장이 여기에 바로 나옵니다</span></div>';
       }else{
@@ -404,9 +425,9 @@
         for(i = 0; i < rows.length; i++){
           html += '<div class="csw-p" data-i="' + i + '">' +
                     '<button class="csw-cp" type="button" data-cp="' + i + '" ' +
-                    'title="이 문단만 복사" aria-label="' + (i + 1) + '번 문단만 복사">📋</button>' +
+                    'title="이 문단만 복사" aria-label="' + (i + 1) + '번 문단만 복사">' + IC('copy', 'sm') + '</button>' +
                     '<span class="csw-k"><b>' + (i + 1) + '</b>' + esc(rows[i].label) + '</span>' +
-                    '<p class="csw-tx">' + (i === 0 ? '<b>고객님,</b> ' : '') + esc(rows[i].text) + '</p>' +
+                    '<p class="csw-tx">' + (i === 0 ? '<b>고객님,</b> ' : '') + emph(rows[i].text) + '</p>' +
                   '</div>';
         }
         bodyEl.innerHTML = html;

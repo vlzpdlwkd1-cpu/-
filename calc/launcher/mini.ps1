@@ -732,7 +732,7 @@ trap {
 #       (약 86~100 CSS px) 줄어듭니다(676 → 약 580px · 바가 최소 폭 상태였으면 바로 따라 줄어듦).
 #       바가 더 넓을 때는 폭을 그대로 두고 남은 자리가 전부 검색창으로 갑니다. 다시 ON 이면 예전처럼 표시·최소 폭 회복.
 #    ③ 타이머 자체(웹 타이머·누적·완료)는 그대로 굴러가고 칩만 숨깁니다(다시 켜면 남은 시간 그대로 보임).
-$script:LauncherVer = 139
+$script:LauncherVer = 140
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -7645,6 +7645,134 @@ if (-not $ok) {
     }
   }
 
+  # ── v140 · 주차 콘솔 /parcs 비동기 실행 ────────────────────────────────
+  #  · 예전에는 브릿지 타이머(60ms) Tick 안에서 Invoke-ParcsProxy 를 그대로 불러,
+  #    주차 API 왕복(프록시→직접 2회 · 각 15초 타임아웃) 동안 UI 스레드가 멈췄습니다
+  #    — 그 사이 35ms F1 핫키 폴·슬림바 그림·/win/hud-poll 이 모두 밀렸습니다.
+  #  · 이제 /parcs 는 별도 runspace([PowerShell]::Create().BeginInvoke())에서 호출하고,
+  #    UI 타이머는 끝난 작업만 골라 응답을 돌려줍니다(대기 중에도 다른 요청은 계속 처리).
+  $script:parcsJobs = New-Object System.Collections.ArrayList
+  $script:ParcsWorkerBody = ''
+
+  function Get-ParcsWorkerSrc {
+    if (-not [string]::IsNullOrEmpty($script:ParcsWorkerBody)) { return $script:ParcsWorkerBody }
+    $defs = @()
+    foreach ($fn in @('Get-ParcsErrText', 'Send-ParcsRequest', 'Invoke-ParcsHttp')) {
+      $cmd = Get-Command $fn -CommandType Function -ErrorAction SilentlyContinue
+      if ($null -ne $cmd) { $defs += [string]$cmd.Definition }
+    }
+    $head = @'
+param([string]$Method, [string]$Url, [string]$Token, [string]$Payload, [string]$ContentType)
+function Write-Log { param([string]$m) }
+'@
+    $tail = @'
+
+try {
+  $r = Invoke-ParcsHttp -method $Method -url $Url -token $Token -jsonBody $Payload -contentType $ContentType
+  $out = '{"ok":true,"status":' + [int]$r.status + ',"body":' + ([string]$r.body | ConvertTo-Json -Compress) + '}'
+} catch {
+  $msg = Get-ParcsErrText $_.Exception
+  $out = '{"ok":false,"status":0,"error":' + ($msg | ConvertTo-Json -Compress) + '}'
+}
+$out
+'@
+    $script:ParcsWorkerBody = $head + "`n" + ($defs -join "`n") + $tail
+    return $script:ParcsWorkerBody
+  }
+
+  # 요청 본문 검사(빠름 · UI 스레드) → 실패면 그 자리에서 400 응답 · 성공이면 작업을 띄웁니다.
+  # 돌려주는 값: $true = 비동기 작업이 연결을 이어서 가짐(Invoke-BridgeClient 는 닫지 않음)
+  function Start-ParcsProxyAsync([string]$bodyStr, $stream, $client) {
+    $obj = $null
+    try { $obj = $bodyStr | ConvertFrom-Json } catch { $obj = $null }
+    if ($null -eq $obj) { Send-BridgeResponse $stream 400 '{"ok":false,"error":"json"}'; return $false }
+    $method = 'GET'
+    try { if ($obj.method) { $method = ([string]$obj.method).ToUpper() } } catch { }
+    if ($method -notmatch '^(GET|POST|PUT|DELETE)$') { $method = 'GET' }
+    $path = ''
+    try { $path = [string]$obj.path } catch { }
+    $path = Test-ParcsPath $path
+    if ([string]::IsNullOrWhiteSpace($path)) { Send-BridgeResponse $stream 400 '{"ok":false,"error":"path"}'; return $false }
+    # v95 — 콘솔 주소는 웹이 서버(secureData)에서 받아 실어 보낸 값만 씁니다(형식 검사 통과분)
+    $base = ''
+    try { $base = [string]$obj.base } catch { $base = '' }
+    $base = Test-ParcsBase $base
+    if ([string]::IsNullOrWhiteSpace($base)) { Send-BridgeResponse $stream 400 '{"ok":false,"error":"base"}'; return $false }
+    $token = ''
+    try { if ($obj.token) { $token = [string]$obj.token } } catch { }
+    $payload = ''
+    $ctype = 'application/json; charset=utf-8'
+    try { if ($null -ne $obj.json) { $payload = ($obj.json | ConvertTo-Json -Compress -Depth 8) } } catch { $payload = '' }
+    try {
+      if ($null -ne $obj.form) {
+        $boundary = '----ToktokParcs' + [Guid]::NewGuid().ToString('N')
+        $sb = New-Object Text.StringBuilder
+        foreach ($prop in $obj.form.PSObject.Properties) {
+          [void]$sb.Append("--$boundary`r`n")
+          [void]$sb.Append(('Content-Disposition: form-data; name="{0}"' -f $prop.Name) + "`r`n`r`n")
+          [void]$sb.Append([string]$prop.Value + "`r`n")
+        }
+        [void]$sb.Append("--$boundary--`r`n")
+        $payload = $sb.ToString()
+        $ctype = 'multipart/form-data; boundary=' + $boundary
+      }
+    } catch { }
+    $url = $base + $path
+    try {
+      $ps = [PowerShell]::Create()
+      [void]$ps.AddScript((Get-ParcsWorkerSrc))
+      [void]$ps.AddParameter('Method', $method)
+      [void]$ps.AddParameter('Url', $url)
+      [void]$ps.AddParameter('Token', $token)
+      [void]$ps.AddParameter('Payload', $payload)
+      [void]$ps.AddParameter('ContentType', $ctype)
+      $handle = $ps.BeginInvoke()
+      [void]$script:parcsJobs.Add(@{ ps = $ps; handle = $handle; stream = $stream; client = $client; method = $method; path = $path; at = (Get-Date) })
+      Write-Log ('주차할인 API ' + $method + ' ' + $path + ' → 백그라운드 시작 (대기 ' + [string]$script:parcsJobs.Count + '건)')
+      return $true
+    } catch {
+      Write-Log ('주차할인 API 백그라운드 시작 실패: ' + $_.Exception.Message)
+      Send-BridgeResponse $stream 200 '{"ok":false,"status":0,"error":"async-start"}'
+      return $false
+    }
+  }
+
+  # 끝난 주차 작업만 골라 응답을 돌려줍니다 (브릿지 타이머 Tick 에서 60ms 마다 · UI 스레드)
+  function Receive-ParcsJobs {
+    if ($null -eq $script:parcsJobs -or $script:parcsJobs.Count -le 0) { return }
+    for ($i = $script:parcsJobs.Count - 1; $i -ge 0; $i--) {
+      $job = $script:parcsJobs[$i]
+      $done = $false
+      try { $done = [bool]$job.handle.IsCompleted } catch { $done = $true }
+      if (-not $done) { continue }
+      $out = ''
+      try {
+        $res = $job.ps.EndInvoke($job.handle)
+        foreach ($r in @($res)) { if ($null -ne $r) { $out = [string]$r } }
+      } catch {
+        Write-Log ('주차할인 API 결과 읽기 오류: ' + (Get-ParcsErrText $_.Exception))
+        $out = ''
+      } finally {
+        try { $job.ps.Dispose() } catch { }
+      }
+      $out = ([string]$out).Trim()
+      if ([string]::IsNullOrWhiteSpace($out)) { $out = '{"ok":false,"status":0,"error":"no-result"}' }
+      try {
+        if ($out -match '"ok"\s*:\s*true') {
+          $st = 0
+          try { $st = [int](($out | ConvertFrom-Json).status) } catch { $st = 0 }
+          Write-Log ('주차할인 API ' + $job.method + ' ' + $job.path + ' → ' + $st)
+        } else {
+          Write-Log ('주차할인 API 실패 ' + $job.method + ' ' + $job.path + ' : ' + $out)
+        }
+      } catch { }
+      try { Send-BridgeResponse $job.stream 200 $out } catch { }
+      try { $job.stream.Close() } catch { }
+      try { $job.client.Close() } catch { }
+      try { $script:parcsJobs.RemoveAt($i) } catch { }
+    }
+  }
+
   # ── v87 — 10 메모장 : 로컬 폴더(.txt) 전용 API ──────────────────────────
   #  · 웹 화면(github.io · file://)은 PC 폴더를 직접 못 읽으므로 이 위젯이 대신 읽고 씁니다.
   #  · v90 — 폴더 슬롯을 '자유 목록'으로 일반화했습니다. 기본 세 칸(default 똑똑수첩 초록 ·
@@ -8806,6 +8934,7 @@ if (-not $ok) {
   # 요청 한 건 처리 (OPTIONS 프리플라이트 · POST /copy-rtf·/copy-excel · POST /copy-image)
   function Invoke-BridgeClient($client) {
     $stream = $null
+    $asyncOwned = $false   # v140 — /parcs 는 백그라운드 작업이 연결을 이어서 가짐(여기서 닫지 않음)
     try {
       try { $client.NoDelay = $true } catch { }
       $stream = $client.GetStream()
@@ -8874,7 +9003,11 @@ if (-not $ok) {
       # v87·v90 — 10 메모장(로컬 .txt 폴더 · 자유 슬롯) API 는 GET·POST 둘 다 씁니다 (/ping 다음에서 먼저 받습니다)
       if ($req.Path -match '^/memo/') { Invoke-MemoApi $req.Method $req.Path $req.Body $stream; return }
       if ($req.Method -ne 'POST') { Send-BridgeResponse $stream 404 '{"ok":false,"error":"method"}'; return }
-      if ($req.Path -match '^/parcs') { Invoke-ParcsProxy $req.Body $stream; return }
+      if ($req.Path -match '^/parcs') {
+        # v140 — 주차 콘솔 호출은 백그라운드 runspace 에서(UI 스레드·35ms F1 폴·슬림바가 멈추지 않게)
+        if (Start-ParcsProxyAsync $req.Body $stream $client) { $asyncOwned = $true }
+        return
+      }
       if ($req.Path -match '^/copy-image') { Invoke-CopyImageRequest $req.Body $stream; return }
       if ($req.Path -notmatch '^/copy-(rtf|excel)') { Send-BridgeResponse $stream 404 '{"ok":false,"error":"path"}'; return }
 
@@ -8947,8 +9080,10 @@ if (-not $ok) {
       Write-Log ('복사 브릿지 처리 실패: ' + $_.Exception.Message)
       try { if ($null -ne $stream) { Send-BridgeResponse $stream 500 '{"ok":false,"error":"server"}' } } catch { }
     } finally {
-      try { if ($null -ne $stream) { $stream.Close() } } catch { }
-      try { $client.Close() } catch { }
+      if (-not $asyncOwned) {
+        try { if ($null -ne $stream) { $stream.Close() } } catch { }
+        try { $client.Close() } catch { }
+      }
     }
   }
 
@@ -8985,6 +9120,8 @@ if (-not $ok) {
         $script:bridgeTimer.Add_Tick({
             try {
               if ($null -eq $script:bridge) { return }
+              # v140 — 끝난 /parcs 백그라운드 작업부터 응답(대기 중에도 다른 요청은 계속 받습니다)
+              try { Receive-ParcsJobs } catch { Write-Log ('주차할인 비동기 결과 처리 오류: ' + $_.Exception.Message) }
               $l = $script:bridge.Listener
               if (-not $l.Pending()) { return }
               $cl = $l.AcceptTcpClient()

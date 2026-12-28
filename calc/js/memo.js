@@ -96,6 +96,11 @@
   var slotEl = document.getElementById('memoSlot');
   var slotNameEl = document.getElementById('memoSlotName');
   var pinBtn = document.getElementById('memoPin');   /* v128 — 📌 고정/고정 해제 */
+  /* v2.4.0 — 이모지 대신 공통 선형 SVG 아이콘(js/icons.js) */
+  function IC(name, cls){
+    if(window.__IC) return window.__IC(name, cls);
+    return '<svg class="ic' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>';
+  }
   /* v119 — 🖼️ 이미지자료 (표·이미지 붙여넣기) */
   var richEl = document.getElementById('memoRich');
   var imgsEl = document.getElementById('memoImgs');
@@ -857,14 +862,14 @@
       var pin = !!n.pin;
       /* v113 — 전체 탭이거나 검색 중이면 어느 폴더 메모인지 색 배지로 보여 줍니다 */
       var badge = (tab === 'all' || key) ? ('<span class="memo-badge" style="' + colorVars(sm.color) + '"><i class="mdot"></i>' + esc(sm.name) + '</span>') : '';
-      var pinBadge = pin ? '<span class="memo-pinb" title="목록 맨 위·홈 카드에 계속 보입니다">📌 고정</span>' : '';
+      var pinBadge = pin ? '<span class="memo-pinb" title="목록 맨 위·홈 카드에 계속 보입니다">' + IC('pin','xs') + ' 고정</span>' : '';
       return '<div class="memo-item' + (on ? ' on' : '') + (pin ? ' pinned' : '') + '" role="button" tabindex="0" data-id="' + esc(n.id) + '"' +
         ' aria-pressed="' + on + '" aria-label="' + esc(t) + ' · ' + (at + 1) + '번째 · ' + esc(sm.name) + '">' +
         '<button class="memo-grip" type="button" tabindex="-1" aria-label="' + esc(t) + ' 끌어서 옮기기"' +
         ' title="' + (key ? '검색 중에는 순서를 바꿀 수 없습니다' : '잡아서 위아래로 끌면 순서가 바뀝니다') + '">⋮⋮</button>' +
         '<button class="memo-pin' + (pin ? ' on' : '') + '" type="button" tabindex="-1" data-pin="1"' +
         ' aria-pressed="' + (pin ? 'true' : 'false') + '" aria-label="' + esc(t) + (pin ? ' 고정 해제' : ' 고정') + '"' +
-        ' title="' + (pin ? '고정 해제 — 이제 새 메모와 함께 최근 순서로 돌아갑니다' : '고정 — 목록 맨 위와 홈 메모 카드 맨 위에 계속 보입니다') + '">📌</button>' +
+        ' title="' + (pin ? '고정 해제 — 이제 새 메모와 함께 최근 순서로 돌아갑니다' : '고정 — 목록 맨 위와 홈 메모 카드 맨 위에 계속 보입니다') + '">' + IC('pin','xs') + '</button>' +
         '<div class="memo-txt"><div class="memo-tr"><b>' + esc(t) + '</b><em>' + stamp(n.updated) + '</em></div>' +
         '<div class="memo-line2">' + pinBadge + badge + '<span class="memo-pv">' + esc(first) + '</span></div></div>' +
         '<div class="memo-mvcol">' +
@@ -878,7 +883,7 @@
     var len = n ? String(n.body || '').length : 0;
     metaEl.textContent = n ? (stamp(n.updated) + ' · ' + len + '자 · ' + slotMeta(slotOf(n)).name +
       ((n.imgs && n.imgs.length) ? ' · 🖼️ ' + n.imgs.length + '장' : '') +
-      (n.pin ? ' · 📌 고정' : '') +
+      (n.pin ? ' · 고정' : '') +
       (n.savedTitle ? ' · ' + n.savedTitle + '.txt' : '')) : '-';
     paintPin();
   }
@@ -893,7 +898,9 @@
     var n = find(cur);
     var on = !!(n && n.pin);
     pinBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    pinBtn.textContent = on ? '📌 고정 해제' : '📌 고정';
+    var ptx = pinBtn.querySelector('.memo-pin-tx');
+    var ptxTxt = on ? '고정 해제' : '고정';
+    if(ptx) ptx.textContent = ptxTxt; else pinBtn.textContent = ptxTxt;
     pinBtn.disabled = !n;
     pinBtn.title = !n ? '메모를 먼저 고르세요'
       : (on ? '고정 해제 — 이제 새 메모와 함께 최근 순서로 돌아갑니다'

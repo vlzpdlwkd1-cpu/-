@@ -1,10 +1,10 @@
 {
-  "version": 139,
-  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=139",
-  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=139",
-  "note": "런처 v139 · 웹 v23000(v2.3.0) — 전역 UI 리스킨(M1 · 프로 워크벤치)을 적용했습니다. Pretendard 글꼴 · 400/600/700~800 굵기 위계 · 포인트 블루 #3182F6 한 색 + 중립 그레이(#F2F4F6 바탕·흰 서피스·헤어라인), 상단 00~09 탭은 텍스트 + 2px 블루 언더라인 내비, 02 예상수리비는 1열 화이트 리스트(왼쪽 원형 체크·인셋 헤어라인·우측 tabular-nums 금액)와 연계성 파이프라인 한 줄(● N건 선택 ─ 부품 ─ 공임 ─ KIT ─ 합계), 04 응대 멘트 본문은 Regular 400·줄간격 1.65·차콜 #333D4B로 읽기 편하게 바꿨습니다. 창 머리의 신호등 점 3개는 없앴습니다. 단가표 128종·계산식·기능·단축키·출력은 그대로이고, 런처 v139·서버 v18 유지입니다. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다. Excel COM 없이 동작합니다.",
-  "sha256": "8fa93c8e447bd0bb49f61d5470910e140fcad24593f54979b62946b37c812603",
-  "ps1sha256": "4baac445bb6231901af3ae1870d8cc592f3d1547bb8482b71d1926deaf62fb65",
-  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=139",
-  "compatsha256": "8fa93c8e447bd0bb49f61d5470910e140fcad24593f54979b62946b37c812603"
+  "version": 140,
+  "url": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9.bat?v=140",
+  "ps1": "https://vlzpdlwkd1-cpu.github.io/-/calc/launcher/mini.ps1?v=140",
+  "note": "런처 v140 · 웹 v24000(v2.4.0) — UI v3 플래그십을 전면 적용했습니다. 상단을 흰 머리 한 덩어리로 슬림화(유틸바 38 + 홈 안내 줄 30 + 00~09 내비 62px, 숫자+라벨 한 줄), 크롬 이모지는 모두 얇은 선 모노크롬 SVG 아이콘으로(0개), 11px 미만 글자 0개, 02 예상수리비는 가격 우측 1선 정렬·46px 합계·헤어라인으로 나눈 흰 카드, 04 응대 멘트는 Pretendard 400·15px·줄간격 1.65·#333D4B 본문에 핵심 문장 2px 밑줄, 00 메모장 머리글 간격(gap 8px) 복구, 02 KIT −2,000원 표기를 파이프라인과 합계 설명이 똑같이 맞췄습니다. 런처 v140은 주차 콘솔(/parcs) 호출을 백그라운드로 돌려 주차 등록 직후에도 F1 단축키와 화면이 멈추지 않습니다. 서비스워커는 필수 코어만 먼저 받고 나머지는 뒤에서 받습니다. 단가표 128종·계산식·기능·단축키·출력은 그대로이고 서버 v18 유지입니다. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다. Excel COM 없이 동작합니다.",
+  "sha256": "8c76ff7a3cc3481131a7614053cc89c9a0952f88a778d7f1e3920285baa42ed0",
+  "ps1sha256": "7db74a9707775c3490c362517bdf231a2abb1c74d4663e9c8a302ad4f954fce6",
+  "compat": "https://vlzpdlwkd1-cpu.github.io/-/calc/%EB%98%91%EB%98%91%EC%88%98%EC%B2%A9_%ED%98%B8%ED%99%98%EC%9A%A9.bat?v=140",
+  "compatsha256": "8c76ff7a3cc3481131a7614053cc89c9a0952f88a778d7f1e3920285baa42ed0"
 }

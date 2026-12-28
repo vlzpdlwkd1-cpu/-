@@ -17,23 +17,94 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="똑똑수첩">
-<link rel="stylesheet" href="./css/app.css?v=v23000">
+<link rel="stylesheet" href="./css/app.css?v=v24000">
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
-<link rel="stylesheet" href="./css/v2.css?v=v23000">
+<link rel="stylesheet" href="./css/v2.css?v=v24000">
 
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
-<script src="./js/invite-head.js?v=v23000"></script>
+<script src="./js/invite-head.js?v=v24000"></script>
 <!-- INVITE-GATE:HEAD:END -->
 <!-- BRIDGE-TOKEN:HEAD:START — v122 · 런처가 넘긴 이번 설치의 로컬 브릿지(127.0.0.1:47391) 토큰 -->
-<script src="./js/bridge.js?v=v23000"></script>
+<script src="./js/bridge.js?v=v24000"></script>
 <!-- BRIDGE-TOKEN:HEAD:END -->
 </head>
 <body>
+<!-- v2.4.0 — 공통 선형 SVG 아이콘 심볼 (24그리드 · 1.5px · 둥근 끝 · currentColor) -->
+<svg id="icSprite" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3.2" y="4.2" width="17.6" height="15.6" rx="3"/><path d="M9.2 4.2v15.6"/></symbol>
+  <symbol id="i-window" viewBox="0 0 24 24"><rect x="3.2" y="4.2" width="17.6" height="15.6" rx="3"/><path d="M3.4 8.8h17.2"/></symbol>
+  <symbol id="i-split" viewBox="0 0 24 24"><rect x="3.2" y="4.6" width="7.6" height="14.8" rx="2"/><rect x="13.2" y="4.6" width="7.6" height="14.8" rx="2"/></symbol>
+  <symbol id="i-slimbar" viewBox="0 0 24 24"><rect x="3.2" y="8.8" width="17.6" height="6.4" rx="3.2"/><path d="M7 12h4.4"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.1 2.6 4.6 13.7h5.8l-.8 7.7 8.5-11.2h-5.8l.8-7.6Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8 20.2 20.2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.6 12a7.6 7.6 0 1 1-2.23-5.37"/><path d="M19.6 4.4v4.5H15.1"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5.4" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="18.6" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.4 12 4.6l8 6.8"/><path d="M6.4 10.2v9.2h11.2v-9.2"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9.2 6.2 5.8 5.8-5.8 5.8"/></symbol>
+  <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="m6.2 9.2 5.8 5.8 5.8-5.8"/></symbol>
+  <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M14.8 6.2 9 12l5.8 5.8"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5.4"/><path d="m11 6.2-5.8 5.8 5.8 5.8"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m6.6 13.4 5.4 5.6 5.4-5.6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5"/><path d="m6.6 10.6 5.4-5.6 5.4 5.6"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3.8 12a8.2 8.2 0 1 0 2.4-5.8"/><path d="M3.8 4.6v4.4h4.4"/><path d="M12 7.8v4.5l3 1.8"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 16.6V21"/><path d="M9.4 10.9a2.1 2.1 0 0 1-1.2 1.9l-1.6.8a2 2 0 0 0-1.2 1.8v.9a1 1 0 0 0 1 1h11.2a1 1 0 0 0 1-1v-.9a2 2 0 0 0-1.2-1.8l-1.6-.8a2.1 2.1 0 0 1-1.2-1.9V7.4a1.2 1.2 0 0 1 1.2-1.2 2.2 2.2 0 0 0 0-4.4H8.2a2.2 2.2 0 0 0 0 4.4 1.2 1.2 0 0 1 1.2 1.2v3.5Z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.8 21V3.9"/><path d="M5.8 4.4c3.6-1.4 7.2 1.4 12.4 0v8.7c-5.2 1.4-8.8-1.4-12.4 0"/></symbol>
+  <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="m3.2 11 17.6-4.9v11.8L3.2 13.7v-2.7Z"/><path d="M11.4 16.4a3 3 0 1 1-5.8-1.3"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8.2V3.8h10v4.4"/><rect x="3.6" y="8.2" width="16.8" height="8.4" rx="2.4"/><path d="M7 13.4h10v6.8H7z"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6.2 3.6h11.6v16.8l-2.9-1.7-2.9 1.7-2.9-1.7-2.9 1.7V3.6Z"/><path d="M9.2 8.4h5.6M9.2 12h5.6M9.2 15.6h3.4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.6" y="8.6" width="11" height="11.8" rx="2.6"/><path d="M15.4 8.6V6.4A2.4 2.4 0 0 0 13 4H6.8a2.4 2.4 0 0 0-2.4 2.4v8a2.4 2.4 0 0 0 2.4 2.4h1.8"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.2 12.6 4.5 4.5 9.1-10" stroke-width="2.6"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M4.2 6.4A2.8 2.8 0 0 1 7 3.6h10a2.8 2.8 0 0 1 2.8 2.8v6.8a2.8 2.8 0 0 1-2.8 2.8h-5.2l-4.6 3.8V16H7a2.8 2.8 0 0 1-2.8-2.8V6.4Z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.2 6.4A2.8 2.8 0 0 1 7 3.6h10a2.8 2.8 0 0 1 2.8 2.8v6.8a2.8 2.8 0 0 1-2.8 2.8h-5.2l-4.6 3.8V16H7a2.8 2.8 0 0 1-2.8-2.8V6.4Z"/><path d="M8.4 9.6h.01M12 9.6h.01M15.6 9.6h.01" stroke-width="2.4"/></symbol>
+  <symbol id="i-voice" viewBox="0 0 24 24"><path d="M11 4.8 6.6 8.4H3.8v7.2h2.8L11 19.2V4.8Z"/><path d="M15.4 8.8a4.6 4.6 0 0 1 0 6.4"/><path d="M18.2 6.2a8.2 8.2 0 0 1 0 11.6"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="m8.2 12.2 2.6 2.6 5-5.4"/></symbol>
+  <symbol id="i-type" viewBox="0 0 24 24"><path d="M4.8 7.6V5.2h14.4v2.4"/><path d="M12 5.2v13.4"/><path d="M9 18.8h6"/></symbol>
+  <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m5.4 14.2 7.8-7.8a1.9 1.9 0 0 1 2.7 0l4.1 4.1a1.9 1.9 0 0 1 0 2.7l-5.1 5.1H8.6l-3.2-1.6a1.9 1.9 0 0 1 0-2.5Z"/><path d="m9.2 12 4.6 4.6"/><path d="M8.2 18.4h11.4"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5.2" y="4.6" width="13.6" height="15.8" rx="2.6"/><rect x="8.8" y="2.8" width="6.4" height="3.6" rx="1.2"/><path d="M9.2 11.4h5.6M9.2 15.2h3.6"/></symbol>
+  <symbol id="i-stack" viewBox="0 0 24 24"><path d="m12 3.8 8.2 4.2-8.2 4.2L3.8 8 12 3.8Z"/><path d="m4.2 12 7.8 4 7.8-4"/><path d="m4.2 16 7.8 4 7.8-4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6.6 6.6 10.8 10.8M17.4 6.6 6.6 17.4" stroke-width="2.2"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.4v13.2M5.4 12h13.2"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.8 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 17.1l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8L12 3.8Z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.2 3.8h3.1l1.5 3.9-2 1.4a11.4 11.4 0 0 0 6.1 6.1l1.4-2 3.9 1.5v3.1a2 2 0 0 1-2.2 2A16.4 16.4 0 0 1 4.2 6a2 2 0 0 1 2-2.2Z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.6" y="5.2" width="16.8" height="15.2" rx="2.6"/><path d="M3.8 9.8h16.4M8 3.4v3.4M16 3.4v3.4"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.6" y="4.6" width="16.8" height="14.8" rx="2.6"/><circle cx="8.6" cy="9.6" r="1.5"/><path d="m4.2 16.6 4.8-4.4 3.6 3.2 3-2.6 4.2 3.8"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.4 19.6h4l10-10a2.1 2.1 0 0 0-3-3l-10 10v3Z"/><path d="m13.8 8.2 3 3"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3.6 8 4.2v8.4l-8 4.2-8-4.2V7.8l8-4.2Z"/><path d="m4.2 7.9 7.8 4.2 7.8-4.2M12 12.1v8.2"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.2 16.8v-5a5.8 5.8 0 0 1 11.6 0v5l1.6 1.8H4.6l1.6-1.8Z"/><path d="M10 20.6a2.1 2.1 0 0 0 4 0"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.2" r="7.4"/><path d="M12 9.4v3.8l2.6 1.6"/><path d="M9.6 3.4h4.8"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3 1.8"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3.8 9.4a12 12 0 0 1 16.4 0"/><path d="M6.6 12.4a8 8 0 0 1 10.8 0"/><path d="M9.4 15.4a4.2 4.2 0 0 1 5.2 0"/><circle cx="12" cy="18.4" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M3.8 12h16.4"/><path d="M12 3.6c2.4 2.4 3.6 5.2 3.6 8.4s-1.2 6-3.6 8.4c-2.4-2.4-3.6-5.2-3.6-8.4s1.2-6 3.6-8.4Z"/></symbol>
+  <symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 3.6c3.4 4.2 6 7.4 6 10.6a6 6 0 0 1-12 0c0-3.2 2.6-6.4 6-10.6Z"/></symbol>
+  <symbol id="i-watch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.2"/><path d="M9.4 6.8 8.8 3.4h6.4l-.6 3.4M9.4 17.2l-.6 3.4h6.4l-.6-3.4"/><path d="M12 9.6V12l1.8 1"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="3.4" y="7.6" width="15.2" height="8.8" rx="2.2"/><path d="M21 10.6v2.8"/><path d="M6.4 10.4h5.2v3.2H6.4z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6.4 3.8h7.4l4 4v12.4H6.4V3.8Z"/><path d="M13.6 3.8v4.2h4.2"/><path d="M9.2 12.2h5.6M9.2 15.4h4"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="4" y="4" width="6.2" height="6.2" rx="1.2"/><rect x="13.8" y="4" width="6.2" height="6.2" rx="1.2"/><rect x="4" y="13.8" width="6.2" height="6.2" rx="1.2"/><path d="M13.8 13.8h2.6v2.6h-2.6zM17.6 17.6h2.4v2.4h-2.4zM13.8 17.6h1.6M18.8 13.8h1.2"/></symbol>
+  <symbol id="i-adoff" viewBox="0 0 24 24"><rect x="4.4" y="5.4" width="15.2" height="13.2" rx="2.6"/><path d="M9.4 9.8h5.2M9.4 14.2h3.2"/><path d="m3.6 3.6 16.8 16.8"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.6 6.2a4 4 0 0 0 5.2 5.2l-8.4 8.4a2.2 2.2 0 0 1-3.1-3.1l8.4-8.4"/><path d="M14.6 6.2 17 3.8"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M5 18.6v-4M9.7 18.6v-7.2M14.4 18.6V8.4M19.1 18.6V5.4"/></symbol>
+  <symbol id="i-calculator" viewBox="0 0 24 24"><rect x="5.2" y="3.4" width="13.6" height="17.2" rx="2.6"/><rect x="7.8" y="6.4" width="8.4" height="3" rx="1"/><path d="M8.4 13h.01M12 13h.01M15.6 13h.01M8.4 16.8h.01M12 16.8h.01M15.6 16.8h.01" stroke-width="2.2"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4.4 19.6h15.2"/><path d="M6.6 16.2v-4.4M11 16.2V8M15.4 16.2v-5.6M19.4 16.2V6.4"/></symbol>
+  <symbol id="i-park" viewBox="0 0 24 24"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.4"/><path d="M9.6 17V7.4h3.2a2.6 2.6 0 0 1 0 5.2H9.6"/></symbol>
+  <symbol id="i-money" viewBox="0 0 24 24"><rect x="3.2" y="6" width="17.6" height="12" rx="2.6"/><circle cx="12" cy="12" r="2.6"/><path d="M6.4 9.4h.01M17.6 14.6h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 11v5.4"/><path d="M12 7.8h.01" stroke-width="2.4"/></symbol>
+  <symbol id="i-device" viewBox="0 0 24 24"><rect x="6.4" y="2.8" width="11.2" height="18.4" rx="2.6"/><path d="M10.4 5.8h3.2"/><path d="M11 18.2h2"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.8" y="6.4" width="18.4" height="11.2" rx="2.4"/><path d="M6.4 10h.01M9.6 10h.01M12.8 10h.01M16 10h.01M6.4 13.4h.01M9.6 13.4h.01M12.8 13.4h.01M16 13.4h.01M8 15.6h8"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.2 12a7.2 7.2 0 0 0-.14-1.4l1.9-1.5-1.9-3.3-2.3.9a7.4 7.4 0 0 0-2.4-1.4L14 2.8h-4l-.36 2.5a7.4 7.4 0 0 0-2.4 1.4l-2.3-.9-1.9 3.3 1.9 1.5a7.2 7.2 0 0 0 0 2.8l-1.9 1.5 1.9 3.3 2.3-.9a7.4 7.4 0 0 0 2.4 1.4L10 21.2h4l.36-2.5a7.4 7.4 0 0 0 2.4-1.4l2.3.9 1.9-3.3-1.9-1.5c.1-.46.14-.93.14-1.4Z"/></symbol>
+  <symbol id="i-notebook" viewBox="0 0 24 24"><rect x="5" y="3.4" width="14" height="17.2" rx="2.6"/><path d="M8.2 8h7.6M8.2 12h7.6M8.2 16h4.6"/></symbol>
+  <symbol id="i-restore" viewBox="0 0 24 24"><path d="M14 4.6h5.4V10"/><path d="M19.4 4.6 13 11"/><path d="M10 19.4H4.6V14"/><path d="M4.6 19.4 11 13"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.6 7h14.8"/><path d="M9.4 7V4.6h5.2V7"/><path d="M6.6 7l.9 12.6h9l.9-12.6"/><path d="M10.2 10.6v5.8M13.8 10.6v5.8"/></symbol>
+  <symbol id="i-chev-up" viewBox="0 0 24 24"><path d="m6.2 14.8 5.8-5.8 5.8 5.8"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.4" width="14" height="10" rx="2.6"/><path d="M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6"/></symbol>
+</defs></svg>
 
-<script src="./js/data.js?v=v23000"></script>
+<script src="./js/data.js?v=v24000"></script>
+<script src="./js/icons.js?v=v24000"></script>
 <!-- v2211 — 알뜰폰 고객센터 36개 공용 데이터(01 계산기 배경 · 05 카드가 함께 씁니다) -->
-<script src="./js/mvno-data.js?v=v23000"></script>
+<script src="./js/mvno-data.js?v=v24000"></script>
 
 <!-- INVITE-GATE:START — 첫 화면 초대코드 잠금 (통과하면 html.iv-ok 로 숨겨집니다) -->
 <div id="inviteGate" role="dialog" aria-modal="true" aria-labelledby="ivTitle">
@@ -81,21 +152,21 @@
          · 바 맨 왼쪽의 점 6개가 '잡는 곳'임을 보여 줍니다(cursor:grab · title `여기를 끌어 슬림바 이동`).
          · 여기뿐 아니라 바의 빈 곳 어디를 잡아도 그대로 끌립니다(js/hud.js pointerdown). -->
     <span class="hb-move" id="hbMove" role="button" tabindex="0" aria-label="슬림바 이동 손잡이 — 잡아 끌면 창이 움직입니다" title="여기를 끌어 슬림바 이동"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></span>
-    <span class="hb-brand" aria-hidden="false" title="똑똑수첩 — 이 자리를 잡아 끌면 창이 움직입니다" data-tip="똑똑수첩 · 잡아 끌면 창 이동"><span class="hb-brand-em" aria-hidden="true">📒</span><span class="hb-brand-tx">똑똑수첩</span></span>
+    <span class="hb-brand" aria-hidden="false" title="똑똑수첩 — 이 자리를 잡아 끌면 창이 움직입니다" data-tip="똑똑수첩 · 잡아 끌면 창 이동"><span class="hb-brand-em" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-notebook"/></svg></span><span class="hb-brand-tx">똑똑수첩</span></span>
     <span class="hb-sep" id="hbSepA" aria-hidden="true" hidden></span>
     <span class="hb-dl" id="hbDl" role="status" aria-live="off" hidden>
-      <span class="hb-dl-em" aria-hidden="true">📦</span>
+      <span class="hb-dl-em" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg></span>
       <span class="hb-dl-tx" id="hbDlTx">발송 마감 14:00</span>
       <b class="hb-left calm" id="hbDlLeft">—</b>
     </span>
     <span class="hb-sep" id="hbSepB" aria-hidden="true" hidden></span>
-    <span class="hb-memo" id="hbMemo" hidden><span class="hb-memo-em" aria-hidden="true">📌</span><span class="hb-memo-tx"><span id="hbMemoLb">메모</span> <b id="hbMemoN">0</b>건</span></span>
+    <span class="hb-memo" id="hbMemo" hidden><span class="hb-memo-em" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg></span><span class="hb-memo-tx"><span id="hbMemoLb">메모</span> <b id="hbMemoN">0</b>건</span></span>
     <!-- v2234 · 인라인 바로 찾기 — 모델명(s928) · 유심 4글자 각인(FGCA) · 그 밖의 낱말(주차)을 넣고 Enter.
          · 모델이면 부품별 수리비, 각인이면 유심 각인, 그 밖이면 통합검색 — 셋 다 바는 그대로 두고
            바로 아래 #hudDrop 안에서 보여 줍니다(v2244). Esc/[← 슬림바]로 이 자리로 바로 돌아옵니다.
          · 바 빈 곳·이 칸을 잡아 끌면 창을 옮길 수 있습니다(타이틀바 없는 슬림바). -->
     <form class="hb-find" id="hbFind" role="search">
-      <span class="hb-find-em" aria-hidden="true">🔎</span>
+      <span class="hb-find-em" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
       <input class="hb-find-in" id="hudSearchInput" type="text" autocomplete="off" spellcheck="false"
              enterkeyhint="search" placeholder="모델명(s928) · 유심각인(FGCA) · 낱말(주차)" title="검색 단축키: F1 (보조 Alt+Q) — 슬림바 찾기 칸에 바로 커서" aria-label="모델명 · 유심 각인 · 낱말 바로 찾기 (단축키 F1 · 보조 Alt+Q)">
     </form>
@@ -105,9 +176,9 @@
          · 00:00: 소리 없이 주황으로 은은하게 깜빡이며 완료 — 누르면 해제
          · 상태는 이 기기에 남겨, 바를 접었다 켜거나 새로고침해도 이어서 돕니다(js/hud.js v2245). -->
     <span class="hb-tm" id="hbTm" hidden>
-      <button class="hb-tm-chip hb-tm-def" type="button" data-tm="600" title="10분 타이머 시작 — 누르면 10분 뒤 조용히 알려 줍니다" data-tip="10분 타이머">⏳ 10m</button>
+      <button class="hb-tm-chip hb-tm-def" type="button" data-tm="600" title="10분 타이머 시작 — 누르면 10분 뒤 조용히 알려 줍니다" data-tip="10분 타이머"><svg class="ic xs" aria-hidden="true"><use href="#i-timer"/></svg> 10m</button>
       <button class="hb-tm-chip hb-tm-def hb-tm-20" type="button" data-tm="1200" title="20분 타이머 시작" data-tip="20분 타이머">20m</button>
-      <button class="hb-tm-chip hb-tm-more" type="button" id="hbTmMore" aria-expanded="false" title="다른 시간 — 5분 · 30분" data-tip="5·30분">⏱</button>
+      <button class="hb-tm-chip hb-tm-more" type="button" id="hbTmMore" aria-expanded="false" title="다른 시간 — 5분 · 30분" data-tip="5·30분"><svg class="ic xs" aria-hidden="true"><use href="#i-clock"/></svg></button>
       <span class="hb-tm-pre" id="hbTmPre" hidden>
         <button class="hb-tm-chip" type="button" data-tm="300" title="5분 타이머 시작">5m</button>
         <button class="hb-tm-chip" type="button" data-tm="1800" title="30분 타이머 시작">30m</button>
@@ -117,35 +188,35 @@
         <button class="hb-tm-chip hb-tm-back" type="button" id="hbTmBack" aria-label="처음 칩으로" title="처음 칩으로">←</button>
       </span>
       <button class="hb-tm-run" type="button" id="hbTmRun" hidden aria-live="off" title="누르면 일시정지 · 다시 누르면 이어서 · 우클릭(또는 ✕)은 취소">
-        <span class="hb-tm-em" id="hbTmEm" aria-hidden="true">⏳</span><b class="hb-tm-t" id="hbTmT">10:00</b>
+        <span class="hb-tm-em" id="hbTmEm" aria-hidden="true"><svg class="ic xs" aria-hidden="true"><use href="#i-timer"/></svg></span><b class="hb-tm-t" id="hbTmT">10:00</b>
       </button>
       <!-- v2255 — 도는 중·일시정지 중에 누르면 남은 시간에 누적 추가(최대 180분) -->
       <button class="hb-tm-chip hb-tm-add" type="button" data-tadd="300" hidden title="타이머에 5분 더하기 (+5m)" aria-label="타이머에 5분 더하기">+5m</button>
       <button class="hb-tm-chip hb-tm-add" type="button" data-tadd="600" hidden title="타이머에 10분 더하기 (+10m)" aria-label="타이머에 10분 더하기">+10m</button>
-      <button class="hb-tm-x" type="button" id="hbTmX" hidden aria-label="타이머 취소" title="타이머 취소">✕</button>
+      <button class="hb-tm-x" type="button" id="hbTmX" hidden aria-label="타이머 취소" title="타이머 취소"><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button>
     </span>
     <!-- v2234 · 바로가기 단추 — [⚙ 슬림바 설정]에서 개수·순서를 고릅니다(기본: ⚡퀵뷰 · 🔍검색 · 📝메모).
          · 열 개를 모두 마크업에 두고 설정에 따라 hidden 과 CSS order 만 바꿉니다(화면 낭독기 이름 유지). -->
     <span class="hb-btns" id="hbBtns">
-      <button class="hb-b" type="button" id="hbQv" data-hb="qv" aria-label="현장 퀵 뷰 — 기종 검색·부품 수리비·삼케플" title="현장 퀵 뷰 — 기종 검색 · 액정/후면/배터리/메인보드 · 삼케플 · 안내 복사 (바로 아래로 펼침)" data-tip="현장 퀵 뷰"><span aria-hidden="true">⚡</span><span class="hb-tx">퀵뷰</span></button>
-      <button class="hb-b" type="button" id="hbGs" data-hb="gs" aria-label="통합검색 — 수리비·교육자료·정보·메모·탭" title="통합검색 — 수리비 · 교육자료 · 유용한 정보 · 메모 · 탭 이동 (바로 아래로 펼침)" data-tip="통합검색"><span aria-hidden="true">🔍</span><span class="hb-tx">검색</span></button>
-      <button class="hb-b" type="button" id="hbMemoBtn" data-hb="memo" aria-label="메모장 — 빠른 작성·저장·목록" title="메모장 — 빠른 작성 · 저장 · 최근 메모 목록 (바로 아래로 펼침)" data-tip="메모장"><span aria-hidden="true">📝</span><span class="hb-tx">메모</span></button>
-      <button class="hb-b" type="button" id="hbCalc" data-hb="calc" hidden aria-label="01 계산기 — 바 아래로 펼침" title="계산기 — 바 바로 아래로 펼쳐서 씁니다 (창 전환 없음)" data-tip="계산기"><span aria-hidden="true">🧮</span><span class="hb-tx">계산기</span></button>
-      <button class="hb-b" type="button" id="hbTimer" data-hb="timer" hidden aria-label="01 타이머 화면 열기" title="01 타이머 화면 열기" data-tip="01 타이머"><span aria-hidden="true">⏱️</span><span class="hb-tx">타이머</span></button>
-      <button class="hb-b" type="button" id="hbRepair" data-hb="repair" hidden aria-label="02 예상수리비 화면 열기" title="02 예상수리비 화면 열기" data-tip="02 예상수리비"><span aria-hidden="true">💰</span><span class="hb-tx">수리비</span></button>
-      <button class="hb-b" type="button" id="hbSch" data-hb="sch" hidden aria-label="03 발송 스케줄 화면 열기" title="03 발송 스케줄 화면 열기" data-tip="03 발송 스케줄"><span aria-hidden="true">📅</span><span class="hb-tx">발송</span></button>
-      <button class="hb-b" type="button" id="hbInfo" data-hb="info" hidden aria-label="04 유용한 정보 화면 열기" title="04 유용한 정보 화면 열기" data-tip="04 유용한 정보"><span aria-hidden="true">ℹ️</span><span class="hb-tx">정보</span></button>
+      <button class="hb-b" type="button" id="hbQv" data-hb="qv" aria-label="현장 퀵 뷰 — 기종 검색·부품 수리비·삼케플" title="현장 퀵 뷰 — 기종 검색 · 액정/후면/배터리/메인보드 · 삼케플 · 안내 복사 (바로 아래로 펼침)" data-tip="현장 퀵 뷰"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg><span class="hb-tx">퀵뷰</span></button>
+      <button class="hb-b" type="button" id="hbGs" data-hb="gs" aria-label="통합검색 — 수리비·교육자료·정보·메모·탭" title="통합검색 — 수리비 · 교육자료 · 유용한 정보 · 메모 · 탭 이동 (바로 아래로 펼침)" data-tip="통합검색"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="hb-tx">검색</span></button>
+      <button class="hb-b" type="button" id="hbMemoBtn" data-hb="memo" aria-label="메모장 — 빠른 작성·저장·목록" title="메모장 — 빠른 작성 · 저장 · 최근 메모 목록 (바로 아래로 펼침)" data-tip="메모장"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg><span class="hb-tx">메모</span></button>
+      <button class="hb-b" type="button" id="hbCalc" data-hb="calc" hidden aria-label="01 계산기 — 바 아래로 펼침" title="계산기 — 바 바로 아래로 펼쳐서 씁니다 (창 전환 없음)" data-tip="계산기"><svg class="ic" aria-hidden="true"><use href="#i-calculator"/></svg><span class="hb-tx">계산기</span></button>
+      <button class="hb-b" type="button" id="hbTimer" data-hb="timer" hidden aria-label="01 타이머 화면 열기" title="01 타이머 화면 열기" data-tip="01 타이머"><svg class="ic" aria-hidden="true"><use href="#i-timer"/></svg><span class="hb-tx">타이머</span></button>
+      <button class="hb-b" type="button" id="hbRepair" data-hb="repair" hidden aria-label="02 예상수리비 화면 열기" title="02 예상수리비 화면 열기" data-tip="02 예상수리비"><svg class="ic" aria-hidden="true"><use href="#i-money"/></svg><span class="hb-tx">수리비</span></button>
+      <button class="hb-b" type="button" id="hbSch" data-hb="sch" hidden aria-label="03 발송 스케줄 화면 열기" title="03 발송 스케줄 화면 열기" data-tip="03 발송 스케줄"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span class="hb-tx">발송</span></button>
+      <button class="hb-b" type="button" id="hbInfo" data-hb="info" hidden aria-label="04 유용한 정보 화면 열기" title="04 유용한 정보 화면 열기" data-tip="04 유용한 정보"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span class="hb-tx">정보</span></button>
       <!-- v2283 — 05 QR 안내 바로가기 (슬림바 커스텀 메뉴 누락분) -->
-      <button class="hb-b" type="button" id="hbQr" data-hb="qr" hidden aria-label="05 QR 안내 화면 열기" title="05 QR 안내 화면 열기" data-tip="05 QR 안내"><span aria-hidden="true">🔳</span><span class="hb-tx">QR</span></button>
-      <button class="hb-b" type="button" id="hbPark" data-hb="park" hidden aria-label="06 주차할인 — 바 아래로 펼침" title="주차할인 — 차량번호 4자리 조회 · 할인권 적용 (창 전환 없음)" data-tip="주차할인"><span aria-hidden="true">🅿️</span><span class="hb-tx">주차</span></button>
-      <button class="hb-b" type="button" id="hbUsim" data-hb="usimcode" hidden aria-label="09 유심 각인 화면 열기" title="09 유심 각인 화면 열기" data-tip="09 유심 각인"><span aria-hidden="true">📱</span><span class="hb-tx">유심</span></button>
+      <button class="hb-b" type="button" id="hbQr" data-hb="qr" hidden aria-label="05 QR 안내 화면 열기" title="05 QR 안내 화면 열기" data-tip="05 QR 안내"><svg class="ic" aria-hidden="true"><use href="#i-qr"/></svg><span class="hb-tx">QR</span></button>
+      <button class="hb-b" type="button" id="hbPark" data-hb="park" hidden aria-label="06 주차할인 — 바 아래로 펼침" title="주차할인 — 차량번호 4자리 조회 · 할인권 적용 (창 전환 없음)" data-tip="주차할인"><svg class="ic" aria-hidden="true"><use href="#i-park"/></svg><span class="hb-tx">주차</span></button>
+      <button class="hb-b" type="button" id="hbUsim" data-hb="usimcode" hidden aria-label="09 유심 각인 화면 열기" title="09 유심 각인 화면 열기" data-tip="09 유심 각인"><svg class="ic" aria-hidden="true"><use href="#i-device"/></svg><span class="hb-tx">유심</span></button>
     </span>
     <!-- v2241 — [📌 항상 위 고정] — eZone 을 클릭해도 슬림바가 뒤로 숨지 않게(기본 켜짐).
          · 켜면 런처가 HWND_TOPMOST 로 고정(0.8초 감시 유지), 끄면 HWND_NOTOPMOST. -->
-    <button class="hb-b hb-pin on" type="button" id="hbTop" aria-label="항상 위 고정" aria-pressed="true" title="항상 위 고정 — 켜면 eZone 을 눌러도 슬림바가 뒤로 가지 않습니다" data-tip="항상 위 고정" data-tip-align="end"><span aria-hidden="true">📌</span></button>
-    <button class="hb-b hb-gear" type="button" id="hbCfg" aria-label="슬림바 설정 — 폭 · 단추 · 표시 항목" title="슬림바 설정 — 가로 폭 · 바로가기 단추 · 표시 항목" data-tip="슬림바 설정" data-tip-align="end"><span aria-hidden="true">⚙</span></button>
+    <button class="hb-b hb-pin on" type="button" id="hbTop" aria-label="항상 위 고정" aria-pressed="true" title="항상 위 고정 — 켜면 eZone 을 눌러도 슬림바가 뒤로 가지 않습니다" data-tip="항상 위 고정" data-tip-align="end"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg></button>
+    <button class="hb-b hb-gear" type="button" id="hbCfg" aria-label="슬림바 설정 — 폭 · 단추 · 표시 항목" title="슬림바 설정 — 가로 폭 · 바로가기 단추 · 표시 항목" data-tip="슬림바 설정" data-tip-align="end"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></button>
     <button class="hb-b hb-mini" type="button" id="hbMini" aria-label="미니창으로 바로 돌아가기 (360×560)" title="미니창으로 돌아가기 (360×560)" data-tip="미니창으로 돌아가기" data-tip-align="end"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="10" rx="2"/></svg><span class="hb-tx">미니</span></button>
-    <button class="hb-b hb-restore" type="button" id="hbRestore" aria-label="원래 화면으로 원복 (Esc)" title="원래 화면으로 원복 (Esc)" data-tip="원래 화면으로 원복 (Esc)" data-tip-align="end"><span aria-hidden="true">⤢</span><span class="hb-tx">원복</span></button>
+    <button class="hb-b hb-restore" type="button" id="hbRestore" aria-label="원래 화면으로 원복 (Esc)" title="원래 화면으로 원복 (Esc)" data-tip="원래 화면으로 원복 (Esc)" data-tip-align="end"><svg class="ic" aria-hidden="true"><use href="#i-restore"/></svg><span class="hb-tx">원복</span></button>
     <!-- v2235 — 제목 표시줄이 없어도 바로 창을 내리거나 숨길 수 있게 바 끝에 작은 [—] [□] [✕].
          · [—] 창 최소화 · [□] 큰 창으로(슬림바·패널을 닫고 860×760) · [✕] 창 숨기기(바탕화면 아이콘을 다시 더블클릭하면 열립니다).
          · [—] [✕] 는 PC 위젯(런처 v105+)에만 요청을 보냅니다 — 브라우저에서는 [□] 만 화면 전환입니다.
@@ -170,8 +241,8 @@
     <div class="hd-head">
       <span class="hd-name" id="hdName">결과</span>
       <span class="hd-tools">
-        <button class="hd-flagfree" type="button" id="hdFlagFree" aria-label="제보 — 모델명 없이도 보낼 수 있어요" title="제보 — 모델명 없이 오타 · 기능 제안 · 새 모델 요청 · 일반 메모" data-tip="제보 (모델명 없이도)" data-tip-align="end"><span aria-hidden="true">🚩</span> 제보</button>
-        <button class="hd-x" type="button" id="hdClose" aria-label="결과 닫기 (Esc)" data-tip="결과 닫기 (Esc)" data-tip-align="end"><span aria-hidden="true">✕</span></button>
+        <button class="hd-flagfree" type="button" id="hdFlagFree" aria-label="제보 — 모델명 없이도 보낼 수 있어요" title="제보 — 모델명 없이 오타 · 기능 제안 · 새 모델 요청 · 일반 메모" data-tip="제보 (모델명 없이도)" data-tip-align="end"><svg class="ic xs" aria-hidden="true"><use href="#i-flag"/></svg> 제보</button>
+        <button class="hd-x" type="button" id="hdClose" aria-label="결과 닫기 (Esc)" data-tip="결과 닫기 (Esc)" data-tip-align="end"><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button>
       </span>
     </div>
     <div class="hd-body" id="hdBody"></div>
@@ -193,7 +264,7 @@
   <div class="oldlv" id="oldLvBar" role="status" hidden>
     <span class="oldlv-badge" id="oldLvBadge">구버전</span>
     <span class="oldlv-tx">새 위젯(한 줄 슬림바·자동 업데이트)을 쓰려면 한 번만 다시 받아 실행해 주세요</span>
-    <a class="oldlv-go" id="oldLvGo" href="https://vlzpdlwkd1-cpu.github.io/-/calc/download.html?v=139" target="_blank" rel="noopener"><span aria-hidden="true">⬇</span> 바로 받기</a>
+    <a class="oldlv-go" id="oldLvGo" href="https://vlzpdlwkd1-cpu.github.io/-/calc/download.html?v=140" target="_blank" rel="noopener"><span aria-hidden="true">⬇</span> 바로 받기</a>
     <button class="oldlv-x" id="oldLvClose" type="button">닫기</button>
   </div>
   <!-- util:start — 앱 설치 · 새로고침 · 파일 저장 (다운로드용 단일 HTML 빌드에서는 이 세 단추만 빠집니다) -->
@@ -231,7 +302,7 @@
     </button>
     <!-- v157 · 전역 [⚡ 퀵뷰] — 어느 탭에서든 머리에서 한 번에 현장 퀵 뷰를 엽니다(검색 버튼 바로 왼쪽) -->
     <button class="ub qv-top" type="button" id="qvTopBtn" aria-label="현장 퀵 뷰 열기" data-tip="현장 퀵 뷰" aria-haspopup="dialog" aria-controls="qvPanel" aria-expanded="false">
-      <span class="qv-top-em" aria-hidden="true">⚡</span><span class="lbl-qv">퀵뷰</span>
+      <svg class="ic qv-top-ic" aria-hidden="true"><use href="#i-bolt"/></svg><span class="lbl-qv">퀵뷰</span>
     </button>
     <button class="ub gs-btn" type="button" id="gsBtn" aria-label="통합검색 열기 (Ctrl+K)" data-tip="통합검색 (Ctrl+K)" aria-haspopup="dialog" aria-controls="gsModal">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
@@ -255,7 +326,7 @@
         </button>
         <span class="umore-menu" id="moreMenu" role="menu" aria-label="보조 도구" hidden>
           <button class="ub wifi" type="button" id="wifiBtn" role="menuitem" aria-label="센터 Wi-Fi QR 바로 보기" data-tip="센터 Wi-Fi QR 보기" data-tip-align="start" aria-haspopup="dialog" aria-controls="wifiModal">
-            <span class="wf-em" aria-hidden="true">📶</span><span class="lbl-wifi">Wi-Fi</span><span class="umore-tx">센터 Wi-Fi QR</span>
+            <svg class="ic wf-em" aria-hidden="true"><use href="#i-wifi"/></svg><span class="lbl-wifi">Wi-Fi</span><span class="umore-tx">센터 Wi-Fi QR</span>
           </button>
           <!-- v138 — 새 창 하나 더: 지금 창은 그대로 두고 독립된 팝업을 하나 더 엽니다(큰 창 + 작은 창 함께 쓰기) -->
           <button class="ub newwin" type="button" id="newWinBtn" role="menuitem" aria-label="새 창 하나 더 열기" data-tip="새 창 하나 더 열기" data-tip-align="start">
@@ -282,7 +353,7 @@
   <!-- util:end -->
 
   <nav class="tabs" id="tabsNav" role="tablist">
-    <button class="tab" type="button" data-tab="home" role="tab" aria-selected="false" aria-label="홈(이번 주가 올해 마지막 주!! 연말 마무리 잘 하세요🎆)"><span>홈(이번 주가 올해 <span style="color:#D92D20;font-weight:900">마지막 주</span>!! 연말 마무리 잘 하세요🎆)</span></button>
+    <button class="tab" type="button" data-tab="home" role="tab" aria-selected="false" aria-label="홈(이번 주가 올해 마지막 주!! 연말 마무리 잘 하세요)"><svg class="ic n-ic" aria-hidden="true"><use href="#i-home"/></svg><span>홈(이번 주가 올해 <span style="color:#D92D20;font-weight:900">마지막 주</span>!! 연말 마무리 잘 하세요)</span></button>
     <button class="tab" type="button" data-tab="memo" role="tab" aria-selected="false"><span class="tnum">00</span>메모장</button>
     <button class="tab on t-long" type="button" data-tab="calc" role="tab" aria-selected="true"><span class="tnum">01</span>계산기·타이머</button>
     <button class="tab" type="button" data-tab="repair" role="tab" aria-selected="false"><span class="tnum">02</span>예상수리비</button>
@@ -473,7 +544,7 @@
         <input class="gs-q" id="gsQ" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search"
                placeholder="말하듯 치세요 — 모델·부품·충전·멘트·주차·날짜"
                aria-label="통합검색어" role="combobox" aria-expanded="true" aria-controls="gsRes" aria-autocomplete="list">
-        <button class="gs-x" type="button" id="gsClear" aria-label="검색어 지우기">✕</button>
+        <button class="gs-x" type="button" id="gsClear" aria-label="검색어 지우기"><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button>
         <span class="gs-hit" id="gsHit">Ctrl+K</span>
       </div>
       <div class="gs-body" id="gsBody">
@@ -581,12 +652,12 @@
   <!-- 가운데 구분선 — 끌어서 좌우 비율을 35%~65% 로 조절합니다 -->
   <div class="spgrip" id="spGrip" role="separator" aria-orientation="vertical" tabindex="0"
        aria-label="좌우 비율 조절" title="끌어서 좌우 비율 조절 (35%~65%)"><span aria-hidden="true">⋮</span></div>
-  <section class="page home" id="page-home" role="tabpanel" aria-label="홈 이번 주가 올해 마지막 주!! 연말 마무리 잘 하세요🎆">
+  <section class="page home" id="page-home" role="tabpanel" aria-label="홈 이번 주가 올해 마지막 주!! 연말 마무리 잘 하세요">
    <div class="home-wrap">
     <header class="snps-head home-head">
       <div class="t"><span class="dot"></span><b id="homeDate">오늘</b> · 챙길 일정과 바로가기</div>
       <button class="home-guide" type="button" data-guide aria-haspopup="dialog" aria-controls="guideModal" title="탭 이동 단축키 · 보안 안내 보기">
-        <span class="hg-em" aria-hidden="true">⌨️</span><span class="hg-tx">단축키 · 보안 안내</span>
+        <svg class="ic" aria-hidden="true"><use href="#i-keyboard"/></svg><span class="hg-tx">단축키 · 보안 안내</span>
       </button>
     </header>
     <!-- v218 — 📢 실시간 한 줄 공지(서버 action=notice) · 초대코드를 통과한 기기에만 뜹니다.
@@ -594,7 +665,7 @@
          위젯 860×760 한 화면이 그대로입니다. [×] 는 이 공지(updatedAt)만 이 기기에서 숨기고,
          새 공지가 올라오면 다시 보여 줍니다. -->
     <div class="home-notice" id="homeNotice" role="status" aria-live="polite" hidden>
-      <span class="hn-ic" aria-hidden="true">📢</span>
+      <svg class="ic" aria-hidden="true"><use href="#i-megaphone"/></svg>
       <span class="hn-tag" id="homeNoticeTag">공지</span>
       <span class="hn-tx" id="homeNoticeText"></span>
       <button class="hn-x" type="button" id="homeNoticeClose" aria-label="이 공지 닫기" title="이 공지 닫기 — 새 공지가 오면 다시 보여요"><span aria-hidden="true">×</span></button>
@@ -602,14 +673,14 @@
     <div class="home-grid">
       <section class="hcard" aria-label="오늘 챙길 일정과 해피콜">
         <div class="hcard-h">
-          <h2><span class="hico" aria-hidden="true">📅</span>오늘 챙길 일정 · 해피콜</h2>
+          <h2><span class="hico" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg></span>오늘 챙길 일정 · 해피콜</h2>
           <button class="hgo" type="button" id="homeSchedGo" data-go="sch">전체 <span class="arw" aria-hidden="true">↗</span></button>
         </div>
         <div class="hbody" id="homeSched"></div>
       </section>
       <section class="hcard" aria-label="이번 주 바뀐 단가·자료·멘트">
         <div class="hcard-h">
-          <h2><span class="hico" aria-hidden="true">🔄</span>이번 주 바뀐 단가 · 자료</h2>
+          <h2><span class="hico" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg></span>이번 주 바뀐 단가 · 자료</h2>
           <span class="hver" id="homeVer">v128</span>
         </div>
         <div class="hbody" id="homeUpd"></div>
@@ -618,7 +689,7 @@
            검색 결과 판(.hq-res)은 카드 높이에 잘리지 않게 js/home.js 가 body 에 붙여 띄웁니다. -->
       <section class="hcard" aria-label="빠른 수리비와 액션" data-hq-card="1">
         <div class="hcard-h">
-          <h2><span class="hico" aria-hidden="true">🔍</span>빠른 수리비 · 액션</h2>
+          <h2><span class="hico" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>빠른 수리비 · 액션</h2>
           <span class="hsub" id="hqBasis">단가</span>
         </div>
         <div class="hq">
@@ -658,7 +729,7 @@
       </section>
       <section class="hcard" aria-label="내 메모 바로가기">
         <div class="hcard-h">
-          <h2><span class="hico" aria-hidden="true">📝</span>내 메모 바로가기</h2>
+          <h2><span class="hico" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-edit"/></svg></span>내 메모 바로가기</h2>
           <button class="hgo" type="button" data-memo-new="1">+ 새 메모</button>
         </div>
         <div class="hbody" id="homeMemo"></div>
@@ -675,10 +746,10 @@
        · 마지막에 보던 칸은 이 기기에 저장해, 앱을 다시 열면 그 칸부터 보입니다. -->
   <section class="page on calc" id="page-calc" role="tabpanel">
    <nav class="ctabs" role="tablist" aria-label="01 계산기 · 타이머 하위 메뉴">
-     <button class="ctab on" type="button" role="tab" aria-selected="true" aria-controls="csub-calc" data-csub="calc"><span class="ctab-ic" aria-hidden="true">🧮</span>계산기</button>
-     <button class="ctab" type="button" role="tab" aria-selected="false" aria-controls="csub-timer" data-csub="timer"><span class="ctab-ic" aria-hidden="true">⏱️</span>타이머<span class="ctab-b" id="ctabTimerBadge" hidden></span></button>
+     <button class="ctab on" type="button" role="tab" aria-selected="true" aria-controls="csub-calc" data-csub="calc"><span class="ctab-ic" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-calculator"/></svg></span>계산기</button>
+     <button class="ctab" type="button" role="tab" aria-selected="false" aria-controls="csub-timer" data-csub="timer"><span class="ctab-ic" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-timer"/></svg></span>타이머<span class="ctab-b" id="ctabTimerBadge" hidden></span></button>
      <!-- v2211 — 폰·미니창에서만: 알뜰폰 고객센터 36개 시트를 아래에서 올립니다 -->
-     <button class="nw-cta" type="button" id="nwCta" aria-haspopup="dialog" aria-controls="nwSheet" aria-expanded="false" aria-label="알뜰폰 고객센터 36개 열기">📞<b>36</b></button>
+     <button class="nw-cta" type="button" id="nwCta" aria-haspopup="dialog" aria-controls="nwSheet" aria-expanded="false" aria-label="알뜰폰 고객센터 36개 열기"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><b>36</b></button>
    </nav>
    <div class="csub on" id="csub-calc" role="tabpanel" aria-label="계산기">
    <!-- v2211 — 860~1239px: 계산기 좌우 여백 레일 2줄(18 + 18). 계산기 폭은 그대로 -->
@@ -749,7 +820,7 @@
 
       <!-- v120 — 알림음 볼륨(Galaxy Bells) — 슬라이더를 움직이고 [미리듣기]로 바로 확인합니다 -->
       <div class="tmr-vol" id="tmrVolBar">
-        <span class="tmr-vol-lbl" id="tmrToneName" title="갤럭시 기본 벨소리 Galaxy Bells 풍의 맑은 벨 소리로 울립니다">🔔 Galaxy Bells</span>
+        <span class="tmr-vol-lbl" id="tmrToneName" title="갤럭시 기본 벨소리 Galaxy Bells 풍의 맑은 벨 소리로 울립니다">Galaxy Bells</span>
         <input class="tmr-vol-rng" id="tmrVol" type="range" min="0" max="100" step="5" value="70"
                aria-label="타이머 알림음 볼륨" title="알림음 볼륨 (0~100%)">
         <span class="tmr-vol-pct" id="tmrVolTxt">70%</span>
@@ -924,21 +995,19 @@
     <header class="snps-head rp-head">
       <!-- v134 — 최근 단가 변동 내역 (data/price-changes.json) -->
       <button class="rp-chg-btn" type="button" id="rpChanges" aria-haspopup="dialog" aria-controls="rpChgModal"
-        disabled title="단가표를 불러오는 중입니다">📋 변동 내역</button>
+        disabled title="단가표를 불러오는 중입니다"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg>변동 내역</button>
       <span class="side rp-basis-side" id="rpBasis">공식 단가</span>
     </header>
 
     <!-- v138 — 현장 퀵 뷰 버튼: 창 폭과 상관없이 02 화면 위에서 바로 누를 수 있게 (예상수리비 들어와서 찾지 않아도 됨) -->
     <div class="rp-qvrow">
       <button class="rp-qv-btn" type="button" id="rpQvBtn" aria-haspopup="dialog" aria-controls="qvPanel" aria-expanded="false" title="현장 퀵 뷰 — 기종을 고르면 핵심 수리비가 한눈에">
-        <span aria-hidden="true">⚡</span> 퀵 뷰 <em>기종 · 수리비 한눈에</em>
+        <svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg> 퀵 뷰 <em>기종 · 수리비 한눈에</em>
       </button>
     </div>
 
     <!-- v146 · 자주 보는 기종 고정 (최대 6개 · 1클릭 전환) — 기종 선택 맨 위 -->
     <div class="rp-pins" id="rpPins" hidden role="group" aria-label="자주 보는 기종"></div>
-
-    <div class="rp-series" id="rpSeries" role="tablist" aria-label="계열 선택"></div>
 
     <div class="rp-load" id="rpLoad" role="status" aria-live="polite"><span class="rp-spin" aria-hidden="true"></span><span id="rpLoadTxt">단가표를 불러오는 중…</span></div>
     <div class="rp-load err" id="rpError" role="alert" hidden>
@@ -947,18 +1016,26 @@
       <button class="rp-retry" type="button" id="rpRetry">다시 불러오기</button>
     </div>
 
-    <div class="rp-field">
-      <label class="rp-lab" for="rpModel">모델</label>
-      <select class="rp-sel" id="rpModel" aria-label="모델 선택"></select>
-      <button class="rp-pin" type="button" id="rpPin" aria-pressed="false"
-        title="지금 고른 기종을 자주 보는 기종에 고정합니다">📌 고정</button>
-    </div>
+    <!-- v2.4.0 — 기종 선택 묶음(계열 · 모델 · 스펙 · 용량)을 흰 카드 한 장으로 묶었습니다(UI v3). -->
+    <section class="rp-selcard" id="rpSelCard" aria-label="기종 선택">
+      <div class="rp-series" id="rpSeries" role="tablist" aria-label="계열 선택"></div>
 
-    <!-- v2213 — 모델 핵심 스펙 띠(모델 줄 바로 아래 · spc). 표에 없는 기종이면 js/repair.js 가 숨깁니다. -->
-    <div class="rp-spec" id="rpSpec" hidden></div>
+      <div class="rp-field">
+        <label class="rp-lab" for="rpModel">모델</label>
+        <select class="rp-sel" id="rpModel" aria-label="모델 선택"></select>
+        <button class="rp-pin" type="button" id="rpPin" aria-pressed="false"
+          title="지금 고른 기종을 자주 보는 기종에 고정합니다"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span class="rp-pin-tx">고정</span></button>
+      </div>
 
-    <div class="rp-caps" id="rpCaps" hidden></div>
+      <!-- v2213 — 모델 핵심 스펙 띠(모델 줄 바로 아래 · spc). 표에 없는 기종이면 js/repair.js 가 숨깁니다. -->
+      <div class="rp-spec" id="rpSpec" hidden></div>
+
+      <div class="rp-caps" id="rpCaps" hidden></div>
+    </section>
     <div class="rp-parts" id="rpParts"></div>
+
+    <!-- v2.4.0 — 연계 파이프라인 한 줄은 부품과 합계 카드 사이에 독립으로(UI v3) -->
+    <div class="rp-pipe" id="rpPipe" aria-live="polite" hidden></div>
 
     <div class="rp-total" id="rpTotal">
       <!-- v211 — 삼케플 자기부담 비율(15·20·25·30·35%) + 임직원 25% 할인 — 아무것도 안 누른 상태가 원가,
@@ -974,18 +1051,16 @@
           <button class="rp-cpb rp-cpb-emp" type="button" data-cp="emp" aria-pressed="false">임직원 25%</button>
         </div>
       </div>
-      <!-- v2.3.0 — 연계성 파이프라인 한 줄: ● N건 선택 ─ 부품 ─ 공임 ─ KIT ─ 합계 (js/repair.js updateTotal 이 채웁니다) -->
-      <div class="rp-pipe" id="rpPipe" aria-live="polite" hidden></div>
       <div class="rp-sum" id="rpSum">부품을 체크하면 합계가 바로 나옵니다</div>
       <div class="rp-combo" id="rpCombo" hidden></div>
       <div class="rp-cpnote" id="rpCpNote" hidden></div>
       <div class="rp-amt"><span class="rp-amt-tag" id="rpAmtTag" hidden>원가 합계</span><b id="rpAmt">0</b><span>원</span></div>
       <div class="rp-act2">
-        <button class="rp-copy" id="rpCopy" type="button">안내 복사</button>
+        <button class="rp-copy" id="rpCopy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>안내 복사</button>
         <!-- v208 — 80mm 감열지 예상수리비 출력 (동료가 쓰던 표 양식) -->
-        <button class="rp-copy rp-print" id="rpPrint" type="button" aria-haspopup="dialog" aria-controls="rcptWrap" title="80mm 감열지로 예상수리비를 인쇄합니다">🖨️ 감열 출력</button>
+        <button class="rp-copy rp-print" id="rpPrint" type="button" aria-haspopup="dialog" aria-controls="rcptWrap" title="80mm 감열지로 예상수리비를 인쇄합니다"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>감열 출력</button>
         <!-- v226 — 원자재불량 육안검사 확인서(원불 출력). 자리를 옮겨도 data-wb-open 만 있으면 열립니다 -->
-        <button class="rp-copy rp-wb" id="wbOpen" type="button" data-wb-open aria-haspopup="dialog" aria-controls="wbModal" title="원자재불량 육안검사 확인서를 적어 80mm 감열지로 인쇄합니다">🧾 원불 출력</button>
+        <button class="rp-copy rp-wb" id="wbOpen" type="button" data-wb-open aria-haspopup="dialog" aria-controls="wbModal" title="원자재불량 육안검사 확인서를 적어 80mm 감열지로 인쇄합니다"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg>원불 출력</button>
       </div>
       <div class="rp-duo" id="rpDuo" hidden>
         <div class="rp-duo-c own"><span id="rpOwnLab">자기부담금</span><b id="rpOwn">0</b><i>원</i></div>
@@ -995,7 +1070,7 @@
 
     <!-- v130 — 동료 제보(C3) · v135 유형 선택(단가 오류 / 모델 누락 / 정보·기능 제안) -->
     <div class="rp-rep" id="rpRepRow">
-      <button class="rp-rep-btn" type="button" id="rpReport">✍️ 제보하기</button>
+      <button class="rp-rep-btn" type="button" id="rpReport"><svg class="ic" aria-hidden="true"><use href="#i-megaphone"/></svg>제보하기</button>
       <span class="rp-rep-hint">단가가 다르거나 빠진 기종이 있으면 알려 주세요 · 메모 한 줄이면 바로 전달됩니다</span>
     </div>
 
@@ -1032,7 +1107,7 @@
       <!-- v22108 — 03 발송 스케줄 맨 위: 왼쪽 01 발송 예정일 계산기 + 04 주간 발송표 · 오른쪽 05 2027년 공휴일 -->
       <div class="sch-col">
         <section class="panel" id="schCalc">
-          <div class="phead"><span class="no">01</span><h2>발송 예정일 계산기</h2><span class="side" id="schSide">발송일 기준 · 해피콜</span><button class="rv-copy" type="button" id="revCopyAll" aria-label="발송 예정일·수리 완결일 전체 복사">전체 복사</button><button class="rv-copy rv-img" type="button" id="revImg" aria-label="이 카드를 그림으로 복사 (붙여넣기가 안 되면 PNG 파일로 저장)">🖼️ 그림</button></div>
+          <div class="phead"><span class="no">01</span><h2>발송 예정일 계산기</h2><span class="side" id="schSide">발송일 기준 · 해피콜</span><button class="rv-copy" type="button" id="revCopyAll" aria-label="발송 예정일·수리 완결일 전체 복사">전체 복사</button><button class="rv-copy rv-img" type="button" id="revImg" aria-label="이 카드를 그림으로 복사 (붙여넣기가 안 되면 PNG 파일로 저장)"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>그림</button></div>
           <div class="sch-in">
             <input class="dtin" type="date" id="schDate" aria-label="발송 기준일">
           </div>
@@ -1117,7 +1192,7 @@
           <div class="jm-inrow">
             <label class="jm-lab" for="jmInput">제조일·개통일</label>
             <input class="jm-in" type="text" id="jmInput" inputmode="numeric" maxlength="12" autocomplete="off" spellcheck="false" placeholder="예: 20240701 또는 240701" aria-label="제조일·개통일">
-            <button class="jm-cal" type="button" id="jmCalBtn" aria-label="달력에서 제조일·개통일 고르기">📅 달력</button>
+            <button class="jm-cal" type="button" id="jmCalBtn" aria-label="달력에서 제조일·개통일 고르기"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>달력</button>
             <input class="jm-date" type="date" id="jmDate" tabindex="-1" aria-hidden="true">
           </div>
           <div class="jm-note">8자리 · 6자리(240701 → 2024-07-01) · 구분자(− . / 공백) 무시 · 입력 즉시 판정</div>
@@ -1125,7 +1200,7 @@
             <div class="jm-rbox" id="jmRBox">
               <span class="jm-badge over" id="jmBadge">초과</span>
               <div class="jm-rtx"><b class="jm-big" id="jmBig">-</b><span class="jm-small" id="jmSmall">-</span></div>
-              <button class="jm-copy" type="button" id="jmCopy" aria-label="27개월 안내 문구 복사">📋 안내 복사</button>
+              <button class="jm-copy" type="button" id="jmCopy" aria-label="27개월 안내 문구 복사"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>안내 복사</button>
             </div>
           </div>
           <div class="jm-msg" id="jmMsg" hidden>올바른 날짜를 입력해 주세요</div>
@@ -1142,9 +1217,9 @@
       <!-- v2219 — 위에 따로 떠 있던 [⚡ 충전 판별 · 🌐 모델코드 · 💧 침수·방수] 알약 바를 없애고
            아래 하위 메뉴 칩으로 합쳤습니다(같은 그리드 · 같은 크기). 누르면 v2.2.18과 똑같이 창이 열립니다. -->
       <nav class="itabs" role="tablist" aria-label="유용한 정보 하위 메뉴">
-        <button class="itab kq-t" type="button" id="kqCharge" aria-haspopup="dialog" aria-controls="kqCM" aria-expanded="false" title="초고속 충전 판별 — 25W · 45W"><span class="kq-t-em" aria-hidden="true">⚡</span>충전 판별</button>
-        <button class="itab kq-t" type="button" id="kqModel" aria-haspopup="dialog" aria-controls="kqMM" aria-expanded="false" title="모델코드 — 해외판 · 통신사 판별"><span class="kq-t-em" aria-hidden="true">🌐</span>모델코드</button>
-        <button class="itab kq-t" type="button" id="kqWater" aria-haspopup="dialog" aria-controls="kqWM" aria-expanded="false" title="침수 · 방수 — IP68 응대"><span class="kq-t-em" aria-hidden="true">💧</span>침수·방수</button>
+        <button class="itab kq-t" type="button" id="kqCharge" aria-haspopup="dialog" aria-controls="kqCM" aria-expanded="false" title="초고속 충전 판별 — 25W · 45W">충전 판별</button>
+        <button class="itab kq-t" type="button" id="kqModel" aria-haspopup="dialog" aria-controls="kqMM" aria-expanded="false" title="모델코드 — 해외판 · 통신사 판별">모델코드</button>
+        <button class="itab kq-t" type="button" id="kqWater" aria-haspopup="dialog" aria-controls="kqWM" aria-expanded="false" title="침수 · 방수 — IP68 응대">침수·방수</button>
         <!-- v149 — 상황별 고객 응대 멘트 자판기 (05 탭을 열면 맨 먼저 보입니다) -->
         <button class="itab on" type="button" role="tab" aria-selected="true" data-isub="ment" title="응대 멘트 — 상황별 멘트 1초 조립기 · 고정 멘트 목록">응대 멘트</button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="water">방수 포인트</button>
@@ -1156,15 +1231,15 @@
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="pc" title="신규 PC변경 및 포멧"><span class="short">신규PC·포멧</span><span class="long">신규 PC변경 및 포멧</span></button>
         <button class="itab" type="button" role="tab" aria-selected="false" data-isub="dgopt" title="개발자 옵션 · 안드로이드">개발자 옵션</button>
         <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="secunlock" title="보안솔루션해제 · 수리모드"><span class="nw">보안솔루션해제</span><span class="nw">(수리모드)</span></button>
-        <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="watch" title="⌚ 워치 번호공유 · 통신사별 동작 비교"><span class="nw">⌚ 워치</span><span class="nw">번호공유</span></button>
+        <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="watch" title="⌚ 워치 번호공유 · 통신사별 동작 비교"><span class="nw">워치</span><span class="nw"> 번호공유</span></button>
         <!-- v222 — 워치 무선 충전 호환성 (충전기 17종 × 워치 5기종) -->
-        <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="wcharge" title="워치 무선 충전 호환성 · 충전기 17종 × 워치 5기종"><span class="nw">🔋 워치</span><span class="nw">충전</span></button>
+        <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="wcharge" title="워치 무선 충전 호환성 · 충전기 17종 × 워치 5기종"><span class="nw">워치</span><span class="nw"> 충전</span></button>
         <!-- v2268 — 유튜브·앱 맞춤 광고 끄기 · 광고 ID 삭제 · 확장자별 권장 뷰어 -->
-        <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="adguide" title="광고 끄기 · 광고 ID 삭제 · 확장자별 권장 뷰어"><span class="nw">📵 광고</span><span class="nw"> 끄기·뷰어</span></button>
+        <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="adguide" title="광고 끄기 · 광고 ID 삭제 · 확장자별 권장 뷰어"><span class="nw">광고</span><span class="nw"> 끄기·뷰어</span></button>
         <!-- v2269 — 잠금 초기화 증빙서류 (보호 자료 secureData initdocs · 초대코드 인증 기기만) -->
-        <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="initdocs" title="초기화 증빙서류 — 통신사별 필요 서류 · 예외 상황 · 소유 확인 방법"><span class="nw">📄 초기화</span><span class="nw"> 증빙서류</span></button>
+        <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="initdocs" title="초기화 증빙서류 — 통신사별 필요 서류 · 예외 상황 · 소유 확인 방법"><span class="nw">초기화</span><span class="nw"> 증빙서류</span></button>
         <!-- v2283 — 05 QR 안내 바로가기 (유용한 정보에서 QR 항목이 안 보이던 제보 · data-isub 없음 = 탭 전환기가 아니라 화면 이동 링크) -->
-        <button class="itab nav-2l" type="button" id="itabQr" title="05 QR 안내 — 공식 QR 5종 · 크게 보기"><span class="nw">🔳 QR</span><span class="nw">안내</span></button>
+        <button class="itab nav-2l" type="button" id="itabQr" title="05 QR 안내 — 공식 QR 5종 · 크게 보기"><span class="nw">QR</span><span class="nw"> 안내</span></button>
         <!-- v22109 — 🔌 USB 업로드모드 제한 (04 유용한 정보 하위 메뉴 · 100% 로컬) -->
         <button class="itab nav-2l" type="button" role="tab" aria-selected="false" data-isub="usb" title="USB 업로드모드 제한 — 화면 색 3초 판별 · 버튼 조합 · 문의 전 체크"><span class="nw">USB</span><span class="nw"> 업로드모드 제한</span></button>
         <!-- 새 유용한 정보 서브 탭은 이 줄 위에 추가 -->
@@ -1174,8 +1249,8 @@
       <div class="isub mn asm-open" id="isub-ment" role="tabpanel" aria-label="상황별 고객 응대 멘트">
         <!-- v2216 — 같은 탭 안에서 [💬 멘트 1초 조립기] ↔ [🗂️ 고정 멘트 목록] 으로 오갑니다 -->
         <div class="csa-seg" id="csaSeg" role="group" aria-label="응대 멘트 화면 고르기">
-          <button class="csa-seg-b on" type="button" aria-pressed="true" data-csamode="asm">💬 멘트 1초 조립기</button>
-          <button class="csa-seg-b" type="button" aria-pressed="false" data-csamode="list">🗂️ 고정 멘트 목록</button>
+          <button class="csa-seg-b on" type="button" aria-pressed="true" data-csamode="asm"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"/></svg>멘트 1초 조립기</button>
+          <button class="csa-seg-b" type="button" aria-pressed="false" data-csamode="list"><svg class="ic" aria-hidden="true"><use href="#i-stack"/></svg>고정 멘트 목록</button>
         </div>
 
             <!-- ══════════ v2216 · 상황별 멘트 1초 조립기 (태그 → 옆 창 멘트)
@@ -1193,34 +1268,34 @@
             <!-- 오른쪽 — 옆에 띄우는 미리보기 창 -->
             <section class="csw" id="csaWin" aria-label="옆 창 미리보기">
               <div class="csw-bar">
-                <span class="csw-ttl"><em aria-hidden="true">💬</em>고객 응대 멘트</span>
-                <button class="csw-pin" type="button" id="csaPin" aria-pressed="false" title="다른 탭을 봐도 창을 띄워 둡니다">📌 위에 고정</button>
+                <span class="csw-ttl"><svg class="ic mi" aria-hidden="true"><use href="#i-message"/></svg><b>고객 응대 멘트</b></span>
+                <button class="csw-pin" type="button" id="csaPin" aria-pressed="false" title="다른 탭을 봐도 창을 띄워 둡니다"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>위에 고정</button>
                 <button class="csw-fold" type="button" id="csaFold" aria-label="미리보기 접기" title="미리보기 접기">–</button>
               </div>
               <div class="csw-tabs" role="tablist" aria-label="멘트 종류">
-                <button class="csw-tab on" type="button" role="tab" aria-selected="true" aria-controls="csaWinBody" data-voice="talk">🗣️ 말로 안내</button>
-                <button class="csw-tab" type="button" role="tab" aria-selected="false" aria-controls="csaWinBody" data-voice="text">💬 카톡·문자</button>
-                <button class="csw-tab" type="button" role="tab" aria-selected="false" aria-controls="csaWinBody" data-voice="done">✅ 완료 후 멘트</button>
+                <button class="csw-tab on" type="button" role="tab" aria-selected="true" aria-controls="csaWinBody" data-voice="talk"><svg class="ic" aria-hidden="true"><use href="#i-voice"/></svg>말로 안내</button>
+                <button class="csw-tab" type="button" role="tab" aria-selected="false" aria-controls="csaWinBody" data-voice="text"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>카톡·문자</button>
+                <button class="csw-tab" type="button" role="tab" aria-selected="false" aria-controls="csaWinBody" data-voice="done"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg>완료 후 멘트</button>
                 <span class="csw-n" id="csaWCnt">—</span>
               </div>
               <div class="csw-body" id="csaWinBody" role="tabpanel" aria-label="완성된 멘트"></div>
               <div class="csw-foot">
-                <button class="csw-btn pri" type="button" id="csaCopyAll">📋 멘트 복사</button>
-                <button class="csw-btn" type="button" id="csaBig" aria-pressed="false">🖥️ 큰 글씨</button>
-                <button class="csw-btn" type="button" id="csaClear">🔄 지우기</button>
-                <span class="csw-hint">문단 오른쪽 📋 = 그 문단만 복사 · 문단 사이는 한 줄 띄어 복사됩니다</span>
+                <button class="csw-btn pri" type="button" id="csaCopyAll"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>멘트 복사</button>
+                <button class="csw-btn" type="button" id="csaBig" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-type"/></svg>큰 글씨</button>
+                <button class="csw-btn" type="button" id="csaClear"><svg class="ic" aria-hidden="true"><use href="#i-eraser"/></svg>지우기</button>
+                <span class="csw-hint">문단 오른쪽 복사 아이콘 = 그 문단만 복사 · 문단 사이는 한 줄 띄어 복사됩니다</span>
               </div>
             </section>
 
             <!-- ➕ 한 줄 추가 -->
             <label class="csa-add">
-              <span>➕ 한 줄 추가</span>
+              <span><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>한 줄 추가</span>
               <input type="text" id="csaExtra" maxlength="80" autocomplete="off" spellcheck="false" placeholder="예) 오늘 17시 이전 출고 · 필름 미부착" aria-label="태그로 안 잡히는 현장 사정 한 줄">
             </label>
 
             <!-- ⭐ 자주 쓰는 상황 세트 -->
             <div class="csa-sets">
-              <div class="csa-sets-h">⭐ 자주 쓰는 상황 세트<b id="csaSetN">5</b></div>
+              <div class="csa-sets-h"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg>자주 쓰는 상황 세트<b id="csaSetN">5</b></div>
               <div class="csa-sets-g" id="csaSets"></div>
             </div>
 
@@ -1246,7 +1321,7 @@
         <div class="inf-search mn-search">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
           <input id="mnQ" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="상황·키워드 검색  예: 재보증, 힌지, 침수" aria-label="응대 멘트 검색">
-          <button class="inf-clear" type="button" id="mnClear" aria-label="검색어 지우기">✕</button>
+          <button class="inf-clear" type="button" id="mnClear" aria-label="검색어 지우기"><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
 
         <div class="mn-chips" id="mnChips" role="group" aria-label="상황 분류"></div>
@@ -1263,7 +1338,7 @@
         <div class="inf-search">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
           <input id="infQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="모델명·펫네임·키워드 검색 예: F766, S26, Flip7" aria-label="모델 검색">
-          <button class="inf-clear" type="button" id="infClear" aria-label="검색어 지우기">✕</button>
+          <button class="inf-clear" type="button" id="infClear" aria-label="검색어 지우기"><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
 
         <div class="inf-list" id="infList" aria-live="polite"></div>
@@ -1315,7 +1390,7 @@
           <div class="inf-search isearch">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
             <input id="imeiQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="FAIL 문구·조치 키워드 검색 예: Widevine, MIPI, EM token" aria-label="IMEI FAIL 문구 검색">
-            <button class="inf-clear" type="button" id="imeiClear" aria-label="검색어 지우기">✕</button>
+            <button class="inf-clear" type="button" id="imeiClear" aria-label="검색어 지우기"><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button>
           </div>
 
           <div class="imei-list" id="imeiList" aria-live="polite"></div>
@@ -1539,7 +1614,7 @@
             <div class="op-h"><span class="op-no">10</span><h3>알뜰폰(MVNO) 고객센터</h3><span class="op-tag">망별 번호 · 탭해서 복사</span></div>
             <div class="mv-bar">
               <input class="mv-q" type="search" id="mvnoFilter" placeholder="통신사·번호 검색 (예: 아이즈, 1522)" aria-label="알뜰폰 고객센터 검색" autocomplete="off">
-              <button class="mv-clr" type="button" id="mvnoClear" aria-label="검색어 지우기" hidden>✕</button>
+              <button class="mv-clr" type="button" id="mvnoClear" aria-label="검색어 지우기" hidden><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button>
             </div>
             <p class="mv-hit" id="mvnoHit">36개 사업자 · 번호를 탭하면 복사됩니다</p>
             <div class="op-rows">
@@ -1988,7 +2063,7 @@
         <div class="inf-search">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
           <input id="dgoQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="기능·키워드 검색 예: 오버드로, 코덱, OEM, 대기 앱, 최소 너비" aria-label="개발자 옵션 검색">
-          <button class="inf-clear" type="button" id="dgoClear" aria-label="검색어 지우기">✕</button>
+          <button class="inf-clear" type="button" id="dgoClear" aria-label="검색어 지우기"><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
 
         <!-- ══ 1 기본 · 보안 · 유지 ══ -->
@@ -2359,7 +2434,7 @@
         <div class="inf-search">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
           <input id="secQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="기기·앱 검색 예: 리테일, 패밀리링크, 모바일펜스, ZEM, 삼성생명" aria-label="보안솔루션해제 검색">
-          <button class="inf-clear" type="button" id="secClear" aria-label="검색어 지우기">✕</button>
+          <button class="inf-clear" type="button" id="secClear" aria-label="검색어 지우기"><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
 
         <!-- ══ 1 진열 폰 Samsung Retail Mode ══ -->
@@ -2841,7 +2916,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
           <input id="adQ" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false"
                  placeholder="검색  예: 맞춤 광고, 광고 ID, 뷰어, pdf" aria-label="광고·뷰어 검색">
-          <button class="inf-clear" type="button" id="adClear" aria-label="검색어 지우기">✕</button>
+          <button class="inf-clear" type="button" id="adClear" aria-label="검색어 지우기"><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
 
         <div class="adg-chips" id="adChips" role="group" aria-label="광고·뷰어 분류">
@@ -3507,8 +3582,8 @@
        · SNPS 칸은 예전 03 페이지의 입력칸·계산·복사·초기화 그대로입니다(저장 키도 그대로) -->
   <section class="page mbo" id="page-mbo" role="tabpanel">
     <nav class="ctabs" id="mboTabs" role="tablist" aria-label="08 개인 MBO 하위 메뉴 · 개인 MBO / SNPS 목표">
-      <button class="ctab on" type="button" role="tab" aria-selected="true" aria-controls="mbsub-mbo" data-mbsub="mbo"><span class="ctab-ic" aria-hidden="true">🎯</span>개인 MBO</button>
-      <button class="ctab" type="button" role="tab" aria-selected="false" aria-controls="page-snps" data-mbsub="snps"><span class="ctab-ic" aria-hidden="true">📊</span>SNPS 목표</button>
+      <button class="ctab on" type="button" role="tab" aria-selected="true" aria-controls="mbsub-mbo" data-mbsub="mbo"><span class="ctab-ic" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg></span>개인 MBO</button>
+      <button class="ctab" type="button" role="tab" aria-selected="false" aria-controls="page-snps" data-mbsub="snps"><span class="ctab-ic" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></span>SNPS 목표</button>
     </nav>
 
     <div class="mbsub on" id="mbsub-mbo" role="tabpanel" aria-label="개인 MBO">
@@ -3520,7 +3595,7 @@
       <div class="mb-grid" id="mboGrid">
         <!-- 01 SNPS -->
         <section class="panel mb-card mb-snps" data-mbcard="snps">
-          <div class="phead"><span class="no">01</span><h2>SNPS</h2><span class="side">엔지니어 25 · 서비스 25 · 재구매 50</span><button class="mb-del" type="button" data-mbdel="snps" title="SNPS 기본 항목 숨기기" aria-label="SNPS 기본 항목 숨기기">✕</button></div>
+          <div class="phead"><span class="no">01</span><h2>SNPS</h2><span class="side">엔지니어 25 · 서비스 25 · 재구매 50</span><button class="mb-del" type="button" data-mbdel="snps" title="SNPS 기본 항목 숨기기" aria-label="SNPS 기본 항목 숨기기"><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button></div>
           <div class="mb-tbl" id="mbSnps">
             <div class="mb-row head"><span class="mb-lab">구분</span><span>엔지니어</span><span>서비스</span><span>재구매</span></div>
             <div class="mb-row"><span class="mb-lab">9~10점</span>
@@ -3556,7 +3631,7 @@
 
         <!-- 02 재서비스 -->
         <section class="panel mb-card" data-mbcard="rej">
-          <div class="phead"><span class="no">02</span><h2>재서비스</h2><span class="side">목표 이하</span><button class="mb-del" type="button" data-mbdel="rej" title="재서비스 기본 항목 숨기기" aria-label="재서비스 기본 항목 숨기기">✕</button></div>
+          <div class="phead"><span class="no">02</span><h2>재서비스</h2><span class="side">목표 이하</span><button class="mb-del" type="button" data-mbdel="rej" title="재서비스 기본 항목 숨기기" aria-label="재서비스 기본 항목 숨기기"><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button></div>
           <div class="mb-goal">
             <label for="mbRejTarget">목표</label>
             <input class="tgt" id="mbRejTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tRej" aria-label="재서비스 목표 비율">
@@ -3575,7 +3650,7 @@
 
         <!-- 03 신속수리율 · 일반 -->
         <section class="panel mb-card" data-mbcard="gen">
-          <div class="phead"><span class="no">03</span><h2>신속수리율 일반</h2><span class="side">목표 이상</span><button class="mb-del" type="button" data-mbdel="gen" title="신속수리율 일반 기본 항목 숨기기" aria-label="신속수리율 일반 기본 항목 숨기기">✕</button></div>
+          <div class="phead"><span class="no">03</span><h2>신속수리율 일반</h2><span class="side">목표 이상</span><button class="mb-del" type="button" data-mbdel="gen" title="신속수리율 일반 기본 항목 숨기기" aria-label="신속수리율 일반 기본 항목 숨기기"><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button></div>
           <div class="mb-goal">
             <label for="mbGenTarget">목표</label>
             <input class="tgt" id="mbGenTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tGen" aria-label="신속수리율 일반 목표">
@@ -3594,7 +3669,7 @@
 
         <!-- 04 신속수리율 · 단품 -->
         <section class="panel mb-card" data-mbcard="sgl">
-          <div class="phead"><span class="no">04</span><h2>신속수리율 단품</h2><span class="side">목표 이상</span><button class="mb-del" type="button" data-mbdel="sgl" title="신속수리율 단품 기본 항목 숨기기" aria-label="신속수리율 단품 기본 항목 숨기기">✕</button></div>
+          <div class="phead"><span class="no">04</span><h2>신속수리율 단품</h2><span class="side">목표 이상</span><button class="mb-del" type="button" data-mbdel="sgl" title="신속수리율 단품 기본 항목 숨기기" aria-label="신속수리율 단품 기본 항목 숨기기"><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button></div>
           <div class="mb-goal">
             <label for="mbSglTarget">목표</label>
             <input class="tgt" id="mbSglTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tSgl" aria-label="신속수리율 단품 목표">
@@ -3613,7 +3688,7 @@
 
         <!-- 05 신속수리율 · 총건 -->
         <section class="panel mb-card" data-mbcard="all">
-          <div class="phead"><span class="no">05</span><h2>신속수리율 총건</h2><span class="side">일반 + 단품</span><button class="mb-del" type="button" data-mbdel="all" title="신속수리율 총건 기본 항목 숨기기" aria-label="신속수리율 총건 기본 항목 숨기기">✕</button></div>
+          <div class="phead"><span class="no">05</span><h2>신속수리율 총건</h2><span class="side">일반 + 단품</span><button class="mb-del" type="button" data-mbdel="all" title="신속수리율 총건 기본 항목 숨기기" aria-label="신속수리율 총건 기본 항목 숨기기"><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button></div>
           <div class="mb-goal">
             <label for="mbAllTarget">목표</label>
             <input class="tgt" id="mbAllTarget" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="" data-tgt="tAll" aria-label="신속수리율 총건 목표">
@@ -3730,7 +3805,7 @@
       <div class="edu-search" id="eduSearchBasic">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
         <input id="eduQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="키워드 실시간 검색 예: 플리커, onStart, MIMO, 비네팅" aria-label="업무교육자료 검색">
-        <button class="inf-clear" type="button" id="eduClear" aria-label="검색어 지우기">✕</button>
+        <button class="inf-clear" type="button" id="eduClear" aria-label="검색어 지우기"><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button>
       </div>
 
       <!-- v106 · 진단툴(리셋 코드) 검색·대분류 필터 — 휴대폰 기초와 자리를 바꿔 씁니다 -->
@@ -3738,7 +3813,7 @@
         <div class="edu-search">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
           <input id="rsQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="코드·키워드 검색 예: NP, SP, R*, 유심, 배터리, 모뎀, 케이스" aria-label="진단툴 리셋 코드 검색">
-          <button class="inf-clear" type="button" id="rsClear" aria-label="검색어 지우기">✕</button>
+          <button class="inf-clear" type="button" id="rsClear" aria-label="검색어 지우기"><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
         <div class="rs-filter" role="group" aria-label="대분류 필터">
           <button class="rschip on" type="button" data-cat="" aria-pressed="true">전체 <b>14</b></button>
@@ -3753,7 +3828,7 @@
         <div class="edu-search">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
           <input id="lgQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="증상·명령어 검색 예: *#9900#, 터치, 발열, RDX, Watch4" aria-label="상황별 로그분석 검색">
-          <button class="inf-clear" type="button" id="lgClear" aria-label="검색어 지우기">✕</button>
+          <button class="inf-clear" type="button" id="lgClear" aria-label="검색어 지우기"><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
         <div class="lg-filter rs-filter" role="group" aria-label="분류 필터">
           <button class="rschip on" type="button" data-cat="" aria-pressed="true">전체 <b>19</b></button>
@@ -3770,7 +3845,7 @@
         <div class="edu-search">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
           <input id="dbQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="지표·코드·주파수·증상 검색 예: RSRP, ESM CAUSE, 1350, 송화 묵음, 996412" aria-label="디버그(송수신) 검색">
-          <button class="inf-clear" type="button" id="dbClear" aria-label="검색어 지우기">✕</button>
+          <button class="inf-clear" type="button" id="dbClear" aria-label="검색어 지우기"><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
         <div class="db-filter rs-filter" role="group" aria-label="분류 필터">
           <button class="rschip on" type="button" data-cat="" aria-pressed="true">전체 <b>17</b></button>
@@ -3786,7 +3861,7 @@
         <div class="edu-search">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
           <input id="chgQ" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="키워드 검색 예: VBUS, 물기, ASOC, AICL, 급방전" aria-label="충전·급방전 검색">
-          <button class="inf-clear" type="button" id="chgClear" aria-label="검색어 지우기">✕</button>
+          <button class="inf-clear" type="button" id="chgClear" aria-label="검색어 지우기"><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
         <div class="chg-filter rs-filter" role="group" aria-label="분류 필터">
           <button class="rschip on" type="button" data-cat="" aria-pressed="true">전체 <b>10</b></button>
@@ -3798,11 +3873,11 @@
       </div>
 
       <div class="edu-tabs" role="tablist" aria-label="업무교육자료 하위 메뉴">
-        <button class="etab on" type="button" role="tab" aria-selected="true" data-edu="basic">📱 휴대폰 기초</button>
-        <button class="etab" type="button" role="tab" aria-selected="false" data-edu="reset">🛠️ 진단툴 (리셋 코드)</button>
-        <button class="etab" type="button" role="tab" aria-selected="false" data-edu="log">📋 상황별 로그분석</button>
-        <button class="etab" type="button" role="tab" aria-selected="false" data-edu="debug">📡 디버그(송수신)</button>
-        <button class="etab" type="button" role="tab" aria-selected="false" data-edu="charge">⚡ 충전·급방전</button>
+        <button class="etab on" type="button" role="tab" aria-selected="true" data-edu="basic"><svg class="ic" aria-hidden="true"><use href="#i-device"/></svg>휴대폰 기초</button>
+        <button class="etab" type="button" role="tab" aria-selected="false" data-edu="reset"><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg>진단툴 (리셋 코드)</button>
+        <button class="etab" type="button" role="tab" aria-selected="false" data-edu="log"><svg class="ic" aria-hidden="true"><use href="#i-clipboard"/></svg>상황별 로그분석</button>
+        <button class="etab" type="button" role="tab" aria-selected="false" data-edu="debug"><svg class="ic" aria-hidden="true"><use href="#i-signal"/></svg>디버그(송수신)</button>
+        <button class="etab" type="button" role="tab" aria-selected="false" data-edu="charge"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg>충전·급방전</button>
         <span class="edu-tabs-note" id="eduNote">88항목 · 도해 8종</span>
       </div>
 
@@ -3904,7 +3979,7 @@
           <div class="uc-in">
             <input id="ucQ" class="uc-q" type="text" inputmode="text" maxlength="10" autocomplete="off"
                    spellcheck="false" placeholder="예: FGCA" aria-label="유심트레이 각인 입력">
-            <button id="ucClear" class="uc-clr" type="button" aria-label="입력 지우기">✕</button>
+            <button id="ucClear" class="uc-clr" type="button" aria-label="입력 지우기"><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button>
           </div>
           <div class="uc-out">
             <div class="uc-code" id="ucCode" aria-live="polite">—</div>
@@ -3955,7 +4030,7 @@
       <div class="memo-main">
         <aside class="memo-side" id="memoSide" aria-label="메모 목록">
           <div class="memo-lh">
-            <b>📋 메모 목록</b><span class="n" id="memoCount">(0)</span>
+            <b><svg class="ic" aria-hidden="true"><use href="#i-clipboard"/></svg>메모 목록</b><span class="n" id="memoCount">(0)</span>
             <button class="memo-lh-tg" type="button" id="memoFold" aria-expanded="true" aria-controls="memoList" title="메모 목록 접기">▾ 접기</button>
           </div>
           <div class="memo-list" id="memoList"></div>
@@ -3968,10 +4043,10 @@
           </div>
           <!-- v165 — 빠른 삽입 칩 4개: 커서 자리(또는 본문 끝)에 넣고 바로 자동 저장 -->
           <div class="memo-chips" id="memoChips" role="group" aria-label="빠른 삽입">
-            <button class="mchip" type="button" data-ins="call" title="오늘 날짜로 「해피콜 MM/DD 」를 커서 자리에 넣습니다">📞 해피콜</button>
-            <button class="mchip" type="button" data-ins="check" title="체크 표시 「□ 」를 커서 자리에 넣습니다">☑️ 체크</button>
-            <button class="mchip" type="button" data-ins="date" title="오늘 날짜 「YYYY-MM-DD 」를 커서 자리에 넣습니다">📅 오늘날짜</button>
-            <button class="mchip" type="button" data-ins="tpl" title="[증상] · [안내] · [후속] 서식을 커서 자리에 넣습니다">💡 메모템플릿</button>
+            <button class="mchip" type="button" data-ins="call" title="오늘 날짜로 「해피콜 MM/DD 」를 커서 자리에 넣습니다"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>해피콜</button>
+            <button class="mchip" type="button" data-ins="check" title="체크 표시 「□ 」를 커서 자리에 넣습니다"><svg class="ic" aria-hidden="true"><use href="#i-check-circle"/></svg>체크</button>
+            <button class="mchip" type="button" data-ins="date" title="오늘 날짜 「YYYY-MM-DD 」를 커서 자리에 넣습니다"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg>오늘날짜</button>
+            <button class="mchip" type="button" data-ins="tpl" title="[증상] · [안내] · [후속] 서식을 커서 자리에 넣습니다"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>메모템플릿</button>
           </div>
           <!-- v119 — 🖼️ 이미지자료 탭에서만 보이는 도구 줄 (표·이미지 붙여넣기) -->
           <div class="memo-imgbar" id="memoImgBar" hidden>
@@ -3995,7 +4070,7 @@
           </div>
           <div class="memo-foot">
             <button class="memo-pinbtn" type="button" id="memoPin" aria-pressed="false"
-              title="이 메모를 메모 목록 맨 위와 00 홈 메모 카드 맨 위에 고정합니다">📌 고정</button>
+              title="이 메모를 메모 목록 맨 위와 00 홈 메모 카드 맨 위에 고정합니다"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg><span class="memo-pin-tx">고정</span></button>
             <button class="memo-del" type="button" id="memoDel">삭제</button>
             <span class="memo-meta" id="memoMeta">-</span>
           </div>
@@ -4020,7 +4095,7 @@
   <!-- v135 — 모바일 한 손 퀵 뷰 바로가기 바 (스마트폰 폭에서만 · 계산기 탭에서는 숨김) -->
   <div class="qvbar" id="qvBar" role="group" aria-label="현장 퀵 뷰">
     <span class="qvbar-tx"><b>현장 응대</b> · 기종·수리비 한눈에</span>
-    <button class="qvbar-btn" type="button" id="qvBtn" aria-haspopup="dialog" aria-controls="qvPanel" aria-expanded="false"><span aria-hidden="true">⚡</span> 퀵 뷰</button>
+    <button class="qvbar-btn" type="button" id="qvBtn" aria-haspopup="dialog" aria-controls="qvPanel" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg> 퀵 뷰</button>
   </div>
 </div>
 
@@ -4031,17 +4106,17 @@
     <div class="qv-grip" aria-hidden="true"></div>
     <div class="qv-head">
       <div class="qv-h-t">
-        <h3 id="qvTitle">⚡ 현장 퀵 뷰</h3>
+        <h3 id="qvTitle"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg> 현장 퀵 뷰</h3>
         <p id="qvSub">기종을 고르면 핵심 수리비가 바로 나옵니다</p>
       </div>
       <button class="qv-x" type="button" id="qvClose" aria-label="퀵 뷰 닫기">닫기</button>
     </div>
 
     <div class="qv-search">
-      <span class="qv-s-ic" aria-hidden="true">🔍</span>
+      <span class="qv-s-ic" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
       <input class="qv-q" id="qvQ" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"
              placeholder="기종 검색 · 예: S23, G991, 폴드" aria-label="기종 검색" role="combobox" aria-expanded="false" aria-controls="qvRes">
-      <button class="qv-qx" type="button" id="qvQClear" aria-label="검색어 지우기">✕</button>
+      <button class="qv-qx" type="button" id="qvQClear" aria-label="검색어 지우기"><svg class="ic xs" aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="qv-res" id="qvRes" role="listbox" aria-label="검색 결과" hidden></div>
 
@@ -4086,14 +4161,14 @@
     <div class="qv-bottom">
       <!-- v208 — 고른 카드로 80mm 감열지 예상수리비 출력 · v22112 — 원불 출력(원자재불량 육안검사 확인서) 2열 나란히 -->
       <div class="qv-print">
-        <button class="qv-pr" type="button" id="qvPrint" aria-haspopup="dialog" aria-controls="rcptWrap" title="고른 부품으로 80mm 감열지 예상수리비 영수증을 인쇄합니다"><span aria-hidden="true">🖨️</span> 감열 출력</button>
+        <button class="qv-pr" type="button" id="qvPrint" aria-haspopup="dialog" aria-controls="rcptWrap" title="고른 부품으로 80mm 감열지 예상수리비 영수증을 인쇄합니다"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg> 감열 출력</button>
         <!-- v22112 — 02 예상수리비 [🧾 원불 출력]과 같은 창 · 같은 여는 고리(data-wb-open → js/wonbul.js)를 그대로 씁니다 -->
-        <button class="qv-pr qv-wb" type="button" id="qvWb" data-wb-open aria-haspopup="dialog" aria-controls="wbModal" title="원자재불량 육안검사 확인서를 적어 80mm 감열지로 인쇄합니다"><span aria-hidden="true">🧾</span> 원불 출력</button>
+        <button class="qv-pr qv-wb" type="button" id="qvWb" data-wb-open aria-haspopup="dialog" aria-controls="wbModal" title="원자재불량 육안검사 확인서를 적어 80mm 감열지로 인쇄합니다"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg> 원불 출력</button>
       </div>
       <div class="qv-acts">
-        <button class="qv-act" type="button" data-qv="secunlock"><span aria-hidden="true">🔧</span><b>수리모드</b></button>
-        <button class="qv-act" type="button" data-qv="usim"><span aria-hidden="true">📶</span><b>유심 안내</b></button>
-        <button class="qv-act pri" type="button" data-qv="report"><span aria-hidden="true">✍️</span><b>제보하기</b></button>
+        <button class="qv-act" type="button" data-qv="secunlock"><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg><b>수리모드</b></button>
+        <button class="qv-act" type="button" data-qv="usim"><svg class="ic" aria-hidden="true"><use href="#i-wifi"/></svg><b>유심 안내</b></button>
+        <button class="qv-act pri" type="button" data-qv="report"><svg class="ic" aria-hidden="true"><use href="#i-megaphone"/></svg><b>제보하기</b></button>
       </div>
     </div>
     <p class="qv-note" id="qvNote">카드를 눌러 선택하면 합계가 나옵니다 · [복사]로 금액을 복사합니다</p>
@@ -4220,7 +4295,7 @@
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v23000</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v24000</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -4439,42 +4514,42 @@
   </div>
 </div>
 
-<script src="./js/about.js?v=v23000"></script>
+<script src="./js/about.js?v=v24000"></script>
 
 <div class="toast" id="toast" role="status"></div>
 <!-- v117 — 현장 타이머 종료 알림(화면 위쪽). 어느 탭에 있든 이 자리에 뜽니다. -->
 <div class="tm-toast" id="tmrToast" role="status" aria-live="assertive"><span class="tm-toast-tx" id="tmrToastTx"></span></div>
 
-<script src="./js/vendor-qrcode.js?v=v23000"></script>
+<script src="./js/vendor-qrcode.js?v=v24000"></script>
 
 <!-- UI-MOCK:START -->
-<script src="./js/ui-mock.js?v=v23000"></script>
+<script src="./js/ui-mock.js?v=v24000"></script>
 <!-- UI-MOCK:END -->
 
-<script src="./js/tab-order.js?v=v23000"></script>
+<script src="./js/tab-order.js?v=v24000"></script>
 <!-- v2.2.20 — 08 개인 MBO 안의 하위 탭 (🎯 개인 MBO · 📊 SNPS 목표) -->
-<script src="./js/mbo-sub.js?v=v23000"></script>
+<script src="./js/mbo-sub.js?v=v24000"></script>
 
-<script src="./js/core.js?v=v23000"></script>
+<script src="./js/core.js?v=v24000"></script>
 <!-- v2231 — PC 2분할 작업대 (왼쪽 메인 + 오른쪽 고정) -->
-<script src="./js/split.js?v=v23000"></script>
+<script src="./js/split.js?v=v24000"></script>
 <!-- v2233 — 초슬림 한 줄 HUD 바 (머리 [▬ 슬림바] · 원복 3종 · 런처 창 크기 연동) -->
-<script src="./js/hud.js?v=v23000"></script>
-<script src="./js/mbo.js?v=v23000"></script>
-<script src="./js/info.js?v=v23000"></script>
+<script src="./js/hud.js?v=v24000"></script>
+<script src="./js/mbo.js?v=v24000"></script>
+<script src="./js/info.js?v=v24000"></script>
 <!-- v149 — 05 유용한 정보 · 상황별 고객 응대 멘트 자판기 -->
-<script src="./js/ment.js?v=v23000"></script>
+<script src="./js/ment.js?v=v24000"></script>
 <!-- v2216 — 05 응대 멘트 위 · 상황별 멘트 1초 조립기 (태그 → 옆 창 멘트) -->
-<script src="./js/csment.js?v=v23000"></script>
-<script src="./js/calc.js?v=v23000"></script>
-<script src="./js/snps.js?v=v23000"></script>
-<script src="./js/schedule.js?v=v23000"></script>
-<script src="./js/info-data.js?v=v23000"></script>
-<script src="./js/qr.js?v=v23000"></script>
-<script src="./js/wifi.js?v=v23000"></script>
-<script src="./js/util.js?v=v23000"></script>
+<script src="./js/csment.js?v=v24000"></script>
+<script src="./js/calc.js?v=v24000"></script>
+<script src="./js/snps.js?v=v24000"></script>
+<script src="./js/schedule.js?v=v24000"></script>
+<script src="./js/info-data.js?v=v24000"></script>
+<script src="./js/qr.js?v=v24000"></script>
+<script src="./js/wifi.js?v=v24000"></script>
+<script src="./js/util.js?v=v24000"></script>
 <!-- v2.2.19 — 머리 [⋯ 더보기] 메뉴 여닫기(항목 버튼은 각자 원래 파일이 처리) -->
-<script src="./js/more.js?v=v23000"></script>
+<script src="./js/more.js?v=v24000"></script>
 <script>
 /* PWA */
 if('serviceWorker' in navigator){
@@ -4558,61 +4633,61 @@ if('serviceWorker' in navigator){
 
 
 
-<script src="./js/secure-data.js?v=v23000"></script>
-<script src="./js/protected.js?v=v23000"></script>
+<script src="./js/secure-data.js?v=v24000"></script>
+<script src="./js/protected.js?v=v24000"></script>
 
 <!-- INVITE-GATE:START — 초대코드 확인 · 잠금 해제 (서버 판정 · 파일로 열어도 동작) -->
-<script src="./js/invite-gate.js?v=v23000"></script>
+<script src="./js/invite-gate.js?v=v24000"></script>
 <!-- INVITE-GATE:END -->
 
-<script src="./js/visit-ping.js?v=v23000"></script>
+<script src="./js/visit-ping.js?v=v24000"></script>
 
-<script src="./js/receipt.js?v=v23000"></script>
+<script src="./js/receipt.js?v=v24000"></script>
 <!-- v226 — 원불 출력(원자재불량 육안검사 확인서) -->
-<script src="./js/wonbul.js?v=v23000"></script>
-<script src="./js/repair.js?v=v23000"></script>
+<script src="./js/wonbul.js?v=v24000"></script>
+<script src="./js/repair.js?v=v24000"></script>
 
 <!-- v135 — 모바일 한 손 퀵 뷰 (repair.js 의 단가표를 그대로 읽어 그립니다) -->
-<script src="./js/quickview.js?v=v23000"></script>
-<script src="./js/usimcode.js?v=v23000"></script>
-<script src="./js/wcharge.js?v=v23000"></script>
-<script src="./js/adguide.js?v=v23000"></script>
-<script src="./js/initdocs.js?v=v23000"></script>
+<script src="./js/quickview.js?v=v24000"></script>
+<script src="./js/usimcode.js?v=v24000"></script>
+<script src="./js/wcharge.js?v=v24000"></script>
+<script src="./js/adguide.js?v=v24000"></script>
+<script src="./js/initdocs.js?v=v24000"></script>
 <!-- v22109 — 04 유용한 정보 · USB 업로드모드 제한 (복사 버튼 · 적용 모델 접기) -->
-<script src="./js/usb.js?v=v23000"></script>
+<script src="./js/usb.js?v=v24000"></script>
 <!-- v2214 — 05 위쪽 현장 즉답 도구: ⚡ 충전 판별 · 🌐 모델코드 판별 -->
-<script src="./js/kq.js?v=v23000"></script>
+<script src="./js/kq.js?v=v24000"></script>
 
-<script src="./js/plain-copy.js?v=v23000"></script>
-
-
-<script src="./js/parking.js?v=v23000"></script>
+<script src="./js/plain-copy.js?v=v24000"></script>
 
 
-<script src="./js/edu.js?v=v23000"></script>
-<script src="./js/memo.js?v=v23000"></script>
-<script src="./js/home.js?v=v23000"></script>
+<script src="./js/parking.js?v=v24000"></script>
 
-<script src="./js/search.js?v=v23000"></script>
+
+<script src="./js/edu.js?v=v24000"></script>
+<script src="./js/memo.js?v=v24000"></script>
+<script src="./js/home.js?v=v24000"></script>
+
+<script src="./js/search.js?v=v24000"></script>
 <!-- v139 — 통합검색 카드 안의 [📁 내 PC 폴더 검색] -->
-<script src="./js/pcfolder.js?v=v23000"></script>
+<script src="./js/pcfolder.js?v=v24000"></script>
 
 
-<script src="./js/keys.js?v=v23000"></script>
+<script src="./js/keys.js?v=v24000"></script>
 
 <!-- v138 — 위쪽 [접기] 버튼으로 탭 목록을 접고 펴기 · 홈/앱 정보의 [단축키 · 보안 안내] 카드 -->
-<script src="./js/fold.js?v=v23000"></script>
-<script src="./js/guide.js?v=v23000"></script>
-<script src="./js/newwin.js?v=v23000"></script>
+<script src="./js/fold.js?v=v24000"></script>
+<script src="./js/guide.js?v=v24000"></script>
+<script src="./js/newwin.js?v=v24000"></script>
 
 <!-- v177 — 내 데이터 동기화 (앱 정보 카드의 [⬆ 올리기]/[⬇ 내려받기]) -->
-<script src="./js/sync.js?v=v23000"></script>
+<script src="./js/sync.js?v=v24000"></script>
 
 <!-- v2211 — 01 계산기 · 폰 시트(전체/SKT/KT/LG U+ 칩 + 검색 + 탭하면 복사) -->
 <div class="nw-scrim" id="nwScrim"></div>
 <div class="nw-sheet" id="nwSheet" role="dialog" aria-modal="true" aria-labelledby="nwSheetT">
   <div class="nw-rh">
-    <span class="nw-rh-ic" aria-hidden="true">📞</span>
+    <span class="nw-rh-ic" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></span>
     <div class="nw-rh-t">
       <b id="nwSheetT">알뜰폰 고객센터</b>
       <span id="nwHit">36개 사업자 · 번호를 탭하면 복사</span>
@@ -4631,7 +4706,7 @@ if('serviceWorker' in navigator){
   </div>
   <div class="nw-list" id="nwList" role="list"></div>
 </div>
-<script src="./js/mvno-bg.js?v=v23000"></script>
+<script src="./js/mvno-bg.js?v=v24000"></script>
 
 </body>
 </html>

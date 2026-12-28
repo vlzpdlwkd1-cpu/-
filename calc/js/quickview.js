@@ -20,6 +20,9 @@
    · 값은 02 예상수리비와 같은 단가표(window.__repairIndex · __repairQuick)에서만 옵니다.
      서버로 보내는 것은 없고, 고른 기종은 02 화면과 같은 선택으로 맞춥니다. */
 (function(){
+  /* v2.4.0 — 이모지 대신 공통 선형 SVG 아이콘(js/icons.js) */
+  function IC(name, cls){ if(window.__IC) return window.__IC(name, cls); return '<svg class="ic' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + name + '"/></svg>'; }
+
   'use strict';
   var bar = document.getElementById('qvBar');
   var btn = document.getElementById('qvBtn');
@@ -112,8 +115,8 @@
     var band = bandOf(net.ssid);
     return '<button class="qva-qr" type="button" data-wifi="1" aria-haspopup="dialog" aria-controls="wifiModal"' +
       ' aria-label="' + esc(net.ssid || 'Wi-Fi') + ' QR 크게 보기">' +
-      '<span class="qva-qr-h"><span aria-hidden="true">📶</span> Wi-Fi' + (band ? ' ' + band : '') + '</span>' +
-      '<span class="qva-qr-b">' + (svg || ('<span class="qv-qr-lock"><b aria-hidden="true">🔒</b>' + esc(lockMsg()) + '</span>')) + '</span>' +
+      '<span class="qva-qr-h">' + IC('wifi','sm') + ' Wi-Fi' + (band ? ' ' + band : '') + '</span>' +
+      '<span class="qva-qr-b">' + (svg || ('<span class="qv-qr-lock">' + IC('lock','sm') + esc(lockMsg()) + '</span>')) + '</span>' +
       '<span class="qva-qr-m">' + esc(net.ssid || 'Wi-Fi') + ' · 탭하면 크게</span></button>';
   }
   function renderQr(){
@@ -126,8 +129,8 @@
     }
     qrsEl.setAttribute('data-count', '0');
     qrsEl.innerHTML = '<button class="qva-qr wide" type="button" data-wifi="1" aria-haspopup="dialog" aria-controls="wifiModal" aria-label="센터 Wi-Fi QR 크게 보기">' +
-      '<span class="qva-qr-h"><span aria-hidden="true">📶</span> Wi-Fi QR</span>' +
-      '<span class="qva-qr-b"><span class="qv-qr-lock"><b aria-hidden="true">🔒</b>' + esc(lockMsg()) + '</span></span>' +
+      '<span class="qva-qr-h">' + IC('wifi','sm') + ' Wi-Fi QR</span>' +
+      '<span class="qva-qr-b"><span class="qv-qr-lock">' + IC('lock','sm') + esc(lockMsg()) + '</span></span>' +
       '<span class="qva-qr-m">탭하면 크게</span></button>';
   }
   function openWifi(){
@@ -247,7 +250,7 @@
     return '<button class="qv-card' + (cls ? ' ' + cls : '') + (on ? ' on' : '') + '" type="button"' +
       ' data-key="' + esc(key) + '" data-copy="' + esc(copy) + '"' +
       ' aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(label) + ' 선택">' +
-      '<span class="qv-sel" aria-hidden="true">✓</span>' + body + '</button>';
+      '<span class="qv-sel" aria-hidden="true">' + IC('check','sm') + '</span>' + body + '</button>';
   }
   function priceCard(key, label, val, sub){
     var a = applyFor(val);
