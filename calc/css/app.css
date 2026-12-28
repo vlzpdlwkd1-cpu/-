@@ -3541,28 +3541,12 @@
   #page-park .pk-vmeta{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--ink-dim);line-height:1.35}
   #page-park .pk-vmeta b{color:var(--ink);font-weight:800}
   #page-park .pk-vact{margin-left:auto;align-self:center}
-  /* v22115 — 기본 무료 설정(작은 select) · 적용 전/후 총 무료 시간 요약 · 계정 할인 한도 */
-  #page-park .pk-base{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;color:var(--ink-faint);white-space:nowrap}
-  #page-park .pk-base select{font:inherit;font-size:11px;font-weight:800;color:var(--accent);border:1px solid var(--accent-line);border-radius:8px;background:#fff;padding:2px 4px;cursor:pointer}
-  #page-park .pk-ft{margin:0 11px 9px;padding:8px 10px 7px;border:1.5px dashed #9DBBEF;border-radius:11px;background:#F4F8FF;display:flex;flex-direction:column;gap:3px;min-width:0}
-  #page-park .pk-ft-r1{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;min-width:0}
-  #page-park .pk-ft-tag{flex:none;font-size:10.5px;font-weight:900;color:#fff;background:#1E56C4;border-radius:999px;padding:3px 8px;white-space:nowrap}
-  #page-park .pk-ft-pair{display:inline-flex;flex-direction:column;line-height:1.12;min-width:0}
-  #page-park .pk-ft-pair i{font-style:normal;font-size:9.5px;font-weight:800;color:var(--ink-faint)}
-  #page-park .pk-ft-pair b{font-size:14px;font-weight:900;color:var(--ink);letter-spacing:-.03em;white-space:nowrap}
-  #page-park .pk-ft-pair.aft i{color:var(--accent)}
-  #page-park .pk-ft-pair.aft b{font-size:20px;font-weight:900;color:#1E56C4;letter-spacing:-.04em}
-  #page-park .pk-ft-arr{flex:none;font-size:13px;font-weight:900;color:#8C9AB2}
-  #page-park .pk-ft-pill{margin-left:auto;flex:none;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:900;white-space:nowrap}
-  #page-park .pk-ft-pill.ok{color:#1B7A46;background:#E8F6EE;border:1px solid #BFE3CD}
-  #page-park .pk-ft-pill.over{color:#C0261C;background:#FDECEC;border:1px solid #F2B8B3}
-  #page-park .pk-ft-pill.wait{color:var(--ink-faint);background:#EEF2F8;border:1px solid #DCE7FA}
-  #page-park .pk-ft-sub{font-size:11px;font-weight:800;color:var(--ink-dim);line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
-  #page-park .pk-ft-quota{display:flex;flex-wrap:wrap;gap:1px 8px;font-size:10.5px;font-weight:800;color:var(--ink-faint);line-height:1.4}
-  #page-park .pk-ft-quota .pk-ft-left{font-weight:900;color:var(--accent)}
-  #page-park .pk-ft-quota.done .pk-ft-left{color:#1B7A46}
-  #page-park .pk-ft-quota.warn{background:#FFF4F1;border-radius:7px;padding:1px 6px;margin:0 -6px}
-  #page-park .pk-ft-quota.warn .pk-ft-left{color:#C0261C}
+  /* v22117 — 한 줄 상태(입차 N분 경과 · 2시간 등록됨) — v22115 무료 시간 박스·기본 무료 설정은 삭제 */
+  #page-park .pk-st{margin:0 11px 9px;padding:6px 10px;border-radius:9px;background:#F4F8FF;border:1px solid var(--accent-line);display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-width:0}
+  #page-park .pk-el{font-size:12px;font-weight:900;color:var(--accent);letter-spacing:-.02em;white-space:nowrap}
+  #page-park .pk-sep{font-size:12px;font-weight:900;color:#8C9AB2}
+  #page-park .pk-reg{font-size:12px;font-weight:900;color:var(--ink-faint);white-space:nowrap}
+  #page-park .pk-reg.on{color:#1B7A46}
   #page-park .pk-dl{border-top:1px dashed var(--accent-line);background:#F7FAFF;padding:9px 11px;display:none}
   #page-park .pk-v.open .pk-dl{display:block}
   #page-park .pk-dl label.pk-opt{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:9px;background:#fff;border:1px solid var(--accent-line);margin-bottom:6px;cursor:pointer}
@@ -3587,8 +3571,8 @@
   @media (max-width:560px){
     #page-park .pk-img{width:84px}
     #page-park .pk-search input{font-size:18px}
-    #page-park .pk-ft-pair.aft b{font-size:18px}
-    #page-park .pk-ft{padding:8px 9px 7px}
+    #page-park .pk-st{margin:0 9px 8px;padding:6px 9px}
+    #page-park .pk-el,#page-park .pk-sep,#page-park .pk-reg{font-size:11.5px}
   }
 
   /* ── 08 개인 MBO (MBO 관리 시트.xlsx 수식 · v100) ────────────────── */
@@ -7520,26 +7504,12 @@ body.hud-on.hud-open .huddrop{
   font-size:10.2px;font-weight:800;color:var(--ink-dim);line-height:1.3}
 .huddrop .hd-pk-minfo b{font-size:10.6px;font-weight:900;color:var(--ink);letter-spacing:-.02em}
 .huddrop .hd-pk-in,.huddrop .hd-pk-ct{white-space:nowrap}
-/* v22115 — 슬림바 주차 카드: 적용 전/후 총 무료 시간 + 계정 할인 한도(최대 3시간 · 2시간×1 + 1시간×1) */
-.huddrop .hd-pk-ft{display:flex;flex-direction:column;gap:2px;min-width:0;padding:4px 6px;border-radius:8px;
-  border:1.5px dashed #9DBBEF;background:#F4F8FF}
-.huddrop .hd-pk-ft-r1{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;min-width:0}
-.huddrop .hd-pk-ft-tag{flex:none;font-size:8.6px;font-weight:900;color:#fff;background:#1E56C4;border-radius:999px;padding:1px 5px;white-space:nowrap}
-.huddrop .hd-pk-ft-pair{display:inline-flex;flex-direction:column;line-height:1.08;min-width:0}
-.huddrop .hd-pk-ft-pair i{font-style:normal;font-size:7.8px;font-weight:800;color:var(--ink-faint)}
-.huddrop .hd-pk-ft-pair b{font-size:10.6px;font-weight:900;color:var(--ink);letter-spacing:-.03em;white-space:nowrap}
-.huddrop .hd-pk-ft-pair.aft i{color:var(--accent)}
-.huddrop .hd-pk-ft-pair.aft b{font-size:13.4px;font-weight:900;color:#1E56C4;letter-spacing:-.04em}
-.huddrop .hd-pk-ft-arr{flex:none;font-size:9.6px;font-weight:900;color:#8C9AB2}
-.huddrop .hd-pk-ft-pill{margin-left:auto;flex:none;border-radius:999px;padding:1px 6px;font-size:8.8px;font-weight:900;white-space:nowrap}
-.huddrop .hd-pk-ft-pill.ok{color:#1B7A46;background:#E8F6EE;border:1px solid #BFE3CD}
-.huddrop .hd-pk-ft-pill.over{color:#C0261C;background:#FDECEC;border:1px solid #F2B8B3}
-.huddrop .hd-pk-ft-pill.wait{color:var(--ink-faint);background:#EEF2F8;border:1px solid #DCE7FA}
-.huddrop .hd-pk-ft-sub{font-size:8.8px;font-weight:800;color:var(--ink-dim);line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
-.huddrop .hd-pk-ft-q{display:flex;flex-wrap:wrap;gap:0 6px;font-size:8.8px;font-weight:800;color:var(--ink-faint);line-height:1.4}
-.huddrop .hd-pk-ft-left{font-weight:900;color:var(--accent)}
-.huddrop .hd-pk-ft-q.done .hd-pk-ft-left{color:#1B7A46}
-.huddrop .hd-pk-ft-q.warn .hd-pk-ft-left,.huddrop .hd-pk-ft-q.warn .hd-pk-ft-cap{color:#C0261C}
+/* v22117 — 슬림바 주차 카드 한 줄 상태: 입차 N분 경과 · 2시간 등록됨 */
+.huddrop .hd-pk-line{display:flex;flex-wrap:wrap;align-items:center;gap:1px 5px;min-width:0}
+.huddrop .hd-pk-el{font-size:10.4px;font-weight:900;color:var(--accent);letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.huddrop .hd-pk-sep{font-size:10px;font-weight:900;color:#8C9AB2}
+.huddrop .hd-pk-reg{font-size:10.4px;font-weight:900;color:var(--ink-faint);white-space:nowrap}
+.huddrop .hd-pk-reg.on{color:#1B7A46}
 .huddrop .hd-pk-items{display:flex;gap:4px;flex-wrap:wrap}
 .huddrop .hd-pk-chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 7px;border-radius:7px;
   border:1px solid #DCE7FA;background:#FFFFFF;color:var(--ink);cursor:pointer;
@@ -8532,7 +8502,13 @@ body.hud-on.hud-panel #upBar{border-radius:0}
 .gsc-park-plate{font-size:15px;font-weight:900;letter-spacing:-.02em;color:#12253F;font-variant-numeric:tabular-nums;white-space:nowrap}
 .gsc-park-tag{flex:none;display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:6px;
   border:1px solid rgba(31,122,77,.26);background:#EAF7EF;color:#1F7A4D;font-size:8.5px;font-weight:900;white-space:nowrap}
-.gsc-park-el{margin-left:auto;flex:none;font-size:10.5px;font-weight:900;color:#1E56C4;letter-spacing:-.02em;white-space:nowrap}
+/* v22117 — 주차 카드 한 줄 상태(입차 N분 경과 · 2시간 등록됨) · API 오류 한 줄 안내 */
+.gsc-park-st{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:5px;min-width:0;line-height:1.25}
+.gsc-park-el{flex:none;font-size:10.5px;font-weight:900;color:#1E56C4;letter-spacing:-.02em;white-space:nowrap}
+.gsc-park-sep{flex:none;font-size:10.5px;font-weight:900;color:#8C9AB2}
+.gsc-park-reg{flex:none;font-size:10.5px;font-weight:900;color:#7A8CA6;letter-spacing:-.02em;white-space:nowrap}
+.gsc-park-reg.on{color:#1B7A46}
+.gsc-park-note{margin-top:5px;font-size:10px;font-weight:800;color:#B4472E;line-height:1.4;white-space:pre-line}
 .gsc-park-meta{display:flex;align-items:center;gap:9px;margin-top:6px;min-width:0}
 .gsc-park-img{flex:none;width:96px;height:70px;object-fit:cover;border-radius:9px;border:1px solid rgba(30,86,196,.16);background:#EAF1FB}
 .gsc-park-minfo{flex:1 1 140px;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:10.5px;font-weight:800;color:#4A5A73}
@@ -8555,7 +8531,7 @@ body.hud-on.hud-panel #upBar{border-radius:0}
 @media (max-width:470px){
   .gsc-park-img{width:82px;height:60px}
   .gsc-park-plate{font-size:14px}
-  .gsc-park-el{font-size:10px}
+  .gsc-park-el,.gsc-park-sep,.gsc-park-reg{font-size:10px}
   .gsc-btn .gsc-kbd{height:16px;padding:0 4px;font-size:8px}
 }
 

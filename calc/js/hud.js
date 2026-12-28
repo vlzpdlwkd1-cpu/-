@@ -3139,28 +3139,15 @@
   }
   function pkRefresh(){ try{ PK.st = pkApi() ? pkApi().state() : null; }catch(e){ PK.st = null; } return PK.st; }
   function pkPlate(){ return String(PK.plate || '').replace(/\D/g, '').slice(0, 4); }
-  /* v22115 — 슬림바 주차 카드의 '적용 전 → 적용 후 총 무료 시간' 요약 + 계정 할인 한도
-     (최대 3시간 · 2시간×1 + 1시간×1). 계산은 parking.js 의 freeInfo 가 합니다. */
-  function hdParkFoot(fi){
-    if(!fi) return '';
-    var pill = fi.loading
-      ? '<span class="hd-pk-ft-pill wait">내역 확인 중…</span>'
-      : (fi.pillTx ? '<span class="hd-pk-ft-pill ' + esc(fi.pillCls) + '">' + esc(fi.pillTx) + '</span>' : '');
-    var sub = fi.loading ? '할인 내역 불러오는 중…' : fi.subTx;
-    var quota = fi.loading
-      ? '<div class="hd-pk-ft-q"><span class="hd-pk-ft-cap">' + esc(fi.quotaCapTx) + '</span></div>'
-      : '<div class="hd-pk-ft-q ' + esc(fi.quotaState) + '"><span class="hd-pk-ft-cap">' + esc(fi.quotaCapTx) + '</span>' +
-        '<span class="hd-pk-ft-left">' + esc(fi.quotaLeftTx) + '</span></div>';
-    return '<div class="hd-pk-ft">' +
-      '<div class="hd-pk-ft-r1">' +
-        '<span class="hd-pk-ft-tag">무료 시간</span>' +
-        '<span class="hd-pk-ft-pair bef"><i>적용 전</i><b>' + esc(fi.beforeTx) + '</b></span>' +
-        '<span class="hd-pk-ft-arr" aria-hidden="true">→</span>' +
-        '<span class="hd-pk-ft-pair aft"><i>적용 후</i><b>' + esc(fi.afterTx) + '</b></span>' +
-        pill +
-      '</div>' +
-      '<div class="hd-pk-ft-sub">' + esc(sub) + '</div>' +
-      quota +
+  /* v22117 — 슬림바 주차 카드 한 줄 상태: 입차 N분 경과 · 2시간 등록됨 / 미등록
+     (parking.js 의 pkVehicles 가 v.elapsed·v.reg·v.regDone 으로 넘겨줍니다) */
+  function hdParkStatus(v){
+    if(!v) return '';
+    var el = String(v.elapsed || '');
+    var rg = String(v.reg || '미등록');
+    return '<div class="hd-pk-line">' +
+      (el ? '<span class="hd-pk-el">' + esc(el) + '</span> <span class="hd-pk-sep" aria-hidden="true">·</span> ' : '') +
+      '<span class="hd-pk-reg' + (v.regDone ? ' on' : '') + '">' + esc(rg) + '</span>' +
     '</div>';
   }
   function renderPark(){
@@ -3211,18 +3198,16 @@
           if(String(hist[hi].state) !== 'CANCEL') applied = true;
           if(la && String(hist[hi].name) === String(la.name) && String(hist[hi].time) === String(la.at)) laShown = true;
         }
-        /* v2281 — 미니창(06 주차할인) 카드처럼 차종·입차 시각·경과 시간·입차 사진을 보여 줍니다.
-           · 오른쪽 위: '1시간 10분 경과' (v2281 이전 모사 상태처럼 elapsed 없이 dur 만 있으면 dur + ' 경과')
+        /* v2281 — 미니창(06 주차할인) 카드처럼 차종·입차 시각·입차 사진을 보여 줍니다.
+           v22117 — 경과 시간은 아래 한 줄 상태(입차 N분 경과 · 2시간 등록됨)로 옮겼습니다.
            · 아래 줄: 입차 사진(있으면) · '입차 2026.12.21 (월) 09:23' · '차종 …'(데이터에 있을 때만)
            · 값이 없는 항목은 빈 값·NaN 없이 줄째 조용히 생략 */
-        var elTx = String(v.elapsed || (v.dur ? (v.dur + ' 경과') : '') || '');
         var inTx = String(v.inText || '');
         var ctTx = String(v.carType || '');
         var imgTx = String(v.img || '');
         h += '<div class="hd-pk-v' + (applied ? ' done' : '') + '">' +
           '<div class="hd-pk-vh"><b>' + esc(v.plate) + '</b><span class="hd-pk-tag">' + esc(v.type) + '</span>' +
-          (applied ? '<span class="hd-pk-done">✓ 적용 완료</span>' : '') +
-          (elTx ? '<span class="hd-pk-time">' + esc(elTx) + '</span>' : '') + '</div>';
+          (applied ? '<span class="hd-pk-done">✓ 적용 완료</span>' : '') + '</div>';
         if(inTx || ctTx || imgTx){
           h += '<div class="hd-pk-meta">' +
             (imgTx ? '<img class="hd-pk-img" src="' + esc(imgTx) + '" alt="입차 사진" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
@@ -3232,13 +3217,8 @@
             '</div>' : '') +
           '</div>';
         }
-        /* v22115 — 입차 정보 바로 아래에 적용 전/후 총 무료 시간 + 계정 할인 한도 요약 */
-        var pqf = pkApi();
-        if(pqf && typeof pqf.freeInfo === 'function'){
-          var fi = null;
-          try{ fi = pqf.freeInfo(vid, PK.sel[vid], PK.cnt[vid]); }catch(e){ fi = null; }
-          if(fi) h += hdParkFoot(fi);
-        }
+        /* v22117 — 입차 정보 바로 아래에 한 줄 상태(입차 N분 경과 · 2시간 등록됨) */
+        h += hdParkStatus(v);
         if(!ds.length){
           h += '<div class="hd-tip">할인 상품을 불러오지 못했습니다 — 06 탭의 [다시 불러오기]를 눌러 주세요.</div>';
         } else {
@@ -3629,11 +3609,6 @@
       if(v != null && v !== ''){
         var pkv = b.getAttribute('data-pkv') || '';
         if(pkv && !PK.busy){
-          /* v22115 — 다른 할인권을 고르면 '방금 적용' 표시를 풀고 새 선택 미리보기로 */
-          if(String(PK.sel[pkv] || '') !== String(v)){
-            var pqc = pkApi();
-            if(pqc && typeof pqc.clearGlow === 'function'){ try{ pqc.clearGlow(pkv); }catch(e){} }
-          }
           PK.sel[pkv] = v; PK.msg = ''; PK.kind = ''; renderPark();
         }
         return;
@@ -3644,10 +3619,6 @@
         if(pkv2 && !PK.busy){
           var n2 = (PK.cnt[pkv2] || 1) + (parseInt(v, 10) || 0);
           n2 = Math.max(1, Math.min(20, n2));
-          if(n2 !== (PK.cnt[pkv2] || 1)){
-            var pqc2 = pkApi();
-            if(pqc2 && typeof pqc2.clearGlow === 'function'){ try{ pqc2.clearGlow(pkv2); }catch(e){} }
-          }
           PK.cnt[pkv2] = n2;
           renderPark();
         }

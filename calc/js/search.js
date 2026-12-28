@@ -1220,9 +1220,9 @@
     var plate = a.plate;
     /* v2298 — 슬림바 통합검색 패널에서 그린 카드(noKbd)에는 Enter ↵ 배지를 붙이지 않습니다(Enter 등록 없음) */
     var KBD = a.noKbd ? '' : ' <span class="gsc-kbd">Enter ↵</span>';
+    /* v22117 — 탭 번호(사용자 탭 순서에 따라 00·06 으로 바뀜)를 카드에 쓰지 않습니다 */
     var head = '<div class="gsc-top"><span class="gsc-badge green">🚗 주차할인</span>' +
-      '<b class="gsc-title">차량번호 ' + esc(plate) + ' · 입차 조회</b>' +
-      '<span class="gsc-meta">' + (tabNo('park') || '06') + ' 주차할인</span></div>';
+      '<b class="gsc-title">차량번호 ' + esc(plate) + ' · 입차 조회</b></div>';
     function guide(cls, title, msg, btn){
       return '<div class="gsc-park-guide' + (cls ? ' ' + cls : '') + '"><b>' + esc(title) + '</b>' +
         (msg ? '<p>' + esc(msg) + '</p>' : '') + '</div>' +
@@ -1232,14 +1232,14 @@
     var body = '';
     if(P.phase === 'noconfig'){
       body = guide('', '주차 콘솔 설정을 서버에서 받아오는 중이에요',
-        '초대코드 인증이 끝나면 바로 사진·시간이 뜹니다.', (tabNo('park') || '06') + ' 주차할인 탭 열기 →');
+        '초대코드 인증이 끝나면 바로 사진·시간이 뜹니다.', '주차할인 탭 열기 →');
     } else if(P.phase === 'nologin'){
       body = guide('', '주차 로그인 후 바로 사진·시간이 뜹니다',
-        (tabNo('park') || '06') + ' 주차할인 탭에서 한 번만 로그인해 두면, 그다음부터는 여기서 바로 조회하고 1시간·2시간 등록까지 합니다.',
+        '주차할인 탭에서 한 번만 로그인해 두면, 그다음부터는 여기서 바로 조회하고 1시간·2시간 등록까지 합니다.',
         '주차 로그인/탭 열기 →');
     } else if(P.phase === 'unavailable' || P.phase === 'error'){
       body = guide('err', P.phase === 'unavailable' ? '주차 조회를 쓸 수 없습니다' : '입차 조회를 하지 못했습니다',
-        P.err || ((tabNo('park') || '06') + ' 주차할인 탭에서 확인해 주세요.'), (tabNo('park') || '06') + ' 주차할인 탭 열기 →');
+        P.err || '주차할인 탭에서 확인해 주세요.', '주차할인 탭 열기 →');
     } else if(P.phase === 'booting' || P.phase === 'loading' || !P.done){
       body = '<div class="gsc-park-loading"><div class="gsc-park-num">' + esc(plate) + '</div><p>입차 차량을 찾는 중…</p></div>';
     } else {
@@ -1252,21 +1252,23 @@
           (emsg ? '입차 조회를 하지 못했습니다' : '입차 중인 차량이 없습니다') + '</b>' +
           '<p>' + esc(emsg || '4자리 번호를 다시 확인해 주세요.') + '</p></div>' +
           '<div class="gsc-btns"><button class="gsc-btn" type="button" data-gs-park="retry">다시 조회</button>' +
-          '<button class="gsc-btn primary" type="button" data-gs-act="open">' + (tabNo('park') || '06') +
-          ' 주차할인 탭 열기 →' + KBD + '</button></div>';
+          '<button class="gsc-btn primary" type="button" data-gs-act="open">' +
+          '주차할인 탭 열기 →' + KBD + '</button></div>';
       } else {
         var items = pkItemsOf(s.discounts);
         var cards = '';
         for(var i = 0; i < vs.length && i < 3; i++){
           var v = vs[i], vid = String(v.id || '');
           var img = String(v.img || '');
-          var elTx = String(v.elapsed || (v.dur ? (v.dur + ' 경과') : ''));
+          /* v22117 — 한 줄 상태: 입차 N분 경과 · 2시간 등록됨 / 미등록 (06 탭·슬림바와 같은 문구) */
+          var elTx = String(v.elapsed || (v.dur ? ('입차 ' + v.dur + ' 경과') : ''));
+          var regTx = String(v.reg || (v.regDone ? '등록됨' : '미등록'));
           var inTx = pkHm(v.inTime) || String(v.inText || '');
           var fullPlate = String(v.plate || plate);
           var btns = '';
           if(!items.length){
             btns = '<span class="gsc-park-nodisc">할인 상품을 불러오지 못했습니다 — ' +
-              (tabNo('park') || '06') + ' 주차할인 탭에서 다시 불러와 주세요.</span>';
+              '주차할인 탭에서 다시 불러와 주세요.</span>';
           } else {
             for(var k = 0; k < items.length; k++){
               var it = items[k];
@@ -1279,8 +1281,10 @@
           }
           cards += '<div class="gsc-park-v" data-vid="' + esc(vid) + '">' +
             '<div class="gsc-park-vh"><span class="gsc-park-plate">' + esc(fullPlate) + '</span>' +
-              (v.type ? '<span class="gsc-park-tag">' + esc(v.type) + '</span>' : '') +
-              (elTx ? '<span class="gsc-park-el">' + esc(elTx) + '</span>' : '') + '</div>' +
+              (v.type ? '<span class="gsc-park-tag">' + esc(v.type) + '</span>' : '') + '</div>' +
+            '<div class="gsc-park-st">' +
+              (elTx ? '<span class="gsc-park-el">' + esc(elTx) + '</span> <span class="gsc-park-sep" aria-hidden="true">·</span> ' : '') +
+              '<span class="gsc-park-reg' + (v.regDone ? ' on' : '') + '">' + esc(regTx) + '</span></div>' +
             ((img || inTx || v.carType) ?
               '<div class="gsc-park-meta">' +
                 (img ? '<img class="gsc-park-img" src="' + esc(img) + '" alt="입차 사진" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
@@ -1291,13 +1295,13 @@
               '</div>' : '') +
             (P.busy ? '<div class="gsc-park-busy">등록 중…</div>' : '') +
             (P.applied ? '<div class="gsc-park-ok">✓ 등록 완료' + (P.appliedMsg ? ' · ' + esc(P.appliedMsg) : '') + '</div>' : '') +
+            (P.note ? '<div class="gsc-park-note">' + esc(P.note) + '</div>' : '') +
             (P.err ? '<div class="gsc-park-err">' + esc(P.err) + '</div>' : '') +
             '<div class="gsc-btns gsc-park-btns">' + btns + '</div>' +
             '</div>';
         }
         body = cards +
-          '<div class="gsc-park-foot"><button class="gsc-park-link" type="button" data-gs-act="open">' +
-          (tabNo('park') || '06') + ' 주차할인 탭 →</button>' +
+          '<div class="gsc-park-foot"><button class="gsc-park-link" type="button" data-gs-act="open">로그인 →</button>' +
           (items.length && !P.applied ? '<span class="gsc-park-hint">누르면 바로 등록 · 할인권 1매 차감</span>' : '') + '</div>';
       }
     }
@@ -1328,7 +1332,7 @@
        · noKbd       : Enter ↵ 배지를 붙이지 않음 (슬림바 패널 — Enter 등록 없음) */
   function makeParkCard(q, plate, host){
     var chips = [plate + ' → 🚗 차량번호 4자리'];
-    var P = { phase:'init', busy:false, err:'', done:false, applied:null, appliedMsg:'',
+    var P = { phase:'init', busy:false, err:'', note:'', done:false, applied:null, appliedMsg:'',
               started:false, searching:false, timer:0, tick:0, count:0 };
     var ans = null;
 
@@ -1353,7 +1357,7 @@
     function doSearch(){
       var api = window.__parkQuick;
       if(!api || typeof api.search !== 'function'){
-        P.phase = 'error'; P.err = '주차 조회를 쓸 수 없습니다 — 06 주차할인 탭에서 확인해 주세요.'; paint(); return;
+        P.phase = 'error'; P.err = '주차 조회를 쓸 수 없습니다 — 주차할인 탭에서 확인해 주세요.'; paint(); return;
       }
       if(P.searching) return;
       P.searching = true; P.done = false; P.phase = 'loading'; P.err = ''; paint();
@@ -1406,7 +1410,7 @@
         paint();
         if(n < 14) poll(n + 1);
         else {
-          if(s.login){ P.phase = 'error'; P.err = s.msg || '주차 조회를 준비하지 못했습니다 — 06 주차할인 탭에서 확인해 주세요.'; }
+          if(s.login){ P.phase = 'error'; P.err = s.msg || '주차 조회를 준비하지 못했습니다 — 주차할인 탭에서 확인해 주세요.'; }
           else P.phase = 'nologin';
           paint();
         }
@@ -1418,7 +1422,7 @@
       var api = window.__parkQuick;
       var s = pkStateNow();
       if(!api || !s || typeof api.state !== 'function'){
-        P.phase = 'unavailable'; P.err = '주차 조회를 쓸 수 없습니다 — 06 주차할인 탭에서 확인해 주세요.'; paint(); return;
+        P.phase = 'unavailable'; P.err = '주차 조회를 쓸 수 없습니다 — 주차할인 탭에서 확인해 주세요.'; paint(); return;
       }
       if(!s.config){
         P.phase = 'noconfig'; paint();
@@ -1444,9 +1448,9 @@
       if(P.busy) return;
       var api = window.__parkQuick;
       if(!api || typeof api.apply !== 'function'){
-        P.err = '주차 할인 등록을 쓸 수 없습니다 — 06 주차할인 탭에서 확인해 주세요.'; paint(); return;
+        P.err = '주차 할인 등록을 쓸 수 없습니다 — 주차할인 탭에서 확인해 주세요.'; paint(); return;
       }
-      P.busy = true; P.err = ''; P.applied = null; P.appliedMsg = ''; paint();
+      P.busy = true; P.err = ''; P.note = ''; P.applied = null; P.appliedMsg = ''; paint();
       var pr;
       try{ pr = api.apply(vid, itemId, 1, ''); }catch(e){ pr = Promise.reject(e); }
       Promise.resolve(pr).then(function(x){
@@ -1465,12 +1469,20 @@
         }catch(e){}
       }, function(e){
         P.busy = false;
-        P.err = (e && (e.parkMsg || e.message)) || '할인을 등록하지 못했습니다.';
+        var emsg = (e && (e.parkMsg || e.message)) || '할인을 등록하지 못했습니다.';
+        if(e && e.parkBridge){
+          /* 진짜 위젯(런처) 연결 단절만 안내 상자로 */
+          P.err = emsg; P.note = '';
+        } else {
+          /* v22117 — '입차당 할인 한도 적용 불가' 등 API 응답 오류는 노란 상자 대신 짧은 한 줄·토스트로 실제 사유만 */
+          P.err = ''; P.note = emsg;
+          if(host && host.toast){ try{ host.toast(emsg); }catch(x){} }
+        }
         paint();
       });
     }
     function retry(){
-      P.done = false; P.searching = false; P.err = ''; P.applied = null; P.appliedMsg = '';
+      P.done = false; P.searching = false; P.err = ''; P.note = ''; P.applied = null; P.appliedMsg = '';
       var s = pkStateNow() || {};
       if(s.config && s.login){
         if(P.timer){ clearTimeout(P.timer); P.timer = 0; }
