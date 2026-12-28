@@ -3393,3 +3393,366 @@ svg.ic.mi { width: 17px; height: 17px; }
 .qv-qr-lock { display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important; }
 .qva-qr-h { display: inline-flex !important; align-items: center !important; gap: 5px !important; }
 /* ══════ v2.4.0 UI v3 플래그십 끝 ══════ */
+
+/* ══════════════════════════════════════════════════════════════════════
+   v2.4.1 (v24100) — ① 고대비 클린(사무실 모니터) ② 좁은 창모드(≤420px) 4가지
+   ③ 홈 메인 탭 가독성 · ④ 짧은 창모드(높이 ≤580px) 세로 압축
+   · 색·경계·글자 크기만 올리고 v3 의 차분한 편집 지면·굵기 위계는 그대로 둡니다.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. 토큰 — 페이지 바탕 #E7EBF0 · 카드 경계 #D6DCE5 · 인셋 구분선 #E1E6EE ── */
+:root {
+  --bg: #E7EBF0;
+  --bg2: #E7EBF0;
+  --v240-hair: #E1E6EE;
+  --v240-hair-2: #D2D9E3;
+  --v240-track: #E6EAF1;
+  --v240-track-in: #E6EAF1;
+  --v240-weak: #EAEFF5;
+  --v241-card-line: #D6DCE5;
+  --v241-card-sh: 0 1px 2px rgba(15, 23, 42, .05);
+  --v241-btn-bg: #EAEFF5;
+  --v241-btn-line: #D0D7E2;
+  --v241-ink: #111827;
+  --v241-ink2: #27313F;
+  --v241-mut: #4E5968;
+  --v241-mut2: #55606E;
+  --v241-row: #F3F6FA;
+}
+body { background: #E7EBF0 !important; }
+
+/* ── 2. 큰 카드 서피스 — 흰 카드 + 1px 경계 + 옅은 그림자 (큰 섹션 카드에만) ── */
+.hcard, .panel, .edu-sec, .uc-card, .mn-card, .qcard,
+#page-park .pk-card, #page-park .pk-v, #page-mbo .mb-card, #page-mbo .panel,
+[id="page-memo"] [class~="memo-hero"], .home-notice,
+.rp-selcard, .rp-parts, .rp-total, .csw, .csa-g {
+  border: 1px solid var(--v241-card-line) !important;
+  box-shadow: var(--v241-card-sh) !important;
+}
+
+/* ── 3. 02 예상수리비 — 계열 트랙 · 삼케플 트랙 · 보조 버튼 경계 ── */
+.page.repair .rp-series {
+  background: #E6EAF1 !important;
+  border: 1px solid #D2D9E3 !important;
+  box-sizing: border-box !important;
+}
+.page.repair .rp-series .rp-ser { color: #3F4956 !important; font-weight: 600 !important; }
+.page.repair .rp-series .rp-ser.on {
+  background: #FFFFFF !important;
+  color: #111827 !important;
+  box-shadow: inset 0 0 0 1.5px #3182F6 !important;
+}
+.page.repair .rp-cp-btns {
+  background: #E6EAF1 !important;
+  border: 1px solid #D2D9E3 !important;
+  box-sizing: border-box !important;
+}
+.page.repair .rp-cpb { color: #3F4956 !important; font-weight: 600 !important; }
+.page.repair .rp-cpb.on, .page.repair .rp-cpb.emp.on {
+  background: #FFFFFF !important;
+  color: #1B64DA !important;
+  box-shadow: inset 0 0 0 1.5px #3182F6 !important;
+}
+.page.repair .rp-cpb-emp::before { background: #C8D0DC !important; }
+.page.repair .rp-act2 .rp-copy.rp-print,
+.page.repair .rp-act2 .rp-copy.rp-wb {
+  background: #EAEFF5 !important;
+  border: 1px solid #D0D7E2 !important;
+  color: #27313F !important;
+}
+.page.repair .rp-act2 .rp-copy.rp-print:hover,
+.page.repair .rp-act2 .rp-copy.rp-wb:hover { background: #DFE6EF !important; }
+.page.repair .rp-cap.on { box-shadow: inset 0 0 0 1px #B9D4FA !important; }
+.page.repair .rp-part .rp-flag { color: #4E5968 !important; }
+.page.repair .rp-part .rp-flag .ic { color: #5A6572 !important; }
+.page.repair .rp-part u { color: #4E5968 !important; }
+.page.repair .rp-part u.hl { color: #27313F !important; }
+/* 부품 행 — v2.3 잔재인 오른쪽 여백 40px 제거 (좁은 창에서 부품 이름이 잘리던 원인) */
+.page.repair .rp-part .rp-pc { padding-right: 0 !important; }
+
+/* ── 4. 상단 00~09 내비 — 5열 × 2줄 고정 · 글자 12~13px · 진한 회색 ── */
+.tabs {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  align-items: center !important;
+  column-gap: 0 !important;
+  row-gap: 0 !important;
+}
+.tab, .tab.t-long {
+  color: #3F4956 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: -.04em !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: nowrap !important;
+  justify-content: flex-start !important;
+}
+.tabs.folded { display: flex !important; grid-template-columns: none !important; }
+.tabs.folded .tab, .tabs.folded .tab.t-long { font-size: 12.5px !important; letter-spacing: -.02em !important; }
+.tab .tnum { font-size: .9em !important; color: #5A6572 !important; font-weight: 700 !important; }
+.tab.on { color: #111827 !important; font-weight: 700 !important; }
+.tab.on .tnum { color: #2563EB !important; }
+.tab.on::after { background: #2563EB !important; }
+.tab[data-tab="home"] {
+  grid-column: 1 / -1 !important;
+  font-size: 13px !important;
+  letter-spacing: -.025em !important;
+  color: #333D4B !important;
+  gap: 7px !important;
+}
+/* 좁은 창(≤479px): flex 줄바꿈 → 5열 그리드 2줄 고정. 칸에 맞게 글자만 유동 크기 */
+@media (max-width: 479px) {
+  .tabs {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    justify-content: stretch !important;
+    column-gap: 0 !important;
+    row-gap: 0 !important;
+    padding: 0 10px 8px !important;
+  }
+  .tab, .tab.t-long {
+    flex: none !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    height: 34px !important;
+    gap: 0 !important;
+    font-size: clamp(10px, calc((100vw - 14px) / 28.2), 12px) !important;
+    letter-spacing: -.055em !important;
+    line-height: 1.15 !important;
+  }
+  .tab .tnum {
+    font-size: 9.5px !important;
+    line-height: 1 !important;
+    letter-spacing: 0 !important;
+    margin: 0 0 2px !important;
+    color: #5A6572 !important;
+  }
+  .tab[data-tab="home"] {
+    flex-direction: row !important;
+    align-items: center !important;
+    height: 30px !important;
+    font-size: 12.5px !important;
+    letter-spacing: -.025em !important;
+    gap: 6px !important;
+    line-height: normal !important;
+  }
+}
+
+/* ── 5. 좁은 창모드(≤400px) — 모델명 · 부품명 잘림 0 ── */
+@media (max-width: 400px) {
+  .page.repair .rp-field { gap: 6px !important; height: 44px !important; margin-top: 6px !important; }
+  .page.repair .rp-lab,
+  .page.repair .rp-spec .spc-tag,
+  .page.repair .rp-caps::before { width: 26px !important; font-size: 11.5px !important; }
+  .page.repair .rp-sel {
+    font-size: 15px !important;
+    letter-spacing: -.035em !important;
+    padding-right: 22px !important;
+    background-position: right 0 center !important;
+    background-size: 14px 14px !important;
+  }
+  .page.repair .rp-pin { height: 30px !important; padding: 0 4px !important; }
+  .page.repair .rp-pin .rp-pin-tx { display: none !important; }
+  .page.repair .rp-part .rp-flag {
+    width: 22px !important;
+    padding: 0 2px 0 0 !important;
+    gap: 0 !important;
+    font-size: 0 !important;
+    overflow: hidden !important;
+  }
+  .page.repair .rp-part .rp-flag .ic {
+    width: 14px !important;
+    height: 14px !important;
+    color: #5A6572 !important;
+    stroke-width: 1.7 !important;
+  }
+  .page.repair .rp-pr { min-width: 0 !important; }
+  .page.repair .rp-part i { font-size: 16px !important; }
+}
+
+/* ── 6. 짧은 창모드(높이 ≤580px · 폭 ≤400px) — 세로 여백 압축 ── */
+@media (max-height: 580px) and (max-width: 400px) {
+  .utilbar { height: 34px !important; }
+  .tabs { padding-bottom: 6px !important; }
+  .tab, .tab.t-long { height: 30px !important; }
+  .tab[data-tab="home"] { height: 26px !important; margin-bottom: 1px !important; }
+  .page.repair { padding: 0 12px calc(14px + env(safe-area-inset-bottom)) !important; }
+  .page.repair .rp-head { height: 28px !important; margin-bottom: 4px !important; }
+  .page.repair .rp-selcard { padding: 8px 10px 2px !important; margin-bottom: 8px !important; }
+  .page.repair .rp-series { height: 34px !important; }
+  .page.repair .rp-ser { height: 28px !important; font-size: 11.5px !important; }
+  .page.repair .rp-field { height: 42px !important; margin-top: 4px !important; }
+  .page.repair .rp-spec { min-height: 28px !important; }
+  .page.repair .rp-spec .spc { min-height: 28px !important; padding: 4px 2px !important; }
+  .page.repair .rp-caps { height: 40px !important; }
+  .page.repair .rp-cap { height: 28px !important; }
+  .page.repair .rp-parts { margin-bottom: 0 !important; }
+  .page.repair .rp-part { min-height: 48px !important; }
+  .page.repair .rp-part.rp-ret { min-height: 40px !important; padding: 4px 14px !important; }
+  .page.repair .rp-pipe { height: 32px !important; }
+  .page.repair .rp-total { padding: 10px 12px 12px !important; }
+  .page.repair .rp-cp { height: 30px !important; padding-bottom: 8px !important; }
+  .page.repair .rp-cp-btns { height: 32px !important; }
+  .page.repair .rp-cpb { font-size: 11.5px !important; }
+  .page.repair .rp-sum { margin-top: 8px !important; }
+  .page.repair .rp-amt { margin-top: 8px !important; padding: 8px 0 10px !important; }
+  .page.repair .rp-amt b { font-size: 40px !important; }
+  .page.repair .rp-act2 .rp-copy { height: 42px !important; }
+  .page.repair .rp-rep { margin-top: 10px !important; }
+  .page.repair .rp-note { margin-top: 6px !important; }
+  .qvbar { margin: 0 10px 6px !important; padding: 4px 6px 4px 12px !important; }
+  .qvbar-tx { font-size: 11.5px !important; }
+  .qvbar-btn { height: 34px !important; padding: 0 12px !important; }
+}
+
+/* ── 7. 홈 메인 탭 — 글자 크기 · 진하기 · 카드 경계 (v3 느낌 유지) ── */
+#page-home .home-head .t { font-size: 14px !important; font-weight: 500 !important; color: #4E5968 !important; }
+#page-home .home-head .t b { color: #111827 !important; font-weight: 700 !important; }
+#page-home .home-guide {
+  height: 28px !important;
+  padding: 0 9px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #3F4956 !important;
+  background: #EAEFF5 !important;
+  border: 1px solid #D0D7E2 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+#page-home .home-guide .hg-tx { font-size: 12px !important; }
+#page-home .hcard-h h2 { font-size: 16px !important; font-weight: 700 !important; color: #111827 !important; letter-spacing: -.025em !important; gap: 8px !important; }
+#page-home .hcard-h .hico { width: 26px !important; height: 26px !important; border-radius: 8px !important; background: #E8F3FF !important; color: #1B64DA !important; }
+#page-home .hcard-h .hico .ic { width: 15px !important; height: 15px !important; }
+#page-home .hcard-h .hgo,
+#page-home .hcard-h .hver,
+#page-home .hcard-h .hsub { font-size: 12.5px !important; font-weight: 600 !important; }
+#page-home .hcard-h .hgo { color: #1B64DA !important; }
+#page-home .hcard-h .hgo .arw { font-size: 11px !important; opacity: 1 !important; }
+#page-home .hcard-h .hver { background: #EAEFF5 !important; border: 1px solid #D0D7E2 !important; color: #3F4956 !important; padding: 2px 8px !important; border-radius: 7px !important; }
+#page-home .hcard-h .hsub { color: #4E5968 !important; }
+#page-home .hrow {
+  background: #F3F6FA !important;
+  border: 1px solid #E1E6EE !important;
+  border-radius: 10px !important;
+  min-height: 36px !important;
+  padding: 7px 10px !important;
+}
+#page-home button.hrow:hover { background: #EAF0F7 !important; }
+#page-home .htxt { font-size: 13.5px !important; font-weight: 600 !important; letter-spacing: -.015em !important; color: #1B2430 !important; }
+#page-home .hbadge { font-size: 12px !important; font-weight: 700 !important; padding: 2px 8px !important; border-radius: 7px !important; }
+#page-home .hbadge.hap,
+#page-home .hbadge.mt,
+#page-home .hbadge.re,
+#page-home .hbadge.doc,
+#page-home .hbadge.pin,
+#page-home .hbadge.sec,
+#page-home .hbadge { background: #E3E9F2 !important; color: #3F4956 !important; }
+#page-home .hsub { font-size: 13px !important; font-weight: 500 !important; color: #4E5968 !important; }
+#page-home .hsub .hsw { font-size: 12px !important; color: #4E5968 !important; }
+#page-home .hdd { font-size: 13px !important; font-weight: 700 !important; color: #1B64DA !important; }
+#page-home .hcnt { font-size: 12.5px !important; font-weight: 500 !important; color: #4E5968 !important; }
+#page-home .hchev { font-size: 12px !important; color: #1B64DA !important; }
+#page-home .hfoot { font-size: 12.5px !important; font-weight: 500 !important; color: #4E5968 !important; }
+#page-home .hfoot b { color: #27313F !important; font-weight: 700 !important; }
+#page-home .hempty {
+  font-size: 13px !important;
+  color: #4E5968 !important;
+  background: #F3F6FA !important;
+  border: 1px dashed #C6D0DD !important;
+  padding: 11px 12px !important;
+  line-height: 1.55 !important;
+}
+#page-home .hempty b { color: #1B64DA !important; font-weight: 700 !important; }
+#page-home .hbtns button {
+  height: 36px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #27313F !important;
+  background: #EAEFF5 !important;
+  border: 1px solid #D0D7E2 !important;
+  border-radius: 10px !important;
+}
+#page-home .hbtns button:hover { background: #DFE6EF !important; }
+#page-home .hac-meta { font-size: 12.5px !important; font-weight: 500 !important; color: #4E5968 !important; }
+#page-home .hac-meta b { color: #27313F !important; }
+#page-home .hpr { font-size: 13px !important; font-weight: 600 !important; color: #27313F !important; }
+#page-home .hpr .prnm { font-weight: 700 !important; color: #1B2430 !important; }
+#page-home .hpr .prpt { font-size: 13px !important; color: #4E5968 !important; }
+#page-home .hpr .prp { font-size: 13px !important; color: #333D4B !important; }
+#page-home .hpr .prd { font-size: 12.5px !important; font-weight: 700 !important; }
+#page-home .hpt { font-size: 13.5px !important; }
+#page-home .hpg { font-size: 12.5px !important; font-weight: 600 !important; }
+
+/* 06 발송 스케줄 · S/N 보증 판별기 · 하루 일정 */
+#page-home .hs-dl,
+#page-home .hs-wt {
+  background: #F3F6FA !important;
+  border: 1px solid #E1E6EE !important;
+  border-radius: 12px !important;
+}
+#page-home .hs-dl-tx,
+#page-home .hs-dl-sub .hs-dl-txs { font-size: 13px !important; font-weight: 600 !important; color: #27313F !important; }
+#page-home .hs-dl-time { font-size: 15px !important; color: #111827 !important; }
+#page-home .hs-dl-left { font-size: 12.5px !important; font-weight: 600 !important; }
+#page-home .hs-dl-left.calm { color: #3F4956 !important; background: #E3E9F2 !important; }
+#page-home .hs-dl-sub { font-size: 12.5px !important; font-weight: 500 !important; color: #4E5968 !important; }
+#page-home .hs-wt-lb { font-size: 13.5px !important; font-weight: 700 !important; color: #111827 !important; }
+#page-home .sg-hint { font-size: 12px !important; font-weight: 500 !important; color: #4E5968 !important; }
+#page-home .hs-wt-cp { font-size: 12.5px !important; font-weight: 600 !important; color: #1B64DA !important; height: 24px !important; padding: 0 7px !important; }
+#page-home .sg-in { gap: 6px !important; }
+#page-home .sg-fld { height: 32px !important; background: #FFFFFF !important; border: 1px solid #C9D2DE !important; border-radius: 8px !important; padding: 0 7px !important; }
+#page-home .sg-lb { font-size: 12px !important; font-weight: 700 !important; color: #4E5968 !important; letter-spacing: 0 !important; }
+#page-home .sg-inp,
+#page-home .sg-fld.dt .sg-inp { font-size: 13px !important; font-weight: 600 !important; color: #1B2430 !important; }
+#page-home .sg-fld.dt { flex: 0 0 138px !important; }
+#page-home .sg-dec { margin-top: 6px !important; }
+#page-home .sg-badge { font-size: 12px !important; font-weight: 700 !important; }
+#page-home .sg-legend { font-size: 12px !important; color: #4E5968 !important; }
+#page-home .sg-rows { margin-top: 6px !important; gap: 4px !important; }
+#page-home .sg-k { font-size: 13px !important; font-weight: 600 !important; color: #27313F !important; }
+#page-home .sg-k i { font-size: 12.5px !important; font-style: normal !important; color: #4E5968 !important; }
+#page-home .sg-v { font-size: 13px !important; font-weight: 500 !important; color: #333D4B !important; }
+#page-home .sg-foot { font-size: 12px !important; font-weight: 500 !important; color: #4E5968 !important; }
+#page-home .sg-need { font-size: 12.5px !important; color: #4E5968 !important; }
+#page-home .sg-row.todo .sg-v,
+#page-home .sg-row.over .sg-v { color: #55606E !important; }
+
+/* 빠른 수리비 · 액션 (인기 칩 · 검색창 · 3타일) */
+#page-home .hq-search {
+  background: #FFFFFF !important;
+  border: 1px solid #C9D2DE !important;
+  box-shadow: none !important;
+  height: 40px !important;
+}
+#page-home .hq-search input { font-size: 13.5px !important; font-weight: 500 !important; color: #1B2430 !important; }
+#page-home .hq-search input::placeholder { color: #6B7684 !important; }
+#page-home .hq-enter { font-size: 12.5px !important; }
+#page-home .hq-chips-l { font-size: 12.5px !important; font-weight: 600 !important; color: #4E5968 !important; }
+#page-home .hq-chip {
+  height: 32px !important;
+  padding: 0 11px !important;
+  background: #EAEFF5 !important;
+  border: 1px solid #D0D7E2 !important;
+  color: #27313F !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  border-radius: 9px !important;
+  box-shadow: none !important;
+}
+#page-home .hq-chip:hover { background: #DFE6EF !important; }
+#page-home .hq-act {
+  background: #EAEFF5 !important;
+  border: 1px solid #D0D7E2 !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+#page-home .hq-act:hover { background: #DFE6EF !important; }
+#page-home .hq-act .hq-ic { background: #FFFFFF !important; box-shadow: inset 0 0 0 1px #D0D7E2 !important; }
+#page-home .hq-act .hq-lb { font-size: 14px !important; font-weight: 700 !important; color: #111827 !important; }
+#page-home .hq-act .hq-sb { font-size: 12.5px !important; font-weight: 500 !important; color: #4E5968 !important; }
+#page-home .hq-tip { font-size: 12.5px !important; font-weight: 500 !important; color: #4E5968 !important; }
+#page-home .hq-tip b { font-weight: 700 !important; color: #27313F !important; }
+/* ══════ v2.4.1 끝 ══════ */
