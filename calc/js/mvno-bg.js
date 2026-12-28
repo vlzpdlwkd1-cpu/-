@@ -61,10 +61,10 @@
   function railHtml(list, opt) {
     opt = opt || {};
     var head = opt.small
-      ? '<div class="nw-rh nw-rh-sm"><span class="nw-rh-ic" aria-hidden="true">📞</span><b>알뜰폰</b><i class="nw-cnt">' +
+      ? '<div class="nw-rh nw-rh-sm"><span class="nw-rh-ic" aria-hidden="true">' + (window.__IC ? window.__IC('phone','xs') : '') + '</span><b>알뜰폰</b><i class="nw-cnt">' +
         D.length + '</i><button class="nw-sbtn" type="button" aria-label="번호 검색" data-sbtn>' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></div>'
-      : '<div class="nw-rh"><span class="nw-rh-ic" aria-hidden="true">📞</span>' +
+      : '<div class="nw-rh"><span class="nw-rh-ic" aria-hidden="true">' + (window.__IC ? window.__IC('phone','xs') : '') + '</span>' +
         '<div class="nw-rh-t"><b>' + (opt.title || '알뜰폰 고객센터') + '</b><span>' +
         (opt.sub || D.length + '개 · 탭하면 복사') + '</span></div>' +
         '<button class="nw-sbtn" type="button" aria-label="번호 검색" data-sbtn>' +

@@ -1,4 +1,12 @@
 /* 똑똑수첩 — 오프라인 캐시 */
+/* 2026-12-29 — v2.4.0(v24000) · 런처 v140 · 서버 v18: UI v3 플래그십(차분한 편집 지면) 전면 적용 + 반응속도 패치.
+   · 머리 슬림화(유틸바 38 + 홈 안내 줄 30 + 00~09 내비 62px · 숫자+라벨 한 줄) · 크롬 이모지 0(선형 SVG #icSprite · js/icons.js) · 11px 미만 글자 0.
+   · 02 예상수리비: 기종 선택 카드(트랙·상자 없는 모델 행·스펙·용량) + 56px 1열 부품 리스트(가격 우측 1선 정렬·제보 깃발) + 40px 파이프라인 줄 + 46px 합계 · 3단 버튼(안내 복사·감열 출력·원불 출력).
+   · 04 응대 멘트: 하위 탭 가로 레일 · 헤어라인 편집 지면 · 본문 Pretendard 400/15px/1.65/#333D4B · 핵심 첫 문장 2px 밑줄(.em).
+   · 00 메모장 머리글 '메모장 폴더 자유 추가 · 삭제' 간격(gap 8px) 회귀 수정 · 02 배터리 KIT −2,000원 표기를 파이프라인·합계 설명·안내 복사가 똑같이(부품 합계 112,000원 + 통합 공임 +20,000원 · 배터리 KIT −2,000원 제외 = 130,000원 · 계산식 그대로).
+   · sw.js: install 이 필수 코어(ESSENTIAL — index·Pretendard·js/css)만 받고 바로 skipWaiting, 나머지(LAZY — 아이콘·썸네일·교육자료·단가 JSON)는 활성화를 막지 않고 뒤에서 채웁니다.
+   · 런처 v140: 주차 콘솔 /parcs 호출을 백그라운드 runspace 로 돌려 주차 등록 직후에도 UI 스레드·35ms F1 폴 타이머가 멈추지 않습니다.
+   · 단가표 128종(변동 89건) · 계산식 · 단축키(F1·Alt+Q·Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로입니다 */
 /* 2026-12-28 — v2.2.117(v22117) · 런처 v139 · 서버 v18 유지: 06 주차할인·슬림바·통합검색 주차 카드를 단순화했습니다.
    · v2.2.115 의 '적용 전 → 적용 후 총 무료 시간' 박스(.pk-ft)·슬림바 요약(.hd-pk-ft)·기본 무료 설정(pkBaseFree)을 모두 삭제.
    · 대신 한 줄 상태만 — '입차 N분 경과'(60분 이상 'N시간 M분 경과') · '2시간 등록됨/1시간 등록됨/2시간+1시간 등록됨/미등록'
@@ -307,7 +315,7 @@
      용량 칩이 공간이 부족하면 다음 줄로 내려가게 했습니다(넓을 때는 오른쪽 끝에 그대로).
    · .qva-l1 b 의 overflow-wrap:anywhere 를 break-word 로 바꿔 글자가 1~2자씩 잘리지 않게 했습니다.
    · 화면·기능·금액은 v2.2.28 그대로입니다 */
-const CACHE = 'sangrok-calc-v23000';
+const CACHE = 'sangrok-calc-v24000';
 /* v133 — 화면 코드를 역할별 모듈로 나눴습니다. 아래 CORE 가 하나라도 빠지면
    오프라인에서 그 화면만 비어 보입니다. index.html 의 <link>/<script> 순서와 같습니다. */
 const CORE = [
@@ -317,6 +325,7 @@ const CORE = [
   './js/invite-head.js',
   './js/bridge.js',
   './js/data.js',
+  './js/icons.js',
   './js/mvno-data.js',
   './js/about.js',
   './js/vendor-qrcode.js',
@@ -393,10 +402,18 @@ const WCHARGE_IMG = [
   './img/wcharge/u3300.png',
   './img/wcharge/u1200.png'
 ];
-const ASSETS = [
+/* v2.4.0 (v24000) — 프리캐시 경량화.
+   예전에는 ASSETS 100여 개(단일 파일 배포본 2.9MB · 썸네일 15장 · 아이콘 · 데이터 사본까지)를
+   모두 기다린 뒤에야 skipWaiting() 을 불러, 배포 직후 새 화면이 늦게 떴습니다.
+   이제 install 은 필수 코어(ESSENTIAL)만 받고 바로 활성화하고,
+   나머지(LAZY)는 활성화를 막지 않은 채 뒤에서 조용히 채웁니다(실패해도 다음 방문에 인터넷에서 받음). */
+const ESSENTIAL = [
   './',
   './index.html',
   './manifest.json',
+  ...CORE
+];
+const LAZY = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
@@ -409,23 +426,33 @@ const ASSETS = [
   './guide/secunlock.html',
   './상록센터_만능계산기.html',
   ...WCHARGE_IMG,
-  ...CORE,
   ...DATA
 ];
+/* 전체 목록 — 문서·검사(오프라인 사본 목록)용 */
+const ASSETS = [
+  ...ESSENTIAL,
+  ...LAZY
+];
+
+/* 설치할 때는 HTTP 캐시(10분)를 쓰지 않고 서버에서 새 파일을 받아 담습니다.
+   → 새 버전을 올린 직후 설치해도 캐시본이 아니라 최신 파일이 오프라인 사본이 됩니다. */
+function precacheOne(cache, url) {
+  return fetch(new Request(url, { cache: 'reload' }))
+    .then(res => (res && res.ok) ? cache.put(url, res) : null)
+    .catch(() => null);
+}
 
 self.addEventListener('install', event => {
-  /* 설치할 때는 HTTP 캐시(10분)를 쓰지 않고 서버에서 새 파일을 받아 담습니다.
-     → 새 버전을 올린 직후 설치해도 캐시본이 아니라 최신 파일이 오프라인 사본이 됩니다. */
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => Promise.all(ASSETS.map(url =>
-        fetch(new Request(url, { cache: 'reload' }))
-          .then(res => (res && res.ok) ? cache.put(url, res) : null)
-          .catch(() => null)
-      )))
+      .then(cache => Promise.all(ESSENTIAL.map(url => precacheOne(cache, url))))
       .then(() => self.skipWaiting())
       .catch(() => self.skipWaiting())
   );
+  /* 비필수 대용량 파일 — 활성화를 기다리게 하지 않고 뒤에서 채웁니다. */
+  caches.open(CACHE)
+    .then(cache => Promise.all(LAZY.map(url => precacheOne(cache, url))))
+    .catch(() => null);
 });
 
 self.addEventListener('activate', event => {

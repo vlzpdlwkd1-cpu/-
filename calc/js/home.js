@@ -514,14 +514,14 @@
         '<span class="hs-wt-ic">' + WT_IC + '</span>' +
         '<span class="hs-wt-lb">S/N · 보증 판별기</span>' +
         '<span class="sg-hint">제조년월 → 착하기간 · 삼케플 · 무상보증</span>' +
-        '<button class="hs-wt-cp" type="button" id="homeWarrantyCopy" aria-label="판별 결과 복사">📋 복사</button>' +
+        '<button class="hs-wt-cp" type="button" id="homeWarrantyCopy" aria-label="판별 결과 복사">' + (window.__IC ? window.__IC('copy','xs') : '') + ' 복사</button>' +
       '</div>' +
       '<div class="sg-in">' +
         '<label class="sg-fld sn">' +
           '<span class="sg-lb">S/N</span>' +
           '<input class="sg-inp" id="snInput" type="text" spellcheck="false" autocomplete="off" ' +
             'inputmode="text" maxlength="20" placeholder="S/N 11자리" aria-label="제품 시리얼 번호(11자리)">' +
-          '<button class="sg-clr" type="button" id="snClear" aria-label="S/N 지우기" hidden>✕</button>' +
+          '<button class="sg-clr" type="button" id="snClear" aria-label="S/N 지우기" hidden>' + (window.__IC ? window.__IC('x','xs') : '') + '</button>' +
         '</label>' +
         '<label class="sg-fld dt">' +
           '<span class="sg-lb">개통일</span>' +
