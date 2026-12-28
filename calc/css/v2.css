@@ -3430,6 +3430,14 @@ body { background: #E7EBF0 !important; }
   box-shadow: var(--v241-card-sh) !important;
 }
 
+/* 02 메인 카드 3장 — v2.4.0 의 .page.repair 규칙(border:0 · box-shadow:none)보다 우선 */
+.page.repair .rp-selcard,
+.page.repair .rp-parts,
+.page.repair .rp-total {
+  border: 1px solid #D6DCE5 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .05) !important;
+}
+
 /* ── 3. 02 예상수리비 — 계열 트랙 · 삼케플 트랙 · 보조 버튼 경계 ── */
 .page.repair .rp-series {
   background: #E6EAF1 !important;
@@ -3630,7 +3638,7 @@ body { background: #E7EBF0 !important; }
 #page-home .hcard-h .hver,
 #page-home .hcard-h .hsub { font-size: 12.5px !important; font-weight: 600 !important; }
 #page-home .hcard-h .hgo { color: #1B64DA !important; }
-#page-home .hcard-h .hgo .arw { font-size: 11px !important; opacity: 1 !important; }
+#page-home .hcard-h .hgo .arw { font-size: 12px !important; opacity: 1 !important; }
 #page-home .hcard-h .hver { background: #EAEFF5 !important; border: 1px solid #D0D7E2 !important; color: #3F4956 !important; padding: 2px 8px !important; border-radius: 7px !important; }
 #page-home .hcard-h .hsub { color: #4E5968 !important; }
 #page-home .hrow {
@@ -3665,7 +3673,7 @@ body { background: #E7EBF0 !important; }
   padding: 11px 12px !important;
   line-height: 1.55 !important;
 }
-#page-home .hempty b { color: #1B64DA !important; font-weight: 700 !important; }
+#page-home .hempty b, #page-home .hempty * { font-size: 13px !important; color: #1B64DA !important; font-weight: 700 !important; }
 #page-home .hbtns button {
   height: 36px !important;
   font-size: 13px !important;
@@ -3715,7 +3723,11 @@ body { background: #E7EBF0 !important; }
 #page-home .sg-k { font-size: 13px !important; font-weight: 600 !important; color: #27313F !important; }
 #page-home .sg-k i { font-size: 12.5px !important; font-style: normal !important; color: #4E5968 !important; }
 #page-home .sg-v { font-size: 13px !important; font-weight: 500 !important; color: #333D4B !important; }
+#page-home .sg-v b, #page-home .sg-v em, #page-home .sg-v span, #page-home .sg-v i { font-size: 13px !important; }
+#page-home .sg-k b, #page-home .sg-k span { font-size: 13px !important; }
 #page-home .sg-foot { font-size: 12px !important; font-weight: 500 !important; color: #4E5968 !important; }
+#page-home .sg-foot b, #page-home .sg-foot span, #page-home .sg-foot em, #page-home .sg-foot * { font-size: 12px !important; }
+#page-home .sg-need b, #page-home .sg-need * { font-size: 12.5px !important; }
 #page-home .sg-need { font-size: 12.5px !important; color: #4E5968 !important; }
 #page-home .sg-row.todo .sg-v,
 #page-home .sg-row.over .sg-v { color: #55606E !important; }
@@ -3754,5 +3766,6 @@ body { background: #E7EBF0 !important; }
 #page-home .hq-act .hq-lb { font-size: 14px !important; font-weight: 700 !important; color: #111827 !important; }
 #page-home .hq-act .hq-sb { font-size: 12.5px !important; font-weight: 500 !important; color: #4E5968 !important; }
 #page-home .hq-tip { font-size: 12.5px !important; font-weight: 500 !important; color: #4E5968 !important; }
+#page-home .hq-tip b, #page-home .hq-tip span, #page-home .hq-tip * { font-size: 12.5px !important; }
 #page-home .hq-tip b { font-weight: 700 !important; color: #27313F !important; }
 /* ══════ v2.4.1 끝 ══════ */
