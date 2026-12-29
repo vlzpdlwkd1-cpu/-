@@ -43,7 +43,14 @@
 
   /* 02 119 카톡 복붙 자동 체크 — 귀가 완료 키워드 */
   var HOME_KW = ['도착', '집', '귀가', '완료', '드감', '들어가', 'ㄱㄱ', 'ㅇㅋ'];
-  var REPORT_FOOTER = '제작 · 삼성전자서비스 백승규';
+  var REPORT_FOOTER = '제작 · 삼성전자서비스 백승규 · 인치민';
+
+  /* v2.4까지 초기 시드로 들어 있던 '오늘 19:00~21:00 회식 + 도착 8명' 지문 —
+     실제로 열지 않은 예시 데이터는 v2.5에서 자동으로 비웁니다. */
+  var LEGACY_SEED_ARR = {
+    '엔지니어 A': '19:32', '엔지니어 B': '19:41', '엔지니어 C': '19:55', '엔지니어 D': '20:03', '엔지니어 E': '20:07',
+    '팀원 A': '19:28', '팀원 B': '20:12', '팀원 E': '20:19'
+  };
 
   /* 핵심가치 5종 — 삼성전자서비스 핵심가치 (영상 원문 그대로 · act는 안전·119·청결 현장 실천 1줄) */
   var CORE_VALUES = [
@@ -63,7 +70,7 @@
   var directOpen = false;
   var posterViewId = '', posterDelArmed = false, posterDelTimer = null;
   var cvIdx = 0, cvTimer = null, cvHover = false, cvFocusIn = false, cvPaused = false, cvSwipedAt = 0, cvDown = null;
-  var cvReduced = false, cvFocus = -1;
+  var cvReduced = false;
   var kakaoPreview = null, kakaoArmedAt = 0;
   var reportDataUrl = '', reportFileNameTxt = '';
   var fridgePhotoId = '';
@@ -90,18 +97,14 @@
   /* ── 저장된 기록 ────────────────────────────────────── */
   function seedState() {
     var t = todayYmd();
-    var arr = {};
-    arr[t] = {
-      '엔지니어 A': '19:32', '엔지니어 B': '19:41', '엔지니어 C': '19:55', '엔지니어 D': '20:03', '엔지니어 E': '20:07',
-      '팀원 A': '19:28', '팀원 B': '20:12', '팀원 E': '20:19'
-    };
     return {
       v: 1,
       rules: { checks: [true, true, true, false, false], confirmedAt: '' },
       staff: DEFAULT_STAFF.slice(),
       who: DEFAULT_STAFF[0],
-      dinner: { date: t, start: '19:00', end: '21:00' },
-      arrivals: arr,
+      /* v2.5 — 처음 열었을 때 오늘 회식은 '열지 않은' 빈 상태로 시작 (예시 회식·도착 데이터 없음) */
+      dinner: null,
+      arrivals: {},
       fridge: [
         { id: uid(), name: '우유 1L', photo: '', added: addDays(t, -7), mode: 'expiry', expiry: t, cycle: 0, checkedAt: '' },
         { id: uid(), name: '두부 1모', photo: '', added: addDays(t, -5), mode: 'expiry', expiry: addDays(t, 1), cycle: 0, checkedAt: '' },
@@ -113,6 +116,14 @@
       posters: [],
       sundayMute: true
     };
+  }
+
+  function isLegacySeedArr(a) {
+    if (!a || typeof a !== 'object') return false;
+    var keys = Object.keys(LEGACY_SEED_ARR);
+    if (Object.keys(a).length !== keys.length) return false;
+    for (var i = 0; i < keys.length; i++) if (a[keys[i]] !== LEGACY_SEED_ARR[keys[i]]) return false;
+    return true;
   }
 
   function normalize(p) {
@@ -128,14 +139,27 @@
       for (var i = 0; i < 5; i++) out.rules.checks[i] = !!p.rules.checks[i];
       if (typeof p.rules.confirmedAt === 'string') out.rules.confirmedAt = p.rules.confirmedAt;
     }
-    out.dinner = (p.dinner && typeof p.dinner === 'object' && isYmd(p.dinner.date))
-      ? { date: p.dinner.date, start: isHM(p.dinner.start) ? p.dinner.start : '19:00', end: isHM(p.dinner.end) ? p.dinner.end : '21:00' }
-      : null;
+    out.dinner = null;
+    if (p.dinner && typeof p.dinner === 'object' && isYmd(p.dinner.date)) {
+      out.dinner = { date: p.dinner.date, start: isHM(p.dinner.start) ? p.dinner.start : '19:00', end: isHM(p.dinner.end) ? p.dinner.end : '21:00' };
+      if (p.dinner.demo === true) out.dinner.demo = true;
+    }
     out.arrivals = {};
     if (p.arrivals && typeof p.arrivals === 'object') {
       Object.keys(p.arrivals).forEach(function (d) {
         if (p.arrivals[d] && typeof p.arrivals[d] === 'object') out.arrivals[d] = Object.assign({}, p.arrivals[d]);
       });
+    }
+    /* v2.5 마이그레이션 — v2.4까지 초기 시드로 들어 있던 '예시 회식 19:00~21:00 + 도착 8명' 지문이면
+       실제로 연 적이 없는 예시 데이터이므로 오늘 회식·도착 기록을 비웁니다. */
+    if (out.dinner && out.dinner.demo !== true && out.dinner.start === '19:00' && out.dinner.end === '21:00' && isLegacySeedArr(out.arrivals[out.dinner.date])) {
+      delete out.arrivals[out.dinner.date];
+      out.dinner = null;
+    }
+    /* 날짜가 지난 예시(demo) 회식은 자동 정리 */
+    if (out.dinner && out.dinner.demo === true && out.dinner.date !== todayYmd()) {
+      delete out.arrivals[out.dinner.date];
+      out.dinner = null;
     }
     out.fridge = [];
     if (Array.isArray(p.fridge)) {
@@ -175,7 +199,11 @@
       var raw = localStorage.getItem(STORE);
       if (raw) {
         var p = JSON.parse(raw);
-        if (p && typeof p === 'object') return normalize(p);
+        if (p && typeof p === 'object') {
+          var nn = normalize(p);
+          try { localStorage.setItem(STORE, JSON.stringify(nn)); } catch (e1) {}
+          return nn;
+        }
       }
     } catch (e) {}
     var s = seedState();
@@ -290,7 +318,8 @@
     return state.arrivals[date] || {};
   }
   function callStats() {
-    var arr = state.dinner ? arrivalsOf(state.dinner.date) : {};
+    if (!state.dinner) return { done: [], miss: [], total: state.staff.length };
+    var arr = arrivalsOf(state.dinner.date);
     var done = [], miss = [];
     state.staff.forEach(function (n) {
       if (arr[n]) done.push({ name: n, time: arr[n] });
@@ -510,7 +539,8 @@
   }
   function notices() { return [notice119(), noticeFridge(), noticeCold()]; }
 
-  /* ── 핵심가치 5종 롤링 배너 ────────────────────────── */
+  /* ── 핵심가치 5종 프리미엄 롤링 배너 (v2.5) ─────────── */
+  function cvPad2(n) { return (n < 10 ? '0' : '') + n; }
   function cvDotsHtml() {
     return CORE_VALUES.map(function (v, i) {
       var on = i === cvIdx;
@@ -519,26 +549,46 @@
   }
   function cvSlideHtml() {
     var v = CORE_VALUES[cvIdx];
+    var total = CORE_VALUES.length;
     return '<span class="cv-badge"><svg class="ic"><use href="' + v.icon + '"/></svg></span>' +
       '<div class="cv-tx">' +
-        '<div class="cv-top"><span class="cv-eyebrow">핵심가치</span><span class="cv-en">' + esc(v.en) + '</span>' +
-          '<button class="cv-all" type="button" data-action="openCoreValues">전체 보기<svg class="ic"><use href="#i-chev"/></svg></button></div>' +
+        '<div class="cv-top"><span class="cv-en">' + esc(v.en) + '</span>' +
+          '<span class="cv-count" aria-label="' + (cvIdx + 1) + ' / ' + total + '"><b>' + cvPad2(cvIdx + 1) + '</b><i>/</i>' + cvPad2(total) + '</span></div>' +
         '<b class="cv-ko">' + esc(v.ko) + '</b>' +
-        '<div class="cv-bot"><p class="cv-desc">' + esc(v.desc) + '</p><div class="cv-dots" id="cvDots" role="tablist" aria-label="핵심가치 선택">' + cvDotsHtml() + '</div></div>' +
+        '<p class="cv-desc">' + esc(v.desc) + '</p>' +
+        '<div class="cv-foot">' +
+          '<div class="cv-dots" id="cvDots" role="tablist" aria-label="핵심가치 선택">' + cvDotsHtml() + '</div>' +
+          '<button class="cv-all" type="button" data-action="openCoreValues">전체 보기<svg class="ic"><use href="#i-chev"/></svg></button>' +
+        '</div>' +
       '</div>';
   }
   function tplCoreRoll() {
     return '<section class="cv-roll" id="cvRoll" aria-label="삼성전자서비스 핵심가치 5종">' +
       '<div class="cv-card" id="cvCard" data-action="cvNext" data-i="' + cvIdx + '">' +
         '<div class="cv-slide" id="cvSlide">' + cvSlideHtml() + '</div>' +
+        '<div class="cv-prog" aria-hidden="true"><i id="cvProg"></i></div>' +
       '</div>' +
     '</section>';
   }
-  function stopCvTimer() { if (cvTimer) { clearTimeout(cvTimer); cvTimer = null; } }
+  /* 하단 2px 진행 게이지 — 4.5초 자동 전환 타이머와 동기화 (멈춤 = paused, 재시작 = 0부터) */
+  function cvProgReset(run) {
+    var p = document.getElementById('cvProg');
+    if (!p) return;
+    p.style.animation = 'none';
+    void p.offsetWidth;
+    p.style.animation = '';
+    p.style.animationPlayState = (run && !cvReduced) ? 'running' : 'paused';
+  }
+  function stopCvTimer() {
+    if (cvTimer) { clearTimeout(cvTimer); cvTimer = null; }
+    var p = document.getElementById('cvProg');
+    if (p) p.style.animationPlayState = 'paused';
+  }
   function cvHeld() { return cvReduced || cvHover || cvFocusIn || cvPaused || activeTab !== 'rules'; }
   function restartCvTimer() {
     stopCvTimer();
-    if (cvHeld()) return;
+    if (cvHeld()) { cvProgReset(false); return; }
+    cvProgReset(true);
     cvTimer = setTimeout(function () {
       cvTimer = null;
       if (cvHeld()) return;
@@ -605,24 +655,6 @@
     cvPaused = false;
     restartCvTimer();
   }
-  /* 01 하단 — 핵심가치 5종 한눈에 보기 (탭하면 그 문구 강조 + 현장 실천 1줄) */
-  function tplCoreValues() {
-    var rows = CORE_VALUES.map(function (v, i) {
-      var on = cvFocus === i;
-      return '<button class="cvr' + (on ? ' on' : '') + '" type="button" data-action="cvFocus" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-        '<span class="cv-badge sm"><svg class="ic"><use href="' + v.icon + '"/></svg></span>' +
-        '<span class="cvr-tx">' +
-          '<span class="cvr-top"><span class="cv-en">' + esc(v.en) + '</span><b>' + esc(v.ko) + '</b></span>' +
-          '<span class="cvr-desc">' + esc(v.desc) + '</span>' +
-          (on ? '<span class="cvr-act">현장 실천 · ' + esc(v.act) + '</span>' : '') +
-        '</span>' +
-      '</button>';
-    }).join('');
-    return '<section class="card cvs" aria-label="핵심가치 5종 한눈에 보기">' +
-      '<div class="cardhead"><span class="ctag">핵심가치 5종 한눈에 보기</span><span class="ctime">' + (cvFocus >= 0 ? esc(CORE_VALUES[cvFocus].ko) + ' 강조 중' : '탭하면 현장 실천이 보여요') + '</span></div>' +
-      '<div class="cvrs">' + rows + '</div>' +
-    '</section>';
-  }
 
   /* ── 화면 그리기 ────────────────────────────────────── */
   function tplRules() {
@@ -660,8 +692,7 @@
       '<button class="primary" type="button" data-action="ruleDone" id="ruleDone"><svg class="ic"><use href="#i-check"/></svg>안전수칙 확인 완료</button>' +
       '<p class="under" id="ruleUnder">' + esc(under) + '</p>' +
     '</section>' +
-    tplPosters() +
-    tplCoreValues();
+    tplPosters();
   }
 
   /* 01 공식 안전 포스터/공지 보관함 — 이미지 그대로 압축 저장 · 탭하면 크게 보기 */
@@ -805,7 +836,10 @@
     tmrHtml() +
     '<section class="qdinner" aria-label="오늘 회식 원탭 열기">' + qd + '</section>' +
     '<section class="card c119" id="c119" data-phase="' + (info ? info.phase : 'none') + '">' + top + ruleHtml + countHtml +
-      '<div class="c119-act"><button class="editbtn" type="button" data-action="openDinner"><svg class="ic"><use href="#i-pencil"/></svg>' + (d ? '회식 수정' : '회식 등록') + '</button></div>' +
+      '<div class="c119-act">' +
+        (d ? '<button class="editbtn danger din-reset" type="button" data-action="resetDinner"><svg class="ic"><use href="#i-close"/></svg>회식 종료 / 초기화</button>' : '') +
+        '<button class="editbtn" type="button" data-action="openDinner"><svg class="ic"><use href="#i-pencil"/></svg>' + (d ? '회식 수정' : '회식 등록') + '</button>' +
+      '</div>' +
     '</section>' +
     '<div class="sec"><h2>직원 화면</h2><span class="hint">도착하면 버튼 한 번</span></div>' +
     '<section class="card arrive">' +
@@ -974,6 +1008,9 @@
         '<button class="qa" type="button" data-action="checkAllFridge"><span class="qa-ic"><svg class="ic"><use href="#i-check"/></svg></span><b>냉장고 전체 확인</b><span>오늘 확인 일괄</span></button>' +
         '<button class="qa" type="button" data-action="copyAllNotices"><span class="qa-ic"><svg class="ic"><use href="#i-copy"/></svg></span><b>공지 전체 복사</b><span>카톡 공지 3종</span></button>' +
       '</div>' +
+      (state.dinner
+        ? '<div class="qk-act"><button class="editbtn danger din-reset" type="button" data-action="resetDinner"><svg class="ic"><use href="#i-close"/></svg>회식 종료 / 초기화</button><span class="qk-note">' + (state.dinner.date === todayYmd() ? '오늘 회식 닫기 · 미귀가 0명' : '등록된 회식 닫기 · 도착 기록 비움') + '</span></div>'
+        : '') +
     '</section>' +
     '<section class="card kpi">' +
       '<div class="k"><span class="kl"><i class="dot warn"></i>미귀가 인원</span><b class="' + (s.miss.length ? 'warnv' : '') + '">' + s.miss.length + '<small>명</small></b><span class="ks">' + esc(kpi1Sub) + '</span></div>' +
@@ -992,7 +1029,7 @@
     '<section class="card backup">' +
       '<div class="bk-row"><div><b>JSON 내보내기</b><span>모든 기록을 파일 하나로 백업</span></div><button class="act" type="button" data-action="export"><svg class="ic"><use href="#i-download"/></svg>내보내기</button></div>' +
       '<div class="bk-row"><div><b>JSON 불러오기</b><span>백업 파일에서 복원</span></div><button class="act" type="button" data-action="import"><svg class="ic"><use href="#i-upload"/></svg>불러오기</button></div>' +
-      '<div class="bk-row"><div><b>초기화</b><span>샘플 데이터로 되돌리기</span></div><button class="act' + (resetArmed ? ' armed' : '') + '" type="button" data-action="reset" id="resetBtn">' + (resetArmed ? '한 번 더 누르면 초기화' : '초기화') + '</button></div>' +
+      '<div class="bk-row"><div><b>초기화</b><span>샘플 데이터 복원 · 오늘 회식·도착 기록 비움</span></div><button class="act' + (resetArmed ? ' armed' : '') + '" type="button" data-action="reset" id="resetBtn">' + (resetArmed ? '한 번 더 누르면 초기화' : '초기화') + '</button></div>' +
     '</section>';
   }
 
@@ -1517,6 +1554,7 @@
     if (!isYmd(date)) { showToast('회식 날짜를 골라 주세요.'); return; }
     if (!isHM(start) || !isHM(end)) { showToast('시작·종료 시각을 골라 주세요.'); return; }
     if (end <= start) { showToast('종료 시각은 시작 시각보다 늦어야 해요.'); return; }
+    if (state.dinner && state.dinner.demo === true) delete state.arrivals[state.dinner.date];
     state.dinner = { date: date, start: start, end: end };
     saveState();
     closeDinner();
@@ -1524,6 +1562,7 @@
     showToast('회식 일정을 저장했어요 · ' + dateDotW(date) + ' ' + start + '~' + end);
   }
   function deleteDinner() {
+    if (state.dinner) delete state.arrivals[state.dinner.date];
     state.dinner = null;
     saveState();
     closeDinner();
@@ -1848,14 +1887,31 @@
         var qp = DINNER_PRESETS[qk];
         if (!qp) return;
         var qt = todayYmd();
-        if (state.dinner && state.dinner.date === qt && state.dinner.start === qp.start && state.dinner.end === qp.end) {
-          showToast('이미 오늘 ' + qp.start + '~' + qp.end + ' 회식이 열려 있어요');
-          return;
+        var sameOpen = !!(state.dinner && state.dinner.date === qt && state.dinner.start === qp.start && state.dinner.end === qp.end);
+        var isDemo = !!(state.dinner && state.dinner.demo === true);
+        /* 이미 사용자가 직접 연 오늘 회식이면 막지 않고 02 119 체크 탭으로 이동 */
+        if (sameOpen && !isDemo) {
+          setTab('call');
+          showToast('열려 있는 오늘 119 회식으로 이동했어요');
+          break;
         }
+        /* 예시(데모) 회식이면 예시 도착 기록을 비우고 오늘 날짜 새 회식으로 전환 */
+        if (isDemo) delete state.arrivals[state.dinner.date];
         state.dinner = { date: qt, start: qp.start, end: qp.end };
         saveState();
         renderAll();
-        showToast('오늘 119 회식 열기 · ' + qp.start + '~' + qp.end);
+        showToast(isDemo ? ('예시를 지우고 오늘 119 회식 열기 · ' + qp.start + '~' + qp.end) : ('오늘 119 회식 열기 · ' + qp.start + '~' + qp.end));
+        break;
+      }
+      case 'resetDinner': {
+        if (!state.dinner) { showToast('열려 있는 회식이 없어요'); return; }
+        var rdd = state.dinner.date;
+        var rdemo = state.dinner.demo === true;
+        delete state.arrivals[rdd];
+        state.dinner = null;
+        saveState();
+        renderAll();
+        showToast(rdemo ? '예시 회식 정리 완료 · 미귀가 0명' : '오늘 119 회식 종료 · 미귀가 0명');
         break;
       }
       case 'allArrive': {
@@ -1906,12 +1962,6 @@
         if (Date.now() - cvSwipedAt < 400) break;
         cvGoTo(+el.getAttribute('data-i'), true);
         break;
-      case 'cvFocus': {
-        var cf = +el.getAttribute('data-i');
-        cvFocus = (cvFocus === cf) ? -1 : cf;
-        renderAll();
-        break;
-      }
       case 'openCoreValues': openCoreValues(); break;
       case 'closeCoreValues': closeCoreValues(); break;
       case 'sunMute':
