@@ -87,6 +87,33 @@
   else { const s = readSub(); pick(s || 'ment'); }   /* 마지막에 보던 서브 탭 · 처음이면 응대 멘트 */
 })();
 
+/* ══════════════════ 4페이지 · 좁은 창 휠 스크롤 전달 (v2.5.5) ══════════════════
+   미니창(340px)에서 하위 메뉴(.itabs)가 화면 위쪽을 크게 차지해도, 메뉴 위에서 마우스 휠을
+   굴리면 지금 열린 본문(.isub.on)이 이어서 스크롤되게 합니다(메뉴가 스크롤을 가로채 멈추던 문제).
+   · 본문(.isub) 위 휠은 브라우저 기본 스크롤 그대로 · Ctrl 휠(화면 확대)은 건드리지 않습니다. */
+(function(){
+  var page = document.getElementById('page-info');
+  if(!page) return;
+  function scroller(){
+    var s = page.querySelector('.isub.on');
+    if(!s || !(s.scrollHeight > s.clientHeight + 1)) return null;
+    var oy = '';
+    try{ oy = getComputedStyle(s).overflowY; }catch(e){}
+    return (oy === 'auto' || oy === 'scroll') ? s : null;
+  }
+  page.addEventListener('wheel', function(e){
+    if(e.ctrlKey) return;
+    if(e.target && e.target.closest && e.target.closest('.isub')) return;
+    var s = scroller();
+    if(!s) return;
+    var d = e.deltaY || 0;
+    if(e.deltaMode === 1) d *= 16;
+    else if(e.deltaMode === 2) d *= s.clientHeight;
+    s.scrollTop += d;
+    e.preventDefault();
+  }, { passive: false });
+})();
+
 /* ══════════════════ 4페이지 · 개발자 옵션 검색 (v96) — 항목·섹션 즉시 필터 ══════════════════ */
 (function(){
   var root = document.getElementById('isub-dgopt');
