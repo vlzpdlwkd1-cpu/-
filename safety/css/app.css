@@ -515,3 +515,90 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible,select:focus-v
   .act.wide{width:calc(100% - 26px);margin-left:13px;margin-right:13px}
   .quick3{padding-left:9px;padding-right:9px}
 }
+
+/* ══ v2.2 — 삼성전자서비스 핵심가치 5종 ══════════════════ */
+
+/* ── 공통: 원형 아이콘 배지 · 영문 태그 ──────────────── */
+.cv-badge{width:38px;height:38px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.cv-badge .ic{width:20px;height:20px;stroke-width:1.8}
+.cv-badge.sm{width:32px;height:32px}
+.cv-badge.sm .ic{width:17px;height:17px}
+.cv-en{font-size:10.5px;font-weight:800;letter-spacing:.07em;color:var(--accent);line-height:1.2;white-space:nowrap}
+
+/* ── 01 상단 핵심가치 롤링 카드 ──────────────────────── */
+.cv-roll{display:block}
+.cv-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:8px 12px 8px 13px;cursor:pointer;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.cv-slide{display:flex;align-items:center;gap:11px;min-height:52px}
+.cv-slide.cv-r{animation:cvInR .34s cubic-bezier(.2,.7,.2,1)}
+.cv-slide.cv-l{animation:cvInL .34s cubic-bezier(.2,.7,.2,1)}
+@keyframes cvInR{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes cvInL{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.cv-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.cv-top{display:flex;align-items:center;gap:6px;height:16px;min-width:0}
+.cv-eyebrow{font-size:10.5px;font-weight:600;color:var(--ink-3);letter-spacing:-.01em;line-height:16px;white-space:nowrap}
+.cv-eyebrow::after{content:"·";margin-left:5px;color:var(--ink-4);font-weight:700}
+.cv-all{display:inline-flex;align-items:center;gap:1px;margin:-3px -4px -3px auto;height:22px;padding:0 4px 0 8px;border-radius:7px;font-size:11.5px;font-weight:700;color:var(--accent-ink);letter-spacing:-.02em;white-space:nowrap;flex:none}
+.cv-all .ic{width:13px;height:13px;stroke-width:2.2;transform:rotate(-90deg)}
+.cv-ko{display:block;margin-top:1px;font-size:16px;font-weight:800;letter-spacing:-.03em;line-height:1.2;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-bot{display:flex;align-items:center;gap:8px;margin-top:1px;min-width:0}
+.cv-desc{flex:1;min-width:0;font-size:12px;font-weight:400;color:var(--ink-3);letter-spacing:-.02em;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-dots{display:flex;align-items:center;flex:none;margin:-4px -2px -4px 0}
+.cvd{display:inline-flex;align-items:center;justify-content:center;width:12px;height:22px;padding:0}
+.cvd i{display:block;width:6px;height:6px;border-radius:999px;background:var(--line);transition:width .25s ease,background .25s ease}
+.cvd.on{width:18px}
+.cvd.on i{width:14px;background:var(--accent)}
+
+/* ── 핵심가치 5종 전체 보기 모달 ─────────────────────── */
+.cvs-sheet{gap:0}
+.cvm-sub{margin:0 2px 8px;font-size:12px;font-weight:400;color:var(--ink-3);letter-spacing:-.015em;line-height:1.5}
+.cvm-list{display:flex;flex-direction:column;border-top:1px solid var(--line-soft)}
+.cvm-row{display:flex;align-items:flex-start;gap:11px;padding:12px 2px;border-bottom:1px solid var(--line-soft)}
+.cvm-row:last-child{border-bottom:0;padding-bottom:4px}
+.cvm-tx{flex:1;min-width:0}
+.cvm-top{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.cvm-top b{font-size:15px;font-weight:800;letter-spacing:-.03em;color:var(--ink);line-height:1.3}
+.cvm-desc{margin-top:2px;font-size:12.5px;font-weight:400;color:var(--ink-2);letter-spacing:-.015em;line-height:1.5}
+.cvm-act{margin-top:4px;display:flex;align-items:baseline;gap:6px;font-size:11.5px;font-weight:500;color:var(--ink-3);letter-spacing:-.01em;line-height:1.45}
+.cvm-act em{flex:none;font-style:normal;font-size:10.5px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:6px;padding:1px 6px;letter-spacing:-.005em}
+
+/* ── 01 하단 핵심가치 5종 한눈에 보기 ────────────────── */
+.cvs{padding-bottom:2px}
+.cvrs{display:flex;flex-direction:column;padding:0 6px 6px}
+.cvr{display:flex;align-items:flex-start;gap:11px;width:100%;padding:10px 10px;border-radius:12px;border-top:1px solid var(--line-soft);text-align:left;transition:background .14s}
+.cvrs .cvr:first-child{border-top:0}
+.cvr:active{background:var(--fill)}
+.cvr.on{background:var(--accent-tint);box-shadow:inset 0 0 0 1.5px var(--accent);border-top-color:transparent}
+.cvr.on + .cvr{border-top-color:transparent}
+.cvr .cv-badge.sm{margin-top:1px}
+.cvr-tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.cvr-top{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.cvr-top b{font-size:14.5px;font-weight:700;letter-spacing:-.025em;color:var(--ink);line-height:1.35}
+.cvr-desc{margin-top:1px;font-size:12.5px;font-weight:400;color:var(--ink-3);letter-spacing:-.015em;line-height:1.5;text-align:left}
+.cvr.on .cv-en{color:var(--accent-ink)}
+.cvr.on .cvr-top b{color:var(--accent-ink);font-weight:800}
+.cvr.on .cvr-desc{color:var(--ink-2);font-weight:600}
+.cvr-act{margin-top:5px;font-size:11.5px;font-weight:600;color:var(--accent-ink);letter-spacing:-.01em;line-height:1.45;text-align:left}
+
+@media (prefers-reduced-motion: reduce){
+  .cv-slide.cv-r,.cv-slide.cv-l{animation:none}
+  .cvd i,.cvr{transition:none}
+}
+
+@media (max-width:370px){
+  .cv-card{padding-left:11px;padding-right:10px}
+  .cv-slide{gap:9px}
+  .cv-badge{width:34px;height:34px}
+  .cv-badge .ic{width:18px;height:18px}
+  .cv-desc{font-size:11.5px}
+  .cvd{width:10px}
+  .cvd.on{width:15px}
+  .cvrs{padding-left:3px;padding-right:3px}
+  .cvr{padding-left:8px;padding-right:8px;gap:9px}
+}
+
+@media (max-width:330px){
+  .cv-desc{font-size:11px;white-space:normal}
+  .cv-eyebrow{display:none}
+  .cv-bot{gap:6px}
+  .cv-en{letter-spacing:.05em}
+}
