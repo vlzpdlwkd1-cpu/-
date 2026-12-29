@@ -3783,3 +3783,66 @@ body { background: #E7EBF0 !important; }
 .tabs.folded .tab:not(.on) { display: none !important; }
 .tabs.folded .tab.on { display: flex !important; }
 /* ══════ v2.4.2 끝 ══════ */
+
+/* ══════════════════════════════════════════════════════════════════════
+   v2.4.3 (v24300) — 04 유용한 정보 하위 메뉴(.itabs) 자동 줄바꿈 복구 (CSS 단일 핫픽스)
+   · 원인: 위 v2.4.0 레이어의 `.itabs { display:flex; flex-wrap:nowrap;
+     height:44px; overflow-x:auto; scrollbar-width:none }` +
+     `.itabs::-webkit-scrollbar { display:none }` 가 하위 메뉴 19개를
+     한 줄에 밀어 넣어, PC · 미니창의 마우스 환경에서는 오른쪽 탭이 잘려
+     보이지 않고 스크롤바도 사라지던 회귀.
+   · 해결: .itabs 를 자동 줄바꿈(wrap) · 높이 auto · overflow visible 로 되돌리고
+     .itab 은 높이 34px · 좌우 8px · 12.5px 글자로 모든 탭을 한눈에 표시.
+   · 고대비: 비활성 #3F4956 · 활성 #111827 700 + #2563EB 언더라인 · 하단 헤어라인 #D6DCE5
+   ══════════════════════════════════════════════════════════════════════ */
+.itabs {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  height: auto !important;
+  min-height: 44px !important;
+  overflow: visible !important;
+  gap: 2px 6px !important;
+  margin: 0 -16px 8px !important;
+  padding: 0 8px 6px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid #D6DCE5 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  scrollbar-width: auto !important;
+}
+.itabs .itab {
+  flex: 0 0 auto !important;
+  height: 34px !important;
+  min-width: 0 !important;
+  padding: 0 8px !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  letter-spacing: -.02em !important;
+  color: #3F4956 !important;
+  background: transparent !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+.itabs .itab.on {
+  background: transparent !important;
+  color: #111827 !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+.itabs .itab.on::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 8px !important;
+  right: 8px !important;
+  bottom: 0 !important;
+  height: 2px !important;
+  border-radius: 2px !important;
+  background: #2563EB !important;
+}
+@media (min-width: 760px) {
+  .itabs { margin: 0 -20px 8px !important; padding: 0 12px 6px !important; }
+}
+/* ══════ v2.4.3 끝 ══════ */
