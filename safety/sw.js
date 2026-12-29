@@ -1,5 +1,5 @@
-/* 안전수첩 — 오프라인 캐시 (v2.5.0) */
-const CACHE = 'safety-v250';
+/* 안전수첩 — 오프라인 캐시 (v2.6.0) */
+const CACHE = 'safety-v260';
 
 const CORE = [
   './',
