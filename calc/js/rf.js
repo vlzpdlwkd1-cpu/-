@@ -494,16 +494,20 @@
     setMsg('현재 위치를 확인하는 중…', true);
     navigator.geolocation.getCurrentPosition(function(pos){
       var lat = pos.coords.latitude, lng = pos.coords.longitude;
+      /* v2.6.1 — PC(사무실 데스크톱)는 GPS 가 없어 Geolocation 이 통신사 IP 위치(오차 수 km · 딴 지역)를
+         돌려줄 수 있습니다. 오차가 500m 를 넘으면 지도에 찍은 직후 그 사실을 분명히 경고합니다. */
+      var acc = Number(pos && pos.coords ? pos.coords.accuracy : NaN);
+      var ipMsg = (isFinite(acc) && acc > 500) ? ('PC는 GPS가 없어 IP 위치(오차 약 ' + (acc / 1000).toFixed(1) + 'km)로 잡힐 수 있어요 — 정확한 위치는 주소 검색을 이용해 주세요') : '';
       var url = NOMI + 'reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=ko&lat=' + lat.toFixed(6) + '&lon=' + lng.toFixed(6);
       setMsg('현재 위치의 주소를 확인하는 중…', true);
       nomiFetch(url).then(function(item){
         var g = makeGeo(item || {});
         g.lat = lat; g.lng = lng;
         applyGeo(g);
-        setMsg('내 위치를 잡았습니다 · 주소·좌표는 참고용입니다', true);
+        if(ipMsg){ setMsg(ipMsg); } else { setMsg('내 위치를 잡았습니다 · 주소·좌표는 참고용입니다', true); }
       }).catch(function(){
         applyGeo({ addr: '내 위치', dong: '', post: '', name: '', lat: lat, lng: lng });
-        setMsg('내 위치를 잡았습니다 · 주소는 확인하지 못해 좌표만 표시합니다', true);
+        if(ipMsg){ setMsg(ipMsg); } else { setMsg('내 위치를 잡았습니다 · 주소는 확인하지 못해 좌표만 표시합니다', true); }
       }).then(function(){ hereBtn.disabled = false; });
     }, function(err){
       hereBtn.disabled = false;

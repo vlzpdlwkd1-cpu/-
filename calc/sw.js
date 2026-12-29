@@ -1,4 +1,11 @@
 /* 똑똑수첩 — 오프라인 캐시 */
+/* 2026-12-29 — v2.6.1(v26100) · 런처 v142 · 서버 v18 유지: 핫픽스 — css/rf.css · js/rf.js · index.html 하단 표기.
+   · v2.6.1: v2.css 전역 리셋(body * · button font-weight !important)에 밀려 투명하게 풀리던 10 송수신의
+     [검색] · [내 위치] · [+ 이 위치·수치 기록] · 서브탭 3개 · LTE/5G|3G · SKT/KT/LGU+/알뜰폰 · 집/회사/야외 칩 ·
+     [복사] · 기록/내보내기 버튼 복구(#page-rf button 기본 리셋을 :where() 로 낮추고 font-weight !important).
+     수치 입력 6칸(#EEF1F5 + 1px #D6DCE5 / 다크 #1C2330 + #303A4A · 포커스 #0381FE / #4C9AFF) ·
+     검색창 · 실내/실외/층수 입력칸 테두리(#CBD5E1 / #303A4A) · 하단 제작 표기 삭제 ·
+     [내 위치] 오차 500m 초과(PC IP 위치) 경고 문구(js/rf.js). 캐시 v26000 → v26100. 런처 v142 · 서버 v18 그대로 */
 /* 2026-12-29 — v2.6.0(v26000) · 런처 v142 · 서버 v18 유지: 10 송수신 · 송수화 판별기 메인 탭 신설(홈 + 00~10 = 12탭 · 상단 내비 6열 × 2줄).
    · 새 파일 css/rf.css · js/rf.js 를 CORE 프리캐시에 등록. 1 수치 판별(위치 검색 & 메모 · Leaflet 미니 지도 +
      Stadia Alidade Smooth/Smooth Dark → 실패 시 OSM 타일 폴백 · 검색 버튼 클릭 시에만 OSM Nominatim 1회 ·
@@ -374,7 +381,7 @@
      용량 칩이 공간이 부족하면 다음 줄로 내려가게 했습니다(넓을 때는 오른쪽 끝에 그대로).
    · .qva-l1 b 의 overflow-wrap:anywhere 를 break-word 로 바꿔 글자가 1~2자씩 잘리지 않게 했습니다.
    · 화면·기능·금액은 v2.2.28 그대로입니다 */
-const CACHE = 'sangrok-calc-v26000';
+const CACHE = 'sangrok-calc-v26100';
 /* v133 — 화면 코드를 역할별 모듈로 나눴습니다. 아래 CORE 가 하나라도 빠지면
    오프라인에서 그 화면만 비어 보입니다. index.html 의 <link>/<script> 순서와 같습니다. */
 const CORE = [
