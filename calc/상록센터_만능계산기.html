@@ -17584,7 +17584,9 @@ html[data-theme="dark"] .mc-in .go { height: 30px !important; padding: 0 12px !i
 <!-- v2.6.0 — 10 송수신 · 송수화 판별기 (탭 rf) 전용 스타일 -->
 <style>
 /* ══════════════════════════════════════════════════════════════════
-   똑똑수첩 v2.6.1 (v26100) — 10 송수신 · 송수화 판별기 (메인 탭 rf)
+   똑똑수첩 v2.6.2 (v26200) — 10 송수신 · 송수화 판별기 (메인 탭 rf)
+   · v2.6.2: 수치 라벨에 쉬운 한글 뜻 괄호 병기(RSRP (신호 세기) 등) · 막대 라벨 칸/판정 칸 폭 확대 ·
+     RPLMN 코드 힌트 줄 · 360 미니창 타일 라벨 두 줄(약어 + 뜻).
    · v2.6.1: v2.css 전역 리셋(body * · button font-weight !important)에 밀려 투명하게 풀리던
      버튼·칩·세그먼트 배경/테두리/글자를 복구 — #page-rf button 기본 리셋을 :where() 로 낮추고
      rf.css 의 font-weight 에 !important. 하단 제작 표기 삭제(우측 참고용 문구만).
@@ -17658,7 +17660,7 @@ html[data-theme="dark"] {
 #page-rf input:focus { outline: none; }
 #page-rf [hidden] { display: none !important; }
 
-.rf-head { flex: none; height: 28px; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rf-head { flex: none; height: 26px; display: flex; align-items: center; gap: 10px; min-width: 0; }
 .rf-title { margin: 0; font-size: 18.5px; font-weight: 800 !important; letter-spacing: -.035em; line-height: 1.2; color: var(--rf-ink); white-space: nowrap; }
 .rf-sub { font-size: 12px; font-weight: 500 !important; color: var(--rf-faint); letter-spacing: -.01em; white-space: nowrap; }
 .rf-sub b { color: var(--rf-mut); font-weight: 600 !important; }
@@ -17666,7 +17668,7 @@ html[data-theme="dark"] {
 .rf-badge { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 999px; background: var(--rf-accent-soft); color: var(--rf-accent-ink); font-size: 11.5px; font-weight: 700 !important; letter-spacing: -.01em; white-space: nowrap; flex: none; }
 
 /* 서브탭 — 앱의 분절 트랙 문법 */
-.rf-subrow { flex: none; display: flex; align-items: center; height: 34px; margin-top: 5px; gap: 10px; }
+.rf-subrow { flex: none; display: flex; align-items: center; height: 34px; margin-top: 3px; gap: 10px; }
 .rf-segs { display: inline-flex; height: 34px; padding: 3px; border-radius: 12px; background: var(--rf-segtrack); gap: 2px; flex: none; }
 .rf-seg { height: 28px; padding: 0 14px; border-radius: 9px; font-size: 12.4px; font-weight: 600 !important; color: var(--rf-mut); letter-spacing: -.02em; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
 .rf-seg .n { font-size: 10.5px; font-weight: 700 !important; color: var(--rf-faint); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
@@ -17689,8 +17691,8 @@ html[data-theme="dark"] .rf-seg.on { color: #E6EDF3; }
   flex: none; margin-top: 8px; min-width: 0;
   background: var(--rf-card); border: 1px solid var(--rf-card-line);
   border-radius: 16px; box-shadow: var(--rf-card-sh);
-  padding: 11px 16px 12px;
-  display: flex; flex-direction: column; gap: 7px;
+  padding: 9px 16px 9px;
+  display: flex; flex-direction: column; gap: 4px;
 }
 .rf-lochead { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .rf-lochead .rf-eyebrow { font-size: 10.5px; white-space: nowrap; }
@@ -17869,7 +17871,7 @@ html[data-theme="dark"] .rf-mapattr { background: rgba(16, 21, 28, .82); color: 
 .rf-logdel { flex: none; height: 24px; padding: 0 8px; border-radius: 7px; background: var(--rf-track); color: var(--rf-mut); font-size: 10.4px; font-weight: 700 !important; }
 
 /* ── 4. STEP 1 · 디버그 스크린 값 (왼쪽 카드) ───────────────────── */
-.rf-grid { flex: 1 0 auto; display: grid; grid-template-columns: 368px 1fr; gap: 12px; margin-top: 8px; min-height: 0; }
+.rf-grid { flex: 1 0 auto; display: grid; grid-template-columns: 380px 1fr; gap: 12px; margin-top: 6px; min-height: 0; }
 .rf-inp { padding: 12px 16px 12px; display: flex; flex-direction: column; justify-content: flex-start; gap: 8px; }
 .rf-inphead { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .rf-inphead h2 { margin: 2px 0 0; font-size: 17px; font-weight: 800 !important; letter-spacing: -.035em !important; line-height: 1.2; white-space: nowrap; }
@@ -17885,9 +17887,10 @@ html[data-theme="dark"] .rf-mapattr { background: rgba(16, 21, 28, .82); color: 
 .rf-src b { color: var(--rf-accent-ink); font-weight: 800 !important; }
 
 .rf-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-.rf-field { background: var(--rf-field-bg); border: 1px solid var(--rf-field-line); border-radius: 10px; padding: 6px 10px 7px; min-width: 0; }
+.rf-field { background: var(--rf-field-bg); border: 1px solid var(--rf-field-line); border-radius: 10px; padding: 6px 8px 7px; min-width: 0; }
 .rf-field:focus-within { border-color: var(--rf-accent); box-shadow: 0 0 0 2px var(--rf-accent-soft); }
-.rf-field label { display: block; font-size: 10.6px; font-weight: 700 !important; color: var(--rf-mut); letter-spacing: .02em; line-height: 1.3; }
+.rf-field label { display: flex; align-items: baseline; gap: 2px; font-size: 10.4px; font-weight: 700 !important; color: var(--rf-mut); letter-spacing: .01em; line-height: 1.3; white-space: nowrap; min-width: 0; }
+.rf-field label .rf-pl { font-size: 8.6px; font-weight: 600 !important; color: var(--rf-faint); letter-spacing: -.03em; }
 .rf-field .rf-val { display: flex; align-items: baseline; gap: 3px; margin-top: 1px; min-width: 0; }
 .rf-field .rf-val input {
   flex: 1 1 auto; min-width: 0; width: 100%; border: 0; padding: 0; margin: 0; background: transparent;
@@ -17905,6 +17908,10 @@ html[data-theme="dark"] .rf-mapattr { background: rgba(16, 21, 28, .82); color: 
 .rf-chips { display: flex; gap: 5px; flex-wrap: nowrap; min-width: 0; }
 .rf-chip { height: 26px; padding: 0 10px; border-radius: 999px; background: var(--rf-track); font-size: 11.4px; font-weight: 600 !important; color: var(--rf-ink2); display: inline-flex; align-items: center; white-space: nowrap; letter-spacing: -.015em; }
 .rf-chip.on { background: var(--rf-accent-soft); color: var(--rf-accent-ink); font-weight: 700 !important; }
+/* v2.6.2 — RPLMN 코드 힌트 한 줄 */
+.rf-rplmn { display: block; padding: 4px 9px; border-radius: 8px; background: var(--rf-row); font-size: 10.2px; font-weight: 600 !important; color: var(--rf-ink2); letter-spacing: -.01em; line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rf-rplmn b { color: var(--rf-accent-ink); font-weight: 800 !important; }
+.rf-rplmn span { color: var(--rf-faint); font-weight: 500 !important; font-size: 8.8px; margin-left: 4px; }
 
 .rf-std { border-top: 1px solid var(--rf-hair); padding-top: 6px; display: flex; flex-direction: column; gap: 2px; }
 .rf-std-h { display: flex; align-items: baseline; justify-content: space-between; font-size: 11px; font-weight: 800 !important; color: var(--rf-ink2); letter-spacing: -.01em; }
@@ -17913,11 +17920,11 @@ html[data-theme="dark"] .rf-mapattr { background: rgba(16, 21, 28, .82); color: 
 .rf-std-row em { font-style: normal; flex: none; width: 42px; font-size: 10.4px; font-weight: 800 !important; color: var(--rf-accent-ink); letter-spacing: .01em; }
 .rf-std-row b { font-weight: 700 !important; color: var(--rf-ink2); font-variant-numeric: tabular-nums; }
 
-.rf-tip { background: var(--rf-accent-pale); border-radius: 11px; padding: 7px 10px; font-size: 11.2px; line-height: 1.5; color: var(--rf-ink2); font-weight: 500 !important; letter-spacing: -.01em; word-break: keep-all; }
+.rf-tip { background: var(--rf-accent-pale); border-radius: 11px; padding: 6px 10px; font-size: 11.2px; line-height: 1.5; color: var(--rf-ink2); font-weight: 500 !important; letter-spacing: -.01em; word-break: keep-all; }
 .rf-tip b { color: var(--rf-accent-ink); font-weight: 700 !important; }
 
 /* ── 5. STEP 2 · 참고 판정 (오른쪽 카드) ────────────────────────── */
-.rf-verdict { padding: 12px 18px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+.rf-verdict { padding: 8px 18px 8px; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; }
 .rf-vhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .rf-nofix { display: inline-flex; height: 22px; align-items: center; padding: 0 9px; border-radius: 999px; background: var(--rf-row); color: var(--rf-ink2); font-size: 10.8px; font-weight: 700 !important; letter-spacing: -.01em; white-space: nowrap; }
 .rf-vline { display: flex; align-items: center; gap: 10px; margin-top: 3px; min-width: 0; }
@@ -17929,12 +17936,13 @@ html[data-theme="dark"] .rf-mapattr { background: rgba(16, 21, 28, .82); color: 
 .rf-vsub .short, .rf-ment p .short { display: none; }
 
 .rf-barsblock { display: flex; flex-direction: column; }
-.rf-barser { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 2px; gap: 8px; }
+.rf-barser { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 1px; gap: 8px; }
 .rf-barser .bt { font-size: 11.2px; font-weight: 700 !important; color: var(--rf-ink2); letter-spacing: -.01em; white-space: nowrap; }
 .rf-barser .lg { font-size: 10.4px; color: var(--rf-faint); font-weight: 500 !important; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rf-brow { display: grid; grid-template-columns: 92px 1fr 142px; align-items: center; gap: 12px; height: 33px; }
+.rf-brow { display: grid; grid-template-columns: 152px 1fr 152px; align-items: center; gap: 12px; height: 31px; }
 .rf-bl { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
-.rf-bl b { font-size: 12.6px; font-weight: 800 !important; letter-spacing: -.01em; }
+.rf-bl b { font-size: 12.6px; font-weight: 800 !important; letter-spacing: -.01em; white-space: nowrap; }
+.rf-bl b .rf-pl { font-style: normal; font-size: 9.6px; font-weight: 600 !important; color: var(--rf-faint); letter-spacing: -.02em; }
 .rf-bl span { font-size: 10.2px; color: var(--rf-faint); font-weight: 500 !important; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rf-track { position: relative; height: 8px; border-radius: 999px; background: var(--rf-bar); }
 .rf-track .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--rf-accent); }
@@ -17942,13 +17950,13 @@ html[data-theme="dark"] .rf-mapattr { background: rgba(16, 21, 28, .82); color: 
 .rf-track i { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 2px; background: var(--rf-mark); }
 .rf-br { display: flex; align-items: baseline; justify-content: flex-end; gap: 8px; min-width: 0; }
 .rf-br .v { font-size: 14.5px; font-weight: 800 !important; font-variant-numeric: tabular-nums; letter-spacing: -.02em; white-space: nowrap; color: var(--rf-ink); }
-.rf-br .st { font-size: 10.8px; font-weight: 700 !important; color: var(--rf-accent-ink); width: 50px; text-align: right; white-space: nowrap; }
+.rf-br .st { font-size: 10.8px; font-weight: 700 !important; color: var(--rf-accent-ink); width: 58px; text-align: right; white-space: nowrap; }
 .rf-br .st.miss { color: var(--rf-faint); }
 .rf-br .st.none { color: var(--rf-faint); font-weight: 600 !important; }
 
 .rf-tiles { display: none; }
 
-.rf-checks { background: var(--rf-row); border-radius: 12px; padding: 7px 12px 8px; }
+.rf-checks { background: var(--rf-row); border-radius: 12px; padding: 6px 12px 6px; }
 .rf-ckhead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; gap: 8px; }
 .rf-ckhead b { font-size: 12px; font-weight: 800 !important; letter-spacing: -.02em; color: var(--rf-ink); white-space: nowrap; }
 .rf-ckhead span { font-size: 10.4px; color: var(--rf-faint); font-weight: 500 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -17959,17 +17967,17 @@ html[data-theme="dark"] .rf-mapattr { background: rgba(16, 21, 28, .82); color: 
 .rf-cbox svg { width: 9px; height: 9px; }
 .rf-ck[aria-checked="false"] { color: var(--rf-mut); }
 
-.rf-ment { display: flex; align-items: center; gap: 12px; background: var(--rf-accent-pale); border-radius: 12px; padding: 8px 10px 8px 12px; }
+.rf-ment { display: flex; align-items: center; gap: 12px; background: var(--rf-accent-pale); border-radius: 12px; padding: 6px 10px 6px 12px; }
 .rf-ment .mt { flex: 1; min-width: 0; }
 .rf-ment .ml { font-size: 10.2px; font-weight: 700 !important; color: var(--rf-accent-ink); letter-spacing: .02em; }
-.rf-ment p { margin: 2px 0 0; font-size: 12px; font-weight: 600 !important; color: var(--rf-ink); line-height: 1.4; letter-spacing: -.02em; word-break: keep-all; }
+.rf-ment p { margin: 1px 0 0; font-size: 11.2px; font-weight: 600 !important; color: var(--rf-ink); line-height: 1.34; letter-spacing: -.02em; word-break: keep-all; }
 html[data-theme="dark"] .rf-ment p { color: #E6EDF3; }
 .rf-copy { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; border-radius: 9px; background: var(--rf-card); border: 1px solid var(--rf-card-line); font-size: 11.5px; font-weight: 700 !important; color: var(--rf-ink2); box-shadow: var(--rf-card-sh); letter-spacing: -.01em; white-space: nowrap; }
 .rf-copy svg { width: 13px; height: 13px; }
 .rf-copy.done { color: var(--rf-ok); border-color: var(--rf-ok); }
 
 /* ── 6. 하단 필수 확인 스트립 ───────────────────────────────────── */
-.rf-warn { flex: none; height: 56px; margin-top: 8px; background: var(--rf-card); border: 1px solid var(--rf-card-line); border-radius: 14px; box-shadow: var(--rf-card-sh); display: flex; align-items: center; gap: 14px; padding: 0 14px 0 18px; position: relative; overflow: hidden; }
+.rf-warn { flex: none; height: 54px; margin-top: 6px; background: var(--rf-card); border: 1px solid var(--rf-card-line); border-radius: 14px; box-shadow: var(--rf-card-sh); display: flex; align-items: center; gap: 14px; padding: 0 14px 0 18px; position: relative; overflow: hidden; }
 .rf-warn::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--rf-accent); }
 .rf-wl { flex: none; }
 .rf-wl .rf-eyebrow { font-size: 10.2px; }
@@ -17981,7 +17989,7 @@ html[data-theme="dark"] .rf-ment p { color: #E6EDF3; }
 .rf-witem .wv small { font-size: 10.2px; color: var(--rf-mut); font-weight: 500 !important; }
 
 /* ── 7. 바닥 제작 표기 ──────────────────────────────────────────── */
-.rf-foot { flex: none; height: 16px; margin-top: 4px; display: flex; align-items: center; justify-content: flex-end; font-size: 10px; color: var(--rf-faint); font-weight: 500 !important; letter-spacing: -.005em; white-space: nowrap; }
+.rf-foot { flex: none; height: 14px; margin-top: 2px; display: flex; align-items: center; justify-content: flex-end; font-size: 10px; color: var(--rf-faint); font-weight: 500 !important; letter-spacing: -.005em; white-space: nowrap; }
 .rf-foot b { color: var(--rf-mut); font-weight: 600 !important; }
 .rf-foot .sep { color: var(--rf-cbox); margin: 0 5px; }
 
@@ -18078,7 +18086,9 @@ table.rf-freq { width: 100%; min-width: 820px; border-collapse: collapse; table-
   .rf-grid { grid-template-columns: 320px 1fr; }
   .rf-result { width: 300px; }
   .rf-map { width: 108px; height: 68px; }
-  .rf-brow { grid-template-columns: 76px 1fr 122px; gap: 8px; }
+  .rf-brow { grid-template-columns: 124px 1fr 132px; gap: 8px; }
+  .rf-bl b { font-size: 11.4px; }
+  .rf-bl b .rf-pl { font-size: 8.8px; }
   .rf-subnote { display: none; }
   .rf-toprow { grid-template-columns: 1fr; height: auto; }
   .rf-rules { grid-template-columns: 1fr 1fr; }
@@ -18167,7 +18177,8 @@ table.rf-freq { width: 100%; min-width: 820px; border-collapse: collapse; table-
   .rf-src { padding: 4px 7px; font-size: 9.4px; line-height: 1.4; border-radius: 7px; }
   .rf-fields { gap: 5px; }
   .rf-field { padding: 4px 7px 5px; border-radius: 9px; }
-  .rf-field label { font-size: 9.6px; }
+  .rf-field label { flex-direction: column; align-items: flex-start; gap: 0; font-size: 9.6px; line-height: 1.15; white-space: normal; }
+  .rf-field label .rf-pl { font-size: 8.2px; }
   .rf-field .rf-val input, .rf-fields.f3 .rf-field .rf-val input { font-size: 18px; }
   .rf-field .rf-val em { font-size: 9.2px; }
   .rf-field .hint { display: none; }
@@ -18177,6 +18188,8 @@ table.rf-freq { width: 100%; min-width: 820px; border-collapse: collapse; table-
   .rf-optrow:nth-child(2) { display: none; }
   .rf-chips { gap: 4px; }
   .rf-chip { height: 23px; padding: 0 9px; font-size: 10.2px; }
+  .rf-rplmn { padding: 3px 7px; font-size: 9.2px; border-radius: 7px; }
+  .rf-rplmn span { display: none; }
   .rf-std { display: none; }
   .rf-tip { display: none; }
 
@@ -18194,7 +18207,8 @@ table.rf-freq { width: 100%; min-width: 820px; border-collapse: collapse; table-
   .rf-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 1px; }
   .rf-tiles.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rf-tile { background: var(--rf-track); border-radius: 8px; padding: 4px 6px 5px; min-width: 0; display: flex; flex-direction: column; gap: 0; }
-  .rf-tile .tl { font-size: 8.8px; font-weight: 700 !important; color: var(--rf-mut); letter-spacing: .01em; }
+  .rf-tile .tl { display: flex; flex-direction: column; line-height: 1.15; font-size: 8.8px; font-weight: 700 !important; color: var(--rf-mut); letter-spacing: .01em; }
+  .rf-tile .tl em { font-style: normal; font-size: 7.6px; font-weight: 600 !important; color: var(--rf-faint); letter-spacing: -.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rf-tile .tv { font-size: 12px; font-weight: 800 !important; font-variant-numeric: tabular-nums; letter-spacing: -.03em; white-space: nowrap; color: var(--rf-ink); }
   .rf-tile .tv em { font-style: normal; font-size: 8.2px; font-weight: 600 !important; color: var(--rf-mut); margin-left: 1px; }
   .rf-tile .ts { font-size: 8.4px; font-weight: 700 !important; color: var(--rf-accent-ink); white-space: nowrap; }
@@ -22026,7 +22040,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v26100';
+  var VER = 'v26200';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -26132,17 +26146,17 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
           <p class="rf-src">*#0011# (전화 앱) 또는 사내 진단툴 '송수화묵음 진단' 값 입력</p>
 
           <div class="rf-fields" id="rfFieldsLte">
-            <div class="rf-field"><label for="rfRsrp">RSRP</label><div class="rf-val"><input class="num" id="rfRsrp" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="rsrp"><em>dBm</em></div><div class="hint">약전계 ≤ -100</div></div>
-            <div class="rf-field"><label for="rfRsrq">RSRQ</label><div class="rf-val"><input class="num" id="rfRsrq" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="rsrq"><em>dB</em></div><div class="hint">약전계 ≤ -19</div></div>
-            <div class="rf-field"><label for="rfSinr">SINR</label><div class="rf-val"><input class="num" id="rfSinr" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="sinr"><em>dB</em></div><div class="hint">약전계 ≤ 0</div></div>
-            <div class="rf-field"><label for="rfBler">BLER</label><div class="rf-val"><input class="num" id="rfBler" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="bler"><em>%</em></div><div class="hint">약전계 ≥ 50</div></div>
+            <div class="rf-field"><label for="rfRsrp">RSRP <span class="rf-pl">(신호 세기)</span></label><div class="rf-val"><input class="num" id="rfRsrp" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="rsrp"><em>dBm</em></div><div class="hint">약전계 ≤ -100</div></div>
+            <div class="rf-field"><label for="rfRsrq">RSRQ <span class="rf-pl">(신호 품질)</span></label><div class="rf-val"><input class="num" id="rfRsrq" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="rsrq"><em>dB</em></div><div class="hint">약전계 ≤ -19</div></div>
+            <div class="rf-field"><label for="rfSinr">SINR <span class="rf-pl">(잡음 대비 선명도)</span></label><div class="rf-val"><input class="num" id="rfSinr" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="sinr"><em>dB</em></div><div class="hint">약전계 ≤ 0</div></div>
+            <div class="rf-field"><label for="rfBler">BLER <span class="rf-pl">(전송 오류율)</span></label><div class="rf-val"><input class="num" id="rfBler" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="bler"><em>%</em></div><div class="hint">약전계 ≥ 50</div></div>
             <div class="rf-field"><label for="rfPci">PCI</label><div class="rf-val"><input class="num" id="rfPci" type="text" inputmode="numeric" autocomplete="off" placeholder="—" data-rfk="pci"></div><div class="hint">Phid · 지역 셀 식별</div></div>
             <div class="rf-field"><label for="rfBand">Band</label><div class="rf-val"><input class="num" id="rfBand" type="text" autocomplete="off" placeholder="—" data-rfk="band"></div><div class="hint">Band/Dlch · 주파수</div></div>
           </div>
 
           <div class="rf-fields f3" id="rfFields3g" hidden>
-            <div class="rf-field"><label for="rfRscp">RSCP</label><div class="rf-val"><input class="num" id="rfRscp" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="rscp"><em>dBm</em></div><div class="hint">약전계 &lt; -100</div></div>
-            <div class="rf-field"><label for="rfEcio">ECIO</label><div class="rf-val"><input class="num" id="rfEcio" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="ecio"><em>dB</em></div><div class="hint">약전계 &lt; -15</div></div>
+            <div class="rf-field"><label for="rfRscp">RSCP <span class="rf-pl">(신호 세기)</span></label><div class="rf-val"><input class="num" id="rfRscp" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="rscp"><em>dBm</em></div><div class="hint">약전계 &lt; -100</div></div>
+            <div class="rf-field"><label for="rfEcio">ECIO <span class="rf-pl">(신호 품질)</span></label><div class="rf-val"><input class="num" id="rfEcio" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="ecio"><em>dB</em></div><div class="hint">약전계 &lt; -15</div></div>
             <div class="rf-field"><label for="rfPsc">PSC</label><div class="rf-val"><input class="num" id="rfPsc" type="text" inputmode="numeric" autocomplete="off" placeholder="—" data-rfk="psc"></div><div class="hint">PSC · 셀 식별</div></div>
             <div class="rf-field"><label for="rfDlch">DLCH</label><div class="rf-val"><input class="num" id="rfDlch" type="text" autocomplete="off" placeholder="—" data-rfk="dlch"></div><div class="hint">DLCH · 주파수</div></div>
           </div>
@@ -26151,7 +26165,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
             <div class="rf-optrow">
               <span class="ol">통신사</span>
               <div class="rf-chips" role="group" aria-label="통신사">
-                <button class="rf-chip on" type="button" data-rfchip="carrier" data-val="SKT" aria-pressed="true">SKT</button>
+                <button class="rf-chip" type="button" data-rfchip="carrier" data-val="SKT" aria-pressed="false">SKT</button>
                 <button class="rf-chip" type="button" data-rfchip="carrier" data-val="KT" aria-pressed="false">KT</button>
                 <button class="rf-chip" type="button" data-rfchip="carrier" data-val="LGU+" aria-pressed="false">LGU+</button>
                 <button class="rf-chip" type="button" data-rfchip="carrier" data-val="알뜰폰" aria-pressed="false">알뜰폰</button>
@@ -26160,11 +26174,12 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
             <div class="rf-optrow">
               <span class="ol">장소</span>
               <div class="rf-chips" role="group" aria-label="장소">
-                <button class="rf-chip on" type="button" data-rfchip="place" data-val="집" aria-pressed="true">집</button>
+                <button class="rf-chip" type="button" data-rfchip="place" data-val="집" aria-pressed="false">집</button>
                 <button class="rf-chip" type="button" data-rfchip="place" data-val="회사" aria-pressed="false">회사</button>
                 <button class="rf-chip" type="button" data-rfchip="place" data-val="야외" aria-pressed="false">야외</button>
               </div>
             </div>
+            <div class="rf-rplmn" title="RPLMN 코드는 *#0011#(전화 앱)에서 확인할 수 있습니다 · 참고용"><b>RPLMN 코드</b>: 45005 SKT · 45008 KT · 45006 LGU+<span>*#0011# 참고</span></div>
           </div>
 
           <div class="rf-std">
@@ -26195,7 +26210,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
           <div class="rf-barsblock">
             <div class="rf-barser">
-              <span class="bt">수치별 약전계 기준 충족</span>
+              <span class="bt">수치별 약전계 여부</span>
               <span class="lg">채움 = 현재 값 · 세로선 = 약전계 기준선</span>
             </div>
             <div class="rf-bars" id="rfBars"></div>
@@ -26717,7 +26732,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v26100</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v26200</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -26940,7 +26955,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v26100';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v26200';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -26998,6 +27013,8 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
      홈 4개 카드 가독성(제목 16px 700 · 본문 13~13.5px · 보조 #4E5968) · 내비 13px (#3F4956 · 활성 #111827 + #2563EB) ·
      런처 v141 (/parcs no-result 긴급 수정 — 검증된 동기 Invoke-ParcsProxy 로 롤백) */
   var NEW_IN = [
+    '<b>10 송수신 · 기본값 비움 · RPLMN 힌트</b> — 통신사(SKT/KT/LGU+/알뜰폰)와 장소(집/회사/야외) 칩을 아무것도 골라져 있지 않은 상태로 시작합니다. 누른 칩만 선택되고, 다시 누르면 선택이 풀립니다. 아무것도 고르지 않고 기록해도 SKT·집으로 잘못 저장되지 않으며, 통신사 칩 아래에 RPLMN 코드(45005 SKT · 45008 KT · 45006 LGU+ · *#0011#에서 확인)를 참고용으로 표시합니다',
+    '<b>10 송수신 · 쉬운 라벨 · 현장용 고객 안내 멘트</b> — 수치 라벨에 쉬운 뜻을 괄호로 붙였습니다(RSRP (신호 세기) · RSRQ (신호 품질) · SINR (잡음 대비 선명도) · BLER (전송 오류율) · RSCP (신호 세기) · ECIO (신호 품질)). 판정 표시는 기준 충족→약전계 해당, 기준 밖→양호 범위로 바꾸고 제목은 수치별 약전계 여부입니다. 고객 안내용 멘트는 판정 결과와 실제로 약전계에 해당한 항목명을 넣어 달라지며, 한 번 더 확인 · 창가·야외 비교 · Wi-Fi·네트워크 확인 · 특정 장소에서 반복되면 통신사 고객센터에 실내 중계기·기지국 점검 문의를 권하는 문구를 담았습니다(참고용 · 확답 금지)',
     '<b>10 송수신 · 송수화 판별기 탭 신설</b> — 상단 메뉴 맨 끝에 <b>10 송수신</b> 탭이 새로 생겼습니다(홈 + 00~10 = 12탭, 6열 × 2줄). 디버그 수치 · 고객 증상 · 주파수를 한 탭에서 참고할 수 있고, 1·2·3 세 개의 하위 보기로 나뉩니다',
     '<b>1 수치 판별 · 위치 검색 &amp; 메모</b> — 주소를 넣고 [검색]을 누르면 무료 오픈 지도(Leaflet · Stadia Alidade Smooth / 다크는 Smooth Dark, 안 되면 OpenStreetMap 타일로 자동 전환) 위에 핀 하나로 위치를 표시합니다. [내 위치]는 브라우저 위치 권한을 쓰며, 거부하면 안내 문구가 나옵니다. 실내/실외/층수를 메모로 적어 둘 수 있고, <b>고객 호수·이름·연락처는 적지 마세요</b> — 입력한 내용은 이 기기(localStorage)에만 저장됩니다',
     '<b>1 수치 판별 · 디버그 스크린 값 → 참고 판정</b> — <b>*#0011# (전화 앱) 또는 사내 진단툴 \'송수화묵음 진단\' 값 입력</b> 안내 줄 아래에 LTE/5G(RSRP · RSRQ · SINR · BLER · PCI · Band)와 3G(RSCP · ECIO · PSC · DLCH) 값을 넣으면 실시간으로 약전계 기준을 셉니다. 0개면 망 환경 정상 범위, 1~2개면 일부 수치 주의, 3개 이상이면 지역(약전계) 환경 의심 — 어디까지나 <b>참고용 · 확답 금지</b>이며, 수치별 기준 바 · 함께 확인할 것 4항(체크) · 고객 안내용 부드러운 멘트 [복사] · 하단 필수 확인(통화중 터치 내역 · 종료사유)까지 함께 봅니다',
@@ -27024,7 +27041,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     '<b>상단 00~09 내비</b> — 글자 13px(좁은 창은 자동 크기), 비활성 #3F4956 · 활성 #111827 700 + #2563EB 언더라인으로 올려 잘 보이게 했습니다',
     '<b>런처 v141 긴급 수정</b> — v140에서 주차 콘솔(/parcs) 호출을 백그라운드 runspace로 옮기며 주차 로그인이 &lsquo;no-result&rsquo;로 실패하던 문제를, 검증된 동기 Invoke-ParcsProxy 경로로 되돌려 고쳤습니다. 주차 로그인 · 1시간/2시간 등록이 정상 동작합니다',
     '<b>이어지는 기능</b> — v2.4.0(v24000) UI v3 플래그십(차분한 편집 지면 · 머리 슬림화 · 크롬 이모지 0 · 02 46px 합계 · 04 응대 멘트 400/15px/1.65/#333D4B · 00 메모장 머리글 gap 8px · KIT −2,000원 표기 일관), v2.2.117(v22117) 06 주차할인 한 줄 상태(입차 N분 경과 · 2시간 등록됨/미등록) · 원클릭 등록 · 로그인 → · 위젯 오안내 수정, v2.2.116(v22116) 02 머리 정리, v2.2.115(v22115) 총 무료 시간 요약, v2.2.114(v22114) 02 단가 변경 알약 배지(▲+3,000 · ▼-7,000 · 7일이 지나면 자동 소멸), v2.2.113(v22113) 홈 연말 문구(마지막 주 #D92D20 · 연말), v2.2.112(v22112) 퀵 뷰 원불 출력, v2.2.111(v22111) SM-G998N 배터리 82,000원, v2.2.110(v22110) 100원 절사는 그대로입니다',
-    '<b>웹 v2.6.1(v26100) · 런처 v142 · 서버 v18</b> — 단가표 129종(변동 90건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
+    '<b>웹 v2.6.2(v26200) · 런처 v142 · 서버 v18</b> — 단가표 129종(변동 90건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
   ];
 
   (function fillNew(){
@@ -43322,7 +43339,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v26100';
+  var PING_VER = 'v26200';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -46782,7 +46799,9 @@ window.VisitPing = (function(){
 </script>
 <!-- v2.6.0 — 10 송수신 · 송수화 판별기 (위치 검색·지도·수치 판정·기록·JSON 백업) -->
 <script>
-/* ══════════════ 10 송수신 · 송수화 판별기 (v2.6.0 · v26000) ══════════════
+/* ══════════════ 10 송수신 · 송수화 판별기 (v2.6.2 · v26200) ══════════════
+   · v2.6.2: 통신사·장소 칩 기본값 비움(누른 칩만 선택 · 다시 누르면 해제) · RPLMN 힌트 ·
+     수치 라벨 한글 뜻 병기 · 기준 충족/밖 → 약전계 해당/양호 범위 · 판정별 동적 고객 안내 멘트
    · 1 수치 판별 : STEP 1 위치 검색 & 메모(Leaflet + Stadia Alidade Smooth → 실패 시 OSM 타일 폴백)
        · 검색은 [검색] 버튼(또는 입력칸 Enter)을 누를 때만 OSM Nominatim 1회 호출(1초에 1번 제한)
        · [내 위치] 는 브라우저 위치 권한 · 거부/실패 시 안내 문구
@@ -46853,17 +46872,19 @@ window.VisitPing = (function(){
   /* ══════════ STEP 1 · 수치 입력 & STEP 2 · 참고 판정 ══════════ */
   var METRICS = {
     lte: [
-      { k: 'rsrp', label: 'RSRP', unit: 'dBm', std: '약전계 ≤ -100 dBm', thr: -100, min: -140, max: -40, hit: function(v){ return v <= -100; } },
-      { k: 'rsrq', label: 'RSRQ', unit: 'dB', std: '약전계 ≤ -19 dB', thr: -19, min: -20, max: 0, hit: function(v){ return v <= -19; } },
-      { k: 'sinr', label: 'SINR', unit: 'dB', std: '약전계 ≤ 0 dB', thr: 0, min: -20, max: 30, hit: function(v){ return v <= 0; } },
-      { k: 'bler', label: 'BLER', unit: '%', std: '약전계 ≥ 50 %', thr: 50, min: 0, max: 100, hit: function(v){ return v >= 50; } }
+      { k: 'rsrp', label: 'RSRP', ko: '신호 세기', unit: 'dBm', std: '약전계 ≤ -100 dBm', thr: -100, min: -140, max: -40, hit: function(v){ return v <= -100; } },
+      { k: 'rsrq', label: 'RSRQ', ko: '신호 품질', unit: 'dB', std: '약전계 ≤ -19 dB', thr: -19, min: -20, max: 0, hit: function(v){ return v <= -19; } },
+      { k: 'sinr', label: 'SINR', ko: '잡음 대비 선명도', unit: 'dB', std: '약전계 ≤ 0 dB', thr: 0, min: -20, max: 30, hit: function(v){ return v <= 0; } },
+      { k: 'bler', label: 'BLER', ko: '전송 오류율', unit: '%', std: '약전계 ≥ 50 %', thr: 50, min: 0, max: 100, hit: function(v){ return v >= 50; } }
     ],
     '3g': [
-      { k: 'rscp', label: 'RSCP', unit: 'dBm', std: '약전계 < -100 dBm', thr: -100, min: -120, max: -40, hit: function(v){ return v < -100; } },
-      { k: 'ecio', label: 'ECIO', unit: 'dB', std: '약전계 < -15 dB', thr: -15, min: -30, max: 0, hit: function(v){ return v < -15; } }
+      { k: 'rscp', label: 'RSCP', ko: '신호 세기', unit: 'dBm', std: '약전계 < -100 dBm', thr: -100, min: -120, max: -40, hit: function(v){ return v < -100; } },
+      { k: 'ecio', label: 'ECIO', ko: '신호 품질', unit: 'dB', std: '약전계 < -15 dB', thr: -15, min: -30, max: 0, hit: function(v){ return v < -15; } }
     ]
   };
-  var state = { mode: 'lte', carrier: 'SKT', place: '집', geo: null, lastRecId: '' };
+  function metricName(f){ return f.label + '(' + f.ko + ')'; }
+  /* v2.6.2 — 통신사·장소 기본값 비움(사용자가 누른 것만 선택) */
+  var state = { mode: 'lte', carrier: '', place: '', geo: null, lastRecId: '' };
   var fieldsLte = $('rfFieldsLte'), fields3g = $('rfFields3g');
   var barsEl = $('rfBars'), tilesEl = $('rfTiles');
   var vTitle = $('rfVTitle'), vSubL = $('rfVSubL'), vSubS = $('rfVSubS');
@@ -46903,13 +46924,37 @@ window.VisitPing = (function(){
     return { key: key, hits: hits, filled: filled, total: list.length };
   }
 
-  var MENT = {
-    idle: { l: '수치를 입력하면 고객 안내용 멘트가 여기에 표시됩니다.', s: '수치를 입력하면 멘트가 표시됩니다' },
-    ok:   { l: '현재 위치는 신호 세기가 정상 범위로 보여요. 통화 품질 문제가 이어진다면 설정·요금제·단말도 함께 확인해 보시길 권해드려요.', s: '현재 위치는 신호 세기가 정상 범위로 보여요. 설정·요금제·단말도 함께 확인해 주세요.' },
-    warn: { l: '현재 위치의 신호가 일부 약한 편으로 보여요. 통신사·시간대에 따라 달라질 수 있으니 같은 자리에서 한 번 더 확인해 보시길 권해드려요.', s: '현재 위치는 신호가 일부 약한 편으로 보여요. 통신사·시간대에 따라 다를 수 있으니 한 번 더 확인해 보세요.' },
-    susp: { l: '현재 위치의 신호 세기가 약한 편으로 보여요. 통신사·시간대에 따라 달라질 수 있으니 같은 자리에서 한 번 더 확인해 보시길 권해드려요.', s: '현재 위치는 신호가 약한 편으로 보여요. 통신사·시간대에 따라 다를 수 있으니 한 번 더 확인해 보세요.' }
-  };
-  var cur = { key: 'idle', hits: 0, filled: 0 };
+  var MENT_IDLE = { l: '수치를 입력하면 고객 안내용 멘트가 여기에 표시됩니다.', s: '수치를 입력하면 멘트가 표시됩니다' };
+  /* v2.6.2 — 판정 결과와 실제로 약전계에 걸린 항목명에 따라 달라지는 현장용 고객 안내 멘트 */
+  function namesOf(list, hitWant, vals){
+    var out = [], i, f, v;
+    for(i = 0; i < list.length; i++){
+      f = list[i]; v = vals[f.k];
+      if(v === null || v === undefined) continue;
+      if(!!f.hit(v) === hitWant) out.push(metricName(f));
+    }
+    return out;
+  }
+  function buildMent(V, vals){
+    if(V.key === 'idle') return MENT_IDLE;
+    var list = METRICS[state.mode];
+    var hits = namesOf(list, true, vals), goods = namesOf(list, false, vals);
+    var hitTxt = hits.join(' · '), goodTxt = goods.join(' · ');
+    var tail = ' 같은 자리·시간대에 따라 다를 수 있으니 한 번 더 확인해 보시고, 창가나 야외에서 통화 품질을 비교해 보세요. Wi-Fi·네트워크도 함께 확인하시고, 특정 장소에서만 반복되면 통신사 고객센터에 실내 중계기·기지국 점검을 문의해 보시길 권해드려요. 단말기 이상 확정은 아니니 비교 측정 후 판단해 주세요.';
+    if(V.key === 'ok'){
+      return {
+        l: '입력하신 ' + goodTxt + ' 항목 모두 양호 범위로 보여요. 1회 측정 수치로 단정하긴 어렵지만 현재 위치는 신호 상태가 양호한 편이에요. 통화 품질 문제가 이어진다면' + tail,
+        s: '입력한 수치 모두 양호 범위예요. 1회 수치로 단정은 어렵고, 통화 문제가 이어지면 한 번 더 확인하고 창가·야외 비교, Wi-Fi·설정 확인을 권해요.'
+      };
+    }
+    var head = '입력하신 수치 중 ' + hitTxt + ' 항목이 약전계에 해당' + (goodTxt ? '하고, ' + goodTxt + ' 항목은 양호 범위' : '') + '로 보여요.'
+      + (V.key === 'susp' ? ' 여러 항목이 함께 약하게 측정돼 신호 환경이 약한 편으로 보여요.' : '');
+    return {
+      l: head + ' 1회 측정 수치로 단정하긴 어렵지만' + tail,
+      s: hitTxt + ' 약전계 해당' + (goodTxt ? ' · ' + goodTxt + ' 양호 범위' : '') + '. 1회로 단정 말고 한 번 더 확인 · 창가·야외 비교 · Wi-Fi 점검 후, 특정 장소만 반복되면 통신사에 실내 중계기·기지국 점검 문의.'
+    };
+  }
+  var cur = { key: 'idle', hits: 0, filled: 0, mentL: MENT_IDLE.l, mentS: MENT_IDLE.s };
 
   function renderBars(vals, V){
     var list = METRICS[state.mode], html = '', i;
@@ -46919,10 +46964,10 @@ window.VisitPing = (function(){
       var pos = has ? clamp((v - f.min) / (f.max - f.min) * 100, 0, 100) : 0;
       var mk = clamp((f.thr - f.min) / (f.max - f.min) * 100, 0, 100);
       var vtxt = has ? (fmtNum(v) + (f.unit ? ' ' + f.unit : '')) : '—';
-      var st = has ? (hit ? '기준 충족' : '기준 밖') : '입력 전';
+      var st = has ? (hit ? '약전계 해당' : '양호 범위') : '입력 전';
       var stCls = has ? (hit ? '' : ' miss') : ' none';
       html += '<div class="rf-brow">'
-        + '<div class="rf-bl"><b>' + f.label + '</b><span>' + f.std + '</span></div>'
+        + '<div class="rf-bl"><b>' + f.label + ' <em class="rf-pl">(' + f.ko + ')</em></b><span>' + f.std + '</span></div>'
         + '<div class="rf-track"><div class="fill' + (hit ? '' : ' miss') + '" style="width:' + (has ? pos.toFixed(1) : 0) + '%"></div><i style="left:' + mk.toFixed(1) + '%"></i></div>'
         + '<div class="rf-br"><span class="v num">' + vtxt + '</span><span class="st' + stCls + '">' + st + '</span></div>'
         + '</div>';
@@ -46937,9 +46982,9 @@ window.VisitPing = (function(){
       var ghit = gh && g.hit(gv);
       var gpos = gh ? clamp((gv - g.min) / (g.max - g.min) * 100, 0, 100) : 0;
       th += '<div class="rf-tile' + (ghit ? '' : ' miss') + '">'
-        + '<span class="tl">' + g.label + '</span>'
+        + '<span class="tl">' + g.label + '<em>' + g.ko + '</em></span>'
         + '<span class="tv">' + (gh ? fmtNum(gv) : '—') + (g.unit ? '<em>' + g.unit + '</em>' : '') + '</span>'
-        + '<span class="ts">' + (gh ? (ghit ? '충족' : '기준 밖') : '입력 전') + '</span>'
+        + '<span class="ts">' + (gh ? (ghit ? '약전계 해당' : '양호 범위') : '입력 전') + '</span>'
         + '<div class="mini-track"><b style="width:' + (gh ? gpos.toFixed(1) : 0) + '%"></b></div>'
         + '</div>';
     }
@@ -46949,7 +46994,8 @@ window.VisitPing = (function(){
   function renderVerdict(){
     var vals = readAll();
     var V = verdictOf(vals);
-    cur = V;
+    var M = buildMent(V, vals);
+    cur = V; cur.mentL = M.l; cur.mentS = M.s;
     var list = METRICS[state.mode];
     var names = list.map(function(f){ return f.label; });
     var namesL = names.join(' · '), namesS = names.join('·');
@@ -46975,8 +47021,8 @@ window.VisitPing = (function(){
     vTitle.innerHTML = h;
     vSubL.innerHTML = subL;
     vSubS.innerHTML = subS;
-    mentL.textContent = MENT[V.key].l;
-    mentS.textContent = MENT[V.key].s;
+    mentL.textContent = M.l;
+    mentS.textContent = M.s;
     renderBars(vals, V);
     updateRecNote();
   }
@@ -47005,13 +47051,13 @@ window.VisitPing = (function(){
   }
   modeBtns.forEach(function(b){ b.addEventListener('click', function(){ setMode(b.getAttribute('data-rfmode')); }); });
 
-  /* 통신사 · 장소 칩 */
+  /* 통신사 · 장소 칩 — 기본 선택 없음 · 누른 칩만 선택 · 다시 누르면 해제 (v2.6.2) */
   Array.prototype.forEach.call(page.querySelectorAll('.rf-chip'), function(b){
     b.addEventListener('click', function(){
       var kind = b.getAttribute('data-rfchip'), val = b.getAttribute('data-val');
-      state[kind] = val;
+      state[kind] = (state[kind] === val) ? '' : val;
       Array.prototype.forEach.call(page.querySelectorAll('.rf-chip[data-rfchip="' + kind + '"]'), function(o){
-        var on = o === b;
+        var on = o.getAttribute('data-val') === state[kind];
         o.classList.toggle('on', on);
         o.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
@@ -47029,7 +47075,7 @@ window.VisitPing = (function(){
   /* 고객 안내용 멘트 복사 */
   if(copyBtn){
     copyBtn.addEventListener('click', function(){
-      copyText(MENT[cur.key].l, '고객 안내용 멘트를 복사했습니다');
+      copyText(cur.mentL || MENT_IDLE.l, '고객 안내용 멘트를 복사했습니다');
       copyBtn.classList.add('done');
       setTimeout(function(){ copyBtn.classList.remove('done'); }, 1200);
     });
@@ -47454,8 +47500,8 @@ window.VisitPing = (function(){
       lng: state.geo ? Math.round(state.geo.lng * 1e6) / 1e6 : null,
       memo: String(memoEl.value || '').trim(),
       mode: state.mode,
-      carrier: state.carrier,
-      place: state.place,
+      carrier: state.carrier || '',
+      place: state.place || '',
       vals: stored,
       pci: state.mode === 'lte' ? (stored.pci || '') : '',
       band: state.mode === 'lte' ? (stored.band || '') : '',
@@ -47489,7 +47535,7 @@ window.VisitPing = (function(){
   /* JSON 내보내기 (주간 취합용) */
   if($('rfLogsExp')) $('rfLogsExp').addEventListener('click', function(){
     if(!logs.length){ logsMsg('내보낼 기록이 없습니다 — 먼저 [+ 이 위치·수치 기록]을 눌러 주세요', true); return; }
-    var data = { app: 'ddokddok-sucheop-rf', ver: 'v26000', exportedAt: new Date().toISOString(), logs: logs };
+    var data = { app: 'ddokddok-sucheop-rf', ver: 'v26200', exportedAt: new Date().toISOString(), logs: logs };
     var blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
     var d = new Date();

@@ -1,4 +1,6 @@
-/* ══════════════ 10 송수신 · 송수화 판별기 (v2.6.0 · v26000) ══════════════
+/* ══════════════ 10 송수신 · 송수화 판별기 (v2.6.2 · v26200) ══════════════
+   · v2.6.2: 통신사·장소 칩 기본값 비움(누른 칩만 선택 · 다시 누르면 해제) · RPLMN 힌트 ·
+     수치 라벨 한글 뜻 병기 · 기준 충족/밖 → 약전계 해당/양호 범위 · 판정별 동적 고객 안내 멘트
    · 1 수치 판별 : STEP 1 위치 검색 & 메모(Leaflet + Stadia Alidade Smooth → 실패 시 OSM 타일 폴백)
        · 검색은 [검색] 버튼(또는 입력칸 Enter)을 누를 때만 OSM Nominatim 1회 호출(1초에 1번 제한)
        · [내 위치] 는 브라우저 위치 권한 · 거부/실패 시 안내 문구
@@ -69,17 +71,19 @@
   /* ══════════ STEP 1 · 수치 입력 & STEP 2 · 참고 판정 ══════════ */
   var METRICS = {
     lte: [
-      { k: 'rsrp', label: 'RSRP', unit: 'dBm', std: '약전계 ≤ -100 dBm', thr: -100, min: -140, max: -40, hit: function(v){ return v <= -100; } },
-      { k: 'rsrq', label: 'RSRQ', unit: 'dB', std: '약전계 ≤ -19 dB', thr: -19, min: -20, max: 0, hit: function(v){ return v <= -19; } },
-      { k: 'sinr', label: 'SINR', unit: 'dB', std: '약전계 ≤ 0 dB', thr: 0, min: -20, max: 30, hit: function(v){ return v <= 0; } },
-      { k: 'bler', label: 'BLER', unit: '%', std: '약전계 ≥ 50 %', thr: 50, min: 0, max: 100, hit: function(v){ return v >= 50; } }
+      { k: 'rsrp', label: 'RSRP', ko: '신호 세기', unit: 'dBm', std: '약전계 ≤ -100 dBm', thr: -100, min: -140, max: -40, hit: function(v){ return v <= -100; } },
+      { k: 'rsrq', label: 'RSRQ', ko: '신호 품질', unit: 'dB', std: '약전계 ≤ -19 dB', thr: -19, min: -20, max: 0, hit: function(v){ return v <= -19; } },
+      { k: 'sinr', label: 'SINR', ko: '잡음 대비 선명도', unit: 'dB', std: '약전계 ≤ 0 dB', thr: 0, min: -20, max: 30, hit: function(v){ return v <= 0; } },
+      { k: 'bler', label: 'BLER', ko: '전송 오류율', unit: '%', std: '약전계 ≥ 50 %', thr: 50, min: 0, max: 100, hit: function(v){ return v >= 50; } }
     ],
     '3g': [
-      { k: 'rscp', label: 'RSCP', unit: 'dBm', std: '약전계 < -100 dBm', thr: -100, min: -120, max: -40, hit: function(v){ return v < -100; } },
-      { k: 'ecio', label: 'ECIO', unit: 'dB', std: '약전계 < -15 dB', thr: -15, min: -30, max: 0, hit: function(v){ return v < -15; } }
+      { k: 'rscp', label: 'RSCP', ko: '신호 세기', unit: 'dBm', std: '약전계 < -100 dBm', thr: -100, min: -120, max: -40, hit: function(v){ return v < -100; } },
+      { k: 'ecio', label: 'ECIO', ko: '신호 품질', unit: 'dB', std: '약전계 < -15 dB', thr: -15, min: -30, max: 0, hit: function(v){ return v < -15; } }
     ]
   };
-  var state = { mode: 'lte', carrier: 'SKT', place: '집', geo: null, lastRecId: '' };
+  function metricName(f){ return f.label + '(' + f.ko + ')'; }
+  /* v2.6.2 — 통신사·장소 기본값 비움(사용자가 누른 것만 선택) */
+  var state = { mode: 'lte', carrier: '', place: '', geo: null, lastRecId: '' };
   var fieldsLte = $('rfFieldsLte'), fields3g = $('rfFields3g');
   var barsEl = $('rfBars'), tilesEl = $('rfTiles');
   var vTitle = $('rfVTitle'), vSubL = $('rfVSubL'), vSubS = $('rfVSubS');
@@ -119,13 +123,37 @@
     return { key: key, hits: hits, filled: filled, total: list.length };
   }
 
-  var MENT = {
-    idle: { l: '수치를 입력하면 고객 안내용 멘트가 여기에 표시됩니다.', s: '수치를 입력하면 멘트가 표시됩니다' },
-    ok:   { l: '현재 위치는 신호 세기가 정상 범위로 보여요. 통화 품질 문제가 이어진다면 설정·요금제·단말도 함께 확인해 보시길 권해드려요.', s: '현재 위치는 신호 세기가 정상 범위로 보여요. 설정·요금제·단말도 함께 확인해 주세요.' },
-    warn: { l: '현재 위치의 신호가 일부 약한 편으로 보여요. 통신사·시간대에 따라 달라질 수 있으니 같은 자리에서 한 번 더 확인해 보시길 권해드려요.', s: '현재 위치는 신호가 일부 약한 편으로 보여요. 통신사·시간대에 따라 다를 수 있으니 한 번 더 확인해 보세요.' },
-    susp: { l: '현재 위치의 신호 세기가 약한 편으로 보여요. 통신사·시간대에 따라 달라질 수 있으니 같은 자리에서 한 번 더 확인해 보시길 권해드려요.', s: '현재 위치는 신호가 약한 편으로 보여요. 통신사·시간대에 따라 다를 수 있으니 한 번 더 확인해 보세요.' }
-  };
-  var cur = { key: 'idle', hits: 0, filled: 0 };
+  var MENT_IDLE = { l: '수치를 입력하면 고객 안내용 멘트가 여기에 표시됩니다.', s: '수치를 입력하면 멘트가 표시됩니다' };
+  /* v2.6.2 — 판정 결과와 실제로 약전계에 걸린 항목명에 따라 달라지는 현장용 고객 안내 멘트 */
+  function namesOf(list, hitWant, vals){
+    var out = [], i, f, v;
+    for(i = 0; i < list.length; i++){
+      f = list[i]; v = vals[f.k];
+      if(v === null || v === undefined) continue;
+      if(!!f.hit(v) === hitWant) out.push(metricName(f));
+    }
+    return out;
+  }
+  function buildMent(V, vals){
+    if(V.key === 'idle') return MENT_IDLE;
+    var list = METRICS[state.mode];
+    var hits = namesOf(list, true, vals), goods = namesOf(list, false, vals);
+    var hitTxt = hits.join(' · '), goodTxt = goods.join(' · ');
+    var tail = ' 같은 자리·시간대에 따라 다를 수 있으니 한 번 더 확인해 보시고, 창가나 야외에서 통화 품질을 비교해 보세요. Wi-Fi·네트워크도 함께 확인하시고, 특정 장소에서만 반복되면 통신사 고객센터에 실내 중계기·기지국 점검을 문의해 보시길 권해드려요. 단말기 이상 확정은 아니니 비교 측정 후 판단해 주세요.';
+    if(V.key === 'ok'){
+      return {
+        l: '입력하신 ' + goodTxt + ' 항목 모두 양호 범위로 보여요. 1회 측정 수치로 단정하긴 어렵지만 현재 위치는 신호 상태가 양호한 편이에요. 통화 품질 문제가 이어진다면' + tail,
+        s: '입력한 수치 모두 양호 범위예요. 1회 수치로 단정은 어렵고, 통화 문제가 이어지면 한 번 더 확인하고 창가·야외 비교, Wi-Fi·설정 확인을 권해요.'
+      };
+    }
+    var head = '입력하신 수치 중 ' + hitTxt + ' 항목이 약전계에 해당' + (goodTxt ? '하고, ' + goodTxt + ' 항목은 양호 범위' : '') + '로 보여요.'
+      + (V.key === 'susp' ? ' 여러 항목이 함께 약하게 측정돼 신호 환경이 약한 편으로 보여요.' : '');
+    return {
+      l: head + ' 1회 측정 수치로 단정하긴 어렵지만' + tail,
+      s: hitTxt + ' 약전계 해당' + (goodTxt ? ' · ' + goodTxt + ' 양호 범위' : '') + '. 1회로 단정 말고 한 번 더 확인 · 창가·야외 비교 · Wi-Fi 점검 후, 특정 장소만 반복되면 통신사에 실내 중계기·기지국 점검 문의.'
+    };
+  }
+  var cur = { key: 'idle', hits: 0, filled: 0, mentL: MENT_IDLE.l, mentS: MENT_IDLE.s };
 
   function renderBars(vals, V){
     var list = METRICS[state.mode], html = '', i;
@@ -135,10 +163,10 @@
       var pos = has ? clamp((v - f.min) / (f.max - f.min) * 100, 0, 100) : 0;
       var mk = clamp((f.thr - f.min) / (f.max - f.min) * 100, 0, 100);
       var vtxt = has ? (fmtNum(v) + (f.unit ? ' ' + f.unit : '')) : '—';
-      var st = has ? (hit ? '기준 충족' : '기준 밖') : '입력 전';
+      var st = has ? (hit ? '약전계 해당' : '양호 범위') : '입력 전';
       var stCls = has ? (hit ? '' : ' miss') : ' none';
       html += '<div class="rf-brow">'
-        + '<div class="rf-bl"><b>' + f.label + '</b><span>' + f.std + '</span></div>'
+        + '<div class="rf-bl"><b>' + f.label + ' <em class="rf-pl">(' + f.ko + ')</em></b><span>' + f.std + '</span></div>'
         + '<div class="rf-track"><div class="fill' + (hit ? '' : ' miss') + '" style="width:' + (has ? pos.toFixed(1) : 0) + '%"></div><i style="left:' + mk.toFixed(1) + '%"></i></div>'
         + '<div class="rf-br"><span class="v num">' + vtxt + '</span><span class="st' + stCls + '">' + st + '</span></div>'
         + '</div>';
@@ -153,9 +181,9 @@
       var ghit = gh && g.hit(gv);
       var gpos = gh ? clamp((gv - g.min) / (g.max - g.min) * 100, 0, 100) : 0;
       th += '<div class="rf-tile' + (ghit ? '' : ' miss') + '">'
-        + '<span class="tl">' + g.label + '</span>'
+        + '<span class="tl">' + g.label + '<em>' + g.ko + '</em></span>'
         + '<span class="tv">' + (gh ? fmtNum(gv) : '—') + (g.unit ? '<em>' + g.unit + '</em>' : '') + '</span>'
-        + '<span class="ts">' + (gh ? (ghit ? '충족' : '기준 밖') : '입력 전') + '</span>'
+        + '<span class="ts">' + (gh ? (ghit ? '약전계 해당' : '양호 범위') : '입력 전') + '</span>'
         + '<div class="mini-track"><b style="width:' + (gh ? gpos.toFixed(1) : 0) + '%"></b></div>'
         + '</div>';
     }
@@ -165,7 +193,8 @@
   function renderVerdict(){
     var vals = readAll();
     var V = verdictOf(vals);
-    cur = V;
+    var M = buildMent(V, vals);
+    cur = V; cur.mentL = M.l; cur.mentS = M.s;
     var list = METRICS[state.mode];
     var names = list.map(function(f){ return f.label; });
     var namesL = names.join(' · '), namesS = names.join('·');
@@ -191,8 +220,8 @@
     vTitle.innerHTML = h;
     vSubL.innerHTML = subL;
     vSubS.innerHTML = subS;
-    mentL.textContent = MENT[V.key].l;
-    mentS.textContent = MENT[V.key].s;
+    mentL.textContent = M.l;
+    mentS.textContent = M.s;
     renderBars(vals, V);
     updateRecNote();
   }
@@ -221,13 +250,13 @@
   }
   modeBtns.forEach(function(b){ b.addEventListener('click', function(){ setMode(b.getAttribute('data-rfmode')); }); });
 
-  /* 통신사 · 장소 칩 */
+  /* 통신사 · 장소 칩 — 기본 선택 없음 · 누른 칩만 선택 · 다시 누르면 해제 (v2.6.2) */
   Array.prototype.forEach.call(page.querySelectorAll('.rf-chip'), function(b){
     b.addEventListener('click', function(){
       var kind = b.getAttribute('data-rfchip'), val = b.getAttribute('data-val');
-      state[kind] = val;
+      state[kind] = (state[kind] === val) ? '' : val;
       Array.prototype.forEach.call(page.querySelectorAll('.rf-chip[data-rfchip="' + kind + '"]'), function(o){
-        var on = o === b;
+        var on = o.getAttribute('data-val') === state[kind];
         o.classList.toggle('on', on);
         o.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
@@ -245,7 +274,7 @@
   /* 고객 안내용 멘트 복사 */
   if(copyBtn){
     copyBtn.addEventListener('click', function(){
-      copyText(MENT[cur.key].l, '고객 안내용 멘트를 복사했습니다');
+      copyText(cur.mentL || MENT_IDLE.l, '고객 안내용 멘트를 복사했습니다');
       copyBtn.classList.add('done');
       setTimeout(function(){ copyBtn.classList.remove('done'); }, 1200);
     });
@@ -670,8 +699,8 @@
       lng: state.geo ? Math.round(state.geo.lng * 1e6) / 1e6 : null,
       memo: String(memoEl.value || '').trim(),
       mode: state.mode,
-      carrier: state.carrier,
-      place: state.place,
+      carrier: state.carrier || '',
+      place: state.place || '',
       vals: stored,
       pci: state.mode === 'lte' ? (stored.pci || '') : '',
       band: state.mode === 'lte' ? (stored.band || '') : '',
@@ -705,7 +734,7 @@
   /* JSON 내보내기 (주간 취합용) */
   if($('rfLogsExp')) $('rfLogsExp').addEventListener('click', function(){
     if(!logs.length){ logsMsg('내보낼 기록이 없습니다 — 먼저 [+ 이 위치·수치 기록]을 눌러 주세요', true); return; }
-    var data = { app: 'ddokddok-sucheop-rf', ver: 'v26000', exportedAt: new Date().toISOString(), logs: logs };
+    var data = { app: 'ddokddok-sucheop-rf', ver: 'v26200', exportedAt: new Date().toISOString(), logs: logs };
     var blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
     var d = new Date();

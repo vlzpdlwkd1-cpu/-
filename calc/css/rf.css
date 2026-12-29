@@ -1,5 +1,7 @@
 /* ══════════════════════════════════════════════════════════════════
-   똑똑수첩 v2.6.1 (v26100) — 10 송수신 · 송수화 판별기 (메인 탭 rf)
+   똑똑수첩 v2.6.2 (v26200) — 10 송수신 · 송수화 판별기 (메인 탭 rf)
+   · v2.6.2: 수치 라벨에 쉬운 한글 뜻 괄호 병기(RSRP (신호 세기) 등) · 막대 라벨 칸/판정 칸 폭 확대 ·
+     RPLMN 코드 힌트 줄 · 360 미니창 타일 라벨 두 줄(약어 + 뜻).
    · v2.6.1: v2.css 전역 리셋(body * · button font-weight !important)에 밀려 투명하게 풀리던
      버튼·칩·세그먼트 배경/테두리/글자를 복구 — #page-rf button 기본 리셋을 :where() 로 낮추고
      rf.css 의 font-weight 에 !important. 하단 제작 표기 삭제(우측 참고용 문구만).
@@ -73,7 +75,7 @@ html[data-theme="dark"] {
 #page-rf input:focus { outline: none; }
 #page-rf [hidden] { display: none !important; }
 
-.rf-head { flex: none; height: 28px; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rf-head { flex: none; height: 26px; display: flex; align-items: center; gap: 10px; min-width: 0; }
 .rf-title { margin: 0; font-size: 18.5px; font-weight: 800 !important; letter-spacing: -.035em; line-height: 1.2; color: var(--rf-ink); white-space: nowrap; }
 .rf-sub { font-size: 12px; font-weight: 500 !important; color: var(--rf-faint); letter-spacing: -.01em; white-space: nowrap; }
 .rf-sub b { color: var(--rf-mut); font-weight: 600 !important; }
@@ -81,7 +83,7 @@ html[data-theme="dark"] {
 .rf-badge { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 999px; background: var(--rf-accent-soft); color: var(--rf-accent-ink); font-size: 11.5px; font-weight: 700 !important; letter-spacing: -.01em; white-space: nowrap; flex: none; }
 
 /* 서브탭 — 앱의 분절 트랙 문법 */
-.rf-subrow { flex: none; display: flex; align-items: center; height: 34px; margin-top: 5px; gap: 10px; }
+.rf-subrow { flex: none; display: flex; align-items: center; height: 34px; margin-top: 3px; gap: 10px; }
 .rf-segs { display: inline-flex; height: 34px; padding: 3px; border-radius: 12px; background: var(--rf-segtrack); gap: 2px; flex: none; }
 .rf-seg { height: 28px; padding: 0 14px; border-radius: 9px; font-size: 12.4px; font-weight: 600 !important; color: var(--rf-mut); letter-spacing: -.02em; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
 .rf-seg .n { font-size: 10.5px; font-weight: 700 !important; color: var(--rf-faint); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
@@ -104,8 +106,8 @@ html[data-theme="dark"] .rf-seg.on { color: #E6EDF3; }
   flex: none; margin-top: 8px; min-width: 0;
   background: var(--rf-card); border: 1px solid var(--rf-card-line);
   border-radius: 16px; box-shadow: var(--rf-card-sh);
-  padding: 11px 16px 12px;
-  display: flex; flex-direction: column; gap: 7px;
+  padding: 9px 16px 9px;
+  display: flex; flex-direction: column; gap: 4px;
 }
 .rf-lochead { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .rf-lochead .rf-eyebrow { font-size: 10.5px; white-space: nowrap; }
@@ -284,7 +286,7 @@ html[data-theme="dark"] .rf-mapattr { background: rgba(16, 21, 28, .82); color: 
 .rf-logdel { flex: none; height: 24px; padding: 0 8px; border-radius: 7px; background: var(--rf-track); color: var(--rf-mut); font-size: 10.4px; font-weight: 700 !important; }
 
 /* ── 4. STEP 1 · 디버그 스크린 값 (왼쪽 카드) ───────────────────── */
-.rf-grid { flex: 1 0 auto; display: grid; grid-template-columns: 368px 1fr; gap: 12px; margin-top: 8px; min-height: 0; }
+.rf-grid { flex: 1 0 auto; display: grid; grid-template-columns: 380px 1fr; gap: 12px; margin-top: 6px; min-height: 0; }
 .rf-inp { padding: 12px 16px 12px; display: flex; flex-direction: column; justify-content: flex-start; gap: 8px; }
 .rf-inphead { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .rf-inphead h2 { margin: 2px 0 0; font-size: 17px; font-weight: 800 !important; letter-spacing: -.035em !important; line-height: 1.2; white-space: nowrap; }
@@ -300,9 +302,10 @@ html[data-theme="dark"] .rf-mapattr { background: rgba(16, 21, 28, .82); color: 
 .rf-src b { color: var(--rf-accent-ink); font-weight: 800 !important; }
 
 .rf-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-.rf-field { background: var(--rf-field-bg); border: 1px solid var(--rf-field-line); border-radius: 10px; padding: 6px 10px 7px; min-width: 0; }
+.rf-field { background: var(--rf-field-bg); border: 1px solid var(--rf-field-line); border-radius: 10px; padding: 6px 8px 7px; min-width: 0; }
 .rf-field:focus-within { border-color: var(--rf-accent); box-shadow: 0 0 0 2px var(--rf-accent-soft); }
-.rf-field label { display: block; font-size: 10.6px; font-weight: 700 !important; color: var(--rf-mut); letter-spacing: .02em; line-height: 1.3; }
+.rf-field label { display: flex; align-items: baseline; gap: 2px; font-size: 10.4px; font-weight: 700 !important; color: var(--rf-mut); letter-spacing: .01em; line-height: 1.3; white-space: nowrap; min-width: 0; }
+.rf-field label .rf-pl { font-size: 8.6px; font-weight: 600 !important; color: var(--rf-faint); letter-spacing: -.03em; }
 .rf-field .rf-val { display: flex; align-items: baseline; gap: 3px; margin-top: 1px; min-width: 0; }
 .rf-field .rf-val input {
   flex: 1 1 auto; min-width: 0; width: 100%; border: 0; padding: 0; margin: 0; background: transparent;
@@ -320,6 +323,10 @@ html[data-theme="dark"] .rf-mapattr { background: rgba(16, 21, 28, .82); color: 
 .rf-chips { display: flex; gap: 5px; flex-wrap: nowrap; min-width: 0; }
 .rf-chip { height: 26px; padding: 0 10px; border-radius: 999px; background: var(--rf-track); font-size: 11.4px; font-weight: 600 !important; color: var(--rf-ink2); display: inline-flex; align-items: center; white-space: nowrap; letter-spacing: -.015em; }
 .rf-chip.on { background: var(--rf-accent-soft); color: var(--rf-accent-ink); font-weight: 700 !important; }
+/* v2.6.2 — RPLMN 코드 힌트 한 줄 */
+.rf-rplmn { display: block; padding: 4px 9px; border-radius: 8px; background: var(--rf-row); font-size: 10.2px; font-weight: 600 !important; color: var(--rf-ink2); letter-spacing: -.01em; line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rf-rplmn b { color: var(--rf-accent-ink); font-weight: 800 !important; }
+.rf-rplmn span { color: var(--rf-faint); font-weight: 500 !important; font-size: 8.8px; margin-left: 4px; }
 
 .rf-std { border-top: 1px solid var(--rf-hair); padding-top: 6px; display: flex; flex-direction: column; gap: 2px; }
 .rf-std-h { display: flex; align-items: baseline; justify-content: space-between; font-size: 11px; font-weight: 800 !important; color: var(--rf-ink2); letter-spacing: -.01em; }
@@ -328,11 +335,11 @@ html[data-theme="dark"] .rf-mapattr { background: rgba(16, 21, 28, .82); color: 
 .rf-std-row em { font-style: normal; flex: none; width: 42px; font-size: 10.4px; font-weight: 800 !important; color: var(--rf-accent-ink); letter-spacing: .01em; }
 .rf-std-row b { font-weight: 700 !important; color: var(--rf-ink2); font-variant-numeric: tabular-nums; }
 
-.rf-tip { background: var(--rf-accent-pale); border-radius: 11px; padding: 7px 10px; font-size: 11.2px; line-height: 1.5; color: var(--rf-ink2); font-weight: 500 !important; letter-spacing: -.01em; word-break: keep-all; }
+.rf-tip { background: var(--rf-accent-pale); border-radius: 11px; padding: 6px 10px; font-size: 11.2px; line-height: 1.5; color: var(--rf-ink2); font-weight: 500 !important; letter-spacing: -.01em; word-break: keep-all; }
 .rf-tip b { color: var(--rf-accent-ink); font-weight: 700 !important; }
 
 /* ── 5. STEP 2 · 참고 판정 (오른쪽 카드) ────────────────────────── */
-.rf-verdict { padding: 12px 18px 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+.rf-verdict { padding: 8px 18px 8px; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; }
 .rf-vhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .rf-nofix { display: inline-flex; height: 22px; align-items: center; padding: 0 9px; border-radius: 999px; background: var(--rf-row); color: var(--rf-ink2); font-size: 10.8px; font-weight: 700 !important; letter-spacing: -.01em; white-space: nowrap; }
 .rf-vline { display: flex; align-items: center; gap: 10px; margin-top: 3px; min-width: 0; }
@@ -344,12 +351,13 @@ html[data-theme="dark"] .rf-mapattr { background: rgba(16, 21, 28, .82); color: 
 .rf-vsub .short, .rf-ment p .short { display: none; }
 
 .rf-barsblock { display: flex; flex-direction: column; }
-.rf-barser { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 2px; gap: 8px; }
+.rf-barser { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 1px; gap: 8px; }
 .rf-barser .bt { font-size: 11.2px; font-weight: 700 !important; color: var(--rf-ink2); letter-spacing: -.01em; white-space: nowrap; }
 .rf-barser .lg { font-size: 10.4px; color: var(--rf-faint); font-weight: 500 !important; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rf-brow { display: grid; grid-template-columns: 92px 1fr 142px; align-items: center; gap: 12px; height: 33px; }
+.rf-brow { display: grid; grid-template-columns: 152px 1fr 152px; align-items: center; gap: 12px; height: 31px; }
 .rf-bl { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
-.rf-bl b { font-size: 12.6px; font-weight: 800 !important; letter-spacing: -.01em; }
+.rf-bl b { font-size: 12.6px; font-weight: 800 !important; letter-spacing: -.01em; white-space: nowrap; }
+.rf-bl b .rf-pl { font-style: normal; font-size: 9.6px; font-weight: 600 !important; color: var(--rf-faint); letter-spacing: -.02em; }
 .rf-bl span { font-size: 10.2px; color: var(--rf-faint); font-weight: 500 !important; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rf-track { position: relative; height: 8px; border-radius: 999px; background: var(--rf-bar); }
 .rf-track .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--rf-accent); }
@@ -357,13 +365,13 @@ html[data-theme="dark"] .rf-mapattr { background: rgba(16, 21, 28, .82); color: 
 .rf-track i { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 2px; background: var(--rf-mark); }
 .rf-br { display: flex; align-items: baseline; justify-content: flex-end; gap: 8px; min-width: 0; }
 .rf-br .v { font-size: 14.5px; font-weight: 800 !important; font-variant-numeric: tabular-nums; letter-spacing: -.02em; white-space: nowrap; color: var(--rf-ink); }
-.rf-br .st { font-size: 10.8px; font-weight: 700 !important; color: var(--rf-accent-ink); width: 50px; text-align: right; white-space: nowrap; }
+.rf-br .st { font-size: 10.8px; font-weight: 700 !important; color: var(--rf-accent-ink); width: 58px; text-align: right; white-space: nowrap; }
 .rf-br .st.miss { color: var(--rf-faint); }
 .rf-br .st.none { color: var(--rf-faint); font-weight: 600 !important; }
 
 .rf-tiles { display: none; }
 
-.rf-checks { background: var(--rf-row); border-radius: 12px; padding: 7px 12px 8px; }
+.rf-checks { background: var(--rf-row); border-radius: 12px; padding: 6px 12px 6px; }
 .rf-ckhead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; gap: 8px; }
 .rf-ckhead b { font-size: 12px; font-weight: 800 !important; letter-spacing: -.02em; color: var(--rf-ink); white-space: nowrap; }
 .rf-ckhead span { font-size: 10.4px; color: var(--rf-faint); font-weight: 500 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -374,17 +382,17 @@ html[data-theme="dark"] .rf-mapattr { background: rgba(16, 21, 28, .82); color: 
 .rf-cbox svg { width: 9px; height: 9px; }
 .rf-ck[aria-checked="false"] { color: var(--rf-mut); }
 
-.rf-ment { display: flex; align-items: center; gap: 12px; background: var(--rf-accent-pale); border-radius: 12px; padding: 8px 10px 8px 12px; }
+.rf-ment { display: flex; align-items: center; gap: 12px; background: var(--rf-accent-pale); border-radius: 12px; padding: 6px 10px 6px 12px; }
 .rf-ment .mt { flex: 1; min-width: 0; }
 .rf-ment .ml { font-size: 10.2px; font-weight: 700 !important; color: var(--rf-accent-ink); letter-spacing: .02em; }
-.rf-ment p { margin: 2px 0 0; font-size: 12px; font-weight: 600 !important; color: var(--rf-ink); line-height: 1.4; letter-spacing: -.02em; word-break: keep-all; }
+.rf-ment p { margin: 1px 0 0; font-size: 11.2px; font-weight: 600 !important; color: var(--rf-ink); line-height: 1.34; letter-spacing: -.02em; word-break: keep-all; }
 html[data-theme="dark"] .rf-ment p { color: #E6EDF3; }
 .rf-copy { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; border-radius: 9px; background: var(--rf-card); border: 1px solid var(--rf-card-line); font-size: 11.5px; font-weight: 700 !important; color: var(--rf-ink2); box-shadow: var(--rf-card-sh); letter-spacing: -.01em; white-space: nowrap; }
 .rf-copy svg { width: 13px; height: 13px; }
 .rf-copy.done { color: var(--rf-ok); border-color: var(--rf-ok); }
 
 /* ── 6. 하단 필수 확인 스트립 ───────────────────────────────────── */
-.rf-warn { flex: none; height: 56px; margin-top: 8px; background: var(--rf-card); border: 1px solid var(--rf-card-line); border-radius: 14px; box-shadow: var(--rf-card-sh); display: flex; align-items: center; gap: 14px; padding: 0 14px 0 18px; position: relative; overflow: hidden; }
+.rf-warn { flex: none; height: 54px; margin-top: 6px; background: var(--rf-card); border: 1px solid var(--rf-card-line); border-radius: 14px; box-shadow: var(--rf-card-sh); display: flex; align-items: center; gap: 14px; padding: 0 14px 0 18px; position: relative; overflow: hidden; }
 .rf-warn::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--rf-accent); }
 .rf-wl { flex: none; }
 .rf-wl .rf-eyebrow { font-size: 10.2px; }
@@ -396,7 +404,7 @@ html[data-theme="dark"] .rf-ment p { color: #E6EDF3; }
 .rf-witem .wv small { font-size: 10.2px; color: var(--rf-mut); font-weight: 500 !important; }
 
 /* ── 7. 바닥 제작 표기 ──────────────────────────────────────────── */
-.rf-foot { flex: none; height: 16px; margin-top: 4px; display: flex; align-items: center; justify-content: flex-end; font-size: 10px; color: var(--rf-faint); font-weight: 500 !important; letter-spacing: -.005em; white-space: nowrap; }
+.rf-foot { flex: none; height: 14px; margin-top: 2px; display: flex; align-items: center; justify-content: flex-end; font-size: 10px; color: var(--rf-faint); font-weight: 500 !important; letter-spacing: -.005em; white-space: nowrap; }
 .rf-foot b { color: var(--rf-mut); font-weight: 600 !important; }
 .rf-foot .sep { color: var(--rf-cbox); margin: 0 5px; }
 
@@ -493,7 +501,9 @@ table.rf-freq { width: 100%; min-width: 820px; border-collapse: collapse; table-
   .rf-grid { grid-template-columns: 320px 1fr; }
   .rf-result { width: 300px; }
   .rf-map { width: 108px; height: 68px; }
-  .rf-brow { grid-template-columns: 76px 1fr 122px; gap: 8px; }
+  .rf-brow { grid-template-columns: 124px 1fr 132px; gap: 8px; }
+  .rf-bl b { font-size: 11.4px; }
+  .rf-bl b .rf-pl { font-size: 8.8px; }
   .rf-subnote { display: none; }
   .rf-toprow { grid-template-columns: 1fr; height: auto; }
   .rf-rules { grid-template-columns: 1fr 1fr; }
@@ -582,7 +592,8 @@ table.rf-freq { width: 100%; min-width: 820px; border-collapse: collapse; table-
   .rf-src { padding: 4px 7px; font-size: 9.4px; line-height: 1.4; border-radius: 7px; }
   .rf-fields { gap: 5px; }
   .rf-field { padding: 4px 7px 5px; border-radius: 9px; }
-  .rf-field label { font-size: 9.6px; }
+  .rf-field label { flex-direction: column; align-items: flex-start; gap: 0; font-size: 9.6px; line-height: 1.15; white-space: normal; }
+  .rf-field label .rf-pl { font-size: 8.2px; }
   .rf-field .rf-val input, .rf-fields.f3 .rf-field .rf-val input { font-size: 18px; }
   .rf-field .rf-val em { font-size: 9.2px; }
   .rf-field .hint { display: none; }
@@ -592,6 +603,8 @@ table.rf-freq { width: 100%; min-width: 820px; border-collapse: collapse; table-
   .rf-optrow:nth-child(2) { display: none; }
   .rf-chips { gap: 4px; }
   .rf-chip { height: 23px; padding: 0 9px; font-size: 10.2px; }
+  .rf-rplmn { padding: 3px 7px; font-size: 9.2px; border-radius: 7px; }
+  .rf-rplmn span { display: none; }
   .rf-std { display: none; }
   .rf-tip { display: none; }
 
@@ -609,7 +622,8 @@ table.rf-freq { width: 100%; min-width: 820px; border-collapse: collapse; table-
   .rf-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 1px; }
   .rf-tiles.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rf-tile { background: var(--rf-track); border-radius: 8px; padding: 4px 6px 5px; min-width: 0; display: flex; flex-direction: column; gap: 0; }
-  .rf-tile .tl { font-size: 8.8px; font-weight: 700 !important; color: var(--rf-mut); letter-spacing: .01em; }
+  .rf-tile .tl { display: flex; flex-direction: column; line-height: 1.15; font-size: 8.8px; font-weight: 700 !important; color: var(--rf-mut); letter-spacing: .01em; }
+  .rf-tile .tl em { font-style: normal; font-size: 7.6px; font-weight: 600 !important; color: var(--rf-faint); letter-spacing: -.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rf-tile .tv { font-size: 12px; font-weight: 800 !important; font-variant-numeric: tabular-nums; letter-spacing: -.03em; white-space: nowrap; color: var(--rf-ink); }
   .rf-tile .tv em { font-style: normal; font-size: 8.2px; font-weight: 600 !important; color: var(--rf-mut); margin-left: 1px; }
   .rf-tile .ts { font-size: 8.4px; font-weight: 700 !important; color: var(--rf-accent-ink); white-space: nowrap; }
