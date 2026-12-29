@@ -39,6 +39,16 @@
 
   var POSTER_MAX = 8;
 
+  /* 핵심가치 5종 — 삼성전자서비스 핵심가치 (영상 원문 그대로 · act는 안전·119·청결 현장 실천 1줄) */
+  var CORE_VALUES = [
+    { en: 'CUSTOMER', ko: '고객 최우선', desc: '모든 가치의 중심에 고객을 최우선', icon: '#i-cv-customer', act: '고객이 오면 먼저 웃으며 맞이하고, 안내는 끝까지 친절하게' },
+    { en: 'TECHNOLOGY', ko: '최고의 기술력', desc: '전문성을 바탕으로 최상의 서비스 제공', icon: '#i-cv-technology', act: '정비 전 안전수칙 한 번 더 확인 · 정확한 수리로 신뢰' },
+    { en: 'INNOVATION', ko: '끝없는 혁신', desc: '창의적 사고와 과감한 도전', icon: '#i-cv-innovation', act: '불편한 일은 오늘 하나씩 바꿔 보기' },
+    { en: 'COMMUNICATION', ko: '열린 소통', desc: '존중과 하나된 마음으로 행복한 일터 실현', icon: '#i-cv-communication', act: '동료에게 먼저 인사 · 119 회식은 귀가 보고로 서로 챙기기' },
+    { en: 'RESPONSIBILITY', ko: '사회적 공헌', desc: '사회적 책임을 다하고 사회와 공존', icon: '#i-cv-responsibility', act: '부품·포장재 분리배출 · 청결한 작업장 유지' }
+  ];
+  var CV_MS = 4500;
+
   var state, theme = 'light', draft, activeTab = 'rules', onlyMissing = false;
   var aliasNewVal = '';
   var resetArmed = false, resetTimer = null;
@@ -46,6 +56,8 @@
   var lastDay = '';
   var directOpen = false;
   var posterViewId = '', posterDelArmed = false, posterDelTimer = null;
+  var cvIdx = 0, cvTimer = null, cvHover = false, cvFocusIn = false, cvPaused = false, cvSwipedAt = 0, cvDown = null;
+  var cvReduced = false, cvFocus = -1;
 
   /* ── 날짜 · 문자 도우미 ─────────────────────────────── */
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -402,6 +414,120 @@
   }
   function notices() { return [notice119(), noticeFridge(), noticeCold()]; }
 
+  /* ── 핵심가치 5종 롤링 배너 ────────────────────────── */
+  function cvDotsHtml() {
+    return CORE_VALUES.map(function (v, i) {
+      var on = i === cvIdx;
+      return '<button class="cvd' + (on ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" aria-label="' + esc(v.en + ' ' + v.ko) + '" data-action="cvGo" data-i="' + i + '"><i></i></button>';
+    }).join('');
+  }
+  function cvSlideHtml() {
+    var v = CORE_VALUES[cvIdx];
+    return '<span class="cv-badge"><svg class="ic"><use href="' + v.icon + '"/></svg></span>' +
+      '<div class="cv-tx">' +
+        '<div class="cv-top"><span class="cv-eyebrow">핵심가치</span><span class="cv-en">' + esc(v.en) + '</span>' +
+          '<button class="cv-all" type="button" data-action="openCoreValues">전체 보기<svg class="ic"><use href="#i-chev"/></svg></button></div>' +
+        '<b class="cv-ko">' + esc(v.ko) + '</b>' +
+        '<div class="cv-bot"><p class="cv-desc">' + esc(v.desc) + '</p><div class="cv-dots" id="cvDots" role="tablist" aria-label="핵심가치 선택">' + cvDotsHtml() + '</div></div>' +
+      '</div>';
+  }
+  function tplCoreRoll() {
+    return '<section class="cv-roll" id="cvRoll" aria-label="삼성전자서비스 핵심가치 5종">' +
+      '<div class="cv-card" id="cvCard" data-action="cvNext" data-i="' + cvIdx + '">' +
+        '<div class="cv-slide" id="cvSlide">' + cvSlideHtml() + '</div>' +
+      '</div>' +
+    '</section>';
+  }
+  function stopCvTimer() { if (cvTimer) { clearTimeout(cvTimer); cvTimer = null; } }
+  function cvHeld() { return cvReduced || cvHover || cvFocusIn || cvPaused || activeTab !== 'rules'; }
+  function restartCvTimer() {
+    stopCvTimer();
+    if (cvHeld()) return;
+    cvTimer = setTimeout(function () {
+      cvTimer = null;
+      if (cvHeld()) return;
+      cvIdx = (cvIdx + 1) % CORE_VALUES.length;
+      paintCv(1);
+      restartCvTimer();
+    }, CV_MS);
+  }
+  function paintCv(dir) {
+    var sl = document.getElementById('cvSlide');
+    var card = document.getElementById('cvCard');
+    if (!sl) return;
+    sl.innerHTML = cvSlideHtml();
+    if (card) card.setAttribute('data-i', cvIdx);
+    if (dir && !cvReduced) {
+      sl.classList.remove('cv-r', 'cv-l');
+      void sl.offsetWidth;
+      sl.classList.add(dir > 0 ? 'cv-r' : 'cv-l');
+    }
+  }
+  function cvGoTo(i, fromUser) {
+    var n = CORE_VALUES.length;
+    i = ((i % n) + n) % n;
+    var step = i - cvIdx;
+    if (step === 0) { if (fromUser) restartCvTimer(); return; }
+    var dir = step > 0 ? 1 : -1;
+    cvIdx = i;
+    paintCv(dir);
+    if (fromUser) {
+      var ae = document.activeElement;
+      if (ae && ae.classList && ae.classList.contains('cvd')) {
+        var dot = document.querySelector('#cvDots .cvd.on');
+        if (dot) dot.focus();
+      }
+    }
+    restartCvTimer();
+  }
+  function corevalListHtml() {
+    return CORE_VALUES.map(function (v) {
+      return '<div class="cvm-row">' +
+        '<span class="cv-badge sm"><svg class="ic"><use href="' + v.icon + '"/></svg></span>' +
+        '<div class="cvm-tx">' +
+          '<div class="cvm-top"><span class="cv-en">' + esc(v.en) + '</span><b>' + esc(v.ko) + '</b></div>' +
+          '<p class="cvm-desc">' + esc(v.desc) + '</p>' +
+          '<p class="cvm-act"><em>현장 실천</em>' + esc(v.act) + '</p>' +
+        '</div></div>';
+    }).join('');
+  }
+  function openCoreValues() {
+    var l = document.getElementById('cvmList');
+    if (l) l.innerHTML = corevalListHtml();
+    var m = document.getElementById('corevalModal');
+    if (!m) return;
+    m.hidden = false;
+    cvPaused = true;
+    stopCvTimer();
+    var x = m.querySelector('.xbtn');
+    if (x && x.focus) x.focus();
+  }
+  function closeCoreValues() {
+    var m = document.getElementById('corevalModal');
+    if (!m || m.hidden) return;
+    m.hidden = true;
+    cvPaused = false;
+    restartCvTimer();
+  }
+  /* 01 하단 — 핵심가치 5종 한눈에 보기 (탭하면 그 문구 강조 + 현장 실천 1줄) */
+  function tplCoreValues() {
+    var rows = CORE_VALUES.map(function (v, i) {
+      var on = cvFocus === i;
+      return '<button class="cvr' + (on ? ' on' : '') + '" type="button" data-action="cvFocus" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="cv-badge sm"><svg class="ic"><use href="' + v.icon + '"/></svg></span>' +
+        '<span class="cvr-tx">' +
+          '<span class="cvr-top"><span class="cv-en">' + esc(v.en) + '</span><b>' + esc(v.ko) + '</b></span>' +
+          '<span class="cvr-desc">' + esc(v.desc) + '</span>' +
+          (on ? '<span class="cvr-act">현장 실천 · ' + esc(v.act) + '</span>' : '') +
+        '</span>' +
+      '</button>';
+    }).join('');
+    return '<section class="card cvs" aria-label="핵심가치 5종 한눈에 보기">' +
+      '<div class="cardhead"><span class="ctag">핵심가치 5종 한눈에 보기</span><span class="ctime">' + (cvFocus >= 0 ? esc(CORE_VALUES[cvFocus].ko) + ' 강조 중' : '탭하면 현장 실천이 보여요') + '</span></div>' +
+      '<div class="cvrs">' + rows + '</div>' +
+    '</section>';
+  }
+
   /* ── 화면 그리기 ────────────────────────────────────── */
   function tplRules() {
     var c = state.rules.checks;
@@ -418,6 +544,7 @@
     }).join('');
 
     return '' +
+    tplCoreRoll() +
     '<div class="ptitle"><h1>안전수칙</h1><p>안전사이렌 — 배터리 연소 대응 · 한파·폭설 대비</p></div>' +
     '<section class="card steps">' +
       '<div class="cardhead"><span class="ctag">배터리 열폭주 · 연소 대응</span><span class="ctime">4단계</span></div>' +
@@ -437,7 +564,8 @@
       '<button class="primary" type="button" data-action="ruleDone" id="ruleDone"><svg class="ic"><use href="#i-check"/></svg>안전수칙 확인 완료</button>' +
       '<p class="under" id="ruleUnder">' + esc(under) + '</p>' +
     '</section>' +
-    tplPosters();
+    tplPosters() +
+    tplCoreValues();
   }
 
   /* 01 공식 안전 포스터/공지 보관함 — 이미지 그대로 압축 저장 · 탭하면 크게 보기 */
@@ -561,7 +689,7 @@
     '</div>';
 
     return '' +
-    '<div class="ptitle"><h1>119 귀가체크</h1><p>회식은 1차에서 · 1가지 술로 · 21:00 전 종료, 집에 닿으면 한 번만 누르세요</p></div>' +
+    '<div class="ptitle"><h1>119 귀가체크</h1><p>회식은 1차에서 · 1가지 술로 · 21:00 전 종료, 집에 도착하면 한 번만 누르세요</p></div>' +
     '<section class="qdinner" aria-label="오늘 회식 원탭 열기">' + qd + '</section>' +
     '<section class="card c119" id="c119" data-phase="' + (info ? info.phase : 'none') + '">' + top + ruleHtml + countHtml +
       '<div class="c119-act"><button class="editbtn" type="button" data-action="openDinner"><svg class="ic"><use href="#i-pencil"/></svg>' + (d ? '회식 수정' : '회식 등록') + '</button></div>' +
@@ -770,6 +898,7 @@
     });
     updateHeaderDate();
     tick(true);
+    restartCvTimer();
   }
 
   function tick(force) {
@@ -1221,6 +1350,22 @@
       case 'openPoster': openPoster(el.getAttribute('data-id')); break;
       case 'closePoster': closePoster(); break;
       case 'deletePoster': deletePoster(); break;
+      case 'cvNext':
+        if (Date.now() - cvSwipedAt < 400) break;
+        cvGoTo(cvIdx + 1, true);
+        break;
+      case 'cvGo':
+        if (Date.now() - cvSwipedAt < 400) break;
+        cvGoTo(+el.getAttribute('data-i'), true);
+        break;
+      case 'cvFocus': {
+        var cf = +el.getAttribute('data-i');
+        cvFocus = (cvFocus === cf) ? -1 : cf;
+        renderAll();
+        break;
+      }
+      case 'openCoreValues': openCoreValues(); break;
+      case 'closeCoreValues': closeCoreValues(); break;
       case 'sunMute':
         state.sundayMute = !state.sundayMute;
         saveState();
@@ -1374,13 +1519,52 @@
     });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { closeDinner(); closePoster(); return; }
+      if (e.key === 'Escape') { closeDinner(); closePoster(); closeCoreValues(); return; }
       var target = e.target;
       if ((e.key === 'Enter' || e.key === ' ') && target && target.getAttribute && target.getAttribute('role') === 'checkbox') {
         e.preventDefault();
         doAction(target.getAttribute('data-action'), target);
       }
     });
+
+    /* 핵심가치 롤링 — 마우스 올리면 멈춤, 키보드 포커스면 멈춤, 좌우 스와이프 전환 */
+    document.addEventListener('mouseover', function (e) {
+      if (cvHover) return;
+      if (e.target && e.target.closest && e.target.closest('#cvCard')) { cvHover = true; stopCvTimer(); }
+    });
+    document.addEventListener('mouseout', function (e) {
+      if (!cvHover) return;
+      var c = e.target && e.target.closest && e.target.closest('#cvCard');
+      if (!c) return;
+      var to = e.relatedTarget;
+      if (to && c.contains(to)) return;
+      cvHover = false;
+      restartCvTimer();
+    });
+    document.addEventListener('focusin', function (e) {
+      if (!e.target || !e.target.closest || !e.target.closest('#cvCard')) return;
+      var fv = false;
+      try { fv = !!(e.target.matches && e.target.matches(':focus-visible')); } catch (err) { fv = false; }
+      if (fv) { cvFocusIn = true; stopCvTimer(); }
+    });
+    document.addEventListener('focusout', function (e) {
+      if (!cvFocusIn) return;
+      if (e.target && e.target.closest && e.target.closest('#cvCard')) { cvFocusIn = false; restartCvTimer(); }
+    });
+    document.addEventListener('pointerdown', function (e) {
+      if (e.target && e.target.closest && e.target.closest('#cvCard')) cvDown = { x: e.clientX, y: e.clientY };
+      else cvDown = null;
+    });
+    document.addEventListener('pointerup', function (e) {
+      if (!cvDown) return;
+      var dx = e.clientX - cvDown.x, dy = e.clientY - cvDown.y;
+      cvDown = null;
+      if (Math.abs(dx) >= 36 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        cvSwipedAt = Date.now();
+        cvGoTo(cvIdx + (dx < 0 ? 1 : -1), true);
+      }
+    });
+    document.addEventListener('pointercancel', function () { cvDown = null; });
 
     document.addEventListener('input', function (e) {
       var t = e.target;
@@ -1420,6 +1604,13 @@
   function init() {
     state = loadState();
     lastDay = todayYmd();
+    try {
+      var cvMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      cvReduced = !!cvMq.matches;
+      var cvMqOn = function () { cvReduced = !!cvMq.matches; restartCvTimer(); };
+      if (cvMq.addEventListener) cvMq.addEventListener('change', cvMqOn);
+      else if (cvMq.addListener) cvMq.addListener(cvMqOn);
+    } catch (e) { cvReduced = false; }
     draft = { name: '', photo: '', expiry: addDays(todayYmd(), 7), cycle: 0 };
     var savedTheme = 'light';
     try { savedTheme = localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch (e) {}
