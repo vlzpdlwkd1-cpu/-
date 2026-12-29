@@ -7646,3 +7646,206 @@ html[data-theme="dark"] #page-memo .memo-rich.drag-on { background-color: #1A263
 html[data-theme="dark"] .rpc .rpc-chip.on { background: #2F6FD6 !important; color: #FFFFFF !important; }
 
 /* ══════ v2.5.0 끝 ══════ */
+
+/* ══════════════════════════════════════════════════════════════════════════
+   v2.5.1 (v25100) — 다크 슬림바 아래 패널(퀵뷰 · [repair] 예상수리비) 배경 복구
+   · 실기 사진(12-29): 네이티브 슬림바(HudBarForm) 아래 Edge 패널
+     body.hud-on.hud-native.hud-panel 이 v2.5.0 자동 레이어의 #17263B 바탕과
+     border:0 (#1E2530) 버튼에 덮여, 부품 행 · 15~35% 칩 · [함께 교체] ·
+     하단 버튼(안내 복사 · 제보 · 02 탭에서 열기) · Esc 로 닫기 가 바탕에 묻혀 투명하게 보임.
+   · 다크 02 예상수리비 시안과 같은 토큰으로 복구:
+     바탕 #0E1117 · 헤더 #10151C + 아래 경계 #242C37
+     카드(행) #161B22 + 1px #2B3340 · 버튼·칩 #1E2530 + 1px #303949
+     선택 행 #1A2637 / 선택 칩 #16273F + #4C9AFF 테두리
+     Primary 1개 #2F6FD6([안내 복사]) · 본문 #E6EDF3 · 보조 #9BA6B2 · 포인트 #8FC0FF
+   · v2.5.0 토큰·스위치·01 폭 고정은 그대로 두고 이 레이어만 맨 끝에 추가합니다. */
+
+/* ── 패널 바탕 — 웹 HUD 아래 패널(#hudDrop) · 네이티브 슬림바 아래 Edge 패널 공통 ── */
+html[data-theme="dark"] body.hud-on .huddrop {
+  background: #0E1117 !important;
+  background-image: none !important;
+  border: 1px solid #2B3340 !important;
+  border-top: 0 !important;
+  color: #E6EDF3 !important;
+  box-shadow: 0 16px 30px -18px rgba(0, 0, 0, .72) !important;
+}
+html[data-theme="dark"] body.hud-on.hud-open .huddrop {
+  background: #0E1117 !important;
+  background-image: none !important;
+  border-color: #2B3340 !important;
+  box-shadow: 0 16px 30px -18px rgba(0, 0, 0, .72) !important;
+}
+html[data-theme="dark"] body.hud-on.hud-native.hud-panel .huddrop,
+html[data-theme="dark"] body.hud-on.hud-native.hud-panel.hud-open .huddrop {
+  background: #0E1117 !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* ── 헤더 줄 — 상단바 #10151C + 아래 경계 #242C37 ── */
+html[data-theme="dark"] .huddrop .hd-head {
+  background: #10151C !important;
+  border-bottom: 1px solid #242C37 !important;
+}
+html[data-theme="dark"] .huddrop .hd-name { color: #E6EDF3 !important; }
+html[data-theme="dark"] .huddrop .hd-name b { color: #8FC0FF !important; }
+html[data-theme="dark"] .huddrop .hd-name .hd-sub { color: #9BA6B2 !important; }
+html[data-theme="dark"] .huddrop .hd-flagfree {
+  background: #1E2530 !important;
+  border: 1px solid #303949 !important;
+  color: #C9D4DF !important;
+}
+html[data-theme="dark"] .huddrop .hd-flagfree:hover { background: #263041 !important; }
+html[data-theme="dark"] .huddrop .hd-x { background: transparent !important; color: #8794A3 !important; }
+html[data-theme="dark"] .huddrop .hd-x:hover { color: #F08A7A !important; background: rgba(156, 62, 54, .16) !important; }
+
+/* ── 섹션 제목 ── */
+html[data-theme="dark"] .huddrop .hd-h { color: #9BA6B2 !important; }
+html[data-theme="dark"] .huddrop .hd-h .hd-hsub { color: #8794A3 !important; }
+
+/* ── 부품 행 — 카드 #161B22 + 1px #2B3340 · 고르면 #1A2637 + #4C9AFF 테두리 ── */
+html[data-theme="dark"] .huddrop .hd-row {
+  background: #161B22 !important;
+  background-image: none !important;
+  border: 1px solid #2B3340 !important;
+  color: #E6EDF3 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .32) !important;
+}
+html[data-theme="dark"] .huddrop .hd-row:hover { background: #1E2530 !important; border-color: #303949 !important; }
+html[data-theme="dark"] .huddrop .hd-row.on {
+  background: #1A2637 !important;
+  border-color: #4C9AFF !important;
+  color: #E6EDF3 !important;
+  box-shadow: inset 0 0 0 1px #4C9AFF !important;
+}
+html[data-theme="dark"] .huddrop .hd-row .hd-lb { color: #E6EDF3 !important; }
+html[data-theme="dark"] .huddrop .hd-row b { color: #8FC0FF !important; }
+html[data-theme="dark"] .huddrop .hd-row .hd-tag { background: #263041 !important; color: #C9D4DF !important; }
+html[data-theme="dark"] .huddrop .hd-row.on .hd-tag { background: #213656 !important; color: #8FC0FF !important; }
+
+/* ── 용량 칩 · 삼케플 % 칩 · 함께 교체 칩 — #1E2530 + 1px #303949 / 고르면 #16273F + #4C9AFF ── */
+html[data-theme="dark"] .huddrop .hd-cap,
+html[data-theme="dark"] .huddrop .hd-cp {
+  background: #1E2530 !important;
+  background-image: none !important;
+  border: 1px solid #303949 !important;
+  color: #C9D4DF !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .huddrop .hd-cap:hover,
+html[data-theme="dark"] .huddrop .hd-cp:hover { background: #263041 !important; border-color: #3A4657 !important; }
+html[data-theme="dark"] .huddrop .hd-cap.on,
+html[data-theme="dark"] .huddrop .hd-cp.on {
+  background: #16273F !important;
+  background-image: none !important;
+  border-color: #4C9AFF !important;
+  color: #8FC0FF !important;
+  box-shadow: inset 0 0 0 1px #4C9AFF !important;
+}
+html[data-theme="dark"] .huddrop .hd-cuts { color: #9BA6B2 !important; }
+html[data-theme="dark"] .huddrop .hd-cuts-lb { color: #9BA6B2 !important; }
+html[data-theme="dark"] .huddrop .hd-cut {
+  background: #1E2530 !important;
+  border: 1px solid #303949 !important;
+  color: #C9D4DF !important;
+}
+html[data-theme="dark"] .huddrop .hd-cut b { color: #8FC0FF !important; }
+
+/* ── 합산 요약 상자 ── */
+html[data-theme="dark"] .huddrop .hd-sum {
+  background: #17263B !important;
+  background-image: none !important;
+  border: 1px solid #2C4668 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .huddrop .hd-sum-h { color: #9BA6B2 !important; }
+html[data-theme="dark"] .huddrop .hd-sum-b { background: #2F6FD6 !important; color: #FFFFFF !important; }
+html[data-theme="dark"] .huddrop .hd-sum-n { color: #E6EDF3 !important; }
+html[data-theme="dark"] .huddrop .hd-sum-r { color: #9BA6B2 !important; }
+html[data-theme="dark"] .huddrop .hd-sum-r i { color: #8794A3 !important; }
+html[data-theme="dark"] .huddrop .hd-sum-r b { color: #E6EDF3 !important; }
+html[data-theme="dark"] .huddrop .hd-sum-cut b { color: #8FC0FF !important; }
+html[data-theme="dark"] .huddrop .hd-sum-tot { border-top: 1px dashed #2C4668 !important; color: #E6EDF3 !important; }
+html[data-theme="dark"] .huddrop .hd-sum-tot b { color: #8FC0FF !important; }
+
+/* ── 삼케플 결과(자기부담금 · 할인 적용가) ── */
+html[data-theme="dark"] .huddrop .hd-out { color: #9BA6B2 !important; }
+html[data-theme="dark"] .huddrop .hd-obox { background: #17263B !important; border: 1px solid #2C4668 !important; }
+html[data-theme="dark"] .huddrop .hd-ok { color: #9BA6B2 !important; }
+html[data-theme="dark"] .huddrop .hd-out b { color: #E6EDF3 !important; }
+html[data-theme="dark"] .huddrop .hd-out .hd-note { color: #F08A7A !important; }
+
+/* ── 하단 동작 줄 — 안내 복사(솔리드 Primary 1개 #2F6FD6) · 제보 · 02 탭에서 열기 · Esc 로 닫기 ── */
+html[data-theme="dark"] .huddrop:not(.hd-pane) .hd-foot {
+  border-top: 1px solid #242C37 !important;
+  padding-top: 5px !important;
+}
+html[data-theme="dark"] .huddrop .hd-b {
+  background: #1E2530 !important;
+  background-image: none !important;
+  border: 1px solid #303949 !important;
+  color: #D7E0EA !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .huddrop .hd-b:hover { background: #263041 !important; border-color: #3A4657 !important; }
+html[data-theme="dark"] .huddrop .hd-b.hd-main,
+html[data-theme="dark"] .huddrop .hd-b.hd-main:hover {
+  background: #2F6FD6 !important;
+  background-image: none !important;
+  border: 1px solid #4A85E4 !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 0 0 0 1px #4A85E4 !important;
+}
+html[data-theme="dark"] .huddrop .hd-b.hd-flagb { background: #17263B !important; border: 1px solid #2C4668 !important; color: #8FC0FF !important; }
+html[data-theme="dark"] .huddrop .hd-b.hd-flagb:hover { background: #1E3147 !important; }
+html[data-theme="dark"] .huddrop .hd-b.hd-danger { background: #2D1A1C !important; border-color: #5A2C2E !important; color: #F08A7A !important; box-shadow: none !important; }
+html[data-theme="dark"] .huddrop .hd-more { color: #9BA6B2 !important; background: transparent !important; }
+html[data-theme="dark"] .huddrop .hd-more:hover { color: #8FC0FF !important; }
+
+/* ── 입력칸 · 결과 목록(퀵뷰 기종 검색 · 통합검색) ── */
+html[data-theme="dark"] .huddrop .hd-q-in {
+  background: #1E2530 !important;
+  border: 1px solid #303949 !important;
+  color: #E6EDF3 !important;
+}
+html[data-theme="dark"] .huddrop .hd-q-in:focus { border-color: #4C9AFF !important; background: #161B22 !important; box-shadow: 0 0 0 2px rgba(76, 154, 255, .22) !important; }
+html[data-theme="dark"] .huddrop .hd-q-in::placeholder { color: #8794A3 !important; }
+html[data-theme="dark"] .huddrop .hd-q-b {
+  background: #1E2530 !important;
+  border: 1px solid #303949 !important;
+  color: #8FC0FF !important;
+}
+html[data-theme="dark"] .huddrop .hd-q-b:hover { background: #263041 !important; }
+html[data-theme="dark"] .huddrop .hd-list { border-color: #2B3340 !important; }
+html[data-theme="dark"] .huddrop .hd-li {
+  background: #161B22 !important;
+  border: 1px solid #2B3340 !important;
+  color: #E6EDF3 !important;
+}
+html[data-theme="dark"] .huddrop .hd-li:hover { background: #1E2530 !important; border-color: #303949 !important; }
+html[data-theme="dark"] .huddrop .hd-li.on { background: #1A2637 !important; border-color: #4C9AFF !important; }
+html[data-theme="dark"] .huddrop .hd-li b { color: #8FC0FF !important; }
+html[data-theme="dark"] .huddrop .hd-li .hd-li-t { color: #C9D4DF !important; }
+html[data-theme="dark"] .huddrop .hd-li .hd-li-s { color: #8794A3 !important; }
+
+/* ── 인라인 계산기 '=' 키 — 흰 글씨 대비 확보(Primary #2F6FD6 · #8FC0FF 위 흰 글씨 2.85 → 4.8) ── */
+html[data-theme="dark"] .huddrop .hd-ck.eq {
+  background: #2F6FD6 !important;
+  background-image: none !important;
+  border-color: #4A85E4 !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 0 0 0 1px #4A85E4 !important;
+}
+
+/* ── 기타 글자 ── */
+html[data-theme="dark"] .huddrop .hd-sel .hd-sel-t { color: #E6EDF3 !important; }
+html[data-theme="dark"] .huddrop .hd-sel .hd-sel-s { color: #8794A3 !important; }
+html[data-theme="dark"] .huddrop .hd-empty { color: #8794A3 !important; }
+html[data-theme="dark"] .huddrop .hd-tip { color: #8794A3 !important; }
+html[data-theme="dark"] .huddrop .hd-usim { color: #E6EDF3 !important; }
+html[data-theme="dark"] .huddrop .hd-usim .ar { color: #8794A3 !important; }
+html[data-theme="dark"] .huddrop .hd-usim b { color: #8FC0FF !important; }
+
+/* ══════ v2.5.1 끝 ══════ */
