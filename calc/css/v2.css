@@ -7849,3 +7849,43 @@ html[data-theme="dark"] .huddrop .hd-usim .ar { color: #8794A3 !important; }
 html[data-theme="dark"] .huddrop .hd-usim b { color: #8FC0FF !important; }
 
 /* ══════ v2.5.1 끝 ══════ */
+
+/* ══════════════════════════════════════════════════════════════════════
+   v2.5.2 (v25200) — 02 예상수리비(퀵뷰) 하단 정리 · 7자리 금액 한 줄 마감
+   · 실기 사진(12-29): 퀵뷰 하단의 [수리모드] · [유심 안내] 바로가기는 굳이 필요 없다 →
+     그 두 버튼을 index.html 에서 빼고, 남은 [제보하기] 하나만 한 줄 전체 폭(아이콘+글씨 가로)으로 정돈.
+   · 좁은 미니창에서 '메인보드 256GB  1,133,000 / 원' 처럼 원 단위만 다음 줄로 떨어지던 문제 →
+     금액(.qv-card b)을 한 줄 고정(white-space:nowrap)하고, 좁은 폭에서는 7자리 숫자 폭에 맞춰
+     글자 크기를 clamp 로 살짝 줄여 [1,133,000원] 이 항상 한 줄에 들어가게 함.
+   · 04 유용한 정보 · 09 유심 각인 탭 기능과 v2.5.1 다크 패널 토큰은 그대로입니다. */
+
+/* ── 하단 바로가기: [제보하기] 1개 — 한 줄 전체 폭 · 아이콘 + 글씨 가로 ── */
+.qv-acts {
+  grid-template-columns: 1fr !important;
+}
+.qv-acts .qv-act {
+  flex-direction: row !important;
+  gap: 5px !important;
+  height: 40px !important;
+  padding: 0 12px !important;
+}
+.qv-acts .qv-act b {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: -.01em !important;
+  line-height: 1 !important;
+  white-space: nowrap;
+}
+
+/* ── 카드 금액: '원' 단위만 다음 줄로 떨어지지 않게 한 줄 고정 + 좁은 폭 7자리 숫자 폭 맞춤 ──
+   · 360px: 8.5vw − 8px = 22.6 → 상한 22px · 340px: 20.9px · 320px: 19.2px · 280px: 15.8px
+   · 데스크톱 모달(시트 520px)은 지금처럼 22px 그대로 */
+.qv-card b {
+  white-space: nowrap !important;
+  font-size: clamp(13px, calc(8.5vw - 8px), 22px) !important;
+}
+.qv-card b i {
+  white-space: nowrap !important;
+}
+
+/* ══════ v2.5.2 끝 ══════ */

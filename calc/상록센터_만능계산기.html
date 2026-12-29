@@ -16696,6 +16696,46 @@ html[data-theme="dark"] .huddrop .hd-usim .ar { color: #8794A3 !important; }
 html[data-theme="dark"] .huddrop .hd-usim b { color: #8FC0FF !important; }
 
 /* ══════ v2.5.1 끝 ══════ */
+
+/* ══════════════════════════════════════════════════════════════════════
+   v2.5.2 (v25200) — 02 예상수리비(퀵뷰) 하단 정리 · 7자리 금액 한 줄 마감
+   · 실기 사진(12-29): 퀵뷰 하단의 [수리모드] · [유심 안내] 바로가기는 굳이 필요 없다 →
+     그 두 버튼을 index.html 에서 빼고, 남은 [제보하기] 하나만 한 줄 전체 폭(아이콘+글씨 가로)으로 정돈.
+   · 좁은 미니창에서 '메인보드 256GB  1,133,000 / 원' 처럼 원 단위만 다음 줄로 떨어지던 문제 →
+     금액(.qv-card b)을 한 줄 고정(white-space:nowrap)하고, 좁은 폭에서는 7자리 숫자 폭에 맞춰
+     글자 크기를 clamp 로 살짝 줄여 [1,133,000원] 이 항상 한 줄에 들어가게 함.
+   · 04 유용한 정보 · 09 유심 각인 탭 기능과 v2.5.1 다크 패널 토큰은 그대로입니다. */
+
+/* ── 하단 바로가기: [제보하기] 1개 — 한 줄 전체 폭 · 아이콘 + 글씨 가로 ── */
+.qv-acts {
+  grid-template-columns: 1fr !important;
+}
+.qv-acts .qv-act {
+  flex-direction: row !important;
+  gap: 5px !important;
+  height: 40px !important;
+  padding: 0 12px !important;
+}
+.qv-acts .qv-act b {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: -.01em !important;
+  line-height: 1 !important;
+  white-space: nowrap;
+}
+
+/* ── 카드 금액: '원' 단위만 다음 줄로 떨어지지 않게 한 줄 고정 + 좁은 폭 7자리 숫자 폭 맞춤 ──
+   · 360px: 8.5vw − 8px = 22.6 → 상한 22px · 340px: 20.9px · 320px: 19.2px · 280px: 15.8px
+   · 데스크톱 모달(시트 520px)은 지금처럼 22px 그대로 */
+.qv-card b {
+  white-space: nowrap !important;
+  font-size: clamp(13px, calc(8.5vw - 8px), 22px) !important;
+}
+.qv-card b i {
+  white-space: nowrap !important;
+}
+
+/* ══════ v2.5.2 끝 ══════ */
 </style>
 
 
@@ -20415,7 +20455,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v25100';
+  var VER = 'v25200';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -24587,9 +24627,8 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         <!-- v22112 — 02 예상수리비 [🧾 원불 출력]과 같은 창 · 같은 여는 고리(data-wb-open → js/wonbul.js)를 그대로 씁니다 -->
         <button class="qv-pr qv-wb" type="button" id="qvWb" data-wb-open aria-haspopup="dialog" aria-controls="wbModal" title="원자재불량 육안검사 확인서를 적어 80mm 감열지로 인쇄합니다"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg> 원불 출력</button>
       </div>
+      <!-- v2.5.2 — 하단 바로가기에서 [수리모드] · [유심 안내] 2개를 뺐습니다(04 유용한 정보 · 09 유심 각인 탭 기능은 그대로). [제보하기] 한 줄만 남깁니다 -->
       <div class="qv-acts">
-        <button class="qv-act" type="button" data-qv="secunlock"><svg class="ic" aria-hidden="true"><use href="#i-tool"/></svg><b>수리모드</b></button>
-        <button class="qv-act" type="button" data-qv="usim"><svg class="ic" aria-hidden="true"><use href="#i-wifi"/></svg><b>유심 안내</b></button>
         <button class="qv-act pri" type="button" data-qv="report"><svg class="ic" aria-hidden="true"><use href="#i-megaphone"/></svg><b>제보하기</b></button>
       </div>
     </div>
@@ -24717,7 +24756,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v25100</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v25200</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -24940,7 +24979,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v25100';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v25200';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -24951,7 +24990,9 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.5.1 · 이번 버전에 담긴 것 ──
+  /* ── v2.5.2 · 이번 버전에 담긴 것 ──
+     v2.5.2(v25200) — 02 예상수리비(퀵뷰) 하단 바로가기 [수리모드] · [유심 안내] 2개 제거([제보하기] 한 줄 전체 폭으로 정돈) ·
+     좁은 미니창 7자리 금액 [1,133,000원] 한 줄 마감(white-space:nowrap + clamp 글자 크기) · 04 유용한 정보 · 09 유심 각인 탭 기능은 그대로.
      v2.5.1(v25100) — 다크 슬림바 아래 패널(퀵뷰 · [repair] 예상수리비) 배경 복구(부품 행 카드 #161B22 + 1px #2B3340 ·
      버튼·칩 #1E2530 + 1px #303949 · 선택 #1A2637/#16273F + #4C9AFF · Primary 1개 #2F6FD6 · 헤더 #10151C · 하단 줄 구분선) ·
      v2.5.0(v25000) — 매트 다크 모드(⋯ 더보기 맨 첫 줄 '다크 모드' ON/OFF 스위치 · 기본 라이트 · localStorage st_theme ·
@@ -24968,6 +25009,8 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
      홈 4개 카드 가독성(제목 16px 700 · 본문 13~13.5px · 보조 #4E5968) · 내비 13px (#3F4956 · 활성 #111827 + #2563EB) ·
      런처 v141 (/parcs no-result 긴급 수정 — 검증된 동기 Invoke-ParcsProxy 로 롤백) */
   var NEW_IN = [
+    '<b>예상수리비 하단 정리</b> — 02 예상수리비 퀵뷰 맨 아래의 [수리모드] · [유심 안내] 바로가기 버튼 2개를 뺐습니다. 04 유용한 정보와 09 유심 각인 탭의 기능은 그대로 있습니다. 남은 [제보하기]는 아이콘과 글씨를 한 줄로 놓은 전체 폭 버튼 하나로 정돈했습니다',
+    '<b>7자리 금액 한 줄 마감</b> — 좁은 미니창에서 ‘메인보드 256GB 1,133,000’ 뒤로 [원] 글자만 다음 줄로 떨어지던 문제를 고쳤습니다. 금액은 줄바꿈 없이 한 줄에 붙고, 창 폭에 맞춰 글자 크기가 조금씩 줄어 7자리 숫자까지 항상 한 줄에 들어갑니다',
     '<b>다크 퀵뷰 · 예상수리비 패널 배경 복구</b> — 다크 모드에서 슬림바 아래 패널(퀵뷰 · 02 예상수리비 빠른 조회)의 부품 행 · 15~35% 칩 · [함께 교체] · 하단 버튼(안내 복사 · 제보 · 02 탭에서 열기)이 바탕에 묻혀 투명하게 보이던 문제를 고쳤습니다. 이제 02 예상수리비 다크 시안과 같은 톤(바탕 #0E1117 · 헤더 #10151C · 부품 행 카드 #161B22 + 1px #2B3340 · 버튼·칩 #1E2530 + 1px #303949 · 고른 행 #1A2637 + #4C9AFF 테두리 · 솔리드 버튼은 안내 복사 1개 #2F6FD6)으로 또렷하게 보입니다. 아래 하단 줄에는 구분선을 넣었습니다',
     '<b>다크 모드 (⋯ 더보기 &gt; 다크 모드)</b> — 머리 오른쪽 ⋯ 더보기 메뉴 맨 첫 줄에 달 아이콘과 ON/OFF 스위치를 넣었습니다. 켜면 화면 전체가 눈부심 없는 매트 다크(바탕 #0E1117 · 상단바 #10151C · 카드 #161B22 + 1px #2B3340 · 본문 #E6EDF3 · 보조 #9BA6B2 · 포인트 1색 #4C9AFF · Primary 버튼 #2F6FD6 · 선택한 행 #1A2637)로 바뀝니다. 기본값은 꺼짐(라이트)이고 켠 기기에만 저장되어(이 기기 전용) 앱을 다시 열어도 그대로이며, 본문이 그려지기 전에 먼저 복원해 깜빡임이 없습니다',
     '<b>전 탭 다크 커버</b> — 홈 · 00 메모장 · 01 계산기·타이머 · 02 예상수리비 · 03 발송 스케줄 · 04 유용한 정보(하위 탭 19개 · 응대 멘트) · 05 QR 안내 · 06 주차할인 · 07 개인 MBO · 08 업무교육자료 · 09 유심 각인 · 퀵뷰 · 슬림바 · ⋯ 메뉴와 모달까지 같은 다크 토큰으로 맞췄습니다. 라이트 모드(기본값) 화면은 이전과 같습니다',
@@ -24980,7 +25023,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     '<b>상단 00~09 내비</b> — 글자 13px(좁은 창은 자동 크기), 비활성 #3F4956 · 활성 #111827 700 + #2563EB 언더라인으로 올려 잘 보이게 했습니다',
     '<b>런처 v141 긴급 수정</b> — v140에서 주차 콘솔(/parcs) 호출을 백그라운드 runspace로 옮기며 주차 로그인이 &lsquo;no-result&rsquo;로 실패하던 문제를, 검증된 동기 Invoke-ParcsProxy 경로로 되돌려 고쳤습니다. 주차 로그인 · 1시간/2시간 등록이 정상 동작합니다',
     '<b>이어지는 기능</b> — v2.4.0(v24000) UI v3 플래그십(차분한 편집 지면 · 머리 슬림화 · 크롬 이모지 0 · 02 46px 합계 · 04 응대 멘트 400/15px/1.65/#333D4B · 00 메모장 머리글 gap 8px · KIT −2,000원 표기 일관), v2.2.117(v22117) 06 주차할인 한 줄 상태(입차 N분 경과 · 2시간 등록됨/미등록) · 원클릭 등록 · 로그인 → · 위젯 오안내 수정, v2.2.116(v22116) 02 머리 정리, v2.2.115(v22115) 총 무료 시간 요약, v2.2.114(v22114) 02 단가 변경 알약 배지(▲+3,000 · ▼-7,000 · 7일이 지나면 자동 소멸), v2.2.113(v22113) 홈 연말 문구(마지막 주 #D92D20 · 연말), v2.2.112(v22112) 퀵 뷰 원불 출력, v2.2.111(v22111) SM-G998N 배터리 82,000원, v2.2.110(v22110) 100원 절사는 그대로입니다',
-    '<b>웹 v2.5.1(v25100) · 런처 v141 · 서버 v18</b> — 단가표 128종(변동 89건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
+    '<b>웹 v2.5.2(v25200) · 런처 v141 · 서버 v18</b> — 단가표 128종(변동 89건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
   ];
 
   (function fillNew(){
@@ -41238,7 +41281,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v25100';
+  var PING_VER = 'v25200';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -43821,7 +43864,7 @@ window.VisitPing = (function(){
        ① 기종 검색 (검색창에 치면 바로 아래에 모델이 뜹니다)
        ② v203 — 검색창 아래 A안: 모델명/모델코드 + 용량 + 삼케플 컴팩트 카드 → 그 아래 사내 Wi-Fi QR 2장(5G·2.4G) 좌우
        ③ 핵심 수리비 카드 — 액정(반납/미반납) · 배터리 · 후면 · 메인보드 · 동시 교체 차감
-       ④ 엄지 영역 원탭 — 수리모드(05) · 유심 안내(05) · 제보하기
+       ④ 엄지 영역 원탭 — 제보하기 (v2.5.2 — 수리모드 · 유심 안내 바로가기는 뺐습니다. 04 유용한 정보 · 09 유심 각인 탭은 그대로)
    · v204 — 카드 다중 선택 · 자동 합계 바 (승규 님 요청 "두개 누르면 총합이 얼마인지")
      · 카드를 누르면 그 카드가 선택/해제됩니다(선택 표시 ✓). 복사는 합계 바의 [복사]에서만 합니다.
      · 1개만 골라도 하단 버튼 바로 위에 합계 바가 떠서 금액을 확인·복사할 수 있습니다.
@@ -44504,23 +44547,6 @@ window.VisitPing = (function(){
     var b = e.target.closest('[data-qv]');
     if(!b) return;
     var act = b.getAttribute('data-qv');
-    function goInfo(sub){
-      var t = document.querySelector('.tab[data-tab="info"]');
-      if(t){ try{ t.click(); }catch(err){} }
-      if(window.__infoJump){ try{ window.__infoJump(sub); }catch(err){} }
-    }
-    if(act === 'secunlock'){
-      closePanel(false);
-      goInfo('secunlock');
-      toast('05 유용한 정보 · 수리모드 안내');
-      return;
-    }
-    if(act === 'usim'){
-      closePanel(false);
-      goInfo('usim');
-      toast('05 유용한 정보 · 유심 인식불가 안내');
-      return;
-    }
     if(act === 'report'){
       /* v224 — 단가표가 아직(또는 오류로) 준비되지 않아 제보 창을 열 수 없으면
          패널을 닫지 않고 안내만 띄웁니다(누르면 아무 일도 없던 자리). */
