@@ -1,4 +1,15 @@
 /* 똑똑수첩 — 오프라인 캐시 */
+/* 2026-12-29 — v2.5.3(v25300) · 런처 v142: 라이트 모드 현장 퀵 뷰(#qvPanel) 또렷하게 · 네이티브 슬림바 다크 모드 · 패널 타이틀바/2중 표시 수정.
+   · 승규 님 12-29 실기 사진("여기 뭔가 다 연하지않냐?"): 라이트 현장 퀵 뷰가 창 뒤 eZone 글씨가 비칠 만큼 옅고 칩·카드·검색창이
+     테두리 없이 맨 글씨로 떠 보였습니다 → css/v2.css 맨 끝 v2.5.3 레이어(html:not([data-theme="dark"]) #qvPanel 스코프):
+     시트 #ECEFF4 불투명 · 닫기/검색창/용량 칩/삼케플 칩/QR 카드/부품 카드 #FFFFFF + 1px #CBD5E1 · 선택 #E8F3FF + 1.5px #3182F6 + #1D4ED8 ·
+     보조 라벨 #475569~#334155 · 스크림 blur 제거. 다크 모드·다른 화면은 그대로.
+   · js/hud.js postHudSync() 에 theme(data-theme 'dark'/'light') 추가 · js/theme.js apply() 끝에서 __hudBar.postHudSync() 호출 →
+     런처 v142 가 /win/hud-sync 의 theme 을 읽어 네이티브 슬림바(HudBarForm)를 다크 토큰(#10151C · #242C37 · #161B22+#2C4668 ·
+     #1E2530+#303949 · #1A2637+#4C9AFF · #E6EDF3 · #9BA6B2)으로 다시 칠하고 hud-theme.txt 에 기억합니다.
+   · 런처 v142: Show-HudPanel 이 프레임 재계산(SWP_FRAMECHANGED) 뒤 Set-HudPanelRgn 재적용 + 80ms 틱 재적용(타이틀바 노출 수정 · 로그 '영역 적용/미적용!'),
+     이미 열려 있고 불투명·사각형 같으면 종류만 갱신(검색 Enter [find]→[repair] 2중 표시 제거). /parcs·Invoke-ParcsProxy·parking.js 0건 수정.
+   · v2.5.2 7자리 금액 한 줄 · v2.5.1 다크 패널 · v2.5.0 매트 다크 모드 · 라이트 화면 · 단가표 128종 · 서버 v18 유지 */
 /* 2026-12-29 — v2.5.2(v25200) · 런처 v141 · 서버 v18 유지: 02 예상수리비(퀵뷰) 하단 정리 · 7자리 금액 한 줄 마감.
    · 실기 사진(12-29): 퀵뷰 하단의 [수리모드] · [유심 안내] 바로가기 2개를 index.html 에서 뺐습니다(04 유용한 정보 · 09 유심 각인 탭 기능은 그대로).
      남은 [제보하기]는 아이콘+글씨 가로 한 줄 전체 폭 버튼으로 정돈 · js/quickview.js 의 쓰지 않는 바로가기 분기 정리.
@@ -337,7 +348,7 @@
      용량 칩이 공간이 부족하면 다음 줄로 내려가게 했습니다(넓을 때는 오른쪽 끝에 그대로).
    · .qva-l1 b 의 overflow-wrap:anywhere 를 break-word 로 바꿔 글자가 1~2자씩 잘리지 않게 했습니다.
    · 화면·기능·금액은 v2.2.28 그대로입니다 */
-const CACHE = 'sangrok-calc-v25200';
+const CACHE = 'sangrok-calc-v25300';
 /* v133 — 화면 코드를 역할별 모듈로 나눴습니다. 아래 CORE 가 하나라도 빠지면
    오프라인에서 그 화면만 비어 보입니다. index.html 의 <link>/<script> 순서와 같습니다. */
 const CORE = [

@@ -9,8 +9,8 @@ rem    1) copy the embedded script into %TEMP% (local file copy only)
 rem    2) start it with Windows PowerShell, hidden
 rem    3) if it writes no log line, show why here and pause
 rem  A new version replaces this file by itself.
-rem  TT_LAUNCHER_VER=141
-rem  TT_COMPAT_VER=141
+rem  TT_LAUNCHER_VER=142
+rem  TT_COMPAT_VER=142
 rem ============================================================
 setlocal
 set "TT_SELF=%~f0"
@@ -18,7 +18,7 @@ set "TT_DIR=%~dp0."
 set "TT_ARG=%*"
 set "TT_PS1=%TEMP%\sangrok-calc-mini.ps1"
 set "TT_LOG=%TEMP%\sangrok-calc-mini.log"
-set "TT_VER=141"
+set "TT_VER=142"
 set "TT_PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
 if not exist "%TT_PS%" set "TT_PS=powershell.exe"
 if exist "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" del "%LOCALAPPDATA%\SangrokCalcMini\update-failed.txt" >nul 2>nul
@@ -798,7 +798,7 @@ trap {
 #       (약 86~100 CSS px) 줄어듭니다(676 → 약 580px · 바가 최소 폭 상태였으면 바로 따라 줄어듦).
 #       바가 더 넓을 때는 폭을 그대로 두고 남은 자리가 전부 검색창으로 갑니다. 다시 ON 이면 예전처럼 표시·최소 폭 회복.
 #    ③ 타이머 자체(웹 타이머·누적·완료)는 그대로 굴러가고 칩만 숨깁니다(다시 켜면 남은 시간 그대로 보임).
-$script:LauncherVer = 141
+$script:LauncherVer = 142
 $script:LauncherVerUrl = 'https://vlzpdlwkd1-cpu.github.io/-/calc/launcher-version.json'
 
 # ── v109 — 진단 모드 (--preflight) ─────────────────────────────────────
@@ -1292,6 +1292,7 @@ public class F2HostForm : Form {
   $script:hudPanelRgnOn = $false    # v131 — 아래 패널 창 영역(Edge 타이틀바 절단 SetWindowRgn)이 걸려 있는지
   $script:hudPanelTopCrop = 0       # v131 — 창 위에서 잘라낸 Edge 타이틀바 두께(물리 px)
   $script:hudPanelSizeSig = ''      # v131 — 마지막으로 창 영역을 건 보이는 본문 크기(px x px)
+  $script:hudPanelRgnWarnSig = ''   # v142 — 창 영역 보류 경고를 같은 실측값으로 반복하지 않게
   $script:hudPanelShownAt = [DateTime]::MinValue
   $script:hudPanelRefreshTimer = $null   # v131 — 80ms 뒤 InvalidateRect + UpdateWindow 1회
   $script:hudQvPending = $false     # v131 — ⚡퀵뷰 미니창 전환: 새로 부팅한 웹이 /win/state 로 1회 소비
@@ -1302,6 +1303,8 @@ public class F2HostForm : Form {
   $script:hudTimerTotal = 0         # 총 초(최대 10800)
   $script:hudTimerShow = $true      # v139 — ⏳ 초미니 타이머 칩 표시(웹 설정 CFG.timer · 기본 켜짐 · hud-timer.txt)
   $script:hudTimerShowLoaded = $false   # v139 — hud-timer.txt 를 한 번만 읽습니다
+  $script:hudTheme = 'light'        # v142 — 🌙 네이티브 슬림바 다크 모드(웹 data-theme · hud-theme.txt)
+  $script:hudThemeLoaded = $false   # v142 — hud-theme.txt 를 한 번만 읽습니다
   $script:bridgeRetryLeft = 0
   $script:bridgeSpin = 0
   $script:lastBridgeErr = ''
@@ -1632,6 +1635,8 @@ public class F2HostForm : Form {
   $script:HudBtnsFile    = Join-Path $script:StateDir 'hud-btns.json'
   # v139 — ⏳ 초미니 타이머 ON/OFF(웹 설정창 토글) 기억 파일 — '1' 표시 · '0' 숨김
   $script:HudTimerFile   = Join-Path $script:StateDir 'hud-timer.txt'
+  # v142 — 🌙 네이티브 슬림바 다크 모드 기억 파일 — 'dark' / 'light'
+  $script:HudThemeFile   = Join-Path $script:StateDir 'hud-theme.txt'
   $script:winPos     = $null   # @{ X=..; Y=..; W=..; H=..; Mode='full'|'mini' } — 시작할 때 읽습니다
   $script:winPosSig  = ''      # 방금 저장한 사각형 — 같은 값을 0.8초마다 다시 쓰지 않게
   $script:topMostWindow = $false   # '앱 창 항상 위' 기본값 — 켜면 Edge 앱 창을 HWND_TOPMOST 로 고정
@@ -3503,6 +3508,59 @@ if (-not $ok) {
     } catch { }
   }
 
+  # ══════════ v142 · 🌙 네이티브 슬림바 다크 모드 동기화 (웹 theme.js → hud-theme.txt) ══════════
+  #  · 웹 hud.js postHudSync() 가 /win/hud-sync 에 theme('dark'|'light') 을 실어 보냅니다(document.documentElement data-theme).
+  #  · 지금 모드는 $script:hudTheme (기본 'light'). hud-theme.txt 에 dark/light 로 기억해 다음 실행에도 유지합니다.
+  function Ensure-HudThemeLoaded {
+    if ($script:hudThemeLoaded) { return }
+    $script:hudThemeLoaded = $true
+    try {
+      $fp = [string]$script:HudThemeFile
+      if (-not [string]::IsNullOrEmpty($fp) -and (Test-Path -LiteralPath $fp -PathType Leaf)) {
+        $txt = ([IO.File]::ReadAllText($fp)).Trim().ToLower()
+        if ($txt -eq 'dark' -or $txt -eq '1' -or $txt -eq 'on' -or $txt -eq 'true') { $script:hudTheme = 'dark' }
+        elseif ($txt -eq 'light' -or $txt -eq '0' -or $txt -eq 'off' -or $txt -eq 'false') { $script:hudTheme = 'light' }
+      }
+    } catch { }
+  }
+
+  function Save-HudTheme {
+    try {
+      Ensure-StateDir
+      $v = 'light'
+      if ($script:hudTheme -eq 'dark') { $v = 'dark' }
+      [IO.File]::WriteAllText($script:HudThemeFile, ($v + "`r`n"))
+    } catch { }
+  }
+
+  # 웹의 theme('dark'|'light' · 1/0 · true/false) 을 반영합니다 — 바뀌었으면 기억하고 네이티브 슬림바 색을 다시 칠합니다.
+  function Set-HudTheme {
+    param($v)
+    Ensure-HudThemeLoaded
+    $s = ([string]$v).Trim().ToLower()
+    $nv = ''
+    if ($s -eq 'dark' -or $s -eq '1' -or $s -eq 'on' -or $s -eq 'true') { $nv = 'dark' }
+    elseif ($s -eq 'light' -or $s -eq '0' -or $s -eq 'off' -or $s -eq 'false') { $nv = 'light' }
+    if ([string]::IsNullOrEmpty($nv)) { return $false }
+    if ([string]$script:hudTheme -eq $nv) { return $false }
+    $script:hudTheme = $nv
+    Save-HudTheme
+    try {
+      if ($script:hudTheme -eq 'dark') {
+        if ($null -ne $script:hudBar) { $script:hudBar.BackColor = [System.Drawing.Color]::FromArgb(0x10, 0x15, 0x1C) }
+        if ($null -ne $script:hudBarTb) { $script:hudBarTb.BackColor = [System.Drawing.Color]::FromArgb(0x16, 0x1B, 0x22); $script:hudBarTb.ForeColor = [System.Drawing.Color]::FromArgb(0xE6, 0xED, 0xF3) }
+        if ($null -ne $script:hudBarPh) { $script:hudBarPh.BackColor = [System.Drawing.Color]::FromArgb(0x16, 0x1B, 0x22); $script:hudBarPh.ForeColor = [System.Drawing.Color]::FromArgb(0x9B, 0xA6, 0xB2) }
+      } else {
+        if ($null -ne $script:hudBar) { $script:hudBar.BackColor = [System.Drawing.Color]::FromArgb(0xE3, 0xF0, 0xFF) }
+        if ($null -ne $script:hudBarTb) { $script:hudBarTb.BackColor = [System.Drawing.Color]::White; $script:hudBarTb.ForeColor = [System.Drawing.Color]::FromArgb(0x1E, 0x29, 0x3B) }
+        if ($null -ne $script:hudBarPh) { $script:hudBarPh.BackColor = [System.Drawing.Color]::White; $script:hudBarPh.ForeColor = [System.Drawing.Color]::FromArgb(0x8A, 0x9B, 0xB8) }
+      }
+    } catch { }
+    try { if ($null -ne $script:hudBar) { $script:hudBar.Invalidate() } } catch { }
+    Write-Log ('네이티브 슬림바 다크 모드: ' + $(if ($nv -eq 'dark') { 'ON — #10151C 바탕 · #E6EDF3 글씨' } else { 'OFF — 파스텔 블루 바탕' }))
+    return $true
+  }
+
   function Get-HudBarLayout {
     param([int]$W = 0, [int]$H = 0, [double]$sc = 0)
     try { Ensure-HudTimerShowLoaded } catch { }
@@ -3747,29 +3805,69 @@ if (-not $ok) {
     if ($sc -lt 0.75 -or $sc -gt 3.0) { $sc = 1.0 }
     $lay = Get-HudBarLayout -W $w -H $h -sc $sc
     $script:hudBarLayout = $lay
-    try { $g.Clear([System.Drawing.Color]::FromArgb(0xE3, 0xF0, 0xFF)) } catch { }
-    # 바탕 그라데이션(#E3F0FF → #D2E6FF) + 1px 파스텔 테두리(#93B8E8)
-    $bgPath = $null; $bg = $null; $pn = $null
-    try {
-      $bgPath = New-RoundPath 0.5 0.5 ($w - 1.0) ($h - 1.0) ([Math]::Max(2.0, 5.0 * $sc))
-      $bg = New-Object System.Drawing.Drawing2D.LinearGradientBrush -ArgumentList (New-Object System.Drawing.Rectangle(0, 0, $w, $h)), ([System.Drawing.Color]::FromArgb(0xE3, 0xF0, 0xFF)), ([System.Drawing.Color]::FromArgb(0xD2, 0xE6, 0xFF)), ([single]90)
-      $g.FillPath($bg, $bgPath)
-      $pn = New-Object System.Drawing.Pen -ArgumentList ([System.Drawing.Color]::FromArgb(0x93, 0xB8, 0xE8)), ([single]1.0)
-      $g.DrawPath($pn, $bgPath)
-    } catch { } finally {
-      foreach ($o in @($bgPath, $bg, $pn)) { if ($null -ne $o) { try { $o.Dispose() } catch { } } }
-    }
+    # v142 — 다크 모드 토큰(웹 theme.js → hud-theme.txt): 바탕 #10151C · 테두리 #242C37 · 검색칸 #161B22+#2C4668
+    #        단추 #1E2530+#303949 · 활성 #1A2637+#4C9AFF · 글씨 #E6EDF3 · 보조 #9BA6B2. 라이트는 기존 파스텔 100% 그대로.
+    $dark = ($script:hudTheme -eq 'dark')
+    $bgC1 = [System.Drawing.Color]::FromArgb(0xE3, 0xF0, 0xFF)
+    $bgC2 = [System.Drawing.Color]::FromArgb(0xD2, 0xE6, 0xFF)
+    $bgPen = [System.Drawing.Color]::FromArgb(0x93, 0xB8, 0xE8)
+    $searchFill = [System.Drawing.Color]::White
+    $searchLine = [System.Drawing.Color]::FromArgb(0x8F, 0xBC, 0xF6)
+    $magCol = [System.Drawing.Color]::FromArgb(0x6E, 0x7E, 0x96)
+    $dotCol = [System.Drawing.Color]::FromArgb(150, 0x1E, 0x56, 0xC4)
+    $gripCol = [System.Drawing.Color]::FromArgb(140, 0x7F, 0xA3, 0xD8)
+    $symCol = [System.Drawing.Color]::FromArgb(0x3A, 0x5C, 0x99)
+    $onPri = [System.Drawing.Color]::White
     $ink = [System.Drawing.Color]::FromArgb(0x12, 0x3E, 0x94)
     $inkDim = [System.Drawing.Color]::FromArgb(0x24, 0x45, 0x7F)
     $lineCol = [System.Drawing.Color]::FromArgb(0xC7, 0xD9, 0xF2)
     $white = [System.Drawing.Color]::White
+    $pinA = [System.Drawing.Color]::FromArgb(0x25, 0x63, 0xEB)
+    $pinB = [System.Drawing.Color]::FromArgb(0x1D, 0x4E, 0xD8)
+    $pinN = [System.Drawing.Color]::FromArgb(0x1E, 0x40, 0xAF)
+    $rstA = [System.Drawing.Color]::FromArgb(0x3D, 0x7B, 0xE0)
+    $rstB = [System.Drawing.Color]::FromArgb(0x1D, 0x4F, 0xB6)
+    $rstN = [System.Drawing.Color]::FromArgb(0x2D, 0x62, 0xC4)
+    if ($dark) {
+      $bgC1 = [System.Drawing.Color]::FromArgb(0x10, 0x15, 0x1C)
+      $bgC2 = [System.Drawing.Color]::FromArgb(0x10, 0x15, 0x1C)
+      $bgPen = [System.Drawing.Color]::FromArgb(0x24, 0x2C, 0x37)
+      $searchFill = [System.Drawing.Color]::FromArgb(0x16, 0x1B, 0x22)
+      $searchLine = [System.Drawing.Color]::FromArgb(0x2C, 0x46, 0x68)
+      $magCol = [System.Drawing.Color]::FromArgb(0x9B, 0xA6, 0xB2)
+      $dotCol = [System.Drawing.Color]::FromArgb(150, 0x9B, 0xA6, 0xB2)
+      $gripCol = [System.Drawing.Color]::FromArgb(140, 0x9B, 0xA6, 0xB2)
+      $symCol = [System.Drawing.Color]::FromArgb(0x9B, 0xA6, 0xB2)
+      $ink = [System.Drawing.Color]::FromArgb(0xE6, 0xED, 0xF3)
+      $inkDim = [System.Drawing.Color]::FromArgb(0x9B, 0xA6, 0xB2)
+      $lineCol = [System.Drawing.Color]::FromArgb(0x30, 0x39, 0x49)
+      $white = [System.Drawing.Color]::FromArgb(0x1E, 0x25, 0x30)
+      $pinA = [System.Drawing.Color]::FromArgb(0x2F, 0x6F, 0xD6)
+      $pinB = [System.Drawing.Color]::FromArgb(0x24, 0x59, 0xB8)
+      $pinN = [System.Drawing.Color]::FromArgb(0x4A, 0x85, 0xE4)
+      $rstA = [System.Drawing.Color]::FromArgb(0x2F, 0x6F, 0xD6)
+      $rstB = [System.Drawing.Color]::FromArgb(0x24, 0x59, 0xB8)
+      $rstN = [System.Drawing.Color]::FromArgb(0x4A, 0x85, 0xE4)
+    }
+    try { $g.Clear($bgC1) } catch { }
+    # 바탕 그라데이션(라이트 #E3F0FF → #D2E6FF · 다크 #10151C) + 1px 테두리(라이트 #93B8E8 · 다크 #242C37)
+    $bgPath = $null; $bg = $null; $pn = $null
+    try {
+      $bgPath = New-RoundPath 0.5 0.5 ($w - 1.0) ($h - 1.0) ([Math]::Max(2.0, 5.0 * $sc))
+      $bg = New-Object System.Drawing.Drawing2D.LinearGradientBrush -ArgumentList (New-Object System.Drawing.Rectangle(0, 0, $w, $h)), $bgC1, $bgC2, ([single]90)
+      $g.FillPath($bg, $bgPath)
+      $pn = New-Object System.Drawing.Pen -ArgumentList $bgPen, ([single]1.0)
+      $g.DrawPath($pn, $bgPath)
+    } catch { } finally {
+      foreach ($o in @($bgPath, $bg, $pn)) { if ($null -ne $o) { try { $o.Dispose() } catch { } } }
+    }
     # ① ⋮⋮ 드래그 손잡이 — 점 6개(2열 × 3줄)
     try {
       $hr = $lay.handle
       $dot = [Math]::Max(1.5, 2.0 * $sc)
       $cx0 = [double]$hr.X + ([double]$hr.W / 2.0) - $dot - (0.7 * $sc)
       $cy0 = [double]$hr.Y + ([double]$hr.H / 2.0) - (1.5 * $dot) - (1.0 * $sc)
-      $dotBrush = New-Object System.Drawing.SolidBrush -ArgumentList ([System.Drawing.Color]::FromArgb(150, 0x1E, 0x56, 0xC4))
+      $dotBrush = New-Object System.Drawing.SolidBrush -ArgumentList $dotCol
       try {
         for ($col = 0; $col -lt 2; $col++) {
           for ($row = 0; $row -lt 3; $row++) {
@@ -3783,9 +3881,9 @@ if (-not $ok) {
     # ② 📒 로고
     Draw-HudTx $g "📒" $lay.logo "Segoe UI Emoji" (9.6 * $sc) $false $ink 'center'
     # ③ 검색 상자(흰 바탕 · 파란 테두리) + 🔎 — 글자는 TextBox 가 그립니다
-    Draw-HudBox $g $lay.search $white ([System.Drawing.Color]::FromArgb(0x8F, 0xBC, 0xF6)) (5.0 * $sc)
+    Draw-HudBox $g $lay.search $searchFill $searchLine (5.0 * $sc)
     $mag = @{ X = ([int]$lay.search.X + [int][Math]::Round(2.5 * $sc)); Y = [int]$lay.search.Y; W = [int][Math]::Round(14.0 * $sc); H = [int]$lay.search.H }
-    Draw-HudTx $g "🔎" $mag "Segoe UI Emoji" (7.6 * $sc) $false ([System.Drawing.Color]::FromArgb(0x6E, 0x7E, 0x96)) 'center'
+    Draw-HudTx $g "🔎" $mag "Segoe UI Emoji" (7.6 * $sc) $false $magCol 'center'
     # ④ 타이머 칩 [⏳10m / mm:ss] [20m] — v139 · 웹 설정 '⏳ 초미니 타이머' OFF 면 그리지 않습니다.
     if ($script:hudTimerShow -and $null -ne $lay.tm1 -and $null -ne $lay.tm2) {
     $tst = [string]$script:hudTimerState
@@ -3794,21 +3892,40 @@ if (-not $ok) {
     $tFill = [System.Drawing.Color]::FromArgb(0xFF, 0xFF, 0xFF)
     $tLine = $lineCol
     $tInk = $inkDim
+    if ($dark) { $tFill = $white }
     if ($tst -eq 'run') {
       $tTxt = '⏳' + (Format-HudMmSs $tLeft)
-      $tFill = [System.Drawing.Color]::FromArgb(0xEE, 0xF4, 0xFF)
-      $tLine = [System.Drawing.Color]::FromArgb(0x7F, 0xB0, 0xF0)
-      $tInk = [System.Drawing.Color]::FromArgb(0x1E, 0x56, 0xC4)
+      if ($dark) {
+        $tFill = [System.Drawing.Color]::FromArgb(0x1A, 0x26, 0x37)
+        $tLine = [System.Drawing.Color]::FromArgb(0x4C, 0x9A, 0xFF)
+        $tInk = [System.Drawing.Color]::FromArgb(0x8F, 0xC0, 0xFF)
+      } else {
+        $tFill = [System.Drawing.Color]::FromArgb(0xEE, 0xF4, 0xFF)
+        $tLine = [System.Drawing.Color]::FromArgb(0x7F, 0xB0, 0xF0)
+        $tInk = [System.Drawing.Color]::FromArgb(0x1E, 0x56, 0xC4)
+      }
     } elseif ($tst -eq 'pause') {
       $tTxt = '⏸' + (Format-HudMmSs $tLeft)
-      $tFill = [System.Drawing.Color]::FromArgb(0xFF, 0xF8, 0xE6)
-      $tLine = [System.Drawing.Color]::FromArgb(0xD9, 0xBC, 0x70)
-      $tInk = [System.Drawing.Color]::FromArgb(0x8A, 0x6A, 0x12)
+      if ($dark) {
+        $tFill = [System.Drawing.Color]::FromArgb(0x2A, 0x24, 0x15)
+        $tLine = [System.Drawing.Color]::FromArgb(0xB9, 0x9A, 0x50)
+        $tInk = [System.Drawing.Color]::FromArgb(0xF0, 0xD2, 0x7E)
+      } else {
+        $tFill = [System.Drawing.Color]::FromArgb(0xFF, 0xF8, 0xE6)
+        $tLine = [System.Drawing.Color]::FromArgb(0xD9, 0xBC, 0x70)
+        $tInk = [System.Drawing.Color]::FromArgb(0x8A, 0x6A, 0x12)
+      }
     } elseif ($tst -eq 'done') {
       $tTxt = '🔔00:00'
-      $tFill = [System.Drawing.Color]::FromArgb(0xFF, 0xF1, 0xDC)
-      $tLine = [System.Drawing.Color]::FromArgb(0xDE, 0x9A, 0x55)
-      $tInk = [System.Drawing.Color]::FromArgb(0x8A, 0x4A, 0x08)
+      if ($dark) {
+        $tFill = [System.Drawing.Color]::FromArgb(0x2E, 0x20, 0x13)
+        $tLine = [System.Drawing.Color]::FromArgb(0xC9, 0x80, 0x3F)
+        $tInk = [System.Drawing.Color]::FromArgb(0xFF, 0xC4, 0x8A)
+      } else {
+        $tFill = [System.Drawing.Color]::FromArgb(0xFF, 0xF1, 0xDC)
+        $tLine = [System.Drawing.Color]::FromArgb(0xDE, 0x9A, 0x55)
+        $tInk = [System.Drawing.Color]::FromArgb(0x8A, 0x4A, 0x08)
+      }
     }
     Draw-HudBox $g $lay.tm1 $tFill $tLine (4.5 * $sc)
     Draw-HudTx $g $tTxt $lay.tm1 "Segoe UI Emoji" (8.0 * $sc) $true $tInk 'center'
@@ -3825,9 +3942,15 @@ if (-not $ok) {
       $bLine = $lineCol
       $bInk = $ink
       if ($active) {
-        $bFill = [System.Drawing.Color]::FromArgb(0xEA, 0xF3, 0xFF)
-        $bLine = [System.Drawing.Color]::FromArgb(0x3D, 0x7B, 0xE0)
-        $bInk = [System.Drawing.Color]::FromArgb(0x12, 0x3E, 0x94)
+        if ($dark) {
+          $bFill = [System.Drawing.Color]::FromArgb(0x1A, 0x26, 0x37)
+          $bLine = [System.Drawing.Color]::FromArgb(0x4C, 0x9A, 0xFF)
+          $bInk = [System.Drawing.Color]::FromArgb(0x8F, 0xC0, 0xFF)
+        } else {
+          $bFill = [System.Drawing.Color]::FromArgb(0xEA, 0xF3, 0xFF)
+          $bLine = [System.Drawing.Color]::FromArgb(0x3D, 0x7B, 0xE0)
+          $bInk = [System.Drawing.Color]::FromArgb(0x12, 0x3E, 0x94)
+        }
       }
       Draw-HudBox $g $br $bFill $bLine (4.5 * $sc)
       # v130 — 실측폭(EmW · TxW)으로 그려 글자가 1px 도 안 잘리게 합니다
@@ -3853,13 +3976,13 @@ if (-not $ok) {
       #        OFF 는 기본 흰 바탕(#FFFFFF) + 파란 아이콘 그대로.
       try {
         $pp = New-RoundPath ([double]$lay.pin.X + 0.5) ([double]$lay.pin.Y + 0.5) ([double]$lay.pin.W - 1.0) ([double]$lay.pin.H - 1.0) (4.5 * $sc)
-        $pb = New-Object System.Drawing.Drawing2D.LinearGradientBrush -ArgumentList (New-Object System.Drawing.Rectangle([int]$lay.pin.X, [int]$lay.pin.Y, [int]$lay.pin.W, [int]$lay.pin.H)), ([System.Drawing.Color]::FromArgb(0x25, 0x63, 0xEB)), ([System.Drawing.Color]::FromArgb(0x1D, 0x4E, 0xD8)), ([single]90)
+        $pb = New-Object System.Drawing.Drawing2D.LinearGradientBrush -ArgumentList (New-Object System.Drawing.Rectangle([int]$lay.pin.X, [int]$lay.pin.Y, [int]$lay.pin.W, [int]$lay.pin.H)), $pinA, $pinB, ([single]90)
         try { $g.FillPath($pb, $pp) } finally { try { $pb.Dispose() } catch { } }
-        $ppn = New-Object System.Drawing.Pen -ArgumentList ([System.Drawing.Color]::FromArgb(0x1E, 0x40, 0xAF)), ([single]1.0)
+        $ppn = New-Object System.Drawing.Pen -ArgumentList $pinN, ([single]1.0)
         try { $g.DrawPath($ppn, $pp) } finally { try { $ppn.Dispose() } catch { } }
         try { $pp.Dispose() } catch { }
       } catch { }
-      Draw-HudTx $g "📌" $lay.pin "Segoe UI Emoji" (7.8 * $sc) $false $white 'center'
+      Draw-HudTx $g "📌" $lay.pin "Segoe UI Emoji" (7.8 * $sc) $false $onPri 'center'
     } else {
       Draw-HudBox $g $lay.pin $pinFill $pinLine (4.5 * $sc)
       Draw-HudTx $g "📌" $lay.pin "Segoe UI Emoji" (7.8 * $sc) $false $ink 'center'
@@ -3868,24 +3991,24 @@ if (-not $ok) {
     Draw-HudTx $g "⚙" $lay.gear "Segoe UI Symbol" (8.2 * $sc) $false $inkDim 'center'
     try {
       $rp = New-RoundPath ([double]$lay.restore.X + 0.5) ([double]$lay.restore.Y + 0.5) ([double]$lay.restore.W - 1.0) ([double]$lay.restore.H - 1.0) (4.5 * $sc)
-      $rb = New-Object System.Drawing.Drawing2D.LinearGradientBrush -ArgumentList (New-Object System.Drawing.Rectangle([int]$lay.restore.X, [int]$lay.restore.Y, [int]$lay.restore.W, [int]$lay.restore.H)), ([System.Drawing.Color]::FromArgb(0x3D, 0x7B, 0xE0)), ([System.Drawing.Color]::FromArgb(0x1D, 0x4F, 0xB6)), ([single]90)
+      $rb = New-Object System.Drawing.Drawing2D.LinearGradientBrush -ArgumentList (New-Object System.Drawing.Rectangle([int]$lay.restore.X, [int]$lay.restore.Y, [int]$lay.restore.W, [int]$lay.restore.H)), $rstA, $rstB, ([single]90)
       try { $g.FillPath($rb, $rp) } finally { try { $rb.Dispose() } catch { } }
-      $rpn = New-Object System.Drawing.Pen -ArgumentList ([System.Drawing.Color]::FromArgb(0x2D, 0x62, 0xC4)), ([single]1.0)
+      $rpn = New-Object System.Drawing.Pen -ArgumentList $rstN, ([single]1.0)
       try { $g.DrawPath($rpn, $rp) } finally { try { $rpn.Dispose() } catch { } }
       try { $rp.Dispose() } catch { }
     } catch { }
-    Draw-HudTx $g "↗" $lay.restore "Segoe UI Symbol" (8.8 * $sc) $true $white 'center'
+    Draw-HudTx $g "↗" $lay.restore "Segoe UI Symbol" (8.8 * $sc) $true $onPri 'center'
     Draw-HudBox $g $lay.min $white $lineCol (4.5 * $sc)
-    Draw-HudTx $g "—" $lay.min "Malgun Gothic" (8.0 * $sc) $true ([System.Drawing.Color]::FromArgb(0x3A, 0x5C, 0x99)) 'center'
+    Draw-HudTx $g "—" $lay.min "Malgun Gothic" (8.0 * $sc) $true $symCol 'center'
     Draw-HudBox $g $lay.hide $white $lineCol (4.5 * $sc)
-    Draw-HudTx $g "✕" $lay.hide "Segoe UI Symbol" (7.6 * $sc) $true ([System.Drawing.Color]::FromArgb(0x3A, 0x5C, 0x99)) 'center'
+    Draw-HudTx $g "✕" $lay.hide "Segoe UI Symbol" (7.6 * $sc) $true $symCol 'center'
     # ⑦ 우측 끝 6px 폭 조절 손잡이 — 작은 점 6개
     try {
       $gr = $lay.grip
       $gd = [Math]::Max(1.4, 1.8 * $sc)
       $gx0 = [double]$gr.X + ([double]$gr.W / 2.0) - $gd
       $gy0 = [double]$gr.Y + ([double]$gr.H / 2.0) - (1.5 * $gd) - (1.0 * $sc)
-      $gb = New-Object System.Drawing.SolidBrush -ArgumentList ([System.Drawing.Color]::FromArgb(140, 0x7F, 0xA3, 0xD8))
+      $gb = New-Object System.Drawing.SolidBrush -ArgumentList $gripCol
       try {
         for ($gc = 0; $gc -lt 2; $gc++) {
           for ($gRow = 0; $gRow -lt 3; $gRow++) {
@@ -4302,6 +4425,8 @@ if (-not $ok) {
   function Ensure-HudBarForm {
     param([double]$sc = 0)
     if ($null -ne $script:hudBar) { return $script:hudBar }
+    # v142 — hud-theme.txt 에 기억해 둔 네이티브 슬림바 테마를 먼저 읽습니다(기본 라이트)
+    try { Ensure-HudThemeLoaded } catch { }
     if ($sc -lt 0.75 -or $sc -gt 3.0) { $sc = [double]$script:ui }
     if ($sc -lt 0.75 -or $sc -gt 3.0) { $sc = 1.0 }
     $script:hudBarSc = [double]$sc
@@ -4315,7 +4440,9 @@ if (-not $ok) {
     $f.MaximizeBox = $false
     $f.ControlBox = $false
     $f.TopMost = [bool]$script:hudTopMost
-    $f.BackColor = [System.Drawing.Color]::FromArgb(0xE3, 0xF0, 0xFF)
+    # v142 — 다크 모드(#10151C) · 라이트(#E3F0FF)
+    if ($script:hudTheme -eq 'dark') { $f.BackColor = [System.Drawing.Color]::FromArgb(0x10, 0x15, 0x1C) }
+    else { $f.BackColor = [System.Drawing.Color]::FromArgb(0xE3, 0xF0, 0xFF) }
     $f.Font = New-Object System.Drawing.Font('Malgun Gothic', ([single](8.6 * $sc)))
     try {
       $pi = $f.GetType().GetProperty('DoubleBuffered', [System.Reflection.BindingFlags]'NonPublic,Instance')
@@ -4324,8 +4451,14 @@ if (-not $ok) {
 
     $tb = New-Object System.Windows.Forms.TextBox
     $tb.BorderStyle = [System.Windows.Forms.BorderStyle]::None
-    $tb.BackColor = [System.Drawing.Color]::White
-    $tb.ForeColor = [System.Drawing.Color]::FromArgb(0x1E, 0x29, 0x3B)
+    # v142 — 검색칸 다크 토큰(#161B22 바탕 · #E6EDF3 글씨) / 라이트 그대로(흰 바탕 · #1E293B)
+    if ($script:hudTheme -eq 'dark') {
+      $tb.BackColor = [System.Drawing.Color]::FromArgb(0x16, 0x1B, 0x22)
+      $tb.ForeColor = [System.Drawing.Color]::FromArgb(0xE6, 0xED, 0xF3)
+    } else {
+      $tb.BackColor = [System.Drawing.Color]::White
+      $tb.ForeColor = [System.Drawing.Color]::FromArgb(0x1E, 0x29, 0x3B)
+    }
     $tb.Multiline = $true
     $tb.WordWrap = $false
     $tb.AcceptsReturn = $false
@@ -4338,8 +4471,14 @@ if (-not $ok) {
 
     $ph = New-Object System.Windows.Forms.Label
     $ph.Text = '모델명·유심·검색'
-    $ph.BackColor = [System.Drawing.Color]::White
-    $ph.ForeColor = [System.Drawing.Color]::FromArgb(0x8A, 0x9B, 0xB8)
+    # v142 — placeholder 다크(#161B22 · #9BA6B2) / 라이트 그대로(흰 바탕 · #8A9BB8)
+    if ($script:hudTheme -eq 'dark') {
+      $ph.BackColor = [System.Drawing.Color]::FromArgb(0x16, 0x1B, 0x22)
+      $ph.ForeColor = [System.Drawing.Color]::FromArgb(0x9B, 0xA6, 0xB2)
+    } else {
+      $ph.BackColor = [System.Drawing.Color]::White
+      $ph.ForeColor = [System.Drawing.Color]::FromArgb(0x8A, 0x9B, 0xB8)
+    }
     $ph.AutoSize = $false
     $ph.TextAlign = [System.Drawing.ContentAlignment]::MiddleLeft
     $ph.Cursor = [System.Windows.Forms.Cursors]::IBeam
@@ -4521,7 +4660,7 @@ if (-not $ok) {
     $script:hudBarTick.Interval = 250
     $script:hudBarTick.Add_Tick({ try { Invoke-HudBarTick } catch { } })
     $script:hudBarTick.Start()
-    Write-Log ('네이티브 슬림바(HudBarForm) 준비 완료 — FormBorderStyle=None · 파스텔 블루 ' + [string]$script:hudBarBw + '×24px (v130 실측폭 단추)')
+    Write-Log ('네이티브 슬림바(HudBarForm) 준비 완료 — FormBorderStyle=None · ' + $(if ($script:hudTheme -eq 'dark') { '다크 #10151C' } else { '파스텔 블루' }) + ' ' + [string]$script:hudBarBw + '×24px (v130 실측폭 단추)')
     return $f
   }
 
@@ -4634,7 +4773,15 @@ if (-not $ok) {
       $fm = Get-HudPanelFrameMetrics
       $cw = [int]$fm.VW
       $vh = [int]$fm.VH
-      if ($cw -lt 80 -or $vh -lt 16) { return $false }
+      # v142 — 실측이 너무 작으면(프레임 측정 실패) 침묵하지 않고 같은 값으로는 한 번만 경고를 남깁니다.
+      if ($cw -lt 80 -or $vh -lt 16) {
+        $sigW = [string]$cw + 'x' + [string]$vh
+        if ([string]$script:hudPanelRgnWarnSig -ne $sigW) {
+          $script:hudPanelRgnWarnSig = $sigW
+          Write-Log ('아래 패널: 창 영역 보류 — 본문 실측 ' + $sigW + ' (80x16 미만 · 프레임 측정 실패?)')
+        }
+        return $false
+      }
       # 보이는 영역 = 클라이언트(웹 패널 본문)만. 위 = Edge 타이틀바 끝($fm.T)부터, 좌우하 = 얇은 테두리 안쪽 1px.
       $rL = [int]$fm.L
       $rT = [int]$fm.T
@@ -4652,6 +4799,7 @@ if (-not $ok) {
         return $false
       }
       $script:hudPanelRgnOn = $true
+      $script:hudPanelRgnWarnSig = ''
       $script:hudPanelTopCrop = [int]$fm.T
       if ($null -ne $script:hudPanelRect) {
         try { $script:hudPanelSizeSig = [string][int]$script:hudPanelRect.VW + 'x' + [string][int]$script:hudPanelRect.VH } catch { }
@@ -4680,6 +4828,8 @@ if (-not $ok) {
               if ($script:hWnd -eq [IntPtr]::Zero -or -not [W32]::IsWindow($script:hWnd)) { return }
               # v137 — 12-21 영상: 04 유용한 정보 패널이 반투명하게 보임 — 레이어 알파가 255 가 아니면 불투명으로 복원
               try { $alNow = Get-HudEdgeAlpha; if ($alNow -ge 0 -and $alNow -ne 255) { [void](Show-HudEdgeOpaque -Why ('아래 패널 재그리기 — 레이어 알파 ' + [string]$alNow + ' → 255 복원')) } } catch { }
+              # v142 — Win11/Chromium 프레임 재계산으로 창 영역이 풀려도 80ms 뒤 즉시 다시 겁니다(타이틀바 노출 복구).
+              try { [void](Set-HudPanelRgn -on $true -redraw $true -quiet $true) } catch { }
               try { [void][W32]::InvalidateRect($script:hWnd, [IntPtr]::Zero, $true) } catch { }
               try { [void][W32]::UpdateWindow($script:hWnd) } catch { }
               try { [void][W32]::RedrawWindow($script:hWnd, [IntPtr]::Zero, [IntPtr]::Zero, ($RDW_INVALIDATE -bor $RDW_UPDATENOW -bor $RDW_ALLCHILDREN)) } catch { }
@@ -4995,6 +5145,30 @@ if (-not $ok) {
     try {
       if ($script:hudRgnOn) { [void](Set-CalcWindowRgn -on $false -redraw $true -quiet $true) }
     } catch { }
+    # v142 — 슬림바 검색 Enter: 런처가 먼저 [find] 로 패널을 열고 웹이 곧바로 [repair] 를 요청하면
+    #        전체 표시 시퀀스(SetWindowPos · ShowWindow · RedrawWindow · 80ms 재그리기)가 두 번 돌았습니다.
+    #        이미 열려 있고 · 불투명(Alpha=255) · 목표 사각형이 지금과 같으면 표시 시퀀스를 건너뛰고
+    #        종류만 바꿉니다. 높이가 다른 kind(tab 520 등)는 사각형이 달라 기존 경로로 갑니다.
+    $fastOpen = $false
+    if (-not $launchedNow) {
+      if ($script:hudPanelOpen -and ($null -ne $script:hudPanelRect) -and ((Get-HudEdgeAlpha) -eq 255)) { $fastOpen = $true }
+    }
+    if ($fastOpen) {
+      try {
+        $script:hudPanelKind = [string]$Kind
+        $prFast = Get-HudPanelRect
+        $sameRect = $false
+        if ([int]$prFast.X -eq [int]$script:hudPanelRect.VX) {
+          if ([int]$prFast.Y -eq [int]$script:hudPanelRect.VY -and [int]$prFast.W -eq [int]$script:hudPanelRect.VW -and [int]$prFast.H -eq [int]$script:hudPanelRect.VH) { $sameRect = $true }
+        }
+        if ($sameRect) {
+          $script:hudPanelShownAt = Get-Date
+          try { $script:hudBar.Invalidate() } catch { }
+          Write-Log ('슬림바 아래 패널 종류 갱신: [' + [string]$Kind + '] — 이미 표시 중 · 불투명 · 사각형 같음 · 전체 표시 생략')
+          return $true
+        }
+      } catch { }
+    }
     $script:hudPanelOpen = $true
     $script:hudPanelKind = [string]$Kind
     $script:calcHidden = $false
@@ -5023,6 +5197,11 @@ if (-not $ok) {
       try { [void][W32]::DwmFlush() } catch { }
       $script:hudTopApplied = [bool]$script:hudTopMost
     } catch { Write-Log ('슬림바 아래 패널 표시 실패(무시): ' + $_.Exception.Message) }
+    # v142 — SWP_FRAMECHANGED(프레임 재계산) 뒤에 창 영역을 한 번 더 겁니다 — Win11/Chromium 이 프레임을
+    #        다시 그리며 영역을 풀어도 이 시점에 다시 잠급니다. 결과는 아래 로그의 '영역 적용/미적용!' 으로 확인합니다.
+    $rgnFinal = $false
+    try { $rgnFinal = [bool](Set-HudPanelRgn -on $true -redraw $true -quiet $true) } catch { $rgnFinal = $false }
+    if (-not $rgnFinal) { $script:hudPanelRgnOn = $false }
     try { Start-HudPanelRepaint } catch { }
     $script:hudPanelShownAt = Get-Date
     try { [void](Start-HudF2Hotkey) } catch { }
@@ -5032,6 +5211,7 @@ if (-not $ok) {
       Write-Log ('슬림바 아래 패널 표시: [' + [string]$Kind + '] 창 ' + [int]$prLog.X + ',' + [int]$prLog.Y +
         ' ' + [int]$prLog.W + 'x' + [int]$prLog.H + ' / 보이는 본문 ' + [int]$prLog.VX + ',' + [int]$prLog.VY +
         ' ' + [int]$prLog.VW + 'x' + [int]$prLog.VH + ' · 타이틀바 절단 ' + [int]$script:hudPanelTopCrop + 'px' +
+        ' · 영역 ' + $(if ($script:hudPanelRgnOn) { '적용' } else { '미적용!' }) +
         $(if ($launchedNow) { ' (Edge 새 창)' } else { '' }))
     }
     return $true
@@ -5428,6 +5608,7 @@ if (-not $ok) {
           ',"panelKind":"' + (ConvertTo-HudJsonText ([string]$script:hudPanelKind)) + '"' +
           ',"topmost":' + $(if ($script:hudTopMost) { 'true' } else { 'false' }) +
           ',"timerShow":' + $(if ($script:hudTimerShow) { 'true' } else { 'false' }) +
+          ',"hudTheme":"' + [string]$script:hudTheme + '"' +
           ',"barBw":' + [int]$script:hudBarBw +
           ',"timer":{"state":"' + $tState + '","left":' + [long]$tLeft + ',"total":' + $tTot + '}' +
           ',"acts":[' + ($acts -join ',') + ']}'
@@ -5473,6 +5654,11 @@ if (-not $ok) {
           try { [void](Set-HudTimerShow $obj.timerOn) } catch { }
           $ok = $true
         }
+        # v142 — 🌙 웹 다크 모드(data-theme) → 네이티브 슬림바 HudBarForm 색 동기화(hud-theme.txt)
+        if ($null -ne $obj.theme) {
+          try { [void](Set-HudTheme $obj.theme) } catch { }
+          $ok = $true
+        }
         # v134 — 설정(CFG.btns)의 커스텀 메뉴 배열 { id, em, tx } → 네이티브 슬림바에 그대로 반영 + 캐시
         if ($null -ne $obj.btns) {
           $list = ConvertTo-HudBtnList $obj.btns
@@ -5512,6 +5698,7 @@ if (-not $ok) {
     } catch { }
     Send-BridgeResponse $stream 200 ('{"ok":' + $(if ($ok) { 'true' } else { 'false' }) +
       ',"timerState":"' + [string]$script:hudTimerState + '","timerShow":' + $(if ($script:hudTimerShow) { 'true' } else { 'false' }) +
+      ',"theme":"' + [string]$script:hudTheme + '"' +
       ',"btns":' + [int]$btnN +
       ',"barBw":' + [int]$script:hudBarBw + ',"ver":' + $script:LauncherVer + '}')
   }
