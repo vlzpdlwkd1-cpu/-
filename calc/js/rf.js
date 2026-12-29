@@ -1,0 +1,769 @@
+/* ══════════════ 10 송수신 · 송수화 판별기 (v2.6.0 · v26000) ══════════════
+   · 1 수치 판별 : STEP 1 위치 검색 & 메모(Leaflet + Stadia Alidade Smooth → 실패 시 OSM 타일 폴백)
+       · 검색은 [검색] 버튼(또는 입력칸 Enter)을 누를 때만 OSM Nominatim 1회 호출(1초에 1번 제한)
+       · [내 위치] 는 브라우저 위치 권한 · 거부/실패 시 안내 문구
+       · 디버그 스크린 값(*#0011# (전화 앱) 또는 사내 진단툴 '송수화묵음 진단') → STEP 2 참고 판정(확답 금지)
+       · [+ 이 위치·수치 기록] → localStorage 'st_rf_logs_v1' · 동일 PCI·Band 이전 기록 수 · 목록·삭제 · JSON 백업
+   · 2 증상 가이드 / 3 주파수 · 주의사항 : 정적 안내 카드 · 표
+   · 서버로 보내는 기록 0건(지도 · 주소 검색만 사용자가 누를 때 외부 타일/주소 서버에 요청) · 100% 이 기기 저장 */
+(function(){
+  'use strict';
+  var page = document.getElementById('page-rf');
+  if(!page) return;
+
+  var LOG_KEY = 'st_rf_logs_v1';
+  var NOMI = 'https://nominatim.openstreetmap.org/';
+  var LEAF_CSS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
+  var LEAF_JS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+
+  function $(id){ return document.getElementById(id); }
+  function isDark(){ return document.documentElement.getAttribute('data-theme') === 'dark'; }
+  function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+
+  /* ── 토스트(앱 공용 #toast) ── */
+  var toastEl = document.getElementById('toast');
+  function toast(msg){
+    if(!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(window.__rfToastT);
+    window.__rfToastT = setTimeout(function(){ toastEl.classList.remove('show'); }, 2200);
+  }
+  function copyText(text, doneMsg){
+    function done(){ toast(doneMsg || '복사했습니다'); }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); }catch(e){}
+      document.body.removeChild(ta);
+      done();
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+  }
+
+  /* ── 서브탭 (1 수치 판별 / 2 증상 가이드 / 3 주파수 · 주의사항) ── */
+  var segs = Array.prototype.slice.call(page.querySelectorAll('.rf-seg'));
+  var panes = { judge: $('rfPane-judge'), guide: $('rfPane-guide'), freq: $('rfPane-freq') };
+  var sub = 'judge';
+  function setSub(name){
+    if(!panes[name]) name = 'judge';
+    sub = name;
+    segs.forEach(function(b){
+      var on = b.getAttribute('data-rfsub') === name;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    Object.keys(panes).forEach(function(k){
+      if(!panes[k]) return;
+      panes[k].classList.toggle('on', k === name);
+      if(k === name) panes[k].removeAttribute('hidden'); else panes[k].setAttribute('hidden', '');
+    });
+    page.scrollTop = 0;
+    if(name === 'judge' && map){ setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} }, 60); }
+  }
+  segs.forEach(function(b){ b.addEventListener('click', function(){ setSub(b.getAttribute('data-rfsub')); }); });
+
+  /* ══════════ STEP 1 · 수치 입력 & STEP 2 · 참고 판정 ══════════ */
+  var METRICS = {
+    lte: [
+      { k: 'rsrp', label: 'RSRP', unit: 'dBm', std: '약전계 ≤ -100 dBm', thr: -100, min: -140, max: -40, hit: function(v){ return v <= -100; } },
+      { k: 'rsrq', label: 'RSRQ', unit: 'dB', std: '약전계 ≤ -19 dB', thr: -19, min: -20, max: 0, hit: function(v){ return v <= -19; } },
+      { k: 'sinr', label: 'SINR', unit: 'dB', std: '약전계 ≤ 0 dB', thr: 0, min: -20, max: 30, hit: function(v){ return v <= 0; } },
+      { k: 'bler', label: 'BLER', unit: '%', std: '약전계 ≥ 50 %', thr: 50, min: 0, max: 100, hit: function(v){ return v >= 50; } }
+    ],
+    '3g': [
+      { k: 'rscp', label: 'RSCP', unit: 'dBm', std: '약전계 < -100 dBm', thr: -100, min: -120, max: -40, hit: function(v){ return v < -100; } },
+      { k: 'ecio', label: 'ECIO', unit: 'dB', std: '약전계 < -15 dB', thr: -15, min: -30, max: 0, hit: function(v){ return v < -15; } }
+    ]
+  };
+  var state = { mode: 'lte', carrier: 'SKT', place: '집', geo: null, lastRecId: '' };
+  var fieldsLte = $('rfFieldsLte'), fields3g = $('rfFields3g');
+  var barsEl = $('rfBars'), tilesEl = $('rfTiles');
+  var vTitle = $('rfVTitle'), vSubL = $('rfVSubL'), vSubS = $('rfVSubS');
+  var mentL = $('rfMentL'), mentS = $('rfMentS');
+  var copyBtn = $('rfCopy');
+
+  function readVal(k){
+    var list = page.querySelectorAll('input[data-rfk="' + k + '"]');
+    var raw = list.length ? String(list[0].value || '').trim() : '';
+    if(raw === '') return null;
+    raw = raw.replace(/,/g, '.').replace(/[^0-9.+\-]/g, '');
+    if(raw === '' || raw === '-' || raw === '+' || raw === '.' || raw === '-.') return null;
+    var n = Number(raw);
+    return isFinite(n) ? n : null;
+  }
+  function readAll(){
+    var out = {}, list = METRICS[state.mode], i;
+    for(i = 0; i < list.length; i++) out[list[i].k] = readVal(list[i].k);
+    out.pci = normId(readVal('pci'));
+    out.band = normId(readVal('band'));
+    out.psc = normId(readVal('psc'));
+    out.dlch = normId(readVal('dlch'));
+    return out;
+  }
+  function normId(v){ return (v === null || v === undefined) ? '' : String(v); }
+  function fmtNum(n){ return (Math.round(n * 10) / 10).toString(); }
+
+  function verdictOf(vals){
+    var list = METRICS[state.mode], filled = 0, hits = 0, i, f, v;
+    for(i = 0; i < list.length; i++){
+      f = list[i]; v = vals[f.k];
+      if(v === null || v === undefined) continue;
+      filled++;
+      if(f.hit(v)) hits++;
+    }
+    var key = filled === 0 ? 'idle' : (hits === 0 ? 'ok' : (hits <= 2 ? 'warn' : 'susp'));
+    return { key: key, hits: hits, filled: filled, total: list.length };
+  }
+
+  var MENT = {
+    idle: { l: '수치를 입력하면 고객 안내용 멘트가 여기에 표시됩니다.', s: '수치를 입력하면 멘트가 표시됩니다' },
+    ok:   { l: '현재 위치는 신호 세기가 정상 범위로 보여요. 통화 품질 문제가 이어진다면 설정·요금제·단말도 함께 확인해 보시길 권해드려요.', s: '현재 위치는 신호 세기가 정상 범위로 보여요. 설정·요금제·단말도 함께 확인해 주세요.' },
+    warn: { l: '현재 위치의 신호가 일부 약한 편으로 보여요. 통신사·시간대에 따라 달라질 수 있으니 같은 자리에서 한 번 더 확인해 보시길 권해드려요.', s: '현재 위치는 신호가 일부 약한 편으로 보여요. 통신사·시간대에 따라 다를 수 있으니 한 번 더 확인해 보세요.' },
+    susp: { l: '현재 위치의 신호 세기가 약한 편으로 보여요. 통신사·시간대에 따라 달라질 수 있으니 같은 자리에서 한 번 더 확인해 보시길 권해드려요.', s: '현재 위치는 신호가 약한 편으로 보여요. 통신사·시간대에 따라 다를 수 있으니 한 번 더 확인해 보세요.' }
+  };
+  var cur = { key: 'idle', hits: 0, filled: 0 };
+
+  function renderBars(vals, V){
+    var list = METRICS[state.mode], html = '', i;
+    for(i = 0; i < list.length; i++){
+      var f = list[i], v = vals[f.k], has = (v !== null && v !== undefined);
+      var hit = has && f.hit(v);
+      var pos = has ? clamp((v - f.min) / (f.max - f.min) * 100, 0, 100) : 0;
+      var mk = clamp((f.thr - f.min) / (f.max - f.min) * 100, 0, 100);
+      var vtxt = has ? (fmtNum(v) + (f.unit ? ' ' + f.unit : '')) : '—';
+      var st = has ? (hit ? '기준 충족' : '기준 밖') : '입력 전';
+      var stCls = has ? (hit ? '' : ' miss') : ' none';
+      html += '<div class="rf-brow">'
+        + '<div class="rf-bl"><b>' + f.label + '</b><span>' + f.std + '</span></div>'
+        + '<div class="rf-track"><div class="fill' + (hit ? '' : ' miss') + '" style="width:' + (has ? pos.toFixed(1) : 0) + '%"></div><i style="left:' + mk.toFixed(1) + '%"></i></div>'
+        + '<div class="rf-br"><span class="v num">' + vtxt + '</span><span class="st' + stCls + '">' + st + '</span></div>'
+        + '</div>';
+    }
+    barsEl.innerHTML = html;
+
+    /* 미니창 타일 (LTE 4칸 / 3G 2칸) */
+    var th = '';
+    tilesEl.className = 'rf-tiles' + (state.mode === '3g' ? ' two' : '');
+    for(i = 0; i < list.length; i++){
+      var g = list[i], gv = vals[g.k], gh = (gv !== null && gv !== undefined);
+      var ghit = gh && g.hit(gv);
+      var gpos = gh ? clamp((gv - g.min) / (g.max - g.min) * 100, 0, 100) : 0;
+      th += '<div class="rf-tile' + (ghit ? '' : ' miss') + '">'
+        + '<span class="tl">' + g.label + '</span>'
+        + '<span class="tv">' + (gh ? fmtNum(gv) : '—') + (g.unit ? '<em>' + g.unit + '</em>' : '') + '</span>'
+        + '<span class="ts">' + (gh ? (ghit ? '충족' : '기준 밖') : '입력 전') + '</span>'
+        + '<div class="mini-track"><b style="width:' + (gh ? gpos.toFixed(1) : 0) + '%"></b></div>'
+        + '</div>';
+    }
+    tilesEl.innerHTML = th;
+  }
+
+  function renderVerdict(){
+    var vals = readAll();
+    var V = verdictOf(vals);
+    cur = V;
+    var list = METRICS[state.mode];
+    var names = list.map(function(f){ return f.label; });
+    var namesL = names.join(' · '), namesS = names.join('·');
+    var h, subL, subS;
+
+    if(V.key === 'idle'){
+      h = '수치 입력 대기';
+      subL = '디버그 수치를 넣으면 약전계 기준에 해당하는 수를 세어 참고 판정을 보여 드립니다. 단일 수치로 단정하지 마세요.';
+      subS = '수치를 넣으면 참고 판정이 나옵니다';
+    } else if(V.key === 'ok'){
+      h = '망 환경 정상 범위';
+      subL = namesL + ' 중 <b>0개</b>가 약전계 기준에 해당합니다 — 설정·요금제·단말 함께 확인. 단일 수치로 단정하지 마세요.';
+      subS = '<b>0개</b> 해당 — 설정·요금제·단말 함께 확인';
+    } else if(V.key === 'warn'){
+      h = '일부 수치 <span class="acc">주의</span>';
+      subL = namesL + ' 중 <b>' + V.hits + '개</b>가 약전계 기준에 해당합니다. 단일 수치로 단정하지 마세요.';
+      subS = namesS + ' 중 <b>' + V.hits + '개</b> 해당 · 단일 수치로 단정 금지';
+    } else {
+      h = '지역(약전계) 환경 <span class="acc">의심</span>';
+      subL = namesL + ' 중 <b>' + V.hits + '개</b>가 약전계 기준에 해당합니다. 단일 수치로 단정하지 마세요.';
+      subS = namesS + ' 중 <b>' + V.hits + '개</b> 해당 · 단일 수치로 단정 금지';
+    }
+    vTitle.innerHTML = h;
+    vSubL.innerHTML = subL;
+    vSubS.innerHTML = subS;
+    mentL.textContent = MENT[V.key].l;
+    mentS.textContent = MENT[V.key].s;
+    renderBars(vals, V);
+    updateRecNote();
+  }
+
+  /* 입력 → 실시간 재계산 */
+  page.addEventListener('input', function(e){
+    var t = e.target;
+    if(t && t.getAttribute && t.getAttribute('data-rfk')){
+      renderVerdict();
+    }
+  });
+
+  /* 망 구분 LTE/5G ↔ 3G */
+  var modeBtns = Array.prototype.slice.call(page.querySelectorAll('.rf-seg2 button'));
+  function setMode(m){
+    if(m !== '3g') m = 'lte';
+    state.mode = m;
+    modeBtns.forEach(function(b){
+      var on = b.getAttribute('data-rfmode') === m;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if(fieldsLte) fieldsLte.hidden = (m !== 'lte');
+    if(fields3g) fields3g.hidden = (m !== '3g');
+    renderVerdict();
+  }
+  modeBtns.forEach(function(b){ b.addEventListener('click', function(){ setMode(b.getAttribute('data-rfmode')); }); });
+
+  /* 통신사 · 장소 칩 */
+  Array.prototype.forEach.call(page.querySelectorAll('.rf-chip'), function(b){
+    b.addEventListener('click', function(){
+      var kind = b.getAttribute('data-rfchip'), val = b.getAttribute('data-val');
+      state[kind] = val;
+      Array.prototype.forEach.call(page.querySelectorAll('.rf-chip[data-rfchip="' + kind + '"]'), function(o){
+        var on = o === b;
+        o.classList.toggle('on', on);
+        o.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    });
+  });
+
+  /* 함께 확인할 것 체크 */
+  Array.prototype.forEach.call(page.querySelectorAll('.rf-ck'), function(b){
+    b.addEventListener('click', function(){
+      var on = b.getAttribute('aria-checked') !== 'true';
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+  });
+
+  /* 고객 안내용 멘트 복사 */
+  if(copyBtn){
+    copyBtn.addEventListener('click', function(){
+      copyText(MENT[cur.key].l, '고객 안내용 멘트를 복사했습니다');
+      copyBtn.classList.add('done');
+      setTimeout(function(){ copyBtn.classList.remove('done'); }, 1200);
+    });
+  }
+
+  /* ══════════ STEP 1 · 위치 검색 & 메모 ══════════ */
+  var qInput = $('rfQ'), goBtn = $('rfGo'), hereBtn = $('rfHere'), msgEl = $('rfMsg');
+  var addrEl = $('rfAddr'), addr2El = $('rfAddr2'), placeEl = $('rfPlace'), memoEl = $('rfMemo');
+  var mapBox = $('rfMapBox'), mapEl = $('locMap'), mapPh = $('rfMapPh');
+  var attrFull = $('rfAttrFull'), attrMini = $('rfAttrMini');
+
+  function setMsg(text, ok){
+    if(!msgEl) return;
+    if(!text){ msgEl.hidden = true; msgEl.textContent = ''; return; }
+    msgEl.hidden = false;
+    msgEl.textContent = text;
+    msgEl.classList.toggle('ok', !!ok);
+  }
+
+  function shortProv(s){
+    s = String(s || '');
+    if(/^경기도$/.test(s)) return '경기';
+    if(/^강원도$/.test(s)) return '강원';
+    if(/^충청북도$/.test(s)) return '충북';
+    if(/^충청남도$/.test(s)) return '충남';
+    if(/^전라북도$/.test(s)) return '전북';
+    if(/^전라남도$/.test(s)) return '전남';
+    if(/^경상북도$/.test(s)) return '경북';
+    if(/^경상남도$/.test(s)) return '경남';
+    return s;
+  }
+  var dongOf = function(a){ return a.quarter || a.suburb || a.neighbourhood || a.village || a.hamlet || a.town || ''; };
+
+  function makeGeo(item){
+    var a = item.address || {};
+    var prov = shortProv(a.province || '');
+    var city = a.city || a.municipality || a.town || '';
+    var dist = a.borough || a.city_district || a.county || a.district || '';
+    var road = a.road || '';
+    var num = a.house_number || '';
+    var parts = [prov, city, dist, road, num].filter(Boolean);
+    var line = parts.join(' ');
+    if(!line) line = String(item.display_name || item.name || '').split(',').slice(0, 2).join(' ').trim();
+    return {
+      addr: line || '주소 없음',
+      dong: dongOf(a),
+      post: a.postcode || '',
+      name: item.name || '',
+      lat: Number(item.lat), lng: Number(item.lon)
+    };
+  }
+
+  function applyGeo(g){
+    if(!g || !isFinite(g.lat) || !isFinite(g.lng)) return;
+    state.geo = g;
+    addrEl.textContent = g.addr;
+    addrEl.title = g.addr;
+    if(g.name && g.name !== g.addr && g.name.indexOf(g.addr) < 0){
+      placeEl.textContent = g.name; placeEl.hidden = false; placeEl.title = g.name;
+    } else { placeEl.hidden = true; placeEl.textContent = ''; }
+    var bits = [];
+    if(g.dong) bits.push(g.dong);
+    if(g.post) bits.push(g.post);
+    addr2El.textContent = (bits.length ? bits.join(' ') + ' · ' : '') + g.lat.toFixed(4) + ', ' + g.lng.toFixed(4);
+    addr2El.title = addr2El.textContent;
+    updateRecNote();
+    showMap(g.lat, g.lng);
+  }
+
+  /* ── Leaflet + 지도 타일 (Stadia Alidade Smooth / Smooth Dark → 실패 시 OSM 폴백) ── */
+  var leafP = null;
+  function loadLeaflet(){
+    if(window.L && window.L.map && leafCssReady) return Promise.resolve(true);
+    if(leafP) return leafP;
+    leafP = new Promise(function(res){
+      var done = false, cssOk = false, jsOk = false;
+      function finish(){ if(done || !cssOk || !jsOk) return; done = true; res(!!(window.L && window.L.map)); }
+      var link = document.createElement('link');
+      link.rel = 'stylesheet'; link.href = LEAF_CSS;
+      /* Leaflet 은 만들 때 컨테이너 크기를 재므로 CSS 가 먼저 적용된 뒤에 지도를 만듭니다 */
+      link.onload = function(){ leafCssReady = true; cssOk = true; finish(); };
+      link.onerror = function(){ cssOk = true; finish(); };
+      document.head.appendChild(link);
+      var s = document.createElement('script');
+      s.src = LEAF_JS; s.async = true;
+      s.onload = function(){ jsOk = true; finish(); };
+      s.onerror = function(){ if(!done){ done = true; leafP = null; res(false); } };
+      document.head.appendChild(s);
+    });
+    return leafP;
+  }
+  var leafCssReady = false;
+
+  var map = null, tileLayer = null, pinHalo = null, pinDot = null, tileKind = '';
+
+  function stadiaFirstHost(){
+    var h = location.hostname;
+    return h === 'localhost' || h === '127.0.0.1' || h === '[::1]';
+  }
+  function tileSpec(kind){
+    var dark = isDark();
+    if(kind === 'stadia'){
+      return {
+        kind: 'stadia',
+        url: dark ? 'https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png'
+                  : 'https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png',
+        sub: 'abcd', full: '© Stadia Maps · © OpenStreetMap', mini: '© Stadia·OSM'
+      };
+    }
+    return { kind: 'osm', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', sub: '', full: '© OpenStreetMap', mini: '© OSM' };
+  }
+  function setAttr(spec){
+    if(attrFull) attrFull.textContent = spec.full;
+    if(attrMini) attrMini.textContent = spec.mini;
+  }
+  function addTiles(kind){
+    if(!map || !window.L) return;
+    if(tileLayer){ try{ map.removeLayer(tileLayer); }catch(e){} tileLayer = null; }
+    var spec = tileSpec(kind);
+    tileKind = spec.kind;
+    var opt = { maxZoom: 20, attribution: '' };
+    if(spec.sub) opt.subdomains = spec.sub;
+    tileLayer = L.tileLayer(spec.url, opt);
+    var fell = false;
+    tileLayer.on('tileerror', function(){
+      /* Stadia 무료 타일은 등록 도메인(localhost 등)이 아니면 401 → OSM 으로 자동 폴백 */
+      if(fell || spec.kind !== 'stadia') return;
+      fell = true;
+      addTiles('osm');
+    });
+    tileLayer.addTo(map);
+    setAttr(spec);
+  }
+  var currentStadiaTheme = '';
+  function addTilesThemed(){
+    var first = !map._rfTheme;
+    if(first){
+      var kind = stadiaFirstHost() ? 'stadia' : 'osm';
+      map._rfTheme = isDark() ? 'dark' : 'light';
+      currentStadiaTheme = map._rfTheme;
+      addTiles(kind);
+    } else if(currentStadiaTheme !== (isDark() ? 'dark' : 'light')){
+      currentStadiaTheme = isDark() ? 'dark' : 'light';
+      if(tileKind === 'stadia') addTiles('stadia'); else addTiles('osm');
+    }
+  }
+
+  function showMap(lat, lng){
+    if(mapBox) mapBox.classList.add('hasmap');
+    var mini = window.innerWidth <= 479;
+    var zoom = mini ? 16.9 : 16.65;
+    loadLeaflet().then(function(ok){
+      if(!ok){
+        if(mapPh) mapPh.textContent = '지도를 불러오지 못했어요 — 주소·좌표만 표시합니다';
+        setMsg('지도 도구를 불러오지 못했어요. 주소와 좌표는 위에 그대로 표시됩니다.');
+        return;
+      }
+      if(!map){
+        map = L.map(mapEl, {
+          zoomControl: false, attributionControl: false,
+          dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false,
+          keyboard: false, touchZoom: false, fadeAnimation: false, zoomAnimation: false,
+          zoomSnap: 0.05, inertia: false
+        });
+        map.setView([lat, lng], zoom, { animate: false });
+        addTilesThemed();
+        pinHalo = L.circleMarker([lat, lng], { radius: mini ? 11 : 13, stroke: false, fillColor: '#C9503F', fillOpacity: .17, interactive: false }).addTo(map);
+        pinDot = L.circleMarker([lat, lng], { radius: mini ? 5 : 5.6, color: '#FFFFFF', weight: 2.4, fillColor: '#C9503F', fillOpacity: 1, interactive: false }).addTo(map);
+        setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} }, 60);
+      } else {
+        map.setView([lat, lng], zoom, { animate: false });
+        if(pinHalo) pinHalo.setLatLng([lat, lng]);
+        if(pinDot) pinDot.setLatLng([lat, lng]);
+        setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} }, 40);
+      }
+    });
+  }
+
+  /* 테마 변경 감지 → 다크 타일 교체 */
+  if(window.MutationObserver){
+    try{
+      new MutationObserver(function(){
+        if(map && tileKind === 'stadia' && currentStadiaTheme !== (isDark() ? 'dark' : 'light')){
+          currentStadiaTheme = isDark() ? 'dark' : 'light';
+          addTiles('stadia');
+        }
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    }catch(e){}
+  }
+  window.addEventListener('resize', function(){
+    if(map){ try{ map.invalidateSize(); }catch(e){} }
+  });
+
+  /* ── 주소 검색 (OSM Nominatim · 버튼/Enter 를 눌렀을 때만 1회) ── */
+  var lastSearchAt = 0, searching = false;
+  function setBusy(b){
+    searching = b;
+    if(goBtn){ goBtn.disabled = b; goBtn.textContent = b ? '찾는 중' : '검색'; }
+  }
+  function nomiFetch(url){
+    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var to = null;
+    var opt = { headers: { 'Accept': 'application/json' } };
+    if(ctl){ opt.signal = ctl.signal; to = setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, 9000); }
+    return fetch(url, opt).then(function(r){
+      if(to) clearTimeout(to);
+      if(!r.ok){
+        var err = new Error('http' + r.status); err.status = r.status; throw err;
+      }
+      return r.json();
+    }, function(e){ if(to) clearTimeout(to); throw e; });
+  }
+  function doSearch(){
+    if(searching) return;
+    var q = String(qInput.value || '').trim();
+    if(!q){ setMsg('주소나 동 이름을 입력해 주세요 — 예: 초지동 00아파트'); try{ qInput.focus(); }catch(e){} return; }
+    var now = Date.now();
+    if(now - lastSearchAt < 1200){ setMsg('검색은 1초에 한 번만 — 잠시 후 다시 눌러 주세요'); return; }
+    lastSearchAt = now;
+    setBusy(true);
+    setMsg('주소를 찾는 중…', true);
+    var url = NOMI + 'search?format=jsonv2&limit=1&addressdetails=1&accept-language=ko&q=' + encodeURIComponent(q);
+    nomiFetch(url).then(function(list){
+      if(!Array.isArray(list) || !list.length){
+        setMsg('검색 결과가 없어요 — "도로명 + 번지" 또는 "동 이름"으로 다시 검색해 보세요');
+        return;
+      }
+      applyGeo(makeGeo(list[0]));
+      setMsg('주소를 찾았습니다 · 지도 핀과 좌표는 참고용입니다', true);
+    }).catch(function(e){
+      if(e && e.name === 'AbortError'){ setMsg('검색 시간이 길어졌어요 — 다시 한 번 눌러 주세요'); return; }
+      if(e && e.status === 429){ setMsg('검색 요청이 잦았어요 — 잠시(1초) 후 다시 검색해 주세요'); return; }
+      if(e && e.status){ setMsg('검색 서버가 응답하지 않아요 — 잠시 후 다시 시도해 주세요'); return; }
+      setMsg('인터넷에 연결되어 있지 않아 검색할 수 없어요 — 연결 후 다시 시도해 주세요');
+    }).then(function(){ setBusy(false); });
+  }
+  if(goBtn) goBtn.addEventListener('click', doSearch);
+  if(qInput) qInput.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); doSearch(); }
+  });
+
+  /* ── 내 위치 (브라우저 Geolocation · 거부 시 안내) ── */
+  if(hereBtn) hereBtn.addEventListener('click', function(){
+    if(!navigator.geolocation){ setMsg('이 브라우저에서는 위치를 사용할 수 없어요 — 주소를 직접 검색해 주세요'); return; }
+    hereBtn.disabled = true;
+    setMsg('현재 위치를 확인하는 중…', true);
+    navigator.geolocation.getCurrentPosition(function(pos){
+      var lat = pos.coords.latitude, lng = pos.coords.longitude;
+      var url = NOMI + 'reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=ko&lat=' + lat.toFixed(6) + '&lon=' + lng.toFixed(6);
+      setMsg('현재 위치의 주소를 확인하는 중…', true);
+      nomiFetch(url).then(function(item){
+        var g = makeGeo(item || {});
+        g.lat = lat; g.lng = lng;
+        applyGeo(g);
+        setMsg('내 위치를 잡았습니다 · 주소·좌표는 참고용입니다', true);
+      }).catch(function(){
+        applyGeo({ addr: '내 위치', dong: '', post: '', name: '', lat: lat, lng: lng });
+        setMsg('내 위치를 잡았습니다 · 주소는 확인하지 못해 좌표만 표시합니다', true);
+      }).then(function(){ hereBtn.disabled = false; });
+    }, function(err){
+      hereBtn.disabled = false;
+      if(err && err.code === 1){
+        setMsg('위치 권한이 꺼져 있어요 — 주소창의 위치 아이콘에서 허용하거나 주소를 직접 검색해 주세요');
+      } else if(err && err.code === 2){
+        setMsg('현재 위치를 잡지 못했어요 — 잠시 후 다시 누르거나 주소를 직접 검색해 주세요');
+      } else {
+        setMsg('현재 위치를 확인하지 못했어요 — 잠시 후 다시 눌러 주세요');
+      }
+    }, { enableHighAccuracy: false, timeout: 9000, maximumAge: 60000 });
+  });
+
+  /* ══════════ 기록 (localStorage 'st_rf_logs_v1') ══════════ */
+  var logsBtn = $('rfLogsBtn'), logsPanel = $('rfLogs'), logsN = $('rfLogsN'), logsMeta = $('rfLogsMeta');
+  var logListEl = $('rfLogList'), logsMsgEl = $('rfLogsMsg'), logsFile = $('rfLogsFile');
+  var recBtn = $('rfRecBtn'), recNote = $('rfRecNote'), recN = $('rfRecN');
+  var logs = [];
+  function loadLogs(){
+    try{
+      var a = JSON.parse(localStorage.getItem(LOG_KEY) || '[]');
+      logs = Array.isArray(a) ? a.filter(function(x){ return x && typeof x === 'object'; }) : [];
+    }catch(e){ logs = []; }
+  }
+  function saveLogs(){
+    try{ localStorage.setItem(LOG_KEY, JSON.stringify(logs)); }catch(e){}
+  }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function stampOf(d){
+    d = d ? new Date(d) : new Date();
+    if(isNaN(d.getTime())) d = new Date();
+    return pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function verdictLabel(key){ return key === 'ok' ? '정상 범위' : (key === 'warn' ? '일부 주의' : (key === 'susp' ? '지역 의심' : '입력 전')); }
+  function verdictCls(key){ return key === 'ok' ? 'ok' : (key === 'warn' ? 'warn' : (key === 'susp' ? 'susp' : 'warn')); }
+
+  function updateRecNote(){
+    var vals = readAll();
+    var pci = vals.pci, band = vals.band;
+    var n = 0;
+    if(pci && band){
+      for(var i = 0; i < logs.length; i++){
+        var L = logs[i];
+        /* 방금 기록한 바로 그 건은 '이전 기록'에서 뺍니다 */
+        if(L && String(L.id || '') === String(state.lastRecId || '')) continue;
+        if(L && String(L.pci || '') === pci && String(L.band || '') === band) n++;
+      }
+      if(recNote){ recNote.hidden = false; }
+      if(recN) recN.textContent = String(n);
+    } else if(recNote){ recNote.hidden = true; }
+    if(logsN) logsN.textContent = String(logs.length);
+    if(logsMeta) logsMeta.textContent = logs.length ? ('이 기기에만 저장 · 최신순 ' + logs.length + '건') : '이 기기에만 저장 · 기록 없음';
+  }
+
+  function logValuesText(L){
+    if(!L || !L.vals) return '';
+    var keys = L.mode === '3g' ? [['rscp','RSCP'], ['ecio','ECIO'], ['psc','PSC'], ['dlch','DLCH']]
+                               : [['rsrp','RSRP'], ['rsrq','RSRQ'], ['sinr','SINR'], ['bler','BLER']];
+    var out = [];
+    for(var i = 0; i < keys.length; i++){
+      var v = L.vals[keys[i][0]];
+      if(v !== undefined && v !== null && v !== '') out.push(keys[i][1] + ' ' + v);
+    }
+    if(L.pci) out.push('PCI ' + L.pci);
+    if(L.band) out.push('Band ' + L.band);
+    if(L.psc) out.push('PSC ' + L.psc);
+    if(L.dlch) out.push('DLCH ' + L.dlch);
+    return out.join(' · ');
+  }
+
+  function renderLogs(){
+    if(!logListEl) return;
+    logListEl.innerHTML = '';
+    if(!logs.length){
+      var li0 = document.createElement('li');
+      li0.className = 'rf-logempty';
+      li0.textContent = '아직 기록이 없습니다 — 위치·수치를 넣고 [+ 이 위치·수치 기록]을 눌러 주세요.';
+      logListEl.appendChild(li0);
+    } else {
+      for(var i = 0; i < logs.length; i++){
+        var L = logs[i];
+        var li = document.createElement('li');
+        li.className = 'rf-logitem'; li.setAttribute('data-id', String(L.id || ''));
+
+        var main = document.createElement('div'); main.className = 'rf-logi-main';
+        var l1 = document.createElement('div'); l1.className = 'rf-logi-l1';
+        var b = document.createElement('b');
+        b.textContent = (L.addr || '위치 미입력') + (L.name && L.addr && L.name !== L.addr ? ' · ' + L.name : '');
+        b.title = b.textContent;
+        var tm = document.createElement('time'); tm.textContent = stampOf(L.ts);
+        l1.appendChild(b); l1.appendChild(tm);
+
+        var l2 = document.createElement('div'); l2.className = 'rf-logi-l2';
+        var bits = [];
+        if(L.memo) bits.push(L.memo);
+        bits.push(L.mode === '3g' ? '3G' : 'LTE/5G');
+        if(L.carrier) bits.push(L.carrier);
+        if(L.place) bits.push(L.place);
+        var vt = logValuesText(L);
+        if(vt) bits.push(vt);
+        l2.textContent = bits.join(' · ');
+        l2.title = l2.textContent;
+        main.appendChild(l1); main.appendChild(l2);
+
+        var vb = document.createElement('span');
+        vb.className = 'rf-logi-v ' + verdictCls(L.verdict);
+        vb.textContent = verdictLabel(L.verdict);
+
+        var del = document.createElement('button');
+        del.type = 'button'; del.className = 'rf-logdel'; del.setAttribute('data-del', String(L.id || ''));
+        del.textContent = '삭제';
+
+        li.appendChild(main); li.appendChild(vb); li.appendChild(del);
+        logListEl.appendChild(li);
+      }
+    }
+    updateRecNote();
+  }
+
+  function logsMsg(text, isErr){
+    if(!logsMsgEl) return;
+    if(!text){ logsMsgEl.hidden = true; logsMsgEl.textContent = ''; return; }
+    logsMsgEl.hidden = false; logsMsgEl.textContent = text;
+    logsMsgEl.classList.toggle('err', !!isErr);
+  }
+
+  function toggleLogs(open){
+    if(!logsPanel || !logsBtn) return;
+    var want = (open === undefined) ? logsPanel.hidden : !!open;
+    logsPanel.hidden = !want;
+    logsBtn.setAttribute('aria-expanded', want ? 'true' : 'false');
+    if(want){ renderLogs(); }
+  }
+  if(logsBtn) logsBtn.addEventListener('click', function(){ toggleLogs(); });
+  if($('rfLogsClose')) $('rfLogsClose').addEventListener('click', function(){ toggleLogs(false); });
+
+  if(recBtn) recBtn.addEventListener('click', function(){
+    var vals = readAll();
+    var list = METRICS[state.mode], i, hasVal = false;
+    var stored = {}, anyVal = false;
+    for(i = 0; i < list.length; i++){
+      var v = vals[list[i].k];
+      if(v !== null && v !== undefined){ hasVal = true; stored[list[i].k] = fmtNum(v); }
+    }
+    if(state.mode === 'lte'){ if(vals.pci) stored.pci = vals.pci; if(vals.band) stored.band = vals.band; }
+    else { if(vals.psc) stored.psc = vals.psc; if(vals.dlch) stored.dlch = vals.dlch; }
+    anyVal = hasVal || !!(stored.pci || stored.band || stored.psc || stored.dlch);
+    if(!state.geo && !anyVal){
+      setMsg('위치를 검색하거나 수치를 입력한 뒤 기록해 주세요');
+      return;
+    }
+    var V = verdictOf(vals);
+    var rec = {
+      id: 'rf' + Date.now() + Math.floor(Math.random() * 900 + 100),
+      ts: new Date().toISOString(),
+      addr: state.geo ? state.geo.addr : '',
+      name: state.geo ? state.geo.name : '',
+      dong: state.geo ? state.geo.dong : '',
+      lat: state.geo ? Math.round(state.geo.lat * 1e6) / 1e6 : null,
+      lng: state.geo ? Math.round(state.geo.lng * 1e6) / 1e6 : null,
+      memo: String(memoEl.value || '').trim(),
+      mode: state.mode,
+      carrier: state.carrier,
+      place: state.place,
+      vals: stored,
+      pci: state.mode === 'lte' ? (stored.pci || '') : '',
+      band: state.mode === 'lte' ? (stored.band || '') : '',
+      hits: V.hits,
+      verdict: V.key === 'idle' ? 'warn' : V.key
+    };
+    logs.unshift(rec);
+    state.lastRecId = rec.id;
+    if(logs.length > 500) logs = logs.slice(0, 500);
+    saveLogs();
+    renderLogs();
+    setMsg('', false);
+    var same = 0;
+    if(rec.pci && rec.band){
+      for(var j = 1; j < logs.length; j++){ if(String(logs[j].pci || '') === rec.pci && String(logs[j].band || '') === rec.band) same++; }
+    }
+    toast('기록했습니다 (총 ' + logs.length + '건)' + (rec.pci && rec.band ? ' · 동일 PCI·Band 이전 ' + same + '건' : ''));
+    if(logsPanel && !logsPanel.hidden) renderLogs();
+  });
+
+  if(logListEl) logListEl.addEventListener('click', function(e){
+    var t = e.target && e.target.closest ? e.target.closest('[data-del]') : null;
+    if(!t) return;
+    var id = t.getAttribute('data-del');
+    for(var i = 0; i < logs.length; i++){
+      if(String(logs[i].id) === id){ logs.splice(i, 1); break; }
+    }
+    saveLogs(); renderLogs(); logsMsg('기록 1건을 삭제했습니다');
+  });
+
+  /* JSON 내보내기 (주간 취합용) */
+  if($('rfLogsExp')) $('rfLogsExp').addEventListener('click', function(){
+    if(!logs.length){ logsMsg('내보낼 기록이 없습니다 — 먼저 [+ 이 위치·수치 기록]을 눌러 주세요', true); return; }
+    var data = { app: 'ddokddok-sucheop-rf', ver: 'v26000', exportedAt: new Date().toISOString(), logs: logs };
+    var blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var d = new Date();
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'rf-logs-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 1500);
+    logsMsg('JSON 파일로 내보냈습니다 (' + logs.length + '건)');
+  });
+
+  /* JSON 불러오기 — 같은 id(없으면 ts+주소)는 건너뛰고 더합니다 */
+  if($('rfLogsImp') && logsFile){
+    $('rfLogsImp').addEventListener('click', function(){ try{ logsFile.click(); }catch(e){} });
+    logsFile.addEventListener('change', function(){
+      var f = logsFile.files && logsFile.files[0];
+      if(!f) return;
+      var rd = new FileReader();
+      rd.onload = function(){
+        var add = 0, skip = 0, err = '';
+        try{
+          var parsed = JSON.parse(String(rd.result || ''));
+          var arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.logs) ? parsed.logs : null);
+          if(!arr) throw new Error('format');
+          var seen = {};
+          for(var i = 0; i < logs.length; i++) seen[logKey(logs[i])] = 1;
+          for(var j = 0; j < arr.length && j < 2000; j++){
+            var L = arr[j];
+            if(!L || typeof L !== 'object'){ skip++; continue; }
+            var k0 = logKey(L);
+            if(seen[k0]){ skip++; continue; }
+            seen[k0] = 1;
+            if(!L.id) L.id = 'rf' + Date.now() + Math.floor(Math.random() * 900 + 100) + j;
+            if(!L.ts) L.ts = new Date().toISOString();
+            logs.push(L);
+            add++;
+          }
+          logs.sort(function(a1, b1){ return String(b1.ts || '').localeCompare(String(a1.ts || '')); });
+          saveLogs(); renderLogs();
+          logsMsg(add ? ('JSON에서 ' + add + '건을 불러왔습니다' + (skip ? ' (중복 ' + skip + '건 건너뜀)' : '') + ' · 총 ' + logs.length + '건')
+                      : ('새로 더할 기록이 없습니다' + (skip ? ' (중복 ' + skip + '건)' : '')));
+        }catch(e){ err = 'JSON 파일을 읽지 못했어요 — 이 탭에서 내보낸 백업 파일인지 확인해 주세요'; }
+        if(err) logsMsg(err, true);
+        try{ logsFile.value = ''; }catch(e){}
+      };
+      rd.onerror = function(){ logsMsg('파일을 읽지 못했어요 — 다시 골라 주세요', true); try{ logsFile.value = ''; }catch(e){} };
+      rd.readAsText(f);
+    });
+  }
+  function logKey(L){
+    if(L && L.id) return 'id:' + L.id;
+    return 't:' + String(L && L.ts || '') + '|' + String(L && L.addr || '') + '|' + String(L && L.memo || '');
+  }
+
+  /* ══════════ 첫 진입 · 탭 전환 시 ══════════ */
+  window.__rfBoot = function(){
+    if(logsPanel && !logsPanel.hidden) renderLogs();
+    if(map){ setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} }, 60); }
+  };
+
+  loadLogs();
+  renderVerdict();
+  renderLogs();
+  updateRecNote();
+})();
