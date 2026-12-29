@@ -52,6 +52,8 @@
   menu.addEventListener('click', function(e){
     var it = e.target && e.target.closest ? e.target.closest('button') : null;
     if(!it) return;
+    /* v2.5.0 — 맨 첫 줄 [다크 모드] 스위치는 메뉴를 열어 둔 채로 ON/OFF (켜지는 모습을 보며 다시 끌 수 있게) */
+    if(it.id === 'darkToggle') return;
     setTimeout(function(){ close(false); }, 0);
   });
 
