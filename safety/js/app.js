@@ -41,6 +41,10 @@
 
   var POSTER_MAX = 8;
 
+  /* 02 119 카톡 복붙 자동 체크 — 귀가 완료 키워드 */
+  var HOME_KW = ['도착', '집', '귀가', '완료', '드감', '들어가', 'ㄱㄱ', 'ㅇㅋ'];
+  var REPORT_FOOTER = '제작 · 삼성전자서비스 백승규';
+
   /* 핵심가치 5종 — 삼성전자서비스 핵심가치 (영상 원문 그대로 · act는 안전·119·청결 현장 실천 1줄) */
   var CORE_VALUES = [
     { en: 'CUSTOMER', ko: '고객 최우선', desc: '모든 가치의 중심에 고객을 최우선', icon: '#i-cv-customer', act: '고객이 오면 먼저 웃으며 맞이하고, 안내는 끝까지 친절하게' },
@@ -60,6 +64,9 @@
   var posterViewId = '', posterDelArmed = false, posterDelTimer = null;
   var cvIdx = 0, cvTimer = null, cvHover = false, cvFocusIn = false, cvPaused = false, cvSwipedAt = 0, cvDown = null;
   var cvReduced = false, cvFocus = -1;
+  var kakaoPreview = null, kakaoArmedAt = 0;
+  var reportDataUrl = '', reportFileNameTxt = '';
+  var fridgePhotoId = '';
 
   /* ── 날짜 · 문자 도우미 ─────────────────────────────── */
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -298,6 +305,34 @@
     if (h >= 24) { var d = Math.floor(h / 24); h = h % 24; return d + '일 ' + pad(h) + ':' + pad(m); }
     if (h > 0) return h + ':' + pad(m) + ':' + pad(ss);
     return pad(m) + ':' + pad(ss);
+  }
+  /* 119 종료 타이머 — 01:23:45 형식 (시도 항상 2자리) */
+  function fmtHMS(ms) {
+    if (ms <= 0) return '00:00:00';
+    var t = Math.floor(ms / 1000);
+    var h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), ss = t % 60;
+    return pad(h) + ':' + pad(m) + ':' + pad(ss);
+  }
+  /* 119 종료 타이머 상태 — 시작 전 / 1시간 전 / 30분 전 / 종료 임박 / 종료 시각 경과 */
+  function tmrStatus(info) {
+    var now = new Date();
+    var rem = info.en - now;
+    if (info.phase === 'before') return { key: 'before', label: '시작 전' };
+    if (rem <= 0) return { key: 'over', label: '종료 시각 경과' };
+    if (rem <= 10 * 60000) return { key: 'soon', label: '종료 임박' };
+    if (rem <= 30 * 60000) return { key: 'half', label: '30분 전' };
+    return { key: 'far', label: '1시간 전' };
+  }
+  function tmrHtml() {
+    if (!state.dinner) {
+      return '<section class="tmr off" id="tmr119" aria-label="119 종료 타이머"><span class="tmr-empty">오늘 회식 열기 누르면 119 타이머가 시작됩니다</span></section>';
+    }
+    var info = dinnerInfo(), ts = tmrStatus(info);
+    return '<section class="tmr" id="tmr119" data-state="' + ts.key + '" aria-label="119 종료 타이머">' +
+      '<span class="tmr-l"><span class="tmr-b">119</span><span class="tmr-t">종료 타이머</span></span>' +
+      '<b class="tmr-cd" id="tmrCd">' + fmtHMS(info.en - new Date()) + '</b>' +
+      '<span class="tmr-st" id="tmrSt">' + ts.label + '</span>' +
+    '</section>';
   }
   function durTxt(mins) {
     if (mins >= 120) {
@@ -749,8 +784,25 @@
       '</div>' +
     '</div>';
 
+    var collect = '<div class="sec"><h2>관리자 1초 취합</h2><span class="hint">설치 0번 · 붙여넣기 · PNG</span></div>' +
+      '<section class="card collect" aria-label="관리자 1초 취합">' +
+        '<div class="col-btns">' +
+          '<button class="col-btn main" type="button" data-action="openKakao" id="btnKakao">' +
+            '<span class="col-ic"><svg class="ic"><use href="#i-chat"/></svg></span>' +
+            '<span class="col-tx"><b>카톡 복붙으로 자동 체크</b><span>단톡방 대화 통째로 붙여넣기 → 자동 분류</span></span>' +
+            '<svg class="ic col-go"><use href="#i-chev"/></svg>' +
+          '</button>' +
+          '<button class="col-btn" type="button" data-action="saveReport" id="btnReport">' +
+            '<span class="col-ic"><svg class="ic"><use href="#i-report"/></svg></span>' +
+            '<span class="col-tx"><b>보고서 이미지 저장</b><span>한 장 PNG · 1080px · 카톡 공유용</span></span>' +
+            '<svg class="ic col-go"><use href="#i-chev"/></svg>' +
+          '</button>' +
+        '</div>' +
+      '</section>';
+
     return '' +
     '<div class="ptitle"><h1>119 귀가체크</h1><p>회식은 1차에서 · 1가지 술로 · 21:00 전 종료, 집에 도착하면 한 번만 누르세요</p></div>' +
+    tmrHtml() +
     '<section class="qdinner" aria-label="오늘 회식 원탭 열기">' + qd + '</section>' +
     '<section class="card c119" id="c119" data-phase="' + (info ? info.phase : 'none') + '">' + top + ruleHtml + countHtml +
       '<div class="c119-act"><button class="editbtn" type="button" data-action="openDinner"><svg class="ic"><use href="#i-pencil"/></svg>' + (d ? '회식 수정' : '회식 등록') + '</button></div>' +
@@ -768,6 +820,7 @@
     '</section>' +
     '<div class="sec"><h2>관리자 현황</h2><span class="hint" id="nowHint">' + nowHM() + ' 기준</span></div>' +
     '<section class="card status">' + statusInner + mgrActs + '</section>' +
+    collect +
     '<section class="card copycard">' +
       '<div class="cb-head"><b>미보고자 카톡 리마인드</b><button class="copybtn" type="button" data-action="copyRemind"><svg class="ic"><use href="#i-copy"/></svg>문구 복사</button></div>' +
       '<p class="cb-msg" id="remindMsg">' + esc(remindText()) + '</p>' +
@@ -801,8 +854,12 @@
       : '<span class="pk-empty">품목을 고르면 기한까지 자동으로 채워져요</span>';
 
     var up = draft.photo
-      ? '<label class="upload has" for="photoFile" aria-label="사진 변경"><img src="' + draft.photo + '" alt="입고 사진"><span class="up-ov">사진 변경</span></label>'
-      : '<label class="upload" for="photoFile" aria-label="사진 추가"><span class="up-ic"><svg class="ic"><use href="#i-camera"/></svg></span><b>사진 추가</b><span class="up-sub">촬영 · 앨범에서 선택</span></label>';
+      ? '<label class="upload has" for="photoFile" aria-label="사진 다시 찍기"><img src="' + draft.photo + '" alt="입고 사진 미리보기"><span class="up-ov">사진 다시 찍기</span></label>'
+      : '<label class="upload" for="photoFile" aria-label="사진 찍어 첨부"><span class="up-ic"><svg class="ic"><use href="#i-camera"/></svg></span><b>사진 찍어 첨부</b><span class="up-sub">폰 카메라로 바로 찰칵 · PC는 파일 선택</span></label>';
+    var upLinks = '<div class="up-links">' +
+      '<label class="up-alb" for="photoAlbum"><svg class="ic"><use href="#i-image"/></svg>앨범에서 고르기</label>' +
+      (draft.photo ? '<button class="linkbtn danger" type="button" data-action="clearDraftPhoto">사진 빼기</button>' : '') +
+    '</div>';
 
     var seg = [3, 5, 7].map(function (d) {
       return '<button type="button" data-action="cycle" data-d="' + d + '" class="' + (cyc === d ? 'on' : '') + '" aria-pressed="' + (cyc === d ? 'true' : 'false') + '">' + d + '일</button>';
@@ -839,7 +896,7 @@
         ? '<button class="act dispose" type="button" data-action="disposeFridge" data-id="' + esc(it.id) + '">폐기 완료</button>'
         : '<button class="act' + (checked ? ' on' : '') + '" type="button" data-action="checkFridge" data-id="' + esc(it.id) + '">' + (checked ? '확인됨' : '확인') + '</button>';
       return '<div class="srow">' +
-        (it.photo ? '<img class="sphoto" src="' + it.photo + '" alt="">' : '') +
+        (it.photo ? '<button class="sphoto-btn" type="button" data-action="openFridgePhoto" data-id="' + esc(it.id) + '" aria-label="' + esc(it.name) + ' 입고 사진 크게 보기"><img class="sphoto" src="' + it.photo + '" alt=""></button>' : '') +
         '<div class="sl"><b>' + esc(it.name) + '</b><span>' + esc(sub) + '</span></div>' +
         '<div class="sr"><span class="dday ' + i.cls + '">' + esc(i.label) + '</span>' +
           '<div class="acts">' + actBtn + '<button class="act ghost" type="button" data-action="delFridge" data-id="' + esc(it.id) + '">삭제</button></div>' +
@@ -865,7 +922,8 @@
       '</div>' +
       '<div class="pickbar' + (picked ? '' : ' empty') + '">' + pickedHtml + '</div>' +
       up +
-      '<p class="up-cap">사진을 올리면 입고일이 자동으로 입력돼요</p>' +
+      '<p class="up-cap">' + (draft.photo ? '사진 첨부됨 · [입고 등록]을 누르면 함께 저장돼요' : '사진을 찍어 두면 입고일이 자동으로 입력돼요') + '</p>' +
+      upLinks +
       '<div class="sun">' +
         '<span class="sun-ic"><svg class="ic"><use href="#i-moon"/></svg></span>' +
         '<div class="sun-tx"><b>일요일 알림 OFF</b><span>' + (state.sundayMute ? '월~토요일만 알림 · 일요일은 무음' : '일요일에도 알림 · 매일 알림') + '</span></div>' +
@@ -985,6 +1043,14 @@
         if (elP) elP.textContent = pct + '%';
         if (elS) elS.textContent = callSubText(info);
       }
+      /* 119 종료 타이머 슬림 바 — 매초 카운트다운 */
+      var tinfo = dinnerInfo(), ts = tmrStatus(tinfo);
+      var tcd = document.getElementById('tmrCd');
+      if (tcd) tcd.textContent = fmtHMS(tinfo.en - now);
+      var tst = document.getElementById('tmrSt');
+      if (tst) tst.textContent = ts.label;
+      var tm = document.getElementById('tmr119');
+      if (tm && tm.getAttribute('data-state') !== ts.key) tm.setAttribute('data-state', ts.key);
     }
   }
 
@@ -1022,6 +1088,411 @@
     } else {
       done(fallbackCopy(text));
     }
+  }
+
+  /* ── 02 카톡 복붙 자동 체크 ────────────────────────────
+     단톡방 메시지를 통째로 붙여넣으면 등록된 별칭 기준으로
+     이름 + 귀가 키워드가 있는 줄을 찾아 귀가 완료로 분류합니다. */
+  function hasHomeKw(s) {
+    var t = String(s || '');
+    for (var i = 0; i < HOME_KW.length; i++) if (t.indexOf(HOME_KW[i]) >= 0) return true;
+    return false;
+  }
+  function matchStaff(text) {
+    var t = String(text || '');
+    var tn = t.replace(/\s+/g, '');
+    var best = '';
+    state.staff.forEach(function (n) {
+      var nn = String(n).replace(/\s+/g, '');
+      if (!nn) return;
+      if ((t.indexOf(n) >= 0 || tn.indexOf(nn) >= 0) && n.length > best.length) best = n;
+    });
+    return best;
+  }
+  function parseKakaoTime(s) {
+    var m = String(s || '').match(/(오전|오후)?\s*(\d{1,2}):(\d{2})/);
+    if (!m) return '';
+    var h = +m[2], mi = +m[3];
+    if (m[1] === '오후' && h < 12) h += 12;
+    if (m[1] === '오전' && h === 12) h = 0;
+    if (h > 23 || mi > 59) return '';
+    return pad(h) + ':' + pad(mi);
+  }
+  function parseKakao(text) {
+    var lines = String(text || '').replace(/\r/g, '').split('\n');
+    var found = {};
+    var sender = '', pendingTime = '';
+    function mark(name, time) {
+      if (!name) return;
+      if (!Object.prototype.hasOwnProperty.call(found, name)) found[name] = time || '';
+      sender = ''; pendingTime = '';
+    }
+    for (var i = 0; i < lines.length; i++) {
+      var raw = lines[i].replace(/\u00a0/g, ' ').trim();
+      if (!raw) continue;
+      if (/^\d{4}년\s*\d{1,2}월\s*\d{1,2}일/.test(raw)) continue;
+      if (/^[-=]{3,}$/.test(raw)) continue;
+
+      /* [이름] [오후 9:12] 메시지 */
+      var mb = raw.match(/^\[([^\[\]]{1,24})\]\s*(?:\[?\s*((?:오전|오후)?\s*\d{1,2}:\d{2})\s*\]?)?\s*(.*)$/);
+      if (mb) {
+        var bname = matchStaff(mb[1]);
+        if (bname) {
+          var btime = parseKakaoTime(mb[2] || '');
+          var bmsg = mb[3] || '';
+          if (hasHomeKw(bmsg)) { mark(bname, btime || parseKakaoTime(bmsg)); continue; }
+          sender = bname; pendingTime = btime;
+          continue;
+        }
+      }
+      /* 이름 : 메시지 */
+      var mc = raw.match(/^(.{1,24}?)\s*[:：]\s*(.*)$/);
+      if (mc) {
+        var cname = matchStaff(mc[1]);
+        if (cname) {
+          if (hasHomeKw(mc[2])) { mark(cname, parseKakaoTime(mc[2])); continue; }
+          sender = cname; pendingTime = parseKakaoTime(mc[2]);
+          continue;
+        }
+      }
+      /* 이름 오후 9:12 메시지 (대괄호 없이) */
+      var mt = raw.match(/^(.{1,24}?)\s+((?:오전|오후)\s*\d{1,2}:\d{2}|\d{1,2}:\d{2})\s*(.*)$/);
+      if (mt) {
+        var tname = matchStaff(mt[1]);
+        if (tname) {
+          var ttime = parseKakaoTime(mt[2]);
+          if (hasHomeKw(mt[3])) { mark(tname, parseKakaoTime(mt[3]) || ttime); continue; }
+          sender = tname; pendingTime = ttime;
+          continue;
+        }
+      }
+      /* 이름만 있는 줄 (카톡 복사: 이름 → 시간 → 메시지 3줄 형식) */
+      var bare = matchStaff(raw);
+      if (bare && raw.length <= bare.length + 2) {
+        sender = bare; pendingTime = '';
+        continue;
+      }
+      /* 시간만 있는 줄 */
+      if (/^(?:오전|오후)?\s*\d{1,2}:\d{2}$/.test(raw)) {
+        if (sender) pendingTime = parseKakaoTime(raw);
+        continue;
+      }
+      /* 발신자 다음 메시지 줄 */
+      if (sender) {
+        var other = matchStaff(raw);
+        if (other && other !== sender && hasHomeKw(raw)) { mark(other, parseKakaoTime(raw) || pendingTime); continue; }
+        if (hasHomeKw(raw)) { mark(sender, pendingTime || parseKakaoTime(raw)); continue; }
+        if (other && other !== sender) { sender = other; pendingTime = ''; }
+        continue;
+      }
+      /* 한 줄에 이름 + 키워드 */
+      if (bare && hasHomeKw(raw)) mark(bare, parseKakaoTime(raw));
+    }
+    return found;
+  }
+  function openKakao() {
+    kakaoPreview = null;
+    var ta = document.getElementById('kakaoText');
+    if (ta) ta.value = '';
+    var res = document.getElementById('kkRes');
+    if (res) { res.hidden = true; res.innerHTML = ''; }
+    var ap = document.getElementById('kkApply');
+    if (ap) ap.hidden = true;
+    var m = document.getElementById('kakaoModal');
+    if (!m) return;
+    m.hidden = false;
+    if (ta && ta.focus) { try { ta.focus(); } catch (e) {} }
+  }
+  function closeKakao() {
+    var m = document.getElementById('kakaoModal');
+    if (m) m.hidden = true;
+    kakaoPreview = null;
+  }
+  function fillKakaoSample() {
+    var s = state.staff;
+    var arr = state.dinner ? arrivalsOf(state.dinner.date) : {};
+    var miss = s.filter(function (n) { return !arr[n]; });
+    var done = s.filter(function (n) { return !!arr[n]; });
+    var now = new Date();
+    var out = [now.getFullYear() + '년 ' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + WD[now.getDay()] + '요일'];
+    if (done.length) out.push('[' + done[0] + '] [오후 8:52] 집 도착! 오늘 수고하셨어요');
+    if (miss.length >= 2) out.push('[' + miss[1] + '] [오후 8:40] 조금 있다 가요');
+    var a = miss[0] || done[0] || s[0];
+    if (a) out.push('[' + a + '] [오후 9:03] 도착완료');
+    var ta = document.getElementById('kakaoText');
+    if (ta) { ta.value = out.join('\n'); }
+    var res = document.getElementById('kkRes');
+    if (res) { res.hidden = true; res.innerHTML = ''; }
+    var ap = document.getElementById('kkApply');
+    if (ap) ap.hidden = true;
+    kakaoPreview = null;
+    showToast('예시 카톡을 넣었어요 · [자동 분석·체크]를 눌러 보세요');
+  }
+  function analyzeKakao() {
+    var ta = document.getElementById('kakaoText');
+    var txt = ta ? ta.value : '';
+    if (!String(txt).trim()) { showToast('복사한 카톡 내용을 붙여넣어 주세요.'); return; }
+    var found = parseKakao(txt);
+    var hasDinner = !!state.dinner;
+    var arr = hasDinner ? arrivalsOf(state.dinner.date) : {};
+    var newly = [], already = [], missingAfter = [];
+    state.staff.forEach(function (name) {
+      if (Object.prototype.hasOwnProperty.call(found, name)) {
+        if (arr[name]) already.push({ name: name, time: arr[name] });
+        else newly.push({ name: name, time: found[name] || '' });
+      } else if (!arr[name]) {
+        missingAfter.push(name);
+      }
+    });
+    kakaoPreview = { newly: newly, already: already, missingAfter: missingAfter, date: hasDinner ? state.dinner.date : '' };
+    kakaoArmedAt = Date.now();
+    renderKakaoPreview();
+  }
+  function renderKakaoPreview() {
+    var box = document.getElementById('kkRes');
+    var ap = document.getElementById('kkApply');
+    if (!box || !ap) return;
+    if (!kakaoPreview) { box.hidden = true; box.innerHTML = ''; ap.hidden = true; return; }
+    var k = kakaoPreview;
+    var h = '';
+    if (!state.dinner) h += '<p class="kk-note">회식이 열려 있지 않아요. [오늘 회식 열기]로 회식을 연 뒤 [적용하기]를 눌러 주세요.</p>';
+    h += '<div class="kk-stats">' +
+      '<div class="kk-stat new"><span>체크될 인원</span><b>' + k.newly.length + '</b></div>' +
+      '<div class="kk-stat"><span>이미 완료</span><b>' + k.already.length + '</b></div>' +
+      '<div class="kk-stat' + (k.missingAfter.length ? ' warn' : '') + '"><span>미보고</span><b>' + k.missingAfter.length + '</b></div>' +
+    '</div>';
+    if (k.newly.length) {
+      h += '<div><p class="kk-sub">새로 체크될 인원</p><div class="kk-list">' + k.newly.map(function (x) {
+        return '<span class="kk-chip on">' + esc(x.name) + '<i>' + esc(x.time || '지금') + '</i></span>';
+      }).join('') + '</div></div>';
+    }
+    if (k.already.length) {
+      h += '<div><p class="kk-sub">이미 완료된 인원</p><div class="kk-list">' + k.already.map(function (x) {
+        return '<span class="kk-chip">' + esc(x.name) + '<i>' + esc(x.time) + '</i></span>';
+      }).join('') + '</div></div>';
+    }
+    if (k.missingAfter.length) {
+      h += '<div><p class="kk-sub">반영 후 미보고</p><div class="kk-list">' + k.missingAfter.map(function (n) {
+        return '<span class="kk-chip">' + esc(n) + '</span>';
+      }).join('') + '</div></div>';
+    }
+    if (!k.newly.length && !k.already.length) {
+      h += '<p class="kk-note">등록된 별칭과 일치하는 귀가 메시지를 찾지 못했어요. 이름 표기를 확인해 주세요.</p>';
+    }
+    box.innerHTML = h;
+    box.hidden = false;
+    ap.hidden = k.newly.length === 0;
+    ap.innerHTML = '<svg class="ic"><use href="#i-check"/></svg>적용하기';
+    if (k.newly.length && box.scrollIntoView) { try { box.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+  }
+  function applyKakao() {
+    if (!kakaoPreview) return;
+    if (!state.dinner) { showToast('먼저 [오늘 회식 열기]로 회식을 열어 주세요.'); return; }
+    var date = state.dinner.date;
+    if (kakaoPreview.date !== date) { showToast('회식 일정이 바뀌었어요 · [자동 분석·체크]를 다시 눌러 주세요.'); return; }
+    var arr = arrivalsOf(date);
+    var n = 0;
+    kakaoPreview.newly.forEach(function (x) {
+      if (!arr[x.name]) { arr[x.name] = x.time || nowHM(); n++; }
+    });
+    state.arrivals[date] = arr;
+    saveState();
+    closeKakao();
+    renderAll();
+    showToast(n ? ('카톡 분석 결과 반영 · ' + n + '명 귀가 완료') : '새로 체크할 인원이 없어요');
+  }
+
+  /* ── 02 한 장 보고서 이미지(PNG · 1080px) ──────────── */
+  function rrPath(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function reportFileTitle() {
+    var d = state.dinner;
+    return '119-귀가체크-보고-' + (d ? d.date : todayYmd()) + '.png';
+  }
+  function buildReportCanvas() {
+    var d = state.dinner;
+    if (!d) return null;
+    var s = callStats();
+    var W = 1080, PAD = 64, CW = W - PAD * 2;
+    var rowH = 78, rowY0 = 498;
+    var H = rowY0 + s.total * rowH + 46 + 64 + 40;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var c = cv.getContext('2d');
+    var F = 'Pretendard, "Noto Sans KR", sans-serif';
+    c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#0381FE'; c.fillRect(0, 0, W, 10);
+
+    /* 헤더 */
+    rrPath(c, PAD, 56, 96, 54, 15); c.fillStyle = '#E6F2FF'; c.fill();
+    c.fillStyle = '#0466CC'; c.font = '800 30px ' + F; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('119', PAD + 48, 84);
+    c.textAlign = 'left'; c.fillStyle = '#101826'; c.font = '800 48px ' + F;
+    c.fillText('119 귀가 체크 보고', PAD + 118, 85);
+    var dd = parseYmd(d.date);
+    c.fillStyle = '#334153'; c.font = '600 27px ' + F;
+    c.fillText(d.date.replace(/-/g, '. ') + ' (' + WD[dd.getDay()] + ')  ·  ' + d.start + '~' + d.end, PAD, 150);
+    c.fillStyle = '#55647A'; c.font = '600 23px ' + F;
+    c.fillText('1차에서 · 1가지 술로 · ' + d.end + ' 전 종료', PAD, 192);
+
+    /* 요약 3칸 */
+    var gap = 20, bw = (CW - gap * 2) / 3, by = 232, bh = 152;
+    var boxes = [
+      { label: '귀가 완료', val: s.done.length, unit: '명', bg: '#F1F7FF', fg: '#0466CC' },
+      { label: '미보고', val: s.miss.length, unit: '명', bg: '#F3F6FA', fg: s.miss.length ? '#A85B00' : '#101826' },
+      { label: '전체', val: s.total, unit: '명', bg: '#F3F6FA', fg: '#101826' }
+    ];
+    boxes.forEach(function (b, i) {
+      var x = PAD + i * (bw + gap);
+      rrPath(c, x, by, bw, bh, 24); c.fillStyle = b.bg; c.fill();
+      c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+      c.fillStyle = '#55647A'; c.font = '600 24px ' + F;
+      c.fillText(b.label, x + 26, by + 48);
+      c.fillStyle = b.fg; c.font = '800 62px ' + F;
+      var num = String(b.val);
+      c.fillText(num, x + 26, by + 122);
+      var nw = c.measureText(num).width;
+      c.fillStyle = '#55647A'; c.font = '600 26px ' + F;
+      c.fillText(b.unit, x + 26 + nw + 8, by + 120);
+    });
+
+    /* 직원별 현황 */
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+    c.fillStyle = '#101826'; c.font = '700 28px ' + F;
+    c.fillText('직원별 현황', PAD, 446);
+    c.textAlign = 'right'; c.fillStyle = '#55647A'; c.font = '600 22px ' + F;
+    c.fillText('완료 ' + s.done.length + ' / ' + s.total, W - PAD, 446);
+    c.textAlign = 'left';
+
+    state.staff.forEach(function (name, i) {
+      var y = rowY0 + i * rowH;
+      var done = !!arrivalsOf(d.date)[name];
+      var time = done ? arrivalsOf(d.date)[name] : '';
+      /* 상태 원 */
+      c.beginPath(); c.arc(PAD + 15, y + 38, 14, 0, Math.PI * 2);
+      if (done) {
+        c.fillStyle = '#0381FE'; c.fill();
+        c.strokeStyle = '#FFFFFF'; c.lineWidth = 3.4; c.lineCap = 'round'; c.lineJoin = 'round';
+        c.beginPath(); c.moveTo(PAD + 8.5, y + 38.5); c.lineTo(PAD + 13.2, y + 43.2); c.lineTo(PAD + 21.5, y + 33.6); c.stroke();
+      } else {
+        c.strokeStyle = '#C2CCD9'; c.lineWidth = 2.6; c.stroke();
+      }
+      /* 이름 */
+      c.fillStyle = '#101826'; c.font = '700 30px ' + F;
+      c.fillText(name, PAD + 46, y + 48);
+      /* 완료 시각 / 미보고 태그 */
+      var tw = done ? 186 : 132, tx = W - PAD - tw, ty = y + 15, th = 46;
+      rrPath(c, tx, ty, tw, th, 12);
+      c.fillStyle = done ? '#E6F2FF' : '#F3F6FA'; c.fill();
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = done ? '#0466CC' : '#A85B00'; c.font = '700 24px ' + F;
+      c.fillText(done ? ('완료 · ' + time) : '미보고', tx + tw / 2, ty + th / 2 + 1);
+      c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+      /* 구분선 */
+      c.fillStyle = '#E8EDF3'; c.fillRect(PAD, y + rowH - 1, CW, 1.5);
+    });
+
+    /* 푸터 */
+    var fy = rowY0 + s.total * rowH + 44;
+    c.fillStyle = '#E8EDF3'; c.fillRect(PAD, fy, CW, 1.5);
+    c.textAlign = 'center'; c.fillStyle = '#8B97A8'; c.font = '600 24px ' + F;
+    c.fillText(REPORT_FOOTER, W / 2, fy + 54);
+    c.textAlign = 'left';
+    return cv;
+  }
+  function openReportModal(dataUrl) {
+    var img = document.getElementById('rpImg');
+    if (img) img.src = dataUrl;
+    var m = document.getElementById('reportModal');
+    if (!m) return;
+    var sb = document.getElementById('rpShare');
+    if (sb) sb.hidden = !(navigator.share && navigator.canShare);
+    m.hidden = false;
+  }
+  function closeReport() {
+    var m = document.getElementById('reportModal');
+    if (m) m.hidden = true;
+  }
+  function triggerReportDownload() {
+    if (!reportDataUrl) return;
+    try {
+      var a = document.createElement('a');
+      a.href = reportDataUrl;
+      a.download = reportFileNameTxt || reportFileTitle();
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (e) {}
+  }
+  function saveReportImage() {
+    if (!state.dinner) { showToast('먼저 [오늘 회식 열기]로 회식을 열어 주세요.'); return; }
+    function go() {
+      try {
+        var cv = buildReportCanvas();
+        if (!cv) { showToast('보고서를 만들 수 없어요.'); return; }
+        reportDataUrl = cv.toDataURL('image/png');
+        reportFileNameTxt = reportFileTitle();
+        triggerReportDownload();
+        openReportModal(reportDataUrl);
+        showToast('보고서 이미지를 저장했어요 · PNG 1080px');
+      } catch (err) {
+        showToast('보고서 이미지를 만들지 못했어요.');
+      }
+    }
+    if (document.fonts && document.fonts.load) {
+      Promise.all([
+        document.fonts.load('800 48px Pretendard'),
+        document.fonts.load('700 30px Pretendard'),
+        document.fonts.load('600 24px Pretendard')
+      ]).then(go, go);
+    } else go();
+  }
+  function shareReportImage() {
+    if (!reportDataUrl) return;
+    try {
+      var b64 = reportDataUrl.split(',')[1] || '';
+      var bin = atob(b64);
+      var arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      var file = new File([arr], reportFileNameTxt || reportFileTitle(), { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+        navigator.share({ files: [file], title: '119 귀가 체크 보고' }).catch(function () {});
+      } else {
+        showToast('이 브라우저는 공유 시트가 없어요 · 이미지를 길게 눌러 저장해 주세요.');
+      }
+    } catch (e) {
+      showToast('공유를 열지 못했어요 · 이미지를 길게 눌러 저장해 주세요.');
+    }
+  }
+
+  /* ── 03 냉장고 입고 사진 크게 보기 ──────────────────── */
+  function openFridgePhoto(id) {
+    var it = null;
+    state.fridge.forEach(function (x) { if (x.id === id) it = x; });
+    if (!it || !it.photo) { showToast('사진이 있는 품목을 찾을 수 없어요.'); return; }
+    fridgePhotoId = id;
+    var inf = fridgeInfo(it);
+    var img = document.getElementById('fpImg');
+    if (img) img.src = it.photo;
+    var nm = document.getElementById('fpName');
+    if (nm) nm.textContent = it.name;
+    var sub = document.getElementById('fpSub');
+    if (sub) sub.textContent = (inf.kind === 'cycle' ? ('반찬 ' + it.cycle + '일 주기') : ('유통기한 ' + md(it.expiry))) + ' · ' + inf.label + ' · 입고 ' + md(it.added);
+    var m = document.getElementById('fridgePhotoModal');
+    if (m) m.hidden = false;
+  }
+  function closeFridgePhoto() {
+    var m = document.getElementById('fridgePhotoModal');
+    if (m) m.hidden = true;
+    fridgePhotoId = '';
   }
 
   /* ── 회식 등록 모달 ─────────────────────────────────── */
@@ -1071,7 +1542,7 @@
       var img = new Image();
       img.onload = function () {
         try {
-          var MAX = 320;
+          var MAX = 900;
           var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
           var sc = Math.min(1, MAX / Math.max(w, h));
           var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
@@ -1083,7 +1554,7 @@
           cx.drawImage(img, 0, 0, cw, ch);
           draft.photo = cv.toDataURL('image/jpeg', 0.68);
           renderAll();
-          showToast('사진을 추가했어요 · 입고일 자동 입력');
+          showToast('사진을 찍어 첨부했어요 · [입고 등록]을 누르면 함께 저장돼요');
         } catch (err) {
           showToast('사진을 처리하지 못했어요.');
         }
@@ -1403,6 +1874,22 @@
       case 'copy119Start':
         copyText(notice119Start(), '119 시작 공지를 복사했어요 · 카톡에 붙여넣기');
         break;
+      case 'openKakao': openKakao(); break;
+      case 'closeKakao': closeKakao(); break;
+      case 'fillKakaoSample': fillKakaoSample(); break;
+      case 'analyzeKakao': analyzeKakao(); break;
+      case 'applyKakao': applyKakao(); break;
+      case 'saveReport': saveReportImage(); break;
+      case 'closeReport': closeReport(); break;
+      case 'downloadReport': triggerReportDownload(); showToast('보고서 PNG를 다시 저장했어요'); break;
+      case 'shareReport': shareReportImage(); break;
+      case 'openFridgePhoto': openFridgePhoto(el.getAttribute('data-id')); break;
+      case 'closeFridgePhoto': closeFridgePhoto(); break;
+      case 'clearDraftPhoto':
+        draft.photo = '';
+        renderAll();
+        showToast('첨부한 사진을 뺐어요');
+        break;
       case 'copyAllNotices': {
         var allN = notices().map(function (n) { return '[' + n.title + ']\n' + n.text; }).join('\n\n');
         copyText(allN, '공지 3종을 복사했어요 · 카톡에 붙여넣기');
@@ -1580,7 +2067,7 @@
     });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { closeDinner(); closePoster(); closeCoreValues(); return; }
+      if (e.key === 'Escape') { closeDinner(); closePoster(); closeCoreValues(); closeKakao(); closeReport(); closeFridgePhoto(); return; }
       var target = e.target;
       if ((e.key === 'Enter' || e.key === ' ') && target && target.getAttribute && target.getAttribute('role') === 'checkbox') {
         e.preventDefault();
@@ -1646,7 +2133,7 @@
         state.who = t.value;
         saveState();
         renderAll();
-      } else if (t.id === 'photoFile') {
+      } else if (t.id === 'photoFile' || t.id === 'photoAlbum') {
         handlePhoto(t);
       } else if (t.id === 'posterFile') {
         handlePoster(t);

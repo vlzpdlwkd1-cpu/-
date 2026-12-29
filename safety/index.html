@@ -19,7 +19,7 @@
 /* 다크 모드 깜빡임 방지 — 본문을 그리기 전에 저장된 테마를 먼저 적용합니다 */
 try { if (localStorage.getItem('safety_v2_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="./css/app.css?v=230">
+<link rel="stylesheet" href="./css/app.css?v=240">
 </head>
 <body>
 
@@ -44,6 +44,8 @@ try { if (localStorage.getItem('safety_v2_theme') === 'dark') document.documentE
   <symbol id="i-fridge" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.6"/><path d="M6 10.2h12"/><path d="M9.2 6.3v1.6M9.2 12.6v2.6"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4"/><path d="m8 7.6 4-4 4 4"/><path d="M6 11v7.4A1.6 1.6 0 0 0 7.6 20h8.8a1.6 1.6 0 0 0 1.6-1.6V11"/></symbol>
   <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.8" cy="10" r="1.5"/><path d="m5 17 4.6-4.6 3.5 3.5 2.5-2.5L19 17"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.5 7A3.5 3.5 0 0 1 8 3.5h8A3.5 3.5 0 0 1 19.5 7v5a3.5 3.5 0 0 1-3.5 3.5h-4.9L6.5 19v-3.5H8A3.5 3.5 0 0 1 4.5 12V7Z"/><path d="M8.6 8.4h6.8M8.6 11.1h4.2"/></symbol>
+  <symbol id="i-report" viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.6 8h6.8M8.6 11.6h6.8M8.6 15.2h3.8"/></symbol>
   <!-- 핵심가치 5종 — 통일 선형 아이콘 -->
   <symbol id="i-cv-customer" viewBox="0 0 24 24"><circle cx="12" cy="5.6" r="2.5"/><path d="M12 18.4c-1.2-1.3-3.1-2.3-3.1-4.2a2 2 0 0 1 3.1-1.5 2 2 0 0 1 3.1 1.5c0 1.9-1.9 2.9-3.1 4.2Z"/><path d="M4.6 19.2c2.1 1.4 4.7 2.1 7.4 2.1s5.3-.7 7.4-2.1"/></symbol>
   <symbol id="i-cv-technology" viewBox="0 0 24 24"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></symbol>
@@ -140,10 +142,56 @@ try { if (localStorage.getItem('safety_v2_theme') === 'dark') document.documentE
   </div>
 </div>
 
-<input type="file" id="photoFile" accept="image/*" hidden>
+<!-- 02 119 카톡 복붙 자동 체크 -->
+<div class="modal" id="kakaoModal" hidden>
+  <div class="modal-bg" data-action="closeKakao"></div>
+  <div class="sheet kk-sheet" role="dialog" aria-modal="true" aria-labelledby="kkTitle">
+    <div class="sheet-h">
+      <b id="kkTitle">카톡 복붙으로 자동 체크</b>
+      <button class="xbtn" type="button" data-action="closeKakao" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+    <p class="kk-guide">단톡방에서 <b>도착·귀가 메시지가 있는 대화를 길게 눌러 복사</b>한 뒤 아래에 붙여넣으세요. 등록된 별칭과 이름이 맞는 분만 자동으로 체크됩니다.</p>
+    <textarea class="kk-ta" id="kakaoText" rows="6" placeholder="예) [엔지니어 A] [오후 9:12] 집 도착!&#10;팀원 C : 도착완료" aria-label="카톡 대화 붙여넣기"></textarea>
+    <button class="primary kk-run" type="button" data-action="analyzeKakao" id="kkRun"><svg class="ic"><use href="#i-chat"/></svg>자동 분석·체크</button>
+    <button class="linkbtn kk-ex" type="button" data-action="fillKakaoSample" id="kkSample">예시 카톡 넣어 보기</button>
+    <div class="kk-res" id="kkRes" hidden></div>
+    <button class="primary kk-apply" type="button" data-action="applyKakao" id="kkApply" hidden><svg class="ic"><use href="#i-check"/></svg>적용하기</button>
+  </div>
+</div>
+
+<!-- 02 119 보고서 이미지 미리보기 -->
+<div class="modal" id="reportModal" hidden>
+  <div class="modal-bg" data-action="closeReport"></div>
+  <div class="sheet rp-sheet" role="dialog" aria-modal="true" aria-labelledby="rpTitle">
+    <div class="sheet-h">
+      <b id="rpTitle">보고서 이미지 미리보기</b>
+      <button class="xbtn" type="button" data-action="closeReport" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="rp-view"><img id="rpImg" alt="119 귀가 체크 보고서"></div>
+    <p class="rp-note">이미지를 길게 눌러 저장하거나, 아래 버튼으로 PNG 파일을 다시 내려받을 수 있어요.</p>
+    <button class="primary" type="button" data-action="downloadReport" id="rpDl"><svg class="ic"><use href="#i-download"/></svg>PNG 다시 저장</button>
+    <button class="act" type="button" data-action="shareReport" id="rpShare" hidden><svg class="ic"><use href="#i-share"/></svg>공유하기</button>
+  </div>
+</div>
+
+<!-- 03 냉장고 입고 사진 크게 보기 -->
+<div class="modal" id="fridgePhotoModal" hidden>
+  <div class="modal-bg" data-action="closeFridgePhoto"></div>
+  <div class="sheet fp-sheet" role="dialog" aria-modal="true" aria-labelledby="fpTitle">
+    <div class="sheet-h">
+      <b id="fpTitle">입고 사진</b>
+      <button class="xbtn" type="button" data-action="closeFridgePhoto" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="fp-view"><img id="fpImg" alt="입고 사진 크게 보기"></div>
+    <div class="fp-meta"><b id="fpName"></b><span id="fpSub"></span></div>
+  </div>
+</div>
+
+<input type="file" id="photoFile" accept="image/*" capture="environment" hidden>
+<input type="file" id="photoAlbum" accept="image/*" hidden>
 <input type="file" id="posterFile" accept="image/*" hidden>
 <input type="file" id="jsonFile" accept="application/json,.json" hidden>
 
-<script src="./js/app.js?v=230"></script>
+<script src="./js/app.js?v=240"></script>
 </body>
 </html>

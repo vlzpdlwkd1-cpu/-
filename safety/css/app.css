@@ -633,3 +633,90 @@ html[data-theme="dark"] .btab{box-shadow:0 -8px 24px rgba(0,0,0,.42)}
   .btab{max-width:460px;border-left:1px solid var(--line);border-right:1px solid var(--line)}
   .sheet{max-width:460px}
 }
+
+/* ══ v2.4 — 카톡 복붙 자동 체크 · 보고서 PNG · 119 타이머 · 냉장고 사진 ═ */
+
+/* ── 119 종료 타이머 슬림 바 ─────────────────────────── */
+.tmr{position:relative;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 14px 8px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.tmr::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
+.tmr-l{display:inline-flex;align-items:center;gap:6px;flex:none;min-width:0}
+.tmr-b{font-size:16px;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--accent-ink)}
+.tmr-t{font-size:11.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink-2);white-space:nowrap}
+.tmr-cd{margin-left:auto;font-size:25px;font-weight:800;letter-spacing:-.01em;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tmr-st{flex:none;font-size:11px;font-weight:700;letter-spacing:-.01em;padding:5px 9px;border-radius:999px;white-space:nowrap;background:var(--accent-soft);color:var(--accent-ink)}
+.tmr[data-state="before"] .tmr-st,.tmr[data-state="over"] .tmr-st{background:var(--fill-2);color:var(--ink-3)}
+.tmr[data-state="soon"] .tmr-st{background:var(--primary-bg);color:#FFFFFF}
+.tmr[data-state="soon"] .tmr-cd{color:var(--accent-ink)}
+.tmr[data-state="over"] .tmr-cd{color:var(--ink-4)}
+.tmr.off{justify-content:center;background:var(--fill);border-style:dashed;border-color:var(--upload-line);min-height:48px;padding:8px 14px}
+.tmr.off::before{display:none}
+.tmr-empty{font-size:12px;font-weight:600;letter-spacing:-.015em;color:var(--ink-3);text-align:center}
+
+/* ── 02 관리자 1초 취합 ──────────────────────────────── */
+.collect{padding:12px}
+.col-btns{display:flex;flex-direction:column;gap:8px}
+.col-btn{display:flex;align-items:center;gap:11px;width:100%;min-height:62px;padding:10px 12px;border-radius:14px;background:var(--fill);text-align:left;transition:background .14s}
+.col-btn.main{background:var(--accent-tint);box-shadow:inset 0 0 0 1px var(--accent-soft)}
+.col-ic{width:36px;height:36px;border-radius:11px;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center;flex:none}
+.col-ic .ic{width:18px;height:18px;stroke-width:1.9}
+.col-tx{flex:1;min-width:0;display:block}
+.col-tx b{display:block;font-size:14px;font-weight:700;letter-spacing:-.025em;line-height:1.35;color:var(--ink)}
+.col-tx span{display:block;margin-top:1px;font-size:11.5px;font-weight:500;letter-spacing:-.01em;line-height:1.4;color:var(--ink-3)}
+.col-go{width:15px;height:15px;color:var(--ink-4);transform:rotate(-90deg);stroke-width:2.1}
+.col-btn:active{transform:scale(.99)}
+
+/* ── 02 카톡 복붙 모달 ───────────────────────────────── */
+.kk-sheet{gap:10px}
+.kk-guide{font-size:12.5px;font-weight:400;line-height:1.6;letter-spacing:-.015em;color:var(--ink-3)}
+.kk-guide b{font-weight:700;color:var(--ink-2)}
+.kk-ta{width:100%;min-height:124px;resize:vertical;border-radius:13px;border:1px solid var(--line);background:var(--fill);padding:11px 12px;font-family:inherit;font-size:16px;font-weight:500;line-height:1.55;letter-spacing:-.01em;color:var(--ink);outline:none}
+.kk-ta:focus{border-color:var(--accent);background:var(--surface)}
+.kk-ta::placeholder{font-size:13px;color:var(--ink-4)}
+.kk-ex{align-self:center;margin-top:-4px}
+.kk-res{border-top:1px solid var(--line-soft);padding-top:11px;display:flex;flex-direction:column;gap:10px}
+.kk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.kk-stat{background:var(--fill);border-radius:12px;padding:9px 4px 10px;text-align:center}
+.kk-stat span{display:block;font-size:11px;font-weight:600;letter-spacing:-.01em;color:var(--ink-3)}
+.kk-stat b{display:block;margin-top:2px;font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.15;color:var(--ink)}
+.kk-stat.new{background:var(--accent-tint)}
+.kk-stat.new b{color:var(--accent-ink)}
+.kk-stat.warn b{color:var(--warn)}
+.kk-sub{font-size:11.5px;font-weight:700;letter-spacing:-.015em;color:var(--ink-2);margin-bottom:5px}
+.kk-list{display:flex;flex-wrap:wrap;gap:6px}
+.kk-chip{display:inline-flex;align-items:baseline;gap:4px;font-size:12px;font-weight:600;letter-spacing:-.015em;color:var(--ink-2);background:var(--fill);border-radius:8px;padding:4px 8px 5px;white-space:nowrap}
+.kk-chip i{font-style:normal;font-weight:500;font-size:11.5px;color:var(--ink-3)}
+.kk-chip.on{background:var(--accent-soft);color:var(--accent-ink)}
+.kk-note{font-size:11.5px;font-weight:500;letter-spacing:-.015em;line-height:1.5;color:var(--ink-3)}
+.kk-apply{margin-top:2px}
+
+/* ── 02 보고서 미리보기 모달 ─────────────────────────── */
+.rp-sheet{gap:10px}
+.rp-view{border-radius:14px;overflow:hidden;background:var(--fill);display:flex;align-items:center;justify-content:center;max-height:60vh}
+.rp-view img{display:block;max-width:100%;max-height:60vh;object-fit:contain}
+.rp-note{font-size:11.5px;font-weight:500;letter-spacing:-.015em;line-height:1.5;color:var(--ink-3);text-align:center}
+.rp-sheet .primary{width:100%;margin:0;height:50px}
+.rp-sheet .act{align-self:center;height:44px;gap:6px;font-size:13px;padding:0 16px}
+.rp-sheet .act .ic{width:14px;height:14px;stroke-width:2}
+
+/* ── 03 냉장고 사진 찍어 첨부 · 썸네일 · 크게 보기 ───── */
+.up-links{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:3px}
+.up-alb{display:inline-flex;align-items:center;gap:4px;padding:6px 4px;font-size:12px;font-weight:700;letter-spacing:-.01em;color:var(--accent-ink);cursor:pointer}
+.up-alb .ic{width:13px;height:13px;stroke-width:2}
+.up-links .linkbtn{padding:6px 4px}
+.sphoto-btn{flex:none;width:40px;height:40px;border-radius:10px;overflow:hidden;background:var(--fill-2);border:0;padding:0;display:block}
+.sphoto-btn .sphoto{width:100%;height:100%;display:block;border-radius:0}
+.sphoto-btn:active{opacity:.82}
+
+.fp-sheet{gap:10px}
+.fp-view{border-radius:16px;overflow:hidden;background:var(--fill);display:flex;align-items:center;justify-content:center;max-height:66vh}
+.fp-view img{display:block;max-width:100%;max-height:66vh;object-fit:contain}
+.fp-meta{display:flex;flex-direction:column;gap:2px;text-align:center;padding:0 4px 4px}
+.fp-meta b{font-size:15px;font-weight:800;letter-spacing:-.025em;color:var(--ink);line-height:1.35}
+.fp-meta span{font-size:12px;font-weight:500;letter-spacing:-.01em;color:var(--ink-3);line-height:1.45}
+
+@media (max-width:370px){
+  .tmr{padding-left:13px;padding-right:10px;gap:8px}
+  .tmr-cd{font-size:22px}
+  .tmr-t{font-size:11px}
+  .col-btn{padding-left:10px;padding-right:10px;gap:9px}
+}
