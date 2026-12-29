@@ -1,8 +1,8 @@
 {
   "meta": {
     "basis": "삼성전자 공식 제원(제품 지원 페이지 · 출시 보도자료 · 기종 비교표)",
-    "updated": "2026-12-12",
-    "count": 124,
+    "updated": "2026-12-29",
+    "count": 125,
     "notes": [
       "eSIM 은 국내(N) 모델 기준 — 삼성 eSIM 지원 목록에 있는 기종만 ○",
       "방수 등급은 공식 표기 그대로(IP68 · IP67 · IP48 · IPX8 · IP54 · 미지원)",
@@ -76,6 +76,7 @@
   "SM-A245N": {"year":2023,"esim":false,"water":"미지원","wireless":false,"watt":25,"feat":[]},
   "SM-A235N": {"year":2022,"esim":false,"water":"미지원","wireless":false,"watt":25,"feat":[]},
   "SM-A217N": {"year":2020,"esim":false,"water":"미지원","wireless":false,"watt":15,"feat":[]},
+  "SM-A176L": {"year":2026,"esim":false,"water":"IP54","wireless":false,"watt":25,"feat":[]},
   "SM-A175N": {"year":2025,"esim":false,"water":"IP54","wireless":false,"watt":25,"feat":[]},
   "SM-A166L": {"year":2024,"esim":false,"water":"IP54","wireless":false,"watt":25,"feat":[]},
   "SM-A165N": {"year":2024,"esim":false,"water":"IP54","wireless":false,"watt":25,"feat":[]},
