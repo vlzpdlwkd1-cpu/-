@@ -19,7 +19,7 @@
 /* 다크 모드 깜빡임 방지 — 본문을 그리기 전에 저장된 테마를 먼저 적용합니다 */
 try { if (localStorage.getItem('safety_v2_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="./css/app.css?v=250">
+<link rel="stylesheet" href="./css/app.css?v=260">
 </head>
 <body>
 
@@ -158,6 +158,43 @@ try { if (localStorage.getItem('safety_v2_theme') === 'dark') document.documentE
   </div>
 </div>
 
+<!-- 02 119 명단 편집 -->
+<div class="modal" id="rosterModal" hidden>
+  <div class="modal-bg" data-action="closeRoster"></div>
+  <div class="sheet rs-sheet" role="dialog" aria-modal="true" aria-labelledby="rsTitle">
+    <div class="sheet-h">
+      <b id="rsTitle">119 명단 편집</b>
+      <button class="xbtn" type="button" data-action="closeRoster" aria-label="닫기"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+    <p class="rs-guide">이름을 바꿔도 오늘의 <b>귀가 완료 · 미보고</b> 상태는 그대로 유지돼요. <span class="rs-count" id="rsCount">현재 10명</span></p>
+    <div class="rs-list" id="rsList"></div>
+    <p class="rs-warn" id="rsWarn" hidden></p>
+    <button class="rs-add" type="button" data-action="rosterAddRow" id="rsAdd"><svg class="ic"><use href="#i-plus"/></svg>인원 추가</button>
+    <div class="rs-bulk">
+      <button class="rs-bulktog" type="button" data-action="toggleRosterBulk" id="rsBulkTog" aria-expanded="false" aria-controls="rsBulkBody">
+        <svg class="ic"><use href="#i-chev"/></svg><b>여러 명 한 번에 붙여넣기</b><span>줄바꿈 · 쉼표 · 공백</span>
+      </button>
+      <div class="rs-bulkbody" id="rsBulkBody" hidden>
+        <textarea class="rs-ta" id="rsBulkText" rows="4" placeholder="카톡·엑셀에서 복사한 이름을 그대로 붙여넣으세요&#10;예) 홍길동 / 김철수, 이영희 / 박민수 최수진" aria-label="여러 명 이름 붙여넣기"></textarea>
+        <div class="rs-bulkfoot">
+          <span class="rs-bulkcnt" id="rsBulkCnt">0명 인식</span>
+          <div class="rs-bulkacts">
+            <button class="act pri" type="button" data-action="rosterBulkAdd" id="rsBulkAdd">일괄 추가</button>
+            <button class="act" type="button" data-action="rosterBulkReplace" id="rsBulkReplace">명단 교체</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="rs-foot">
+      <button class="primary rs-save" type="button" data-action="saveRoster" id="rsSave"><svg class="ic"><use href="#i-check"/></svg>저장</button>
+      <div class="rs-links">
+        <button class="linkbtn" type="button" data-action="rosterResetDefault" id="rsReset"><svg class="ic"><use href="#i-refresh"/></svg>기본 예시 복원</button>
+        <button class="linkbtn" type="button" data-action="closeRoster">취소</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- 02 119 보고서 이미지 미리보기 -->
 <div class="modal" id="reportModal" hidden>
   <div class="modal-bg" data-action="closeReport"></div>
@@ -191,6 +228,6 @@ try { if (localStorage.getItem('safety_v2_theme') === 'dark') document.documentE
 <input type="file" id="posterFile" accept="image/*" hidden>
 <input type="file" id="jsonFile" accept="application/json,.json" hidden>
 
-<script src="./js/app.js?v=250"></script>
+<script src="./js/app.js?v=260"></script>
 </body>
 </html>

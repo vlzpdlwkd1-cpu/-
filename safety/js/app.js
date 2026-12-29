@@ -74,6 +74,9 @@
   var kakaoPreview = null, kakaoArmedAt = 0;
   var reportDataUrl = '', reportFileNameTxt = '';
   var fridgePhotoId = '';
+  /* v2.6 — 119 명단 편집 모달 작업본 { rows:[{id,name}], bulkOpen } */
+  var rosterDraft = null;
+  var ROSTER_MAX = 60; /* 명단 최대 인원 */
 
   /* ── 날짜 · 문자 도우미 ─────────────────────────────── */
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -93,15 +96,59 @@
     });
   }
   function uid() { return 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function sUid() { return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  /* ── 119 명단(직원) — v2.6부터 {id, name} 객체 · 도착 기록은 id 키로 매칭 ──
+     이름을 바꿔도 id가 그대로라 오늘의 귀가 완료/미보고 상태가 유지됩니다. */
+  function normStaffName(s) {
+    return String(s == null ? '' : s).replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 20);
+  }
+  function makeStaff(names) {
+    return names.map(function (n) { return { id: sUid(), name: n }; });
+  }
+  function staffWithIds(names, src) {
+    var byName = {};
+    (src || []).forEach(function (x) {
+      if (x && x.name && byName[x.name] === undefined) byName[x.name] = x.id;
+    });
+    var used = {};
+    return names.map(function (n) {
+      var id = byName[n];
+      if (!id || used[id]) id = sUid();
+      used[id] = 1;
+      return { id: id, name: n };
+    });
+  }
+  function staffById(id) {
+    if (!state || !Array.isArray(state.staff)) return null;
+    for (var i = 0; i < state.staff.length; i++) if (state.staff[i].id === id) return state.staff[i];
+    return null;
+  }
+  function staffName(id) {
+    var s = staffById(id);
+    return s ? s.name : '';
+  }
+  /* 삭제된 인원의 도착 기록을 모든 날짜에서 걷어냅니다 (집계·복사·보고서에 남지 않게) */
+  function pruneArrivals() {
+    var ids = {};
+    state.staff.forEach(function (x) { ids[x.id] = 1; });
+    Object.keys(state.arrivals).forEach(function (d) {
+      var m = state.arrivals[d];
+      if (!m || typeof m !== 'object') { delete state.arrivals[d]; return; }
+      Object.keys(m).forEach(function (k) { if (!ids[k]) delete m[k]; });
+      if (!Object.keys(m).length) delete state.arrivals[d];
+    });
+  }
 
   /* ── 저장된 기록 ────────────────────────────────────── */
   function seedState() {
     var t = todayYmd();
+    var st = makeStaff(DEFAULT_STAFF);
     return {
       v: 1,
       rules: { checks: [true, true, true, false, false], confirmedAt: '' },
-      staff: DEFAULT_STAFF.slice(),
-      who: DEFAULT_STAFF[0],
+      staff: st,
+      who: st[0].id,
       /* v2.5 — 처음 열었을 때 오늘 회식은 '열지 않은' 빈 상태로 시작 (예시 회식·도착 데이터 없음) */
       dinner: null,
       arrivals: {},
@@ -129,11 +176,32 @@
   function normalize(p) {
     var base = seedState();
     var out = { v: 1 };
-    out.staff = (Array.isArray(p.staff) && p.staff.length)
-      ? p.staff.map(function (x) { return String(x).trim(); }).filter(Boolean)
-      : base.staff;
-    if (!out.staff.length) out.staff = base.staff;
-    out.who = (p.who && out.staff.indexOf(p.who) >= 0) ? p.who : out.staff[0];
+    /* v2.6 — 명단을 {id, name} 객체로 통일. v2.5 이하의 문자열 배열은 새 id를 붙이고,
+       같은 이름의 옛 도착 기록(이름 키)도 그 id 키로 옮겨 옵니다. */
+    var staff = [], idSet = {}, nameToId = {};
+    function addStaffObj(x) {
+      var name = '', id = '';
+      if (typeof x === 'string') name = normStaffName(x);
+      else if (x && typeof x === 'object') { name = normStaffName(x.name); id = String(x.id || ''); }
+      if (!name) return;
+      if (!id || idSet[id]) id = sUid();
+      idSet[id] = 1;
+      staff.push({ id: id, name: name });
+      if (nameToId[name] === undefined) nameToId[name] = id;
+    }
+    if (Array.isArray(p.staff)) p.staff.forEach(addStaffObj);
+    if (!staff.length) {
+      base.staff.forEach(function (x) { idSet[x.id] = 1; staff.push(x); if (nameToId[x.name] === undefined) nameToId[x.name] = x.id; });
+    }
+    if (staff.length > ROSTER_MAX) staff = staff.slice(0, ROSTER_MAX);
+    out.staff = staff;
+    /* 현재 선택 인원 — v2.5는 이름, v2.6은 id */
+    var who = '';
+    if (typeof p.who === 'string') {
+      if (idSet[p.who]) who = p.who;
+      else if (nameToId[p.who] !== undefined) who = nameToId[p.who];
+    }
+    out.who = who || staff[0].id;
     out.rules = { checks: [false, false, false, false, false], confirmedAt: '' };
     if (p.rules && Array.isArray(p.rules.checks)) {
       for (var i = 0; i < 5; i++) out.rules.checks[i] = !!p.rules.checks[i];
@@ -144,23 +212,33 @@
       out.dinner = { date: p.dinner.date, start: isHM(p.dinner.start) ? p.dinner.start : '19:00', end: isHM(p.dinner.end) ? p.dinner.end : '21:00' };
       if (p.dinner.demo === true) out.dinner.demo = true;
     }
-    out.arrivals = {};
-    if (p.arrivals && typeof p.arrivals === 'object') {
-      Object.keys(p.arrivals).forEach(function (d) {
-        if (p.arrivals[d] && typeof p.arrivals[d] === 'object') out.arrivals[d] = Object.assign({}, p.arrivals[d]);
-      });
-    }
+    var rawArr = (p.arrivals && typeof p.arrivals === 'object') ? p.arrivals : {};
+    var dropDates = {};
     /* v2.5 마이그레이션 — v2.4까지 초기 시드로 들어 있던 '예시 회식 19:00~21:00 + 도착 8명' 지문이면
        실제로 연 적이 없는 예시 데이터이므로 오늘 회식·도착 기록을 비웁니다. */
-    if (out.dinner && out.dinner.demo !== true && out.dinner.start === '19:00' && out.dinner.end === '21:00' && isLegacySeedArr(out.arrivals[out.dinner.date])) {
-      delete out.arrivals[out.dinner.date];
+    if (out.dinner && out.dinner.demo !== true && out.dinner.start === '19:00' && out.dinner.end === '21:00' && isLegacySeedArr(rawArr[out.dinner.date])) {
+      dropDates[out.dinner.date] = 1;
       out.dinner = null;
     }
     /* 날짜가 지난 예시(demo) 회식은 자동 정리 */
     if (out.dinner && out.dinner.demo === true && out.dinner.date !== todayYmd()) {
-      delete out.arrivals[out.dinner.date];
+      dropDates[out.dinner.date] = 1;
       out.dinner = null;
     }
+    out.arrivals = {};
+    Object.keys(rawArr).forEach(function (d) {
+      if (dropDates[d]) return;
+      var m = rawArr[d];
+      if (!m || typeof m !== 'object') return;
+      var nm = {};
+      Object.keys(m).forEach(function (k) {
+        var v = m[k];
+        if (!isHM(v)) return;
+        var sid = idSet[k] ? k : (nameToId[k] !== undefined ? nameToId[k] : '');
+        if (sid && !nm[sid]) nm[sid] = v;
+      });
+      if (Object.keys(nm).length) out.arrivals[d] = nm;
+    });
     out.fridge = [];
     if (Array.isArray(p.fridge)) {
       p.fridge.forEach(function (it) {
@@ -321,9 +399,9 @@
     if (!state.dinner) return { done: [], miss: [], total: state.staff.length };
     var arr = arrivalsOf(state.dinner.date);
     var done = [], miss = [];
-    state.staff.forEach(function (n) {
-      if (arr[n]) done.push({ name: n, time: arr[n] });
-      else miss.push(n);
+    state.staff.forEach(function (st) {
+      if (arr[st.id]) done.push({ id: st.id, name: st.name, time: arr[st.id] });
+      else miss.push({ id: st.id, name: st.name });
     });
     return { done: done, miss: miss, total: state.staff.length };
   }
@@ -387,7 +465,7 @@
     if (!state.dinner) return '오늘 예정된 119 회식이 없어요.';
     var s = callStats();
     if (!s.miss.length) return '오늘은 모두 귀가 보고를 마쳤어요. 안전하게 도착했는지 한 번 더 확인해 주세요.';
-    return '아직 귀가 보고가 안 들어왔어요(' + s.miss.join(', ') + '). 집에 도착하면 안전수첩에서 ‘집 도착했어요’ 한 번만 눌러 주세요.';
+    return '아직 귀가 보고가 안 들어왔어요(' + s.miss.map(function (x) { return x.name; }).join(', ') + '). 집에 도착하면 안전수첩에서 ‘집 도착했어요’ 한 번만 눌러 주세요.';
   }
 
   /* ── 냉장고 계산 ────────────────────────────────────── */
@@ -755,24 +833,33 @@
     }
 
     var arr = d ? arrivalsOf(d.date) : {};
-    var who = state.who || state.staff[0];
+    var who = (state.who && staffById(state.who)) ? state.who : state.staff[0].id;
+    var whoNm = staffName(who);
     var arrTime = arr[who];
     var whoSub = !d ? '등록된 회식이 없어요'
       : (arrTime ? '도착 보고 완료 · ' + arrTime : (d.date === t ? '오늘 119 회식 참석' : dateDotW(d.date) + ' 회식 참석') + ' · 도착 보고 전');
-    var opts = state.staff.map(function (n) {
-      return '<option value="' + esc(n) + '"' + (n === who ? ' selected' : '') + '>' + esc(n) + '</option>';
+    var opts = state.staff.map(function (st) {
+      return '<option value="' + esc(st.id) + '"' + (st.id === who ? ' selected' : '') + '>' + esc(st.name) + '</option>';
     }).join('');
     var arriveBtn = arrTime
       ? '<button class="primary big is-done" type="button" data-action="arrive" id="arriveBtn"><svg class="ic"><use href="#i-check"/></svg>도착 보고 완료 · ' + esc(arrTime) + '</button>'
       : '<button class="primary big" type="button" data-action="arrive" id="arriveBtn"><svg class="ic"><use href="#i-homecheck"/></svg>집 도착했어요</button>';
 
     var pct = s.total ? Math.round(s.done.length / s.total * 100) : 0;
+    /* v2.6 — [명단 편집] 버튼을 전체 N명 옆에 항상 노출 (회식 미등록 시에도 진입 가능) */
+    var rosterRow = '<div class="togrow' + (d ? '' : ' ro-only') + '">' +
+      (d ? '<button class="togbtn" type="button" data-action="toggleOnlyMiss" aria-pressed="' + (onlyMissing ? 'true' : 'false') + '"><span class="msw"><i></i></span>미보고자만 보기</button>' : '') +
+      '<div class="togright">' +
+        '<span class="togcnt" id="rosterCnt">' + (d ? (onlyMissing ? ('미보고 ' + s.miss.length + '명') : ('전체 ' + s.total + '명')) : ('전체 ' + state.staff.length + '명')) + '</span>' +
+        '<button class="rosterbtn" type="button" data-action="openRoster" id="rosterBtn"><svg class="ic"><use href="#i-pencil"/></svg>명단 편집</button>' +
+      '</div>' +
+    '</div>';
     var statusInner;
     if (!d) {
-      statusInner = '<div class="empty">등록된 회식이 없어 집계할 내용이 없어요.</div>';
+      statusInner = '<div class="empty">등록된 회식이 없어 집계할 내용이 없어요.</div>' + rosterRow;
     } else {
       var missHtml = s.miss.length
-        ? s.miss.map(function (n) { return '<div class="mrow"><span class="nm">' + esc(n) + '</span><span class="st"><i class="dot warn"></i>미보고</span></div>'; }).join('')
+        ? s.miss.map(function (x) { return '<div class="mrow"><span class="nm">' + esc(x.name) + '</span><span class="st"><i class="dot warn"></i>미보고</span></div>'; }).join('')
         : '<div class="allok">모두 귀가 보고를 마쳤어요.</div>';
       var doneHtml = '';
       if (!onlyMissing) {
@@ -786,10 +873,7 @@
           '<div class="cell"><span class="lb"><i class="dot warn"></i>미보고</span><b class="' + (s.miss.length ? 'warnv' : '') + '">' + s.miss.length + '<small>명</small></b></div>' +
         '</div>' +
         '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
-        '<div class="togrow">' +
-          '<button class="togbtn" type="button" data-action="toggleOnlyMiss" aria-pressed="' + (onlyMissing ? 'true' : 'false') + '"><span class="msw"><i></i></span>미보고자만 보기</button>' +
-          '<span class="togcnt">' + (onlyMissing ? ('미보고 ' + s.miss.length + '명') : ('전체 ' + s.total + '명')) + '</span>' +
-        '</div>' +
+        rosterRow +
         '<div class="missing">' + missHtml + '</div>' +
         doneHtml;
     }
@@ -845,7 +929,7 @@
     '<section class="card arrive">' +
       '<div class="arr-head">' +
         '<span class="avatar"><svg class="ic"><use href="#i-person"/></svg></span>' +
-        '<div class="who"><b id="whoName">' + esc(who) + '</b><span id="whoSub">' + esc(whoSub) + '</span></div>' +
+        '<div class="who"><b id="whoName">' + esc(whoNm) + '</b><span id="whoSub">' + esc(whoSub) + '</span></div>' +
         '<select class="who-sel" id="whoSel" aria-label="이름(별칭) 선택">' + opts + '</select>' +
       '</div>' +
       arriveBtn +
@@ -995,8 +1079,8 @@
       return '<div class="msg"><div class="mh"><b>' + esc(n.title) + '</b><button class="copybtn" type="button" data-action="copyNotice" data-k="' + i + '"><svg class="ic"><use href="#i-copy"/></svg>복사</button></div><p>' + n.html + '</p></div>';
     }).join('');
 
-    var aliasRows = state.staff.map(function (n, i) {
-      return '<div class="arow"><span class="aidx">' + (i + 1) + '</span><input type="text" maxlength="14" value="' + esc(n) + '" data-alias="' + i + '" aria-label="별칭 ' + (i + 1) + '"><button class="xdel" type="button" data-action="delAlias" data-i="' + i + '" aria-label="' + esc(n) + ' 삭제"><svg class="ic"><use href="#i-close"/></svg></button></div>';
+    var aliasRows = state.staff.map(function (st, i) {
+      return '<div class="arow"><span class="aidx">' + (i + 1) + '</span><input type="text" maxlength="20" value="' + esc(st.name) + '" data-alias="' + i + '" aria-label="명단 ' + (i + 1) + ' 이름"><button class="xdel" type="button" data-action="delAlias" data-i="' + i + '" aria-label="' + esc(st.name) + ' 삭제"><svg class="ic"><use href="#i-close"/></svg></button></div>';
     }).join('');
 
     return '' +
@@ -1022,8 +1106,8 @@
     '<section class="card msgs">' + msgs + '</section>' +
     '<div class="sec"><h2>직원 별칭 관리</h2><span class="hint">직원 화면 · 집계에 바로 반영</span></div>' +
     '<section class="card aliases">' + aliasRows +
-      '<div class="aadd"><input id="aliasNew" type="text" maxlength="14" placeholder="새 별칭 (예: 엔지니어 F)" value="' + esc(aliasNewVal) + '" autocomplete="off" aria-label="새 별칭"><button class="act" type="button" data-action="addAlias"><svg class="ic" style="width:13px;height:13px;stroke-width:2.2"><use href="#i-plus"/></svg>추가</button></div>' +
-      '<div class="alias-foot"><button class="linkbtn" type="button" data-action="resetAliases"><svg class="ic"><use href="#i-refresh"/></svg>기본 별칭 10명으로</button></div>' +
+      '<div class="aadd"><input id="aliasNew" type="text" maxlength="20" placeholder="새 이름 (예: 홍길동)" value="' + esc(aliasNewVal) + '" autocomplete="off" aria-label="새 이름"><button class="act" type="button" data-action="addAlias"><svg class="ic" style="width:13px;height:13px;stroke-width:2.2"><use href="#i-plus"/></svg>추가</button></div>' +
+      '<div class="alias-foot"><button class="linkbtn" type="button" data-action="openRoster" id="adminRosterBtn"><svg class="ic"><use href="#i-pencil"/></svg>명단 편집</button><button class="linkbtn" type="button" data-action="resetAliases"><svg class="ic"><use href="#i-refresh"/></svg>기본 예시 10명으로</button></div>' +
     '</section>' +
     '<div class="sec"><h2>백업 · 초기화</h2><span class="hint">이 기기 localStorage에 저장돼요</span></div>' +
     '<section class="card backup">' +
@@ -1138,11 +1222,11 @@
   function matchStaff(text) {
     var t = String(text || '');
     var tn = t.replace(/\s+/g, '');
-    var best = '';
-    state.staff.forEach(function (n) {
-      var nn = String(n).replace(/\s+/g, '');
+    var best = null, bestLen = 0;
+    state.staff.forEach(function (st) {
+      var n = st.name, nn = n.replace(/\s+/g, '');
       if (!nn) return;
-      if ((t.indexOf(n) >= 0 || tn.indexOf(nn) >= 0) && n.length > best.length) best = n;
+      if ((t.indexOf(n) >= 0 || tn.indexOf(nn) >= 0) && n.length > bestLen) { best = st; bestLen = n.length; }
     });
     return best;
   }
@@ -1157,12 +1241,13 @@
   }
   function parseKakao(text) {
     var lines = String(text || '').replace(/\r/g, '').split('\n');
+    /* v2.6 — found는 이름이 아니라 명단 id 키로 모읍니다 (이름을 바꿔도 매칭 유지) */
     var found = {};
-    var sender = '', pendingTime = '';
-    function mark(name, time) {
-      if (!name) return;
-      if (!Object.prototype.hasOwnProperty.call(found, name)) found[name] = time || '';
-      sender = ''; pendingTime = '';
+    var senderId = '', pendingTime = '';
+    function mark(st, time) {
+      if (!st || !st.id) return;
+      if (!Object.prototype.hasOwnProperty.call(found, st.id)) found[st.id] = time || '';
+      senderId = ''; pendingTime = '';
     }
     for (var i = 0; i < lines.length; i++) {
       var raw = lines[i].replace(/\u00a0/g, ' ').trim();
@@ -1173,53 +1258,53 @@
       /* [이름] [오후 9:12] 메시지 */
       var mb = raw.match(/^\[([^\[\]]{1,24})\]\s*(?:\[?\s*((?:오전|오후)?\s*\d{1,2}:\d{2})\s*\]?)?\s*(.*)$/);
       if (mb) {
-        var bname = matchStaff(mb[1]);
-        if (bname) {
+        var bst = matchStaff(mb[1]);
+        if (bst) {
           var btime = parseKakaoTime(mb[2] || '');
           var bmsg = mb[3] || '';
-          if (hasHomeKw(bmsg)) { mark(bname, btime || parseKakaoTime(bmsg)); continue; }
-          sender = bname; pendingTime = btime;
+          if (hasHomeKw(bmsg)) { mark(bst, btime || parseKakaoTime(bmsg)); continue; }
+          senderId = bst.id; pendingTime = btime;
           continue;
         }
       }
       /* 이름 : 메시지 */
       var mc = raw.match(/^(.{1,24}?)\s*[:：]\s*(.*)$/);
       if (mc) {
-        var cname = matchStaff(mc[1]);
-        if (cname) {
-          if (hasHomeKw(mc[2])) { mark(cname, parseKakaoTime(mc[2])); continue; }
-          sender = cname; pendingTime = parseKakaoTime(mc[2]);
+        var cst = matchStaff(mc[1]);
+        if (cst) {
+          if (hasHomeKw(mc[2])) { mark(cst, parseKakaoTime(mc[2])); continue; }
+          senderId = cst.id; pendingTime = parseKakaoTime(mc[2]);
           continue;
         }
       }
       /* 이름 오후 9:12 메시지 (대괄호 없이) */
       var mt = raw.match(/^(.{1,24}?)\s+((?:오전|오후)\s*\d{1,2}:\d{2}|\d{1,2}:\d{2})\s*(.*)$/);
       if (mt) {
-        var tname = matchStaff(mt[1]);
-        if (tname) {
+        var tst = matchStaff(mt[1]);
+        if (tst) {
           var ttime = parseKakaoTime(mt[2]);
-          if (hasHomeKw(mt[3])) { mark(tname, parseKakaoTime(mt[3]) || ttime); continue; }
-          sender = tname; pendingTime = ttime;
+          if (hasHomeKw(mt[3])) { mark(tst, parseKakaoTime(mt[3]) || ttime); continue; }
+          senderId = tst.id; pendingTime = ttime;
           continue;
         }
       }
       /* 이름만 있는 줄 (카톡 복사: 이름 → 시간 → 메시지 3줄 형식) */
       var bare = matchStaff(raw);
-      if (bare && raw.length <= bare.length + 2) {
-        sender = bare; pendingTime = '';
+      if (bare && raw.length <= bare.name.length + 2) {
+        senderId = bare.id; pendingTime = '';
         continue;
       }
       /* 시간만 있는 줄 */
       if (/^(?:오전|오후)?\s*\d{1,2}:\d{2}$/.test(raw)) {
-        if (sender) pendingTime = parseKakaoTime(raw);
+        if (senderId) pendingTime = parseKakaoTime(raw);
         continue;
       }
       /* 발신자 다음 메시지 줄 */
-      if (sender) {
+      if (senderId) {
         var other = matchStaff(raw);
-        if (other && other !== sender && hasHomeKw(raw)) { mark(other, parseKakaoTime(raw) || pendingTime); continue; }
-        if (hasHomeKw(raw)) { mark(sender, pendingTime || parseKakaoTime(raw)); continue; }
-        if (other && other !== sender) { sender = other; pendingTime = ''; }
+        if (other && other.id !== senderId && hasHomeKw(raw)) { mark(other, parseKakaoTime(raw) || pendingTime); continue; }
+        if (hasHomeKw(raw)) { mark({ id: senderId }, pendingTime || parseKakaoTime(raw)); continue; }
+        if (other && other.id !== senderId) { senderId = other.id; pendingTime = ''; }
         continue;
       }
       /* 한 줄에 이름 + 키워드 */
@@ -1248,14 +1333,14 @@
   function fillKakaoSample() {
     var s = state.staff;
     var arr = state.dinner ? arrivalsOf(state.dinner.date) : {};
-    var miss = s.filter(function (n) { return !arr[n]; });
-    var done = s.filter(function (n) { return !!arr[n]; });
+    var miss = s.filter(function (x) { return !arr[x.id]; });
+    var done = s.filter(function (x) { return !!arr[x.id]; });
     var now = new Date();
     var out = [now.getFullYear() + '년 ' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + WD[now.getDay()] + '요일'];
-    if (done.length) out.push('[' + done[0] + '] [오후 8:52] 집 도착! 오늘 수고하셨어요');
-    if (miss.length >= 2) out.push('[' + miss[1] + '] [오후 8:40] 조금 있다 가요');
+    if (done.length) out.push('[' + done[0].name + '] [오후 8:52] 집 도착! 오늘 수고하셨어요');
+    if (miss.length >= 2) out.push('[' + miss[1].name + '] [오후 8:40] 조금 있다 가요');
     var a = miss[0] || done[0] || s[0];
-    if (a) out.push('[' + a + '] [오후 9:03] 도착완료');
+    if (a) out.push('[' + a.name + '] [오후 9:03] 도착완료');
     var ta = document.getElementById('kakaoText');
     if (ta) { ta.value = out.join('\n'); }
     var res = document.getElementById('kkRes');
@@ -1273,12 +1358,12 @@
     var hasDinner = !!state.dinner;
     var arr = hasDinner ? arrivalsOf(state.dinner.date) : {};
     var newly = [], already = [], missingAfter = [];
-    state.staff.forEach(function (name) {
-      if (Object.prototype.hasOwnProperty.call(found, name)) {
-        if (arr[name]) already.push({ name: name, time: arr[name] });
-        else newly.push({ name: name, time: found[name] || '' });
-      } else if (!arr[name]) {
-        missingAfter.push(name);
+    state.staff.forEach(function (st) {
+      if (Object.prototype.hasOwnProperty.call(found, st.id)) {
+        if (arr[st.id]) already.push({ id: st.id, name: st.name, time: arr[st.id] });
+        else newly.push({ id: st.id, name: st.name, time: found[st.id] || '' });
+      } else if (!arr[st.id]) {
+        missingAfter.push(st.name);
       }
     });
     kakaoPreview = { newly: newly, already: already, missingAfter: missingAfter, date: hasDinner ? state.dinner.date : '' };
@@ -1330,7 +1415,7 @@
     var arr = arrivalsOf(date);
     var n = 0;
     kakaoPreview.newly.forEach(function (x) {
-      if (!arr[x.name]) { arr[x.name] = x.time || nowHM(); n++; }
+      if (!arr[x.id]) { arr[x.id] = x.time || nowHM(); n++; }
     });
     state.arrivals[date] = arr;
     saveState();
@@ -1409,10 +1494,12 @@
     c.fillText('완료 ' + s.done.length + ' / ' + s.total, W - PAD, 446);
     c.textAlign = 'left';
 
-    state.staff.forEach(function (name, i) {
+    var rarr = arrivalsOf(d.date);
+    state.staff.forEach(function (st, i) {
       var y = rowY0 + i * rowH;
-      var done = !!arrivalsOf(d.date)[name];
-      var time = done ? arrivalsOf(d.date)[name] : '';
+      var done = !!rarr[st.id];
+      var time = done ? rarr[st.id] : '';
+      var name = st.name;
       /* 상태 원 */
       c.beginPath(); c.arc(PAD + 15, y + 38, 14, 0, Math.PI * 2);
       if (done) {
@@ -1734,20 +1821,202 @@
     reader.readAsText(file);
   }
 
+  /* ── 02 119 명단 편집 모달 (v2.6) ──────────────────── */
+  function rosterRowHtml(r, i) {
+    return '<div class="rs-row" data-rid="' + esc(r.id) + '">' +
+      '<span class="rs-idx">' + (i + 1) + '</span>' +
+      '<input class="rs-in" type="text" maxlength="20" value="' + esc(r.name) + '" data-rsrow="' + i + '" placeholder="이름 (예: 홍길동)" autocomplete="off" aria-label="명단 ' + (i + 1) + ' 이름">' +
+      '<button class="rs-del" type="button" data-action="rosterDelRow" data-i="' + i + '" aria-label="' + esc(r.name || ('명단 ' + (i + 1))) + ' 삭제"><svg class="ic"><use href="#i-close"/></svg></button>' +
+    '</div>';
+  }
+  function paintRosterList() {
+    if (!rosterDraft) return;
+    var list = document.getElementById('rsList');
+    if (list) {
+      list.innerHTML = rosterDraft.rows.length
+        ? rosterDraft.rows.map(rosterRowHtml).join('')
+        : '<div class="rs-empty">명단이 비어 있어요 · [+ 인원 추가]로 이름을 넣어 주세요</div>';
+    }
+    var cnt = document.getElementById('rsCount');
+    if (cnt) cnt.textContent = '현재 ' + rosterDraft.rows.length + '명';
+    var bd = document.getElementById('rsBulkBody');
+    var tg = document.getElementById('rsBulkTog');
+    if (bd) bd.hidden = !rosterDraft.bulkOpen;
+    if (tg) tg.setAttribute('aria-expanded', rosterDraft.bulkOpen ? 'true' : 'false');
+    var sh = document.querySelector('#rosterModal .sheet');
+    if (sh) sh.classList.toggle('bulk-open', !!rosterDraft.bulkOpen);
+    updateRosterDupes();
+  }
+  function updateRosterDupes() {
+    if (!rosterDraft) return;
+    var list = document.getElementById('rsList');
+    if (!list) return;
+    var seen = {}, dupNames = {};
+    rosterDraft.rows.forEach(function (r) {
+      var k = normStaffName(r.name);
+      var row = list.querySelector('.rs-row[data-rid="' + r.id + '"]');
+      var dup = !!(k && seen[k]);
+      if (dup) dupNames[k] = 1;
+      seen[k] = seen[k] || r.id;
+      if (row) row.classList.toggle('dup', dup);
+    });
+    var w = document.getElementById('rsWarn');
+    if (w) {
+      var n = Object.keys(dupNames).length;
+      w.hidden = !n;
+      w.textContent = n ? ('중복된 이름 ' + n + '개가 있어요 · 저장하면 하나만 남겨요') : '';
+    }
+  }
+  function updateRosterBulkCount() {
+    var ta = document.getElementById('rsBulkText');
+    var c = document.getElementById('rsBulkCnt');
+    if (!ta || !c) return;
+    c.textContent = splitRosterNames(ta.value).length + '명 인식';
+  }
+  /* 카톡·엑셀에서 복사한 이름 나누기 — 줄바꿈·쉼표·공백.
+     '엔지니어 A'처럼 기본/기존 이름과 똑같거나 '단어+1~2자 코드'인 조각은 이름 안의 공백으로 보고 통째로 둡니다. */
+  function splitRosterNames(txt) {
+    var out = [];
+    if (!rosterDraft) return out;
+    var keep = {};
+    DEFAULT_STAFF.forEach(function (n) { keep[n] = 1; });
+    rosterDraft.rows.forEach(function (r) { var k = normStaffName(r.name); if (k) keep[k] = 1; });
+    String(txt || '').replace(/\r/g, '\n').replace(/\u00a0/g, ' ')
+      .split(/[\n,，、;；\t]+/)
+      .forEach(function (seg) {
+        var s = seg.replace(/\s+/g, ' ').trim();
+        if (!s) return;
+        if (keep[s] || /^\S+\s+[A-Za-z0-9]{1,2}$/.test(s)) { out.push(s); return; }
+        s.split(' ').forEach(function (t) { if (t) out.push(t); });
+      });
+    return out;
+  }
+  function openRoster() {
+    rosterDraft = {
+      rows: state.staff.map(function (x) { return { id: x.id, name: x.name }; }),
+      bulkOpen: false
+    };
+    var ta = document.getElementById('rsBulkText');
+    if (ta) ta.value = '';
+    updateRosterBulkCount();
+    paintRosterList();
+    var m = document.getElementById('rosterModal');
+    if (!m) return;
+    m.hidden = false;
+  }
+  function closeRoster() {
+    var m = document.getElementById('rosterModal');
+    if (m) m.hidden = true;
+    rosterDraft = null;
+  }
+  function rosterAddRow() {
+    if (!rosterDraft) return;
+    if (rosterDraft.rows.length >= ROSTER_MAX) { showToast('명단은 최대 ' + ROSTER_MAX + '명까지 넣을 수 있어요.'); return; }
+    rosterDraft.rows.push({ id: sUid(), name: '' });
+    paintRosterList();
+    var list = document.getElementById('rsList');
+    if (!list) return;
+    var ins = list.querySelectorAll('.rs-in');
+    var last = ins[ins.length - 1];
+    if (last) {
+      try { last.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+      last.focus();
+    }
+  }
+  function rosterDelRow(i) {
+    if (!rosterDraft || rosterDraft.rows[i] === undefined) return;
+    rosterDraft.rows.splice(i, 1);
+    paintRosterList();
+  }
+  function rosterBulkAdd() {
+    if (!rosterDraft) return;
+    var ta = document.getElementById('rsBulkText');
+    var names = splitRosterNames(ta ? ta.value : '');
+    if (!names.length) { showToast('붙여넣은 이름이 없어요.'); return; }
+    var have = {};
+    rosterDraft.rows.forEach(function (r) { var k = normStaffName(r.name); if (k) have[k] = 1; });
+    var added = 0, skipped = 0;
+    names.forEach(function (n) {
+      var k = normStaffName(n);
+      if (!k) return;
+      if (have[k] || rosterDraft.rows.length >= ROSTER_MAX) { skipped++; return; }
+      have[k] = 1;
+      rosterDraft.rows.push({ id: sUid(), name: k });
+      added++;
+    });
+    if (ta) ta.value = '';
+    updateRosterBulkCount();
+    paintRosterList();
+    if (!added) { showToast(skipped ? ('이미 명단에 있는 이름이에요 · ' + skipped + '명 건너뜀') : '추가할 이름이 없어요.'); return; }
+    showToast(added + '명 일괄 추가됨' + (skipped ? (' · 이미 있는 ' + skipped + '명 건너뜀') : '') + ' · [저장]을 눌러 반영');
+  }
+  function rosterBulkReplace() {
+    if (!rosterDraft) return;
+    var ta = document.getElementById('rsBulkText');
+    var names = splitRosterNames(ta ? ta.value : '');
+    if (!names.length) { showToast('붙여넣은 이름이 없어요.'); return; }
+    var prev = {};
+    rosterDraft.rows.forEach(function (r) { var k = normStaffName(r.name); if (k && prev[k] === undefined) prev[k] = r; });
+    var seen = {}, rows = [], dup = 0;
+    names.forEach(function (n) {
+      var k = normStaffName(n);
+      if (!k) return;
+      if (seen[k] || rows.length >= ROSTER_MAX) { dup++; return; }
+      seen[k] = 1;
+      rows.push({ id: prev[k] ? prev[k].id : sUid(), name: k });
+    });
+    if (!rows.length) { showToast('교체할 이름이 없어요.'); return; }
+    rosterDraft.rows = rows;
+    if (ta) ta.value = '';
+    updateRosterBulkCount();
+    paintRosterList();
+    showToast('명단을 ' + rows.length + '명으로 교체했어요' + (dup ? (' · 중복 ' + dup + '건 제외') : '') + ' · [저장]을 눌러 반영');
+  }
+  function rosterResetDefaults() {
+    if (!rosterDraft) return;
+    var prev = {};
+    rosterDraft.rows.forEach(function (r) { var k = normStaffName(r.name); if (k && prev[k] === undefined) prev[k] = r; });
+    rosterDraft.rows = DEFAULT_STAFF.map(function (n) {
+      return { id: prev[n] ? prev[n].id : sUid(), name: n };
+    });
+    paintRosterList();
+    showToast('기본 예시 10명으로 되돌렸어요 · [저장]을 눌러 반영');
+  }
+  function saveRoster() {
+    if (!rosterDraft) return;
+    var seen = {}, rows = [], dupNames = {}, removedEmpty = 0, dupCount = 0;
+    rosterDraft.rows.forEach(function (r) {
+      var k = normStaffName(r.name);
+      if (!k) { removedEmpty++; return; }
+      if (seen[k]) { dupNames[k] = 1; dupCount++; return; }
+      seen[k] = 1;
+      rows.push({ id: r.id || sUid(), name: k });
+    });
+    if (!rows.length) { showToast('이름을 1명 이상 남겨 주세요.'); return; }
+    state.staff = rows;
+    if (!staffById(state.who)) state.who = rows[0].id;
+    pruneArrivals();
+    saveState();
+    closeRoster();
+    renderAll();
+    var msg = '명단 저장 완료 · ' + rows.length + '명';
+    if (dupCount) msg += ' · 중복 이름 ' + Object.keys(dupNames).length + '개는 하나로 합쳤어요';
+    else if (removedEmpty) msg += ' · 빈 이름 ' + removedEmpty + '개 정리';
+    showToast(msg);
+  }
+
   /* ── 별칭 ───────────────────────────────────────────── */
   function renameAlias(i, val) {
-    var name = String(val || '').trim();
-    var old = state.staff[i];
-    if (old === undefined) return;
-    if (!name) { showToast('별칭은 비울 수 없어요.'); renderAll(); return; }
-    if (name === old) return;
-    if (state.staff.indexOf(name) >= 0) { showToast('이미 있는 별칭이에요.'); renderAll(); return; }
-    state.staff[i] = name;
-    if (state.who === old) state.who = name;
-    Object.keys(state.arrivals).forEach(function (d) {
-      var m = state.arrivals[d];
-      if (m && Object.prototype.hasOwnProperty.call(m, old)) { m[name] = m[old]; delete m[old]; }
-    });
+    var st = state.staff[i];
+    if (!st) return;
+    var name = normStaffName(val);
+    if (!name) { showToast('이름은 비울 수 없어요.'); renderAll(); return; }
+    if (name === st.name) return;
+    for (var k = 0; k < state.staff.length; k++) {
+      if (k !== i && state.staff[k].name === name) { showToast('이미 있는 이름이에요.'); renderAll(); return; }
+    }
+    var old = st.name;
+    st.name = name; /* id는 그대로 — 오늘의 귀가 완료/미보고 상태 유지 */
     saveState();
     renderAll();
     showToast(old + ' → ' + name + ' 변경했어요');
@@ -1799,12 +2068,13 @@
         var date = state.dinner.date;
         var arr = arrivalsOf(date);
         var who = state.who;
-        if (arr[who]) { showToast(who + ' 님은 이미 도착 보고를 했어요 · ' + arr[who]); return; }
+        var whoNm = staffName(who);
+        if (arr[who]) { showToast(whoNm + ' 님은 이미 도착 보고를 했어요 · ' + arr[who]); return; }
         arr[who] = nowHM();
         state.arrivals[date] = arr;
         saveState();
         renderAll();
-        showToast(who + ' 도착 보고 완료 · ' + arr[who]);
+        showToast(whoNm + ' 도착 보고 완료 · ' + arr[who]);
         break;
       }
       case 'undoArrive': {
@@ -1815,9 +2085,27 @@
         delete a0[state.who];
         saveState();
         renderAll();
-        showToast(state.who + ' 도착 보고를 취소했어요');
+        showToast(staffName(state.who) + ' 도착 보고를 취소했어요');
         break;
       }
+      case 'openRoster': openRoster(); break;
+      case 'closeRoster': closeRoster(); break;
+      case 'rosterAddRow': rosterAddRow(); break;
+      case 'rosterDelRow': rosterDelRow(+el.getAttribute('data-i')); break;
+      case 'toggleRosterBulk': {
+        if (!rosterDraft) return;
+        rosterDraft.bulkOpen = !rosterDraft.bulkOpen;
+        paintRosterList();
+        if (rosterDraft.bulkOpen) {
+          var rsTa = document.getElementById('rsBulkText');
+          if (rsTa && rsTa.focus) { try { rsTa.focus(); } catch (e) {} }
+        }
+        break;
+      }
+      case 'rosterBulkAdd': rosterBulkAdd(); break;
+      case 'rosterBulkReplace': rosterBulkReplace(); break;
+      case 'rosterResetDefault': rosterResetDefaults(); break;
+      case 'saveRoster': saveRoster(); break;
       case 'toggleOnlyMiss':
         onlyMissing = !onlyMissing;
         renderAll();
@@ -1919,7 +2207,7 @@
         var ad = state.dinner.date;
         var aa = state.arrivals[ad] || {};
         var atm = nowHM(), ac = 0;
-        state.staff.forEach(function (n) { if (!aa[n]) { aa[n] = atm; ac++; } });
+        state.staff.forEach(function (st) { if (!aa[st.id]) { aa[st.id] = atm; ac++; } });
         state.arrivals[ad] = aa;
         if (!ac) { showToast('이미 전원 귀가 처리됐어요'); return; }
         saveState();
@@ -2047,33 +2335,37 @@
           var ai = document.getElementById('aliasNew');
           if (ai) v = String(ai.value || '').trim();
         }
-        if (!v) { showToast('추가할 별칭을 입력해 주세요.'); return; }
-        if (state.staff.indexOf(v) >= 0) { showToast('이미 있는 별칭이에요.'); return; }
-        state.staff.push(v);
+        v = normStaffName(v);
+        if (!v) { showToast('추가할 이름을 입력해 주세요.'); return; }
+        if (state.staff.some(function (x) { return x.name === v; })) { showToast('이미 있는 이름이에요.'); return; }
+        if (state.staff.length >= ROSTER_MAX) { showToast('명단은 최대 ' + ROSTER_MAX + '명까지 넣을 수 있어요.'); return; }
+        state.staff.push({ id: sUid(), name: v });
         aliasNewVal = '';
         saveState();
         renderAll();
-        showToast('별칭을 추가했어요 · ' + v);
+        showToast('명단에 추가했어요 · ' + v);
         break;
       }
       case 'delAlias': {
         i = +el.getAttribute('data-i');
-        if (state.staff.length <= 1) { showToast('최소 1명의 별칭은 남겨야 해요.'); return; }
-        var nm = state.staff[i];
-        if (nm === undefined) return;
+        if (state.staff.length <= 1) { showToast('최소 1명의 이름은 남겨야 해요.'); return; }
+        var stDel = state.staff[i];
+        if (stDel === undefined) return;
         state.staff.splice(i, 1);
-        if (state.who === nm) state.who = state.staff[0];
+        if (state.who === stDel.id) state.who = state.staff[0].id;
+        pruneArrivals();
         saveState();
         renderAll();
-        showToast(nm + ' 별칭을 삭제했어요');
+        showToast(stDel.name + ' 삭제했어요');
         break;
       }
       case 'resetAliases':
-        state.staff = DEFAULT_STAFF.slice();
-        if (state.staff.indexOf(state.who) < 0) state.who = state.staff[0];
+        state.staff = staffWithIds(DEFAULT_STAFF, state.staff);
+        if (!staffById(state.who)) state.who = state.staff[0].id;
+        pruneArrivals();
         saveState();
         renderAll();
-        showToast('기본 별칭 10명으로 되돌렸어요');
+        showToast('기본 예시 명단 10명으로 되돌렸어요');
         break;
       case 'export': exportData(); break;
       case 'import': document.getElementById('jsonFile').click(); break;
@@ -2117,7 +2409,7 @@
     });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { closeDinner(); closePoster(); closeCoreValues(); closeKakao(); closeReport(); closeFridgePhoto(); return; }
+      if (e.key === 'Escape') { closeDinner(); closePoster(); closeCoreValues(); closeKakao(); closeReport(); closeFridgePhoto(); closeRoster(); return; }
       var target = e.target;
       if ((e.key === 'Enter' || e.key === ' ') && target && target.getAttribute && target.getAttribute('role') === 'checkbox') {
         e.preventDefault();
@@ -2170,6 +2462,14 @@
       if (t.id === 'fName') { draft.name = t.value; syncPick(); }
       else if (t.id === 'fExp') { draft.expiry = t.value; syncPick(); }
       else if (t.id === 'aliasNew') aliasNewVal = t.value;
+      else if (t.id === 'rsBulkText') updateRosterBulkCount();
+      else if (t.getAttribute && t.getAttribute('data-rsrow') !== null) {
+        var rsi = +t.getAttribute('data-rsrow');
+        if (rosterDraft && rosterDraft.rows[rsi]) {
+          rosterDraft.rows[rsi].name = t.value;
+          updateRosterDupes();
+        }
+      }
       else if (t.id === 'dmEnd') {
         var s = document.getElementById('dmEndTxt');
         if (s) s.textContent = t.value || '21:00';
