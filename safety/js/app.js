@@ -5,6 +5,8 @@
 
   var STORE = 'safety_v2_state';
   var THEME_KEY = 'safety_v2_theme';
+  var INSTALL_KEY = 'safety_v2_install_dismissed';
+  var deferredInstall = null;
 
   var DEFAULT_STAFF = ['엔지니어 A', '엔지니어 B', '엔지니어 C', '엔지니어 D', '엔지니어 E', '팀원 A', '팀원 B', '팀원 C', '팀원 D', '팀원 E'];
 
@@ -192,13 +194,72 @@
     var btn = document.getElementById('themeBtn');
     if (btn) btn.setAttribute('aria-checked', theme === 'dark' ? 'true' : 'false');
     var mt = document.getElementById('metaTheme');
-    if (mt) mt.setAttribute('content', theme === 'dark' ? '#0E1117' : '#E7EBF0');
+    if (mt) mt.setAttribute('content', theme === 'dark' ? '#161B22' : '#FFFFFF');
     if (persist) { try { localStorage.setItem(THEME_KEY, theme); } catch (e) {} }
   }
   function toggleTheme() {
     var t = theme === 'dark' ? 'light' : 'dark';
     applyTheme(t, true);
     showToast(t === 'dark' ? '다크 모드 ON' : '다크 모드 OFF');
+  }
+
+  /* ── 홈 화면 설치 안내 (PWA) ─────────────────────────
+     Android·Chrome: beforeinstallprompt 수신 시 [앱으로 설치] 칩,
+     iOS Safari: "공유 → 홈 화면에 추가" 1줄 팁. 닫으면 이 기기에 기억합니다. */
+  function isStandalone() {
+    try {
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+    } catch (e) {}
+    return !!(window.navigator && window.navigator.standalone === true);
+  }
+  function installDismissed() {
+    try { return localStorage.getItem(INSTALL_KEY) === '1'; } catch (e) { return false; }
+  }
+  function showInstallBar(mode) {
+    var bar = document.getElementById('installBar');
+    if (!bar) return;
+    var tx = document.getElementById('ibTx');
+    var btn = document.getElementById('ibInstall');
+    bar.setAttribute('data-mode', mode);
+    if (tx) tx.textContent = mode === 'ios' ? '공유 → 홈 화면에 추가' : '홈 화면에 추가하고 앱처럼 쓰기';
+    if (btn) btn.hidden = (mode !== 'prompt');
+    bar.hidden = false;
+  }
+  function hideInstallBar(remember) {
+    var bar = document.getElementById('installBar');
+    if (bar) bar.hidden = true;
+    if (remember) { try { localStorage.setItem(INSTALL_KEY, '1'); } catch (e) {} }
+  }
+  function initInstall() {
+    if (isStandalone() || installDismissed()) return;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      try { e.preventDefault(); } catch (err) {}
+      deferredInstall = e;
+      showInstallBar('prompt');
+    });
+    window.addEventListener('appinstalled', function () {
+      deferredInstall = null;
+      hideInstallBar(true);
+    });
+    var ua = navigator.userAgent || '';
+    var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIOS && !window.MSStream) showInstallBar('ios');
+    var btn = document.getElementById('ibInstall');
+    if (btn) btn.addEventListener('click', function () {
+      var ev = deferredInstall;
+      if (!ev || !ev.prompt) { hideInstallBar(false); return; }
+      deferredInstall = null;
+      try {
+        ev.prompt();
+        if (ev.userChoice && ev.userChoice.then) {
+          ev.userChoice.then(function (res) {
+            hideInstallBar(!!(res && res.outcome === 'accepted'));
+          }, function () { hideInstallBar(false); });
+        }
+      } catch (err) { hideInstallBar(false); }
+    });
+    var x = document.getElementById('ibClose');
+    if (x) x.addEventListener('click', function () { hideInstallBar(true); });
   }
 
   /* ── 119 회식 계산 ──────────────────────────────────── */
@@ -1617,6 +1678,7 @@
     applyTheme(savedTheme, false);
     renderAll();
     bind();
+    initInstall();
     var tb = document.getElementById('themeBtn');
     if (tb) tb.addEventListener('click', toggleTheme);
     setInterval(tick, 1000);
