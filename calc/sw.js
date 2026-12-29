@@ -1,4 +1,14 @@
 /* 똑똑수첩 — 오프라인 캐시 */
+/* 2026-12-29 — v2.6.0(v26000) · 런처 v142 · 서버 v18 유지: 10 송수신 · 송수화 판별기 메인 탭 신설(홈 + 00~10 = 12탭 · 상단 내비 6열 × 2줄).
+   · 새 파일 css/rf.css · js/rf.js 를 CORE 프리캐시에 등록. 1 수치 판별(위치 검색 & 메모 · Leaflet 미니 지도 +
+     Stadia Alidade Smooth/Smooth Dark → 실패 시 OSM 타일 폴백 · 검색 버튼 클릭 시에만 OSM Nominatim 1회 ·
+     내 위치 Geolocation · *#0011# (전화 앱) 또는 사내 진단툴 '송수화묵음 진단' 입력 안내 · LTE/5G ↔ 3G ·
+     STEP 2 참고 판정(0개 정상 범위 · 1~2개 일부 주의 · 3개+ 지역(약전계) 환경 의심 · 확답 금지) · 수치별 기준 바 ·
+     함께 확인할 것 4항 · 고객 안내용 멘트 복사 · 필수 확인 통화중 터치/종료사유 · [+ 이 위치·수치 기록] →
+     localStorage 'st_rf_logs_v1' · 동일 PCI·Band 이전 기록 수 · 목록/삭제 · JSON 백업 내보내기/불러오기) ·
+     2 증상 가이드 8카드 + 비교 2종 · 3 주파수·주의사항(5G 공동망 A/B/C · 5G VoNR · 3사 주파수 21행 · 4계명).
+   · 다크 모드(st_theme) 전 서브탭 대응 · 340~360px 미니창 비례 탭 배분(.79fr 1.26fr 1.18fr 1fr 1fr .82fr) ·
+     1280px PC 완결 · 다른 탭(00~09) · 단가표 129종 · 런처 v142 · 서버 v18 그대로 */
 /* 2026-12-29 — v2.5.5(v25500) · 런처 v142 · 서버 v18 유지: 퀵뷰 진단기 칩·카드 복원 · 04 유용한 정보 좁은 창 스크롤 수정.
    · 실기 사진 4장("이거 퀵뷰모드에서 보는건데 다 뭔가 정렬이 안되있는 느낌? 4번째사진은 밑으로 더이상안내려가네 유용한정보탭에서"):
      v2.3.0~v2.5.0 자동 레이어가 현장 즉답 진단기 창(#kqCM 초고속 충전 판별기 두 탭 · #kqMM 모델코드 · #kqWM 침수·방수)의
@@ -364,12 +374,13 @@
      용량 칩이 공간이 부족하면 다음 줄로 내려가게 했습니다(넓을 때는 오른쪽 끝에 그대로).
    · .qva-l1 b 의 overflow-wrap:anywhere 를 break-word 로 바꿔 글자가 1~2자씩 잘리지 않게 했습니다.
    · 화면·기능·금액은 v2.2.28 그대로입니다 */
-const CACHE = 'sangrok-calc-v25500';
+const CACHE = 'sangrok-calc-v26000';
 /* v133 — 화면 코드를 역할별 모듈로 나눴습니다. 아래 CORE 가 하나라도 빠지면
    오프라인에서 그 화면만 비어 보입니다. index.html 의 <link>/<script> 순서와 같습니다. */
 const CORE = [
   './css/app.css',
   './css/v2.css',
+  './css/rf.css',
   './fonts/PretendardVariable.woff2',
   './js/invite-head.js',
   './js/bridge.js',
@@ -406,6 +417,7 @@ const CORE = [
   './js/repair.js',
   './js/quickview.js',
   './js/usimcode.js',
+  './js/rf.js',
   './js/wcharge.js',
   './js/adguide.js',
   './js/initdocs.js',

@@ -28,13 +28,17 @@
     ['park', '06', '주차할인'],
     ['mbo', '07', '개인 MBO'],
     ['edu', '08', '업무교육자료'],
-    ['usimcode', '09', '유심 각인']
+    ['usimcode', '09', '유심 각인'],
+    /* v2.6.0 — 10 송수신 · 송수화 판별기 (신규 메인 탭 · 홈 + 00~10 = 12개) */
+    ['rf', '10', '송수신']
   ];
   var META = {};
   var DEFAULT_ORDER = [];
   DEFS.forEach(function(d){ META[d[0]] = { no: d[1], label: d[2], el: null }; DEFAULT_ORDER.push(d[0]); });
   var nav = document.querySelector('.tabs');
   if(!nav) return;
+  /* v2.6.0 — 탭이 11개(홈 + 00~10)가 되어 상단 내비를 6열 × 2줄로 (css/rf.css 의 #tabsNav.rf11) */
+  nav.classList.add('rf11');
   Array.prototype.forEach.call(nav.querySelectorAll('.tab'), function(b){
     var id = b.getAttribute('data-tab');
     if(META[id]) META[id].el = b;

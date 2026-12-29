@@ -19,16 +19,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="똑똑수첩">
-<link rel="stylesheet" href="./css/app.css?v=v25500">
+<link rel="stylesheet" href="./css/app.css?v=v26000">
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
-<link rel="stylesheet" href="./css/v2.css?v=v25500">
+<link rel="stylesheet" href="./css/v2.css?v=v26000">
+<!-- v2.6.0 — 10 송수신 · 송수화 판별기 (탭 rf) 전용 스타일 -->
+<link rel="stylesheet" href="./css/rf.css?v=v26000">
 
 
 <!-- INVITE-GATE:HEAD:START — 초대코드 서버 주소 · 본문보다 먼저 잠금 여부를 정합니다 -->
-<script src="./js/invite-head.js?v=v25500"></script>
+<script src="./js/invite-head.js?v=v26000"></script>
 <!-- INVITE-GATE:HEAD:END -->
 <!-- BRIDGE-TOKEN:HEAD:START — v122 · 런처가 넘긴 이번 설치의 로컬 브릿지(127.0.0.1:47391) 토큰 -->
-<script src="./js/bridge.js?v=v25500"></script>
+<script src="./js/bridge.js?v=v26000"></script>
 <!-- BRIDGE-TOKEN:HEAD:END -->
 </head>
 <body>
@@ -104,10 +106,10 @@
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.3 14.3A8.5 8.5 0 0 1 9.7 3.7 8.5 8.5 0 1 0 20.3 14.3Z"/></symbol>
 </defs></svg>
 
-<script src="./js/data.js?v=v25500"></script>
-<script src="./js/icons.js?v=v25500"></script>
+<script src="./js/data.js?v=v26000"></script>
+<script src="./js/icons.js?v=v26000"></script>
 <!-- v2211 — 알뜰폰 고객센터 36개 공용 데이터(01 계산기 배경 · 05 카드가 함께 씁니다) -->
-<script src="./js/mvno-data.js?v=v25500"></script>
+<script src="./js/mvno-data.js?v=v26000"></script>
 
 <!-- INVITE-GATE:START — 첫 화면 초대코드 잠금 (통과하면 html.iv-ok 로 숨겨집니다) -->
 <div id="inviteGate" role="dialog" aria-modal="true" aria-labelledby="ivTitle">
@@ -373,6 +375,8 @@
     <button class="tab" type="button" data-tab="edu" role="tab" aria-selected="false"><span class="tnum">08</span>업무교육자료</button>
     <!-- v2.2.30 — 04 유용한 정보의 '유심 각인 모델 확인' 서브 탭을 메인 탭으로 승격 -->
     <button class="tab" type="button" data-tab="usimcode" role="tab" aria-selected="false" aria-label="09 유심 각인 · 유심트레이 각인으로 기종 확인"><span class="tnum">09</span>유심 각인</button>
+    <!-- v2.6.0 — 10 송수신 · 송수화 판별기 (신규 메인 탭) -->
+    <button class="tab" type="button" data-tab="rf" role="tab" aria-selected="false" aria-label="10 송수신" title="10 송수신 — 송수신 · 송수화 판별기"><span class="tnum">10</span>송수신</button>
   </nav>
 
   <!-- v104 · 탭 순서 · 시작 탭 설정 (이 기기에만 저장)
@@ -4002,6 +4006,395 @@
     </div>
   </section>
 
+  <!-- ══════════ 11페이지 · 10 송수신 (v2.6.0 · 송수신 · 송수화 판별기) ══════════
+       · 1 수치 판별 : STEP 1 위치 검색 & 메모(Leaflet + OSM 지도 · 검색 버튼을 누를 때만 Nominatim 1회) ·
+         STEP 1 디버그 스크린 값(*#0011# 또는 사내 진단툴 '송수화묵음 진단') · STEP 2 참고 판정(확답 금지) ·
+         [+ 이 위치·수치 기록] → localStorage('st_rf_logs_v1') · JSON 백업 내보내기/불러오기
+       · 2 증상 가이드 : 8카드 + 하울링 vs Echo · 1-Mic vs 2-Mic NS
+       · 3 주파수 · 주의사항 : 5G 공동망 A/B/C · 5G VoNR · 3사 주파수 21행 · 주의사항 4계명
+       · 저장은 이 기기(localStorage)에만 · 고객 호수·이름·연락처를 적지 않습니다 -->
+  <section class="page" id="page-rf" role="tabpanel" aria-label="10 송수신 · 송수화 판별기">
+    <div class="rf-head">
+      <h1 class="rf-title">송수신 · 송수화 판별기</h1>
+      <span class="rf-sub">디버그 수치 · 고객 증상 · 주파수 <b>— 한 탭 현장 참고</b></span>
+      <span class="rf-spacer"></span>
+      <span class="rf-badge">참고용 · 확답 금지</span>
+    </div>
+
+    <div class="rf-subrow">
+      <div class="rf-segs" role="tablist" aria-label="송수신 · 송수화 판별기 하위 보기">
+        <button class="rf-seg on" type="button" role="tab" aria-selected="true" data-rfsub="judge"><span class="n">1</span>수치 판별</button>
+        <button class="rf-seg" type="button" role="tab" aria-selected="false" data-rfsub="guide"><span class="n">2</span>증상 가이드</button>
+        <button class="rf-seg" type="button" role="tab" aria-selected="false" data-rfsub="freq"><span class="n">3</span>주파수 · 주의사항</button>
+      </div>
+      <span class="rf-subnote">위치 검색 → 수치 입력 → 참고 판정 → 고객 안내 멘트 복사</span>
+    </div>
+
+    <!-- ── 1 수치 판별 ─────────────────────────────────────────── -->
+    <div class="rf-pane on" id="rfPane-judge" role="tabpanel" aria-label="1 수치 판별">
+      <!-- STEP 1 · 위치 검색 & 메모 -->
+      <section class="rf-loc" aria-label="STEP 1 · 위치 검색 &amp; 메모">
+        <div class="rf-lochead">
+          <span class="rf-eyebrow">STEP 1 · 위치 검색 &amp; 메모</span>
+          <span class="rf-locmeta">지도 핀 · 수치 <b>참고용</b></span>
+          <button class="rf-logsbtn" type="button" id="rfLogsBtn" aria-expanded="false" aria-controls="rfLogs" title="이 기기에 저장한 기록 목록 · JSON 백업">기록 <b id="rfLogsN">0</b> <span class="car" aria-hidden="true">▾</span></button>
+        </div>
+        <div class="rf-locbody">
+          <div class="rf-qside">
+            <div class="rf-search">
+              <label class="rf-inputwrap">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.6"/><path d="M20 20l-3.7-3.7"/></svg>
+                <input class="rf-q" id="rfQ" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="예: 초지동 00아파트" aria-label="위치 · 주소 검색어">
+              </label>
+              <button class="rf-go" type="button" id="rfGo">검색</button>
+              <button class="rf-here" type="button" id="rfHere"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.4"/><path d="M12 2.4v3.8M12 17.8v3.8M2.4 12h3.8M17.8 12h3.8"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>내 위치</button>
+            </div>
+            <div class="rf-msg" id="rfMsg" role="status" aria-live="polite" hidden></div>
+            <div class="rf-subrow2">
+              <div class="rf-guard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>고객 호수·이름·연락처 입력 금지 · 기기 내(localStorage)에만 저장</div>
+              <div class="rf-recrow">
+                <button class="rf-rec" type="button" id="rfRecBtn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2.2v7.6M2.2 6h7.6"/></svg>이 위치·수치 기록</button>
+                <span class="rf-recnote" id="rfRecNote" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.9"/><path d="M4.2 7.2l1.9 1.9 3.7-3.9"/></svg>동일 PCI·Band 이전 기록 <b id="rfRecN">0</b>건</span>
+              </div>
+            </div>
+          </div>
+          <div class="rf-result" id="rfResult">
+            <div class="rf-map" id="rfMapBox">
+              <div class="rf-mapel" id="locMap"></div>
+              <div class="rf-mapph" id="rfMapPh">위치를 검색하면<br>여기에 지도가 표시됩니다</div>
+              <span class="rf-maptag">지도 · 참고용</span>
+              <span class="rf-mapattr"><span class="full" id="rfAttrFull">© OpenStreetMap</span><span class="mini" id="rfAttrMini">© OSM</span></span>
+            </div>
+            <div class="rf-raddr">
+              <div class="rf-r1"><b id="rfAddr">주소 미입력</b><span class="rf-rname" id="rfPlace" hidden></span></div>
+              <div class="rf-r2" id="rfAddr2">주소를 검색하거나 [내 위치]를 눌러 주세요</div>
+              <div class="rf-memo">
+                <span class="rf-mk">실내/실외/층수</span>
+                <input class="rf-mv" id="rfMemo" type="text" maxlength="40" autocomplete="off" placeholder="예: 3층 실내 · 창가" aria-label="실내/실외/층수 메모">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 기록 목록 · JSON 백업 (펼침 패널) -->
+      <section class="rf-logs" id="rfLogs" aria-label="이 기기에 저장한 기록 목록" hidden>
+        <div class="rf-logsh">
+          <b>기록 목록</b>
+          <span id="rfLogsMeta">이 기기에만 저장 · 최신순</span>
+          <span class="sp"></span>
+          <button class="rf-lbtn" type="button" id="rfLogsExp" title="기록을 JSON 파일로 내려받습니다 (주간 취합용)">JSON 내보내기</button>
+          <button class="rf-lbtn" type="button" id="rfLogsImp" title="JSON 백업 파일을 골라 기록을 더합니다">JSON 불러오기</button>
+          <input type="file" id="rfLogsFile" accept=".json,application/json" hidden aria-hidden="true" tabindex="-1">
+          <button class="rf-lbtn x" type="button" id="rfLogsClose" aria-label="기록 목록 닫기">닫기</button>
+        </div>
+        <div class="rf-logsmsg" id="rfLogsMsg" role="status" aria-live="polite" hidden></div>
+        <ul class="rf-loglist" id="rfLogList"></ul>
+      </section>
+
+      <div class="rf-grid">
+        <!-- STEP 1 · 디버그 스크린 값 -->
+        <section class="rf-card rf-inp" aria-label="STEP 1 · 디버그 스크린 값">
+          <div class="rf-inphead">
+            <div>
+              <div class="rf-eyebrow">STEP 1 · 수치 입력</div>
+              <h2>디버그 스크린 값</h2>
+            </div>
+            <div class="rf-seg2" role="tablist" aria-label="망 구분">
+              <button class="on" type="button" role="tab" aria-selected="true" data-rfmode="lte">LTE / 5G</button>
+              <button type="button" role="tab" aria-selected="false" data-rfmode="3g">3G</button>
+            </div>
+          </div>
+
+          <p class="rf-src">*#0011# (전화 앱) 또는 사내 진단툴 '송수화묵음 진단' 값 입력</p>
+
+          <div class="rf-fields" id="rfFieldsLte">
+            <div class="rf-field"><label for="rfRsrp">RSRP</label><div class="rf-val"><input class="num" id="rfRsrp" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="rsrp"><em>dBm</em></div><div class="hint">약전계 ≤ -100</div></div>
+            <div class="rf-field"><label for="rfRsrq">RSRQ</label><div class="rf-val"><input class="num" id="rfRsrq" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="rsrq"><em>dB</em></div><div class="hint">약전계 ≤ -19</div></div>
+            <div class="rf-field"><label for="rfSinr">SINR</label><div class="rf-val"><input class="num" id="rfSinr" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="sinr"><em>dB</em></div><div class="hint">약전계 ≤ 0</div></div>
+            <div class="rf-field"><label for="rfBler">BLER</label><div class="rf-val"><input class="num" id="rfBler" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="bler"><em>%</em></div><div class="hint">약전계 ≥ 50</div></div>
+            <div class="rf-field"><label for="rfPci">PCI</label><div class="rf-val"><input class="num" id="rfPci" type="text" inputmode="numeric" autocomplete="off" placeholder="—" data-rfk="pci"></div><div class="hint">Phid · 지역 셀 식별</div></div>
+            <div class="rf-field"><label for="rfBand">Band</label><div class="rf-val"><input class="num" id="rfBand" type="text" autocomplete="off" placeholder="—" data-rfk="band"></div><div class="hint">Band/Dlch · 주파수</div></div>
+          </div>
+
+          <div class="rf-fields f3" id="rfFields3g" hidden>
+            <div class="rf-field"><label for="rfRscp">RSCP</label><div class="rf-val"><input class="num" id="rfRscp" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="rscp"><em>dBm</em></div><div class="hint">약전계 &lt; -100</div></div>
+            <div class="rf-field"><label for="rfEcio">ECIO</label><div class="rf-val"><input class="num" id="rfEcio" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="ecio"><em>dB</em></div><div class="hint">약전계 &lt; -15</div></div>
+            <div class="rf-field"><label for="rfPsc">PSC</label><div class="rf-val"><input class="num" id="rfPsc" type="text" inputmode="numeric" autocomplete="off" placeholder="—" data-rfk="psc"></div><div class="hint">PSC · 셀 식별</div></div>
+            <div class="rf-field"><label for="rfDlch">DLCH</label><div class="rf-val"><input class="num" id="rfDlch" type="text" autocomplete="off" placeholder="—" data-rfk="dlch"></div><div class="hint">DLCH · 주파수</div></div>
+          </div>
+
+          <div class="rf-opts">
+            <div class="rf-optrow">
+              <span class="ol">통신사</span>
+              <div class="rf-chips" role="group" aria-label="통신사">
+                <button class="rf-chip on" type="button" data-rfchip="carrier" data-val="SKT" aria-pressed="true">SKT</button>
+                <button class="rf-chip" type="button" data-rfchip="carrier" data-val="KT" aria-pressed="false">KT</button>
+                <button class="rf-chip" type="button" data-rfchip="carrier" data-val="LGU+" aria-pressed="false">LGU+</button>
+                <button class="rf-chip" type="button" data-rfchip="carrier" data-val="알뜰폰" aria-pressed="false">알뜰폰</button>
+              </div>
+            </div>
+            <div class="rf-optrow">
+              <span class="ol">장소</span>
+              <div class="rf-chips" role="group" aria-label="장소">
+                <button class="rf-chip on" type="button" data-rfchip="place" data-val="집" aria-pressed="true">집</button>
+                <button class="rf-chip" type="button" data-rfchip="place" data-val="회사" aria-pressed="false">회사</button>
+                <button class="rf-chip" type="button" data-rfchip="place" data-val="야외" aria-pressed="false">야외</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="rf-std">
+            <div class="rf-std-h">약전계 기준<span>디버그 스크린 판별표</span></div>
+            <div class="rf-std-row"><em>3G</em><span>RSCP <b>&lt; -100 dB</b> · ECIO <b>&lt; -15 dB</b></span></div>
+            <div class="rf-std-row"><em>LTE/5G</em><span>RSRP <b>≤ -100</b> · RSRQ <b>≤ -19</b> · SINR <b>≤ 0</b> · BLER <b>≥ 50</b></span></div>
+          </div>
+
+          <div class="rf-tip">
+            <b>PCI · Band</b>는 같은 지역(셀·주파수)이 반복되는지 보는 식별값.<br>
+            디버그 수치는 통신사 · 시간대 · 실내외에 따라 달라집니다.
+          </div>
+        </section>
+
+        <!-- STEP 2 · 참고 판정 -->
+        <section class="rf-card rf-verdict" aria-label="STEP 2 · 참고 판정">
+          <div class="rf-vtop">
+            <div class="rf-vhead">
+              <span class="rf-eyebrow">STEP 2 · 참고 판정</span>
+              <span class="rf-nofix">확답 아님 · 참고용</span>
+            </div>
+            <div class="rf-vline">
+              <h2 id="rfVTitle">수치 입력 대기</h2>
+              <span class="ref" id="rfVRef">참고용</span>
+            </div>
+            <p class="rf-vsub"><span class="long" id="rfVSubL">디버그 수치를 넣으면 약전계 기준에 해당하는 수를 세어 참고 판정을 보여 드립니다. 단일 수치로 단정하지 마세요.</span><span class="short" id="rfVSubS">수치를 넣으면 참고 판정이 나옵니다</span></p>
+          </div>
+
+          <div class="rf-barsblock">
+            <div class="rf-barser">
+              <span class="bt">수치별 약전계 기준 충족</span>
+              <span class="lg">채움 = 현재 값 · 세로선 = 약전계 기준선</span>
+            </div>
+            <div class="rf-bars" id="rfBars"></div>
+          </div>
+
+          <div class="rf-tiles" id="rfTiles"></div>
+
+          <div class="rf-checks">
+            <div class="rf-ckhead"><b>함께 확인할 것</b><span>단일 수치 · 1회 측정으로 단정 금지</span></div>
+            <div class="rf-ckgrid">
+              <button class="rf-ck" type="button" role="checkbox" aria-checked="false" data-rfck="1"><span class="rf-cbox"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.2l2.5 2.5 5.1-5.4"/></svg></span>같은 PCI · Band가 집 · 회사에서 반복</button>
+              <button class="rf-ck" type="button" role="checkbox" aria-checked="false" data-rfck="2"><span class="rf-cbox"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.2l2.5 2.5 5.1-5.4"/></svg></span>통신사 · 시간대 동일 조건에서 확인</button>
+              <button class="rf-ck" type="button" role="checkbox" aria-checked="false" data-rfck="3"><span class="rf-cbox"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.2l2.5 2.5 5.1-5.4"/></svg></span>실내 · 실외 위치 함께 확인</button>
+              <button class="rf-ck" type="button" role="checkbox" aria-checked="false" data-rfck="4"><span class="rf-cbox"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.2l2.5 2.5 5.1-5.4"/></svg></span>2회 이상 측정값 기록해 비교</button>
+            </div>
+          </div>
+
+          <div class="rf-ment">
+            <div class="mt">
+              <div class="ml">고객 안내용 멘트 · 참고 문구</div>
+              <p><span class="long" id="rfMentL">수치를 입력하면 고객 안내용 멘트가 여기에 표시됩니다.</span><span class="short" id="rfMentS">수치를 입력하면 멘트가 표시됩니다</span></p>
+            </div>
+            <button class="rf-copy" type="button" id="rfCopy"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>복사</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- 하단 필수 확인 스트립 -->
+      <section class="rf-warn" aria-label="필수 확인">
+        <div class="rf-wl">
+          <div class="rf-eyebrow">필수 확인</div>
+          <h3>통화중 터치 내역 · 종료사유</h3>
+        </div>
+        <div class="rf-witems">
+          <div class="rf-witem">
+            <span class="wk">종료사유</span>
+            <span class="wv">네트워크 오류 · 상대 단말에서 종료 · 부재중 통화</span>
+          </div>
+          <div class="rf-witem">
+            <span class="wk">통화 중 터치 내역</span>
+            <span class="wv">종료 · 송화차단 · 통화대기 <small>→ 고객 실제 조작 여부 확인 필수</small></span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ── 2 증상 가이드 ───────────────────────────────────────── -->
+    <div class="rf-pane" id="rfPane-guide" role="tabpanel" aria-label="2 증상 가이드" hidden>
+      <div class="rf-cases">
+        <div class="rf-case">
+          <div class="rf-crow"><span class="rf-no">01</span><span class="rf-sym">데이터가 느려요 · 장소 무관</span><span class="rf-cat">요금제</span></div>
+          <div class="rf-cau"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M9 4.2L12.8 8 9 11.8"/></svg><span class="lbl">먼저 볼 것</span><b>요금제 · QoS 속도제한</b></div>
+          <div class="rf-desc">타 유심은 정상 → 월말·월초 데이터 소진 여부 먼저 확인. 기본 11GB 소진 후 1Mbps · KT QoS 200Kbps.</div>
+        </div>
+        <div class="rf-case">
+          <div class="rf-crow"><span class="rf-no">02</span><span class="rf-sym">모바일 + WiFi 둘 다 느림 · 간헐 먹통</span><span class="rf-cat">설정 · VPN</span></div>
+          <div class="rf-cau"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M9 4.2L12.8 8 9 11.8"/></svg><span class="lbl">먼저 볼 것</span><b>VPN 설정 이슈</b></div>
+          <div class="rf-desc">VPN 켜짐 여부 확인 → 진단툴 사용 설명 후 삭제 안내. VPN은 모바일데이터 · WiFi 모두에 영향.</div>
+        </div>
+        <div class="rf-case">
+          <div class="rf-crow"><span class="rf-no">03</span><span class="rf-sym">5G 요금제인데 3G 뜸 · 발신 5초 지연 · 끊김</span><span class="rf-cat">통화망 · CSFB</span></div>
+          <div class="rf-cau"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M9 4.2L12.8 8 9 11.8"/></svg><span class="lbl">먼저 볼 것</span><b>HD보이스 미가입 (CSFB)</b></div>
+          <div class="rf-desc">HD보이스 미가입 시 3G CSFB 동작 · 음질 불량으로도 인입. 자급제 A13 U+는 HD 아이콘 미표시.</div>
+        </div>
+        <div class="rf-case">
+          <div class="rf-crow"><span class="rf-no">04</span><span class="rf-sym">통화 끊김 · 송수화 묵음</span><span class="rf-cat">송수신</span></div>
+          <div class="rf-cau"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M9 4.2L12.8 8 9 11.8"/></svg><span class="lbl">먼저 볼 것</span><b>동일 PCI · Band + 통화중 터치</b></div>
+          <div class="rf-desc">같은 Phid(PCI) · Band/Dlch가 집 · 회사에서 반복되는지, 통화중 터치 내역이 있는지 확인.</div>
+        </div>
+        <div class="rf-case">
+          <div class="rf-crow"><span class="rf-no">05</span><span class="rf-sym">내 말이 다시 들려요 (Echo)</span><span class="rf-cat">송수화 · AEC</span></div>
+          <div class="rf-cau"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M9 4.2L12.8 8 9 11.8"/></svg><span class="lbl">먼저 볼 것</span><b>상대 단말 이슈</b></div>
+          <div class="rf-desc">AEC(에코 캔슬러)는 송화단에서 동작 → 내 말이 다시 들리면 상대 단말 문제.</div>
+        </div>
+        <div class="rf-case">
+          <div class="rf-crow"><span class="rf-no">06</span><span class="rf-sym">상대방 주변 잡음이 크게 들려요</span><span class="rf-cat">송수화 · NS</span></div>
+          <div class="rf-cau"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M9 4.2L12.8 8 9 11.8"/></svg><span class="lbl">먼저 볼 것</span><b>상대 단말 이슈</b></div>
+          <div class="rf-desc">NS(노이즈 서프레서)는 송화단에서 동작 → 주변 잡음이 내게 크게 들리면 상대 단말 문제.</div>
+        </div>
+        <div class="rf-case">
+          <div class="rf-crow"><span class="rf-no">07</span><span class="rf-sym">화면이 진동해요 · 단말 후면이 떨려요</span><span class="rf-cat">정상 동작</span></div>
+          <div class="rf-cau"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M9 4.2L12.8 8 9 11.8"/></svg><span class="lbl">먼저 볼 것</span><b>정상 동작 (기술 적용)</b></div>
+          <div class="rf-desc">화면 진동 = Screen sound(Full Display) · 후면 떨림 = Stereo 고출력 스피커 공기 흐름(GS9 이후).</div>
+        </div>
+        <div class="rf-case">
+          <div class="rf-crow"><span class="rf-no">08</span><span class="rf-sym">소리가 작고 멀리 들려요</span><span class="rf-cat">통화 위치</span></div>
+          <div class="rf-cau"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M9 4.2L12.8 8 9 11.8"/></svg><span class="lbl">먼저 볼 것</span><b>약 2cm 통화 위치 안내</b></div>
+          <div class="rf-desc">Guide 위치(약 2cm)에서 통화 안내 · SOD 실장 위치 3cm.</div>
+        </div>
+      </div>
+
+      <section class="rf-cmp" aria-label="용어 비교">
+        <div class="rf-cmpcol">
+          <h4>하울링 vs Echo</h4>
+          <div class="rf-cmprow"><b>Echo</b><span>내 말이 네트워크를 거쳐 상대 스피커로 나온 뒤, 다시 내게 들리는 현상</span></div>
+          <div class="rf-cmprow"><b>하울링</b><span>근거리 복수 사용자 스피커 통화 시 발생 (게임 중 근거리 VoIP · 내 MIC → 상대 SPK → 내 MIC → 상대 SPK…)</span></div>
+        </div>
+        <div class="rf-cmpcol">
+          <h4>1-Mic vs 2-Mic NS</h4>
+          <div class="rf-cmprow"><b>1-Mic</b><span>정적 잡음(팬 · 엔진) 위주 제거 · 연산량 적음</span></div>
+          <div class="rf-cmprow"><b>2-Mic</b><span>정적 + 동적 잡음(식당 · 공항) 분리 제거 · 음성 왜곡 최소화</span></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ── 3 주파수 · 주의사항 ─────────────────────────────────── -->
+    <div class="rf-pane" id="rfPane-freq" role="tabpanel" aria-label="3 주파수 · 주의사항" hidden>
+      <div class="rf-toprow">
+        <section class="rf-card rf-cov" aria-label="5G 공동망 커버리지">
+          <div class="rf-cardhead">
+            <h3>5G 공동망 커버리지 — 표시 방식 차이</h3>
+            <span class="hint">설정에 따라 5G 표시 위치가 다름</span>
+          </div>
+          <div class="rf-covmat">
+            <div class="rf-cm hd"></div>
+            <div class="rf-cm hd"><span class="rf-zb a">A</span><div class="rf-zname"><b>LTE only</b><span>5G 없음</span></div></div>
+            <div class="rf-cm hd"><span class="rf-zb b">B</span><div class="rf-zname"><b>NSA NR 음영</b><span>실제 5G 미활성</span></div></div>
+            <div class="rf-cm hd"><span class="rf-zb c">C</span><div class="rf-zname"><b>NSA + NR</b><span>실제 5G 활성</span></div></div>
+
+            <div class="rf-cm rl"><b>사용 가능한 네트워크</b><span>Upperlayer Ind 값 기준</span></div>
+            <div class="rf-cm rf-cmv"><span class="rf-net off">LTE</span></div>
+            <div class="rf-cm rf-cmv"><span class="rf-net on">5G</span></div>
+            <div class="rf-cm rf-cmv"><span class="rf-net on">5G</span></div>
+
+            <div class="rf-cm rl"><b>사용 중인 네트워크</b><span>실제 5G active 시</span></div>
+            <div class="rf-cm rf-cmv"><span class="rf-net off">LTE</span></div>
+            <div class="rf-cm rf-cmv"><span class="rf-net off">LTE</span></div>
+            <div class="rf-cm rf-cmv"><span class="rf-net on">5G</span></div>
+          </div>
+        </section>
+
+        <section class="rf-card rf-vonr" aria-label="5G VoNR">
+          <div class="rf-cardhead">
+            <h3>5G VoNR</h3>
+            <span class="hint">5G NW 음성 통화</span>
+            <span class="mini">Vo5G 포함</span>
+          </div>
+          <div class="rf-vrows">
+            <div class="rf-vrow"><span class="vn">01</span><div class="vt"><b>5G NW로 음성 통화</b><span>Vo5G 포함</span></div></div>
+            <div class="rf-vrow"><span class="vn">02</span><div class="vt"><b>코덱 EVS · H.265</b><span>Mandatory</span></div></div>
+            <div class="rf-vrow"><span class="vn">03</span><div class="vt"><b>LTE 음성은 주로 AMR · H.264</b><span>5G VoNR과 비교</span></div></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="rf-card rf-tablecard" aria-label="국내 3사 주파수 표">
+        <div class="rf-tablewrap">
+          <table class="rf-freq">
+            <colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"><col class="c7"><col class="c8"></colgroup>
+            <thead>
+              <tr>
+                <th>사업자</th><th>망</th><th>밴드</th><th class="r">DL channel</th><th class="r">UL channel</th><th class="r">RX (MHz)</th><th class="r">TX (MHz)</th><th class="r">대역폭</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="gstart">
+                <td class="car" rowspan="8">SKT</td>
+                <td class="m">WCDMA</td><td class="b">2FA</td><td class="r">10737</td><td class="r">9787</td><td class="r">2147.4</td><td class="r">1957.4</td><td class="r aim">—</td>
+              </tr>
+              <tr><td class="m">LTE</td><td class="b">B5_P</td><td class="r">2500</td><td class="r">20500</td><td class="r">874~884</td><td class="r">829~839</td><td class="r">10M</td></tr>
+              <tr><td class="m">LTE</td><td class="b">B3</td><td class="r">1350</td><td class="r">10350</td><td class="r">1810~1830</td><td class="r">1715~1735</td><td class="r">20M</td></tr>
+              <tr><td class="m">LTE</td><td class="b">B1</td><td class="r">275</td><td class="r">18275</td><td class="r">2130~2145</td><td class="r">1940~1955</td><td class="r">15M</td></tr>
+              <tr><td class="m">LTE</td><td class="b">B7</td><td class="r">2850</td><td class="r">20850</td><td class="r">2620~2640</td><td class="r">2500~2520</td><td class="r">20M</td></tr>
+              <tr><td class="m">LTE</td><td class="b">B7</td><td class="r">3200</td><td class="r">21200</td><td class="r">2660~2670</td><td class="r">2540~2550</td><td class="r">10M</td></tr>
+              <tr><td class="m">5G NR</td><td class="b nr">n78</td><td class="r">ARFCN 643334</td><td class="r aim">—</td><td class="r">3600~3700</td><td class="r aim">—</td><td class="r">100M</td></tr>
+              <tr><td class="m">5G NR</td><td class="b nr">n257</td><td class="r">ARFCN 2087499</td><td class="r aim">—</td><td class="r">28100~28900</td><td class="r aim">—</td><td class="r">800M</td></tr>
+
+              <tr class="gstart">
+                <td class="car" rowspan="8">KT</td>
+                <td class="m">WCDMA</td><td class="b">1FA</td><td class="r">10812</td><td class="r">9862</td><td class="r">2162.4</td><td class="r">1972.4</td><td class="r aim">—</td>
+              </tr>
+              <tr><td class="m">WCDMA</td><td class="b">2FA</td><td class="r">10836</td><td class="r">9886</td><td class="r">2167.2</td><td class="r">1977.2</td><td class="r aim">—</td></tr>
+              <tr><td class="m">LTE</td><td class="b">B1</td><td class="r">450</td><td class="r">18450</td><td class="r">2150~2160</td><td class="r">1960~1970</td><td class="r">10M</td></tr>
+              <tr><td class="m">LTE</td><td class="b">B3_P</td><td class="r">1550</td><td class="r">19550</td><td class="r">1830~1850</td><td class="r">1735~1755</td><td class="r">20M</td></tr>
+              <tr><td class="m">LTE</td><td class="b">B3</td><td class="r">1700</td><td class="r">19700</td><td class="r">1850~1860</td><td class="r">1755~1765</td><td class="r">10M</td></tr>
+              <tr><td class="m">LTE</td><td class="b">B8</td><td class="r">3743</td><td class="r">21750</td><td class="r">950~960</td><td class="r">905~915</td><td class="r">10M</td></tr>
+              <tr><td class="m">5G NR</td><td class="b nr">n78</td><td class="r">ARFCN 636667</td><td class="r aim">—</td><td class="r">3500~3600</td><td class="r aim">—</td><td class="r">100M</td></tr>
+              <tr><td class="m">5G NR</td><td class="b nr">n257</td><td class="r">ARFCN 2074166</td><td class="r aim">—</td><td class="r">27300~28100</td><td class="r aim">—</td><td class="r">800M</td></tr>
+
+              <tr class="gstart">
+                <td class="car" rowspan="5">LGU+</td>
+                <td class="m">LTE</td><td class="b">B1</td><td class="r">100</td><td class="r">18100</td><td class="r">2110~2130</td><td class="r">1920~1940</td><td class="r">20M</td>
+              </tr>
+              <tr><td class="m">LTE</td><td class="b">B5_P</td><td class="r">2600</td><td class="r">20600</td><td class="r">884~894</td><td class="r">839~849</td><td class="r">10M</td></tr>
+              <tr><td class="m">LTE</td><td class="b">B7</td><td class="r">3050</td><td class="r">21050</td><td class="r">2640~2660</td><td class="r">2520~2540</td><td class="r">20M</td></tr>
+              <tr><td class="m">5G NR</td><td class="b nr">n78</td><td class="r">ARFCN 630666</td><td class="r aim">—</td><td class="r">3420~3500</td><td class="r aim">—</td><td class="r">80M</td></tr>
+              <tr><td class="m">5G NR</td><td class="b nr">n257</td><td class="r">ARFCN 2060833</td><td class="r aim">—</td><td class="r">26500~27300</td><td class="r aim">—</td><td class="r">800M</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="rf-tnote">
+          <span>* <b>KT LTE B8 UL 21750</b>은 원문 표기 그대로 수록 · 실무 확인 시 참고</span>
+          <span>5G NR RX 구간 = ARFCN 주파수 범위 · 대역폭 표기(10M / 20M / 100M 등)는 원문 기준</span>
+        </div>
+      </section>
+
+      <section class="rf-rules" aria-label="현장 주의사항 4계명">
+        <div class="rf-rule">
+          <span class="rn">01</span>
+          <div><b>수치 1회로 지역문제 단정 금지</b><span>통신사 · 시간대 · 실내외 · 반복 여부 함께 확인</span></div>
+        </div>
+        <div class="rf-rule">
+          <span class="rn">02</span>
+          <div><b>통화중 터치 내역 필수 확인</b><span>종료 · 송화차단 · 통화대기 — 고객 실제 조작 여부</span></div>
+        </div>
+        <div class="rf-rule">
+          <span class="rn">03</span>
+          <div><b>월말·월초 QoS · VPN 먼저 확인</b><span>데이터 소진 · VPN 켜짐 여부부터</span></div>
+        </div>
+        <div class="rf-rule">
+          <span class="rn">04</span>
+          <div><b>Echo · 잡음은 상대 단말 먼저</b><span>송화단 동작(AEC · NS) → 상대 단말 이슈</span></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="rf-foot">
+      <span><b>제작 · 삼성전자서비스 백승규</b></span>
+      <span>참고용 · 확답 금지<span class="sep">|</span>현장 확인 후 판단</span>
+    </div>
+  </section>
+
   <!-- ══════════ 10페이지 · 메모장 (v102 · v113 다중 폴더 · v112 목록 헤더/배치) ══════════ -->
   <section class="page" id="page-memo" role="tabpanel">
     <div class="memo-wrap">
@@ -4302,7 +4695,7 @@
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v25500</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v26000</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -4521,44 +4914,44 @@
   </div>
 </div>
 
-<script src="./js/about.js?v=v25500"></script>
+<script src="./js/about.js?v=v26000"></script>
 
 <div class="toast" id="toast" role="status"></div>
 <!-- v117 — 현장 타이머 종료 알림(화면 위쪽). 어느 탭에 있든 이 자리에 뜽니다. -->
 <div class="tm-toast" id="tmrToast" role="status" aria-live="assertive"><span class="tm-toast-tx" id="tmrToastTx"></span></div>
 
-<script src="./js/vendor-qrcode.js?v=v25500"></script>
+<script src="./js/vendor-qrcode.js?v=v26000"></script>
 
 <!-- UI-MOCK:START -->
-<script src="./js/ui-mock.js?v=v25500"></script>
+<script src="./js/ui-mock.js?v=v26000"></script>
 <!-- UI-MOCK:END -->
 
-<script src="./js/tab-order.js?v=v25500"></script>
+<script src="./js/tab-order.js?v=v26000"></script>
 <!-- v2.2.20 — 08 개인 MBO 안의 하위 탭 (🎯 개인 MBO · 📊 SNPS 목표) -->
-<script src="./js/mbo-sub.js?v=v25500"></script>
+<script src="./js/mbo-sub.js?v=v26000"></script>
 
-<script src="./js/core.js?v=v25500"></script>
+<script src="./js/core.js?v=v26000"></script>
 <!-- v2231 — PC 2분할 작업대 (왼쪽 메인 + 오른쪽 고정) -->
-<script src="./js/split.js?v=v25500"></script>
+<script src="./js/split.js?v=v26000"></script>
 <!-- v2233 — 초슬림 한 줄 HUD 바 (머리 [▬ 슬림바] · 원복 3종 · 런처 창 크기 연동) -->
-<script src="./js/hud.js?v=v25500"></script>
-<script src="./js/mbo.js?v=v25500"></script>
-<script src="./js/info.js?v=v25500"></script>
+<script src="./js/hud.js?v=v26000"></script>
+<script src="./js/mbo.js?v=v26000"></script>
+<script src="./js/info.js?v=v26000"></script>
 <!-- v149 — 05 유용한 정보 · 상황별 고객 응대 멘트 자판기 -->
-<script src="./js/ment.js?v=v25500"></script>
+<script src="./js/ment.js?v=v26000"></script>
 <!-- v2216 — 05 응대 멘트 위 · 상황별 멘트 1초 조립기 (태그 → 옆 창 멘트) -->
-<script src="./js/csment.js?v=v25500"></script>
-<script src="./js/calc.js?v=v25500"></script>
-<script src="./js/snps.js?v=v25500"></script>
-<script src="./js/schedule.js?v=v25500"></script>
-<script src="./js/info-data.js?v=v25500"></script>
-<script src="./js/qr.js?v=v25500"></script>
-<script src="./js/wifi.js?v=v25500"></script>
-<script src="./js/util.js?v=v25500"></script>
+<script src="./js/csment.js?v=v26000"></script>
+<script src="./js/calc.js?v=v26000"></script>
+<script src="./js/snps.js?v=v26000"></script>
+<script src="./js/schedule.js?v=v26000"></script>
+<script src="./js/info-data.js?v=v26000"></script>
+<script src="./js/qr.js?v=v26000"></script>
+<script src="./js/wifi.js?v=v26000"></script>
+<script src="./js/util.js?v=v26000"></script>
 <!-- v2.2.19 — 머리 [⋯ 더보기] 메뉴 여닫기(항목 버튼은 각자 원래 파일이 처리) -->
-<script src="./js/more.js?v=v25500"></script>
+<script src="./js/more.js?v=v26000"></script>
 <!-- v2.5.0 — 다크 모드 ON/OFF (⋯ 더보기 메뉴 맨 첫 줄 스위치 · localStorage st_theme) -->
-<script src="./js/theme.js?v=v25500"></script>
+<script src="./js/theme.js?v=v26000"></script>
 <script>
 /* PWA */
 if('serviceWorker' in navigator){
@@ -4642,55 +5035,57 @@ if('serviceWorker' in navigator){
 
 
 
-<script src="./js/secure-data.js?v=v25500"></script>
-<script src="./js/protected.js?v=v25500"></script>
+<script src="./js/secure-data.js?v=v26000"></script>
+<script src="./js/protected.js?v=v26000"></script>
 
 <!-- INVITE-GATE:START — 초대코드 확인 · 잠금 해제 (서버 판정 · 파일로 열어도 동작) -->
-<script src="./js/invite-gate.js?v=v25500"></script>
+<script src="./js/invite-gate.js?v=v26000"></script>
 <!-- INVITE-GATE:END -->
 
-<script src="./js/visit-ping.js?v=v25500"></script>
+<script src="./js/visit-ping.js?v=v26000"></script>
 
-<script src="./js/receipt.js?v=v25500"></script>
+<script src="./js/receipt.js?v=v26000"></script>
 <!-- v226 — 원불 출력(원자재불량 육안검사 확인서) -->
-<script src="./js/wonbul.js?v=v25500"></script>
-<script src="./js/repair.js?v=v25500"></script>
+<script src="./js/wonbul.js?v=v26000"></script>
+<script src="./js/repair.js?v=v26000"></script>
 
 <!-- v135 — 모바일 한 손 퀵 뷰 (repair.js 의 단가표를 그대로 읽어 그립니다) -->
-<script src="./js/quickview.js?v=v25500"></script>
-<script src="./js/usimcode.js?v=v25500"></script>
-<script src="./js/wcharge.js?v=v25500"></script>
-<script src="./js/adguide.js?v=v25500"></script>
-<script src="./js/initdocs.js?v=v25500"></script>
+<script src="./js/quickview.js?v=v26000"></script>
+<script src="./js/usimcode.js?v=v26000"></script>
+<!-- v2.6.0 — 10 송수신 · 송수화 판별기 (위치 검색·지도·수치 판정·기록·JSON 백업) -->
+<script src="./js/rf.js?v=v26000"></script>
+<script src="./js/wcharge.js?v=v26000"></script>
+<script src="./js/adguide.js?v=v26000"></script>
+<script src="./js/initdocs.js?v=v26000"></script>
 <!-- v22109 — 04 유용한 정보 · USB 업로드모드 제한 (복사 버튼 · 적용 모델 접기) -->
-<script src="./js/usb.js?v=v25500"></script>
+<script src="./js/usb.js?v=v26000"></script>
 <!-- v2214 — 05 위쪽 현장 즉답 도구: ⚡ 충전 판별 · 🌐 모델코드 판별 -->
-<script src="./js/kq.js?v=v25500"></script>
+<script src="./js/kq.js?v=v26000"></script>
 
-<script src="./js/plain-copy.js?v=v25500"></script>
-
-
-<script src="./js/parking.js?v=v25500"></script>
+<script src="./js/plain-copy.js?v=v26000"></script>
 
 
-<script src="./js/edu.js?v=v25500"></script>
-<script src="./js/memo.js?v=v25500"></script>
-<script src="./js/home.js?v=v25500"></script>
+<script src="./js/parking.js?v=v26000"></script>
 
-<script src="./js/search.js?v=v25500"></script>
+
+<script src="./js/edu.js?v=v26000"></script>
+<script src="./js/memo.js?v=v26000"></script>
+<script src="./js/home.js?v=v26000"></script>
+
+<script src="./js/search.js?v=v26000"></script>
 <!-- v139 — 통합검색 카드 안의 [📁 내 PC 폴더 검색] -->
-<script src="./js/pcfolder.js?v=v25500"></script>
+<script src="./js/pcfolder.js?v=v26000"></script>
 
 
-<script src="./js/keys.js?v=v25500"></script>
+<script src="./js/keys.js?v=v26000"></script>
 
 <!-- v138 — 위쪽 [접기] 버튼으로 탭 목록을 접고 펴기 · 홈/앱 정보의 [단축키 · 보안 안내] 카드 -->
-<script src="./js/fold.js?v=v25500"></script>
-<script src="./js/guide.js?v=v25500"></script>
-<script src="./js/newwin.js?v=v25500"></script>
+<script src="./js/fold.js?v=v26000"></script>
+<script src="./js/guide.js?v=v26000"></script>
+<script src="./js/newwin.js?v=v26000"></script>
 
 <!-- v177 — 내 데이터 동기화 (앱 정보 카드의 [⬆ 올리기]/[⬇ 내려받기]) -->
-<script src="./js/sync.js?v=v25500"></script>
+<script src="./js/sync.js?v=v26000"></script>
 
 <!-- v2211 — 01 계산기 · 폰 시트(전체/SKT/KT/LG U+ 칩 + 검색 + 탭하면 복사) -->
 <div class="nw-scrim" id="nwScrim"></div>
@@ -4715,7 +5110,7 @@ if('serviceWorker' in navigator){
   </div>
   <div class="nw-list" id="nwList" role="list"></div>
 </div>
-<script src="./js/mvno-bg.js?v=v25500"></script>
+<script src="./js/mvno-bg.js?v=v26000"></script>
 
 </body>
 </html>
