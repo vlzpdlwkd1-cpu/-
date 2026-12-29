@@ -7,7 +7,7 @@
        ① 기종 검색 (검색창에 치면 바로 아래에 모델이 뜹니다)
        ② v203 — 검색창 아래 A안: 모델명/모델코드 + 용량 + 삼케플 컴팩트 카드 → 그 아래 사내 Wi-Fi QR 2장(5G·2.4G) 좌우
        ③ 핵심 수리비 카드 — 액정(반납/미반납) · 배터리 · 후면 · 메인보드 · 동시 교체 차감
-       ④ 엄지 영역 원탭 — 수리모드(05) · 유심 안내(05) · 제보하기
+       ④ 엄지 영역 원탭 — 제보하기 (v2.5.2 — 수리모드 · 유심 안내 바로가기는 뺐습니다. 04 유용한 정보 · 09 유심 각인 탭은 그대로)
    · v204 — 카드 다중 선택 · 자동 합계 바 (승규 님 요청 "두개 누르면 총합이 얼마인지")
      · 카드를 누르면 그 카드가 선택/해제됩니다(선택 표시 ✓). 복사는 합계 바의 [복사]에서만 합니다.
      · 1개만 골라도 하단 버튼 바로 위에 합계 바가 떠서 금액을 확인·복사할 수 있습니다.
@@ -690,23 +690,6 @@
     var b = e.target.closest('[data-qv]');
     if(!b) return;
     var act = b.getAttribute('data-qv');
-    function goInfo(sub){
-      var t = document.querySelector('.tab[data-tab="info"]');
-      if(t){ try{ t.click(); }catch(err){} }
-      if(window.__infoJump){ try{ window.__infoJump(sub); }catch(err){} }
-    }
-    if(act === 'secunlock'){
-      closePanel(false);
-      goInfo('secunlock');
-      toast('05 유용한 정보 · 수리모드 안내');
-      return;
-    }
-    if(act === 'usim'){
-      closePanel(false);
-      goInfo('usim');
-      toast('05 유용한 정보 · 유심 인식불가 안내');
-      return;
-    }
     if(act === 'report'){
       /* v224 — 단가표가 아직(또는 오류로) 준비되지 않아 제보 창을 열 수 없으면
          패널을 닫지 않고 안내만 띄웁니다(누르면 아무 일도 없던 자리). */
