@@ -1,0 +1,22 @@
+{
+  "name": "안전수첩",
+  "short_name": "안전수첩",
+  "description": "안전수첩 — 안전수칙, 119 귀가체크, 냉장고 기한 관리, 관리자 대시보드",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "/-/safety/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait",
+  "background_color": "#E7EBF0",
+  "theme_color": "#E7EBF0",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "./icons/favicon-64.png", "sizes": "64x64", "type": "image/png", "purpose": "any" }
+  ]
+}
