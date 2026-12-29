@@ -19,7 +19,7 @@
 /* 다크 모드 깜빡임 방지 — 본문을 그리기 전에 저장된 테마를 먼저 적용합니다 */
 try { if (localStorage.getItem('safety_v2_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}
 </script>
-<link rel="stylesheet" href="./css/app.css?v=240">
+<link rel="stylesheet" href="./css/app.css?v=250">
 </head>
 <body>
 
@@ -67,6 +67,12 @@ try { if (localStorage.getItem('safety_v2_theme') === 'dark') document.documentE
         <span class="tb-date" id="tbDate">12월 29일 화</span>
       </div>
     </div>
+    <nav class="btab" role="tablist" aria-label="안전수첩 탭">
+      <button class="tab" type="button" role="tab" data-tab="rules" aria-selected="true" aria-controls="pane-rules"><span class="ti"><svg class="ic"><use href="#i-shield"/></svg></span><span class="tl">안전수칙</span></button>
+      <button class="tab" type="button" role="tab" data-tab="call" aria-selected="false" aria-controls="pane-call"><span class="ti"><svg class="ic"><use href="#i-homecheck"/></svg></span><span class="tl">119 체크</span></button>
+      <button class="tab" type="button" role="tab" data-tab="fridge" aria-selected="false" aria-controls="pane-fridge"><span class="ti"><svg class="ic"><use href="#i-fridge"/></svg></span><span class="tl">냉장고</span></button>
+      <button class="tab" type="button" role="tab" data-tab="admin" aria-selected="false" aria-controls="pane-admin"><span class="ti"><svg class="ic"><use href="#i-person"/></svg></span><span class="tl">관리자</span></button>
+    </nav>
     <div class="installbar" id="installBar" hidden>
       <svg class="ic ib-down"><use href="#i-download"/></svg>
       <svg class="ic ib-ios"><use href="#i-share"/></svg>
@@ -81,15 +87,8 @@ try { if (localStorage.getItem('safety_v2_theme') === 'dark') document.documentE
     <section class="pane" id="pane-call" role="tabpanel" aria-label="02 119 귀가체크" hidden></section>
     <section class="pane" id="pane-fridge" role="tabpanel" aria-label="03 냉장고 기한" hidden></section>
     <section class="pane" id="pane-admin" role="tabpanel" aria-label="04 관리자" hidden></section>
-    <footer class="foot">제작 · 삼성전자서비스 백승규</footer>
+    <footer class="foot">제작 · 삼성전자서비스 백승규 · 인치민</footer>
   </main>
-
-  <nav class="btab" role="tablist" aria-label="안전수첩 탭">
-    <button class="tab" type="button" role="tab" data-tab="rules" aria-selected="true" aria-controls="pane-rules"><span class="ti"><svg class="ic"><use href="#i-shield"/></svg></span><span class="tl">안전수칙</span></button>
-    <button class="tab" type="button" role="tab" data-tab="call" aria-selected="false" aria-controls="pane-call"><span class="ti"><svg class="ic"><use href="#i-homecheck"/></svg></span><span class="tl">119 체크</span></button>
-    <button class="tab" type="button" role="tab" data-tab="fridge" aria-selected="false" aria-controls="pane-fridge"><span class="ti"><svg class="ic"><use href="#i-fridge"/></svg></span><span class="tl">냉장고</span></button>
-    <button class="tab" type="button" role="tab" data-tab="admin" aria-selected="false" aria-controls="pane-admin"><span class="ti"><svg class="ic"><use href="#i-person"/></svg></span><span class="tl">관리자</span></button>
-  </nav>
 </div>
 
 <!-- 119 회식 등록 · 수정 -->
@@ -192,6 +191,6 @@ try { if (localStorage.getItem('safety_v2_theme') === 'dark') document.documentE
 <input type="file" id="posterFile" accept="image/*" hidden>
 <input type="file" id="jsonFile" accept="application/json,.json" hidden>
 
-<script src="./js/app.js?v=240"></script>
+<script src="./js/app.js?v=250"></script>
 </body>
 </html>
