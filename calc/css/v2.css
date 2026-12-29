@@ -3769,3 +3769,17 @@ body { background: #E7EBF0 !important; }
 #page-home .hq-tip b, #page-home .hq-tip span, #page-home .hq-tip * { font-size: 12.5px !important; }
 #page-home .hq-tip b { font-weight: 700 !important; color: #27313F !important; }
 /* ══════ v2.4.1 끝 ══════ */
+
+/* ══════════════════════════════════════════════════════════════════════
+   v2.4.2 (v24200) — 숨긴 탭 · 접힌 상단 메뉴 노출 회귀 긴급 복구 (CSS 단일 핫픽스)
+   · 원인: 위 v2.4.0 레이어의 `.tab { display: flex !important; }` 가
+     app.css 의 `.tab[hidden]{display:none}` · `.tabs.folded .tab{display:none}`
+     (둘 다 !important 아님)보다 우선해서, 탭 순서 설정으로 숨긴 탭과
+     [접기]로 접어 둔 상단 메뉴의 탭이 모두 다시 보이던 회귀.
+   · [hidden] 인 탭과 접힌 줄의 활성 탭이 아닌 탭은 어떤 폭·레이어에서도 감춥니다.
+   ══════════════════════════════════════════════════════════════════════ */
+.tabs .tab[hidden],
+.tab[hidden] { display: none !important; }
+.tabs.folded .tab:not(.on) { display: none !important; }
+.tabs.folded .tab.on { display: flex !important; }
+/* ══════ v2.4.2 끝 ══════ */

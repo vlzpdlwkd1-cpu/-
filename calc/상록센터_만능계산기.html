@@ -12614,6 +12614,20 @@ body { background: #E7EBF0 !important; }
 #page-home .hq-tip b, #page-home .hq-tip span, #page-home .hq-tip * { font-size: 12.5px !important; }
 #page-home .hq-tip b { font-weight: 700 !important; color: #27313F !important; }
 /* ══════ v2.4.1 끝 ══════ */
+
+/* ══════════════════════════════════════════════════════════════════════
+   v2.4.2 (v24200) — 숨긴 탭 · 접힌 상단 메뉴 노출 회귀 긴급 복구 (CSS 단일 핫픽스)
+   · 원인: 위 v2.4.0 레이어의 `.tab { display: flex !important; }` 가
+     app.css 의 `.tab[hidden]{display:none}` · `.tabs.folded .tab{display:none}`
+     (둘 다 !important 아님)보다 우선해서, 탭 순서 설정으로 숨긴 탭과
+     [접기]로 접어 둔 상단 메뉴의 탭이 모두 다시 보이던 회귀.
+   · [hidden] 인 탭과 접힌 줄의 활성 탭이 아닌 탭은 어떤 폭·레이어에서도 감춥니다.
+   ══════════════════════════════════════════════════════════════════════ */
+.tabs .tab[hidden],
+.tab[hidden] { display: none !important; }
+.tabs.folded .tab:not(.on) { display: none !important; }
+.tabs.folded .tab.on { display: flex !important; }
+/* ══════ v2.4.2 끝 ══════ */
 </style>
 
 
@@ -16332,7 +16346,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v24100';
+  var VER = 'v24200';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -20629,7 +20643,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v24100</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v24200</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -20852,7 +20866,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v24100';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v24200';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -20863,19 +20877,22 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.4.1 · 이번 버전에 담긴 것 ──
+  /* ── v2.4.2 · 이번 버전에 담긴 것 ──
+     v2.4.2 — 숨긴 탭 · 접힌 상단 메뉴 노출 회귀 긴급 복구(v2.4.0 레이어의 탭 버튼 display:flex!important 가
+     [hidden] · .tabs.folded .tab 숨김 규칙을 덮어쓰던 특이성 문제) · CSS 단일 핫픽스 · 런처 v141 유지 ·
      v2.4.1 — 고대비 클린(#E7EBF0 바탕 · #FFFFFF 카드 + 1px #D6DCE5 경계 · 삼케플·S 시리즈 트랙 #E6EAF1 + #D2D9E3) ·
      좁은 창모드(≤420px) 5열×2줄 내비 고정 · 모델명/부품명 잘림 0 · 짧은 창(높이 ≤580px) 세로 압축 ·
      홈 4개 카드 가독성(제목 16px 700 · 본문 13~13.5px · 보조 #4E5968) · 내비 13px (#3F4956 · 활성 #111827 + #2563EB) ·
      런처 v141 (/parcs no-result 긴급 수정 — 검증된 동기 Invoke-ParcsProxy 로 롤백) */
   var NEW_IN = [
+    '<b>숨긴 탭 · 접힌 상단 메뉴 복구 (긴급 수정)</b> — v2.4.0 UI 개편의 탭 버튼 표시 규칙이 숨김 표시를 덮어써, 탭 순서 설정에서 숨긴 탭과 [접기]로 접어 둔 상단 메뉴의 탭이 모두 다시 보이던 문제를 고쳤습니다. 이제 숨긴 탭은 보이지 않고 보이는 탭만 순서대로 정렬되며, 접힌 줄에서는 지금 보고 있는 탭 하나만 남습니다',
     '<b>고대비 클린</b> — 사무실 모니터에서도 카드 경계가 또렷하게 보이도록 바탕 #E7EBF0 · 흰 카드 + 1px #D6DCE5 경계 + 옅은 그림자로 맞췄습니다. 삼케플 · S 시리즈 세그먼트 트랙은 #E6EAF1 + #D2D9E3 테두리, 선택 칩은 흰 바탕 + #3182F6 테두리, 감열 출력 · 원불 출력 버튼은 #EAEFF5 + #D0D7E2, 리스트 구분선은 #E1E6EE입니다',
     '<b>좁은 창모드(≤420px)</b> — 커스텀 탭 순서에서도 00~09 내비가 5열 × 2줄 고정입니다(번호 위 · 이름 아래, 폭에 맞춰 10~12px 자동 크기 — 잘림·찢어짐 0). 모델명은 SM-S942N · 갤럭시 S26 까지 전부 보이고(고정 버튼은 아이콘만), 부품 이름을 잡아먹던 오른쪽 40px 빈 여백을 없애고 ⚑ 제보는 아이콘만 둡니다. 높이 580px 이하의 짧은 창은 부품 행 56→48px 등 세로 여백을 압축했습니다',
     '<b>홈 메인 탭 가독성</b> — 홈 4개 카드(오늘 챙길 일정 · 이번 주 바뀐 단가 · 빠른 수리비 · 내 메모)에 카드 경계와 그림자를 넣고, 제목 16px 700 · 본문/목록 13~13.5px · 보조 글자 #4E5968로 올렸습니다. 인기 칩(S24 배터리 등)과 타이머 · 새 메모 · 주차할인 · 발송 스케줄 · 메모장 버튼은 연회색 #EAEFF5 바탕 + #D0D7E2 테두리, S/N · 보증 판별기 입력/결과는 13px입니다',
     '<b>상단 00~09 내비</b> — 글자 13px(좁은 창은 자동 크기), 비활성 #3F4956 · 활성 #111827 700 + #2563EB 언더라인으로 올려 잘 보이게 했습니다',
     '<b>런처 v141 긴급 수정</b> — v140에서 주차 콘솔(/parcs) 호출을 백그라운드 runspace로 옮기며 주차 로그인이 &lsquo;no-result&rsquo;로 실패하던 문제를, 검증된 동기 Invoke-ParcsProxy 경로로 되돌려 고쳤습니다. 주차 로그인 · 1시간/2시간 등록이 정상 동작합니다',
     '<b>이어지는 기능</b> — v2.4.0(v24000) UI v3 플래그십(차분한 편집 지면 · 머리 슬림화 · 크롬 이모지 0 · 02 46px 합계 · 04 응대 멘트 400/15px/1.65/#333D4B · 00 메모장 머리글 gap 8px · KIT −2,000원 표기 일관), v2.2.117(v22117) 06 주차할인 한 줄 상태(입차 N분 경과 · 2시간 등록됨/미등록) · 원클릭 등록 · 로그인 → · 위젯 오안내 수정, v2.2.116(v22116) 02 머리 정리, v2.2.115(v22115) 총 무료 시간 요약, v2.2.114(v22114) 02 단가 변경 알약 배지(▲+3,000 · ▼-7,000 · 7일이 지나면 자동 소멸), v2.2.113(v22113) 홈 연말 문구(마지막 주 #D92D20 · 연말), v2.2.112(v22112) 퀵 뷰 원불 출력, v2.2.111(v22111) SM-G998N 배터리 82,000원, v2.2.110(v22110) 100원 절사는 그대로입니다',
-    '<b>웹 v2.4.1(v24100) · 런처 v141 · 서버 v18</b> — 단가표 128종(변동 89건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
+    '<b>웹 v2.4.2(v24200) · 런처 v141 · 서버 v18</b> — 단가표 128종(변동 89건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
   ];
 
   (function fillNew(){
@@ -37083,7 +37100,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v24100';
+  var PING_VER = 'v24200';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
