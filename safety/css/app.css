@@ -421,3 +421,97 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible,select:focus-v
   .primary{width:calc(100% - 26px);margin-left:13px;margin-right:13px}
   .under{margin-left:13px;margin-right:13px}
 }
+
+/* ══ v2.1 — 1탭 편의성 개편 ═════════════════════════════ */
+
+/* ── 01 전체 체크 완료 (보조 버튼) ───────────────────── */
+.check-acts{display:none}
+.act.wide{width:calc(100% - 32px);height:44px;margin:8px 16px 0;border-radius:13px;gap:6px;font-size:13.5px;background:var(--accent-soft);color:var(--accent-ink)}
+.act.wide .ic{width:15px;height:15px;stroke-width:2.2}
+.act.wide.on{background:var(--fill-2);color:var(--ink-2)}
+
+/* ── 01 공식 안전 포스터/공지 보관함 ─────────────────── */
+.posters{padding-bottom:2px}
+.pst-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 16px 0}
+.pthumb{position:relative;display:block;aspect-ratio:4/5;border-radius:12px;overflow:hidden;background:var(--fill-2);border:1px solid var(--line-soft);width:100%}
+.pthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pthumb .pdate{position:absolute;left:6px;bottom:6px;background:rgba(16,24,38,.72);color:#fff;font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;line-height:1.4;letter-spacing:-.01em}
+.pthumb.padd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px dashed var(--upload-line);background:var(--upload-bg);color:var(--ink-3);font-size:11.5px;font-weight:700;letter-spacing:-.01em;cursor:pointer}
+.pthumb.padd .ic{width:20px;height:20px}
+.pst-cap{padding:10px 16px 14px;text-align:center;font-size:11px;font-weight:500;color:var(--ink-3);letter-spacing:-.01em;line-height:1.5}
+.pst-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 20px 16px}
+.pst-ic{width:42px;height:42px;border-radius:13px;background:var(--fill);display:grid;place-items:center;color:var(--ink-3);margin-bottom:8px}
+.pst-ic svg{width:20px;height:20px}
+.pst-empty b{font-size:13.5px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.pst-empty p{margin-top:4px;font-size:12px;font-weight:400;color:var(--ink-3);line-height:1.55;letter-spacing:-.015em}
+.pst-addbtn{margin-top:12px;height:42px;padding:0 16px;border-radius:12px;gap:6px;font-size:13px}
+.pst-addbtn .ic{width:15px;height:15px;stroke-width:2.2}
+.psheet{gap:10px}
+.pview{border-radius:14px;overflow:hidden;background:var(--fill);display:flex;align-items:center;justify-content:center;max-height:66vh}
+.pview img{max-width:100%;max-height:66vh;object-fit:contain;display:block}
+.pm-meta{font-size:11.5px;font-weight:600;color:var(--ink-3);text-align:center;letter-spacing:-.01em}
+
+/* ── 02 119 원탭 회식 열기 + 관리자 1탭 ──────────────── */
+.qdinner{display:flex;flex-direction:column;gap:7px}
+.qd-main{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:48px;border-radius:14px;background:var(--accent-soft);color:var(--accent-ink);font-size:14px;font-weight:700;letter-spacing:-.02em;transition:box-shadow .15s}
+.qd-main .ic{width:16px;height:16px;stroke-width:2.4}
+.qd-main.on{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.qd-chips{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.qd-chip{height:36px;border-radius:11px;background:var(--fill-2);color:var(--ink-2);font-size:12.5px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.qd-chip.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:800}
+.mgr-acts{display:flex;flex-direction:column;gap:7px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line-soft)}
+.mgr-main{width:100%;height:40px;background:var(--accent-soft);color:var(--accent-ink);font-size:13px;gap:6px}
+.mgr-main .ic{width:15px;height:15px;stroke-width:2}
+.mgr-sub{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.mgr-sub .act{height:38px;font-size:12px;gap:5px;padding:0 6px}
+.mgr-sub .act .ic{width:13px;height:13px;stroke-width:2}
+
+/* ── 03 냉장고 — 품목 칩 · 기한 빠른 선택 ───────────── */
+.fq{padding:2px 16px 0}
+.fq-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.fq-head b{font-size:13px;font-weight:600;color:var(--ink-2);letter-spacing:-.02em}
+.fq-head span{font-size:11px;font-weight:500;color:var(--ink-3);letter-spacing:-.01em}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fchip{height:36px;padding:0 13px;border-radius:11px;background:var(--fill);color:var(--ink-2);font-size:13px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;transition:background .12s,color .12s}
+.fchip.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:800;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.qexps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.qexp{height:38px;border-radius:11px;background:var(--fill);color:var(--ink-2);font-size:13px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.qexp.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:800;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.pickbar{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 8px;margin:12px 16px 0;padding:11px 13px;border-radius:12px;background:var(--fill);min-height:44px}
+.pickbar .pk-nm{font-size:14px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.pickbar .pk-due{font-size:12px;font-weight:600;color:var(--ink-2);letter-spacing:-.015em}
+.pickbar .pk-empty{font-size:12px;font-weight:500;color:var(--ink-3);letter-spacing:-.015em}
+.pickbar + .upload{margin-top:12px}
+.direct{margin:2px 16px 0;border-top:1px solid var(--line-soft);padding:2px 0 4px}
+.dirtog{display:flex;align-items:center;gap:6px;width:100%;height:46px;font-size:12.5px;font-weight:700;color:var(--ink-2);letter-spacing:-.015em;text-align:left}
+.dirtog .ic{width:15px;height:15px;color:var(--ink-3);transition:transform .15s}
+.dirtog[aria-expanded="true"] .ic{transform:rotate(180deg)}
+.dirtog span{margin-left:auto;font-size:11px;font-weight:500;color:var(--ink-3);letter-spacing:-.01em}
+.dirbody{padding-bottom:8px}
+.dirbody .fields{margin:0}
+.dirbody .cycle{margin:0}
+.stock-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 11px}
+.st-tx{min-width:0}
+.st-tx b{display:block;font-size:13px;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.35;font-variant-numeric:tabular-nums}
+.st-tx span{display:block;margin-top:1px;font-size:11px;font-weight:500;color:var(--ink-3);letter-spacing:-.01em;line-height:1.4}
+.act.checkall{flex:none;gap:5px;height:36px;padding:0 11px;background:var(--accent-soft);color:var(--accent-ink);font-size:12px}
+.act.checkall .ic{width:13px;height:13px;stroke-width:2.4}
+.act.checkall.on{background:var(--fill-2);color:var(--ink-2)}
+
+/* ── 04 관리자 빠른 실행 3종 ─────────────────────────── */
+.qk{padding-bottom:12px}
+.quick3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 12px}
+.qa{display:flex;flex-direction:column;align-items:center;gap:4px;padding:11px 4px 10px;border-radius:14px;background:var(--fill);min-width:0}
+.qa-ic{width:34px;height:34px;border-radius:11px;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center;margin-bottom:2px}
+.qa-ic svg{width:17px;height:17px;stroke-width:2}
+.qa b{font-size:12px;font-weight:700;color:var(--ink);letter-spacing:-.02em;line-height:1.3;text-align:center}
+.qa span{font-size:10.5px;font-weight:500;color:var(--ink-3);letter-spacing:-.01em;line-height:1.35;text-align:center}
+
+@media (max-width:370px){
+  .fq{padding-left:13px;padding-right:13px}
+  .pickbar{margin-left:13px;margin-right:13px}
+  .direct{margin-left:13px;margin-right:13px}
+  .pst-grid{padding-left:13px;padding-right:13px}
+  .act.wide{width:calc(100% - 26px);margin-left:13px;margin-right:13px}
+  .quick3{padding-left:9px;padding-right:9px}
+}

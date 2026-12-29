@@ -18,11 +18,34 @@
 
   var WD = '일월화수목금토';
 
+  /* 03 냉장고 — 자주 쓰는 품목 원탭 프리셋 (누르면 품명 + 기본 기한/주기 자동 선택) */
+  var FRIDGE_PRESETS = [
+    { name: '우유', mode: 'expiry', days: 7 },
+    { name: '도시락', mode: 'expiry', days: 3 },
+    { name: '반찬', mode: 'cycle', cycle: 5 },
+    { name: '음료', mode: 'expiry', days: 30 },
+    { name: '과일', mode: 'expiry', days: 7 },
+    { name: '소스/장류', mode: 'expiry', days: 30 },
+    { name: '기타', mode: 'expiry', days: 7, direct: true }
+  ];
+  var EXP_QUICK = [3, 7, 14, 30];
+
+  /* 02 119 — 오늘 회식 원탭 열기 프리셋 */
+  var DINNER_PRESETS = [
+    { start: '19:00', end: '21:00' },
+    { start: '18:00', end: '20:00' },
+    { start: '18:30', end: '20:30' }
+  ];
+
+  var POSTER_MAX = 8;
+
   var state, theme = 'light', draft, activeTab = 'rules', onlyMissing = false;
   var aliasNewVal = '';
   var resetArmed = false, resetTimer = null;
   var toastTimer = null;
   var lastDay = '';
+  var directOpen = false;
+  var posterViewId = '', posterDelArmed = false, posterDelTimer = null;
 
   /* ── 날짜 · 문자 도우미 ─────────────────────────────── */
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -66,6 +89,7 @@
         { id: uid(), name: '계란 10구', photo: '', added: addDays(t, -2), mode: 'expiry', expiry: addDays(t, 6), cycle: 0, checkedAt: '' },
         { id: uid(), name: '슬라이스 치즈', photo: '', added: addDays(t, -1), mode: 'expiry', expiry: addDays(t, 10), cycle: 0, checkedAt: '' }
       ],
+      posters: [],
       sundayMute: true
     };
   }
@@ -109,6 +133,18 @@
         });
       });
     }
+    out.posters = [];
+    if (Array.isArray(p.posters)) {
+      p.posters.forEach(function (it) {
+        if (!it || typeof it !== 'object') return;
+        if (typeof it.data !== 'string' || it.data.indexOf('data:image') !== 0) return;
+        out.posters.push({
+          id: String(it.id || uid()),
+          data: it.data,
+          added: isYmd(it.added) ? it.added : todayYmd()
+        });
+      });
+    }
     out.sundayMute = p.sundayMute !== false;
     return out;
   }
@@ -131,7 +167,7 @@
       localStorage.setItem(STORE, JSON.stringify(state));
       return true;
     } catch (e) {
-      showToast('저장 공간이 부족해요. 사진이 있는 오래된 품목을 삭제해 주세요.');
+      showToast('저장 공간이 부족해요. 사진이 있는 오래된 품목이나 포스터를 삭제해 주세요.');
       return false;
     }
   }
@@ -267,6 +303,41 @@
     if (sun) return state.sundayMute ? '오늘은 일요일 · 알림 무음 (월~토요일에만 발송)' : '오늘은 일요일 · 알림 발송 (일요일 무음 OFF)';
     return state.sundayMute ? '알림은 월~토요일에만 발송 · 일요일은 무음' : '알림은 매일 발송 · 일요일 무음 OFF';
   }
+  /* 입고 등록 미리보기 문구 (직접 입력 중에도 실시간 갱신) */
+  function pickDueText() {
+    var picked = String(draft.name || '').trim();
+    if (!picked) return '';
+    if (draft.cycle) return draft.cycle + '일 주기로 관리';
+    var t = todayYmd(), left = diffDays(draft.expiry, t);
+    if (left === 0) return '오늘 만기';
+    return left > 0 ? ('D-' + left + ' · ' + md(draft.expiry) + '까지') : ('D+' + (-left) + ' · ' + md(draft.expiry) + ' 경과');
+  }
+  function syncPick() {
+    var pb = document.querySelector('#pane-fridge .pickbar');
+    if (!pb) return;
+    var picked = String(draft.name || '').trim();
+    var due = pickDueText();
+    pb.classList.toggle('empty', !picked);
+    pb.innerHTML = picked
+      ? '<b class="pk-nm">' + esc(picked) + '</b><span class="pk-due">' + esc(due) + '</span>'
+      : '<span class="pk-empty">품목을 고르면 기한까지 자동으로 채워져요</span>';
+    var chips = document.querySelectorAll('#pane-fridge .fchip');
+    for (var i = 0; i < chips.length; i++) {
+      var p = FRIDGE_PRESETS[+chips[i].getAttribute('data-i')];
+      var on = !!(p && picked === p.name);
+      chips[i].classList.toggle('on', on);
+      chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var qbs = document.querySelectorAll('#pane-fridge .qexp');
+    for (var k = 0; k < qbs.length; k++) {
+      var dd = +qbs[k].getAttribute('data-d');
+      var qon = !draft.cycle && draft.expiry === addDays(todayYmd(), dd);
+      qbs[k].classList.toggle('on', qon);
+      qbs[k].setAttribute('aria-pressed', qon ? 'true' : 'false');
+    }
+    var under = document.querySelector('#pane-fridge .form .under');
+    if (under) under.textContent = picked ? ('[' + picked + '] ' + due + ' · [입고 등록] 1탭으로 끝') : '품목 칩을 누르거나 [직접 입력]에서 직접 적어 주세요';
+  }
 
   /* ── 카톡 공지 문구 ─────────────────────────────────── */
   function notice119() {
@@ -283,6 +354,16 @@
       html: when + ' 119 회식은 <strong>' + esc(rule) + '</strong>입니다.' + tail,
       text: when + ' 119 회식은 ' + rule + '입니다.' + tail
     };
+  }
+  function notice119Start() {
+    if (!state.dinner) {
+      return '오늘 예정된 119 회식이 없어요. 안전한 하루 보내세요.';
+    }
+    var d = state.dinner;
+    var when = d.date === todayYmd() ? '오늘' : (parseYmd(d.date).getMonth() + 1) + '월 ' + parseYmd(d.date).getDate() + '일';
+    var rule = '1차에서 · 1가지 술로 · ' + d.end + ' 전 종료';
+    var tail = ' 집에 도착하면 안전수첩에서 ‘집 도착했어요’ 한 번만 눌러 주세요.';
+    return when + ' 119 회식이 ' + d.start + '에 시작합니다. ' + rule + '입니다.' + tail;
   }
   function fridgeDueLabels() {
     var out = [];
@@ -352,8 +433,39 @@
       '<div class="cardhead"><span class="ctag">한파 · 폭설 대비 안전수칙</span><span class="ctime" id="ruleCount">확인 ' + n + ' / 5</span></div>' +
       '<div class="pbar"><i id="ruleBar" style="width:' + pct + '%"></i></div>' +
       '<ul class="checklist">' + items + '</ul>' +
+      '<button class="act wide' + (n >= 5 ? ' on' : '') + '" type="button" data-action="ruleAll" id="ruleAll"><svg class="ic"><use href="#i-check"/></svg>전체 체크 완료</button>' +
       '<button class="primary" type="button" data-action="ruleDone" id="ruleDone"><svg class="ic"><use href="#i-check"/></svg>안전수칙 확인 완료</button>' +
       '<p class="under" id="ruleUnder">' + esc(under) + '</p>' +
+    '</section>' +
+    tplPosters();
+  }
+
+  /* 01 공식 안전 포스터/공지 보관함 — 이미지 그대로 압축 저장 · 탭하면 크게 보기 */
+  function tplPosters() {
+    var ps = state.posters || [];
+    var tiles = ps.map(function (p) {
+      return '<button class="pthumb" type="button" data-action="openPoster" data-id="' + esc(p.id) + '" aria-label="보관한 안전 포스터 크게 보기 ' + esc(md(p.added)) + '">' +
+        '<img src="' + p.data + '" alt="안전 포스터 · 공지">' +
+        '<span class="pdate">' + esc(md(p.added)) + '</span></button>';
+    }).join('');
+    var addTile = ps.length < POSTER_MAX
+      ? '<label class="pthumb padd" for="posterFile" aria-label="안전 포스터 · 공지 추가"><svg class="ic"><use href="#i-plus"/></svg><span>추가</span></label>'
+      : '';
+    var body;
+    if (ps.length) {
+      body = '<div class="pst-grid">' + tiles + addTile + '</div>' +
+        '<p class="pst-cap">회사 배포 포스터 · 공지를 그대로 올려 두고 탭해서 크게 보세요 · 최대 ' + POSTER_MAX + '장</p>';
+    } else {
+      body = '<div class="pst-empty">' +
+        '<span class="pst-ic"><svg class="ic"><use href="#i-image"/></svg></span>' +
+        '<b>아직 보관한 공지가 없어요</b>' +
+        '<p>회사에서 받은 안전 포스터 · 공지를 사진으로 올려 두면 여기서 바로 꺼내 크게 볼 수 있어요</p>' +
+        '<label class="act on pst-addbtn" for="posterFile"><svg class="ic"><use href="#i-upload"/></svg>포스터 · 공지 추가</label>' +
+      '</div>';
+    }
+    return '<section class="card posters">' +
+      '<div class="cardhead"><span class="ctag">공식 안전 포스터/공지 보관함</span><span class="ctime">' + (ps.length ? ps.length + '장 · 탭하면 크게 보기' : '이 기기에만 저장') + '</span></div>' +
+      body +
     '</section>';
   }
 
@@ -427,8 +539,30 @@
         doneHtml;
     }
 
+    /* 오늘 회식 원탭 열기 — 19:00~21:00 큰 버튼 + 퀵 칩 2종 */
+    var qd = '';
+    DINNER_PRESETS.forEach(function (p, k) {
+      var pOn = !!(d && d.date === t && d.start === p.start && d.end === p.end);
+      if (k === 0) {
+        qd += '<button class="qd-main' + (pOn ? ' on' : '') + '" type="button" data-action="quickDinner" data-k="0" aria-pressed="' + (pOn ? 'true' : 'false') + '"><svg class="ic"><use href="' + (pOn ? '#i-check' : '#i-plus') + '"/></svg>오늘 회식 열기 · ' + p.start + '~' + p.end + '</button>';
+      } else {
+        if (k === 1) qd += '<div class="qd-chips">';
+        qd += '<button class="qd-chip' + (pOn ? ' on' : '') + '" type="button" data-action="quickDinner" data-k="' + k + '" aria-pressed="' + (pOn ? 'true' : 'false') + '">' + p.start + '~' + p.end + '</button>';
+      }
+    });
+    qd += '</div>';
+
+    var mgrActs = '<div class="mgr-acts">' +
+      '<button class="act mgr-main" type="button" data-action="allArrive"><svg class="ic"><use href="#i-users"/></svg>전원 귀가 처리</button>' +
+      '<div class="mgr-sub">' +
+        '<button class="act" type="button" data-action="copyRemind"><svg class="ic"><use href="#i-copy"/></svg>미보고자 카톡 복사</button>' +
+        '<button class="act" type="button" data-action="copy119Start"><svg class="ic"><use href="#i-copy"/></svg>119 시작 공지 복사</button>' +
+      '</div>' +
+    '</div>';
+
     return '' +
     '<div class="ptitle"><h1>119 귀가체크</h1><p>회식은 1차에서 · 1가지 술로 · 21:00 전 종료, 집에 닿으면 한 번만 누르세요</p></div>' +
+    '<section class="qdinner" aria-label="오늘 회식 원탭 열기">' + qd + '</section>' +
     '<section class="card c119" id="c119" data-phase="' + (info ? info.phase : 'none') + '">' + top + ruleHtml + countHtml +
       '<div class="c119-act"><button class="editbtn" type="button" data-action="openDinner"><svg class="ic"><use href="#i-pencil"/></svg>' + (d ? '회식 수정' : '회식 등록') + '</button></div>' +
     '</section>' +
@@ -444,7 +578,7 @@
       (arrTime ? '<button class="linkbtn" type="button" data-action="undoArrive">보고 취소</button>' : '') +
     '</section>' +
     '<div class="sec"><h2>관리자 현황</h2><span class="hint" id="nowHint">' + nowHM() + ' 기준</span></div>' +
-    '<section class="card status">' + statusInner + '</section>' +
+    '<section class="card status">' + statusInner + mgrActs + '</section>' +
     '<section class="card copycard">' +
       '<div class="cb-head"><b>미보고자 카톡 리마인드</b><button class="copybtn" type="button" data-action="copyRemind"><svg class="ic"><use href="#i-copy"/></svg>문구 복사</button></div>' +
       '<p class="cb-msg" id="remindMsg">' + esc(remindText()) + '</p>' +
@@ -456,12 +590,56 @@
     var list = sortedFridge();
     var sum = fridgeSummary();
     var cyc = draft.cycle;
+    var picked = String(draft.name || '').trim();
+    var quickOn = 0;
+    if (!cyc) {
+      EXP_QUICK.forEach(function (d) { if (draft.expiry === addDays(t, d)) quickOn = d; });
+    }
+    var sumDue = picked ? pickDueText() : '';
+
+    var chips = FRIDGE_PRESETS.map(function (p, i) {
+      var on = picked === p.name;
+      return '<button class="fchip' + (on ? ' on' : '') + '" type="button" data-action="fridgePreset" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(p.name) + '</button>';
+    }).join('');
+
+    var quicks = EXP_QUICK.map(function (d) {
+      var on = quickOn === d;
+      return '<button class="qexp' + (on ? ' on' : '') + '" type="button" data-action="expQuick" data-d="' + d + '" aria-pressed="' + (on ? 'true' : 'false') + '">+' + d + '일</button>';
+    }).join('');
+
+    var pickedHtml = picked
+      ? '<b class="pk-nm">' + esc(picked) + '</b><span class="pk-due">' + esc(sumDue) + '</span>'
+      : '<span class="pk-empty">품목을 고르면 기한까지 자동으로 채워져요</span>';
+
     var up = draft.photo
       ? '<label class="upload has" for="photoFile" aria-label="사진 변경"><img src="' + draft.photo + '" alt="입고 사진"><span class="up-ov">사진 변경</span></label>'
       : '<label class="upload" for="photoFile" aria-label="사진 추가"><span class="up-ic"><svg class="ic"><use href="#i-camera"/></svg></span><b>사진 추가</b><span class="up-sub">촬영 · 앨범에서 선택</span></label>';
+
     var seg = [3, 5, 7].map(function (d) {
       return '<button type="button" data-action="cycle" data-d="' + d + '" class="' + (cyc === d ? 'on' : '') + '" aria-pressed="' + (cyc === d ? 'true' : 'false') + '">' + d + '일</button>';
     }).join('');
+
+    var directBody = '' +
+      '<div class="fields">' +
+        '<div class="frow"><label class="fl" for="fName">품명</label><input class="fv-text" id="fName" type="text" maxlength="30" placeholder="예: 우유 1L" value="' + esc(draft.name) + '" autocomplete="off"></div>' +
+        '<div class="frow"><span class="fl">입고일</span><span class="fv">' + t + ' <em class="auto">자동</em></span></div>' +
+        '<div class="frow' + (cyc ? ' off' : '') + '"><label class="fl" for="fExp">유통기한 <small>' + (cyc ? '반찬 주기 사용 중' : '달력에서 선택') + '</small></label>' +
+          '<span class="fv input"><input id="fExp" type="date" value="' + (cyc ? '' : esc(draft.expiry)) + '"' + (cyc ? ' disabled' : '') + ' aria-label="유통기한"><svg class="ic"><use href="#i-cal"/></svg></span></div>' +
+      '</div>' +
+      '<div class="cycle">' +
+        '<div class="cy-head"><b>기한 없는 반찬</b><span>김치 · 나물 · 장아찌 등</span></div>' +
+        '<div class="seg">' + seg + '</div>' +
+        '<p class="cy-hint">' + (cyc ? (cyc + '일 주기로 관리해요 · 다시 누르면 해제') : '고르면 유통기한 대신 주기로 관리해요') + '</p>' +
+      '</div>';
+
+    var checkableN = 0, checkedN = 0, dueN = 0;
+    list.forEach(function (it) {
+      var ii = fridgeInfo(it);
+      if (ii.left > 0) { checkableN++; if (it.checkedAt === t) checkedN++; }
+      else dueN++;
+    });
+    var allChecked = checkableN > 0 && checkedN === checkableN;
+
     var rows = list.length ? list.map(function (it) {
       var i = fridgeInfo(it);
       var sub = (i.kind === 'cycle' ? ('반찬 ' + it.cycle + '일 주기') : ('유통기한 ' + md(it.expiry))) + ' · 입고 ' + md(it.added) +
@@ -479,33 +657,42 @@
         '</div></div>';
     }).join('') : '<div class="stock-empty">보관 중인 품목이 없어요. 위에서 입고 등록을 해 주세요.</div>';
 
+    var stockTop = '<div class="stock-top">' +
+      '<div class="st-tx"><b>오늘 확인 ' + checkedN + ' / ' + checkableN + '</b><span>' + (dueN ? ('폐기 대기 ' + dueN + '개') : (allChecked ? '모두 확인했어요' : '안 누른 항목 한 번에 확인')) + '</span></div>' +
+      '<button class="act checkall' + (allChecked ? ' on' : '') + '" type="button" data-action="checkAllFridge"><svg class="ic"><use href="#i-check"/></svg>오늘 전체 확인 완료</button>' +
+    '</div>';
+
     return '' +
-    '<div class="ptitle"><h1>냉장고 기한 관리</h1><p>사진만 올리면 입고일 자동 기록 · 만기와 반찬 주기까지 챙겨요</p></div>' +
+    '<div class="ptitle"><h1>냉장고 기한 관리</h1><p>품목 칩 한 번 + 등록 한 번 · 타이핑 없이 2탭 등록</p></div>' +
     '<section class="card form">' +
       '<div class="cardhead"><span class="ctag">입고 등록</span><span class="ctime">오늘 ' + md(t) + ' (' + WD[parseYmd(t).getDay()] + ')</span></div>' +
+      '<div class="fq">' +
+        '<div class="fq-head"><b>자주 쓰는 품목</b><span>누르면 기한까지 자동 선택</span></div>' +
+        '<div class="fchips">' + chips + '</div>' +
+      '</div>' +
+      '<div class="fq">' +
+        '<div class="fq-head"><b>유통기한 빠른 선택</b><span>오늘 기준</span></div>' +
+        '<div class="qexps">' + quicks + '</div>' +
+      '</div>' +
+      '<div class="pickbar' + (picked ? '' : ' empty') + '">' + pickedHtml + '</div>' +
       up +
       '<p class="up-cap">사진을 올리면 입고일이 자동으로 입력돼요</p>' +
-      '<div class="fields">' +
-        '<div class="frow"><label class="fl" for="fName">품명</label><input class="fv-text" id="fName" type="text" maxlength="30" placeholder="예: 우유 1L" value="' + esc(draft.name) + '" autocomplete="off"></div>' +
-        '<div class="frow"><span class="fl">입고일</span><span class="fv">' + t + ' <em class="auto">자동</em></span></div>' +
-        '<div class="frow' + (cyc ? ' off' : '') + '"><label class="fl" for="fExp">유통기한 <small>' + (cyc ? '반찬 주기 사용 중' : '직접 입력') + '</small></label>' +
-          '<span class="fv input"><input id="fExp" type="date" value="' + (cyc ? '' : esc(draft.expiry)) + '"' + (cyc ? ' disabled' : '') + ' aria-label="유통기한"><svg class="ic"><use href="#i-cal"/></svg></span></div>' +
-      '</div>' +
-      '<div class="cycle">' +
-        '<div class="cy-head"><b>기한 없는 반찬</b><span>김치 · 나물 · 장아찌 등</span></div>' +
-        '<div class="seg">' + seg + '</div>' +
-        '<p class="cy-hint">' + (cyc ? (cyc + '일 주기로 관리해요 · 다시 누르면 해제') : '고르면 유통기한 대신 주기로 관리해요') + '</p>' +
-      '</div>' +
       '<div class="sun">' +
         '<span class="sun-ic"><svg class="ic"><use href="#i-moon"/></svg></span>' +
         '<div class="sun-tx"><b>일요일 알림 OFF</b><span>' + (state.sundayMute ? '월~토요일만 알림 · 일요일은 무음' : '일요일에도 알림 · 매일 알림') + '</span></div>' +
         '<button class="switch' + (state.sundayMute ? ' on' : '') + '" type="button" role="switch" aria-checked="' + (state.sundayMute ? 'true' : 'false') + '" aria-label="일요일 알림 OFF" data-action="sunMute"><i></i></button>' +
       '</div>' +
       '<button class="primary" type="button" data-action="addFridge"><svg class="ic"><use href="#i-check"/></svg>입고 등록</button>' +
-      '<p class="under">등록하면 아래 보관 현황에 바로 올라가요</p>' +
+      '<p class="under">' + (picked ? ('[' + esc(picked) + '] ' + esc(sumDue) + ' · [입고 등록] 1탭으로 끝') : '품목 칩을 누르거나 [직접 입력]에서 직접 적어 주세요') + '</p>' +
+      '<div class="direct">' +
+        '<button class="dirtog" type="button" data-action="toggleDirect" aria-expanded="' + (directOpen ? 'true' : 'false') + '" aria-controls="dirBody">' +
+          '<svg class="ic"><use href="#i-chev"/></svg><b>직접 입력</b><span>품명 · 달력 날짜 · 반찬 주기</span>' +
+        '</button>' +
+        '<div class="dirbody" id="dirBody"' + (directOpen ? '' : ' hidden') + '>' + directBody + '</div>' +
+      '</div>' +
     '</section>' +
     '<div class="sec"><h2>보관 현황</h2><span class="hint">총 ' + sum.total + '개 · 만기 임박 ' + sum.dueSoon + '개</span></div>' +
-    '<section class="card stock">' + rows + '</section>' +
+    '<section class="card stock">' + (list.length ? stockTop : '') + rows + '</section>' +
     '<p class="alim-note"><svg class="ic"><use href="#i-moon"/></svg>' + esc(alimNote()) + '</p>';
   }
 
@@ -533,6 +720,14 @@
 
     return '' +
     '<div class="ptitle"><h1>관리자 대시보드</h1><p>오늘 요약을 한눈에 보고, 카톡 공지 문구는 1초 만에 복사</p></div>' +
+    '<section class="card qk">' +
+      '<div class="cardhead"><span class="ctag">빠른 실행</span><span class="ctime">관리자 1탭 단축</span></div>' +
+      '<div class="quick3">' +
+        '<button class="qa" type="button" data-action="quickDinner" data-k="0"><span class="qa-ic"><svg class="ic"><use href="#i-plus"/></svg></span><b>오늘 회식 열기</b><span>19:00~21:00</span></button>' +
+        '<button class="qa" type="button" data-action="checkAllFridge"><span class="qa-ic"><svg class="ic"><use href="#i-check"/></svg></span><b>냉장고 전체 확인</b><span>오늘 확인 일괄</span></button>' +
+        '<button class="qa" type="button" data-action="copyAllNotices"><span class="qa-ic"><svg class="ic"><use href="#i-copy"/></svg></span><b>공지 전체 복사</b><span>카톡 공지 3종</span></button>' +
+      '</div>' +
+    '</section>' +
     '<section class="card kpi">' +
       '<div class="k"><span class="kl"><i class="dot warn"></i>미귀가 인원</span><b class="' + (s.miss.length ? 'warnv' : '') + '">' + s.miss.length + '<small>명</small></b><span class="ks">' + esc(kpi1Sub) + '</span></div>' +
       '<div class="k"><span class="kl">냉장고 만기 임박</span><b>' + sum.dueSoon + '<small>건</small></b><span class="ks">' + esc(kpi2Sub) + '</span></div>' +
@@ -710,6 +905,95 @@
     reader.readAsDataURL(file);
   }
 
+  /* ── 01 공식 안전 포스터/공지 보관함 ────────────────── */
+  function openPoster(id) {
+    var p = null;
+    (state.posters || []).forEach(function (x) { if (x.id === id) p = x; });
+    if (!p) { showToast('보관한 포스터를 찾을 수 없어요.'); return; }
+    posterViewId = id;
+    posterDelArmed = false;
+    if (posterDelTimer) { clearTimeout(posterDelTimer); posterDelTimer = null; }
+    var img = document.getElementById('pmImg');
+    if (img) img.src = p.data;
+    var meta = document.getElementById('pmMeta');
+    if (meta) meta.textContent = md(p.added) + ' (' + WD[parseYmd(p.added).getDay()] + ') 보관 · 이 기기에만 저장';
+    var del = document.getElementById('pmDelete');
+    if (del) del.textContent = '보관함에서 삭제';
+    var m = document.getElementById('posterModal');
+    if (m) m.hidden = false;
+  }
+  function closePoster() {
+    var m = document.getElementById('posterModal');
+    if (m) m.hidden = true;
+    posterViewId = '';
+    posterDelArmed = false;
+    if (posterDelTimer) { clearTimeout(posterDelTimer); posterDelTimer = null; }
+    var del = document.getElementById('pmDelete');
+    if (del) del.textContent = '보관함에서 삭제';
+  }
+  function deletePoster() {
+    var del = document.getElementById('pmDelete');
+    if (!posterViewId) return;
+    if (!posterDelArmed) {
+      posterDelArmed = true;
+      if (del) del.textContent = '한 번 더 누르면 삭제';
+      if (posterDelTimer) clearTimeout(posterDelTimer);
+      posterDelTimer = setTimeout(function () {
+        posterDelArmed = false;
+        if (del) del.textContent = '보관함에서 삭제';
+      }, 3200);
+      return;
+    }
+    posterDelArmed = false;
+    if (posterDelTimer) { clearTimeout(posterDelTimer); posterDelTimer = null; }
+    var target = posterViewId;
+    var before = state.posters.length;
+    state.posters = state.posters.filter(function (x) { return x.id !== target; });
+    saveState();
+    closePoster();
+    renderAll();
+    if (state.posters.length < before) showToast('포스터를 보관함에서 삭제했어요');
+  }
+  function handlePoster(input) {
+    var file = input.files && input.files[0];
+    input.value = '';
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { showToast('사진 파일만 올릴 수 있어요.'); return; }
+    if ((state.posters || []).length >= POSTER_MAX) {
+      showToast('보관함은 최대 ' + POSTER_MAX + '장까지 저장할 수 있어요. 오래된 포스터를 먼저 삭제해 주세요.');
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var MAXD = 1200;
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          var sc = Math.min(1, MAXD / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+          var cv = document.createElement('canvas');
+          cv.width = cw; cv.height = ch;
+          var cx = cv.getContext('2d');
+          cx.fillStyle = '#FFFFFF';
+          cx.fillRect(0, 0, cw, ch);
+          cx.drawImage(img, 0, 0, cw, ch);
+          var data = cv.toDataURL('image/jpeg', 0.72);
+          state.posters.unshift({ id: uid(), data: data, added: todayYmd() });
+          if (!saveState()) { state.posters.shift(); return; }
+          renderAll();
+          showToast('안전 포스터를 보관함에 추가했어요 · 탭하면 크게 보기');
+        } catch (err) {
+          showToast('포스터를 처리하지 못했어요.');
+        }
+      };
+      img.onerror = function () { showToast('포스터 이미지를 읽지 못했어요.'); };
+      img.src = reader.result;
+    };
+    reader.onerror = function () { showToast('포스터 이미지를 읽지 못했어요.'); };
+    reader.readAsDataURL(file);
+  }
+
   function exportData() {
     var payload = { app: '안전수첩', ver: 2, exportedAt: new Date().toISOString(), theme: theme, state: state };
     try {
@@ -796,6 +1080,16 @@
         showToast('안전수칙 확인 완료 · ' + nowHM() + ' 저장');
         break;
       }
+      case 'ruleAll': {
+        var before = state.rules.checks.filter(Boolean).length;
+        if (before >= 5) { showToast('이미 5개 항목을 모두 체크했어요'); return; }
+        state.rules.checks = [true, true, true, true, true];
+        state.rules.confirmedAt = '';
+        saveState();
+        renderAll();
+        showToast('한파 체크리스트 5개 항목 전체 체크 · [안전수칙 확인 완료]로 저장');
+        break;
+      }
       case 'openDinner': openDinner(); break;
       case 'closeDinner': closeDinner(); break;
       case 'saveDinner': saveDinner(); break;
@@ -839,6 +1133,94 @@
         renderAll();
         break;
       }
+      case 'toggleDirect':
+        directOpen = !directOpen;
+        renderAll();
+        break;
+      case 'fridgePreset': {
+        var pi = +el.getAttribute('data-i');
+        var pr = FRIDGE_PRESETS[pi];
+        if (!pr) return;
+        draft.name = pr.name;
+        if (pr.mode === 'cycle') {
+          draft.cycle = pr.cycle;
+        } else {
+          draft.cycle = 0;
+          draft.expiry = addDays(todayYmd(), pr.days);
+        }
+        if (pr.direct) directOpen = true;
+        renderAll();
+        if (pr.direct) {
+          var fn0 = document.getElementById('fName');
+          if (fn0) { fn0.focus(); if (fn0.select) fn0.select(); }
+        }
+        showToast(pr.name + ' 선택 · ' + (pr.mode === 'cycle' ? (pr.cycle + '일 주기') : ('+' + pr.days + '일')) + ' 자동 입력');
+        break;
+      }
+      case 'expQuick': {
+        var qd = +el.getAttribute('data-d');
+        if (EXP_QUICK.indexOf(qd) < 0) return;
+        draft.cycle = 0;
+        draft.expiry = addDays(todayYmd(), qd);
+        renderAll();
+        showToast('유통기한 +' + qd + '일 · ' + md(draft.expiry) + '까지');
+        break;
+      }
+      case 'checkAllFridge': {
+        var dt = todayYmd(), cntF = 0, dueF = 0;
+        state.fridge.forEach(function (it) {
+          var inf = fridgeInfo(it);
+          if (inf.left > 0) { if (it.checkedAt !== dt) { it.checkedAt = dt; cntF++; } }
+          else dueF++;
+        });
+        if (!cntF) {
+          showToast(state.fridge.length ? (dueF ? ('새로 확인할 품목은 없어요 · 폐기 대기 ' + dueF + '개') : '오늘 확인할 품목이 없어요') : '보관 중인 품목이 없어요.');
+          return;
+        }
+        saveState();
+        renderAll();
+        showToast('오늘 확인 완료 · ' + cntF + '개 품목' + (dueF ? (' · 폐기 대기 ' + dueF + '개') : ''));
+        break;
+      }
+      case 'quickDinner': {
+        var qk = +el.getAttribute('data-k');
+        var qp = DINNER_PRESETS[qk];
+        if (!qp) return;
+        var qt = todayYmd();
+        if (state.dinner && state.dinner.date === qt && state.dinner.start === qp.start && state.dinner.end === qp.end) {
+          showToast('이미 오늘 ' + qp.start + '~' + qp.end + ' 회식이 열려 있어요');
+          return;
+        }
+        state.dinner = { date: qt, start: qp.start, end: qp.end };
+        saveState();
+        renderAll();
+        showToast('오늘 119 회식 열기 · ' + qp.start + '~' + qp.end);
+        break;
+      }
+      case 'allArrive': {
+        if (!state.dinner) { showToast('먼저 [오늘 회식 열기]로 회식을 열어 주세요.'); return; }
+        var ad = state.dinner.date;
+        var aa = state.arrivals[ad] || {};
+        var atm = nowHM(), ac = 0;
+        state.staff.forEach(function (n) { if (!aa[n]) { aa[n] = atm; ac++; } });
+        state.arrivals[ad] = aa;
+        if (!ac) { showToast('이미 전원 귀가 처리됐어요'); return; }
+        saveState();
+        renderAll();
+        showToast('전원 귀가 처리 완료 · ' + ac + '명');
+        break;
+      }
+      case 'copy119Start':
+        copyText(notice119Start(), '119 시작 공지를 복사했어요 · 카톡에 붙여넣기');
+        break;
+      case 'copyAllNotices': {
+        var allN = notices().map(function (n) { return '[' + n.title + ']\n' + n.text; }).join('\n\n');
+        copyText(allN, '공지 3종을 복사했어요 · 카톡에 붙여넣기');
+        break;
+      }
+      case 'openPoster': openPoster(el.getAttribute('data-id')); break;
+      case 'closePoster': closePoster(); break;
+      case 'deletePoster': deletePoster(); break;
       case 'sunMute':
         state.sundayMute = !state.sundayMute;
         saveState();
@@ -848,7 +1230,9 @@
       case 'addFridge': {
         var name = String(draft.name || '').trim();
         if (!name) {
-          showToast('품명을 입력해 주세요.');
+          directOpen = true;
+          renderAll();
+          showToast('품목을 고르거나 [직접 입력]에서 적어 주세요.');
           var fn = document.getElementById('fName');
           if (fn) fn.focus();
           return;
@@ -858,7 +1242,12 @@
         if (draft.cycle) {
           item = { id: uid(), name: name, photo: draft.photo || '', added: tt, mode: 'cycle', expiry: '', cycle: draft.cycle, checkedAt: '' };
         } else {
-          if (!isYmd(draft.expiry)) { showToast('유통기한을 골라 주세요.'); return; }
+          if (!isYmd(draft.expiry)) {
+            directOpen = true;
+            renderAll();
+            showToast('유통기한을 골라 주세요 · [직접 입력]의 달력에서 선택해요.');
+            return;
+          }
           item = { id: uid(), name: name, photo: draft.photo || '', added: tt, mode: 'expiry', expiry: draft.expiry, cycle: 0, checkedAt: '' };
         }
         state.fridge.unshift(item);
@@ -985,7 +1374,7 @@
     });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') { closeDinner(); return; }
+      if (e.key === 'Escape') { closeDinner(); closePoster(); return; }
       var target = e.target;
       if ((e.key === 'Enter' || e.key === ' ') && target && target.getAttribute && target.getAttribute('role') === 'checkbox') {
         e.preventDefault();
@@ -996,8 +1385,8 @@
     document.addEventListener('input', function (e) {
       var t = e.target;
       if (!t) return;
-      if (t.id === 'fName') draft.name = t.value;
-      else if (t.id === 'fExp') draft.expiry = t.value;
+      if (t.id === 'fName') { draft.name = t.value; syncPick(); }
+      else if (t.id === 'fExp') { draft.expiry = t.value; syncPick(); }
       else if (t.id === 'aliasNew') aliasNewVal = t.value;
       else if (t.id === 'dmEnd') {
         var s = document.getElementById('dmEndTxt');
@@ -1014,6 +1403,8 @@
         renderAll();
       } else if (t.id === 'photoFile') {
         handlePhoto(t);
+      } else if (t.id === 'posterFile') {
+        handlePoster(t);
       } else if (t.id === 'jsonFile') {
         handleImport(t);
       } else if (t.id === 'dmEnd') {
