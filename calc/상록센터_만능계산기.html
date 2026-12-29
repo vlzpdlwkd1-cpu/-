@@ -16736,6 +16736,166 @@ html[data-theme="dark"] .huddrop .hd-usim b { color: #8FC0FF !important; }
 }
 
 /* ══════ v2.5.2 끝 ══════ */
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   v2.5.3 (v25300) — 라이트 모드 현장 퀵 뷰(#qvPanel) 또렷하게 · 다크 모드 무수정
+   · 승규 님 12-29 실기 사진("여기 뭔가 다 연하지않냐?"): 사무실 PC 모니터에서 라이트 모드
+     현장 퀵 뷰가 창 뒤 eZone 글씨가 비칠 만큼 옅고, 256GB·512GB·1TB / 15%~35%·임직원 칩,
+     검색창, 닫기, QR 카드, 전면 액정·배터리·후면커버·메인보드 카드가 흰 바탕·테두리 없이
+     맨 글씨로 떠 보였습니다.
+   · 해결 — 라이트(html:not([data-theme="dark"])) #qvPanel 안의 모든 면을 불투명 색 + 또렷한 경계로:
+       · 시트 바탕 불투명 #ECEFF4 (반투명·흐림 제거)
+       · 닫기 #FFFFFF + 1px #CBD5E1 + #1E293B · 검색창 #FFFFFF + 1.5px #CBD5E1 + placeholder #64748B
+       · 용량 칩(256GB·512GB·1TB) · 삼케플 칩(15%~35%·임직원) #FFFFFF + 1px #CBD5E1 + #1E293B
+         선택(.on) #E8F3FF + 1.5px #3182F6 + #1D4ED8
+       · QR 카드 · 부품 카드 #FFFFFF + 1px #CBD5E1 + 0 1px 2px rgba(15,23,42,.06)
+       · 보조 라벨(기종을 고르면… · SM-S948N · 반납/미반납 · 삼케플) #475569~#334155
+   · 다크 모드(html[data-theme="dark"]) · 런처 v142 주차/인증 · 다른 화면은 건드리지 않습니다. */
+
+html:not([data-theme="dark"]) #qvPanel { opacity: 1 !important; }
+html:not([data-theme="dark"]) #qvPanel .qv-scrim {
+  background: rgba(12, 28, 56, .44) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-sheet {
+  background: #ECEFF4 !important;
+  background-image: none !important;
+  border: 1px solid #CBD5E1 !important;
+  box-shadow: 0 26px 64px -28px rgba(15, 23, 42, .45) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  opacity: 1 !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-grip { background: #CBD5E1 !important; }
+
+/* 헤더 · 닫기 */
+html:not([data-theme="dark"]) #qvPanel .qv-h-t h3 { color: #191F28 !important; }
+html:not([data-theme="dark"]) #qvPanel .qv-h-t p,
+html:not([data-theme="dark"]) #qvPanel #qvSub { color: #475569 !important; font-weight: 500 !important; }
+html:not([data-theme="dark"]) #qvPanel .qv-x {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #1E293B !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06) !important;
+}
+
+/* 검색창 */
+html:not([data-theme="dark"]) #qvPanel .qv-search {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1.5px solid #CBD5E1 !important;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, .04) !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-search:focus-within {
+  border-color: #3182F6 !important;
+  box-shadow: 0 0 0 3px rgba(49, 130, 246, .14) !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-q { background: transparent !important; color: #1E293B !important; }
+html:not([data-theme="dark"]) #qvPanel .qv-q::placeholder { color: #64748B !important; opacity: 1 !important; }
+html:not([data-theme="dark"]) #qvPanel .qv-s-ic { color: #64748B !important; opacity: .9 !important; }
+html:not([data-theme="dark"]) #qvPanel .qv-qx { color: #64748B !important; }
+
+/* 기종 정보 카드 · 용량 칩 · 삼케플 칩 */
+html:not([data-theme="dark"]) #qvPanel .qva-info,
+html:not([data-theme="dark"]) #qvPanel .qva-qr {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06) !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qva-code { color: #475569 !important; }
+html:not([data-theme="dark"]) #qvPanel .qv-cp-l { color: #475569 !important; }
+html:not([data-theme="dark"]) #qvPanel .qv-cap {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #1E293B !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-cap.on {
+  background: #E8F3FF !important;
+  border: 1.5px solid #3182F6 !important;
+  color: #1D4ED8 !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-cpb {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #1E293B !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-cpb.on,
+html:not([data-theme="dark"]) #qvPanel .qv-cpb.emp.on {
+  background: #E8F3FF !important;
+  border: 1.5px solid #3182F6 !important;
+  color: #1D4ED8 !important;
+  box-shadow: none !important;
+}
+
+/* QR 카드 글자 */
+html:not([data-theme="dark"]) #qvPanel .qva-qr-h,
+html:not([data-theme="dark"]) #qvPanel .qva-qr-m,
+html:not([data-theme="dark"]) #qvPanel .qv-qr-lock { color: #475569 !important; }
+
+/* 부품 카드 (전면 액정 · 배터리 · 후면커버 · 메인보드) */
+html:not([data-theme="dark"]) #qvPanel .qv-card {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06) !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-card.on {
+  background: #F4F8FF !important;
+  border-color: #3182F6 !important;
+  box-shadow: inset 0 0 0 1px #3182F6, 0 1px 2px rgba(15, 23, 42, .06) !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-card .qv-k { color: #334155 !important; font-weight: 600 !important; }
+html:not([data-theme="dark"]) #qvPanel .qv-pv i { color: #475569 !important; }
+
+/* 동시교체 공임 칩 · 검색 결과 · 안내 줄 */
+html:not([data-theme="dark"]) #qvPanel .qv-cut {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #1E293B !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-cut.on {
+  background: #E8F3FF !important;
+  border: 1.5px solid #3182F6 !important;
+  color: #1D4ED8 !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-res-i {
+  background: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06) !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-empty {
+  background: #FFFFFF !important;
+  border: 1px dashed #CBD5E1 !important;
+  color: #475569 !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-note { color: #64748B !important; }
+html:not([data-theme="dark"]) #qvPanel .qv-sum-n,
+html:not([data-theme="dark"]) #qvPanel .qv-sum-cut { color: #475569 !important; }
+
+@media (max-width: 600px) {
+  html:not([data-theme="dark"]) #qvPanel .qv-sheet {
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
+}
+
+/* ══════ v2.5.3 끝 ══════ */
 </style>
 
 
@@ -20455,7 +20615,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v25200';
+  var VER = 'v25300';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -20735,7 +20895,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   <div class="oldlv" id="oldLvBar" role="status" hidden>
     <span class="oldlv-badge" id="oldLvBadge">구버전</span>
     <span class="oldlv-tx">새 위젯(한 줄 슬림바·자동 업데이트)을 쓰려면 한 번만 다시 받아 실행해 주세요</span>
-    <a class="oldlv-go" id="oldLvGo" href="https://vlzpdlwkd1-cpu.github.io/-/calc/download.html?v=141" target="_blank" rel="noopener"><span aria-hidden="true">⬇</span> 바로 받기</a>
+    <a class="oldlv-go" id="oldLvGo" href="https://vlzpdlwkd1-cpu.github.io/-/calc/download.html?v=142" target="_blank" rel="noopener"><span aria-hidden="true">⬇</span> 바로 받기</a>
     <button class="oldlv-x" id="oldLvClose" type="button">닫기</button>
   </div>
   <!-- v2219 — 머리는 핵심만 남기고(앱 정보 · 미니창 · ⚡퀵뷰 · 검색 · 새로고침)
@@ -24756,7 +24916,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v25200</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v25300</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -24979,7 +25139,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v25200';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v25300';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -24990,7 +25150,12 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
-  /* ── v2.5.2 · 이번 버전에 담긴 것 ──
+  /* ── v2.5.3 · 이번 버전에 담긴 것 ──
+     v2.5.3(v25300) — 라이트 모드 현장 퀵 뷰(#qvPanel) 또렷하게(시트 #ECEFF4 불투명 · 닫기·검색창·용량 칩·삼케플 칩·QR·부품 카드 #FFFFFF + 1px #CBD5E1 ·
+     선택 #E8F3FF + 1.5px #3182F6 + #1D4ED8 · 보조 라벨 #475569~#334155) · 다크 모드 그대로 ·
+     런처 v142 — 네이티브 슬림바(HudBarForm) 다크 모드 동기화(hud-theme.txt · #10151C 바탕 · #242C37 테두리 · #161B22 검색칸 · #1E2530 단추 · #1A2637 활성 · #E6EDF3 글씨) ·
+     아래 패널 프레임 재계산 뒤 창 영역(SetWindowRgn) 재적용(회색 타이틀바 노출 수정 · 로그 '영역 적용/미적용!') · 슬림바 검색 Enter [find]→[repair] 2중 표시 제거(종류 갱신만).
+     v2.5.2(v25200) — 02 예상수리비(퀵뷰) 하단 바로가기 [수리모드] · [유심 안내] 2개 제거([제보하기] 한 줄 전체 폭으로 정돈) ·
      v2.5.2(v25200) — 02 예상수리비(퀵뷰) 하단 바로가기 [수리모드] · [유심 안내] 2개 제거([제보하기] 한 줄 전체 폭으로 정돈) ·
      좁은 미니창 7자리 금액 [1,133,000원] 한 줄 마감(white-space:nowrap + clamp 글자 크기) · 04 유용한 정보 · 09 유심 각인 탭 기능은 그대로.
      v2.5.1(v25100) — 다크 슬림바 아래 패널(퀵뷰 · [repair] 예상수리비) 배경 복구(부품 행 카드 #161B22 + 1px #2B3340 ·
@@ -25009,6 +25174,9 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
      홈 4개 카드 가독성(제목 16px 700 · 본문 13~13.5px · 보조 #4E5968) · 내비 13px (#3F4956 · 활성 #111827 + #2563EB) ·
      런처 v141 (/parcs no-result 긴급 수정 — 검증된 동기 Invoke-ParcsProxy 로 롤백) */
   var NEW_IN = [
+    '<b>현장 퀵 뷰 라이트 모드 선명하게</b> — 라이트 모드의 현장 퀵 뷰(#qvPanel) 바탕을 불투명 #ECEFF4로 채우고, 닫기 · 검색창 · 256GB·512GB·1TB 용량 칩 · 삼케플 15%~35%·임직원 칩 · QR 카드 · 전면 액정·배터리·후면커버·메인보드 카드를 흰 바탕(#FFFFFF) + 1px #CBD5E1 테두리로 또렷하게 정리했습니다. 선택한 칩·카드는 #E8F3FF 바탕 + #3182F6 테두리 + #1D4ED8 글씨이고, 보조 라벨은 #475569~#334155로 진하게 했습니다. 다크 모드는 그대로입니다',
+    '<b>네이티브 슬림바 다크 모드 (런처 v142)</b> — 다크 모드를 켜면 웹이 런처에 알려 PC 위젯의 네이티브 슬림바도 바탕 #10151C · 테두리 #242C37 · 검색칸 #161B22 + #2C4668 · 단추 #1E2530 + #303949 · 활성 #1A2637 + #4C9AFF · 글씨 #E6EDF3 · 보조 #9BA6B2로 함께 바뀝니다. 켠 상태는 hud-theme.txt에 기억되어 다음 실행에도 유지됩니다',
+    '<b>슬림바 아래 패널 타이틀바 · 2중 표시 수정 (런처 v142)</b> — 아래 패널을 띄운 뒤 프레임을 다시 계산할 때 창 영역을 한 번 더 잡아, 상단에 밝은 회색 타이틀바(×)가 남던 문제를 고쳤습니다. 슬림바 검색 Enter로 [find]에 이어 [repair]가 요청될 때는 전체 표시를 두 번 하지 않고 종류만 바꿉니다',
     '<b>예상수리비 하단 정리</b> — 02 예상수리비 퀵뷰 맨 아래의 [수리모드] · [유심 안내] 바로가기 버튼 2개를 뺐습니다. 04 유용한 정보와 09 유심 각인 탭의 기능은 그대로 있습니다. 남은 [제보하기]는 아이콘과 글씨를 한 줄로 놓은 전체 폭 버튼 하나로 정돈했습니다',
     '<b>7자리 금액 한 줄 마감</b> — 좁은 미니창에서 ‘메인보드 256GB 1,133,000’ 뒤로 [원] 글자만 다음 줄로 떨어지던 문제를 고쳤습니다. 금액은 줄바꿈 없이 한 줄에 붙고, 창 폭에 맞춰 글자 크기가 조금씩 줄어 7자리 숫자까지 항상 한 줄에 들어갑니다',
     '<b>다크 퀵뷰 · 예상수리비 패널 배경 복구</b> — 다크 모드에서 슬림바 아래 패널(퀵뷰 · 02 예상수리비 빠른 조회)의 부품 행 · 15~35% 칩 · [함께 교체] · 하단 버튼(안내 복사 · 제보 · 02 탭에서 열기)이 바탕에 묻혀 투명하게 보이던 문제를 고쳤습니다. 이제 02 예상수리비 다크 시안과 같은 톤(바탕 #0E1117 · 헤더 #10151C · 부품 행 카드 #161B22 + 1px #2B3340 · 버튼·칩 #1E2530 + 1px #303949 · 고른 행 #1A2637 + #4C9AFF 테두리 · 솔리드 버튼은 안내 복사 1개 #2F6FD6)으로 또렷하게 보입니다. 아래 하단 줄에는 구분선을 넣었습니다',
@@ -25023,7 +25191,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     '<b>상단 00~09 내비</b> — 글자 13px(좁은 창은 자동 크기), 비활성 #3F4956 · 활성 #111827 700 + #2563EB 언더라인으로 올려 잘 보이게 했습니다',
     '<b>런처 v141 긴급 수정</b> — v140에서 주차 콘솔(/parcs) 호출을 백그라운드 runspace로 옮기며 주차 로그인이 &lsquo;no-result&rsquo;로 실패하던 문제를, 검증된 동기 Invoke-ParcsProxy 경로로 되돌려 고쳤습니다. 주차 로그인 · 1시간/2시간 등록이 정상 동작합니다',
     '<b>이어지는 기능</b> — v2.4.0(v24000) UI v3 플래그십(차분한 편집 지면 · 머리 슬림화 · 크롬 이모지 0 · 02 46px 합계 · 04 응대 멘트 400/15px/1.65/#333D4B · 00 메모장 머리글 gap 8px · KIT −2,000원 표기 일관), v2.2.117(v22117) 06 주차할인 한 줄 상태(입차 N분 경과 · 2시간 등록됨/미등록) · 원클릭 등록 · 로그인 → · 위젯 오안내 수정, v2.2.116(v22116) 02 머리 정리, v2.2.115(v22115) 총 무료 시간 요약, v2.2.114(v22114) 02 단가 변경 알약 배지(▲+3,000 · ▼-7,000 · 7일이 지나면 자동 소멸), v2.2.113(v22113) 홈 연말 문구(마지막 주 #D92D20 · 연말), v2.2.112(v22112) 퀵 뷰 원불 출력, v2.2.111(v22111) SM-G998N 배터리 82,000원, v2.2.110(v22110) 100원 절사는 그대로입니다',
-    '<b>웹 v2.5.2(v25200) · 런처 v141 · 서버 v18</b> — 단가표 128종(변동 89건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
+    '<b>웹 v2.5.3(v25300) · 런처 v142 · 서버 v18</b> — 단가표 128종(변동 89건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
   ];
 
   (function fillNew(){
@@ -30979,8 +31147,11 @@ var qrcode = function() {
        덮지 않게 — 지금 실제 폭은 런처 응답의 barBw 로 웹이 맞춥니다. */
     /* v2290 — 설정창의 '⏳ 초미니 타이머' 토글(CFG.timer)을 런처 네이티브 슬림바에도 함께 보냅니다.
        런처 v139 는 timerOn:false 를 받으면 10m·20m▾ 칩을 숨기고 최소 폭을 그만큼 줄입니다(기본 true = 표시). */
+    /* v2.5.3 (v25300) — 다크 모드(document.documentElement data-theme='dark')를 네이티브 슬림바(HudBarForm)에도
+       알려 색을 맞춥니다. 런처 v142 가 /win/hud-sync 의 theme 을 받아 hud-theme.txt 에 기억하고 바를 다시 칠합니다. */
     var body = { timer: { state: st, left: left, total: TMR.total || 0 },
                  timerOn: (CFG.timer !== false),
+                 theme: (document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'),
                  btns: hudBtnsPayload() };
     if(widthExplicitPending){
       body.width = Math.round(Number(CFG.width) || hudWidth());
@@ -30991,7 +31162,7 @@ var qrcode = function() {
     }
     var hdr = window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' };
     nativeTimerAt = Date.now();
-    lastSyncPosted = { timer: body.timer, timerOn: body.timerOn, btns: body.btns, width: body.width || null,
+    lastSyncPosted = { timer: body.timer, timerOn: body.timerOn, theme: body.theme, btns: body.btns, width: body.width || null,
                        widthExplicit: !!body.widthExplicit, at: Date.now() };
     try{
       fetch(SYNC_URL, { method: 'POST', headers: hdr, body: JSON.stringify(body) })
@@ -40680,6 +40851,9 @@ var qrcode = function() {
     if(save){
       try{ localStorage.setItem(KEY, dark ? 'dark' : 'light'); }catch(e){}
     }
+    /* v2.5.3 (v25300) — 다크 모드를 켜고 끌 때 네이티브 슬림바(런처 v142)에도 바로 반영합니다.
+       브라우저·비네이티브에서는 postHudSync 가 nativeOn 이 아니면 아무 일도 하지 않습니다. */
+    if(window.__hudBar && window.__hudBar.postHudSync) window.__hudBar.postHudSync();
   }
 
   apply(isDark(), false);
@@ -41281,7 +41455,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v25200';
+  var PING_VER = 'v25300';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }

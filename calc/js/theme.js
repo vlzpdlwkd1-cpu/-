@@ -25,6 +25,9 @@
     if(save){
       try{ localStorage.setItem(KEY, dark ? 'dark' : 'light'); }catch(e){}
     }
+    /* v2.5.3 (v25300) — 다크 모드를 켜고 끌 때 네이티브 슬림바(런처 v142)에도 바로 반영합니다.
+       브라우저·비네이티브에서는 postHudSync 가 nativeOn 이 아니면 아무 일도 하지 않습니다. */
+    if(window.__hudBar && window.__hudBar.postHudSync) window.__hudBar.postHudSync();
   }
 
   apply(isDark(), false);

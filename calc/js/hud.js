@@ -1324,8 +1324,11 @@
        덮지 않게 — 지금 실제 폭은 런처 응답의 barBw 로 웹이 맞춥니다. */
     /* v2290 — 설정창의 '⏳ 초미니 타이머' 토글(CFG.timer)을 런처 네이티브 슬림바에도 함께 보냅니다.
        런처 v139 는 timerOn:false 를 받으면 10m·20m▾ 칩을 숨기고 최소 폭을 그만큼 줄입니다(기본 true = 표시). */
+    /* v2.5.3 (v25300) — 다크 모드(document.documentElement data-theme='dark')를 네이티브 슬림바(HudBarForm)에도
+       알려 색을 맞춥니다. 런처 v142 가 /win/hud-sync 의 theme 을 받아 hud-theme.txt 에 기억하고 바를 다시 칠합니다. */
     var body = { timer: { state: st, left: left, total: TMR.total || 0 },
                  timerOn: (CFG.timer !== false),
+                 theme: (document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'),
                  btns: hudBtnsPayload() };
     if(widthExplicitPending){
       body.width = Math.round(Number(CFG.width) || hudWidth());
@@ -1336,7 +1339,7 @@
     }
     var hdr = window.bridgeHeaders ? window.bridgeHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' };
     nativeTimerAt = Date.now();
-    lastSyncPosted = { timer: body.timer, timerOn: body.timerOn, btns: body.btns, width: body.width || null,
+    lastSyncPosted = { timer: body.timer, timerOn: body.timerOn, theme: body.theme, btns: body.btns, width: body.width || null,
                        widthExplicit: !!body.widthExplicit, at: Date.now() };
     try{
       fetch(SYNC_URL, { method: 'POST', headers: hdr, body: JSON.stringify(body) })

@@ -7889,3 +7889,163 @@ html[data-theme="dark"] .huddrop .hd-usim b { color: #8FC0FF !important; }
 }
 
 /* ══════ v2.5.2 끝 ══════ */
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   v2.5.3 (v25300) — 라이트 모드 현장 퀵 뷰(#qvPanel) 또렷하게 · 다크 모드 무수정
+   · 승규 님 12-29 실기 사진("여기 뭔가 다 연하지않냐?"): 사무실 PC 모니터에서 라이트 모드
+     현장 퀵 뷰가 창 뒤 eZone 글씨가 비칠 만큼 옅고, 256GB·512GB·1TB / 15%~35%·임직원 칩,
+     검색창, 닫기, QR 카드, 전면 액정·배터리·후면커버·메인보드 카드가 흰 바탕·테두리 없이
+     맨 글씨로 떠 보였습니다.
+   · 해결 — 라이트(html:not([data-theme="dark"])) #qvPanel 안의 모든 면을 불투명 색 + 또렷한 경계로:
+       · 시트 바탕 불투명 #ECEFF4 (반투명·흐림 제거)
+       · 닫기 #FFFFFF + 1px #CBD5E1 + #1E293B · 검색창 #FFFFFF + 1.5px #CBD5E1 + placeholder #64748B
+       · 용량 칩(256GB·512GB·1TB) · 삼케플 칩(15%~35%·임직원) #FFFFFF + 1px #CBD5E1 + #1E293B
+         선택(.on) #E8F3FF + 1.5px #3182F6 + #1D4ED8
+       · QR 카드 · 부품 카드 #FFFFFF + 1px #CBD5E1 + 0 1px 2px rgba(15,23,42,.06)
+       · 보조 라벨(기종을 고르면… · SM-S948N · 반납/미반납 · 삼케플) #475569~#334155
+   · 다크 모드(html[data-theme="dark"]) · 런처 v142 주차/인증 · 다른 화면은 건드리지 않습니다. */
+
+html:not([data-theme="dark"]) #qvPanel { opacity: 1 !important; }
+html:not([data-theme="dark"]) #qvPanel .qv-scrim {
+  background: rgba(12, 28, 56, .44) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-sheet {
+  background: #ECEFF4 !important;
+  background-image: none !important;
+  border: 1px solid #CBD5E1 !important;
+  box-shadow: 0 26px 64px -28px rgba(15, 23, 42, .45) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  opacity: 1 !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-grip { background: #CBD5E1 !important; }
+
+/* 헤더 · 닫기 */
+html:not([data-theme="dark"]) #qvPanel .qv-h-t h3 { color: #191F28 !important; }
+html:not([data-theme="dark"]) #qvPanel .qv-h-t p,
+html:not([data-theme="dark"]) #qvPanel #qvSub { color: #475569 !important; font-weight: 500 !important; }
+html:not([data-theme="dark"]) #qvPanel .qv-x {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #1E293B !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06) !important;
+}
+
+/* 검색창 */
+html:not([data-theme="dark"]) #qvPanel .qv-search {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1.5px solid #CBD5E1 !important;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, .04) !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-search:focus-within {
+  border-color: #3182F6 !important;
+  box-shadow: 0 0 0 3px rgba(49, 130, 246, .14) !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-q { background: transparent !important; color: #1E293B !important; }
+html:not([data-theme="dark"]) #qvPanel .qv-q::placeholder { color: #64748B !important; opacity: 1 !important; }
+html:not([data-theme="dark"]) #qvPanel .qv-s-ic { color: #64748B !important; opacity: .9 !important; }
+html:not([data-theme="dark"]) #qvPanel .qv-qx { color: #64748B !important; }
+
+/* 기종 정보 카드 · 용량 칩 · 삼케플 칩 */
+html:not([data-theme="dark"]) #qvPanel .qva-info,
+html:not([data-theme="dark"]) #qvPanel .qva-qr {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06) !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qva-code { color: #475569 !important; }
+html:not([data-theme="dark"]) #qvPanel .qv-cp-l { color: #475569 !important; }
+html:not([data-theme="dark"]) #qvPanel .qv-cap {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #1E293B !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-cap.on {
+  background: #E8F3FF !important;
+  border: 1.5px solid #3182F6 !important;
+  color: #1D4ED8 !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-cpb {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #1E293B !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-cpb.on,
+html:not([data-theme="dark"]) #qvPanel .qv-cpb.emp.on {
+  background: #E8F3FF !important;
+  border: 1.5px solid #3182F6 !important;
+  color: #1D4ED8 !important;
+  box-shadow: none !important;
+}
+
+/* QR 카드 글자 */
+html:not([data-theme="dark"]) #qvPanel .qva-qr-h,
+html:not([data-theme="dark"]) #qvPanel .qva-qr-m,
+html:not([data-theme="dark"]) #qvPanel .qv-qr-lock { color: #475569 !important; }
+
+/* 부품 카드 (전면 액정 · 배터리 · 후면커버 · 메인보드) */
+html:not([data-theme="dark"]) #qvPanel .qv-card {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid #CBD5E1 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06) !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-card.on {
+  background: #F4F8FF !important;
+  border-color: #3182F6 !important;
+  box-shadow: inset 0 0 0 1px #3182F6, 0 1px 2px rgba(15, 23, 42, .06) !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-card .qv-k { color: #334155 !important; font-weight: 600 !important; }
+html:not([data-theme="dark"]) #qvPanel .qv-pv i { color: #475569 !important; }
+
+/* 동시교체 공임 칩 · 검색 결과 · 안내 줄 */
+html:not([data-theme="dark"]) #qvPanel .qv-cut {
+  background: #FFFFFF !important;
+  background-image: none !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #1E293B !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-cut.on {
+  background: #E8F3FF !important;
+  border: 1.5px solid #3182F6 !important;
+  color: #1D4ED8 !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-res-i {
+  background: #FFFFFF !important;
+  border: 1px solid #CBD5E1 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .06) !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-empty {
+  background: #FFFFFF !important;
+  border: 1px dashed #CBD5E1 !important;
+  color: #475569 !important;
+}
+html:not([data-theme="dark"]) #qvPanel .qv-note { color: #64748B !important; }
+html:not([data-theme="dark"]) #qvPanel .qv-sum-n,
+html:not([data-theme="dark"]) #qvPanel .qv-sum-cut { color: #475569 !important; }
+
+@media (max-width: 600px) {
+  html:not([data-theme="dark"]) #qvPanel .qv-sheet {
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
+}
+
+/* ══════ v2.5.3 끝 ══════ */
