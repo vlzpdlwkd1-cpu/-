@@ -1,15 +1,13 @@
-/* 안전수첩 — 오프라인 캐시 (v1.0.0) */
-const CACHE = 'sangrok-safety-v100';
+/* 안전수첩 — 오프라인 캐시 (v2.0.0) */
+const CACHE = 'safety-v200';
 
 const CORE = [
   './',
   './index.html',
-  './manifest.json',
+  './manifest.webmanifest',
   './css/app.css',
-  './js/data.js',
-  './js/invite-head.js',
-  './js/invite-gate.js',
-  './js/app.js'
+  './js/app.js',
+  './fonts/PretendardVariable.woff2'
 ];
 
 const ICONS = [
@@ -104,6 +102,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  /* 글꼴·아이콘·매니페스트 등은 저장본 우선, 뒤에서 조용히 새로 받아 둡니다 */
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then(cached => {
       const network = fetch(req).then(res => {
