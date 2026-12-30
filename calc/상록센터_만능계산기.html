@@ -17584,7 +17584,9 @@ html[data-theme="dark"] .mc-in .go { height: 30px !important; padding: 0 12px !i
 <!-- v2.6.0 — 10 송수신 · 송수화 판별기 (탭 rf) 전용 스타일 -->
 <style>
 /* ══════════════════════════════════════════════════════════════════
-   똑똑수첩 v2.6.2 (v26200) — 10 송수신 · 송수화 판별기 (메인 탭 rf)
+   똑똑수첩 v2.6.3 (v26300) — 10 송수신 · 송수화 판별기 (메인 탭 rf)
+   · v2.6.3: 수치별 약전계 막대를 3구간(약함·보통·양호) 범위 트랙 + 행별 방향 화살표 + 현재 값 마커로
+     직관화(라이트 #FEE2E2/뉴트럴 그레이/연한 블루 · 다크 저채도) · 배지 3단계(약전계 해당/보통 범위/양호 범위/입력 전).
    · v2.6.2: 수치 라벨에 쉬운 한글 뜻 괄호 병기(RSRP (신호 세기) 등) · 막대 라벨 칸/판정 칸 폭 확대 ·
      RPLMN 코드 힌트 줄 · 360 미니창 타일 라벨 두 줄(약어 + 뜻).
    · v2.6.1: v2.css 전역 리셋(body * · button font-weight !important)에 밀려 투명하게 풀리던
@@ -17624,6 +17626,11 @@ html[data-theme="dark"] .mc-in .go { height: 30px !important; padding: 0 12px !i
   --rf-card-sh: 0 1px 2px rgba(15, 23, 42, .05);
   --rf-pill-sh: 0 1px 2px rgba(16, 24, 40, .12);
   --rf-mapbg: #E6EAF0; --rf-ok: #1B7F4B; --rf-ok-bg: #E8F7EE; --rf-warn: #9A5B00; --rf-warn-bg: #FFF4E0;
+  /* v2.6.3 — 약전계 3구간 트랙 (약함: 연한 레드-그레이 · 보통: 뉴트럴 그레이 · 양호: 연한 블루) */
+  --rf-zk-weak-bg: #FEE2E2; --rf-zk-weak-ink: #9B423A;
+  --rf-zk-mid-bg: #E9EDF3; --rf-zk-mid-ink: #55616F;
+  --rf-zk-good-bg: #DDEDFF; --rf-zk-good-ink: #0360C8;
+  --rf-mini-weak: #F6C6C6; --rf-mini-mid: #CDD7E4; --rf-mini-good: #C0DDFF;
   /* v2.6.1 — 사무실 모니터 명암비에서도 또렷한 입력칸 경계 */
   --rf-field-bg: #EEF1F5; --rf-field-line: #D6DCE5; --rf-input-line: #CBD5E1;
 }
@@ -17637,6 +17644,10 @@ html[data-theme="dark"] {
   --rf-card-sh: 0 1px 2px rgba(0, 0, 0, .32);
   --rf-pill-sh: 0 1px 2px rgba(0, 0, 0, .3);
   --rf-mapbg: #1E2530; --rf-ok: #5FD49A; --rf-ok-bg: #14301F; --rf-warn: #F0A06E; --rf-warn-bg: #33280F;
+  --rf-zk-weak-bg: #3A2527; --rf-zk-weak-ink: #E6A39B;
+  --rf-zk-mid-bg: #232C38; --rf-zk-mid-ink: #A4B0BD;
+  --rf-zk-good-bg: #16304C; --rf-zk-good-ink: #8FC0FF;
+  --rf-mini-weak: #5B3437; --rf-mini-mid: #2E3B4D; --rf-mini-good: #1F466F;
   --rf-field-bg: #1C2330; --rf-field-line: #303A4A; --rf-input-line: #303A4A;
 }
 
@@ -17940,20 +17951,43 @@ html[data-theme="dark"] .rf-mapattr { background: rgba(16, 21, 28, .82); color: 
 .rf-barser .bt { font-size: 11.2px; font-weight: 700 !important; color: var(--rf-ink2); letter-spacing: -.01em; white-space: nowrap; }
 .rf-barser .lg { font-size: 10.4px; color: var(--rf-faint); font-weight: 500 !important; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rf-brow { display: grid; grid-template-columns: 152px 1fr 152px; align-items: center; gap: 12px; height: 31px; }
-.rf-bl { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.rf-bl { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; gap: 1px; }
 .rf-bl b { font-size: 12.6px; font-weight: 800 !important; letter-spacing: -.01em; white-space: nowrap; }
 .rf-bl b .rf-pl { font-style: normal; font-size: 9.6px; font-weight: 600 !important; color: var(--rf-faint); letter-spacing: -.02em; }
-.rf-bl span { font-size: 10.2px; color: var(--rf-faint); font-weight: 500 !important; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rf-track { position: relative; height: 8px; border-radius: 999px; background: var(--rf-bar); }
-.rf-track .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--rf-accent); }
-.rf-track .fill.miss { background: var(--rf-miss); }
-.rf-track i { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 2px; background: var(--rf-mark); }
-.rf-br { display: flex; align-items: baseline; justify-content: flex-end; gap: 8px; min-width: 0; }
+/* v2.6.3 — 행별 방향 표시 (← 약함 | 보통 | 양호 → · BLER 은 ← 양호 | 보통 | 약함 →) */
+.rf-dir { display: inline-flex; align-items: center; gap: 3px; font-size: 9.8px; font-weight: 700 !important; color: var(--rf-faint); letter-spacing: -.02em; white-space: nowrap; line-height: 1.15; }
+.rf-dir i { font-style: normal; font-weight: 700 !important; color: var(--rf-faint); }
+.rf-dir em { font-style: normal; font-weight: 500 !important; color: var(--rf-cbox); margin: 0 1px; }
+.rf-dir .dz.weak { color: var(--rf-zk-weak-ink); }
+.rf-dir .dz.mid { color: var(--rf-zk-mid-ink); }
+.rf-dir .dz.good { color: var(--rf-zk-good-ink); }
+/* v2.6.3 — 수치별 약전계 3구간 막대: 구간 색 + 이름·범위 + 현재 값 마커 */
+.rf-zbar { position: relative; height: 18px; min-width: 0; }
+.rf-zs { display: flex; width: 100%; height: 100%; border-radius: 6px; overflow: hidden; }
+.rz { display: inline-flex; align-items: center; justify-content: center; gap: 2px; height: 100%; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 8.6px; font-weight: 700 !important; letter-spacing: -.03em; line-height: 1; opacity: .74; }
+.rz + .rz { box-shadow: inset 2px 0 0 var(--rf-card); }
+.rz b { font-weight: 800 !important; }
+.rz em { font-style: normal; font-weight: 700 !important; font-variant-numeric: tabular-nums; }
+.rz.weak { background: var(--rf-zk-weak-bg); color: var(--rf-zk-weak-ink); }
+.rz.mid { background: var(--rf-zk-mid-bg); color: var(--rf-zk-mid-ink); }
+.rz.good { background: var(--rf-zk-good-bg); color: var(--rf-zk-good-ink); }
+.rz.on { opacity: 1; }
+.rf-zbar.off .rz { opacity: .66; }
+.rf-zmk { position: absolute; top: -6px; left: 0; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; border: 2px solid var(--rf-card); box-shadow: 0 1px 3px rgba(15, 23, 42, .32); z-index: 2; }
+.rf-zmk.weak { background: var(--rf-zk-weak-ink); }
+.rf-zmk.mid { background: var(--rf-zk-mid-ink); }
+.rf-zmk.good { background: var(--rf-zk-good-ink); }
+html[data-theme="dark"] .rf-zmk { box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+.rf-br { display: flex; align-items: center; justify-content: flex-end; gap: 7px; min-width: 0; }
 .rf-br .v { font-size: 14.5px; font-weight: 800 !important; font-variant-numeric: tabular-nums; letter-spacing: -.02em; white-space: nowrap; color: var(--rf-ink); }
-.rf-br .st { font-size: 10.8px; font-weight: 700 !important; color: var(--rf-accent-ink); width: 58px; text-align: right; white-space: nowrap; }
-.rf-br .st.miss { color: var(--rf-faint); }
-.rf-br .st.none { color: var(--rf-faint); font-weight: 600 !important; }
+.rf-br .st { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 0 7px; border-radius: 6px; font-size: 10.4px; font-weight: 700 !important; letter-spacing: -.02em; line-height: 1; white-space: nowrap; }
+.rf-br .st.weak { background: var(--rf-zk-weak-bg); color: var(--rf-zk-weak-ink); }
+.rf-br .st.mid { background: var(--rf-zk-mid-bg); color: var(--rf-zk-mid-ink); }
+.rf-br .st.good { background: var(--rf-zk-good-bg); color: var(--rf-zk-good-ink); }
+.rf-br .st.none { background: var(--rf-track); color: var(--rf-faint); font-weight: 600 !important; }
 
+/* 360 미니창 전용: 타일 아래 방향 안내 (PC 막대에는 행별 방향이 있음) */
+.rf-tlegend { display: none; }
 .rf-tiles { display: none; }
 
 .rf-checks { background: var(--rf-row); border-radius: 12px; padding: 6px 12px 6px; }
@@ -18086,9 +18120,11 @@ table.rf-freq { width: 100%; min-width: 820px; border-collapse: collapse; table-
   .rf-grid { grid-template-columns: 320px 1fr; }
   .rf-result { width: 300px; }
   .rf-map { width: 108px; height: 68px; }
-  .rf-brow { grid-template-columns: 124px 1fr 132px; gap: 8px; }
+  .rf-brow { grid-template-columns: 124px 1fr 142px; gap: 8px; }
   .rf-bl b { font-size: 11.4px; }
   .rf-bl b .rf-pl { font-size: 8.8px; }
+  .rz em { display: none; }
+  .rz { font-size: 8.2px; }
   .rf-subnote { display: none; }
   .rf-toprow { grid-template-columns: 1fr; height: auto; }
   .rf-rules { grid-template-columns: 1fr 1fr; }
@@ -18211,11 +18247,31 @@ table.rf-freq { width: 100%; min-width: 820px; border-collapse: collapse; table-
   .rf-tile .tl em { font-style: normal; font-size: 7.6px; font-weight: 600 !important; color: var(--rf-faint); letter-spacing: -.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rf-tile .tv { font-size: 12px; font-weight: 800 !important; font-variant-numeric: tabular-nums; letter-spacing: -.03em; white-space: nowrap; color: var(--rf-ink); }
   .rf-tile .tv em { font-style: normal; font-size: 8.2px; font-weight: 600 !important; color: var(--rf-mut); margin-left: 1px; }
-  .rf-tile .ts { font-size: 8.4px; font-weight: 700 !important; color: var(--rf-accent-ink); white-space: nowrap; }
-  .rf-tile.miss .ts { color: var(--rf-faint); }
-  .rf-tile .mini-track { height: 3px; border-radius: 999px; background: var(--rf-bar); margin-top: 2px; position: relative; }
-  .rf-tile .mini-track b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--rf-accent); }
-  .rf-tile.miss .mini-track b { background: var(--rf-miss); }
+  .rf-tile .ts { font-size: 8.4px; font-weight: 700 !important; color: var(--rf-faint); white-space: nowrap; }
+  .rf-tile.good .ts { color: var(--rf-zk-good-ink); }
+  .rf-tile.mid .ts { color: var(--rf-zk-mid-ink); }
+  .rf-tile.weak .ts { color: var(--rf-zk-weak-ink); }
+  .rf-tile.none .ts { color: var(--rf-faint); font-weight: 600 !important; }
+  .rf-tile .mini-track { position: relative; display: flex; height: 5px; border-radius: 999px; overflow: visible; background: var(--rf-bar); margin-top: 3px; }
+  .rf-tile .mini-track .mz { display: block; height: 100%; opacity: .72; }
+  .rf-tile .mini-track .mz:first-child { border-radius: 999px 0 0 999px; }
+  .rf-tile .mini-track .mz:last-child { border-radius: 0 999px 999px 0; }
+  .rf-tile .mini-track .mz + .mz { box-shadow: inset 1px 0 0 var(--rf-track); }
+  .rf-tile .mini-track .mz.weak { background: var(--rf-mini-weak); }
+  .rf-tile .mini-track .mz.mid { background: var(--rf-mini-mid); }
+  .rf-tile .mini-track .mz.good { background: var(--rf-mini-good); }
+  .rf-tile .mini-track .mz.on { opacity: 1; }
+  .rf-tile .mini-track .rf-tmk { position: absolute; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; border: 1.5px solid var(--rf-track); box-sizing: border-box; }
+  .rf-tile .mini-track .rf-tmk.weak { background: var(--rf-zk-weak-ink); }
+  .rf-tile .mini-track .rf-tmk.mid { background: var(--rf-zk-mid-ink); }
+  .rf-tile .mini-track .rf-tmk.good { background: var(--rf-zk-good-ink); }
+  .rf-tlegend { display: flex; align-items: center; justify-content: center; gap: 3px; margin-top: 4px; font-size: 8.4px; font-weight: 700 !important; color: var(--rf-faint); letter-spacing: -.02em; white-space: nowrap; }
+  .rf-tlegend i, .rf-tlegend em { font-style: normal; font-weight: 700 !important; color: var(--rf-faint); }
+  .rf-tlegend em { color: var(--rf-cbox); }
+  .rf-tlegend u { text-decoration: none; font-weight: 600 !important; color: var(--rf-faint); margin-left: 4px; }
+  .rf-tlegend .dz.weak { color: var(--rf-zk-weak-ink); }
+  .rf-tlegend .dz.mid { color: var(--rf-zk-mid-ink); }
+  .rf-tlegend .dz.good { color: var(--rf-zk-good-ink); }
   .rf-checks { display: none; }
   .rf-ment { padding: 6px 8px 6px 9px; gap: 6px; border-radius: 10px; }
   .rf-ment .ml { font-size: 9px; }
@@ -22040,7 +22096,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v26200';
+  var VER = 'v26300';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -26155,8 +26211,8 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
           </div>
 
           <div class="rf-fields f3" id="rfFields3g" hidden>
-            <div class="rf-field"><label for="rfRscp">RSCP <span class="rf-pl">(신호 세기)</span></label><div class="rf-val"><input class="num" id="rfRscp" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="rscp"><em>dBm</em></div><div class="hint">약전계 &lt; -100</div></div>
-            <div class="rf-field"><label for="rfEcio">ECIO <span class="rf-pl">(신호 품질)</span></label><div class="rf-val"><input class="num" id="rfEcio" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="ecio"><em>dB</em></div><div class="hint">약전계 &lt; -15</div></div>
+            <div class="rf-field"><label for="rfRscp">RSCP <span class="rf-pl">(신호 세기)</span></label><div class="rf-val"><input class="num" id="rfRscp" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="rscp"><em>dBm</em></div><div class="hint">약전계 ≤ -100</div></div>
+            <div class="rf-field"><label for="rfEcio">ECIO <span class="rf-pl">(신호 품질)</span></label><div class="rf-val"><input class="num" id="rfEcio" type="text" inputmode="decimal" autocomplete="off" placeholder="—" data-rfk="ecio"><em>dB</em></div><div class="hint">약전계 ≤ -15</div></div>
             <div class="rf-field"><label for="rfPsc">PSC</label><div class="rf-val"><input class="num" id="rfPsc" type="text" inputmode="numeric" autocomplete="off" placeholder="—" data-rfk="psc"></div><div class="hint">PSC · 셀 식별</div></div>
             <div class="rf-field"><label for="rfDlch">DLCH</label><div class="rf-val"><input class="num" id="rfDlch" type="text" autocomplete="off" placeholder="—" data-rfk="dlch"></div><div class="hint">DLCH · 주파수</div></div>
           </div>
@@ -26184,7 +26240,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
           <div class="rf-std">
             <div class="rf-std-h">약전계 기준<span>디버그 스크린 판별표</span></div>
-            <div class="rf-std-row"><em>3G</em><span>RSCP <b>&lt; -100 dB</b> · ECIO <b>&lt; -15 dB</b></span></div>
+            <div class="rf-std-row"><em>3G</em><span>RSCP <b>&le; -100 dB</b> · ECIO <b>&le; -15 dB</b></span></div>
             <div class="rf-std-row"><em>LTE/5G</em><span>RSRP <b>≤ -100</b> · RSRQ <b>≤ -19</b> · SINR <b>≤ 0</b> · BLER <b>≥ 50</b></span></div>
           </div>
 
@@ -26210,13 +26266,14 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
           <div class="rf-barsblock">
             <div class="rf-barser">
-              <span class="bt">수치별 약전계 여부</span>
-              <span class="lg">채움 = 현재 값 · 세로선 = 약전계 기준선</span>
+              <span class="bt">수치별 약전계 3구간</span>
+              <span class="lg">● 현재 값 마커 · 막대 안 = 약함 · 보통 · 양호 구간</span>
             </div>
             <div class="rf-bars" id="rfBars"></div>
           </div>
 
           <div class="rf-tiles" id="rfTiles"></div>
+          <div class="rf-tlegend" aria-hidden="true"><i>←</i> <span class="dz weak">약함</span> <em>|</em> <span class="dz mid">보통</span> <em>|</em> <span class="dz good">양호</span> <i>→</i> <u>BLER은 반대</u></div>
 
           <div class="rf-checks">
             <div class="rf-ckhead"><b>함께 확인할 것</b><span>단일 수치 · 1회 측정으로 단정 금지</span></div>
@@ -26732,7 +26789,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v26200</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v26300</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -26955,7 +27012,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v26200';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v26300';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -27013,6 +27070,8 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
      홈 4개 카드 가독성(제목 16px 700 · 본문 13~13.5px · 보조 #4E5968) · 내비 13px (#3F4956 · 활성 #111827 + #2563EB) ·
      런처 v141 (/parcs no-result 긴급 수정 — 검증된 동기 Invoke-ParcsProxy 로 롤백) */
   var NEW_IN = [
+    '<b>10 송수신 · 약전계 3구간 막대</b> — 수치별 막대를 약함 · 보통 · 양호 3구간 트랙으로 바꿨습니다. 구간마다 색(약함 연한 레드-그레이 · 보통 뉴트럴 그레이 · 양호 연한 블루)과 이름 · 범위가 막대 안에 함께 적혀 있고, 지금 값 위치에 점 마커가 표시됩니다. 행마다 방향 화살표(← 약함 | 보통 | 양호 →, BLER은 ← 양호 | 보통 | 약함 →)가 붙고, 오른쪽 배지는 약전계 해당 / 보통 범위 / 양호 범위 / 입력 전으로 구분됩니다. 기준 — RSRP · RSCP ≤ -100 약함 · -99~-85 보통 · ≥ -84 양호 / RSRQ ≤ -19 · -18~-13 · ≥ -12 / SINR ≤ 0 · 1~12 · ≥ 13 / ECIO ≤ -15 · -14~-10 · ≥ -9 / BLER ≤ 10% 양호 · 11~49% 보통 · ≥ 50% 약함. 고객 안내 멘트도 3구간 항목명에 맞춰 정확하게 나옵니다(참고용 · 확답 금지)',
+    '<b>10 송수신 · 도로명 띄어쓰기 자동 재검색</b> — 위치 검색이 0건이면 도로명과 번길 사이의 띄어쓰기를 붙여(예: 화정천동로 5안길 6 → 화정천동로5안길 6) 1회 자동으로 다시 찾습니다. 찾으면 입력칸도 붙여쓴 주소로 바꾸고 안내 문구를 보여 드립니다',
     '<b>10 송수신 · 기본값 비움 · RPLMN 힌트</b> — 통신사(SKT/KT/LGU+/알뜰폰)와 장소(집/회사/야외) 칩을 아무것도 골라져 있지 않은 상태로 시작합니다. 누른 칩만 선택되고, 다시 누르면 선택이 풀립니다. 아무것도 고르지 않고 기록해도 SKT·집으로 잘못 저장되지 않으며, 통신사 칩 아래에 RPLMN 코드(45005 SKT · 45008 KT · 45006 LGU+ · *#0011#에서 확인)를 참고용으로 표시합니다',
     '<b>10 송수신 · 쉬운 라벨 · 현장용 고객 안내 멘트</b> — 수치 라벨에 쉬운 뜻을 괄호로 붙였습니다(RSRP (신호 세기) · RSRQ (신호 품질) · SINR (잡음 대비 선명도) · BLER (전송 오류율) · RSCP (신호 세기) · ECIO (신호 품질)). 판정 표시는 기준 충족→약전계 해당, 기준 밖→양호 범위로 바꾸고 제목은 수치별 약전계 여부입니다. 고객 안내용 멘트는 판정 결과와 실제로 약전계에 해당한 항목명을 넣어 달라지며, 한 번 더 확인 · 창가·야외 비교 · Wi-Fi·네트워크 확인 · 특정 장소에서 반복되면 통신사 고객센터에 실내 중계기·기지국 점검 문의를 권하는 문구를 담았습니다(참고용 · 확답 금지)',
     '<b>10 송수신 · 송수화 판별기 탭 신설</b> — 상단 메뉴 맨 끝에 <b>10 송수신</b> 탭이 새로 생겼습니다(홈 + 00~10 = 12탭, 6열 × 2줄). 디버그 수치 · 고객 증상 · 주파수를 한 탭에서 참고할 수 있고, 1·2·3 세 개의 하위 보기로 나뉩니다',
@@ -27041,7 +27100,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     '<b>상단 00~09 내비</b> — 글자 13px(좁은 창은 자동 크기), 비활성 #3F4956 · 활성 #111827 700 + #2563EB 언더라인으로 올려 잘 보이게 했습니다',
     '<b>런처 v141 긴급 수정</b> — v140에서 주차 콘솔(/parcs) 호출을 백그라운드 runspace로 옮기며 주차 로그인이 &lsquo;no-result&rsquo;로 실패하던 문제를, 검증된 동기 Invoke-ParcsProxy 경로로 되돌려 고쳤습니다. 주차 로그인 · 1시간/2시간 등록이 정상 동작합니다',
     '<b>이어지는 기능</b> — v2.4.0(v24000) UI v3 플래그십(차분한 편집 지면 · 머리 슬림화 · 크롬 이모지 0 · 02 46px 합계 · 04 응대 멘트 400/15px/1.65/#333D4B · 00 메모장 머리글 gap 8px · KIT −2,000원 표기 일관), v2.2.117(v22117) 06 주차할인 한 줄 상태(입차 N분 경과 · 2시간 등록됨/미등록) · 원클릭 등록 · 로그인 → · 위젯 오안내 수정, v2.2.116(v22116) 02 머리 정리, v2.2.115(v22115) 총 무료 시간 요약, v2.2.114(v22114) 02 단가 변경 알약 배지(▲+3,000 · ▼-7,000 · 7일이 지나면 자동 소멸), v2.2.113(v22113) 홈 연말 문구(마지막 주 #D92D20 · 연말), v2.2.112(v22112) 퀵 뷰 원불 출력, v2.2.111(v22111) SM-G998N 배터리 82,000원, v2.2.110(v22110) 100원 절사는 그대로입니다',
-    '<b>웹 v2.6.2(v26200) · 런처 v142 · 서버 v18</b> — 단가표 129종(변동 90건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
+    '<b>웹 v2.6.3(v26300) · 런처 v142 · 서버 v18</b> — 단가표 129종(변동 90건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
   ];
 
   (function fillNew(){
@@ -43339,7 +43398,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v26200';
+  var PING_VER = 'v26300';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -46799,11 +46858,15 @@ window.VisitPing = (function(){
 </script>
 <!-- v2.6.0 — 10 송수신 · 송수화 판별기 (위치 검색·지도·수치 판정·기록·JSON 백업) -->
 <script>
-/* ══════════════ 10 송수신 · 송수화 판별기 (v2.6.2 · v26200) ══════════════
+/* ══════════════ 10 송수신 · 송수화 판별기 (v2.6.3 · v26300) ══════════════
+   · v2.6.3: 수치별 약전계 막대를 3구간(약함·보통·양호) 범위 + 행별 방향 화살표 + 현재 값 마커로 직관화
+     (RSRP/RSRQ/SINR/RSCP/ECIO 는 ← 약함 | 보통 | 양호 →, BLER 은 ← 양호 | 보통 | 약함 →)
+     · 도로명 띄어쓰기 자동 붙여쓰기 재검색 — 첫 검색 0건이면 "로/길 + 번길" 사이 공백을 붙여 1회 재검색
+       (예: 화정천동로 5안길 6 → 화정천동로5안길 6)
    · v2.6.2: 통신사·장소 칩 기본값 비움(누른 칩만 선택 · 다시 누르면 해제) · RPLMN 힌트 ·
      수치 라벨 한글 뜻 병기 · 기준 충족/밖 → 약전계 해당/양호 범위 · 판정별 동적 고객 안내 멘트
    · 1 수치 판별 : STEP 1 위치 검색 & 메모(Leaflet + Stadia Alidade Smooth → 실패 시 OSM 타일 폴백)
-       · 검색은 [검색] 버튼(또는 입력칸 Enter)을 누를 때만 OSM Nominatim 1회 호출(1초에 1번 제한)
+       · 검색은 [검색] 버튼(또는 입력칸 Enter)을 누를 때만 OSM Nominatim 호출(1초에 1번 제한 · 0건이면 붙여쓰기 1회 재검색)
        · [내 위치] 는 브라우저 위치 권한 · 거부/실패 시 안내 문구
        · 디버그 스크린 값(*#0011# (전화 앱) 또는 사내 진단툴 '송수화묵음 진단') → STEP 2 참고 판정(확답 금지)
        · [+ 이 위치·수치 기록] → localStorage 'st_rf_logs_v1' · 동일 PCI·Band 이전 기록 수 · 목록·삭제 · JSON 백업
@@ -46870,18 +46933,58 @@ window.VisitPing = (function(){
   segs.forEach(function(b){ b.addEventListener('click', function(){ setSub(b.getAttribute('data-rfsub')); }); });
 
   /* ══════════ STEP 1 · 수치 입력 & STEP 2 · 참고 판정 ══════════ */
+  /* v2.6.3 — 3구간 기준 (LTE/5G · 3G). zones 는 막대 왼쪽→오른쪽 순서.
+     w = 구간 폭(%), lo~hi = 그 구간 안에서 현재 값 마커 위치를 잡는 값 범위(끝단은 잘라 표시).
+     · RSRP ≤ -100 약함 · -99~-85 보통 · ≥ -84 양호
+     · RSRQ ≤ -19 약함 · -18~-13 보통 · ≥ -12 양호
+     · SINR ≤ 0 약함 · 1~12 보통 · ≥ 13 양호
+     · BLER ≤ 10% 양호 · 11~49% 보통 · ≥ 50% 약함 (반대 방향!)
+     · 3G RSCP ≤ -100 약함 · -99~-85 보통 · ≥ -84 양호
+     · 3G ECIO ≤ -15 약함 · -14~-10 보통 · ≥ -9 양호 */
   var METRICS = {
     lte: [
-      { k: 'rsrp', label: 'RSRP', ko: '신호 세기', unit: 'dBm', std: '약전계 ≤ -100 dBm', thr: -100, min: -140, max: -40, hit: function(v){ return v <= -100; } },
-      { k: 'rsrq', label: 'RSRQ', ko: '신호 품질', unit: 'dB', std: '약전계 ≤ -19 dB', thr: -19, min: -20, max: 0, hit: function(v){ return v <= -19; } },
-      { k: 'sinr', label: 'SINR', ko: '잡음 대비 선명도', unit: 'dB', std: '약전계 ≤ 0 dB', thr: 0, min: -20, max: 30, hit: function(v){ return v <= 0; } },
-      { k: 'bler', label: 'BLER', ko: '전송 오류율', unit: '%', std: '약전계 ≥ 50 %', thr: 50, min: 0, max: 100, hit: function(v){ return v >= 50; } }
+      { k: 'rsrp', label: 'RSRP', ko: '신호 세기', unit: 'dBm', weakMax: -100, goodMin: -84,
+        zones: [ { key: 'weak', name: '약함', rng: '\u2264 -100', w: 34, lo: -130, hi: -100 },
+                 { key: 'mid',  name: '보통', rng: '-99~-85', w: 26, lo: -100, hi: -84 },
+                 { key: 'good', name: '양호', rng: '\u2265 -84',  w: 40, lo: -84, hi: -50 } ] },
+      { k: 'rsrq', label: 'RSRQ', ko: '신호 품질', unit: 'dB', weakMax: -19, goodMin: -12,
+        zones: [ { key: 'weak', name: '약함', rng: '\u2264 -19', w: 32, lo: -25, hi: -19 },
+                 { key: 'mid',  name: '보통', rng: '-18~-13', w: 30, lo: -19, hi: -12 },
+                 { key: 'good', name: '양호', rng: '\u2265 -12',  w: 38, lo: -12, hi: 0 } ] },
+      { k: 'sinr', label: 'SINR', ko: '잡음 대비 선명도', unit: 'dB', weakMax: 0, goodMin: 13,
+        zones: [ { key: 'weak', name: '약함', rng: '\u2264 0',   w: 31, lo: -15, hi: 0 },
+                 { key: 'mid',  name: '보통', rng: '1~12',    w: 31, lo: 0, hi: 13 },
+                 { key: 'good', name: '양호', rng: '\u2265 13',   w: 38, lo: 13, hi: 30 } ] },
+      { k: 'bler', label: 'BLER', ko: '전송 오류율', unit: '%', rev: true, goodMax: 10, weakMin: 50,
+        zones: [ { key: 'good', name: '양호', rng: '\u2264 10%',  w: 28, lo: 0, hi: 10 },
+                 { key: 'mid',  name: '보통', rng: '11~49%', w: 34, lo: 10, hi: 50 },
+                 { key: 'weak', name: '약함', rng: '\u2265 50%',  w: 38, lo: 50, hi: 100 } ] }
     ],
     '3g': [
-      { k: 'rscp', label: 'RSCP', ko: '신호 세기', unit: 'dBm', std: '약전계 < -100 dBm', thr: -100, min: -120, max: -40, hit: function(v){ return v < -100; } },
-      { k: 'ecio', label: 'ECIO', ko: '신호 품질', unit: 'dB', std: '약전계 < -15 dB', thr: -15, min: -30, max: 0, hit: function(v){ return v < -15; } }
+      { k: 'rscp', label: 'RSCP', ko: '신호 세기', unit: 'dBm', weakMax: -100, goodMin: -84,
+        zones: [ { key: 'weak', name: '약함', rng: '\u2264 -100', w: 34, lo: -125, hi: -100 },
+                 { key: 'mid',  name: '보통', rng: '-99~-85', w: 26, lo: -100, hi: -84 },
+                 { key: 'good', name: '양호', rng: '\u2265 -84',  w: 40, lo: -84, hi: -50 } ] },
+      { k: 'ecio', label: 'ECIO', ko: '신호 품질', unit: 'dB', weakMax: -15, goodMin: -9,
+        zones: [ { key: 'weak', name: '약함', rng: '\u2264 -15', w: 32, lo: -25, hi: -15 },
+                 { key: 'mid',  name: '보통', rng: '-14~-10', w: 30, lo: -15, hi: -9 },
+                 { key: 'good', name: '양호', rng: '\u2265 -9',  w: 38, lo: -9, hi: 0 } ] }
     ]
   };
+  /* 값 → 구간 키 ('weak' | 'mid' | 'good') · 입력 전은 '' */
+  function zoneKey(f, v){
+    if(v === null || v === undefined) return '';
+    if(f.rev){
+      if(v <= f.goodMax) return 'good';
+      if(v >= f.weakMin) return 'weak';
+      return 'mid';
+    }
+    if(v <= f.weakMax) return 'weak';
+    if(v >= f.goodMin) return 'good';
+    return 'mid';
+  }
+  function isWeak(f, v){ return zoneKey(f, v) === 'weak'; }
+  var ZONE_LABEL = { weak: '약전계 해당', mid: '보통 범위', good: '양호 범위' };
   function metricName(f){ return f.label + '(' + f.ko + ')'; }
   /* v2.6.2 — 통신사·장소 기본값 비움(사용자가 누른 것만 선택) */
   var state = { mode: 'lte', carrier: '', place: '', geo: null, lastRecId: '' };
@@ -46918,74 +47021,127 @@ window.VisitPing = (function(){
       f = list[i]; v = vals[f.k];
       if(v === null || v === undefined) continue;
       filled++;
-      if(f.hit(v)) hits++;
+      if(isWeak(f, v)) hits++;
     }
     var key = filled === 0 ? 'idle' : (hits === 0 ? 'ok' : (hits <= 2 ? 'warn' : 'susp'));
     return { key: key, hits: hits, filled: filled, total: list.length };
   }
 
   var MENT_IDLE = { l: '수치를 입력하면 고객 안내용 멘트가 여기에 표시됩니다.', s: '수치를 입력하면 멘트가 표시됩니다' };
-  /* v2.6.2 — 판정 결과와 실제로 약전계에 걸린 항목명에 따라 달라지는 현장용 고객 안내 멘트 */
-  function namesOf(list, hitWant, vals){
+  /* v2.6.3 — 판정 결과와 실제 구간(약전계·보통·양호) 항목명에 따라 달라지는 현장용 고객 안내 멘트 */
+  function namesOf(list, wantKey, vals){
     var out = [], i, f, v;
     for(i = 0; i < list.length; i++){
       f = list[i]; v = vals[f.k];
       if(v === null || v === undefined) continue;
-      if(!!f.hit(v) === hitWant) out.push(metricName(f));
+      if(zoneKey(f, v) === wantKey) out.push(metricName(f));
     }
     return out;
   }
   function buildMent(V, vals){
     if(V.key === 'idle') return MENT_IDLE;
     var list = METRICS[state.mode];
-    var hits = namesOf(list, true, vals), goods = namesOf(list, false, vals);
-    var hitTxt = hits.join(' · '), goodTxt = goods.join(' · ');
+    var weak = namesOf(list, 'weak', vals), mid = namesOf(list, 'mid', vals), good = namesOf(list, 'good', vals);
+    var hitTxt = weak.join(' · ');
     var tail = ' 같은 자리·시간대에 따라 다를 수 있으니 한 번 더 확인해 보시고, 창가나 야외에서 통화 품질을 비교해 보세요. Wi-Fi·네트워크도 함께 확인하시고, 특정 장소에서만 반복되면 통신사 고객센터에 실내 중계기·기지국 점검을 문의해 보시길 권해드려요. 단말기 이상 확정은 아니니 비교 측정 후 판단해 주세요.';
     if(V.key === 'ok'){
+      if(mid.length){
+        var allTxt = good.concat(mid).join(' · ');
+        var lParts = [];
+        if(good.length) lParts.push(good.join(' · ') + ' 항목은 양호 범위');
+        lParts.push(mid.join(' · ') + ' 항목은 보통 범위');
+        var sParts = [];
+        if(good.length) sParts.push(good.join('·') + ' 양호 범위');
+        sParts.push(mid.join('·') + ' 보통 범위');
+        return {
+          l: '입력하신 ' + allTxt + ' 항목 중 ' + lParts.join(', ') + '로 보여요. 약전계에 해당하는 항목은 없어요. 1회 측정 수치로 단정하긴 어렵지만 현재 위치는 신호 상태가 나쁘지 않은 편이에요. 통화 품질 문제가 이어진다면' + tail,
+          s: sParts.join(' · ') + ' (약전계 해당 없음). 1회로 단정 말고 한 번 더 확인 · 창가·야외 비교 · Wi-Fi 점검 후, 특정 장소만 반복되면 통신사에 실내 중계기·기지국 점검 문의.'
+        };
+      }
       return {
-        l: '입력하신 ' + goodTxt + ' 항목 모두 양호 범위로 보여요. 1회 측정 수치로 단정하긴 어렵지만 현재 위치는 신호 상태가 양호한 편이에요. 통화 품질 문제가 이어진다면' + tail,
+        l: '입력하신 ' + good.join(' · ') + ' 항목 모두 양호 범위로 보여요. 1회 측정 수치로 단정하긴 어렵지만 현재 위치는 신호 상태가 양호한 편이에요. 통화 품질 문제가 이어진다면' + tail,
         s: '입력한 수치 모두 양호 범위예요. 1회 수치로 단정은 어렵고, 통화 문제가 이어지면 한 번 더 확인하고 창가·야외 비교, Wi-Fi·설정 확인을 권해요.'
       };
     }
-    var head = '입력하신 수치 중 ' + hitTxt + ' 항목이 약전계에 해당' + (goodTxt ? '하고, ' + goodTxt + ' 항목은 양호 범위' : '') + '로 보여요.'
+    var rest = [];
+    if(mid.length) rest.push(mid.join(' · ') + ' 항목은 보통 범위');
+    if(good.length) rest.push(good.join(' · ') + ' 항목은 양호 범위');
+    var head = '입력하신 수치 중 ' + hitTxt + ' 항목이 약전계에 해당' + (rest.length ? '하고, ' + rest.join(', ') : '') + '로 보여요.'
       + (V.key === 'susp' ? ' 여러 항목이 함께 약하게 측정돼 신호 환경이 약한 편으로 보여요.' : '');
+    var sBits = [hitTxt + ' 약전계 해당'];
+    if(mid.length) sBits.push(mid.join('·') + ' 보통 범위');
+    if(good.length) sBits.push(good.join('·') + ' 양호 범위');
     return {
       l: head + ' 1회 측정 수치로 단정하긴 어렵지만' + tail,
-      s: hitTxt + ' 약전계 해당' + (goodTxt ? ' · ' + goodTxt + ' 양호 범위' : '') + '. 1회로 단정 말고 한 번 더 확인 · 창가·야외 비교 · Wi-Fi 점검 후, 특정 장소만 반복되면 통신사에 실내 중계기·기지국 점검 문의.'
+      s: sBits.join(' · ') + '. 1회로 단정 말고 한 번 더 확인 · 창가·야외 비교 · Wi-Fi 점검 후, 특정 장소만 반복되면 통신사에 실내 중계기·기지국 점검 문의.'
     };
   }
   var cur = { key: 'idle', hits: 0, filled: 0, mentL: MENT_IDLE.l, mentS: MENT_IDLE.s };
 
+  /* v2.6.3 — 3구간 막대 좌표: 구간 폭 합(100%) 안에서 현재 값의 위치(%) */
+  function zonePos(f, v){
+    var z = f.zones, key = zoneKey(f, v), acc = 0, i, zc = null;
+    for(i = 0; i < z.length; i++){
+      if(z[i].key === key){ zc = z[i]; break; }
+      acc += z[i].w;
+    }
+    if(!zc) return 0;
+    var p = clamp((v - zc.lo) / (zc.hi - zc.lo), 0, 1);
+    return acc + zc.w * p;
+  }
+  function dirHtml(f){
+    var out = '<span class="rf-dir" aria-hidden="true"><i>\u2190</i> ';
+    for(var i = 0; i < f.zones.length; i++){
+      if(i) out += ' <em>|</em> ';
+      out += '<span class="dz ' + f.zones[i].key + '">' + f.zones[i].name + '</span>';
+    }
+    return out + ' <i>\u2192</i></span>';
+  }
+  function zoneAria(f){
+    var parts = [];
+    for(var i = 0; i < f.zones.length; i++) parts.push(f.zones[i].name + ' ' + f.zones[i].rng);
+    return f.label + '(' + f.ko + ') 구간: ' + parts.join(' · ');
+  }
+
   function renderBars(vals, V){
-    var list = METRICS[state.mode], html = '', i;
+    var list = METRICS[state.mode], html = '', i, j, k;
     for(i = 0; i < list.length; i++){
       var f = list[i], v = vals[f.k], has = (v !== null && v !== undefined);
-      var hit = has && f.hit(v);
-      var pos = has ? clamp((v - f.min) / (f.max - f.min) * 100, 0, 100) : 0;
-      var mk = clamp((f.thr - f.min) / (f.max - f.min) * 100, 0, 100);
+      var key = has ? zoneKey(f, v) : '';
+      var pos = has ? zonePos(f, v) : 0;
       var vtxt = has ? (fmtNum(v) + (f.unit ? ' ' + f.unit : '')) : '—';
-      var st = has ? (hit ? '약전계 해당' : '양호 범위') : '입력 전';
-      var stCls = has ? (hit ? '' : ' miss') : ' none';
+      var zs = '';
+      for(j = 0; j < f.zones.length; j++){
+        var z = f.zones[j];
+        zs += '<span class="rz ' + z.key + (has && key === z.key ? ' on' : '') + '" style="width:' + z.w + '%">'
+            + '<b>' + z.name + '</b> <em>' + z.rng + '</em></span>';
+      }
+      var aria = zoneAria(f) + ' · ' + (has ? ('현재 값 ' + fmtNum(v) + (f.unit ? ' ' + f.unit : '') + ' (' + ZONE_LABEL[key] + ')') : '입력 전');
       html += '<div class="rf-brow">'
-        + '<div class="rf-bl"><b>' + f.label + ' <em class="rf-pl">(' + f.ko + ')</em></b><span>' + f.std + '</span></div>'
-        + '<div class="rf-track"><div class="fill' + (hit ? '' : ' miss') + '" style="width:' + (has ? pos.toFixed(1) : 0) + '%"></div><i style="left:' + mk.toFixed(1) + '%"></i></div>'
-        + '<div class="rf-br"><span class="v num">' + vtxt + '</span><span class="st' + stCls + '">' + st + '</span></div>'
+        + '<div class="rf-bl"><b>' + f.label + ' <em class="rf-pl">(' + f.ko + ')</em></b>' + dirHtml(f) + '</div>'
+        + '<div class="rf-zbar' + (has ? '' : ' off') + '" role="img" aria-label="' + aria + '" title="' + aria + '"><div class="rf-zs">' + zs + '</div>'
+        + (has ? '<i class="rf-zmk ' + key + '" style="left:' + pos.toFixed(1) + '%"></i>' : '') + '</div>'
+        + '<div class="rf-br"><span class="v num">' + vtxt + '</span><span class="st ' + (has ? key : 'none') + '">' + (has ? ZONE_LABEL[key] : '입력 전') + '</span></div>'
         + '</div>';
     }
     barsEl.innerHTML = html;
 
-    /* 미니창 타일 (LTE 4칸 / 3G 2칸) */
+    /* 미니창 타일 (LTE 4칸 / 3G 2칸) — 3구간 미니 막대 + 현재 값 점 */
     var th = '';
     tilesEl.className = 'rf-tiles' + (state.mode === '3g' ? ' two' : '');
     for(i = 0; i < list.length; i++){
       var g = list[i], gv = vals[g.k], gh = (gv !== null && gv !== undefined);
-      var ghit = gh && g.hit(gv);
-      var gpos = gh ? clamp((gv - g.min) / (g.max - g.min) * 100, 0, 100) : 0;
-      th += '<div class="rf-tile' + (ghit ? '' : ' miss') + '">'
+      var gkey = gh ? zoneKey(g, gv) : 'none';
+      var gpos = gh ? clamp(zonePos(g, gv), 6, 94) : 0;
+      var mzs = '';
+      for(k = 0; k < g.zones.length; k++){
+        mzs += '<i class="mz ' + g.zones[k].key + (gh && gkey === g.zones[k].key ? ' on' : '') + '" style="width:' + g.zones[k].w + '%"></i>';
+      }
+      th += '<div class="rf-tile ' + gkey + '">'
         + '<span class="tl">' + g.label + '<em>' + g.ko + '</em></span>'
         + '<span class="tv">' + (gh ? fmtNum(gv) : '—') + (g.unit ? '<em>' + g.unit + '</em>' : '') + '</span>'
-        + '<span class="ts">' + (gh ? (ghit ? '약전계 해당' : '양호 범위') : '입력 전') + '</span>'
-        + '<div class="mini-track"><b style="width:' + (gh ? gpos.toFixed(1) : 0) + '%"></b></div>'
+        + '<span class="ts">' + (gh ? ZONE_LABEL[gkey] : '입력 전') + '</span>'
+        + '<div class="mini-track">' + mzs + (gh ? '<b class="rf-tmk ' + gkey + '" style="left:' + gpos.toFixed(1) + '%"></b>' : '') + '</div>'
         + '</div>';
     }
     tilesEl.innerHTML = th;
@@ -47269,11 +47425,20 @@ window.VisitPing = (function(){
     if(map){ try{ map.invalidateSize(); }catch(e){} }
   });
 
-  /* ── 주소 검색 (OSM Nominatim · 버튼/Enter 를 눌렀을 때만 1회) ── */
-  var lastSearchAt = 0, searching = false;
+  /* ── 주소 검색 (OSM Nominatim · 버튼/Enter 를 눌렀을 때만 호출) ──
+     v2.6.3 — 한국 도로명 주소는 "로/길" 과 "5안길·5번길" 사이에 띄어쓰기가 들어가면 Nominatim 이 0건을 주는 경우가 많다.
+     (화정천동로 5안길 6 → 0건 · 화정천동로5안길 6 → 1건)
+     첫 검색이 0건이면 그 자리에만 공백을 붙인 검색어로 1회 자동 재검색한다(초당 1회 예절 준수). */
+  var lastSearchAt = 0, searching = false, Q_GAP = 1200;
   function setBusy(b){
     searching = b;
     if(goBtn){ goBtn.disabled = b; goBtn.textContent = b ? '찾는 중' : '검색'; }
+  }
+  function tidyQuery(q){ return String(q || '').replace(/\s+/g, ' ').trim(); }
+  function gluedQuery(q){
+    var t = tidyQuery(q);
+    var n = t.replace(/(로|길)\s+(\d+(?:안|번|가|나|다)?길)/g, '$1$2');
+    return n !== t ? n : '';
   }
   function nomiFetch(url){
     var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
@@ -47288,24 +47453,46 @@ window.VisitPing = (function(){
       return r.json();
     }, function(e){ if(to) clearTimeout(to); throw e; });
   }
+  function searchUrl(q){
+    return NOMI + 'search?format=jsonv2&limit=1&addressdetails=1&accept-language=ko&q=' + encodeURIComponent(q);
+  }
   function doSearch(){
     if(searching) return;
-    var q = String(qInput.value || '').trim();
+    var q = tidyQuery(qInput.value || '');
     if(!q){ setMsg('주소나 동 이름을 입력해 주세요 — 예: 초지동 00아파트'); try{ qInput.focus(); }catch(e){} return; }
     var now = Date.now();
-    if(now - lastSearchAt < 1200){ setMsg('검색은 1초에 한 번만 — 잠시 후 다시 눌러 주세요'); return; }
+    if(now - lastSearchAt < Q_GAP){ setMsg('검색은 1초에 한 번만 — 잠시 후 다시 눌러 주세요'); return; }
     lastSearchAt = now;
     setBusy(true);
     setMsg('주소를 찾는 중…', true);
-    var url = NOMI + 'search?format=jsonv2&limit=1&addressdetails=1&accept-language=ko&q=' + encodeURIComponent(q);
-    nomiFetch(url).then(function(list){
-      if(!Array.isArray(list) || !list.length){
-        setMsg('검색 결과가 없어요 — "도로명 + 번지" 또는 "동 이름"으로 다시 검색해 보세요');
-        return;
-      }
-      applyGeo(makeGeo(list[0]));
-      setMsg('주소를 찾았습니다 · 지도 핀과 좌표는 참고용입니다', true);
-    }).catch(function(e){
+    var EMPTY_MSG = '검색 결과가 없어요 — "도로명 + 번지" 또는 "동 이름"으로 다시 검색해 보세요';
+
+    function attempt(query, isRetry){
+      return nomiFetch(searchUrl(query)).then(function(list){
+        if(Array.isArray(list) && list.length){
+          applyGeo(makeGeo(list[0]));
+          if(isRetry){
+            try{ qInput.value = query; }catch(e){}
+            setMsg('도로명 띄어쓰기를 붙여 다시 찾았습니다 · 주소를 찾았습니다(지도 핀과 좌표는 참고용입니다)', true);
+          } else {
+            setMsg('주소를 찾았습니다 · 지도 핀과 좌표는 참고용입니다', true);
+          }
+          return;
+        }
+        if(isRetry){ setMsg(EMPTY_MSG); return; }
+        var g = gluedQuery(query);
+        if(!g){ setMsg(EMPTY_MSG); return; }
+        /* Nominatim 예절(초당 1회) — 앞 요청에서 1.2초를 채운 뒤 붙여쓰기 검색어로 1회 재검색 */
+        var wait = Math.max(0, Q_GAP - (Date.now() - lastSearchAt));
+        setMsg('띄어쓰기 차이로 결과가 없어 붙여쓰기로 다시 찾는 중…', true);
+        return new Promise(function(res){ setTimeout(res, wait); }).then(function(){
+          lastSearchAt = Date.now();
+          return attempt(g, true);
+        });
+      });
+    }
+
+    attempt(q, false).catch(function(e){
       if(e && e.name === 'AbortError'){ setMsg('검색 시간이 길어졌어요 — 다시 한 번 눌러 주세요'); return; }
       if(e && e.status === 429){ setMsg('검색 요청이 잦았어요 — 잠시(1초) 후 다시 검색해 주세요'); return; }
       if(e && e.status){ setMsg('검색 서버가 응답하지 않아요 — 잠시 후 다시 시도해 주세요'); return; }
@@ -47535,7 +47722,7 @@ window.VisitPing = (function(){
   /* JSON 내보내기 (주간 취합용) */
   if($('rfLogsExp')) $('rfLogsExp').addEventListener('click', function(){
     if(!logs.length){ logsMsg('내보낼 기록이 없습니다 — 먼저 [+ 이 위치·수치 기록]을 눌러 주세요', true); return; }
-    var data = { app: 'ddokddok-sucheop-rf', ver: 'v26200', exportedAt: new Date().toISOString(), logs: logs };
+    var data = { app: 'ddokddok-sucheop-rf', ver: 'v26300', exportedAt: new Date().toISOString(), logs: logs };
     var blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
     var d = new Date();
