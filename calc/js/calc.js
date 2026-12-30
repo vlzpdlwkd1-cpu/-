@@ -59,6 +59,7 @@
   let tokens = [];
   let evaluated = false;
   let lastResult = null;
+  let doneExpr = '';   /* v2.6.6 — `=` 직후 위 식 줄에 남기는 완료 식 */
   let history = [];
 
   const elExpr = document.getElementById('expr');
@@ -168,7 +169,8 @@
       valueStr = evaluated && lastResult !== null ? fmtNum(lastResult) : '0';
       elValue.classList.remove('preview');
     } else {
-      elExpr.textContent = (simpleEntry || (tokens.length === 2 && last.type === 'pct')) ? '' : text;
+      elExpr.textContent = (evaluated && doneExpr) ? doneExpr :
+        ((simpleEntry || (tokens.length === 2 && last.type === 'pct')) ? '' : text);
       try {
         const balanced = openParens(tokens) === 0;
         const endsOk = last && (last.type === 'num' || last.type === 'rp' || last.type === 'pct');
@@ -193,6 +195,7 @@
     }
     elValue.textContent = valueStr;
     fitValue();
+    elExpr.scrollLeft = elExpr.scrollWidth;
     elValue.scrollLeft = elValue.scrollWidth;
   }
 
@@ -221,6 +224,7 @@
     return last && last.type === 'num' ? last : null;
   }
   function digit(d){
+    doneExpr = '';
     if(evaluated){ tokens = []; evaluated = false; }
     const last = tokens[tokens.length - 1];
     if(last && (last.type === 'rp' || last.type === 'pct')){
@@ -239,6 +243,7 @@
     } else tokens.push({type:'num', raw: d});
   }
   function dot(){
+    doneExpr = '';
     if(evaluated){ tokens = []; evaluated = false; }
     let n = curNum();
     if(!n){ tokens.push({type:'num', raw:'0.'}); return; }
@@ -246,6 +251,7 @@
   }
   function operator(op){
     evaluated = false;
+    doneExpr = '';
     const last = tokens[tokens.length - 1];
     if(!last){ if(op === '−') tokens.push({type:'num', raw:'-'}); return; }
     if(last.type === 'op'){ last.op = op; return; }
@@ -258,10 +264,12 @@
   }
   function percent(){
     evaluated = false;
+    doneExpr = '';
     const last = tokens[tokens.length - 1];
     if(last && (last.type === 'num' || last.type === 'rp')) tokens.push({type:'pct'});
   }
   function lparen(){
+    doneExpr = '';
     if(evaluated){ tokens = []; evaluated = false; }
     const last = tokens[tokens.length - 1];
     if(last && (last.type === 'num' || last.type === 'rp' || last.type === 'pct')) tokens.push({type:'op', op:'×'});
@@ -269,24 +277,28 @@
   }
   function rparen(){
     evaluated = false;
+    doneExpr = '';
     const last = tokens[tokens.length - 1];
     if(!last) return;
     if(openParens(tokens) <= 0) return;
     if(last.type === 'num' || last.type === 'rp' || last.type === 'pct') tokens.push({type:'rp'});
   }
   function paren(){
+    doneExpr = '';
     const last = tokens[tokens.length - 1];
     const canClose = openParens(tokens) > 0 && last && (last.type === 'num' || last.type === 'rp' || last.type === 'pct');
     if(canClose) rparen(); else lparen();
   }
   function pm(){
     evaluated = false;
+    doneExpr = '';
     const n = curNum();
     if(n) n.raw = n.raw.startsWith('-') ? n.raw.slice(1) : '-' + n.raw;
     else tokens.push({type:'num', raw:'-'});
   }
   function back(){
     evaluated = false;
+    doneExpr = '';
     const last = tokens[tokens.length - 1];
     if(!last) return;
     if(last.type === 'num'){
@@ -294,10 +306,11 @@
       if(last.raw === '' || last.raw === '-') tokens.pop();
     } else tokens.pop();
   }
-  function clearAll(){ tokens = []; evaluated = false; lastResult = null; }
+  function clearAll(){ tokens = []; evaluated = false; lastResult = null; doneExpr = ''; }
 
   function equals(){
     if(tokens.length === 0) return;
+    if(evaluated) return;   /* v2.6.6 — 연속 `=` 는 결과·완료 식을 그대로 둡니다 */
     const text = exprText(tokens);
     let v;
     try { v = evaluate(tokens); }
@@ -313,12 +326,13 @@
         return;
       } else { shakeError(); return; }
     }
+    const completed = exprText(tokens) + ' =';
     const snapshot = JSON.parse(JSON.stringify(tokens));
     history.unshift({expr: text, value: fmtNum(v), tokens: snapshot});
     history = history.slice(0,10);
     saveHistory(); renderHistory();
     tokens = [{type:'num', raw: rawNum(v)}];
-    evaluated = true; lastResult = v;
+    evaluated = true; lastResult = v; doneExpr = completed;
     render(); vibrate(14);
   }
   function shakeError(){
@@ -346,7 +360,7 @@
         const item = history[Number(btn.dataset.hidx)];
         if(!item) return;
         tokens = JSON.parse(JSON.stringify(item.tokens || [{type:'num', raw:'0'}]));
-        evaluated = false; lastResult = null;
+        evaluated = false; lastResult = null; doneExpr = '';
         render(); vibrate(8);
         toastEl.textContent = '기록을 불러왔어요';
         toastEl.classList.add('show');

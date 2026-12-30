@@ -21961,7 +21961,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v26500';
+  var VER = 'v26600';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -26613,7 +26613,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v26500</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v26600</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -26836,7 +26836,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v26500';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v26600';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -26847,6 +26847,11 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
+  /* ── v2.6.6 · 이번 버전에 담긴 것 ──
+     v2.6.6(v26600) — 계산기 = 실행 후 계산식 표시 유지.
+     · `=`(Enter)를 누르면 결과값은 아래 크게 나오고, 위 식 줄에 방금 계산한 식(`1,000 + 2,500 =`)이 그대로 남습니다.
+     · 새 숫자를 누르면 새 계산으로 시작하고, 연산자를 누르면 결과값에서 이어 계산하며, C를 누르면 식 줄도 함께 비웁니다.
+     · 긴 식은 미니창에서도 줄을 넘치지 않게 오른쪽 끝을 맞춰 보여 줍니다 · sw 캐시 v26500 → v26600 · 런처 v142 · 서버 v18 그대로.
   /* ── v2.6.5 · 이번 버전에 담긴 것 ──
      v2.6.5(v26500) — 360px 미니창 상단 탭바 겹침 수정(탭 숨김·순서 변경 기기 대응).
      · 360px 이하 창에서 상단 탭 칸 폭을 지금 보이는 탭 글자에 맞춰(auto) 두고 남는 폭은 칸 사이로 나눠,
@@ -26908,6 +26913,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
      홈 4개 카드 가독성(제목 16px 700 · 본문 13~13.5px · 보조 #4E5968) · 내비 13px (#3F4956 · 활성 #111827 + #2563EB) ·
      런처 v141 (/parcs no-result 긴급 수정 — 검증된 동기 Invoke-ParcsProxy 로 롤백) */
   var NEW_IN = [
+    '<b>계산기 · = 실행 후 계산식 유지</b> — 계산기에서 = 를 눌러도 위 식 줄에 방금 계산한 식(예: 1,000 + 2,500 =)이 그대로 남습니다. 새 숫자를 누르면 새 계산으로 시작하고, 연산자를 누르면 결과값에서 이어 계산하며, C 를 누르면 식 줄도 함께 비워집니다. 긴 식도 미니창에서 겹치지 않게 정리했습니다',
     '<b>360px 미니창 상단 탭바 겹침 수정</b> — 탭을 숨기거나 순서를 바꾼 기기에서 긴 탭 이름(예: 계산기·타이머)이 옆 탭 이름과 겹치던 문제를 고쳤습니다. 이제 360px 이하 창에서는 상단 탭 칸 폭을 지금 보이는 탭 글자에 맞추고 남는 폭을 칸 사이로 나눠, 어떤 숨김·순서 상태에서도 탭 이름이 서로 겹치지 않습니다. 기본 순서의 간격과 글자 크기는 그대로입니다',
     '<b>10 송수신 · 현장용 초간결 개편</b> — 주소 검색 · 지도 · 내 위치 · 위치 기록 · JSON 백업을 모두 걷어냈습니다(외부 요청 0건 · 100% 로컬). 1 수치 판별은 수치 입력 → 참고 판정 → 고객 안내 멘트 복사로 바로 이어지는 전폭 한 화면이 되었고, 상단 입력 금지 pill과 함께 확인할 것 체크박스는 뺐습니다. 3구간 막대 · 방향 화살표 · RPLMN 힌트 · 고객 안내 멘트는 그대로입니다',
     '<b>10 송수신 · 4 키스트링</b> — 공개 갤럭시 현장 점검 코드 7종(*#0011# 디버그 스크린 · *#0*# HW 자가진단 · *#06# IMEI · *#1234# SW 버전 · *#12580*369# 제조 정보 · *#9900# SysDump · *#2663# 터치 펌웨어)을 모은 4 키스트링 서브탭이 새로 생겼습니다. 검색 · 분류 칩 · 1탭 복사로 바로 씁니다(공개 진단용 코드만 수록)',
@@ -26942,7 +26948,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     '<b>상단 00~09 내비</b> — 글자 13px(좁은 창은 자동 크기), 비활성 #3F4956 · 활성 #111827 700 + #2563EB 언더라인으로 올려 잘 보이게 했습니다',
     '<b>런처 v141 긴급 수정</b> — v140에서 주차 콘솔(/parcs) 호출을 백그라운드 runspace로 옮기며 주차 로그인이 &lsquo;no-result&rsquo;로 실패하던 문제를, 검증된 동기 Invoke-ParcsProxy 경로로 되돌려 고쳤습니다. 주차 로그인 · 1시간/2시간 등록이 정상 동작합니다',
     '<b>이어지는 기능</b> — v2.4.0(v24000) UI v3 플래그십(차분한 편집 지면 · 머리 슬림화 · 크롬 이모지 0 · 02 46px 합계 · 04 응대 멘트 400/15px/1.65/#333D4B · 00 메모장 머리글 gap 8px · KIT −2,000원 표기 일관), v2.2.117(v22117) 06 주차할인 한 줄 상태(입차 N분 경과 · 2시간 등록됨/미등록) · 원클릭 등록 · 로그인 → · 위젯 오안내 수정, v2.2.116(v22116) 02 머리 정리, v2.2.115(v22115) 총 무료 시간 요약, v2.2.114(v22114) 02 단가 변경 알약 배지(▲+3,000 · ▼-7,000 · 7일이 지나면 자동 소멸), v2.2.113(v22113) 홈 연말 문구(마지막 주 #D92D20 · 연말), v2.2.112(v22112) 퀵 뷰 원불 출력, v2.2.111(v22111) SM-G998N 배터리 82,000원, v2.2.110(v22110) 100원 절사는 그대로입니다',
-    '<b>웹 v2.6.5(v26500) · 런처 v142 · 서버 v18</b> — 단가표 129종(변동 90건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
+    '<b>웹 v2.6.6(v26600) · 런처 v142 · 서버 v18</b> — 단가표 129종(변동 90건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
   ];
 
   (function fillNew(){
@@ -39000,6 +39006,7 @@ var qrcode = function() {
   let tokens = [];
   let evaluated = false;
   let lastResult = null;
+  let doneExpr = '';   /* v2.6.6 — `=` 직후 위 식 줄에 남기는 완료 식 */
   let history = [];
 
   const elExpr = document.getElementById('expr');
@@ -39109,7 +39116,8 @@ var qrcode = function() {
       valueStr = evaluated && lastResult !== null ? fmtNum(lastResult) : '0';
       elValue.classList.remove('preview');
     } else {
-      elExpr.textContent = (simpleEntry || (tokens.length === 2 && last.type === 'pct')) ? '' : text;
+      elExpr.textContent = (evaluated && doneExpr) ? doneExpr :
+        ((simpleEntry || (tokens.length === 2 && last.type === 'pct')) ? '' : text);
       try {
         const balanced = openParens(tokens) === 0;
         const endsOk = last && (last.type === 'num' || last.type === 'rp' || last.type === 'pct');
@@ -39134,6 +39142,7 @@ var qrcode = function() {
     }
     elValue.textContent = valueStr;
     fitValue();
+    elExpr.scrollLeft = elExpr.scrollWidth;
     elValue.scrollLeft = elValue.scrollWidth;
   }
 
@@ -39162,6 +39171,7 @@ var qrcode = function() {
     return last && last.type === 'num' ? last : null;
   }
   function digit(d){
+    doneExpr = '';
     if(evaluated){ tokens = []; evaluated = false; }
     const last = tokens[tokens.length - 1];
     if(last && (last.type === 'rp' || last.type === 'pct')){
@@ -39180,6 +39190,7 @@ var qrcode = function() {
     } else tokens.push({type:'num', raw: d});
   }
   function dot(){
+    doneExpr = '';
     if(evaluated){ tokens = []; evaluated = false; }
     let n = curNum();
     if(!n){ tokens.push({type:'num', raw:'0.'}); return; }
@@ -39187,6 +39198,7 @@ var qrcode = function() {
   }
   function operator(op){
     evaluated = false;
+    doneExpr = '';
     const last = tokens[tokens.length - 1];
     if(!last){ if(op === '−') tokens.push({type:'num', raw:'-'}); return; }
     if(last.type === 'op'){ last.op = op; return; }
@@ -39199,10 +39211,12 @@ var qrcode = function() {
   }
   function percent(){
     evaluated = false;
+    doneExpr = '';
     const last = tokens[tokens.length - 1];
     if(last && (last.type === 'num' || last.type === 'rp')) tokens.push({type:'pct'});
   }
   function lparen(){
+    doneExpr = '';
     if(evaluated){ tokens = []; evaluated = false; }
     const last = tokens[tokens.length - 1];
     if(last && (last.type === 'num' || last.type === 'rp' || last.type === 'pct')) tokens.push({type:'op', op:'×'});
@@ -39210,24 +39224,28 @@ var qrcode = function() {
   }
   function rparen(){
     evaluated = false;
+    doneExpr = '';
     const last = tokens[tokens.length - 1];
     if(!last) return;
     if(openParens(tokens) <= 0) return;
     if(last.type === 'num' || last.type === 'rp' || last.type === 'pct') tokens.push({type:'rp'});
   }
   function paren(){
+    doneExpr = '';
     const last = tokens[tokens.length - 1];
     const canClose = openParens(tokens) > 0 && last && (last.type === 'num' || last.type === 'rp' || last.type === 'pct');
     if(canClose) rparen(); else lparen();
   }
   function pm(){
     evaluated = false;
+    doneExpr = '';
     const n = curNum();
     if(n) n.raw = n.raw.startsWith('-') ? n.raw.slice(1) : '-' + n.raw;
     else tokens.push({type:'num', raw:'-'});
   }
   function back(){
     evaluated = false;
+    doneExpr = '';
     const last = tokens[tokens.length - 1];
     if(!last) return;
     if(last.type === 'num'){
@@ -39235,10 +39253,11 @@ var qrcode = function() {
       if(last.raw === '' || last.raw === '-') tokens.pop();
     } else tokens.pop();
   }
-  function clearAll(){ tokens = []; evaluated = false; lastResult = null; }
+  function clearAll(){ tokens = []; evaluated = false; lastResult = null; doneExpr = ''; }
 
   function equals(){
     if(tokens.length === 0) return;
+    if(evaluated) return;   /* v2.6.6 — 연속 `=` 는 결과·완료 식을 그대로 둡니다 */
     const text = exprText(tokens);
     let v;
     try { v = evaluate(tokens); }
@@ -39254,12 +39273,13 @@ var qrcode = function() {
         return;
       } else { shakeError(); return; }
     }
+    const completed = exprText(tokens) + ' =';
     const snapshot = JSON.parse(JSON.stringify(tokens));
     history.unshift({expr: text, value: fmtNum(v), tokens: snapshot});
     history = history.slice(0,10);
     saveHistory(); renderHistory();
     tokens = [{type:'num', raw: rawNum(v)}];
-    evaluated = true; lastResult = v;
+    evaluated = true; lastResult = v; doneExpr = completed;
     render(); vibrate(14);
   }
   function shakeError(){
@@ -39287,7 +39307,7 @@ var qrcode = function() {
         const item = history[Number(btn.dataset.hidx)];
         if(!item) return;
         tokens = JSON.parse(JSON.stringify(item.tokens || [{type:'num', raw:'0'}]));
-        evaluated = false; lastResult = null;
+        evaluated = false; lastResult = null; doneExpr = '';
         render(); vibrate(8);
         toastEl.textContent = '기록을 불러왔어요';
         toastEl.classList.add('show');
@@ -43261,7 +43281,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v26500';
+  var PING_VER = 'v26600';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
