@@ -14,13 +14,19 @@
 #tabsNav.rf11 .tab, #tabsNav.rf11 .tab.t-long { min-width: 0 !important; }
 #tabsNav.rf11.folded { grid-template-columns: none !important; }
 @media (max-width: 479px) {
-  /* 360px 미니창 — 글자 길이 비례 배분: 01 계산기·타이머 ↔ 02 예상수리비 간격 넉넉히 */
+  /* 360px 미니창 — v2.6.5: 열 폭을 자리 순서 고정 비율(.79fr 1.26fr 1.18fr 1fr 1fr .82fr)로 두면
+     탭을 숨기거나 순서를 바꾼 기기에서 긴 이름(예: 계산기·타이머)이 좁은 칸에 들어가
+     옆 탭 이름과 겹쳤습니다(12-30 14:00 미니창 제보: 00 계산기·타이머 ↔ 01 예상수리비).
+     → 칸 폭을 지금 보이는 탭 글자에 맞춰(auto) 두고 남는 폭은 칸 사이로 나눠,
+       어떤 순서·숨김 상태에서도 탭 이름이 서로 겹치지 않게 합니다. (기본 순서 360 간격은 그대로) */
   #tabsNav.rf11 {
-    grid-template-columns: .79fr 1.26fr 1.18fr 1fr 1fr .82fr !important;
+    grid-template-columns: repeat(6, minmax(0, auto)) !important;
+    justify-content: space-between !important;
     column-gap: 3px !important;
   }
   #tabsNav.rf11 .tab, #tabsNav.rf11 .tab.t-long {
     font-size: 10.2px !important; letter-spacing: -.06em !important; padding: 0 1px !important;
+    overflow: hidden !important;
   }
   #tabsNav.rf11 .tab .tnum { font-size: 9px !important; letter-spacing: 0 !important; }
 }
