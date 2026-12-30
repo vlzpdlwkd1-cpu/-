@@ -1,8 +1,12 @@
-/* ══════════════ 10 송수신 · 송수화 판별기 (v2.6.2 · v26200) ══════════════
+/* ══════════════ 10 송수신 · 송수화 판별기 (v2.6.3 · v26300) ══════════════
+   · v2.6.3: 수치별 약전계 막대를 3구간(약함·보통·양호) 범위 + 행별 방향 화살표 + 현재 값 마커로 직관화
+     (RSRP/RSRQ/SINR/RSCP/ECIO 는 ← 약함 | 보통 | 양호 →, BLER 은 ← 양호 | 보통 | 약함 →)
+     · 도로명 띄어쓰기 자동 붙여쓰기 재검색 — 첫 검색 0건이면 "로/길 + 번길" 사이 공백을 붙여 1회 재검색
+       (예: 화정천동로 5안길 6 → 화정천동로5안길 6)
    · v2.6.2: 통신사·장소 칩 기본값 비움(누른 칩만 선택 · 다시 누르면 해제) · RPLMN 힌트 ·
      수치 라벨 한글 뜻 병기 · 기준 충족/밖 → 약전계 해당/양호 범위 · 판정별 동적 고객 안내 멘트
    · 1 수치 판별 : STEP 1 위치 검색 & 메모(Leaflet + Stadia Alidade Smooth → 실패 시 OSM 타일 폴백)
-       · 검색은 [검색] 버튼(또는 입력칸 Enter)을 누를 때만 OSM Nominatim 1회 호출(1초에 1번 제한)
+       · 검색은 [검색] 버튼(또는 입력칸 Enter)을 누를 때만 OSM Nominatim 호출(1초에 1번 제한 · 0건이면 붙여쓰기 1회 재검색)
        · [내 위치] 는 브라우저 위치 권한 · 거부/실패 시 안내 문구
        · 디버그 스크린 값(*#0011# (전화 앱) 또는 사내 진단툴 '송수화묵음 진단') → STEP 2 참고 판정(확답 금지)
        · [+ 이 위치·수치 기록] → localStorage 'st_rf_logs_v1' · 동일 PCI·Band 이전 기록 수 · 목록·삭제 · JSON 백업
@@ -69,18 +73,58 @@
   segs.forEach(function(b){ b.addEventListener('click', function(){ setSub(b.getAttribute('data-rfsub')); }); });
 
   /* ══════════ STEP 1 · 수치 입력 & STEP 2 · 참고 판정 ══════════ */
+  /* v2.6.3 — 3구간 기준 (LTE/5G · 3G). zones 는 막대 왼쪽→오른쪽 순서.
+     w = 구간 폭(%), lo~hi = 그 구간 안에서 현재 값 마커 위치를 잡는 값 범위(끝단은 잘라 표시).
+     · RSRP ≤ -100 약함 · -99~-85 보통 · ≥ -84 양호
+     · RSRQ ≤ -19 약함 · -18~-13 보통 · ≥ -12 양호
+     · SINR ≤ 0 약함 · 1~12 보통 · ≥ 13 양호
+     · BLER ≤ 10% 양호 · 11~49% 보통 · ≥ 50% 약함 (반대 방향!)
+     · 3G RSCP ≤ -100 약함 · -99~-85 보통 · ≥ -84 양호
+     · 3G ECIO ≤ -15 약함 · -14~-10 보통 · ≥ -9 양호 */
   var METRICS = {
     lte: [
-      { k: 'rsrp', label: 'RSRP', ko: '신호 세기', unit: 'dBm', std: '약전계 ≤ -100 dBm', thr: -100, min: -140, max: -40, hit: function(v){ return v <= -100; } },
-      { k: 'rsrq', label: 'RSRQ', ko: '신호 품질', unit: 'dB', std: '약전계 ≤ -19 dB', thr: -19, min: -20, max: 0, hit: function(v){ return v <= -19; } },
-      { k: 'sinr', label: 'SINR', ko: '잡음 대비 선명도', unit: 'dB', std: '약전계 ≤ 0 dB', thr: 0, min: -20, max: 30, hit: function(v){ return v <= 0; } },
-      { k: 'bler', label: 'BLER', ko: '전송 오류율', unit: '%', std: '약전계 ≥ 50 %', thr: 50, min: 0, max: 100, hit: function(v){ return v >= 50; } }
+      { k: 'rsrp', label: 'RSRP', ko: '신호 세기', unit: 'dBm', weakMax: -100, goodMin: -84,
+        zones: [ { key: 'weak', name: '약함', rng: '\u2264 -100', w: 34, lo: -130, hi: -100 },
+                 { key: 'mid',  name: '보통', rng: '-99~-85', w: 26, lo: -100, hi: -84 },
+                 { key: 'good', name: '양호', rng: '\u2265 -84',  w: 40, lo: -84, hi: -50 } ] },
+      { k: 'rsrq', label: 'RSRQ', ko: '신호 품질', unit: 'dB', weakMax: -19, goodMin: -12,
+        zones: [ { key: 'weak', name: '약함', rng: '\u2264 -19', w: 32, lo: -25, hi: -19 },
+                 { key: 'mid',  name: '보통', rng: '-18~-13', w: 30, lo: -19, hi: -12 },
+                 { key: 'good', name: '양호', rng: '\u2265 -12',  w: 38, lo: -12, hi: 0 } ] },
+      { k: 'sinr', label: 'SINR', ko: '잡음 대비 선명도', unit: 'dB', weakMax: 0, goodMin: 13,
+        zones: [ { key: 'weak', name: '약함', rng: '\u2264 0',   w: 31, lo: -15, hi: 0 },
+                 { key: 'mid',  name: '보통', rng: '1~12',    w: 31, lo: 0, hi: 13 },
+                 { key: 'good', name: '양호', rng: '\u2265 13',   w: 38, lo: 13, hi: 30 } ] },
+      { k: 'bler', label: 'BLER', ko: '전송 오류율', unit: '%', rev: true, goodMax: 10, weakMin: 50,
+        zones: [ { key: 'good', name: '양호', rng: '\u2264 10%',  w: 28, lo: 0, hi: 10 },
+                 { key: 'mid',  name: '보통', rng: '11~49%', w: 34, lo: 10, hi: 50 },
+                 { key: 'weak', name: '약함', rng: '\u2265 50%',  w: 38, lo: 50, hi: 100 } ] }
     ],
     '3g': [
-      { k: 'rscp', label: 'RSCP', ko: '신호 세기', unit: 'dBm', std: '약전계 < -100 dBm', thr: -100, min: -120, max: -40, hit: function(v){ return v < -100; } },
-      { k: 'ecio', label: 'ECIO', ko: '신호 품질', unit: 'dB', std: '약전계 < -15 dB', thr: -15, min: -30, max: 0, hit: function(v){ return v < -15; } }
+      { k: 'rscp', label: 'RSCP', ko: '신호 세기', unit: 'dBm', weakMax: -100, goodMin: -84,
+        zones: [ { key: 'weak', name: '약함', rng: '\u2264 -100', w: 34, lo: -125, hi: -100 },
+                 { key: 'mid',  name: '보통', rng: '-99~-85', w: 26, lo: -100, hi: -84 },
+                 { key: 'good', name: '양호', rng: '\u2265 -84',  w: 40, lo: -84, hi: -50 } ] },
+      { k: 'ecio', label: 'ECIO', ko: '신호 품질', unit: 'dB', weakMax: -15, goodMin: -9,
+        zones: [ { key: 'weak', name: '약함', rng: '\u2264 -15', w: 32, lo: -25, hi: -15 },
+                 { key: 'mid',  name: '보통', rng: '-14~-10', w: 30, lo: -15, hi: -9 },
+                 { key: 'good', name: '양호', rng: '\u2265 -9',  w: 38, lo: -9, hi: 0 } ] }
     ]
   };
+  /* 값 → 구간 키 ('weak' | 'mid' | 'good') · 입력 전은 '' */
+  function zoneKey(f, v){
+    if(v === null || v === undefined) return '';
+    if(f.rev){
+      if(v <= f.goodMax) return 'good';
+      if(v >= f.weakMin) return 'weak';
+      return 'mid';
+    }
+    if(v <= f.weakMax) return 'weak';
+    if(v >= f.goodMin) return 'good';
+    return 'mid';
+  }
+  function isWeak(f, v){ return zoneKey(f, v) === 'weak'; }
+  var ZONE_LABEL = { weak: '약전계 해당', mid: '보통 범위', good: '양호 범위' };
   function metricName(f){ return f.label + '(' + f.ko + ')'; }
   /* v2.6.2 — 통신사·장소 기본값 비움(사용자가 누른 것만 선택) */
   var state = { mode: 'lte', carrier: '', place: '', geo: null, lastRecId: '' };
@@ -117,74 +161,127 @@
       f = list[i]; v = vals[f.k];
       if(v === null || v === undefined) continue;
       filled++;
-      if(f.hit(v)) hits++;
+      if(isWeak(f, v)) hits++;
     }
     var key = filled === 0 ? 'idle' : (hits === 0 ? 'ok' : (hits <= 2 ? 'warn' : 'susp'));
     return { key: key, hits: hits, filled: filled, total: list.length };
   }
 
   var MENT_IDLE = { l: '수치를 입력하면 고객 안내용 멘트가 여기에 표시됩니다.', s: '수치를 입력하면 멘트가 표시됩니다' };
-  /* v2.6.2 — 판정 결과와 실제로 약전계에 걸린 항목명에 따라 달라지는 현장용 고객 안내 멘트 */
-  function namesOf(list, hitWant, vals){
+  /* v2.6.3 — 판정 결과와 실제 구간(약전계·보통·양호) 항목명에 따라 달라지는 현장용 고객 안내 멘트 */
+  function namesOf(list, wantKey, vals){
     var out = [], i, f, v;
     for(i = 0; i < list.length; i++){
       f = list[i]; v = vals[f.k];
       if(v === null || v === undefined) continue;
-      if(!!f.hit(v) === hitWant) out.push(metricName(f));
+      if(zoneKey(f, v) === wantKey) out.push(metricName(f));
     }
     return out;
   }
   function buildMent(V, vals){
     if(V.key === 'idle') return MENT_IDLE;
     var list = METRICS[state.mode];
-    var hits = namesOf(list, true, vals), goods = namesOf(list, false, vals);
-    var hitTxt = hits.join(' · '), goodTxt = goods.join(' · ');
+    var weak = namesOf(list, 'weak', vals), mid = namesOf(list, 'mid', vals), good = namesOf(list, 'good', vals);
+    var hitTxt = weak.join(' · ');
     var tail = ' 같은 자리·시간대에 따라 다를 수 있으니 한 번 더 확인해 보시고, 창가나 야외에서 통화 품질을 비교해 보세요. Wi-Fi·네트워크도 함께 확인하시고, 특정 장소에서만 반복되면 통신사 고객센터에 실내 중계기·기지국 점검을 문의해 보시길 권해드려요. 단말기 이상 확정은 아니니 비교 측정 후 판단해 주세요.';
     if(V.key === 'ok'){
+      if(mid.length){
+        var allTxt = good.concat(mid).join(' · ');
+        var lParts = [];
+        if(good.length) lParts.push(good.join(' · ') + ' 항목은 양호 범위');
+        lParts.push(mid.join(' · ') + ' 항목은 보통 범위');
+        var sParts = [];
+        if(good.length) sParts.push(good.join('·') + ' 양호 범위');
+        sParts.push(mid.join('·') + ' 보통 범위');
+        return {
+          l: '입력하신 ' + allTxt + ' 항목 중 ' + lParts.join(', ') + '로 보여요. 약전계에 해당하는 항목은 없어요. 1회 측정 수치로 단정하긴 어렵지만 현재 위치는 신호 상태가 나쁘지 않은 편이에요. 통화 품질 문제가 이어진다면' + tail,
+          s: sParts.join(' · ') + ' (약전계 해당 없음). 1회로 단정 말고 한 번 더 확인 · 창가·야외 비교 · Wi-Fi 점검 후, 특정 장소만 반복되면 통신사에 실내 중계기·기지국 점검 문의.'
+        };
+      }
       return {
-        l: '입력하신 ' + goodTxt + ' 항목 모두 양호 범위로 보여요. 1회 측정 수치로 단정하긴 어렵지만 현재 위치는 신호 상태가 양호한 편이에요. 통화 품질 문제가 이어진다면' + tail,
+        l: '입력하신 ' + good.join(' · ') + ' 항목 모두 양호 범위로 보여요. 1회 측정 수치로 단정하긴 어렵지만 현재 위치는 신호 상태가 양호한 편이에요. 통화 품질 문제가 이어진다면' + tail,
         s: '입력한 수치 모두 양호 범위예요. 1회 수치로 단정은 어렵고, 통화 문제가 이어지면 한 번 더 확인하고 창가·야외 비교, Wi-Fi·설정 확인을 권해요.'
       };
     }
-    var head = '입력하신 수치 중 ' + hitTxt + ' 항목이 약전계에 해당' + (goodTxt ? '하고, ' + goodTxt + ' 항목은 양호 범위' : '') + '로 보여요.'
+    var rest = [];
+    if(mid.length) rest.push(mid.join(' · ') + ' 항목은 보통 범위');
+    if(good.length) rest.push(good.join(' · ') + ' 항목은 양호 범위');
+    var head = '입력하신 수치 중 ' + hitTxt + ' 항목이 약전계에 해당' + (rest.length ? '하고, ' + rest.join(', ') : '') + '로 보여요.'
       + (V.key === 'susp' ? ' 여러 항목이 함께 약하게 측정돼 신호 환경이 약한 편으로 보여요.' : '');
+    var sBits = [hitTxt + ' 약전계 해당'];
+    if(mid.length) sBits.push(mid.join('·') + ' 보통 범위');
+    if(good.length) sBits.push(good.join('·') + ' 양호 범위');
     return {
       l: head + ' 1회 측정 수치로 단정하긴 어렵지만' + tail,
-      s: hitTxt + ' 약전계 해당' + (goodTxt ? ' · ' + goodTxt + ' 양호 범위' : '') + '. 1회로 단정 말고 한 번 더 확인 · 창가·야외 비교 · Wi-Fi 점검 후, 특정 장소만 반복되면 통신사에 실내 중계기·기지국 점검 문의.'
+      s: sBits.join(' · ') + '. 1회로 단정 말고 한 번 더 확인 · 창가·야외 비교 · Wi-Fi 점검 후, 특정 장소만 반복되면 통신사에 실내 중계기·기지국 점검 문의.'
     };
   }
   var cur = { key: 'idle', hits: 0, filled: 0, mentL: MENT_IDLE.l, mentS: MENT_IDLE.s };
 
+  /* v2.6.3 — 3구간 막대 좌표: 구간 폭 합(100%) 안에서 현재 값의 위치(%) */
+  function zonePos(f, v){
+    var z = f.zones, key = zoneKey(f, v), acc = 0, i, zc = null;
+    for(i = 0; i < z.length; i++){
+      if(z[i].key === key){ zc = z[i]; break; }
+      acc += z[i].w;
+    }
+    if(!zc) return 0;
+    var p = clamp((v - zc.lo) / (zc.hi - zc.lo), 0, 1);
+    return acc + zc.w * p;
+  }
+  function dirHtml(f){
+    var out = '<span class="rf-dir" aria-hidden="true"><i>\u2190</i> ';
+    for(var i = 0; i < f.zones.length; i++){
+      if(i) out += ' <em>|</em> ';
+      out += '<span class="dz ' + f.zones[i].key + '">' + f.zones[i].name + '</span>';
+    }
+    return out + ' <i>\u2192</i></span>';
+  }
+  function zoneAria(f){
+    var parts = [];
+    for(var i = 0; i < f.zones.length; i++) parts.push(f.zones[i].name + ' ' + f.zones[i].rng);
+    return f.label + '(' + f.ko + ') 구간: ' + parts.join(' · ');
+  }
+
   function renderBars(vals, V){
-    var list = METRICS[state.mode], html = '', i;
+    var list = METRICS[state.mode], html = '', i, j, k;
     for(i = 0; i < list.length; i++){
       var f = list[i], v = vals[f.k], has = (v !== null && v !== undefined);
-      var hit = has && f.hit(v);
-      var pos = has ? clamp((v - f.min) / (f.max - f.min) * 100, 0, 100) : 0;
-      var mk = clamp((f.thr - f.min) / (f.max - f.min) * 100, 0, 100);
+      var key = has ? zoneKey(f, v) : '';
+      var pos = has ? zonePos(f, v) : 0;
       var vtxt = has ? (fmtNum(v) + (f.unit ? ' ' + f.unit : '')) : '—';
-      var st = has ? (hit ? '약전계 해당' : '양호 범위') : '입력 전';
-      var stCls = has ? (hit ? '' : ' miss') : ' none';
+      var zs = '';
+      for(j = 0; j < f.zones.length; j++){
+        var z = f.zones[j];
+        zs += '<span class="rz ' + z.key + (has && key === z.key ? ' on' : '') + '" style="width:' + z.w + '%">'
+            + '<b>' + z.name + '</b> <em>' + z.rng + '</em></span>';
+      }
+      var aria = zoneAria(f) + ' · ' + (has ? ('현재 값 ' + fmtNum(v) + (f.unit ? ' ' + f.unit : '') + ' (' + ZONE_LABEL[key] + ')') : '입력 전');
       html += '<div class="rf-brow">'
-        + '<div class="rf-bl"><b>' + f.label + ' <em class="rf-pl">(' + f.ko + ')</em></b><span>' + f.std + '</span></div>'
-        + '<div class="rf-track"><div class="fill' + (hit ? '' : ' miss') + '" style="width:' + (has ? pos.toFixed(1) : 0) + '%"></div><i style="left:' + mk.toFixed(1) + '%"></i></div>'
-        + '<div class="rf-br"><span class="v num">' + vtxt + '</span><span class="st' + stCls + '">' + st + '</span></div>'
+        + '<div class="rf-bl"><b>' + f.label + ' <em class="rf-pl">(' + f.ko + ')</em></b>' + dirHtml(f) + '</div>'
+        + '<div class="rf-zbar' + (has ? '' : ' off') + '" role="img" aria-label="' + aria + '" title="' + aria + '"><div class="rf-zs">' + zs + '</div>'
+        + (has ? '<i class="rf-zmk ' + key + '" style="left:' + pos.toFixed(1) + '%"></i>' : '') + '</div>'
+        + '<div class="rf-br"><span class="v num">' + vtxt + '</span><span class="st ' + (has ? key : 'none') + '">' + (has ? ZONE_LABEL[key] : '입력 전') + '</span></div>'
         + '</div>';
     }
     barsEl.innerHTML = html;
 
-    /* 미니창 타일 (LTE 4칸 / 3G 2칸) */
+    /* 미니창 타일 (LTE 4칸 / 3G 2칸) — 3구간 미니 막대 + 현재 값 점 */
     var th = '';
     tilesEl.className = 'rf-tiles' + (state.mode === '3g' ? ' two' : '');
     for(i = 0; i < list.length; i++){
       var g = list[i], gv = vals[g.k], gh = (gv !== null && gv !== undefined);
-      var ghit = gh && g.hit(gv);
-      var gpos = gh ? clamp((gv - g.min) / (g.max - g.min) * 100, 0, 100) : 0;
-      th += '<div class="rf-tile' + (ghit ? '' : ' miss') + '">'
+      var gkey = gh ? zoneKey(g, gv) : 'none';
+      var gpos = gh ? clamp(zonePos(g, gv), 6, 94) : 0;
+      var mzs = '';
+      for(k = 0; k < g.zones.length; k++){
+        mzs += '<i class="mz ' + g.zones[k].key + (gh && gkey === g.zones[k].key ? ' on' : '') + '" style="width:' + g.zones[k].w + '%"></i>';
+      }
+      th += '<div class="rf-tile ' + gkey + '">'
         + '<span class="tl">' + g.label + '<em>' + g.ko + '</em></span>'
         + '<span class="tv">' + (gh ? fmtNum(gv) : '—') + (g.unit ? '<em>' + g.unit + '</em>' : '') + '</span>'
-        + '<span class="ts">' + (gh ? (ghit ? '약전계 해당' : '양호 범위') : '입력 전') + '</span>'
-        + '<div class="mini-track"><b style="width:' + (gh ? gpos.toFixed(1) : 0) + '%"></b></div>'
+        + '<span class="ts">' + (gh ? ZONE_LABEL[gkey] : '입력 전') + '</span>'
+        + '<div class="mini-track">' + mzs + (gh ? '<b class="rf-tmk ' + gkey + '" style="left:' + gpos.toFixed(1) + '%"></b>' : '') + '</div>'
         + '</div>';
     }
     tilesEl.innerHTML = th;
@@ -468,11 +565,20 @@
     if(map){ try{ map.invalidateSize(); }catch(e){} }
   });
 
-  /* ── 주소 검색 (OSM Nominatim · 버튼/Enter 를 눌렀을 때만 1회) ── */
-  var lastSearchAt = 0, searching = false;
+  /* ── 주소 검색 (OSM Nominatim · 버튼/Enter 를 눌렀을 때만 호출) ──
+     v2.6.3 — 한국 도로명 주소는 "로/길" 과 "5안길·5번길" 사이에 띄어쓰기가 들어가면 Nominatim 이 0건을 주는 경우가 많다.
+     (화정천동로 5안길 6 → 0건 · 화정천동로5안길 6 → 1건)
+     첫 검색이 0건이면 그 자리에만 공백을 붙인 검색어로 1회 자동 재검색한다(초당 1회 예절 준수). */
+  var lastSearchAt = 0, searching = false, Q_GAP = 1200;
   function setBusy(b){
     searching = b;
     if(goBtn){ goBtn.disabled = b; goBtn.textContent = b ? '찾는 중' : '검색'; }
+  }
+  function tidyQuery(q){ return String(q || '').replace(/\s+/g, ' ').trim(); }
+  function gluedQuery(q){
+    var t = tidyQuery(q);
+    var n = t.replace(/(로|길)\s+(\d+(?:안|번|가|나|다)?길)/g, '$1$2');
+    return n !== t ? n : '';
   }
   function nomiFetch(url){
     var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
@@ -487,24 +593,46 @@
       return r.json();
     }, function(e){ if(to) clearTimeout(to); throw e; });
   }
+  function searchUrl(q){
+    return NOMI + 'search?format=jsonv2&limit=1&addressdetails=1&accept-language=ko&q=' + encodeURIComponent(q);
+  }
   function doSearch(){
     if(searching) return;
-    var q = String(qInput.value || '').trim();
+    var q = tidyQuery(qInput.value || '');
     if(!q){ setMsg('주소나 동 이름을 입력해 주세요 — 예: 초지동 00아파트'); try{ qInput.focus(); }catch(e){} return; }
     var now = Date.now();
-    if(now - lastSearchAt < 1200){ setMsg('검색은 1초에 한 번만 — 잠시 후 다시 눌러 주세요'); return; }
+    if(now - lastSearchAt < Q_GAP){ setMsg('검색은 1초에 한 번만 — 잠시 후 다시 눌러 주세요'); return; }
     lastSearchAt = now;
     setBusy(true);
     setMsg('주소를 찾는 중…', true);
-    var url = NOMI + 'search?format=jsonv2&limit=1&addressdetails=1&accept-language=ko&q=' + encodeURIComponent(q);
-    nomiFetch(url).then(function(list){
-      if(!Array.isArray(list) || !list.length){
-        setMsg('검색 결과가 없어요 — "도로명 + 번지" 또는 "동 이름"으로 다시 검색해 보세요');
-        return;
-      }
-      applyGeo(makeGeo(list[0]));
-      setMsg('주소를 찾았습니다 · 지도 핀과 좌표는 참고용입니다', true);
-    }).catch(function(e){
+    var EMPTY_MSG = '검색 결과가 없어요 — "도로명 + 번지" 또는 "동 이름"으로 다시 검색해 보세요';
+
+    function attempt(query, isRetry){
+      return nomiFetch(searchUrl(query)).then(function(list){
+        if(Array.isArray(list) && list.length){
+          applyGeo(makeGeo(list[0]));
+          if(isRetry){
+            try{ qInput.value = query; }catch(e){}
+            setMsg('도로명 띄어쓰기를 붙여 다시 찾았습니다 · 주소를 찾았습니다(지도 핀과 좌표는 참고용입니다)', true);
+          } else {
+            setMsg('주소를 찾았습니다 · 지도 핀과 좌표는 참고용입니다', true);
+          }
+          return;
+        }
+        if(isRetry){ setMsg(EMPTY_MSG); return; }
+        var g = gluedQuery(query);
+        if(!g){ setMsg(EMPTY_MSG); return; }
+        /* Nominatim 예절(초당 1회) — 앞 요청에서 1.2초를 채운 뒤 붙여쓰기 검색어로 1회 재검색 */
+        var wait = Math.max(0, Q_GAP - (Date.now() - lastSearchAt));
+        setMsg('띄어쓰기 차이로 결과가 없어 붙여쓰기로 다시 찾는 중…', true);
+        return new Promise(function(res){ setTimeout(res, wait); }).then(function(){
+          lastSearchAt = Date.now();
+          return attempt(g, true);
+        });
+      });
+    }
+
+    attempt(q, false).catch(function(e){
       if(e && e.name === 'AbortError'){ setMsg('검색 시간이 길어졌어요 — 다시 한 번 눌러 주세요'); return; }
       if(e && e.status === 429){ setMsg('검색 요청이 잦았어요 — 잠시(1초) 후 다시 검색해 주세요'); return; }
       if(e && e.status){ setMsg('검색 서버가 응답하지 않아요 — 잠시 후 다시 시도해 주세요'); return; }
@@ -734,7 +862,7 @@
   /* JSON 내보내기 (주간 취합용) */
   if($('rfLogsExp')) $('rfLogsExp').addEventListener('click', function(){
     if(!logs.length){ logsMsg('내보낼 기록이 없습니다 — 먼저 [+ 이 위치·수치 기록]을 눌러 주세요', true); return; }
-    var data = { app: 'ddokddok-sucheop-rf', ver: 'v26200', exportedAt: new Date().toISOString(), logs: logs };
+    var data = { app: 'ddokddok-sucheop-rf', ver: 'v26300', exportedAt: new Date().toISOString(), logs: logs };
     var blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
     var d = new Date();
