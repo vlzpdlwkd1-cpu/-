@@ -8842,6 +8842,31 @@ body.hud-on.hud-panel #upBar{border-radius:0}
   #isub-usb .usb-hero .usb-uh-r{margin-left:0}
   #isub-usb .usb-helpdesk .usb-hd-r{margin-left:0;text-align:left}
 }
+
+/* ══════════ 시안 · 슬림바 예상수리비 패널 `모델 핵심 스펙 1줄 띠` (.hd-spec) ══════════
+   · 모델명(.hd-head) 바로 아래 · '부품별 수리비' 위에 한 줄로 붙는 연한 틴트 띠.
+   · 포인트 1색: 방수 등급만 #0381FE(다크 #4C9AFF) — 나머지는 담백한 회색 계열.
+   · 점(🔴🟡🟢) · 네모 테두리 없음 · 표에 없는 기종은 hud.js 가 띠 자체를 그리지 않음. */
+.huddrop .hd-spec{
+  flex:none;display:flex;align-items:center;flex-wrap:nowrap;min-width:0;
+  height:26px;padding:0 8px;border-radius:8px;
+  background:rgba(3,129,254,.06);
+  font-size:10.8px;font-weight:700;letter-spacing:-.03em;line-height:1;color:#4E5968;
+  white-space:nowrap;overflow:hidden}
+.huddrop .hd-spec .sp-d{flex:none;margin:0 6px;color:#C3CFDF;font-weight:600}
+.huddrop .hd-spec .sp-y{color:#333D4B;font-weight:800}
+.huddrop .hd-spec .sp-n{color:#8B95A1;font-weight:700}
+.huddrop .hd-spec .sp-ip{color:#0381FE;font-weight:800}
+.huddrop .hd-spec .sp-w,.huddrop .hd-spec .sp-f{color:#333D4B;font-weight:800}
+.huddrop .hd-spec .sp-k{font-style:normal;color:#6B7684;font-weight:600}
+.huddrop .hd-spec .sp-it b{font-weight:inherit}
+html[data-theme="dark"] .huddrop .hd-spec{background:rgba(76,154,255,.12);color:#9BA6B2}
+html[data-theme="dark"] .huddrop .hd-spec .sp-d{color:#3C4D66}
+html[data-theme="dark"] .huddrop .hd-spec .sp-y{color:#C9D4DF}
+html[data-theme="dark"] .huddrop .hd-spec .sp-n{color:#8794A3}
+html[data-theme="dark"] .huddrop .hd-spec .sp-ip{color:#4C9AFF}
+html[data-theme="dark"] .huddrop .hd-spec .sp-w,html[data-theme="dark"] .huddrop .hd-spec .sp-f{color:#C9D4DF}
+html[data-theme="dark"] .huddrop .hd-spec .sp-k{color:#8794A3}
 </style>
 <!-- v164 — 상단 머리만 v2(슬림 유틸바 · 홈 캡슐 · 탭 칩) · 본문은 app.css v1.6.2 그대로 -->
 <style>
@@ -17584,19 +17609,14 @@ html[data-theme="dark"] .mc-in .go { height: 30px !important; padding: 0 12px !i
 <!-- v2.6.0 — 10 송수신 · 송수화 판별기 (탭 rf) 전용 스타일 -->
 <style>
 /* ══════════════════════════════════════════════════════════════════
-   똑똑수첩 v2.6.3 (v26300) — 10 송수신 · 송수화 판별기 (메인 탭 rf)
-   · v2.6.3: 수치별 약전계 막대를 3구간(약함·보통·양호) 범위 트랙 + 행별 방향 화살표 + 현재 값 마커로
-     직관화(라이트 #FEE2E2/뉴트럴 그레이/연한 블루 · 다크 저채도) · 배지 3단계(약전계 해당/보통 범위/양호 범위/입력 전).
-   · v2.6.2: 수치 라벨에 쉬운 한글 뜻 괄호 병기(RSRP (신호 세기) 등) · 막대 라벨 칸/판정 칸 폭 확대 ·
-     RPLMN 코드 힌트 줄 · 360 미니창 타일 라벨 두 줄(약어 + 뜻).
-   · v2.6.1: v2.css 전역 리셋(body * · button font-weight !important)에 밀려 투명하게 풀리던
-     버튼·칩·세그먼트 배경/테두리/글자를 복구 — #page-rf button 기본 리셋을 :where() 로 낮추고
-     rf.css 의 font-weight 에 !important. 하단 제작 표기 삭제(우측 참고용 문구만).
+   똑똑수첩 v2.6.4 시안 (현장용 초간결 개편 + 키스트링) — 10 송수신 · 송수화 판별기 (메인 탭 rf)
+   · 현장용 개편: STEP 1 위치 검색 & 메모(검색창 · 지도 · 내 위치 · 기록 · JSON 백업)와
+     Leaflet/Nominatim/OSM 관련 규칙을 전부 삭제 → 외부 요청 0건 · 100% 로컬.
+   · 1 수치 판별: 세로 스택 — 전폭 수치 입력 카드 → 전폭 참고 판정 카드. 1280×900 한 화면.
+   · 4 키스트링: 공개 갤럭시 현장 점검 코드 7종 카드(분류 칩 · 검색 · 1탭 복사).
+       공개 진단용 코드만 수록 · 공장초기화 등 데이터 삭제 위험 코드 0건.
+   · Pretendard 전역 · 포인트 1색(#0381FE / 다크 #4C9AFF) · 신호등 원색 점 0건
    · css/v2.css 뒤에 불러옵니다. 모든 규칙은 #tabsNav / #page-rf 안으로만 스코프.
-   · 승인 시안(tmp/rf-main-mock · tmp/rf-diag-mock) 재사용:
-     1) 상단 내비 6열 × 2줄  2) STEP1 위치 검색 & 메모 + 지도(Leaflet)  3) 디버그 수치 판정
-     4) 증상 가이드 8카드 + 비교  5) 5G 공동망 · VoNR · 3사 주파수 21행 · 주의사항 4계명
-   · Pretendard 전역 · 포인트 1색(#0381FE / 다크 #4C9AFF) · 참고용 톤 · 서버 저장 0(기기 localStorage)
    ══════════════════════════════════════════════════════════════════ */
 
 /* ── 0. 상단 내비 6열 × 2줄 (홈 + 00~10 = 11개) ─────────────────── */
@@ -17653,7 +17673,7 @@ html[data-theme="dark"] {
 
 /* ── 2. 페이지 틀 ───────────────────────────────────────────────── */
 #page-rf {
-  padding: 8px 16px 10px !important;
+  padding: 8px 16px 4px !important;
   overflow-y: auto !important; overflow-x: hidden !important;
   display: none; flex-direction: column;
   color: var(--rf-ink);
@@ -17697,274 +17717,93 @@ html[data-theme="dark"] .rf-seg.on { color: #E6EDF3; }
 
 .rf-eyebrow { font-size: 10.5px; font-weight: 700 !important; color: var(--rf-accent-ink); letter-spacing: .04em; line-height: 1.3; }
 
-/* ── 3. STEP 1 · 위치 검색 & 메모 ───────────────────────────────── */
-.rf-loc {
-  flex: none; margin-top: 8px; min-width: 0;
-  background: var(--rf-card); border: 1px solid var(--rf-card-line);
-  border-radius: 16px; box-shadow: var(--rf-card-sh);
-  padding: 9px 16px 9px;
-  display: flex; flex-direction: column; gap: 4px;
-}
-.rf-lochead { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.rf-lochead .rf-eyebrow { font-size: 10.5px; white-space: nowrap; }
-.rf-locmeta { margin-left: auto; font-size: 10.4px; font-weight: 600 !important; color: var(--rf-faint); letter-spacing: -.01em; white-space: nowrap; }
-.rf-locmeta b { color: var(--rf-accent-ink); font-weight: 700 !important; }
-.rf-logsbtn {
-  flex: none; height: 24px; padding: 0 9px; border-radius: 8px;
-  background: var(--rf-track); color: var(--rf-ink2);
-  font-size: 10.8px; font-weight: 700 !important; letter-spacing: -.02em; white-space: nowrap;
-  display: inline-flex; align-items: center; gap: 3px;
-}
-.rf-logsbtn b { color: var(--rf-accent-ink); font-weight: 800 !important; font-variant-numeric: tabular-nums; }
-.rf-logsbtn .car { font-size: 8.5px; color: var(--rf-faint); transition: transform .15s; }
-.rf-logsbtn[aria-expanded="true"] { background: var(--rf-accent-soft); color: var(--rf-accent-ink); }
-.rf-logsbtn[aria-expanded="true"] .car { transform: rotate(180deg); }
+/* ── 4. 1 수치 판별 — 현장용 스택 (수치 입력 → 참고 판정) ───────────── */
+.rf-stack { flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px; margin-top: 8px; min-height: 0; }
 
-.rf-locbody { display: flex; align-items: stretch; gap: 12px; min-width: 0; }
-.rf-qside { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; justify-content: center; }
-.rf-subrow2 { display: flex; align-items: center; gap: 6px; min-width: 0; }
-
-.rf-search { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.rf-inputwrap {
-  flex: 1 1 0; min-width: 0; height: 34px; display: flex; align-items: center; gap: 7px;
-  padding: 0 11px; border-radius: 10px; background: var(--rf-track);
-  border: 1px solid var(--rf-input-line);
-}
-.rf-inputwrap:focus-within { border-color: var(--rf-accent); box-shadow: 0 0 0 2px var(--rf-accent-soft); }
-.rf-inputwrap svg { width: 15px; height: 15px; color: var(--rf-mut); fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
-.rf-q {
-  flex: 1 1 0; min-width: 0; width: 100%; border: 0; outline: 0; padding: 0;
-  background: transparent; font-size: 13.4px; font-weight: 700 !important;
-  color: var(--rf-ink); letter-spacing: -.02em; text-overflow: ellipsis;
-}
-.rf-q::placeholder { color: var(--rf-faint); font-weight: 600 !important; }
-.rf-go {
-  flex: none; height: 34px; padding: 0 15px; border-radius: 10px;
-  background: var(--rf-solid); color: var(--rf-solid-tx); font-size: 12.2px; font-weight: 800 !important; letter-spacing: -.01em; white-space: nowrap;
-}
-.rf-go:disabled { opacity: .6; }
-.rf-here {
-  flex: none; height: 34px; padding: 0 11px; border-radius: 10px;
-  background: var(--rf-track); color: var(--rf-ink2);
-  font-size: 11.8px; font-weight: 700 !important; letter-spacing: -.01em; white-space: nowrap;
-  display: inline-flex; align-items: center; gap: 4px;
-}
-.rf-here svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
-.rf-here:disabled { opacity: .6; }
-
-/* 검색 안내 / 오류 한 줄 */
-.rf-msg {
-  display: block; padding: 4px 9px; border-radius: 8px;
-  background: var(--rf-warn-bg); color: var(--rf-warn);
-  font-size: 10.8px; font-weight: 600 !important; line-height: 1.45; letter-spacing: -.015em;
-}
-.rf-msg.ok { background: var(--rf-ok-bg); color: var(--rf-ok); }
-
-/* 검색 결과 미니 카드 (지도 핀 + 주소 + 메모) */
-.rf-result {
-  flex: none; width: 392px; min-width: 0;
-  display: flex; align-items: center; gap: 11px;
-  padding: 6px; border-radius: 12px; background: var(--rf-row);
-}
-.rf-map {
-  position: relative; flex: none; width: 140px; height: 82px;
-  border-radius: 9px; overflow: hidden; background: var(--rf-mapbg); isolation: isolate;
-}
-.rf-mapel { position: absolute; inset: 0; }
-.rf-mapph {
-  position: absolute; inset: 0; z-index: 1;
-  display: flex; align-items: center; justify-content: center; text-align: center;
-  padding: 0 6px; font-size: 9.4px; font-weight: 600 !important; line-height: 1.35; letter-spacing: -.02em;
-  color: var(--rf-faint);
-  background: repeating-linear-gradient(45deg, transparent 0 7px, rgba(120, 134, 152, .10) 7px 8px);
-}
-.rf-map.hasmap .rf-mapph { display: none; }
-.rf-map .leaflet-container { background: var(--rf-mapbg); font-family: inherit; }
-.rf-map .leaflet-pane, .rf-map .leaflet-map-pane { z-index: 2; }
-.rf-maptag {
-  position: absolute; left: 5px; bottom: 5px; z-index: 600;
-  height: 17px; padding: 0 6px; border-radius: 6px;
-  background: rgba(255, 255, 255, .93); color: #3B4654;
-  font-size: 8.6px; font-weight: 700 !important; letter-spacing: -.02em; white-space: nowrap;
-  display: inline-flex; align-items: center;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, .14);
-}
-html[data-theme="dark"] .rf-maptag { background: rgba(16, 21, 28, .9); color: #C9D4DF; }
-.rf-mapattr {
-  position: absolute; right: 4px; top: 3px; z-index: 600;
-  font-size: 7px; font-weight: 600 !important; color: #5B6675; letter-spacing: -.01em; white-space: nowrap;
-  background: rgba(255, 255, 255, .78); border-radius: 5px; padding: 1px 4px;
-}
-html[data-theme="dark"] .rf-mapattr { background: rgba(16, 21, 28, .82); color: #A9B4C2; }
-.rf-mapattr .mini { display: none; }
-
-.rf-raddr { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; justify-content: center; }
-.rf-r1 { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.rf-r1 b { flex: 0 1 auto; min-width: 0; font-size: 14.4px; font-weight: 800 !important; letter-spacing: -.035em; line-height: 1.25; color: var(--rf-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rf-rname {
-  flex: none; height: 19px; padding: 0 7px; border-radius: 6px;
-  background: var(--rf-accent-soft); color: var(--rf-accent-ink);
-  font-size: 10.4px; font-weight: 800 !important; letter-spacing: -.01em;
-  display: inline-flex; align-items: center; white-space: nowrap;
-  max-width: 96px; overflow: hidden; text-overflow: ellipsis;
-}
-.rf-r2 { font-size: 10.8px; font-weight: 500 !important; color: var(--rf-faint); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rf-memo { display: flex; align-items: center; gap: 6px; margin-top: 2px; min-width: 0; }
-.rf-mk { flex: none; font-size: 10.2px; font-weight: 700 !important; color: var(--rf-mut); letter-spacing: -.015em; white-space: nowrap; }
-.rf-mv {
-  flex: 1 1 0; min-width: 0; width: 100%; height: 25px; display: flex; align-items: center; padding: 0 8px;
-  border-radius: 7px; background: var(--rf-card); border: 1px solid var(--rf-input-line);
-  font-size: 11.4px; font-weight: 700 !important; color: var(--rf-ink2); letter-spacing: -.015em;
-}
-.rf-mv::placeholder { color: var(--rf-miss); font-weight: 600 !important; }
-.rf-mv:focus { border-color: var(--rf-accent); box-shadow: 0 0 0 2px var(--rf-accent-soft); }
-
-/* 입력칸 바로 아래 보안 안내 */
-.rf-guard {
-  flex: none; display: inline-flex; align-items: center; gap: 5px;
-  height: 26px; padding: 0 9px; border-radius: 7px;
-  background: var(--rf-accent-pale); color: var(--rf-accent-ink);
-  font-size: 10.2px; font-weight: 700 !important; letter-spacing: -.02em; white-space: nowrap;
-}
-.rf-guard svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-
-/* 기록 버튼 + 누적 안내 */
-.rf-recrow { display: flex; align-items: center; gap: 7px; min-width: 0; margin-left: auto; }
-.rf-rec {
-  flex: none; height: 28px; padding: 0 10px; border-radius: 9px;
-  background: var(--rf-accent-soft); color: var(--rf-accent-ink);
-  font-size: 11.2px; font-weight: 800 !important; letter-spacing: -.025em; white-space: nowrap;
-  display: inline-flex; align-items: center; gap: 4px;
-}
-.rf-rec:active { transform: scale(.98); }
-.rf-rec svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.rf-recnote {
-  display: inline-flex; align-items: center; gap: 4px; min-width: 0;
-  font-size: 10.4px; font-weight: 600 !important; color: var(--rf-ink2); letter-spacing: -.025em; white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis;
-}
-.rf-recnote svg { width: 13px; height: 13px; flex: none; color: var(--rf-accent); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.rf-recnote b { font-weight: 800 !important; color: var(--rf-accent-ink); font-variant-numeric: tabular-nums; }
-
-/* ── 기록 목록 · JSON 백업 (펼침 패널) ── */
-.rf-logs {
-  flex: none; margin-top: 8px; padding: 10px 14px 11px; min-width: 0;
-  background: var(--rf-card); border: 1px solid var(--rf-card-line);
-  border-radius: 14px; box-shadow: var(--rf-card-sh);
-  display: flex; flex-direction: column; gap: 7px;
-}
-.rf-logsh { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
-.rf-logsh b { font-size: 12px; font-weight: 800 !important; letter-spacing: -.02em; color: var(--rf-ink); white-space: nowrap; }
-.rf-logsh > span:not(.sp) { font-size: 10.4px; font-weight: 500 !important; color: var(--rf-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rf-logsh .sp { flex: 1; }
-.rf-lbtn {
-  flex: none; height: 26px; padding: 0 9px; border-radius: 8px;
-  background: var(--rf-track); color: var(--rf-ink2);
-  font-size: 10.6px; font-weight: 700 !important; letter-spacing: -.02em; white-space: nowrap;
-  display: inline-flex; align-items: center;
-}
-.rf-lbtn.x { background: transparent; color: var(--rf-mut); padding: 0 6px; }
-.rf-logsmsg { font-size: 10.8px; font-weight: 600 !important; color: var(--rf-accent-ink); padding: 3px 8px; border-radius: 7px; background: var(--rf-accent-pale); }
-.rf-logsmsg.err { background: var(--rf-warn-bg); color: var(--rf-warn); }
-.rf-logempty { padding: 12px 4px; text-align: center; font-size: 11.4px; font-weight: 500 !important; color: var(--rf-faint); }
-.rf-loglist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; max-height: 158px; overflow-y: auto; scrollbar-width: thin; }
-.rf-logitem { display: flex; align-items: center; gap: 8px; padding: 7px 2px; border-top: 1px solid var(--rf-hair); min-width: 0; }
-.rf-logitem:first-child { border-top: 0; }
-.rf-logi-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.rf-logi-l1 { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.rf-logi-l1 b { font-size: 12px; font-weight: 700 !important; letter-spacing: -.025em; color: var(--rf-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rf-logi-l1 time { flex: none; font-size: 10.2px; font-weight: 600 !important; color: var(--rf-faint); font-variant-numeric: tabular-nums; }
-.rf-logi-l2 { font-size: 10.8px; font-weight: 500 !important; color: var(--rf-mut); letter-spacing: -.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rf-logi-v { flex: none; height: 20px; padding: 0 7px; border-radius: 6px; font-size: 10.2px; font-weight: 700 !important; display: inline-flex; align-items: center; white-space: nowrap; }
-.rf-logi-v.ok { background: var(--rf-ok-bg); color: var(--rf-ok); }
-.rf-logi-v.warn { background: var(--rf-accent-soft); color: var(--rf-accent-ink); }
-.rf-logi-v.susp { background: var(--rf-warn-bg); color: var(--rf-warn); }
-.rf-logdel { flex: none; height: 24px; padding: 0 8px; border-radius: 7px; background: var(--rf-track); color: var(--rf-mut); font-size: 10.4px; font-weight: 700 !important; }
-
-/* ── 4. STEP 1 · 디버그 스크린 값 (왼쪽 카드) ───────────────────── */
-.rf-grid { flex: 1 0 auto; display: grid; grid-template-columns: 380px 1fr; gap: 12px; margin-top: 6px; min-height: 0; }
-.rf-inp { padding: 12px 16px 12px; display: flex; flex-direction: column; justify-content: flex-start; gap: 8px; }
-.rf-inphead { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-.rf-inphead h2 { margin: 2px 0 0; font-size: 17px; font-weight: 800 !important; letter-spacing: -.035em !important; line-height: 1.2; white-space: nowrap; }
-.rf-seg2 { display: inline-flex; background: var(--rf-track); border-radius: 9px; padding: 3px; gap: 2px; flex: none; }
-.rf-seg2 button { height: 25px; padding: 0 10px; border-radius: 7px; font-size: 11.3px; font-weight: 700 !important; color: var(--rf-mut); letter-spacing: -.01em; white-space: nowrap; }
+.rf-inp { padding: 9px 20px 10px; display: flex; flex-direction: column; gap: 5px; }
+.rf-inphead { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.rf-inplead { display: flex; flex-direction: row; align-items: baseline; gap: 8px; min-width: 0; flex: none; }
+.rf-inphead h2 { margin: 0; font-size: 18px; font-weight: 800 !important; letter-spacing: -.035em !important; line-height: 1.2; white-space: nowrap; }
+.rf-seg2 { display: inline-flex; background: var(--rf-track); border-radius: 10px; padding: 3px; gap: 2px; flex: none; }
+.rf-seg2 button { height: 26px; padding: 0 14px; border-radius: 8px; font-size: 12px; font-weight: 700 !important; color: var(--rf-mut); letter-spacing: -.01em; white-space: nowrap; }
 .rf-seg2 button.on { background: var(--rf-card); color: var(--rf-accent-ink); box-shadow: var(--rf-pill-sh); }
 
 .rf-src {
-  margin: 0; padding: 5px 9px; border-radius: 8px;
+  margin: 0; padding: 4px 10px; border-radius: 9px;
   background: var(--rf-accent-pale); color: var(--rf-ink2);
-  font-size: 10.6px; font-weight: 600 !important; line-height: 1.45; letter-spacing: -.015em; word-break: keep-all;
+  font-size: 11.2px; font-weight: 600 !important; line-height: 1.45; letter-spacing: -.015em; word-break: keep-all;
 }
 .rf-src b { color: var(--rf-accent-ink); font-weight: 800 !important; }
 
-.rf-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-.rf-field { background: var(--rf-field-bg); border: 1px solid var(--rf-field-line); border-radius: 10px; padding: 6px 8px 7px; min-width: 0; }
+.rf-fields { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.rf-fields.f3 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.rf-field { background: var(--rf-field-bg); border: 1px solid var(--rf-field-line); border-radius: 12px; padding: 5px 11px 6px; min-width: 0; }
 .rf-field:focus-within { border-color: var(--rf-accent); box-shadow: 0 0 0 2px var(--rf-accent-soft); }
-.rf-field label { display: flex; align-items: baseline; gap: 2px; font-size: 10.4px; font-weight: 700 !important; color: var(--rf-mut); letter-spacing: .01em; line-height: 1.3; white-space: nowrap; min-width: 0; }
-.rf-field label .rf-pl { font-size: 8.6px; font-weight: 600 !important; color: var(--rf-faint); letter-spacing: -.03em; }
-.rf-field .rf-val { display: flex; align-items: baseline; gap: 3px; margin-top: 1px; min-width: 0; }
+.rf-field label { display: flex; align-items: baseline; gap: 3px; font-size: 11px; font-weight: 700 !important; color: var(--rf-mut); letter-spacing: .01em; line-height: 1.3; white-space: nowrap; min-width: 0; }
+.rf-field label .rf-pl { font-size: 9.4px; font-weight: 600 !important; color: var(--rf-faint); letter-spacing: -.03em; }
+.rf-field .rf-val { display: flex; align-items: baseline; gap: 4px; margin-top: 0; min-width: 0; }
 .rf-field .rf-val input {
   flex: 1 1 auto; min-width: 0; width: 100%; border: 0; padding: 0; margin: 0; background: transparent;
-  font-size: 20.5px; font-weight: 800 !important; letter-spacing: -.035em; line-height: 1.22; color: var(--rf-ink);
+  font-size: 24px; font-weight: 800 !important; letter-spacing: -.035em; line-height: 1.2; color: var(--rf-ink);
   font-variant-numeric: tabular-nums;
 }
 .rf-field .rf-val input::placeholder { color: var(--rf-miss); font-weight: 700 !important; }
-.rf-field .rf-val em { font-style: normal; font-size: 10.2px; font-weight: 600 !important; color: var(--rf-mut); flex: none; }
-.rf-field .hint { font-size: 9.8px; font-weight: 500 !important; color: var(--rf-faint); margin-top: 1px; white-space: nowrap; letter-spacing: -.015em; overflow: hidden; text-overflow: ellipsis; }
-.rf-fields.f3 .rf-field .rf-val input { font-size: 20.5px; }
+.rf-field .rf-val em { font-style: normal; font-size: 10.6px; font-weight: 600 !important; color: var(--rf-mut); flex: none; }
+.rf-field .hint { font-size: 10px; font-weight: 500 !important; color: var(--rf-faint); margin-top: 0; white-space: nowrap; letter-spacing: -.015em; overflow: hidden; text-overflow: ellipsis; }
+.rf-fields.f3 .rf-field .rf-val input { font-size: 24px; }
 
-.rf-opts { display: flex; flex-direction: column; gap: 5px; }
-.rf-optrow { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.rf-optrow .ol { font-size: 11px; font-weight: 700 !important; color: var(--rf-mut); width: 36px; flex: none; }
+.rf-opts { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.rf-optrow { display: flex; align-items: center; gap: 8px; min-width: 0; flex: none; }
+.rf-optrow .ol { font-size: 11.4px; font-weight: 700 !important; color: var(--rf-mut); flex: none; }
 .rf-chips { display: flex; gap: 5px; flex-wrap: nowrap; min-width: 0; }
-.rf-chip { height: 26px; padding: 0 10px; border-radius: 999px; background: var(--rf-track); font-size: 11.4px; font-weight: 600 !important; color: var(--rf-ink2); display: inline-flex; align-items: center; white-space: nowrap; letter-spacing: -.015em; }
+.rf-chip { height: 28px; padding: 0 12px; border-radius: 999px; background: var(--rf-track); font-size: 11.8px; font-weight: 600 !important; color: var(--rf-ink2); display: inline-flex; align-items: center; white-space: nowrap; letter-spacing: -.015em; }
 .rf-chip.on { background: var(--rf-accent-soft); color: var(--rf-accent-ink); font-weight: 700 !important; }
-/* v2.6.2 — RPLMN 코드 힌트 한 줄 */
-.rf-rplmn { display: block; padding: 4px 9px; border-radius: 8px; background: var(--rf-row); font-size: 10.2px; font-weight: 600 !important; color: var(--rf-ink2); letter-spacing: -.01em; line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rf-rplmn { margin-left: auto; display: block; padding: 5px 11px; border-radius: 8px; background: var(--rf-row); font-size: 11px; font-weight: 600 !important; color: var(--rf-ink2); letter-spacing: -.01em; line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rf-rplmn b { color: var(--rf-accent-ink); font-weight: 800 !important; }
-.rf-rplmn span { color: var(--rf-faint); font-weight: 500 !important; font-size: 8.8px; margin-left: 4px; }
+.rf-rplmn span { color: var(--rf-faint); font-weight: 500 !important; font-size: 9.4px; margin-left: 4px; }
 
-.rf-std { border-top: 1px solid var(--rf-hair); padding-top: 6px; display: flex; flex-direction: column; gap: 2px; }
-.rf-std-h { display: flex; align-items: baseline; justify-content: space-between; font-size: 11px; font-weight: 800 !important; color: var(--rf-ink2); letter-spacing: -.01em; }
-.rf-std-h span { font-size: 10.2px; font-weight: 500 !important; color: var(--rf-faint); }
-.rf-std-row { display: flex; align-items: baseline; gap: 8px; font-size: 10.6px; font-weight: 500 !important; color: var(--rf-mut); white-space: nowrap; letter-spacing: -.015em; }
-.rf-std-row em { font-style: normal; flex: none; width: 42px; font-size: 10.4px; font-weight: 800 !important; color: var(--rf-accent-ink); letter-spacing: .01em; }
+.rf-inpfoot { display: flex; align-items: center; gap: 14px; border-top: 1px solid var(--rf-hair); padding-top: 6px; min-width: 0; }
+.rf-std { display: flex; flex-direction: row; align-items: baseline; gap: 10px; flex: none; white-space: nowrap; }
+.rf-std-h { display: flex; align-items: baseline; gap: 6px; font-size: 10.8px; font-weight: 800 !important; color: var(--rf-ink2); letter-spacing: -.01em; }
+.rf-std-h span { display: none; }
+.rf-std-row { display: flex; align-items: baseline; gap: 5px; font-size: 10.6px; font-weight: 500 !important; color: var(--rf-mut); white-space: nowrap; letter-spacing: -.015em; }
+.rf-std-row em { font-style: normal; flex: none; width: auto; font-size: 10.2px; font-weight: 800 !important; color: var(--rf-accent-ink); letter-spacing: .01em; }
 .rf-std-row b { font-weight: 700 !important; color: var(--rf-ink2); font-variant-numeric: tabular-nums; }
 
-.rf-tip { background: var(--rf-accent-pale); border-radius: 11px; padding: 6px 10px; font-size: 11.2px; line-height: 1.5; color: var(--rf-ink2); font-weight: 500 !important; letter-spacing: -.01em; word-break: keep-all; }
+.rf-tip { flex: 1 1 auto; min-width: 0; background: none; padding: 0; font-size: 10.6px; line-height: 1.4; color: var(--rf-faint); font-weight: 600 !important; letter-spacing: -.01em; word-break: keep-all; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rf-tip b { color: var(--rf-accent-ink); font-weight: 700 !important; }
 
-/* ── 5. STEP 2 · 참고 판정 (오른쪽 카드) ────────────────────────── */
-.rf-verdict { padding: 8px 18px 8px; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; }
+/* ── 5. STEP 2 · 참고 판정 (전폭 카드) ────────────────────────────── */
+.rf-verdict { padding: 9px 22px 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 5px; flex: 1 1 auto; }
 .rf-vhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.rf-nofix { display: inline-flex; height: 22px; align-items: center; padding: 0 9px; border-radius: 999px; background: var(--rf-row); color: var(--rf-ink2); font-size: 10.8px; font-weight: 700 !important; letter-spacing: -.01em; white-space: nowrap; }
-.rf-vline { display: flex; align-items: center; gap: 10px; margin-top: 3px; min-width: 0; }
-.rf-vline h2 { margin: 0; font-size: 30px; font-weight: 800 !important; letter-spacing: -.045em !important; line-height: 1.18; white-space: nowrap; color: var(--rf-ink); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.rf-nofix { display: inline-flex; height: 20px; align-items: center; padding: 0 9px; border-radius: 999px; background: var(--rf-row); color: var(--rf-ink2); font-size: 11px; font-weight: 700 !important; letter-spacing: -.01em; white-space: nowrap; }
+.rf-vline { display: flex; align-items: center; gap: 10px; margin-top: 2px; min-width: 0; }
+.rf-vline h2 { margin: 0; font-size: 30px; font-weight: 800 !important; letter-spacing: -.045em !important; line-height: 1.16; white-space: nowrap; color: var(--rf-ink); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .rf-vline h2 .acc { color: var(--rf-accent); }
-.rf-vline .ref { flex: none; font-size: 11.5px; font-weight: 700 !important; color: var(--rf-mut); background: var(--rf-row); border-radius: 8px; padding: 3px 9px; letter-spacing: -.01em; white-space: nowrap; }
-.rf-vsub { margin: 4px 0 0; font-size: 12.4px; color: var(--rf-ink2); font-weight: 500 !important; letter-spacing: -.015em; word-break: keep-all; line-height: 1.45; }
+.rf-vline .ref { flex: none; font-size: 11.6px; font-weight: 700 !important; color: var(--rf-mut); background: var(--rf-row); border-radius: 8px; padding: 3px 9px; letter-spacing: -.01em; white-space: nowrap; }
+.rf-vsub { margin: 2px 0 0; font-size: 12.4px; color: var(--rf-ink2); font-weight: 500 !important; letter-spacing: -.015em; word-break: keep-all; line-height: 1.42; }
 .rf-vsub b { font-weight: 800 !important; color: var(--rf-ink); }
 .rf-vsub .short, .rf-ment p .short { display: none; }
 
 .rf-barsblock { display: flex; flex-direction: column; }
-.rf-barser { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 1px; gap: 8px; }
-.rf-barser .bt { font-size: 11.2px; font-weight: 700 !important; color: var(--rf-ink2); letter-spacing: -.01em; white-space: nowrap; }
-.rf-barser .lg { font-size: 10.4px; color: var(--rf-faint); font-weight: 500 !important; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rf-brow { display: grid; grid-template-columns: 152px 1fr 152px; align-items: center; gap: 12px; height: 31px; }
+.rf-barser { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 2px; gap: 8px; }
+.rf-barser .bt { font-size: 11.8px; font-weight: 700 !important; color: var(--rf-ink2); letter-spacing: -.01em; white-space: nowrap; }
+.rf-barser .lg { font-size: 10.8px; color: var(--rf-faint); font-weight: 500 !important; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rf-brow { display: grid; grid-template-columns: 176px 1fr 176px; align-items: center; gap: 16px; height: 32px; }
 .rf-bl { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; gap: 1px; }
-.rf-bl b { font-size: 12.6px; font-weight: 800 !important; letter-spacing: -.01em; white-space: nowrap; }
-.rf-bl b .rf-pl { font-style: normal; font-size: 9.6px; font-weight: 600 !important; color: var(--rf-faint); letter-spacing: -.02em; }
-/* v2.6.3 — 행별 방향 표시 (← 약함 | 보통 | 양호 → · BLER 은 ← 양호 | 보통 | 약함 →) */
-.rf-dir { display: inline-flex; align-items: center; gap: 3px; font-size: 9.8px; font-weight: 700 !important; color: var(--rf-faint); letter-spacing: -.02em; white-space: nowrap; line-height: 1.15; }
+.rf-bl b { font-size: 14px; font-weight: 800 !important; letter-spacing: -.01em; white-space: nowrap; }
+.rf-bl b .rf-pl { font-style: normal; font-size: 10.4px; font-weight: 600 !important; color: var(--rf-faint); letter-spacing: -.02em; }
+/* 행별 방향 표시 (← 약함 | 보통 | 양호 → · BLER 은 ← 양호 | 보통 | 약함 →) */
+.rf-dir { display: inline-flex; align-items: center; gap: 4px; font-size: 10.4px; font-weight: 700 !important; color: var(--rf-faint); letter-spacing: -.02em; white-space: nowrap; line-height: 1.15; }
 .rf-dir i { font-style: normal; font-weight: 700 !important; color: var(--rf-faint); }
 .rf-dir em { font-style: normal; font-weight: 500 !important; color: var(--rf-cbox); margin: 0 1px; }
 .rf-dir .dz.weak { color: var(--rf-zk-weak-ink); }
 .rf-dir .dz.mid { color: var(--rf-zk-mid-ink); }
 .rf-dir .dz.good { color: var(--rf-zk-good-ink); }
-/* v2.6.3 — 수치별 약전계 3구간 막대: 구간 색 + 이름·범위 + 현재 값 마커 */
-.rf-zbar { position: relative; height: 18px; min-width: 0; }
-.rf-zs { display: flex; width: 100%; height: 100%; border-radius: 6px; overflow: hidden; }
-.rz { display: inline-flex; align-items: center; justify-content: center; gap: 2px; height: 100%; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 8.6px; font-weight: 700 !important; letter-spacing: -.03em; line-height: 1; opacity: .74; }
+/* 수치별 약전계 3구간 막대: 구간 색 + 이름·범위 + 현재 값 마커 (전폭 트랙) */
+.rf-zbar { position: relative; height: 20px; min-width: 0; }
+.rf-zs { display: flex; width: 100%; height: 100%; border-radius: 7px; overflow: hidden; }
+.rz { display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 100%; min-width: 0; overflow: hidden; white-space: nowrap; font-size: 9.4px; font-weight: 700 !important; letter-spacing: -.02em; line-height: 1; opacity: .78; }
 .rz + .rz { box-shadow: inset 2px 0 0 var(--rf-card); }
 .rz b { font-weight: 800 !important; }
 .rz em { font-style: normal; font-weight: 700 !important; font-variant-numeric: tabular-nums; }
@@ -17973,45 +17812,34 @@ html[data-theme="dark"] .rf-mapattr { background: rgba(16, 21, 28, .82); color: 
 .rz.good { background: var(--rf-zk-good-bg); color: var(--rf-zk-good-ink); }
 .rz.on { opacity: 1; }
 .rf-zbar.off .rz { opacity: .66; }
-.rf-zmk { position: absolute; top: -6px; left: 0; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; border: 2px solid var(--rf-card); box-shadow: 0 1px 3px rgba(15, 23, 42, .32); z-index: 2; }
+.rf-zmk { position: absolute; top: -7px; left: 0; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; border: 2px solid var(--rf-card); box-shadow: 0 1px 3px rgba(15, 23, 42, .32); z-index: 2; }
 .rf-zmk.weak { background: var(--rf-zk-weak-ink); }
 .rf-zmk.mid { background: var(--rf-zk-mid-ink); }
 .rf-zmk.good { background: var(--rf-zk-good-ink); }
 html[data-theme="dark"] .rf-zmk { box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
-.rf-br { display: flex; align-items: center; justify-content: flex-end; gap: 7px; min-width: 0; }
-.rf-br .v { font-size: 14.5px; font-weight: 800 !important; font-variant-numeric: tabular-nums; letter-spacing: -.02em; white-space: nowrap; color: var(--rf-ink); }
-.rf-br .st { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 0 7px; border-radius: 6px; font-size: 10.4px; font-weight: 700 !important; letter-spacing: -.02em; line-height: 1; white-space: nowrap; }
+.rf-br { display: flex; align-items: center; justify-content: flex-end; gap: 9px; min-width: 0; }
+.rf-br .v { font-size: 16px; font-weight: 800 !important; font-variant-numeric: tabular-nums; letter-spacing: -.02em; white-space: nowrap; color: var(--rf-ink); }
+.rf-br .st { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 22px; padding: 0 8px; border-radius: 7px; font-size: 11px; font-weight: 700 !important; letter-spacing: -.02em; line-height: 1; white-space: nowrap; }
 .rf-br .st.weak { background: var(--rf-zk-weak-bg); color: var(--rf-zk-weak-ink); }
 .rf-br .st.mid { background: var(--rf-zk-mid-bg); color: var(--rf-zk-mid-ink); }
 .rf-br .st.good { background: var(--rf-zk-good-bg); color: var(--rf-zk-good-ink); }
 .rf-br .st.none { background: var(--rf-track); color: var(--rf-faint); font-weight: 600 !important; }
 
-/* 360 미니창 전용: 타일 아래 방향 안내 (PC 막대에는 행별 방향이 있음) */
+/* 360 미니창 전용: 타일 + 방향 안내 (PC 막대에는 행별 방향이 있음) */
 .rf-tlegend { display: none; }
 .rf-tiles { display: none; }
 
-.rf-checks { background: var(--rf-row); border-radius: 12px; padding: 6px 12px 6px; }
-.rf-ckhead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; gap: 8px; }
-.rf-ckhead b { font-size: 12px; font-weight: 800 !important; letter-spacing: -.02em; color: var(--rf-ink); white-space: nowrap; }
-.rf-ckhead span { font-size: 10.4px; color: var(--rf-faint); font-weight: 500 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rf-ckgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; }
-.rf-ck { display: flex; align-items: center; gap: 6px; font-size: 11.8px; font-weight: 600 !important; color: var(--rf-ink2); white-space: nowrap; letter-spacing: -.015em; text-align: left; }
-.rf-cbox { width: 15px; height: 15px; border-radius: 5px; background: var(--rf-card); box-shadow: inset 0 0 0 1.5px var(--rf-cbox); display: grid; place-items: center; flex: none; color: transparent; }
-.rf-ck[aria-checked="true"] .rf-cbox { background: var(--rf-accent); box-shadow: none; color: #fff; }
-.rf-cbox svg { width: 9px; height: 9px; }
-.rf-ck[aria-checked="false"] { color: var(--rf-mut); }
-
-.rf-ment { display: flex; align-items: center; gap: 12px; background: var(--rf-accent-pale); border-radius: 12px; padding: 6px 10px 6px 12px; }
+.rf-ment { display: flex; align-items: center; gap: 14px; background: var(--rf-accent-pale); border-radius: 12px; padding: 6px 12px 6px 14px; }
 .rf-ment .mt { flex: 1; min-width: 0; }
 .rf-ment .ml { font-size: 10.2px; font-weight: 700 !important; color: var(--rf-accent-ink); letter-spacing: .02em; }
-.rf-ment p { margin: 1px 0 0; font-size: 11.2px; font-weight: 600 !important; color: var(--rf-ink); line-height: 1.34; letter-spacing: -.02em; word-break: keep-all; }
+.rf-ment p { margin: 1px 0 0; font-size: 11.8px; font-weight: 600 !important; color: var(--rf-ink); line-height: 1.36; letter-spacing: -.02em; word-break: keep-all; }
 html[data-theme="dark"] .rf-ment p { color: #E6EDF3; }
-.rf-copy { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; border-radius: 9px; background: var(--rf-card); border: 1px solid var(--rf-card-line); font-size: 11.5px; font-weight: 700 !important; color: var(--rf-ink2); box-shadow: var(--rf-card-sh); letter-spacing: -.01em; white-space: nowrap; }
+.rf-copy { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 9px; background: var(--rf-card); border: 1px solid var(--rf-card-line); font-size: 11.8px; font-weight: 700 !important; color: var(--rf-ink2); box-shadow: var(--rf-card-sh); letter-spacing: -.01em; white-space: nowrap; }
 .rf-copy svg { width: 13px; height: 13px; }
 .rf-copy.done { color: var(--rf-ok); border-color: var(--rf-ok); }
 
 /* ── 6. 하단 필수 확인 스트립 ───────────────────────────────────── */
-.rf-warn { flex: none; height: 54px; margin-top: 6px; background: var(--rf-card); border: 1px solid var(--rf-card-line); border-radius: 14px; box-shadow: var(--rf-card-sh); display: flex; align-items: center; gap: 14px; padding: 0 14px 0 18px; position: relative; overflow: hidden; }
+.rf-warn { flex: none; height: 52px; margin-top: 4px; background: var(--rf-card); border: 1px solid var(--rf-card-line); border-radius: 14px; box-shadow: var(--rf-card-sh); display: flex; align-items: center; gap: 14px; padding: 0 14px 0 18px; position: relative; overflow: hidden; }
 .rf-warn::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--rf-accent); }
 .rf-wl { flex: none; }
 .rf-wl .rf-eyebrow { font-size: 10.2px; }
@@ -18023,7 +17851,7 @@ html[data-theme="dark"] .rf-ment p { color: #E6EDF3; }
 .rf-witem .wv small { font-size: 10.2px; color: var(--rf-mut); font-weight: 500 !important; }
 
 /* ── 7. 바닥 제작 표기 ──────────────────────────────────────────── */
-.rf-foot { flex: none; height: 14px; margin-top: 2px; display: flex; align-items: center; justify-content: flex-end; font-size: 10px; color: var(--rf-faint); font-weight: 500 !important; letter-spacing: -.005em; white-space: nowrap; }
+.rf-foot { flex: none; height: 14px; margin-top: 0; display: flex; align-items: center; justify-content: flex-end; font-size: 10px; color: var(--rf-faint); font-weight: 500 !important; letter-spacing: -.005em; white-space: nowrap; }
 .rf-foot b { color: var(--rf-mut); font-weight: 600 !important; }
 .rf-foot .sep { color: var(--rf-cbox); margin: 0 5px; }
 
@@ -18114,26 +17942,74 @@ table.rf-freq { width: 100%; min-width: 820px; border-collapse: collapse; table-
 .rf-rule span { display: block; font-size: 10.2px; color: var(--rf-mut); font-weight: 500 !important; white-space: nowrap; margin-top: 1px; letter-spacing: -.015em; }
 
 /* ══════════════════════════════════════════════════════════════════
-   10. PC 중간 폭 (480~900px) — 카드 안쪽만 살짝 조정
+   10. 서브탭 4 · 키스트링 (공개 갤럭시 현장 점검 코드 모음)
+   ══════════════════════════════════════════════════════════════════ */
+#rfPane-keys { padding-top: 6px; gap: 6px; }
+.rf-khead { flex: none; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rf-ksearch { flex: 0 1 360px; min-width: 180px; height: 36px; display: flex; align-items: center; gap: 7px; padding: 0 11px; border-radius: 10px; background: var(--rf-card); border: 1px solid var(--rf-input-line); }
+.rf-ksearch:focus-within { border-color: var(--rf-accent); box-shadow: 0 0 0 2px var(--rf-accent-soft); }
+.rf-ksearch svg { width: 15px; height: 15px; fill: none; stroke: var(--rf-mut); stroke-width: 1.9; stroke-linecap: round; }
+.rf-kq { flex: 1 1 0; min-width: 0; width: 100%; border: 0; outline: 0; padding: 0; background: transparent; font-size: 13px; font-weight: 700 !important; color: var(--rf-ink); letter-spacing: -.02em; text-overflow: ellipsis; }
+.rf-kq::placeholder { color: var(--rf-faint); font-weight: 600 !important; }
+.rf-kclear { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--rf-track); color: var(--rf-mut); font-size: 10px; font-weight: 700 !important; display: inline-flex; align-items: center; justify-content: center; }
+.rf-kchips { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.rf-kchip { height: 30px; padding: 0 11px; border-radius: 999px; background: var(--rf-track); color: var(--rf-ink2); font-size: 11.8px; font-weight: 600 !important; letter-spacing: -.015em; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.rf-kchip b { font-weight: 700 !important; color: var(--rf-faint); font-variant-numeric: tabular-nums; font-size: 10.8px; }
+.rf-kchip.on { background: var(--rf-accent-soft); color: var(--rf-accent-ink); font-weight: 700 !important; }
+.rf-kchip.on b { color: var(--rf-accent-ink); }
+.rf-kcount { margin-left: auto; flex: none; font-size: 11.4px; font-weight: 600 !important; color: var(--rf-faint); white-space: nowrap; }
+.rf-kcount b { color: var(--rf-accent-ink); font-weight: 800 !important; font-variant-numeric: tabular-nums; }
+.rf-kcount em { font-style: normal; font-weight: 500 !important; color: var(--rf-faint); }
+.rf-knote { flex: none; margin: 0; font-size: 11px; font-weight: 600 !important; color: var(--rf-faint); letter-spacing: -.01em; line-height: 1.4; }
+.rf-kgrid { flex: 1 1 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(92px, 1fr); gap: 9px 12px; min-height: 0; }
+.rf-kgrid.empty { display: none; }
+.rf-kcard { background: var(--rf-card); border: 1px solid var(--rf-card-line); border-radius: 13px; box-shadow: var(--rf-card-sh); padding: 9px 14px 10px; display: flex; flex-direction: column; justify-content: center; gap: 1px; min-width: 0; }
+.rf-ktop { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.rf-kcode { flex: none; display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border-radius: 8px; background: var(--rf-accent-soft); color: var(--rf-accent-ink); font-family: inherit; font-size: 17.5px; font-weight: 800 !important; letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rf-kcat { flex: none; height: 20px; padding: 0 8px; border-radius: 999px; background: var(--rf-row); color: var(--rf-mut); font-size: 10.4px; font-weight: 700 !important; letter-spacing: -.01em; display: inline-flex; align-items: center; white-space: nowrap; }
+.rf-kcopy { margin-left: auto; flex: none; height: 30px; padding: 0 11px; border-radius: 9px; background: var(--rf-card); border: 1px solid var(--rf-card-line); color: var(--rf-ink2); font-size: 11.6px; font-weight: 700 !important; letter-spacing: -.01em; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; box-shadow: var(--rf-card-sh); }
+.rf-kcopy svg { width: 13px; height: 13px; }
+.rf-kcopy.done { color: var(--rf-ok); border-color: var(--rf-ok); }
+.rf-kname { margin-top: 3px; font-size: 15.6px; font-weight: 800 !important; letter-spacing: -.03em; color: var(--rf-ink); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rf-kdesc { margin: 0; font-size: 12.2px; font-weight: 500 !important; color: var(--rf-mut); letter-spacing: -.012em; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rf-kok { margin: 1px 0 0; font-size: 11px; font-weight: 600 !important; color: var(--rf-faint); letter-spacing: -.01em; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rf-kwarn { margin: 1px 0 0; font-size: 11.2px; font-weight: 700 !important; color: var(--rf-warn); letter-spacing: -.01em; line-height: 1.35; display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rf-kwarn em { flex: none; font-style: normal; height: 17px; padding: 0 6px; border-radius: 5px; background: var(--rf-warn-bg); color: var(--rf-warn); font-size: 9.8px; font-weight: 800 !important; display: inline-flex; align-items: center; }
+.rf-kempty { margin: 18px 0 0; text-align: center; font-size: 12.4px; font-weight: 500 !important; color: var(--rf-faint); }
+
+/* ══════════════════════════════════════════════════════════════════
+   11. PC 중간 폭 (480~900px) — 카드 안쪽만 살짝 조정
    ══════════════════════════════════════════════════════════════════ */
 @media (min-width: 480px) and (max-width: 900px) {
-  .rf-grid { grid-template-columns: 320px 1fr; }
-  .rf-result { width: 300px; }
-  .rf-map { width: 108px; height: 68px; }
-  .rf-brow { grid-template-columns: 124px 1fr 142px; gap: 8px; }
-  .rf-bl b { font-size: 11.4px; }
-  .rf-bl b .rf-pl { font-size: 8.8px; }
+  .rf-inphead { flex-wrap: wrap; row-gap: 6px; }
+  .rf-inphead .rf-seg2 { margin-left: auto; }
+  .rf-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rf-opts { flex-wrap: wrap; row-gap: 6px; }
+  .rf-rplmn { margin-left: 0; }
+  .rf-inpfoot { flex-wrap: wrap; row-gap: 6px; }
+  .rf-std { flex-wrap: wrap; row-gap: 2px; }
+  .rf-tip { flex: 1 1 100%; white-space: normal; text-align: left; }
+  .rf-brow { grid-template-columns: 132px 1fr 148px; gap: 8px; }
+  .rf-bl b { font-size: 12px; }
+  .rf-bl b .rf-pl { font-size: 9px; }
   .rz em { display: none; }
-  .rz { font-size: 8.2px; }
+  .rz { font-size: 8.6px; }
   .rf-subnote { display: none; }
   .rf-toprow { grid-template-columns: 1fr; height: auto; }
   .rf-rules { grid-template-columns: 1fr 1fr; }
   .rf-rule:nth-child(3) { border-left: 0; }
   .rf-rule:nth-child(n+3) { border-top: 1px solid var(--rf-hair); }
+  .rf-khead { flex-wrap: wrap; row-gap: 6px; }
+  .rf-kcount { margin-left: 0; }
+  .rf-kgrid { grid-template-columns: 1fr; grid-auto-rows: auto; }
+}
+@media (min-width: 760px) and (max-width: 900px) {
+  .rf-fields { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .rf-fields.f3 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   11. 미니창 · 폰 (≤479px · 340~360px) — 승인 시안 그대로
+   12. 미니창 · 폰 (≤479px · 340~360px)
    ══════════════════════════════════════════════════════════════════ */
 @media (max-width: 479px) {
   #page-rf { padding: 4px 14px 8px !important; }
@@ -18145,91 +18021,40 @@ table.rf-freq { width: 100%; min-width: 820px; border-collapse: collapse; table-
 
   .rf-subrow { height: 30px; margin-top: 4px; gap: 0; }
   .rf-segs { width: 100%; height: 30px; padding: 2px; }
-  .rf-seg { flex: 1; justify-content: center; height: 26px; padding: 0 4px; font-size: 11px; gap: 4px; letter-spacing: -.035em; }
-  .rf-seg .n { font-size: 9.5px; }
+  .rf-seg { flex: 1 1 auto; justify-content: center; height: 26px; padding: 0 2px; font-size: 10px; gap: 2px; letter-spacing: -.055em; }
+  .rf-seg .n { font-size: 8.6px; letter-spacing: 0; }
   .rf-subnote { display: none; }
 
-  /* STEP 1 · 위치 검색 & 메모 */
-  .rf-loc { margin-top: 6px; padding: 8px 10px; gap: 4px; border-radius: 14px; }
-  .rf-lochead { gap: 6px; }
-  .rf-lochead .rf-eyebrow { font-size: 9.6px; }
-  .rf-locmeta { display: none; }
-  .rf-logsbtn { margin-left: auto; height: 21px; padding: 0 7px; font-size: 9.4px; border-radius: 6px; }
-  .rf-logsbtn .car { font-size: 7.5px; }
-
-  .rf-locbody { flex-direction: column; align-items: stretch; gap: 4px; }
-  .rf-qside { display: contents; }
-  .rf-subrow2 { display: contents; }
-  .rf-search { order: 1; gap: 4px; }
-  .rf-msg { order: 4; font-size: 9.8px; padding: 4px 7px; }
-  .rf-result { order: 2; width: auto; flex: none; padding: 4px; gap: 7px; border-radius: 10px; }
-  .rf-guard { order: 3; height: 20px; padding: 0 6px; font-size: 9.2px; gap: 4px; border-radius: 6px; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .rf-guard svg { width: 10px; height: 10px; }
-  .rf-recrow { order: 5; margin-left: 0; gap: 6px; }
-  .rf-rec { height: 24px; padding: 0 8px; font-size: 10px; border-radius: 8px; gap: 3px; }
-  .rf-rec svg { width: 10px; height: 10px; }
-  .rf-recnote { font-size: 9.4px; gap: 3px; }
-  .rf-recnote svg { width: 11px; height: 11px; }
-
-  .rf-inputwrap { height: 30px; padding: 0 8px; gap: 5px; border-radius: 9px; }
-  .rf-inputwrap svg { width: 13px; height: 13px; }
-  .rf-q { font-size: 12.2px; }
-  .rf-go { height: 30px; padding: 0 10px; font-size: 11.2px; border-radius: 9px; }
-  .rf-here { height: 30px; padding: 0 7px; font-size: 10.4px; border-radius: 9px; gap: 3px; }
-  .rf-here svg { width: 11px; height: 11px; }
-
-  .rf-map { width: 96px; height: 54px; border-radius: 7px; }
-  .rf-mapph { font-size: 7.6px; padding: 0 3px; }
-  .rf-maptag { left: 3px; bottom: 3px; height: 14px; padding: 0 4px; font-size: 7.4px; border-radius: 5px; }
-  .rf-mapattr { right: 2px; top: 2px; font-size: 6.2px; padding: 0 3px; border-radius: 4px; }
-  .rf-mapattr .full { display: none; }
-  .rf-mapattr .mini { display: inline; }
-  .rf-raddr { gap: 1px; }
-  .rf-r1 { gap: 4px; }
-  .rf-r1 b { font-size: 12px; letter-spacing: -.035em; }
-  .rf-rname { height: 16px; padding: 0 5px; font-size: 9px; border-radius: 5px; max-width: 70px; }
-  .rf-r2 { font-size: 9.2px; letter-spacing: -.02em; }
-  .rf-memo { margin-top: 1px; gap: 4px; }
-  .rf-mk { font-size: 8.6px; }
-  .rf-mv { height: 20px; padding: 0 6px; font-size: 10.2px; border-radius: 6px; }
-
-  .rf-logs { margin-top: 6px; padding: 8px 9px 9px; border-radius: 12px; gap: 5px; }
-  .rf-logsh b { font-size: 11px; }
-  .rf-logsh > span:not(.sp) { display: none; }
-  .rf-lbtn { height: 23px; padding: 0 7px; font-size: 9.6px; border-radius: 7px; }
-  .rf-loglist { max-height: 120px; }
-  .rf-logi-l1 b { font-size: 11px; }
-  .rf-logi-l2 { font-size: 9.6px; }
-  .rf-logi-v { height: 18px; font-size: 9.2px; padding: 0 6px; }
-  .rf-logdel { height: 22px; font-size: 9.4px; padding: 0 7px; }
-
-  /* STEP 1 · 수치 입력 */
-  .rf-grid { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; min-height: 0; }
+  /* 1 수치 판별 — 수치 입력 */
+  .rf-stack { gap: 8px; margin-top: 8px; }
   .rf-inp { padding: 7px 10px 8px; gap: 5px; border-radius: 14px; }
-  .rf-inphead h2 { font-size: 14px; margin-top: 1px; }
+  .rf-inphead { flex-wrap: wrap; gap: 5px; }
+  .rf-inplead { flex-direction: row; align-items: baseline; gap: 6px; }
   .rf-inphead .rf-eyebrow { font-size: 9.2px; }
+  .rf-inphead h2 { font-size: 14px; margin-top: 0; }
+  .rf-inphead .rf-seg2 { margin-left: auto; }
   .rf-seg2 { padding: 2px; border-radius: 8px; }
   .rf-seg2 button { height: 24px; padding: 0 8px; font-size: 10.4px; border-radius: 6px; }
   .rf-src { padding: 4px 7px; font-size: 9.4px; line-height: 1.4; border-radius: 7px; }
-  .rf-fields { gap: 5px; }
+  .rf-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .rf-fields.f3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rf-field { padding: 4px 7px 5px; border-radius: 9px; }
   .rf-field label { flex-direction: column; align-items: flex-start; gap: 0; font-size: 9.6px; line-height: 1.15; white-space: normal; }
   .rf-field label .rf-pl { font-size: 8.2px; }
   .rf-field .rf-val input, .rf-fields.f3 .rf-field .rf-val input { font-size: 18px; }
   .rf-field .rf-val em { font-size: 9.2px; }
   .rf-field .hint { display: none; }
-  .rf-opts { gap: 4px; }
+  .rf-opts { flex-direction: column; align-items: stretch; gap: 4px; }
   .rf-optrow { gap: 6px; }
   .rf-optrow .ol { width: 32px; font-size: 10px; }
   .rf-optrow:nth-child(2) { display: none; }
   .rf-chips { gap: 4px; }
   .rf-chip { height: 23px; padding: 0 9px; font-size: 10.2px; }
-  .rf-rplmn { padding: 3px 7px; font-size: 9.2px; border-radius: 7px; }
+  .rf-rplmn { margin-left: 0; padding: 3px 7px; font-size: 9.2px; border-radius: 7px; }
   .rf-rplmn span { display: none; }
-  .rf-std { display: none; }
-  .rf-tip { display: none; }
+  .rf-inpfoot { display: none; }
 
-  /* STEP 2 · 참고 판정 */
+  /* 1 수치 판별 — 참고 판정 */
   .rf-verdict { padding: 8px 10px 9px; gap: 5px; border-radius: 14px; flex: 0 0 auto; }
   .rf-vhead .rf-eyebrow { font-size: 9.4px; }
   .rf-nofix { height: 19px; padding: 0 7px; font-size: 9.4px; }
@@ -18272,7 +18097,6 @@ table.rf-freq { width: 100%; min-width: 820px; border-collapse: collapse; table-
   .rf-tlegend .dz.weak { color: var(--rf-zk-weak-ink); }
   .rf-tlegend .dz.mid { color: var(--rf-zk-mid-ink); }
   .rf-tlegend .dz.good { color: var(--rf-zk-good-ink); }
-  .rf-checks { display: none; }
   .rf-ment { padding: 6px 8px 6px 9px; gap: 6px; border-radius: 10px; }
   .rf-ment .ml { font-size: 9px; }
   .rf-ment p { font-size: 10.4px; line-height: 1.36; letter-spacing: -.03em; }
@@ -18338,6 +18162,30 @@ table.rf-freq { width: 100%; min-width: 820px; border-collapse: collapse; table-
   .rf-rule .rn { font-size: 15px; }
   .rf-rule b { font-size: 10px; white-space: normal; line-height: 1.3; }
   .rf-rule span { font-size: 8.8px; white-space: normal; line-height: 1.3; }
+
+  /* 서브탭 4 · 키스트링 */
+  #rfPane-keys { padding-top: 6px; gap: 6px; }
+  .rf-khead { flex-wrap: wrap; gap: 5px; }
+  .rf-kchips { order: 1; width: 100%; gap: 3px; }
+  .rf-kchip { flex: 1 1 0; justify-content: center; height: 26px; padding: 0 2px; font-size: 9.8px; letter-spacing: -.05em; gap: 2px; }
+  .rf-kchip b { font-size: 9px; }
+  .rf-ksearch { order: 2; flex: 1 1 100%; min-width: 0; height: 32px; padding: 0 9px; gap: 5px; border-radius: 9px; }
+  .rf-ksearch svg { width: 13px; height: 13px; }
+  .rf-kq { font-size: 11.6px; }
+  .rf-kcount { display: none; }
+  .rf-knote { font-size: 9.4px; white-space: normal; }
+  .rf-kgrid { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 6px; }
+  .rf-kcard { padding: 7px 10px 8px; border-radius: 11px; }
+  .rf-ktop { gap: 6px; }
+  .rf-kcode { height: 26px; padding: 0 8px; font-size: 14.6px; border-radius: 7px; }
+  .rf-kcat { height: 18px; padding: 0 6px; font-size: 9.2px; }
+  .rf-kcopy { height: 26px; padding: 0 9px; font-size: 10.4px; gap: 4px; border-radius: 8px; }
+  .rf-kcopy svg { width: 11px; height: 11px; }
+  .rf-kname { font-size: 13.2px; margin-top: 2px; }
+  .rf-kdesc { font-size: 10.6px; }
+  .rf-kok { font-size: 9.8px; }
+  .rf-kwarn { font-size: 10.2px; }
+  .rf-kwarn em { height: 15px; padding: 0 5px; font-size: 8.8px; }
 
   .rf-foot { height: 13px; margin-top: 4px; font-size: 9px; }
 }
@@ -22096,7 +21944,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v26300';
+  var VER = 'v26400';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -26099,17 +25947,19 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     </div>
   </section>
 
-  <!-- ══════════ 11페이지 · 10 송수신 (v2.6.0 · 송수신 · 송수화 판별기) ══════════
-       · 1 수치 판별 : STEP 1 위치 검색 & 메모(Leaflet + OSM 지도 · 검색 버튼을 누를 때만 Nominatim 1회) ·
-         STEP 1 디버그 스크린 값(*#0011# 또는 사내 진단툴 '송수화묵음 진단') · STEP 2 참고 판정(확답 금지) ·
-         [+ 이 위치·수치 기록] → localStorage('st_rf_logs_v1') · JSON 백업 내보내기/불러오기
+  <!-- ══════════ 11페이지 · 10 송수신 (v2.6.4 시안 · 현장용 초간결 개편 + 키스트링) ══════════
+       · 1 수치 판별 : 주소 검색 · 지도 · 기록 · JSON 백업 제거(외부 요청 0건 · 100% 로컬) ·
+         상단 보안 pill · 체크박스 안내 묶음 제거 ·
+         STEP 1 디버그 스크린 값(*#0011# 또는 사내 진단툴 '송수화묵음 진단') · STEP 2 참고 판정(확답 금지)
        · 2 증상 가이드 : 8카드 + 하울링 vs Echo · 1-Mic vs 2-Mic NS
        · 3 주파수 · 주의사항 : 5G 공동망 A/B/C · 5G VoNR · 3사 주파수 21행 · 주의사항 4계명
-       · 저장은 이 기기(localStorage)에만 · 고객 호수·이름·연락처를 적지 않습니다 -->
+       · 4 키스트링 : 공개 갤럭시 현장 점검 코드 7종 — 검색 · 분류 칩 · 1탭 복사
+         (공개 진단용 코드만 · 공장초기화 등 데이터 삭제 위험 코드 0건)
+       · 입력값을 저장·전송하지 않습니다 -->
   <section class="page" id="page-rf" role="tabpanel" aria-label="10 송수신 · 송수화 판별기">
     <div class="rf-head">
       <h1 class="rf-title">송수신 · 송수화 판별기</h1>
-      <span class="rf-sub">디버그 수치 · 고객 증상 · 주파수 <b>— 한 탭 현장 참고</b></span>
+      <span class="rf-sub">디버그 수치 · 고객 증상 · 주파수 · 키스트링 <b>— 한 탭 현장 참고</b></span>
       <span class="rf-spacer"></span>
       <span class="rf-badge">참고용 · 확답 금지</span>
     </div>
@@ -26119,77 +25969,18 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         <button class="rf-seg on" type="button" role="tab" aria-selected="true" data-rfsub="judge"><span class="n">1</span>수치 판별</button>
         <button class="rf-seg" type="button" role="tab" aria-selected="false" data-rfsub="guide"><span class="n">2</span>증상 가이드</button>
         <button class="rf-seg" type="button" role="tab" aria-selected="false" data-rfsub="freq"><span class="n">3</span>주파수 · 주의사항</button>
+        <button class="rf-seg" type="button" role="tab" aria-selected="false" data-rfsub="keys"><span class="n">4</span>키스트링</button>
       </div>
-      <span class="rf-subnote">위치 검색 → 수치 입력 → 참고 판정 → 고객 안내 멘트 복사</span>
+      <span class="rf-subnote">수치 입력 → 참고 판정 → 고객 안내 멘트 복사 · 4 키스트링 1탭 복사</span>
     </div>
 
-    <!-- ── 1 수치 판별 ─────────────────────────────────────────── -->
+    <!-- ── 1 수치 판별 (현장용 · 주소 검색/지도/기록 없음) ───────────── -->
     <div class="rf-pane on" id="rfPane-judge" role="tabpanel" aria-label="1 수치 판별">
-      <!-- STEP 1 · 위치 검색 & 메모 -->
-      <section class="rf-loc" aria-label="STEP 1 · 위치 검색 &amp; 메모">
-        <div class="rf-lochead">
-          <span class="rf-eyebrow">STEP 1 · 위치 검색 &amp; 메모</span>
-          <span class="rf-locmeta">지도 핀 · 수치 <b>참고용</b></span>
-          <button class="rf-logsbtn" type="button" id="rfLogsBtn" aria-expanded="false" aria-controls="rfLogs" title="이 기기에 저장한 기록 목록 · JSON 백업">기록 <b id="rfLogsN">0</b> <span class="car" aria-hidden="true">▾</span></button>
-        </div>
-        <div class="rf-locbody">
-          <div class="rf-qside">
-            <div class="rf-search">
-              <label class="rf-inputwrap">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.6"/><path d="M20 20l-3.7-3.7"/></svg>
-                <input class="rf-q" id="rfQ" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="예: 초지동 00아파트" aria-label="위치 · 주소 검색어">
-              </label>
-              <button class="rf-go" type="button" id="rfGo">검색</button>
-              <button class="rf-here" type="button" id="rfHere"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.4"/><path d="M12 2.4v3.8M12 17.8v3.8M2.4 12h3.8M17.8 12h3.8"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>내 위치</button>
-            </div>
-            <div class="rf-msg" id="rfMsg" role="status" aria-live="polite" hidden></div>
-            <div class="rf-subrow2">
-              <div class="rf-guard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>고객 호수·이름·연락처 입력 금지 · 기기 내(localStorage)에만 저장</div>
-              <div class="rf-recrow">
-                <button class="rf-rec" type="button" id="rfRecBtn"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 2.2v7.6M2.2 6h7.6"/></svg>이 위치·수치 기록</button>
-                <span class="rf-recnote" id="rfRecNote" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.9"/><path d="M4.2 7.2l1.9 1.9 3.7-3.9"/></svg>동일 PCI·Band 이전 기록 <b id="rfRecN">0</b>건</span>
-              </div>
-            </div>
-          </div>
-          <div class="rf-result" id="rfResult">
-            <div class="rf-map" id="rfMapBox">
-              <div class="rf-mapel" id="locMap"></div>
-              <div class="rf-mapph" id="rfMapPh">위치를 검색하면<br>여기에 지도가 표시됩니다</div>
-              <span class="rf-maptag">지도 · 참고용</span>
-              <span class="rf-mapattr"><span class="full" id="rfAttrFull">© OpenStreetMap</span><span class="mini" id="rfAttrMini">© OSM</span></span>
-            </div>
-            <div class="rf-raddr">
-              <div class="rf-r1"><b id="rfAddr">주소 미입력</b><span class="rf-rname" id="rfPlace" hidden></span></div>
-              <div class="rf-r2" id="rfAddr2">주소를 검색하거나 [내 위치]를 눌러 주세요</div>
-              <div class="rf-memo">
-                <span class="rf-mk">실내/실외/층수</span>
-                <input class="rf-mv" id="rfMemo" type="text" maxlength="40" autocomplete="off" placeholder="예: 3층 실내 · 창가" aria-label="실내/실외/층수 메모">
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 기록 목록 · JSON 백업 (펼침 패널) -->
-      <section class="rf-logs" id="rfLogs" aria-label="이 기기에 저장한 기록 목록" hidden>
-        <div class="rf-logsh">
-          <b>기록 목록</b>
-          <span id="rfLogsMeta">이 기기에만 저장 · 최신순</span>
-          <span class="sp"></span>
-          <button class="rf-lbtn" type="button" id="rfLogsExp" title="기록을 JSON 파일로 내려받습니다 (주간 취합용)">JSON 내보내기</button>
-          <button class="rf-lbtn" type="button" id="rfLogsImp" title="JSON 백업 파일을 골라 기록을 더합니다">JSON 불러오기</button>
-          <input type="file" id="rfLogsFile" accept=".json,application/json" hidden aria-hidden="true" tabindex="-1">
-          <button class="rf-lbtn x" type="button" id="rfLogsClose" aria-label="기록 목록 닫기">닫기</button>
-        </div>
-        <div class="rf-logsmsg" id="rfLogsMsg" role="status" aria-live="polite" hidden></div>
-        <ul class="rf-loglist" id="rfLogList"></ul>
-      </section>
-
-      <div class="rf-grid">
-        <!-- STEP 1 · 디버그 스크린 값 -->
-        <section class="rf-card rf-inp" aria-label="STEP 1 · 디버그 스크린 값">
+      <div class="rf-stack">
+        <!-- STEP 1 · 수치 입력 -->
+        <section class="rf-card rf-inp" aria-label="STEP 1 · 수치 입력">
           <div class="rf-inphead">
-            <div>
+            <div class="rf-inplead">
               <div class="rf-eyebrow">STEP 1 · 수치 입력</div>
               <h2>디버그 스크린 값</h2>
             </div>
@@ -26238,15 +26029,14 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
             <div class="rf-rplmn" title="RPLMN 코드는 *#0011#(전화 앱)에서 확인할 수 있습니다 · 참고용"><b>RPLMN 코드</b>: 45005 SKT · 45008 KT · 45006 LGU+<span>*#0011# 참고</span></div>
           </div>
 
-          <div class="rf-std">
+          <div class="rf-inpfoot">
+            <div class="rf-std">
             <div class="rf-std-h">약전계 기준<span>디버그 스크린 판별표</span></div>
             <div class="rf-std-row"><em>3G</em><span>RSCP <b>&le; -100 dB</b> · ECIO <b>&le; -15 dB</b></span></div>
             <div class="rf-std-row"><em>LTE/5G</em><span>RSRP <b>≤ -100</b> · RSRQ <b>≤ -19</b> · SINR <b>≤ 0</b> · BLER <b>≥ 50</b></span></div>
           </div>
 
-          <div class="rf-tip">
-            <b>PCI · Band</b>는 같은 지역(셀·주파수)이 반복되는지 보는 식별값.<br>
-            디버그 수치는 통신사 · 시간대 · 실내외에 따라 달라집니다.
+            <div class="rf-tip"><b>PCI · Band</b>는 같은 지역(셀·주파수)이 반복되는지 보는 식별값 · 수치는 통신사·시간대·실내외에 따라 다름</div>
           </div>
         </section>
 
@@ -26274,16 +26064,6 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
           <div class="rf-tiles" id="rfTiles"></div>
           <div class="rf-tlegend" aria-hidden="true"><i>←</i> <span class="dz weak">약함</span> <em>|</em> <span class="dz mid">보통</span> <em>|</em> <span class="dz good">양호</span> <i>→</i> <u>BLER은 반대</u></div>
-
-          <div class="rf-checks">
-            <div class="rf-ckhead"><b>함께 확인할 것</b><span>단일 수치 · 1회 측정으로 단정 금지</span></div>
-            <div class="rf-ckgrid">
-              <button class="rf-ck" type="button" role="checkbox" aria-checked="false" data-rfck="1"><span class="rf-cbox"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.2l2.5 2.5 5.1-5.4"/></svg></span>같은 PCI · Band가 집 · 회사에서 반복</button>
-              <button class="rf-ck" type="button" role="checkbox" aria-checked="false" data-rfck="2"><span class="rf-cbox"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.2l2.5 2.5 5.1-5.4"/></svg></span>통신사 · 시간대 동일 조건에서 확인</button>
-              <button class="rf-ck" type="button" role="checkbox" aria-checked="false" data-rfck="3"><span class="rf-cbox"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.2l2.5 2.5 5.1-5.4"/></svg></span>실내 · 실외 위치 함께 확인</button>
-              <button class="rf-ck" type="button" role="checkbox" aria-checked="false" data-rfck="4"><span class="rf-cbox"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.2l2.5 2.5 5.1-5.4"/></svg></span>2회 이상 측정값 기록해 비교</button>
-            </div>
-          </div>
 
           <div class="rf-ment">
             <div class="mt">
@@ -26482,6 +26262,27 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
           <div><b>Echo · 잡음은 상대 단말 먼저</b><span>송화단 동작(AEC · NS) → 상대 단말 이슈</span></div>
         </div>
       </section>
+    </div>
+
+    <!-- ── 4 키스트링 (공개 갤럭시 현장 점검 코드 모음 · 1탭 복사) ──────── -->
+    <div class="rf-pane" id="rfPane-keys" role="tabpanel" aria-label="4 키스트링" hidden>
+      <div class="rf-khead">
+        <div class="rf-ksearch">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.6"/><path d="M20 20l-3.7-3.7"/></svg>
+          <input class="rf-kq" id="rfKQ" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="코드 · 이름 검색 (예: 0011 · IMEI · 버전)" aria-label="키스트링 검색">
+          <button class="rf-kclear" type="button" id="rfKClear" aria-label="검색어 지우기" hidden>✕</button>
+        </div>
+        <div class="rf-kchips" role="tablist" aria-label="키스트링 분류">
+          <button class="rf-kchip on" type="button" role="tab" aria-selected="true" data-rfkcat="all">전체 <b>7</b></button>
+          <button class="rf-kchip" type="button" role="tab" aria-selected="false" data-rfkcat="signal">통화·신호 <b>1</b></button>
+          <button class="rf-kchip" type="button" role="tab" aria-selected="false" data-rfkcat="hw">HW·점검 <b>2</b></button>
+          <button class="rf-kchip" type="button" role="tab" aria-selected="false" data-rfkcat="ver">버전·로그 <b>4</b></button>
+        </div>
+        <span class="rf-kcount" id="rfKCount">전체 <b>7</b>개</span>
+      </div>
+      <p class="rf-knote">※ 공개 진단용 코드만 수록 · 일부 코드는 기종·통신사·Android 버전에 따라 미동작</p>
+      <div class="rf-kgrid" id="rfKGrid"></div>
+      <p class="rf-kempty" id="rfKEmpty" hidden>조건에 맞는 키스트링이 없습니다 — 다른 검색어나 분류를 선택해 보세요</p>
     </div>
 
     <div class="rf-foot">
@@ -26789,7 +26590,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v26300</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v26400</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -27012,7 +26813,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v26300';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v26400';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -27023,6 +26824,15 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
+  /* ── v2.6.4 · 이번 버전에 담긴 것 ──
+     v2.6.4(v26400) — 10 송수신 현장용 초간결 개편 + 4 키스트링(공개 7종) · 빠른조회/HUD 예상수리비 1줄 스펙 띠.
+     · 1 수치 판별: 주소 검색·지도(Leaflet/OSM/Nominatim)·[내 위치]·위치 기록·JSON 백업 제거(외부 요청 0건 · 100% 로컬) ·
+       상단 입력 금지 pill · 함께 확인할 것 체크박스 4개 줄 제거 · 수치 입력 → 참고 판정 → 고객 안내 멘트 복사 한 화면.
+     · 4 키스트링 서브탭 신설: 공개 갤럭시 현장 점검 코드 7종(*#0011# · *#0*# · *#06# · *#1234# · *#12580*369# · *#9900# · *#2663#) ·
+       검색 · 분류 칩 · 1탭 복사 (*#0808# · *#7353# · *#0228# 제외).
+     · 빠른조회/HUD 예상수리비 팝업: 모델명 아래 방수·eSIM·무선충전·W 1줄 스펙 띠(hdSpecHtml · .hd-spec) ·
+       기존 window.__modelSpec(data/model-specs.json 125종) 사용 · 표에 없는 기종은 숨김.
+     · sw 캐시 v26300 → v26400 · 런처 v142 · 서버 v18 그대로.
   /* ── v2.6.0 · 이번 버전에 담긴 것 ──
      v2.6.0(v26000) — 10 송수신 · 송수화 판별기 메인 탭 신설(홈 + 00~10 = 12탭 · 상단 내비 6열 × 2줄 · 미니창 360px 비례 배분).
      1 수치 판별: STEP 1 위치 검색 & 메모(Leaflet 미니 지도 · Stadia Alidade Smooth/Smooth Dark → 실패 시 OSM 타일 자동 폴백 ·
@@ -27070,6 +26880,9 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
      홈 4개 카드 가독성(제목 16px 700 · 본문 13~13.5px · 보조 #4E5968) · 내비 13px (#3F4956 · 활성 #111827 + #2563EB) ·
      런처 v141 (/parcs no-result 긴급 수정 — 검증된 동기 Invoke-ParcsProxy 로 롤백) */
   var NEW_IN = [
+    '<b>10 송수신 · 현장용 초간결 개편</b> — 주소 검색 · 지도 · 내 위치 · 위치 기록 · JSON 백업을 모두 걷어냈습니다(외부 요청 0건 · 100% 로컬). 1 수치 판별은 수치 입력 → 참고 판정 → 고객 안내 멘트 복사로 바로 이어지는 전폭 한 화면이 되었고, 상단 입력 금지 pill과 함께 확인할 것 체크박스는 뺐습니다. 3구간 막대 · 방향 화살표 · RPLMN 힌트 · 고객 안내 멘트는 그대로입니다',
+    '<b>10 송수신 · 4 키스트링</b> — 공개 갤럭시 현장 점검 코드 7종(*#0011# 디버그 스크린 · *#0*# HW 자가진단 · *#06# IMEI · *#1234# SW 버전 · *#12580*369# 제조 정보 · *#9900# SysDump · *#2663# 터치 펌웨어)을 모은 4 키스트링 서브탭이 새로 생겼습니다. 검색 · 분류 칩 · 1탭 복사로 바로 씁니다(공개 진단용 코드만 수록)',
+    '<b>빠른조회/HUD 예상수리비 · 스펙 1줄 띠</b> — 빠른조회와 HUD 예상수리비 팝업의 모델명 바로 아래, 부품별 수리비 위에 방수 · eSIM · 무선충전 · 충전 W를 한 줄로 보여 주는 띠(예: 2024 · IP67 방수 · eSIM 지원 · 무선충전 미지원 · 25W)가 붙습니다. 기존 기종 스펙 자료(data/model-specs.json 125종)를 그대로 쓰고, 표에 없는 기종은 띠를 그리지 않습니다',
     '<b>10 송수신 · 약전계 3구간 막대</b> — 수치별 막대를 약함 · 보통 · 양호 3구간 트랙으로 바꿨습니다. 구간마다 색(약함 연한 레드-그레이 · 보통 뉴트럴 그레이 · 양호 연한 블루)과 이름 · 범위가 막대 안에 함께 적혀 있고, 지금 값 위치에 점 마커가 표시됩니다. 행마다 방향 화살표(← 약함 | 보통 | 양호 →, BLER은 ← 양호 | 보통 | 약함 →)가 붙고, 오른쪽 배지는 약전계 해당 / 보통 범위 / 양호 범위 / 입력 전으로 구분됩니다. 기준 — RSRP · RSCP ≤ -100 약함 · -99~-85 보통 · ≥ -84 양호 / RSRQ ≤ -19 · -18~-13 · ≥ -12 / SINR ≤ 0 · 1~12 · ≥ 13 / ECIO ≤ -15 · -14~-10 · ≥ -9 / BLER ≤ 10% 양호 · 11~49% 보통 · ≥ 50% 약함. 고객 안내 멘트도 3구간 항목명에 맞춰 정확하게 나옵니다(참고용 · 확답 금지)',
     '<b>10 송수신 · 도로명 띄어쓰기 자동 재검색</b> — 위치 검색이 0건이면 도로명과 번길 사이의 띄어쓰기를 붙여(예: 화정천동로 5안길 6 → 화정천동로5안길 6) 1회 자동으로 다시 찾습니다. 찾으면 입력칸도 붙여쓴 주소로 바꾸고 안내 문구를 보여 드립니다',
     '<b>10 송수신 · 기본값 비움 · RPLMN 힌트</b> — 통신사(SKT/KT/LGU+/알뜰폰)와 장소(집/회사/야외) 칩을 아무것도 골라져 있지 않은 상태로 시작합니다. 누른 칩만 선택되고, 다시 누르면 선택이 풀립니다. 아무것도 고르지 않고 기록해도 SKT·집으로 잘못 저장되지 않으며, 통신사 칩 아래에 RPLMN 코드(45005 SKT · 45008 KT · 45006 LGU+ · *#0011#에서 확인)를 참고용으로 표시합니다',
@@ -27100,7 +26913,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     '<b>상단 00~09 내비</b> — 글자 13px(좁은 창은 자동 크기), 비활성 #3F4956 · 활성 #111827 700 + #2563EB 언더라인으로 올려 잘 보이게 했습니다',
     '<b>런처 v141 긴급 수정</b> — v140에서 주차 콘솔(/parcs) 호출을 백그라운드 runspace로 옮기며 주차 로그인이 &lsquo;no-result&rsquo;로 실패하던 문제를, 검증된 동기 Invoke-ParcsProxy 경로로 되돌려 고쳤습니다. 주차 로그인 · 1시간/2시간 등록이 정상 동작합니다',
     '<b>이어지는 기능</b> — v2.4.0(v24000) UI v3 플래그십(차분한 편집 지면 · 머리 슬림화 · 크롬 이모지 0 · 02 46px 합계 · 04 응대 멘트 400/15px/1.65/#333D4B · 00 메모장 머리글 gap 8px · KIT −2,000원 표기 일관), v2.2.117(v22117) 06 주차할인 한 줄 상태(입차 N분 경과 · 2시간 등록됨/미등록) · 원클릭 등록 · 로그인 → · 위젯 오안내 수정, v2.2.116(v22116) 02 머리 정리, v2.2.115(v22115) 총 무료 시간 요약, v2.2.114(v22114) 02 단가 변경 알약 배지(▲+3,000 · ▼-7,000 · 7일이 지나면 자동 소멸), v2.2.113(v22113) 홈 연말 문구(마지막 주 #D92D20 · 연말), v2.2.112(v22112) 퀵 뷰 원불 출력, v2.2.111(v22111) SM-G998N 배터리 82,000원, v2.2.110(v22110) 100원 절사는 그대로입니다',
-    '<b>웹 v2.6.3(v26300) · 런처 v142 · 서버 v18</b> — 단가표 129종(변동 90건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
+    '<b>웹 v2.6.4(v26400) · 런처 v142 · 서버 v18</b> — 단가표 129종(변동 90건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
   ];
 
   (function fillNew(){
@@ -34034,6 +33847,25 @@ var qrcode = function() {
     return { ok:true, own:own, net:base - own, note:(base * rate / 100) < CP_MIN ? '최소 자기부담금 30,000원 적용' : '' };
   }
 
+  /* ══════════ 시안 · 모델 핵심 스펙 1줄 띠 (data/model-specs.json · window.__modelSpec) ══════════
+     · 예상수리비 패널 머리줄(모델명) 바로 아래, '부품별 수리비' 위에 한 줄로 붙습니다.
+     · 스펙 표에 없는 기종은 빈 문자열 → 띠를 아예 그리지 않습니다(값을 지어내지 않음). */
+  function hdSpecHtml(code){
+    var s = null;
+    try{ s = (window.__modelSpec && window.__modelSpec(code)) || null; }catch(e){ s = null; }
+    if(!s) return '';
+    var p = [];
+    if(s.year) p.push('<span class="sp-y">' + esc(s.year) + '</span>');
+    var wt = String(s.water || '');
+    if(wt && wt !== '미지원') p.push('<span class="sp-ip">' + esc(wt) + ' 방수</span>');
+    else p.push('<span class="sp-n">방수 미지원</span>');
+    p.push('<span class="sp-it"><i class="sp-k">eSIM</i> ' + (s.esim ? '<b class="sp-y">지원</b>' : '<b class="sp-n">미지원</b>') + '</span>');
+    p.push('<span class="sp-it"><i class="sp-k">무선충전</i> ' + (s.wireless ? '<b class="sp-y">지원</b>' : '<b class="sp-n">미지원</b>') + '</span>');
+    if(s.watt) p.push('<span class="sp-w">' + esc(s.watt) + 'W</span>');
+    (s.feat || []).forEach(function(f){ p.push('<span class="sp-f">' + esc(f) + '</span>'); });
+    return '<div class="hd-spec" role="group" aria-label="모델 핵심 스펙"' +
+      ' title="삼성전자 공식 제원 기준 · eSIM 은 국내 모델 기준">' + p.join('<span class="sp-d">·</span>') + '</div>';
+  }
   function renderRepair(code, cap){
     var q = quickOf(code, cap);
     if(!q) return false;
@@ -34059,6 +33891,8 @@ var qrcode = function() {
       dropName.innerHTML = '<b>' + esc(q.model) + '</b> <span class="hd-sub">· ' + esc(q.name) + '</span>';
     }
     var h = '';
+    /* ⓪ 모델 핵심 스펙 1줄 띠 — 모델명 바로 아래, 부품별 수리비 위 (표에 없으면 빈 문자열) */
+    h += hdSpecHtml(q.model);
     /* ① 부품별 수리비 — 여러 개 누르면 합산(같은 부품의 반납 ↔ 미반납은 하나만) */
     h += '<div><div class="hd-h">부품별 수리비<span class="hd-hsub">· 여러 개 눌러 합산 가능</span></div>' +
          '<div class="hd-rows">';
@@ -43398,7 +43232,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v26300';
+  var PING_VER = 'v26400';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -46858,33 +46692,23 @@ window.VisitPing = (function(){
 </script>
 <!-- v2.6.0 — 10 송수신 · 송수화 판별기 (위치 검색·지도·수치 판정·기록·JSON 백업) -->
 <script>
-/* ══════════════ 10 송수신 · 송수화 판별기 (v2.6.3 · v26300) ══════════════
-   · v2.6.3: 수치별 약전계 막대를 3구간(약함·보통·양호) 범위 + 행별 방향 화살표 + 현재 값 마커로 직관화
-     (RSRP/RSRQ/SINR/RSCP/ECIO 는 ← 약함 | 보통 | 양호 →, BLER 은 ← 양호 | 보통 | 약함 →)
-     · 도로명 띄어쓰기 자동 붙여쓰기 재검색 — 첫 검색 0건이면 "로/길 + 번길" 사이 공백을 붙여 1회 재검색
-       (예: 화정천동로 5안길 6 → 화정천동로5안길 6)
-   · v2.6.2: 통신사·장소 칩 기본값 비움(누른 칩만 선택 · 다시 누르면 해제) · RPLMN 힌트 ·
-     수치 라벨 한글 뜻 병기 · 기준 충족/밖 → 약전계 해당/양호 범위 · 판정별 동적 고객 안내 멘트
-   · 1 수치 판별 : STEP 1 위치 검색 & 메모(Leaflet + Stadia Alidade Smooth → 실패 시 OSM 타일 폴백)
-       · 검색은 [검색] 버튼(또는 입력칸 Enter)을 누를 때만 OSM Nominatim 호출(1초에 1번 제한 · 0건이면 붙여쓰기 1회 재검색)
-       · [내 위치] 는 브라우저 위치 권한 · 거부/실패 시 안내 문구
-       · 디버그 스크린 값(*#0011# (전화 앱) 또는 사내 진단툴 '송수화묵음 진단') → STEP 2 참고 판정(확답 금지)
-       · [+ 이 위치·수치 기록] → localStorage 'st_rf_logs_v1' · 동일 PCI·Band 이전 기록 수 · 목록·삭제 · JSON 백업
+/* ══════════════ 10 송수신 · 송수화 판별기 (v2.6.4 시안 · 현장용 초간결 개편 + 키스트링) ══════════════
+   · 현장용 개편: 주소 검색 · 지도 · 기록 · JSON 백업을 모두 걷어냈습니다.
+       Leaflet / Nominatim / OSM(Stadia) 요청 0건 · 외부 네트워크 0건 · 100% 로컬 동작
+   · 1 수치 판별 : STEP 1 수치 입력(디버그 스크린 값 *#0011# · LTE/5G ↔ 3G · 통신사/장소 칩 · RPLMN 힌트)
+       → STEP 2 참고 판정(수치별 약전계 3구간 · 약전계 해당/보통 범위/양호 범위 배지 · 동적 고객 안내 멘트)
    · 2 증상 가이드 / 3 주파수 · 주의사항 : 정적 안내 카드 · 표
-   · 서버로 보내는 기록 0건(지도 · 주소 검색만 사용자가 누를 때 외부 타일/주소 서버에 요청) · 100% 이 기기 저장 */
+   · 4 키스트링 : 공개 갤럭시 현장 점검 코드 모음 — 검색 · 분류 칩 · 1탭 복사
+       공개 진단용 코드만 수록 · 사내 비공개 코드 0건 · 공장초기화 등 데이터 삭제 위험 코드 0건
+   · 서버로 보내는 요청 0건 · 입력값을 어디에도 저장하지 않습니다 */
 (function(){
   'use strict';
   var page = document.getElementById('page-rf');
   if(!page) return;
 
-  var LOG_KEY = 'st_rf_logs_v1';
-  var NOMI = 'https://nominatim.openstreetmap.org/';
-  var LEAF_CSS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
-  var LEAF_JS = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
-
   function $(id){ return document.getElementById(id); }
-  function isDark(){ return document.documentElement.getAttribute('data-theme') === 'dark'; }
   function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+  function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
   /* ── 토스트(앱 공용 #toast) ── */
   var toastEl = document.getElementById('toast');
@@ -46910,9 +46734,9 @@ window.VisitPing = (function(){
     } else fallback();
   }
 
-  /* ── 서브탭 (1 수치 판별 / 2 증상 가이드 / 3 주파수 · 주의사항) ── */
+  /* ── 서브탭 (1 수치 판별 / 2 증상 가이드 / 3 주파수 · 주의사항 / 4 키스트링) ── */
   var segs = Array.prototype.slice.call(page.querySelectorAll('.rf-seg'));
-  var panes = { judge: $('rfPane-judge'), guide: $('rfPane-guide'), freq: $('rfPane-freq') };
+  var panes = { judge: $('rfPane-judge'), guide: $('rfPane-guide'), freq: $('rfPane-freq'), keys: $('rfPane-keys') };
   var sub = 'judge';
   function setSub(name){
     if(!panes[name]) name = 'judge';
@@ -46928,7 +46752,6 @@ window.VisitPing = (function(){
       if(k === name) panes[k].removeAttribute('hidden'); else panes[k].setAttribute('hidden', '');
     });
     page.scrollTop = 0;
-    if(name === 'judge' && map){ setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} }, 60); }
   }
   segs.forEach(function(b){ b.addEventListener('click', function(){ setSub(b.getAttribute('data-rfsub')); }); });
 
@@ -47180,7 +47003,6 @@ window.VisitPing = (function(){
     mentL.textContent = M.l;
     mentS.textContent = M.s;
     renderBars(vals, V);
-    updateRecNote();
   }
 
   /* 입력 → 실시간 재계산 */
@@ -47220,14 +47042,6 @@ window.VisitPing = (function(){
     });
   });
 
-  /* 함께 확인할 것 체크 */
-  Array.prototype.forEach.call(page.querySelectorAll('.rf-ck'), function(b){
-    b.addEventListener('click', function(){
-      var on = b.getAttribute('aria-checked') !== 'true';
-      b.setAttribute('aria-checked', on ? 'true' : 'false');
-    });
-  });
-
   /* 고객 안내용 멘트 복사 */
   if(copyBtn){
     copyBtn.addEventListener('click', function(){
@@ -47237,556 +47051,92 @@ window.VisitPing = (function(){
     });
   }
 
-  /* ══════════ STEP 1 · 위치 검색 & 메모 ══════════ */
-  var qInput = $('rfQ'), goBtn = $('rfGo'), hereBtn = $('rfHere'), msgEl = $('rfMsg');
-  var addrEl = $('rfAddr'), addr2El = $('rfAddr2'), placeEl = $('rfPlace'), memoEl = $('rfMemo');
-  var mapBox = $('rfMapBox'), mapEl = $('locMap'), mapPh = $('rfMapPh');
-  var attrFull = $('rfAttrFull'), attrMini = $('rfAttrMini');
+  /* ══════════ 4 키스트링 (공개 갤럭시 현장 점검 코드 모음) ══════════
+     · 공개 진단용 코드만 수록 — 사내 비공개 코드 0건 · 공장초기화 등 데이터 삭제 위험 코드 0건
+     · 1탭 복사 · 분류 칩(전체 / 통화·신호 / HW·점검 / 버전·로그) · 검색 */
+  var KCAT = { signal: '통화·신호', hw: 'HW·점검', ver: '버전·로그' };
+  var KEYS = [
+    { code: '*#0011#', cat: 'signal', name: '디버그 스크린', desc: 'RSRP · RSRQ · SINR · BLER · PCI · Band · RPLMN 확인', note: '확인 전용 · 설정 변경 없음' },
+    { code: '*#0*#', cat: 'hw', name: 'HW 자가진단 메뉴', desc: '터치 · 스피커 · 수화기 · 마이크 · 센서 · 진동 · 화면 점검', note: '확인 전용 · 설정 변경 없음' },
+    { code: '*#06#', cat: 'hw', name: 'IMEI · 일련번호', desc: 'IMEI · 일련번호(S/N) 확인', note: '확인 전용 · 설정 변경 없음' },
+    { code: '*#1234#', cat: 'ver', name: '소프트웨어 버전 확인', desc: 'AP / CP / CSC 버전 확인', note: '확인 전용 · 설정 변경 없음' },
+    { code: '*#12580*369#', cat: 'ver', name: 'SW / HW · 제조 정보', desc: 'SW / HW 버전 · 제조일 · RF Cal 확인', note: '확인 전용 · 설정 변경 없음' },
+    { code: '*#9900#', cat: 'ver', name: 'SysDump', desc: '로그 추출 / 덤프 메뉴', warn: '무분별한 설정 변경 주의' },
+    { code: '*#2663#', cat: 'ver', name: 'TSP / 터치 펌웨어', desc: 'TSP · 터치 펌웨어 버전 확인', warn: '임의 업데이트 주의' }
+  ];
+  var KSVG = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/><path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5"/></svg>';
+  var kGrid = $('rfKGrid'), kEmpty = $('rfKEmpty'), kCount = $('rfKCount');
+  var kQ = $('rfKQ'), kClear = $('rfKClear');
+  var kChips = Array.prototype.slice.call(page.querySelectorAll('.rf-kchip'));
+  var kState = { cat: 'all', q: '' };
 
-  function setMsg(text, ok){
-    if(!msgEl) return;
-    if(!text){ msgEl.hidden = true; msgEl.textContent = ''; return; }
-    msgEl.hidden = false;
-    msgEl.textContent = text;
-    msgEl.classList.toggle('ok', !!ok);
-  }
-
-  function shortProv(s){
-    s = String(s || '');
-    if(/^경기도$/.test(s)) return '경기';
-    if(/^강원도$/.test(s)) return '강원';
-    if(/^충청북도$/.test(s)) return '충북';
-    if(/^충청남도$/.test(s)) return '충남';
-    if(/^전라북도$/.test(s)) return '전북';
-    if(/^전라남도$/.test(s)) return '전남';
-    if(/^경상북도$/.test(s)) return '경북';
-    if(/^경상남도$/.test(s)) return '경남';
-    return s;
-  }
-  var dongOf = function(a){ return a.quarter || a.suburb || a.neighbourhood || a.village || a.hamlet || a.town || ''; };
-
-  function makeGeo(item){
-    var a = item.address || {};
-    var prov = shortProv(a.province || '');
-    var city = a.city || a.municipality || a.town || '';
-    var dist = a.borough || a.city_district || a.county || a.district || '';
-    var road = a.road || '';
-    var num = a.house_number || '';
-    var parts = [prov, city, dist, road, num].filter(Boolean);
-    var line = parts.join(' ');
-    if(!line) line = String(item.display_name || item.name || '').split(',').slice(0, 2).join(' ').trim();
-    return {
-      addr: line || '주소 없음',
-      dong: dongOf(a),
-      post: a.postcode || '',
-      name: item.name || '',
-      lat: Number(item.lat), lng: Number(item.lon)
-    };
-  }
-
-  function applyGeo(g){
-    if(!g || !isFinite(g.lat) || !isFinite(g.lng)) return;
-    state.geo = g;
-    addrEl.textContent = g.addr;
-    addrEl.title = g.addr;
-    if(g.name && g.name !== g.addr && g.name.indexOf(g.addr) < 0){
-      placeEl.textContent = g.name; placeEl.hidden = false; placeEl.title = g.name;
-    } else { placeEl.hidden = true; placeEl.textContent = ''; }
-    var bits = [];
-    if(g.dong) bits.push(g.dong);
-    if(g.post) bits.push(g.post);
-    addr2El.textContent = (bits.length ? bits.join(' ') + ' · ' : '') + g.lat.toFixed(4) + ', ' + g.lng.toFixed(4);
-    addr2El.title = addr2El.textContent;
-    updateRecNote();
-    showMap(g.lat, g.lng);
-  }
-
-  /* ── Leaflet + 지도 타일 (Stadia Alidade Smooth / Smooth Dark → 실패 시 OSM 폴백) ── */
-  var leafP = null;
-  function loadLeaflet(){
-    if(window.L && window.L.map && leafCssReady) return Promise.resolve(true);
-    if(leafP) return leafP;
-    leafP = new Promise(function(res){
-      var done = false, cssOk = false, jsOk = false;
-      function finish(){ if(done || !cssOk || !jsOk) return; done = true; res(!!(window.L && window.L.map)); }
-      var link = document.createElement('link');
-      link.rel = 'stylesheet'; link.href = LEAF_CSS;
-      /* Leaflet 은 만들 때 컨테이너 크기를 재므로 CSS 가 먼저 적용된 뒤에 지도를 만듭니다 */
-      link.onload = function(){ leafCssReady = true; cssOk = true; finish(); };
-      link.onerror = function(){ cssOk = true; finish(); };
-      document.head.appendChild(link);
-      var s = document.createElement('script');
-      s.src = LEAF_JS; s.async = true;
-      s.onload = function(){ jsOk = true; finish(); };
-      s.onerror = function(){ if(!done){ done = true; leafP = null; res(false); } };
-      document.head.appendChild(s);
-    });
-    return leafP;
-  }
-  var leafCssReady = false;
-
-  var map = null, tileLayer = null, pinHalo = null, pinDot = null, tileKind = '';
-
-  function stadiaFirstHost(){
-    var h = location.hostname;
-    return h === 'localhost' || h === '127.0.0.1' || h === '[::1]';
-  }
-  function tileSpec(kind){
-    var dark = isDark();
-    if(kind === 'stadia'){
-      return {
-        kind: 'stadia',
-        url: dark ? 'https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png'
-                  : 'https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png',
-        sub: 'abcd', full: '© Stadia Maps · © OpenStreetMap', mini: '© Stadia·OSM'
-      };
+  function renderKeys(){
+    if(!kGrid) return;
+    var q = String(kState.q || '').trim().toLowerCase();
+    var html = '', n = 0, i;
+    for(i = 0; i < KEYS.length; i++){
+      var k = KEYS[i];
+      if(kState.cat !== 'all' && k.cat !== kState.cat) continue;
+      if(q && (k.code + ' ' + k.name + ' ' + k.desc + ' ' + (k.warn || k.note || '')).toLowerCase().indexOf(q) < 0) continue;
+      n++;
+      html += '<article class="rf-kcard" data-cat="' + k.cat + '">'
+        + '<div class="rf-ktop">'
+        + '<code class="rf-kcode">' + esc(k.code) + '</code>'
+        + '<span class="rf-kcat">' + esc(KCAT[k.cat]) + '</span>'
+        + '<button class="rf-kcopy" type="button" data-kcode="' + esc(k.code) + '" aria-label="' + esc(k.code) + ' 복사">' + KSVG + '복사</button>'
+        + '</div>'
+        + '<div class="rf-kname">' + esc(k.name) + '</div>'
+        + '<p class="rf-kdesc">' + esc(k.desc) + '</p>'
+        + (k.warn ? '<p class="rf-kwarn"><em>주의</em>' + esc(k.warn) + '</p>' : '<p class="rf-kok">' + esc(k.note || '확인 전용') + '</p>')
+        + '</article>';
     }
-    return { kind: 'osm', url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', sub: '', full: '© OpenStreetMap', mini: '© OSM' };
-  }
-  function setAttr(spec){
-    if(attrFull) attrFull.textContent = spec.full;
-    if(attrMini) attrMini.textContent = spec.mini;
-  }
-  function addTiles(kind){
-    if(!map || !window.L) return;
-    if(tileLayer){ try{ map.removeLayer(tileLayer); }catch(e){} tileLayer = null; }
-    var spec = tileSpec(kind);
-    tileKind = spec.kind;
-    var opt = { maxZoom: 20, attribution: '' };
-    if(spec.sub) opt.subdomains = spec.sub;
-    tileLayer = L.tileLayer(spec.url, opt);
-    var fell = false;
-    tileLayer.on('tileerror', function(){
-      /* Stadia 무료 타일은 등록 도메인(localhost 등)이 아니면 401 → OSM 으로 자동 폴백 */
-      if(fell || spec.kind !== 'stadia') return;
-      fell = true;
-      addTiles('osm');
-    });
-    tileLayer.addTo(map);
-    setAttr(spec);
-  }
-  var currentStadiaTheme = '';
-  function addTilesThemed(){
-    var first = !map._rfTheme;
-    if(first){
-      var kind = stadiaFirstHost() ? 'stadia' : 'osm';
-      map._rfTheme = isDark() ? 'dark' : 'light';
-      currentStadiaTheme = map._rfTheme;
-      addTiles(kind);
-    } else if(currentStadiaTheme !== (isDark() ? 'dark' : 'light')){
-      currentStadiaTheme = isDark() ? 'dark' : 'light';
-      if(tileKind === 'stadia') addTiles('stadia'); else addTiles('osm');
-    }
+    kGrid.innerHTML = html;
+    kGrid.classList.toggle('empty', n === 0);
+    if(kEmpty) kEmpty.hidden = (n !== 0);
+    if(kCount) kCount.innerHTML = (q || kState.cat !== 'all')
+      ? ('검색 결과 <b>' + n + '</b>개<em> / ' + KEYS.length + '개</em>')
+      : ('전체 <b>' + KEYS.length + '</b>개');
   }
 
-  function showMap(lat, lng){
-    if(mapBox) mapBox.classList.add('hasmap');
-    var mini = window.innerWidth <= 479;
-    var zoom = mini ? 16.9 : 16.65;
-    loadLeaflet().then(function(ok){
-      if(!ok){
-        if(mapPh) mapPh.textContent = '지도를 불러오지 못했어요 — 주소·좌표만 표시합니다';
-        setMsg('지도 도구를 불러오지 못했어요. 주소와 좌표는 위에 그대로 표시됩니다.');
-        return;
-      }
-      if(!map){
-        map = L.map(mapEl, {
-          zoomControl: false, attributionControl: false,
-          dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false,
-          keyboard: false, touchZoom: false, fadeAnimation: false, zoomAnimation: false,
-          zoomSnap: 0.05, inertia: false
-        });
-        map.setView([lat, lng], zoom, { animate: false });
-        addTilesThemed();
-        pinHalo = L.circleMarker([lat, lng], { radius: mini ? 11 : 13, stroke: false, fillColor: '#C9503F', fillOpacity: .17, interactive: false }).addTo(map);
-        pinDot = L.circleMarker([lat, lng], { radius: mini ? 5 : 5.6, color: '#FFFFFF', weight: 2.4, fillColor: '#C9503F', fillOpacity: 1, interactive: false }).addTo(map);
-        setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} }, 60);
-      } else {
-        map.setView([lat, lng], zoom, { animate: false });
-        if(pinHalo) pinHalo.setLatLng([lat, lng]);
-        if(pinDot) pinDot.setLatLng([lat, lng]);
-        setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} }, 40);
-      }
-    });
-  }
-
-  /* 테마 변경 감지 → 다크 타일 교체 */
-  if(window.MutationObserver){
-    try{
-      new MutationObserver(function(){
-        if(map && tileKind === 'stadia' && currentStadiaTheme !== (isDark() ? 'dark' : 'light')){
-          currentStadiaTheme = isDark() ? 'dark' : 'light';
-          addTiles('stadia');
-        }
-      }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    }catch(e){}
-  }
-  window.addEventListener('resize', function(){
-    if(map){ try{ map.invalidateSize(); }catch(e){} }
+  if(kGrid) kGrid.addEventListener('click', function(e){
+    var b = e.target && e.target.closest ? e.target.closest('.rf-kcopy') : null;
+    if(!b) return;
+    var code = b.getAttribute('data-kcode') || '';
+    copyText(code, code + ' 복사했습니다');
+    b.classList.add('done');
+    setTimeout(function(){ b.classList.remove('done'); }, 1200);
   });
 
-  /* ── 주소 검색 (OSM Nominatim · 버튼/Enter 를 눌렀을 때만 호출) ──
-     v2.6.3 — 한국 도로명 주소는 "로/길" 과 "5안길·5번길" 사이에 띄어쓰기가 들어가면 Nominatim 이 0건을 주는 경우가 많다.
-     (화정천동로 5안길 6 → 0건 · 화정천동로5안길 6 → 1건)
-     첫 검색이 0건이면 그 자리에만 공백을 붙인 검색어로 1회 자동 재검색한다(초당 1회 예절 준수). */
-  var lastSearchAt = 0, searching = false, Q_GAP = 1200;
-  function setBusy(b){
-    searching = b;
-    if(goBtn){ goBtn.disabled = b; goBtn.textContent = b ? '찾는 중' : '검색'; }
-  }
-  function tidyQuery(q){ return String(q || '').replace(/\s+/g, ' ').trim(); }
-  function gluedQuery(q){
-    var t = tidyQuery(q);
-    var n = t.replace(/(로|길)\s+(\d+(?:안|번|가|나|다)?길)/g, '$1$2');
-    return n !== t ? n : '';
-  }
-  function nomiFetch(url){
-    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    var to = null;
-    var opt = { headers: { 'Accept': 'application/json' } };
-    if(ctl){ opt.signal = ctl.signal; to = setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, 9000); }
-    return fetch(url, opt).then(function(r){
-      if(to) clearTimeout(to);
-      if(!r.ok){
-        var err = new Error('http' + r.status); err.status = r.status; throw err;
-      }
-      return r.json();
-    }, function(e){ if(to) clearTimeout(to); throw e; });
-  }
-  function searchUrl(q){
-    return NOMI + 'search?format=jsonv2&limit=1&addressdetails=1&accept-language=ko&q=' + encodeURIComponent(q);
-  }
-  function doSearch(){
-    if(searching) return;
-    var q = tidyQuery(qInput.value || '');
-    if(!q){ setMsg('주소나 동 이름을 입력해 주세요 — 예: 초지동 00아파트'); try{ qInput.focus(); }catch(e){} return; }
-    var now = Date.now();
-    if(now - lastSearchAt < Q_GAP){ setMsg('검색은 1초에 한 번만 — 잠시 후 다시 눌러 주세요'); return; }
-    lastSearchAt = now;
-    setBusy(true);
-    setMsg('주소를 찾는 중…', true);
-    var EMPTY_MSG = '검색 결과가 없어요 — "도로명 + 번지" 또는 "동 이름"으로 다시 검색해 보세요';
-
-    function attempt(query, isRetry){
-      return nomiFetch(searchUrl(query)).then(function(list){
-        if(Array.isArray(list) && list.length){
-          applyGeo(makeGeo(list[0]));
-          if(isRetry){
-            try{ qInput.value = query; }catch(e){}
-            setMsg('도로명 띄어쓰기를 붙여 다시 찾았습니다 · 주소를 찾았습니다(지도 핀과 좌표는 참고용입니다)', true);
-          } else {
-            setMsg('주소를 찾았습니다 · 지도 핀과 좌표는 참고용입니다', true);
-          }
-          return;
-        }
-        if(isRetry){ setMsg(EMPTY_MSG); return; }
-        var g = gluedQuery(query);
-        if(!g){ setMsg(EMPTY_MSG); return; }
-        /* Nominatim 예절(초당 1회) — 앞 요청에서 1.2초를 채운 뒤 붙여쓰기 검색어로 1회 재검색 */
-        var wait = Math.max(0, Q_GAP - (Date.now() - lastSearchAt));
-        setMsg('띄어쓰기 차이로 결과가 없어 붙여쓰기로 다시 찾는 중…', true);
-        return new Promise(function(res){ setTimeout(res, wait); }).then(function(){
-          lastSearchAt = Date.now();
-          return attempt(g, true);
-        });
+  kChips.forEach(function(b){
+    b.addEventListener('click', function(){
+      kState.cat = b.getAttribute('data-rfkcat') || 'all';
+      kChips.forEach(function(o){
+        var on = o.getAttribute('data-rfkcat') === kState.cat;
+        o.classList.toggle('on', on);
+        o.setAttribute('aria-selected', on ? 'true' : 'false');
       });
-    }
-
-    attempt(q, false).catch(function(e){
-      if(e && e.name === 'AbortError'){ setMsg('검색 시간이 길어졌어요 — 다시 한 번 눌러 주세요'); return; }
-      if(e && e.status === 429){ setMsg('검색 요청이 잦았어요 — 잠시(1초) 후 다시 검색해 주세요'); return; }
-      if(e && e.status){ setMsg('검색 서버가 응답하지 않아요 — 잠시 후 다시 시도해 주세요'); return; }
-      setMsg('인터넷에 연결되어 있지 않아 검색할 수 없어요 — 연결 후 다시 시도해 주세요');
-    }).then(function(){ setBusy(false); });
-  }
-  if(goBtn) goBtn.addEventListener('click', doSearch);
-  if(qInput) qInput.addEventListener('keydown', function(e){
-    if(e.key === 'Enter'){ e.preventDefault(); doSearch(); }
-  });
-
-  /* ── 내 위치 (브라우저 Geolocation · 거부 시 안내) ── */
-  if(hereBtn) hereBtn.addEventListener('click', function(){
-    if(!navigator.geolocation){ setMsg('이 브라우저에서는 위치를 사용할 수 없어요 — 주소를 직접 검색해 주세요'); return; }
-    hereBtn.disabled = true;
-    setMsg('현재 위치를 확인하는 중…', true);
-    navigator.geolocation.getCurrentPosition(function(pos){
-      var lat = pos.coords.latitude, lng = pos.coords.longitude;
-      /* v2.6.1 — PC(사무실 데스크톱)는 GPS 가 없어 Geolocation 이 통신사 IP 위치(오차 수 km · 딴 지역)를
-         돌려줄 수 있습니다. 오차가 500m 를 넘으면 지도에 찍은 직후 그 사실을 분명히 경고합니다. */
-      var acc = Number(pos && pos.coords ? pos.coords.accuracy : NaN);
-      var ipMsg = (isFinite(acc) && acc > 500) ? ('PC는 GPS가 없어 IP 위치(오차 약 ' + (acc / 1000).toFixed(1) + 'km)로 잡힐 수 있어요 — 정확한 위치는 주소 검색을 이용해 주세요') : '';
-      var url = NOMI + 'reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=ko&lat=' + lat.toFixed(6) + '&lon=' + lng.toFixed(6);
-      setMsg('현재 위치의 주소를 확인하는 중…', true);
-      nomiFetch(url).then(function(item){
-        var g = makeGeo(item || {});
-        g.lat = lat; g.lng = lng;
-        applyGeo(g);
-        if(ipMsg){ setMsg(ipMsg); } else { setMsg('내 위치를 잡았습니다 · 주소·좌표는 참고용입니다', true); }
-      }).catch(function(){
-        applyGeo({ addr: '내 위치', dong: '', post: '', name: '', lat: lat, lng: lng });
-        if(ipMsg){ setMsg(ipMsg); } else { setMsg('내 위치를 잡았습니다 · 주소는 확인하지 못해 좌표만 표시합니다', true); }
-      }).then(function(){ hereBtn.disabled = false; });
-    }, function(err){
-      hereBtn.disabled = false;
-      if(err && err.code === 1){
-        setMsg('위치 권한이 꺼져 있어요 — 주소창의 위치 아이콘에서 허용하거나 주소를 직접 검색해 주세요');
-      } else if(err && err.code === 2){
-        setMsg('현재 위치를 잡지 못했어요 — 잠시 후 다시 누르거나 주소를 직접 검색해 주세요');
-      } else {
-        setMsg('현재 위치를 확인하지 못했어요 — 잠시 후 다시 눌러 주세요');
-      }
-    }, { enableHighAccuracy: false, timeout: 9000, maximumAge: 60000 });
-  });
-
-  /* ══════════ 기록 (localStorage 'st_rf_logs_v1') ══════════ */
-  var logsBtn = $('rfLogsBtn'), logsPanel = $('rfLogs'), logsN = $('rfLogsN'), logsMeta = $('rfLogsMeta');
-  var logListEl = $('rfLogList'), logsMsgEl = $('rfLogsMsg'), logsFile = $('rfLogsFile');
-  var recBtn = $('rfRecBtn'), recNote = $('rfRecNote'), recN = $('rfRecN');
-  var logs = [];
-  function loadLogs(){
-    try{
-      var a = JSON.parse(localStorage.getItem(LOG_KEY) || '[]');
-      logs = Array.isArray(a) ? a.filter(function(x){ return x && typeof x === 'object'; }) : [];
-    }catch(e){ logs = []; }
-  }
-  function saveLogs(){
-    try{ localStorage.setItem(LOG_KEY, JSON.stringify(logs)); }catch(e){}
-  }
-  function pad(n){ return (n < 10 ? '0' : '') + n; }
-  function stampOf(d){
-    d = d ? new Date(d) : new Date();
-    if(isNaN(d.getTime())) d = new Date();
-    return pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-  }
-  function verdictLabel(key){ return key === 'ok' ? '정상 범위' : (key === 'warn' ? '일부 주의' : (key === 'susp' ? '지역 의심' : '입력 전')); }
-  function verdictCls(key){ return key === 'ok' ? 'ok' : (key === 'warn' ? 'warn' : (key === 'susp' ? 'susp' : 'warn')); }
-
-  function updateRecNote(){
-    var vals = readAll();
-    var pci = vals.pci, band = vals.band;
-    var n = 0;
-    if(pci && band){
-      for(var i = 0; i < logs.length; i++){
-        var L = logs[i];
-        /* 방금 기록한 바로 그 건은 '이전 기록'에서 뺍니다 */
-        if(L && String(L.id || '') === String(state.lastRecId || '')) continue;
-        if(L && String(L.pci || '') === pci && String(L.band || '') === band) n++;
-      }
-      if(recNote){ recNote.hidden = false; }
-      if(recN) recN.textContent = String(n);
-    } else if(recNote){ recNote.hidden = true; }
-    if(logsN) logsN.textContent = String(logs.length);
-    if(logsMeta) logsMeta.textContent = logs.length ? ('이 기기에만 저장 · 최신순 ' + logs.length + '건') : '이 기기에만 저장 · 기록 없음';
-  }
-
-  function logValuesText(L){
-    if(!L || !L.vals) return '';
-    var keys = L.mode === '3g' ? [['rscp','RSCP'], ['ecio','ECIO'], ['psc','PSC'], ['dlch','DLCH']]
-                               : [['rsrp','RSRP'], ['rsrq','RSRQ'], ['sinr','SINR'], ['bler','BLER']];
-    var out = [];
-    for(var i = 0; i < keys.length; i++){
-      var v = L.vals[keys[i][0]];
-      if(v !== undefined && v !== null && v !== '') out.push(keys[i][1] + ' ' + v);
-    }
-    if(L.pci) out.push('PCI ' + L.pci);
-    if(L.band) out.push('Band ' + L.band);
-    if(L.psc) out.push('PSC ' + L.psc);
-    if(L.dlch) out.push('DLCH ' + L.dlch);
-    return out.join(' · ');
-  }
-
-  function renderLogs(){
-    if(!logListEl) return;
-    logListEl.innerHTML = '';
-    if(!logs.length){
-      var li0 = document.createElement('li');
-      li0.className = 'rf-logempty';
-      li0.textContent = '아직 기록이 없습니다 — 위치·수치를 넣고 [+ 이 위치·수치 기록]을 눌러 주세요.';
-      logListEl.appendChild(li0);
-    } else {
-      for(var i = 0; i < logs.length; i++){
-        var L = logs[i];
-        var li = document.createElement('li');
-        li.className = 'rf-logitem'; li.setAttribute('data-id', String(L.id || ''));
-
-        var main = document.createElement('div'); main.className = 'rf-logi-main';
-        var l1 = document.createElement('div'); l1.className = 'rf-logi-l1';
-        var b = document.createElement('b');
-        b.textContent = (L.addr || '위치 미입력') + (L.name && L.addr && L.name !== L.addr ? ' · ' + L.name : '');
-        b.title = b.textContent;
-        var tm = document.createElement('time'); tm.textContent = stampOf(L.ts);
-        l1.appendChild(b); l1.appendChild(tm);
-
-        var l2 = document.createElement('div'); l2.className = 'rf-logi-l2';
-        var bits = [];
-        if(L.memo) bits.push(L.memo);
-        bits.push(L.mode === '3g' ? '3G' : 'LTE/5G');
-        if(L.carrier) bits.push(L.carrier);
-        if(L.place) bits.push(L.place);
-        var vt = logValuesText(L);
-        if(vt) bits.push(vt);
-        l2.textContent = bits.join(' · ');
-        l2.title = l2.textContent;
-        main.appendChild(l1); main.appendChild(l2);
-
-        var vb = document.createElement('span');
-        vb.className = 'rf-logi-v ' + verdictCls(L.verdict);
-        vb.textContent = verdictLabel(L.verdict);
-
-        var del = document.createElement('button');
-        del.type = 'button'; del.className = 'rf-logdel'; del.setAttribute('data-del', String(L.id || ''));
-        del.textContent = '삭제';
-
-        li.appendChild(main); li.appendChild(vb); li.appendChild(del);
-        logListEl.appendChild(li);
-      }
-    }
-    updateRecNote();
-  }
-
-  function logsMsg(text, isErr){
-    if(!logsMsgEl) return;
-    if(!text){ logsMsgEl.hidden = true; logsMsgEl.textContent = ''; return; }
-    logsMsgEl.hidden = false; logsMsgEl.textContent = text;
-    logsMsgEl.classList.toggle('err', !!isErr);
-  }
-
-  function toggleLogs(open){
-    if(!logsPanel || !logsBtn) return;
-    var want = (open === undefined) ? logsPanel.hidden : !!open;
-    logsPanel.hidden = !want;
-    logsBtn.setAttribute('aria-expanded', want ? 'true' : 'false');
-    if(want){ renderLogs(); }
-  }
-  if(logsBtn) logsBtn.addEventListener('click', function(){ toggleLogs(); });
-  if($('rfLogsClose')) $('rfLogsClose').addEventListener('click', function(){ toggleLogs(false); });
-
-  if(recBtn) recBtn.addEventListener('click', function(){
-    var vals = readAll();
-    var list = METRICS[state.mode], i, hasVal = false;
-    var stored = {}, anyVal = false;
-    for(i = 0; i < list.length; i++){
-      var v = vals[list[i].k];
-      if(v !== null && v !== undefined){ hasVal = true; stored[list[i].k] = fmtNum(v); }
-    }
-    if(state.mode === 'lte'){ if(vals.pci) stored.pci = vals.pci; if(vals.band) stored.band = vals.band; }
-    else { if(vals.psc) stored.psc = vals.psc; if(vals.dlch) stored.dlch = vals.dlch; }
-    anyVal = hasVal || !!(stored.pci || stored.band || stored.psc || stored.dlch);
-    if(!state.geo && !anyVal){
-      setMsg('위치를 검색하거나 수치를 입력한 뒤 기록해 주세요');
-      return;
-    }
-    var V = verdictOf(vals);
-    var rec = {
-      id: 'rf' + Date.now() + Math.floor(Math.random() * 900 + 100),
-      ts: new Date().toISOString(),
-      addr: state.geo ? state.geo.addr : '',
-      name: state.geo ? state.geo.name : '',
-      dong: state.geo ? state.geo.dong : '',
-      lat: state.geo ? Math.round(state.geo.lat * 1e6) / 1e6 : null,
-      lng: state.geo ? Math.round(state.geo.lng * 1e6) / 1e6 : null,
-      memo: String(memoEl.value || '').trim(),
-      mode: state.mode,
-      carrier: state.carrier || '',
-      place: state.place || '',
-      vals: stored,
-      pci: state.mode === 'lte' ? (stored.pci || '') : '',
-      band: state.mode === 'lte' ? (stored.band || '') : '',
-      hits: V.hits,
-      verdict: V.key === 'idle' ? 'warn' : V.key
-    };
-    logs.unshift(rec);
-    state.lastRecId = rec.id;
-    if(logs.length > 500) logs = logs.slice(0, 500);
-    saveLogs();
-    renderLogs();
-    setMsg('', false);
-    var same = 0;
-    if(rec.pci && rec.band){
-      for(var j = 1; j < logs.length; j++){ if(String(logs[j].pci || '') === rec.pci && String(logs[j].band || '') === rec.band) same++; }
-    }
-    toast('기록했습니다 (총 ' + logs.length + '건)' + (rec.pci && rec.band ? ' · 동일 PCI·Band 이전 ' + same + '건' : ''));
-    if(logsPanel && !logsPanel.hidden) renderLogs();
-  });
-
-  if(logListEl) logListEl.addEventListener('click', function(e){
-    var t = e.target && e.target.closest ? e.target.closest('[data-del]') : null;
-    if(!t) return;
-    var id = t.getAttribute('data-del');
-    for(var i = 0; i < logs.length; i++){
-      if(String(logs[i].id) === id){ logs.splice(i, 1); break; }
-    }
-    saveLogs(); renderLogs(); logsMsg('기록 1건을 삭제했습니다');
-  });
-
-  /* JSON 내보내기 (주간 취합용) */
-  if($('rfLogsExp')) $('rfLogsExp').addEventListener('click', function(){
-    if(!logs.length){ logsMsg('내보낼 기록이 없습니다 — 먼저 [+ 이 위치·수치 기록]을 눌러 주세요', true); return; }
-    var data = { app: 'ddokddok-sucheop-rf', ver: 'v26300', exportedAt: new Date().toISOString(), logs: logs };
-    var blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
-    var url = URL.createObjectURL(blob);
-    var d = new Date();
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = 'rf-logs-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '.json';
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 1500);
-    logsMsg('JSON 파일로 내보냈습니다 (' + logs.length + '건)');
-  });
-
-  /* JSON 불러오기 — 같은 id(없으면 ts+주소)는 건너뛰고 더합니다 */
-  if($('rfLogsImp') && logsFile){
-    $('rfLogsImp').addEventListener('click', function(){ try{ logsFile.click(); }catch(e){} });
-    logsFile.addEventListener('change', function(){
-      var f = logsFile.files && logsFile.files[0];
-      if(!f) return;
-      var rd = new FileReader();
-      rd.onload = function(){
-        var add = 0, skip = 0, err = '';
-        try{
-          var parsed = JSON.parse(String(rd.result || ''));
-          var arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.logs) ? parsed.logs : null);
-          if(!arr) throw new Error('format');
-          var seen = {};
-          for(var i = 0; i < logs.length; i++) seen[logKey(logs[i])] = 1;
-          for(var j = 0; j < arr.length && j < 2000; j++){
-            var L = arr[j];
-            if(!L || typeof L !== 'object'){ skip++; continue; }
-            var k0 = logKey(L);
-            if(seen[k0]){ skip++; continue; }
-            seen[k0] = 1;
-            if(!L.id) L.id = 'rf' + Date.now() + Math.floor(Math.random() * 900 + 100) + j;
-            if(!L.ts) L.ts = new Date().toISOString();
-            logs.push(L);
-            add++;
-          }
-          logs.sort(function(a1, b1){ return String(b1.ts || '').localeCompare(String(a1.ts || '')); });
-          saveLogs(); renderLogs();
-          logsMsg(add ? ('JSON에서 ' + add + '건을 불러왔습니다' + (skip ? ' (중복 ' + skip + '건 건너뜀)' : '') + ' · 총 ' + logs.length + '건')
-                      : ('새로 더할 기록이 없습니다' + (skip ? ' (중복 ' + skip + '건)' : '')));
-        }catch(e){ err = 'JSON 파일을 읽지 못했어요 — 이 탭에서 내보낸 백업 파일인지 확인해 주세요'; }
-        if(err) logsMsg(err, true);
-        try{ logsFile.value = ''; }catch(e){}
-      };
-      rd.onerror = function(){ logsMsg('파일을 읽지 못했어요 — 다시 골라 주세요', true); try{ logsFile.value = ''; }catch(e){} };
-      rd.readAsText(f);
+      renderKeys();
     });
-  }
-  function logKey(L){
-    if(L && L.id) return 'id:' + L.id;
-    return 't:' + String(L && L.ts || '') + '|' + String(L && L.addr || '') + '|' + String(L && L.memo || '');
-  }
+  });
+
+  if(kQ) kQ.addEventListener('input', function(){
+    kState.q = kQ.value || '';
+    if(kClear) kClear.hidden = (String(kState.q).trim() === '');
+    renderKeys();
+  });
+  if(kClear) kClear.addEventListener('click', function(){
+    if(kQ){ kQ.value = ''; try{ kQ.focus(); }catch(e){} }
+    kState.q = ''; kClear.hidden = true;
+    renderKeys();
+  });
 
   /* ══════════ 첫 진입 · 탭 전환 시 ══════════ */
   window.__rfBoot = function(){
-    if(logsPanel && !logsPanel.hidden) renderLogs();
-    if(map){ setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} }, 60); }
+    if(sub === 'keys') renderKeys();
   };
 
-  loadLogs();
   renderVerdict();
-  renderLogs();
-  updateRecNote();
+  renderKeys();
 })();
 </script>
 <script>

@@ -2295,6 +2295,25 @@
     return { ok:true, own:own, net:base - own, note:(base * rate / 100) < CP_MIN ? '최소 자기부담금 30,000원 적용' : '' };
   }
 
+  /* ══════════ 시안 · 모델 핵심 스펙 1줄 띠 (data/model-specs.json · window.__modelSpec) ══════════
+     · 예상수리비 패널 머리줄(모델명) 바로 아래, '부품별 수리비' 위에 한 줄로 붙습니다.
+     · 스펙 표에 없는 기종은 빈 문자열 → 띠를 아예 그리지 않습니다(값을 지어내지 않음). */
+  function hdSpecHtml(code){
+    var s = null;
+    try{ s = (window.__modelSpec && window.__modelSpec(code)) || null; }catch(e){ s = null; }
+    if(!s) return '';
+    var p = [];
+    if(s.year) p.push('<span class="sp-y">' + esc(s.year) + '</span>');
+    var wt = String(s.water || '');
+    if(wt && wt !== '미지원') p.push('<span class="sp-ip">' + esc(wt) + ' 방수</span>');
+    else p.push('<span class="sp-n">방수 미지원</span>');
+    p.push('<span class="sp-it"><i class="sp-k">eSIM</i> ' + (s.esim ? '<b class="sp-y">지원</b>' : '<b class="sp-n">미지원</b>') + '</span>');
+    p.push('<span class="sp-it"><i class="sp-k">무선충전</i> ' + (s.wireless ? '<b class="sp-y">지원</b>' : '<b class="sp-n">미지원</b>') + '</span>');
+    if(s.watt) p.push('<span class="sp-w">' + esc(s.watt) + 'W</span>');
+    (s.feat || []).forEach(function(f){ p.push('<span class="sp-f">' + esc(f) + '</span>'); });
+    return '<div class="hd-spec" role="group" aria-label="모델 핵심 스펙"' +
+      ' title="삼성전자 공식 제원 기준 · eSIM 은 국내 모델 기준">' + p.join('<span class="sp-d">·</span>') + '</div>';
+  }
   function renderRepair(code, cap){
     var q = quickOf(code, cap);
     if(!q) return false;
@@ -2320,6 +2339,8 @@
       dropName.innerHTML = '<b>' + esc(q.model) + '</b> <span class="hd-sub">· ' + esc(q.name) + '</span>';
     }
     var h = '';
+    /* ⓪ 모델 핵심 스펙 1줄 띠 — 모델명 바로 아래, 부품별 수리비 위 (표에 없으면 빈 문자열) */
+    h += hdSpecHtml(q.model);
     /* ① 부품별 수리비 — 여러 개 누르면 합산(같은 부품의 반납 ↔ 미반납은 하나만) */
     h += '<div><div class="hd-h">부품별 수리비<span class="hd-hsub">· 여러 개 눌러 합산 가능</span></div>' +
          '<div class="hd-rows">';
