@@ -8749,3 +8749,16 @@ html[data-theme="dark"] .mc-in .go { height: 30px !important; padding: 0 12px !i
   body.wide .pages { padding-bottom: 14px; }
 }
 /* ══════ v2.6.7 끝 ══════ */
+
+/* ══════ v2.6.8(v26800) — 06 주차할인 API 원문 보기(#pkDebug) 펼침 시 아래 잘림 수정 ══════
+   · 증상: 06 주차할인 맨 아래 [API 원문 보기]를 펼치면 원문 상자(pre#pkRaw)가 화면 아래에서 잘려,
+     그 위에서 휠을 굴려도 안쪽 상자만 스크롤되어 나머지를 펼쳐 볼 수 없었습니다.
+     실측(360×560): 상자 220px 중 화면에 보이는 부분 51px · 휠 36번에 상자 scrollTop 4320 인데
+     페이지 scrollTop 은 0 그대로.
+   · 원인: pre#pkRaw 에만 max-height:220px + overflow:auto 가 걸려 페이지 스크롤(#page-park) 안에
+     또 다른 스크롤 상자가 생겼고, 접혀 있던 details 를 펼치면 상자가 화면 아래로 밀려납니다.
+   · 고침: 원문 상자의 높이 제한과 자체 스크롤을 없애(page 스크롤 하나로 끝까지 내려가도록) 합니다.
+     줄바꿈(pre-wrap · word-break:break-all)은 그대로라 가로 넘침도 없습니다.
+     접힌 상태의 06 주차할인 화면은 그대로(변화 0px)입니다. */
+#page-park .pk-debug pre { max-height: none; overflow: visible; }
+/* ══════ v2.6.8 끝 ══════ */
