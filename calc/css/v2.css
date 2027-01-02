@@ -2072,7 +2072,7 @@ svg.ic.mi { width: 17px; height: 17px; }
 }
 .tab[data-tab="home"] .n-ic { width: 14px !important; height: 14px !important; color: var(--accent) !important; stroke-width: 1.7 !important; }
 .tab[data-tab="home"] > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tab[data-tab="home"] > span > span { color: #D92D20 !important; font-weight: 700 !important; }
+/* v2.6.11 — 홈 문구가 '홈(새해 복 많이 받으세요)' 로 바뀌며 안쪽 강조 span 을 걷어 냈습니다(빨강 강조 규칙 삭제). */
 .tab[data-tab="home"]::before { content: "" !important; display: none !important; }
 .tab[data-tab="home"]::after {
   content: "" !important;
@@ -7169,7 +7169,6 @@ html[data-theme="dark"] .tab.on::after{background:var(--accent)!important}
 html[data-theme="dark"] .tab:active{background:transparent!important}
 html[data-theme="dark"] .tab[data-tab="home"]{background:transparent!important;color:#C9D4DF!important;border-bottom:0!important}
 html[data-theme="dark"] .tab[data-tab="home"] .n-ic{color:var(--accent)!important}
-html[data-theme="dark"] .tab[data-tab="home"] > span > span{color:#F08A7A!important}
 html[data-theme="dark"] .tab[data-tab="home"]::after{border:0!important;border-right:1.5px solid #8B95A1!important;border-top:1.5px solid #8B95A1!important;background:none!important}
 html[data-theme="dark"] .tab[data-tab="home"].on{color:#C9D4DF!important}
 html[data-theme="dark"] .tab[data-tab="home"].on::after{background:none!important}
@@ -7492,7 +7491,6 @@ html[data-theme="dark"] .tab.on .tnum { color: #4C9AFF !important; }
 html[data-theme="dark"] .tab.on::after { background: #4C9AFF !important; }
 html[data-theme="dark"] .tab[data-tab="home"] { color: #C9D4DF !important; }
 html[data-theme="dark"] .tab[data-tab="home"] .n-ic { color: #4C9AFF !important; }
-html[data-theme="dark"] .tab[data-tab="home"] > span > span { color: #F08A7A !important; }
 html[data-theme="dark"] .tab[data-tab="home"]::after { border-right-color: #8794A3 !important; border-top-color: #8794A3 !important; }
 html[data-theme="dark"] .tab[data-tab="home"].on { color: #C9D4DF !important; }
 html[data-theme="dark"] .tabs.folded { background: #10151C !important; border-bottom-color: #242C37 !important; }
