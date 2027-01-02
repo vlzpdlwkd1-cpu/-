@@ -8781,3 +8781,22 @@ html[data-theme="dark"] .sch-all { background: #2F6FD6; box-shadow: none; }
 html[data-theme="dark"] .sch-all.done { background: #1F7A4D; }
 @media (max-width: 360px) { .sch-all { height: 36px; font-size: 12.5px; } }
 /* ══════ v2.6.10 끝 ══════ */
+
+/* ══════ v2.6.12(v26120) — 01 발송 예정일 머리줄: 좁은 폭에서도 버튼 한 줄 ══════
+   · 480px 이하 모바일: 보조 글자(발송일 기준 · 해피콜)를 숨기고 제목 · [발송일만] · [그림]을 한 줄에 나란히 둡니다.
+   · [전체 복사] 라벨은 이 카드(발송 예정일)만 복사한다는 뜻이 드러나게 [발송일만]으로 간결화했습니다.
+   · 데스크톱(481px~) 배치·크기는 기존 그대로입니다. */
+@media (max-width: 480px) {
+  #schCalc .phead { flex-wrap: nowrap; gap: 5px; }
+  #schCalc .phead .side { display: none; }
+  #schCalc .phead h2 { font-size: 13.5px; letter-spacing: -.02em; }
+  #schCalc .phead .rv-copy { margin-left: 0; padding: 4px 7px; font-size: 10.5px; letter-spacing: -.02em; }
+  #schCalc .phead #revCopyAll { margin-left: auto; }
+  #schCalc .phead .rv-copy.rv-img { margin-left: 2px; }
+}
+@media (max-width: 340px) {
+  #schCalc .phead { gap: 4px; }
+  #schCalc .phead h2 { font-size: 13px; }
+  #schCalc .phead .rv-copy { padding: 4px 6px; font-size: 10px; }
+}
+/* ══════ v2.6.12 끝 ══════ */
