@@ -696,6 +696,10 @@
     /* v152 — 전면(메인) 액정을 끄면 액정 반납도 함께 해제(미반납가)되고,
        다시 켜면 기본값인 반납가 적용으로 돌아옵니다. */
     if(k === 'main' || k === 'octa'){ doReturn = !!picked.main; render(); return; }
+    /* v27100 — 서브(커버) 액정도 render() 로 다시 그립니다. '액정 반납' 카드(retCard)는 render() 안에서만
+       (picked.main || picked.sub) 조건으로 그려지므로, 전면을 끈 뒤 서브를 켜면 카드가 다시 생기고
+       서브를 끄면 카드가 사라집니다. doReturn 규칙(전면을 끄면 미반납가)은 그대로입니다. */
+    if(k === 'sub'){ render(); return; }
     p.classList.toggle('on', picked[k]);
     if(p.getAttribute('role') === 'button') p.setAttribute('aria-pressed', picked[k] ? 'true' : 'false');
     updateTotal();
