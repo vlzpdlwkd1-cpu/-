@@ -17653,6 +17653,25 @@ html[data-theme="dark"] .sch-all { background: #2F6FD6; box-shadow: none; }
 html[data-theme="dark"] .sch-all.done { background: #1F7A4D; }
 @media (max-width: 360px) { .sch-all { height: 36px; font-size: 12.5px; } }
 /* ══════ v2.6.10 끝 ══════ */
+
+/* ══════ v2.6.12(v26120) — 01 발송 예정일 머리줄: 좁은 폭에서도 버튼 한 줄 ══════
+   · 480px 이하 모바일: 보조 글자(발송일 기준 · 해피콜)를 숨기고 제목 · [발송일만] · [그림]을 한 줄에 나란히 둡니다.
+   · [전체 복사] 라벨은 이 카드(발송 예정일)만 복사한다는 뜻이 드러나게 [발송일만]으로 간결화했습니다.
+   · 데스크톱(481px~) 배치·크기는 기존 그대로입니다. */
+@media (max-width: 480px) {
+  #schCalc .phead { flex-wrap: nowrap; gap: 5px; }
+  #schCalc .phead .side { display: none; }
+  #schCalc .phead h2 { font-size: 13.5px; letter-spacing: -.02em; }
+  #schCalc .phead .rv-copy { margin-left: 0; padding: 4px 7px; font-size: 10.5px; letter-spacing: -.02em; }
+  #schCalc .phead #revCopyAll { margin-left: auto; }
+  #schCalc .phead .rv-copy.rv-img { margin-left: 2px; }
+}
+@media (max-width: 340px) {
+  #schCalc .phead { gap: 4px; }
+  #schCalc .phead h2 { font-size: 13px; }
+  #schCalc .phead .rv-copy { padding: 4px 6px; font-size: 10px; }
+}
+/* ══════ v2.6.12 끝 ══════ */
 </style>
 <!-- v2.6.0 — 10 송수신 · 송수화 판별기 (탭 rf) 전용 스타일 -->
 <style>
@@ -22117,7 +22136,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v26110';
+  var VER = 'v26120';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -23233,9 +23252,9 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
       <!-- v22108 — 03 발송 스케줄 맨 위: 왼쪽 01 발송 예정일 계산기 + 04 주간 발송표 · 오른쪽 05 2027년 공휴일 -->
       <div class="sch-col">
         <section class="panel" id="schCalc">
-          <div class="phead"><span class="no">01</span><h2>발송 예정일 계산기</h2><span class="side" id="schSide">발송일 기준 · 해피콜</span><button class="rv-copy" type="button" id="revCopyAll" aria-label="발송 예정일·수리 완결일 전체 복사">전체 복사</button><button class="rv-copy rv-img" type="button" id="revImg" aria-label="이 카드를 그림으로 복사 (붙여넣기가 안 되면 PNG 파일로 저장)"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>그림</button></div>
-          <!-- v26100 — 발송 예정일 + 재서비스 90일 + 착하기간(14일)을 메신저용 한 장으로 한 번에 복사 -->
-          <button class="sch-all" type="button" id="revCopyOne" aria-label="발송 예정일 · 재서비스 90일 · 착하기간을 메신저용 한 장으로 통합 복사"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>통합 한 장 복사</button>
+          <div class="phead"><span class="no">01</span><h2>발송 예정일 계산기</h2><span class="side" id="schSide">발송일 기준 · 해피콜</span><button class="rv-copy" type="button" id="revCopyAll" title="발송 예정일 카드만 표로 복사 (대화방에 Ctrl+V)" aria-label="발송 예정일·수리 완결일만 복사">발송일만</button><button class="rv-copy rv-img" type="button" id="revImg" aria-label="이 카드를 그림으로 복사 (붙여넣기가 안 되면 PNG 파일로 저장)"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>그림</button></div>
+          <!-- v26120 — 발송 예정일 + 재서비스 90일 + 착하기간(14일)을 한 장 그림(PNG)으로 복사 -->
+          <button class="sch-all" type="button" id="revCopyOne" aria-label="발송 예정일 · 재서비스 90일 · 착하기간을 한 장 그림으로 복사 (붙여넣기가 안 되면 PNG 파일로 저장)"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>통합 한 장 그림</button>
           <div class="sch-in">
             <input class="dtin" type="date" id="schDate" aria-label="발송 기준일">
           </div>
@@ -26771,7 +26790,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v26110</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v26120</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -26994,7 +27013,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v26110';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v26120';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -27005,6 +27024,14 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
+  /* ── v2.6.12 · 이번 버전에 담긴 것 ──
+     v2.6.12(v26120) — 03 발송 스케줄 [통합 한 장 그림] 전환 · 01 카드 머리줄 한 줄 정리.
+     · 01 발송 예정일 카드의 [통합 한 장 복사] 버튼을 [통합 한 장 그림]으로 바꿔, ① 발송 예정일(해피콜 대상) +
+       ② 재서비스 90일 內 기간 + ③ 착하기간(14일 · 불량판정서)을 폭 420px(2배 해상도 840px) PNG 한 장에 그려
+       기존 [그림]과 같은 길(런처 그림 브릿지 → 브라우저 이미지 클립보드 → PNG 파일 저장)로 보냅니다.
+     · 360~480px 모바일에서 01 카드 머리줄(제목 · 보조 글자 · 버튼)이 두 줄로 꺾이던 것을 보조 글자를 숨겨
+       제목 · [발송일만] · [그림] 한 줄로 정리했습니다. [전체 복사] 라벨은 [발송일만]으로 간결화했습니다.
+     · sw 캐시 v26110 → v26120 · 런처 v142 · 서버 v18 그대로.
   /* ── v2.6.11 · 이번 버전에 담긴 것 ──
      v2.6.11(v26110) — 홈 상단 문구를 새해 인사 '홈(새해 복 많이 받으세요)' 로 바꿨습니다.
      · 상단 홈 탭 문구 · 읽어 주는 이름(aria-label) · 탭 설정 라벨 · 홈 화면 이름을 모두 같은 문구로 맞추고,
@@ -27103,6 +27130,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
      홈 4개 카드 가독성(제목 16px 700 · 본문 13~13.5px · 보조 #4E5968) · 내비 13px (#3F4956 · 활성 #111827 + #2563EB) ·
      런처 v141 (/parcs no-result 긴급 수정 — 검증된 동기 Invoke-ParcsProxy 로 롤백) */
   var NEW_IN = [
+    '<b>03 발송 스케줄 · 통합 한 장 그림</b> — 01 발송 예정일 카드의 [통합 한 장 복사] 버튼을 <b>[통합 한 장 그림]</b>으로 바꿨습니다. 누르면 <b>① 발송 예정일(해피콜 대상) · ② 재서비스 90일 內 기간 · ③ 착하기간(14일 · 불량판정서)</b>이 <b>한 장 PNG 그림</b>으로 그려져 대화방에 바로 붙여넣어집니다(그림 복사가 막히면 PNG 파일로 자동 저장). 모바일 360~480px 에서 01 카드 머리줄이 두 줄로 꺾이던 것도 제목 · [발송일만] · [그림] 한 줄로 정리했고, [전체 복사] 라벨은 [발송일만]으로 바꿨습니다(복사 내용은 그대로)',
     '<b>홈 상단 · 새해 문구</b> — 홈 맨 위 안내 문구를 <b>홈(새해 복 많이 받으세요)</b>로 바꿨습니다. 연말 빨간 강조는 걷어 내고 차분한 글씨로 맞췄으며, 탭 설정과 읽어 주는 이름도 같은 문구입니다. 03 발송 스케줄의 [통합 한 장 복사] 카드에서 참고 태그 알약(2일치 일괄 · 공휴일 이월 포함 등) 글자가 위아래 테두리에 닿던 것도 줄 높이를 주어 다듬었습니다',
     '<b>03 발송 스케줄 · 통합 한 장 복사</b> — 01 발송 예정일 카드 머리 아래에 [통합 한 장 복사] 버튼이 새로 생겼습니다. 한 번 누르면 <b>① 발송 예정일(해피콜 대상) · ② 재서비스 90일 內 기간 · ③ 착하기간(14일 · 불량판정서)</b>이 메신저에 한 장으로 정리되어 복사됩니다(발송일 · 수리 완결일 · 참고 태그, 90일·60일·14일 기준일, 가능 개통일과 착하일 만료 예). 기준일은 지금 고른 발송일(오늘/내일/−1/+1/날짜)을 따라가고, 복사 방식은 기존 엑셀 서식 복사 그대로입니다',
     '<b>원불 출력 · 원자재불량 확인서 명칭 통일</b> — 원불 출력 창과 80mm 감열 확인서의 서식 이름을 영상·안내와 같은 <b>원자재불량 확인서</b>로 맞췄습니다. 버튼 설명과 통합검색 결과에서도 같은 이름으로 보입니다. 출력 양식·칸·글씨 크기·인쇄 폭(72mm)은 그대로입니다',
@@ -27143,7 +27171,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     '<b>상단 00~09 내비</b> — 글자 13px(좁은 창은 자동 크기), 비활성 #3F4956 · 활성 #111827 700 + #2563EB 언더라인으로 올려 잘 보이게 했습니다',
     '<b>런처 v141 긴급 수정</b> — v140에서 주차 콘솔(/parcs) 호출을 백그라운드 runspace로 옮기며 주차 로그인이 &lsquo;no-result&rsquo;로 실패하던 문제를, 검증된 동기 Invoke-ParcsProxy 경로로 되돌려 고쳤습니다. 주차 로그인 · 1시간/2시간 등록이 정상 동작합니다',
     '<b>이어지는 기능</b> — v2.4.0(v24000) UI v3 플래그십(차분한 편집 지면 · 머리 슬림화 · 크롬 이모지 0 · 02 46px 합계 · 04 응대 멘트 400/15px/1.65/#333D4B · 00 메모장 머리글 gap 8px · KIT −2,000원 표기 일관), v2.2.117(v22117) 06 주차할인 한 줄 상태(입차 N분 경과 · 2시간 등록됨/미등록) · 원클릭 등록 · 로그인 → · 위젯 오안내 수정, v2.2.116(v22116) 02 머리 정리, v2.2.115(v22115) 총 무료 시간 요약, v2.2.114(v22114) 02 단가 변경 알약 배지(▲+3,000 · ▼-7,000 · 7일이 지나면 자동 소멸), v2.2.113(v22113) 홈 연말 문구(마지막 주 #D92D20 · 연말), v2.2.112(v22112) 퀵 뷰 원불 출력, v2.2.111(v22111) SM-G998N 배터리 82,000원, v2.2.110(v22110) 100원 절사는 그대로입니다',
-    '<b>웹 v2.6.11(v26110) · 런처 v142 · 서버 v18</b> — 단가표 129종(변동 90건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
+    '<b>웹 v2.6.12(v26120) · 런처 v142 · 서버 v18</b> — 단가표 129종(변동 90건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
   ];
 
   (function fillNew(){
@@ -40858,7 +40886,7 @@ var qrcode = function() {
                 ? '이미지 복사가 차단됨 · PNG로 저장했으니 대화방에 그림으로 보내 주세요'
                 : '이미지 복사가 차단됨 · 이미지 저장으로 이용해 주세요', 3400);
             }else if(saved){
-              toast('이 환경에서는 그림 복사가 안 되어 PNG 파일로 저장했습니다', 3400);
+              toast('PNG로 저장했으니 대화방에 그림으로 보내 주세요', 3400);
             }else{
               fallbackCopy(plainText, () => toast('텍스트로 복사됨'));
             }
@@ -41618,7 +41646,7 @@ var qrcode = function() {
     elRevImg.addEventListener('click', () => {
       const rows = revRowsData();
       const cv = revCanvas() || rvCanvas(rows);
-      if(!cv){ toast('그림을 만들지 못했습니다 · [전체 복사]를 이용해 주세요'); return; }
+      if(!cv){ toast('그림을 만들지 못했습니다 · [발송일만]을 이용해 주세요'); return; }
       copyCanvasToNativeOrWeb(cv, rowsPlain(rows), elRevImg, { name:'똑똑수첩-발송예정일-' + keyOf(TODAY) });
     });
   }
@@ -41830,6 +41858,285 @@ var qrcode = function() {
     L.push('· 예) ' + kd(parseKey(st.sendIso)) + ' 개통 → ' + kd(st.wtEx) + '까지' + (st.wtRolled ? ' (일·공휴일 이월)' : ''));
     return L.join('\n');
   }
+
+  /* ══ v26120 · [통합 한 장 그림] — allCanvas() ═══════════════════════════════
+     ① 발송 예정일(해피콜 대상) + ② 재서비스 90일 內 기간 + ③ 착하기간(14일 · 불량판정서)을
+     한 장 PNG 그림으로 그립니다. 폭 420px 기준 · 2배 해상도(840px) · Pretendard/맑은고딕.
+     · 값은 화면·통합 카드(allState)와 같은 것(발송일 · 수리 완결일 · 참고 태그 · 재서비스 3행 ·
+       가능 개통일 · 이월 기준 · 만료 예)을 그대로 씁니다.
+     · 색은 라이트 카드 + 포인트 블루 1색, 테두리 남발 없이 옅은 틴트와 구분선만 씁니다. */
+  function allCanvas(st){
+    st = st || allState();
+    const W = 420, S = 2, PAD = 22, INNER = W - PAD * 2;
+    const mc = document.createElement('canvas').getContext('2d');
+    if(!mc) return null;
+    const FAM = "'Pretendard Variable', Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
+    const font = (w, s) => w + ' ' + s + 'px ' + FAM;
+    const tw = (t, w, s) => { mc.font = font(w, s); return mc.measureText(String(t == null ? '' : t)).width; };
+    const ACC = '#1E56C4', INK = '#182338', INK2 = '#223049', DIM = '#4A5A73', FAINT = '#6E7E96', CORAL = '#A9530F';
+    const LINE = '#DCE5F2';
+
+    const ops = [];
+    let y = PAD;
+
+    /* 글씨 조각(runs)을 단어 단위로 줄바꿈 배치 — 조각마다 굵기·크기·색을 따로 */
+    function wrapRuns(runs, maxW){
+      const toks = [];
+      runs.forEach(r => {
+        String(r.t == null ? '' : r.t).split(/(\s+)/).forEach(p => {
+          if(p) toks.push({ t:p, r:r, sp:/^\s+$/.test(p), w:tw(p, r.w, r.s) });
+        });
+      });
+      const lines = [];
+      let cur = [], cw = 0;
+      toks.forEach(tk => {
+        if(tk.sp && !cur.length) return;
+        if(!tk.sp && cur.length && cw + tk.w > maxW + 0.5){
+          while(cur.length && cur[cur.length - 1].sp){ cw -= cur.pop().w; }
+          lines.push({ toks:cur });
+          cur = []; cw = 0;
+        }
+        cur.push(tk); cw += tk.w;
+      });
+      while(cur.length && cur[cur.length - 1].sp){ cur.pop(); }
+      if(cur.length) lines.push({ toks:cur });
+      return lines;
+    }
+    function drawLine(ctx, ln, x, cy){
+      let cx = x;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ln.toks.forEach(tk => {
+        ctx.font = font(tk.r.w, tk.r.s);
+        ctx.fillStyle = tk.r.c || INK2;
+        ctx.fillText(tk.t, cx, cy);
+        cx += tk.w;
+      });
+      ctx.textBaseline = 'alphabetic';
+    }
+    function textBlock(runs, y0, lineH){
+      const lines = wrapRuns(runs, INNER);
+      ops.push(ctx => lines.forEach((ln, i) => drawLine(ctx, ln, PAD, y0 + lineH * i + lineH / 2)));
+      return lines.length * lineH;
+    }
+    function divider(){
+      y += 14;
+      const ly = Math.round(y) + 0.5;
+      ops.push(ctx => {
+        ctx.strokeStyle = LINE; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(PAD, ly); ctx.lineTo(W - PAD, ly); ctx.stroke();
+      });
+      y += 14;
+    }
+    function secHead(y0, left, sub, right){
+      ops.push(ctx => {
+        const cy = y0 + 12;
+        ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+        ctx.font = font(800, 13); ctx.fillStyle = ACC;
+        ctx.fillText(left, PAD, cy);
+        const lw = ctx.measureText(left).width;
+        if(sub){
+          ctx.font = font(700, 12.5); ctx.fillStyle = FAINT;
+          ctx.fillText(sub, PAD + lw, cy + 0.5);
+        }
+        if(right){
+          ctx.font = font(700, 11.5); ctx.textAlign = 'right';
+          ctx.fillText(right, W - PAD, cy + 0.5);
+        }
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      });
+    }
+
+    /* 0) 제목 띠 — 2027-01-04(월) 발송 · 재서비스 · 착하일 */
+    const bandY = y, bandH = 44;
+    let bandFs = 15.5;
+    while(bandFs > 11.5 && tw(st.title, 800, bandFs) > INNER - 32) bandFs -= 0.5;
+    ops.push(ctx => {
+      const g = ctx.createLinearGradient(PAD, bandY, W - PAD, bandY);
+      g.addColorStop(0, '#2A63D6'); g.addColorStop(1, ACC);
+      cvRound(ctx, PAD, bandY, INNER, bandH, 12);
+      ctx.fillStyle = g; ctx.fill();
+      ctx.font = font(800, bandFs); ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(st.title, PAD + 16, bandY + bandH / 2 + 0.5);
+      ctx.textBaseline = 'alphabetic';
+    });
+    y += bandH + 16;
+
+    /* ① 발송 예정일 (해피콜 대상) — 소제목 + D-day 알약 */
+    const h1Y = y;
+    const ddHot = st.diff <= 3;
+    const ddH = 24, ddW = Math.round(tw(st.dday, 800, 11.5) + 20);
+    ops.push(ctx => {
+      const cy = h1Y + ddH / 2;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.font = font(800, 13); ctx.fillStyle = ACC;
+      const a = '① 발송 예정일'; ctx.fillText(a, PAD, cy);
+      const aw = ctx.measureText(a).width;
+      ctx.font = font(700, 12.5); ctx.fillStyle = FAINT;
+      ctx.fillText(' · 해피콜 대상', PAD + aw, cy + 0.5);
+      cvRound(ctx, W - PAD - ddW, h1Y, ddW, ddH, ddH / 2);
+      ctx.fillStyle = ddHot ? '#FBEEE7' : '#EAF1FE'; ctx.fill();
+      ctx.font = font(800, 11.5); ctx.fillStyle = ddHot ? CORAL : ACC;
+      ctx.textAlign = 'center';
+      ctx.fillText(st.dday, W - PAD - ddW / 2, cy + 0.5);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    });
+    y += ddH + 9;
+
+    /* 큰 발송일 + 요일 배지 */
+    const dFs = 34, dH = 42, wdFs = 15, wdH = 26;
+    const dateY = y;
+    const dW = tw(st.sendIso, 800, dFs);
+    const wdW = Math.round(tw(st.wd, 800, wdFs) + 16);
+    ops.push(ctx => {
+      const cy = dateY + dH / 2;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.font = font(800, dFs); ctx.fillStyle = INK;
+      ctx.fillText(st.sendIso, PAD, cy + 1);
+      const bx = PAD + dW + 8, by = cy - wdH / 2;
+      cvRound(ctx, bx, by, wdW, wdH, 8);
+      ctx.fillStyle = ACC; ctx.fill();
+      ctx.font = font(800, wdFs); ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center';
+      ctx.fillText(st.wd, bx + wdW / 2, cy + 0.5);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    });
+    y += dH + 4;
+
+    /* 수리 완결일 · 참고 태그 / 휴일이면 안내 + 다음 영업일 + 대상 완결일 */
+    if(st.has){
+      y += textBlock([
+        { t:'수리 완결일 ', w:700, s:14, c:DIM },
+        { t:st.compMain, w:800, s:14, c:'#B54F28' },
+        { t:' · ', w:700, s:14, c:DIM },
+        { t:st.compCnt, w:800, s:14, c:INK }
+      ], y, 22);
+      y += 6;
+      if(st.tags.length){
+        const tMap = {
+          gold:   ['#C4841D', '#FBF3E3'],
+          orange: ['#B54F28', '#FBEEE7'],
+          blue:   [ACC, '#EAF1FE'],
+          plain:  [DIM, '#EEF2F8']
+        };
+        const ph = 25, pfs = 11.5, px = 10, gap = 6, lg = 6;
+        const pills = st.tags.map(tg => ({ t:tg.t, c:tMap[tg.c] || tMap.plain, w:Math.round(tw(tg.t, 800, pfs) + px * 2) }));
+        let px0 = PAD, py = y;
+        const pos = [];
+        pills.forEach(p => {
+          if(px0 + p.w > PAD + INNER + 0.5){ px0 = PAD; py += ph + lg; }
+          pos.push({ p:p, x:px0, y:py });
+          px0 += p.w + gap;
+        });
+        ops.push(ctx => {
+          pos.forEach(o => {
+            cvRound(ctx, o.x, o.y, o.p.w, ph, 8);
+            ctx.fillStyle = o.p.c[1]; ctx.fill();
+            ctx.font = font(800, pfs); ctx.fillStyle = o.p.c[0];
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(o.p.t, o.x + o.p.w / 2, o.y + ph / 2 + 0.5);
+          });
+          ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        });
+        y = py + ph;
+      }
+    } else {
+      y += textBlock([{ t:st.note, w:800, s:13.5, c:CORAL }], y, 22);
+      y += 3;
+      y += textBlock([
+        { t:'다음 발송 영업일 ', w:700, s:14, c:DIM },
+        { t:st.nextIso, w:800, s:14, c:ACC }
+      ], y, 22);
+      y += 2;
+      if(st.nextHas){
+        y += textBlock([
+          { t:'대상 완결일 ', w:700, s:14, c:DIM },
+          { t:st.nextCompMain, w:800, s:14, c:'#B54F28' },
+          { t:' · ', w:700, s:14, c:DIM },
+          { t:st.nextCompCnt, w:800, s:14, c:INK }
+        ], y, 22);
+      } else {
+        y += textBlock([{ t:'대상 완결건 없음', w:700, s:14, c:FAINT }], y, 22);
+      }
+    }
+    divider();
+
+    /* ② 재서비스 90일 內 기간 — 기준일 sendKey · 90일/60일/14일초과 3행 */
+    secHead(y, '② 재서비스 90일 內 기간', '', '기준일 ' + st.sendIso);
+    y += 24 + 9;
+    {
+      const RH = 42, GAP = 7;
+      for(let i = 1; i < st.rv.length; i++){
+        const rv = st.rv[i], c = RV_CARD[i] || RV_CARD[1];
+        const ry = y;
+        ops.push(ctx => {
+          cvRound(ctx, PAD, ry, INNER, RH, 10);
+          ctx.fillStyle = cvRgba(c.color, 0.085); ctx.fill();
+          cvRound(ctx, PAD + 13, ry + 11, 3, RH - 22, 1.5);
+          ctx.fillStyle = c.color; ctx.fill();
+          const cy = ry + RH / 2;
+          ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+          ctx.font = font(700, 14); ctx.fillStyle = DIM;
+          ctx.fillText(rv.label, PAD + 27, cy + 0.5);
+          const lw = ctx.measureText(rv.label).width;
+          ctx.font = font(800, 18); ctx.fillStyle = c.color;
+          ctx.fillText(rv.val, PAD + 27 + lw + 8, cy);
+          const vw = ctx.measureText(rv.val).width;
+          ctx.font = font(600, 13.5); ctx.fillStyle = DIM;
+          ctx.fillText(' 부터', PAD + 27 + lw + 8 + vw, cy + 0.5);
+          ctx.textBaseline = 'alphabetic';
+        });
+        y += RH + GAP;
+      }
+      y -= GAP;
+    }
+    divider();
+
+    /* ③ 착하기간 (14일 · 불량판정서) — 기준일 sendKey · home.js wtFirst · wtEnd 와 같은 계산 */
+    secHead(y, '③ 착하기간', ' 14일 · 불량판정서', '기준일 ' + st.sendIso);
+    y += 24 + 9;
+    y += textBlock([
+      { t:'가능 개통일 ', w:700, s:14, c:DIM },
+      { t:kd(st.wtFirst), w:800, s:17, c:ACC },
+      { t:' 이후 개통건까지 가능', w:700, s:14, c:DIM }
+    ], y, 24);
+    y += 3;
+    y += textBlock([
+      { t:'개통일 +14일 · 막날이 일·공휴일이면 다음 영업일 이월' + (st.wtUnknown ? ' · 2028년 공휴일 미반영' : ''), w:600, s:12, c:FAINT }
+    ], y, 18);
+    y += 3;
+    {
+      const ex = [
+        { t:'예) ', w:700, s:13.5, c:DIM },
+        { t:kd(parseKey(st.sendIso)) + ' 개통 → ', w:700, s:13.5, c:DIM },
+        { t:kd(st.wtEx), w:800, s:13.5, c:INK2 },
+        { t:'까지', w:700, s:13.5, c:DIM }
+      ];
+      if(st.wtRolled) ex.push({ t:' (일·공휴일 이월)', w:600, s:12.5, c:FAINT });
+      y += textBlock(ex, y, 20);
+    }
+
+    const H = Math.round(y + PAD);
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(W * S);
+    cv.height = Math.round(H * S);
+    const ctx = cv.getContext('2d');
+    if(!ctx) return null;
+    ctx.scale(S, S);
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#FFFFFF');
+    bg.addColorStop(1, '#F3F7FD');
+    cvRound(ctx, 0.5, 0.5, W - 1, H - 1, 18);
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.strokeStyle = 'rgba(30,86,196,.16)';
+    ctx.lineWidth = 1; ctx.stroke();
+    ctx.save();
+    cvRound(ctx, 0.5, 0.5, W - 1, H - 1, 18);
+    ctx.clip();
+    ops.forEach(fn => { try { fn(ctx); } catch(e){ try { console.warn('[allCanvas]', e); } catch(e2){} } });
+    ctx.restore();
+    return cv;
+  }
+
   /* rows — 런처 브릿지의 RTF · XML · 평문이 모두 이 rows 로 만들어집니다(카드 HTML 은 html 로) */
   function allRowsData(st){
     const rows = [];
@@ -41855,13 +42162,20 @@ var qrcode = function() {
     R('착하일 만료 예', kd(parseKey(st.sendIso)) + ' 개통 → ' + kd(st.wtEx) + '까지' + (st.wtRolled ? ' (일·공휴일 이월)' : ''), '', ALL_INK, '#F6F8FC');
     return rows;
   }
-  /* [통합 한 장 복사] 버튼 — 기존 copyExcelStyled 경로 그대로(런처 브릿지 → HTML 표 → 평문) */
+  /* [통합 한 장 그림] 버튼 (v26120) — 기존 [그림] 과 같은 이미지 길 그대로:
+     1순위 런처 그림 브릿지 → 2순위 브라우저 이미지 클립보드 → 3순위 PNG 파일 저장.
+     PNG 생성 자체가 실패할 때만 예전 표/평문 복사로 넘어갑니다. */
   const elRevCopyOne = document.getElementById('revCopyOne');
   if(elRevCopyOne){
-    elRevCopyOne.setAttribute('title', '발송 예정일 · 재서비스 90일 · 착하기간을 메신저용 한 장으로 복사 (대화방에 Ctrl+V)');
+    elRevCopyOne.setAttribute('title', '발송 예정일 · 재서비스 90일 · 착하기간을 한 장 그림으로 복사 — 붙여넣기가 안 되면 PNG 파일로 저장합니다');
     elRevCopyOne.addEventListener('click', () => {
       const st = allState();
-      copyExcelStyled(allRowsData(st), st.title, allPlainText(st), elRevCopyOne, allCardHtml(st));
+      const cv = allCanvas(st);
+      if(!cv){
+        copyExcelStyled(allRowsData(st), st.title, allPlainText(st), elRevCopyOne, allCardHtml(st));
+        return;
+      }
+      copyCanvasToNativeOrWeb(cv, allPlainText(st), elRevCopyOne, { name:'발송-재서비스-착하일-' + st.sendIso });
     });
   }
 
@@ -43735,7 +44049,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v26110';
+  var PING_VER = 'v26120';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
