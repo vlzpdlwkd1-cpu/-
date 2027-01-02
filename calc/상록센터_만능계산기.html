@@ -5616,7 +5616,7 @@ body.nw-on .nw-wall{display:block;position:fixed;inset:0;z-index:0;pointer-event
   .qv-pr span{flex:none;font-size:13.5px;line-height:1}
   .qv-pr em{font-style:normal;font-size:9.5px;font-weight:800;color:var(--ink-faint);letter-spacing:-.03em}
   .qv-pr:active{background:var(--accent-soft);transform:scale(.99)}
-  /* v22112 — 🧾 원불 출력(원자재불량 육안검사 확인서): 02 예상수리비 [🧾 원불 출력]과 같은 보라 계열 · 감열 출력과 같은 높이(34px) ·
+  /* v22112 — 🧾 원불 출력(원자재불량 확인서): 02 예상수리비 [🧾 원불 출력]과 같은 보라 계열 · 감열 출력과 같은 높이(34px) ·
      좁은 팝업 너비에서도 2열 나란히, 글자가 넘치지 않게(줄바꿈 없음 · 말줄임).
      ※ 클래스 이름은 .wb 가 아닌 .qv-wb — 원불 창 루트(#wbModal 의 .wb{position:fixed;inset:0})와 겹치지 않게. */
   .qv-pr.qv-wb{border-color:transparent;background:linear-gradient(180deg,#8E7BE8,#5B45C6);color:#fff;
@@ -5966,7 +5966,7 @@ body.nw-on .nw-wall{display:block;position:fixed;inset:0;z-index:0;pointer-event
   .wc-mrow.g-s{background:#FFFAEA;border-color:#EEDDA6}
   .wc-mrow.g-x{background:#FEF4F6;border-color:#F3C7D1}
 
-/* ══════════════════ v226 · 원불 출력 — 원자재불량 육안검사 확인서 ══════════════════
+/* ══════════════════ v226 · 원불 출력 — 원자재불량 확인서 ══════════════════
    · 02 예상수리비 [🧾 원불 출력](data-wb-open)이 여는 창입니다.
      폰·미니창(폭 700 미만): 적는 칸 아래에 종이 미리보기 / PC·큰 창: 왼쪽 칸 · 오른쪽 종이 나란히.
    · 종이는 80mm 감열지(인쇄 폭 76mm — v227 에서 72mm 를 넓혔습니다). 감열지는 검정 한 색이라 글자·표 선을 모두 순수 검정(#000)으로,
@@ -22098,7 +22098,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v26800';
+  var VER = 'v26900';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -23166,8 +23166,8 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
         <button class="rp-copy" id="rpCopy" type="button"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>안내 복사</button>
         <!-- v208 — 80mm 감열지 예상수리비 출력 (동료가 쓰던 표 양식) -->
         <button class="rp-copy rp-print" id="rpPrint" type="button" aria-haspopup="dialog" aria-controls="rcptWrap" title="80mm 감열지로 예상수리비를 인쇄합니다"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>감열 출력</button>
-        <!-- v226 — 원자재불량 육안검사 확인서(원불 출력). 자리를 옮겨도 data-wb-open 만 있으면 열립니다 -->
-        <button class="rp-copy rp-wb" id="wbOpen" type="button" data-wb-open aria-haspopup="dialog" aria-controls="wbModal" title="원자재불량 육안검사 확인서를 적어 80mm 감열지로 인쇄합니다"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg>원불 출력</button>
+        <!-- v226 — 원자재불량 확인서(원불 출력). 자리를 옮겨도 data-wb-open 만 있으면 열립니다 -->
+        <button class="rp-copy rp-wb" id="wbOpen" type="button" data-wb-open aria-haspopup="dialog" aria-controls="wbModal" title="원자재불량 확인서를 적어 80mm 감열지로 인쇄합니다"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg>원불 출력</button>
       </div>
       <div class="rp-duo" id="rpDuo" hidden>
         <div class="rp-duo-c own"><span id="rpOwnLab">자기부담금</span><b id="rpOwn">0</b><i>원</i></div>
@@ -26615,11 +26615,11 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     </div>
 
     <div class="qv-bottom">
-      <!-- v208 — 고른 카드로 80mm 감열지 예상수리비 출력 · v22112 — 원불 출력(원자재불량 육안검사 확인서) 2열 나란히 -->
+      <!-- v208 — 고른 카드로 80mm 감열지 예상수리비 출력 · v22112 — 원불 출력(원자재불량 확인서) 2열 나란히 -->
       <div class="qv-print">
         <button class="qv-pr" type="button" id="qvPrint" aria-haspopup="dialog" aria-controls="rcptWrap" title="고른 부품으로 80mm 감열지 예상수리비 영수증을 인쇄합니다"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg> 감열 출력</button>
         <!-- v22112 — 02 예상수리비 [🧾 원불 출력]과 같은 창 · 같은 여는 고리(data-wb-open → js/wonbul.js)를 그대로 씁니다 -->
-        <button class="qv-pr qv-wb" type="button" id="qvWb" data-wb-open aria-haspopup="dialog" aria-controls="wbModal" title="원자재불량 육안검사 확인서를 적어 80mm 감열지로 인쇄합니다"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg> 원불 출력</button>
+        <button class="qv-pr qv-wb" type="button" id="qvWb" data-wb-open aria-haspopup="dialog" aria-controls="wbModal" title="원자재불량 확인서를 적어 80mm 감열지로 인쇄합니다"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg> 원불 출력</button>
       </div>
       <!-- v2.5.2 — 하단 바로가기에서 [수리모드] · [유심 안내] 2개를 뺐습니다(04 유용한 정보 · 09 유심 각인 탭 기능은 그대로). [제보하기] 한 줄만 남깁니다 -->
       <div class="qv-acts">
@@ -26750,7 +26750,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v26800</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v26900</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -26918,7 +26918,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   </div>
 </div>
 
-<!-- v226 — 원불 출력 · 원자재불량 육안검사 확인서 (동료 제보: "원불 출력 해주세요")
+<!-- v226 — 원불 출력 · 원자재불량 확인서 (동료 제보: "원불 출력 해주세요")
      · 02 예상수리비 [🧾 원불 출력]과 퀵 뷰 [🧾 원불 출력](v22112 · data-wb-open)이 이 창을 엽니다 — 다른 자리로 옮겨도 같은 속성만 붙이면 됩니다.
      · 왼쪽(폰은 위)에 본인이 적는 칸, 오른쪽(아래)에 80mm 종이 미리보기 — 적는 대로 바로 바뀝니다.
      · 인쇄는 이 종이만(body.wb-print · js/wonbul.js) · 80mm 감열지 / A4. -->
@@ -26927,7 +26927,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   <div class="wb-box" role="dialog" aria-modal="true" aria-labelledby="wbTitle">
     <div class="wb-head">
       <b id="wbTitle">🧾 원불 출력</b>
-      <span>원자재불량 육안검사 확인서</span>
+      <span>원자재불량 확인서</span>
       <button class="wb-x" type="button" id="wbX" aria-label="원불 출력 창 닫기">닫기</button>
     </div>
     <div class="wb-scroll">
@@ -26973,7 +26973,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v26800';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v26900';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -26984,6 +26984,11 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
+  /* ── v2.6.9 · 이번 버전에 담긴 것 ──
+     v2.6.9(v26900) — 원불 출력 서식 이름을 '원자재불량 확인서'로 통일(영상·안내와 같은 이름).
+     · 원불 출력 창 머리 · 버튼 title · 80mm 확인서 제목 · 통합검색 결과 라벨/검색어에서 예전 서식 이름 표기를 빼고
+       '원자재불량 확인서'로 맞췄습니다(종이 제목은 두 줄: 원자재불량 / 확인서).
+     · 출력 양식·칸·글씨 크기·인쇄 폭(72mm)·로직은 그대로 · sw 캐시 v26800 → v26900 · 런처 v142 · 서버 v18 그대로.
   /* ── v2.6.8 · 이번 버전에 담긴 것 ──
      v2.6.8(v26800) — 06 주차할인 API 원문 보기(#pkDebug) 펼침 시 아래 잘림 수정.
      · 06 주차할인 맨 아래 [API 원문 보기]를 펼치면 원문 상자(pre#pkRaw)가 화면 아래에서 잘리고,
@@ -27064,6 +27069,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
      홈 4개 카드 가독성(제목 16px 700 · 본문 13~13.5px · 보조 #4E5968) · 내비 13px (#3F4956 · 활성 #111827 + #2563EB) ·
      런처 v141 (/parcs no-result 긴급 수정 — 검증된 동기 Invoke-ParcsProxy 로 롤백) */
   var NEW_IN = [
+    '<b>원불 출력 · 원자재불량 확인서 명칭 통일</b> — 원불 출력 창과 80mm 감열 확인서의 서식 이름을 영상·안내와 같은 <b>원자재불량 확인서</b>로 맞췄습니다. 버튼 설명과 통합검색 결과에서도 같은 이름으로 보입니다. 출력 양식·칸·글씨 크기·인쇄 폭(72mm)은 그대로입니다',
     '<b>06 주차할인 · API 원문 보기 잘림 수정</b> — 06 주차할인 맨 아래 [API 원문 보기]를 펼쳤을 때 원문 상자(JSON)가 화면 아래에서 잘리고, 그 위에서 휠을 굴려도 끝까지 내려가지 않던 문제를 고쳤습니다. 이제 펼치면 원문이 페이지 스크롤 그대로 끝까지 이어져 화면에 보이는 그대로 내려가며 전체 내용을 볼 수 있습니다. 접힌 상태의 주차할인 화면과 가로 줄바꿈은 그대로입니다',
     '<b>360px 미니창 하단 고정 바 여백 보정</b> — 폭 600px 이하에서 [⚡ 퀵 뷰] 바가 보이는 탭(홈 · 00 메모장 · 02~10)의 본문 맨 아래가 바의 위 모서리에 딱 붙어 마지막 카드·버튼이 가려진 것처럼 잘려 보이던 것을 고쳤습니다. 이제 스크롤을 맨 아래까지 내리면 마지막 내용이 바 위로 24~26px 떨어져 깔끔하게 끝납니다. 01 계산기(바 없음) · 601px 이상 PC 창 · 위젯(860×760)은 여백이 그대로이고, 다크 모드에서도 같은 값입니다',
     '<b>계산기 · = 실행 후 계산식 유지</b> — 계산기에서 = 를 눌러도 위 식 줄에 방금 계산한 식(예: 1,000 + 2,500 =)이 그대로 남습니다. 새 숫자를 누르면 새 계산으로 시작하고, 연산자를 누르면 결과값에서 이어 계산하며, C 를 누르면 식 줄도 함께 비워집니다. 긴 식도 미니창에서 겹치지 않게 정리했습니다',
@@ -27101,7 +27107,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     '<b>상단 00~09 내비</b> — 글자 13px(좁은 창은 자동 크기), 비활성 #3F4956 · 활성 #111827 700 + #2563EB 언더라인으로 올려 잘 보이게 했습니다',
     '<b>런처 v141 긴급 수정</b> — v140에서 주차 콘솔(/parcs) 호출을 백그라운드 runspace로 옮기며 주차 로그인이 &lsquo;no-result&rsquo;로 실패하던 문제를, 검증된 동기 Invoke-ParcsProxy 경로로 되돌려 고쳤습니다. 주차 로그인 · 1시간/2시간 등록이 정상 동작합니다',
     '<b>이어지는 기능</b> — v2.4.0(v24000) UI v3 플래그십(차분한 편집 지면 · 머리 슬림화 · 크롬 이모지 0 · 02 46px 합계 · 04 응대 멘트 400/15px/1.65/#333D4B · 00 메모장 머리글 gap 8px · KIT −2,000원 표기 일관), v2.2.117(v22117) 06 주차할인 한 줄 상태(입차 N분 경과 · 2시간 등록됨/미등록) · 원클릭 등록 · 로그인 → · 위젯 오안내 수정, v2.2.116(v22116) 02 머리 정리, v2.2.115(v22115) 총 무료 시간 요약, v2.2.114(v22114) 02 단가 변경 알약 배지(▲+3,000 · ▼-7,000 · 7일이 지나면 자동 소멸), v2.2.113(v22113) 홈 연말 문구(마지막 주 #D92D20 · 연말), v2.2.112(v22112) 퀵 뷰 원불 출력, v2.2.111(v22111) SM-G998N 배터리 82,000원, v2.2.110(v22110) 100원 절사는 그대로입니다',
-    '<b>웹 v2.6.8(v26800) · 런처 v142 · 서버 v18</b> — 단가표 129종(변동 90건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
+    '<b>웹 v2.6.9(v26900) · 런처 v142 · 서버 v18</b> — 단가표 129종(변동 90건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
   ];
 
   (function fillNew(){
@@ -43434,7 +43440,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v26800';
+  var PING_VER = 'v26900';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -43731,10 +43737,10 @@ window.VisitPing = (function(){
   };
 })();
 </script>
-<!-- v226 — 원불 출력(원자재불량 육안검사 확인서) -->
+<!-- v226 — 원불 출력(원자재불량 확인서) -->
 <script>
 
-/* ══════════════════ v226 · 원불 출력 (원자재불량 육안검사 확인서) ══════════════════
+/* ══════════════════ v226 · 원불 출력 (원자재불량 확인서) ══════════════════
    · v227 — 실물 감열지가 "원래(엑셀)보다 많이 작다"는 현장 피드백으로 종이를 72mm → 76mm 로 넓히고
      글자·칸 높이를 1.4배 이상 키웠습니다(제목 18.5px · 라벨/값 12.5~13.5px · 불량증상 34mm).
      서명란 이름도 `자재팀장` → `지원팀장` 으로 바꿨습니다(현장에서 부르는 이름).
@@ -43748,7 +43754,7 @@ window.VisitPing = (function(){
    · 02 예상수리비 [🖨️ 감열 출력] 옆의 [🧾 원불 출력]과 퀵 뷰(v22112) 아래 [🧾 원불 출력]이 이 창을 엽니다.
      (어느 화면에서든 `data-wb-open` 이 붙은 버튼이면 이 창을 엽니다 — 자리를 옮겨도 코드는 그대로)
    · 동료가 "원불 출력 해주세요"로 제보한 엑셀 양식을 그대로 옮겼습니다:
-       원자재불량 육안검사 확인서 / 센터·CSP 명 / 접수번호 / 자재코드 / 반품일자
+       원자재불량 확인서 / 센터·CSP 명 / 접수번호 / 자재코드 / 반품일자
        / 휴대폰 개통일·제조라벨 확인(월·일 · Y/N) / 불량증상 / 하단 두 줄 문구
      · v227 — 서명란은 `내근팀장 | 지원팀장`, Y/N 아래 작은 글씨는 `지원팀장 작성`.
    · 본인이 적는 칸은 왼쪽(폰·미니창은 위), 종이 미리보기는 그 옆(아래)에 두고 적는 대로 바로 그립니다.
@@ -43844,12 +43850,12 @@ window.VisitPing = (function(){
 
     var centerLine = esc(center) + ' / ' + (csp ? esc(csp) : '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;') + ' (인)';
 
-    var h = '<table class="wbt" aria-label="원자재불량 육안검사 확인서">' +
+    var h = '<table class="wbt" aria-label="원자재불량 확인서">' +
       '<colgroup><col class="wb-q1"><col class="wb-q1"><col class="wb-q2"><col class="wb-q2"><col class="wb-q2">' +
       '<col class="wb-q3"><col class="wb-q1"><col class="wb-q1"></colgroup>' +
       /* 1~2행 — 제목 · 서명 · 내근팀장 · 지원팀장 (v227 — 자재팀장 → 지원팀장) */
       '<tr>' +
-        '<td class="wb-t" colspan="5" rowspan="2">원자재불량<br>육안검사 확인서</td>' +
+        '<td class="wb-t" colspan="5" rowspan="2">원자재불량<br>확인서</td>' +
         '<td class="wb-vs" rowspan="2">서<br>명</td>' +
         '<td class="wb-hd">내근<br>팀장</td>' +
         '<td class="wb-hd">지원<br>팀장</td>' +
@@ -55546,14 +55552,14 @@ window.VisitPing = (function(){
     }
   }
 
-  /* ── 원불 출력 (v226) — 원자재불량 육안검사 확인서 ──
-     '원불'·'원자재불량'·'육안검사'·'반품' 같은 말로 찾으면 이 창을 바로 엽니다.
+  /* ── 원불 출력 (v226) — 원자재불량 확인서 ──
+     '원불'·'원자재불량'·'확인서'·'반품' 같은 말로 찾으면 이 창을 바로 엽니다.
      인증·단가표와 무관한 출력 도구라 초대코드 전에도 결과가 보입니다. */
   function buildWonbul(q, out){
-    var hay = '원불 출력 원불출력 원자재불량 육안검사 확인서 반품 자재불량 불량증상 80mm 감열 인쇄';
+    var hay = '원불 출력 원불출력 원자재불량 확인서 반품 자재불량 불량증상 80mm 감열 인쇄';
     var s = matchScore('원불 출력', hay, q);
     if(s < 0) return;
-    out.push({ kind:'wonbul', key:'wonbul', label:'원불 출력 · 원자재불량 육안검사 확인서',
+    out.push({ kind:'wonbul', key:'wonbul', label:'원불 출력 · 원자재불량 확인서',
                stext:'02 예상수리비 옆 [🧾 원불 출력] — 접수번호·자재코드·불량증상을 적어 80mm 감열지로',
                act:'열기' });
   }
