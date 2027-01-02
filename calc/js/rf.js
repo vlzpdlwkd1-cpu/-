@@ -195,7 +195,9 @@
     var rest = [];
     if(mid.length) rest.push(mid.join(' · ') + ' 항목은 보통 범위');
     if(good.length) rest.push(good.join(' · ') + ' 항목은 양호 범위');
-    var head = '입력하신 수치 중 ' + hitTxt + ' 항목이 약전계에 해당' + (rest.length ? '하고, ' + rest.join(', ') : '') + '로 보여요.'
+    /* v27100 — 약전계 항목만 있을 때(rest 빈 배열) '해당로' 조사 오류 수정 */
+    var head = '입력하신 수치 중 ' + hitTxt + ' 항목이 약전계에 '
+      + (rest.length ? ('해당하고, ' + rest.join(', ') + '로 보여요.') : '해당하는 것으로 보여요.')
       + (V.key === 'susp' ? ' 여러 항목이 함께 약하게 측정돼 신호 환경이 약한 편으로 보여요.' : '');
     var sBits = [hitTxt + ' 약전계 해당'];
     if(mid.length) sBits.push(mid.join('·') + ' 보통 범위');

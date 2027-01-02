@@ -23039,7 +23039,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v27000';
+  var VER = 'v27100';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -27709,7 +27709,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v27000</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v27100</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -27932,7 +27932,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v27000';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v27100';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -27943,6 +27943,12 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
+  /* ── v2.7.1 · 이번 버전에 담긴 것 ──
+     v2.7.1(v27100) — v2.7.0 전 탭 전수조사에서 나온 버그 3건만 정밀 수정.
+     · 02 예상수리비: 전면(메인) 액정을 끈 뒤 서브(커버) 액정을 켜면 '액정 반납' 토글이 다시 나타나 반납가 ↔ 미반납가 전환이 됩니다(서브를 끄면 토글도 사라집니다).
+     · 07 개인 MBO: 목표치 칸에 100 초과 값을 넣고 다른 곳을 눌러도 blur 때 100으로 클램프되어 저장·표시됩니다.
+     · 10 송수신: 약전계 항목만 입력했을 때 고객 안내 멘트의 '해당로' 조사 오류를 '해당하는 것으로 보여요.'로 고쳤습니다.
+     · UI · 단가 · 계산식 그대로 · sw 캐시 v27000 → v27100 · 런처 v142 · 서버 v18 그대로. */
   /* ── v2.7.0 · 이번 버전에 담긴 것 ──
      v2.7.0(v27000) — UI 개편: 홈 · 02 예상수리비 · 공통 토큰/상단.
      · 바탕 #E7EBF0 · 카드 #FFFFFF + 1px #D6DCE5 · 포인트 #1B5FE0 1색(흰 글씨 대비 5.6:1) · Primary 파랑 버튼은 화면당 1개.
@@ -28063,6 +28069,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
      홈 4개 카드 가독성(제목 16px 700 · 본문 13~13.5px · 보조 #4E5968) · 내비 13px (#3F4956 · 활성 #111827 + #2563EB) ·
      런처 v141 (/parcs no-result 긴급 수정 — 검증된 동기 Invoke-ParcsProxy 로 롤백) */
   var NEW_IN = [
+    '<b>버그 3건 수정</b> — 02 예상수리비에서 전면 액정을 끈 뒤 서브(커버) 액정을 켜면 <b>액정 반납</b> 토글이 보이지 않던 문제를 고쳤습니다. 이제 서브 액정만 켜도 반납가와 미반납가를 오갈 수 있고, 서브를 끄면 토글도 함께 사라집니다. 07 개인 MBO 목표치 칸에 100을 넘는 값을 넣고 다른 곳을 눌러도 100으로 맞춰져 저장·표시되며, 10 송수신에서 약전계 항목 하나만 입력했을 때 고객 안내 멘트의 어색한 표현(해당로)을 바로잡았습니다',
     '<b>UI 개편 · 홈과 02 예상수리비</b> — 바탕 #E7EBF0 · 흰 카드 + 1px #D6DCE5 · 포인트 #1B5FE0 한 색으로 맞추고, 화면마다 파란 Primary 버튼은 하나(02는 <b>안내 복사</b>)만 남겼습니다. 02 예상수리비는 넓은 화면(980px 이상)에서 <b>1120px 2열</b>(왼쪽 기종 선택 · 수리 항목 | 오른쪽 견적 고정)로 바뀌어 스크롤이 줄고, 좁은 창(340~360) · 미니창(560) · 모바일(390)은 1열 그대로입니다. 삼케플 15~35%가 한 줄, <b>임직원 25% 할인</b>은 별도 줄로 내려 잘림이 없어졌고, 번호 배지 · 점선 상자 · 카드 속 카드 · 중복 합계 줄은 걷어 냈습니다',
     '<b>02 예상수리비 · 모바일 터치 크기</b> — 부품 체크 상자를 22px 네모로 키우고 삼케플 칸 · 감열 출력 · 원불 출력 · 안내 복사 버튼을 손가락에 맞는 높이(34~50px)로 올렸습니다. 글자 최소 12px, 금액은 tabular-nums로 자리가 흔들리지 않습니다',
     '<b>홈 · 액션 타일 한 줄 정리</b> — 2×2 카드 지지는 그대로 두고, 창이 높을 때 세로로 늘어나던 빠른 액션 타일(타이머 · 새 메모 · 주차할인)을 58px 한 줄로 다듬었습니다. 홈 맨 위에는 새해 인사 <b>새해 복 많이 받으세요</b>를 담백하게 남겼고, 바뀐 단가 · 메모 목록은 상자 대신 헤어라인 줄로 정리했습니다',
@@ -28109,7 +28116,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     '<b>상단 00~09 내비</b> — 글자 13px(좁은 창은 자동 크기), 비활성 #3F4956 · 활성 #111827 700 + #2563EB 언더라인으로 올려 잘 보이게 했습니다',
     '<b>런처 v141 긴급 수정</b> — v140에서 주차 콘솔(/parcs) 호출을 백그라운드 runspace로 옮기며 주차 로그인이 &lsquo;no-result&rsquo;로 실패하던 문제를, 검증된 동기 Invoke-ParcsProxy 경로로 되돌려 고쳤습니다. 주차 로그인 · 1시간/2시간 등록이 정상 동작합니다',
     '<b>이어지는 기능</b> — v2.4.0(v24000) UI v3 플래그십(차분한 편집 지면 · 머리 슬림화 · 크롬 이모지 0 · 02 46px 합계 · 04 응대 멘트 400/15px/1.65/#333D4B · 00 메모장 머리글 gap 8px · KIT −2,000원 표기 일관), v2.2.117(v22117) 06 주차할인 한 줄 상태(입차 N분 경과 · 2시간 등록됨/미등록) · 원클릭 등록 · 로그인 → · 위젯 오안내 수정, v2.2.116(v22116) 02 머리 정리, v2.2.115(v22115) 총 무료 시간 요약, v2.2.114(v22114) 02 단가 변경 알약 배지(▲+3,000 · ▼-7,000 · 7일이 지나면 자동 소멸), v2.2.113(v22113) 홈 연말 문구(마지막 주 #D92D20 · 연말), v2.2.112(v22112) 퀵 뷰 원불 출력, v2.2.111(v22111) SM-G998N 배터리 82,000원, v2.2.110(v22110) 100원 절사는 그대로입니다',
-    '<b>웹 v2.7.0(v27000) · 런처 v142 · 서버 v18</b> — 단가표 129종(변동 90건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
+    '<b>웹 v2.7.1(v27100) · 런처 v142 · 서버 v18</b> — 단가표 129종(변동 90건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
   ];
 
   (function fillNew(){
@@ -38033,7 +38040,11 @@ var qrcode = function() {
     var tk = el.getAttribute('data-tgt');
     if(tk){
       var v = parseFloat(String(el.value).replace(',', '.'));
-      st[tk] = isFinite(v) ? v : DEF[tk];
+      if(!isFinite(v)) v = DEF[tk];
+      /* v27100 — blur 때도 input 과 같은 0~100 클램프 (100 초과 입력이 저장·표시되지 않게) */
+      if(v < 0) v = 0;
+      if(v > 100) v = 100;
+      st[tk] = v;
       el.value = String(st[tk]);
       render(); writeStore();
     }
@@ -44990,7 +45001,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v27000';
+  var PING_VER = 'v27100';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -46278,6 +46289,10 @@ window.VisitPing = (function(){
     /* v152 — 전면(메인) 액정을 끄면 액정 반납도 함께 해제(미반납가)되고,
        다시 켜면 기본값인 반납가 적용으로 돌아옵니다. */
     if(k === 'main' || k === 'octa'){ doReturn = !!picked.main; render(); return; }
+    /* v27100 — 서브(커버) 액정도 render() 로 다시 그립니다. '액정 반납' 카드(retCard)는 render() 안에서만
+       (picked.main || picked.sub) 조건으로 그려지므로, 전면을 끈 뒤 서브를 켜면 카드가 다시 생기고
+       서브를 끄면 카드가 사라집니다. doReturn 규칙(전면을 끄면 미반납가)은 그대로입니다. */
+    if(k === 'sub'){ render(); return; }
     p.classList.toggle('on', picked[k]);
     if(p.getAttribute('role') === 'button') p.setAttribute('aria-pressed', picked[k] ? 'true' : 'false');
     updateTotal();
@@ -48653,7 +48668,9 @@ window.VisitPing = (function(){
     var rest = [];
     if(mid.length) rest.push(mid.join(' · ') + ' 항목은 보통 범위');
     if(good.length) rest.push(good.join(' · ') + ' 항목은 양호 범위');
-    var head = '입력하신 수치 중 ' + hitTxt + ' 항목이 약전계에 해당' + (rest.length ? '하고, ' + rest.join(', ') : '') + '로 보여요.'
+    /* v27100 — 약전계 항목만 있을 때(rest 빈 배열) '해당로' 조사 오류 수정 */
+    var head = '입력하신 수치 중 ' + hitTxt + ' 항목이 약전계에 '
+      + (rest.length ? ('해당하고, ' + rest.join(', ') + '로 보여요.') : '해당하는 것으로 보여요.')
       + (V.key === 'susp' ? ' 여러 항목이 함께 약하게 측정돼 신호 환경이 약한 편으로 보여요.' : '');
     var sBits = [hitTxt + ' 약전계 해당'];
     if(mid.length) sBits.push(mid.join('·') + ' 보통 범위');

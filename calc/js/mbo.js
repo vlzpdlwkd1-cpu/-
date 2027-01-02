@@ -271,7 +271,11 @@
     var tk = el.getAttribute('data-tgt');
     if(tk){
       var v = parseFloat(String(el.value).replace(',', '.'));
-      st[tk] = isFinite(v) ? v : DEF[tk];
+      if(!isFinite(v)) v = DEF[tk];
+      /* v27100 — blur 때도 input 과 같은 0~100 클램프 (100 초과 입력이 저장·표시되지 않게) */
+      if(v < 0) v = 0;
+      if(v > 100) v = 100;
+      st[tk] = v;
       el.value = String(st[tk]);
       render(); writeStore();
     }
