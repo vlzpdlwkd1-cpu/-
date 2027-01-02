@@ -139,6 +139,7 @@
   var elSpec = document.getElementById('rpSpec');
   var elCombo = document.getElementById('rpCombo');
   var elPipe = document.getElementById('rpPipe');   /* v2.3.0 — 연계성 파이프라인 한 줄 */
+  var elQMeta = document.getElementById('rpQMeta'); /* v2.7.0 — 견적 카드 머리 '부품 금액' (표시용) */
   var elToast = document.getElementById('rpToast');
   /* v2.4.0 — 이모지 대신 공통 선형 SVG 아이콘(js/icons.js 의 window.__IC) */
   function IC(name, cls){
@@ -626,6 +627,11 @@
       ph += '<span class="plink' + (pCnt ? ' on' : '') + '"></span><span class="pn last">합계 <b>' + won(base) + '</b></span>';
       elPipe.innerHTML = ph;
       elPipe.hidden = false;
+    }
+    /* v2.7.0 — 견적 카드 머리 오른쪽 '부품 N원' (표시 전용 · 위 금액 계산에는 관여하지 않음) */
+    if(elQMeta){
+      var qPart = (cut > 0 && cd.appliedLabor > 0) ? (base - cd.appliedLabor + kit) : total;
+      elQMeta.textContent = names.length ? ('부품 ' + won(qPart)) : '';
     }
   }
 
