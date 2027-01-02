@@ -1244,7 +1244,8 @@
       plain:  ['#4A5A73', '#EEF2F8', '#D8E1EE']
     };
     const c = map[tg.c] || map.plain;
-    return '<span style="' + RC_F + 'display:inline-block;margin:5px 4px 0 0;padding:2px 6px;border:1px solid ' + c[2] +
+    /* v2.6.11 — 줄 높이(line-height:1.3)를 주어 알약 글자가 위아래 테두리에 닿지 않게 다듬었습니다. */
+    return '<span style="' + RC_F + 'display:inline-block;margin:5px 4px 0 0;padding:2px 6px;line-height:1.3;border:1px solid ' + c[2] +
       ';background:' + c[1] + ';border-radius:6px;font-size:9.5px;font-weight:800;color:' + c[0] + ';">' + rcEsc(tg.t) + '</span>';
   }
   function allDdayPill(st){

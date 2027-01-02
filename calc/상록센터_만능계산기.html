@@ -3699,7 +3699,7 @@
   /* 카드 제목·소제목 크기를 페이지마다 같은 눈금으로 */
   .phead h2,.snps-head .t{letter-spacing:-.01em}
 
-  /* ══════════ v126 · 홈 (v137 이름: 홈(이번 주가 올해 마지막 주!! 연말 마무리 잘 하세요🎆) · v22113 연말) ══════════
+  /* ══════════ v126 · 홈 (v137 이름 → v26110 새해 인사: 홈(새해 복 많이 받으세요)) ══════════
      · 기존 탭바(5열 그리드 · 여러 줄)는 그대로 두고, 맨 앞 홈 탭만 두 칸 폭으로 넣습니다.
      · 2×2 카드가 창 높이를 나눠 쓰고, 좁은 창에서는 한 줄로 쌓여 스크롤됩니다. */
   .tab[data-tab="home"]{grid-column:1 / -1;justify-content:center}
@@ -10944,7 +10944,7 @@ svg.ic.mi { width: 17px; height: 17px; }
 }
 .tab[data-tab="home"] .n-ic { width: 14px !important; height: 14px !important; color: var(--accent) !important; stroke-width: 1.7 !important; }
 .tab[data-tab="home"] > span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tab[data-tab="home"] > span > span { color: #D92D20 !important; font-weight: 700 !important; }
+/* v2.6.11 — 홈 문구가 '홈(새해 복 많이 받으세요)' 로 바뀌며 안쪽 강조 span 을 걷어 냈습니다(빨강 강조 규칙 삭제). */
 .tab[data-tab="home"]::before { content: "" !important; display: none !important; }
 .tab[data-tab="home"]::after {
   content: "" !important;
@@ -16041,7 +16041,6 @@ html[data-theme="dark"] .tab.on::after{background:var(--accent)!important}
 html[data-theme="dark"] .tab:active{background:transparent!important}
 html[data-theme="dark"] .tab[data-tab="home"]{background:transparent!important;color:#C9D4DF!important;border-bottom:0!important}
 html[data-theme="dark"] .tab[data-tab="home"] .n-ic{color:var(--accent)!important}
-html[data-theme="dark"] .tab[data-tab="home"] > span > span{color:#F08A7A!important}
 html[data-theme="dark"] .tab[data-tab="home"]::after{border:0!important;border-right:1.5px solid #8B95A1!important;border-top:1.5px solid #8B95A1!important;background:none!important}
 html[data-theme="dark"] .tab[data-tab="home"].on{color:#C9D4DF!important}
 html[data-theme="dark"] .tab[data-tab="home"].on::after{background:none!important}
@@ -16364,7 +16363,6 @@ html[data-theme="dark"] .tab.on .tnum { color: #4C9AFF !important; }
 html[data-theme="dark"] .tab.on::after { background: #4C9AFF !important; }
 html[data-theme="dark"] .tab[data-tab="home"] { color: #C9D4DF !important; }
 html[data-theme="dark"] .tab[data-tab="home"] .n-ic { color: #4C9AFF !important; }
-html[data-theme="dark"] .tab[data-tab="home"] > span > span { color: #F08A7A !important; }
 html[data-theme="dark"] .tab[data-tab="home"]::after { border-right-color: #8794A3 !important; border-top-color: #8794A3 !important; }
 html[data-theme="dark"] .tab[data-tab="home"].on { color: #C9D4DF !important; }
 html[data-theme="dark"] .tabs.folded { background: #10151C !important; border-bottom-color: #242C37 !important; }
@@ -22119,7 +22117,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v26100';
+  var VER = 'v26110';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -22479,7 +22477,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   </div>
 
   <nav class="tabs" id="tabsNav" role="tablist">
-    <button class="tab" type="button" data-tab="home" role="tab" aria-selected="false" aria-label="홈(이번 주가 올해 마지막 주!! 연말 마무리 잘 하세요)"><svg class="ic n-ic" aria-hidden="true"><use href="#i-home"/></svg><span>홈(이번 주가 올해 <span style="color:#D92D20;font-weight:900">마지막 주</span>!! 연말 마무리 잘 하세요)</span></button>
+    <button class="tab" type="button" data-tab="home" role="tab" aria-selected="false" aria-label="홈(새해 복 많이 받으세요)"><svg class="ic n-ic" aria-hidden="true"><use href="#i-home"/></svg><span>홈(새해 복 많이 받으세요)</span></button>
     <button class="tab" type="button" data-tab="memo" role="tab" aria-selected="false"><span class="tnum">00</span>메모장</button>
     <button class="tab on t-long" type="button" data-tab="calc" role="tab" aria-selected="true"><span class="tnum">01</span>계산기·타이머</button>
     <button class="tab" type="button" data-tab="repair" role="tab" aria-selected="false"><span class="tnum">02</span>예상수리비</button>
@@ -22761,7 +22759,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     </div>
   </div>
 
-  <!-- ══════════ 0페이지 · 홈(이번 주가 올해 마지막 주!! 연말 마무리 잘 하세요🎆) (v126 · 문구 v137 · v2276 A안 · v2278 B안 · v22113 연말) ══════════
+  <!-- ══════════ 0페이지 · 홈(새해 복 많이 받으세요) (v126 · 문구 v137 · v2276 A안 · v2278 B안 · v22113 연말 → v26110 새해 인사) ══════════
        스크롤 없이 한 화면에 2×2 카드 — 왼쪽 위 오늘 일정, 오른쪽 위 바뀐 단가·자료,
        왼쪽 아래 빠른 실행, 오른쪽 아래 내 메모 미리보기입니다.
        · 위쪽 머리(유틸바)는 건드리지 않았습니다. -->
@@ -22780,7 +22778,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   <!-- 가운데 구분선 — 끌어서 좌우 비율을 35%~65% 로 조절합니다 -->
   <div class="spgrip" id="spGrip" role="separator" aria-orientation="vertical" tabindex="0"
        aria-label="좌우 비율 조절" title="끌어서 좌우 비율 조절 (35%~65%)"><span aria-hidden="true">⋮</span></div>
-  <section class="page home" id="page-home" role="tabpanel" aria-label="홈 이번 주가 올해 마지막 주!! 연말 마무리 잘 하세요">
+  <section class="page home" id="page-home" role="tabpanel" aria-label="홈 새해 복 많이 받으세요">
    <div class="home-wrap">
     <header class="snps-head home-head">
       <div class="t"><span class="dot"></span><b id="homeDate">오늘</b> · 챙길 일정과 바로가기</div>
@@ -26773,7 +26771,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v26100</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v26110</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -26996,7 +26994,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v26100';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v26110';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -27007,6 +27005,13 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
+  /* ── v2.6.11 · 이번 버전에 담긴 것 ──
+     v2.6.11(v26110) — 홈 상단 문구를 새해 인사 '홈(새해 복 많이 받으세요)' 로 바꿨습니다.
+     · 상단 홈 탭 문구 · 읽어 주는 이름(aria-label) · 탭 설정 라벨 · 홈 화면 이름을 모두 같은 문구로 맞추고,
+       연말 빨간 강조(인라인 span · 전용 CSS 규칙)는 걷어 냈습니다.
+     · 03 발송 스케줄 [통합 한 장 복사] 카드의 참고 태그 알약(2일치 일괄 · 공휴일 이월 포함 등)에 줄 높이를 주어
+       글자가 위아래 테두리에 닿지 않게 다듬었습니다(계산 · 값 · 복사 내용은 그대로).
+     · sw 캐시 v26100 → v26110 · 런처 v142 · 서버 v18 그대로.
   /* ── v2.6.10 · 이번 버전에 담긴 것 ──
      v2.6.10(v26100) — 03 발송 스케줄에 [통합 한 장 복사] 버튼 신설.
      · 01 발송 예정일 카드 머리 아래의 버튼 하나로 ① 발송 예정일(해피콜 대상) + ② 재서비스 90일 內 기간 +
@@ -27098,6 +27103,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
      홈 4개 카드 가독성(제목 16px 700 · 본문 13~13.5px · 보조 #4E5968) · 내비 13px (#3F4956 · 활성 #111827 + #2563EB) ·
      런처 v141 (/parcs no-result 긴급 수정 — 검증된 동기 Invoke-ParcsProxy 로 롤백) */
   var NEW_IN = [
+    '<b>홈 상단 · 새해 문구</b> — 홈 맨 위 안내 문구를 <b>홈(새해 복 많이 받으세요)</b>로 바꿨습니다. 연말 빨간 강조는 걷어 내고 차분한 글씨로 맞췄으며, 탭 설정과 읽어 주는 이름도 같은 문구입니다. 03 발송 스케줄의 [통합 한 장 복사] 카드에서 참고 태그 알약(2일치 일괄 · 공휴일 이월 포함 등) 글자가 위아래 테두리에 닿던 것도 줄 높이를 주어 다듬었습니다',
     '<b>03 발송 스케줄 · 통합 한 장 복사</b> — 01 발송 예정일 카드 머리 아래에 [통합 한 장 복사] 버튼이 새로 생겼습니다. 한 번 누르면 <b>① 발송 예정일(해피콜 대상) · ② 재서비스 90일 內 기간 · ③ 착하기간(14일 · 불량판정서)</b>이 메신저에 한 장으로 정리되어 복사됩니다(발송일 · 수리 완결일 · 참고 태그, 90일·60일·14일 기준일, 가능 개통일과 착하일 만료 예). 기준일은 지금 고른 발송일(오늘/내일/−1/+1/날짜)을 따라가고, 복사 방식은 기존 엑셀 서식 복사 그대로입니다',
     '<b>원불 출력 · 원자재불량 확인서 명칭 통일</b> — 원불 출력 창과 80mm 감열 확인서의 서식 이름을 영상·안내와 같은 <b>원자재불량 확인서</b>로 맞췄습니다. 버튼 설명과 통합검색 결과에서도 같은 이름으로 보입니다. 출력 양식·칸·글씨 크기·인쇄 폭(72mm)은 그대로입니다',
     '<b>06 주차할인 · API 원문 보기 잘림 수정</b> — 06 주차할인 맨 아래 [API 원문 보기]를 펼쳤을 때 원문 상자(JSON)가 화면 아래에서 잘리고, 그 위에서 휠을 굴려도 끝까지 내려가지 않던 문제를 고쳤습니다. 이제 펼치면 원문이 페이지 스크롤 그대로 끝까지 이어져 화면에 보이는 그대로 내려가며 전체 내용을 볼 수 있습니다. 접힌 상태의 주차할인 화면과 가로 줄바꿈은 그대로입니다',
@@ -27137,7 +27143,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     '<b>상단 00~09 내비</b> — 글자 13px(좁은 창은 자동 크기), 비활성 #3F4956 · 활성 #111827 700 + #2563EB 언더라인으로 올려 잘 보이게 했습니다',
     '<b>런처 v141 긴급 수정</b> — v140에서 주차 콘솔(/parcs) 호출을 백그라운드 runspace로 옮기며 주차 로그인이 &lsquo;no-result&rsquo;로 실패하던 문제를, 검증된 동기 Invoke-ParcsProxy 경로로 되돌려 고쳤습니다. 주차 로그인 · 1시간/2시간 등록이 정상 동작합니다',
     '<b>이어지는 기능</b> — v2.4.0(v24000) UI v3 플래그십(차분한 편집 지면 · 머리 슬림화 · 크롬 이모지 0 · 02 46px 합계 · 04 응대 멘트 400/15px/1.65/#333D4B · 00 메모장 머리글 gap 8px · KIT −2,000원 표기 일관), v2.2.117(v22117) 06 주차할인 한 줄 상태(입차 N분 경과 · 2시간 등록됨/미등록) · 원클릭 등록 · 로그인 → · 위젯 오안내 수정, v2.2.116(v22116) 02 머리 정리, v2.2.115(v22115) 총 무료 시간 요약, v2.2.114(v22114) 02 단가 변경 알약 배지(▲+3,000 · ▼-7,000 · 7일이 지나면 자동 소멸), v2.2.113(v22113) 홈 연말 문구(마지막 주 #D92D20 · 연말), v2.2.112(v22112) 퀵 뷰 원불 출력, v2.2.111(v22111) SM-G998N 배터리 82,000원, v2.2.110(v22110) 100원 절사는 그대로입니다',
-    '<b>웹 v2.6.10(v26100) · 런처 v142 · 서버 v18</b> — 단가표 129종(변동 90건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
+    '<b>웹 v2.6.11(v26110) · 런처 v142 · 서버 v18</b> — 단가표 129종(변동 90건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
   ];
 
   (function fillNew(){
@@ -30795,7 +30801,7 @@ var qrcode = function() {
      v2.2.30 — 04 유용한 정보의 '유심 각인 모델 확인' 서브 탭을 메인 탭 09 로 승격(홈 + 00~09 = 11개).
      v2.2.103 — 10 실전 꿀팁 탭 제거 — 옛 저장본에 남은 'tips' 는 모르는 탭 ID 로 버립니다. */
   var DEFS = [
-    ['home', '', '홈(이번 주가 올해 마지막 주!! 연말 마무리 잘 하세요)'],
+    ['home', '', '홈(새해 복 많이 받으세요)'],
     ['memo', '00', '메모장'],
     ['calc', '01', '계산기·타이머'],
     ['repair', '02', '예상수리비'],
@@ -41711,7 +41717,8 @@ var qrcode = function() {
       plain:  ['#4A5A73', '#EEF2F8', '#D8E1EE']
     };
     const c = map[tg.c] || map.plain;
-    return '<span style="' + RC_F + 'display:inline-block;margin:5px 4px 0 0;padding:2px 6px;border:1px solid ' + c[2] +
+    /* v2.6.11 — 줄 높이(line-height:1.3)를 주어 알약 글자가 위아래 테두리에 닿지 않게 다듬었습니다. */
+    return '<span style="' + RC_F + 'display:inline-block;margin:5px 4px 0 0;padding:2px 6px;line-height:1.3;border:1px solid ' + c[2] +
       ';background:' + c[1] + ';border-radius:6px;font-size:9.5px;font-weight:800;color:' + c[0] + ';">' + rcEsc(tg.t) + '</span>';
   }
   function allDdayPill(st){
@@ -43728,7 +43735,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v26100';
+  var PING_VER = 'v26110';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
@@ -53950,7 +53957,7 @@ window.VisitPing = (function(){
 </script>
 <script>
 
-/* ══════════════════ v126 · 홈(이번 주가 올해 마지막 주!! 연말 마무리 잘 하세요🎆) · v22113 연말 ══════════════════
+/* ══════════════════ v126 · 홈(새해 복 많이 받으세요) · v26110 새해 인사 ══════════════════
    · 00 메모장(sangteol.memo.v1)에 적어 둔 날짜만 읽어 오늘·내일·7일 안쪽 일정을 모읍니다.
      알아보는 날짜: 2026-12-09 · 2026.12.09 · 12/09 · 12월 9일 (연도가 없으면 다가오는 날로 봅니다)
    · 메모가 없으면 안내만 보여 줍니다 — 예시 고객·가짜 일정은 넣지 않습니다.
@@ -58869,7 +58876,7 @@ window.VisitPing = (function(){
 <script>
 
 /* ══════════════ [v138] 단축키 · 보안 안내 카드 ══════════════
-   · 여는 곳: 홈(이번 주가 올해 마지막 주!! 연말 마무리 잘 하세요🎆) 위쪽 [⌨️ 단축키 · 보안 안내], 앱 정보 카드(왼쪽 위 '똑똑수첩')의 같은 버튼.
+   · 여는 곳: 홈(새해 복 많이 받으세요) 위쪽 [⌨️ 단축키 · 보안 안내], 앱 정보 카드(왼쪽 위 '똑똑수첩')의 같은 버튼.
    · 닫기: 오른쪽 위 [닫기] · [확인] · 바깥 클릭 · Esc.
    · 안내 내용은 화면(index.html)에 들어 있습니다. 이 스크립트는 여닫기만 합니다. */
 (function(){
