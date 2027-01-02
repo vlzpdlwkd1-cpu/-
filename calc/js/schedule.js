@@ -504,11 +504,11 @@
         }
         richCopyHtml(rows, title, html)
           /* v138 — 위젯 없이 브라우저에서만 복사하면 메신저에 따라 글자만 붙습니다.
-             그때는 [🖼️ 그림] 버튼으로 그림을 보내라고 한 번 더 알려 줍니다. */
-          .then(() => toast(html ? '복사됨 · 글자만 붙으면 [🖼️ 그림]을 눌러 주세요' : '서식 복사됨', 3000))
+             그때는 카드 안 [이 카드만 그림] 링크로 그림을 보내라고 한 번 더 알려 줍니다(v26130). */
+          .then(() => toast(html ? '복사됨 · 글자만 붙으면 [이 카드만 그림]을 눌러 주세요' : '서식 복사됨', 3000))
           .catch(err2 => {
             try { console.warn('[copy] HTML 복사 실패 → 텍스트', err2); } catch(e){}
-            fallbackCopy(plainText, () => toast('텍스트로 복사됨 · [🖼️ 그림]으로 보내면 모양 그대로 갑니다', 3000));
+            fallbackCopy(plainText, () => toast(html ? '텍스트로 복사됨 · [이 카드만 그림]으로 보내면 모양 그대로 갑니다' : '텍스트로 복사됨', 3000));
           });
       });
   }
@@ -1137,15 +1137,16 @@
   if(elRevCopyAll){
     elRevCopyAll.addEventListener('click', () => copyRevBox(elRevCopyAll));
   }
-  /* v138 — [🖼️ 그림] — 카드를 그림으로 복사하고, 막히면 PNG 파일로 저장합니다.
+  /* v138 — [그림] — 카드를 그림으로 복사하고, 막히면 PNG 파일로 저장합니다.
+     v26130 — 머리의 [그림] 버튼은 없애고 결과 카드 안 오른쪽 아래 [이 카드만 그림] 링크(#revImg)로 옮겼습니다.
      위젯 없이 브라우저로 쓰는 PC 에서 카드가 글자만 붙는 경우를 위한 길입니다. */
   const elRevImg = document.getElementById('revImg');
   if(elRevImg){
-    elRevImg.setAttribute('title', '이 카드를 그림으로 복사 — 붙여넣기가 안 되면 PNG 파일로 저장합니다');
+    elRevImg.setAttribute('title', '이 카드만 그림으로 복사 — 붙여넣기가 안 되면 PNG 파일로 저장합니다');
     elRevImg.addEventListener('click', () => {
       const rows = revRowsData();
       const cv = revCanvas() || rvCanvas(rows);
-      if(!cv){ toast('그림을 만들지 못했습니다 · [발송일만]을 이용해 주세요'); return; }
+      if(!cv){ toast('그림을 만들지 못했습니다 · [복사]를 이용해 주세요'); return; }
       copyCanvasToNativeOrWeb(cv, rowsPlain(rows), elRevImg, { name:'똑똑수첩-발송예정일-' + keyOf(TODAY) });
     });
   }
@@ -1937,12 +1938,14 @@
     jmEls.copy.addEventListener('click', function(){
       if(!jmCur) return;
       const txt = jmCur.copy;
+      const jmTx = jmEls.copy.querySelector('.scopy-tx');
+      const setTx = function(s){ if(jmTx) jmTx.textContent = s; else jmEls.copy.textContent = s; };
       const done = function(){
-        toast('📋 안내 복사됨');
+        toast('안내 복사됨');
         jmEls.copy.classList.add('done');
-        jmEls.copy.textContent = '✓ 복사됨';
+        setTx('복사됨');
         clearTimeout(jmCopyTimer);
-        jmCopyTimer = setTimeout(function(){ jmEls.copy.classList.remove('done'); jmEls.copy.textContent = '📋 안내 복사'; }, 1400);
+        jmCopyTimer = setTimeout(function(){ jmEls.copy.classList.remove('done'); setTx('복사'); }, 1400);
       };
       if(navigator.clipboard && navigator.clipboard.writeText){
         navigator.clipboard.writeText(txt).then(done).catch(function(){ fallbackCopy(txt, done); });

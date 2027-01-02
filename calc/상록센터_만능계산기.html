@@ -17672,6 +17672,65 @@ html[data-theme="dark"] .sch-all.done { background: #1F7A4D; }
   #schCalc .phead .rv-copy { padding: 4px 6px; font-size: 10px; }
 }
 /* ══════ v2.6.12 끝 ══════ */
+
+/* ══════ v2.6.13(v26130) — 03 발송 스케줄 섹션별 [복사] 미니 버튼 통일 · 01 머리 중복 [그림] 제거 ══════
+   · 01 발송 예정일 · 02 재서비스 90일 · 03 자급제폰 27개월 초과 — 각자 자기 부분만 1클릭 복사하는
+     같은 모양의 작은 보조 버튼(.scopy: 높이 26px · 11px · 600 · 아이콘 + 한 단어 · 옅은 회색 + 1px 테두리).
+   · 01 머리 오른쪽에 나란히 있던 [그림] 버튼은 없앱니다(바로 아래 [통합 한 장 그림] 과 중복).
+     01 카드 결과 상자(#revBox) 안 오른쪽 아래에 초소형 텍스트 링크 [이 카드만 그림](#revImg)만 남겨
+     위 머리는 제목 + [복사] 하나로 깔끔하게, 필요할 때만 발송일 1장 PNG 를 뽑을 수 있게 합니다.
+   · 02 머리의 [전체 복사] 는 [복사] 로 바꾸고 같은 미니 톤으로 통일 · 03 결과 상자의 [안내 복사] 도 같은 톤. */
+.scopy {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  height: 26px; padding: 0 8px; margin-left: 6px;
+  border: 1px solid #D9E0EA; border-radius: 8px;
+  background: #F4F6F9; color: #3D4A5E;
+  font: inherit; font-size: 11px; font-weight: 600; letter-spacing: -.01em; line-height: 1;
+  white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.scopy svg.ic { width: 12px; height: 12px; flex: none; }
+.scopy:hover { background: #E9EDF3; }
+.scopy:active { background: #DFE5EE; }
+.scopy.done { color: #1F7A4D; border-color: #BFDCCB; background: #EDF7F1; }
+.phead .scopy { margin-left: 0; }
+.jm-rbox .scopy { margin-left: 0; }
+html[data-theme="dark"] .scopy { background: #1E2530; border-color: #303B4A; color: #C3CEDA; }
+html[data-theme="dark"] .scopy:hover { background: #252E3B; }
+html[data-theme="dark"] .scopy:active { background: #2B3646; }
+html[data-theme="dark"] .scopy.done { color: #7FD3A6; border-color: #2C5A44; background: #163324; }
+
+/* 01 결과 카드 안 오른쪽 아래 — 초소형 '이 카드만 그림' 텍스트 링크 */
+.rv-cardimg {
+  display: flex; align-items: center; gap: 3px;
+  margin: 7px 0 0 auto; padding: 2px 0; border: 0; background: none;
+  color: var(--ink-faint); font: inherit; font-size: 10.5px; font-weight: 600; line-height: 1.2;
+  letter-spacing: -.01em; white-space: nowrap; cursor: pointer;
+  text-decoration: underline; text-decoration-color: rgba(110, 126, 150, .45); text-underline-offset: 2px;
+  -webkit-tap-highlight-color: transparent;
+}
+.rv-cardimg svg.ic { width: 12px; height: 12px; flex: none; }
+.rv-cardimg:hover { color: var(--accent); text-decoration-color: currentColor; }
+.rv-cardimg.done { color: #1F7A4D; text-decoration-color: currentColor; }
+html[data-theme="dark"] .rv-cardimg { color: #8E9AA8; text-decoration-color: rgba(142, 154, 168, .45); }
+html[data-theme="dark"] .rv-cardimg:hover { color: #4C9AFF; }
+html[data-theme="dark"] .rv-cardimg.done { color: #7FD3A6; }
+
+/* 좁은 화면 — 01 · 02 카드 머리줄을 한 줄로: 보조 글자 숨김 · 제목 · [복사] 나란히 */
+@media (max-width: 480px) {
+  #schCalc .phead, #resvPanel .phead { flex-wrap: nowrap; gap: 5px; }
+  #schCalc .phead .side, #resvPanel .phead .side { display: none; }
+  #schCalc .phead h2, #resvPanel .phead h2 { font-size: 13.5px !important; letter-spacing: -.02em; }
+  #schCalc .phead .scopy, #resvPanel .phead .scopy { margin-left: auto; }
+}
+/* 위젯(860px) 등 02 카드가 한 줄 두 칸(.8fr)으로 좁아지는 760~1040px — 보조 글자를 숨겨 [복사]까지 한 줄에 */
+@media (min-width: 760px) and (max-width: 1040px) {
+  #resvPanel .phead .side { display: none; }
+}
+@media (max-width: 340px) {
+  #schCalc .phead, #resvPanel .phead { gap: 4px; }
+  #schCalc .phead h2, #resvPanel .phead h2 { font-size: 13px !important; }
+}
+/* ══════ v2.6.13 끝 ══════ */
 </style>
 <!-- v2.6.0 — 10 송수신 · 송수화 판별기 (탭 rf) 전용 스타일 -->
 <style>
@@ -22136,7 +22195,7 @@ window.__SB_DATA__ = {"repair-prices":[
    · 네트워크가 느리거나 끊기면 각 화면이 로딩·오류 표시와 '다시 불러오기'를 제공합니다. */
 (function(){
   'use strict';
-  var VER = 'v26120';
+  var VER = 'v26130';
 
   /* ── v151 · 화면에 보이는 버전 ──
      안·캐시·주소는 v151 그대로 두고, 사람이 읽는 자리(홈 카드·앱 정보 카드)에만
@@ -23252,7 +23311,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
       <!-- v22108 — 03 발송 스케줄 맨 위: 왼쪽 01 발송 예정일 계산기 + 04 주간 발송표 · 오른쪽 05 2027년 공휴일 -->
       <div class="sch-col">
         <section class="panel" id="schCalc">
-          <div class="phead"><span class="no">01</span><h2>발송 예정일 계산기</h2><span class="side" id="schSide">발송일 기준 · 해피콜</span><button class="rv-copy" type="button" id="revCopyAll" title="발송 예정일 카드만 표로 복사 (대화방에 Ctrl+V)" aria-label="발송 예정일·수리 완결일만 복사">발송일만</button><button class="rv-copy rv-img" type="button" id="revImg" aria-label="이 카드를 그림으로 복사 (붙여넣기가 안 되면 PNG 파일로 저장)"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>그림</button></div>
+          <div class="phead"><span class="no">01</span><h2>발송 예정일 계산기</h2><span class="side" id="schSide">발송일 기준 · 해피콜</span><button class="scopy" type="button" id="revCopyAll" title="발송 예정일·수리 완결일만 복사 (대화방에 Ctrl+V)" aria-label="발송 예정일·수리 완결일만 복사"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span class="scopy-tx">복사</span></button></div>
           <!-- v26120 — 발송 예정일 + 재서비스 90일 + 착하기간(14일)을 한 장 그림(PNG)으로 복사 -->
           <button class="sch-all" type="button" id="revCopyOne" aria-label="발송 예정일 · 재서비스 90일 · 착하기간을 한 장 그림으로 복사 (붙여넣기가 안 되면 PNG 파일로 저장)"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg>통합 한 장 그림</button>
           <div class="sch-in">
@@ -23278,6 +23337,8 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
               <div class="chips" id="revNextChips"></div>
               <div class="revrange" id="revNextRange"></div>
             </div>
+            <!-- v26130 — 01 머리의 중복 [그림] 을 없애고 결과 카드 안 오른쪽 아래 초소형 링크로 옮겼습니다(이 카드만 1장 그림) -->
+            <button class="rv-cardimg" type="button" id="revImg" aria-label="이 카드만 그림으로 복사 (붙여넣기가 안 되면 PNG 파일로 저장)"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><span>이 카드만 그림</span></button>
           </div>
         </section>
 
@@ -23317,14 +23378,14 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
            좁은 화면에서는 02 바로 아래에 03 이 1열로 자연스럽게 쌓입니다. -->
       <div class="sch-pair">
         <section class="panel" id="resvPanel">
-          <div class="phead"><span class="no">02</span><h2>재서비스 90일 內 기간</h2><span class="side">발송일 기준 자동</span><button class="rv-copy" type="button" id="rvCopyAll" aria-label="재서비스 기간 4행 전체 복사">전체 복사</button></div>
+          <div class="phead"><span class="no">02</span><h2>재서비스 90일 內 기간</h2><span class="side">발송일 기준 자동</span><button class="scopy" type="button" id="rvCopyAll" title="재서비스 90일 內 기간만 복사 (대화방에 Ctrl+V)" aria-label="재서비스 90일 內 기간만 복사"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span class="scopy-tx">복사</span></button></div>
           <div class="rvt" role="table" aria-label="재서비스 90일 이내 기간">
             <button class="rvr now" type="button" data-copy="rvToday" role="row"><span class="rvk" role="cell">기준일</span><span class="rvv" role="cell"><b id="rvToday">-</b> 입니다</span></button>
             <button class="rvr d90" type="button" data-copy="rv90" role="row"><span class="rvk" role="cell">90일초과 재서비스</span><span class="rvv" role="cell"><b id="rv90">-</b> 부터 입니다.</span></button>
             <button class="rvr d60" type="button" data-copy="rv60" role="row"><span class="rvk" role="cell">60일초과 재서비스</span><span class="rvv" role="cell"><b id="rv60">-</b> 부터 입니다.</span></button>
             <button class="rvr d14" type="button" data-copy="rv14" role="row"><span class="rvk" role="cell">14일초과 재서비스</span><span class="rvv" role="cell"><b id="rv14">-</b> 부터 입니다.</span></button>
           </div>
-          <div class="rvnote">기준일(발송일)에서 91·61·15일 전 날짜 · 발송 예정일을 바꾸면 기준일도 함께 바뀝니다. 날짜를 누르면 복사됩니다. <b>전체 복사</b>는 엑셀 서식(색상 유지)으로 복사됩니다.</div>
+          <div class="rvnote">기준일(발송일)에서 91·61·15일 전 날짜 · 발송 예정일을 바꾸면 기준일도 함께 바뀝니다. 날짜를 누르면 복사됩니다. 오른쪽 <b>복사</b> 버튼은 이 카드의 재서비스 기간만 엑셀 서식(색상 유지)으로 복사됩니다.</div>
         </section>
 
         <!-- v22107 — 03 자급제폰 27개월 초과 · 100% 로컬 계산 (외부 서버 요청 0건 · 입력값 저장 안 함) -->
@@ -23347,7 +23408,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
             <div class="jm-rbox" id="jmRBox">
               <span class="jm-badge over" id="jmBadge">초과</span>
               <div class="jm-rtx"><b class="jm-big" id="jmBig">-</b><span class="jm-small" id="jmSmall">-</span></div>
-              <button class="jm-copy" type="button" id="jmCopy" aria-label="27개월 안내 문구 복사"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>안내 복사</button>
+              <button class="scopy" type="button" id="jmCopy" title="27개월 초과 안내 문구만 복사" aria-label="27개월 초과 안내 문구만 복사"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span class="scopy-tx">복사</span></button>
             </div>
           </div>
           <div class="jm-msg" id="jmMsg" hidden>올바른 날짜를 입력해 주세요</div>
@@ -26790,7 +26851,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     <h3 class="am-name" id="amName">똑똑수첩</h3>
     <p class="am-sub">엔지니어 업무 도우미</p>
     <dl class="am-rows">
-      <div class="am-row"><dt>버전</dt><dd id="amVer">v26120</dd></div>
+      <div class="am-row"><dt>버전</dt><dd id="amVer">v26130</dd></div>
       <div class="am-row"><dt>제작</dt><dd>상록센터 백승규</dd></div>
     </dl>
     <!-- v177 — 내 데이터 동기화 (메모·설정·MBO를 다른 PC에서도) -->
@@ -27013,7 +27074,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
 
 /* 좌측 상단 '똑똑수첩' 클릭 → 버전·개발자 정보 카드 */
 (function(){
-  var VER = 'v26120';   /* sw.js 캐시 버전과 함께 올립니다 */
+  var VER = 'v26130';   /* sw.js 캐시 버전과 함께 올립니다 */
   function fmtVer(v){
     if(typeof window.fmtVer === 'function'){ try{ return window.fmtVer(v); }catch(e){} }
     return v;
@@ -27024,6 +27085,13 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
   if(!brand || !modal) return;
   if(verEl) verEl.textContent = fmtVer(VER);
 
+  /* ── v2.6.13 · 이번 버전에 담긴 것 ──
+     v2.6.13(v26130) — 03 발송 스케줄 섹션별 [복사] 정리 · 01 머리 중복 [그림] 제거.
+     · 01 발송 예정일 머리: [발송일만] · [그림] 두 버튼 → [복사] 하나. 중복 [그림] 은 없앴고
+       발송일 1장 PNG 는 결과 카드 안 오른쪽 아래 [이 카드만 그림] 링크로 옮겼습니다(같은 revImg 로직).
+     · 02 재서비스 90일 內 기간 [전체 복사] → [복사] · 03 자급제폰 27개월 초과 [안내 복사] → [복사].
+       세 카드 모두 같은 미니 보조 버튼(.scopy · 높이 26px · 11px · 600 · 아이콘 + 복사)으로 자기 카드만 복사합니다.
+     · sw 캐시 v26120 → v26130 · 런처 v142 · 서버 v18 그대로.
   /* ── v2.6.12 · 이번 버전에 담긴 것 ──
      v2.6.12(v26120) — 03 발송 스케줄 [통합 한 장 그림] 전환 · 01 카드 머리줄 한 줄 정리.
      · 01 발송 예정일 카드의 [통합 한 장 복사] 버튼을 [통합 한 장 그림]으로 바꿔, ① 발송 예정일(해피콜 대상) +
@@ -27130,6 +27198,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
      홈 4개 카드 가독성(제목 16px 700 · 본문 13~13.5px · 보조 #4E5968) · 내비 13px (#3F4956 · 활성 #111827 + #2563EB) ·
      런처 v141 (/parcs no-result 긴급 수정 — 검증된 동기 Invoke-ParcsProxy 로 롤백) */
   var NEW_IN = [
+    '<b>03 발송 스케줄 · 섹션별 복사 정리</b> — 01 발송 예정일 머리 오른쪽의 중복 [그림] 버튼을 없애고 [복사] 하나만 남겼습니다. 바로 아래 [통합 한 장 그림] 버튼은 그대로이고, 발송일만 그림으로 보내고 싶을 때는 결과 카드 안 오른쪽 아래 [이 카드만 그림]을 누르면 됩니다. 02 재서비스 90일 內 기간의 [전체 복사] 와 03 자급제폰 27개월 초과의 [안내 복사] 는 각 카드 부분만 복사하는 [복사] 로 바꾸고, 세 버튼 모두 높이 26px · 11px · 아이콘 + 복사인 같은 작은 보조 버튼 모양으로 통일했습니다',
     '<b>03 발송 스케줄 · 통합 한 장 그림</b> — 01 발송 예정일 카드의 [통합 한 장 복사] 버튼을 <b>[통합 한 장 그림]</b>으로 바꿨습니다. 누르면 <b>① 발송 예정일(해피콜 대상) · ② 재서비스 90일 內 기간 · ③ 착하기간(14일 · 불량판정서)</b>이 <b>한 장 PNG 그림</b>으로 그려져 대화방에 바로 붙여넣어집니다(그림 복사가 막히면 PNG 파일로 자동 저장). 모바일 360~480px 에서 01 카드 머리줄이 두 줄로 꺾이던 것도 제목 · [발송일만] · [그림] 한 줄로 정리했고, [전체 복사] 라벨은 [발송일만]으로 바꿨습니다(복사 내용은 그대로)',
     '<b>홈 상단 · 새해 문구</b> — 홈 맨 위 안내 문구를 <b>홈(새해 복 많이 받으세요)</b>로 바꿨습니다. 연말 빨간 강조는 걷어 내고 차분한 글씨로 맞췄으며, 탭 설정과 읽어 주는 이름도 같은 문구입니다. 03 발송 스케줄의 [통합 한 장 복사] 카드에서 참고 태그 알약(2일치 일괄 · 공휴일 이월 포함 등) 글자가 위아래 테두리에 닿던 것도 줄 높이를 주어 다듬었습니다',
     '<b>03 발송 스케줄 · 통합 한 장 복사</b> — 01 발송 예정일 카드 머리 아래에 [통합 한 장 복사] 버튼이 새로 생겼습니다. 한 번 누르면 <b>① 발송 예정일(해피콜 대상) · ② 재서비스 90일 內 기간 · ③ 착하기간(14일 · 불량판정서)</b>이 메신저에 한 장으로 정리되어 복사됩니다(발송일 · 수리 완결일 · 참고 태그, 90일·60일·14일 기준일, 가능 개통일과 착하일 만료 예). 기준일은 지금 고른 발송일(오늘/내일/−1/+1/날짜)을 따라가고, 복사 방식은 기존 엑셀 서식 복사 그대로입니다',
@@ -27171,7 +27240,7 @@ window.MVNO_COUNT = { skt:9, kt:14, lgu:13, all:36 };
     '<b>상단 00~09 내비</b> — 글자 13px(좁은 창은 자동 크기), 비활성 #3F4956 · 활성 #111827 700 + #2563EB 언더라인으로 올려 잘 보이게 했습니다',
     '<b>런처 v141 긴급 수정</b> — v140에서 주차 콘솔(/parcs) 호출을 백그라운드 runspace로 옮기며 주차 로그인이 &lsquo;no-result&rsquo;로 실패하던 문제를, 검증된 동기 Invoke-ParcsProxy 경로로 되돌려 고쳤습니다. 주차 로그인 · 1시간/2시간 등록이 정상 동작합니다',
     '<b>이어지는 기능</b> — v2.4.0(v24000) UI v3 플래그십(차분한 편집 지면 · 머리 슬림화 · 크롬 이모지 0 · 02 46px 합계 · 04 응대 멘트 400/15px/1.65/#333D4B · 00 메모장 머리글 gap 8px · KIT −2,000원 표기 일관), v2.2.117(v22117) 06 주차할인 한 줄 상태(입차 N분 경과 · 2시간 등록됨/미등록) · 원클릭 등록 · 로그인 → · 위젯 오안내 수정, v2.2.116(v22116) 02 머리 정리, v2.2.115(v22115) 총 무료 시간 요약, v2.2.114(v22114) 02 단가 변경 알약 배지(▲+3,000 · ▼-7,000 · 7일이 지나면 자동 소멸), v2.2.113(v22113) 홈 연말 문구(마지막 주 #D92D20 · 연말), v2.2.112(v22112) 퀵 뷰 원불 출력, v2.2.111(v22111) SM-G998N 배터리 82,000원, v2.2.110(v22110) 100원 절사는 그대로입니다',
-    '<b>웹 v2.6.12(v26120) · 런처 v142 · 서버 v18</b> — 단가표 129종(변동 90건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
+    '<b>웹 v2.6.13(v26130) · 런처 v142 · 서버 v18</b> — 단가표 129종(변동 90건) · 계산식 · 단축키(F1 · Alt+Q · Ctrl+K) · 초대코드 게이트 · 주차할인 로직 · localStorage · 출력은 그대로이고 100% 로컬 동작. 켜 둔 위젯은 30분마다 또는 [업데이트 확인]으로 새 판을 받습니다'
   ];
 
   (function fillNew(){
@@ -41005,11 +41074,11 @@ var qrcode = function() {
         }
         richCopyHtml(rows, title, html)
           /* v138 — 위젯 없이 브라우저에서만 복사하면 메신저에 따라 글자만 붙습니다.
-             그때는 [🖼️ 그림] 버튼으로 그림을 보내라고 한 번 더 알려 줍니다. */
-          .then(() => toast(html ? '복사됨 · 글자만 붙으면 [🖼️ 그림]을 눌러 주세요' : '서식 복사됨', 3000))
+             그때는 카드 안 [이 카드만 그림] 링크로 그림을 보내라고 한 번 더 알려 줍니다(v26130). */
+          .then(() => toast(html ? '복사됨 · 글자만 붙으면 [이 카드만 그림]을 눌러 주세요' : '서식 복사됨', 3000))
           .catch(err2 => {
             try { console.warn('[copy] HTML 복사 실패 → 텍스트', err2); } catch(e){}
-            fallbackCopy(plainText, () => toast('텍스트로 복사됨 · [🖼️ 그림]으로 보내면 모양 그대로 갑니다', 3000));
+            fallbackCopy(plainText, () => toast(html ? '텍스트로 복사됨 · [이 카드만 그림]으로 보내면 모양 그대로 갑니다' : '텍스트로 복사됨', 3000));
           });
       });
   }
@@ -41638,15 +41707,16 @@ var qrcode = function() {
   if(elRevCopyAll){
     elRevCopyAll.addEventListener('click', () => copyRevBox(elRevCopyAll));
   }
-  /* v138 — [🖼️ 그림] — 카드를 그림으로 복사하고, 막히면 PNG 파일로 저장합니다.
+  /* v138 — [그림] — 카드를 그림으로 복사하고, 막히면 PNG 파일로 저장합니다.
+     v26130 — 머리의 [그림] 버튼은 없애고 결과 카드 안 오른쪽 아래 [이 카드만 그림] 링크(#revImg)로 옮겼습니다.
      위젯 없이 브라우저로 쓰는 PC 에서 카드가 글자만 붙는 경우를 위한 길입니다. */
   const elRevImg = document.getElementById('revImg');
   if(elRevImg){
-    elRevImg.setAttribute('title', '이 카드를 그림으로 복사 — 붙여넣기가 안 되면 PNG 파일로 저장합니다');
+    elRevImg.setAttribute('title', '이 카드만 그림으로 복사 — 붙여넣기가 안 되면 PNG 파일로 저장합니다');
     elRevImg.addEventListener('click', () => {
       const rows = revRowsData();
       const cv = revCanvas() || rvCanvas(rows);
-      if(!cv){ toast('그림을 만들지 못했습니다 · [발송일만]을 이용해 주세요'); return; }
+      if(!cv){ toast('그림을 만들지 못했습니다 · [복사]를 이용해 주세요'); return; }
       copyCanvasToNativeOrWeb(cv, rowsPlain(rows), elRevImg, { name:'똑똑수첩-발송예정일-' + keyOf(TODAY) });
     });
   }
@@ -42438,12 +42508,14 @@ var qrcode = function() {
     jmEls.copy.addEventListener('click', function(){
       if(!jmCur) return;
       const txt = jmCur.copy;
+      const jmTx = jmEls.copy.querySelector('.scopy-tx');
+      const setTx = function(s){ if(jmTx) jmTx.textContent = s; else jmEls.copy.textContent = s; };
       const done = function(){
-        toast('📋 안내 복사됨');
+        toast('안내 복사됨');
         jmEls.copy.classList.add('done');
-        jmEls.copy.textContent = '✓ 복사됨';
+        setTx('복사됨');
         clearTimeout(jmCopyTimer);
-        jmCopyTimer = setTimeout(function(){ jmEls.copy.classList.remove('done'); jmEls.copy.textContent = '📋 안내 복사'; }, 1400);
+        jmCopyTimer = setTimeout(function(){ jmEls.copy.classList.remove('done'); setTx('복사'); }, 1400);
       };
       if(navigator.clipboard && navigator.clipboard.writeText){
         navigator.clipboard.writeText(txt).then(done).catch(function(){ fallbackCopy(txt, done); });
@@ -44049,7 +44121,7 @@ window.Protected = (function(){
 window.VisitPing = (function(){
   'use strict';
   var KEY = 'sangteol.visitPing.v1';
-  var PING_VER = 'v26120';
+  var PING_VER = 'v26130';
   var busy = false;
   function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }

@@ -8800,3 +8800,62 @@ html[data-theme="dark"] .sch-all.done { background: #1F7A4D; }
   #schCalc .phead .rv-copy { padding: 4px 6px; font-size: 10px; }
 }
 /* ══════ v2.6.12 끝 ══════ */
+
+/* ══════ v2.6.13(v26130) — 03 발송 스케줄 섹션별 [복사] 미니 버튼 통일 · 01 머리 중복 [그림] 제거 ══════
+   · 01 발송 예정일 · 02 재서비스 90일 · 03 자급제폰 27개월 초과 — 각자 자기 부분만 1클릭 복사하는
+     같은 모양의 작은 보조 버튼(.scopy: 높이 26px · 11px · 600 · 아이콘 + 한 단어 · 옅은 회색 + 1px 테두리).
+   · 01 머리 오른쪽에 나란히 있던 [그림] 버튼은 없앱니다(바로 아래 [통합 한 장 그림] 과 중복).
+     01 카드 결과 상자(#revBox) 안 오른쪽 아래에 초소형 텍스트 링크 [이 카드만 그림](#revImg)만 남겨
+     위 머리는 제목 + [복사] 하나로 깔끔하게, 필요할 때만 발송일 1장 PNG 를 뽑을 수 있게 합니다.
+   · 02 머리의 [전체 복사] 는 [복사] 로 바꾸고 같은 미니 톤으로 통일 · 03 결과 상자의 [안내 복사] 도 같은 톤. */
+.scopy {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  height: 26px; padding: 0 8px; margin-left: 6px;
+  border: 1px solid #D9E0EA; border-radius: 8px;
+  background: #F4F6F9; color: #3D4A5E;
+  font: inherit; font-size: 11px; font-weight: 600; letter-spacing: -.01em; line-height: 1;
+  white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.scopy svg.ic { width: 12px; height: 12px; flex: none; }
+.scopy:hover { background: #E9EDF3; }
+.scopy:active { background: #DFE5EE; }
+.scopy.done { color: #1F7A4D; border-color: #BFDCCB; background: #EDF7F1; }
+.phead .scopy { margin-left: 0; }
+.jm-rbox .scopy { margin-left: 0; }
+html[data-theme="dark"] .scopy { background: #1E2530; border-color: #303B4A; color: #C3CEDA; }
+html[data-theme="dark"] .scopy:hover { background: #252E3B; }
+html[data-theme="dark"] .scopy:active { background: #2B3646; }
+html[data-theme="dark"] .scopy.done { color: #7FD3A6; border-color: #2C5A44; background: #163324; }
+
+/* 01 결과 카드 안 오른쪽 아래 — 초소형 '이 카드만 그림' 텍스트 링크 */
+.rv-cardimg {
+  display: flex; align-items: center; gap: 3px;
+  margin: 7px 0 0 auto; padding: 2px 0; border: 0; background: none;
+  color: var(--ink-faint); font: inherit; font-size: 10.5px; font-weight: 600; line-height: 1.2;
+  letter-spacing: -.01em; white-space: nowrap; cursor: pointer;
+  text-decoration: underline; text-decoration-color: rgba(110, 126, 150, .45); text-underline-offset: 2px;
+  -webkit-tap-highlight-color: transparent;
+}
+.rv-cardimg svg.ic { width: 12px; height: 12px; flex: none; }
+.rv-cardimg:hover { color: var(--accent); text-decoration-color: currentColor; }
+.rv-cardimg.done { color: #1F7A4D; text-decoration-color: currentColor; }
+html[data-theme="dark"] .rv-cardimg { color: #8E9AA8; text-decoration-color: rgba(142, 154, 168, .45); }
+html[data-theme="dark"] .rv-cardimg:hover { color: #4C9AFF; }
+html[data-theme="dark"] .rv-cardimg.done { color: #7FD3A6; }
+
+/* 좁은 화면 — 01 · 02 카드 머리줄을 한 줄로: 보조 글자 숨김 · 제목 · [복사] 나란히 */
+@media (max-width: 480px) {
+  #schCalc .phead, #resvPanel .phead { flex-wrap: nowrap; gap: 5px; }
+  #schCalc .phead .side, #resvPanel .phead .side { display: none; }
+  #schCalc .phead h2, #resvPanel .phead h2 { font-size: 13.5px !important; letter-spacing: -.02em; }
+  #schCalc .phead .scopy, #resvPanel .phead .scopy { margin-left: auto; }
+}
+/* 위젯(860px) 등 02 카드가 한 줄 두 칸(.8fr)으로 좁아지는 760~1040px — 보조 글자를 숨겨 [복사]까지 한 줄에 */
+@media (min-width: 760px) and (max-width: 1040px) {
+  #resvPanel .phead .side { display: none; }
+}
+@media (max-width: 340px) {
+  #schCalc .phead, #resvPanel .phead { gap: 4px; }
+  #schCalc .phead h2, #resvPanel .phead h2 { font-size: 13px !important; }
+}
+/* ══════ v2.6.13 끝 ══════ */
