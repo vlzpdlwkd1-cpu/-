@@ -5604,7 +5604,7 @@ body.nw-on .nw-wall{display:block;position:fixed;inset:0;z-index:0;pointer-event
   .qv-pr span{flex:none;font-size:13.5px;line-height:1}
   .qv-pr em{font-style:normal;font-size:9.5px;font-weight:800;color:var(--ink-faint);letter-spacing:-.03em}
   .qv-pr:active{background:var(--accent-soft);transform:scale(.99)}
-  /* v22112 — 🧾 원불 출력(원자재불량 육안검사 확인서): 02 예상수리비 [🧾 원불 출력]과 같은 보라 계열 · 감열 출력과 같은 높이(34px) ·
+  /* v22112 — 🧾 원불 출력(원자재불량 확인서): 02 예상수리비 [🧾 원불 출력]과 같은 보라 계열 · 감열 출력과 같은 높이(34px) ·
      좁은 팝업 너비에서도 2열 나란히, 글자가 넘치지 않게(줄바꿈 없음 · 말줄임).
      ※ 클래스 이름은 .wb 가 아닌 .qv-wb — 원불 창 루트(#wbModal 의 .wb{position:fixed;inset:0})와 겹치지 않게. */
   .qv-pr.qv-wb{border-color:transparent;background:linear-gradient(180deg,#8E7BE8,#5B45C6);color:#fff;
@@ -5954,7 +5954,7 @@ body.nw-on .nw-wall{display:block;position:fixed;inset:0;z-index:0;pointer-event
   .wc-mrow.g-s{background:#FFFAEA;border-color:#EEDDA6}
   .wc-mrow.g-x{background:#FEF4F6;border-color:#F3C7D1}
 
-/* ══════════════════ v226 · 원불 출력 — 원자재불량 육안검사 확인서 ══════════════════
+/* ══════════════════ v226 · 원불 출력 — 원자재불량 확인서 ══════════════════
    · 02 예상수리비 [🧾 원불 출력](data-wb-open)이 여는 창입니다.
      폰·미니창(폭 700 미만): 적는 칸 아래에 종이 미리보기 / PC·큰 창: 왼쪽 칸 · 오른쪽 종이 나란히.
    · 종이는 80mm 감열지(인쇄 폭 76mm — v227 에서 72mm 를 넓혔습니다). 감열지는 검정 한 색이라 글자·표 선을 모두 순수 검정(#000)으로,
