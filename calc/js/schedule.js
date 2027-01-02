@@ -1150,6 +1150,247 @@
     });
   }
 
+  /* ══ v26100 · [통합 한 장 복사] — ① 발송 예정일 + ② 재서비스 90일 內 기간 + ③ 착하기간(14일) ══════
+     · 03 발송 스케줄 맨 위 01 발송 예정일 카드의 [통합 한 장 복사] 버튼 하나로 세 블록을
+       메신저용 한 장(CF_HTML 카드 + RTF/XML rows + 평문)으로 한꺼번에 복사합니다.
+     · 복사 경로는 기존 copyExcelStyled 그대로입니다(런처 127.0.0.1:47391/copy-rtf → 브라우저 HTML 표 → 평문).
+     · 세 블록 모두 지금 기준일 sendKey(오늘/내일/−1/+1/날짜 선택)를 그대로 따라갑니다.
+     · 착하기간 계산은 00 홈(home.js)의 wtRawEnd · wtEnd · wtFirst 와 같은 규칙, 같은 공휴일 목록(HMAP)입니다.
+       - 개통일 +14일이 막날(wtRawEnd) · 막날이 일요일이거나 공휴일이면 다음 영업일로 이월(wtEnd · 토요일은 영업일)
+       - wtFirst(base) = 막날(wtEnd)이 base 당일 또는 그 뒤가 되는 가장 이른 개통일 */
+  const WT_DAYS = 14;
+  function kd(d){ return keyOf(d) + '(' + WD[d.getDay()] + ')'; }
+  function wtDayNum(d){ return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
+  function wtRawEnd(start){
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+    d.setDate(d.getDate() + WT_DAYS);
+    return d;
+  }
+  function wtClosed(d){ return d.getDay() === 0 || HMAP.has(keyOf(d)); }
+  function wtEnd(start){
+    let d = wtRawEnd(start), guard = 0;
+    while(wtClosed(d) && guard++ < 60) d = addDays(d, 1);
+    return d;
+  }
+  function wtFirst(base){
+    let d = new Date(base.getFullYear(), base.getMonth(), base.getDate()), p, guard = 0;
+    while(guard++ < 40){
+      p = addDays(d, -1);
+      if(wtDayNum(wtEnd(p)) < wtDayNum(base)) break;
+      d = p;
+    }
+    return d;
+  }
+
+  /* 화면의 재서비스 4행(기준일·90·60·14) 색 — RV_ROWS 와 같은 값(다크 모드에서도 메신저 카드는 흰 바탕 기준 색) */
+  const RV_CARD = [
+    { color:'#1E56C4', bg:'#EEF3FC' },
+    { color:'#B54F28', bg:'#FBEFE9' },
+    { color:'#C4841D', bg:'#FDF5E6' },
+    { color:'#2563EB', bg:'#EAF1FE' }
+  ];
+  const ALL_ACC = '#1E56C4';
+  const ALL_INK = '#223049';
+  const ALL_DIM = '#4A5A73';
+  const ALL_FAINT = '#6E7E96';
+  const ALL_LINE = '#DCE5F2';
+
+  /* 지금 기준일(sendKey)로 세 블록을 한 번에 계산 */
+  function allState(){
+    const base = sendKey ? parseKey(sendKey) : TODAY;
+    const diff = Math.round((base - TODAY) / 86400000);
+    const dday = diff === 0 ? '오늘 발송' : diff > 0 ? 'D-' + diff : 'D+' + (-diff) + ' 지남';
+    const ms = matchesOf(sendKey);
+    const st = {
+      sendIso: sendKey, wd: WD[base.getDay()], diff: diff, dday: dday,
+      title: kd(base) + ' 발송 · 재서비스 · 착하일',
+      has: ms.length > 0, tags: [],
+      compMain: '', compCnt: '',
+      note: '', nextIso: '', nextCompMain: '', nextCompCnt: '', nextHas: false,
+      rv: rvRowsData(),
+      wtFirst: wtFirst(base), wtEx: wtEnd(base), wtExRaw: wtRawEnd(base)
+    };
+    st.wtRolled = keyOf(st.wtEx) !== keyOf(st.wtExRaw);
+    st.wtUnknown = keyOf(st.wtEx) > LAST_KNOWN;
+    if(ms.length){
+      const a = ms[0].comp, b = ms[ms.length - 1].comp;
+      st.compMain = kd(a) + (ms.length > 1 ? ' ~ ' + kd(b) : '');
+      st.compCnt = ms.length + '일치';
+      if(ms.length > 1) st.tags.push({ t: ms.length + '일치 일괄', c: 'gold' });
+      if(ms.some(p => p.changed)) st.tags.push({ t: '일정 변경', c: 'blue' });
+      if(ms.some(p => p.pushed)) st.tags.push({ t: '공휴일 이월 포함', c: 'orange' });
+      if(ms.some(p => { const w = p.comp.getDay(); return w === 5 || w === 6 || w === 0; })) st.tags.push({ t: '금·토·일 묶음', c: 'gold' });
+      if(sendKey > LAST_KNOWN) st.tags.push({ t: '2028년 공휴일 미반영', c: 'plain' });
+    } else {
+      const ol = offLabel(sendKey);
+      st.note = ol ? '휴일(' + ol + ')이라 발송 없음' : '이 날로 나가는 완결건이 없습니다';
+      const nb = nextBiz(sendKey);
+      st.nextIso = kd(nb);
+      const nms = matchesOf(keyOf(nb));
+      if(nms.length){
+        const a = nms[0].comp, b = nms[nms.length - 1].comp;
+        st.nextCompMain = kd(a) + (nms.length > 1 ? ' ~ ' + kd(b) : '');
+        st.nextCompCnt = nms.length + '일치';
+        st.nextHas = true;
+      }
+    }
+    return st;
+  }
+  function allTagPill(tg){
+    const map = {
+      gold:   ['#C4841D', '#FBF3E3', '#E8D3A8'],
+      orange: ['#B54F28', '#FBEEE7', '#EFC9B4'],
+      blue:   ['#1E56C4', '#EAF1FE', '#C9DAF3'],
+      plain:  ['#4A5A73', '#EEF2F8', '#D8E1EE']
+    };
+    const c = map[tg.c] || map.plain;
+    return '<span style="' + RC_F + 'display:inline-block;margin:5px 4px 0 0;padding:2px 6px;border:1px solid ' + c[2] +
+      ';background:' + c[1] + ';border-radius:6px;font-size:9.5px;font-weight:800;color:' + c[0] + ';">' + rcEsc(tg.t) + '</span>';
+  }
+  function allDdayPill(st){
+    const hot = st.diff <= 3;
+    return '<span style="' + RC_F + 'display:inline-block;font-size:11px;font-weight:800;' +
+      (hot ? 'color:#A9530F;background:#FBEEE7;border:1px solid #EFC9B4;' : 'color:' + ALL_ACC + ';background:#EAF1FE;border:1px solid #C9DAF3;') +
+      'border-radius:999px;padding:2px 9px;white-space:nowrap;">' + rcEsc(st.dday) + '</span>';
+  }
+  /* 메신저에 붙여넣는 한 장 카드 HTML — 바깥 표 1개(360px) · 안쪽은 모두 인라인 style (revCardHtml 컨벤션) */
+  function allCardHtml(st){
+    const F = RC_F;
+    const kw = 'white-space:normal;word-break:keep-all;';
+    let r = '';
+
+    /* 제목 띠 — 2027-01-04(월) 발송 · 재서비스 · 착하일 */
+    r += '<tr><td colspan="2" style="' + F + 'background:' + ALL_ACC + ';color:#FFFFFF;font-size:13.5px;font-weight:800;letter-spacing:-.02em;' +
+      'line-height:1.3;padding:8px 11px;border-radius:10px;' + kw + '">' + rcEsc(st.title) + '</td></tr>';
+
+    /* ① 발송 예정일 (해피콜 대상) */
+    r += '<tr><td style="' + F + 'padding-top:11px;font-size:11px;font-weight:800;color:' + ALL_ACC + ';white-space:nowrap;">' +
+      '① 발송 예정일 <span style="font-weight:700;color:' + ALL_FAINT + ';">· 해피콜 대상</span></td>' +
+      '<td align="right" style="' + F + 'padding-top:11px;white-space:nowrap;padding-left:8px;">' + allDdayPill(st) + '</td></tr>';
+    r += '<tr><td colspan="2" style="' + F + 'padding-top:4px;font-size:24px;line-height:1.12;font-weight:800;letter-spacing:-.03em;color:' + ALL_INK + ';white-space:nowrap;">' +
+      rcEsc(st.sendIso) + '<span style="display:inline-block;margin-left:6px;font-size:12px;font-weight:800;color:#FFFFFF;background:' + ALL_ACC +
+      ';border-radius:6px;padding:1px 6px;vertical-align:middle;">' + rcEsc(st.wd) + '</span></td></tr>';
+    if(st.has){
+      r += '<tr><td colspan="2" style="' + F + 'padding-top:5px;font-size:12px;font-weight:700;color:' + ALL_DIM + ';line-height:1.45;' + kw + '">' +
+        '수리 완결일 <span style="font-weight:800;color:#B54F28;">' + rcEsc(st.compMain) + '</span>' +
+        ' · <span style="font-weight:800;color:' + ALL_INK + ';">' + rcEsc(st.compCnt) + '</span></td></tr>';
+      if(st.tags.length){
+        r += '<tr><td colspan="2" style="' + F + 'white-space:normal;word-break:keep-all;font-size:1px;line-height:1px;">' + st.tags.map(allTagPill).join('') + '</td></tr>';
+      }
+    } else {
+      r += '<tr><td colspan="2" style="' + F + 'padding-top:5px;font-size:12px;font-weight:800;color:#A9530F;line-height:1.45;' + kw + '">' + rcEsc(st.note) + '</td></tr>';
+      r += '<tr><td colspan="2" style="' + F + 'padding-top:4px;font-size:12px;font-weight:700;color:' + ALL_DIM + ';line-height:1.45;' + kw + '">' +
+        '다음 발송 영업일 <span style="font-weight:800;color:' + ALL_ACC + ';">' + rcEsc(st.nextIso) + '</span></td></tr>';
+      if(st.nextHas){
+        r += '<tr><td colspan="2" style="' + F + 'padding-top:2px;font-size:12px;font-weight:700;color:' + ALL_DIM + ';line-height:1.45;' + kw + '">' +
+          '대상 완결일 <span style="font-weight:800;color:#B54F28;">' + rcEsc(st.nextCompMain) + '</span>' +
+          ' · <span style="font-weight:800;color:' + ALL_INK + ';">' + rcEsc(st.nextCompCnt) + '</span></td></tr>';
+      } else {
+        r += '<tr><td colspan="2" style="' + F + 'padding-top:2px;font-size:12px;font-weight:700;color:' + ALL_FAINT + ';line-height:1.45;' + kw + '">대상 완결건 없음</td></tr>';
+      }
+    }
+
+    /* 구분선 */
+    r += '<tr><td colspan="2" style="' + F + 'padding-top:10px;"><div style="border-top:1px solid ' + ALL_LINE + ';font-size:1px;line-height:1px;">&nbsp;</div></td></tr>';
+
+    /* ② 재서비스 90일 內 기간 — 기준일 sendKey */
+    r += '<tr><td style="' + F + 'padding-top:10px;font-size:11px;font-weight:800;color:' + ALL_ACC + ';white-space:nowrap;">② 재서비스 90일 內 기간</td>' +
+      '<td align="right" style="' + F + 'padding-top:10px;padding-left:8px;font-size:10px;font-weight:700;color:' + ALL_FAINT + ';white-space:nowrap;">기준일 ' + rcEsc(st.sendIso) + '</td></tr>';
+    {
+      const labels = ['90일초과 재서비스', '60일초과 재서비스', '14일초과 재서비스'];
+      let rows = '';
+      for(let i = 1; i < st.rv.length; i++){
+        const rv = st.rv[i];
+        const c = RV_CARD[i] || RV_CARD[1];
+        rows += '<tr>' +
+          '<td width="122" style="width:122px;' + F + 'padding:3px 0;font-size:11px;font-weight:700;color:' + ALL_DIM + ';white-space:nowrap;">' + rcEsc(labels[i - 1] || rv.label) + '</td>' +
+          '<td style="' + F + 'padding:3px 0;font-size:12.5px;font-weight:800;color:' + c.color + ';white-space:nowrap;">' + rcEsc(rv.val) +
+          ' <span style="font-size:11px;font-weight:600;color:' + ALL_DIM + ';">부터</span></td></tr>';
+      }
+      r += '<tr><td colspan="2" style="' + F + 'padding-top:4px;"><table border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;">' + rows + '</table></td></tr>';
+    }
+
+    /* 구분선 */
+    r += '<tr><td colspan="2" style="' + F + 'padding-top:10px;"><div style="border-top:1px solid ' + ALL_LINE + ';font-size:1px;line-height:1px;">&nbsp;</div></td></tr>';
+
+    /* ③ 착하기간 (14일 · 불량판정서) — 기준일 sendKey · home.js wtFirst 와 같은 계산 */
+    r += '<tr><td style="' + F + 'padding-top:10px;font-size:11px;font-weight:800;color:' + ALL_ACC + ';white-space:nowrap;">③ 착하기간 ' +
+      '<span style="font-weight:700;color:' + ALL_FAINT + ';">14일 · 불량판정서</span></td>' +
+      '<td align="right" style="' + F + 'padding-top:10px;padding-left:8px;font-size:10px;font-weight:700;color:' + ALL_FAINT + ';white-space:nowrap;">기준일 ' + rcEsc(st.sendIso) + '</td></tr>';
+    r += '<tr><td colspan="2" style="' + F + 'padding-top:5px;font-size:12px;font-weight:700;color:' + ALL_DIM + ';line-height:1.45;' + kw + '">' +
+      '가능 개통일 <span style="font-size:14.5px;font-weight:800;color:' + ALL_ACC + ';">' + rcEsc(kd(st.wtFirst)) + '</span> 이후 개통건까지 가능</td></tr>';
+    r += '<tr><td colspan="2" style="' + F + 'padding-top:3px;font-size:10.5px;font-weight:600;color:' + ALL_FAINT + ';line-height:1.45;' + kw + '">' +
+      '개통일 +14일 · 막날이 일·공휴일이면 다음 영업일 이월' + (st.wtUnknown ? ' · 2028년 공휴일 미반영' : '') + '</td></tr>';
+    r += '<tr><td colspan="2" style="' + F + 'padding-top:3px;font-size:11.5px;font-weight:700;color:' + ALL_DIM + ';line-height:1.45;' + kw + '">' +
+      '예) ' + rcEsc(kd(parseKey(st.sendIso))) + ' 개통 → <span style="font-weight:800;color:' + ALL_INK + ';">' + rcEsc(kd(st.wtEx)) + '</span>까지' +
+      (st.wtRolled ? ' <span style="font-weight:600;color:' + ALL_FAINT + ';">(일·공휴일 이월)</span>' : '') + '</td></tr>';
+
+    return '<table border="0" cellpadding="0" cellspacing="0" width="360" style="width:360px;border-collapse:separate;border-spacing:0;background:#F6F8FC;border:1px solid #D5E1F4;border-radius:14px;' + F +
+      'mso-table-lspace:0pt;mso-table-rspace:0pt;">' +
+      '<tr><td style="padding:12px 14px 13px;border-radius:14px;">' +
+      '<table border="0" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;">' +
+      r + '</table></td></tr></table>';
+  }
+  /* 평문 폴백 — 메신저 표가 막힌 환경에서도 세 블록이 그대로 읽히게 */
+  function allPlainText(st){
+    const L = [];
+    L.push(st.title);
+    L.push('');
+    L.push('① 발송 예정일 (해피콜 대상)');
+    L.push('· 발송일 : ' + kd(parseKey(st.sendIso)) + ' · ' + st.dday);
+    if(st.has){
+      L.push('· 수리 완결일 : ' + st.compMain + ' · ' + st.compCnt);
+      if(st.tags.length) L.push('· 참고 : ' + st.tags.map(x => x.t).join(' · '));
+    } else {
+      L.push('· 안내 : ' + st.note);
+      L.push('· 다음 발송 영업일 : ' + st.nextIso);
+      L.push('· 대상 완결일 : ' + (st.nextHas ? (st.nextCompMain + ' · ' + st.nextCompCnt) : '대상 완결건 없음'));
+    }
+    L.push('');
+    L.push('② 재서비스 90일 內 기간 (기준일 ' + st.sendIso + ')');
+    for(let i = 1; i < st.rv.length; i++) L.push('· ' + st.rv[i].label + ' : ' + st.rv[i].val + ' 부터');
+    L.push('');
+    L.push('③ 착하기간 (14일 · 불량판정서) · 기준일 ' + st.sendIso);
+    L.push('· 가능 개통일 : ' + kd(st.wtFirst) + ' 이후 개통건까지 가능');
+    L.push('· 개통일 +14일 · 막날이 일·공휴일이면 다음 영업일 이월' + (st.wtUnknown ? ' · 2028년 공휴일 미반영' : ''));
+    L.push('· 예) ' + kd(parseKey(st.sendIso)) + ' 개통 → ' + kd(st.wtEx) + '까지' + (st.wtRolled ? ' (일·공휴일 이월)' : ''));
+    return L.join('\n');
+  }
+  /* rows — 런처 브릿지의 RTF · XML · 평문이 모두 이 rows 로 만들어집니다(카드 HTML 은 html 로) */
+  function allRowsData(st){
+    const rows = [];
+    const R = (label, val, tail, color, bg) => rows.push({ label: label, val: val || '', tail: tail || '', color: color || '#182338', bg: bg || '#FFFFFF' });
+    R('① 발송 예정일 (해피콜 대상)', '', '', ALL_ACC, '#EAF1FE');
+    R('발송일', kd(parseKey(st.sendIso)), ' · ' + st.dday, ALL_ACC, '#EEF3FC');
+    if(st.has){
+      R('수리 완결일', st.compMain, ' · ' + st.compCnt, '#B54F28', '#FBEFE9');
+      if(st.tags.length) R('참고', st.tags.map(x => x.t).join(' · '), '', ALL_DIM, '#F2F5F9');
+    } else {
+      R('안내', st.note, '', '#B54F28', '#FBEFE9');
+      R('다음 발송 영업일', st.nextIso, '', ALL_ACC, '#EEF3FC');
+      R('대상 완결일', st.nextHas ? st.nextCompMain : '대상 완결건 없음', st.nextHas ? (' · ' + st.nextCompCnt) : '', '#B54F28', '#FBEFE9');
+    }
+    R('② 재서비스 90일 內 기간', '', '', ALL_ACC, '#EAF1FE');
+    for(let i = 0; i < st.rv.length; i++){
+      const rv = st.rv[i], c = RV_CARD[i] || RV_CARD[0];
+      R(rv.label, rv.val, i === 0 ? ' 입니다' : ' 부터', c.color, c.bg);
+    }
+    R('③ 착하기간 (14일 · 불량판정서)', '', '', ALL_ACC, '#EAF1FE');
+    R('가능 개통일', kd(st.wtFirst), ' 이후 개통건까지 가능', ALL_ACC, '#EEF3FC');
+    R('이월 기준', '개통일 +14일 · 막날이 일·공휴일이면 다음 영업일 이월' + (st.wtUnknown ? ' · 2028년 공휴일 미반영' : ''), '', ALL_DIM, '#F2F5F9');
+    R('착하일 만료 예', kd(parseKey(st.sendIso)) + ' 개통 → ' + kd(st.wtEx) + '까지' + (st.wtRolled ? ' (일·공휴일 이월)' : ''), '', ALL_INK, '#F6F8FC');
+    return rows;
+  }
+  /* [통합 한 장 복사] 버튼 — 기존 copyExcelStyled 경로 그대로(런처 브릿지 → HTML 표 → 평문) */
+  const elRevCopyOne = document.getElementById('revCopyOne');
+  if(elRevCopyOne){
+    elRevCopyOne.setAttribute('title', '발송 예정일 · 재서비스 90일 · 착하기간을 메신저용 한 장으로 복사 (대화방에 Ctrl+V)');
+    elRevCopyOne.addEventListener('click', () => {
+      const st = allState();
+      copyExcelStyled(allRowsData(st), st.title, allPlainText(st), elRevCopyOne, allCardHtml(st));
+    });
+  }
+
   function mondayOf(d){
     const w = d.getDay();
     return addDays(d, w === 0 ? -6 : 1 - w);
@@ -1451,6 +1692,23 @@
       const r = jmJudge(raw, t);
       return r.ok ? { ok: true, cls: r.cls, iso: r.iso, expiry: r.expiry, diff: r.diff, big: r.big, small: r.small, copy: r.copy } : { ok: false };
     }
+  };
+  /* v26100 — 통합 한 장 복사 검증용 문(읽기 전용) */
+  window.SANGTEOL_SCHED.all = function(){
+    const st = allState();
+    return {
+      title: st.title, rows: allRowsData(st), html: allCardHtml(st), plain: allPlainText(st),
+      dday: st.dday, has: st.has, comp: st.compMain, compCnt: st.compCnt, note: st.note,
+      nextBiz: st.nextIso, nextComp: st.nextCompMain,
+      tags: st.tags.map(function(x){ return x.t; }),
+      rv: st.rv.map(function(r){ return r.val; }),
+      wtFirst: keyOf(st.wtFirst), wtExp: keyOf(st.wtEx), wtRaw: keyOf(st.wtExRaw), wtRolled: st.wtRolled, wtUnknown: st.wtUnknown
+    };
+  };
+  window.SANGTEOL_SCHED.wt = {
+    first: function(iso){ return keyOf(wtFirst(iso ? parseKey(iso) : resvBase())); },
+    end: function(iso){ return keyOf(wtEnd(parseKey(iso))); },
+    rawEnd: function(iso){ return keyOf(wtRawEnd(parseKey(iso))); }
   };
 
   jmInit();

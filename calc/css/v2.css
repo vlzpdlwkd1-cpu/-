@@ -8762,3 +8762,24 @@ html[data-theme="dark"] .mc-in .go { height: 30px !important; padding: 0 12px !i
      접힌 상태의 06 주차할인 화면은 그대로(변화 0px)입니다. */
 #page-park .pk-debug pre { max-height: none; overflow: visible; }
 /* ══════ v2.6.8 끝 ══════ */
+
+/* ══════ v2.6.10(v26100) — 03 발송 스케줄 [통합 한 장 복사] 버튼 ══════
+   · 01 발송 예정일 카드 머리 바로 아래, 한 줄 전체를 쓰는 Primary 버튼 하나(포인트 1색).
+   · 발송 예정일 + 재서비스 90일 內 기간 + 착하기간(14일)을 메신저용 한 장으로 복사합니다.
+   · 폭 100% · 높이 38px 이라 모바일 340~360px · 미니창 · PC 창 모두 같은 모양이고 줄바꿈·넘침이 없습니다. */
+.sch-all {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; height: 38px; margin: 0 0 8px; padding: 0 10px;
+  border: 0; border-radius: 10px; cursor: pointer;
+  background: var(--accent); color: #FFFFFF;
+  font: inherit; font-size: 13px; font-weight: 700; letter-spacing: -.01em;
+  white-space: nowrap; box-shadow: 0 4px 12px -10px rgba(30, 86, 196, .95);
+  -webkit-tap-highlight-color: transparent;
+}
+.sch-all svg.ic { width: 15px; height: 15px; flex: none; }
+.sch-all:active { filter: brightness(.94); }
+.sch-all.done { background: #1F7A4D; box-shadow: none; }
+html[data-theme="dark"] .sch-all { background: #2F6FD6; box-shadow: none; }
+html[data-theme="dark"] .sch-all.done { background: #1F7A4D; }
+@media (max-width: 360px) { .sch-all { height: 36px; font-size: 12.5px; } }
+/* ══════ v2.6.10 끝 ══════ */
